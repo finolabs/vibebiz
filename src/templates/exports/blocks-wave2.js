@@ -571,9 +571,12 @@
       fig.appendChild(legend);
     }
 
-    var W = 640, H = 380, cx = 320, cy = 190, rx = 216, ry = 132;
+    var W = 640, H = 390, cx = 320, cy = 195, rx = 216, ry = 136;
     var nw = 138, nh = 64;
-    var coreW = 148, coreH = (core.summary || core.ref) ? 84 : 62;
+    var coreW = 166;
+    var labelProbe = str(core.label).trim().length > 16 ? 2 : 1;
+    var coreH = 38 + labelProbe * 16 + (core.ref ? 20 : 0) + (core.summary ? 28 : 0);
+    if (coreH < 64) coreH = 64;
 
     var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vb-hub-svg", role: "img" });
     svg.setAttribute("aria-label", (b.title ? str(b.title) + ": " : "") + str(core.label) + " — " + nodes.map(function (n) { return str(n.label); }).join(", "));
@@ -670,21 +673,24 @@
       width: coreW, height: coreH, rx: 14,
       "class": "vb-hub-core-box"
     }));
-    var coreLabY = (core.ref || core.summary) ? cy - 14 : cy + 3;
-    svgWrapText(coreG, str(core.label), cx, coreLabY, 16, 15, {
+    var coreLabY = cy - coreH / 2 + 23;
+    var coreLabNode = svgWrapText(coreG, str(core.label), cx, coreLabY, 18, 15, {
       "text-anchor": "middle", "font-size": 13.5, "class": "vb-hub-core-label"
     });
+    var coreLines = Math.max(1, coreLabNode.querySelectorAll("tspan").length);
+    var nextY = coreLabY + coreLines * 15 + 4;
     if (core.ref) {
       var cVal = svgEl("text", {
-        x: cx, y: cy + (core.summary ? 10 : 18),
+        x: cx, y: nextY,
         "text-anchor": "middle", "font-size": 12.5,
         "class": "vb-hub-core-val"
       });
       cVal.textContent = coreF ? figText(coreF, true) : "?";
       coreG.appendChild(cVal);
+      nextY += 16;
     }
     if (core.summary) {
-      svgWrapText(coreG, str(core.summary), cx, cy + (core.ref ? 26 : 16), 20, 12, {
+      svgWrapText(coreG, str(core.summary), cx, nextY, 22, 12, {
         "text-anchor": "middle", "font-size": 10.5, "class": "vb-hub-core-sub"
       });
     }
@@ -927,16 +933,25 @@
         "class": "vb-fishbone-rib" + (hl ? " is-hl" : "")
       }));
 
-      var catW = 122, catH = 28;
+      var catW = 134;
+      var catTextProbe = svgWrapText(null, str(br.category), bx.toFixed(1), 0, 16, 13, {
+        "text-anchor": "middle", "font-size": 11.5, "class": "vb-fishbone-cat-label" + (hl ? " is-hl" : "")
+      });
+      var catLines = Math.max(1, catTextProbe.querySelectorAll("tspan").length);
+      var catH = catLines > 1 ? 38 : 28;
       var catY = isTop ? (by - catH + 6) : (by - 6);
       g.appendChild(svgEl("rect", {
         x: (bx - catW / 2).toFixed(1), y: catY.toFixed(1),
         width: catW, height: catH, rx: 6,
         "class": "vb-fishbone-cat" + (hl ? " is-hl" : "")
       }));
-      svgWrapText(g, str(br.category), bx.toFixed(1), (catY + 18).toFixed(1), 16, 12, {
-        "text-anchor": "middle", "font-size": 11.5, "class": "vb-fishbone-cat-label" + (hl ? " is-hl" : "")
-      });
+      var textY = catY + (catLines > 1 ? 16 : 18);
+      if (catLines === 1) {
+        catTextProbe.setAttribute("y", textY.toFixed(1));
+      } else {
+        catTextProbe.setAttribute("y", textY.toFixed(1));
+      }
+      g.appendChild(catTextProbe);
 
       var causes = arr(br.causes);
       causes.forEach(function (c, k) {

@@ -595,8 +595,9 @@
     var lo = dom[0], hi = dom[1];
 
     var n = bars.length;
-    var W = Math.max(520, n * 86 + 64);
-    var H = 300, LEFT = 28, RIGHT = W - 28, TOP = 34, BOTTOM = 236;
+    var rightPad = tv !== null ? 138 : 28;
+    var W = Math.max(540, n * 86 + 36 + rightPad);
+    var H = 300, LEFT = 28, RIGHT = W - rightPad, TOP = 34, BOTTOM = 236;
     var plotW = RIGHT - LEFT, plotH = BOTTOM - TOP;
     var py = function (v) { return TOP + (1 - (v - lo) / (hi - lo)) * plotH; };
     var slotW = plotW / Math.max(1, n);
@@ -613,9 +614,9 @@
     if (tv !== null) {
       var ty = py(tv);
       svg.appendChild(svgEl("line", { x1: LEFT, x2: RIGHT, y1: ty.toFixed(1), y2: ty.toFixed(1), "class": "vb-chart-target" }));
-      var tLab = svgEl("text", { x: RIGHT, y: (ty - 6).toFixed(1), "text-anchor": "end", "font-size": 12, "class": "vb-chart-target-label" });
-      tLab.textContent = targetText(tg);
-      svg.appendChild(tLab);
+      svgWrapText(svg, targetText(tg), RIGHT + 8, ty - 2, 17, 13, {
+        "text-anchor": "start", "font-size": 11.5, "class": "vb-chart-target-label"
+      });
     }
 
     bars.forEach(function (br, i) {
