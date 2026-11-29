@@ -59,6 +59,21 @@ EXPECTED = {
         "missing-estimate-label: slide 7 block 1 shows estimate N-est-high",
     ],
     "invalid_bad_composition": ["bad-composition: slide 1 unknown composition 'mystery-grid'"],
+    "invalid_wave2_radar_hub": [
+        "bad-block: slide 4 block 1 radar needs 4 to 7 labelled axes",
+        "bad-block: slide 5 block 1 hub needs 4 to 8 labelled nodes",
+    ],
+    "invalid_wave2_cause": [
+        "bad-block: slide 2 block 1 whys cause needs 2 to 5 steps with text",
+        "bad-block: slide 8 block 1 fishbone cause needs 3 to 6 branches with category and causes",
+    ],
+    "invalid_wave3_tree_depth": [
+        "bad-block: slide 2 block 1 tree depth exceeds 3",
+    ],
+    "invalid_wave3_canvas_flow": [
+        "bad-block: slide 5 block 1 value-chain flow needs at least 1 labelled support item",
+        "bad-block: slide 6 block 1 buckets canvas needs 3 to 4 labelled columns",
+    ],
 }
 
 
@@ -77,6 +92,12 @@ class ValidFixtures(unittest.TestCase):
 
     def test_valid_wave1_blocks_has_no_problems(self):
         self.assertEqual(package_check.check_path(FIX / "valid_wave1_blocks.json"), [])
+
+    def test_valid_wave2_blocks_has_no_problems(self):
+        self.assertEqual(package_check.check_path(FIX / "valid_wave2_blocks.json"), [])
+
+    def test_valid_wave3_blocks_has_no_problems(self):
+        self.assertEqual(package_check.check_path(FIX / "valid_wave3_blocks.json"), [])
 
     def test_gap_listed_omission_is_valid(self):
         self.assertEqual(package_check.check_path(FIX / "valid_gap_listed.json"), [])

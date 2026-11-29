@@ -1052,6 +1052,1396 @@
       print-color-adjust: exact;
     }
   }
+  /* ---- Wave 2 rich layout blocks: radar, pillars, hub, cause (whys, fishbone, forces) ---- */
+
+  .vb-radar-wrap,
+  .vb-pillars-wrap,
+  .vb-hub-wrap,
+  .vb-cause-wrap,
+  .vb-fishbone-wrap,
+  .vb-forces-wrap {
+    margin: 0;
+    min-width: 0;
+  }
+
+  /* Radar */
+  .vb-radar-svg,
+  .vb-hub-svg,
+  .vb-fishbone-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .vb-radar-svg text,
+  .vb-hub-svg text,
+  .vb-fishbone-svg text {
+    font-family: var(--font-text);
+  }
+  .vb-radar-ring {
+    fill: none;
+    stroke: var(--rule);
+    stroke-width: 1;
+  }
+  .vb-radar-ring.is-outer {
+    stroke: var(--mark);
+    stroke-width: 1.5;
+  }
+  .vb-radar-spoke {
+    stroke: var(--rule);
+    stroke-width: 1;
+  }
+  .vb-radar-tick {
+    fill: var(--quiet);
+    font-variant-numeric: tabular-nums;
+  }
+  .vb-radar-axis-label {
+    fill: var(--ink-2);
+    font-weight: 650;
+  }
+  .vb-radar-poly {
+    fill-opacity: 0.16;
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+  .vb-radar-poly.is-hl {
+    fill-opacity: 0.24;
+    stroke-width: 2.75;
+  }
+  .vb-radar-poly.is-s0,
+  .vb-radar-swatch.is-s0 {
+    fill: var(--accent);
+    stroke: var(--accent);
+    background: var(--accent);
+  }
+  .vb-radar-poly.is-s1,
+  .vb-radar-swatch.is-s1 {
+    fill: var(--ink-2);
+    stroke: var(--ink-2);
+    background: var(--ink-2);
+  }
+  .vb-radar-poly.is-s2,
+  .vb-radar-swatch.is-s2 {
+    fill: var(--gap-ink);
+    stroke: var(--gap-ink);
+    background: var(--gap-ink);
+  }
+  .vb-radar-dot {
+    stroke: var(--surface);
+    stroke-width: 1.75;
+  }
+  .vb-radar-dot.is-s0 { fill: var(--accent); }
+  .vb-radar-dot.is-s1 { fill: var(--ink-2); }
+  .vb-radar-dot.is-s2 { fill: var(--gap-ink); }
+  .vb-radar-val {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .vb-radar-val.is-s0 { fill: var(--accent); }
+  .vb-radar-val.is-s1 { fill: var(--ink-2); }
+  .vb-radar-val.is-s2 { fill: var(--gap-ink); }
+  .vb-radar-max-chip {
+    margin-left: auto;
+    font-size: var(--fs-badge);
+    color: var(--quiet);
+    font-weight: 600;
+  }
+  .vb-radar-scale {
+    margin: 0 0 var(--sp-2);
+    font-size: var(--fs-small);
+  }
+  .vb-radar-doc th.is-hl,
+  .vb-radar-doc td.is-hl {
+    background: var(--accent-soft);
+  }
+
+  /* Pillars */
+  .vb-pillars {
+    display: grid;
+    grid-template-columns: repeat(var(--pillar-cols, 3), minmax(0, 1fr));
+    gap: var(--sp-2);
+    align-items: stretch;
+  }
+  .vb-pillar {
+    background: var(--tint);
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--mark);
+    border-radius: var(--radius);
+    padding: var(--sp-3);
+    display: grid;
+    gap: 0.5em;
+    align-content: start;
+    min-width: 0;
+  }
+  .vb-pillar.is-hl {
+    background: var(--accent-soft);
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--rule));
+    border-top-color: var(--accent);
+  }
+  .vb-pillar.is-gap {
+    border-style: dashed;
+    border-color: var(--gap-line);
+  }
+  .vb-pillar-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45em;
+  }
+  .vb-pillar-ico {
+    color: var(--accent);
+    width: 1.25em;
+    height: 1.25em;
+    flex: none;
+    margin-top: 0.1em;
+  }
+  .vb-pillar-label {
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+  .vb-pillar.is-hl .vb-pillar-label {
+    color: var(--accent);
+  }
+  .vb-pillar-metric {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35em;
+    padding: 0.15em 0.55em;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    justify-self: start;
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--accent);
+    font-size: var(--fs-small);
+  }
+  .vb-pillar-summary {
+    font-size: var(--fs-small);
+    color: var(--ink-2);
+    line-height: 1.35;
+  }
+  .vb-pillar-points {
+    margin: 0;
+    padding-left: 1.1em;
+    display: grid;
+    gap: 0.35em;
+    font-size: var(--fs-small);
+    color: var(--ink-2);
+    line-height: 1.35;
+  }
+  .vb-pillar-points li.is-hl {
+    color: var(--ink);
+    font-weight: 650;
+  }
+  .vb-pillar-gap {
+    margin-top: 0.2em;
+  }
+  .vb-pillars-doc tr.is-hl td {
+    background: var(--accent-soft);
+  }
+
+  /* Hub */
+  .vb-hub-swatch.is-primary {
+    background: var(--accent);
+  }
+  .vb-hub-swatch.is-secondary {
+    background: var(--surface);
+    border: 2px dashed var(--quiet);
+  }
+  .vb-hub-line {
+    stroke: var(--mark);
+    stroke-width: 1.5;
+  }
+  .vb-hub-line.is-primary {
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+  .vb-hub-line.is-secondary {
+    stroke: var(--quiet);
+    stroke-width: 1.5;
+    stroke-dasharray: 5 4;
+  }
+  .vb-hub-line.is-hl {
+    stroke: var(--accent);
+    stroke-width: 2.5;
+  }
+  .vb-hub-line.is-gap {
+    stroke: var(--gap-line);
+    stroke-dasharray: 4 4;
+  }
+  .vb-hub-core-box {
+    fill: var(--accent);
+    stroke: var(--surface);
+    stroke-width: 2.5;
+  }
+  .vb-hub-core-label {
+    fill: var(--on-accent);
+    font-weight: 750;
+  }
+  .vb-hub-core-val {
+    fill: var(--on-accent);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .vb-hub-core-sub {
+    fill: var(--on-accent);
+    opacity: 0.9;
+  }
+  .vb-hub-node-box {
+    fill: var(--surface);
+    stroke: var(--rule);
+    stroke-width: 1.5;
+  }
+  .vb-hub-node-box.is-primary {
+    fill: var(--tint);
+    stroke: var(--accent);
+    stroke-width: 1.75;
+  }
+  .vb-hub-node-box.is-secondary {
+    fill: var(--surface);
+    stroke: var(--quiet);
+    stroke-width: 1.5;
+    stroke-dasharray: 5 3;
+  }
+  .vb-hub-node-box.is-hl {
+    fill: var(--accent-soft);
+    stroke: var(--accent);
+    stroke-width: 2.25;
+  }
+  .vb-hub-node-box.is-gap {
+    stroke: var(--gap-line);
+    stroke-dasharray: 4 3;
+  }
+  .vb-hub-node-label {
+    fill: var(--ink);
+    font-weight: 700;
+  }
+  .vb-hub-node-label.is-hl {
+    fill: var(--accent);
+  }
+  .vb-hub-node-val {
+    fill: var(--accent);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .vb-hub-node-val.is-missing {
+    fill: var(--bad-ink);
+  }
+  .vb-hub-node-sub {
+    fill: var(--quiet);
+  }
+  .vb-hub-gap-pill {
+    fill: var(--surface);
+    stroke: var(--gap-line);
+    stroke-width: 1;
+    stroke-dasharray: 3 2;
+  }
+  .vb-hub-gap-text {
+    fill: var(--gap-ink);
+    font-weight: 600;
+  }
+  .vb-hub-doc-core {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5em;
+    padding: var(--sp-2) var(--sp-3);
+    background: var(--accent-soft);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius);
+    margin-bottom: var(--sp-3);
+  }
+  .vb-hub-doc-group {
+    font-size: var(--fs-small);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--quiet);
+    margin: var(--sp-3) 0 var(--sp-1);
+  }
+  .vb-hub-doc-group.is-primary { color: var(--accent); }
+  .vb-hub-doc-list li.is-hl { font-weight: 650; }
+
+  /* Cause: 5 Whys */
+  .vb-cause-whys {
+    display: grid;
+    gap: var(--sp-2);
+  }
+  .vb-whys-symptom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2);
+    padding: var(--sp-2) var(--sp-3);
+    background: var(--risk-soft);
+    border: 1px solid var(--risk-line);
+    border-radius: var(--radius);
+  }
+  .vb-whys-sym-tag {
+    font-size: var(--fs-badge);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--risk-ink);
+  }
+  .vb-whys-sym-text {
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .vb-whys-chain {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.45em;
+  }
+  .vb-why-step {
+    margin-left: calc(var(--why-step, 0) * 1.1em);
+    background: var(--tint);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--mark);
+    border-radius: var(--radius);
+    padding: 0.55em var(--sp-3);
+    display: grid;
+    gap: 0.25em;
+  }
+  .vb-why-step.is-root {
+    background: var(--accent-soft);
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--rule));
+    border-left: 4px solid var(--accent);
+  }
+  .vb-why-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45em;
+  }
+  .vb-why-lvl {
+    font-size: var(--fs-badge);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--quiet);
+  }
+  .vb-why-step.is-root .vb-why-lvl {
+    color: var(--accent);
+  }
+  .vb-why-root-tag {
+    display: inline-block;
+    padding: 0.05em 0.5em;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: var(--fs-badge);
+    font-weight: 700;
+  }
+  .vb-why-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.45em;
+    color: var(--ink);
+  }
+  .vb-why-step.is-root .vb-why-text {
+    font-weight: 700;
+  }
+  .vb-why-val {
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .vb-whys-doc-list li.is-root {
+    font-weight: 650;
+  }
+
+  /* Cause: Fishbone */
+  .vb-fishbone-spine {
+    stroke: var(--ink-2);
+    stroke-width: 2.5;
+  }
+  .vb-fishbone-arrow {
+    fill: var(--ink-2);
+  }
+  .vb-fishbone-head {
+    fill: var(--risk-soft);
+    stroke: var(--risk-ink);
+    stroke-width: 2;
+  }
+  .vb-fishbone-head-label {
+    fill: var(--risk-ink);
+    font-weight: 750;
+  }
+  .vb-fishbone-rib {
+    stroke: var(--mark);
+    stroke-width: 2;
+  }
+  .vb-fishbone-rib.is-hl {
+    stroke: var(--accent);
+    stroke-width: 2.5;
+  }
+  .vb-fishbone-cat {
+    fill: var(--tint);
+    stroke: var(--rule);
+    stroke-width: 1.25;
+  }
+  .vb-fishbone-cat.is-hl {
+    fill: var(--accent-soft);
+    stroke: var(--accent);
+  }
+  .vb-fishbone-cat-label {
+    fill: var(--ink);
+    font-weight: 700;
+  }
+  .vb-fishbone-cat-label.is-hl {
+    fill: var(--accent);
+  }
+  .vb-fishbone-twig {
+    stroke: var(--rule);
+    stroke-width: 1.5;
+  }
+  .vb-fishbone-twig.is-hl {
+    stroke: var(--accent);
+  }
+  .vb-fishbone-cause-label {
+    fill: var(--ink-2);
+  }
+  .vb-fishbone-cause-label.is-hl {
+    fill: var(--ink);
+    font-weight: 700;
+  }
+  .vb-cause-doc tr.is-hl td,
+  .vb-cause-doc li.is-hl {
+    background: var(--accent-soft);
+  }
+  .vb-cause-symptom,
+  .vb-cause-problem,
+  .vb-forces-change-doc {
+    margin: 0 0 var(--sp-2);
+  }
+
+  /* Cause: Forces (Push/Pull vs Anxiety/Habit) */
+  .vb-forces-wrap {
+    display: grid;
+    gap: var(--sp-2);
+  }
+  .vb-forces-change {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2);
+    padding: var(--sp-2) var(--sp-3);
+    background: var(--accent-soft);
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--rule));
+    border-radius: var(--radius);
+  }
+  .vb-forces-change-tag {
+    font-size: var(--fs-badge);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+  }
+  .vb-forces-change-text {
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .vb-forces-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: var(--sp-2);
+    align-items: stretch;
+  }
+  .vb-forces-col {
+    border-radius: var(--radius);
+    padding: var(--sp-3);
+    border: 1px solid var(--rule);
+    background: var(--tint);
+    display: grid;
+    gap: var(--sp-2);
+    align-content: start;
+  }
+  .vb-forces-col.is-driving {
+    background: var(--accent-soft);
+    border-color: color-mix(in srgb, var(--accent) 40%, var(--rule));
+    border-top: 3px solid var(--accent);
+  }
+  .vb-forces-col.is-restraining {
+    background: var(--risk-soft);
+    border-color: var(--risk-line);
+    border-top: 3px solid var(--risk-ink);
+  }
+  .vb-forces-col-title {
+    font-weight: 750;
+    color: var(--ink);
+  }
+  .vb-forces-col.is-driving .vb-forces-col-title { color: var(--accent); }
+  .vb-forces-col.is-restraining .vb-forces-col-title { color: var(--risk-ink); }
+  .vb-forces-sub {
+    display: grid;
+    gap: 0.35em;
+  }
+  .vb-forces-sub-label {
+    font-size: var(--fs-badge);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--quiet);
+  }
+  .vb-forces-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.4em;
+  }
+  .vb-force-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45em;
+    color: var(--ink-2);
+    line-height: 1.35;
+    font-size: var(--fs-small);
+  }
+  .vb-force-item.is-hl {
+    color: var(--ink);
+    font-weight: 650;
+  }
+  .vb-force-ico {
+    width: 1em;
+    height: 1em;
+    flex: none;
+    margin-top: 0.2em;
+  }
+  .vb-forces-col.is-driving .vb-force-ico { color: var(--accent); }
+  .vb-forces-col.is-restraining .vb-force-ico { color: var(--risk-ink); }
+  .vb-forces-vs {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .vb-forces-vs-badge {
+    display: inline-grid;
+    place-items: center;
+    width: 2em;
+    height: 2em;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    color: var(--quiet);
+    font-weight: 700;
+  }
+  .vb-forces-doc-sub {
+    font-size: var(--fs-small);
+    font-weight: 700;
+    color: var(--quiet);
+    margin-bottom: 0.35em;
+  }
+
+  /* Responsive stacking in narrow viewports / containers */
+  @container slide (max-width: 680px) {
+    .vb-pillars { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .vb-forces-grid { grid-template-columns: minmax(0, 1fr); }
+    .vb-forces-vs { display: none; }
+    .vb-why-step { margin-left: 0; }
+  }
+  @container section (max-width: 560px) {
+    .vb-pillars { grid-template-columns: minmax(0, 1fr); }
+    .vb-forces-grid { grid-template-columns: minmax(0, 1fr); }
+    .vb-forces-vs { display: none; }
+    .vb-why-step { margin-left: 0; }
+  }
+
+  @media print {
+    .vb-radar-wrap,
+    .vb-pillars-wrap,
+    .vb-hub-wrap,
+    .vb-cause-wrap,
+    .vb-fishbone-wrap,
+    .vb-forces-wrap,
+    .vb-pillar,
+    .vb-why-step,
+    .vb-forces-col {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .vb-pillar,
+    .vb-why-step,
+    .vb-whys-symptom,
+    .vb-forces-change,
+    .vb-forces-col,
+    .vb-hub-doc-core {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
+  /* ---- Wave 3 rich layout blocks: canvas, sipoc, value-chain, multi-level tree, slope, bullet ---- */
+
+  .vb-canvas-wrap,
+  .vb-sipoc-wrap,
+  .vb-vc-wrap,
+  .vb-slope-wrap,
+  .vb-bullet-wrap {
+    margin: 0;
+    min-width: 0;
+  }
+
+  /* Canvas: Fit (two-sided value/customer alignment grid) */
+  .vb-canvas-fit {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-3);
+    align-items: stretch;
+  }
+  .vb-fit-side {
+    background: var(--tint);
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--mark);
+    border-radius: var(--radius);
+    padding: var(--sp-3);
+    display: grid;
+    gap: var(--sp-2);
+    align-content: start;
+  }
+  .vb-fit-side.is-value {
+    border-top-color: var(--accent);
+    background: color-mix(in srgb, var(--accent-soft) 45%, var(--surface));
+  }
+  .vb-fit-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-2);
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: var(--sp-1);
+  }
+  .vb-fit-label {
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .vb-fit-side.is-value .vb-fit-label {
+    color: var(--accent);
+  }
+  .vb-fit-count {
+    font-family: var(--font-display);
+    font-size: var(--fs-small);
+    font-weight: 700;
+    color: var(--quiet);
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: 0.05em 0.55em;
+  }
+  .vb-fit-items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.45em;
+  }
+  .vb-fit-item {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 0.45em 0.65em;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5em;
+    color: var(--ink-2);
+    line-height: 1.35;
+  }
+  .vb-fit-item.is-matched {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--rule));
+  }
+  .vb-fit-item.is-hl {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .vb-fit-item-body {
+    min-width: 0;
+  }
+  .vb-fit-group {
+    display: inline-block;
+    margin-right: 0.45em;
+    padding: 0.05em 0.45em;
+    border-radius: 4px;
+    background: var(--tint);
+    border: 1px solid var(--rule);
+    color: var(--quiet);
+    font-size: var(--fs-badge);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    vertical-align: baseline;
+  }
+  .vb-fit-badges {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.25em;
+    flex: none;
+  }
+  .vb-fit-match-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.05em 0.5em;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: var(--fs-badge);
+    font-weight: 700;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  .vb-fit-matches {
+    margin-top: var(--sp-2);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+  }
+  .vb-fit-match-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    padding: 0.3em 0.65em;
+    border-radius: var(--radius);
+    background: var(--tint);
+    border: 1px solid var(--rule);
+    font-size: var(--fs-small);
+    color: var(--ink-2);
+  }
+
+  /* Canvas: Buckets (3-4 categorized priority columns) */
+  .vb-canvas-buckets {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11em), 1fr));
+    gap: var(--sp-2);
+    align-items: stretch;
+  }
+  .vb-canvas-buckets.cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .vb-canvas-buckets.cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .vb-bucket-col {
+    background: var(--tint);
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--mark);
+    border-radius: var(--radius);
+    padding: var(--sp-3);
+    display: grid;
+    gap: var(--sp-2);
+    align-content: start;
+  }
+  .vb-bucket-col.is-tone-must {
+    border-top-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .vb-bucket-col.is-tone-should {
+    border-top-color: var(--ink-2);
+  }
+  .vb-bucket-col.is-tone-could {
+    border-top-color: var(--gap-line);
+  }
+  .vb-bucket-col.is-tone-wont {
+    border-top-color: var(--risk-line);
+    background: var(--risk-soft);
+  }
+  .vb-bucket-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-1);
+  }
+  .vb-bucket-label {
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+  .vb-bucket-col.is-tone-must .vb-bucket-label { color: var(--accent); }
+  .vb-bucket-col.is-tone-wont .vb-bucket-label { color: var(--risk-ink); }
+  .vb-bucket-count {
+    font-family: var(--font-display);
+    font-size: var(--fs-small);
+    font-weight: 700;
+    color: var(--quiet);
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: 0.05em 0.55em;
+  }
+  .vb-bucket-metric {
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--accent);
+    font-size: var(--fs-small);
+  }
+  .vb-bucket-items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.4em;
+  }
+  .vb-bucket-item {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4em;
+    color: var(--ink-2);
+    line-height: 1.35;
+    padding: 0.3em 0.45em;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+  }
+  .vb-bucket-item.is-hl {
+    font-weight: 650;
+    color: var(--ink);
+    border-color: var(--accent);
+  }
+  .vb-bucket-ico {
+    width: 1em;
+    height: 1em;
+    color: var(--accent);
+    flex: none;
+  }
+
+  /* Canvas: Scorecard (OKR / Balanced Scorecard) */
+  .vb-canvas-scorecard {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17em), 1fr));
+    gap: var(--sp-3);
+    align-items: stretch;
+  }
+  .vb-sc-card {
+    background: var(--tint);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: var(--sp-3);
+    display: grid;
+    gap: var(--sp-2);
+    align-content: start;
+  }
+  .vb-sc-head {
+    display: grid;
+    gap: 0.35em;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: var(--sp-2);
+  }
+  .vb-sc-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35em;
+  }
+  .vb-sc-perspective {
+    font-size: var(--fs-badge);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: 999px;
+    padding: 0.1em 0.6em;
+  }
+  .vb-sc-owner {
+    font-size: var(--fs-small);
+    color: var(--quiet);
+    font-weight: 600;
+  }
+  .vb-sc-title {
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+  .vb-sc-krs {
+    display: grid;
+    gap: var(--sp-2);
+  }
+  .vb-sc-kr {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 0.5em 0.65em;
+    display: grid;
+    gap: 0.35em;
+  }
+  .vb-sc-kr.is-hl {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent-soft) 50%, var(--surface));
+  }
+  .vb-sc-kr-text {
+    color: var(--ink-2);
+    line-height: 1.3;
+  }
+  .vb-sc-kr.is-hl .vb-sc-kr-text {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .vb-sc-kr-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25em;
+    font-size: var(--fs-small);
+    color: var(--quiet);
+    font-variant-numeric: tabular-nums;
+  }
+  .vb-sc-bar-svg {
+    display: block;
+    width: 100%;
+    height: 0.4em;
+  }
+  .vb-sc-bar-track { fill: var(--rule); }
+  .vb-sc-bar-fill { fill: var(--mark); }
+  .vb-sc-bar-fill.is-hl { fill: var(--accent); }
+
+  /* Flow: SIPOC */
+  .vb-sipoc-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .vb-sipoc-table thead th {
+    background: var(--tint);
+    color: var(--ink);
+    font-weight: 700;
+    padding: 0.55em 0.65em;
+    border-bottom: 2px solid var(--accent);
+  }
+  .vb-sipoc-table tbody td {
+    padding: 0.55em 0.65em;
+    border-bottom: 1px solid var(--rule);
+    color: var(--ink-2);
+  }
+  .vb-sipoc-table tbody td.is-process {
+    font-weight: 650;
+    color: var(--ink);
+  }
+  .vb-sipoc-table tbody tr.is-hl td {
+    background: var(--accent-soft);
+    color: var(--ink);
+  }
+
+  /* Flow: Porter Value Chain */
+  .vb-value-chain {
+    display: grid;
+    gap: var(--sp-2);
+    align-items: stretch;
+  }
+  .vb-value-chain.has-margin {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .vb-vc-main {
+    display: grid;
+    gap: var(--sp-2);
+    min-width: 0;
+  }
+  .vb-vc-band-title {
+    font-size: var(--fs-badge);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--quiet);
+    margin-bottom: 0.35em;
+  }
+  .vb-vc-support {
+    background: var(--tint);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: var(--sp-2) var(--sp-3);
+  }
+  .vb-vc-support-rows {
+    display: grid;
+    gap: 0.35em;
+  }
+  .vb-vc-support-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.4em 1em;
+    padding: 0.35em 0.6em;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+  }
+  .vb-vc-support-item.is-hl {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+  .vb-vc-sup-label {
+    font-weight: 650;
+    color: var(--ink);
+  }
+  .vb-vc-sup-note {
+    font-size: var(--fs-small);
+    color: var(--quiet);
+  }
+  .vb-vc-primary-wrap {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: var(--sp-2) var(--sp-3);
+  }
+  .vb-vc-primary {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: var(--sp-2);
+  }
+  .vb-vc-primary-step {
+    position: relative;
+    background: var(--tint);
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--mark);
+    border-radius: var(--radius);
+    padding: var(--sp-2) var(--sp-3);
+    display: grid;
+    gap: 0.35em;
+    align-content: start;
+  }
+  .vb-vc-primary-step.is-hl {
+    background: var(--accent-soft);
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--rule));
+    border-top-color: var(--accent);
+  }
+  .vb-vc-step-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35em;
+  }
+  .vb-vc-step-num {
+    display: inline-grid;
+    place-items: center;
+    width: 1.5em;
+    height: 1.5em;
+    border-radius: 50%;
+    background: var(--ink-2);
+    color: var(--on-accent);
+    font-family: var(--font-display);
+    font-size: var(--fs-badge);
+    font-weight: 700;
+  }
+  .vb-vc-primary-step.is-hl .vb-vc-step-num {
+    background: var(--accent);
+  }
+  .vb-vc-step-val {
+    font-weight: 700;
+    color: var(--accent);
+    font-size: var(--fs-small);
+  }
+  .vb-vc-step-label {
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+  .vb-vc-step-note {
+    font-size: var(--fs-small);
+    color: var(--quiet);
+    line-height: 1.3;
+  }
+  .vb-vc-margin {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    text-align: center;
+    gap: 0.35em;
+    min-width: 7.5em;
+    padding: var(--sp-3);
+    background: var(--accent);
+    color: var(--on-accent);
+    border-radius: var(--radius);
+  }
+  .vb-vc-margin-ico {
+    width: 1.5em;
+    height: 1.5em;
+  }
+  .vb-vc-margin-label {
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .vb-vc-margin-val {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.15em;
+  }
+  .vb-vc-margin .badge-est {
+    color: var(--on-accent);
+    border-color: currentColor;
+  }
+
+  /* Multi-level Tree (depth 1-3, operators, excluded branches) */
+  .vb-tree-multi {
+    gap: 0;
+  }
+  .vb-tree-multi .tree-root {
+    margin-bottom: var(--sp-2);
+  }
+  .vb-tree-multi .tree-root::after {
+    display: none;
+  }
+  .vb-tree-op-row {
+    display: flex;
+    justify-content: center;
+    margin: 0.2em 0 var(--sp-2);
+  }
+  .vb-tree-op-row.is-sub {
+    justify-content: flex-start;
+    margin: 0.25em 0 0.2em 0.6em;
+  }
+  .vb-tree-op {
+    display: inline-grid;
+    place-items: center;
+    width: 1.65em;
+    height: 1.65em;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 1.5px solid var(--accent);
+    color: var(--accent);
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1;
+  }
+  .vb-tree-op.is-sub {
+    width: 1.4em;
+    height: 1.4em;
+    font-size: var(--fs-small);
+  }
+  .vb-tree-level.is-d1 {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: var(--sp-2);
+    align-items: start;
+  }
+  .vb-tree-branch {
+    display: grid;
+    gap: 0.45em;
+    min-width: 0;
+  }
+  .vb-tree-branch > .tree-node::before,
+  .vb-tree-branch > .tree-node::after {
+    display: none;
+  }
+  .vb-tree-node-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35em;
+  }
+  .vb-tree-node.is-excluded {
+    opacity: 0.62;
+    border-style: dashed;
+    background: var(--surface);
+  }
+  .vb-tree-node.is-excluded .tree-label,
+  .vb-tree-node.is-excluded .tree-value {
+    text-decoration: line-through;
+    color: var(--quiet);
+  }
+  .vb-tree-excl-tag {
+    font-size: var(--fs-badge);
+    font-weight: 600;
+    color: var(--quiet);
+    border: 1px dashed var(--rule);
+    border-radius: 4px;
+    padding: 0 0.4em;
+    text-decoration: none;
+  }
+  .vb-tree-sub {
+    border-left: 2px solid var(--rule);
+    padding-left: var(--sp-2);
+    margin-left: 0.55em;
+    display: grid;
+    gap: 0.45em;
+  }
+  .vb-tree-sub.is-d3 {
+    border-left-style: dashed;
+  }
+  .vb-tree-sub-branch {
+    display: grid;
+    gap: 0.35em;
+  }
+  .vb-tree-sub .tree-node::before,
+  .vb-tree-sub .tree-node::after {
+    display: none;
+  }
+  .vb-tree-doc-item.is-excluded > .vb-tree-doc-label {
+    text-decoration: line-through;
+    color: var(--quiet);
+  }
+  .vb-tree-excl-note {
+    color: var(--quiet);
+    font-size: var(--fs-small);
+    font-style: italic;
+  }
+  .vb-tree-op-inline {
+    display: inline-block;
+    padding: 0 0.4em;
+    border-radius: 4px;
+    border: 1px solid var(--rule);
+    background: var(--tint);
+    color: var(--accent);
+    font-weight: 700;
+    font-size: var(--fs-small);
+  }
+
+  /* Chart: Slope */
+  .vb-slope-guide {
+    stroke: var(--rule);
+    stroke-width: 1.5;
+  }
+  .vb-slope-colhead {
+    fill: var(--ink);
+    font-weight: 700;
+  }
+  .vb-slope-line {
+    stroke: var(--mark);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  .vb-slope-line.is-hl {
+    stroke: var(--accent);
+    stroke-width: 3;
+  }
+  .vb-slope-line.is-hl.is-down {
+    stroke: var(--risk-ink);
+  }
+  .vb-slope-line.is-dim {
+    stroke-opacity: 0.55;
+  }
+  .vb-slope-dot {
+    fill: var(--mark);
+    stroke: var(--surface);
+    stroke-width: 1.5;
+  }
+  .vb-slope-dot.is-hl {
+    fill: var(--accent);
+  }
+  .vb-slope-label-l,
+  .vb-slope-label-r {
+    fill: var(--ink-2);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .vb-slope-label-l.is-hl,
+  .vb-slope-label-r.is-hl {
+    fill: var(--ink);
+    font-weight: 700;
+  }
+  .vb-slope-label-l.is-dim,
+  .vb-slope-label-r.is-dim {
+    fill: var(--quiet);
+  }
+
+  /* Chart: Bullet */
+  .vb-bullet-label {
+    fill: var(--ink-2);
+    font-weight: 600;
+  }
+  .vb-bullet-label.is-hl {
+    fill: var(--ink);
+    font-weight: 700;
+  }
+  .vb-bullet-track {
+    fill: var(--tint);
+    stroke: var(--rule);
+    stroke-width: 1;
+  }
+  .vb-bullet-band.is-poor {
+    fill: var(--mark);
+    fill-opacity: 0.55;
+  }
+  .vb-bullet-band.is-ok {
+    fill: var(--mark);
+    fill-opacity: 0.3;
+  }
+  .vb-bullet-band.is-good {
+    fill: var(--accent-soft);
+    fill-opacity: 0.75;
+  }
+  .vb-bullet-actual {
+    fill: var(--ink-2);
+  }
+  .vb-bullet-actual.is-hl {
+    fill: var(--accent);
+  }
+  .vb-bullet-target {
+    stroke: var(--risk-ink);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+  .vb-bullet-val {
+    fill: var(--ink-2);
+  }
+  .vb-bullet-val.is-hl {
+    fill: var(--ink);
+  }
+  .vb-bullet-sw.is-actual { background: var(--accent); }
+  .vb-bullet-sw.is-target { background: var(--risk-ink); width: 0.35em; }
+  .vb-bullet-sw.is-poor { background: color-mix(in srgb, var(--mark) 55%, var(--surface)); border: 1px solid var(--rule); }
+  .vb-bullet-sw.is-ok { background: color-mix(in srgb, var(--mark) 30%, var(--surface)); border: 1px solid var(--rule); }
+  .vb-bullet-sw.is-good { background: var(--accent-soft); border: 1px solid var(--rule); }
+
+  .vb-canvas-doc tr.is-hl td {
+    background: var(--accent-soft);
+  }
+
+  /* Responsive stacking */
+  @container slide (max-width: 680px) {
+    .vb-canvas-fit { grid-template-columns: minmax(0, 1fr); }
+    .vb-canvas-buckets.cols-3,
+    .vb-canvas-buckets.cols-4 { grid-template-columns: minmax(0, 1fr); }
+    .vb-value-chain.has-margin { grid-template-columns: minmax(0, 1fr); }
+    .vb-vc-primary { grid-auto-flow: row; }
+    .vb-tree-level.is-d1 { grid-auto-flow: row; }
+  }
+  @container section (max-width: 560px) {
+    .vb-canvas-fit { grid-template-columns: minmax(0, 1fr); }
+    .vb-canvas-buckets.cols-3,
+    .vb-canvas-buckets.cols-4 { grid-template-columns: minmax(0, 1fr); }
+    .vb-value-chain.has-margin { grid-template-columns: minmax(0, 1fr); }
+    .vb-vc-primary { grid-auto-flow: row; }
+    .vb-tree-level.is-d1 { grid-auto-flow: row; }
+  }
+
+  @media print {
+    .vb-canvas-wrap,
+    .vb-sipoc-wrap,
+    .vb-vc-wrap,
+    .vb-slope-wrap,
+    .vb-bullet-wrap,
+    .vb-fit-side,
+    .vb-bucket-col,
+    .vb-sc-card,
+    .vb-vc-primary-step,
+    .vb-vc-support,
+    .vb-vc-margin {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .vb-fit-side,
+    .vb-fit-item,
+    .vb-fit-match-pill,
+    .vb-bucket-col,
+    .vb-sc-card,
+    .vb-vc-primary-step,
+    .vb-vc-support,
+    .vb-vc-margin,
+    .vb-sipoc-table tbody tr.is-hl td {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
 
   /* ---- Tech document ---- */
   body { background: var(--surface); }
@@ -5787,6 +7177,2455 @@
     if (b.form === "stage-gate") return ctx.role === "doc" ? flowStageGateDoc(b, ctx) : flowStageGateBoard(b, ctx);
     if (b.form === "funnel") return ctx.role === "doc" ? flowFunnelDoc(b, ctx) : flowFunnelBoard(b, ctx);
     return fallbackBlock(b, ctx);
+  };
+
+  // ---- Wave 2 rich layout blocks: radar, pillars, hub, cause (whys/fishbone/forces) ----
+
+  function w2t(vi, en) {
+    return isVi ? vi : en;
+  }
+
+  function w2GapMark(gapVal, ctx) {
+    var field = typeof gapVal === "string" ? gapVal : "";
+    if (field && ctx.shownGaps && ctx.shownGaps.indexOf(field) < 0) ctx.shownGaps.push(field);
+    return gapBadge(field);
+  }
+
+  function w2ChartNote(b, figs, ctx) {
+    if (ctx.role !== "doc" && ctx.sources && str(b.source) && ctx.sources.indexOf(str(b.source)) < 0) {
+      ctx.sources.push(str(b.source));
+    }
+    var cap = chartCaption(b.source, figs);
+    var hasPeriod = figs.some(function (f) { return f && f.period; });
+    if (!hasPeriod && b.period) {
+      cap.appendChild(document.createTextNode("; " + t("periodLower") + ": " + str(b.period)));
+    }
+    return cap;
+  }
+
+  function w2CollectSources(figList, fallbackSource) {
+    var seen = [];
+    figList.forEach(function (f) {
+      if (f && f.source && seen.indexOf(str(f.source)) < 0) seen.push(str(f.source));
+    });
+    if (!seen.length && fallbackSource) seen.push(str(fallbackSource));
+    return seen.join("; ");
+  }
+
+  function w2ValSpan(ctx, id, short) {
+    var f = useFig(ctx, str(id));
+    if (!f) return { f: null, node: el("span", "missing", t("missingFigure", { id: str(id) })) };
+    var wrap = document.createDocumentFragment();
+    var val = el("span", "fig-inline", short ? figText(f, true) : formatValue(f));
+    val.setAttribute("data-figure", str(id));
+    wrap.appendChild(val);
+    if (isEstimate(f)) wrap.appendChild(estimateBadge());
+    return { f: f, node: wrap };
+  }
+
+  // ---- 1. Radar block ----
+
+  function radarParse(b, ctx) {
+    var axes = arr(b.axes).map(function (ax) {
+      return isObj(ax) ? ax : (typeof ax === "string" ? { label: ax } : null);
+    }).filter(function (ax) { return ax && str(ax.label); });
+    var rawSeries = arr(b.series).filter(isObj).slice(0, 3);
+    if (axes.length < 3 || !rawSeries.length) return null;
+
+    var figs = [];
+    var missing = [];
+    var maxF = b.max_ref ? useFig(ctx, str(b.max_ref)) : null;
+    if (b.max_ref) {
+      figs.push(maxF);
+      if (!maxF) missing.push(str(b.max_ref));
+    }
+
+    var dataMax = 0;
+    var hasPct = false;
+    var seriesData = rawSeries.map(function (s, si) {
+      var refs = arr(s.refs);
+      var pts = axes.map(function (_, ai) {
+        var id = str(refs[ai]);
+        var f = id ? useFig(ctx, id) : null;
+        figs.push(f);
+        if (id && !f) missing.push(id);
+        if (isNum(f)) {
+          if (f.value > dataMax) dataMax = f.value;
+          if (str(f.unit) === "%") hasPct = true;
+        }
+        return { id: id, f: f, v: isNum(f) ? Math.max(0, f.value) : 0 };
+      });
+      return { s: s, si: si, pts: pts };
+    });
+
+    var maxVal;
+    if (isNum(maxF) && maxF.value > 0) {
+      maxVal = maxF.value;
+    } else if (hasPct) {
+      maxVal = Math.max(100, dataMax);
+    } else if (dataMax <= 5) {
+      maxVal = 5;
+    } else if (dataMax <= 10) {
+      maxVal = 10;
+    } else if (dataMax <= 100) {
+      maxVal = 100;
+    } else {
+      maxVal = dataMax > 0 ? dataMax * 1.15 : 5;
+    }
+
+    return { axes: axes, seriesData: seriesData, maxF: maxF, maxVal: maxVal, figs: figs, missing: missing };
+  }
+
+  function radarDoc(b, ctx, parsed) {
+    var fig = el("figure", "chart vb-radar-doc");
+    addNote(fig, blockTitle(b));
+    if (b.max_ref) {
+      var scaleNote = el("p", "muted vb-radar-scale");
+      scaleNote.appendChild(document.createTextNode(w2t("Thang tối đa: ", "Max scale: ")));
+      var mRes = w2ValSpan(ctx, str(b.max_ref), false);
+      scaleNote.appendChild(mRes.node);
+      fig.appendChild(scaleNote);
+    }
+
+    var tblWrap = el("div", "table-wrap");
+    var tbl = el("table");
+    var thead = el("thead");
+    var hr = el("tr");
+    hr.appendChild(el("th", null, w2t("Trục đánh giá", "Dimension")));
+    parsed.seriesData.forEach(function (sd) {
+      var th = el("th", sd.s.highlight === true ? "is-hl" : null, str(sd.s.label));
+      hr.appendChild(th);
+    });
+    hr.appendChild(el("th", null, t("source")));
+    thead.appendChild(hr);
+    tbl.appendChild(thead);
+
+    var tbody = el("tbody");
+    parsed.axes.forEach(function (ax, ai) {
+      var tr = el("tr");
+      tr.appendChild(el("td", null, str(ax.label)));
+      var rowFigs = [];
+      parsed.seriesData.forEach(function (sd) {
+        var entry = sd.pts[ai];
+        var td = el("td", "num-cell" + (sd.s.highlight === true ? " is-hl" : ""));
+        if (entry && entry.id) {
+          var res = w2ValSpan(ctx, entry.id, false);
+          rowFigs.push(res.f);
+          td.appendChild(res.node);
+        } else {
+          td.textContent = "—";
+        }
+        tr.appendChild(td);
+      });
+      tr.appendChild(el("td", null, w2CollectSources(rowFigs, b.source) || "—"));
+      tbody.appendChild(tr);
+    });
+    tbl.appendChild(tbody);
+    tblWrap.appendChild(tbl);
+    fig.appendChild(tblWrap);
+    addNote(fig, w2ChartNote(b, parsed.figs, ctx));
+    return fig;
+  }
+
+  function radarBoard(b, ctx, parsed) {
+    var axes = parsed.axes;
+    var seriesData = parsed.seriesData;
+    var maxVal = parsed.maxVal;
+    var n = axes.length;
+
+    var fig = el("figure", "chart vb-radar-wrap");
+    addNote(fig, blockTitle(b));
+
+    var legend = el("div", "vb-chart-legend vb-radar-legend");
+    seriesData.forEach(function (sd) {
+      var item = el("span", "vb-legend-item" + (sd.s.highlight === true ? " is-hl" : ""));
+      item.appendChild(el("span", "vb-legend-swatch vb-radar-swatch is-s" + (sd.si % 3)));
+      item.appendChild(document.createTextNode(str(sd.s.label)));
+      legend.appendChild(item);
+    });
+    if (parsed.maxF) {
+      var scaleChip = el("span", "vb-radar-max-chip", w2t("Tối đa ", "Max ") + figText(parsed.maxF, true));
+      legend.appendChild(scaleChip);
+    }
+    fig.appendChild(legend);
+
+    var W = 560, H = 370, cx = 280, cy = 186, R = 108;
+    var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vb-chart-svg vb-radar-svg", role: "img" });
+    var ariaParts = seriesData.map(function (sd) {
+      return str(sd.s.label) + ": " + axes.map(function (ax, ai) {
+        var pt = sd.pts[ai];
+        return str(ax.label) + " " + (pt && pt.f ? formatValue(pt.f) : "?");
+      }).join(", ");
+    });
+    svg.setAttribute("aria-label", (b.title ? str(b.title) + " — " : "") + ariaParts.join("; "));
+
+    var angles = axes.map(function (_, i) {
+      return -Math.PI / 2 + (2 * Math.PI * i) / n;
+    });
+
+    var ringCount = maxVal === 5 ? 5 : 4;
+    for (var ri = 1; ri <= ringCount; ri++) {
+      var frac = ri / ringCount;
+      var ringPts = angles.map(function (ang) {
+        return (cx + R * frac * Math.cos(ang)).toFixed(1) + "," + (cy + R * frac * Math.sin(ang)).toFixed(1);
+      }).join(" ");
+      svg.appendChild(svgEl("polygon", {
+        points: ringPts,
+        "class": "vb-radar-ring" + (ri === ringCount ? " is-outer" : "")
+      }));
+    }
+
+    angles.forEach(function (ang) {
+      svg.appendChild(svgEl("line", {
+        x1: cx, y1: cy,
+        x2: (cx + R * Math.cos(ang)).toFixed(1),
+        y2: (cy + R * Math.sin(ang)).toFixed(1),
+        "class": "vb-radar-spoke"
+      }));
+    });
+
+    var tickRings = ringCount === 5 ? [2, 4, 5] : [2, 4];
+    tickRings.forEach(function (trIdx) {
+      var frac = trIdx / ringCount;
+      var tickVal = Math.round(maxVal * frac * 100) / 100;
+      var ty = cy - R * frac + 4;
+      var tn = svgEl("text", { x: cx + 5, y: ty.toFixed(1), "text-anchor": "start", "font-size": 10, "class": "vb-radar-tick" });
+      tn.textContent = formatPlain({ value: tickVal });
+      svg.appendChild(tn);
+    });
+
+    var ordered = seriesData.filter(function (sd) { return sd.s.highlight !== true; })
+      .concat(seriesData.filter(function (sd) { return sd.s.highlight === true; }));
+    var singleSeries = seriesData.length === 1;
+
+    ordered.forEach(function (sd) {
+      var hl = sd.s.highlight === true;
+      var clsS = "is-s" + (sd.si % 3) + (hl ? " is-hl" : "");
+      var coords = sd.pts.map(function (pt, ai) {
+        var norm = maxVal > 0 ? clamp(pt.v / maxVal, 0, 1) : 0;
+        var rad = norm * R;
+        var ang = angles[ai];
+        return {
+          x: cx + rad * Math.cos(ang),
+          y: cy + rad * Math.sin(ang),
+          rad: rad,
+          ang: ang,
+          pt: pt,
+          ax: axes[ai]
+        };
+      });
+
+      var polyPts = coords.map(function (c) { return c.x.toFixed(1) + "," + c.y.toFixed(1); }).join(" ");
+      svg.appendChild(svgEl("polygon", { points: polyPts, "class": "vb-radar-poly " + clsS }));
+
+      coords.forEach(function (c) {
+        var g = svgEl("g", { "class": "vb-radar-pt-group" });
+        var titleNode = svgEl("title", {});
+        titleNode.textContent = str(sd.s.label) + " · " + str(c.ax.label) + ": " + (c.pt.f ? formatValue(c.pt.f) : "?");
+        g.appendChild(titleNode);
+        g.appendChild(svgEl("circle", {
+          cx: c.x.toFixed(1), cy: c.y.toFixed(1), r: hl ? 4.5 : 3.5,
+          "class": "vb-radar-dot " + clsS
+        }));
+        if (singleSeries && c.pt.f) {
+          var vRad = c.rad > R * 0.72 ? c.rad - 15 : c.rad + 14;
+          var vx = cx + vRad * Math.cos(c.ang);
+          var vy = cy + vRad * Math.sin(c.ang) + 4;
+          var vt = svgEl("text", {
+            x: vx.toFixed(1), y: vy.toFixed(1),
+            "text-anchor": "middle", "font-size": 11,
+            "class": "vb-radar-val " + clsS
+          });
+          vt.textContent = figText(c.pt.f, true);
+          g.appendChild(vt);
+        }
+        svg.appendChild(g);
+      });
+    });
+
+    axes.forEach(function (ax, ai) {
+      var ang = angles[ai];
+      var cos = Math.cos(ang);
+      var sin = Math.sin(ang);
+      var labelR = R + 18;
+      var lx = cx + labelR * cos;
+      var ly = cy + labelR * sin;
+      var anchor = Math.abs(cos) < 0.22 ? "middle" : (cos > 0 ? "start" : "end");
+      if (sin < -0.55) ly -= 6;
+      else if (sin > 0.55) ly += 10;
+      else ly += 3;
+      svgWrapText(svg, str(ax.label), lx.toFixed(1), ly.toFixed(1), 16, 13, {
+        "text-anchor": anchor, "font-size": 12, "class": "vb-radar-axis-label"
+      });
+    });
+
+    fig.appendChild(svg);
+    if (parsed.figs.some(isEstimate)) {
+      var est = el("p", "chart-est");
+      est.appendChild(estimateBadge());
+      fig.appendChild(est);
+    }
+    parsed.missing.forEach(function (id) {
+      fig.appendChild(el("p", "missing", t("missingFigure", { id: id })));
+    });
+    addNote(fig, w2ChartNote(b, parsed.figs, ctx));
+    return fig;
+  }
+
+  BLOCKS.radar = function (b, ctx) {
+    if (!isObj(b)) return fallbackBlock(b, ctx);
+    var parsed = radarParse(b, ctx);
+    if (!parsed) return fallbackBlock(b, ctx);
+    return ctx.role === "doc" ? radarDoc(b, ctx, parsed) : radarBoard(b, ctx, parsed);
+  };
+
+  // ---- 2. Pillars block ----
+
+  function pillarsDoc(b, ctx, items) {
+    var box = el("div", "vb-pillars-doc");
+    addNote(box, blockTitle(b, "block-title"));
+    var figs = [];
+    var hasRef = items.some(function (it) { return !!it.ref; });
+
+    var tblWrap = el("div", "table-wrap");
+    var tbl = el("table");
+    var thead = el("thead");
+    var hr = el("tr");
+    hr.appendChild(el("th", null, w2t("Trụ cột", "Pillar")));
+    if (hasRef) hr.appendChild(el("th", null, w2t("Chỉ số", "Metric")));
+    hr.appendChild(el("th", null, w2t("Tóm tắt", "Summary")));
+    hr.appendChild(el("th", null, w2t("Điểm chính", "Key points")));
+    thead.appendChild(hr);
+    tbl.appendChild(thead);
+
+    var tbody = el("tbody");
+    items.forEach(function (it) {
+      var tr = el("tr");
+      if (it.highlight === true) tr.className = "is-hl";
+      var tdLab = el("td");
+      var strongLab = el("strong");
+      strongLab.appendChild(richText(it.label, ctx));
+      tdLab.appendChild(strongLab);
+      if (it.gap) {
+        tdLab.appendChild(document.createTextNode(" "));
+        tdLab.appendChild(w2GapMark(it.gap, ctx));
+      }
+      tr.appendChild(tdLab);
+
+      if (hasRef) {
+        var tdRef = el("td", "num-cell");
+        if (it.ref) {
+          var res = w2ValSpan(ctx, str(it.ref), false);
+          figs.push(res.f);
+          tdRef.appendChild(res.node);
+        } else {
+          tdRef.textContent = "—";
+        }
+        tr.appendChild(tdRef);
+      }
+
+      var tdSum = el("td");
+      if (it.summary) tdSum.appendChild(richText(it.summary, ctx));
+      else tdSum.textContent = "—";
+      tr.appendChild(tdSum);
+
+      var tdPts = el("td");
+      var pts = arr(it.points);
+      if (pts.length) {
+        var ul = el("ul", "list");
+        pts.forEach(function (pt) {
+          var o = isObj(pt) ? pt : { text: pt };
+          var li = el("li");
+          if (o.ref) {
+            var pRes = w2ValSpan(ctx, str(o.ref), false);
+            figs.push(pRes.f);
+            li.appendChild(pRes.node);
+            if (o.text) li.appendChild(document.createTextNode(" · "));
+          }
+          if (o.text) li.appendChild(richText(o.text, ctx));
+          if (o.gap) {
+            li.appendChild(document.createTextNode(" "));
+            li.appendChild(w2GapMark(o.gap, ctx));
+          }
+          ul.appendChild(li);
+        });
+        tdPts.appendChild(ul);
+      } else {
+        tdPts.textContent = it.gap ? "" : "—";
+        if (it.gap && !pts.length) tdPts.appendChild(gapBadge());
+      }
+      tr.appendChild(tdPts);
+      tbody.appendChild(tr);
+    });
+
+    tbl.appendChild(tbody);
+    tblWrap.appendChild(tbl);
+    box.appendChild(tblWrap);
+    if (b.source || figs.length) addNote(box, sourceNote(b.source, figs, ctx));
+    return box;
+  }
+
+  function pillarsBoard(b, ctx, items) {
+    var fig = el("figure", "vb-pillars-wrap");
+    addNote(fig, blockTitle(b));
+    var figs = [];
+    var grid = el("div", "vb-pillars");
+    grid.style.setProperty("--pillar-cols", String(Math.min(6, Math.max(1, items.length))));
+
+    items.forEach(function (it) {
+      var card = el("div", "vb-pillar" + (it.highlight === true ? " is-hl" : "") + (it.gap ? " is-gap" : ""));
+      var head = el("div", "vb-pillar-head");
+      if (it.icon) head.appendChild(icon(str(it.icon), "vb-pillar-ico"));
+      var lab = el("div", "vb-pillar-label");
+      lab.appendChild(richText(it.label, ctx));
+      head.appendChild(lab);
+      card.appendChild(head);
+
+      if (it.ref) {
+        var metric = el("div", "vb-pillar-metric");
+        var res = w2ValSpan(ctx, str(it.ref), true);
+        figs.push(res.f);
+        metric.appendChild(res.node);
+        card.appendChild(metric);
+      }
+      if (it.summary) {
+        var sum = el("div", "vb-pillar-summary");
+        sum.appendChild(richText(it.summary, ctx));
+        card.appendChild(sum);
+      }
+      var pts = arr(it.points);
+      if (pts.length) {
+        var ul = el("ul", "vb-pillar-points");
+        pts.forEach(function (pt) {
+          var o = isObj(pt) ? pt : { text: pt };
+          var li = el("li", o.highlight === true ? "is-hl" : null);
+          if (o.ref) {
+            var pRes = w2ValSpan(ctx, str(o.ref), true);
+            figs.push(pRes.f);
+            li.appendChild(pRes.node);
+            if (o.text) li.appendChild(document.createTextNode(" · "));
+          }
+          if (o.text) li.appendChild(richText(o.text, ctx));
+          if (o.gap) {
+            li.appendChild(document.createTextNode(" "));
+            li.appendChild(w2GapMark(o.gap, ctx));
+          }
+          ul.appendChild(li);
+        });
+        card.appendChild(ul);
+      }
+      if (it.gap) {
+        var gw = el("div", "vb-pillar-gap");
+        gw.appendChild(w2GapMark(it.gap, ctx));
+        card.appendChild(gw);
+      }
+      grid.appendChild(card);
+    });
+
+    fig.appendChild(grid);
+    if (b.source || figs.length) addNote(fig, sourceNote(b.source, figs, ctx));
+    return fig;
+  }
+
+  BLOCKS.pillars = function (b, ctx) {
+    if (!isObj(b)) return fallbackBlock(b, ctx);
+    var items = arr(b.items).filter(isObj);
+    if (!items.length) return fallbackBlock(b, ctx);
+    return ctx.role === "doc" ? pillarsDoc(b, ctx, items) : pillarsBoard(b, ctx, items);
+  };
+
+  // ---- 3. Hub block ----
+
+  function hubGroupKind(group) {
+    var g = str(group).toLowerCase();
+    if (g === "hard" || g === "primary") return "primary";
+    if (g === "soft" || g === "secondary") return "secondary";
+    return "neutral";
+  }
+
+  function hubGroupLabel(nodes, kind) {
+    if (kind === "primary") {
+      var hasHard = nodes.some(function (n) { return str(n.group).toLowerCase() === "hard"; });
+      var hasPri = nodes.some(function (n) { return str(n.group).toLowerCase() === "primary"; });
+      if (hasHard && !hasPri) return w2t("Yếu tố cứng (Hard)", "Hard");
+      if (hasPri && !hasHard) return w2t("Nhóm chính (Primary)", "Primary");
+      return w2t("Cứng / Chính", "Hard / Primary");
+    }
+    if (kind === "secondary") {
+      var hasSoft = nodes.some(function (n) { return str(n.group).toLowerCase() === "soft"; });
+      var hasSec = nodes.some(function (n) { return str(n.group).toLowerCase() === "secondary"; });
+      if (hasSoft && !hasSec) return w2t("Yếu tố mềm (Soft)", "Soft");
+      if (hasSec && !hasSoft) return w2t("Nhóm phụ (Secondary)", "Secondary");
+      return w2t("Mềm / Phụ", "Soft / Secondary");
+    }
+    return w2t("Thành phần liên kết", "Connected nodes");
+  }
+
+  function hubDoc(b, ctx, core, nodes) {
+    var box = el("div", "vb-hub-doc");
+    addNote(box, blockTitle(b, "block-title"));
+    var figs = [];
+
+    var coreCard = el("div", "vb-hub-doc-core");
+    coreCard.appendChild(el("span", "vb-pill vb-pill-strong", w2t("Trung tâm", "Core")));
+    var coreLab = el("strong", "vb-hub-doc-core-label");
+    coreLab.appendChild(richText(core.label, ctx));
+    coreCard.appendChild(coreLab);
+    if (core.ref) {
+      var cRes = w2ValSpan(ctx, str(core.ref), false);
+      figs.push(cRes.f);
+      coreCard.appendChild(cRes.node);
+    }
+    if (core.summary) {
+      var cSum = el("div", "muted");
+      cSum.appendChild(richText(core.summary, ctx));
+      coreCard.appendChild(cSum);
+    }
+    box.appendChild(coreCard);
+
+    var buckets = [
+      { kind: "primary", list: nodes.filter(function (n) { return hubGroupKind(n.group) === "primary"; }) },
+      { kind: "secondary", list: nodes.filter(function (n) { return hubGroupKind(n.group) === "secondary"; }) },
+      { kind: "neutral", list: nodes.filter(function (n) { return hubGroupKind(n.group) === "neutral"; }) }
+    ];
+
+    buckets.forEach(function (bk) {
+      if (!bk.list.length) return;
+      box.appendChild(el("h4", "vb-hub-doc-group is-" + bk.kind, hubGroupLabel(bk.list, bk.kind)));
+      var ul = el("ul", "list vb-hub-doc-list");
+      bk.list.forEach(function (nd) {
+        var li = el("li", nd.highlight === true ? "is-hl" : null);
+        var lab = el("strong");
+        lab.appendChild(richText(nd.label, ctx));
+        li.appendChild(lab);
+        if (nd.ref) {
+          li.appendChild(document.createTextNode(": "));
+          var nRes = w2ValSpan(ctx, str(nd.ref), false);
+          figs.push(nRes.f);
+          li.appendChild(nRes.node);
+        }
+        if (nd.summary) {
+          li.appendChild(document.createTextNode(" — "));
+          li.appendChild(richText(nd.summary, ctx));
+        }
+        if (nd.gap) {
+          li.appendChild(document.createTextNode(" "));
+          li.appendChild(w2GapMark(nd.gap, ctx));
+        }
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+    });
+
+    if (b.source || figs.length) addNote(box, sourceNote(b.source, figs, ctx));
+    return box;
+  }
+
+  function hubBoard(b, ctx, core, nodes) {
+    var fig = el("figure", "vb-hub-wrap");
+    addNote(fig, blockTitle(b));
+    var figs = [];
+    var missing = [];
+
+    var coreF = core.ref ? useFig(ctx, str(core.ref)) : null;
+    if (core.ref) {
+      figs.push(coreF);
+      if (!coreF) missing.push(str(core.ref));
+    }
+
+    var primaryNodes = nodes.filter(function (n) { return hubGroupKind(n.group) === "primary"; });
+    var secondaryNodes = nodes.filter(function (n) { return hubGroupKind(n.group) === "secondary"; });
+    if (primaryNodes.length || secondaryNodes.length) {
+      var legend = el("div", "vb-chart-legend vb-hub-legend");
+      if (primaryNodes.length) {
+        var pItem = el("span", "vb-legend-item");
+        pItem.appendChild(el("span", "vb-legend-swatch vb-hub-swatch is-primary"));
+        pItem.appendChild(document.createTextNode(hubGroupLabel(primaryNodes, "primary")));
+        legend.appendChild(pItem);
+      }
+      if (secondaryNodes.length) {
+        var sItem = el("span", "vb-legend-item");
+        sItem.appendChild(el("span", "vb-legend-swatch vb-hub-swatch is-secondary"));
+        sItem.appendChild(document.createTextNode(hubGroupLabel(secondaryNodes, "secondary")));
+        legend.appendChild(sItem);
+      }
+      fig.appendChild(legend);
+    }
+
+    var W = 640, H = 380, cx = 320, cy = 190, rx = 216, ry = 132;
+    var nw = 138, nh = 64;
+    var coreW = 148, coreH = (core.summary || core.ref) ? 84 : 62;
+
+    var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vb-hub-svg", role: "img" });
+    svg.setAttribute("aria-label", (b.title ? str(b.title) + ": " : "") + str(core.label) + " — " + nodes.map(function (n) { return str(n.label); }).join(", "));
+
+    var linesLayer = svgEl("g", { "class": "vb-hub-lines" });
+    var nodesLayer = svgEl("g", { "class": "vb-hub-nodes" });
+
+    var count = nodes.length;
+    nodes.forEach(function (nd, i) {
+      var ang = -Math.PI / 2 + (2 * Math.PI * i) / count;
+      var nx = cx + rx * Math.cos(ang);
+      var ny = cy + ry * Math.sin(ang);
+      var kind = hubGroupKind(nd.group);
+      var hl = nd.highlight === true;
+      var isGap = !!nd.gap;
+      var nf = nd.ref ? useFig(ctx, str(nd.ref)) : null;
+      if (nd.ref) {
+        figs.push(nf);
+        if (!nf) missing.push(str(nd.ref));
+      }
+      if (typeof nd.gap === "string" && ctx.shownGaps && ctx.shownGaps.indexOf(nd.gap) < 0) {
+        ctx.shownGaps.push(nd.gap);
+      }
+
+      var stateCls = " is-" + kind + (hl ? " is-hl" : "") + (isGap ? " is-gap" : "");
+      linesLayer.appendChild(svgEl("line", {
+        x1: cx, y1: cy, x2: nx.toFixed(1), y2: ny.toFixed(1),
+        "class": "vb-hub-line" + stateCls
+      }));
+
+      var g = svgEl("g", { "class": "vb-hub-node" + stateCls });
+      var titleNode = svgEl("title", {});
+      titleNode.textContent = str(nd.label) +
+        (nd.group ? " [" + str(nd.group) + "]" : "") +
+        (nf ? ": " + formatValue(nf) : "") +
+        (nd.summary ? " — " + str(nd.summary) : "") +
+        (isGap ? " (" + w2t("chưa làm rõ", "not yet clarified") + ")" : "");
+      g.appendChild(titleNode);
+
+      g.appendChild(svgEl("rect", {
+        x: (nx - nw / 2).toFixed(1), y: (ny - nh / 2).toFixed(1),
+        width: nw, height: nh, rx: 8,
+        "class": "vb-hub-node-box" + stateCls
+      }));
+
+      var hasSub = !!(nd.ref || nd.summary || isGap);
+      var labY = hasSub ? (ny - 10) : (ny + 3);
+      svgWrapText(g, str(nd.label), nx.toFixed(1), labY.toFixed(1), 18, 13, {
+        "text-anchor": "middle", "font-size": 11.5, "class": "vb-hub-node-label" + stateCls
+      });
+
+      if (nd.ref) {
+        var valTxt = svgEl("text", {
+          x: nx.toFixed(1), y: (ny + (isGap ? 11 : 18)).toFixed(1),
+          "text-anchor": "middle", "font-size": 11.5,
+          "class": "vb-hub-node-val" + (!nf ? " is-missing" : "")
+        });
+        valTxt.textContent = nf ? figText(nf, true) : "?";
+        g.appendChild(valTxt);
+      } else if (nd.summary && !isGap) {
+        svgWrapText(g, str(nd.summary), nx.toFixed(1), (ny + 15).toFixed(1), 20, 11, {
+          "text-anchor": "middle", "font-size": 10, "class": "vb-hub-node-sub"
+        });
+      }
+
+      if (isGap) {
+        var gapLabel = w2t("chưa làm rõ", "not clarified");
+        g.appendChild(svgEl("rect", {
+          x: (nx - 42).toFixed(1), y: (ny + 13).toFixed(1),
+          width: 84, height: 15, rx: 7.5,
+          "class": "vb-hub-gap-pill"
+        }));
+        var gapTxt = svgEl("text", {
+          x: nx.toFixed(1), y: (ny + 23.5).toFixed(1),
+          "text-anchor": "middle", "font-size": 9.5,
+          "class": "vb-hub-gap-text"
+        });
+        gapTxt.textContent = gapLabel;
+        g.appendChild(gapTxt);
+      }
+
+      nodesLayer.appendChild(g);
+    });
+
+    svg.appendChild(linesLayer);
+    svg.appendChild(nodesLayer);
+
+    var coreG = svgEl("g", { "class": "vb-hub-core" });
+    var coreTitle = svgEl("title", {});
+    coreTitle.textContent = str(core.label) + (coreF ? ": " + formatValue(coreF) : "") + (core.summary ? " — " + str(core.summary) : "");
+    coreG.appendChild(coreTitle);
+    coreG.appendChild(svgEl("rect", {
+      x: (cx - coreW / 2).toFixed(1), y: (cy - coreH / 2).toFixed(1),
+      width: coreW, height: coreH, rx: 14,
+      "class": "vb-hub-core-box"
+    }));
+    var coreLabY = (core.ref || core.summary) ? cy - 14 : cy + 3;
+    svgWrapText(coreG, str(core.label), cx, coreLabY, 16, 15, {
+      "text-anchor": "middle", "font-size": 13.5, "class": "vb-hub-core-label"
+    });
+    if (core.ref) {
+      var cVal = svgEl("text", {
+        x: cx, y: cy + (core.summary ? 10 : 18),
+        "text-anchor": "middle", "font-size": 12.5,
+        "class": "vb-hub-core-val"
+      });
+      cVal.textContent = coreF ? figText(coreF, true) : "?";
+      coreG.appendChild(cVal);
+    }
+    if (core.summary) {
+      svgWrapText(coreG, str(core.summary), cx, cy + (core.ref ? 26 : 16), 20, 12, {
+        "text-anchor": "middle", "font-size": 10.5, "class": "vb-hub-core-sub"
+      });
+    }
+    svg.appendChild(coreG);
+
+    fig.appendChild(svg);
+    if (figs.some(isEstimate)) {
+      var est = el("p", "chart-est");
+      est.appendChild(estimateBadge());
+      fig.appendChild(est);
+    }
+    missing.forEach(function (id) { fig.appendChild(el("p", "missing", t("missingFigure", { id: id }))); });
+    if (b.source || figs.length) addNote(fig, sourceNote(b.source, figs, ctx));
+    return fig;
+  }
+
+  BLOCKS.hub = function (b, ctx) {
+    if (!isObj(b)) return fallbackBlock(b, ctx);
+    var core = isObj(b.core) ? b.core : null;
+    var nodes = arr(b.nodes).filter(isObj);
+    if (!core || !str(core.label) || !nodes.length) return fallbackBlock(b, ctx);
+    return ctx.role === "doc" ? hubDoc(b, ctx, core, nodes) : hubBoard(b, ctx, core, nodes);
+  };
+
+  // ---- 4. Cause block (whys, fishbone, forces) ----
+
+  function causeWhysDoc(b, ctx) {
+    var steps = arr(b.steps).filter(function (s) { return isObj(s) || typeof s === "string"; });
+    if (!steps.length) return fallbackBlock(b, ctx);
+    var box = el("div", "vb-cause-doc");
+    addNote(box, blockTitle(b, "block-title"));
+    var figs = [];
+
+    var sym = el("p", "vb-cause-symptom");
+    sym.appendChild(el("strong", null, w2t("Triệu chứng: ", "Symptom: ")));
+    if (str(b.symptom)) sym.appendChild(richText(b.symptom, ctx));
+    else sym.appendChild(gapBadge());
+    box.appendChild(sym);
+
+    var ol = el("ol", "list vb-whys-doc-list");
+    steps.forEach(function (st, idx) {
+      var o = isObj(st) ? st : { text: st };
+      var lvl = typeof o.level === "number" ? o.level : (idx + 1);
+      var li = el("li", o.root === true ? "is-root" : null);
+      li.appendChild(el("span", "item-id", w2t("Tại sao ", "Why ") + lvl + ":"));
+      li.appendChild(richText(o.text, ctx));
+      if (o.ref) {
+        li.appendChild(document.createTextNode(" ("));
+        var res = w2ValSpan(ctx, str(o.ref), false);
+        figs.push(res.f);
+        li.appendChild(res.node);
+        li.appendChild(document.createTextNode(")"));
+      }
+      if (o.root === true) {
+        li.appendChild(document.createTextNode(" "));
+        li.appendChild(el("span", "vb-pill vb-pill-strong", w2t("Nguyên nhân gốc", "Root cause")));
+      }
+      ol.appendChild(li);
+    });
+    box.appendChild(ol);
+    if (b.source || figs.length) addNote(box, sourceNote(b.source, figs, ctx));
+    return box;
+  }
+
+  function causeWhysBoard(b, ctx) {
+    var steps = arr(b.steps).filter(function (s) { return isObj(s) || typeof s === "string"; });
+    if (!steps.length) return fallbackBlock(b, ctx);
+    var fig = el("figure", "vb-cause-wrap");
+    addNote(fig, blockTitle(b));
+    var figs = [];
+
+    var wrap = el("div", "vb-cause-whys");
+    var symCard = el("div", "vb-whys-symptom");
+    symCard.appendChild(el("span", "vb-whys-sym-tag", w2t("Triệu chứng", "Symptom")));
+    var symTxt = el("div", "vb-whys-sym-text");
+    if (str(b.symptom)) symTxt.appendChild(richText(b.symptom, ctx));
+    else symTxt.appendChild(gapBadge());
+    symCard.appendChild(symTxt);
+    wrap.appendChild(symCard);
+
+    var chain = el("ol", "vb-whys-chain");
+    steps.forEach(function (st, idx) {
+      var o = isObj(st) ? st : { text: st };
+      var lvl = typeof o.level === "number" ? o.level : (idx + 1);
+      var isRoot = o.root === true;
+      var li = el("li", "vb-why-step" + (isRoot ? " is-root" : ""));
+      li.style.setProperty("--why-step", String(idx));
+
+      var badgeWrap = el("div", "vb-why-meta");
+      badgeWrap.appendChild(el("span", "vb-why-lvl", (isVi ? "Tại sao " : "Why ") + lvl));
+      if (isRoot) badgeWrap.appendChild(el("span", "vb-why-root-tag", w2t("Gốc rễ", "Root cause")));
+      li.appendChild(badgeWrap);
+
+      var body = el("div", "vb-why-body");
+      var txt = el("span", "vb-why-text");
+      txt.appendChild(richText(o.text, ctx));
+      body.appendChild(txt);
+      if (o.ref) {
+        var valWrap = el("span", "vb-why-val");
+        var res = w2ValSpan(ctx, str(o.ref), true);
+        figs.push(res.f);
+        valWrap.appendChild(res.node);
+        body.appendChild(valWrap);
+      }
+      li.appendChild(body);
+      chain.appendChild(li);
+    });
+    wrap.appendChild(chain);
+    fig.appendChild(wrap);
+    if (b.source || figs.length) addNote(fig, sourceNote(b.source, figs, ctx));
+    return fig;
+  }
+
+  function causeFishboneDoc(b, ctx) {
+    var branches = arr(b.branches).filter(isObj);
+    if (!branches.length) return fallbackBlock(b, ctx);
+    var box = el("div", "vb-cause-doc");
+    addNote(box, blockTitle(b, "block-title"));
+    var figs = [];
+
+    var prob = el("p", "vb-cause-problem");
+    prob.appendChild(el("strong", null, w2t("Vấn đề: ", "Problem: ")));
+    if (str(b.problem)) prob.appendChild(richText(b.problem, ctx));
+    else prob.appendChild(gapBadge());
+    box.appendChild(prob);
+
+    var tblWrap = el("div", "table-wrap");
+    var tbl = el("table");
+    var thead = el("thead");
+    var hr = el("tr");
+    hr.appendChild(el("th", null, w2t("Nhóm nguyên nhân", "Category")));
+    hr.appendChild(el("th", null, w2t("Nguyên nhân chi tiết", "Causes")));
+    thead.appendChild(hr);
+    tbl.appendChild(thead);
+
+    var tbody = el("tbody");
+    branches.forEach(function (br) {
+      var tr = el("tr");
+      if (br.highlight === true) tr.className = "is-hl";
+      var tdCat = el("td");
+      tdCat.appendChild(el("strong", null, str(br.category)));
+      tr.appendChild(tdCat);
+
+      var tdCauses = el("td");
+      var causes = arr(br.causes);
+      if (causes.length) {
+        var ul = el("ul", "list");
+        causes.forEach(function (c) {
+          var o = isObj(c) ? c : { text: c };
+          var li = el("li", o.highlight === true ? "is-hl" : null);
+          li.appendChild(richText(o.text, ctx));
+          if (o.ref) {
+            li.appendChild(document.createTextNode(" ("));
+            var res = w2ValSpan(ctx, str(o.ref), false);
+            figs.push(res.f);
+            li.appendChild(res.node);
+            li.appendChild(document.createTextNode(")"));
+          }
+          ul.appendChild(li);
+        });
+        tdCauses.appendChild(ul);
+      } else {
+        tdCauses.textContent = "—";
+      }
+      tr.appendChild(tdCauses);
+      tbody.appendChild(tr);
+    });
+    tbl.appendChild(tbody);
+    tblWrap.appendChild(tbl);
+    box.appendChild(tblWrap);
+    if (b.source || figs.length) addNote(box, sourceNote(b.source, figs, ctx));
+    return box;
+  }
+
+  function causeFishboneBoard(b, ctx) {
+    var branches = arr(b.branches).filter(isObj);
+    if (!branches.length) return fallbackBlock(b, ctx);
+    var fig = el("figure", "vb-fishbone-wrap");
+    addNote(fig, blockTitle(b));
+    var figs = [];
+    var missing = [];
+
+    var topBranches = [];
+    var botBranches = [];
+    branches.forEach(function (br, idx) {
+      if (idx % 2 === 0) topBranches.push(br);
+      else botBranches.push(br);
+    });
+
+    var cols = Math.max(1, topBranches.length, botBranches.length);
+    var maxTop = topBranches.reduce(function (m, br) { return Math.max(m, arr(br.causes).length); }, 1);
+    var maxBot = botBranches.reduce(function (m, br) { return Math.max(m, arr(br.causes).length); }, 1);
+    var topH = Math.max(106, 26 + maxTop * 32);
+    var botH = Math.max(106, 26 + maxBot * 32);
+    var topPad = 42, botPad = 42;
+    var spineY = topPad + topH;
+    var W = 680, H = spineY + botH + botPad;
+    var spineX1 = 36, spineX2 = 516;
+    var lean = cols >= 3 ? 28 : 34;
+
+    var attachX = function (ci) {
+      if (cols === 1) return 380;
+      if (cols === 2) return ci === 0 ? 268 : 468;
+      return 208 + ci * 148;
+    };
+
+    var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vb-fishbone-svg", role: "img" });
+    svg.setAttribute("aria-label", (b.title ? str(b.title) + ": " : "") + str(b.problem) + " — " + branches.map(function (br) { return str(br.category); }).join(", "));
+
+    svg.appendChild(svgEl("line", {
+      x1: spineX1, y1: spineY, x2: spineX2 - 8, y2: spineY,
+      "class": "vb-fishbone-spine"
+    }));
+    svg.appendChild(svgEl("polygon", {
+      points: spineX2 + "," + spineY + " " + (spineX2 - 12) + "," + (spineY - 6) + " " + (spineX2 - 12) + "," + (spineY + 6),
+      "class": "vb-fishbone-arrow"
+    }));
+
+    var headW = 148, headH = 74;
+    var headX = spineX2 + 6, headY = spineY - headH / 2;
+    svg.appendChild(svgEl("rect", {
+      x: headX, y: headY, width: headW, height: headH, rx: 10,
+      "class": "vb-fishbone-head"
+    }));
+    svgWrapText(svg, str(b.problem), headX + headW / 2, spineY - 6, 17, 15, {
+      "text-anchor": "middle", "font-size": 12.5, "class": "vb-fishbone-head-label"
+    });
+
+    function drawBranch(br, ci, isTop) {
+      var hl = br.highlight === true;
+      var ax = attachX(ci);
+      var bx = ax - lean;
+      var by = isTop ? (spineY - topH) : (spineY + botH);
+      var ribY1 = isTop ? by + 8 : by - 8;
+
+      var g = svgEl("g", { "class": "vb-fishbone-branch" + (hl ? " is-hl" : "") });
+      g.appendChild(svgEl("line", {
+        x1: bx.toFixed(1), y1: ribY1.toFixed(1),
+        x2: ax.toFixed(1), y2: spineY,
+        "class": "vb-fishbone-rib" + (hl ? " is-hl" : "")
+      }));
+
+      var catW = 122, catH = 28;
+      var catY = isTop ? (by - catH + 6) : (by - 6);
+      g.appendChild(svgEl("rect", {
+        x: (bx - catW / 2).toFixed(1), y: catY.toFixed(1),
+        width: catW, height: catH, rx: 6,
+        "class": "vb-fishbone-cat" + (hl ? " is-hl" : "")
+      }));
+      svgWrapText(g, str(br.category), bx.toFixed(1), (catY + 18).toFixed(1), 16, 12, {
+        "text-anchor": "middle", "font-size": 11.5, "class": "vb-fishbone-cat-label" + (hl ? " is-hl" : "")
+      });
+
+      var causes = arr(br.causes);
+      causes.forEach(function (c, k) {
+        var o = isObj(c) ? c : { text: c };
+        var cHl = hl || o.highlight === true;
+        var cf = o.ref ? useFig(ctx, str(o.ref)) : null;
+        if (o.ref) {
+          figs.push(cf);
+          if (!cf) missing.push(str(o.ref));
+        }
+        var frac = (k + 0.75) / (causes.length + 0.55);
+        var rx = bx + (ax - bx) * frac;
+        var ry = ribY1 + (spineY - ribY1) * frac;
+
+        g.appendChild(svgEl("line", {
+          x1: (rx - 14).toFixed(1), y1: ry.toFixed(1),
+          x2: rx.toFixed(1), y2: ry.toFixed(1),
+          "class": "vb-fishbone-twig" + (cHl ? " is-hl" : "")
+        }));
+
+        var cText = str(o.text);
+        if (cf) cText += " (" + figText(cf, true) + ")";
+        else if (o.ref) cText += " (?)";
+
+        var cg = svgEl("g", { "class": "vb-fishbone-cause" + (cHl ? " is-hl" : "") });
+        var cTitle = svgEl("title", {});
+        cTitle.textContent = str(br.category) + ": " + str(o.text) + (cf ? " (" + formatValue(cf) + ")" : "");
+        cg.appendChild(cTitle);
+        svgWrapText(cg, cText, (rx - 17).toFixed(1), (ry + 3).toFixed(1), cols >= 3 ? 19 : 24, 12, {
+          "text-anchor": "end", "font-size": 11,
+          "class": "vb-fishbone-cause-label" + (cHl ? " is-hl" : "")
+        });
+        g.appendChild(cg);
+      });
+
+      svg.appendChild(g);
+    }
+
+    topBranches.forEach(function (br, ci) { drawBranch(br, ci, true); });
+    botBranches.forEach(function (br, ci) { drawBranch(br, ci, false); });
+
+    fig.appendChild(svg);
+    if (figs.some(isEstimate)) {
+      var est = el("p", "chart-est");
+      est.appendChild(estimateBadge());
+      fig.appendChild(est);
+    }
+    missing.forEach(function (id) { fig.appendChild(el("p", "missing", t("missingFigure", { id: id }))); });
+    if (b.source || figs.length) addNote(fig, sourceNote(b.source, figs, ctx));
+    return fig;
+  }
+
+  function forcesItemNode(it, ctx, figs, iconName) {
+    var o = isObj(it) ? it : { text: it };
+    var li = el("li", "vb-force-item" + (o.highlight === true ? " is-hl" : ""));
+    if (iconName) li.appendChild(icon(iconName, "vb-force-ico"));
+    var span = el("span", "vb-force-text");
+    if (o.ref) {
+      var res = w2ValSpan(ctx, str(o.ref), ctx.role !== "doc");
+      figs.push(res.f);
+      span.appendChild(res.node);
+      if (o.text || o.label) span.appendChild(document.createTextNode(" · "));
+    }
+    if (o.text || o.label) span.appendChild(richText(o.text || o.label, ctx));
+    if (o.gap) {
+      span.appendChild(document.createTextNode(" "));
+      span.appendChild(w2GapMark(o.gap, ctx));
+    }
+    if (!o.ref && !o.text && !o.label && !o.gap) span.appendChild(gapBadge());
+    li.appendChild(span);
+    return li;
+  }
+
+  function causeForcesDoc(b, ctx) {
+    var push = arr(b.push), pull = arr(b.pull), anxiety = arr(b.anxiety), habit = arr(b.habit);
+    var box = el("div", "vb-forces-doc");
+    addNote(box, blockTitle(b, "block-title"));
+    var figs = [];
+
+    var ch = el("p", "vb-forces-change-doc");
+    ch.appendChild(el("strong", null, w2t("Thay đổi mục tiêu: ", "Target change: ")));
+    if (str(b.change)) ch.appendChild(richText(b.change, ctx));
+    else ch.appendChild(gapBadge());
+    if (b.gap) {
+      ch.appendChild(document.createTextNode(" "));
+      ch.appendChild(w2GapMark(b.gap, ctx));
+    }
+    box.appendChild(ch);
+
+    function listCell(label, list) {
+      var td = el("td");
+      td.appendChild(el("div", "vb-forces-doc-sub", label));
+      if (list.length) {
+        var ul = el("ul", "list");
+        list.forEach(function (it) { ul.appendChild(forcesItemNode(it, ctx, figs, null)); });
+        td.appendChild(ul);
+      } else {
+        td.appendChild(b.gap ? gapBadge() : el("span", "muted", "—"));
+      }
+      return td;
+    }
+
+    var tblWrap = el("div", "table-wrap");
+    var tbl = el("table");
+    var thead = el("thead");
+    var hr = el("tr");
+    hr.appendChild(el("th", null, w2t("Lực đẩy (Thúc đẩy thay đổi)", "Driving forces (For change)")));
+    hr.appendChild(el("th", null, w2t("Lực cản (Giữ nguyên hiện trạng)", "Restraining forces (Status quo)")));
+    thead.appendChild(hr);
+    tbl.appendChild(thead);
+
+    var tbody = el("tbody");
+    var r1 = el("tr");
+    r1.appendChild(listCell(w2t("Bất cập hiện tại (Push)", "Push of situation"), push));
+    r1.appendChild(listCell(w2t("Lo ngại chuyển đổi (Anxiety)", "Anxiety of switching"), anxiety));
+    tbody.appendChild(r1);
+
+    var r2 = el("tr");
+    r2.appendChild(listCell(w2t("Sức hút giải pháp mới (Pull)", "Pull of new solution"), pull));
+    r2.appendChild(listCell(w2t("Thói quen hiện tại (Habit)", "Habit of present"), habit));
+    tbody.appendChild(r2);
+
+    tbl.appendChild(tbody);
+    tblWrap.appendChild(tbl);
+    box.appendChild(tblWrap);
+    if (b.source || figs.length) addNote(box, sourceNote(b.source, figs, ctx));
+    return box;
+  }
+
+  function causeForcesBoard(b, ctx) {
+    var push = arr(b.push), pull = arr(b.pull), anxiety = arr(b.anxiety), habit = arr(b.habit);
+    if (!push.length && !pull.length && !anxiety.length && !habit.length && !b.gap) {
+      return fallbackBlock(b, ctx);
+    }
+    var fig = el("figure", "vb-forces-wrap");
+    addNote(fig, blockTitle(b));
+    var figs = [];
+
+    var changeBar = el("div", "vb-forces-change");
+    changeBar.appendChild(el("span", "vb-forces-change-tag", w2t("Thay đổi", "Change")));
+    var changeTxt = el("div", "vb-forces-change-text");
+    if (str(b.change)) changeTxt.appendChild(richText(b.change, ctx));
+    else changeTxt.appendChild(gapBadge());
+    changeBar.appendChild(changeTxt);
+    if (b.gap) changeBar.appendChild(w2GapMark(b.gap, ctx));
+    fig.appendChild(changeBar);
+
+    var grid = el("div", "vb-forces-grid");
+
+    var drv = el("div", "vb-forces-col is-driving");
+    drv.appendChild(el("div", "vb-forces-col-title", w2t("Lực đẩy thay đổi", "Driving forces")));
+    if (push.length) {
+      var pGrp = el("div", "vb-forces-sub");
+      pGrp.appendChild(el("div", "vb-forces-sub-label", w2t("Bất cập hiện tại (Push)", "Push")));
+      var pUl = el("ul", "vb-forces-list");
+      push.forEach(function (it) { pUl.appendChild(forcesItemNode(it, ctx, figs, "plus")); });
+      pGrp.appendChild(pUl);
+      drv.appendChild(pGrp);
+    }
+    if (pull.length) {
+      var lGrp = el("div", "vb-forces-sub");
+      lGrp.appendChild(el("div", "vb-forces-sub-label", w2t("Sức hút mới (Pull)", "Pull")));
+      var lUl = el("ul", "vb-forces-list");
+      pull.forEach(function (it) { lUl.appendChild(forcesItemNode(it, ctx, figs, "arrow")); });
+      lGrp.appendChild(lUl);
+      drv.appendChild(lGrp);
+    }
+    if (!push.length && !pull.length) drv.appendChild(gapBadge());
+
+    var vs = el("div", "vb-forces-vs");
+    vs.setAttribute("aria-hidden", "true");
+    vs.appendChild(el("span", "vb-forces-vs-badge", "⇄"));
+
+    var res = el("div", "vb-forces-col is-restraining");
+    res.appendChild(el("div", "vb-forces-col-title", w2t("Lực cản giữ hiện trạng", "Restraining forces")));
+    if (anxiety.length) {
+      var aGrp = el("div", "vb-forces-sub");
+      aGrp.appendChild(el("div", "vb-forces-sub-label", w2t("Lo ngại (Anxiety)", "Anxiety")));
+      var aUl = el("ul", "vb-forces-list");
+      anxiety.forEach(function (it) { aUl.appendChild(forcesItemNode(it, ctx, figs, "alert")); });
+      aGrp.appendChild(aUl);
+      res.appendChild(aGrp);
+    }
+    if (habit.length) {
+      var hGrp = el("div", "vb-forces-sub");
+      hGrp.appendChild(el("div", "vb-forces-sub-label", w2t("Thói quen (Habit)", "Habit")));
+      var hUl = el("ul", "vb-forces-list");
+      habit.forEach(function (it) { hUl.appendChild(forcesItemNode(it, ctx, figs, "minus")); });
+      hGrp.appendChild(hUl);
+      res.appendChild(hGrp);
+    }
+    if (!anxiety.length && !habit.length) res.appendChild(gapBadge());
+
+    grid.appendChild(drv);
+    grid.appendChild(vs);
+    grid.appendChild(res);
+    fig.appendChild(grid);
+    if (b.source || figs.length) addNote(fig, sourceNote(b.source, figs, ctx));
+    return fig;
+  }
+
+  BLOCKS.cause = function (b, ctx) {
+    if (!isObj(b)) return fallbackBlock(b, ctx);
+    if (b.form === "whys") return ctx.role === "doc" ? causeWhysDoc(b, ctx) : causeWhysBoard(b, ctx);
+    if (b.form === "fishbone") return ctx.role === "doc" ? causeFishboneDoc(b, ctx) : causeFishboneBoard(b, ctx);
+    if (b.form === "forces") return ctx.role === "doc" ? causeForcesDoc(b, ctx) : causeForcesBoard(b, ctx);
+    return fallbackBlock(b, ctx);
+  };
+
+  // ---- Wave 3 rich layout blocks: canvas (fit/buckets/scorecard), flow (sipoc/value-chain), multi-level tree, chart (slope/bullet) ----
+
+  function w3t(vi, en) {
+    return isVi ? vi : en;
+  }
+
+  function w3GapMark(gapVal, ctx) {
+    var field = typeof gapVal === "string" ? gapVal : "";
+    if (field && ctx.shownGaps && ctx.shownGaps.indexOf(field) < 0) ctx.shownGaps.push(field);
+    return gapBadge(field);
+  }
+
+  function w3ChartNote(b, figs, ctx) {
+    if (ctx.role !== "doc" && ctx.sources && str(b.source) && ctx.sources.indexOf(str(b.source)) < 0) {
+      ctx.sources.push(str(b.source));
+    }
+    var cap = chartCaption(b.source, figs);
+    var hasPeriod = figs.some(function (f) { return f && f.period; });
+    if (!hasPeriod && b.period) {
+      cap.appendChild(document.createTextNode("; " + t("periodLower") + ": " + str(b.period)));
+    }
+    return cap;
+  }
+
+  function w3CollectSources(figList, fallbackSource) {
+    var seen = [];
+    figList.forEach(function (f) {
+      if (f && f.source && seen.indexOf(str(f.source)) < 0) seen.push(str(f.source));
+    });
+    if (!seen.length && fallbackSource) seen.push(str(fallbackSource));
+    return seen.join("; ");
+  }
+
+  function w3CollectPeriods(figList, fallbackPeriod) {
+    var seen = [];
+    figList.forEach(function (f) {
+      if (f && f.period && seen.indexOf(str(f.period)) < 0) seen.push(str(f.period));
+    });
+    if (!seen.length && fallbackPeriod) seen.push(str(fallbackPeriod));
+    return seen.join(", ");
+  }
+
+  function w3ValSpan(ctx, id, short) {
+    var f = useFig(ctx, str(id));
+    if (!f) return { f: null, node: el("span", "missing", t("missingFigure", { id: str(id) })) };
+    var wrap = document.createDocumentFragment();
+    var val = el("span", "fig-inline", short ? figText(f, true) : formatValue(f));
+    val.setAttribute("data-figure", str(id));
+    wrap.appendChild(val);
+    if (isEstimate(f)) wrap.appendChild(estimateBadge());
+    return { f: f, node: wrap };
+  }
+
+  function w3ToneClass(tone, allowed, defTone) {
+    var s = str(tone);
+    return allowed.indexOf(s) >= 0 ? s : defTone;
+  }
+
+  function w3NiceDomain(vals, includeZero) {
+    var arrVals = vals.filter(function (v) { return typeof v === "number" && isFinite(v); });
+    if (includeZero) arrVals.push(0);
+    if (!arrVals.length) return [0, 1];
+    var lo = Math.min.apply(null, arrVals);
+    var hi = Math.max.apply(null, arrVals);
+    if (lo === hi) {
+      var pad = Math.max(1, Math.abs(lo) * 0.2);
+      return [lo - pad, hi + pad];
+    }
+    var span = hi - lo;
+    return [lo - span * 0.1, hi + span * 0.12];
+  }
+
+  function w3DocTable(b, columns, rows, figs, ctx, cls) {
+    var fig = el("figure", "chart vb-chart-doc" + (cls ? " " + cls : ""));
+    addNote(fig, blockTitle(b));
+    var tblWrap = el("div", "table-wrap");
+    var tbl = el("table");
+    var thead = el("thead");
+    var hr = el("tr");
+    columns.forEach(function (c) { hr.appendChild(el("th", null, c)); });
+    thead.appendChild(hr);
+    tbl.appendChild(thead);
+    var tbody = el("tbody");
+    rows.forEach(function (row) {
+      var tr = el("tr");
+      if (row._hl) tr.className = "is-hl";
+      row.cells.forEach(function (cell) {
+        var td = el("td");
+        if (cell && cell.cls) td.className = cell.cls;
+        if (cell && cell.node) td.appendChild(cell.node);
+        else td.appendChild(richText(cell, ctx));
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    tbl.appendChild(tbody);
+    tblWrap.appendChild(tbl);
+    fig.appendChild(tblWrap);
+    addNote(fig, w3ChartNote(b, figs, ctx));
+    return fig;
+  }
+
+  // ---- 1. Canvas block (fit, buckets, scorecard) ----
+
+  function w3CanvasItemNode(it, ctx, figs, short) {
+    var o = isObj(it) ? it : { text: it };
+    var frag = document.createDocumentFragment();
+    if (o.group) {
+      frag.appendChild(el("span", "vb-fit-group", str(o.group)));
+    }
+    if (o.ref) {
+      var res = w3ValSpan(ctx, str(o.ref), short);
+      figs.push(res.f);
+      frag.appendChild(res.node);
+      if (o.text) frag.appendChild(document.createTextNode(" · "));
+    }
+    if (o.text) frag.appendChild(richText(o.text, ctx));
+    if (o.gap) {
+      frag.appendChild(document.createTextNode(" "));
+      frag.appendChild(w3GapMark(o.gap, ctx));
+    }
+    if (!o.ref && !o.text && !o.gap) frag.appendChild(gapBadge());
+    return frag;
+  }
+
+  function canvasFitDoc(b, ctx) {
+    var valSide = isObj(b.value_side) ? b.value_side : {};
+    var custSide = isObj(b.customer_side) ? b.customer_side : {};
+    var valItems = arr(valSide.items);
+    var custItems = arr(custSide.items);
+    var matches = arr(b.matches).filter(isObj);
+    if (!valItems.length && !custItems.length) return fallbackBlock(b, ctx);
+
+    var box = el("div", "vb-canvas-doc vb-fit-doc");
+    addNote(box, blockTitle(b, "block-title"));
+    var figs = [];
+
+    var tblWrap = el("div", "table-wrap");
+    var tbl = el("table");
+    var thead = el("thead");
+    var hr = el("tr");
+    hr.appendChild(el("th", null, str(valSide.label) || w3t("Giá trị đề xuất", "Value side")));
+    hr.appendChild(el("th", null, str(custSide.label) || w3t("Phía khách hàng", "Customer side")));
+    hr.appendChild(el("th", null, w3t("Điểm khớp", "Alignment / Note")));
+    thead.appendChild(hr);
+    tbl.appendChild(thead);
+
+    var tbody = el("tbody");
+    var matchedVal = {};
+    var matchedCust = {};
+
+    matches.forEach(function (m, idx) {
+      var vi = typeof m.value_index === "number" ? m.value_index : -1;
+      var ci = typeof m.customer_index === "number" ? m.customer_index : -1;
+      if (vi >= 0 && vi < valItems.length) matchedVal[vi] = true;
+      if (ci >= 0 && ci < custItems.length) matchedCust[ci] = true;
+
+      var tr = el("tr", "is-hl");
+      var tdV = el("td");
+      if (vi >= 0 && vi < valItems.length) tdV.appendChild(w3CanvasItemNode(valItems[vi], ctx, figs, false));
+      else tdV.textContent = "—";
+      tr.appendChild(tdV);
+
+      var tdC = el("td");
+      if (ci >= 0 && ci < custItems.length) tdC.appendChild(w3CanvasItemNode(custItems[ci], ctx, figs, false));
+      else tdC.textContent = "—";
+      tr.appendChild(tdC);
+
+      var tdN = el("td");
+      tdN.appendChild(el("span", "vb-pill vb-pill-medium", "#" + String(idx + 1)));
+      if (m.note) {
+        tdN.appendChild(document.createTextNode(" "));
+        tdN.appendChild(richText(m.note, ctx));
+      }
+      tr.appendChild(tdN);
+      tbody.appendChild(tr);
+    });
+
+    var unV = [];
+    valItems.forEach(function (it, i) { if (!matchedVal[i]) unV.push(it); });
+    var unC = [];
+    custItems.forEach(function (it, i) { if (!matchedCust[i]) unC.push(it); });
+    var maxUn = Math.max(unV.length, unC.length);
+    for (var u = 0; u < maxUn; u++) {
+      var trU = el("tr");
+      var tdUV = el("td");
+      if (u < unV.length) tdUV.appendChild(w3CanvasItemNode(unV[u], ctx, figs, false));
+      else tdUV.textContent = "—";
+      trU.appendChild(tdUV);
+      var tdUC = el("td");
+      if (u < unC.length) tdUC.appendChild(w3CanvasItemNode(unC[u], ctx, figs, false));
+      else tdUC.textContent = "—";
+      trU.appendChild(tdUC);
+      trU.appendChild(el("td", "muted", "—"));
+      tbody.appendChild(trU);
+    }
+
+    tbl.appendChild(tbody);
+    tblWrap.appendChild(tbl);
+    box.appendChild(tblWrap);
+    if (b.source || figs.length) addNote(box, sourceNote(b.source, figs, ctx));
+    return box;
+  }
+
+  function canvasFitBoard(b, ctx) {
+    var valSide = isObj(b.value_side) ? b.value_side : {};
+    var custSide = isObj(b.customer_side) ? b.customer_side : {};
+    var valItems = arr(valSide.items);
+    var custItems = arr(custSide.items);
+    var matches = arr(b.matches).filter(isObj);
+    if (!valItems.length && !custItems.length) return fallbackBlock(b, ctx);
+
+    var fig = el("figure", "vb-canvas-wrap vb-canvas-fit-wrap");
+    addNote(fig, blockTitle(b));
+    var figs = [];
+
+    var valMatchIds = {};
+    var custMatchIds = {};
+    matches.forEach(function (m, idx) {
+      var badgeNum = idx + 1;
+      if (typeof m.value_index === "number") {
+        if (!valMatchIds[m.value_index]) valMatchIds[m.value_index] = [];
+        valMatchIds[m.value_index].push(badgeNum);
+      }
+      if (typeof m.customer_index === "number") {
+        if (!custMatchIds[m.customer_index]) custMatchIds[m.customer_index] = [];
+        custMatchIds[m.customer_index].push(badgeNum);
+      }
+    });
+
+    var grid = el("div", "vb-canvas-fit");
+
+    function buildFitCol(side, items, matchMap, sideCls, fallbackLabel) {
+      var col = el("div", "vb-fit-side " + sideCls);
+      var head = el("div", "vb-fit-head");
+      head.appendChild(el("div", "vb-fit-label", str(side.label) || fallbackLabel));
+      head.appendChild(el("span", "vb-fit-count", String(items.length)));
+      col.appendChild(head);
+      if (!items.length) {
+        col.appendChild(gapBadge());
+        return col;
+      }
+      var ul = el("ul", "vb-fit-items");
+      items.forEach(function (it, idx) {
+        var o = isObj(it) ? it : { text: it };
+        var mNums = matchMap[idx] || [];
+        var isHl = o.highlight === true || mNums.length > 0;
+        var li = el("li", "vb-fit-item" + (o.highlight === true ? " is-hl" : (mNums.length ? " is-matched" : "")));
+        var body = el("div", "vb-fit-item-body");
+        body.appendChild(w3CanvasItemNode(o, ctx, figs, true));
+        li.appendChild(body);
+        if (mNums.length) {
+          var badges = el("span", "vb-fit-badges");
+          mNums.forEach(function (num) {
+            badges.appendChild(el("span", "vb-fit-match-pill", "#" + String(num)));
+          });
+          li.appendChild(badges);
+        } else if (isHl && o.highlight === true) {
+          li.className += " is-hl";
+        }
+        ul.appendChild(li);
+      });
+      col.appendChild(ul);
+      return col;
+    }
+
+    grid.appendChild(buildFitCol(valSide, valItems, valMatchIds, "is-value", w3t("Giá trị đề xuất", "Value side")));
+    grid.appendChild(buildFitCol(custSide, custItems, custMatchIds, "is-customer", w3t("Phía khách hàng", "Customer side")));
+    fig.appendChild(grid);
+
+    if (matches.length) {
+      var mBox = el("div", "vb-fit-matches");
+      matches.forEach(function (m, idx) {
+        var row = el("div", "vb-fit-match-row");
+        row.appendChild(el("span", "vb-fit-match-pill", "#" + String(idx + 1)));
+        var vObj = typeof m.value_index === "number" ? valItems[m.value_index] : null;
+        var cObj = typeof m.customer_index === "number" ? custItems[m.customer_index] : null;
+        var vTxt = isObj(vObj) ? str(vObj.text) : str(vObj);
+        var cTxt = isObj(cObj) ? str(cObj.text) : str(cObj);
+        var summary = el("span", "vb-fit-match-text");
+        if (m.note) {
+          summary.appendChild(richText(m.note, ctx));
+          if (vTxt || cTxt) {
+            summary.appendChild(document.createTextNode(" (" + [vTxt, cTxt].filter(Boolean).join(" ↔ ") + ")"));
+          }
+        } else {
+          summary.appendChild(richText([vTxt, cTxt].filter(Boolean).join(" ↔ "), ctx));
+        }
+        row.appendChild(summary);
+        mBox.appendChild(row);
+      });
+      fig.appendChild(mBox);
+    }
+
+    if (b.source || figs.length) addNote(fig, sourceNote(b.source, figs, ctx));
+    return fig;
+  }
+
+  function canvasBucketsDoc(b, ctx) {
+    var cols = arr(b.columns).filter(isObj);
+    if (!cols.length) return fallbackBlock(b, ctx);
+    var box = el("div", "vb-canvas-doc vb-buckets-doc");
+    addNote(box, blockTitle(b, "block-title"));
+    var figs = [];
+
+    var tblWrap = el("div", "table-wrap");
+    var tbl = el("table");
+    var thead = el("thead");
+    var hr = el("tr");
+    [w3t("Nhóm", "Bucket"), w3t("Số lượng / Chỉ số", "Count / Metric"), w3t("Hạng mục", "Items")].forEach(function (c) {
+      hr.appendChild(el("th", null, c));
+    });
+    thead.appendChild(hr);
+    tbl.appendChild(thead);
+
+    var tbody = el("tbody");
+    cols.forEach(function (col) {
+      var tr = el("tr");
+      var tdLab = el("td");
+      tdLab.appendChild(el("strong", null, str(col.label)));
+      tr.appendChild(tdLab);
+
+      var items = arr(col.items);
+      var tdMeta = el("td", "num-cell");
+      tdMeta.appendChild(document.createTextNode(String(items.length)));
+      if (col.ref) {
+        var r = w3ValSpan(ctx, str(col.ref), false);
+        figs.push(r.f);
+        tdMeta.appendChild(document.createTextNode(" · "));
+        tdMeta.appendChild(r.node);
+      }
+      tr.appendChild(tdMeta);
+
+      var tdItems = el("td");
+      if (items.length) {
+        var ul = el("ul", "list");
+        items.forEach(function (it) {
+          var o = isObj(it) ? it : { text: it };
+          var li = el("li");
+          if (o.ref) {
+            var res = w3ValSpan(ctx, str(o.ref), false);
+            figs.push(res.f);
+            li.appendChild(res.node);
+            if (o.text) li.appendChild(document.createTextNode(" · "));
+          }
+          if (o.text) li.appendChild(richText(o.text, ctx));
+          if (o.gap) {
+            li.appendChild(document.createTextNode(" "));
+            li.appendChild(w3GapMark(o.gap, ctx));
+          }
+          if (!o.ref && !o.text && !o.gap) li.appendChild(gapBadge());
+          ul.appendChild(li);
+        });
+        tdItems.appendChild(ul);
+      } else {
+        tdItems.appendChild(el("span", "muted", "—"));
+      }
+      tr.appendChild(tdItems);
+      tbody.appendChild(tr);
+    });
+
+    tbl.appendChild(tbody);
+    tblWrap.appendChild(tbl);
+    box.appendChild(tblWrap);
+    if (b.source || figs.length) addNote(box, sourceNote(b.source, figs, ctx));
+    return box;
+  }
+
+  function canvasBucketsBoard(b, ctx) {
+    var cols = arr(b.columns).filter(isObj);
+    if (!cols.length) return fallbackBlock(b, ctx);
+    var fig = el("figure", "vb-canvas-wrap vb-canvas-buckets-wrap");
+    addNote(fig, blockTitle(b));
+    var figs = [];
+
+    var colCount = Math.min(4, Math.max(1, cols.length));
+    var grid = el("div", "vb-canvas-buckets cols-" + String(colCount));
+    cols.forEach(function (col) {
+      var tone = w3ToneClass(col.tone, ["must", "should", "could", "wont", "neutral"], "neutral");
+      var card = el("div", "vb-bucket-col is-tone-" + tone);
+      var head = el("div", "vb-bucket-head");
+      head.appendChild(el("div", "vb-bucket-label", str(col.label)));
+      var items = arr(col.items);
+      head.appendChild(el("span", "vb-bucket-count", String(items.length)));
+      card.appendChild(head);
+
+      if (col.ref) {
+        var met = el("div", "vb-bucket-metric");
+        var res = w3ValSpan(ctx, str(col.ref), true);
+        figs.push(res.f);
+        met.appendChild(res.node);
+        card.appendChild(met);
+      }
+
+      if (items.length) {
+        var ul = el("ul", "vb-bucket-items");
+        items.forEach(function (it) {
+          var o = isObj(it) ? it : { text: it };
+          var li = el("li", "vb-bucket-item" + (o.highlight === true ? " is-hl" : ""));
+          if (o.icon) li.appendChild(icon(str(o.icon), "vb-bucket-ico"));
+          var body = el("span", "vb-bucket-item-body");
+          if (o.ref) {
+            var r = w3ValSpan(ctx, str(o.ref), true);
+            figs.push(r.f);
+            body.appendChild(r.node);
+            if (o.text) body.appendChild(document.createTextNode(" · "));
+          }
+          if (o.text) body.appendChild(richText(o.text, ctx));
+          if (o.gap) {
+            body.appendChild(document.createTextNode(" "));
+            body.appendChild(w3GapMark(o.gap, ctx));
+          }
+          if (!o.ref && !o.text && !o.gap) body.appendChild(gapBadge());
+          li.appendChild(body);
+          ul.appendChild(li);
+        });
+        card.appendChild(ul);
+      } else {
+        card.appendChild(gapBadge());
+      }
+      grid.appendChild(card);
+    });
+
+    fig.appendChild(grid);
+    if (b.source || figs.length) addNote(fig, sourceNote(b.source, figs, ctx));
+    return fig;
+  }
+
+  function w3KrPct(af, tf) {
+    if (!isNum(af) || !isNum(tf) || tf.value <= 0) return null;
+    return clamp((af.value / tf.value) * 100, 0, 100);
+  }
+
+  function canvasScorecardDoc(b, ctx) {
+    var objs = arr(b.objectives).filter(isObj);
+    if (!objs.length) return fallbackBlock(b, ctx);
+    var box = el("div", "vb-canvas-doc vb-scorecard-doc");
+    addNote(box, blockTitle(b, "block-title"));
+    var figs = [];
+
+    var tblWrap = el("div", "table-wrap");
+    var tbl = el("table");
+    var thead = el("thead");
+    var hr = el("tr");
+    [
+      w3t("Mục tiêu", "Objective"),
+      w3t("Kết quả then chốt", "Key result"),
+      w3t("Hiện tại", "Actual"),
+      w3t("Mục tiêu", "Target"),
+      w3t("Tiến độ", "Progress")
+    ].forEach(function (c) { hr.appendChild(el("th", null, c)); });
+    thead.appendChild(hr);
+    tbl.appendChild(thead);
+
+    var tbody = el("tbody");
+    objs.forEach(function (obj) {
+      var krs = arr(obj.key_results).filter(isObj);
+      if (!krs.length) krs = [{ text: "" }];
+      krs.forEach(function (kr, ki) {
+        var tr = el("tr");
+        if (kr.highlight === true) tr.className = "is-hl";
+        var tdObj = el("td");
+        if (ki === 0) {
+          if (obj.perspective) {
+            tdObj.appendChild(el("span", "vb-pill vb-pill-neutral", str(obj.perspective)));
+            tdObj.appendChild(document.createTextNode(" "));
+          }
+          tdObj.appendChild(el("strong", null, str(obj.title)));
+          if (obj.owner) {
+            tdObj.appendChild(el("div", "muted", t("owner") + ": " + str(obj.owner)));
+          }
+        } else {
+          tdObj.appendChild(el("span", "muted", "↳"));
+        }
+        tr.appendChild(tdObj);
+
+        var tdKr = el("td");
+        if (kr.text) tdKr.appendChild(richText(kr.text, ctx)); else tdKr.appendChild(gapBadge());
+        tr.appendChild(tdKr);
+
+        var tdAct = el("td", "num-cell");
+        var af = null;
+        if (kr.actual_ref) {
+          var ar = w3ValSpan(ctx, str(kr.actual_ref), false);
+          af = ar.f;
+          figs.push(af);
+          tdAct.appendChild(ar.node);
+        } else {
+          tdAct.textContent = "—";
+        }
+        tr.appendChild(tdAct);
+
+        var tdTgt = el("td", "num-cell");
+        var tf = null;
+        if (kr.target_ref) {
+          var trRes = w3ValSpan(ctx, str(kr.target_ref), false);
+          tf = trRes.f;
+          figs.push(tf);
+          tdTgt.appendChild(trRes.node);
+        } else {
+          tdTgt.textContent = "—";
+        }
+        tr.appendChild(tdTgt);
+
+        var pct = w3KrPct(af, tf);
+        tr.appendChild(el("td", "num-cell", pct !== null ? String(Math.round(pct)) + "%" : "—"));
+        tbody.appendChild(tr);
+      });
+    });
+
+    tbl.appendChild(tbody);
+    tblWrap.appendChild(tbl);
+    box.appendChild(tblWrap);
+    if (b.source || figs.length) addNote(box, sourceNote(b.source, figs, ctx));
+    return box;
+  }
+
+  function canvasScorecardBoard(b, ctx) {
+    var objs = arr(b.objectives).filter(isObj);
+    if (!objs.length) return fallbackBlock(b, ctx);
+    var fig = el("figure", "vb-canvas-wrap vb-canvas-scorecard-wrap");
+    addNote(fig, blockTitle(b));
+    var figs = [];
+
+    var grid = el("div", "vb-canvas-scorecard");
+    objs.forEach(function (obj) {
+      var card = el("div", "vb-sc-card");
+      var head = el("div", "vb-sc-head");
+      if (obj.perspective || obj.owner) {
+        var topMeta = el("div", "vb-sc-top");
+        if (obj.perspective) topMeta.appendChild(el("span", "vb-sc-perspective", str(obj.perspective)));
+        if (obj.owner) topMeta.appendChild(el("span", "vb-sc-owner", str(obj.owner)));
+        head.appendChild(topMeta);
+      }
+      head.appendChild(el("div", "vb-sc-title", str(obj.title)));
+      card.appendChild(head);
+
+      var krs = arr(obj.key_results).filter(isObj);
+      if (krs.length) {
+        var list = el("div", "vb-sc-krs");
+        krs.forEach(function (kr) {
+          var row = el("div", "vb-sc-kr" + (kr.highlight === true ? " is-hl" : ""));
+          var txt = el("div", "vb-sc-kr-text");
+          if (kr.text) txt.appendChild(richText(kr.text, ctx)); else txt.appendChild(gapBadge());
+          row.appendChild(txt);
+
+          var meta = el("div", "vb-sc-kr-meta");
+          var af = null;
+          var tf = null;
+          if (kr.actual_ref) {
+            var ar = w3ValSpan(ctx, str(kr.actual_ref), true);
+            af = ar.f;
+            figs.push(af);
+            meta.appendChild(ar.node);
+            meta.appendChild(el("span", "vb-sc-sep", " / "));
+          } else {
+            meta.appendChild(el("span", "vb-sc-tgt-lbl", t("target") + ": "));
+          }
+          if (kr.target_ref) {
+            var trRes = w3ValSpan(ctx, str(kr.target_ref), true);
+            tf = trRes.f;
+            figs.push(tf);
+            meta.appendChild(trRes.node);
+          }
+          row.appendChild(meta);
+
+          var pct = w3KrPct(af, tf);
+          var barSvg = svgEl("svg", { viewBox: "0 0 100 6", preserveAspectRatio: "none", "aria-hidden": "true", focusable: "false", "class": "vb-sc-bar-svg" });
+          barSvg.appendChild(svgEl("rect", { x: 0, y: 0, width: 100, height: 6, rx: 3, "class": "vb-sc-bar-track" }));
+          if (pct !== null) {
+            barSvg.appendChild(svgEl("rect", { x: 0, y: 0, width: Math.max(2, pct).toFixed(1), height: 6, rx: 3, "class": "vb-sc-bar-fill" + (kr.highlight === true ? " is-hl" : "") }));
+          }
+          row.appendChild(barSvg);
+          list.appendChild(row);
+        });
+        card.appendChild(list);
+      }
+      grid.appendChild(card);
+    });
+
+    fig.appendChild(grid);
+    if (b.source || figs.length) addNote(fig, sourceNote(b.source, figs, ctx));
+    return fig;
+  }
+
+  BLOCKS.canvas = function (b, ctx) {
+    if (!isObj(b)) return fallbackBlock(b, ctx);
+    if (b.form === "fit") return ctx.role === "doc" ? canvasFitDoc(b, ctx) : canvasFitBoard(b, ctx);
+    if (b.form === "buckets") return ctx.role === "doc" ? canvasBucketsDoc(b, ctx) : canvasBucketsBoard(b, ctx);
+    if (b.form === "scorecard") return ctx.role === "doc" ? canvasScorecardDoc(b, ctx) : canvasScorecardBoard(b, ctx);
+    return fallbackBlock(b, ctx);
+  };
+
+  // ---- 2. Flow Wave 3 extensions (sipoc, value-chain) ----
+
+  function flowSipoc(b, ctx) {
+    var rows = arr(b.rows).filter(isObj);
+    if (!rows.length) return fallbackBlock(b, ctx);
+    var hasReq = rows.some(function (r) { return !!str(r.requirement); });
+    var isDoc = ctx.role === "doc";
+    var wrap = el(isDoc ? "div" : "figure", isDoc ? "vb-flow-doc vb-sipoc-doc" : "vb-flow-wrap vb-sipoc-wrap");
+    addNote(wrap, blockTitle(b, isDoc ? "block-title" : "chart-title"));
+
+    var cols = [
+      w3t("Nhà cung cấp (S)", "Supplier (S)"),
+      w3t("Đầu vào (I)", "Input (I)"),
+      w3t("Quy trình (P)", "Process (P)"),
+      w3t("Đầu ra (O)", "Output (O)"),
+      w3t("Khách hàng (C)", "Customer (C)")
+    ];
+    if (hasReq) cols.push(w3t("Yêu cầu", "Requirements"));
+
+    var tblWrap = el("div", "table-wrap");
+    var tbl = el("table", "vb-sipoc-table");
+    var thead = el("thead");
+    var hr = el("tr");
+    cols.forEach(function (c) { hr.appendChild(el("th", null, c)); });
+    thead.appendChild(hr);
+    tbl.appendChild(thead);
+
+    var keys = ["supplier", "input", "process", "output", "customer"];
+    if (hasReq) keys.push("requirement");
+
+    var tbody = el("tbody");
+    rows.forEach(function (r) {
+      var tr = el("tr");
+      if (r.highlight === true) tr.className = "is-hl";
+      keys.forEach(function (k, ki) {
+        var td = el("td", ki === 2 ? "is-process" : null);
+        var val = r[k];
+        if (val !== undefined && val !== null && str(val) !== "") {
+          td.appendChild(richText(val, ctx));
+        } else if (r.gap === true) {
+          td.appendChild(w3GapMark(r.gap, ctx));
+        } else {
+          td.textContent = "—";
+        }
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    tbl.appendChild(tbody);
+    tblWrap.appendChild(tbl);
+    wrap.appendChild(tblWrap);
+    if (b.source) addNote(wrap, sourceNote(b.source, [], ctx));
+    return wrap;
+  }
+
+  function flowValueChainDoc(b, ctx) {
+    var support = arr(b.support).filter(isObj);
+    var primary = arr(b.primary).filter(isObj);
+    if (!support.length && !primary.length) return fallbackBlock(b, ctx);
+
+    var box = el("div", "vb-flow-doc vb-vc-doc");
+    addNote(box, blockTitle(b, "block-title"));
+    var figs = [];
+    var tblWrap = el("div", "table-wrap");
+    var tbl = el("table");
+    var thead = el("thead");
+    var hr = el("tr");
+    [
+      w3t("Nhóm hoạt động", "Activity group"),
+      w3t("Hoạt động", "Activity"),
+      w3t("Chỉ số", "Metric"),
+      w3t("Ghi chú", "Note")
+    ].forEach(function (c) { hr.appendChild(el("th", null, c)); });
+    thead.appendChild(hr);
+    tbl.appendChild(thead);
+
+    var tbody = el("tbody");
+    function appendGroup(groupLabel, list) {
+      list.forEach(function (it, idx) {
+        var tr = el("tr");
+        if (it.highlight === true) tr.className = "is-hl";
+        tr.appendChild(el("td", idx > 0 ? "muted" : null, idx === 0 ? groupLabel : "↳"));
+        var tdLab = el("td");
+        tdLab.appendChild(el("strong", null, str(it.label)));
+        tr.appendChild(tdLab);
+        var tdRef = el("td", "num-cell");
+        if (it.ref) {
+          var r = w3ValSpan(ctx, str(it.ref), false);
+          figs.push(r.f);
+          tdRef.appendChild(r.node);
+        } else {
+          tdRef.textContent = "—";
+        }
+        tr.appendChild(tdRef);
+        var tdNote = el("td");
+        if (it.note) tdNote.appendChild(richText(it.note, ctx)); else tdNote.textContent = "—";
+        tr.appendChild(tdNote);
+        tbody.appendChild(tr);
+      });
+    }
+
+    appendGroup(w3t("Hoạt động hỗ trợ", "Support activities"), support);
+    appendGroup(w3t("Hoạt động chính", "Primary activities"), primary);
+    if (isObj(b.margin) && (b.margin.label || b.margin.ref)) {
+      appendGroup(w3t("Biên giá trị", "Margin"), [b.margin]);
+    }
+
+    tbl.appendChild(tbody);
+    tblWrap.appendChild(tbl);
+    box.appendChild(tblWrap);
+    if (b.source || figs.length) addNote(box, sourceNote(b.source, figs, ctx));
+    return box;
+  }
+
+  function flowValueChainBoard(b, ctx) {
+    var support = arr(b.support).filter(isObj);
+    var primary = arr(b.primary).filter(isObj);
+    if (!support.length && !primary.length) return fallbackBlock(b, ctx);
+
+    var fig = el("figure", "vb-flow-wrap vb-vc-wrap");
+    addNote(fig, blockTitle(b));
+    var figs = [];
+    var hasMargin = isObj(b.margin) && (b.margin.label || b.margin.ref);
+
+    var shell = el("div", "vb-value-chain" + (hasMargin ? " has-margin" : ""));
+    var main = el("div", "vb-vc-main");
+
+    if (support.length) {
+      var supBand = el("div", "vb-vc-support");
+      supBand.appendChild(el("div", "vb-vc-band-title", w3t("Hoạt động hỗ trợ", "Support activities")));
+      var supRows = el("div", "vb-vc-support-rows");
+      support.forEach(function (s) {
+        var row = el("div", "vb-vc-support-item" + (s.highlight === true ? " is-hl" : ""));
+        var lab = el("span", "vb-vc-sup-label");
+        lab.appendChild(richText(s.label, ctx));
+        row.appendChild(lab);
+        if (s.note) {
+          var nt = el("span", "vb-vc-sup-note");
+          nt.appendChild(richText(s.note, ctx));
+          row.appendChild(nt);
+        }
+        supRows.appendChild(row);
+      });
+      supBand.appendChild(supRows);
+      main.appendChild(supBand);
+    }
+
+    if (primary.length) {
+      var priWrap = el("div", "vb-vc-primary-wrap");
+      priWrap.appendChild(el("div", "vb-vc-band-title", w3t("Hoạt động chính", "Primary activities")));
+      var priRow = el("ol", "vb-vc-primary");
+      primary.forEach(function (p, idx) {
+        var step = el("li", "vb-vc-primary-step" + (p.highlight === true ? " is-hl" : ""));
+        var top = el("div", "vb-vc-step-top");
+        top.appendChild(el("span", "vb-vc-step-num", String(idx + 1)));
+        if (p.ref) {
+          var valWrap = el("span", "vb-vc-step-val");
+          var r = w3ValSpan(ctx, str(p.ref), true);
+          figs.push(r.f);
+          valWrap.appendChild(r.node);
+          top.appendChild(valWrap);
+        }
+        step.appendChild(top);
+        var lab = el("div", "vb-vc-step-label");
+        lab.appendChild(richText(p.label, ctx));
+        step.appendChild(lab);
+        if (p.note) {
+          var nt = el("div", "vb-vc-step-note");
+          nt.appendChild(richText(p.note, ctx));
+          step.appendChild(nt);
+        }
+        priRow.appendChild(step);
+      });
+      priWrap.appendChild(priRow);
+      main.appendChild(priWrap);
+    }
+
+    shell.appendChild(main);
+
+    if (hasMargin) {
+      var margin = el("div", "vb-vc-margin");
+      margin.appendChild(icon("arrow", "vb-vc-margin-ico"));
+      margin.appendChild(el("div", "vb-vc-margin-label", str(b.margin.label || w3t("Biên giá trị", "Margin"))));
+      if (b.margin.ref) {
+        var mr = w3ValSpan(ctx, str(b.margin.ref), true);
+        figs.push(mr.f);
+        var mv = el("div", "vb-vc-margin-val");
+        mv.appendChild(mr.node);
+        margin.appendChild(mv);
+      }
+      shell.appendChild(margin);
+    }
+
+    fig.appendChild(shell);
+    if (b.source || figs.length) addNote(fig, sourceNote(b.source, figs, ctx));
+    return fig;
+  }
+
+  var _prevFlowW3 = BLOCKS.flow;
+  BLOCKS.flow = function (b, ctx) {
+    if (!isObj(b)) return fallbackBlock(b, ctx);
+    if (b.form === "sipoc") return flowSipoc(b, ctx);
+    if (b.form === "value-chain") return ctx.role === "doc" ? flowValueChainDoc(b, ctx) : flowValueChainBoard(b, ctx);
+    return _prevFlowW3 ? _prevFlowW3(b, ctx) : fallbackBlock(b, ctx);
+  };
+
+  // ---- 3. Upgrade BLOCKS.tree (recursive 1-3 levels, operator, excluded) ----
+
+  function w3TreeHasMulti(kids) {
+    return kids.some(function (k) {
+      return arr(k.children).filter(isObj).length > 0 || !!k.operator || k.excluded === true;
+    });
+  }
+
+  function w3TreeOpBadge(op, cls) {
+    var s = str(op);
+    if (s !== "×" && s !== "+" && s !== "=") return null;
+    return el("span", cls || "vb-tree-op", s);
+  }
+
+  BLOCKS.tree = function (b, ctx) {
+    if (!isObj(b)) return fallbackBlock(b, ctx);
+    var kids = arr(b.children).filter(isObj);
+
+    if (ctx.role === "doc") {
+      var wrap = el("div", "tree-doc vb-tree-doc");
+      addNote(wrap, blockTitle(b, "block-title"));
+      var ul = el("ul", "list");
+      var rootLi = el("li");
+      rootLi.appendChild(b.root ? el("strong", null, str(b.root)) : gapBadge());
+      var rootOp = w3TreeOpBadge(b.operator, "vb-tree-op-inline");
+      if (rootOp) {
+        rootLi.appendChild(document.createTextNode(" "));
+        rootLi.appendChild(rootOp);
+      }
+
+      function renderDocKids(list, depth) {
+        var sub = el("ul", "list vb-tree-doc-list");
+        list.forEach(function (k) {
+          var subKids = depth < 3 ? arr(k.children).filter(isObj) : [];
+          var isExcl = k.excluded === true;
+          var item = el("li", "vb-tree-doc-item" + (isExcl ? " is-excluded" : ""));
+          var labSpan = el("span", "vb-tree-doc-label", str(k.label));
+          item.appendChild(labSpan);
+          if (k.ref || k.text || !subKids.length) {
+            item.appendChild(document.createTextNode(": "));
+            item.appendChild(treeValue(k, ctx));
+          }
+          if (isExcl) {
+            item.appendChild(document.createTextNode(" "));
+            item.appendChild(el("span", "vb-tree-excl-note", "(" + w3t("loại trừ", "excluded") + ")"));
+          }
+          var opBadge = subKids.length ? w3TreeOpBadge(k.operator, "vb-tree-op-inline") : null;
+          if (opBadge) {
+            item.appendChild(document.createTextNode(" "));
+            item.appendChild(opBadge);
+          }
+          if (subKids.length) {
+            item.appendChild(renderDocKids(subKids, depth + 1));
+          }
+          sub.appendChild(item);
+        });
+        return sub;
+      }
+
+      if (kids.length) rootLi.appendChild(renderDocKids(kids, 1));
+      ul.appendChild(rootLi);
+      wrap.appendChild(ul);
+      if (b.source) addNote(wrap, sourceNote(b.source, [], ctx));
+      return wrap;
+    }
+
+    var isMulti = !!b.operator || w3TreeHasMulti(kids);
+    if (!isMulti) {
+      var fig = el("figure", "tree");
+      addNote(fig, blockTitle(b));
+      var root = el("div", "tree-root");
+      if (b.root) root.appendChild(richText(b.root, ctx)); else root.appendChild(gapBadge());
+      fig.appendChild(root);
+      var row = el("div", "tree-kids");
+      kids.forEach(function (k) {
+        var node = el("div", "tree-node" + (k.highlight === true ? " is-hl" : ""));
+        node.appendChild(el("div", "tree-label", str(k.label)));
+        node.appendChild(treeValue(k, ctx));
+        row.appendChild(node);
+      });
+      fig.appendChild(row);
+      if (b.source) addNote(fig, sourceNote(b.source, [], ctx));
+      return fig;
+    }
+
+    var mFig = el("figure", "tree vb-tree-multi");
+    addNote(mFig, blockTitle(b));
+    var mRoot = el("div", "tree-root");
+    if (b.root) mRoot.appendChild(richText(b.root, ctx)); else mRoot.appendChild(gapBadge());
+    mFig.appendChild(mRoot);
+
+    var topOp = w3TreeOpBadge(b.operator, "vb-tree-op");
+    if (topOp) {
+      var opRow = el("div", "vb-tree-op-row");
+      opRow.appendChild(topOp);
+      mFig.appendChild(opRow);
+    }
+
+    function buildTreeCard(k, hasSub) {
+      var isExcl = k.excluded === true;
+      var card = el("div", "tree-node vb-tree-node" + (k.highlight === true && !isExcl ? " is-hl" : "") + (isExcl ? " is-excluded" : ""));
+      var head = el("div", "vb-tree-node-head");
+      head.appendChild(el("div", "tree-label", str(k.label)));
+      if (isExcl) head.appendChild(el("span", "vb-tree-excl-tag", w3t("Loại trừ", "Excluded")));
+      card.appendChild(head);
+      if (k.ref || k.text || !hasSub) {
+        card.appendChild(treeValue(k, ctx));
+      }
+      return card;
+    }
+
+    function renderSubList(subKids, depth) {
+      var subWrap = el("div", "vb-tree-sub is-d" + String(depth));
+      subKids.forEach(function (sk) {
+        var nested = depth < 3 ? arr(sk.children).filter(isObj) : [];
+        var item = el("div", "vb-tree-sub-branch");
+        item.appendChild(buildTreeCard(sk, nested.length > 0));
+        if (nested.length) {
+          var subOp = w3TreeOpBadge(sk.operator, "vb-tree-op is-sub");
+          if (subOp) item.appendChild(subOp);
+          item.appendChild(renderSubList(nested, depth + 1));
+        }
+        subWrap.appendChild(item);
+      });
+      return subWrap;
+    }
+
+    var topRow = el("div", "tree-kids vb-tree-level is-d1");
+    kids.forEach(function (k) {
+      var d2Kids = arr(k.children).filter(isObj);
+      var branch = el("div", "vb-tree-branch");
+      branch.appendChild(buildTreeCard(k, d2Kids.length > 0));
+      if (d2Kids.length) {
+        var op = w3TreeOpBadge(k.operator, "vb-tree-op is-sub");
+        if (op) {
+          var subOpRow = el("div", "vb-tree-op-row is-sub");
+          subOpRow.appendChild(op);
+          branch.appendChild(subOpRow);
+        }
+        branch.appendChild(renderSubList(d2Kids, 2));
+      }
+      topRow.appendChild(branch);
+    });
+    mFig.appendChild(topRow);
+    if (b.source) addNote(mFig, sourceNote(b.source, [], ctx));
+    return mFig;
+  };
+
+  // ---- 4. Chart Wave 3 extensions (slope, bullet) ----
+
+  function chartSlope(b, ctx) {
+    var items = arr(b.items).filter(isObj);
+    if (!items.length) return fallbackBlock(b, ctx);
+    var figs = [];
+    var missing = [];
+    var rowsData = items.map(function (it) {
+      var ff = useFig(ctx, str(it.from_ref));
+      var tf = useFig(ctx, str(it.to_ref));
+      figs.push(ff, tf);
+      if (!ff) missing.push(str(it.from_ref));
+      if (!tf) missing.push(str(it.to_ref));
+      return { item: it, ff: ff, tf: tf };
+    });
+
+    if (ctx.role === "doc") {
+      var rows = rowsData.map(function (rd) {
+        var rFrom = w3ValSpan(ctx, str(rd.item.from_ref), false);
+        var rTo = w3ValSpan(ctx, str(rd.item.to_ref), false);
+        var diffStr = "—";
+        if (isNum(rd.ff) && isNum(rd.tf) && str(rd.ff.unit) === str(rd.tf.unit)) {
+          var diff = Math.round((rd.tf.value - rd.ff.value) * 100) / 100;
+          var sign = diff > 0 ? "+" : "";
+          var unit = rd.tf.unit ? (rd.tf.unit === "%" ? "%" : " " + str(rd.tf.unit)) : "";
+          diffStr = sign + formatPlain({ value: diff }) + unit;
+        }
+        var rowFigs = [rd.ff, rd.tf];
+        return {
+          _hl: rd.item.highlight === true,
+          cells: [
+            str(rd.item.label),
+            { cls: "num-cell", node: rFrom.node },
+            { cls: "num-cell", node: rTo.node },
+            { cls: "num-cell", node: document.createTextNode(diffStr) },
+            w3CollectSources(rowFigs, b.source),
+            w3CollectPeriods(rowFigs, b.period)
+          ]
+        };
+      });
+      return w3DocTable(b, [
+        w3t("Chỉ số", "Metric"),
+        str(b.left_label) || w3t("Trước", "Before"),
+        str(b.right_label) || w3t("Sau", "After"),
+        w3t("Thay đổi", "Change"),
+        t("source"),
+        t("period")
+      ], rows, figs, ctx, "vb-slope-doc");
+    }
+
+    var fig = el("figure", "chart vb-slope-wrap");
+    addNote(fig, blockTitle(b));
+
+    var vals = [];
+    rowsData.forEach(function (rd) {
+      if (isNum(rd.ff)) vals.push(rd.ff.value);
+      if (isNum(rd.tf)) vals.push(rd.tf.value);
+    });
+    var dom = w3NiceDomain(vals, false);
+    var lo = dom[0], hi = dom[1];
+
+    var W = 560, LEFT_X = 204, RIGHT_X = 368, TOP = 42;
+    var H = Math.max(296, rowsData.length * 46 + 72);
+    var BOTTOM = H - 24;
+    var plotH = BOTTOM - TOP;
+    var py = function (v) { return TOP + (1 - (v - lo) / (hi - lo)) * plotH; };
+
+    var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vb-chart-svg vb-slope-svg", role: "img" });
+    svg.setAttribute("aria-label", (b.title ? str(b.title) + ": " : "") + rowsData.map(function (rd) {
+      return str(rd.item.label) + " " + (rd.ff ? formatValue(rd.ff) : "?") + " → " + (rd.tf ? formatValue(rd.tf) : "?");
+    }).join(", "));
+
+    svg.appendChild(svgEl("line", { x1: LEFT_X, x2: LEFT_X, y1: TOP - 8, y2: BOTTOM + 6, "class": "vb-slope-guide" }));
+    svg.appendChild(svgEl("line", { x1: RIGHT_X, x2: RIGHT_X, y1: TOP - 8, y2: BOTTOM + 6, "class": "vb-slope-guide" }));
+
+    var lHead = svgEl("text", { x: LEFT_X, y: 20, "text-anchor": "end", "font-size": 13, "class": "vb-slope-colhead" });
+    lHead.textContent = str(b.left_label) || w3t("Trước", "Before");
+    svg.appendChild(lHead);
+
+    var rHead = svgEl("text", { x: RIGHT_X, y: 20, "text-anchor": "start", "font-size": 13, "class": "vb-slope-colhead" });
+    rHead.textContent = str(b.right_label) || w3t("Sau", "After");
+    svg.appendChild(rHead);
+
+    var pts = rowsData.filter(function (rd) { return isNum(rd.ff) && isNum(rd.tf); }).map(function (rd) {
+      return {
+        rd: rd,
+        y1: py(rd.ff.value),
+        y2: py(rd.tf.value),
+        ly1: py(rd.ff.value),
+        ly2: py(rd.tf.value)
+      };
+    });
+
+    function deOverlap(list, key) {
+      list.sort(function (a, c) { return a[key] - c[key]; });
+      var minGap = 20;
+      for (var i = 1; i < list.length; i++) {
+        if (list[i][key] - list[i - 1][key] < minGap) {
+          list[i][key] = list[i - 1][key] + minGap;
+        }
+      }
+      if (list.length && list[list.length - 1][key] > BOTTOM) {
+        var shift = list[list.length - 1][key] - BOTTOM;
+        list[list.length - 1][key] -= shift;
+        for (var j = list.length - 2; j >= 0; j--) {
+          if (list[j + 1][key] - list[j][key] < minGap) {
+            list[j][key] = list[j + 1][key] - minGap;
+          }
+        }
+      }
+    }
+    deOverlap(pts.slice(), "ly1");
+    deOverlap(pts.slice(), "ly2");
+
+    var anyHl = pts.some(function (p) { return p.rd.item.highlight === true; });
+    var ordered = pts.filter(function (p) { return p.rd.item.highlight !== true; })
+      .concat(pts.filter(function (p) { return p.rd.item.highlight === true; }));
+
+    ordered.forEach(function (p) {
+      var hl = !anyHl || p.rd.item.highlight === true;
+      var hlCls = hl ? " is-hl" : " is-dim";
+      var dirCls = p.rd.tf.value >= p.rd.ff.value ? " is-up" : " is-down";
+
+      svg.appendChild(svgEl("line", {
+        x1: LEFT_X, x2: RIGHT_X, y1: p.y1.toFixed(1), y2: p.y2.toFixed(1),
+        "class": "vb-slope-line" + hlCls + dirCls
+      }));
+      svg.appendChild(svgEl("circle", { cx: LEFT_X, cy: p.y1.toFixed(1), r: hl ? 4.5 : 3.5, "class": "vb-slope-dot" + hlCls }));
+      svg.appendChild(svgEl("circle", { cx: RIGHT_X, cy: p.y2.toFixed(1), r: hl ? 4.5 : 3.5, "class": "vb-slope-dot" + hlCls }));
+
+      var leftText = str(p.rd.item.label) + " · " + figText(p.rd.ff, true);
+      svgWrapText(svg, leftText, LEFT_X - 10, p.ly1 + 4, 24, 13, {
+        "text-anchor": "end", "font-size": 12,
+        "class": "vb-slope-label-l" + hlCls
+      });
+
+      var rightText = figText(p.rd.tf, true);
+      if (str(p.rd.ff.unit) === str(p.rd.tf.unit)) {
+        var delta = Math.round((p.rd.tf.value - p.rd.ff.value) * 100) / 100;
+        var sign = delta > 0 ? "+" : "";
+        var unit = p.rd.tf.unit ? (p.rd.tf.unit === "%" ? "%" : " " + str(p.rd.tf.unit)) : "";
+        rightText += " (" + sign + formatPlain({ value: delta }) + unit + ")";
+      }
+      var rLab = svgEl("text", {
+        x: RIGHT_X + 10, y: (p.ly2 + 4).toFixed(1),
+        "text-anchor": "start", "font-size": 12,
+        "class": "vb-slope-label-r" + hlCls
+      });
+      rLab.textContent = rightText;
+      svg.appendChild(rLab);
+    });
+
+    fig.appendChild(svg);
+    if (figs.some(isEstimate)) {
+      var est = el("p", "chart-est");
+      est.appendChild(estimateBadge());
+      fig.appendChild(est);
+    }
+    missing.forEach(function (id) { fig.appendChild(el("p", "missing", t("missingFigure", { id: id }))); });
+    addNote(fig, w3ChartNote(b, figs, ctx));
+    return fig;
+  }
+
+  function chartBullet(b, ctx) {
+    var items = arr(b.items).filter(isObj);
+    if (!items.length) return fallbackBlock(b, ctx);
+    var figs = [];
+    var missing = [];
+
+    var rowsData = items.map(function (it) {
+      var af = useFig(ctx, str(it.actual_ref));
+      var tf = useFig(ctx, str(it.target_ref));
+      var mf = it.max_ref ? useFig(ctx, str(it.max_ref)) : null;
+      figs.push(af, tf);
+      if (mf) figs.push(mf);
+      if (!af) missing.push(str(it.actual_ref));
+      if (!tf) missing.push(str(it.target_ref));
+      if (it.max_ref && !mf) missing.push(str(it.max_ref));
+
+      var bandIds = arr(it.band_refs || it.bands).slice(0, 3);
+      var bandFs = bandIds.map(function (bid) {
+        var idStr = str(bid);
+        if (!idStr) return null;
+        var bf = useFig(ctx, idStr);
+        figs.push(bf);
+        if (!bf) missing.push(idStr);
+        return bf;
+      });
+      return { item: it, af: af, tf: tf, mf: mf, bandFs: bandFs, bandIds: bandIds };
+    });
+
+    if (ctx.role === "doc") {
+      var rows = rowsData.map(function (rd) {
+        var rAct = w3ValSpan(ctx, str(rd.item.actual_ref), false);
+        var rTgt = w3ValSpan(ctx, str(rd.item.target_ref), false);
+        var bandFrag = document.createDocumentFragment();
+        var validBands = rd.bandIds.filter(Boolean);
+        if (validBands.length) {
+          validBands.forEach(function (bid, bi) {
+            if (bi) bandFrag.appendChild(document.createTextNode(" / "));
+            bandFrag.appendChild(w3ValSpan(ctx, str(bid), false).node);
+          });
+        } else {
+          bandFrag.appendChild(document.createTextNode("—"));
+        }
+        var rowFigs = [rd.af, rd.tf, rd.mf].concat(rd.bandFs);
+        return {
+          _hl: rd.item.highlight === true,
+          cells: [
+            str(rd.item.label),
+            { cls: "num-cell", node: rAct.node },
+            { cls: "num-cell", node: rTgt.node },
+            { cls: "num-cell", node: bandFrag },
+            w3CollectSources(rowFigs, b.source),
+            w3CollectPeriods(rowFigs, b.period)
+          ]
+        };
+      });
+      return w3DocTable(b, [
+        w3t("Chỉ tiêu", "Metric"),
+        w3t("Thực tế", "Actual"),
+        w3t("Mục tiêu", "Target"),
+        w3t("Ngưỡng (Kém / Đạt / Tốt)", "Bands (Poor / OK / Good)"),
+        t("source"),
+        t("period")
+      ], rows, figs, ctx, "vb-bullet-doc");
+    }
+
+    var fig = el("figure", "chart vb-bullet-wrap");
+    addNote(fig, blockTitle(b));
+
+    var legend = el("div", "vb-chart-legend vb-bullet-legend");
+    [
+      ["is-actual", w3t("Thực tế", "Actual")],
+      ["is-target", w3t("Mục tiêu", "Target")],
+      ["is-poor", w3t("Kém", "Poor")],
+      ["is-ok", w3t("Đạt", "Fair")],
+      ["is-good", w3t("Tốt", "Good")]
+    ].forEach(function (pair) {
+      var item = el("span", "vb-legend-item");
+      item.appendChild(el("span", "vb-legend-swatch vb-bullet-sw " + pair[0]));
+      item.appendChild(document.createTextNode(pair[1]));
+      legend.appendChild(item);
+    });
+    fig.appendChild(legend);
+
+    var units = rowsData.map(function (rd) { return rd.af ? str(rd.af.unit) : ""; });
+    var sameUnit = units.every(function (u) { return u === units[0]; });
+    var hasCustomMax = rowsData.some(function (rd) { return !!rd.mf; });
+
+    function rowMaxOf(rd) {
+      var vals = [1];
+      if (isNum(rd.af)) vals.push(rd.af.value);
+      if (isNum(rd.tf)) vals.push(rd.tf.value);
+      rd.bandFs.forEach(function (bf) { if (isNum(bf)) vals.push(bf.value); });
+      if (isNum(rd.mf)) return Math.max(rd.mf.value, Math.max.apply(null, vals));
+      return Math.max.apply(null, vals) * 1.1;
+    }
+    var sharedMax = Math.max.apply(null, rowsData.map(rowMaxOf));
+    var minRowMax = Math.min.apply(null, rowsData.map(rowMaxOf));
+    var useShared = sameUnit && !hasCustomMax && sharedMax <= minRowMax * 4;
+
+    var W = 560, LEFT = 176, RIGHT = 448, TOP = 12, ROW_H = 52, BOT = 12;
+    var H = TOP + rowsData.length * ROW_H + BOT;
+    var plotW = RIGHT - LEFT;
+
+    var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vb-chart-svg vb-bullet-svg", role: "img" });
+    svg.setAttribute("aria-label", (b.title ? str(b.title) + ": " : "") + rowsData.map(function (rd) {
+      return str(rd.item.label) + " " + (rd.af ? formatValue(rd.af) : "?") + " / " + (rd.tf ? formatValue(rd.tf) : "?");
+    }).join(", "));
+
+    var anyHl = rowsData.some(function (rd) { return rd.item.highlight === true; });
+    rowsData.forEach(function (rd, i) {
+      var cy = TOP + i * ROW_H + ROW_H / 2;
+      var hl = !anyHl || rd.item.highlight === true;
+      var rMax = useShared ? sharedMax : rowMaxOf(rd);
+      if (rMax <= 0) rMax = 1;
+      var px = function (v) { return LEFT + clamp(v / rMax, 0, 1) * plotW; };
+
+      svgWrapText(svg, str(rd.item.label), LEFT - 10, cy + 4, 22, 14, {
+        "text-anchor": "end", "font-size": 12,
+        "class": "vb-bullet-label" + (hl ? " is-hl" : "")
+      });
+
+      svg.appendChild(svgEl("rect", {
+        x: LEFT, y: (cy - 12).toFixed(1), width: plotW, height: 24, rx: 4,
+        "class": "vb-bullet-track"
+      }));
+
+      var bandVals = rd.bandFs.map(function (bf) { return isNum(bf) ? bf.value : null; }).filter(function (v) { return v !== null; });
+      bandVals.sort(function (a, c) { return a - c; });
+      if (bandVals.length) {
+        var bandCls = ["is-poor", "is-ok", "is-good"];
+        var prevX = LEFT;
+        bandVals.slice(0, 3).forEach(function (bv, bi) {
+          var endX = px(bv);
+          var bw = Math.max(0, endX - prevX);
+          if (bw > 0) {
+            svg.appendChild(svgEl("rect", {
+              x: prevX.toFixed(1), y: (cy - 12).toFixed(1), width: bw.toFixed(1), height: 24,
+              "class": "vb-bullet-band " + (bandCls[bi] || "is-good")
+            }));
+          }
+          prevX = endX;
+        });
+      }
+
+      if (isNum(rd.af)) {
+        var aw = Math.max(3, px(rd.af.value) - LEFT);
+        svg.appendChild(svgEl("rect", {
+          x: LEFT, y: (cy - 5).toFixed(1), width: aw.toFixed(1), height: 10, rx: 2,
+          "class": "vb-bullet-actual" + (hl ? " is-hl" : "")
+        }));
+      }
+
+      if (isNum(rd.tf)) {
+        var tx = px(rd.tf.value);
+        svg.appendChild(svgEl("line", {
+          x1: tx.toFixed(1), x2: tx.toFixed(1),
+          y1: (cy - 14).toFixed(1), y2: (cy + 14).toFixed(1),
+          "class": "vb-bullet-target"
+        }));
+      }
+
+      var valLabel = (rd.af ? figText(rd.af, true) : "?") + " / " + (rd.tf ? figText(rd.tf, true) : "?");
+      var vNode = svgEl("text", {
+        x: RIGHT + 10, y: (cy + 4).toFixed(1),
+        "text-anchor": "start", "font-size": 12,
+        "class": "vb-chart-val vb-bullet-val" + (hl ? " is-hl" : "")
+      });
+      vNode.textContent = valLabel;
+      svg.appendChild(vNode);
+    });
+
+    fig.appendChild(svg);
+    if (figs.some(isEstimate)) {
+      var est = el("p", "chart-est");
+      est.appendChild(estimateBadge());
+      fig.appendChild(est);
+    }
+    missing.forEach(function (id) { fig.appendChild(el("p", "missing", t("missingFigure", { id: id }))); });
+    addNote(fig, w3ChartNote(b, figs, ctx));
+    return fig;
+  }
+
+  var _prevChartW3 = BLOCKS.chart;
+  BLOCKS.chart = function (b, ctx) {
+    if (isObj(b)) {
+      if (b.kind === "slope") return chartSlope(b, ctx);
+      if (b.kind === "bullet") return chartBullet(b, ctx);
+    }
+    return _prevChartW3(b, ctx);
   };
   // ---- End of shared renderer ----
 

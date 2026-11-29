@@ -198,6 +198,8 @@ def _block_problems(block):
             out.append("tree needs root")
         if not _labelled(block.get("children")):
             out.append("tree needs children, each with a label")
+        else:
+            out.extend(_tree_depth_problems(block.get("children"), 1))
     elif btype == "journey":
         steps, lanes = block.get("steps"), block.get("lanes")
         if not (isinstance(steps, list) and steps and all(not _blank(s) for s in steps)):
@@ -247,6 +249,33 @@ def _block_problems(block):
         out.extend(_wave1_matrix_problems(block))
     elif btype == "flow":
         out.extend(_wave1_flow_problems(block))
+    elif btype == "radar":
+        out.extend(_wave2_radar_problems(block))
+    elif btype == "pillars":
+        out.extend(_wave2_pillars_problems(block))
+    elif btype == "hub":
+        out.extend(_wave2_hub_problems(block))
+    elif btype == "cause":
+        out.extend(_wave2_cause_problems(block))
+    elif btype == "canvas":
+        out.extend(_wave3_canvas_problems(block))
+    return out
+
+
+def _tree_depth_problems(children, depth):
+    out = []
+    if depth > 3:
+        return ["tree depth exceeds 3"]
+    for ch in children:
+        if not isinstance(ch, dict) or _blank(ch.get("label")):
+            out.append("tree nested child needs a label")
+            continue
+        sub = ch.get("children")
+        if sub is not None:
+            if not isinstance(sub, list) or not sub:
+                out.append("tree nested children must be a non-empty list")
+            else:
+                out.extend(_tree_depth_problems(sub, depth + 1))
     return out
 
 
@@ -321,14 +350,49 @@ def _wave1_chart_problems(block):
             for it in items
         ):
             out.append("range chart needs items with label, low_ref and high_ref")
+    elif kind == "slope":
+        if _blank(block.get("left_label")) or _blank(block.get("right_label")):
+            out.append("slope chart needs left_label and right_label")
+        items = block.get("items")
+        if not isinstance(items, list) or len(items) < 2 or any(
+            not isinstance(it, dict) or _blank(it.get("label"))
+            or _blank(it.get("from_ref")) or _blank(it.get("to_ref"))
+            for it in items
+        ):
+            out.append("slope chart needs at least 2 items with label, from_ref and to_ref")
+    elif kind == "bullet":
+        items = block.get("items")
+        if not isinstance(items, list) or not items or any(
+            not isinstance(it, dict) or _blank(it.get("label"))
+            or _blank(it.get("actual_ref")) or _blank(it.get("target_ref"))
+            for it in items
+        ):
+            out.append("bullet chart needs items with label, actual_ref and target_ref")
     return out
 
 
 def _wave1_flow_problems(block):
     out = []
     form = block.get("form")
-    if form not in ("chevron", "stage-gate", "funnel"):
-        return ["flow needs form: chevron, stage-gate, or funnel"]
+    if form not in ("chevron", "stage-gate", "funnel", "sipoc", "value-chain"):
+        return ["flow needs form: chevron, stage-gate, funnel, sipoc, or value-chain"]
+    if form == "sipoc":
+        rows = block.get("rows")
+        req_cols = ("supplier", "input", "process", "output", "customer")
+        if not isinstance(rows, list) or not rows or any(
+            not isinstance(r, dict) or any(_blank(r.get(k)) for k in req_cols) for r in rows
+        ):
+            out.append("sipoc flow needs rows with supplier, input, process, output and customer")
+        return out
+    if form == "value-chain":
+        sup, pri = block.get("support"), block.get("primary")
+        if not _labelled(sup):
+            out.append("value-chain flow needs at least 1 labelled support item")
+        if not isinstance(pri, list) or len(pri) < 2 or any(
+            not isinstance(p, dict) or _blank(p.get("label")) for p in pri
+        ):
+            out.append("value-chain flow needs at least 2 labelled primary items")
+        return out
     stages = block.get("stages")
     if not isinstance(stages, list) or len(stages) < 2 or any(
         not isinstance(st, dict) or _blank(st.get("label")) for st in stages
@@ -341,6 +405,109 @@ def _wave1_flow_problems(block):
     elif form == "funnel":
         if any(_blank(st.get("ref")) for st in stages):
             out.append("funnel flow needs ref on every stage")
+    return out
+
+
+def _wave2_radar_problems(block):
+    out = []
+    if _blank(block.get("source")):
+        out.append("radar needs source")
+    axes = block.get("axes")
+    if not isinstance(axes, list) or not (4 <= len(axes) <= 7) or any(
+        not isinstance(a, dict) or _blank(a.get("label")) for a in axes
+    ):
+        out.append("radar needs 4 to 7 labelled axes")
+    series = block.get("series")
+    if not isinstance(series, list) or not (1 <= len(series) <= 3):
+        out.append("radar needs 1 to 3 series")
+    elif isinstance(axes, list):
+        for sr in series:
+            if not isinstance(sr, dict) or _blank(sr.get("label")) or not isinstance(sr.get("refs"), list) or len(sr["refs"]) != len(axes):
+                out.append("radar series needs label and one ref per axis")
+                break
+    return out
+
+
+def _wave2_pillars_problems(block):
+    items = block.get("items")
+    if not isinstance(items, list) or not (3 <= len(items) <= 6) or any(
+        not isinstance(it, dict) or _blank(it.get("label")) for it in items
+    ):
+        return ["pillars needs 3 to 6 labelled items"]
+    return []
+
+
+def _wave2_hub_problems(block):
+    out = []
+    core = block.get("core")
+    if not isinstance(core, dict) or _blank(core.get("label")):
+        out.append("hub needs core.label")
+    nodes = block.get("nodes")
+    if not isinstance(nodes, list) or not (4 <= len(nodes) <= 8) or any(
+        not isinstance(n, dict) or _blank(n.get("label")) for n in nodes
+    ):
+        out.append("hub needs 4 to 8 labelled nodes")
+    return out
+
+
+def _wave2_cause_problems(block):
+    out = []
+    form = block.get("form")
+    if form not in ("whys", "fishbone", "forces"):
+        return ["cause needs form: whys, fishbone, or forces"]
+    if form == "whys":
+        if _blank(block.get("symptom")):
+            out.append("whys cause needs symptom")
+        steps = block.get("steps")
+        if not isinstance(steps, list) or not (2 <= len(steps) <= 5) or any(
+            not isinstance(st, dict) or _blank(st.get("text")) for st in steps
+        ):
+            out.append("whys cause needs 2 to 5 steps with text")
+    elif form == "fishbone":
+        if _blank(block.get("problem")):
+            out.append("fishbone cause needs problem")
+        branches = block.get("branches")
+        if not isinstance(branches, list) or not (3 <= len(branches) <= 6) or any(
+            not isinstance(br, dict) or _blank(br.get("category"))
+            or not isinstance(br.get("causes"), list) or not br["causes"]
+            for br in branches
+        ):
+            out.append("fishbone cause needs 3 to 6 branches with category and causes")
+    elif form == "forces":
+        if _blank(block.get("change")):
+            out.append("forces cause needs change")
+        if not block.get("gap"):
+            has_drive = bool(block.get("push") or block.get("pull"))
+            has_restrain = bool(block.get("anxiety") or block.get("habit"))
+            if not (has_drive and has_restrain):
+                out.append("forces cause needs driving and restraining forces")
+    return out
+
+
+def _wave3_canvas_problems(block):
+    out = []
+    form = block.get("form")
+    if form not in ("fit", "buckets", "scorecard"):
+        return ["canvas needs form: fit, buckets, or scorecard"]
+    if form == "fit":
+        for side in ("value_side", "customer_side"):
+            sd = block.get(side)
+            if not isinstance(sd, dict) or _blank(sd.get("label")) or not isinstance(sd.get("items"), list):
+                out.append(f"fit canvas needs {side} with label and items")
+    elif form == "buckets":
+        cols = block.get("columns")
+        if not isinstance(cols, list) or not (3 <= len(cols) <= 4) or any(
+            not isinstance(c, dict) or _blank(c.get("label")) for c in cols
+        ):
+            out.append("buckets canvas needs 3 to 4 labelled columns")
+    elif form == "scorecard":
+        objs = block.get("objectives")
+        if not isinstance(objs, list) or not (2 <= len(objs) <= 6) or any(
+            not isinstance(o, dict) or _blank(o.get("title"))
+            or not isinstance(o.get("key_results"), list) or not o["key_results"]
+            for o in objs
+        ):
+            out.append("scorecard canvas needs 2 to 6 objectives with title and key_results")
     return out
 
 

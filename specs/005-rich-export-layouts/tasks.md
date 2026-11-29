@@ -119,17 +119,17 @@ description: "Actionable, dependency-ordered task list for 005-rich-export-layou
 
 ### Tests for User Story 4 (Red First) ⚠️
 
-- [ ] T029 [P] [US4] Create Wave 2 valid and negative fixtures (`valid_wave2_blocks.json`, `invalid_wave2_radar_hub.json`, `invalid_wave2_cause.json`) in `scripts/checks/fixtures/package/`
-- [ ] T030 [P] [US4] Add unit tests in `scripts/checks/test_package_check.py` validating `radar` (`4 <= len(axes) <= 7`, `len(refs) == len(axes)`, non-empty `source`), `pillars` (`3 <= len(items) <= 6`), `hub` (`core.label` non-blank, `4 <= len(nodes) <= 8`), and `cause` (`whys` `2 <= len(steps) <= 5`, `fishbone` `3 <= len(branches) <= 6`, `forces` driving+restraining non-empty unless `gap`)
+- [x] T029 [P] [US4] Create Wave 2 valid and negative fixtures (`valid_wave2_blocks.json`, `invalid_wave2_radar_hub.json`, `invalid_wave2_cause.json`) in `scripts/checks/fixtures/package/`
+- [x] T030 [P] [US4] Add unit tests in `scripts/checks/test_package_check.py` validating `radar` (`4 <= len(axes) <= 7`, `len(refs) == len(axes)`, non-empty `source`), `pillars` (`3 <= len(items) <= 6`), `hub` (`core.label` non-blank, `4 <= len(nodes) <= 8`), and `cause` (`whys` `2 <= len(steps) <= 5`, `fishbone` `3 <= len(branches) <= 6`, `forces` driving+restraining non-empty unless `gap`)
 
 ### Implementation for User Story 4
 
-- [ ] T031 [US4] Implement Wave 2 structural validation rules in `scripts/checks/package_check.py` for `radar`, `pillars`, `hub`, and `cause` (`whys`, `fishbone`, `forces`)
-- [ ] T032 [P] [US4] Implement `radar` (pure-SVG 4–7 axis polygon with multi-series overlay), `pillars` (3–6 symmetric CSS cards), and `hub` (pure-SVG central node + radial links with `hard`/`soft`/`primary`/`secondary` grouping) in `src/templates/exports/blocks-wave2.js` and `src/templates/exports/shared.css`
-- [ ] T033 [P] [US4] Implement `cause` forms (`whys` stepped causal chain highlighting `root: true`, `fishbone` pure-SVG horizontal Ishikawa ribs converging on `problem`, `forces` opposing push/pull vs anxiety/habit columns) in `src/templates/exports/blocks-wave2.js` and `src/templates/exports/shared.css`
-- [ ] T034 [US4] Implement all 6 `slide.composition` CSS Grid layouts (`hero-side`, `hero-full`, `split-50`, `top-kpi-strip`, `bento`, `focus-banner`) and automatic `composition` inference when omitted (`hero-full` for `journey`/`gantt`/`sipoc`/`value-chain`/`fishbone`; `split-50` for `forces`/`fit`) plus `radar`/`pillars`/`hub`/`cause` hero routing in `src/templates/exports/board-deck.css` and `src/templates/exports/board-deck.js`
-- [ ] T035 [US4] Implement Wave 2 document-mode renderers (`radar` score table, `pillars` structured rows, `hub` grouped list, `whys`/`fishbone`/`forces` hierarchical lists/tables) in `src/templates/exports/tech-prd.js`
-- [ ] T036 [US4] Rebuild templates via `python3 scripts/build_templates.py` and run `test_templates.py` + `test_package_check.py`
+- [x] T031 [US4] Implement Wave 2 structural validation rules in `scripts/checks/package_check.py` for `radar`, `pillars`, `hub`, and `cause` (`whys`, `fishbone`, `forces`)
+- [x] T032 [P] [US4] Implement `radar` (pure-SVG 4–7 axis polygon with multi-series overlay), `pillars` (3–6 symmetric CSS cards), and `hub` (pure-SVG central node + radial links with `hard`/`soft`/`primary`/`secondary` grouping) in `src/templates/exports/blocks-wave2.js` and `src/templates/exports/shared.css`
+- [x] T033 [P] [US4] Implement `cause` forms (`whys` stepped causal chain highlighting `root: true`, `fishbone` pure-SVG horizontal Ishikawa ribs converging on `problem`, `forces` opposing push/pull vs anxiety/habit columns) in `src/templates/exports/blocks-wave2.js` and `src/templates/exports/shared.css`
+- [x] T034 [US4] Implement all 6 `slide.composition` CSS Grid layouts (`hero-side`, `hero-full`, `split-50`, `top-kpi-strip`, `bento`, `focus-banner`) and automatic `composition` inference when omitted (`hero-full` for `journey`/`gantt`/`sipoc`/`value-chain`/`fishbone`; `split-50` for `forces`/`fit`) plus `radar`/`pillars`/`hub`/`cause` hero routing in `src/templates/exports/board-deck.css` and `src/templates/exports/board-deck.js`
+- [x] T035 [US4] Implement Wave 2 document-mode renderers (`radar` score table, `pillars` structured rows, `hub` grouped list, `whys`/`fishbone`/`forces` hierarchical lists/tables) in `src/templates/exports/tech-prd.js`
+- [x] T036 [US4] Rebuild templates via `python3 scripts/build_templates.py` and run `test_templates.py` + `test_package_check.py`
 
 **Checkpoint**: Wave 2 blocks and varied slide macro-compositions work independently across board and tech views.
 
@@ -143,18 +143,18 @@ description: "Actionable, dependency-ordered task list for 005-rich-export-layou
 
 ### Tests for User Story 5 (Red First) ⚠️
 
-- [ ] T037 [P] [US5] Create Wave 3 valid and negative fixtures (`valid_wave3_blocks.json`, `invalid_wave3_tree_depth.json`, `invalid_wave3_canvas_flow.json`) in `scripts/checks/fixtures/package/`
-- [ ] T038 [P] [US5] Add unit tests in `scripts/checks/test_package_check.py` validating `canvas` (`fit`, `buckets` 3–4 columns, `scorecard` 2–6 objectives), `flow` (`sipoc` ≥ 1 row, `value-chain` ≥ 1 `support` & ≥ 2 `primary`), `tree` recursion depth ≤ 3 (depth > 3 triggers `bad-block`), and `chart` (`slope` ≥ 2 items with `from_ref`/`to_ref`, `bullet` with `actual_ref`/`target_ref`/`band_refs`)
+- [x] T037 [P] [US5] Create Wave 3 valid and negative fixtures (`valid_wave3_blocks.json`, `invalid_wave3_tree_depth.json`, `invalid_wave3_canvas_flow.json`) in `scripts/checks/fixtures/package/`
+- [x] T038 [P] [US5] Add unit tests in `scripts/checks/test_package_check.py` validating `canvas` (`fit`, `buckets` 3–4 columns, `scorecard` 2–6 objectives), `flow` (`sipoc` ≥ 1 row, `value-chain` ≥ 1 `support` & ≥ 2 `primary`), `tree` recursion depth ≤ 3 (depth > 3 triggers `bad-block`), and `chart` (`slope` ≥ 2 items with `from_ref`/`to_ref`, `bullet` with `actual_ref`/`target_ref`/`band_refs`)
 
 ### Implementation for User Story 5
 
-- [ ] T039 [US5] Implement Wave 3 structural validation rules in `scripts/checks/package_check.py` for `canvas`, `flow` (`sipoc`, `value-chain`), recursive 3-level `tree`, and `chart` (`slope`, `bullet`)
-- [ ] T040 [P] [US5] Implement `canvas` forms (`fit` original vibebiz two-sided alignment cards with match indicators, `buckets` 3–4 prioritized columns with counts, `scorecard` 2–6 Objective/KR progress cards) in `src/templates/exports/blocks-wave3.js` and `src/templates/exports/shared.css`
-- [ ] T041 [P] [US5] Implement `flow` Wave 3 forms (`sipoc` 5-column + optional `requirements` grid, `value-chain` Porter horizontal support band over primary activity chevrons and margin arrow) in `src/templates/exports/blocks-wave3.js` and `src/templates/exports/shared.css`
-- [ ] T042 [P] [US5] Upgrade `tree` in `src/templates/exports/blocks-existing.js` to render up to 3 recursive levels with `×`/`+`/`=` operator pills and dimmed `excluded: true` branches while remaining 100% compatible with 1-level trees
-- [ ] T043 [P] [US5] Implement `chart` Wave 3 kinds (`slope` connected baseline-to-target lines, `bullet` actual bar + target line + 3 `band_refs` qualitative zones) via `createElementNS` SVG in `src/templates/exports/blocks-wave3.js`
-- [ ] T044 [US5] Register `canvas`, `slope`, `bullet`, and multi-level `tree`/`sipoc`/`value-chain` composition hints in `src/templates/exports/board-deck.js` and implement Wave 3 document-mode renderers in `src/templates/exports/tech-prd.js`
-- [ ] T045 [US5] Rebuild templates via `python3 scripts/build_templates.py` and run `test_templates.py` + `test_package_check.py`
+- [x] T039 [US5] Implement Wave 3 structural validation rules in `scripts/checks/package_check.py` for `canvas`, `flow` (`sipoc`, `value-chain`), recursive 3-level `tree`, and `chart` (`slope`, `bullet`)
+- [x] T040 [P] [US5] Implement `canvas` forms (`fit` original vibebiz two-sided alignment cards with match indicators, `buckets` 3–4 prioritized columns with counts, `scorecard` 2–6 Objective/KR progress cards) in `src/templates/exports/blocks-wave3.js` and `src/templates/exports/shared.css`
+- [x] T041 [P] [US5] Implement `flow` Wave 3 forms (`sipoc` 5-column + optional `requirements` grid, `value-chain` Porter horizontal support band over primary activity chevrons and margin arrow) in `src/templates/exports/blocks-wave3.js` and `src/templates/exports/shared.css`
+- [x] T042 [P] [US5] Upgrade `tree` in `src/templates/exports/blocks-existing.js` to render up to 3 recursive levels with `×`/`+`/`=` operator pills and dimmed `excluded: true` branches while remaining 100% compatible with 1-level trees
+- [x] T043 [P] [US5] Implement `chart` Wave 3 kinds (`slope` connected baseline-to-target lines, `bullet` actual bar + target line + 3 `band_refs` qualitative zones) via `createElementNS` SVG in `src/templates/exports/blocks-wave3.js`
+- [x] T044 [US5] Register `canvas`, `slope`, `bullet`, and multi-level `tree`/`sipoc`/`value-chain` composition hints in `src/templates/exports/board-deck.js` and implement Wave 3 document-mode renderers in `src/templates/exports/tech-prd.js`
+- [x] T045 [US5] Rebuild templates via `python3 scripts/build_templates.py` and run `test_templates.py` + `test_package_check.py`
 
 **Checkpoint**: All 8 visual primitives and all 41 frameworks are covered natively across Waves 1–3.
 

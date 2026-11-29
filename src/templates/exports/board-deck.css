@@ -59,6 +59,61 @@
   .aside { --big: max(4.2cqw, 28px); min-width: 0; display: grid; gap: max(2cqw, 12px); align-content: center; }
   .layout-number .split > .aside { border-left: 1px solid var(--rule); padding-left: max(3.75cqw, 16px); }
   .slide-body:not(.split) > .aside { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: start; }
+  /* Slide macro-compositions (Wave 2) */
+  .comp-hero-full .slide-body,
+  .comp-hero-full .slide-body.split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: max(2.2cqw, 14px);
+  }
+  .comp-hero-full .slide-body > .aside {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  .comp-split-50 .slide-body.split,
+  .comp-split-50 .slide-body:has(> .aside) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: max(3.6cqw, 16px);
+    align-items: start;
+  }
+  .comp-top-kpi-strip .slide-body,
+  .comp-top-kpi-strip .slide-body.split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: max(2cqw, 12px);
+  }
+  .comp-top-kpi-strip .slide-body > .aside {
+    order: -1;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    padding-bottom: max(1.2cqw, 10px);
+    border-bottom: 1px solid var(--rule);
+  }
+  .comp-bento .slide-body,
+  .comp-bento .slide-body.split {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: max(2cqw, 14px);
+    align-items: stretch;
+  }
+  .comp-bento .slide-body > .aside {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13em), 1fr));
+    align-content: start;
+    gap: max(1.2cqw, 10px);
+  }
+  .comp-focus-banner .slide-body,
+  .comp-focus-banner .slide-body.split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: max(2.4cqw, 14px);
+    justify-items: stretch;
+  }
+  .comp-focus-banner .slide-body > .hero {
+    background: var(--tint);
+    border-radius: var(--r-card);
+    padding: max(2.4cqw, 16px);
+  }
+  .comp-focus-banner .slide-body > .aside {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
   .layout-text .hero .text { font-size: calc(var(--fs-sub) * 1.25); line-height: 1.3; max-width: 40ch; }
   .layout-list .hero .list-ico { font-size: var(--fs-sub); gap: 0.9em; }
   .hero-gap { display: flex; align-items: center; min-height: 6em; }

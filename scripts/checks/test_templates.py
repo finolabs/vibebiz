@@ -69,9 +69,17 @@ class TemplateBuildTest(unittest.TestCase):
     def test_board_and_tech_dispatch_include_wave1_and_fallback(self):
         bd = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
         tp = (build_templates.OUT_DIR / "tech-prd.html").read_text(encoding="utf-8")
-        for needle in ("BLOCKS.matrix", "BLOCKS.flow", "fallbackBlock", "VALID_COMPS", '" comp-" + comp'):
+        for needle in (
+            "BLOCKS.matrix", "BLOCKS.flow", "BLOCKS.radar", "BLOCKS.pillars",
+            "BLOCKS.hub", "BLOCKS.cause", "BLOCKS.canvas", "BLOCKS.tree",
+            "fallbackBlock", "VALID_COMPS", "inferComposition",
+            "comp-hero-full", "comp-split-50", "comp-top-kpi-strip", "comp-bento", "comp-focus-banner",
+        ):
             self.assertIn(needle, bd)
-        for needle in ("BLOCKS.matrix", "BLOCKS.flow", "fallbackBlock"):
+        for needle in (
+            "BLOCKS.matrix", "BLOCKS.flow", "BLOCKS.radar", "BLOCKS.pillars",
+            "BLOCKS.hub", "BLOCKS.cause", "BLOCKS.canvas", "BLOCKS.tree", "fallbackBlock",
+        ):
             self.assertIn(needle, tp)
 
 

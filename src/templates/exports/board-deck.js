@@ -12,27 +12,41 @@
   // Layout hint -> the block type that becomes the hero.
   var LAYOUT_BLOCK = {
     number: "figures", bars: "chart", line: "chart",
-    waterfall: "chart", hbar: "chart", stacked: "chart", range: "chart",
-    matrix: "matrix", flow: "flow",
+    waterfall: "chart", hbar: "chart", stacked: "chart", range: "chart", slope: "chart", bullet: "chart",
+    matrix: "matrix", flow: "flow", radar: "radar", pillars: "pillars", hub: "hub", cause: "cause", canvas: "canvas",
     ratio: "ratio", compare: "compare",
     options: "options", timeline: "timeline", meter: "meter", tree: "tree", journey: "journey",
     table: "table", list: "list"
   };
-  var AUTO_ORDER = ["journey", "matrix", "flow", "compare", "options", "timeline", "chart", "ratio", "figures", "meter", "tree", "table", "controls", "list"];
+  var AUTO_ORDER = ["journey", "matrix", "flow", "radar", "pillars", "hub", "cause", "canvas", "compare", "options", "timeline", "chart", "ratio", "figures", "meter", "tree", "table", "controls", "list"];
   var TYPE_LAYOUT = {
-    journey: "journey", matrix: "matrix", flow: "flow", compare: "compare", options: "options",
+    journey: "journey", matrix: "matrix", flow: "flow", radar: "radar", pillars: "pillars",
+    hub: "hub", cause: "cause", canvas: "canvas", compare: "compare", options: "options",
     timeline: "timeline", ratio: "ratio", figures: "number", meter: "meter", tree: "tree",
     table: "table", controls: "list", list: "list"
   };
   // Layouts with a side column; the others stack the hero above the supporting blocks.
-  var SPLIT = { number: 1, bars: 1, line: 1, waterfall: 1, hbar: 1, stacked: 1, range: 1, matrix: 1, ratio: 1, compare: 1, meter: 1, tree: 1, diagram: 1, text: 1 };
+  var SPLIT = {
+    number: 1, bars: 1, line: 1, waterfall: 1, hbar: 1, stacked: 1, range: 1, slope: 1, bullet: 1,
+    matrix: 1, radar: 1, hub: 1, cause: 1, ratio: 1, compare: 1, meter: 1, tree: 1, diagram: 1, text: 1
+  };
   var VALID_COMPS = { "hero-side": 1, "hero-full": 1, "split-50": 1, "top-kpi-strip": 1, bento: 1, "focus-banner": 1 };
   // Blocks that count toward the word limit.
   var WORDY = { text: 1, list: 1, callout: 1 };
 
   function chartLayout(b) {
     var k = str(b.kind);
-    return (k === "line" || k === "waterfall" || k === "hbar" || k === "stacked" || k === "range") ? k : "bars";
+    return (k === "line" || k === "waterfall" || k === "hbar" || k === "stacked" || k === "range" || k === "slope" || k === "bullet") ? k : "bars";
+  }
+  function inferComposition(s, layout, hb) {
+    if (s && typeof s.composition === "string" && hasOwn.call(VALID_COMPS, s.composition)) return s.composition;
+    if (layout === "journey" || layout === "pillars" || layout === "canvas") return "hero-full";
+    if (hb && ((hb.type === "timeline" && hb.form === "gantt") ||
+      (hb.type === "flow" && (hb.form === "sipoc" || hb.form === "value-chain")) ||
+      (hb.type === "cause" && hb.form === "fishbone") ||
+      (hb.type === "matrix" && hb.form === "heatmap" && arr(hb.columns).length >= 5))) return "hero-full";
+    if (hb && ((hb.type === "cause" && hb.form === "forces") || (hb.type === "canvas" && hb.form === "fit"))) return "split-50";
+    return "hero-side";
   }
   function hasSvg(id) { var d = hasOwn.call(DIAG, id) ? DIAG[id] : null; return !!(d && typeof d.svg === "string" && d.svg); }
 
@@ -120,6 +134,7 @@
     var blocks = s ? validBlocks(s.blocks) : [];
     var notes = [];
     var layout;
+    var heroBlock = null;
     var body;
 
     if (isAppendix) {
@@ -145,9 +160,9 @@
       if (layout === "diagram") {
         hero.appendChild(diagramSlot(s.diagram, C("hero")));
       } else if (pick.hero >= 0) {
-        var hb = blocks[pick.hero];
-        hero.appendChild(BLOCKS[hb.type](hb, C("hero")));
-        used += blockWords(hb);
+        heroBlock = blocks[pick.hero];
+        hero.appendChild(BLOCKS[heroBlock.type](heroBlock, C("hero")));
+        used += blockWords(heroBlock);
       } else {
         var hg = el("div", "hero-gap");
         hg.appendChild(gapBadge());
@@ -175,7 +190,7 @@
       if (hasAside) body.appendChild(aside);
     }
 
-    var comp = s && typeof s.composition === "string" && hasOwn.call(VALID_COMPS, s.composition) ? s.composition : "hero-side";
+    var comp = isAppendix ? "hero-side" : inferComposition(s, layout, heroBlock);
     shell.sec.className = "slide layout-" + layout + " comp-" + comp;
     shell.sec.appendChild(body);
 

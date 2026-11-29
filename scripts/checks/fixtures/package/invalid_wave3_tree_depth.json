@@ -1,0 +1,139 @@
+{
+  "idea": {
+    "id": "invalid-wave3-tree-depth",
+    "title": "Invalid Wave 3 tree depth fixture",
+    "language": "vi",
+    "version": "2026-11-29",
+    "draft": false,
+    "estimate_status": "tech-reviewed"
+  },
+  "board": {
+    "slides": [
+      {
+        "n": 1,
+        "title": "Quyết định thí điểm",
+        "message": "Thông qua ngân sách.",
+        "source_fields": ["Plan"],
+        "blocks": [{ "type": "text", "text": "Ngân sách {{N-1}}." }]
+      },
+      {
+        "n": 2,
+        "title": "Cây KPI vượt quá độ sâu tối đa 3 tầng",
+        "message": "Cây có 4 tầng dưới gốc nên không hợp lệ.",
+        "source_fields": ["Problem"],
+        "blocks": [
+          {
+            "type": "tree",
+            "title": "Cây KPI lỗi độ sâu",
+            "root": "Doanh thu ròng",
+            "operator": "×",
+            "children": [
+              {
+                "label": "Tầng 1: Khách quay lại",
+                "operator": "+",
+                "children": [
+                  {
+                    "label": "Tầng 2: Tần suất mua",
+                    "operator": "+",
+                    "children": [
+                      {
+                        "label": "Tầng 3: Nhắc lịch tự động",
+                        "operator": "=",
+                        "children": [
+                          {
+                            "label": "Tầng 4: Tỷ lệ mở thông báo",
+                            "ref": "N-2"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "n": 3,
+        "title": "Kết quả kỳ vọng",
+        "message": "Giảm lỗi.",
+        "source_fields": ["Outcome"],
+        "blocks": []
+      },
+      {
+        "n": 4,
+        "title": "Phương án",
+        "message": "Chọn phương án B.",
+        "source_fields": ["Alternatives"],
+        "blocks": []
+      },
+      {
+        "n": 5,
+        "title": "Giải pháp",
+        "message": "Đồng bộ tự động.",
+        "source_fields": ["Solution"],
+        "blocks": []
+      },
+      {
+        "n": 6,
+        "title": "Phạm vi",
+        "message": "Bản đầu tiên.",
+        "source_fields": ["Scope"],
+        "blocks": []
+      },
+      {
+        "n": 7,
+        "title": "Chi phí và lợi ích",
+        "message": "Hoàn vốn nhanh.",
+        "source_fields": ["Cost"],
+        "blocks": []
+      },
+      {
+        "n": 8,
+        "title": "Rủi ro",
+        "message": "Kiểm soát ngưỡng dừng.",
+        "source_fields": ["Risk"],
+        "blocks": []
+      },
+      {
+        "n": 9,
+        "title": "Lộ trình",
+        "message": "Triển khai 12 tuần.",
+        "source_fields": ["Plan"],
+        "blocks": []
+      },
+      {
+        "n": "appendix",
+        "title": "Phụ lục",
+        "message": "Theo dõi trong hồ sơ.",
+        "source_fields": ["Assumptions"],
+        "blocks": []
+      }
+    ]
+  },
+  "tech": {
+    "sections": [
+      { "id": "business-context", "heading": "Bối cảnh kinh doanh", "source_fields": ["Problem"], "content": "Nội dung." },
+      { "id": "user-stories", "heading": "Câu chuyện người dùng", "source_fields": ["US"], "content": "Nội dung." },
+      { "id": "requirements", "heading": "Yêu cầu", "source_fields": ["FR-001"], "content": "Nội dung." },
+      { "id": "key-entities", "heading": "Dữ liệu chính", "source_fields": ["Entities"], "content": "Nội dung." },
+      { "id": "success-criteria", "heading": "Tiêu chí thành công", "source_fields": ["SC-001"], "content": "Nội dung." },
+      { "id": "ai-fit", "heading": "Mức phù hợp của AI", "source_fields": ["AI"], "content": "Nội dung." },
+      { "id": "non-functional", "heading": "Yêu cầu vận hành", "source_fields": ["NFR"], "content": "Nội dung." },
+      { "id": "glossary", "heading": "Thuật ngữ", "source_fields": ["Glossary"], "content": "Nội dung." },
+      { "id": "open-questions", "heading": "Câu hỏi mở", "source_fields": ["Questions"], "content": "Nội dung." }
+    ]
+  },
+  "numbers": [
+    { "id": "N-1", "value": 250, "unit": "triệu đ", "source": "Kế hoạch", "period": "2026-Q4", "label": "measured" },
+    { "id": "N-2", "value": 32, "unit": "%", "source": "Hệ thống CRM", "period": "2026-Q4", "label": "measured" }
+  ],
+  "gaps": [],
+  "links": {
+    "board_artifact": "https://example.com/artifact/invalid-tree-depth",
+    "tech_artifact": null,
+    "slides": null,
+    "docs": null
+  }
+}

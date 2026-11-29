@@ -1,0 +1,558 @@
+{
+  "idea": {
+    "id": "wave2-omnichannel-fulfillment",
+    "title": "Nâng cấp năng lực giao nhận đa kênh và tự động hóa phân bổ đơn",
+    "language": "vi",
+    "version": "2026-11-29",
+    "draft": false,
+    "estimate_status": "not-tech-reviewed"
+  },
+  "board": {
+    "slides": [
+      {
+        "n": 1,
+        "title": "Phê duyệt 420 triệu đồng nâng cấp bộ điều phối đơn đa kênh trong Q1",
+        "message": "Giảm tỷ lệ trễ giao từ 18% xuống 5% và hoàn vốn trong 8 tháng.",
+        "composition": "focus-banner",
+        "source_fields": ["Plan", "Cost & Risk"],
+        "frameworks": ["Stage-gate pilot"],
+        "blocks": [
+          {
+            "type": "figures",
+            "items": [
+              { "ref": "N-w2-capex", "caption": "Ngân sách thí điểm", "icon": "coin", "highlight": true },
+              { "ref": "N-w2-late-target", "caption": "Mục tiêu trễ giao", "icon": "clock" },
+              { "ref": "N-w2-payback", "caption": "Thời gian hoàn vốn", "icon": "trend" }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "title": "Chuỗi 5-Whys truy ra nút thắt gốc tại quy tắc chia đơn thủ công",
+        "message": "42% đơn trễ bắt nguồn từ việc chốt tồn kho theo lô 30 phút một lần.",
+        "composition": "hero-side",
+        "layout": "cause",
+        "source_fields": ["Problem & Why"],
+        "frameworks": ["5 Whys"],
+        "blocks": [
+          {
+            "type": "cause",
+            "form": "whys",
+            "title": "Phân tích chuỗi nguyên nhân trễ giao đơn liên kho",
+            "source": "Nhật ký vận hành Q3",
+            "symptom": "Tỷ lệ đơn giao trễ cam kết tăng lên {{N-w2-late-now}}",
+            "steps": [
+              { "level": 1, "text": "Đơn hàng phải điều chuyển chéo giữa các kho khu vực", "ref": "N-w2-why-1" },
+              { "level": 2, "text": "Cửa hàng gần khách thường báo hết hàng dù kho vẫn còn", "ref": "N-w2-why-2" },
+              { "level": 3, "text": "Hệ thống giữ tồn kho ảo cho các đơn chờ xác nhận quá lâu" },
+              { "level": 4, "text": "Lịch đồng bộ tồn kho chạy theo lô 30 phút thay vì theo sự kiện", "ref": "N-w2-why-4", "root": true }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ]
+      },
+      {
+        "n": 3,
+        "title": "Bốn trụ cột vận hành bảo đảm giao đúng hẹn trong 24 giờ",
+        "message": "Đồng bộ tồn kho tức thời và định tuyến thông minh tạo 75% mức cải thiện.",
+        "composition": "top-kpi-strip",
+        "layout": "pillars",
+        "source_fields": ["Outcome", "SC-001"],
+        "frameworks": ["4-Pillar Target Model"],
+        "blocks": [
+          {
+            "type": "figures",
+            "items": [
+              { "ref": "N-w2-sla-target", "caption": "Đơn đạt SLA 24h", "icon": "check", "highlight": true },
+              { "ref": "N-w2-cost-save", "caption": "Tiết kiệm/năm", "icon": "coin" }
+            ],
+            "estimate_label": "not tech-reviewed"
+          },
+          {
+            "type": "pillars",
+            "title": "Bốn trụ cột năng lực giao nhận mới",
+            "source": "Thiết kế vận hành 2027",
+            "items": [
+              {
+                "label": "Tồn kho tức thời",
+                "icon": "store",
+                "ref": "N-w2-pil-1",
+                "summary": "Cập nhật theo từng giao dịch tại quầy và kho.",
+                "points": [
+                  "Giảm bán hụt do lệch số liệu",
+                  "Giải phóng tồn giữ ảo sau 5 phút"
+                ],
+                "highlight": true
+              },
+              {
+                "label": "Định tuyến tối ưu",
+                "icon": "target",
+                "ref": "N-w2-pil-2",
+                "summary": "Ưu tiên điểm xuất gần khách và đủ năng lực đóng gói.",
+                "points": [
+                  "Cân bằng tải theo giờ cao điểm",
+                  "Giảm quãng đường trung bình"
+                ]
+              },
+              {
+                "label": "Chuẩn đóng gói",
+                "icon": "box",
+                "ref": "N-w2-pil-3",
+                "summary": "Rút ngắn thời gian bàn giao cho đơn vị vận chuyển.",
+                "points": [
+                  "Quét mã vạch hai bước",
+                  "In nhãn tự động theo tuyến"
+                ]
+              },
+              {
+                "label": "Đối tác chặng cuối",
+                "icon": "clock",
+                "summary": "Cam kết SLA thu gom theo khung giờ cố định.",
+                "points": [
+                  "Theo dõi cảnh báo trễ chặng"
+                ],
+                "gap": true
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ]
+      },
+      {
+        "n": 4,
+        "title": "So sánh năng lực 5 chiều giữa hiện trạng và giải pháp mục tiêu",
+        "message": "Giải pháp mới nâng điểm tốc độ đồng bộ và độ chính xác lên mức 4,5/5.",
+        "composition": "bento",
+        "layout": "radar",
+        "source_fields": ["Alternatives"],
+        "frameworks": ["Capability Radar"],
+        "blocks": [
+          {
+            "type": "radar",
+            "title": "Biểu đồ radar 5 trục năng lực điều phối đơn",
+            "source": "Đánh giá kiến trúc nội bộ",
+            "period": "2026-Q4",
+            "max_ref": "N-w2-rad-max",
+            "axes": [
+              { "id": "sync", "label": "Tốc độ đồng bộ" },
+              { "id": "accuracy", "label": "Độ chính xác tồn" },
+              { "id": "routing", "label": "Tối ưu tuyến" },
+              { "id": "resilience", "label": "Khả năng chịu tải" },
+              { "id": "cost", "label": "Hiệu quả chi phí" }
+            ],
+            "series": [
+              {
+                "label": "Hiện trạng",
+                "refs": ["N-w2-rad-c1", "N-w2-rad-c2", "N-w2-rad-c3", "N-w2-rad-c4", "N-w2-rad-c5"]
+              },
+              {
+                "label": "Phương án mục tiêu",
+                "refs": ["N-w2-rad-t1", "N-w2-rad-t2", "N-w2-rad-t3", "N-w2-rad-t4", "N-w2-rad-t5"],
+                "highlight": true
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ]
+      },
+      {
+        "n": 5,
+        "title": "Mô hình trung tâm điều phối kết nối 6 năng lực cứng và mềm",
+        "message": "Bộ máy sự kiện ở trung tâm gắn kết hạ tầng kỹ thuật với quy trình cửa hàng.",
+        "composition": "hero-side",
+        "layout": "hub",
+        "source_fields": ["Solution sketch", "FR-001"],
+        "frameworks": ["7S / Hub-and-Spoke"],
+        "blocks": [
+          {
+            "type": "hub",
+            "title": "Kiến trúc trung tâm điều phối đơn hàng",
+            "source": "Hồ sơ giải pháp v2",
+            "core": {
+              "label": "Bộ điều phối sự kiện",
+              "summary": "Xử lý phân bổ đơn dưới 2 giây",
+              "ref": "N-w2-hub-core"
+            },
+            "nodes": [
+              {
+                "label": "Kho dữ liệu tồn",
+                "group": "hard",
+                "summary": "Đồng bộ theo sự kiện",
+                "ref": "N-w2-hub-n1",
+                "highlight": true
+              },
+              {
+                "label": "API vận chuyển",
+                "group": "hard",
+                "summary": "Đẩy lệnh lấy hàng tức thời",
+                "ref": "N-w2-hub-n2"
+              },
+              {
+                "label": "Cảnh báo ngoại lệ",
+                "group": "hard",
+                "summary": "Tự động chuyển kho dự phòng"
+              },
+              {
+                "label": "Đào tạo cửa hàng",
+                "group": "soft",
+                "summary": "Chuẩn thao tác nhận đơn",
+                "ref": "N-w2-hub-n4"
+              },
+              {
+                "label": "Thưởng KPI đóng gói",
+                "group": "soft",
+                "summary": "Gắn thưởng theo SLA 24h"
+              },
+              {
+                "label": "Quy trình đổi tuyến",
+                "group": "soft",
+                "gap": true
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ]
+      },
+      {
+        "n": 6,
+        "title": "Phân tích bốn lực tác động lên quá trình chuyển đổi tại cửa hàng",
+        "message": "Cần xóa bỏ lo ngại sai số đếm tay và giữ quy trình quét mã đơn giản.",
+        "composition": "split-50",
+        "layout": "cause",
+        "source_fields": ["Scope", "User Story 1"],
+        "frameworks": ["Four Forces of Progress"],
+        "blocks": [
+          {
+            "type": "cause",
+            "form": "forces",
+            "title": "Lực đẩy và lực cản khi chuyển sang điều phối tự động",
+            "source": "Phỏng vấn 12 cửa hàng trưởng",
+            "change": "Áp dụng bộ điều phối đơn tự động cho 15 cửa hàng thí điểm",
+            "push": [
+              { "text": "Nhân viên mất nhiều thời gian rà đơn thủ công", "ref": "N-w2-frc-push", "highlight": true },
+              "Khách hủy đơn vì báo hết hàng muộn"
+            ],
+            "pull": [
+              { "text": "Tự động gợi ý kho còn hàng gần nhất", "highlight": true },
+              "Giảm áp lực trực tổng đài kiểm tồn"
+            ],
+            "anxiety": [
+              { "text": "Sợ hệ thống đẩy đơn vượt công suất đóng gói", "ref": "N-w2-frc-anx" },
+              "Lo sai lệch tồn kho dẫn đến bị phạt KPI"
+            ],
+            "habit": [
+              "Quen gom đơn cuối ngày thay vì xử lý liên tục",
+              { "text": "Chưa chốt cơ chế phân bổ giờ tăng ca", "gap": true }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ]
+      },
+      {
+        "n": 7,
+        "title": "Ba trụ cột hoàn vốn và cấu trúc lợi ích ròng trong năm đầu",
+        "message": "Tiết kiệm chi phí vận chuyển chéo đóng góp 60% tổng giá trị thu hồi.",
+        "composition": "bento",
+        "layout": "pillars",
+        "source_fields": ["Cost & Risk"],
+        "frameworks": ["Value Pillars"],
+        "blocks": [
+          {
+            "type": "pillars",
+            "title": "Ba nguồn tạo lợi ích tài chính năm 1",
+            "source": "Mô hình tài chính v1",
+            "items": [
+              {
+                "label": "Giảm giao chéo vùng",
+                "icon": "coin",
+                "ref": "N-w2-ben-1",
+                "summary": "Xuất đơn từ cửa hàng gần khách.",
+                "points": ["Cắt giảm phí chặng dài"],
+                "highlight": true
+              },
+              {
+                "label": "Giữ đơn không hủy",
+                "icon": "bagcheck",
+                "ref": "N-w2-ben-2",
+                "summary": "Giảm hủy đơn do báo hết ảo.",
+                "points": ["Tăng tỷ lệ hoàn tất giỏ"]
+              },
+              {
+                "label": "Giảm giờ xử lý thủ công",
+                "icon": "clock",
+                "ref": "N-w2-ben-3",
+                "summary": "Tự động hóa phân bổ và in nhãn.",
+                "points": ["Tiết kiệm công tác điều phối"]
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ]
+      },
+      {
+        "n": 8,
+        "title": "Sơ đồ xương cá Ishikawa chỉ ra 4 nhóm nguyên nhân gây lỗi tồn",
+        "message": "Nhóm hệ thống và quy trình cửa hàng là hai nhánh cần xử lý trước tiên.",
+        "composition": "hero-full",
+        "layout": "cause",
+        "source_fields": ["Challenge", "Cost & Risk"],
+        "frameworks": ["Ishikawa Fishbone"],
+        "blocks": [
+          {
+            "type": "cause",
+            "form": "fishbone",
+            "title": "Sơ đồ Ishikawa các nguyên nhân làm sai lệch tồn kho khả dụng",
+            "source": "Kiểm toán vận hành Q3",
+            "problem": "Sai lệch tồn kho khả dụng trên 8%",
+            "branches": [
+              {
+                "category": "Hệ thống đồng bộ",
+                "highlight": true,
+                "causes": [
+                  { "text": "Lịch quét theo lô 30 phút", "ref": "N-w2-fb-1", "highlight": true },
+                  "Không có hàng đợi thử lại khi nghẽn"
+                ]
+              },
+              {
+                "category": "Quy trình cửa hàng",
+                "highlight": true,
+                "causes": [
+                  { "text": "Chậm xác nhận hàng hoàn trả", "ref": "N-w2-fb-2" },
+                  "Đặt hàng mẫu chung kệ bán"
+                ]
+              },
+              {
+                "category": "Dữ liệu danh mục",
+                "causes": [
+                  "Trùng mã biến thể giữa POS và web",
+                  "Thiếu ngưỡng tồn an toàn theo SKU"
+                ]
+              },
+              {
+                "category": "Đối tác vận chuyển",
+                "causes": [
+                  "Cập nhật trạng thái hủy giao chậm",
+                  "Lệch giờ chốt ca lấy hàng"
+                ]
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ]
+      },
+      {
+        "n": 9,
+        "title": "Lộ trình thí điểm 12 tuần qua 3 giai đoạn kiểm soát chặt",
+        "message": "Mở rộng toàn chuỗi chỉ kích hoạt khi độ chính xác đạt 98% ở tuần 8.",
+        "composition": "hero-side",
+        "source_fields": ["Plan"],
+        "frameworks": ["Pilot Roadmap"],
+        "blocks": [
+          {
+            "type": "timeline",
+            "title": "Các mốc thí điểm 12 tuần",
+            "source": "Kế hoạch triển khai Q1",
+            "items": [
+              { "when": "Tuần 1–4", "what": "Kết nối đồng bộ sự kiện cho 5 cửa hàng" },
+              { "when": "Tuần 5–8", "what": "Chạy định tuyến tự động", "decision": "Đạt SLA ≥ 95% và sai lệch ≤ 2%" },
+              { "when": "Tuần 9–12", "what": "Mở rộng lên 15 cửa hàng trọng điểm" }
+            ]
+          }
+        ]
+      },
+      {
+        "n": "appendix",
+        "title": "Giả định trọng yếu và các điểm chưa làm rõ",
+        "message": "Hai đầu mục vận hành cần chốt trước khi ký hợp đồng đối tác.",
+        "source_fields": ["Assumptions", "Open questions"],
+        "frameworks": [],
+        "blocks": []
+      }
+    ]
+  },
+  "tech": {
+    "sections": [
+      {
+        "id": "business-context",
+        "heading": "Bối cảnh kinh doanh",
+        "source_fields": ["Problem & Why"],
+        "content": [
+          {
+            "type": "cause",
+            "form": "whys",
+            "title": "Chuỗi nguyên nhân trễ giao đơn",
+            "symptom": "Tỷ lệ trễ giao hiện tại {{N-w2-late-now}}",
+            "steps": [
+              { "level": 1, "text": "Điều chuyển chéo giữa các kho khu vực", "ref": "N-w2-why-1" },
+              { "level": 2, "text": "Đồng bộ tồn kho theo lô 30 phút", "ref": "N-w2-why-4", "root": true }
+            ]
+          }
+        ],
+        "estimate_label": "not tech-reviewed"
+      },
+      {
+        "id": "user-stories",
+        "heading": "Câu chuyện người dùng",
+        "source_fields": ["User Story 1"],
+        "content": [
+          {
+            "type": "cause",
+            "form": "forces",
+            "title": "Lực đẩy và lực cản tại cửa hàng",
+            "change": "Áp dụng bộ điều phối đơn tự động",
+            "push": [{ "text": "Giảm rà đơn thủ công", "ref": "N-w2-frc-push" }],
+            "pull": ["Tự động chọn kho gần nhất"],
+            "anxiety": [{ "text": "Lo quá tải đóng gói", "ref": "N-w2-frc-anx" }],
+            "habit": ["Quen gom đơn cuối ngày"]
+          }
+        ],
+        "estimate_label": "not tech-reviewed"
+      },
+      {
+        "id": "requirements",
+        "heading": "Yêu cầu",
+        "source_fields": ["FR-001"],
+        "content": [
+          {
+            "type": "hub",
+            "title": "Kiến trúc bộ điều phối đơn",
+            "core": { "label": "Bộ điều phối sự kiện", "ref": "N-w2-hub-core" },
+            "nodes": [
+              { "label": "Kho dữ liệu tồn", "group": "primary", "ref": "N-w2-hub-n1", "highlight": true },
+              { "label": "API vận chuyển", "group": "primary", "ref": "N-w2-hub-n2" },
+              { "label": "Đào tạo cửa hàng", "group": "secondary", "ref": "N-w2-hub-n4" },
+              { "label": "Quy trình đổi tuyến", "group": "secondary", "gap": true }
+            ]
+          }
+        ],
+        "estimate_label": "not tech-reviewed"
+      },
+      {
+        "id": "key-entities",
+        "heading": "Dữ liệu chính",
+        "source_fields": ["Key Entities"],
+        "content": "Đơn hàng, Sự kiện tồn kho, Lệnh điều phối, Điểm xuất hàng."
+      },
+      {
+        "id": "success-criteria",
+        "heading": "Tiêu chí thành công",
+        "source_fields": ["SC-001"],
+        "content": [
+          {
+            "type": "pillars",
+            "title": "Trụ cột đo lường thành công",
+            "items": [
+              { "label": "Tồn kho tức thời", "ref": "N-w2-pil-1", "summary": "Độ chính xác tồn khả dụng" },
+              { "label": "Định tuyến tối ưu", "ref": "N-w2-pil-2", "summary": "Tỷ lệ giao đúng hạn" },
+              { "label": "Chuẩn đóng gói", "ref": "N-w2-pil-3", "summary": "Thời gian xuất kho" }
+            ]
+          }
+        ],
+        "estimate_label": "not tech-reviewed"
+      },
+      {
+        "id": "ai-fit",
+        "heading": "Mức phù hợp của AI",
+        "source_fields": ["AI-fit"],
+        "content": "Sử dụng quy tắc định tuyến xác định trước; chưa áp dụng ML ở bản đầu."
+      },
+      {
+        "id": "non-functional",
+        "heading": "Yêu cầu vận hành",
+        "source_fields": ["Cost & Risk"],
+        "content": [
+          {
+            "type": "radar",
+            "title": "So sánh năng lực phi chức năng",
+            "source": "Đánh giá kiến trúc nội bộ",
+            "period": "2026-Q4",
+            "max_ref": "N-w2-rad-max",
+            "axes": [
+              { "label": "Tốc độ đồng bộ" },
+              { "label": "Độ chính xác tồn" },
+              { "label": "Tối ưu tuyến" },
+              { "label": "Khả năng chịu tải" }
+            ],
+            "series": [
+              { "label": "Hiện trạng", "refs": ["N-w2-rad-c1", "N-w2-rad-c2", "N-w2-rad-c3", "N-w2-rad-c4"] },
+              { "label": "Mục tiêu", "refs": ["N-w2-rad-t1", "N-w2-rad-t2", "N-w2-rad-t3", "N-w2-rad-t4"], "highlight": true }
+            ]
+          },
+          {
+            "type": "cause",
+            "form": "fishbone",
+            "title": "Nguyên nhân sai lệch tồn kho",
+            "problem": "Sai lệch tồn kho > 8%",
+            "branches": [
+              { "category": "Hệ thống", "causes": [{ "text": "Lịch quét theo lô 30 phút", "ref": "N-w2-fb-1" }] },
+              { "category": "Cửa hàng", "causes": [{ "text": "Chậm xác nhận hàng hoàn", "ref": "N-w2-fb-2" }] },
+              { "category": "Dữ liệu", "causes": ["Trùng mã biến thể SKU"] }
+            ]
+          }
+        ],
+        "estimate_label": "not tech-reviewed"
+      },
+      {
+        "id": "glossary",
+        "heading": "Thuật ngữ",
+        "source_fields": ["Glossary"],
+        "content": "SLA, SKU, Event-driven inventory sync."
+      },
+      {
+        "id": "open-questions",
+        "heading": "Câu hỏi mở",
+        "source_fields": ["Open questions"],
+        "content": "Cần chốt SLA thu gom chặng cuối và cơ chế phân bổ giờ tăng ca."
+      }
+    ]
+  },
+  "numbers": [
+    { "id": "N-w2-capex", "value": 420, "unit": "triệu đ", "source": "Dự toán thí điểm Q1", "period": "2027-Q1", "label": "assumed", "estimate": true },
+    { "id": "N-w2-late-target", "value": 5, "unit": "%", "source": "Mục tiêu vận hành", "period": "2027-Q2", "label": "assumed", "estimate": true },
+    { "id": "N-w2-payback", "value": 8, "unit": "tháng", "source": "Mô hình tài chính v1", "period": "2027", "label": "assumed", "estimate": true },
+    { "id": "N-w2-late-now", "value": 18, "unit": "%", "source": "Nhật ký vận hành Q3", "period": "2026-Q3", "label": "measured" },
+    { "id": "N-w2-why-1", "value": 42, "unit": "%", "source": "Nhật ký vận hành Q3", "period": "2026-Q3", "label": "measured" },
+    { "id": "N-w2-why-2", "value": 27, "unit": "%", "source": "Nhật ký vận hành Q3", "period": "2026-Q3", "label": "measured" },
+    { "id": "N-w2-why-4", "value": 30, "unit": "phút", "source": "Cấu hình hệ thống hiện tại", "period": "2026-Q3", "label": "measured" },
+    { "id": "N-w2-sla-target", "value": 95, "unit": "%", "source": "Thiết kế vận hành 2027", "period": "2027-Q2", "label": "assumed", "estimate": true },
+    { "id": "N-w2-cost-save", "value": 640, "unit": "triệu đ", "source": "Mô hình tài chính v1", "period": "2027", "label": "assumed", "estimate": true },
+    { "id": "N-w2-pil-1", "value": 98, "unit": "%", "source": "Thiết kế vận hành 2027", "period": "2027-Q2", "label": "assumed", "estimate": true },
+    { "id": "N-w2-pil-2", "value": 95, "unit": "%", "source": "Thiết kế vận hành 2027", "period": "2027-Q2", "label": "assumed", "estimate": true },
+    { "id": "N-w2-pil-3", "value": 12, "unit": "phút", "source": "Đo thử tại kho mẫu", "period": "2026-Q4", "label": "measured" },
+    { "id": "N-w2-rad-max", "value": 5, "unit": "điểm", "source": "Thang chấm kiến trúc", "period": "2026-Q4", "label": "measured" },
+    { "id": "N-w2-rad-c1", "value": 2.0, "unit": "điểm", "source": "Đánh giá kiến trúc nội bộ", "period": "2026-Q4", "label": "measured" },
+    { "id": "N-w2-rad-c2", "value": 2.5, "unit": "điểm", "source": "Đánh giá kiến trúc nội bộ", "period": "2026-Q4", "label": "measured" },
+    { "id": "N-w2-rad-c3", "value": 2.0, "unit": "điểm", "source": "Đánh giá kiến trúc nội bộ", "period": "2026-Q4", "label": "measured" },
+    { "id": "N-w2-rad-c4", "value": 3.0, "unit": "điểm", "source": "Đánh giá kiến trúc nội bộ", "period": "2026-Q4", "label": "measured" },
+    { "id": "N-w2-rad-c5", "value": 2.2, "unit": "điểm", "source": "Đánh giá kiến trúc nội bộ", "period": "2026-Q4", "label": "measured" },
+    { "id": "N-w2-rad-t1", "value": 4.6, "unit": "điểm", "source": "Đánh giá kiến trúc nội bộ", "period": "2027-Q1", "label": "assumed", "estimate": true },
+    { "id": "N-w2-rad-t2", "value": 4.5, "unit": "điểm", "source": "Đánh giá kiến trúc nội bộ", "period": "2027-Q1", "label": "assumed", "estimate": true },
+    { "id": "N-w2-rad-t3", "value": 4.3, "unit": "điểm", "source": "Đánh giá kiến trúc nội bộ", "period": "2027-Q1", "label": "assumed", "estimate": true },
+    { "id": "N-w2-rad-t4", "value": 4.4, "unit": "điểm", "source": "Đánh giá kiến trúc nội bộ", "period": "2027-Q1", "label": "assumed", "estimate": true },
+    { "id": "N-w2-rad-t5", "value": 4.0, "unit": "điểm", "source": "Đánh giá kiến trúc nội bộ", "period": "2027-Q1", "label": "assumed", "estimate": true },
+    { "id": "N-w2-hub-core", "value": 2, "unit": "giây", "source": "Hồ sơ giải pháp v2", "period": "2027-Q1", "label": "assumed", "estimate": true },
+    { "id": "N-w2-hub-n1", "value": 15, "unit": "cửa hàng", "source": "Kế hoạch thí điểm", "period": "2027-Q1", "label": "assumed" },
+    { "id": "N-w2-hub-n2", "value": 3, "unit": "hãng VC", "source": "Hồ sơ giải pháp v2", "period": "2026-Q4", "label": "measured" },
+    { "id": "N-w2-hub-n4", "value": 45, "unit": "nhân sự", "source": "Kế hoạch đào tạo", "period": "2027-Q1", "label": "assumed", "estimate": true },
+    { "id": "N-w2-frc-push", "value": 35, "unit": "phút/ngày", "source": "Phỏng vấn 12 cửa hàng trưởng", "period": "2026-Q4", "label": "measured" },
+    { "id": "N-w2-frc-anx", "value": 40, "unit": "đơn/giờ", "source": "Phỏng vấn 12 cửa hàng trưởng", "period": "2026-Q4", "label": "assumed", "estimate": true },
+    { "id": "N-w2-ben-1", "value": 380, "unit": "triệu đ", "source": "Mô hình tài chính v1", "period": "2027", "label": "assumed", "estimate": true },
+    { "id": "N-w2-ben-2", "value": 170, "unit": "triệu đ", "source": "Mô hình tài chính v1", "period": "2027", "label": "assumed", "estimate": true },
+    { "id": "N-w2-ben-3", "value": 90, "unit": "triệu đ", "source": "Mô hình tài chính v1", "period": "2027", "label": "assumed", "estimate": true },
+    { "id": "N-w2-fb-1", "value": 30, "unit": "phút", "source": "Kiểm toán vận hành Q3", "period": "2026-Q3", "label": "measured" },
+    { "id": "N-w2-fb-2", "value": 4.5, "unit": "giờ", "source": "Kiểm toán vận hành Q3", "period": "2026-Q3", "label": "measured" }
+  ],
+  "gaps": [
+    { "field": "SLA thu gom chặng cuối theo khung giờ cố định", "slide": 3 },
+    { "field": "Quy trình đổi tuyến khi đối tác quá tải", "slide": 5 },
+    { "field": "Cơ chế phân bổ giờ tăng ca tại cửa hàng", "slide": 6 }
+  ],
+  "links": {
+    "board_artifact": "https://example.com/artifact/wave2-board",
+    "tech_artifact": "https://example.com/artifact/wave2-tech",
+    "slides": null,
+    "docs": null
+  }
+}
