@@ -67,6 +67,97 @@ Each slide is one infographic: an answer-first title, one hero visual, and at mo
 
 The template adds a trace page after the appendix (figures by kind, which slide uses which source, the fields each slide came from); it needs no blocks. Use the plain blocks (`text`, `list`, `figures`, `table`) when a slide's content does not fit its row, and choose the closest hero by `layout`; never force content into a shape it does not have. Write labels in the cells and cards short (two to eight words); the card count, axis positions and the trace counts are drawn by the template, never typed.
 
+### Slide macro-compositions & 41-framework visual mapping
+
+Keep the fixed 9-slide + appendix map, top title/message order, and bottom source/framework footer intact. Vary spatial rhythm across slides using `slide.composition` and native visual primitives rather than repeating one side-by-side split on every slide.
+
+#### 1. `slide.composition` values & automatic inference
+
+`slide.composition` is optional on every board slide (ignored in the tech view, which keeps linear section reading order). Allowed values:
+
+- `hero-side` (default): primary hero visual on the left/main column with supporting blocks in the side rail.
+- `hero-full`: full-width hero canvas for wide timelines, journeys, maps, trees, or dense tables.
+- `split-50`: balanced 50/50 two-column comparison (opposing forces, fit canvases, rich before/after or pros/cons).
+- `top-kpi-strip`: 2–4 summary KPI tiles across the top band above a primary visual (financial bridges, North Star, ROI/NPV/TCO).
+- `bento`: symmetric multi-card grid (3–6 pillars, scorecards, balanced perspectives, 7S hub).
+- `focus-banner`: high-contrast executive decision or context callout banner paired with supporting evidence.
+
+When `slide.composition` is omitted, the board template infers it automatically:
+- `hero-full`: when the hero block is `journey`, `timeline` (`form: "gantt"`), `flow` (`form: "sipoc"` or `"value-chain"`), `cause` (`form: "fishbone"`), or `matrix` (`form: "scatter"` or `"heatmap"` with ≥ 5 columns).
+- `split-50`: when the hero block is `cause` (`form: "forces"`) or `canvas` (`form: "fit"`), or when `compare` has two rich sides with no extra supporting rail.
+- `hero-side`: all other cases (preserves backward compatibility with earlier decks).
+
+#### 2. Visual primitive groups & variants
+
+Eight orthogonal primitive groups cover every framework without inventing bespoke layouts per card. Every nested `*_ref` field (`x_ref`, `y_ref`, `size_ref`, `low_ref`, `base_ref`, `high_ref`, `from_ref`, `to_ref`, `actual_ref`, `target_ref`, `rate_ref`, `threshold_ref`, `max_ref`), `refs[]`, and `band_refs[]` obeys Section 1 rules 3–5 (single `numbers[]` source, `estimate_label` when unreviewed, explicit `gap` → `"chưa làm rõ"`).
+
+| Primitive group | Block `type` & `form` / `kind` variants | Structural rules & required slots |
+|---|---|---|
+| **1. Matrix** | `matrix`: `form: "quadrant" \| "scatter" \| "heatmap"` | `quadrant`: 4 labeled quadrants (`[top-left, top-right, bottom-left, bottom-right]`), optional `x_axis`/`y_axis`. `scatter`: `x_axis.label`, `y_axis.label`, `items[]` with `x_ref`, `y_ref`, optional `size_ref`, optional `split`. `heatmap`: `columns[]` + `rows[]` with matching `cells[]` (`text`/`code`/`tone`/`ref`/`gap`). |
+| **2. Expanded charts** | `chart`: `kind: "waterfall" \| "hbar" \| "stacked" \| "range" \| "slope" \| "bullet"` (plus `"bar" \| "line"`) | Requires non-empty `source` and `period`; optional `target`. See Section 5 for when to use each `kind` and its required fields. |
+| **3. Multi-dimensional assessment** | `radar`, `pillars`, `hub` | `radar`: non-empty `source`, 4–7 `axes[]`, 1–3 `series[]` (`len(refs) == len(axes)`). `pillars`: 3–6 labeled `items[]` with optional `ref`, `summary`, `points[]`. `hub`: `core` + 4–8 `nodes[]` (`group: "hard" \| "soft" \| "primary" \| "secondary"`). |
+| **4. Process, gate & bottleneck flows** | `flow`: `form: "chevron" \| "stage-gate" \| "funnel" \| "sipoc" \| "value-chain"` | `chevron`: ≥ 2 `stages[]`. `stage-gate`: ≥ 2 `stages[]` with ≥ 1 `gate` containing `condition` (and optional `threshold_ref`, `kill_rule`). `funnel`: ≥ 2 `stages[]` with `ref`, optional `rate_ref`, `bottleneck: true`. `sipoc`: ≥ 1 row (`supplier`, `input`, `process`, `output`, `customer`, optional `requirement`). `value-chain`: ≥ 1 `support[]`, ≥ 2 `primary[]`, optional `margin`. |
+| **5. Causal & force analysis** | `cause`: `form: "whys" \| "fishbone" \| "forces"` | `whys`: `symptom` + 2–5 `steps[]` (`root: true` on root cause). `fishbone`: `problem` + 3–6 `branches[]` (`category`, `causes[]`). `forces`: `change` + at least one driving (`push`/`pull`) and one restraining (`anxiety`/`habit`) side (or `gap: true`). |
+| **6. Fit & prioritization canvases** | `canvas`: `form: "fit" \| "buckets" \| "scorecard"` | `fit`: `value_side` + `customer_side` + optional `matches[]`. `buckets`: 3–4 `columns[]` (`must`/`should`/`could`/`wont`/`neutral`). `scorecard`: 2–6 `objectives[]` with `key_results[]` (`target_ref`, optional `actual_ref`). |
+| **7. Multi-level decomposition trees** | `tree` (depth 1–3) | Extends `tree` (`root` + `children[]`) up to depth 3 below `root`; nodes may add `operator` (`"×" \| "+" \| "="`), `excluded: true`, and nested `children[]`. |
+| **8. Slide macro-compositions** | `slide.composition` | `hero-side`, `hero-full`, `split-50`, `top-kpi-strip`, `bento`, `focus-banner` (plus `slide.layout` naming the hero `type` or chart `kind`). |
+
+- **Licensing & attribution hygiene**: Present third-party frameworks (such as Value Proposition Canvas via `canvas` `form: "fit"`) in vibebiz's own original geometry and plain words, never copying third-party artwork or verbatim diagrams, and credit each card's origin in `frameworks[]`.
+
+#### 3. `diagram-design` precedence (coexistence rule)
+
+1. When a rendered `diagram-design` SVG exists for a slide and `slide.layout` is `"diagram"` or omitted, the rendered SVG takes the hero slot.
+2. When `slide.layout` explicitly names a native block (for example `matrix`, `waterfall`, `radar`, `flow`, `cause`, `canvas`), the native block takes the hero slot; do not duplicate the same framework as both a rendered SVG and a native block on that slide.
+3. When `diagram-design` is absent, native framework blocks render directly on their slides; any separate custom diagram brief (whose content is not already rendered by a native block) keeps its `"chưa có sơ đồ"` / `"no diagram"` fallback table.
+
+#### 4. Complete 41-framework → visual mapping
+
+During packaging, map every applied framework card in `coverage.md` automatically using this table (never prompt the user to pick a chart type, block form, or slide composition). Built-in writing rules (`Pyramid/SCQA` → slide order & `focus-banner`/`top-kpi-strip`; `Three scenarios` → Slide 7 `chart` `kind: "range"` or `"bar"`) still apply automatically without entering `frameworks[]`.
+
+| # | Framework ID | Wave | Primary Block & Variant | Default `slide.composition` | Primary Board Slide / Tech Section |
+|---|---|---|---|---|---|
+| 1 | `adkar` | W1 | `flow` (`form: "chevron"`) | `hero-full` | Slide 9 / `business-context` |
+| 2 | `ansoff` | W1 | `matrix` (`form: "quadrant"`) | `hero-side` | Slide 4 / `business-context` |
+| 3 | `assumption-map` | W1 | `matrix` (`form: "scatter"`) | `hero-side` | Slide 4, 8, Appendix / `assumptions` |
+| 4 | `balanced-scorecard` | W2/W3 | `pillars` (4 perspectives) or `canvas` (`form: "scorecard"`) | `bento` | Slide 3 / `success-criteria` |
+| 5 | `bcg-matrix` | W1 | `matrix` (`form: "scatter"` with `size_ref`) | `hero-side` | Slide 4, 7 / `business-context` |
+| 6 | `build-buy-partner-roi` | W1 | `options` + `chart` (`kind: "waterfall"`) | `top-kpi-strip` | Slide 4, 7 / `business-context` |
+| 7 | `cost-of-inaction` | W1 | `chart` (`kind: "waterfall"` or `"hbar"`) | `hero-side` | Slide 2, 4, 7 / `business-context` |
+| 8 | `cynefin` | W1 | `matrix` (`form: "quadrant"`) or `callout` | `focus-banner` | Slide 1 / `business-context` |
+| 9 | `driver-tree` | W3 | `tree` (multi-level with `operator`) | `hero-full` | Slide 3 / `success-criteria` |
+| 10 | `fishbone` | W2 | `cause` (`form: "fishbone"`) | `hero-full` | Slide 2 / `business-context` |
+| 11 | `five-forces` | W2 | `radar` (5 axes) | `hero-side` | Slide 4, 8 / `business-context` |
+| 12 | `five-whys` | W2 | `cause` (`form: "whys"`) | `hero-side` | Slide 2 / `business-context` |
+| 13 | `issue-tree` | W3 | `tree` (MECE multi-level with `excluded`) | `hero-full` | Slide 2 / `business-context` |
+| 14 | `jobs-to-be-done` | W2 | `cause` (`form: "forces"`) | `split-50` | Slide 2, 5 / `user-stories` |
+| 15 | `journey-map-service-blueprint` | Existing | `journey` | `hero-full` | Slide 5 / `user-stories` |
+| 16 | `kano` | W1/W3 | `matrix` (`form: "quadrant"`) or `canvas` (`form: "buckets"`) | `hero-side` | Slide 5, 6 / `requirements` |
+| 17 | `kotter` | W1 | `flow` (`form: "chevron"`) | `hero-full` | Slide 9 / `business-context` |
+| 18 | `leading-lagging` | W3 | `chart` (`kind: "bullet"`) or `cause` (`form: "whys"`) | `split-50` | Slide 3 / `success-criteria` |
+| 19 | `lean-dmaic` | W1 | `flow` (`form: "chevron"`) | `hero-full` | Slide 5, 6 / `requirements` |
+| 20 | `marketing-mix-4p-7p` | W2 | `pillars` (4–6 pillars) | `bento` | Slide 6, 7 / `requirements` |
+| 21 | `mckinsey-7s` | W2 | `hub` (`core` + 6 `nodes`, `hard`/`soft`) | `bento` | Slide 9 / `non-functional` |
+| 22 | `moscow` | W1/W3 | `canvas` (`form: "buckets"`) or `matrix` (`form: "heatmap"`) | `hero-full` | Slide 6 / `requirements` |
+| 23 | `north-star-metric` | W3 | `tree` (multi-level with `operator`) | `top-kpi-strip` | Slide 3 / `success-criteria` |
+| 24 | `npv` | W1 | `chart` (`kind: "waterfall"`) | `top-kpi-strip` | Slide 7 / `business-context` |
+| 25 | `okr` | W3 | `canvas` (`form: "scorecard"`) + `chart` (`kind: "bullet"`) | `bento` | Slide 3 / `success-criteria` |
+| 26 | `pestel` | W2 | `pillars` (6 macro pillars) | `bento` | Slide 8 / `business-context` |
+| 27 | `pre-mortem` | W1 | `matrix` (`form: "quadrant"` / `"heatmap"`) + `controls` | `hero-side` | Slide 8 / `assumptions` |
+| 28 | `raci` | W1 | `matrix` (`form: "heatmap"` with R/A/C/I pills) | `hero-full` | Slide 2, 9 / `non-functional` |
+| 29 | `rice-ice` | W1 | `chart` (`kind: "hbar"`, `sort: "desc"`) | `hero-side` | Slide 6 / `requirements` |
+| 30 | `sipoc` | W3 | `flow` (`form: "sipoc"`) | `hero-full` | Slide 5 / `requirements` |
+| 31 | `six-thinking-hats` | W2 | `pillars` (6 perspective cards) | `bento` | Slide 4, 8 / `business-context` |
+| 32 | `smart` | W3 | `chart` (`kind: "bullet"`) | `hero-side` | Slide 3 / `success-criteria` |
+| 33 | `stage-gate` | W1 | `flow` (`form: "stage-gate"`) | `hero-full` | Slide 7, 9 / `business-context` |
+| 34 | `stp` | W1 | `flow` (`form: "funnel"`) or `chart` (`kind: "stacked"`) | `hero-side` | Slide 2, 6 / `business-context` |
+| 35 | `swot` | W1 | `matrix` (`form: "quadrant"`) | `split-50` | Slide 4, 8 / `business-context` |
+| 36 | `tco` | W1 | `chart` (`kind: "waterfall"` or `"stacked"`) | `top-kpi-strip` | Slide 7 / `non-functional` |
+| 37 | `test-and-control-pilot` | W3 | `chart` (`kind: "slope"`) + `timeline` (`form: "gantt"`) | `hero-full` | Slide 7, 8, 9 / `success-criteria` |
+| 38 | `theory-of-constraints` | W1 | `flow` (`form: "funnel"` with `bottleneck: true`) | `hero-side` | Slide 4 / `non-functional` |
+| 39 | `value-chain` | W3 | `flow` (`form: "value-chain"`) | `hero-full` | Slide 2 / `business-context` |
+| 40 | `value-effort` | W1 | `matrix` (`form: "scatter"` or `"quadrant"`) | `hero-side` | Slide 6 / `requirements` |
+| 41 | `value-proposition-canvas` | W3 | `canvas` (`form: "fit"`) | `split-50` | Slide 5 / `user-stories` |
+
 ## 3. Tech view
 
 The tech view is for the internal tech team and keeps the requirement's structure so they can start planning from it. Its sections, in this order:
@@ -93,7 +184,16 @@ Use the section ids that the tech requirements template defines for these sectio
 
 ## 5. Charts
 
-1. **Choose the chart for the question**: change over time as a line or bars in time order; comparison between options or scenarios as bars; part of a whole as stacked bars, or a pie only with five parts or fewer; ranking as sorted horizontal bars; baseline to target as two bars or a line with the target marked. Mark a goal or a cost the bars must clear with the chart's `target`, which names a figure. When a table answers the question more plainly, use the table.
+1. **Choose the chart for the question**: change over time as `line` or `bar` in time order; comparison between options or scenarios as `bar` or `range`; part of a whole as `stacked` (or a pie only with five parts or fewer); ranking as sorted horizontal bars (`hbar`); cost/value bridges as `waterfall`; multi-metric before/after or pilot/control deltas as `slope`; KPI target tracking against bands as `bullet`; baseline to target as two bars, `slope`, or a line with `target` marked. Mark a goal or a cost the bars must clear with the chart's `target`, which names a figure. When a table answers the question more plainly, use the table.
+
+   | Chart `kind` | Use when | Key fields (all figures via `numbers[]`) |
+   |---|---|---|
+   | `waterfall` | Cumulative bridges: TCO build-up, NPV cashflow, Cost of Inaction, Build/Buy/Partner ROI | `items[]` (≥ 2): `{label, ref, role?: "start" \| "delta" \| "total", sign?: 1 \| -1, highlight?}`. `start` and `total` anchor to zero. |
+   | `hbar` | Ranked priorities, Pareto causes, or long Vietnamese item labels (RICE/ICE, top losses) | `items[]`: `{label \| caption, ref, highlight?}`, optional `sort: "desc" \| "asc" \| "none"`. |
+   | `stacked` | Part-to-whole or 100% composition across categories (STP segments, TCO/budget breakdown) | `mode: "absolute" \| "percent"`, `series[]`, `categories[]` (`refs[]` matching `series.length`). |
+   | `range` | Low–Base–High interval spans and sensitivity ranges (3 scenarios on Slide 7) | `items[]`: `{label, low_ref, base_ref?, high_ref, highlight?}`. |
+   | `slope` | Multi-metric Before → After or Pilot vs Control comparisons (`test-and-control-pilot`, Outcome) | `left_label`, `right_label`, `items[]` (≥ 2): `{label, from_ref, to_ref, highlight?}`. |
+   | `bullet` | Actual vs target over 3 qualitative bands (OKR, SMART, Leading/Lagging KPIs) | `items[]`: `{label, actual_ref, target_ref, band_refs?: [poor_ref, ok_ref, good_ref], max_ref?, highlight?}`. |
 2. **Every chart shows its source and period.** A `chart` block names a non-empty `source`, and every figure it plots comes from `numbers[]`, which carries the period. When the plotted figures span different periods, say so in the chart title.
 3. **No 3D, no decoration**: no shadows, gradients or dual axes; bars start at zero; label values directly instead of relying on a legend where possible.
 4. **Estimates look like estimates**: a chart of estimates carries the "not tech-reviewed" label like any other block, and assumed figures are marked as assumed.

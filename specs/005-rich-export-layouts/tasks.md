@@ -164,10 +164,10 @@ description: "Actionable, dependency-ordered task list for 005-rich-export-layou
 
 **Purpose**: Synchronize user docs and shipped examples (Constitution Principle VII), rebuild `.plugin-skills/`, and execute automated + browser UI + review/security gates.
 
-- [ ] T046 [P] Update `docs/reading-outputs.md` in plain Vietnamese to explain the new board visual blocks, slide compositions, and how they correspond to tables/lists in the tech view
-- [ ] T047 [P] Update `README.md` and `README.vi.md` feature descriptions (same sections in both languages) to reflect native 41-framework visual layouts and multi-composition board decks
-- [ ] T048 Update `examples/000-giu-chan-khach-cu/exports/board-deck.html` and `examples/000-giu-chan-khach-cu/exports/tech-prd.html` (re-rendered from its `data.json` with the updated templates, verifying `package_check.py` exits `0`)
-- [ ] T049 Rebuild tracked plugin skills via `python3 scripts/build_plugin.py --skills` and run `python3 -m unittest discover -s scripts/checks -p 'test_build.py' -v` and `python3 -m unittest discover -s scripts/checks -p 'test_docs_map.py' -v`
+- [x] T046 [P] Update `docs/reading-outputs.md` in plain Vietnamese to explain the new board visual blocks, slide compositions, and how they correspond to tables/lists in the tech view
+- [x] T047 [P] Update `README.md` and `README.vi.md` feature descriptions (same sections in both languages) to reflect native 41-framework visual layouts and multi-composition board decks
+- [x] T048 Update `examples/000-giu-chan-khach-cu/exports/board-deck.html` and `examples/000-giu-chan-khach-cu/exports/tech-prd.html` (re-rendered from its `data.json` with the updated templates, verifying `package_check.py` exits `0`)
+- [x] T049 Rebuild tracked plugin skills via `python3 scripts/build_plugin.py --skills` and run `python3 -m unittest discover -s scripts/checks -p 'test_build.py' -v` and `python3 -m unittest discover -s scripts/checks -p 'test_docs_map.py' -v`
 - [ ] T050 Run `specs/005-rich-export-layouts/quickstart.md` §4 browser visual smoke test (via shared headless Chromium / browser) across light mode, dark mode, custom `--brand-*` theme override, and 16:9 landscape print on representative Vietnamese Wave 1–3 fixtures, fixing any text overlap or contrast issue (`ui-review-gate`)
 - [ ] T051 Run final targeted checks (`test_templates.py`, `test_package_check.py`, `test_build.py`, `test_docs_map.py`, `package_check.py examples/000-giu-chan-khach-cu`) and complete `review-gate` + `security-review-gate` before opening PR
 
