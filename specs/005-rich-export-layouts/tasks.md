@@ -56,18 +56,18 @@ description: "Actionable, dependency-ordered task list for 005-rich-export-layou
 
 ### Tests for User Story 1 (Red First) ⚠️
 
-- [ ] T011 [P] [US1] Create Wave 1 valid and negative fixtures (`valid_wave1_blocks.json`, `invalid_wave1_matrix.json`, `invalid_wave1_chart_flow.json`, `invalid_wave1_nested_estimate.json`) in `scripts/checks/fixtures/package/`
-- [ ] T012 [P] [US1] Add unit tests in `scripts/checks/test_package_check.py` asserting Wave 1 `bad-block` rules and nested `*_ref` (`x_ref`, `y_ref`, `size_ref`, `low_ref`, `base_ref`, `high_ref`, `rate_ref`, `threshold_ref`) figure & `missing-estimate-label` detection
+- [x] T011 [P] [US1] Create Wave 1 valid and negative fixtures (`valid_wave1_blocks.json`, `invalid_wave1_matrix.json`, `invalid_wave1_chart_flow.json`, `invalid_wave1_nested_estimate.json`) in `scripts/checks/fixtures/package/`
+- [x] T012 [P] [US1] Add unit tests in `scripts/checks/test_package_check.py` asserting Wave 1 `bad-block` rules and nested `*_ref` (`x_ref`, `y_ref`, `size_ref`, `low_ref`, `base_ref`, `high_ref`, `rate_ref`, `threshold_ref`) figure & `missing-estimate-label` detection
 
 ### Implementation for User Story 1
 
-- [ ] T013 [US1] Implement Wave 1 structural validation in `scripts/checks/package_check.py`: `matrix` (`form` in `{"quadrant", "scatter", "heatmap"}`; `quadrant` requires `quadrants` length 4 with non-blank `label`; `scatter` requires `x_axis.label`, `y_axis.label`, non-empty `items` with `label`, `x_ref`, `y_ref`; `heatmap` requires non-empty `columns`, non-empty `rows` with `label` and `len(row.cells) == len(columns)`), `chart` Wave 1 (`waterfall` ≥ 2 items with `label` & `ref` plus non-empty `source` & `period`; `hbar` non-empty `items` with `ref`; `stacked` non-empty `series` & `categories` with `len(refs) == len(series)`; `range` non-empty `items` with `label`, `low_ref`, `high_ref`), `flow` Wave 1 (`chevron` ≥ 2 labelled `stages`; `stage-gate` ≥ 2 `stages` with ≥ 1 `gate` containing non-blank `condition`; `funnel` ≥ 2 `stages` with `label` & `ref`)
-- [ ] T014 [P] [US1] Implement `matrix` (`quadrant` CSS 2×2 grid, `scatter` pure-SVG coordinate/bubble plot with divider lines, `heatmap` color-coded R/A/C/I & risk cell grid) in `src/templates/exports/blocks-wave1.js` and `src/templates/exports/shared.css`
-- [ ] T015 [P] [US1] Implement `chart` Wave 1 kinds (`waterfall` positive/negative bridge, `hbar` sorted horizontal Pareto bars, `stacked` absolute/percent bars, `range` Low–Base–High interval span) via `createElementNS` SVG in `src/templates/exports/blocks-wave1.js`
-- [ ] T016 [P] [US1] Implement `flow` Wave 1 forms (`chevron` progression phases, `stage-gate` Go/Kill gate dividers with conditions, `funnel` tapering capacity/drop-off SVG with `bottleneck: true` emphasis) in `src/templates/exports/blocks-wave1.js` and `src/templates/exports/shared.css`
-- [ ] T017 [US1] Register `matrix`, `waterfall`, `hbar`, `stacked`, `range`, and `flow` in `slide.layout` hero selection and renderer dispatch in `src/templates/exports/board-deck.js`
-- [ ] T018 [US1] Implement Wave 1 document-mode renderers (tables, ordered stage/gate lists, summary tables with sources/periods) in `src/templates/exports/tech-prd.js`
-- [ ] T019 [US1] Rebuild `templates/exports/board-deck.html` and `templates/exports/tech-prd.html` via `python3 scripts/build_templates.py` and run `test_templates.py` + `test_package_check.py`
+- [x] T013 [US1] Implement Wave 1 structural validation in `scripts/checks/package_check.py`: `matrix` (`form` in `{"quadrant", "scatter", "heatmap"}`; `quadrant` requires `quadrants` length 4 with non-blank `label`; `scatter` requires `x_axis.label`, `y_axis.label`, non-empty `items` with `label`, `x_ref`, `y_ref`; `heatmap` requires non-empty `columns`, non-empty `rows` with `label` and `len(row.cells) == len(columns)`), `chart` Wave 1 (`waterfall` ≥ 2 items with `label` & `ref` plus non-empty `source` & `period`; `hbar` non-empty `items` with `ref`; `stacked` non-empty `series` & `categories` with `len(refs) == len(series)`; `range` non-empty `items` with `label`, `low_ref`, `high_ref`), `flow` Wave 1 (`chevron` ≥ 2 labelled `stages`; `stage-gate` ≥ 2 `stages` with ≥ 1 `gate` containing non-blank `condition`; `funnel` ≥ 2 `stages` with `label` & `ref`)
+- [x] T014 [P] [US1] Implement `matrix` (`quadrant` CSS 2×2 grid, `scatter` pure-SVG coordinate/bubble plot with divider lines, `heatmap` color-coded R/A/C/I & risk cell grid) in `src/templates/exports/blocks-wave1.js` and `src/templates/exports/shared.css`
+- [x] T015 [P] [US1] Implement `chart` Wave 1 kinds (`waterfall` positive/negative bridge, `hbar` sorted horizontal Pareto bars, `stacked` absolute/percent bars, `range` Low–Base–High interval span) via `createElementNS` SVG in `src/templates/exports/blocks-wave1.js`
+- [x] T016 [P] [US1] Implement `flow` Wave 1 forms (`chevron` progression phases, `stage-gate` Go/Kill gate dividers with conditions, `funnel` tapering capacity/drop-off SVG with `bottleneck: true` emphasis) in `src/templates/exports/blocks-wave1.js` and `src/templates/exports/shared.css`
+- [x] T017 [US1] Register `matrix`, `waterfall`, `hbar`, `stacked`, `range`, and `flow` in `slide.layout` hero selection and renderer dispatch in `src/templates/exports/board-deck.js`
+- [x] T018 [US1] Implement Wave 1 document-mode renderers (tables, ordered stage/gate lists, summary tables with sources/periods) in `src/templates/exports/tech-prd.js`
+- [x] T019 [US1] Rebuild `templates/exports/board-deck.html` and `templates/exports/tech-prd.html` via `python3 scripts/build_templates.py` and run `test_templates.py` + `test_package_check.py`
 
 **Checkpoint**: User Story 1 (Wave 1) is complete and independently testable across both templates and `package_check.py`.
 
@@ -81,15 +81,15 @@ description: "Actionable, dependency-ordered task list for 005-rich-export-layou
 
 ### Tests for User Story 2 (Red First) ⚠️
 
-- [ ] T020 [P] [US2] Add regression & fallback fixtures (`valid_legacy_compat.json`, `valid_unknown_fallbacks.json`, `invalid_bad_composition.json`) in `scripts/checks/fixtures/package/` and assertions in `scripts/checks/test_package_check.py`
-- [ ] T021 [P] [US2] Add template parity and graceful fallback assertions (unknown `slide.composition` → `hero-side`, unknown `form`/`kind` → plain readable block, no uncaught errors) in `scripts/checks/test_templates.py`
+- [x] T020 [P] [US2] Add regression & fallback fixtures (`valid_legacy_compat.json`, `valid_unknown_fallbacks.json`, `invalid_bad_composition.json`) in `scripts/checks/fixtures/package/` and assertions in `scripts/checks/test_package_check.py`
+- [x] T021 [P] [US2] Add template parity and graceful fallback assertions (unknown `slide.composition` → `hero-side`, unknown `form`/`kind` → plain readable block, no uncaught errors) in `scripts/checks/test_templates.py`
 
 ### Implementation for User Story 2
 
-- [ ] T022 [US2] Implement universal graceful fallback dispatcher (unknown `slide.composition` defaults to `hero-side`; unknown `form`/`kind` falls back to structured table/list; `gap: true` renders `"chưa làm rõ"` amber badge) in `src/templates/exports/shared-core.js`, `src/templates/exports/board-deck.js`, and `src/templates/exports/tech-prd.js`
-- [ ] T023 [US2] Verify and harden recursive nested estimate/gap rendering across all Wave 1 blocks in `src/templates/exports/blocks-wave1.js` and `src/templates/exports/tech-prd.js` so `"chưa qua kỹ thuật thẩm định"` and `"chưa làm rõ"` match `numbers[]` and `gaps[]` identically
-- [ ] T024 [US2] Update `core/package.md` §9 (Google Slides and Google Docs) with deterministic native table/list/heading mappings for all 8 visual primitives (`matrix`, expanded `chart`, `radar`, `pillars`, `hub`, `flow`, `cause`, `canvas`, multi-level `tree`) keeping outputs private without public image URLs
-- [ ] T025 [US2] Rebuild templates via `python3 scripts/build_templates.py` and verify `examples/000-giu-chan-khach-cu` plus all `test_package_check.py` and `test_templates.py` tests pass
+- [x] T022 [US2] Implement universal graceful fallback dispatcher (unknown `slide.composition` defaults to `hero-side`; unknown `form`/`kind` falls back to structured table/list; `gap: true` renders `"chưa làm rõ"` amber badge) in `src/templates/exports/shared-core.js`, `src/templates/exports/board-deck.js`, and `src/templates/exports/tech-prd.js`
+- [x] T023 [US2] Verify and harden recursive nested estimate/gap rendering across all Wave 1 blocks in `src/templates/exports/blocks-wave1.js` and `src/templates/exports/tech-prd.js` so `"chưa qua kỹ thuật thẩm định"` and `"chưa làm rõ"` match `numbers[]` and `gaps[]` identically
+- [x] T024 [US2] Update `core/package.md` §9 (Google Slides and Google Docs) with deterministic native table/list/heading mappings for all 8 visual primitives (`matrix`, expanded `chart`, `radar`, `pillars`, `hub`, `flow`, `cause`, `canvas`, multi-level `tree`) keeping outputs private without public image URLs
+- [x] T025 [US2] Rebuild templates via `python3 scripts/build_templates.py` and verify `examples/000-giu-chan-khach-cu` plus all `test_package_check.py` and `test_templates.py` tests pass
 
 **Checkpoint**: Dual-view parity, legacy backward compatibility, fallback safety, and Google Workspace export contracts are verified.
 
@@ -103,9 +103,9 @@ description: "Actionable, dependency-ordered task list for 005-rich-export-layou
 
 ### Implementation for User Story 3
 
-- [ ] T026 [US3] Update `core/export-guidelines.md` §2 and §5 with the complete 41-framework → visual block/variant & default `slide.composition` mapping table from `specs/005-rich-export-layouts/contracts/export-blocks.md`, plus `diagram-design` precedence rules (R8)
-- [ ] T027 [US3] Update `core/package.md` §6 and §11 to instruct automatic selection of visual blocks and `slide.composition` from `coverage.md` applied cards (never adding layout questions to §4) and check nested `*_ref` estimates during §11 step 5
-- [ ] T028 [P] [US3] Update top-of-file schema documentation comments in `src/templates/exports/board-deck.tpl.html` and `src/templates/exports/tech-prd.tpl.html` to document all Wave 1–3 block schemas, `slide.layout` values, and `slide.composition` options, then rebuild templates via `python3 scripts/build_templates.py`
+- [x] T026 [US3] Update `core/export-guidelines.md` §2 and §5 with the complete 41-framework → visual block/variant & default `slide.composition` mapping table from `specs/005-rich-export-layouts/contracts/export-blocks.md`, plus `diagram-design` precedence rules (R8)
+- [x] T027 [US3] Update `core/package.md` §6 and §11 to instruct automatic selection of visual blocks and `slide.composition` from `coverage.md` applied cards (never adding layout questions to §4) and check nested `*_ref` estimates during §11 step 5
+- [x] T028 [P] [US3] Update top-of-file schema documentation comments in `src/templates/exports/board-deck.tpl.html` and `src/templates/exports/tech-prd.tpl.html` to document all Wave 1–3 block schemas, `slide.layout` values, and `slide.composition` options, then rebuild templates via `python3 scripts/build_templates.py`
 
 **Checkpoint**: MVP (Foundational + Wave 1 + Parity + Auto-selection) is complete and end-to-end usable.
 

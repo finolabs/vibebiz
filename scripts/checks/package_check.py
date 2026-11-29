@@ -237,10 +237,110 @@ def _block_problems(block):
             out.append("deadline needs date as YYYY-MM-DD")
         if _blank(block.get("label")):
             out.append("deadline needs a label")
-    elif btype == "chart" and "target" in block:
-        target = block.get("target")
-        if not isinstance(target, dict) or _blank(target.get("ref")):
-            out.append("chart target needs ref")
+    elif btype == "chart":
+        if "target" in block:
+            target = block.get("target")
+            if not isinstance(target, dict) or _blank(target.get("ref")):
+                out.append("chart target needs ref")
+        out.extend(_wave1_chart_problems(block))
+    elif btype == "matrix":
+        out.extend(_wave1_matrix_problems(block))
+    elif btype == "flow":
+        out.extend(_wave1_flow_problems(block))
+    return out
+
+
+def _wave1_matrix_problems(block):
+    out = []
+    form = block.get("form")
+    if form not in ("quadrant", "scatter", "heatmap"):
+        return ["matrix needs form: quadrant, scatter, or heatmap"]
+    if form == "quadrant":
+        quads = block.get("quadrants")
+        if not isinstance(quads, list) or len(quads) != 4 or any(
+            not isinstance(q, dict) or _blank(q.get("label")) for q in quads
+        ):
+            out.append("quadrant matrix needs quadrants of length 4, each with a label")
+    elif form == "scatter":
+        xa, ya = block.get("x_axis"), block.get("y_axis")
+        if not (isinstance(xa, dict) and not _blank(xa.get("label"))):
+            out.append("scatter matrix needs x_axis.label")
+        if not (isinstance(ya, dict) and not _blank(ya.get("label"))):
+            out.append("scatter matrix needs y_axis.label")
+        items = block.get("items")
+        if not isinstance(items, list) or not items or any(
+            not isinstance(it, dict) or _blank(it.get("label"))
+            or _blank(it.get("x_ref")) or _blank(it.get("y_ref"))
+            for it in items
+        ):
+            out.append("scatter matrix needs items, each with label, x_ref and y_ref")
+    elif form == "heatmap":
+        cols, rows = block.get("columns"), block.get("rows")
+        if not (isinstance(cols, list) and cols and all(not _blank(c) for c in cols)):
+            out.append("heatmap matrix needs columns")
+        if not _labelled(rows):
+            out.append("heatmap matrix needs rows, each with a label")
+        elif isinstance(cols, list) and any(
+            not isinstance(r.get("cells"), list) or len(r["cells"]) != len(cols) for r in rows
+        ):
+            out.append("heatmap matrix needs one cell per column in every row")
+    return out
+
+
+def _wave1_chart_problems(block):
+    out = []
+    kind = block.get("kind")
+    if kind == "waterfall":
+        items = block.get("items")
+        if not isinstance(items, list) or len(items) < 2 or any(
+            not isinstance(it, dict) or _blank(it.get("label")) or _blank(it.get("ref")) for it in items
+        ):
+            out.append("waterfall chart needs at least 2 items with label and ref")
+    elif kind == "hbar":
+        items = block.get("items")
+        if not isinstance(items, list) or not items or any(
+            not (isinstance(it, dict) and not _blank(it.get("ref"))) and not (isinstance(it, str) and not _blank(it))
+            for it in items
+        ):
+            out.append("hbar chart needs items with ref")
+    elif kind == "stacked":
+        series, cats = block.get("series"), block.get("categories")
+        if not _labelled(series):
+            out.append("stacked chart needs series, each with a label")
+        if not _labelled(cats):
+            out.append("stacked chart needs categories, each with a label")
+        elif isinstance(series, list) and any(
+            not isinstance(c.get("refs"), list) or len(c["refs"]) != len(series) for c in cats
+        ):
+            out.append("stacked chart needs one ref per series in every category")
+    elif kind == "range":
+        items = block.get("items")
+        if not isinstance(items, list) or not items or any(
+            not isinstance(it, dict) or _blank(it.get("label"))
+            or _blank(it.get("low_ref")) or _blank(it.get("high_ref"))
+            for it in items
+        ):
+            out.append("range chart needs items with label, low_ref and high_ref")
+    return out
+
+
+def _wave1_flow_problems(block):
+    out = []
+    form = block.get("form")
+    if form not in ("chevron", "stage-gate", "funnel"):
+        return ["flow needs form: chevron, stage-gate, or funnel"]
+    stages = block.get("stages")
+    if not isinstance(stages, list) or len(stages) < 2 or any(
+        not isinstance(st, dict) or _blank(st.get("label")) for st in stages
+    ):
+        return [f"{form} flow needs at least 2 labelled stages"]
+    if form == "stage-gate":
+        gates = [st.get("gate") for st in stages if isinstance(st.get("gate"), dict)]
+        if not gates or not any(not _blank(g.get("condition")) for g in gates):
+            out.append("stage-gate flow needs at least 1 gate with a non-blank condition")
+    elif form == "funnel":
+        if any(_blank(st.get("ref")) for st in stages):
+            out.append("funnel flow needs ref on every stage")
     return out
 
 

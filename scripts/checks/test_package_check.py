@@ -46,6 +46,19 @@ EXPECTED = {
     "invalid_unknown_spec_id": ["untraceable: slide 2 cites FR-099"],
     "invalid_links_missing": ["links-mismatch: exports/links.md is missing"],
     "invalid_applied_card_unnamed": ["unnamed-applied-card: pre-mortem (category K)"],
+    "invalid_wave1_matrix": [
+        "bad-block: slide 4 block 1 quadrant matrix needs quadrants of length 4",
+        "bad-block: slide 6 block 1 heatmap matrix needs one cell per column",
+    ],
+    "invalid_wave1_chart_flow": [
+        "bad-block: slide 2 block 1 waterfall chart needs at least 2 items",
+        "bad-block: slide 9 block 1 stage-gate flow needs at least 1 gate",
+    ],
+    "invalid_wave1_nested_estimate": [
+        "missing-estimate-label: slide 5 block 1 shows estimate N-est-size",
+        "missing-estimate-label: slide 7 block 1 shows estimate N-est-high",
+    ],
+    "invalid_bad_composition": ["bad-composition: slide 1 unknown composition 'mystery-grid'"],
 }
 
 
@@ -61,6 +74,9 @@ class ValidFixtures(unittest.TestCase):
     def test_applied_cards_named_where_their_category_feeds(self):
         # Spec 004 SC-004: four applied cards in coverage.md, each named on its slide.
         self.assertEqual(package_check.check_path(FIX / "valid_applied_cards_named"), [])
+
+    def test_valid_wave1_blocks_has_no_problems(self):
+        self.assertEqual(package_check.check_path(FIX / "valid_wave1_blocks.json"), [])
 
     def test_gap_listed_omission_is_valid(self):
         self.assertEqual(package_check.check_path(FIX / "valid_gap_listed.json"), [])

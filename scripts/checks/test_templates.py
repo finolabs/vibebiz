@@ -66,6 +66,14 @@ class TemplateBuildTest(unittest.TestCase):
         self.assertIn("\\u003c", escaped)
         self.assertEqual(json.loads(escaped)["title"], "A <script> B")
 
+    def test_board_and_tech_dispatch_include_wave1_and_fallback(self):
+        bd = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        tp = (build_templates.OUT_DIR / "tech-prd.html").read_text(encoding="utf-8")
+        for needle in ("BLOCKS.matrix", "BLOCKS.flow", "fallbackBlock", "VALID_COMPS", '" comp-" + comp'):
+            self.assertIn(needle, bd)
+        for needle in ("BLOCKS.matrix", "BLOCKS.flow", "fallbackBlock"):
+            self.assertIn(needle, tp)
+
 
 if __name__ == "__main__":
     unittest.main()

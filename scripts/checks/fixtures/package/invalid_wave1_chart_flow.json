@@ -1,0 +1,135 @@
+{
+  "idea": {
+    "id": "invalid-wave1-chart-flow",
+    "title": "Invalid Wave 1 chart & flow fixture",
+    "language": "vi",
+    "version": "2026-11-29",
+    "draft": false,
+    "estimate_status": "tech-reviewed"
+  },
+  "board": {
+    "slides": [
+      {
+        "n": 1,
+        "title": "Quyết định thí điểm",
+        "message": "Thông qua ngân sách.",
+        "source_fields": ["Plan"],
+        "blocks": [{ "type": "text", "text": "Ngân sách {{N-wf-1}}." }]
+      },
+      {
+        "n": 2,
+        "title": "Waterfall chỉ có 1 mục",
+        "message": "Thiếu các bước biến động.",
+        "source_fields": ["Problem"],
+        "blocks": [
+          {
+            "type": "chart",
+            "kind": "waterfall",
+            "title": "Waterfall lỗi",
+            "source": "Báo cáo tài chính",
+            "period": "2026-Q3",
+            "items": [
+              { "label": "Điểm đầu", "ref": "N-wf-1", "role": "start" }
+            ]
+          }
+        ]
+      },
+      {
+        "n": 3,
+        "title": "Kết quả kỳ vọng",
+        "message": "Giảm lỗi.",
+        "source_fields": ["Outcome"],
+        "blocks": []
+      },
+      {
+        "n": 4,
+        "title": "Phương án",
+        "message": "Chọn phương án B.",
+        "source_fields": ["Alternatives"],
+        "blocks": []
+      },
+      {
+        "n": 5,
+        "title": "Giải pháp",
+        "message": "Đồng bộ tự động.",
+        "source_fields": ["Solution"],
+        "blocks": []
+      },
+      {
+        "n": 6,
+        "title": "Phạm vi",
+        "message": "Bản đầu tiên.",
+        "source_fields": ["Scope"],
+        "blocks": []
+      },
+      {
+        "n": 7,
+        "title": "Chi phí và lợi ích",
+        "message": "Hoàn vốn nhanh.",
+        "source_fields": ["Cost"],
+        "blocks": []
+      },
+      {
+        "n": 8,
+        "title": "Rủi ro",
+        "message": "Kiểm soát ngưỡng dừng.",
+        "source_fields": ["Risk"],
+        "blocks": []
+      },
+      {
+        "n": 9,
+        "title": "Stage-gate thiếu điều kiện qua cổng",
+        "message": "Cổng duyệt không có condition.",
+        "source_fields": ["Plan"],
+        "blocks": [
+          {
+            "type": "flow",
+            "form": "stage-gate",
+            "title": "Stage-gate lỗi",
+            "stages": [
+              {
+                "label": "Giai đoạn 1",
+                "span": "Tuần 1–4",
+                "gate": { "label": "Cổng 1", "condition": "" }
+              },
+              {
+                "label": "Giai đoạn 2",
+                "span": "Tuần 5–12"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "n": "appendix",
+        "title": "Phụ lục",
+        "message": "Theo dõi trong hồ sơ.",
+        "source_fields": ["Assumptions"],
+        "blocks": []
+      }
+    ]
+  },
+  "tech": {
+    "sections": [
+      { "id": "business-context", "heading": "Bối cảnh kinh doanh", "source_fields": ["Problem"], "content": "Nội dung." },
+      { "id": "user-stories", "heading": "Câu chuyện người dùng", "source_fields": ["US"], "content": "Nội dung." },
+      { "id": "requirements", "heading": "Yêu cầu", "source_fields": ["FR-001"], "content": "Nội dung." },
+      { "id": "key-entities", "heading": "Dữ liệu chính", "source_fields": ["Entities"], "content": "Nội dung." },
+      { "id": "success-criteria", "heading": "Tiêu chí thành công", "source_fields": ["SC-001"], "content": "Nội dung." },
+      { "id": "ai-fit", "heading": "Mức phù hợp của AI", "source_fields": ["AI"], "content": "Nội dung." },
+      { "id": "non-functional", "heading": "Yêu cầu vận hành", "source_fields": ["NFR"], "content": "Nội dung." },
+      { "id": "glossary", "heading": "Thuật ngữ", "source_fields": ["Glossary"], "content": "Nội dung." },
+      { "id": "open-questions", "heading": "Câu hỏi mở", "source_fields": ["Questions"], "content": "Nội dung." }
+    ]
+  },
+  "numbers": [
+    { "id": "N-wf-1", "value": 500, "unit": "triệu đ", "source": "Báo cáo tài chính", "period": "2026-Q3", "label": "measured" }
+  ],
+  "gaps": [],
+  "links": {
+    "board_artifact": "https://example.com/artifact/invalid-chart-flow",
+    "tech_artifact": null,
+    "slides": null,
+    "docs": null
+  }
+}

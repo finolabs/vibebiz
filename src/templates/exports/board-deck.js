@@ -11,21 +11,29 @@
 
   // Layout hint -> the block type that becomes the hero.
   var LAYOUT_BLOCK = {
-    number: "figures", bars: "chart", line: "chart", ratio: "ratio", compare: "compare",
+    number: "figures", bars: "chart", line: "chart",
+    waterfall: "chart", hbar: "chart", stacked: "chart", range: "chart",
+    matrix: "matrix", flow: "flow",
+    ratio: "ratio", compare: "compare",
     options: "options", timeline: "timeline", meter: "meter", tree: "tree", journey: "journey",
     table: "table", list: "list"
   };
-  var AUTO_ORDER = ["journey", "compare", "options", "timeline", "chart", "ratio", "figures", "meter", "tree", "table", "controls", "list"];
+  var AUTO_ORDER = ["journey", "matrix", "flow", "compare", "options", "timeline", "chart", "ratio", "figures", "meter", "tree", "table", "controls", "list"];
   var TYPE_LAYOUT = {
-    journey: "journey", compare: "compare", options: "options", timeline: "timeline", ratio: "ratio",
-    figures: "number", meter: "meter", tree: "tree", table: "table", controls: "list", list: "list"
+    journey: "journey", matrix: "matrix", flow: "flow", compare: "compare", options: "options",
+    timeline: "timeline", ratio: "ratio", figures: "number", meter: "meter", tree: "tree",
+    table: "table", controls: "list", list: "list"
   };
   // Layouts with a side column; the others stack the hero above the supporting blocks.
-  var SPLIT = { number: 1, bars: 1, line: 1, ratio: 1, compare: 1, meter: 1, tree: 1, diagram: 1, text: 1 };
+  var SPLIT = { number: 1, bars: 1, line: 1, waterfall: 1, hbar: 1, stacked: 1, range: 1, matrix: 1, ratio: 1, compare: 1, meter: 1, tree: 1, diagram: 1, text: 1 };
+  var VALID_COMPS = { "hero-side": 1, "hero-full": 1, "split-50": 1, "top-kpi-strip": 1, bento: 1, "focus-banner": 1 };
   // Blocks that count toward the word limit.
   var WORDY = { text: 1, list: 1, callout: 1 };
 
-  function chartLayout(b) { return b.kind === "line" ? "line" : "bars"; }
+  function chartLayout(b) {
+    var k = str(b.kind);
+    return (k === "line" || k === "waterfall" || k === "hbar" || k === "stacked" || k === "range") ? k : "bars";
+  }
   function hasSvg(id) { var d = hasOwn.call(DIAG, id) ? DIAG[id] : null; return !!(d && typeof d.svg === "string" && d.svg); }
 
   function pickLayout(s, blocks) {
@@ -167,7 +175,8 @@
       if (hasAside) body.appendChild(aside);
     }
 
-    shell.sec.className = "slide layout-" + layout;
+    var comp = s && typeof s.composition === "string" && hasOwn.call(VALID_COMPS, s.composition) ? s.composition : "hero-side";
+    shell.sec.className = "slide layout-" + layout + " comp-" + comp;
     shell.sec.appendChild(body);
 
     // Gaps for this slide, except those a block already shows in place.

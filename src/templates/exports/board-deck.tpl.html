@@ -31,12 +31,14 @@
 
   Data shape beyond the export contract, read here and by the package module:
   - slide.layout (optional): the hero to use: "number" (first figures block),
-    "bars" or "line" (a chart block of that kind), "ratio", "compare",
-    "options", "timeline", "meter", "tree", "journey", "table", "list", or
-    "diagram" (the slide's diagram). Without it, or when no block matches, the
-    renderer picks: a diagram with SVG, then journey, compare, options,
-    timeline, chart, ratio, figures, meter, tree, table, controls, list, a
-    diagram without SVG (its fallback table), then text.
+    "bars", "line", "waterfall", "hbar", "stacked", "range", "slope", "bullet"
+    (a chart block of that kind), "matrix", "flow", "radar", "pillars", "hub",
+    "cause", "canvas", "ratio", "compare", "options", "timeline", "meter",
+    "tree", "journey", "table", "list", or "diagram" (the slide's diagram).
+  - slide.composition (optional): macro-layout "hero-side" (default),
+    "hero-full", "split-50", "top-kpi-strip", "bento", or "focus-banner".
+    Without it, or when no block matches, the renderer picks automatically and
+    falls back cleanly on unknown variants.
   - block.place (optional): "hero" puts a supporting block under the hero
     instead of beside it. A list with form "chips" stays with the block
     before it.
