@@ -72,7 +72,17 @@
     | { type: "meter", form: "donut" | "gauge", ref, max_ref, label, source }
         (max is max_ref's value, or 100 for a % figure). "gauge" adds
         threshold_ref (required), below and above (zone names), note.
-    | { type: "tree", title, root, children: [{label, ref, to_ref, text, highlight}] }
+    | { type: "tree", title, root, children: [{label, ref, to_ref, text, highlight, operator, excluded, children}] }
+        (up to 3 levels below root; operator "×" | "+" | "="; excluded dims out-of-scope branches)
+    | { type: "matrix", form: "quadrant" | "scatter" | "heatmap", title, source, ... }
+        ("quadrant": x_axis, y_axis, quadrants[4]; "scatter": x_axis, y_axis, split, items[{label, x_ref, y_ref, size_ref}]; "heatmap": columns[], rows[{label, cells[]}])
+    | { type: "chart", kind: "bar" | "line" | "waterfall" | "hbar" | "stacked" | "range" | "slope" | "bullet", ... }
+    | { type: "flow", form: "chevron" | "stage-gate" | "funnel" | "sipoc" | "value-chain", ... }
+    | { type: "radar", title, source, period, max_ref, axes[{label}], series[{label, refs[]}] }
+    | { type: "pillars", title, source, items[{label, icon, ref, summary, points[], highlight, gap}] }
+    | { type: "hub", title, source, core{label, summary, ref}, nodes[{label, group, summary, ref, highlight, gap}] }
+    | { type: "cause", form: "whys" | "fishbone" | "forces", ... }
+    | { type: "canvas", form: "fit" | "buckets" | "scorecard", ... }
     | { type: "journey", steps: [text], highlight (step index),
         lanes: [{label, emphasis, cells: [{text, icon, empty}]}] }
         (one cell per step)

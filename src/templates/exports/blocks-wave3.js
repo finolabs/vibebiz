@@ -1196,11 +1196,12 @@
     var hasCustomMax = rowsData.some(function (rd) { return !!rd.mf; });
 
     function rowMaxOf(rd) {
-      var vals = [1];
-      if (isNum(rd.af)) vals.push(rd.af.value);
-      if (isNum(rd.tf)) vals.push(rd.tf.value);
-      rd.bandFs.forEach(function (bf) { if (isNum(bf)) vals.push(bf.value); });
-      if (isNum(rd.mf)) return Math.max(rd.mf.value, Math.max.apply(null, vals));
+      var vals = [];
+      if (isNum(rd.af) && rd.af.value > 0) vals.push(rd.af.value);
+      if (isNum(rd.tf) && rd.tf.value > 0) vals.push(rd.tf.value);
+      rd.bandFs.forEach(function (bf) { if (isNum(bf) && bf.value > 0) vals.push(bf.value); });
+      if (!vals.length) vals.push(1);
+      if (isNum(rd.mf) && rd.mf.value > 0) return Math.max(rd.mf.value, Math.max.apply(null, vals));
       return Math.max.apply(null, vals) * 1.1;
     }
     var sharedMax = Math.max.apply(null, rowsData.map(rowMaxOf));

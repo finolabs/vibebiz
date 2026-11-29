@@ -82,6 +82,14 @@ class TemplateBuildTest(unittest.TestCase):
         ):
             self.assertIn(needle, tp)
 
+    def test_review_fixes_present_in_compiled_templates(self):
+        bd = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        self.assertIn("var rawItems = figItems(b);", bd)
+        self.assertIn('.comp-bento .slide-body:has(> .aside)', bd)
+        fit_pos = bd.index('hb.form === "fit"')
+        canvas_pos = bd.index('layout === "canvas"')
+        self.assertLess(fit_pos, canvas_pos, "fit must infer split-50 before generic canvas hero-full")
+
 
 if __name__ == "__main__":
     unittest.main()

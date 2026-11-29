@@ -40,12 +40,12 @@
   }
   function inferComposition(s, layout, hb) {
     if (s && typeof s.composition === "string" && hasOwn.call(VALID_COMPS, s.composition)) return s.composition;
+    if (hb && ((hb.type === "cause" && hb.form === "forces") || (hb.type === "canvas" && hb.form === "fit"))) return "split-50";
     if (layout === "journey" || layout === "pillars" || layout === "canvas") return "hero-full";
     if (hb && ((hb.type === "timeline" && hb.form === "gantt") ||
       (hb.type === "flow" && (hb.form === "sipoc" || hb.form === "value-chain")) ||
       (hb.type === "cause" && hb.form === "fishbone") ||
       (hb.type === "matrix" && hb.form === "heatmap" && arr(hb.columns).length >= 5))) return "hero-full";
-    if (hb && ((hb.type === "cause" && hb.form === "forces") || (hb.type === "canvas" && hb.form === "fit"))) return "split-50";
     return "hero-side";
   }
   function hasSvg(id) { var d = hasOwn.call(DIAG, id) ? DIAG[id] : null; return !!(d && typeof d.svg === "string" && d.svg); }
@@ -185,13 +185,14 @@
       if (s && s.diagram && layout !== "diagram") aside.appendChild(diagramSlot(s.diagram, C("aside")));
       if (extra.childNodes.length) hero.appendChild(extra);
       var hasAside = aside.childNodes.length > 0;
-      body = el("div", "slide-body" + (hasAside && SPLIT[layout] ? " split" : ""));
+      var comp = inferComposition(s, layout, heroBlock);
+      body = el("div", "slide-body" + (hasAside && (SPLIT[layout] || comp === "hero-side") ? " split" : ""));
       body.appendChild(hero);
       if (hasAside) body.appendChild(aside);
     }
 
-    var comp = isAppendix ? "hero-side" : inferComposition(s, layout, heroBlock);
-    shell.sec.className = "slide layout-" + layout + " comp-" + comp;
+    var slideComp = isAppendix ? "hero-side" : inferComposition(s, layout, heroBlock);
+    shell.sec.className = "slide layout-" + layout + " comp-" + slideComp;
     shell.sec.appendChild(body);
 
     // Gaps for this slide, except those a block already shows in place.

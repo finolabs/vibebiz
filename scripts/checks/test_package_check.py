@@ -99,6 +99,29 @@ class ValidFixtures(unittest.TestCase):
     def test_valid_wave3_blocks_has_no_problems(self):
         self.assertEqual(package_check.check_path(FIX / "valid_wave3_blocks.json"), [])
 
+    def test_example_folder_passes_package_check(self):
+        example = HERE.parent.parent / "examples" / "000-giu-chan-khach-cu"
+        self.assertEqual(package_check.check_path(example), [])
+
+    def test_hbar_accepts_bare_string_figure_ids(self):
+        data = json.loads((FIX / "valid_wave1_blocks.json").read_text(encoding="utf-8"))
+        slide8 = next(s for s in data["board"]["slides"] if s["n"] == 8)
+        slide8["blocks"][0]["items"] = [it["ref"] for it in slide8["blocks"][0]["items"]]
+        self.assertEqual(package_check.check_data(data), [])
+
+    def test_unknown_chart_kind_and_invalid_scorecard_and_fishbone_caught(self):
+        d1 = json.loads((FIX / "valid_wave1_blocks.json").read_text(encoding="utf-8"))
+        d1["board"]["slides"][1]["blocks"][0]["kind"] = "pie3d"
+        self.assertTrue(any("chart has unknown kind 'pie3d'" in p for p in package_check.check_data(d1)))
+
+        d2 = json.loads((FIX / "valid_wave2_blocks.json").read_text(encoding="utf-8"))
+        d2["board"]["slides"][7]["blocks"][0]["branches"][0]["causes"] = [""]
+        self.assertTrue(any("fishbone cause needs 3 to 6 branches" in p for p in package_check.check_data(d2)))
+
+        d3 = json.loads((FIX / "valid_wave3_blocks.json").read_text(encoding="utf-8"))
+        d3["board"]["slides"][0]["blocks"][0]["objectives"][0]["key_results"][0]["target_ref"] = ""
+        self.assertTrue(any("scorecard canvas needs 2 to 6 objectives" in p for p in package_check.check_data(d3)))
+
     def test_gap_listed_omission_is_valid(self):
         self.assertEqual(package_check.check_path(FIX / "valid_gap_listed.json"), [])
 

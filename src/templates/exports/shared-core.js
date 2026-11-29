@@ -1648,7 +1648,9 @@
       return box;
     },
     chart: function (b, ctx) {
-      return b.kind === "line" ? lineChart(b, ctx) : barChart(b, ctx);
+      if (b.kind === "line") return lineChart(b, ctx);
+      if (!b.kind || b.kind === "bar") return barChart(b, ctx);
+      return fallbackBlock(b, ctx);
     },
     ratio: function (b, ctx) {
       var f = useFig(ctx, str(b.ref));

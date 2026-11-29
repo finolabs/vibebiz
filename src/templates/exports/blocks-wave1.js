@@ -650,7 +650,7 @@
       }));
 
       var valStr = br.f ? figText(br.f, true) : "?";
-      if (br.f && br.role === "delta" && br.signed > 0 && valStr.charAt(0) !== "+") valStr = "+" + valStr;
+      if (br.f && br.role === "delta" && br.signed > 0 && valStr.charAt(0) !== "+" && valStr.charAt(0) !== "-") valStr = "+" + valStr;
       if (br.f && br.role === "delta" && br.signed < 0 && valStr.charAt(0) !== "-") valStr = "-" + valStr;
       var goDown = br.y1 < br.y0;
       var valY = goDown ? botY + 15 : topY - 7;
@@ -680,7 +680,7 @@
   }
 
   function chartHbar(b, ctx) {
-    var rawItems = arr(b.items).filter(isObj);
+    var rawItems = figItems(b);
     if (!rawItems.length) return fallbackBlock(b, ctx);
     var sortMode = str(b.sort) || "none";
     var items = rawItems.slice();
@@ -741,7 +741,7 @@
     var lo = Math.min.apply(null, vals);
     var hi = Math.max.apply(null, vals);
     if (hi === lo) hi = lo + 1;
-    if (lo >= 0) hi = hi * 1.18;
+    if (hi > 0) hi = hi * 1.18;
 
     var W = 560, LEFT = 196, RIGHT = 468, TOP = tg ? 30 : 12, ROW_H = 42, BOT = 16;
     var H = TOP + rowsData.length * ROW_H + BOT;
@@ -853,6 +853,14 @@
         }
         return { _hl: false, cells: cells };
       });
+      if (tg) {
+        var tgNode = document.createDocumentFragment();
+        tgNode.appendChild(document.createTextNode(tg.f ? formatValue(tg.f) : t("missingFigure", { id: tg.id })));
+        if (isEstimate(tg.f)) tgNode.appendChild(estimateBadge());
+        var tgCells = [tg.label || t("target"), { cls: "num-cell", node: tgNode }];
+        while (tgCells.length < cols.length) tgCells.push("—");
+        rows.push({ _hl: false, cells: tgCells });
+      }
       return chartDocTable(b, cols, rows, figs, ctx);
     }
 
@@ -869,7 +877,8 @@
     });
     fig.appendChild(legend);
 
-    var maxTotal = isPct ? 100 : Math.max.apply(null, [1].concat(catRows.map(function (c) { return c.sum; }), tv !== null ? [tv] : []));
+    var totVals = catRows.map(function (c) { return c.sum; }).concat(tv !== null ? [tv] : []).filter(function (v) { return v > 0; });
+    var maxTotal = isPct ? 100 : (totVals.length ? Math.max.apply(null, totVals) : 1);
     if (!isPct) maxTotal = maxTotal * 1.15;
 
     var W = Math.max(520, catRows.length * 96 + 64);
@@ -987,6 +996,15 @@
         cells.push({ cls: "num-cell", node: rHigh.node }, w1CollectSources(rowFigs, b.source), w1CollectPeriods(rowFigs, b.period));
         return { _hl: rd.item.highlight === true, cells: cells };
       });
+      if (tg) {
+        var tgNode = document.createDocumentFragment();
+        tgNode.appendChild(document.createTextNode(tg.f ? formatValue(tg.f) : t("missingFigure", { id: tg.id })));
+        if (isEstimate(tg.f)) tgNode.appendChild(estimateBadge());
+        var tgCells = [tg.label || t("target"), { cls: "num-cell", node: tgNode }];
+        if (hasBase) tgCells.push("—");
+        tgCells.push("—", w1CollectSources([tg.f], b.source), w1CollectPeriods([tg.f], b.period));
+        rows.push({ _hl: false, cells: tgCells });
+      }
       return chartDocTable(b, cols, rows, figs, ctx);
     }
 
@@ -1382,8 +1400,9 @@
     });
 
     var numVals = rows.map(function (r) { return isNum(r.f) ? Math.max(0, r.f.value) : 0; });
-    var maxVal = Math.max.apply(null, [1].concat(numVals));
-    var MAX_W = 264, MIN_W = 58, CX = 148, ROW_H = 56, TOP = 12, BOT = 12, W = 560;
+    var posVals = numVals.filter(function (v) { return v > 0; });
+    var maxVal = posVals.length ? Math.max.apply(null, posVals) : 1;
+    var MAX_W = 264, MIN_W = 58, CX = 148, ROW_H = 64, TOP = 12, BOT = 12, W = 560;
     var H = TOP + rows.length * ROW_H + BOT;
     var widths = rows.map(function (r, i) {
       if (isNum(r.f) && maxVal > 0) return MIN_W + (Math.max(0, r.f.value) / maxVal) * (MAX_W - MIN_W);
@@ -1432,17 +1451,19 @@
         "class": "vb-funnel-leader" + (bn ? " is-bottleneck" : "")
       }));
 
-      svgWrapText(svg, str(r.st.label), 306, midY - 4, 26, 14, {
+      var labNode = svgWrapText(svg, str(r.st.label), 306, midY - 10, 26, 14, {
         "text-anchor": "start", "font-size": 13,
         "class": "vb-funnel-label" + (bn ? " is-bottleneck" : "")
       });
+      var labLines = Math.max(1, labNode.querySelectorAll("tspan").length);
+      if (labLines === 1) labNode.setAttribute("y", (midY - 4).toFixed(1));
 
       var metaParts = [];
       if (r.rf) metaParts.push(figText(r.rf, true));
       if (bn) metaParts.push(w1t("Điểm nghẽn", "Bottleneck"));
       if (r.st.note) metaParts.push(str(r.st.note));
       if (metaParts.length) {
-        svgWrapText(svg, metaParts.join(" · "), 306, midY + 14, 30, 12, {
+        svgWrapText(svg, metaParts.join(" · "), 306, midY + (labLines > 1 ? 20 : 14), 30, 12, {
           "text-anchor": "start", "font-size": 11,
           "class": "vb-funnel-meta" + (bn ? " is-bottleneck" : "")
         });

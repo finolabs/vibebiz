@@ -319,6 +319,8 @@ def _wave1_matrix_problems(block):
 def _wave1_chart_problems(block):
     out = []
     kind = block.get("kind")
+    if kind is not None and kind not in ("bar", "line", "waterfall", "hbar", "stacked", "range", "slope", "bullet"):
+        return [f"chart has unknown kind {kind!r}"]
     if kind == "waterfall":
         items = block.get("items")
         if not isinstance(items, list) or len(items) < 2 or any(
@@ -470,6 +472,11 @@ def _wave2_cause_problems(block):
         if not isinstance(branches, list) or not (3 <= len(branches) <= 6) or any(
             not isinstance(br, dict) or _blank(br.get("category"))
             or not isinstance(br.get("causes"), list) or not br["causes"]
+            or any(
+                not (isinstance(c, str) and not _blank(c))
+                and not (isinstance(c, dict) and not _blank(c.get("text")))
+                for c in br["causes"]
+            )
             for br in branches
         ):
             out.append("fishbone cause needs 3 to 6 branches with category and causes")
@@ -505,9 +512,13 @@ def _wave3_canvas_problems(block):
         if not isinstance(objs, list) or not (2 <= len(objs) <= 6) or any(
             not isinstance(o, dict) or _blank(o.get("title"))
             or not isinstance(o.get("key_results"), list) or not o["key_results"]
+            or any(
+                not isinstance(kr, dict) or _blank(kr.get("text")) or _blank(kr.get("target_ref"))
+                for kr in o["key_results"]
+            )
             for o in objs
         ):
-            out.append("scorecard canvas needs 2 to 6 objectives with title and key_results")
+            out.append("scorecard canvas needs 2 to 6 objectives with title and key_results (text and target_ref)")
     return out
 
 
