@@ -47,7 +47,7 @@ These rules record the design decisions Fio settled on 12/11/2026. A rule here c
 
 ## Licensing and content hygiene
 
-- Source-available, not open source: PolyForm Noncommercial 1.0.0 for the public code plus a commercial license. Never call vibebiz "open source". Businesses, including those given vibebiz for free, need a written commercial license (a free grant states the business, term, scope and update rights).
+- Source-available, not open source: PolyForm Noncommercial 1.0.0 for the public code plus a commercial license (`COMMERCIAL-LICENSE.md`). Never call vibebiz "open source". Qualifying small businesses (< 100 individuals and < US$1,000,000 annual revenue/funding, including affiliates) have an automatic Standing Free Grant for strictly internal use; larger businesses, and any business using vibebiz for client services, commercial product packaging, redistribution or competing products, need a written commercial license (a free written grant still states the business, term, scope and update rights).
 - Copyright holder is Fioenix for now. Before Finolabs sells a license, Fioenix needs a written assignment or license to Finolabs.
 - Contributions require the CLA (`CLA.md`).
 - Keep the MIT notices of Spec Kit and `grilling` in `THIRD_PARTY_LICENSES.md`.

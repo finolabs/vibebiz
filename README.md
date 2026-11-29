@@ -202,7 +202,8 @@ vibebiz is **source-available**: the public code is under the PolyForm Noncommer
 |---|---|
 | An individual using vibebiz for personal study or a hobby | Nothing more: free under `LICENSE` |
 | A charitable, educational, public-research, public-safety, environmental or government organization | Free under `LICENSE` (noncommercial purposes as that license defines them) |
-| A business using vibebiz for its work, including a business that is given vibebiz for free | A written commercial license, see [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md) |
+| A small business (< 100 people and < US$1M/year including affiliates) using vibebiz strictly internally | Free under the Standing Small Business Grant in [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md) — no paperwork needed |
+| A larger business, or any business using vibebiz for client services, packaging it into a commercial product/service, or building a competing product | A written commercial license, see [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md) |
 | A contributor | Agree to the [CLA](CLA.md) |
 
 See also [TERMS.md](TERMS.md).

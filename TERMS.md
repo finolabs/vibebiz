@@ -1,8 +1,8 @@
 # vibebiz Terms of Use
 
-> **Version 1.0, 13/11/2026.**
+> **Version 1.1, 29/11/2026.**
 
-These terms apply to anyone who installs or uses the vibebiz plugin. They sit beside the license: the license (`LICENSE`, or a written commercial Grant under `COMMERCIAL-LICENSE.md`) decides whether you may use vibebiz; these terms describe how it behaves and what you are responsible for.
+These terms apply to anyone who installs or uses the vibebiz plugin. They sit beside the license: the license (`LICENSE`, or a Standing Free Grant / Written Grant under `COMMERCIAL-LICENSE.md`) decides whether you may use vibebiz; these terms describe how it behaves and what you are responsible for.
 
 ## 1. What vibebiz is
 
@@ -23,7 +23,7 @@ vibebiz asks questions and records your answers. Business decisions, budgets and
 
 - Do not enter secrets, credentials or other people's personal data you have no right to use.
 - Check outputs before you present them. vibebiz can be wrong, and an AI model can state wrong things with confidence.
-- Hold the license that fits your use: a business needs a commercial license.
+- Hold the license that fits your use: qualifying small businesses (< 100 individuals and < US$1,000,000 annual revenue/funding, including affiliates) may use vibebiz strictly internally for free under `COMMERCIAL-LICENSE.md`; larger businesses, client-service use, product packaging and competing products need a written commercial license.
 
 ## 5. No warranty, limited liability
 

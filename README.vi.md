@@ -202,7 +202,8 @@ vibebiz là phần mềm **công khai mã nguồn có điều kiện (source-ava
 |---|---|
 | Cá nhân dùng vibebiz để học tập hoặc làm theo sở thích | Không cần gì thêm: miễn phí theo `LICENSE` |
 | Tổ chức từ thiện, giáo dục, nghiên cứu công, an toàn công cộng, môi trường hoặc cơ quan nhà nước | Miễn phí theo `LICENSE` (mục đích phi thương mại theo định nghĩa của giấy phép đó) |
-| Doanh nghiệp dùng vibebiz cho công việc, kể cả doanh nghiệp được tặng vibebiz miễn phí | Giấy phép thương mại bằng văn bản, xem [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md) |
+| Doanh nghiệp nhỏ (< 100 nhân sự và doanh thu/nguồn thu dưới 1 triệu USD/năm, tính gộp công ty mẹ và liên kết) tự dùng nội bộ | Miễn phí theo quyền sử dụng tự động cho doanh nghiệp nhỏ trong [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md) — không cần ký giấy tờ |
+| Doanh nghiệp lớn hơn, hoặc bất kỳ doanh nghiệp nào dùng vibebiz làm dịch vụ cho khách hàng, đóng gói thành sản phẩm kinh doanh, hoặc tạo sản phẩm cạnh tranh | Giấy phép thương mại bằng văn bản, xem [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md) |
 | Người đóng góp | Đồng ý với [CLA](CLA.md) |
 
 Xem thêm [TERMS.md](TERMS.md).
