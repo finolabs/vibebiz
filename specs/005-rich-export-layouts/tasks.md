@@ -24,12 +24,12 @@ description: "Actionable, dependency-ordered task list for 005-rich-export-layou
 
 **Purpose**: Establish the dev-only modular template source tree and deterministic single-file HTML assembler (`research.md` R1) with zero behavior change to baseline templates.
 
-- [ ] T001 Create modular template directory structure `src/templates/exports/` with placeholder files (`shared.css`, `shared-core.js`, `blocks-existing.js`, `blocks-wave1.js`, `blocks-wave2.js`, `blocks-wave3.js`, `board-deck.css`, `board-deck.js`, `board-deck.tpl.html`, `tech-prd.css`, `tech-prd.js`, `tech-prd.tpl.html`, `sample-data.json`)
-- [ ] T002 [P] Extract shared CSS tokens, status colors (`--gap-ink`, `--est-ink`, `--risk-ink`, `--bad-ink`), and print rules from `templates/exports/board-deck.html` into `src/templates/exports/shared.css`
-- [ ] T003 [P] Extract shared JS sanitizer (`sanitizeSvg`, `safeHref`), figure resolver, and existing 19 block renderers from `templates/exports/board-deck.html` and `templates/exports/tech-prd.html` into `src/templates/exports/shared-core.js` and `src/templates/exports/blocks-existing.js`
-- [ ] T004 [P] Extract board-specific CSS, JS, HTML shell, and baseline `vibebiz-data` payload into `src/templates/exports/board-deck.css`, `src/templates/exports/board-deck.js`, `src/templates/exports/board-deck.tpl.html`, and `src/templates/exports/sample-data.json`
-- [ ] T005 [P] Extract tech-document CSS, JS, and HTML shell into `src/templates/exports/tech-prd.css`, `src/templates/exports/tech-prd.js`, and `src/templates/exports/tech-prd.tpl.html`
-- [ ] T006 Implement Python 3.10+ stdlib template compiler in `scripts/build_templates.py` to assemble `src/templates/exports/` into `templates/exports/board-deck.html` and `templates/exports/tech-prd.html` preserving strict CSP (`default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'`) and `\u003c` JSON escaping
+- [x] T001 Create modular template directory structure `src/templates/exports/` with placeholder files (`shared.css`, `shared-core.js`, `blocks-existing.js`, `blocks-wave1.js`, `blocks-wave2.js`, `blocks-wave3.js`, `board-deck.css`, `board-deck.js`, `board-deck.tpl.html`, `tech-prd.css`, `tech-prd.js`, `tech-prd.tpl.html`, `sample-data.json`)
+- [x] T002 [P] Extract shared CSS tokens, status colors (`--gap-ink`, `--est-ink`, `--risk-ink`, `--bad-ink`), and print rules from `templates/exports/board-deck.html` into `src/templates/exports/shared.css`
+- [x] T003 [P] Extract shared JS sanitizer (`sanitizeSvg`, `safeHref`), figure resolver, and existing 19 block renderers from `templates/exports/board-deck.html` and `templates/exports/tech-prd.html` into `src/templates/exports/shared-core.js` and `src/templates/exports/blocks-existing.js`
+- [x] T004 [P] Extract board-specific CSS, JS, HTML shell, and baseline `vibebiz-data` payload into `src/templates/exports/board-deck.css`, `src/templates/exports/board-deck.js`, `src/templates/exports/board-deck.tpl.html`, and `src/templates/exports/sample-data.json`
+- [x] T005 [P] Extract tech-document CSS, JS, and HTML shell into `src/templates/exports/tech-prd.css`, `src/templates/exports/tech-prd.js`, and `src/templates/exports/tech-prd.tpl.html`
+- [x] T006 Implement Python 3.10+ stdlib template compiler in `scripts/build_templates.py` to assemble `src/templates/exports/` into `templates/exports/board-deck.html` and `templates/exports/tech-prd.html` preserving strict CSP (`default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'`) and `\u003c` JSON escaping
 
 ---
 
@@ -39,10 +39,10 @@ description: "Actionable, dependency-ordered task list for 005-rich-export-layou
 
 **⚠️ CRITICAL**: No user story work (`US1`–`US5`) can begin until this phase passes its checkpoint.
 
-- [ ] T007 Implement build-drift, strict CSP, zero `innerHTML`/`outerHTML`, and `\u003c`-escaping test suite in `scripts/checks/test_templates.py`
-- [ ] T008 [P] Add shared pure-DOM SVG `createElementNS` helpers and 2-line Vietnamese label-wrapping utility (max 2 lines per axis/node label with ellipsis fallback) plus `overflow-wrap: anywhere` rules in `src/templates/exports/shared-core.js` and `src/templates/exports/shared.css`
-- [ ] T009 [P] Extend `scripts/checks/package_check.py` to include `"band_refs"` in `_REF_LIST_KEYS` (alongside `"refs"` and `"figure_ids"`), validate `slide.composition` against `{"hero-side", "hero-full", "split-50", "top-kpi-strip", "bento", "focus-banner"}` emitting `bad-composition`, and refactor `_block_problems()` for modular per-wave block validators
-- [ ] T010 Run `python3 scripts/build_templates.py`, `python3 -m unittest discover -s scripts/checks -p 'test_templates.py' -v`, and `python3 -m unittest discover -s scripts/checks -p 'test_package_check.py' -v` to confirm zero regressions on baseline templates and fixtures
+- [x] T007 Implement build-drift, strict CSP, zero `innerHTML`/`outerHTML`, and `\u003c`-escaping test suite in `scripts/checks/test_templates.py`
+- [x] T008 [P] Add shared pure-DOM SVG `createElementNS` helpers and 2-line Vietnamese label-wrapping utility (max 2 lines per axis/node label with ellipsis fallback) plus `overflow-wrap: anywhere` rules in `src/templates/exports/shared-core.js` and `src/templates/exports/shared.css`
+- [x] T009 [P] Extend `scripts/checks/package_check.py` to include `"band_refs"` in `_REF_LIST_KEYS` (alongside `"refs"` and `"figure_ids"`), validate `slide.composition` against `{"hero-side", "hero-full", "split-50", "top-kpi-strip", "bento", "focus-banner"}` emitting `bad-composition`, and refactor `_block_problems()` for modular per-wave block validators
+- [x] T010 Run `python3 scripts/build_templates.py`, `python3 -m unittest discover -s scripts/checks -p 'test_templates.py' -v`, and `python3 -m unittest discover -s scripts/checks -p 'test_package_check.py' -v` to confirm zero regressions on baseline templates and fixtures
 
 **Checkpoint**: Foundation ready — baseline templates assemble deterministically from `src/templates/exports/` and all template/package checks pass.
 

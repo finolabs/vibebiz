@@ -1,0 +1,324 @@
+  // ---- Board deck ----
+  var PLAIN_GAPS = true;
+  var SLIDE_MAP = [
+    { n: 1, label: "slide1" }, { n: 2, label: "slide2" }, { n: 3, label: "slide3" },
+    { n: 4, label: "slide4" }, { n: 5, label: "slide5" }, { n: 6, label: "slide6" },
+    { n: 7, label: "slide7" }, { n: 8, label: "slide8" }, { n: 9, label: "slide9" },
+    { n: "appendix", label: "slideAppendix" }
+  ];
+  // Message plus text, list and callout blocks; beyond this they go to the footer notes.
+  var WORD_LIMIT = 30;
+
+  // Layout hint -> the block type that becomes the hero.
+  var LAYOUT_BLOCK = {
+    number: "figures", bars: "chart", line: "chart", ratio: "ratio", compare: "compare",
+    options: "options", timeline: "timeline", meter: "meter", tree: "tree", journey: "journey",
+    table: "table", list: "list"
+  };
+  var AUTO_ORDER = ["journey", "compare", "options", "timeline", "chart", "ratio", "figures", "meter", "tree", "table", "controls", "list"];
+  var TYPE_LAYOUT = {
+    journey: "journey", compare: "compare", options: "options", timeline: "timeline", ratio: "ratio",
+    figures: "number", meter: "meter", tree: "tree", table: "table", controls: "list", list: "list"
+  };
+  // Layouts with a side column; the others stack the hero above the supporting blocks.
+  var SPLIT = { number: 1, bars: 1, line: 1, ratio: 1, compare: 1, meter: 1, tree: 1, diagram: 1, text: 1 };
+  // Blocks that count toward the word limit.
+  var WORDY = { text: 1, list: 1, callout: 1 };
+
+  function chartLayout(b) { return b.kind === "line" ? "line" : "bars"; }
+  function hasSvg(id) { var d = hasOwn.call(DIAG, id) ? DIAG[id] : null; return !!(d && typeof d.svg === "string" && d.svg); }
+
+  function pickLayout(s, blocks) {
+    var hint = str(s.layout);
+    var i;
+    if (hint === "diagram" && s.diagram) return { layout: "diagram", hero: -1 };
+    if (hasOwn.call(LAYOUT_BLOCK, hint)) {
+      for (i = 0; i < blocks.length; i++) {
+        var b = blocks[i];
+        if (b.type === LAYOUT_BLOCK[hint] && (b.type !== "chart" || chartLayout(b) === hint)) return { layout: hint, hero: i };
+      }
+    }
+    if (s.diagram && hasSvg(s.diagram)) return { layout: "diagram", hero: -1 };
+    for (var k = 0; k < AUTO_ORDER.length; k++) {
+      for (i = 0; i < blocks.length; i++) {
+        if (blocks[i].type === AUTO_ORDER[k]) {
+          return { layout: AUTO_ORDER[k] === "chart" ? chartLayout(blocks[i]) : TYPE_LAYOUT[AUTO_ORDER[k]], hero: i };
+        }
+      }
+    }
+    if (s.diagram) return { layout: "diagram", hero: -1 };
+    return { layout: "text", hero: blocks.length ? 0 : -1 };
+  }
+
+  var board = isObj(data.board) ? data.board : {};
+  var byN = {};
+  arr(board.slides).forEach(function (s) {
+    if (!isObj(s)) return;
+    var key = s.n === 10 ? "appendix" : String(s.n);
+    if (!hasOwn.call(byN, key)) byN[key] = s;
+  });
+
+  document.getElementById("idea-title").textContent = str(idea.title);
+  if (idea.title) document.title = "vibebiz · " + str(idea.title);
+  headerMeta(document.getElementById("deck-meta"));
+
+  var deck = document.getElementById("slides");
+  var total = SLIDE_MAP.length + 1;
+  var slideRefs = {};
+
+  function slideShell(kickerN, kickerLabel, index) {
+    var frame = el("div", "frame");
+    var sec = el("section", "slide");
+    var head = el("header", "slide-head");
+    var kicker = el("div", "kicker");
+    kicker.appendChild(el("span", "kicker-n", kickerN));
+    kicker.appendChild(el("span", null, kickerLabel));
+    if (idea.draft === true) kicker.appendChild(el("span", "tag-gap", t("draftShort")));
+    head.appendChild(kicker);
+    sec.appendChild(head);
+    var foot = el("footer", "slide-foot");
+    var lines = el("div", "foot-lines");
+    foot.appendChild(lines);
+    foot.appendChild(el("span", "pageno", t("slideOf", { n: index + 1, total: total })));
+    frame.appendChild(sec);
+    return { frame: frame, sec: sec, head: head, foot: foot, lines: lines };
+  }
+
+  // Gap fields as chips (the appendix status column).
+  function gapChips() {
+    var box = el("div", "gap-chips");
+    if (!GAPS.length) { box.appendChild(el("p", "muted", t("noGaps"))); return box; }
+    box.appendChild(el("div", "block-label", t("gapsTitle")));
+    GAPS.forEach(function (g) { box.appendChild(el("span", "tag-gap", gapText(g.field))); });
+    return box;
+  }
+
+  SLIDE_MAP.forEach(function (slot, index) {
+    var s = byN[String(slot.n)] || null;
+    var isAppendix = slot.n === "appendix";
+    var refs = [];
+    var sources = [];
+    var shownGaps = [];
+    var C = function (role) { return { refs: refs, role: role, sources: sources, shownGaps: shownGaps }; };
+    var shell = slideShell(isAppendix ? t("appendix") : String(slot.n), t(slot.label), index);
+    shell.frame.setAttribute("id", "slide-" + slot.n);
+    shell.sec.setAttribute("aria-label", t(slot.label));
+
+    var h2 = el("h2", "slide-title");
+    h2.appendChild(s && s.title ? richText(s.title, C("title")) : document.createTextNode(t(slot.label)));
+    shell.head.appendChild(h2);
+    if (s && s.message) { var msg = el("p", "slide-message"); msg.appendChild(richText(s.message, C("title"))); shell.head.appendChild(msg); }
+
+    var blocks = s ? validBlocks(s.blocks) : [];
+    var notes = [];
+    var layout;
+    var body;
+
+    if (isAppendix) {
+      // Three columns: how much is clarified and what is not, assumptions, open questions.
+      layout = "appendix";
+      var cols = [el("div", "app-col app-status"), el("div", "app-col"), el("div", "app-col")];
+      blocks.forEach(function (b) {
+        var col = b.type === "meter" ? 0 : (b.type === "questions" ? 2 : 1);
+        var role = b.type === "list" || b.type === "questions" ? "cards" : "aside";
+        cols[col].appendChild(BLOCKS[b.type](b, C(role)));
+      });
+      cols[0].appendChild(gapChips());
+      if (s && s.diagram) cols[1].appendChild(diagramSlot(s.diagram, C("aside")));
+      body = el("div", "slide-body");
+      cols.forEach(function (c) { if (c.childNodes.length) body.appendChild(c); });
+    } else {
+      var hero = el("div", "hero");
+      var extra = el("div", "hero-extra");
+      var aside = el("div", "aside");
+      var pick = pickLayout(s || {}, blocks);
+      layout = pick.layout;
+      var used = words(s && s.message);
+      if (layout === "diagram") {
+        hero.appendChild(diagramSlot(s.diagram, C("hero")));
+      } else if (pick.hero >= 0) {
+        var hb = blocks[pick.hero];
+        hero.appendChild(BLOCKS[hb.type](hb, C("hero")));
+        used += blockWords(hb);
+      } else {
+        var hg = el("div", "hero-gap");
+        hg.appendChild(gapBadge());
+        hero.appendChild(hg);
+      }
+      // Supporting blocks: beside the hero, or under it with place "hero"; a
+      // chips list stays with the block before it.
+      var last = extra;
+      blocks.forEach(function (b, i) {
+        if (i === pick.hero && layout !== "diagram") return;
+        if (WORDY[b.type]) {
+          var w = blockWords(b);
+          if (used + w > WORD_LIMIT) { notes.push(b); return; }
+          used += w;
+        }
+        var target = b.place === "hero" ? extra : (b.type === "list" && b.form === "chips" ? last : aside);
+        target.appendChild(BLOCKS[b.type](b, C("aside")));
+        last = target;
+      });
+      if (s && s.diagram && layout !== "diagram") aside.appendChild(diagramSlot(s.diagram, C("aside")));
+      if (extra.childNodes.length) hero.appendChild(extra);
+      var hasAside = aside.childNodes.length > 0;
+      body = el("div", "slide-body" + (hasAside && SPLIT[layout] ? " split" : ""));
+      body.appendChild(hero);
+      if (hasAside) body.appendChild(aside);
+    }
+
+    shell.sec.className = "slide layout-" + layout;
+    shell.sec.appendChild(body);
+
+    // Gaps for this slide, except those a block already shows in place.
+    var gaps = gapsFor("slide", slot.n).filter(function (g) { return shownGaps.indexOf(str(g.field)) < 0; });
+    if (!blocks.length || gaps.length) {
+      var gbox = el("div", "slide-gaps");
+      if (!blocks.length && !gaps.length) gbox.appendChild(gapBadge());
+      gaps.forEach(function (g) { gbox.appendChild(gapBadge(str(g.field))); });
+      shell.head.appendChild(gbox);
+    }
+
+    // Footer: figure sources, frameworks with their result, then notes that did not fit.
+    var src = sourcesLine({ refs: refs, sources: sources });
+    if (src) shell.lines.appendChild(src);
+    var fw = s ? frameworksLine(s.frameworks, true) : null;
+    if (fw) shell.lines.appendChild(fw);
+    if (notes.length) {
+      var np = el("p", "notes");
+      np.appendChild(el("span", "line-label", t("notes") + ": "));
+      notes.forEach(function (b, i) {
+        if (i) np.appendChild(document.createTextNode("; "));
+        np.appendChild(richText(blockText(b), C("aside")));
+      });
+      shell.lines.appendChild(np);
+    }
+    slideRefs[String(slot.n)] = refs;
+    shell.sec.appendChild(shell.foot);
+    deck.appendChild(shell.frame);
+  });
+
+  // Trace page: the figures by kind, which slide uses which source, and the
+  // fields each slide came from. Built from numbers[] and the slides' refs.
+  (function () {
+    var shell = slideShell(t("appendix"), t("traceTitle"), total - 1);
+    shell.frame.setAttribute("id", "slide-trace");
+    shell.sec.className = "slide layout-trace";
+    shell.sec.setAttribute("aria-label", t("traceTitle"));
+    shell.head.appendChild(el("h2", "slide-title", FIG_ORDER.length ? t("traceHeadlineCount", { n: FIG_ORDER.length }) : t("traceHeadline")));
+    var body = el("div", "slide-body");
+
+    function kindOf(f) {
+      if (f.estimate === true) return "estimate";
+      if (f.label === "measured") return "measured";
+      if (f.label === "assumed") return "assumed";
+      return "unknown";
+    }
+    var KINDS = [["measured", "kindMeasured"], ["assumed", "kindAssumed"], ["estimate", "kindEstimate"], ["unknown", "noLabel"]];
+    var count = { measured: 0, assumed: 0, estimate: 0, unknown: 0 };
+    FIG_ORDER.forEach(function (id) { count[kindOf(FIG[id])]++; });
+
+    var top = el("div", "kind-wrap");
+    var bar = el("div", "kind-bar");
+    KINDS.forEach(function (k) {
+      if (!count[k[0]]) return;
+      var seg = el("div", "kind-seg is-" + k[0], count[k[0]] + " " + t(k[1]));
+      seg.style.flexGrow = String(count[k[0]]);
+      bar.appendChild(seg);
+    });
+    if (bar.childNodes.length) top.appendChild(bar);
+    if (estimatePending && count.estimate) {
+      var note = el("div", "kind-note");
+      note.appendChild(el("span", "badge-est", t("estimatesPending", { n: count.estimate })));
+      top.appendChild(note);
+    }
+    body.appendChild(top);
+
+    // Source by slide matrix: a dot where the slide shows a figure from that source.
+    var srcs = [];
+    FIG_ORDER.forEach(function (id) { var s = str(FIG[id].source); if (srcs.indexOf(s) < 0) srcs.push(s); });
+    if (srcs.length) {
+      var wrap = el("div", "table-wrap");
+      var tbl = el("table", "trace-matrix");
+      var thead = el("thead");
+      var hr = el("tr");
+      hr.appendChild(el("th", "corner", t("traceCorner")));
+      SLIDE_MAP.forEach(function (slot) {
+        var th = el("th", null, slot.n === "appendix" ? t("appendixShort") : String(slot.n));
+        th.setAttribute("scope", "col");
+        th.setAttribute("title", t(slot.label));
+        hr.appendChild(th);
+      });
+      thead.appendChild(hr);
+      tbl.appendChild(thead);
+      var tbody = el("tbody");
+      srcs.forEach(function (src) {
+        var tr = el("tr");
+        var th = src ? el("th", null, src) : el("th", "missing", t("noSource"));
+        th.setAttribute("scope", "row");
+        tr.appendChild(th);
+        SLIDE_MAP.forEach(function (slot) {
+          var ids = arr(slideRefs[String(slot.n)]).filter(function (id) { var f = figOf(id); return f && str(f.source) === src; });
+          var td = el("td");
+          if (!ids.length) {
+            td.appendChild(el("span", "dot is-none"));
+          } else {
+            var kinds = ids.map(function (id) { return kindOf(FIG[id]); });
+            var kind = ["unknown", "estimate", "assumed", "measured"].filter(function (k) { return kinds.indexOf(k) >= 0; })[0];
+            var dot = el("span", "dot is-" + kind);
+            dot.setAttribute("title", ids.join(", "));
+            td.appendChild(dot);
+            td.appendChild(el("span", "sr-only", ids.join(", ") + ": " + t(KINDS.filter(function (k) { return k[0] === kind; })[0][1])));
+          }
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      tbl.appendChild(tbody);
+      wrap.appendChild(tbl);
+      body.appendChild(wrap);
+      var legend = el("div", "trace-legend");
+      KINDS.forEach(function (k) {
+        if (!count[k[0]]) return;
+        var item = el("span");
+        item.appendChild(el("span", "dot is-" + k[0]));
+        item.appendChild(document.createTextNode(t(k[1]) + (k[0] === "estimate" && estimatePending ? ", " + t("notTechReviewed").toLowerCase() : "")));
+        legend.appendChild(item);
+      });
+      legend.appendChild(el("span", null, t("traceNote")));
+      body.appendChild(legend);
+    }
+
+
+    shell.sec.appendChild(body);
+    shell.sec.appendChild(shell.foot);
+    deck.appendChild(shell.frame);
+  })();
+
+  // One "not tech-reviewed" badge per slide, in the kicker row, instead of one beside every estimate.
+  Array.prototype.forEach.call(deck.querySelectorAll(".frame"), function (frame) {
+    if (!/^slide-(\d+|appendix)$/.test(frame.id)) return;
+    var found = frame.querySelectorAll(".slide-head .badge-est, .slide-body .badge-est");
+    if (!found.length) return;
+    Array.prototype.forEach.call(found, function (b) { b.parentNode.removeChild(b); });
+    var kicker = frame.querySelector(".kicker");
+    if (kicker) kicker.appendChild(estimateBadge());
+  });
+
+  // Arrow keys and Page Up / Page Down move one slide.
+  document.addEventListener("keydown", function (e) {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    var dir = (e.key === "ArrowRight" || e.key === "PageDown") ? 1 : ((e.key === "ArrowLeft" || e.key === "PageUp") ? -1 : 0);
+    if (!dir) return;
+    var frames = Array.prototype.slice.call(deck.querySelectorAll(".frame"));
+    var target = null;
+    if (dir > 0) {
+      for (var i = 0; i < frames.length; i++) if (frames[i].getBoundingClientRect().top > 20) { target = frames[i]; break; }
+    } else {
+      for (var j = frames.length - 1; j >= 0; j--) if (frames[j].getBoundingClientRect().top < -20) { target = frames[j]; break; }
+    }
+    if (!target) return;
+    e.preventDefault();
+    target.scrollIntoView({ block: "start" });
+  });
+})();

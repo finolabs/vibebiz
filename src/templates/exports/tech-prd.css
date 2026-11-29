@@ -1,0 +1,75 @@
+  /* ---- Tech document ---- */
+  body { background: var(--surface); }
+  .doc-wrap {
+    max-width: 1160px; margin: 0 auto;
+    padding: clamp(16px, 4vw, 48px) clamp(14px, 3vw, 32px) var(--sp-6);
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4);
+  }
+  .doc { min-width: 0; max-width: 46rem; }
+  .doc-head { padding-bottom: var(--sp-4); border-bottom: 1px solid var(--rule); display: grid; gap: 0.45em; }
+  .doc-head h1 {
+    margin: 0; font-family: var(--font-display); font-size: var(--fs-h1);
+    font-weight: 720; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance;
+  }
+  .doc-head .idea-title { margin: 0; font-size: 1.1rem; color: var(--quiet); }
+  .doc-nav-title { margin: 0 0 0.5em; font-size: var(--fs-small); color: var(--quiet); font-weight: 600; }
+  .doc-nav ol { list-style: none; margin: 0; padding: 0; }
+  .doc-nav a {
+    display: block; padding: 0.3em 0 0.3em 0.8em;
+    border-left: 2px solid var(--rule);
+    color: var(--quiet); text-decoration: none; font-size: 0.9rem; line-height: 1.35;
+  }
+  .doc-nav a:hover { color: var(--ink); }
+  .doc-nav a[aria-current="true"] { color: var(--ink); border-left-color: var(--accent); font-weight: 600; }
+  .doc-section { container: section / inline-size; padding-top: var(--sp-5); scroll-margin-top: 72px; }
+  .doc-section > h2 {
+    margin: 0 0 var(--sp-3); padding-bottom: 0.4em; border-bottom: 1px solid var(--rule);
+    font-family: var(--font-display); font-size: var(--fs-h2); font-weight: 700; letter-spacing: -0.01em;
+  }
+  .doc-section > * + * { margin-top: var(--sp-3); }
+  .doc-section > h2 + * { margin-top: 0; }
+  .section-gaps { display: flex; flex-wrap: wrap; gap: 0.4em; }
+  .section-meta { display: grid; gap: 0.25em; font-size: var(--fs-small); color: var(--quiet); padding-top: var(--sp-2); border-top: 1px dashed var(--rule); }
+  .doc .chart, .doc .compare-wrap, .doc .timeline-wrap, .doc .meter { max-width: 36rem; }
+  .doc .nums-row { --big: 2.75rem; }
+  .doc .figures-table td, .doc .figures-table th { font-size: 0.9rem; }
+  .snapshot { margin: 0; }
+  .doc-foot { margin-top: var(--sp-5); font-size: var(--fs-small); color: var(--quiet); }
+  @media (min-width: 960px) {
+    .doc-wrap { grid-template-columns: 210px minmax(0, 1fr); column-gap: var(--sp-6); }
+    .doc-nav { position: sticky; top: var(--sp-4); align-self: start; max-height: calc(100vh - 48px); overflow-y: auto; padding-top: 0.4em; }
+  }
+  @media (max-width: 959px) {
+    .doc-nav {
+      position: sticky; top: 0; z-index: 2;
+      margin: 0 calc(-1 * clamp(14px, 3vw, 32px));
+      padding: 10px clamp(14px, 3vw, 32px);
+      background: var(--surface); border-bottom: 1px solid var(--rule);
+      overflow-x: auto;
+    }
+    .doc-nav-title { display: none; }
+    .doc-nav ol { display: flex; gap: 0.25em 1em; white-space: nowrap; }
+    .doc-nav a { padding: 0.2em 0; border-left: 0; border-bottom: 2px solid transparent; }
+    .doc-nav a[aria-current="true"] { border-bottom-color: var(--accent); }
+  }
+  @container section (max-width: 560px) {
+    .compare { grid-template-columns: minmax(0, 1fr); }
+    .compare-arrow { transform: rotate(90deg); }
+    .tl { grid-auto-flow: row; gap: 14px; }
+    .tl::before { left: calc(var(--tl-mark) / 2 - 1px); right: auto; top: 0; bottom: 0; width: 2px; height: auto; }
+    .tl-item { grid-template-columns: var(--tl-mark) minmax(0, 1fr); column-gap: 0.8em; }
+    .tl-item > .tl-mark { grid-row: 1 / span 3; margin: 0; }
+    .tl-item > :not(.tl-mark) { grid-column: 2; }
+    .defs { grid-template-columns: minmax(0, 1fr); }
+    .defs dd { margin-bottom: 0.4em; }
+  }
+  @media print {
+    @page { size: A4; margin: 16mm; }
+    body { background: #ffffff; }
+    .doc-wrap { display: block; padding: 0; max-width: none; }
+    .doc-nav { display: none; }
+    .doc { max-width: none; }
+    .doc-section { padding-top: 18px; }
+    .story, .num, .chart, .compare-wrap, .timeline-wrap, .meter, .diagram, tr, .section-meta { break-inside: avoid; page-break-inside: avoid; }
+    .doc-section > h2 { break-after: avoid; page-break-after: avoid; }
+  }

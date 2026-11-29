@@ -118,9 +118,10 @@ def _blocks_of(element):
 
 
 _REF_KEY = re.compile(r"^(?:ref|figure_id|ref_high|[a-z]+(?:_[a-z]+)*_ref)$")
-_REF_LIST_KEYS = ("refs", "figure_ids")
+_REF_LIST_KEYS = ("refs", "figure_ids", "band_refs")
 # Blocks whose `items` may be bare figure ids (the templates read them as {ref: id}).
 _STRING_ITEM_TYPES = ("figures", "chart")
+VALID_COMPOSITIONS = ("hero-side", "hero-full", "split-50", "top-kpi-strip", "bento", "focus-banner")
 
 
 def _item_refs(node):
@@ -336,6 +337,9 @@ def check_data(data, spec_text=None, links_md=None):
                 add(f"no-message: {where} has no message")
             elif "messages" in element or "\n" in message.strip():
                 add(f"many-messages: {where} carries more than one message")
+            comp = element.get("composition")
+            if comp is not None and comp not in VALID_COMPOSITIONS:
+                add(f"bad-composition: {where} unknown composition {comp!r}")
         elif _blank(element.get("heading")):
             add(f"empty-title: {where} has no heading")
         sources = element.get("source_fields")

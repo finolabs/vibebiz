@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>vibebiz · Trình ban lãnh đạo</title>
+<!--
+  vibebiz board deck. Fixed template: vibebiz writes only the JSON block with
+  id "vibebiz-data" (the idea's exports/data.json, unchanged); layout, styles
+  and the renderer never change between runs.
+
+  Layout: one 16:9 slide per board.slides[] entry in a fixed map of nine
+  slides plus the appendix (n 1-9, then "appendix"), followed by a trace page:
+  the figures counted by kind (measured, assumed, estimate), a matrix of which
+  slide uses figures from which source, and the fields each slide came from.
+  A slide missing from the data, or with no blocks, still shows with a "not
+  yet clarified" tag; nothing is dropped.
+
+  Each slide: the title (the takeaway), the one message, one hero visual
+  chosen from the slide's content, a side column or a row below for the
+  supporting blocks, and a one-line footer with figure sources (source,
+  period, measured or assumed), the frameworks applied with their result, and
+  any notes. Text, list and callout blocks that would push the message and
+  body past about 30 words move to the footer notes line; the appendix and
+  the trace page have no limit. Figures come only from numbers[] by id,
+  written in text as {{N-01}} and in blocks as a ref field, so every view
+  shows the same value. Large money figures are shown scaled ("180 triệu đ");
+  the tech document's figures table shows the full value.
+
+  Data shape beyond the export contract, read here and by the package module:
+  - slide.layout (optional): the hero to use: "number" (first figures block),
+    "bars" or "line" (a chart block of that kind), "ratio", "compare",
+    "options", "timeline", "meter", "tree", "journey", "table", "list", or
+    "diagram" (the slide's diagram). Without it, or when no block matches, the
+    renderer picks: a diagram with SVG, then journey, compare, options,
+    timeline, chart, ratio, figures, meter, tree, table, controls, list, a
+    diagram without SVG (its fallback table), then text.
+  - block.place (optional): "hero" puts a supporting block under the hero
+    instead of beside it. A list with form "chips" stays with the block
+    before it.
+  - blocks[]: { type: "text", text }
+    | { type: "list", title, form: "chips", items: [text | {id, text, icon}] }
+    | { type: "figures", items: [{ref, to_ref, caption, icon, highlight}] }
+        (the first item is the hero number; to_ref shows a range, "18→24%")
+    | { type: "chart", kind: "bar" | "line", title, source, period,
+        items: [{ref, caption, highlight}], target: {ref, label} }
+        (target draws a reference line, for example a goal or a cost)
+    | { type: "ratio", ref, max_ref, total, label } (pictogram: "1 of 5
+        people"; the share is ref / max_ref, or ref / 100 for a % figure;
+        total is the number of people drawn, a whole number from 2 to 10,
+        default 5: 18% is drawn as about 1 of 5, never total 100)
+    | { type: "compare", form: "bars" | "cards", title, source,
+        emphasis: 0 | 1 (default 1),
+        sides: [{label, ref, caption, items: [text | {text, ref, icon}]}, {...}] }
+        (before and after, now and later; "bars" draws the two figures as
+        bars, "cards" shows each item as a card under a count)
+    | { type: "options", measure, items: [{name, summary, pros, cons, chosen,
+        ref, ref_high}] } (ref, or ref to ref_high, is the option's figure for
+        the measure, drawn as a bar, for example the time until it runs)
+    | { type: "timeline", form: "steps" | "gantt", source,
+        items: [{when, what, decision, at}] } (decision marks a decision
+        point). "gantt" adds axis_label, span_ref (the figure giving the
+        length; otherwise the largest position) and
+        lanes: [{label, ref, emphasis, bars: [{from, to, text, emphasis, gap}]}];
+        from, to and at are whole-number positions on the axis (weeks,
+        months) counted from 1, with from <= to: a 12-week pilot is
+        from 1 to 12, never from 0.
+    | { type: "meter", form: "donut" | "gauge", ref, max_ref, label, source }
+        (max is max_ref's value, or 100 for a % figure). "gauge" adds
+        threshold_ref (required), below and above (zone names), note.
+    | { type: "tree", title, root, children: [{label, ref, to_ref, text, highlight}] }
+    | { type: "journey", steps: [text], highlight (step index),
+        lanes: [{label, emphasis, cells: [{text, icon, empty}]}] }
+        (one cell per step)
+    | { type: "callout", tone: "risk" | "note", label, text, icon }
+    | { type: "controls", title, items: [{text, note, icon, stop}] }
+        (numbered control cards; stop marks the stop rule)
+    | { type: "deadline", date (YYYY-MM-DD), label, note }
+    | { type: "table", columns: [], rows: [[]], source }
+    | { type: "stories", items: [{priority, title, why, scenarios: [{given, when, then}]}] }
+    | { type: "defs", items: [{term, meaning}] }
+    | { type: "questions", items: [{id, text, owner, blocking}] }
+    | { type: "gap", field }. Unknown types and forms fall back: an unknown
+    type is skipped, an unknown form draws the plain block.
+    Any slide, section or block may carry estimate_label: "not tech-reviewed"
+    for the package check; the renderer does not need it.
+  - icon names (list items, figure items, cards): target, coin, clock, store,
+    people, peoplecheck, chat, alert, stop, check, plus, minus, flag,
+    calendar, chart, trend, bulb, box, bag, bagcheck, tag, list, gift, sun,
+    phone, shield, close, question, arrow, dot. Unknown names fall back to a
+    dot.
+  - numbers[].estimate: true marks an estimate; while idea.estimate_status is
+    not "tech-reviewed" it carries the "not tech-reviewed" badge everywhere.
+  - diagrams[]: { id (the brief id named by slide.diagram), message, svg
+    (rendered SVG markup or null), fallback: {columns, rows} }. Without SVG the
+    slot shows the "no diagram" note and the fallback table.
+  - gaps[]: a field name, or { field, slide } / { field, section }.
+  - frameworks[]: a name, or { id, name, result }.
+  - links: { board_artifact, tech_artifact, slides, docs }, https URL or null.
+  - labels: optional; see the label rule in the renderer.
+  - theme (optional): brand tokens, see the token comment in the styles.
+
+  Security: self-contained (no external scripts, fonts or images), strict CSP,
+  data inserted only with textContent, createTextNode and setAttribute; links
+  pass safeHref. Charts and icons are SVG built by the renderer with
+  createElementNS and setAttribute. The single exception to text-only
+  insertion is diagram SVG, sanitized as described at sanitizeSvg below.
+  Escape every "<" in the JSON block as \u003c so the block cannot close the
+  script tag early; SVG markup inside it is escaped the same way.
+  Print: one slide per landscape 16:9 page.
+-->
+<style>
+{{SHARED_CSS}}
+
+{{VIEW_CSS}}
+</style>
+</head>
+<body>
+<header class="deck-bar" id="deck-bar">
+  <h1 data-label="deckTitle">Trình ban lãnh đạo</h1>
+  <p class="idea-title" id="idea-title"></p>
+  <div class="deck-meta" id="deck-meta"></div>
+</header>
+<main class="deck" id="slides"></main>
+<footer class="deck-foot" data-label="footer">Tài liệu do vibebiz dựng từ hồ sơ ý tưởng. Mọi số liệu lấy từ một bảng số liệu chung.</footer>
+
+<script type="application/json" id="vibebiz-data">
+{{SAMPLE_DATA}}
+</script>
+
+<script>
+{{SHARED_JS}}
+{{VIEW_JS}}
+</script>
+</body>
+</html>
