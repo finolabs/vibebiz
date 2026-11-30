@@ -97,6 +97,9 @@
       aboveTarget: "Vượt {label}",
       belowTarget: "Chưa tới {label}",
       threshold: "Ngưỡng",
+      pctPoints: "điểm %",
+      truncated: "Chỉ hiện {n} mục đầu; phần còn lại nằm trong tệp dữ liệu.",
+      invalidRange: "Khoảng không hợp lệ: mức thấp lớn hơn mức cao",
       ratioOf: "{n} trên {total}",
       optName: "Phương án",
       optPros: "Được",
@@ -200,6 +203,9 @@
       aboveTarget: "Above {label}",
       belowTarget: "Below {label}",
       threshold: "Threshold",
+      pctPoints: "pp",
+      truncated: "Only the first {n} items are shown; the rest are in the data file.",
+      invalidRange: "Invalid range: the low figure is above the high one",
       ratioOf: "{n} of {total}",
       optName: "Option",
       optPros: "Gains",
@@ -276,25 +282,74 @@
     return node;
   }
 
-  function fallbackBlock(b, ctx) {
-    var box = el("div", "vb-fallback");
-    var title = blockTitle(b);
-    if (title) box.appendChild(title);
-    var items = arr(b.items || b.stages || b.rows || b.columns || b.branches || b.steps || b.nodes);
-    if (items.length) {
-      var ul = el("ul", "list");
-      items.forEach(function (it) {
+  // The readable fallback for an unknown block type, form or kind (FR-014): the
+  // block's text fields, its figures (value and estimate badge) and its gap
+  // markers, then every list or object inside it as a nested list.
+  var FB_TEXT = ["label", "text", "name", "title", "category", "summary", "symptom", "problem", "change", "root",
+    "supplier", "input", "process", "output", "customer", "note", "condition", "kill_rule"];
+  var FB_REF = /^(?:ref|figure_id|ref_high|[a-z]+(?:_[a-z]+)*_ref)$/;
+  var FB_REF_LISTS = { refs: 1, figure_ids: 1, band_refs: 1 };
+
+  function fbParts(o, ctx, parent, isBlock) {
+    var any = false;
+    var sep = function () { if (any) parent.appendChild(document.createTextNode(" · ")); any = true; };
+    FB_TEXT.forEach(function (k) {
+      if (isBlock && k === "title") return;
+      if (str(o[k])) { sep(); parent.appendChild(richText(str(o[k]), ctx)); }
+    });
+    for (var k in o) {
+      if (!hasOwn.call(o, k)) continue;
+      var ids = FB_REF.test(k) && str(o[k]) ? [str(o[k])] : (hasOwn.call(FB_REF_LISTS, k) ? arr(o[k]).map(str) : []);
+      ids.forEach(function (id) { if (id) { sep(); parent.appendChild(inlineFigure(id, ctx)); } });
+    }
+    if (o.gap) {
+      var field = typeof o.gap === "string" ? o.gap : "";
+      if (field && ctx.shownGaps && ctx.shownGaps.indexOf(field) < 0) ctx.shownGaps.push(field);
+      sep();
+      parent.appendChild(gapBadge(field));
+    }
+    return any;
+  }
+
+  function fbLists(o, ctx, depth) {
+    if (depth > 3) return null;
+    var ul = null;
+    for (var k in o) {
+      if (!hasOwn.call(o, k) || hasOwn.call(FB_REF_LISTS, k)) continue;
+      var entries = Array.isArray(o[k]) ? o[k] : (isObj(o[k]) ? [o[k]] : []);
+      entries.forEach(function (it) {
+        if (!ul) ul = el("ul", "list");
         var li = el("li");
-        var txt = typeof it === "string" ? it : str(it && (it.label || it.text || it.name || it.category || it.title));
-        li.appendChild(richText(txt || t("notClarified"), ctx));
+        if (typeof it === "string" || typeof it === "number") {
+          if (str(it)) li.appendChild(richText(str(it), ctx)); else li.appendChild(gapBadge());
+        } else if (!isObj(it) || !fbParts(it, ctx, li, false)) {
+          li.appendChild(gapBadge());
+        }
+        var sub = isObj(it) ? fbLists(it, ctx, depth + 1) : null;
+        if (sub) li.appendChild(sub);
         ul.appendChild(li);
       });
-      box.appendChild(ul);
-    } else {
-      box.appendChild(gapBadge(str(b.type || "")));
     }
+    return ul;
+  }
+
+  function fallbackBlock(b, ctx) {
+    var box = el("div", "vb-fallback");
+    if (!isObj(b)) { box.appendChild(gapBadge()); return box; }
+    var title = blockTitle(b);
+    if (title) box.appendChild(title);
+    var p = el("p", "text");
+    var any = fbParts(b, ctx, p, true);
+    if (any) box.appendChild(p);
+    var lists = fbLists(b, ctx, 1);
+    if (lists) box.appendChild(lists);
+    if (!any && !lists) box.appendChild(gapBadge(str(b.type || "")));
     return box;
   }
+
+  // Smallest and largest of a list of numbers, without spreading the list into arguments.
+  function minOf(list) { var m = Infinity; for (var i = 0; i < list.length; i++) if (list[i] < m) m = list[i]; return m; }
+  function maxOf(list) { var m = -Infinity; for (var i = 0; i < list.length; i++) if (list[i] > m) m = list[i]; return m; }
 
   function arr(value) { return Array.isArray(value) ? value : []; }
   function str(value) { return typeof value === "string" ? value : (typeof value === "number" ? String(value) : ""); }
@@ -585,6 +640,25 @@
     return frag;
   }
 
+  // Plain text for SVG labels: each {{id}} becomes its short value, the figure
+  // is recorded for the footer sources and pushed to figs for the estimate badge.
+  function resolveTokens(text, ctx, figs) {
+    return str(text).replace(/\{\{([A-Za-z0-9._-]+)\}\}/g, function (m, id) {
+      var f = useFig(ctx, id);
+      if (figs) figs.push(f);
+      return f ? figText(f, true) : t("missingFigure", { id: id });
+    });
+  }
+
+  // A signed change for display: "+18 điểm %" between two % figures (percentage
+  // points, never "%"), otherwise "-340 triệu đ".
+  function deltaText(v, unit, short) {
+    var u = str(unit);
+    var p = figParts({ value: Math.abs(v), unit: u === "%" ? "" : u }, short);
+    var body = (p.rest ? p.num + " " + p.rest : p.num) + (u === "%" ? " " + t("pctPoints") : "");
+    return (v > 0 ? "+" : (v < 0 ? "-" : "")) + body;
+  }
+
   // Visible words, a figure reference counting as one.
   function words(text) {
     var s = str(text).replace(/\{\{[^}]*\}\}/g, "x").trim();
@@ -720,14 +794,43 @@
   // handler attribute (on*), and every href / xlink:href / src that does not
   // point inside the same SVG ("#id"). Markup that fails to parse, or whose
   // root is not <svg>, is dropped and the "no diagram" table shows instead.
+  // Every id is prefixed per diagram (prefix + id) and every local reference
+  // (href="#id", url(#id), aria-labelledby) is rewritten to match, so a
+  // diagram can neither reuse an id of the page nor point at one. Inline
+  // style keeps only SVG presentation properties (SVG_STYLE_OK) whose value
+  // holds no url() other than url(#id).
   // The Content Security Policy above blocks any load regardless.
   var SVG_DROP = {
     script: 1, foreignobject: 1, animate: 1, animatemotion: 1, animatetransform: 1,
     set: 1, discard: 1, handler: 1, listener: 1, iframe: 1, embed: 1, object: 1,
     audio: 1, video: 1, style: 1
   };
+  var SVG_STYLE_OK = {
+    fill: 1, stroke: 1, "stroke-width": 1, "stroke-dasharray": 1, "stroke-linecap": 1, "stroke-linejoin": 1,
+    opacity: 1, "fill-opacity": 1, "stroke-opacity": 1, "font-family": 1, "font-size": 1, "font-weight": 1,
+    "font-style": 1, "text-anchor": 1, "dominant-baseline": 1, "letter-spacing": 1, color: 1, display: 1, visibility: 1
+  };
+  var DIAG_SEQ = 0;
 
-  function sanitizeSvg(markup) {
+  function svgLocalRefs(value, prefix) {
+    return value.replace(/url\(\s*(["']?)#([A-Za-z0-9_.:-]+)\1\s*\)/g, function (m, q, id) { return "url(#" + prefix + id + ")"; });
+  }
+
+  function svgStyle(value, prefix) {
+    return value.split(";").map(function (decl) {
+      var i = decl.indexOf(":");
+      if (i < 0) return "";
+      var prop = decl.slice(0, i).trim().toLowerCase();
+      var val = decl.slice(i + 1).trim();
+      if (!hasOwn.call(SVG_STYLE_OK, prop) || !val || /[\\<>{}@]|expression|attr\(/i.test(val)) return "";
+      var local = svgLocalRefs(val, prefix);
+      if (/url\(/i.test(local.replace(/url\(#[A-Za-z0-9_.:-]+\)/g, ""))) return "";
+      return prop + ": " + local;
+    }).filter(Boolean).join("; ");
+  }
+
+  function sanitizeSvg(markup, prefix) {
+    prefix = prefix || "vbd-";
     if (typeof markup !== "string" || markup === "" || typeof DOMParser === "undefined") return null;
     var doc;
     try { doc = new DOMParser().parseFromString(markup, "image/svg+xml"); } catch (e) { return null; }
@@ -749,7 +852,19 @@
         var drop = local.indexOf("on") === 0 ||
           ((local === "href" || local === "src") && !/^#[A-Za-z0-9_.:-]*$/.test(value)) ||
           /javascript:|vbscript:/i.test(value);
-        if (drop) node.removeAttributeNode(attr);
+        if (drop) { node.removeAttributeNode(attr); continue; }
+        var aname = attr.name;
+        var next = null;
+        if (local === "id") next = prefix + String(attr.value).trim();
+        else if (local === "href") next = "#" + prefix + value.slice(1);
+        else if (local === "style") next = svgStyle(String(attr.value), prefix);
+        else if (local === "aria-labelledby" || local === "aria-describedby") {
+          next = String(attr.value).trim().split(/\s+/).map(function (id) { return prefix + id; }).join(" ");
+        } else if (/url\(/i.test(attr.value)) next = svgLocalRefs(String(attr.value), prefix);
+        if (next === null) continue;
+        if (local === "style" && !next) { node.removeAttributeNode(attr); continue; }
+        if (attr.namespaceURI) node.setAttributeNS(attr.namespaceURI, aname, next);
+        else node.setAttribute(aname, next);
       }
     }
     return document.importNode(root, true);
@@ -785,7 +900,7 @@
     if (!id) return null;
     var d = hasOwn.call(DIAG, id) ? DIAG[id] : null;
     var fig = el("figure", "diagram");
-    var svg = d ? sanitizeSvg(d.svg) : null;
+    var svg = d ? sanitizeSvg(d.svg, "vbd" + (++DIAG_SEQ) + "-") : null;
     if (svg) {
       svg.setAttribute("role", "img");
       if (d.message) svg.setAttribute("aria-label", str(d.message));
@@ -972,8 +1087,8 @@
     if (pts.length) {
       var vals = pts.map(function (p) { return p.f.value; });
       if (tv !== null) vals.push(tv);
-      var lo = Math.min.apply(null, vals);
-      var hi = Math.max.apply(null, vals);
+      var lo = minOf(vals);
+      var hi = maxOf(vals);
       if (hi === lo) { hi += 1; lo -= 1; }
       var pad = (hi - lo) * 0.3;
       lo -= pad; hi += pad;
@@ -1961,14 +2076,42 @@
     }
   };
 
+  // Every block with a type is shown: a known type by its renderer, an unknown
+  // one by the readable fallback (FR-014).
   function validBlocks(blocks) {
-    return arr(blocks).filter(function (b) { return isObj(b) && hasOwn.call(BLOCKS, b.type); });
+    return arr(blocks).filter(function (b) { return isObj(b) && typeof b.type === "string" && b.type !== ""; });
+  }
+
+  // Budget: a block draws at most MAX_ITEMS entries of any list and at most
+  // MAX_DEPTH levels; the block then says the rest is in the data file.
+  var MAX_ITEMS = 200;
+  var MAX_DEPTH = 64;
+  function capLists(value, state, depth) {
+    if (depth > MAX_DEPTH) { state.cut = true; return null; }
+    if (Array.isArray(value)) {
+      if (value.length > MAX_ITEMS) state.cut = true;
+      return value.slice(0, MAX_ITEMS).map(function (v) { return capLists(v, state, depth + 1); });
+    }
+    if (isObj(value)) {
+      var out = {};
+      for (var k in value) if (hasOwn.call(value, k)) out[k] = capLists(value[k], state, depth + 1);
+      return out;
+    }
+    return value;
+  }
+
+  function renderBlock(b, ctx) {
+    var state = { cut: false };
+    var blk = capLists(b, state, 0);
+    var node = hasOwn.call(BLOCKS, blk.type) ? BLOCKS[blk.type](blk, ctx) : fallbackBlock(blk, ctx);
+    if (node && state.cut) node.appendChild(el("p", "missing", t("truncated", { n: MAX_ITEMS })));
+    return node;
   }
 
   function renderBlocks(blocks, ctx) {
     var frag = document.createDocumentFragment();
     validBlocks(blocks).forEach(function (b) {
-      var node = BLOCKS[b.type](b, ctx);
+      var node = renderBlock(b, ctx);
       if (node) frag.appendChild(node);
     });
     return frag;

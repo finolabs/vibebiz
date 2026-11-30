@@ -282,6 +282,7 @@
   }
   .vb-chart-val.is-neg { fill: var(--bad-ink); }
   .vb-chart-val.is-pos { fill: var(--accent); }
+  .vb-chart-val.is-gap { fill: var(--quiet); font-style: italic; }
   .vb-chart-xlab,
   .vb-hbar-label {
     fill: var(--ink-2);
@@ -596,6 +597,10 @@
   }
   .vb-funnel-inval.is-bottleneck {
     fill: var(--risk-ink);
+  }
+  /* Stages 3+ are pale tints of the accent: dark text keeps the value legible. */
+  .vb-funnel-inval.is-light {
+    fill: var(--ink);
   }
   .vb-funnel-leader {
     stroke: var(--rule);

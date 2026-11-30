@@ -60,8 +60,8 @@
     var arrVals = vals.filter(function (v) { return typeof v === "number" && isFinite(v); });
     if (includeZero) arrVals.push(0);
     if (!arrVals.length) return [0, 1];
-    var lo = Math.min.apply(null, arrVals);
-    var hi = Math.max.apply(null, arrVals);
+    var lo = minOf(arrVals);
+    var hi = maxOf(arrVals);
     if (lo === hi) {
       var pad = Math.max(1, Math.abs(lo) * 0.2);
       return [lo - pad, hi + pad];
@@ -497,8 +497,12 @@
           tf = trRes.f;
           figs.push(tf);
           tdTgt.appendChild(trRes.node);
-        } else {
+        } else if (!kr.gap) {
           tdTgt.textContent = "—";
+        }
+        if (kr.gap) {
+          if (tdTgt.childNodes.length) tdTgt.appendChild(document.createTextNode(" "));
+          tdTgt.appendChild(w3GapMark(kr.gap, ctx));
         }
         tr.appendChild(tdTgt);
 
@@ -562,6 +566,7 @@
             figs.push(tf);
             meta.appendChild(trRes.node);
           }
+          if (kr.gap) meta.appendChild(w3GapMark(kr.gap, ctx));
           row.appendChild(meta);
 
           var pct = w3KrPct(af, tf);
@@ -630,10 +635,11 @@
         var val = r[k];
         if (val !== undefined && val !== null && str(val) !== "") {
           td.appendChild(richText(val, ctx));
-        } else if (r.gap === true) {
-          td.appendChild(w3GapMark(r.gap, ctx));
-        } else {
+        } else if (k === "requirement") {
           td.textContent = "—";
+        } else {
+          // A blank S, I, P, O or C cell is not yet clarified (the row carries gap).
+          td.appendChild(r.gap ? w3GapMark(r.gap, ctx) : gapBadge());
         }
         tr.appendChild(td);
       });
@@ -820,7 +826,9 @@
       addNote(wrap, blockTitle(b, "block-title"));
       var ul = el("ul", "list");
       var rootLi = el("li");
-      rootLi.appendChild(b.root ? el("strong", null, str(b.root)) : gapBadge());
+      var rootStrong = el("strong");
+      if (b.root) rootStrong.appendChild(richText(b.root, ctx));
+      rootLi.appendChild(b.root ? rootStrong : gapBadge());
       var rootOp = w3TreeOpBadge(b.operator, "vb-tree-op-inline");
       if (rootOp) {
         rootLi.appendChild(document.createTextNode(" "));
@@ -967,10 +975,7 @@
         var rTo = w3ValSpan(ctx, str(rd.item.to_ref), false);
         var diffStr = "—";
         if (isNum(rd.ff) && isNum(rd.tf) && str(rd.ff.unit) === str(rd.tf.unit)) {
-          var diff = Math.round((rd.tf.value - rd.ff.value) * 100) / 100;
-          var sign = diff > 0 ? "+" : "";
-          var unit = rd.tf.unit ? (rd.tf.unit === "%" ? "%" : " " + str(rd.tf.unit)) : "";
-          diffStr = sign + formatPlain({ value: diff }) + unit;
+          diffStr = deltaText(Math.round((rd.tf.value - rd.ff.value) * 100) / 100, rd.tf.unit, false);
         }
         var rowFigs = [rd.ff, rd.tf];
         return {
@@ -1083,10 +1088,7 @@
 
       var rightText = figText(p.rd.tf, true);
       if (str(p.rd.ff.unit) === str(p.rd.tf.unit)) {
-        var delta = Math.round((p.rd.tf.value - p.rd.ff.value) * 100) / 100;
-        var sign = delta > 0 ? "+" : "";
-        var unit = p.rd.tf.unit ? (p.rd.tf.unit === "%" ? "%" : " " + str(p.rd.tf.unit)) : "";
-        rightText += " (" + sign + formatPlain({ value: delta }) + unit + ")";
+        rightText += " (" + deltaText(Math.round((p.rd.tf.value - p.rd.ff.value) * 100) / 100, p.rd.tf.unit, true) + ")";
       }
       var rLab = svgEl("text", {
         x: RIGHT_X + 10, y: (p.ly2 + 4).toFixed(1),
@@ -1124,7 +1126,8 @@
       if (!tf) missing.push(str(it.target_ref));
       if (it.max_ref && !mf) missing.push(str(it.max_ref));
 
-      var bandIds = arr(it.band_refs || it.bands).slice(0, 3);
+      // Thresholds come only from band_refs: [poor, fair, good] in ascending order.
+      var bandIds = arr(it.band_refs).slice(0, 3);
       var bandFs = bandIds.map(function (bid) {
         var idStr = str(bid);
         if (!idStr) return null;
@@ -1137,6 +1140,7 @@
     });
 
     if (ctx.role === "doc") {
+      var hasMaxCol = rowsData.some(function (rd) { return !!rd.item.max_ref; });
       var rows = rowsData.map(function (rd) {
         var rAct = w3ValSpan(ctx, str(rd.item.actual_ref), false);
         var rTgt = w3ValSpan(ctx, str(rd.item.target_ref), false);
@@ -1151,26 +1155,28 @@
           bandFrag.appendChild(document.createTextNode("—"));
         }
         var rowFigs = [rd.af, rd.tf, rd.mf].concat(rd.bandFs);
+        var cells = [
+          str(rd.item.label),
+          { cls: "num-cell", node: rAct.node },
+          { cls: "num-cell", node: rTgt.node },
+          { cls: "num-cell", node: bandFrag }
+        ];
+        // The scale maximum shows with its value and badge, as on the board.
+        if (hasMaxCol) cells.push(rd.item.max_ref ? { cls: "num-cell", node: w3ValSpan(ctx, str(rd.item.max_ref), false).node } : "—");
         return {
           _hl: rd.item.highlight === true,
-          cells: [
-            str(rd.item.label),
-            { cls: "num-cell", node: rAct.node },
-            { cls: "num-cell", node: rTgt.node },
-            { cls: "num-cell", node: bandFrag },
+          cells: cells.concat([
             w3CollectSources(rowFigs, b.source),
             w3CollectPeriods(rowFigs, b.period)
-          ]
+          ])
         };
       });
       return w3DocTable(b, [
         w3t("Chỉ tiêu", "Metric"),
         w3t("Thực tế", "Actual"),
         w3t("Mục tiêu", "Target"),
-        w3t("Ngưỡng (Kém / Đạt / Tốt)", "Bands (Poor / OK / Good)"),
-        t("source"),
-        t("period")
-      ], rows, figs, ctx, "vb-bullet-doc");
+        w3t("Ngưỡng (Kém / Đạt / Tốt)", "Bands (Poor / OK / Good)")
+      ].concat(hasMaxCol ? [w3t("Thang tối đa", "Scale max")] : [], [t("source"), t("period")]), rows, figs, ctx, "vb-bullet-doc");
     }
 
     var fig = el("figure", "chart vb-bullet-wrap");
@@ -1201,11 +1207,11 @@
       if (isNum(rd.tf) && rd.tf.value > 0) vals.push(rd.tf.value);
       rd.bandFs.forEach(function (bf) { if (isNum(bf) && bf.value > 0) vals.push(bf.value); });
       if (!vals.length) vals.push(1);
-      if (isNum(rd.mf) && rd.mf.value > 0) return Math.max(rd.mf.value, Math.max.apply(null, vals));
-      return Math.max.apply(null, vals) * 1.1;
+      if (isNum(rd.mf) && rd.mf.value > 0) return Math.max(rd.mf.value, maxOf(vals));
+      return maxOf(vals) * 1.1;
     }
-    var sharedMax = Math.max.apply(null, rowsData.map(rowMaxOf));
-    var minRowMax = Math.min.apply(null, rowsData.map(rowMaxOf));
+    var sharedMax = maxOf(rowsData.map(rowMaxOf));
+    var minRowMax = minOf(rowsData.map(rowMaxOf));
     var useShared = sameUnit && !hasCustomMax && sharedMax <= minRowMax * 4;
 
     var W = 560, LEFT = 176, RIGHT = 448, TOP = 12, ROW_H = 52, BOT = 12;
@@ -1235,23 +1241,22 @@
         "class": "vb-bullet-track"
       }));
 
-      var bandVals = rd.bandFs.map(function (bf) { return isNum(bf) ? bf.value : null; }).filter(function (v) { return v !== null; });
-      bandVals.sort(function (a, c) { return a - c; });
-      if (bandVals.length) {
-        var bandCls = ["is-poor", "is-ok", "is-good"];
-        var prevX = LEFT;
-        bandVals.slice(0, 3).forEach(function (bv, bi) {
-          var endX = px(bv);
-          var bw = Math.max(0, endX - prevX);
-          if (bw > 0) {
-            svg.appendChild(svgEl("rect", {
-              x: prevX.toFixed(1), y: (cy - 12).toFixed(1), width: bw.toFixed(1), height: 24,
-              "class": "vb-bullet-band " + (bandCls[bi] || "is-good")
-            }));
-          }
-          prevX = endX;
-        });
-      }
+      // Each band keeps its own slot (poor, fair, good): a missing threshold
+      // leaves its band undrawn instead of shifting the others.
+      var bandCls = ["is-poor", "is-ok", "is-good"];
+      var prevX = LEFT;
+      rd.bandFs.forEach(function (bf, bi) {
+        if (!isNum(bf)) { prevX = null; return; }
+        var endX = px(bf.value);
+        var bw = prevX === null ? 0 : Math.max(0, endX - prevX);
+        if (bw > 0) {
+          svg.appendChild(svgEl("rect", {
+            x: prevX.toFixed(1), y: (cy - 12).toFixed(1), width: bw.toFixed(1), height: 24,
+            "class": "vb-bullet-band " + bandCls[bi]
+          }));
+        }
+        prevX = endX;
+      });
 
       if (isNum(rd.af)) {
         var aw = Math.max(3, px(rd.af.value) - LEFT);

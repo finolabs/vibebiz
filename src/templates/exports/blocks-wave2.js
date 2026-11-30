@@ -72,7 +72,8 @@
           if (f.value > dataMax) dataMax = f.value;
           if (str(f.unit) === "%") hasPct = true;
         }
-        return { id: id, f: f, v: isNum(f) ? Math.max(0, f.value) : 0 };
+        // A missing value stays unknown (null): its vertex is not plotted.
+        return { id: id, f: f, v: isNum(f) ? Math.max(0, f.value) : null };
       });
       return { s: s, si: si, pts: pts };
     });
@@ -92,7 +93,10 @@
       maxVal = dataMax > 0 ? dataMax * 1.15 : 5;
     }
 
-    return { axes: axes, seriesData: seriesData, maxF: maxF, maxVal: maxVal, figs: figs, missing: missing };
+    // The configured maximum counts only when it is a positive number; otherwise
+    // both views show the effective scale with a gap marker.
+    var maxOk = isNum(maxF) && maxF.value > 0;
+    return { axes: axes, seriesData: seriesData, maxF: maxF, maxOk: maxOk, maxVal: maxVal, figs: figs, missing: missing };
   }
 
   function radarDoc(b, ctx, parsed) {
@@ -101,8 +105,12 @@
     if (b.max_ref) {
       var scaleNote = el("p", "muted vb-radar-scale");
       scaleNote.appendChild(document.createTextNode(w2t("Thang tối đa: ", "Max scale: ")));
-      var mRes = w2ValSpan(ctx, str(b.max_ref), false);
-      scaleNote.appendChild(mRes.node);
+      if (parsed.maxOk) {
+        scaleNote.appendChild(w2ValSpan(ctx, str(b.max_ref), false).node);
+      } else {
+        scaleNote.appendChild(document.createTextNode(formatPlain({ value: parsed.maxVal }) + " "));
+        scaleNote.appendChild(gapBadge());
+      }
       fig.appendChild(scaleNote);
     }
 
@@ -132,7 +140,7 @@
           rowFigs.push(res.f);
           td.appendChild(res.node);
         } else {
-          td.textContent = "—";
+          td.appendChild(gapBadge());
         }
         tr.appendChild(td);
       });
@@ -162,8 +170,9 @@
       item.appendChild(document.createTextNode(str(sd.s.label)));
       legend.appendChild(item);
     });
-    if (parsed.maxF) {
-      var scaleChip = el("span", "vb-radar-max-chip", w2t("Tối đa ", "Max ") + figText(parsed.maxF, true));
+    if (b.max_ref) {
+      var scaleChip = el("span", "vb-radar-max-chip", w2t("Tối đa ", "Max ") + (parsed.maxOk ? figText(parsed.maxF, true) : formatPlain({ value: parsed.maxVal })));
+      if (!parsed.maxOk) scaleChip.appendChild(gapBadge());
       legend.appendChild(scaleChip);
     }
     fig.appendChild(legend);
@@ -221,6 +230,7 @@
       var hl = sd.s.highlight === true;
       var clsS = "is-s" + (sd.si % 3) + (hl ? " is-hl" : "");
       var coords = sd.pts.map(function (pt, ai) {
+        if (pt.v === null) return null;
         var norm = maxVal > 0 ? clamp(pt.v / maxVal, 0, 1) : 0;
         var rad = norm * R;
         var ang = angles[ai];
@@ -234,10 +244,20 @@
         };
       });
 
-      var polyPts = coords.map(function (c) { return c.x.toFixed(1) + "," + c.y.toFixed(1); }).join(" ");
-      svg.appendChild(svgEl("polygon", { points: polyPts, "class": "vb-radar-poly " + clsS }));
+      var known = coords.filter(Boolean);
+      var polyPts = known.map(function (c) { return c.x.toFixed(1) + "," + c.y.toFixed(1); }).join(" ");
+      if (known.length >= 2) svg.appendChild(svgEl(known.length === coords.length ? "polygon" : "polyline", { points: polyPts, "class": "vb-radar-poly " + clsS }));
 
-      coords.forEach(function (c) {
+      coords.forEach(function (c, ai) {
+        if (!c) {
+          // The axis has no value for this series: a gap label sits on the axis instead of a vertex.
+          var gx = cx + R * 0.35 * Math.cos(angles[ai]);
+          var gy = cy + R * 0.35 * Math.sin(angles[ai]) + 4;
+          var gt = svgEl("text", { x: gx.toFixed(1), y: gy.toFixed(1), "text-anchor": "middle", "font-size": 10, "class": "vb-chart-val is-gap" });
+          gt.textContent = t("gap");
+          svg.appendChild(gt);
+          return;
+        }
         var g = svgEl("g", { "class": "vb-radar-pt-group" });
         var titleNode = svgEl("title", {});
         titleNode.textContent = str(sd.s.label) + " · " + str(c.ax.label) + ": " + (c.pt.f ? formatValue(c.pt.f) : "?");
@@ -831,7 +851,9 @@
       var tr = el("tr");
       if (br.highlight === true) tr.className = "is-hl";
       var tdCat = el("td");
-      tdCat.appendChild(el("strong", null, str(br.category)));
+      var catStrong = el("strong");
+      catStrong.appendChild(richText(br.category, ctx));
+      tdCat.appendChild(catStrong);
       tr.appendChild(tdCat);
 
       var tdCauses = el("td");
@@ -898,7 +920,7 @@
     };
 
     var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vb-fishbone-svg", role: "img" });
-    svg.setAttribute("aria-label", (b.title ? str(b.title) + ": " : "") + str(b.problem) + " — " + branches.map(function (br) { return str(br.category); }).join(", "));
+    svg.setAttribute("aria-label", (b.title ? str(b.title) + ": " : "") + resolveTokens(b.problem, ctx) + " — " + branches.map(function (br) { return resolveTokens(br.category, ctx); }).join(", "));
 
     svg.appendChild(svgEl("line", {
       x1: spineX1, y1: spineY, x2: spineX2 - 8, y2: spineY,
@@ -915,7 +937,7 @@
       x: headX, y: headY, width: headW, height: headH, rx: 10,
       "class": "vb-fishbone-head"
     }));
-    svgWrapText(svg, str(b.problem), headX + headW / 2, spineY - 6, 17, 15, {
+    svgWrapText(svg, resolveTokens(b.problem, ctx, figs), headX + headW / 2, spineY - 6, 17, 15, {
       "text-anchor": "middle", "font-size": 12.5, "class": "vb-fishbone-head-label"
     });
 
@@ -934,7 +956,7 @@
       }));
 
       var catW = 134;
-      var catTextProbe = svgWrapText(null, str(br.category), bx.toFixed(1), 0, 16, 13, {
+      var catTextProbe = svgWrapText(null, resolveTokens(br.category, ctx, figs), bx.toFixed(1), 0, 16, 13, {
         "text-anchor": "middle", "font-size": 11.5, "class": "vb-fishbone-cat-label" + (hl ? " is-hl" : "")
       });
       var catLines = Math.max(1, catTextProbe.querySelectorAll("tspan").length);
@@ -972,13 +994,14 @@
           "class": "vb-fishbone-twig" + (cHl ? " is-hl" : "")
         }));
 
-        var cText = str(o.text);
+        // Figure tokens become their values in the SVG label and count for the estimate badge.
+        var cText = resolveTokens(o.text, ctx, figs);
         if (cf) cText += " (" + figText(cf, true) + ")";
         else if (o.ref) cText += " (?)";
 
         var cg = svgEl("g", { "class": "vb-fishbone-cause" + (cHl ? " is-hl" : "") });
         var cTitle = svgEl("title", {});
-        cTitle.textContent = str(br.category) + ": " + str(o.text) + (cf ? " (" + formatValue(cf) + ")" : "");
+        cTitle.textContent = resolveTokens(br.category, ctx) + ": " + resolveTokens(o.text, ctx) + (cf ? " (" + formatValue(cf) + ")" : "");
         cg.appendChild(cTitle);
         svgWrapText(cg, cText, (rx - 17).toFixed(1), (ry + 3).toFixed(1), cols >= 3 ? 19 : 24, 12, {
           "text-anchor": "end", "font-size": 11,

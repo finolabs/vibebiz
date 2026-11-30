@@ -10,6 +10,7 @@ Usage:
 """
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -84,13 +85,18 @@ def render_view(view: dict, src_dir: Path = SRC_DIR) -> str:
     shared_js = assemble_shared_js(src_dir)
     view_js = _read(src_dir / view["js"])
 
-    out = tpl
-    out = out.replace("{{SHARED_CSS}}", shared_css.rstrip("\n"), 1)
-    out = out.replace("{{VIEW_CSS}}", view_css.rstrip("\n"), 1)
-    out = out.replace("{{SAMPLE_DATA}}", sample_data.rstrip("\n"), 1)
-    out = out.replace("{{SHARED_JS}}", shared_js.rstrip("\n"), 1)
-    out = out.replace("{{VIEW_JS}}", view_js.rstrip("\n"), 1)
-    return out
+    parts = {
+        "SHARED_CSS": shared_css, "VIEW_CSS": view_css, "SAMPLE_DATA": sample_data,
+        "SHARED_JS": shared_js, "VIEW_JS": view_js,
+    }
+    # One pass over the shell only, so a part's own text (a sample title
+    # "{{SHARED_JS}}") is never taken for a placeholder; each occurs once.
+    for name in parts:
+        count = tpl.count("{{" + name + "}}")
+        if count != 1:
+            raise SystemExit(f"{view['tpl']}: placeholder {{{{{name}}}}} occurs {count} times, expected 1")
+    pattern = re.compile(r"\{\{(" + "|".join(parts) + r")\}\}")
+    return pattern.sub(lambda m: parts[m.group(1)].rstrip("\n"), tpl)
 
 
 def template_drift(src_dir: Path = SRC_DIR, out_dir: Path = OUT_DIR) -> list[str]:
@@ -109,6 +115,9 @@ def write_templates(src_dir: Path = SRC_DIR, out_dir: Path = OUT_DIR) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     for view in VIEWS:
         target = out_dir / view["name"]
+        # Write the regular file itself: never follow a symlink out of out_dir.
+        if target.is_symlink():
+            target.unlink()
         target.write_text(render_view(view, src_dir), encoding="utf-8")
 
 

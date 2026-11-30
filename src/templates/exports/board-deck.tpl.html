@@ -35,10 +35,11 @@
     (a chart block of that kind), "matrix", "flow", "radar", "pillars", "hub",
     "cause", "canvas", "ratio", "compare", "options", "timeline", "meter",
     "tree", "journey", "table", "list", or "diagram" (the slide's diagram).
-  - slide.composition (optional): macro-layout "hero-side" (default),
-    "hero-full", "split-50", "top-kpi-strip", "bento", or "focus-banner".
-    Without it, or when no block matches, the renderer picks automatically and
-    falls back cleanly on unknown variants.
+  - slide.composition (optional, not on the appendix): macro-layout
+    "hero-side", "hero-full", "split-50", "top-kpi-strip" (figures blocks
+    in a row above the hero), "bento", or "focus-banner". An unknown value
+    is "hero-side"; without it the renderer infers one from the hero, and a
+    slide with no new block type keeps the layout it always had.
   - block.place (optional): "hero" puts a supporting block under the hero
     instead of beside it. A list with form "chips" stays with the block
     before it.
@@ -55,7 +56,8 @@
         default 5: 18% is drawn as about 1 of 5, never total 100)
     | { type: "compare", form: "bars" | "cards", title, source,
         emphasis: 0 | 1 (default 1),
-        sides: [{label, ref, caption, items: [text | {text, ref, icon}]}, {...}] }
+        sides: [{label, ref, caption, items: [text | {text, ref, icon}]},
+        {label, ref, caption, items}] }
         (before and after, now and later; "bars" draws the two figures as
         bars, "cards" shows each item as a card under a count)
     | { type: "options", measure, items: [{name, summary, pros, cons, chosen,
@@ -74,15 +76,70 @@
         threshold_ref (required), below and above (zone names), note.
     | { type: "tree", title, root, children: [{label, ref, to_ref, text, highlight, operator, excluded, children}] }
         (up to 3 levels below root; operator "×" | "+" | "="; excluded dims out-of-scope branches)
-    | { type: "matrix", form: "quadrant" | "scatter" | "heatmap", title, source, ... }
-        ("quadrant": x_axis, y_axis, quadrants[4]; "scatter": x_axis, y_axis, split, items[{label, x_ref, y_ref, size_ref}]; "heatmap": columns[], rows[{label, cells[]}])
-    | { type: "chart", kind: "bar" | "line" | "waterfall" | "hbar" | "stacked" | "range" | "slope" | "bullet", ... }
-    | { type: "flow", form: "chevron" | "stage-gate" | "funnel" | "sipoc" | "value-chain", ... }
-    | { type: "radar", title, source, period, max_ref, axes[{label}], series[{label, refs[]}] }
-    | { type: "pillars", title, source, items[{label, icon, ref, summary, points[], highlight, gap}] }
-    | { type: "hub", title, source, core{label, summary, ref}, nodes[{label, group, summary, ref, highlight, gap}] }
-    | { type: "cause", form: "whys" | "fishbone" | "forces", ... }
-    | { type: "canvas", form: "fit" | "buckets" | "scorecard", ... }
+    | { type: "matrix", form: "quadrant" | "scatter" | "heatmap", title, source }
+        "quadrant": x_axis{low, high}, y_axis{low, high}, quadrants (4, in
+          order top-left, top-right, bottom-left, bottom-right):
+          [{label, tone: "positive"|"warning"|"risk"|"neutral", highlight, gap,
+          items: [text | {text, ref, icon, highlight, gap}]}];
+        "scatter": x_axis{label, min_ref, max_ref}, y_axis{label, min_ref,
+          max_ref}, split{x_ref, y_ref, quadrant_labels[4]},
+          items[{label, x_ref, y_ref, size_ref, highlight, note}];
+        "heatmap": corner, columns[text], rows[{label, cells (one per column):
+          [{text, code, tone: "strong"|"medium"|"low"|"risk"|"neutral", ref, gap}]}]
+    | { type: "chart", kind: "waterfall" | "hbar" | "stacked" | "range" |
+        "slope" | "bullet", title, source, period } (same source and period
+        rules as bar and line):
+        "waterfall": items (2+) [{label, ref, role: "start"|"delta"|"total",
+          sign: 1|-1, highlight}], target{ref, label} (a delta steps down
+          when sign is -1 or its figure is negative);
+        "hbar": items[{label, caption, ref, highlight} | id], sort:
+          "desc"|"asc"|"none", target{ref, label};
+        "stacked": mode: "absolute"|"percent", series[{label, tone}],
+          categories[{label, refs (one per series)}], target{ref, label}
+          (absolute only; percent takes no negative figure);
+        "range": items[{label, low_ref, base_ref, high_ref, highlight}]
+          (low <= high), target{ref, label};
+        "slope": left_label, right_label, items (2+) [{label, from_ref,
+          to_ref, highlight}] (no target);
+        "bullet": items[{label, actual_ref, target_ref, band_refs (3 ids,
+          poor < fair < good), max_ref, highlight}] (no block target)
+    | { type: "flow", form, title, source }
+        "chevron": stages (2+) [{label, summary, ref, status:
+          "done"|"active"|"next", highlight, gap}];
+        "stage-gate": stages (2+) [{label, summary, span, ref, gap, gate{label,
+          condition, threshold_ref, kill_rule}}] (one gate with a condition);
+        "funnel": stages (2+) [{label, ref, rate_ref, bottleneck, note}];
+        "sipoc": rows[{supplier, input, process, output, customer,
+          requirement, highlight, gap}] (gap lets a cell stay blank);
+        "value-chain": support[{label, note, highlight}], primary (2+)
+          [{label, note, ref, highlight}], margin{label, ref}
+    | { type: "radar", title, source, period, max_ref (positive),
+        axes (4-7) [{id, label}], series (1-3) [{label, refs (one per axis),
+        highlight}] }
+    | { type: "pillars", title, source, items (3-6) [{label, icon, ref, summary, points[], highlight, gap}] }
+    | { type: "hub", title, source, core{label, summary, ref}, nodes (4-8)
+        [{label, group: "hard"|"soft"|"primary"|"secondary", summary, ref, highlight, gap}] }
+    | { type: "cause", form, title, source }
+        "whys": symptom, steps (2-5) [{level, text, ref, root}];
+        "fishbone": problem, branches (3-6) [{category, highlight,
+          causes[text | {text, ref, highlight}]}];
+        "forces": change, push[], pull[], anxiety[], habit[] (each
+          [text | {text, ref, highlight, gap}]; one driving and one
+          restraining side, or gap on the block)
+    | { type: "canvas", form, title, source }
+        "fit": value_side{label, items[{group, text, ref, highlight}]},
+          customer_side{label, items[{group, text, ref,
+          highlight}]}, matches[{value_index,
+          customer_index, note}];
+        "buckets": columns (3-4) [{label, tone:
+          "must"|"should"|"could"|"wont"|"neutral", ref, items[text | {text,
+          ref, icon, highlight, gap}]}];
+        "scorecard": objectives (2-6) [{perspective, title, owner,
+          key_results[{text, actual_ref, target_ref, highlight, gap}]}]
+          (gap lets target_ref wait)
+    Any entry may carry gap: true or gap: "<field>"; gaps[] lists it (the
+    field, or a gap of that slide or section). A list draws at most 200
+    entries.
     | { type: "journey", steps: [text], highlight (step index),
         lanes: [{label, emphasis, cells: [{text, icon, empty}]}] }
         (one cell per step)
@@ -94,8 +151,9 @@
     | { type: "stories", items: [{priority, title, why, scenarios: [{given, when, then}]}] }
     | { type: "defs", items: [{term, meaning}] }
     | { type: "questions", items: [{id, text, owner, blocking}] }
-    | { type: "gap", field }. Unknown types and forms fall back: an unknown
-    type is skipped, an unknown form draws the plain block.
+    | { type: "gap", field }. Unknown types, forms and kinds fall back to a
+    readable list of the block's text, figures (value and estimate badge)
+    and gaps; nothing is skipped.
     Any slide, section or block may carry estimate_label: "not tech-reviewed"
     for the package check; the renderer does not need it.
   - icon names (list items, figure items, cards): target, coin, clock, store,

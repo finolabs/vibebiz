@@ -81,10 +81,11 @@
     grid-template-columns: minmax(0, 1fr);
     gap: max(2cqw, 12px);
   }
-  .comp-top-kpi-strip .slide-body > .aside {
-    order: -1;
+  .comp-top-kpi-strip .slide-body > .kpi-strip {
+    display: grid;
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
+    gap: max(1.2cqw, 10px);
     padding-bottom: max(1.2cqw, 10px);
     border-bottom: 1px solid var(--rule);
   }
@@ -461,7 +462,7 @@
     .layout-number .split > .aside { border-left: 0; padding-left: 0; border-top: 1px solid var(--rule); padding-top: 14px; }
     .slide-body:not(.split) > .aside,
     .comp-hero-full .slide-body > .aside,
-    .comp-top-kpi-strip .slide-body > .aside,
+    .comp-top-kpi-strip .slide-body > .kpi-strip,
     .comp-focus-banner .slide-body > .aside { grid-auto-flow: row; }
     .compare { grid-template-columns: minmax(0, 1fr); }
     .compare-arrow { transform: rotate(90deg); }

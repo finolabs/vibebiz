@@ -38,8 +38,21 @@
     var k = str(b.kind);
     return (k === "line" || k === "waterfall" || k === "hbar" || k === "stacked" || k === "range" || k === "slope" || k === "bullet") ? k : "bars";
   }
-  function inferComposition(s, layout, hb) {
-    if (s && typeof s.composition === "string" && hasOwn.call(VALID_COMPS, s.composition)) return s.composition;
+  // Block types and chart kinds added by the rich layouts; a slide with none of
+  // them and no composition lays out exactly as before them (FR-014).
+  var NEW_TYPES = { matrix: 1, flow: 1, radar: 1, pillars: 1, hub: 1, cause: 1, canvas: 1 };
+  var NEW_KINDS = { waterfall: 1, hbar: 1, stacked: 1, range: 1, slope: 1, bullet: 1 };
+  function hasComposition(s) { return !!s && s.composition !== undefined && s.composition !== null; }
+  function isLegacySlide(s, blocks) {
+    return !hasComposition(s) && !blocks.some(function (b) {
+      return hasOwn.call(NEW_TYPES, b.type) || (b.type === "chart" && hasOwn.call(NEW_KINDS, str(b.kind)));
+    });
+  }
+  // A named composition wins; an unknown one falls back to hero-side; an
+  // omitted one is inferred from the hero; a legacy slide gets none.
+  function inferComposition(s, layout, hb, blocks) {
+    if (hasComposition(s)) return typeof s.composition === "string" && hasOwn.call(VALID_COMPS, s.composition) ? s.composition : "hero-side";
+    if (isLegacySlide(s, blocks || [])) return null;
     if (hb && ((hb.type === "cause" && hb.form === "forces") || (hb.type === "canvas" && hb.form === "fit"))) return "split-50";
     if (layout === "journey" || layout === "pillars" || layout === "canvas") return "hero-full";
     if (hb && ((hb.type === "timeline" && hb.form === "gantt") ||
@@ -134,6 +147,7 @@
     var blocks = s ? validBlocks(s.blocks) : [];
     var notes = [];
     var layout;
+    var comp = null;
     var heroBlock = null;
     var body;
 
@@ -144,7 +158,7 @@
       blocks.forEach(function (b) {
         var col = b.type === "meter" ? 0 : (b.type === "questions" ? 2 : 1);
         var role = b.type === "list" || b.type === "questions" ? "cards" : "aside";
-        cols[col].appendChild(BLOCKS[b.type](b, C(role)));
+        cols[col].appendChild(renderBlock(b, C(role)));
       });
       cols[0].appendChild(gapChips());
       if (s && s.diagram) cols[1].appendChild(diagramSlot(s.diagram, C("aside")));
@@ -156,12 +170,15 @@
       var aside = el("div", "aside");
       var pick = pickLayout(s || {}, blocks);
       layout = pick.layout;
+      if (layout !== "diagram" && pick.hero >= 0) heroBlock = blocks[pick.hero];
+      comp = inferComposition(s, layout, heroBlock, blocks);
+      // top-kpi-strip: the figures blocks form a row above the hero; the rest stay beside it.
+      var strip = el("div", "kpi-strip");
       var used = words(s && s.message);
       if (layout === "diagram") {
         hero.appendChild(diagramSlot(s.diagram, C("hero")));
       } else if (pick.hero >= 0) {
-        heroBlock = blocks[pick.hero];
-        hero.appendChild(BLOCKS[heroBlock.type](heroBlock, C("hero")));
+        hero.appendChild(renderBlock(heroBlock, C("hero")));
         used += blockWords(heroBlock);
       } else {
         var hg = el("div", "hero-gap");
@@ -178,21 +195,22 @@
           if (used + w > WORD_LIMIT) { notes.push(b); return; }
           used += w;
         }
-        var target = b.place === "hero" ? extra : (b.type === "list" && b.form === "chips" ? last : aside);
-        target.appendChild(BLOCKS[b.type](b, C("aside")));
+        var target = comp === "top-kpi-strip" && b.type === "figures" ? strip :
+          (b.place === "hero" ? extra : (b.type === "list" && b.form === "chips" ? last : aside));
+        target.appendChild(renderBlock(b, C("aside")));
         last = target;
       });
       if (s && s.diagram && layout !== "diagram") aside.appendChild(diagramSlot(s.diagram, C("aside")));
       if (extra.childNodes.length) hero.appendChild(extra);
       var hasAside = aside.childNodes.length > 0;
-      var comp = inferComposition(s, layout, heroBlock);
+      // Legacy slides split only for the layouts that always had a side column.
       body = el("div", "slide-body" + (hasAside && (SPLIT[layout] || comp === "hero-side") ? " split" : ""));
+      if (strip.childNodes.length) body.appendChild(strip);
       body.appendChild(hero);
       if (hasAside) body.appendChild(aside);
     }
 
-    var slideComp = isAppendix ? "hero-side" : inferComposition(s, layout, heroBlock);
-    shell.sec.className = "slide layout-" + layout + " comp-" + slideComp;
+    shell.sec.className = "slide layout-" + layout + (comp ? " comp-" + comp : "");
     shell.sec.appendChild(body);
 
     // Gaps for this slide, except those a block already shows in place.

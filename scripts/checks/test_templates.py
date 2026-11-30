@@ -3,9 +3,14 @@
 Run:
     python3 -m unittest discover -s scripts/checks -p 'test_templates.py' -v
 """
+import copy
 import json
+import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -14,6 +19,13 @@ ROOT = HERE.parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import build_templates  # noqa: E402
+
+NODE = shutil.which("node")
+HARNESS = HERE / "render_harness.js"
+FIX = HERE / "fixtures" / "package"
+EXAMPLE_DATA = ROOT / "examples" / "000-giu-chan-khach-cu" / "exports" / "data.json"
+BAD_TEXT = ("NaN", "undefined", "notClarified", "[object")
+GAP_VI = "Chưa làm rõ"
 
 EXPECTED_CSP = (
     "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; "
@@ -60,6 +72,30 @@ class TemplateBuildTest(unittest.TestCase):
             parsed = json.loads(raw_json)
             self.assertIsInstance(parsed, dict)
 
+    def test_placeholder_text_inside_the_sample_is_left_alone(self):  # A09
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "src"
+            shutil.copytree(build_templates.SRC_DIR, src)
+            sample = json.loads((src / "sample-data.json").read_text(encoding="utf-8"))
+            sample["idea"]["title"] = "{{SHARED_JS}}"
+            (src / "sample-data.json").write_text(json.dumps(sample, ensure_ascii=False), encoding="utf-8")
+            out = build_templates.render_view(build_templates.VIEWS[0], src)
+        data = json.loads(DATA_SCRIPT_RE.search(out).group(1))
+        self.assertEqual(data["idea"]["title"], "{{SHARED_JS}}")
+        self.assertEqual(out.count("{{SHARED_JS}}"), 1)
+        self.assertIn("function sanitizeSvg", out)
+
+    def test_build_does_not_write_through_a_symlink(self):  # SEC-08
+        with tempfile.TemporaryDirectory() as tmp:
+            outside = Path(tmp) / "outside.txt"
+            outside.write_text("keep", encoding="utf-8")
+            out_dir = Path(tmp) / "out"
+            out_dir.mkdir()
+            (out_dir / "board-deck.html").symlink_to(outside)
+            build_templates.write_templates(build_templates.SRC_DIR, out_dir)
+            self.assertEqual(outside.read_text(encoding="utf-8"), "keep")
+            self.assertFalse((out_dir / "board-deck.html").is_symlink())
+
     def test_json_escape_helper_escapes_angle_brackets(self):
         escaped = build_templates._escape_json_for_script('{"title":"A <script> B"}')
         self.assertNotIn("<", escaped)
@@ -89,6 +125,268 @@ class TemplateBuildTest(unittest.TestCase):
         fit_pos = bd.index('hb.form === "fit"')
         canvas_pos = bd.index('layout === "canvas"')
         self.assertLess(fit_pos, canvas_pos, "fit must infer split-50 before generic canvas hero-full")
+
+
+def _load(name):
+    return json.loads((FIX / name).read_text(encoding="utf-8"))
+
+
+def _slide(data, n):
+    return next(s for s in data["board"]["slides"] if str(s["n"]) == str(n))
+
+
+def _section(data, sid):
+    return next(s for s in data["tech"]["sections"] if s["id"] == sid)
+
+
+def _fig(data, fid):
+    return next(f for f in data["numbers"] if f["id"] == fid)
+
+
+def _text(markup):
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", markup)).replace("&lt;", "<").replace("&amp;", "&")
+
+
+def _to_tech(data, n, index, sid="business-context"):
+    """Show board slide n's block `index` in a tech section too (same data, doc role)."""
+    _section(data, sid)["content"] = [copy.deepcopy(_slide(data, n)["blocks"][index])]
+
+
+def render(view, data):
+    """Run a built template's renderer on `data` under node with a minimal DOM shim."""
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as handle:
+        json.dump(data, handle, ensure_ascii=False)
+        path = handle.name
+    try:
+        out = subprocess.run([NODE, str(HARNESS), str(build_templates.OUT_DIR / f"{view}.html"), path],
+                             capture_output=True, text=True, timeout=120)
+    finally:
+        os.unlink(path)
+    result = json.loads(out.stdout)
+    if not result["ok"]:
+        raise AssertionError(f"{view} renderer threw: {result['error']}")
+    return result
+
+
+def slide_markup(result, n):
+    m = re.search(r'<div class="frame" id="slide-%s">(.*?)(?=<div class="frame" id="slide-|$)' % re.escape(str(n)),
+                  result["markup"], re.S)
+    return m.group(1) if m else ""
+
+
+def section_markup(result, sid):
+    m = re.search(r'<section class="doc-section" id="%s">(.*?)</section>' % re.escape(sid), result["markup"], re.S)
+    return m.group(1) if m else ""
+
+
+@unittest.skipUnless(NODE, "node is not installed; the behavioural render tests need it")
+class RenderBehaviour(unittest.TestCase):
+    """Run each built template on real data (G4) and pin the review-round-1 fixes."""
+
+    def test_fixtures_render_without_errors_or_raw_values(self):
+        sources = [FIX / f"valid_wave{n}_blocks.json" for n in (1, 2, 3)] + [
+            FIX / "valid_legacy_compat.json", FIX / "valid_unknown_fallbacks.json", EXAMPLE_DATA]
+        for path in sources:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            for view in ("board-deck", "tech-prd"):
+                with self.subTest(fixture=path.name, view=view):
+                    text = render(view, data)["text"]
+                    for bad in BAD_TEXT:
+                        self.assertNotIn(bad, text)
+
+    # A07 / FR-014: a package without new blocks or composition lays out as before spec 005.
+    def test_legacy_package_keeps_pre_005_layout(self):
+        result = render("board-deck", _load("valid_legacy_compat.json"))
+        bodies = re.findall(r'<div class="frame" id="slide-([^"]+)"><section class="([^"]+)"[\s\S]*?<div class="(slide-body[^"]*)">',
+                            result["markup"])
+        self.assertEqual([(n, cls, body) for n, cls, body in bodies], [
+            ("1", "slide layout-number", "slide-body split"), ("2", "slide layout-ratio", "slide-body split"),
+            ("3", "slide layout-compare", "slide-body split"), ("4", "slide layout-options", "slide-body"),
+            ("5", "slide layout-journey", "slide-body"), ("6", "slide layout-compare", "slide-body"),
+            ("7", "slide layout-bars", "slide-body"), ("8", "slide layout-meter", "slide-body split"),
+            ("9", "slide layout-timeline", "slide-body"), ("appendix", "slide layout-appendix", "slide-body"),
+            ("trace", "slide layout-trace", "slide-body")])
+
+    def test_unknown_composition_is_hero_side_and_omitted_is_inferred(self):
+        data = _load("valid_wave2_blocks.json")
+        _slide(data, 8)["composition"] = "mystery-grid"
+        self.assertIn("slide layout-cause comp-hero-side", slide_markup(render("board-deck", data), 8))
+        del _slide(data, 8)["composition"]
+        self.assertIn("slide layout-cause comp-hero-full", slide_markup(render("board-deck", data), 8))
+
+    # A08: top-kpi-strip puts only the figures above the hero.
+    def test_top_kpi_strip_moves_only_figures_above_the_hero(self):
+        board = slide_markup(render("board-deck", _load("valid_wave2_blocks.json")), 3)
+        self.assertRegex(board, r'<div class="slide-body[^"]*"><div class="kpi-strip"><div class="nums">')
+        self.assertLess(board.index('class="kpi-strip"'), board.index('class="hero"'))
+
+    # SEC-07, A06, B14: unknown types, forms and kinds show their text, figures and gaps.
+    def test_unknown_blocks_show_readable_fallbacks(self):
+        data = _load("valid_unknown_fallbacks.json")
+        board, tech = render("board-deck", data), render("tech-prd", data)
+        s2 = _text(slide_markup(board, 2))
+        self.assertIn("Xu hướng khách quay lại", s2)
+        self.assertIn("Tỷ lệ quay lại 18%", s2)
+        self.assertIn("Cửa hàng thí điểm · 17%", s2)
+        s4 = _text(slide_markup(board, 4))
+        self.assertIn("Thí điểm · 4 tuần", s4)
+        self.assertIn(GAP_VI, s4)
+        self.assertIn("Phí công cụ · 180.000.000 đ", _text(slide_markup(board, 7)))
+        self.assertIn("Xu hướng khách quay lại", _text(section_markup(tech, "sec-business-context")))
+
+    # A01, B01, SEC-05: one signed delta for the bar, its label, the aria label and the tech table.
+    def test_waterfall_delta_sign_matches_across_views(self):
+        data = _load("valid_wave1_blocks.json")
+        _to_tech(data, 2, 0)
+        board = slide_markup(render("board-deck", data), 2)
+        tech = _text(section_markup(render("tech-prd", data), "sec-business-context"))
+        self.assertIn("-340 triệu đ", _text(board))
+        self.assertIn("Tiết kiệm hoàn hàng -340 triệu đ", board)  # aria-label
+        self.assertIn("Tiết kiệm hoàn hàng Biến động -340 triệu đ", tech)
+        _fig(data, "N-w1-wf-add")["value"] = -90
+        _to_tech(data, 2, 0)
+        board = slide_markup(render("board-deck", data), 2)
+        tech = _text(section_markup(render("tech-prd", data), "sec-business-context"))
+        self.assertIn('class="vb-chart-val is-neg">-90 triệu đ<', board)
+        self.assertIn("Phí tích hợp Biến động -90 triệu đ", tech)
+        self.assertIn("830 triệu đ", tech)
+
+    # B03: an unknown step leaves the running balance unknown until a known total.
+    def test_waterfall_missing_step_keeps_balance_unknown(self):
+        data = _load("valid_wave1_blocks.json")
+        data["numbers"] = [f for f in data["numbers"] if f["id"] != "N-w1-wf-save1"]
+        _to_tech(data, 2, 0)
+        tech = _text(section_markup(render("tech-prd", data), "sec-business-context"))
+        self.assertNotIn("880 triệu đ", tech)
+        self.assertEqual(tech.count("1.010 triệu đ"), 1)
+        self.assertIn("Giảm nhân sự CSKH Biến động -130 triệu đ Chưa qua đội kỹ thuật " + GAP_VI, tech)
+        self.assertIn("Chi phí sau tối ưu Tổng 540 triệu đ Chưa qua đội kỹ thuật 540 triệu đ", tech)
+
+    # B02: negative amounts stack below zero and the total is the signed net.
+    def test_stacked_keeps_negative_amounts_and_nets_the_total(self):
+        data = _load("valid_wave1_blocks.json")
+        _fig(data, "N-w1-st-1a")["value"] = -40
+        _fig(data, "N-w1-st-1b")["value"] = 60
+        board = slide_markup(render("board-deck", data), 7)
+        self.assertEqual(board.count('class="vb-stacked-seg '), 4)
+        _to_tech(data, 7, 1)
+        tech = _text(section_markup(render("tech-prd", data), "sec-business-context"))
+        self.assertRegex(tech, r"Giai đoạn 1 -40 \S+ \S+ ?.*?60 [^0-9]*?20 ")
+
+    # B04: reversed range bounds are flagged, not silently swapped.
+    def test_range_with_low_above_high_is_flagged(self):
+        data = _load("valid_wave1_blocks.json")
+        item = _slide(data, 7)["blocks"][0]["items"][0]
+        _fig(data, item["low_ref"])["value"] = 9e9
+        board = _text(slide_markup(render("board-deck", data), 7))
+        self.assertIn(item["label"] + ": Khoảng không hợp lệ", board)
+
+    # A05, B05: scale bounds and dividers keep their values and badges in the tech view.
+    def test_tech_view_shows_scatter_bounds_and_bullet_max(self):
+        data = _load("valid_wave1_blocks.json")
+        _to_tech(data, 5, 0)
+        tech = _text(section_markup(render("tech-prd", data), "sec-business-context"))
+        self.assertIn("Chi phí (triệu đồng) tối đa:", tech)
+        self.assertIn("Đường chia Tiết kiệm/năm (triệu đồng):", tech)
+        w3 = _load("valid_wave3_blocks.json")
+        _to_tech(w3, 7, 0, "success-criteria")
+        tech3 = _text(section_markup(render("tech-prd", w3), "sec-success-criteria"))
+        self.assertIn("Thang tối đa", tech3)
+        self.assertIn(_fig(w3, "N-w3-bl-1m")["source"], tech3)
+
+    # B06, SEC-04: thresholds come only from band_refs and keep their slots.
+    def test_bullet_bands_use_band_refs_and_keep_their_slots(self):
+        data = _load("valid_wave3_blocks.json")
+        block = _slide(data, 7)["blocks"][0]
+        block["items"] = block["items"][:1]
+        data["numbers"] = [f for f in data["numbers"] if f["id"] != "N-w3-bl-1p"]
+        board = slide_markup(render("board-deck", data), 7)
+        self.assertNotIn("vb-bullet-band is-poor", board)
+        self.assertIn("vb-bullet-band is-good", board)
+        block["items"][0]["bands"] = block["items"][0].pop("band_refs")
+        self.assertNotIn("vb-bullet-band", slide_markup(render("board-deck", data), 7))
+
+    # B03, B07: a missing radar value is not plotted; a non-positive max shows the scale used.
+    def test_radar_missing_vertex_and_bad_maximum(self):
+        data = _load("valid_wave2_blocks.json")
+        radar = _slide(data, 4)["blocks"][0]
+        radar["series"][0]["refs"][1] = ""
+        _fig(data, radar["max_ref"])["value"] = 0
+        board = slide_markup(render("board-deck", data), 4)
+        self.assertIn("<polyline", board)
+        self.assertNotIn("Tối đa 0", _text(board))
+        self.assertIn(GAP_VI, _text(board))
+
+    # A05, B09: figure tokens resolve in the tree root (tech) and fishbone labels (board).
+    def test_figure_tokens_resolve_in_tree_root_and_fishbone(self):
+        w3 = _load("valid_wave3_blocks.json")
+        _section(w3, "ai-fit")["content"][0]["root"] = "Doanh thu {{N-w3-sl-1a}}"
+        tech = _text(section_markup(render("tech-prd", w3), "sec-ai-fit"))
+        self.assertIn("Doanh thu 76%", tech)
+        w2 = _load("valid_wave2_blocks.json")
+        _slide(w2, 8)["blocks"][0]["branches"][0]["causes"][1] = "Nghẽn {{N-w2-fb-1}}"
+        board = slide_markup(render("board-deck", w2), 8)
+        self.assertNotIn("{{N-w2-fb-1}}", board)
+
+    # V1: the change between two % figures is in percentage points.
+    def test_slope_change_between_percentages_is_in_points(self):
+        data = _load("valid_wave3_blocks.json")
+        board = _text(slide_markup(render("board-deck", data), 3))
+        self.assertIn("(+18 điểm %)", board)
+        self.assertNotIn("(+18%)", board)
+        self.assertIn("+18 điểm %", _text(section_markup(render("tech-prd", data), "sec-non-functional")))
+
+    # A04, SEC-06, B10: explicit gaps show in place in both views.
+    def test_inline_gaps_show_in_scorecard_sipoc_and_stage_gate(self):
+        w3 = _load("valid_wave3_blocks.json")
+        kr = _slide(w3, 1)["blocks"][0]["objectives"][0]["key_results"][1]
+        del kr["target_ref"]
+        kr["gap"] = True
+        row = _slide(w3, 8)["blocks"][0]["rows"][0]
+        row["output"] = ""
+        board = render("board-deck", w3)
+        self.assertIn(GAP_VI, _text(slide_markup(board, 1)))
+        self.assertIn(GAP_VI, _text(slide_markup(board, 8)))
+        w1 = _load("valid_wave1_blocks.json")
+        _slide(w1, 9)["blocks"][0]["stages"][0]["gap"] = True
+        self.assertIn(GAP_VI, _text(slide_markup(render("board-deck", w1), 9)))
+
+    # B12: values on the pale funnel stages use dark text.
+    def test_funnel_values_on_pale_stages_use_dark_text(self):
+        board = slide_markup(render("board-deck", _load("valid_wave1_blocks.json")), 3)
+        self.assertIn('class="vb-funnel-inval is-light"', board)
+
+    # B13: labels of points at the same coordinates do not overlap.
+    def test_scatter_labels_at_same_point_are_separated(self):
+        data = _load("valid_wave1_blocks.json")
+        items = _slide(data, 5)["blocks"][0]["items"]
+        items[1].update({"x_ref": items[0]["x_ref"], "y_ref": items[0]["y_ref"], "size_ref": items[0]["size_ref"]})
+        board = slide_markup(render("board-deck", data), 5)
+        ys = re.findall(r'<text x="([\d.]+)" y="([\d.]+)"[^>]*class="vb-scatter-label', board)
+        self.assertEqual(len(ys), len(set(ys)))
+
+    # SEC-03: a block draws at most 200 entries of a list and says so.
+    def test_large_lists_are_capped_with_a_note(self):
+        data = _load("valid_wave1_blocks.json")
+        block = _slide(data, 5)["blocks"][0]
+        block["items"] = [dict(block["items"][0], label=f"Mục {i}") for i in range(5000)]
+        board = slide_markup(render("board-deck", data), 5)
+        self.assertEqual(board.count('class="vb-scatter-dot'), 200)
+        self.assertIn("Chỉ hiện 200 mục đầu", _text(board))
+
+    # SEC-01: diagram ids are namespaced and inline style keeps presentation properties only.
+    def test_diagram_svg_ids_are_namespaced_and_style_filtered(self):
+        data = _load("valid_legacy_compat.json")
+        data["diagrams"] = [{"id": "d-x", "message": "Sơ đồ", "svg": (
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><defs><linearGradient id="g"/></defs>'
+            '<rect id="sec-figures" fill="url(#g)" style="position:fixed;top:0;fill:red;width:9999px"/>'
+            '<use href="#g"/></svg>')}]
+        _section(data, "business-context")["diagram"] = "d-x"
+        markup = render("tech-prd", data)["markup"]
+        self.assertEqual(markup.count('id="sec-figures"'), 1)
+        self.assertIn('<rect id="vbd1-sec-figures" fill="url(#vbd1-g)" style="fill: red">', markup)
+        self.assertIn('<use href="#vbd1-g">', markup)
+        self.assertRegex(markup, r'<section class="doc-section" id="sec-figures"><h2>')
 
 
 if __name__ == "__main__":

@@ -55,8 +55,8 @@
     var arrVals = vals.filter(function (v) { return typeof v === "number" && isFinite(v); });
     if (includeZero) arrVals.push(0);
     if (!arrVals.length) return [0, 1];
-    var lo = Math.min.apply(null, arrVals);
-    var hi = Math.max.apply(null, arrVals);
+    var lo = minOf(arrVals);
+    var hi = maxOf(arrVals);
     if (lo === hi) {
       var pad = Math.max(1, Math.abs(lo) * 0.2);
       return [lo - pad, hi + pad];
@@ -257,6 +257,28 @@
     tbl.appendChild(tbody);
     tblWrap.appendChild(tbl);
     box.appendChild(tblWrap);
+    // Axis bounds and divider lines, with the same values and badges as the board.
+    var scale = el("p", "muted vb-scatter-scale");
+    var addScale = function (label, id) {
+      if (!str(id)) return;
+      if (scale.childNodes.length) scale.appendChild(document.createTextNode("; "));
+      scale.appendChild(document.createTextNode(label + ": "));
+      var r = w1ValSpan(ctx, str(id), false);
+      figs.push(r.f);
+      scale.appendChild(r.node);
+    };
+    var xName = str(b.x_axis && b.x_axis.label) || "X";
+    var yName = str(b.y_axis && b.y_axis.label) || "Y";
+    [[b.x_axis, xName], [b.y_axis, yName]].forEach(function (pair) {
+      if (!isObj(pair[0])) return;
+      addScale(pair[1] + " " + w1t("tối thiểu", "min"), pair[0].min_ref);
+      addScale(pair[1] + " " + w1t("tối đa", "max"), pair[0].max_ref);
+    });
+    if (isObj(b.split)) {
+      addScale(w1t("Đường chia ", "Divider ") + xName, b.split.x_ref);
+      addScale(w1t("Đường chia ", "Divider ") + yName, b.split.y_ref);
+    }
+    if (scale.childNodes.length) box.appendChild(scale);
     addNote(box, sourceNote(b.source, figs, ctx));
     return box;
   }
@@ -312,8 +334,8 @@
     if (xHi <= xLo) xHi = xLo + 1;
     if (yHi <= yLo) yHi = yLo + 1;
 
-    var sMin = sVals.length ? Math.min.apply(null, sVals) : 0;
-    var sMax = sVals.length ? Math.max.apply(null, sVals) : 0;
+    var sMin = sVals.length ? minOf(sVals) : 0;
+    var sMax = sVals.length ? maxOf(sVals) : 0;
 
     var W = 560, H = 340, LEFT = 74, RIGHT = 532, TOP = 26, BOTTOM = 282;
     var plotW = RIGHT - LEFT, plotH = BOTTOM - TOP;
@@ -388,6 +410,8 @@
 
     var ordered = pts.filter(function (p) { return p.item.highlight !== true; })
       .concat(pts.filter(function (p) { return p.item.highlight === true; }));
+    // Labels already placed; a label that would land on one moves below it.
+    var placed = [];
     ordered.forEach(function (p) {
       var hl = p.item.highlight === true;
       var cx = px(p.xf.value);
@@ -401,6 +425,12 @@
       g.appendChild(svgEl("circle", { cx: cx.toFixed(1), cy: cy.toFixed(1), r: r.toFixed(1), "class": "vb-scatter-dot" + (hl ? " is-hl" : "") }));
       var anchor = cx < LEFT + 65 ? "start" : (cx > RIGHT - 65 ? "end" : "middle");
       var ly = cy - r - 8 < TOP + 14 ? cy + r + 14 : cy - r - 7;
+      for (var guard = 0; guard < placed.length + 1; guard++) {
+        var hit = placed.some(function (q) { return Math.abs(q.x - cx) < 90 && Math.abs(q.y - ly) < 28; });
+        if (!hit) break;
+        ly += 28;
+      }
+      placed.push({ x: cx, y: ly });
       svgWrapText(g, str(p.item.label), cx.toFixed(1), ly.toFixed(1), 18, 13, {
         "text-anchor": anchor,
         "font-size": 12,
@@ -527,6 +557,10 @@
     var figs = [];
     if (tg) figs.push(tg.f);
 
+    // The signed contribution is computed once and used by the bar, its label,
+    // the accessible label and the tech table: a delta steps down when
+    // sign is -1 or its figure is negative. An unknown figure makes the
+    // running balance unknown until a known start or total resets it.
     var running = 0;
     var bars = [];
     var missing = [];
@@ -535,19 +569,28 @@
       figs.push(f);
       if (!f) missing.push(str(it.ref));
       var role = str(it.role) || (idx === 0 ? "start" : "delta");
-      var raw = isNum(f) ? f.value : 0;
-      var y0 = 0, y1 = 0, tone = "total", signed = raw;
+      var known = isNum(f);
+      var raw = known ? f.value : null;
+      var y0 = null, y1 = null, tone = "total", signed = raw;
       if (role === "start") {
         y0 = 0; y1 = raw; running = raw; tone = "start";
       } else if (role === "total") {
-        y0 = 0; y1 = isNum(f) ? raw : running; running = y1; tone = "total";
+        y0 = 0; y1 = known ? raw : running; running = y1; tone = "total";
       } else {
-        signed = it.sign === -1 ? -Math.abs(raw) : (it.sign === 1 ? Math.abs(raw) : raw);
-        y0 = running; y1 = running + signed; running = y1;
-        tone = signed >= 0 ? "pos" : "neg";
+        signed = known ? (it.sign === -1 ? -Math.abs(raw) : raw) : null;
+        y0 = running;
+        y1 = running !== null && signed !== null ? running + signed : null;
+        running = y1;
+        tone = signed === null ? "gap" : (signed >= 0 ? "pos" : "neg");
       }
+      if (y1 === null) y0 = null;
       bars.push({ item: it, f: f, role: role, y0: y0, y1: y1, signed: signed, tone: tone });
     });
+    // The shown value of a bar: a signed change for a delta, the figure otherwise.
+    var barText = function (br, short) {
+      if (!br.f || br.signed === null) return br.f ? figText(br.f, short) : t("gap");
+      return br.role === "delta" ? deltaText(br.signed, br.f.unit, short) : figText(br.f, short);
+    };
 
     if (ctx.role === "doc") {
       var roleText = function (r) {
@@ -556,16 +599,24 @@
         return w1t("Biến động", "Delta");
       };
       var rows = bars.map(function (br) {
-        var valRes = w1ValSpan(ctx, str(br.item.ref), false);
+        var valNode = document.createDocumentFragment();
+        if (br.f) {
+          var vs = el("span", "fig-inline", barText(br, false));
+          vs.setAttribute("data-figure", str(br.item.ref));
+          valNode.appendChild(vs);
+          if (isEstimate(br.f)) valNode.appendChild(estimateBadge());
+        } else {
+          valNode.appendChild(el("span", "missing", t("missingFigure", { id: str(br.item.ref) })));
+        }
         var unit = br.f && br.f.unit ? (br.f.unit === "%" ? "%" : " " + str(br.f.unit)) : "";
-        var cumStr = formatPlain({ value: br.y1 }) + unit;
+        var cumNode = br.y1 === null ? gapBadge() : document.createTextNode(formatPlain({ value: br.y1 }) + unit);
         return {
           _hl: br.item.highlight === true,
           cells: [
             str(br.item.label),
             roleText(br.role),
-            { cls: "num-cell", node: valRes.node },
-            { cls: "num-cell", node: document.createTextNode(cumStr) },
+            { cls: "num-cell", node: valNode },
+            { cls: "num-cell", node: cumNode },
             w1CollectSources([br.f], b.source),
             w1CollectPeriods([br.f], b.period)
           ]
@@ -589,7 +640,7 @@
     var fig = el("figure", "chart vb-wf-wrap");
     addNote(fig, blockTitle(b));
     var domVals = [0];
-    bars.forEach(function (br) { domVals.push(br.y0, br.y1); });
+    bars.forEach(function (br) { if (br.y1 !== null) domVals.push(br.y0, br.y1); });
     if (tv !== null) domVals.push(tv);
     var dom = w1NiceDomain(domVals, true);
     var lo = dom[0], hi = dom[1];
@@ -605,7 +656,7 @@
 
     var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vb-chart-svg vb-wf-svg", role: "img" });
     svg.setAttribute("aria-label", (b.title ? str(b.title) + ": " : "") + bars.map(function (br) {
-      return str(br.item.label) + " " + (br.f ? formatValue(br.f) : "");
+      return str(br.item.label) + " " + barText(br, false);
     }).join(", "));
 
     var zeroY = py(0);
@@ -622,11 +673,12 @@
     bars.forEach(function (br, i) {
       var cx = LEFT + (i + 0.5) * slotW;
       var bx = cx - barW / 2;
-      var topY = py(Math.max(br.y0, br.y1));
-      var botY = py(Math.min(br.y0, br.y1));
+      var known = br.y1 !== null;
+      var topY = known ? py(Math.max(br.y0, br.y1)) : zeroY;
+      var botY = known ? py(Math.min(br.y0, br.y1)) : zeroY;
       var bh = Math.max(3, botY - topY);
 
-      if (i > 0 && br.role === "delta") {
+      if (i > 0 && known && bars[i - 1].y1 !== null && (br.role === "delta" || br.role === "total")) {
         var prevEndY = py(bars[i - 1].y1);
         var prevRightX = LEFT + (i - 0.5) * slotW + barW / 2;
         svg.appendChild(svgEl("line", {
@@ -634,32 +686,26 @@
           y1: prevEndY.toFixed(1), y2: prevEndY.toFixed(1),
           "class": "vb-wf-conn"
         }));
-      } else if (i > 0 && br.role === "total") {
-        var prevEndY2 = py(bars[i - 1].y1);
-        var prevRightX2 = LEFT + (i - 0.5) * slotW + barW / 2;
-        svg.appendChild(svgEl("line", {
-          x1: prevRightX2.toFixed(1), x2: bx.toFixed(1),
-          y1: prevEndY2.toFixed(1), y2: prevEndY2.toFixed(1),
-          "class": "vb-wf-conn"
+      }
+
+      // A step whose position is unknown draws no bar, only its label.
+      if (known) {
+        svg.appendChild(svgEl("rect", {
+          x: bx.toFixed(1), y: topY.toFixed(1), width: barW.toFixed(1), height: bh.toFixed(1), rx: 4,
+          "class": "vb-wf-bar is-" + br.tone + (br.item.highlight === true ? " is-hl" : "")
         }));
       }
 
-      svg.appendChild(svgEl("rect", {
-        x: bx.toFixed(1), y: topY.toFixed(1), width: barW.toFixed(1), height: bh.toFixed(1), rx: 4,
-        "class": "vb-wf-bar is-" + br.tone + (br.item.highlight === true ? " is-hl" : "")
-      }));
-
-      var valStr = br.f ? figText(br.f, true) : "?";
-      if (br.f && br.role === "delta" && br.signed > 0 && valStr.charAt(0) !== "+" && valStr.charAt(0) !== "-") valStr = "+" + valStr;
-      if (br.f && br.role === "delta" && br.signed < 0 && valStr.charAt(0) !== "-") valStr = "-" + valStr;
-      var goDown = br.y1 < br.y0;
+      var goDown = known && br.y1 < br.y0;
       var valY = goDown ? botY + 15 : topY - 7;
+      // Keep the label off the dashed target line.
+      if (tv !== null && ty >= valY - 11 && ty <= valY + 3) valY = goDown ? ty + 14 : ty - 5;
       var valNode = svgEl("text", {
         x: cx.toFixed(1), y: valY.toFixed(1),
         "text-anchor": "middle", "font-size": 12,
-        "class": "vb-chart-val is-" + br.tone
+        "class": "vb-chart-val is-" + (known ? br.tone : "gap")
       });
-      valNode.textContent = valStr;
+      valNode.textContent = barText(br, true);
       svg.appendChild(valNode);
 
       svgWrapText(svg, str(br.item.label), cx.toFixed(1), BOTTOM + 22, 14, 14, {
@@ -738,8 +784,8 @@
     var vals = [0];
     rowsData.forEach(function (rd) { if (isNum(rd.f)) vals.push(rd.f.value); });
     if (tv !== null) vals.push(tv);
-    var lo = Math.min.apply(null, vals);
-    var hi = Math.max.apply(null, vals);
+    var lo = minOf(vals);
+    var hi = maxOf(vals);
     if (hi === lo) hi = lo + 1;
     if (hi > 0) hi = hi * 1.18;
 
@@ -813,20 +859,24 @@
     if (tg) figs.push(tg.f);
     var missing = [];
 
+    // Absolute mode stacks positive amounts up and negative ones down from zero
+    // and labels the signed net; percent mode shares only non-negative amounts
+    // (the package check rejects a negative one there).
     var catRows = cats.map(function (c) {
       var refs = arr(c.refs);
       var vals = [];
-      var sum = 0;
+      var sum = 0, pos = 0, neg = 0;
       series.forEach(function (_, si) {
         var id = str(refs[si]);
         var f = id ? useFig(ctx, id) : null;
         figs.push(f);
         if (id && !f) missing.push(id);
-        var v = isNum(f) ? Math.max(0, f.value) : 0;
+        var v = isNum(f) ? (isPct ? Math.max(0, f.value) : f.value) : 0;
         vals.push({ id: id, f: f, v: v });
         sum += v;
+        if (v > 0) pos += v; else neg += v;
       });
-      return { label: str(c.label), vals: vals, sum: sum };
+      return { label: str(c.label), vals: vals, sum: sum, pos: pos, neg: neg };
     });
 
     if (ctx.role === "doc") {
@@ -877,21 +927,24 @@
     });
     fig.appendChild(legend);
 
-    var totVals = catRows.map(function (c) { return c.sum; }).concat(tv !== null ? [tv] : []).filter(function (v) { return v > 0; });
-    var maxTotal = isPct ? 100 : (totVals.length ? Math.max.apply(null, totVals) : 1);
-    if (!isPct) maxTotal = maxTotal * 1.15;
+    var tops = catRows.map(function (c) { return c.pos; }).concat(tv !== null ? [tv] : []);
+    var bottoms = catRows.map(function (c) { return c.neg; }).concat(tv !== null ? [tv] : []);
+    var maxTotal = isPct ? 100 : Math.max(0, maxOf(tops)) * 1.15;
+    var minTotal = isPct ? 0 : Math.min(0, minOf(bottoms)) * 1.15;
+    if (maxTotal - minTotal <= 0) maxTotal = minTotal + 1;
 
     var W = Math.max(520, catRows.length * 96 + 64);
     var H = 290, LEFT = 32, RIGHT = W - 28, TOP = 30, BOTTOM = 232;
     var plotW = RIGHT - LEFT, plotH = BOTTOM - TOP;
-    var py = function (v) { return TOP + (1 - clamp(v / maxTotal, 0, 1)) * plotH; };
+    var py = function (v) { return TOP + (1 - clamp((v - minTotal) / (maxTotal - minTotal), 0, 1)) * plotH; };
+    var zeroY = py(0);
     var slotW = plotW / Math.max(1, catRows.length);
     var barW = Math.min(64, slotW * 0.56);
 
     var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vb-chart-svg vb-stacked-svg", role: "img" });
     svg.setAttribute("aria-label", (b.title ? str(b.title) + ": " : "") + catRows.map(function (c) { return c.label; }).join(", "));
 
-    svg.appendChild(svgEl("line", { x1: LEFT, x2: RIGHT, y1: BOTTOM, y2: BOTTOM, "class": "vb-chart-axis" }));
+    svg.appendChild(svgEl("line", { x1: LEFT, x2: RIGHT, y1: zeroY.toFixed(1), y2: zeroY.toFixed(1), "class": "vb-chart-axis" }));
 
     if (tv !== null && !isPct) {
       var ty = py(tv);
@@ -904,13 +957,14 @@
     catRows.forEach(function (cr, ci) {
       var cx = LEFT + (ci + 0.5) * slotW;
       var bx = cx - barW / 2;
-      var acc = 0;
+      var posAcc = 0, negAcc = 0;
       cr.vals.forEach(function (entry, si) {
         var segVal = isPct ? (cr.sum > 0 ? (entry.v / cr.sum) * 100 : 0) : entry.v;
-        var yBot = py(acc);
-        var yTop = py(acc + segVal);
-        var sh = Math.max(0, yBot - yTop);
-        acc += segVal;
+        var from = segVal >= 0 ? posAcc : negAcc;
+        var yA = py(from), yB = py(from + segVal);
+        var yTop = Math.min(yA, yB);
+        var sh = Math.abs(yA - yB);
+        if (segVal >= 0) posAcc += segVal; else negAcc += segVal;
         if (sh <= 0) return;
         var sTone = series[si].tone ? " is-tone-" + w1ToneClass(series[si].tone, ["positive", "warning", "risk", "neutral", "accent"], "accent") : "";
         svg.appendChild(svgEl("rect", {
@@ -933,7 +987,7 @@
       if (!isPct) {
         var firstF = cr.vals.find(function (e) { return !!e.f; });
         var totText = formatPlain({ value: cr.sum }) + (firstF && firstF.f.unit ? (firstF.f.unit === "%" ? "%" : " " + str(firstF.f.unit)) : "");
-        var totNode = svgEl("text", { x: cx.toFixed(1), y: (py(acc) - 7).toFixed(1), "text-anchor": "middle", "font-size": 12, "class": "vb-chart-val" });
+        var totNode = svgEl("text", { x: cx.toFixed(1), y: (py(posAcc) - 7).toFixed(1), "text-anchor": "middle", "font-size": 12, "class": "vb-chart-val" });
         totNode.textContent = totText;
         svg.appendChild(totNode);
       }
@@ -973,8 +1027,14 @@
       if (!lf) missing.push(str(it.low_ref));
       if (it.base_ref && !bf) missing.push(str(it.base_ref));
       if (!hf) missing.push(str(it.high_ref));
-      return { item: it, lf: lf, bf: bf, hf: hf };
+      return { item: it, lf: lf, bf: bf, hf: hf, bad: isNum(lf) && isNum(hf) && lf.value > hf.value };
     });
+    // A range whose low figure is above its high one is not drawn; both views say so.
+    var badNotes = function (parent) {
+      rowsData.forEach(function (rd) {
+        if (rd.bad) parent.appendChild(el("p", "missing", str(rd.item.label) + ": " + t("invalidRange")));
+      });
+    };
 
     if (ctx.role === "doc") {
       var cols = [w1t("Biến số", "Item"), w1t("Thấp", "Low")];
@@ -1005,7 +1065,9 @@
         tgCells.push("—", w1CollectSources([tg.f], b.source), w1CollectPeriods([tg.f], b.period));
         rows.push({ _hl: false, cells: tgCells });
       }
-      return chartDocTable(b, cols, rows, figs, ctx);
+      var docFig = chartDocTable(b, cols, rows, figs, ctx);
+      badNotes(docFig);
+      return docFig;
     }
 
     var fig = el("figure", "chart vb-range-wrap");
@@ -1050,9 +1112,9 @@
         "text-anchor": "end", "font-size": 12, "class": "vb-hbar-label" + (hl ? " is-hl" : "")
       });
       svg.appendChild(svgEl("line", { x1: LEFT, x2: RIGHT, y1: cy.toFixed(1), y2: cy.toFixed(1), "class": "vb-range-track" }));
-      if (isNum(rd.lf) && isNum(rd.hf)) {
-        var x1 = px(Math.min(rd.lf.value, rd.hf.value));
-        var x2 = px(Math.max(rd.lf.value, rd.hf.value));
+      if (isNum(rd.lf) && isNum(rd.hf) && !rd.bad) {
+        var x1 = px(rd.lf.value);
+        var x2 = px(rd.hf.value);
         svg.appendChild(svgEl("rect", {
           x: x1.toFixed(1), y: (cy - 7).toFixed(1), width: Math.max(4, x2 - x1).toFixed(1), height: 14, rx: 7,
           "class": "vb-range-bar" + (hl ? " is-hl" : "")
@@ -1084,6 +1146,7 @@
     }
     missing.forEach(function (id) { fig.appendChild(el("p", "missing", t("missingFigure", { id: id }))); });
     if (tg && !tg.f) fig.appendChild(el("p", "missing", t("missingFigure", { id: tg.id })));
+    badNotes(fig);
     addNote(fig, w1ChartNote(b, figs, ctx));
     return fig;
   }
@@ -1221,6 +1284,7 @@
       var tr = el("tr");
       var tdStage = el("td");
       tdStage.appendChild(el("strong", null, String(idx + 1) + ". " + str(st.label)));
+      if (st.gap) { tdStage.appendChild(document.createTextNode(" ")); tdStage.appendChild(w1GapMark(st.gap, ctx)); }
       if (st.summary) {
         var sm = el("div", "muted");
         sm.appendChild(richText(st.summary, ctx));
@@ -1281,6 +1345,7 @@
       if (st.span) top.appendChild(el("span", "vb-sg-span", str(st.span)));
       card.appendChild(top);
       card.appendChild(el("div", "vb-sg-label", str(st.label)));
+      if (st.gap) card.appendChild(w1GapMark(st.gap, ctx));
       if (st.ref) {
         var valWrap = el("div", "vb-sg-val");
         var res = w1ValSpan(ctx, str(st.ref), true);
@@ -1401,7 +1466,7 @@
 
     var numVals = rows.map(function (r) { return isNum(r.f) ? Math.max(0, r.f.value) : 0; });
     var posVals = numVals.filter(function (v) { return v > 0; });
-    var maxVal = posVals.length ? Math.max.apply(null, posVals) : 1;
+    var maxVal = posVals.length ? maxOf(posVals) : 1;
     var MAX_W = 264, MIN_W = 58, CX = 148, ROW_H = 64, TOP = 12, BOT = 12, W = 560;
     var H = TOP + rows.length * ROW_H + BOT;
     var widths = rows.map(function (r, i) {
@@ -1438,7 +1503,7 @@
         var inTxt = svgEl("text", {
           x: CX, y: (midY + 5).toFixed(1),
           "text-anchor": "middle", "font-size": 14,
-          "class": "vb-funnel-inval" + (bn ? " is-bottleneck" : "")
+          "class": "vb-funnel-inval" + (bn ? " is-bottleneck" : (i >= 2 ? " is-light" : ""))
         });
         inTxt.textContent = figText(r.f, true);
         svg.appendChild(inTxt);

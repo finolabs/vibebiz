@@ -19,6 +19,8 @@
     height: auto;
     overflow: visible;
   }
+  /* On a slide the radar keeps its aspect ratio within the 16:9 page height. */
+  .slide .vb-radar-svg { max-height: 34cqw; }
   .vb-radar-svg text,
   .vb-hub-svg text,
   .vb-fishbone-svg text {
