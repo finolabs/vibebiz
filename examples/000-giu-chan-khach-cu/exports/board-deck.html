@@ -3272,6 +3272,49 @@
 
   .deck-foot { max-width: 1280px; margin: 0 auto; padding: 0 clamp(12px, 3vw, 40px) 32px; font-size: var(--fs-small); color: var(--quiet); }
 
+  /* A wide slide whose one visual is a short band (stages, gate, RACI, pillars, milestones, SIPOC): the visual
+     stretches into the body's 1fr row instead of sitting in a thin centred band, and its decision values are set
+     larger (UI round 6 hierarchy and whitespace). Every box flexes with min-height 0, so it fills the space the
+     slide already has and adds no height of its own. */
+  @container slide (min-width: 681px) {
+    .slide-body.is-fill { grid-template-rows: minmax(0, 1fr); align-content: stretch; align-items: stretch; }
+    .slide-body.is-fill > .hero { display: flex; flex-direction: column; justify-content: center; gap: max(1.1cqw, 10px); min-height: 0; }
+    .slide-body.is-fill > .hero > * { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: max(1.1cqw, 10px); }
+    .slide-body.is-fill > .hero > * > * { flex: none; margin-top: 0; margin-bottom: 0; }
+    .slide-body.is-fill > .hero > * > :is(.vb-flow-chevron, .vb-flow-stagegate, .vb-pillars, .table-wrap) { flex: 1 1 auto; min-height: 0; }
+    .slide-body.is-fill > .hero > .timeline-wrap { justify-content: center; }
+    .slide-body.is-fill .table-wrap > table { height: 100%; }
+    .slide-body.is-fill :is(.vb-chevron-step, .vb-sg-stage, .vb-pillar) { align-content: center; }
+
+    /* Stages: the cost per stage and the condition that opens the next one. */
+    .slide-body.is-fill .vb-chevron-label { font-size: max(1.56cqw, 16px); }
+    .slide-body.is-fill .vb-chevron-val { font-size: max(3.4cqw, 26px); line-height: 1.1; }
+    .slide-body.is-fill .vb-chevron-sum, .slide-body.is-fill .vb-chevron-step .tag-gap { font-size: var(--fs-sub); }
+    /* Stage gate: the go condition, its threshold and the stop rule. */
+    .slide-body.is-fill .vb-sg-label { font-size: max(1.56cqw, 16px); }
+    .slide-body.is-fill .vb-sg-val { font-size: max(3.4cqw, 26px); line-height: 1.1; }
+    .slide-body.is-fill .vb-sg-sum, .slide-body.is-fill .vb-gate-badge, .slide-body.is-fill .vb-gate-kill { font-size: var(--fs-body); }
+    .slide-body.is-fill .vb-gate-cond { font-size: var(--fs-sub); }
+    .slide-body.is-fill .vb-sg-gate .vb-gate-th .fig-inline { font-size: max(4cqw, 30px); line-height: 1.1; }
+    /* RACI: the roles read at body size; the missing approver is the loudest cell. */
+    .slide-body.is-fill .vb-heatmap { font-size: var(--fs-sub); }
+    .slide-body.is-fill .vb-hm-text, .slide-body.is-fill .vb-hm-key { font-size: var(--fs-body); }
+    .slide-body.is-fill .vb-hm-cell .fig-inline { font-family: var(--font-display); font-size: max(1.72cqw, 18px); }
+    .slide-body.is-fill .vb-hm-cell.is-tone-risk .tag-gap { font-size: var(--fs-sub); font-weight: 700; padding: 0.3em 0.8em; }
+    /* Pillars: every contribution larger, the highlighted one largest. */
+    .slide-body.is-fill .vb-pillar-label { font-size: max(1.72cqw, 17px); }
+    .slide-body.is-fill .vb-pillar-metric { font-size: max(2.6cqw, 22px); }
+    .slide-body.is-fill .vb-pillar.is-hl .vb-pillar-metric { font-size: max(3.6cqw, 28px); }
+    .slide-body.is-fill .vb-pillar-summary, .slide-body.is-fill .vb-pillar-points { font-size: var(--fs-body); }
+    /* Milestones: the week and its decision threshold. */
+    .slide-body.is-fill .tl-when, .slide-body.is-fill .tl-what { font-size: var(--fs-sub); }
+    .slide-body.is-fill .tl-decision { font-size: max(1.88cqw, 18px); line-height: 1.25; }
+    .slide-body.is-fill .tl-decision .fig-inline { font-family: var(--font-display); font-size: max(2.8cqw, 24px); }
+    /* SIPOC: the requirement figures stand out of the table. */
+    .slide-body.is-fill .vb-sipoc-table { font-size: max(1.33cqw, 14px); }
+    .slide-body.is-fill .vb-sipoc-table td.is-req .fig-inline { font-family: var(--font-display); font-size: max(2.3cqw, 20px); color: var(--accent); white-space: nowrap; }
+  }
+
   /* Phone and narrow windows: one column, the slide grows taller */
   @container slide (max-width: 680px) {
     .slide-body.split, .layout-appendix .slide-body,
@@ -5497,7 +5540,12 @@
         var row = tbl.querySelector("tbody tr");
         var cell = row ? cellAtColumn(row, ci) : null;
         var value = cell ? str(cell.textContent).trim() : "";
-        if (!value || (cap && str(cap.textContent).indexOf(value) >= 0)) return;
+        // The note's sources are compared as exact entries of its "; " list, not as substrings, so "Kho POS"
+        // is not taken as named by "Kho POS miền Bắc" (code review N12-2, security S12-2).
+        var named = cap ? str(cap.textContent).split("; ").map(function (s) {
+          return s.replace(new RegExp("^(" + t("source") + "|" + (isVi ? "số liệu theo" : "figures from") + "): "), "").trim();
+        }) : [];
+        if (!value || named.indexOf(value) >= 0) return;
         if (!cap) { cap = el("p", "cap"); root.appendChild(cap); }
         else cap.appendChild(document.createTextNode("; "));
         cap.appendChild(document.createTextNode((isVi ? "số liệu theo" : "figures from") + ": " + value));
@@ -9256,7 +9304,15 @@
     var coreW = 230;
     var labelProbe = str(core.label).trim().length > 22 ? 2 : 1;
     // A description that already states the value is the one metric label; the value is not repeated (UI round 6).
-    var coreSaid = !!(coreF && core.summary && str(core.summary).indexOf(figText(coreF, true)) >= 0);
+    // Only the lines the wrap keeps count, and the value must stand as a whole token there: "15%" does not
+    // state 5 %, and a value cut into "…" is not shown (code review N12-1, security S12-1).
+    var coreSaid = false;
+    if (coreF && core.summary) {
+      var coreShown = Array.prototype.map.call(svgWrapText(null, str(core.summary), 0, 0, 28, 15).childNodes,
+        function (n) { return str(n.textContent); }).join(" ");
+      var coreTok = figText(coreF, true).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      coreSaid = new RegExp("(^|[^\\d.,])" + coreTok + "(?![\\d.,])").test(coreShown);
+    }
     var coreH = 42 + labelProbe * 18 + (core.ref && !coreSaid ? 22 : 0) + (core.summary ? 34 : 0);
     if (coreH < 72) coreH = 72;
 
@@ -10510,7 +10566,7 @@
       var tr = el("tr");
       if (r.highlight === true) tr.className = "is-hl";
       keys.forEach(function (k, ki) {
-        var td = el("td", ki === 2 ? "is-process" : null);
+        var td = el("td", ki === 2 ? "is-process" : (k === "requirement" ? "is-req" : null));
         var val = r[k];
         if (val !== undefined && val !== null && str(val) !== "") {
           td.appendChild(richText(val, ctx));
@@ -11382,6 +11438,13 @@
       (hb.type === "matrix" && hb.form === "heatmap" && arr(hb.columns).length >= 5))) return "hero-full";
     return "hero-side";
   }
+  // Hero blocks that draw a short band; alone on a rich-layout slide they fill the body (UI round 6 whitespace).
+  function fillsBody(hb) {
+    var f = str(hb.form);
+    return (hb.type === "flow" && (f === "chevron" || f === "stage-gate" || f === "sipoc")) ||
+      (hb.type === "matrix" && f === "heatmap") || hb.type === "pillars" ||
+      (hb.type === "timeline" && f !== "gantt" && f !== "steps");
+  }
   function hasSvg(id) { var d = hasOwn.call(DIAG, id) ? DIAG[id] : null; return !!(d && typeof d.svg === "string" && d.svg); }
 
   function pickLayout(s, blocks) {
@@ -11558,6 +11621,10 @@
       var hasAside = aside.childNodes.length > 0;
       // Legacy slides split only for the layouts that always had a side column.
       body = el("div", "slide-body" + (hasAside && (SPLIT[layout] || comp === "hero-side") ? " split" : ""));
+      // A legacy slide (no composition) keeps its layout (FR-014).
+      if (comp && heroBlock && !hasAside && !strip.childNodes.length && !extra.childNodes.length && fillsBody(heroBlock)) {
+        body.className += " is-fill";
+      }
       if (strip.childNodes.length) body.appendChild(strip);
       body.appendChild(hero);
       if (hasAside) body.appendChild(aside);
