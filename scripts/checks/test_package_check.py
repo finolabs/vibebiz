@@ -423,6 +423,14 @@ class ReviewRound1(unittest.TestCase):
         del row["gap"]
         self.assertProblem(d, "sipoc flow needs rows with supplier")
 
+    def test_reserved_keys_in_blocks_are_rejected(self):  # round 2 CN1
+        d = _wave(1)
+        _board_block(d, 7, 1)["__proto__"] = {"target": {"ref": "N-w1-st-1a", "label": "x"}}
+        self.assertProblem(d, "bad-block: slide 7 block 2 uses reserved key '__proto__'")
+        d = _wave(1)
+        _board_block(d, 7, 1)["series"][0]["constructor"] = "x"
+        self.assertProblem(d, "bad-block: slide 7 block 2 uses reserved key 'constructor'")
+
     def test_range_low_above_high_is_rejected(self):  # B04
         d = _wave(1)
         item = _board_block(d, 7)["items"][0]

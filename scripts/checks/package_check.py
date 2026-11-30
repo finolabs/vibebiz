@@ -647,6 +647,22 @@ def _inline_gaps(node):
             stack.extend(cur)
 
 
+_RESERVED_KEYS = ("__proto__", "constructor", "prototype")
+
+
+def _reserved_key_problems(node):
+    """Keys the renderer skips (they would reach an object's prototype)."""
+    found, stack = set(), [node]
+    while stack:
+        cur = stack.pop()
+        if isinstance(cur, dict):
+            found.update(k for k in cur if k in _RESERVED_KEYS)
+            stack.extend(cur.values())
+        elif isinstance(cur, list):
+            stack.extend(cur)
+    return [f"uses reserved key {k!r}" for k in sorted(found)]
+
+
 def _depth_exceeds(node, limit):
     """True when `node` nests deeper than `limit` lists and objects (iterative)."""
     stack = [(node, 1)]
@@ -788,7 +804,7 @@ def check_data(data, spec_text=None, links_md=None):
                 add(f"unsourced-chart: {bwhere} is a chart without a source")
             if btype == "chart" and _blank(block.get("period")):
                 add(f"chart-no-period: {bwhere} is a chart without a period")
-            for problem in _block_problems(block) + _figure_problems(block, figures):
+            for problem in _block_problems(block) + _figure_problems(block, figures) + _reserved_key_problems(block):
                 add(f"bad-block: {bwhere} {problem}")
             # An inline gap marker shows "not yet clarified" in place; gaps[] lists it
             # (by its field name, or as a gap of this slide or section).

@@ -2105,7 +2105,9 @@
     }
     if (isObj(value)) {
       var out = {};
-      for (var k in value) if (hasOwn.call(value, k)) out[k] = capLists(value[k], state, depth + 1);
+      for (var k in value) {
+        if (hasOwn.call(value, k) && k !== "__proto__" && k !== "constructor" && k !== "prototype") out[k] = capLists(value[k], state, depth + 1);
+      }
       return out;
     }
     return value;

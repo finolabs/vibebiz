@@ -424,6 +424,17 @@ class RenderBehaviour(unittest.TestCase):
         rect = re.search(r"<rect[^>]*>", markup).group(0)
         self.assertEqual(rect, '<rect fill="url(#vbd1-g)" width="5" height="5">')
 
+    # Round 2 CN1: a __proto__ key in a block reaches neither the copy's prototype nor the view.
+    def test_capped_block_copy_ignores_proto_key(self):
+        data = _load("valid_wave1_blocks.json")
+        blk = _slide(data, 7)["blocks"][1]
+        self.assertEqual(blk["kind"], "stacked")
+        blk["mode"] = "percent"
+        blk["__proto__"] = {"target": {"ref": blk["categories"][0]["refs"][0], "label": "Mục tiêu lén"}}
+        _to_tech(data, 7, 1)
+        self.assertNotIn("Mục tiêu lén", _text(render("tech-prd", data)["markup"]))
+        self.assertNotIn("Mục tiêu lén", _text(render("board-deck", data)["markup"]))
+
 
 if __name__ == "__main__":
     unittest.main()
