@@ -2,11 +2,13 @@
 seeded fault is caught with its specific problem."""
 
 import contextlib
+import copy
 import io
 import json
 import re
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -16,6 +18,7 @@ sys.path.insert(0, str(HERE))
 import package_check  # noqa: E402
 
 FIX = HERE / "fixtures" / "package"
+EXAMPLE = HERE.parent.parent / "examples" / "000-giu-chan-khach-cu"
 
 # fixture -> substrings that must each appear in some problem.
 EXPECTED = {
@@ -644,9 +647,83 @@ class TechMirror(unittest.TestCase):
         _board_block(d, 2)["place"] = "hero"
         self.assertEqual(self.mirror_problems(d), [])
         d = _wave(1)
+        tech = _tech_block(d, "business-context")
+        tech["title"], tech["items"] = "Một bảng khác", [{"label": "Khác", "ref": "N-w1-cost-s2"}]
+        self.assertEqual(self.mirror_problems(d), [])  # another title and none of the board's refs: not a copy
+
+    # N7: a renamed copy is still a copy; the title difference is itself a mismatch.
+    def test_renamed_copy_is_still_a_mirror(self):
+        d = _wave(1)
         _tech_block(d, "business-context")["title"] = "Một bảng khác"
-        _tech_block(d, "business-context")["items"].pop()
-        self.assertEqual(self.mirror_problems(d), [])  # another title: not a mirror
+        self.assertEqual(self.mirror_problems(d), [
+            "tech-mirror-mismatch: " + self.W1 + 'differs at title: board "Cầu nối chi phí vận hành hàng năm", '
+            'tech "Một bảng khác"'])
+        d = _wave(1)
+        tech = _tech_block(d, "business-context")
+        tech["title"] = "Một bảng khác"
+        tech["items"].pop()  # its refs are a subset of the board block's
+        self.assertEqual(len(self.mirror_problems(d)), 1)
+        d = _wave(1)
+        tech = _tech_block(d, "business-context")
+        tech.pop("title")
+        tech["items"].append({"label": "Thêm", "ref": "N-w1-cost-s2"})  # a superset of the board block's refs
+        self.assertEqual(self.mirror_problems(d), [
+            "tech-mirror-mismatch: " + self.W1 + 'differs at title: board "Cầu nối chi phí vận hành hàng năm", '
+            "tech nothing"])
+
+    def test_example_line_chart_copy_keeps_title_and_target(self):
+        d = json.loads((EXAMPLE / "exports" / "data.json").read_text(encoding="utf-8"))
+        self.assertEqual(self.mirror_problems(d), [])
+        tech = _tech_block(d, "business-context", 1)
+        tech.pop("target")
+        tech["title"] = "Tỷ lệ khách quay lại trong 90 ngày, theo tháng"
+        self.assertEqual(self.mirror_problems(d), [
+            'tech-mirror-mismatch: section business-context block 2 copies slide 2 block 4 ("Tỷ lệ quay lại trong '
+            '90 ngày, theo tháng") but differs at title: board "Tỷ lệ quay lại trong 90 ngày, theo tháng", '
+            'tech "Tỷ lệ khách quay lại trong 90 ngày, theo tháng"'])
+        tech["title"] = "Tỷ lệ quay lại trong 90 ngày, theo tháng"
+        self.assertIn('differs at target: board {"ref": "N-02", "label": "Mục tiêu"}, tech nothing',
+                      self.mirror_problems(d)[0])
+
+    # N10: a slide-wide label counts for a board block only when the block shows an estimate.
+    def test_slide_label_counts_only_for_a_block_with_an_estimate(self):
+        d = _wave(1)
+        slide = next(s for s in d["board"]["slides"] if str(s["n"]) == "8")
+        slide["estimate_label"] = "not tech-reviewed"
+        hbar = copy.deepcopy(slide["blocks"][0])
+        self.assertFalse(any(package_check._is_estimate(f) for f in d["numbers"]
+                             if f["id"] in {fid for fid, _ in package_check._refs_in(hbar)}))
+        next(s for s in d["tech"]["sections"] if s["id"] == "ai-fit")["content"] = [hbar]
+        self.assertEqual(self.mirror_problems(d), [])
+        d = _wave(1)  # a block that does show an estimate still needs the label on its copy
+        _board_block(d, 2).pop("estimate_label")
+        next(s for s in d["board"]["slides"] if str(s["n"]) == "2")["estimate_label"] = "not tech-reviewed"
+        _tech_block(d, "business-context").pop("estimate_label")
+        next(s for s in d["tech"]["sections"] if s["id"] == "business-context").pop("estimate_label")
+        self.assertEqual([p.split(" but ")[1] for p in self.mirror_problems(d)],
+                         ["the board shows the estimate label and the tech copy does not"])
+
+    # R6-1: about linear time, also on a hostile file of many near copies.
+    def test_many_near_copies_are_checked_in_about_linear_time(self):
+        n = 3000
+        def blocks(extra, title):
+            return [{"type": "chart", "kind": "bar", "title": title(i),
+                     "items": [{"ref": "N-shared"}, {"ref": f"N-{i}", "label": extra}]} for i in range(n)]
+        for title in (lambda i: "Cùng tiêu đề", lambda i: f"Tiêu đề {i}"):
+            slides = [{"n": 1, "blocks": blocks("bảng", title)}]
+            sections = [{"id": "s", "content": blocks("tech", lambda i: f"Khác {i}")}]
+            with self.subTest(same_title=title(1) == title(2)):
+                start = time.perf_counter()
+                problems = package_check._tech_mirror_problems(slides, sections, {})
+                self.assertLess(time.perf_counter() - start, 2.0)
+                self.assertEqual(len(problems), n)
+
+    def test_identical_nan_is_equal(self):
+        nan = float("nan")
+        self.assertIsNone(package_check._first_difference({"x": [nan]}, {"x": [nan]}))
+        board = {"type": "chart", "kind": "bar", "title": "T", "x": nan, "items": [{"ref": "N-1"}]}
+        self.assertEqual(package_check._tech_mirror_problems(
+            [{"n": 1, "blocks": [board]}], [{"id": "s", "content": [dict(board)]}], {}), [])
 
     def test_comparison_is_bounded_by_the_list_cap(self):
         d = _wave(1)

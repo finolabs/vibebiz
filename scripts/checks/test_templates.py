@@ -193,13 +193,16 @@ def section_markup(result, sid):
 
 # ---- Board/tech parity (UI review round 1) ----
 PARITY_DOCS = [FIX / f"valid_wave{n}_blocks.json" for n in (1, 2, 3)] + [EXAMPLE_DATA]
-# Block types and forms added by spec 005; older blocks keep their own tech wording.
+# Block types and forms added by spec 005, plus the older chart, meter, compare and timeline kinds
+# (a tech copy of the example's line chart once dropped its target unnoticed).
 PARITY_KEYS = {("matrix", "quadrant"), ("matrix", "scatter"), ("matrix", "heatmap"), ("chart", "waterfall"),
                ("chart", "hbar"), ("chart", "stacked"), ("chart", "range"), ("chart", "slope"), ("chart", "bullet"),
                ("radar", None), ("pillars", None), ("hub", None), ("flow", "chevron"), ("flow", "stage-gate"),
                ("flow", "funnel"), ("flow", "sipoc"), ("flow", "value-chain"), ("cause", "whys"),
                ("cause", "fishbone"), ("cause", "forces"), ("canvas", "fit"), ("canvas", "buckets"),
-               ("canvas", "scorecard"), ("tree", None)}
+               ("canvas", "scorecard"), ("tree", None),
+               ("chart", "line"), ("chart", "bar"), ("meter", "gauge"), ("meter", "donut"), ("compare", "bars"),
+               ("compare", "cards"), ("timeline", "gantt"), ("timeline", "steps")}
 # Fields that style or link a block rather than name an item; the board shows none of them as an item label.
 PARITY_SKIP = {"type", "form", "kind", "tone", "status", "ref", "refs", "figure_ids", "band_refs", "estimate_label",
                "composition", "role", "icon", "id", "n", "source", "period", "unit", "group"}

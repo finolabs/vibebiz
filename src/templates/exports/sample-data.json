@@ -662,7 +662,7 @@
           {
             "type": "chart",
             "kind": "line",
-            "title": "Tỷ lệ khách quay lại trong 90 ngày, theo tháng",
+            "title": "Tỷ lệ quay lại trong 90 ngày, theo tháng",
             "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu)",
             "items": [
               {
@@ -690,6 +690,10 @@
                 "caption": "T6"
               }
             ],
+            "target": {
+              "ref": "N-02",
+              "label": "Mục tiêu"
+            },
             "period": "01/2026 đến 06/2026"
           }
         ],

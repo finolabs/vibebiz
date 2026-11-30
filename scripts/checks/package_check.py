@@ -697,13 +697,35 @@ def _walk(node, path=""):
 _MIRROR_IGNORED = ("place", "estimate_label")
 
 
-def _mirror_key(block):
-    """A block's identity for the mirror rule: type, kind, form and its non-blank title."""
-    title = block.get("title")
-    if _blank(title):
-        return None
+def _mirror_shape(block):
+    """type, kind and form: a copy keeps all three."""
     return tuple(v if isinstance(v, str) else None for v in (
-        block.get("type"), block.get("kind"), block.get("form"))) + (title.strip(),)
+        block.get("type"), block.get("kind"), block.get("form")))
+
+
+def _mirror_title(block):
+    title = block.get("title")
+    return None if _blank(title) else title.strip()
+
+
+def _mirror_refs(block):
+    """Figure ids a block names in its fields (figure tokens in prose do not count)."""
+    refs, stack = set(), [block]
+    while stack:
+        cur = stack.pop()
+        if isinstance(cur, dict):
+            refs.update(fid for fid, _ in _item_refs(cur))
+            stack.extend(cur.values())
+        elif isinstance(cur, list):
+            stack.extend(cur)
+    return frozenset(refs)
+
+
+def _mirror_hash(block):
+    """Canonical text of the compared fields; equal text means an exact copy.
+    Identical NaN values print alike, so they count as equal."""
+    return json.dumps({k: v for k, v in block.items() if k not in _MIRROR_IGNORED},
+                      sort_keys=True, ensure_ascii=False)
 
 
 def _brief(value):
@@ -739,44 +761,96 @@ def _first_difference(board, tech):
                         f"tech {_brief(t[i] if i < nt else _MISSING)}")
             stack.extend((b[i], t[i], f"{path}[{i}]") for i in reversed(range(nb)))
         elif (b is _MISSING or t is _MISSING or isinstance(b, (dict, list)) or isinstance(t, (dict, list))
-              or type(b) is not type(t) or b != t):
+              or type(b) is not type(t) or (b != t and not (b != b and t != t))):  # NaN equals NaN
             return f"differs at {path or 'the block'}: board {_brief(b)}, tech {_brief(t)}"
     return None
 
 
-def _tech_mirror_problems(slides, sections):
-    """tech-mirror-mismatch: a tech block that mirrors a board block (same
-    _mirror_key) must be a whole copy of it (core/export-guidelines.md §3)."""
-    board = {}
+_BOARD_LABEL_MISSING = "the board shows the estimate label and the tech copy does not"
+_TECH_LABEL_EXTRA = "the tech copy shows the estimate label and the board does not"
+
+
+def _tech_mirror_problems(slides, sections, figures):
+    """tech-mirror-mismatch: a tech block that mirrors a board block must be a
+    whole copy of it (core/export-guidelines.md §3). A tech block mirrors a board
+    block of the same type, kind and form when it has the same non-blank title,
+    or when its non-empty set of figure refs equals, contains or is contained in
+    the board block's, whatever its title. Exact copies are found by a canonical
+    hash, so the check runs in about linear time; the first difference is
+    computed only for the message."""
+    def board_labelled(block, slide):
+        # A slide-wide label counts for a block only when the block shows an estimate.
+        return _has_estimate_label(block) or (_has_estimate_label(slide) and any(
+            fid in figures and _is_estimate(figures[fid]) for fid, _ in _refs_in(block)))
+
+    # entry: (data order, where, block, refs, labelled)
+    exact, by_title, by_refs, by_ref = {}, {}, {}, {}
+    order = 0
     for slide in slides:
         for j, block in enumerate(_blocks_of(slide)):
-            key = _mirror_key(block) if isinstance(block, dict) else None
-            if key:
-                board.setdefault(key, []).append((f"slide {str(slide.get('n')).lower()} block {j + 1}", block, slide))
+            if not isinstance(block, dict):
+                continue
+            shape, title, refs = _mirror_shape(block), _mirror_title(block), _mirror_refs(block)
+            if title is None and not refs:
+                continue
+            labelled = board_labelled(block, slide)
+            order += 1
+            entry = (order, f"slide {str(slide.get('n')).lower()} block {j + 1}", block, refs, labelled)
+            exact.setdefault((shape, _mirror_hash(block)), {}).setdefault(labelled, entry)
+            if title is not None:
+                by_title.setdefault((shape, title), entry)
+            if refs:
+                by_refs.setdefault((shape, refs), entry)
+                for fid in refs:
+                    by_ref.setdefault((shape, fid), []).append(entry)
+
+    def mirrored(shape, title, refs):
+        """The board block a tech block copies, or None. Containment candidates
+        are capped per ref, so a hostile file cannot make this quadratic."""
+        found = by_title.get((shape, title)) if title is not None else None
+        found = found or (by_refs.get((shape, refs)) if refs else None)
+        if found or not refs:
+            return found
+        best = None
+        for fid in refs:
+            for entry in by_ref.get((shape, fid), ())[:MAX_BLOCK_ITEMS]:
+                if (best is None or entry[0] < best[0]) and (entry[3] <= refs or refs <= entry[3]):
+                    best = entry
+        return best
+
     out = []
     for section in sections:
         for j, block in enumerate(_blocks_of(section)):
-            key = _mirror_key(block) if isinstance(block, dict) else None
-            if not key or key not in board:
+            if not isinstance(block, dict):
                 continue
-            # The label counts on the block or its slide/section; a section-wide label
+            shape, title, refs = _mirror_shape(block), _mirror_title(block), _mirror_refs(block)
+            if title is None and not refs:
+                continue
+            # The label counts on the block or its section; a section-wide label
             # may cover other blocks, so only the tech block's own label can be "extra".
-            labelled = _has_estimate_label(block) or _has_estimate_label(section)
-            diffs = []
-            for bwhere, bblock, slide in board[key]:
-                diff = _first_difference(bblock, block)
-                board_labelled = _has_estimate_label(bblock) or _has_estimate_label(slide)
-                if diff is None and board_labelled and not labelled:
-                    diff = "the board shows the estimate label and the tech copy does not"
-                elif diff is None and _has_estimate_label(block) and not board_labelled:
-                    diff = "the tech copy shows the estimate label and the board does not"
-                if diff is None:
-                    break
-                diffs.append((bwhere, diff))
+            own = _has_estimate_label(block)
+            labelled = own or _has_estimate_label(section)
+            copies = exact.get((shape, _mirror_hash(block)))
+            if copies:
+                if (True in copies and labelled) or (False in copies and not own):
+                    continue
+                entry, diff = (copies[True], _BOARD_LABEL_MISSING) if True in copies else (
+                    copies[False], _TECH_LABEL_EXTRA)
             else:
-                bwhere, diff = diffs[0]
-                out.append(f"tech-mirror-mismatch: section {section.get('id')} block {j + 1} copies {bwhere} "
-                           f"({json.dumps(key[3], ensure_ascii=False)}) but {diff}")
+                entry = mirrored(shape, title, refs)
+                if entry is None:
+                    continue
+                diff = _first_difference(entry[2], block)
+                if diff is None and entry[4] and not labelled:
+                    diff = _BOARD_LABEL_MISSING
+                elif diff is None and own and not entry[4]:
+                    diff = _TECH_LABEL_EXTRA
+                if diff is None:
+                    continue  # they differ only past the list cap, which is never drawn
+            btitle = _mirror_title(entry[2])
+            named = f" ({json.dumps(btitle, ensure_ascii=False)})" if btitle is not None else ""
+            out.append(f"tech-mirror-mismatch: section {section.get('id')} block {j + 1} copies {entry[1]}"
+                       f"{named} but {diff}")
     return out
 
 
@@ -943,7 +1017,7 @@ def check_data(data, spec_text=None, links_md=None):
         check_element("slide", str(slide.get("n")).lower(), slide, True)
     for section in sections:
         check_element("section", section.get("id"), section, False)
-    problems.extend(_tech_mirror_problems(slides, sections))
+    problems.extend(_tech_mirror_problems(slides, sections, figures))
 
     # Public sharing flags anywhere in the data.
     for path, node in _walk(data):
