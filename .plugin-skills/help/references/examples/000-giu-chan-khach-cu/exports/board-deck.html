@@ -2844,6 +2844,10 @@
     padding-bottom: max(1.2cqw, 10px);
     border-bottom: 1px solid var(--rule);
   }
+  /* A strip tile puts its icon beside the value, not on a row of its own (16:9 budget, UI round 5). */
+  .kpi-strip .tile { grid-template-columns: auto minmax(0, 1fr); column-gap: 0.8em; align-items: center; padding: max(0.9cqw, 10px) max(1.56cqw, 14px); }
+  .kpi-strip .tile > * { grid-column: 2; }
+  .kpi-strip .tile > .tile-ico { grid-column: 1; grid-row: 1 / span 2; }
   .comp-bento .slide-body {
     grid-template-columns: minmax(0, 1fr);
     gap: max(2cqw, 14px);
@@ -3063,7 +3067,8 @@
   .tree-value { color: var(--quiet); font-weight: 600; font-size: max(1.33cqw, 14px); }
   .tree-value.is-fig { font-family: var(--font-display); font-weight: 700; font-size: max(2cqw, 18px); color: var(--ink); }
   .tree-node.is-hl .tree-value.is-fig { color: var(--accent); }
-  .tree-driver { color: var(--ink-2); }
+  /* The driver behind a count is its own nested card under the node, not part of the count (UI round 5). */
+  .tree-driver { color: var(--ink-2); display: grid; justify-items: center; gap: 0.1em; margin-top: 0.55em; padding: 0.4em 0.8em; border-radius: 8px; border: 1px solid var(--rule); background: var(--surface); }
   .tree-driver-fig { font-family: var(--font-display); font-weight: 700; font-size: max(1.56cqw, 16px); color: var(--ink); white-space: nowrap; }
   .tree-node.is-hl .tree-driver-fig { color: var(--accent); }
 
@@ -3079,6 +3084,11 @@
   .j-lane.is-emph { color: var(--accent); }
   .j-arrow { align-self: center; justify-self: center; color: var(--mark); }
   .j-arrow.is-emph { color: var(--accent); }
+  /* Dark theme (UI round 5): muted arrows and connectors use the quiet ink, not the darker mark. */
+  @media screen and (prefers-color-scheme: dark) {
+    .j-arrow:not(.is-emph), .ccards > .compare-arrow, .vb-chevron-sep { color: var(--quiet); }
+    .tl-dot:not(.is-first) { stroke: var(--quiet); }
+  }
   .j-arrow .ico { width: max(3cqw, 24px); height: max(3cqw, 24px); stroke-width: 2.2; }
   .j-cell {
     position: relative; min-height: max(8.6cqw, 64px); border-radius: max(1.1cqw, 10px); padding: max(1.56cqw, 14px);
@@ -3186,8 +3196,11 @@
   /* Open items as one list (UI round 4): the whole width when the appendix has nothing else, and a badge
      on each row that must be settled before signing. */
   .gap-list { list-style: none; margin: 0; padding: 0; display: grid; gap: max(0.8cqw, 8px); justify-self: stretch; justify-items: start; text-align: left; }
-  .gap-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4em 0.8em; }
-  .gap-row > .tag-gap { font-size: max(1.1cqw, 13px); }
+  /* Each open item is one full-width outlined row that holds its signing badge (UI round 5). */
+  .app-col > .gap-chips:has(.gap-list) { justify-self: stretch; }
+  .gap-list { justify-items: stretch; }
+  .gap-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4em 0.8em; padding: 0.45em 0.8em; border: 1px dashed var(--gap-line); border-radius: max(1.1cqw, 10px); }
+  .gap-row > .tag-gap { font-size: max(1.1cqw, 13px); border: 0; padding: 0; border-radius: 0; }
   .gap-sign { font-size: var(--fs-badge); font-weight: 700; color: var(--bad-ink); border: 1px solid currentColor; border-radius: 999px; padding: 0.15em 0.7em; white-space: nowrap; }
   .layout-appendix .slide-body:has(> .app-col:only-child) { grid-template-columns: minmax(0, 1fr); }
   .layout-appendix .app-col:only-child > .gap-chips { justify-items: start; text-align: left; }
@@ -5425,7 +5438,8 @@
         var cells = Array.prototype.map.call(rows, function (tr) { return cellAtColumn(tr, ci); });
         var first = cells[0] ? str(cells[0].textContent) : null;
         if (first === null || cells.some(function (c) { return !c || str(c.textContent) !== first; })) return;
-        cells.forEach(function (c) { c.className = (str(c.className) + " vb-shared-prov").trim(); });
+        // The header is marked too, so a wide layout that hides the cells leaves no empty column (UI round 5).
+        cells.concat([th]).forEach(function (c) { c.className = (str(c.className) + " vb-shared-prov").trim(); });
       });
     });
   }
@@ -8667,7 +8681,8 @@
       // Left of the first axis and just above its ring, clear of the series drawn along that axis.
       var ty = cy - R * frac - 3;
       // At the 16:9 cap the ticks read at the footer's size (UI round 4).
-      var tn = svgEl("text", { x: cx - 6, y: ty.toFixed(1), "text-anchor": "end", "font-size": 13.5, "class": "vb-radar-tick" });
+      // Further left than the axis, so the 4 tick clears the target polygon's edge (UI round 5).
+      var tn = svgEl("text", { x: cx - 12, y: ty.toFixed(1), "text-anchor": "end", "font-size": 13.5, "class": "vb-radar-tick" });
       tn.textContent = formatPlain({ value: tickVal });
       return tn;
     });
@@ -9062,7 +9077,9 @@
     // A wide frame (UI round 4): the nodes spread into the slide's side space, so labels and notes keep
     // at least the footer's size when the figure is held to the 16:9 height.
     var W = 1000, H = 320, cx = 500, cy = 160, rx = 360, ry = 112;
-    var nw = 212, nh = 78;
+    // Wider nodes fit a value and a short description on one line each (UI round 5); a node with both is taller.
+    var both = nodes.some(function (n) { return n.ref && n.summary && !n.gap; });
+    var nw = 236, nh = both ? 94 : 78;
     var coreW = 230;
     var labelProbe = str(core.label).trim().length > 22 ? 2 : 1;
     var coreH = 42 + labelProbe * 18 + (core.ref ? 22 : 0) + (core.summary ? 34 : 0);
@@ -9113,21 +9130,27 @@
       }));
 
       var hasSub = !!(nd.ref || nd.summary || isGap);
-      var labY = hasSub ? (ny - 12) : (ny + 5);
+      var withSum = !!(nd.ref && nd.summary && !isGap);
+      var labY = withSum ? (ny - 20) : (hasSub ? (ny - 12) : (ny + 5));
       svgWrapText(g, str(nd.label), nx.toFixed(1), labY.toFixed(1), 24, 17, {
         "text-anchor": "middle", "font-size": 15, "class": "vb-hub-node-label" + stateCls
       });
 
       if (nd.ref) {
         var valTxt = svgEl("text", {
-          x: nx.toFixed(1), y: (ny + (isGap ? 12 : 24)).toFixed(1),
+          x: nx.toFixed(1), y: (ny + (isGap ? 12 : (withSum ? 8 : 24))).toFixed(1),
           "text-anchor": "middle", "font-size": 15,
           "class": "vb-hub-node-val" + (!nf ? " is-missing" : "")
         });
         valTxt.textContent = nf ? figText(nf, true) : "?";
         g.appendChild(valTxt);
+        if (withSum) {
+          svgWrapText(g, str(nd.summary), nx.toFixed(1), (ny + 28).toFixed(1), 30, 15, {
+            "text-anchor": "middle", "font-size": 14, "class": "vb-hub-node-sub"
+          });
+        }
       } else if (nd.summary && !isGap) {
-        svgWrapText(g, str(nd.summary), nx.toFixed(1), (ny + 20).toFixed(1), 26, 15, {
+        svgWrapText(g, str(nd.summary), nx.toFixed(1), (ny + 20).toFixed(1), 30, 15, {
           "text-anchor": "middle", "font-size": 14, "class": "vb-hub-node-sub"
         });
       }
