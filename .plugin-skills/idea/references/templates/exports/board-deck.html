@@ -372,7 +372,8 @@
     position: relative; display: grid; grid-template-columns: minmax(4.5em, 16%) minmax(0, 1fr);
     gap: 0.7em 0.9em; align-items: center;
   }
-  .bars.has-target { padding-top: 2.2em; }
+  .bars.has-target { padding-top: 2.2em; grid-template-columns: minmax(4.5em, 16%) minmax(0, 1fr) auto; }
+  .bar-value.bar-lane { justify-self: start; padding: 0; background: none; }
   .bar-label { color: var(--quiet); }
   .bar-track { display: flex; align-items: center; gap: 0.6em; min-width: 0; }
   .bar-fill { display: block; flex: none; height: 1.6em; background: var(--mark); border-radius: 0 4px 4px 0; }
@@ -699,6 +700,9 @@
     fill: var(--ink-2);
     font-weight: 650;
   }
+  .vb-scatter-th {
+    font-weight: 700;
+  }
   .vb-axis-tick {
     fill: var(--quiet);
     font-variant-numeric: tabular-nums;
@@ -849,6 +853,20 @@
   .vb-wf-bar.is-hl {
     stroke: var(--ink);
     stroke-width: 2;
+  }
+  .vb-wf-kind {
+    fill: var(--ink-2);
+    font-weight: 700;
+  }
+  .vb-wf-kind.is-in {
+    fill: var(--surface);
+  }
+  span.vb-wf-kind {
+    display: inline-block;
+    margin-left: 0.4em;
+    font-size: 0.85em;
+    font-weight: 600;
+    color: var(--ink-2);
   }
   .vb-hbar-fill {
     fill: var(--mark);
@@ -1476,8 +1494,10 @@
     stroke: var(--accent);
     stroke-width: 2.5;
   }
+  /* The unresolved route uses the gap ink, which stays bright in the dark theme (UI round 6). */
   .vb-hub-line.is-gap {
-    stroke: var(--gap-line);
+    stroke: var(--gap-ink);
+    stroke-width: 1.75;
     stroke-dasharray: 4 4;
   }
   .vb-hub-core-box {
@@ -2206,6 +2226,8 @@
     height: 0.4em;
   }
   .vb-sc-none { font-style: italic; }
+  .vb-sc-tgt-lbl { color: var(--quiet); }
+  .vb-pair-lbl { font-weight: 500; fill: var(--quiet); }
   .vb-sc-await {
     font-size: var(--fs-small);
     color: var(--quiet);
@@ -3130,6 +3152,8 @@
   .g-bar .g-text, .g-bar .tag-gap { position: relative; z-index: 2; }
   .g-bar .g-text { background: inherit; border-radius: 3px; padding: 0 0.2em; margin: 0 -0.2em; }
   .g-range { display: none; font-weight: 700; }
+  .g-bar.has-ms-left { padding-left: calc(var(--ms-l) + max(1.25cqw, 10px)); }
+  .g-bar.has-ms-right { padding-right: calc(var(--ms-r) + max(1.25cqw, 10px)); }
   .g-mark { justify-self: end; align-self: stretch; width: 0; margin-right: -1px; margin-bottom: calc(-1 * max(1.4cqw, 10px)); border-right: 2px dashed var(--ink); pointer-events: none; z-index: 1; }
   .g-dec { position: relative; display: grid; gap: 0.15em; justify-items: center; text-align: center; padding-top: max(2.2cqw, 18px); }
   .g-dec.at-end { justify-items: end; text-align: right; }
@@ -3237,6 +3261,7 @@
   .dot.is-assumed { background: var(--quiet); }
   .dot.is-estimate { border: 3px solid var(--quiet); }
   .dot.is-unknown { border: 2px dashed var(--bad-ink); }
+  .trace-matrix td .dot + .sr-only + .dot { margin-left: 3px; }
   .trace-legend { display: flex; flex-wrap: wrap; gap: 0.4em 1.6em; align-items: center; color: var(--quiet); font-size: var(--fs-small); }
   .trace-legend > span { display: inline-flex; gap: 0.5em; align-items: center; }
   .trace-legend > .kind-note { margin: 0 0 0 auto; }
@@ -3283,6 +3308,7 @@
     .j-cell-step { position: static; width: auto; height: auto; overflow: visible; clip-path: none; flex-basis: 100%; font-size: var(--fs-small); font-weight: 700; }
     .gantt { grid-template-columns: minmax(0, 1fr); }
     .gantt > * { grid-column: 1 / -1; grid-row: auto; }
+    .g-bar.has-ms-left, .g-bar.has-ms-right { padding-left: max(1.25cqw, 10px); padding-right: max(1.25cqw, 10px); }
     .g-tick, .g-axis-label, .g-mark { display: none; }
     .g-range { display: inline; }
     .g-dec, .g-dec.at-end, .g-dec.at-start { justify-items: start; text-align: left; padding: 0 0 0 26px; }
@@ -3327,6 +3353,16 @@
     .vb-phone-only tr.is-hl { background: var(--accent-soft); }
     .vb-phone-only tr.is-hl td, .vb-phone-only td.is-hl { background: none; }
     .vb-phone-only td.num-cell.is-hl .fig-inline { background: var(--accent-soft); border-radius: 4px; padding: 0 0.3em; }
+    /* Card fills (UI round 6): a highlighted funnel stage or SIPOC row tints the whole rounded card, not its cells. */
+    .vb-phone-only tr.is-bottleneck { background: var(--risk-soft); }
+    .vb-phone-only tr.is-bottleneck td { background: none; }
+    .slide .vb-sipoc-table tbody tr.is-hl { background: var(--accent-soft); }
+    .slide .vb-sipoc-table tbody tr.is-hl td { background: none; }
+    /* The scatter plot labels its bounds and dividers itself; the list below it keeps only the points. */
+    .vb-phone-only.vb-scatter-doc .vb-scatter-scale { display: none; }
+    /* Paired comparisons (UI round 6): radar and slope values in two aligned columns, a badge under its value. */
+    .vb-phone-only.vb-radar-doc td.num-cell, .vb-phone-only.vb-slope-doc td.num-cell { box-sizing: border-box; width: 50%; margin-right: 0; padding-right: 0.75em; vertical-align: top; }
+    .vb-phone-only.vb-radar-doc td.num-cell .badge-est, .vb-phone-only.vb-slope-doc td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }
     .trace-based { grid-template-columns: minmax(0, 1fr); }
     .slide-foot { flex-direction: column; align-items: flex-start; }
   }
@@ -4745,7 +4781,8 @@
       if (next.length <= max || !cur) {
         cur = next;
       } else {
-        lines.push(cur);
+        // A first word longer than the line is cut too, not only the last line (code review R11-1, S11-1).
+        lines.push(cur.length > max ? cur.slice(0, Math.max(1, max - 1)) + "…" : cur);
         cur = w;
         if (lines.length === 1) {
           var rest = words.slice(i).join(" ");
@@ -5249,29 +5286,60 @@
     var thead = el("thead");
     thead.appendChild(head);
     tbl.appendChild(thead);
-    var tbody = el("tbody");
-    ids.forEach(function (id) {
+    // Consecutive figures with the same source, period and kind form one tbody; on a phone the group is one
+    // card whose provenance is said once, in its last line, while each ID, value and badge stays (UI round 6).
+    var provKey = function (id) {
       var f = hasOwn.call(FIG, id) ? FIG[id] : null;
-      var tr = el("tr");
-      tr.appendChild(el("td", "item-id", id));
-      if (!f) {
-        var miss = el("td", "missing", t("missingFigure", { id: id }));
-        miss.setAttribute("colspan", "4");
-        tr.appendChild(miss);
-        tbody.appendChild(tr);
-        return;
-      }
-      var v = el("td", "num-cell", formatValue(f));
-      if (isEstimate(f)) v.appendChild(estimateBadge());
-      tr.appendChild(v);
-      tr.appendChild(f.source ? el("td", null, str(f.source)) : el("td", "missing", t("noSource")));
-      tr.appendChild(f.period ? el("td", null, str(f.period)) : el("td", "missing", t("noPeriod")));
-      var k = el("td");
-      k.appendChild(kindText(f));
-      tr.appendChild(k);
-      tbody.appendChild(tr);
+      return f && f.source && f.period ? [str(f.source), str(f.period), str(f.label)].join("\u0001") : null;
+    };
+    var runs = [];
+    ids.forEach(function (id) {
+      var key = provKey(id);
+      var last = runs[runs.length - 1];
+      if (last && key !== null && last.key === key) last.ids.push(id);
+      else runs.push({ key: key, ids: [id] });
     });
-    tbl.appendChild(tbody);
+    runs.forEach(function (run) {
+      var tbody = el("tbody", run.ids.length > 1 ? "fig-group" : null);
+      var grouped = run.ids.length > 1;
+      run.ids.forEach(function (id) {
+        var f = hasOwn.call(FIG, id) ? FIG[id] : null;
+        var tr = el("tr");
+        tr.appendChild(el("td", "item-id", id));
+        if (!f) {
+          var miss = el("td", "missing", t("missingFigure", { id: id }));
+          miss.setAttribute("colspan", "4");
+          tr.appendChild(miss);
+          tbody.appendChild(tr);
+          return;
+        }
+        var v = el("td", "num-cell", formatValue(f));
+        if (isEstimate(f)) v.appendChild(estimateBadge());
+        tr.appendChild(v);
+        var pc = grouped ? "vb-grp-prov" : null;
+        tr.appendChild(f.source ? el("td", pc, str(f.source)) : el("td", "missing", t("noSource")));
+        tr.appendChild(f.period ? el("td", pc, str(f.period)) : el("td", "missing", t("noPeriod")));
+        var k = el("td", pc);
+        k.appendChild(kindText(f));
+        tr.appendChild(k);
+        tbody.appendChild(tr);
+      });
+      if (grouped) {
+        var f0 = FIG[run.ids[0]];
+        var pr = el("tr", "fig-prov");
+        var pd = el("td", "fig-prov-cell");
+        pd.setAttribute("colspan", "5");
+        pd.setAttribute("data-label", t("source"));
+        pd.appendChild(el("span", null, t("source") + ": " + str(f0.source)));
+        pd.appendChild(el("span", null, t("period") + ": " + str(f0.period)));
+        var kk = el("span", null, t("colKind") + ": ");
+        kk.appendChild(kindText(f0));
+        pd.appendChild(kk);
+        pr.appendChild(pd);
+        tbody.appendChild(pr);
+      }
+      tbl.appendChild(tbody);
+    });
     wrap.appendChild(tbl);
     return wrap;
   }
@@ -5402,8 +5470,33 @@
     var list = render(b, { refs: ctx.refs, role: "doc", sources: ctx.sources, shownGaps: ctx.shownGaps });
     list.className = str(list.className) + " vb-phone-only" + (replace ? "" : " is-extra");
     markSharedProvenance(list);
+    nameHiddenSource(list);
     wrap.appendChild(list);
     return wrap;
+  }
+
+  // A phone list hides a source column every row shares; when its note names another source (the block's own),
+  // the figures' source is added to the note, so it is said once rather than lost (code review R11-2, S11-2).
+  function nameHiddenSource(root) {
+    var cap = null;
+    Array.prototype.forEach.call(root.children, function (k) { if (/(^|\s)cap(\s|$)/.test(str(k.className))) cap = k; });
+    Array.prototype.forEach.call(root.querySelectorAll("table"), function (tbl) {
+      var heads = tbl.querySelectorAll("thead tr");
+      if (!heads.length) return;
+      var col = 0;
+      Array.prototype.forEach.call(heads[heads.length - 1].children, function (th) {
+        var ci = col;
+        col += Math.max(1, parseInt(th.getAttribute("colspan"), 10) || 1);
+        if (!/\bvb-shared-prov\b/.test(str(th.className)) || str(th.textContent).trim() !== t("source")) return;
+        var row = tbl.querySelector("tbody tr");
+        var cell = row ? cellAtColumn(row, ci) : null;
+        var value = cell ? str(cell.textContent).trim() : "";
+        if (!value || (cap && str(cap.textContent).indexOf(value) >= 0)) return;
+        if (!cap) { cap = el("p", "cap"); root.appendChild(cap); }
+        else cap.appendChild(document.createTextNode("; "));
+        cap.appendChild(document.createTextNode((isVi ? "số liệu theo" : "figures from") + ": " + value));
+      });
+    });
   }
 
   // A source or period column that every row shares is shown once, in the block's source note, not on each
@@ -5598,7 +5691,9 @@
       var f = figOf(str(it.ref));
       if (isNum(f) && f.value > max) max = f.value;
     });
-    var scale = max > 0 ? max * 1.25 : 0; // room for the value after the longest bar
+    // With a target the values sit in their own lane after the track, so the guide never crosses one
+    // (UI round 6); without one they follow their bar, which needs room after the longest.
+    var scale = max > 0 ? max * (tg ? 1.06 : 1.25) : 0;
     var anyHl = items.some(function (it) { return it.highlight === true; });
     var box = el("div", "bars" + (tg ? " has-target" : ""));
     var figs = [];
@@ -5630,9 +5725,16 @@
       } else {
         val.appendChild(el("span", "missing", t("missingFigure", { id: str(it.ref) })));
       }
-      track.appendChild(val);
       box.appendChild(label);
       box.appendChild(track);
+      if (tg) {
+        val.className = "bar-value bar-lane" + cls;
+        val.style.gridRow = String(i + 1);
+        val.style.gridColumn = "3";
+        box.appendChild(val);
+      } else {
+        track.appendChild(val);
+      }
     });
     if (tg) {
       figs.push(tg.f);
@@ -6059,6 +6161,8 @@
     var axis = str(b.axis_label);
     var grid = el("div", "gantt");
     grid.style.setProperty("--span", String(span));
+    var marks = arr(b.items).filter(function (it) { return isObj(it) && position(it.at) !== null; });
+    var msAt = marks.map(function (it) { return clamp(position(it.at), 1, span); });
     grid.appendChild(place(el("div", "g-axis-label", axis), 1, 2, 1));
     for (var i = 1; i <= span; i++) grid.appendChild(place(el("div", "g-tick", String(i)), i + 1, i + 2, 1));
     lanes.forEach(function (ln, li) {
@@ -6087,11 +6191,21 @@
           bar.appendChild(gapBadge(str(br.gap)));
           if (ctx.shownGaps) ctx.shownGaps.push(str(br.gap));
         }
+        // A decision line that falls inside the bar keeps clear of its copy: the copy starts after an early
+        // line or ends before a late one (UI round 6).
+        var cut = { left: 0, right: 0 };
+        msAt.forEach(function (at) {
+          if (at < from || at >= to) return;
+          var frac = (at - from + 1) / (to - from + 1);
+          if (frac <= 0.5) cut.left = Math.max(cut.left, frac);
+          else cut.right = Math.max(cut.right, 1 - frac);
+        });
+        if (cut.left) { bar.className += " has-ms-left"; bar.style.setProperty("--ms-l", (cut.left * 100).toFixed(2) + "%"); }
+        if (cut.right) { bar.className += " has-ms-right"; bar.style.setProperty("--ms-r", (cut.right * 100).toFixed(2) + "%"); }
         grid.appendChild(place(bar, from + 1, to + 2, row));
       });
     });
     var decRow = lanes.length + 2;
-    var marks = arr(b.items).filter(function (it) { return isObj(it) && position(it.at) !== null; });
     marks.forEach(function (it, k) {
       var at = clamp(position(it.at), 1, span);
       var last = k === marks.length - 1;
@@ -6821,9 +6935,9 @@
       }
       return "";
     }
+    // Every gap names where it shows, even in one place, so the appendix row points to its page (UI round 6).
     groups.forEach(function (grp) {
-      grp.places = grp.at.length > 1
-        ? grp.at.map(gapPlace).filter(function (p, i, all) { return p && all.indexOf(p) === i; }) : [];
+      grp.places = grp.at.map(gapPlace).filter(function (p, i, all) { return p && all.indexOf(p) === i; });
     });
     return groups;
   }
@@ -7221,6 +7335,20 @@
       var sy = isNum(splitYF) ? py(splitYF.value) : (TOP + plotH / 2);
       svg.appendChild(svgEl("line", { x1: sx.toFixed(1), x2: sx.toFixed(1), y1: TOP, y2: BOTTOM, "class": "vb-scatter-split" }));
       svg.appendChild(svgEl("line", { x1: LEFT, x2: RIGHT, y1: sy.toFixed(1), y2: sy.toFixed(1), "class": "vb-scatter-split" }));
+      // Each divider names its threshold on the axis it cuts, as a plain tick like the bounds (the unit is in the
+      // axis title), so no paragraph of bounds has to follow on a phone (UI round 6).
+      if (isNum(splitXF)) {
+        var sxNear = sx - LEFT < 44 || RIGHT - sx < 44;  // clear of the bound ticks at the ends
+        var sxText = svgEl("text", { x: sx.toFixed(1), y: BOTTOM + (sxNear ? 30 : 16), "text-anchor": "middle", "font-size": 11, "class": "vb-axis-tick vb-scatter-th" });
+        sxText.textContent = formatPlain({ value: splitXF.value });
+        svg.appendChild(sxText);
+      }
+      if (isNum(splitYF)) {
+        var syNear = Math.abs(sy - TOP - 6) < 16 || Math.abs(BOTTOM - sy - 4) < 16;
+        var syText = svgEl("text", { x: syNear ? LEFT + 6 : LEFT - 8, y: (syNear ? sy - 5 : sy + 4).toFixed(1), "text-anchor": syNear ? "start" : "end", "font-size": 11, "class": "vb-axis-tick vb-scatter-th" });
+        syText.textContent = formatPlain({ value: splitYF.value });
+        svg.appendChild(syText);
+      }
       var qLabs = arr(split.quadrant_labels);
       var qPos = [
         [LEFT + 8, TOP + 16, "start"],
@@ -7480,6 +7608,15 @@
       if (!br.f || br.signed === null) return br.f ? figText(br.f, short) : t("gap");
       return br.role === "delta" ? deltaText(br.signed, br.f.unit, short) : figText(br.f, short);
     };
+    // When a start or total is an estimate or assumption, every endpoint names its kind,
+    // so a modelled end value never reads as an achieved one.
+    var projEnd = function (f) { return !!f && (f.estimate === true || f.label === "assumed" || f.label === "estimate"); };
+    var isEnd = function (br) { return br.role === "start" || br.role === "total"; };
+    var labelEnds = bars.some(function (br) { return isEnd(br) && projEnd(br.f); });
+    var endKind = function (br) {
+      if (!labelEnds || !isEnd(br) || !br.f) return "";
+      return projEnd(br.f) ? w1t("Dự kiến", "Projected") : w1t("Thực tế", "Actual");
+    };
 
     if (ctx.role === "doc") {
       var roleText = function (r) {
@@ -7493,6 +7630,7 @@
           var vs = el("span", "fig-inline", barText(br, false));
           vs.setAttribute("data-figure", str(br.item.ref));
           valNode.appendChild(vs);
+          if (endKind(br)) valNode.appendChild(el("span", "vb-wf-kind", endKind(br)));
           if (isEstimate(br.f)) valNode.appendChild(estimateBadge());
         } else {
           valNode.appendChild(el("span", "missing", t("missingFigure", { id: str(br.item.ref) })));
@@ -7596,6 +7734,18 @@
       });
       valNode.textContent = barText(br, true);
       svg.appendChild(valNode);
+      var kindText = known ? endKind(br) : "";
+      if (kindText) {
+        // Inside the bar's foot when it has room, else just above the value.
+        var inBar = bh >= 34;
+        var kind = svgEl("text", {
+          x: cx.toFixed(1), y: (inBar ? botY - 9 : valY - 15).toFixed(1),
+          "text-anchor": "middle", "font-size": 11.5,
+          "class": "vb-wf-kind" + (inBar ? " is-in" : "")
+        });
+        kind.textContent = kindText;
+        svg.appendChild(kind);
+      }
 
       svgWrapText(svg, str(br.item.label), cx.toFixed(1), BOTTOM + 22, 14, 14, {
         "text-anchor": "middle", "font-size": 12, "class": "vb-chart-xlab"
@@ -7678,7 +7828,8 @@
     if (hi === lo) hi = lo + 1;
     if (hi > 0) hi = hi * 1.18;
 
-    var W = 560, LEFT = 196, RIGHT = 468, TOP = tg ? 30 : 12, ROW_H = 42, BOT = 16;
+    // Values sit in their own lane right of the plot, so a target guide never crosses one (UI round 6).
+    var W = 560, LEFT = 196, RIGHT = 448, TOP = tg ? 30 : 12, ROW_H = 42, BOT = 16;
     var H = TOP + rowsData.length * ROW_H + BOT;
     var plotW = RIGHT - LEFT;
     var px = function (v) { return LEFT + ((v - lo) / (hi - lo)) * plotW; };
@@ -7716,9 +7867,9 @@
           "class": "vb-hbar-fill" + (hl ? " is-hl" : "") + (rd.f.value < 0 ? " is-neg" : "")
         }));
         var valNode = svgEl("text", {
-          x: (Math.max(zeroX, vx) + 8).toFixed(1), y: (cy + 4).toFixed(1),
+          x: (RIGHT + 10).toFixed(1), y: (cy + 4).toFixed(1),
           "text-anchor": "start", "font-size": 13,
-          "class": "vb-chart-val" + (hl ? " is-hl" : "")
+          "class": "vb-chart-val vb-val-lane" + (hl ? " is-hl" : "")
         });
         valNode.textContent = figText(rd.f, true);
         svg.appendChild(valNode);
@@ -8688,6 +8839,7 @@
     var ordered = seriesData.filter(function (sd) { return sd.s.highlight !== true; })
       .concat(seriesData.filter(function (sd) { return sd.s.highlight === true; }));
     var singleSeries = seriesData.length === 1;
+    var allCoords = [];
 
     ordered.forEach(function (sd) {
       var hl = sd.s.highlight === true;
@@ -8707,6 +8859,7 @@
         };
       });
 
+      allCoords.push(coords);
       var known = coords.filter(Boolean);
       var ptStr = function (c) { return c.x.toFixed(1) + "," + c.y.toFixed(1); };
       if (known.length === coords.length && known.length >= 2) {
@@ -8775,8 +8928,24 @@
         "text-anchor": anchor, "font-size": 14, "class": "vb-radar-axis-label"
       });
     });
-    // Ticks go on top of the series, with a backing halo, so a polygon edge never runs through a number.
-    tickNodes.forEach(function (tn) { svg.appendChild(tn); });
+    // Ticks share one lane left of every series edge they would meet (UI round 6): the lane's x is the
+    // leftmost edge crossing at any tick height, less a margin, kept inside the side axis labels.
+    var laneX = cx - 12;
+    tickNodes.forEach(function (tn) {
+      var y = parseFloat(tn.getAttribute("y"));
+      [y - 11, y - 4, y + 3].forEach(function (yy) {  // the glyph box at 13.5 px
+        allCoords.forEach(function (coords) {
+          coords.forEach(function (a, i) {
+            var c = coords[(i + 1) % coords.length];
+            if (!a || !c || a.y === c.y || (a.y - yy) * (c.y - yy) > 0) return;
+            var x = a.x + (c.x - a.x) * (yy - a.y) / (c.y - a.y);
+            if (x <= cx + 1) laneX = Math.min(laneX, x - 8);
+          });
+        });
+      });
+    });
+    laneX = Math.max(laneX, cx - R * 0.75);
+    tickNodes.forEach(function (tn) { tn.setAttribute("x", laneX.toFixed(1)); svg.appendChild(tn); });
 
     fig.appendChild(svg);
     if (parsed.figs.some(isEstimate)) {
@@ -9080,7 +9249,9 @@
     var nw = 236, nh = both ? 94 : 78;
     var coreW = 230;
     var labelProbe = str(core.label).trim().length > 22 ? 2 : 1;
-    var coreH = 42 + labelProbe * 18 + (core.ref ? 22 : 0) + (core.summary ? 34 : 0);
+    // A description that already states the value is the one metric label; the value is not repeated (UI round 6).
+    var coreSaid = !!(coreF && core.summary && str(core.summary).indexOf(figText(coreF, true)) >= 0);
+    var coreH = 42 + labelProbe * 18 + (core.ref && !coreSaid ? 22 : 0) + (core.summary ? 34 : 0);
     if (coreH < 72) coreH = 72;
 
     var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vb-hub-svg", role: "img" });
@@ -9190,7 +9361,7 @@
     });
     var coreLines = Math.max(1, coreLabNode.querySelectorAll("tspan").length);
     var nextY = coreLabY + coreLines * 18 + 4;
-    if (core.ref) {
+    if (core.ref && !coreSaid) {
       var cVal = svgEl("text", {
         x: cx, y: nextY,
         "text-anchor": "middle", "font-size": 15,
@@ -10240,11 +10411,16 @@
           var af = null;
           var tf = null;
           if (kr.actual_ref) {
+            // Each value names itself, so the pair never relies on its order (UI round 6).
             var ar = w3ValSpan(ctx, str(kr.actual_ref), true);
             af = ar.f;
             figs.push(af);
+            meta.appendChild(el("span", "vb-sc-tgt-lbl", w3t("Thực tế", "Actual") + ": "));
             meta.appendChild(ar.node);
-            meta.appendChild(el("span", "vb-sc-sep", " / "));
+            if (kr.target_ref || kr.gap) {
+              meta.appendChild(el("span", "vb-sc-sep", " · "));
+              meta.appendChild(el("span", "vb-sc-tgt-lbl", t("target") + ": "));
+            }
           } else {
             // No current value yet: say so, as the tech row does (no gap badge unless the data marks a gap).
             meta.appendChild(el("span", "vb-sc-none", t("gap")));
@@ -10703,10 +10879,13 @@
     });
 
     if (ctx.role === "doc") {
+      // A column already labelled as projected says it once for the series when every value in it is one.
+      var projOnce = /dự kiến|projected/i.test(str(b.right_label)) &&
+        rowsData.every(function (rd) { return w3Projected(rd.tf); });
       var rows = rowsData.map(function (rd) {
         var rFrom = w3ValSpan(ctx, str(rd.item.from_ref), false);
         var rTo = w3ValSpan(ctx, str(rd.item.to_ref), false);
-        if (w3Projected(rd.tf)) rTo.node.appendChild(el("span", "vb-proj-tag", w3t("dự kiến", "projected")));
+        if (w3Projected(rd.tf) && !projOnce) rTo.node.appendChild(el("span", "vb-proj-tag", w3t("dự kiến", "projected")));
         var diffStr = "—";
         if (isNum(rd.ff) && isNum(rd.tf) && str(rd.ff.unit) === str(rd.tf.unit)) {
           diffStr = deltaText(Math.round((rd.tf.value - rd.ff.value) * 100) / 100, rd.tf.unit, false);
@@ -11099,13 +11278,20 @@
         }));
       }
 
-      var valLabel = (rd.af ? figText(rd.af, true) : "?") + " / " + (rd.tf ? figText(rd.tf, true) : "?");
+      // Two labelled lines, actual over target, so the pair never relies on its order (UI round 6).
       var vNode = svgEl("text", {
-        x: RIGHT + 10, y: (cy + 4).toFixed(1),
+        x: RIGHT + 10, y: (cy - 3).toFixed(1),
         "text-anchor": "start", "font-size": 12,
         "class": "vb-chart-val vb-bullet-val" + (hl ? " is-hl" : "")
       });
-      vNode.textContent = valLabel;
+      [[w3t("Thực tế", "Actual"), rd.af], [w3t("Mục tiêu", "Target"), rd.tf]].forEach(function (pv, pi) {
+        var line = svgEl("tspan", { x: RIGHT + 10, dy: pi ? 15 : 0 });
+        var lbl = svgEl("tspan", { "class": "vb-pair-lbl" });
+        lbl.textContent = pv[0] + " ";
+        line.appendChild(lbl);
+        line.appendChild(document.createTextNode(pv[1] ? figText(pv[1], true) : "?"));
+        vNode.appendChild(line);
+      });
       svg.appendChild(vNode);
     });
 
@@ -11479,12 +11665,16 @@
           if (!ids.length) {
             td.appendChild(el("span", "dot is-none"));
           } else {
-            var kinds = ids.map(function (id) { return kindOf(FIG[id]); });
-            var kind = ["unknown", "estimate", "assumed", "measured"].filter(function (k) { return kinds.indexOf(k) >= 0; })[0];
-            var dot = el("span", "dot is-" + kind);
-            dot.setAttribute("title", ids.join(", "));
-            td.appendChild(dot);
-            td.appendChild(el("span", "sr-only", ids.join(", ") + ": " + t(KINDS.filter(function (k) { return k[0] === kind; })[0][1])));
+            // One marker per provenance status the page draws from this source, so an estimate never hides
+            // an observed value beside it (UI round 6).
+            KINDS.forEach(function (k) {
+              var of = ids.filter(function (id) { return kindOf(FIG[id]) === k[0]; });
+              if (!of.length) return;
+              var dot = el("span", "dot is-" + k[0]);
+              dot.setAttribute("title", of.join(", "));
+              td.appendChild(dot);
+              td.appendChild(el("span", "sr-only", of.join(", ") + ": " + t(k[1])));
+            });
           }
           tr.appendChild(td);
         });
