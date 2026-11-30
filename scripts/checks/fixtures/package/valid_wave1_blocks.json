@@ -196,7 +196,7 @@
       {
         "n": 6,
         "title": "Phân quyền trách nhiệm RACI cho phạm vi bản đầu tiên",
-        "message": "Mỗi hạng mục có đúng một người chịu trách nhiệm cuối cùng.",
+        "message": "Kiểm soát hoàn tiền còn chờ chốt người duyệt cuối cùng ở Tài chính.",
         "source_fields": ["Scope"],
         "frameworks": ["RACI"],
         "blocks": [

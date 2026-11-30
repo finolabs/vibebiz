@@ -345,7 +345,7 @@
       {
         "n": 9,
         "title": "Lộ trình thí điểm 12 tuần qua 3 giai đoạn kiểm soát chặt",
-        "message": "Mở rộng toàn chuỗi chỉ kích hoạt khi SLA đạt {{N-w2-rm-sla}} và sai lệch tồn kho không quá {{N-w2-rm-var}} ở tuần 8.",
+        "message": "Lên 15 cửa hàng chỉ khi tuần 8 đạt SLA {{N-w2-rm-sla}} và sai lệch tồn kho không quá {{N-w2-rm-var}}; mở toàn chuỗi là quyết định riêng sau thí điểm.",
         "composition": "hero-side",
         "source_fields": ["Plan"],
         "frameworks": ["Pilot Roadmap"],
@@ -368,7 +368,16 @@
         "message": "Ba mục còn mở; SLA thu gom chặng cuối và quy trình đổi tuyến phải chốt trước khi ký hợp đồng đối tác.",
         "source_fields": ["Assumptions", "Open questions"],
         "frameworks": [],
-        "blocks": []
+        "blocks": [
+          {
+            "type": "list",
+            "title": "Cần chốt trước khi ký",
+            "items": [
+              { "text": "SLA thu gom chặng cuối theo khung giờ cố định" },
+              { "text": "Quy trình đổi tuyến khi đối tác quá tải" }
+            ]
+          }
+        ]
       }
     ]
   },

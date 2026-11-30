@@ -237,7 +237,7 @@
       },
       {
         "n": 5,
-        "title": "Chuỗi giá trị tập trung tối ưu khâu tiếp nhận và hậu mãi để bảo vệ biên",
+        "title": "Chuỗi giá trị tập trung tối ưu khâu xử lý đơn và hậu mãi để bảo vệ biên",
         "message": "Hai hoạt động chính quyết định phần lớn biên đóng góp ròng.",
         "source_fields": [
           "Solution sketch"
