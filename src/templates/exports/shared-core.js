@@ -919,15 +919,30 @@
 
   // A source or period column that every row shares is shown once, in the block's source note, not on each
   // phone record: its cells get vb-shared-prov, which the phone layout hides.
+  // Columns are counted by summing colspans, as labelTableCells does; a cell that starts before the
+  // column and spans across it does not count as that column's cell.
+  function cellAtColumn(tr, col) {
+    var at = 0;
+    for (var i = 0; i < tr.children.length; i++) {
+      if (at === col) return tr.children[i];
+      at += Math.max(1, parseInt(tr.children[i].getAttribute("colspan"), 10) || 1);
+      if (at > col) return null;
+    }
+    return null;
+  }
+
   function markSharedProvenance(root) {
     Array.prototype.forEach.call(root.querySelectorAll("table"), function (tbl) {
-      var heads = tbl.querySelectorAll("thead th");
+      var headRows = tbl.querySelectorAll("thead tr");
       var rows = tbl.querySelectorAll("tbody tr");
-      if (rows.length < 2) return;
-      Array.prototype.forEach.call(heads, function (th, ci) {
+      if (rows.length < 2 || !headRows.length) return;
+      var col = 0;
+      Array.prototype.forEach.call(headRows[headRows.length - 1].children, function (th) {
+        var ci = col;
+        col += Math.max(1, parseInt(th.getAttribute("colspan"), 10) || 1);
         var name = str(th.textContent).trim();
         if (name !== t("source") && name !== t("period")) return;
-        var cells = Array.prototype.map.call(rows, function (tr) { return tr.children[ci]; });
+        var cells = Array.prototype.map.call(rows, function (tr) { return cellAtColumn(tr, ci); });
         var first = cells[0] ? str(cells[0].textContent) : null;
         if (first === null || cells.some(function (c) { return !c || str(c.textContent) !== first; })) return;
         cells.forEach(function (c) { c.className = (str(c.className) + " vb-shared-prov").trim(); });

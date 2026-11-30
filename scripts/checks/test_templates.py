@@ -738,6 +738,32 @@ class UiReviewRound3(unittest.TestCase):
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
         self.assertIn(".vb-phone-only td.vb-shared-prov { display: none; }", html)
 
+    # Round 7 F5: cells map to columns by their colspans, so the range table's limit row counts too.
+    def test_shared_provenance_counts_colspans(self):
+        board = slide_markup(render("board-deck", _load("valid_wave1_blocks.json")), 7)
+        table = board[board.index("vb-phone-only"):]
+        table = table[:table.index("</table>")]
+        self.assertIn('colspan="3"', table)
+        self.assertEqual(table.count('class="vb-shared-prov" data-label="Kỳ"'), table.count("<tr") - 1)
+        self.assertNotIn('class="vb-shared-prov" data-label="Nguồn"', table)  # the limit row has its own source
+
+    # Round 7 F4: bounds that need a third line end the second with "…"; the tech view keeps them all.
+    def test_bullet_bounds_never_drop_text_silently(self):
+        data = _load("valid_wave3_blocks.json")
+        for f in data["numbers"]:
+            if f["id"] in ("N-w3-bl-1p", "N-w3-bl-1o", "N-w3-bl-1g", "N-w3-bl-1m"):
+                f["unit"] = "đơn hàng mỗi ngày"
+        board = slide_markup(render("board-deck", data), 7)
+        lines = re.findall(r'class="vb-bullet-bounds">([^<]*)</text>', board)
+        row1 = [line for line in lines if "đơn hàng mỗi ngày" in line]
+        self.assertEqual(len(row1), 2)
+        self.assertTrue(row1[1].endswith(" …"), row1)
+        self.assertTrue(all(len(line) <= 78 for line in lines), lines)
+        self.assertNotIn("Tốt 85 đơn hàng mỗi ngày", board.split("vb-phone-only")[0])
+        tech = _text(section_markup(render("tech-prd", data), "sec-success-criteria"))
+        self.assertIn("Tốt 85 đơn hàng mỗi ngày – 98 đơn hàng mỗi ngày 100 đơn hàng mỗi ngày", tech)
+        self.assertIn("Tốt 85 đơn hàng mỗi ngày – 98 đơn hàng mỗi ngày", _text(board.split("vb-phone-only", 1)[1]))
+
     # Low: radar ticks sit above the series with a backing halo.
     def test_radar_ticks_draw_over_the_series(self):
         board = slide_markup(render("board-deck", _load("valid_wave2_blocks.json")), 4)

@@ -1148,7 +1148,8 @@
 
   // Each band's bounds in words: poor up to the first threshold, then fair and good between thresholds.
   // Band bounds without shared endpoints (a lower band stops "under" the next one's start),
-  // then the scale maximum when it is a figure above the last band; returned as up to two lines.
+  // then the scale maximum when it is a figure above the last band; returned as up to two lines,
+  // the second ending with "…" when bounds are left out (the tech view and phone list keep them all).
   function w3BandBounds(bandFs, maxF) {
     var names = [w3t("Kém", "Poor"), w3t("Đạt", "Fair"), w3t("Tốt", "Good")];
     var parts = [];
@@ -1170,7 +1171,10 @@
       if (cur !== null && (cur + " · " + p).length <= 78) lines[lines.length - 1] = cur + " · " + p;
       else lines.push(p);
     });
-    return lines.slice(0, 2);
+    if (lines.length <= 2) return lines;
+    var second = lines[1];
+    while (second.length + 2 > 78 && second.lastIndexOf(" · ") > 0) second = second.slice(0, second.lastIndexOf(" · "));
+    return [lines[0], second + " …"];
   }
 
   function chartBullet(b, ctx) {
