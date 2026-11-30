@@ -798,7 +798,9 @@
   // (href="#id", url(#id), aria-labelledby) is rewritten to match, so a
   // diagram can neither reuse an id of the page nor point at one. Inline
   // style keeps only SVG presentation properties (SVG_STYLE_OK) whose value
-  // holds no url() other than url(#id).
+  // holds no url() other than url(#id); any other attribute holding a url()
+  // other than url(#id) is dropped, class is dropped on every element, and
+  // the root loses overflow, clip-path, transform and style.
   // The Content Security Policy above blocks any load regardless.
   var SVG_DROP = {
     script: 1, foreignobject: 1, animate: 1, animatemotion: 1, animatetransform: 1,
@@ -810,10 +812,19 @@
     opacity: 1, "fill-opacity": 1, "stroke-opacity": 1, "font-family": 1, "font-size": 1, "font-weight": 1,
     "font-style": 1, "text-anchor": 1, "dominant-baseline": 1, "letter-spacing": 1, color: 1, display: 1, visibility: 1
   };
+  // The root <svg> also loses these, so it cannot paint outside its figure.
+  var SVG_ROOT_DROP = { overflow: 1, "clip-path": 1, transform: 1, style: 1 };
   var DIAG_SEQ = 0;
 
   function svgLocalRefs(value, prefix) {
-    return value.replace(/url\(\s*(["']?)#([A-Za-z0-9_.:-]+)\1\s*\)/g, function (m, q, id) { return "url(#" + prefix + id + ")"; });
+    return value.replace(/url\(\s*(["']?)#([A-Za-z0-9_.:-]+)\1\s*\)/gi, function (m, q, id) { return "url(#" + prefix + id + ")"; });
+  }
+
+  // A value holding url() keeps it only when every url() is a local #id,
+  // rewritten with the prefix; otherwise the value is dropped ("").
+  function svgUrlValue(value, prefix) {
+    var local = svgLocalRefs(value, prefix);
+    return /url\(/i.test(local.replace(/url\(#[A-Za-z0-9_.:-]+\)/g, "")) ? "" : local;
   }
 
   function svgStyle(value, prefix) {
@@ -823,9 +834,8 @@
       var prop = decl.slice(0, i).trim().toLowerCase();
       var val = decl.slice(i + 1).trim();
       if (!hasOwn.call(SVG_STYLE_OK, prop) || !val || /[\\<>{}@]|expression|attr\(/i.test(val)) return "";
-      var local = svgLocalRefs(val, prefix);
-      if (/url\(/i.test(local.replace(/url\(#[A-Za-z0-9_.:-]+\)/g, ""))) return "";
-      return prop + ": " + local;
+      var local = svgUrlValue(val, prefix);
+      return local ? prop + ": " + local : "";
     }).filter(Boolean).join("; ");
   }
 
@@ -849,7 +859,8 @@
         var attr = node.attributes[j];
         var local = String(attr.localName).toLowerCase();
         var value = String(attr.value).replace(/[\u0000- ]+/g, "");
-        var drop = local.indexOf("on") === 0 ||
+        var drop = local.indexOf("on") === 0 || local === "class" ||
+          (node === root && hasOwn.call(SVG_ROOT_DROP, local)) ||
           ((local === "href" || local === "src") && !/^#[A-Za-z0-9_.:-]*$/.test(value)) ||
           /javascript:|vbscript:/i.test(value);
         if (drop) { node.removeAttributeNode(attr); continue; }
@@ -860,9 +871,9 @@
         else if (local === "style") next = svgStyle(String(attr.value), prefix);
         else if (local === "aria-labelledby" || local === "aria-describedby") {
           next = String(attr.value).trim().split(/\s+/).map(function (id) { return prefix + id; }).join(" ");
-        } else if (/url\(/i.test(attr.value)) next = svgLocalRefs(String(attr.value), prefix);
+        } else if (/url\(/i.test(attr.value)) next = svgUrlValue(String(attr.value), prefix);
         if (next === null) continue;
-        if (local === "style" && !next) { node.removeAttributeNode(attr); continue; }
+        if (!next && (local === "style" || /url\(/i.test(attr.value))) { node.removeAttributeNode(attr); continue; }
         if (attr.namespaceURI) node.setAttributeNS(attr.namespaceURI, aname, next);
         else node.setAttribute(aname, next);
       }

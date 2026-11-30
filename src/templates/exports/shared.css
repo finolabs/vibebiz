@@ -275,7 +275,8 @@
   .meter-fill { fill: var(--accent); }
 
   /* Diagram */
-  .diagram-svg svg { display: block; width: 100%; height: auto; }
+  .diagram-svg { overflow: hidden; contain: paint; position: relative; }
+  .diagram-svg svg { display: block; width: 100%; height: auto; overflow: hidden !important; }
   .diagram figcaption { margin-top: 0.6em; font-size: var(--fs-small); color: var(--quiet); }
   .no-diagram { display: flex; gap: 0.45em; align-items: center; margin: 0 0 0.6em; color: var(--quiet); font-size: var(--fs-small); }
   @media (prefers-color-scheme: dark) {

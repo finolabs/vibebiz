@@ -388,6 +388,42 @@ class RenderBehaviour(unittest.TestCase):
         self.assertIn('<use href="#vbd1-g">', markup)
         self.assertRegex(markup, r'<section class="doc-section" id="sec-figures"><h2>')
 
+    # Round 2 SN1: the root <svg> cannot paint outside its figure or take page classes.
+    def test_diagram_svg_root_cannot_paint_outside_its_figure(self):
+        data = _load("valid_legacy_compat.json")
+        data["diagrams"] = [{"id": "d-x", "message": "Sơ đồ", "svg": (
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" overflow="visible" class="opt-fill" '
+            'clip-path="none" transform="translate(-400,0)" style="fill:red">'
+            '<g transform="translate(5,5)" class="sr-only"><rect class="opt-fill" x="0" y="0" width="40" height="20" fill="#2a2b86"/>'
+            '<text x="2" y="12" class="kpi">Kho</text></g></svg>')}]
+        _section(data, "business-context")["diagram"] = "d-x"
+        markup = render("tech-prd", data)["markup"]
+        root = re.search(r'<div class="diagram-svg"><svg([^>]*)>(.*?)</svg>', markup, re.S)
+        self.assertIsNotNone(root)
+        for attr in ("overflow=", "class=", "clip-path=", "transform=", "style="):
+            self.assertNotIn(attr, root.group(1))
+        self.assertIn('viewBox="0 0 100 100"', root.group(1))
+        inner = root.group(2)
+        self.assertNotIn("class=", inner)
+        self.assertIn('<g transform="translate(5,5)">', inner)
+        self.assertIn('<rect x="0" y="0" width="40" height="20" fill="#2a2b86">', inner)
+        self.assertIn(">Kho</text>", inner)
+        html = (build_templates.OUT_DIR / "tech-prd.html").read_text(encoding="utf-8")
+        self.assertIn(".diagram-svg { overflow: hidden; contain: paint; position: relative; }", html)
+        self.assertIn("overflow: hidden !important;", html)
+
+    # Round 2 SN2: url() in any attribute keeps only local ids, case-insensitively.
+    def test_diagram_svg_attribute_urls_follow_the_style_rule(self):
+        data = _load("valid_legacy_compat.json")
+        data["diagrams"] = [{"id": "d-x", "message": "Sơ đồ", "svg": (
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><defs><linearGradient id="g"/></defs>'
+            '<rect fill="URL(#g)" filter="url(#sec-figures) url(https://h.example/x.svg#f)" '
+            'mask="url(\\#g)" stroke="url(https://h.example/x.svg#g)" width="5" height="5"/></svg>')}]
+        _section(data, "business-context")["diagram"] = "d-x"
+        markup = render("tech-prd", data)["markup"]
+        rect = re.search(r"<rect[^>]*>", markup).group(0)
+        self.assertEqual(rect, '<rect fill="url(#vbd1-g)" width="5" height="5">')
+
 
 if __name__ == "__main__":
     unittest.main()
