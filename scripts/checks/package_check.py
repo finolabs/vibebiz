@@ -41,10 +41,13 @@ conventions" lists them.
   `name`; a block with `type: "framework"` names its framework in `name`.
 * A tech section holds its blocks in `content` (an array of blocks or a plain
   string); a board slide holds them in `blocks`.
-* A tech block with the same type, kind, form and non-blank title as a board
-  block is a copy of it and must match it field for field, except `place`;
-  the board's estimate label stays on the copy or its section
-  (`tech-mirror-mismatch`).
+* A board block may carry an `id`, unique across the board; a tech block
+  whose `mirror_of` names it is a copy of it and must match it field for
+  field, except `place` and the link fields; the board's estimate label stays
+  on the copy or its section (`tech-mirror-mismatch`). Unlinked tech blocks
+  are never compared. A link naming no board block, a repeated or blank `id`,
+  `mirror_of` on a board block, or a copy of another type, kind or form is
+  `bad-mirror`.
 * `links` keys: board_artifact, tech_artifact, slides, docs.
 * Applied cards (spec 004 SC-004): when the idea folder holds `coverage.md`,
   every card id in a category's `frameworks` is named in `frameworks[]` of a
@@ -692,9 +695,11 @@ def _walk(node, path=""):
             yield from _walk(value, f"{path}[{i}]")
 
 
-# Block fields the tech view ignores, so a tech copy may differ in them.
-# `estimate_label` is compared as "shown or not" on the block or its slide/section.
-_MIRROR_IGNORED = ("place", "estimate_label")
+# Block fields the tech view ignores, so a tech copy may differ in them: the board
+# slot, the link fields, and `estimate_label` (compared as "shown or not" on the
+# block or its slide/section).
+_MIRROR_IGNORED = ("place", "estimate_label", "id", "mirror_of")
+_BRIEF_LIMIT = 160
 
 
 def _mirror_shape(block):
@@ -708,31 +713,36 @@ def _mirror_title(block):
     return None if _blank(title) else title.strip()
 
 
-def _mirror_refs(block):
-    """Figure ids a block names in its fields (figure tokens in prose do not count)."""
-    refs, stack = set(), [block]
-    while stack:
-        cur = stack.pop()
-        if isinstance(cur, dict):
-            refs.update(fid for fid, _ in _item_refs(cur))
-            stack.extend(cur.values())
-        elif isinstance(cur, list):
-            stack.extend(cur)
-    return frozenset(refs)
-
-
-def _mirror_hash(block):
-    """Canonical text of the compared fields; equal text means an exact copy.
-    Identical NaN values print alike, so they count as equal."""
-    return json.dumps({k: v for k, v in block.items() if k not in _MIRROR_IGNORED},
-                      sort_keys=True, ensure_ascii=False)
+def _preview(value, budget):
+    """A copy of `value` holding at most `budget[0]` nodes in reading order and
+    strings cut past the preview length; each node prints as at least one
+    character, so the cut parts lie beyond what _brief shows."""
+    budget[0] -= 1
+    if isinstance(value, str):
+        return value[:_BRIEF_LIMIT + 1]
+    if isinstance(value, list):
+        out = []
+        for item in value:
+            if budget[0] <= 0:
+                break
+            out.append(_preview(item, budget))
+        return out
+    if isinstance(value, dict):
+        out = {}
+        for key, item in value.items():
+            if budget[0] <= 0:
+                break
+            out[key[:_BRIEF_LIMIT + 1] if isinstance(key, str) else key] = _preview(item, budget)
+        return out
+    return value
 
 
 def _brief(value):
+    """JSON preview of at most 160 characters; serialises only what it shows."""
     if value is _MISSING:
         return "nothing"
-    text = json.dumps(value, ensure_ascii=False)
-    return text if len(text) <= 160 else text[:157] + "..."
+    text = json.dumps(_preview(value, [_BRIEF_LIMIT + 1]), ensure_ascii=False)
+    return text if len(text) <= _BRIEF_LIMIT else text[:_BRIEF_LIMIT - 3] + "..."
 
 
 def _same(a, b):
@@ -740,18 +750,40 @@ def _same(a, b):
     return _first_difference(a, b) is None
 
 
+def _pairs(b, t, path):
+    """Child pairs of two dicts in reading order (the board's keys, then the
+    tech copy's extra keys), produced lazily so a walk that stops early does
+    not pay for the rest of a wide object."""
+    top = path == ""
+    for k in b:
+        if not (top and k in _MIRROR_IGNORED):
+            yield b[k], t.get(k, _MISSING), f"{path}.{k}" if path else k
+    for k in t:
+        if k not in b and not (top and k in _MIRROR_IGNORED):
+            yield _MISSING, t[k], f"{path}.{k}" if path else k
+
+
+def _entries(b, t, path, n):
+    """The first n entry pairs of two lists, lazily."""
+    for i in range(n):
+        yield b[i], t[i], f"{path}[{i}]"
+
+
 def _first_difference(board, tech):
     """The first difference between a board block and its tech copy, in reading
     order, or None. Lists are compared up to MAX_BLOCK_ITEMS entries (the
-    templates draw no more); check_data has already bounded the depth."""
-    stack = [(board, tech, "")]
+    templates draw no more); check_data has already bounded the depth. The walk
+    stops at the first difference, so it costs at most about the size of the
+    tech copy."""
+    stack = [iter([(board, tech, "")])]
     while stack:
-        b, t, path = stack.pop()
+        nxt = next(stack[-1], None)
+        if nxt is None:
+            stack.pop()
+            continue
+        b, t, path = nxt
         if isinstance(b, dict) and isinstance(t, dict):
-            keys = [k for k in b if not (path == "" and k in _MIRROR_IGNORED)]
-            keys += [k for k in t if k not in b and not (path == "" and k in _MIRROR_IGNORED)]
-            stack.extend((b.get(k, _MISSING), t.get(k, _MISSING), f"{path}.{k}" if path else k)
-                         for k in reversed(keys))
+            stack.append(_pairs(b, t, path))
         elif isinstance(b, list) and isinstance(t, list):
             nb, nt = min(len(b), MAX_BLOCK_ITEMS), min(len(t), MAX_BLOCK_ITEMS)
             if nb != nt:
@@ -759,7 +791,7 @@ def _first_difference(board, tech):
                 return (f"{path} has {len(b)} entries on the board and {len(t)} in the tech copy; "
                         f"first difference at {path}[{i}]: board {_brief(b[i] if i < nb else _MISSING)}, "
                         f"tech {_brief(t[i] if i < nt else _MISSING)}")
-            stack.extend((b[i], t[i], f"{path}[{i}]") for i in reversed(range(nb)))
+            stack.append(_entries(b, t, path, nb))
         elif (b is _MISSING or t is _MISSING or isinstance(b, (dict, list)) or isinstance(t, (dict, list))
               or type(b) is not type(t) or (b != t and not (b != b and t != t))):  # NaN equals NaN
             return f"differs at {path or 'the block'}: board {_brief(b)}, tech {_brief(t)}"
@@ -770,87 +802,72 @@ _BOARD_LABEL_MISSING = "the board shows the estimate label and the tech copy doe
 _TECH_LABEL_EXTRA = "the tech copy shows the estimate label and the board does not"
 
 
+def _shape_text(shape):
+    return "/".join(v if v is not None else "-" for v in shape)
+
+
 def _tech_mirror_problems(slides, sections, figures):
-    """tech-mirror-mismatch: a tech block that mirrors a board block must be a
-    whole copy of it (core/export-guidelines.md §3). A tech block mirrors a board
-    block of the same type, kind and form when it has the same non-blank title,
-    or when its non-empty set of figure refs equals, contains or is contained in
-    the board block's, whatever its title. Exact copies are found by a canonical
-    hash, so the check runs in about linear time; the first difference is
-    computed only for the message."""
+    """bad-mirror and tech-mirror-mismatch (core/export-guidelines.md §3).
+
+    A board block may carry an `id`, unique across the board; a tech block that
+    copies it carries `mirror_of` naming that id and must be a whole copy of it.
+    Only these explicit pairs are compared; an unlinked tech block is never a
+    copy, whatever its title or figures. Each tech block is compared with one
+    board block at most, so the check runs in linear time."""
     def board_labelled(block, slide):
         # A slide-wide label counts for a block only when the block shows an estimate.
         return _has_estimate_label(block) or (_has_estimate_label(slide) and any(
             fid in figures and _is_estimate(figures[fid]) for fid, _ in _refs_in(block)))
 
-    # entry: (data order, where, block, refs, labelled)
-    exact, by_title, by_refs, by_ref = {}, {}, {}, {}
-    order = 0
+    out, by_id = [], {}
     for slide in slides:
         for j, block in enumerate(_blocks_of(slide)):
             if not isinstance(block, dict):
                 continue
-            shape, title, refs = _mirror_shape(block), _mirror_title(block), _mirror_refs(block)
-            if title is None and not refs:
+            where = f"slide {str(slide.get('n')).lower()} block {j + 1}"
+            if "mirror_of" in block:
+                out.append(f"bad-mirror: {where} has mirror_of; only a tech block names the board block it copies")
+            if "id" not in block:
                 continue
-            labelled = board_labelled(block, slide)
-            order += 1
-            entry = (order, f"slide {str(slide.get('n')).lower()} block {j + 1}", block, refs, labelled)
-            exact.setdefault((shape, _mirror_hash(block)), {}).setdefault(labelled, entry)
-            if title is not None:
-                by_title.setdefault((shape, title), entry)
-            if refs:
-                by_refs.setdefault((shape, refs), entry)
-                for fid in refs:
-                    by_ref.setdefault((shape, fid), []).append(entry)
+            bid = block["id"]
+            if not isinstance(bid, str) or not bid.strip():
+                out.append(f"bad-mirror: {where} id must be a non-empty string")
+            elif bid in by_id:
+                out.append(f"bad-mirror: {where} repeats id {_brief(bid)} of {by_id[bid][0]}")
+            else:
+                by_id[bid] = (where, block, board_labelled(block, slide))
 
-    def mirrored(shape, title, refs):
-        """The board block a tech block copies, or None. Containment candidates
-        are capped per ref, so a hostile file cannot make this quadratic."""
-        found = by_title.get((shape, title)) if title is not None else None
-        found = found or (by_refs.get((shape, refs)) if refs else None)
-        if found or not refs:
-            return found
-        best = None
-        for fid in refs:
-            for entry in by_ref.get((shape, fid), ())[:MAX_BLOCK_ITEMS]:
-                if (best is None or entry[0] < best[0]) and (entry[3] <= refs or refs <= entry[3]):
-                    best = entry
-        return best
-
-    out = []
     for section in sections:
         for j, block in enumerate(_blocks_of(section)):
-            if not isinstance(block, dict):
+            if not isinstance(block, dict) or "mirror_of" not in block:
                 continue
-            shape, title, refs = _mirror_shape(block), _mirror_title(block), _mirror_refs(block)
-            if title is None and not refs:
+            where = f"section {section.get('id')} block {j + 1}"
+            target = block["mirror_of"]
+            if not isinstance(target, str) or not target.strip():
+                out.append(f"bad-mirror: {where} mirror_of must be a non-empty string")
+                continue
+            if target not in by_id:
+                out.append(f"bad-mirror: {where} mirror_of {_brief(target)} names no board block id")
+                continue
+            board_where, board, labelled_on_board = by_id[target]
+            if _mirror_shape(board) != _mirror_shape(block):
+                out.append(f"bad-mirror: {where} mirrors {board_where} but its type, kind or form differs: "
+                           f"board {_shape_text(_mirror_shape(board))}, tech {_shape_text(_mirror_shape(block))}")
                 continue
             # The label counts on the block or its section; a section-wide label
             # may cover other blocks, so only the tech block's own label can be "extra".
             own = _has_estimate_label(block)
             labelled = own or _has_estimate_label(section)
-            copies = exact.get((shape, _mirror_hash(block)))
-            if copies:
-                if (True in copies and labelled) or (False in copies and not own):
-                    continue
-                entry, diff = (copies[True], _BOARD_LABEL_MISSING) if True in copies else (
-                    copies[False], _TECH_LABEL_EXTRA)
-            else:
-                entry = mirrored(shape, title, refs)
-                if entry is None:
-                    continue
-                diff = _first_difference(entry[2], block)
-                if diff is None and entry[4] and not labelled:
-                    diff = _BOARD_LABEL_MISSING
-                elif diff is None and own and not entry[4]:
-                    diff = _TECH_LABEL_EXTRA
-                if diff is None:
-                    continue  # they differ only past the list cap, which is never drawn
-            btitle = _mirror_title(entry[2])
-            named = f" ({json.dumps(btitle, ensure_ascii=False)})" if btitle is not None else ""
-            out.append(f"tech-mirror-mismatch: section {section.get('id')} block {j + 1} copies {entry[1]}"
-                       f"{named} but {diff}")
+            diff = _first_difference(board, block)
+            if diff is None and labelled_on_board and not labelled:
+                diff = _BOARD_LABEL_MISSING
+            elif diff is None and own and not labelled_on_board:
+                diff = _TECH_LABEL_EXTRA
+            if diff is None:
+                continue  # equal, or different only past the list cap, which is never drawn
+            btitle = _mirror_title(board)
+            named = f" ({_brief(btitle)})" if btitle is not None else ""
+            out.append(f"tech-mirror-mismatch: {where} copies {board_where}{named} but {diff}")
     return out
 
 

@@ -118,6 +118,7 @@
           {
             "type": "chart",
             "kind": "line",
+            "id": "s2-line",
             "title": "Tỷ lệ quay lại trong 90 ngày, theo tháng",
             "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu)",
             "period": "01/2026 đến 06/2026",
@@ -662,6 +663,7 @@
           {
             "type": "chart",
             "kind": "line",
+            "mirror_of": "s2-line",
             "title": "Tỷ lệ quay lại trong 90 ngày, theo tháng",
             "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu)",
             "items": [

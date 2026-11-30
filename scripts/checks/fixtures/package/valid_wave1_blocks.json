@@ -56,6 +56,7 @@
           {
             "type": "chart",
             "kind": "waterfall",
+            "id": "s2-waterfall",
             "title": "Cầu nối chi phí vận hành hàng năm",
             "source": "Báo cáo tài chính nội bộ",
             "period": "2026-Q3",
@@ -203,6 +204,7 @@
           {
             "type": "matrix",
             "form": "heatmap",
+            "id": "s6-heatmap",
             "title": "Bảng phân công RACI bản đầu tiên",
             "source": "Quy chế dự án",
             "columns": ["Vận hành", "Kỹ thuật", "Tài chính"],
@@ -326,6 +328,7 @@
           {
             "type": "flow",
             "form": "stage-gate",
+            "id": "s9-stage-gate",
             "title": "Cổng duyệt mở rộng thí điểm",
             "source": "Kế hoạch quản trị rủi ro",
             "stages": [
@@ -372,6 +375,7 @@
           {
             "type": "chart",
             "kind": "waterfall",
+            "mirror_of": "s2-waterfall",
             "title": "Cầu nối chi phí vận hành hàng năm",
             "source": "Báo cáo tài chính nội bộ",
             "period": "2026-Q3",
@@ -430,6 +434,7 @@
           {
             "type": "matrix",
             "form": "heatmap",
+            "mirror_of": "s6-heatmap",
             "title": "Bảng phân công RACI bản đầu tiên",
             "source": "Quy chế dự án",
             "columns": ["Vận hành", "Kỹ thuật", "Tài chính"],
@@ -504,6 +509,7 @@
           {
             "type": "flow",
             "form": "stage-gate",
+            "mirror_of": "s9-stage-gate",
             "title": "Cổng duyệt mở rộng thí điểm",
             "source": "Kế hoạch quản trị rủi ro",
             "stages": [

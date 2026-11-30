@@ -24,6 +24,7 @@
           {
             "type": "canvas",
             "form": "scorecard",
+            "id": "s1-scorecard",
             "title": "Bảng điểm mục tiêu giai đoạn thí điểm",
             "source": "Kế hoạch điều hành Q1",
             "objectives": [
@@ -81,6 +82,7 @@
         "blocks": [
           {
             "type": "tree",
+            "id": "s2-tree",
             "title": "Cây phân rã doanh thu giữ chân khách hàng",
             "root": "Doanh thu giữ chân",
             "operator": "×",
@@ -130,6 +132,7 @@
           {
             "type": "chart",
             "kind": "slope",
+            "id": "s3-slope",
             "title": "So sánh chỉ số trước và sau thí điểm",
             "source": "Báo cáo thử nghiệm vận hành",
             "period": "2026-Q4",
@@ -173,6 +176,7 @@
           {
             "type": "canvas",
             "form": "fit",
+            "id": "s4-fit",
             "title": "Bảng đối chiếu Giá trị đề xuất – Nhu cầu khách hàng",
             "source": "Phỏng vấn khách hàng Q3",
             "value_side": {
@@ -249,6 +253,7 @@
           {
             "type": "flow",
             "form": "value-chain",
+            "id": "s5-value-chain",
             "title": "Chuỗi giá trị vận hành đa kênh",
             "source": "Phân tích chuỗi giá trị nội bộ",
             "support": [
@@ -309,6 +314,7 @@
           {
             "type": "canvas",
             "form": "buckets",
+            "id": "s6-buckets",
             "title": "Phân nhóm phạm vi MoSCoW bản đầu tiên",
             "source": "Hồ sơ phạm vi sản phẩm",
             "columns": [
@@ -376,6 +382,7 @@
           {
             "type": "chart",
             "kind": "bullet",
+            "id": "s7-bullet",
             "title": "Mức đạt KPI hiện tại so với mục tiêu và dải ngưỡng",
             "source": "Hệ thống đo lường vận hành",
             "period": "2026-Q4",
@@ -435,6 +442,7 @@
           {
             "type": "flow",
             "form": "sipoc",
+            "id": "s8-sipoc",
             "title": "Sơ đồ SIPOC quy trình xử lý đơn và đổi trả",
             "source": "Tài liệu vận hành chuẩn",
             "rows": [
@@ -503,6 +511,7 @@
           {
             "type": "flow",
             "form": "value-chain",
+            "mirror_of": "s5-value-chain",
             "title": "Chuỗi giá trị vận hành đa kênh",
             "source": "Phân tích chuỗi giá trị nội bộ",
             "support": [
@@ -559,6 +568,7 @@
           {
             "type": "canvas",
             "form": "fit",
+            "mirror_of": "s4-fit",
             "title": "Bảng đối chiếu Giá trị đề xuất – Nhu cầu khách hàng",
             "source": "Phỏng vấn khách hàng Q3",
             "value_side": {
@@ -632,6 +642,7 @@
           {
             "type": "canvas",
             "form": "buckets",
+            "mirror_of": "s6-buckets",
             "title": "Phân nhóm phạm vi MoSCoW bản đầu tiên",
             "source": "Hồ sơ phạm vi sản phẩm",
             "columns": [
@@ -694,6 +705,7 @@
           {
             "type": "flow",
             "form": "sipoc",
+            "mirror_of": "s8-sipoc",
             "title": "Sơ đồ SIPOC quy trình xử lý đơn và đổi trả",
             "source": "Tài liệu vận hành chuẩn",
             "rows": [
@@ -730,6 +742,7 @@
           {
             "type": "chart",
             "kind": "bullet",
+            "mirror_of": "s7-bullet",
             "title": "Mức đạt KPI hiện tại so với mục tiêu và dải ngưỡng",
             "source": "Hệ thống đo lường vận hành",
             "period": "2026-Q4",
@@ -775,6 +788,7 @@
           {
             "type": "canvas",
             "form": "scorecard",
+            "mirror_of": "s1-scorecard",
             "title": "Bảng điểm mục tiêu giai đoạn thí điểm",
             "source": "Kế hoạch điều hành Q1",
             "objectives": [
@@ -828,6 +842,7 @@
         "content": [
           {
             "type": "tree",
+            "mirror_of": "s2-tree",
             "title": "Cây phân rã doanh thu giữ chân khách hàng",
             "root": "Doanh thu giữ chân",
             "operator": "×",
@@ -873,6 +888,7 @@
           {
             "type": "chart",
             "kind": "slope",
+            "mirror_of": "s3-slope",
             "title": "So sánh chỉ số trước và sau thí điểm",
             "source": "Báo cáo thử nghiệm vận hành",
             "period": "2026-Q4",

@@ -15,6 +15,13 @@ This document defines the additive schema extensions to `exports/data.json` acro
 3. **Explicit Gap Rule**: Any block item or region lacking data sets `gap: true` or `gap: "<field>"` (or uses `{ "type": "gap", "field": "<field>" }`), rendering `"chưa làm rõ"` (`"not yet clarified"`) in place and matching an entry in `gaps[]`: `gap: "<field>"` matches an entry with that field; `gap: true` matches a `{field, slide}` or `{field, section}` entry of the enclosing slide or section. An unmatched marker is `unlisted-gap` (decision 30/11/2026).
 4. **Word Limits**: Card, cell, axis, and chip labels follow `core/export-guidelines.md` §6 (target ≤ 8 words per cell/card).
 
+**Copy link fields** (any block type; the renderers ignore both; `core/export-guidelines.md` §3 and §7; decision §7 item 9):
+
+| Field | On | Type | Required | Rules |
+|---|---|---|---|---|
+| `id` | board block | string | Optional; set on every board block a tech section copies | Non-empty, unique across all board blocks of the package (`bad-mirror` otherwise). |
+| `mirror_of` | tech block | string | Set on every tech block that copies a board block | Names a board block `id`; the target has the same `type`, `kind` and `form` (`bad-mirror` otherwise). The pair must match field for field except `place`, `id`, `mirror_of` and `estimate_label` (`tech-mirror-mismatch`). Never on a board block. A tech block showing only some of a board block's figures is a different block and has no `mirror_of`. |
+
 ---
 
 ## 2. Slide-Level Additions (`board.slides[]`)
@@ -224,4 +231,5 @@ Decisions for spec 005 review round 1; the template header and `package_check.py
    - **Phone:** every tech table becomes labelled stacked records; the trace matrix becomes one card per source; gauge and donut go full width; bar values sit above their bars and bars stack in a column.
    - **UI fix round 2 adds** (pending Fio's review): table cells break only between words (`overflow-wrap: break-word`, was `anywhere`); the figures table's kind column does not wrap on desktop and its phone records put ID and value on one line; tech sections cap their children to the section width; a two-figure comparison stays side by side on a narrow tech section (only lists stack); an option without a figure shows its `summary` in the measure column; the appendix lists each open field once, with its places.
    - **UI fix round 3 adds** (pending Fio's review): on a phone, the ratio, line, compare, meter and tree slides stack into one column (they stayed two columns before), line-chart labels grow from 20 to 24 SVG units and gauge labels to 20–22.
-   - **Review round 6 adds** (pending Fio's review; the package check, not the view): a tech block of a board block's `type`, `kind` and `form` whose figure refs equal, contain or sit inside the board block's is checked as a copy even under another title. A package made before spec 005 whose tech chart repeats a board chart under a changed title or without its target, as the example did before 30/11/2026, now gets a `tech-mirror-mismatch` problem; it still renders as before.
+   - **Review round 7** (pending Fio's review; the package check, not the view): copies are no longer found by title or figure refs (item 9). A package made before spec 005 has no `id`/`mirror_of`, so its tech blocks are not compared with the board and get no `tech-mirror-mismatch` problem; it renders as before.
+9. **Explicit copy link** (Chosen by the coordinator, 30/11/2026, pending Fio's review: explicit `id`/`mirror_of` link replaces heuristic identification). A tech block is a copy of a board block only when its `mirror_of` names the board block's `id` (§1 "Copy link fields"); the check compares exactly those pairs, in linear time. Round 5 matched on the exact title and missed renamed copies; round 6 also matched figure-ref sets that were equal, contained or containing, which flagged legitimate subset blocks (a one-figure `figures` block, a two-bar drill-down) and ran superlinearly.

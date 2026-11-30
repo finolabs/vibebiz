@@ -43,6 +43,10 @@
   - block.place (optional): "hero" puts a supporting block under the hero
     instead of beside it. A list with form "chips" stays with the block
     before it.
+  - block.id (optional, board) and block.mirror_of (tech): a tech block that
+    copies a board block names that block's id, unique across the board, in
+    mirror_of, and the package check compares the pair field for field. Not
+    drawn by either view.
   - blocks[]: { type: "text", text }
     | { type: "list", title, form: "chips", items: [text | {id, text, icon}] }
     | { type: "figures", items: [{ref, to_ref, caption, icon, highlight}] }

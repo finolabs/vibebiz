@@ -40,6 +40,7 @@
           {
             "type": "cause",
             "form": "whys",
+            "id": "s2-whys",
             "title": "Phân tích chuỗi nguyên nhân trễ giao đơn liên kho",
             "source": "Nhật ký vận hành Q3",
             "symptom": "Tỷ lệ đơn giao trễ cam kết tăng lên {{N-w2-late-now}}",
@@ -72,6 +73,7 @@
           },
           {
             "type": "pillars",
+            "id": "s3-pillars",
             "title": "Bốn trụ cột năng lực giao nhận mới",
             "source": "Thiết kế vận hành 2027",
             "items": [
@@ -131,6 +133,7 @@
         "blocks": [
           {
             "type": "radar",
+            "id": "s4-radar",
             "title": "Biểu đồ radar 5 trục năng lực điều phối đơn",
             "source": "Đánh giá kiến trúc nội bộ",
             "period": "2026-Q4",
@@ -168,6 +171,7 @@
         "blocks": [
           {
             "type": "hub",
+            "id": "s5-hub",
             "title": "Kiến trúc trung tâm điều phối đơn hàng",
             "source": "Hồ sơ giải pháp v2",
             "core": {
@@ -227,6 +231,7 @@
           {
             "type": "cause",
             "form": "forces",
+            "id": "s6-forces",
             "title": "Lực đẩy và lực cản khi chuyển sang điều phối tự động",
             "source": "Phỏng vấn 12 cửa hàng trưởng",
             "change": "Áp dụng bộ điều phối đơn tự động cho 15 cửa hàng thí điểm",
@@ -303,6 +308,7 @@
           {
             "type": "cause",
             "form": "fishbone",
+            "id": "s8-fishbone",
             "title": "Sơ đồ Ishikawa các nguyên nhân làm sai lệch tồn kho khả dụng",
             "source": "Kiểm toán vận hành Q3",
             "problem": "Sai lệch tồn kho khả dụng trên 8%",
@@ -391,6 +397,7 @@
           {
             "type": "cause",
             "form": "whys",
+            "mirror_of": "s2-whys",
             "title": "Phân tích chuỗi nguyên nhân trễ giao đơn liên kho",
             "source": "Nhật ký vận hành Q3",
             "symptom": "Tỷ lệ đơn giao trễ cam kết tăng lên {{N-w2-late-now}}",
@@ -429,6 +436,7 @@
           {
             "type": "cause",
             "form": "forces",
+            "mirror_of": "s6-forces",
             "title": "Lực đẩy và lực cản khi chuyển sang điều phối tự động",
             "source": "Phỏng vấn 12 cửa hàng trưởng",
             "change": "Áp dụng bộ điều phối đơn tự động cho 15 cửa hàng thí điểm",
@@ -473,6 +481,7 @@
         "content": [
           {
             "type": "hub",
+            "mirror_of": "s5-hub",
             "title": "Kiến trúc trung tâm điều phối đơn hàng",
             "source": "Hồ sơ giải pháp v2",
             "core": {
@@ -534,6 +543,7 @@
         "content": [
           {
             "type": "pillars",
+            "mirror_of": "s3-pillars",
             "title": "Bốn trụ cột năng lực giao nhận mới",
             "source": "Thiết kế vận hành 2027",
             "items": [
@@ -585,6 +595,7 @@
         "content": [
           {
             "type": "radar",
+            "mirror_of": "s4-radar",
             "title": "Biểu đồ radar 5 trục năng lực điều phối đơn",
             "source": "Đánh giá kiến trúc nội bộ",
             "period": "2026-Q4",
@@ -627,6 +638,7 @@
           {
             "type": "cause",
             "form": "fishbone",
+            "mirror_of": "s8-fishbone",
             "title": "Sơ đồ Ishikawa các nguyên nhân làm sai lệch tồn kho khả dụng",
             "source": "Kiểm toán vận hành Q3",
             "problem": "Sai lệch tồn kho khả dụng trên 8%",

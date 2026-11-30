@@ -370,10 +370,13 @@ def _parity_misses(data, block, board_markup, tech_markup):
 
 
 def _board_match(data, tb):
-    """The board slide and block a tech block copies: same non-blank title, else the same type and
-    kind/form sharing the most refs (none shared counts only when it is the only such block)."""
+    """The board slide and block a tech block copies: the board block whose `id` its `mirror_of` names;
+    without a link, the same non-blank title, else the same type and kind/form sharing the most refs
+    (none shared counts only when it is the only such block)."""
     title = str(tb.get("title") or "").strip()
     cands = [(s, b) for s in data["board"]["slides"] for b in s.get("blocks", []) if isinstance(b, dict)]
+    if "mirror_of" in tb:
+        return next(((s, b) for s, b in cands if b.get("id") == tb["mirror_of"]), None)
     if title:
         same = [(s, b) for s, b in cands if str(b.get("title") or "").strip() == title and _block_key(b) == _block_key(tb)]
         if same:
@@ -402,6 +405,8 @@ class BoardTechParity(unittest.TestCase):
                     if key not in PARITY_KEYS:
                         continue
                     match = _board_match(data, tb)
+                    if "mirror_of" in tb:
+                        self.assertIsNotNone(match, f"{path.name}: mirror_of {tb['mirror_of']!r} names no board block")
                     if not match:
                         continue
                     slide, bb = match
