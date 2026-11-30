@@ -20,13 +20,14 @@ The **question tool** is whichever tool this session offers for asking the user 
 
 ## 1. Before asking: look facts up
 
-- Ask the user only for **decisions** and for things only they know (their judgment, their priorities, what happened to them). Find **facts** yourself first: in the idea's files, in `constitution.md`, in the vertical pack, and in documents the user has connected to this app (Cowork's connectors, or the Google Drive tools of Claude Code, Codex or Antigravity).
+- Ask the user only for **decisions** and for things only they know (their judgment, their priorities, what happened to them). Find **facts** yourself first, only in the sources and the order `references/core/router.md` "Facts before questions" lists (the idea's files, `constitution.md`, other ideas on the same business, and documents the user attached, saved in the working folder or reachable through a connected Drive or connector), and nowhere else. A vertical pack figure is never the user's fact: it may only shape an option, labelled with its source (section 3, rule 5).
 - When you found a fact, state it in the question as a fact with its source in plain words ("Theo báo cáo doanh số quý 3 trong Drive của anh/chị, …") and ask only for the decision it leads to.
 - Never ask again what the idea's files already answer. Re-read the files before every round: the user may have edited them by hand, and their edits win.
 
 ## 2. What a round is
 
-- A **round** is one set of questions asked together: the current frontier the router hands you, meaning only questions whose prerequisite categories (the router's frontier table) are settled as the router's "Frontier" section defines it. Never add a question whose answer depends on another question that is still open; hold it for a later round.
+- A **round** is one set of questions asked together: the current frontier the router hands you, meaning only questions whose prerequisite categories (the router's frontier table) are settled as the router's "Frontier" section defines it. Round 1's outcome and challenge questions are the one exception (router "Frontier", "Round 1"). Never add a question whose answer depends on another question that is still open; hold it for a later round.
+- **Every round names a way the idea could fail and praises nothing** (`references/core/anti-sycophancy.md` §§1, 2): at least one concrete failure reason sits inside one of its questions or options. The intake question, the ground-rules and format rounds, and the offers (budget, readiness, draft, which idea) are not interview rounds and carry none, but they praise nothing either.
 - A round has **one to four questions in total**: at most four tool questions sent in **one** question-tool call (or consecutive calls when the tool takes fewer, section 0), plus at most one open question in plain text (section 5), and the total of both never exceeds four.
 - Order the questions as the router ranked them (highest impact times uncertainty first).
 - The intake question (`references/core/specify.md`), the ground-rules round (`constitution`), the floor round and the format round (`package`) and the budget offer (section 8) are asked with these rules but are not counted against the question budget.
@@ -97,7 +98,7 @@ Then tell the user in one or two plain sentences what was recorded and what come
   - continue with more questions now ("Hỏi tiếp"),
   - pause and keep everything saved for later ("Tạm dừng"),
   - export a draft with every gap labelled ("Xuất bản nháp").
-  Recommend "Hỏi tiếp" when the router's askable frontier still holds a category scoring 6 or more on the router's impact × uncertainty ranking, otherwise "Tạm dừng". If the user skips this question, or nobody can answer, pause. When the askable frontier is empty and the user still chooses "Hỏi tiếp", ask nothing more: the router's "Budget" section says what to tell the user, then pause.
+  Recommend "Hỏi tiếp" when the router's askable frontier still holds a category scoring 6 or more on the router's impact × uncertainty ranking, otherwise "Tạm dừng". If the user skips this question, or nobody can answer, pause; with nobody to answer, feedback on the outputs that asks for a new deck or document goes to `package` instead (router "Feedback on the outputs" step 3). When the askable frontier is empty and the user still chooses "Hỏi tiếp", ask nothing more: the router's "Budget" section says what to tell the user, then pause.
 - The router also makes this offer before the budget is used when only categories waiting on someone else are left and the idea is not ready (its "Frontier" section); then recommend "Tạm dừng". When those categories leave the idea ready, the router offers to package instead.
 - On "Hỏi tiếp", grant another budget of the same size in this session; the counter keeps counting and the offer returns at the next multiple (after six rounds, then nine). On "Tạm dừng", say in one sentence where the idea stopped and that `/vibebiz:continue` resumes it. On "Xuất bản nháp", hand over to the `package` entry skill's draft path, which asks its floor round before any export (`references/core/package.md` §2).
 
@@ -133,7 +134,7 @@ In the no-answer case:
 
 ## 11. Worked example (Vietnamese)
 
-Fictional idea: chuỗi thời trang "Áo Mây" (fictional) muốn "dùng AI nhắc khách cũ quay lại mua". Intake is done; categories A (problem) and N (terminology) have no prerequisites, so they form the first frontier. The router hands over two A questions, one N question and one open A question.
+Fictional idea: chuỗi thời trang "Áo Mây" (fictional) muốn "dùng AI nhắc khách cũ quay lại mua". Intake is done and this is round 1 (router "Frontier", "Round 1"): A (problem) has no prerequisites and comes first, then one outcome question and one challenge question. The router hands over one A question, one C question, one challenge question and one open A question.
 
 The `AskUserQuestion` call (on another host, the same questions in its own tool's fields, section 0):
 
@@ -151,23 +152,23 @@ The `AskUserQuestion` call (on another host, the same questions in its own tool'
       ]
     },
     {
-      "header": "Dấu hiệu",
-      "question": "Những dấu hiệu nào đang cho anh/chị thấy khách cũ của Áo Mây mua ít đi?",
-      "multiSelect": true,
+      "header": "Kết quả",
+      "question": "Nếu Áo Mây nhắc khách cũ quay lại mua, anh/chị muốn thấy kết quả nào thay đổi, và đo nó bằng gì?",
+      "multiSelect": false,
       "options": [
-        {"label": "Ít khách mua lần hai (Đề xuất)", "description": "Dấu hiệu đo được ngay từ lịch sử mua hàng, nên dùng làm điểm xuất phát."},
-        {"label": "Chỉ mua khi giảm giá", "description": "Gợi ý vấn đề nằm ở giá hoặc khuyến mãi, không chỉ ở việc nhắc."},
-        {"label": "Cửa hàng phản ánh", "description": "Cần thêm số liệu để biết mức độ thật."}
+        {"label": "Tỷ lệ khách mua lần hai (Đề xuất)", "description": "Đếm được ngay từ lịch sử mua hàng, và sát nhất với chuyện khách không quay lại mà anh/chị kể."},
+        {"label": "Doanh thu từ khách cũ", "description": "Dễ trình ban lãnh đạo, nhưng lẫn tác động của giảm giá và mùa vụ."},
+        {"label": "Số khách mở tin nhắc", "description": "Thấy sớm sau vài ngày, nhưng không cho biết khách có mua hay không."}
       ]
     },
     {
-      "header": "Định nghĩa",
-      "question": "Với ý tưởng nhắc khách cũ, một khách được tính là \"quay lại\" khi mua lần nữa trong bao lâu kể từ lần mua trước?",
+      "header": "Rủi ro",
+      "question": "Theo kinh nghiệm bán lẻ thời trang, khách thẻ thành viên hay chỉ quay lại khi có giảm giá, nên tin nhắc không kèm ưu đãi có thể không kéo được khách cũ của Áo Mây. Anh/chị muốn xử lý rủi ro này thế nào?",
       "multiSelect": false,
       "options": [
-        {"label": "Trong 60 ngày (Đề xuất)", "description": "Gần độ dài một đợt hàng thời trang; đây là ước tính, chưa đo trên số liệu của Áo Mây."},
-        {"label": "Trong 30 ngày", "description": "Khắt khe hơn, hợp với hàng mua thường xuyên như đồ lót, tất."},
-        {"label": "Trong 90 ngày", "description": "Dễ đạt hơn nhưng khó thấy tác dụng của việc nhắc."}
+        {"label": "Thử ở vài cửa hàng trước (Đề xuất)", "description": "Rẻ và dễ quay lại: biết tin nhắc có tác dụng hay không trước khi làm cho cả chuỗi."},
+        {"label": "Nhắc kèm ưu đãi", "description": "Dễ kéo khách hơn, nhưng mất một phần lợi nhuận trên mỗi đơn."},
+        {"label": "Chấp nhận rủi ro này", "description": "Làm cho cả chuỗi ngay; nếu khách không phản hồi, chi phí nhắn tin không thu về."}
       ]
     }
   ]
@@ -176,7 +177,7 @@ The `AskUserQuestion` call (on another host, the same questions in its own tool'
 
 Then the open question, in plain text: "Lần gần nhất anh/chị thấy rõ một nhóm khách quen không quay lại là khi nào? Kể ngắn chuyện đã xảy ra giúp em."
 
-The user chooses "Doanh thu khách cũ giảm" and both "Ít khách mua lần hai" and "Chỉ mua khi giảm giá", skips the "quay lại" question, and answers the open question: "Sau đợt sale tháng 7, khách thẻ thành viên ở 3 cửa hàng gần như không quay lại tới tháng 9."
+The user chooses "Doanh thu khách cũ giảm" and "Tỷ lệ khách mua lần hai", skips the risk question, and answers the open question: "Sau đợt sale tháng 7, khách thẻ thành viên ở 3 cửa hàng gần như không quay lại tới tháng 9."
 
 Write-back in `spec.md`:
 
@@ -186,9 +187,9 @@ Write-back in `spec.md`:
 ### Session 2026-11-12
 
 - Q: Lý do chính khiến anh/chị muốn nhắc khách cũ quay lại mua ngay trong năm nay là gì? → A: Doanh thu khách cũ giảm
-- Q: Những dấu hiệu nào đang cho anh/chị thấy khách cũ của Áo Mây mua ít đi? → A: Ít khách mua lần hai; Chỉ mua khi giảm giá
-- Skipped: Với ý tưởng nhắc khách cũ, một khách được tính là "quay lại" khi mua lần nữa trong bao lâu kể từ lần mua trước?
+- Q: Nếu Áo Mây nhắc khách cũ quay lại mua, anh/chị muốn thấy kết quả nào thay đổi, và đo nó bằng gì? → A: Tỷ lệ khách mua lần hai
+- Skipped: Theo kinh nghiệm bán lẻ thời trang, khách thẻ thành viên hay chỉ quay lại khi có giảm giá, nên tin nhắc không kèm ưu đãi có thể không kéo được khách cũ của Áo Mây. Anh/chị muốn xử lý rủi ro này thế nào?
 - Q: Lần gần nhất anh/chị thấy rõ một nhóm khách quen không quay lại là khi nào? Kể ngắn chuyện đã xảy ra giúp em. → A: Sau đợt sale tháng 7, khách thẻ thành viên ở 3 cửa hàng gần như không quay lại tới tháng 9.
 ```
 
-The answers also go into `## Problem & Why` (why now, the signs, the most recent occurrence); `decisions.md` gets D-001 (lý do chính) and D-002 (dấu hiệu dùng để theo dõi). In `coverage.md`, A moves from `missing` to `partial` because of the three answered questions (frequency and current cost are still open). N stays `missing` with its old `updated` date, because its only question was skipped, and nothing is added to `glossary.md`. The router then counts the round and writes `next_step`, and the table of contents is rebuilt.
+The answers also go into `## Problem & Why` (why now, the most recent occurrence) and `## Outcome` (the result to change and its measure); `decisions.md` gets D-001 (lý do chính) and D-002 (chỉ số đo kết quả). The risk is written into `## Cost & Risk` whatever the answer; because it was skipped, not dismissed, it stays open and nothing goes to `decisions.md`. In `coverage.md`, A moves from `missing` to `partial` (frequency and current cost are still open), and C moves from `missing` to `partial`: baseline, target, time frame, guardrail and kill criterion are still open. The router then counts the round and writes `next_step`, and the table of contents is rebuilt.

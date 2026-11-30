@@ -16,6 +16,7 @@ Load each module from this skill's own folder when its step starts, and follow i
 - `references/core/writing-rules.md`: wording of everything the user reads.
 - `references/core/ask-protocol.md`: how every question is asked, recorded and stopped; its §10 alone defines "nobody to answer".
 - `references/core/router.md`: the question rounds, budget, readiness and next step.
+- `references/core/anti-sycophancy.md`: no praise, and a concrete failure reason in every round (§§1, 2, 4, 5).
 - `references/core/clarify.md`: loaded by the router when it hands a category to clarify.
 - `references/core/package.md`: only to read how export versions are named and moved to history (section 3.2).
 
@@ -37,7 +38,7 @@ First decide which of these the user's message asks for, from its meaning, in an
 | the idea was presented, no decision yet | **presented** | "đã trình rồi, đang chờ ban lãnh đạo trả lời", "we presented it yesterday, waiting for an answer" |
 | the tech team checked the estimates | **tech review** | "đội kỹ thuật đã thẩm định chi phí", "bên IT xem lại ước tính rồi", "tech reviewed the estimates" |
 | work on an idea that was approved or rejected | **reopen** | "mở lại ý tưởng đã bị từ chối", "làm lại ý tưởng này", "reopen the loyalty idea" |
-| the user's own feedback on the deck or document, or comments on a draft (the board's decision on a packaged or presented version is a board outcome) | **change the outputs** | "slide khó theo dõi", "mục tiêu tính cả đơn đổi trả", "the deck misses the pilot plan" |
+| feedback on the deck or document, the user's own or comments on a draft from anyone (only the user's own words are answers; router "Feedback on the outputs"); the board's decision on a version is a board outcome | **change the outputs** | "slide khó theo dõi", "mục tiêu tính cả đơn đổi trả", "the deck misses the pilot plan" |
 | anything else about an existing idea | **resume** | "làm tiếp ý tưởng hôm trước" |
 
 When one message reports two events (for example a board outcome and a tech review), handle them one after the other, board outcome first.
@@ -144,9 +145,7 @@ If the idea's `status` is `needs-changes`, set it to `clarifying` first, as sect
 
 Hand the idea to the router and run its loop from the start of a session (it resets `budget_rounds_used` to `0`), without reordering, merging or skipping its steps.
 
-Stop when the router stops: at the budget (continue, pause, or a draft after `package`'s floor round), at readiness (offer to package), or, with nobody to answer, at the budget with the list of assumptions a person must confirm.
-
-The router closes the run with the table of contents (its "Close the run" section).
+Stop when the router stops (its "Budget" and "Readiness" sections); it closes the run with the table of contents ("Close the run").
 
 ## Refusals
 

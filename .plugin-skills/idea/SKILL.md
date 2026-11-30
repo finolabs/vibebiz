@@ -16,6 +16,7 @@ Load each module from this skill's own folder when its step starts, and follow i
 - `references/core/ask-protocol.md`: how every question is asked, recorded and stopped; its §10 alone defines "nobody to answer".
 - `references/core/specify.md`: intake question, idea folder, draft requirement, first coverage.
 - `references/core/router.md`: the question rounds, budget, readiness and next step.
+- `references/core/anti-sycophancy.md`: no praise, and a concrete failure reason in every round (§§1, 2, 4, 5).
 - `references/core/clarify.md`: loaded by the router when it hands a category to clarify.
 
 Do the steps in order. Do not skip a step because the user seems in a hurry; each one protects their files or their time.

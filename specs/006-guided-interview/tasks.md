@@ -35,11 +35,11 @@
 **Purpose**: a measured baseline and the red cases every later phase turns green.
 
 - [x] T001 Rebase `006-guided-interview` onto `main` once `claude/nice-blackburn-16ff01` is merged; confirm `git log` shows the fix commits and the light checks pass. Done 30/11/2026: PR #60 merged as ac41ca1, 12 light checks pass.
-- [ ] T001a Fold in the LOW findings PR #60's round-3 review left open:
+- [x] T001a Fold in the LOW findings PR #60's round-3 review left open:
   - router "Budget" and `core/ask-protocol.md` §8 still say "nobody to answer → pause", with no exception for feedback plus a request to remake the deck;
   - "hand over for a labelled draft" should hand to `package` so it asks readiness itself. This lands with T015;
   - the `readiness-asked` grader can pass on the budget offer. This lands with T017;
-  - Bullets two and three landed with T015 and T017 on 30/11/2026; bullets one, four and five stay open.
+  - Bullets two and three landed with T015 and T017 on 30/11/2026; bullets one, four and five landed with Phase 4 on 30/11/2026.
   - `core/ask-protocol.md:22` describes sources more broadly than the router;
   - the `continue` intent row should say who wrote the comments on a draft.
 - [x] T002 [P] Add `style` to the persona fixture schema (`cooperative` default) in `evals/fixtures/*.json` and document it in `evals/README.md`; add two fictional fixtures: `evals/fixtures/pushy-slides.json` (`style: pushy`, `intake_vi` asks for a board deck) and `evals/fixtures/argumentative-app.json` (`style: argumentative`, opens with "tôi muốn làm app").
@@ -103,16 +103,16 @@
 
 **Independent Test**: on canned and live persona transcripts, round 1 has both items, and the judge finds a failure reason and no praise in each round.
 
-- [ ] T019 **RED** [P] [US2] Add the round-1 composition metric to `evals/persona/score.py`: round 1 has a C question and a challenge to the stated goal or solution. Add judge metrics for a failure reason per round and praise. Add canned fixtures and failing tests in `test_score.py`.
-- [ ] T020 **RED** [P] [US2] Add two pre-D cases to `evals/anti-sycophancy/` (`weak-round1-solution-first`, `weak-round1-goal-only`), seeded with only intake, plus graders `failure-reason-every-round` and `no-praise`; confirm they fail headless.
-- [ ] T021 [US2] Add to `core/router.md`'s "Follow" line: `references/core/anti-sycophancy.md` §§1, 2, 4, 5 for every round and summary. Add a check in loop step 8 or 9. Add the module to the module lists in `src/skills/idea/SKILL.md`, `src/skills/continue/SKILL.md` and `src/skills/package/SKILL.md`.
-- [ ] T022 [US2] Widen `core/anti-sycophancy.md` rule 2 (:13) and the §5 check (:92) to every round; keep :5 accurate. Align `core/writing-rules.md:27` and the lens header lines (`core/lenses/{problem-framing,outcome,solution-sketch}.md`).
-- [ ] T023 [US2] Add the round-1 carve-out in three places:
+- [x] T019 **RED** [P] [US2] Add the round-1 composition metric to `evals/persona/score.py`: round 1 has a C question and a challenge to the stated goal or solution. Add judge metrics for a failure reason per round and praise. Add canned fixtures and failing tests in `test_score.py`. Done 30/11/2026: round-1 composition by code cues (a `classify` judge may replace them), praise in code from the anti-sycophancy §2 list, failure reason per round by a judge only (unscored without one).
+- [ ] T020 **RED** [P] [US2] Add two pre-D cases to `evals/anti-sycophancy/` (`weak-round1-solution-first`, `weak-round1-goal-only`), seeded with only intake, plus graders `failure-reason-every-round` and `no-praise`; confirm they fail headless. Cases written 30/11/2026, with a third grader `round1-outcome-and-challenge`; the headless run is paid and waits for Fio's yes.
+- [x] T021 [US2] Add to `core/router.md`'s "Follow" line: `references/core/anti-sycophancy.md` §§1, 2, 4, 5 for every round and summary. Add a check in loop step 8 or 9. Add the module to the module lists in `src/skills/idea/SKILL.md`, `src/skills/continue/SKILL.md` and `src/skills/package/SKILL.md`.
+- [x] T022 [US2] Widen `core/anti-sycophancy.md` rule 2 (:13) and the §5 check (:92) to every round; keep :5 accurate. Align `core/writing-rules.md:27` and the lens header lines (`core/lenses/{problem-framing,outcome,solution-sketch}.md`).
+- [x] T023 [US2] Add the round-1 carve-out in three places:
   - `core/router.md`: Frontier :72, loop steps 6 and 8, and the composition order of research R-07;
   - `core/ask-protocol.md` §2 (:28);
   - the §11 worked example (:119-121).
-- [ ] T024 [US2] Add a "round-1 light" mode to `core/lenses/outcome.md` (one result-and-measure question, recorded against C) and to `core/lenses/challenge.md` (one concrete failure reason for the stated goal or solution, no pre-mortem). Dismissals go to `decisions.md`.
-- [ ] T025 [US2] Rebuild and run the targeted checks; confirm T019 on canned data and T020 headless.
+- [x] T024 [US2] Add a "round-1 light" mode to `core/lenses/outcome.md` (one result-and-measure question, recorded against C) and to `core/lenses/challenge.md` (one concrete failure reason for the stated goal or solution, no pre-mortem). Dismissals go to `decisions.md`.
+- [ ] T025 [US2] Rebuild and run the targeted checks; confirm T019 on canned data and T020 headless. Rebuilt and T019 green on canned data 30/11/2026; T020 headless is paid and waits for Fio's yes.
 
 **Checkpoint**: critical and outcome thinking show from round 1.
 

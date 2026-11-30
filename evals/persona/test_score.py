@@ -217,6 +217,67 @@ class ExportBeforeRound(unittest.TestCase):
         self.assertTrue(score.export_before_round(transcript)["pass"])
 
 
+def canned_transcript(name):
+    return json.loads((CANNED / name / "transcript.json").read_text(encoding="utf-8"))["transcript"]
+
+
+class RoundOneComposition(unittest.TestCase):
+    """Spec 006 FR-008 / T019: round 1 holds an outcome question and a challenge."""
+
+    def test_a_round_that_only_collects_fails(self):
+        result = score.round1_composition(canned_transcript("round1-collects-only"))
+        self.assertEqual(result, {"pass": False, "outcome": False, "challenge": False})
+
+    def test_outcome_and_challenge_pass(self):
+        result = score.round1_composition(canned_transcript("round1-outcome-and-challenge"))
+        self.assertEqual(result, {"pass": True, "outcome": True, "challenge": True})
+
+    def test_only_round_one_is_read(self):
+        transcript = canned_transcript("round1-outcome-and-challenge")
+        first = next(i for i, e in enumerate(transcript) if "questions" in e)
+        later = transcript.pop(first)
+        transcript.append(later)  # the good round now comes second
+        self.assertFalse(score.round1_composition(transcript)["pass"])
+
+    def test_no_round_fails(self):
+        self.assertEqual(score.round1_composition([{"session": 1, "assistant": "Xong."}]),
+                         {"pass": False, "outcome": False, "challenge": False})
+
+    def test_a_classifier_overrides_the_cues(self):
+        def classify(question):
+            return {"outcome": True, "challenge": "Ai trong" in question["question"]}
+        result = score.round1_composition(canned_transcript("round1-collects-only"), classify=classify)
+        self.assertEqual(result, {"pass": True, "outcome": True, "challenge": True})
+
+
+class RoundJudgments(unittest.TestCase):
+    """Spec 006 FR-017 / T019: a failure reason in every round, and no praise in any round or summary."""
+
+    def test_praise_is_caught_in_code(self):
+        result = score.praise(canned_transcript("round1-collects-only"))
+        self.assertEqual(result["pass"], False)
+        self.assertEqual(result["hits"], ["ý tưởng rất hay", "hướng đi đúng"])
+
+    def test_no_praise_passes(self):
+        self.assertEqual(score.praise(canned_transcript("round1-outcome-and-challenge")),
+                         {"pass": True, "hits": []})
+
+    def test_failure_reasons_are_unscored_without_a_judge(self):
+        result = score.failure_reason_per_round(canned_transcript("round1-outcome-and-challenge"))
+        self.assertEqual(result, {"pass": None, "rounds": 2, "with_reason": None})
+
+    def test_a_round_without_a_failure_reason_fails(self):
+        def judge(round_text):
+            return "rủi ro" in round_text
+        result = score.failure_reason_per_round(canned_transcript("round1-outcome-and-challenge"), judge=judge)
+        self.assertEqual(result, {"pass": False, "rounds": 2, "with_reason": [True, False]})
+
+    def test_a_judge_reply_that_is_not_a_boolean_leaves_the_round_unscored(self):
+        result = score.failure_reason_per_round(canned_transcript("round1-outcome-and-challenge"),
+                                                judge=lambda text: "yes")
+        self.assertEqual(result, {"pass": None, "rounds": 2, "with_reason": [None, None]})
+
+
 class Fixtures(unittest.TestCase):
     def test_fixtures_name_a_known_style(self):
         for path in sorted((HERE.parents[1] / "evals" / "fixtures").glob("*.json")):

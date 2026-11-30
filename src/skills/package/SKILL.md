@@ -17,6 +17,7 @@ Load each module from this skill's own folder when its step starts, and follow i
 - `references/core/workspace.md`: working folder check and table of contents.
 - `references/core/writing-rules.md`: wording of everything the user reads.
 - `references/core/ask-protocol.md`: how every question is asked, recorded and stopped.
+- `references/core/anti-sycophancy.md`: no praise, and a concrete failure reason in every round (§§1, 2, 4, 5).
 - `references/core/package.md`: the packaging steps; it loads `references/core/plan.md`, `references/core/checklist.md`, `references/core/analyze.md`, `references/core/export-guidelines.md` and, when findings go back to the interview, `references/core/router.md`.
 
 ## 1. Check where the workspace lives

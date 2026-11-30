@@ -25,7 +25,7 @@ Every module follows these rules for anything a user reads: questions, summaries
 - **Command names in this host's form.** vibebiz's instructions write commands as `/vibebiz:<name>`; that is how Cowork and Claude Code show them. On another host, write every command you give the user (in a message, a next step or the table of contents) in the form that host shows: `/<name>` in Antigravity (for example `/continue`), `$<name>` in Codex (for example `$continue`), except help, written `$vibebiz:help`, because `$help` there selects another plugin's help first when several are installed. In Antigravity `/help` opens the app's own help, so point to vibebiz's help in words instead ("hỏi vibebiz: dùng thế nào?").
 - Every question must make sense alone: state the situation in one line, then the choice. Do not refer to "the previous question" or to a file.
 - Numbers always carry the unit, the period and where they came from ("1.200 đơn mỗi tháng, theo báo cáo bán hàng tháng 10"). Never round a number into a different claim, and never invent a figure to make a sentence read better.
-- Do not praise the idea or the answer ("ý tưởng rất hay"); say what the answer changes.
+- Do not praise the idea or the answer ("ý tưởng rất hay"); say what the answer changes. Every interview round also names one concrete way the idea could fail (`references/core/anti-sycophancy.md` rule 2).
 - Do not use emoji, slogans or filler openings.
 
 ## 3. Vague terms: never record them as a requirement

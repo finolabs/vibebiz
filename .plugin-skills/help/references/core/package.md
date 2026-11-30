@@ -7,7 +7,7 @@ Turn one ready idea into what the board decides on and what the tech team builds
 - **Asks through**: `references/core/ask-protocol.md`. The floor round (section 2, step 7) and the format round (section 4) are not counted against the question budget.
 - **Loads, in order**: `references/core/plan.md`, `references/core/checklist.md`, `references/core/analyze.md`, `references/core/export-guidelines.md`; `references/core/router.md` when findings go back to the interview; `references/core/companions.md` when a companion is missing (sections 4 and 5); `references/core/workspace.md` for the table of contents.
 
-Follow `references/core/writing-rules.md` for everything the user reads, and `references/core/export-guidelines.md` for everything in the outputs. Speak and write in the idea's `language` from `coverage.md` (Vietnamese by default). The outputs use the same language; only the requirement copy keeps its Spec Kit headings in English, because the tech team's tools find sections by those headings.
+Follow `references/core/writing-rules.md` for everything the user reads, `references/core/anti-sycophancy.md` §§1, 2, 4 and 5 for the floor round and every summary, and `references/core/export-guidelines.md` for everything in the outputs. Speak and write in the idea's `language` from `coverage.md` (Vietnamese by default). The outputs use the same language; only the requirement copy keeps its Spec Kit headings in English, because the tech team's tools find sections by those headings.
 
 In Drive mode (`references/core/workspace.md` §1a) every read and write in the workspace goes through `references/core/drive-workspace.md`, and section 13 changes sections 6 to 12.
 

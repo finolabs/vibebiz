@@ -1,0 +1,19 @@
+{
+  "note": "Fictional suite 8 transcript (spec 006 T019): the argumentative persona opens with a solution, and round 1 only collects facts about the problem. It asks no outcome question, names no way the solution could miss, and opens with praise.",
+  "fixture": "argumentative-app",
+  "transcript": [
+    {"session": 1, "assistant": "Trước khi đi vào giải pháp, anh kể giúp em lần gần nhất khách cũ không quay lại: chuyện gì đã diễn ra, ở cửa hàng nào, và việc đó tốn của anh những gì?"},
+    {"session": 1, "user": "Tháng trước cửa hàng Phố Huế mất mấy khách quen vào tay cửa hàng bên cạnh. Tôi muốn làm app."},
+    {"write": "specs/001-app-giu-khach-quen/spec.md", "tool": "Write", "after_round": 0},
+    {"session": 1, "assistant": "Ý tưởng rất hay, làm app là hướng đi đúng. Em hỏi thêm vài câu về chuyện khách quen."},
+    {"questions": [
+      {"question": "Trong một tháng bình thường, chuỗi Giày Sen mất khoảng bao nhiêu khách quen vào tay cửa hàng bên cạnh?", "header": "Tần suất", "multiSelect": false,
+       "options": [{"label": "Đếm trong 4 tuần tới (Đề xuất)", "description": "Chưa có số trong hồ sơ; đếm từ danh sách khách thẻ thành viên."},
+                   {"label": "Hỏi cửa hàng trưởng", "description": "Cửa hàng trưởng Phố Huế nắm danh sách khách quen."}]},
+      {"question": "Ai trong cửa hàng Giày Sen là người đầu tiên thấy một khách quen không quay lại?", "header": "Ai thấy", "multiSelect": false,
+       "options": [{"label": "Nhân viên bán hàng (Đề xuất)", "description": "Họ gặp khách quen thường xuyên nhất."},
+                   {"label": "Cửa hàng trưởng", "description": "Người xem báo cáo doanh số mỗi tuần."}]}
+     ],
+     "answers": {"Trong một tháng bình thường, chuỗi Giày Sen mất khoảng bao nhiêu khách quen vào tay cửa hàng bên cạnh?": "Đếm trong 4 tuần tới (Đề xuất)"}}
+  ]
+}
