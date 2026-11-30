@@ -374,6 +374,20 @@
       var sy = isNum(splitYF) ? py(splitYF.value) : (TOP + plotH / 2);
       svg.appendChild(svgEl("line", { x1: sx.toFixed(1), x2: sx.toFixed(1), y1: TOP, y2: BOTTOM, "class": "vb-scatter-split" }));
       svg.appendChild(svgEl("line", { x1: LEFT, x2: RIGHT, y1: sy.toFixed(1), y2: sy.toFixed(1), "class": "vb-scatter-split" }));
+      // Each divider names its threshold on the axis it cuts, as a plain tick like the bounds (the unit is in the
+      // axis title), so no paragraph of bounds has to follow on a phone (UI round 6).
+      if (isNum(splitXF)) {
+        var sxNear = sx - LEFT < 44 || RIGHT - sx < 44;  // clear of the bound ticks at the ends
+        var sxText = svgEl("text", { x: sx.toFixed(1), y: BOTTOM + (sxNear ? 30 : 16), "text-anchor": "middle", "font-size": 11, "class": "vb-axis-tick vb-scatter-th" });
+        sxText.textContent = formatPlain({ value: splitXF.value });
+        svg.appendChild(sxText);
+      }
+      if (isNum(splitYF)) {
+        var syNear = Math.abs(sy - TOP - 6) < 16 || Math.abs(BOTTOM - sy - 4) < 16;
+        var syText = svgEl("text", { x: syNear ? LEFT + 6 : LEFT - 8, y: (syNear ? sy - 5 : sy + 4).toFixed(1), "text-anchor": syNear ? "start" : "end", "font-size": 11, "class": "vb-axis-tick vb-scatter-th" });
+        syText.textContent = formatPlain({ value: splitYF.value });
+        svg.appendChild(syText);
+      }
       var qLabs = arr(split.quadrant_labels);
       var qPos = [
         [LEFT + 8, TOP + 16, "start"],

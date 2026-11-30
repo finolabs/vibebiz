@@ -1172,7 +1172,8 @@ class RenderBehaviour(unittest.TestCase):
         self.assertNotIn("880 triệu đ", tech)
         self.assertEqual(tech.count("1.010 triệu đ"), 1)
         self.assertIn("Giảm nhân sự CSKH Biến động -130 triệu đ Chưa qua đội kỹ thuật " + GAP_VI, tech)
-        self.assertIn("Chi phí sau tối ưu Tổng 540 triệu đ Chưa qua đội kỹ thuật 540 triệu đ", tech)
+        # UI round 6: the projected total names its kind before the review badge.
+        self.assertIn("Chi phí sau tối ưu Tổng 540 triệu đ Dự kiến Chưa qua đội kỹ thuật 540 triệu đ", tech)
 
     # B02: negative amounts stack below zero and the total is the signed net.
     def test_stacked_keeps_negative_amounts_and_nets_the_total(self):
@@ -1653,6 +1654,28 @@ class UiReviewRound6(unittest.TestCase):
         titles = re.findall(r'class="dot is-\w+" title="([^"]*)"', cell)
         self.assertEqual(len(titles), 2)
         self.assertFalse(set(titles[0].split(", ")) & set(titles[1].split(", ")))
+
+    # Medium (w1-board-phone-light-{02,06}, w3-board-phone-light-07): scatter dividers are labelled on the plot,
+    # the trailing bounds paragraph is gone from the phone list, and highlight fills cover the whole card.
+    def test_board_phone_scatter_thresholds_and_card_fills(self):
+        data = _load("valid_wave1_blocks.json")
+        board = slide_markup(render("board-deck", data), 5)
+        svg = re.search(r'<svg[^>]*class="vb-scatter-svg".*?</svg>', board, re.S).group(0)
+        th = re.findall(r'<text x="([0-9.]+)" y="([0-9.]+)" text-anchor="(\w+)" font-size="11" class="vb-axis-tick vb-scatter-th">([^<]*)<', svg)
+        self.assertEqual([t[3] for t in th], ["200", "300"])
+        self.assertEqual(th[0][2], "middle")  # under the x divider
+        self.assertEqual(th[1][2], "end")     # left of the y divider
+        x_div = re.findall(r'<line x1="([0-9.]+)" x2="\1" y1="[0-9.]+" y2="[0-9.]+" class="vb-scatter-split"', svg)
+        self.assertEqual(float(th[0][0]), float(x_div[0]))
+        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        for rule in (".vb-phone-only.vb-scatter-doc .vb-scatter-scale { display: none; }",
+                     ".vb-phone-only tr.is-bottleneck { background: var(--risk-soft); }",
+                     ".vb-phone-only tr.is-bottleneck td { background: none; }",
+                     ".slide .vb-sipoc-table tbody tr.is-hl { background: var(--accent-soft); }",
+                     ".slide .vb-sipoc-table tbody tr.is-hl td { background: none; }"):
+            self.assertIn(rule, html)
+        # The doc rendering keeps its bounds paragraph; only the board phone list hides it.
+        self.assertIn('<p class="muted vb-scatter-scale">', board)
 
 if __name__ == "__main__":
     unittest.main()

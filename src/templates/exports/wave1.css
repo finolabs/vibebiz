@@ -168,6 +168,9 @@
     fill: var(--ink-2);
     font-weight: 650;
   }
+  .vb-scatter-th {
+    font-weight: 700;
+  }
   .vb-axis-tick {
     fill: var(--quiet);
     font-variant-numeric: tabular-nums;
