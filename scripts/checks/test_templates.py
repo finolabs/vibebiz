@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from html.parser import HTMLParser
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -261,17 +262,125 @@ def _vi_number(v):
     return s.replace(",", "X").replace(".", ",").replace("X", ".")
 
 
-def _parity_misses(data, block, board_text, tech_text):
-    """Item labels and figure numbers the board shows for `block` that the tech text lacks."""
+class _Units(HTMLParser):
+    """The text of every element and text node (a cell, a list item, a label...) and every `data-label`,
+    plus, for each record (a table row or list item), the units inside it, so matches respect element
+    boundaries and a label/value pair can be checked within one record."""
+    ROWS = {"tr", "li"}
+    VOID = {"br", "img", "hr", "input", "meta", "link", "col", "wbr", "source", "area", "base", "embed"}
+
+    def __init__(self, markup):
+        super().__init__(convert_charrefs=True)
+        self.stack, self.units, self.rows = [], [], []
+        self.feed(markup)
+        self.close()
+        while self.stack:
+            self._pop()
+
+    def _add(self, text):
+        if text:
+            self.units.append(text)
+            for frame in self.stack:
+                frame[2].append(text)
+
+    def handle_starttag(self, tag, attrs):
+        for k, v in attrs:
+            if k == "data-label" and v:
+                self._add(_norm(v))
+        if tag not in self.VOID:
+            self.stack.append([tag, [], []])
+
+    def handle_endtag(self, tag):
+        if any(f[0] == tag for f in self.stack):
+            while self.stack and self._pop() != tag:
+                pass
+
+    def handle_data(self, data):
+        for frame in self.stack:
+            frame[1].append(data)
+        self._add(_norm(data))
+
+    def _pop(self):
+        tag, parts, inner = self.stack.pop()
+        text = _norm(" ".join(parts))
+        self._add(text)
+        if tag in self.ROWS and text:
+            self.rows.append(inner + [text])
+        return tag
+
+
+def _norm(s):
+    return re.sub(r"\s+", " ", s).strip()
+
+
+# A label counts only as a whole element text or a segment between separators ("Khách" is not in "Khách cũ").
+_SEP = r"[:;·,()\[\]—–|/→=•]"
+
+
+def _label_in(label, texts):
+    pat = re.compile(r"(?:^(?:\d+[.)])?|%s)\s*%s\s*(?:%s|$)" % (_SEP, re.escape(label), _SEP))
+    return any(pat.search(t) for t in texts)
+
+
+def _num_in(num, texts):
+    """A number as a token: no digit, or a digit group or decimal part, on either side."""
+    pat = re.compile(r"(?<![\d.,])%s(?![\d]|[.,]\d)" % re.escape(num))
+    return any(pat.search(t) for t in texts)
+
+
+def _item_values(node, figs, out, item=False):
+    """(label, number) for each list item that names itself and points at one numeric figure."""
+    if isinstance(node, dict):
+        label = next((node[k] for k in ("label", "name", "title", "text")
+                      if isinstance(node.get(k), str) and node[k].strip() and "{{" not in node[k]), None)
+        refs = [v for k, v in node.items() if isinstance(v, str) and (k == "ref" or k.endswith("_ref"))]
+        if item and label and len(refs) == 1:
+            f = figs.get(refs[0])
+            if f and isinstance(f.get("value"), (int, float)) and not isinstance(f.get("value"), bool):
+                out.append((_norm(label), _vi_number(f["value"])))
+        for v in node.values():
+            _item_values(v, figs, out)
+    elif isinstance(node, list):
+        for v in node:
+            _item_values(v, figs, out, True)
+    return out
+
+
+def _parity_misses(data, block, board_markup, tech_markup):
+    """Item labels, figure numbers and label/value pairs the board shows for `block` that the tech view
+    lacks, matched on element boundaries; a pair must sit in one tech record (row or list item)."""
     figs = {f["id"]: f for f in data["numbers"] if isinstance(f, dict)}
-    miss = [s for s in _block_labels(block, []) if s in board_text and s not in tech_text]
+    bu, tu = _Units(board_markup), _Units(tech_markup)
+    miss = [s for s in _block_labels(block, []) if _label_in(s, bu.units) and not _label_in(s, tu.units)]
     for ref in _block_refs(block, []):
         f = figs.get(ref)
         if f and isinstance(f.get("value"), (int, float)) and not isinstance(f.get("value"), bool):
             num = _vi_number(f["value"])
-            if num in board_text and num not in tech_text:
+            if _num_in(num, bu.units) and not _num_in(num, tu.units):
                 miss.append(f"{ref}={num}")
+    # Per item: a tech record that names the item also carries its value.
+    for label, num in _item_values(block, figs, []):
+        rows = [r for r in tu.rows if _label_in(label, r)]
+        if rows and _label_in(label, bu.units) and _num_in(num, bu.units) and not any(_num_in(num, r) for r in rows):
+            miss.append(f"{label}: {num} not in its row")
     return miss
+
+
+def _board_match(data, tb):
+    """The board slide and block a tech block copies: same non-blank title, else the same type and
+    kind/form sharing the most refs (none shared counts only when it is the only such block)."""
+    title = str(tb.get("title") or "").strip()
+    cands = [(s, b) for s in data["board"]["slides"] for b in s.get("blocks", []) if isinstance(b, dict)]
+    if title:
+        same = [(s, b) for s, b in cands if str(b.get("title") or "").strip() == title and _block_key(b) == _block_key(tb)]
+        if same:
+            return same[0]
+    same = [(s, b) for s, b in cands if _block_key(b) == _block_key(tb)]
+    own = set(_block_refs(tb, []))
+    scored = sorted(same, key=lambda sb: -len(own & set(_block_refs(sb[1], []))))
+    if scored and (len(scored) == 1 or own & set(_block_refs(scored[0][1], []))):
+        return scored[0]
+    return None
 
 
 @unittest.skipUnless(NODE, "node is not installed; the behavioural render tests need it")
@@ -289,15 +398,13 @@ class BoardTechParity(unittest.TestCase):
                     key = _block_key(tb)
                     if key not in PARITY_KEYS:
                         continue
-                    own = set(_block_refs(tb, []))
-                    cands = [(s, b) for s in data["board"]["slides"] for b in s.get("blocks", [])
-                             if _block_key(b) == key]
-                    if not cands:
+                    match = _board_match(data, tb)
+                    if not match:
                         continue
-                    slide, bb = max(cands, key=lambda sb: len(own & set(_block_refs(sb[1], []))))
+                    slide, bb = match
                     with self.subTest(doc=path.name, section=sec["id"], block=key):
-                        self.assertEqual(_parity_misses(data, bb, _text(slide_markup(board, slide["n"])),
-                                                         _text(section_markup(tech, "sec-" + sec["id"]))), [])
+                        self.assertEqual(_parity_misses(data, bb, slide_markup(board, slide["n"]),
+                                                         section_markup(tech, "sec-" + sec["id"])), [])
 
     # Every board block, rendered in a tech section, keeps all its items, figures and their order.
     def test_doc_role_renders_every_board_item(self):
@@ -313,9 +420,10 @@ class BoardTechParity(unittest.TestCase):
                     pairs.append((s["n"], b, "sec-" + sid))
             tech = render("tech-prd", data)
             for n, b, sid in pairs:
-                bt, tt = _text(slide_markup(board, n)), _text(section_markup(tech, sid))
+                bm, tm = slide_markup(board, n), section_markup(tech, sid)
+                bt, tt = _text(bm), _text(tm)
                 with self.subTest(doc=path.name, slide=n, block=_block_key(b)):
-                    self.assertEqual(_parity_misses(data, b, bt, tt), [])
+                    self.assertEqual(_parity_misses(data, b, bm, tm), [])
                     if _block_key(b) in PARITY_KEYS:
                         for names in _item_lists(b, []):
                             names = [s for s in names if s in bt]
@@ -351,10 +459,12 @@ class UiReviewRound1(unittest.TestCase):
         trace = slide_markup(render("board-deck", _load("valid_wave2_blocks.json"), styles=True), "trace")
         segs = re.findall(r'<div class="kind-seg ([^"]*)" title="([^"]*)" style="width: ([0-9.]+)%">([^<]*)</div>', trace)
         self.assertEqual([(c, t, w, x) for c, t, w, x in segs], [
-            ("is-measured", "15 đo thực tế", "44.12", "15 đo thực tế"),
-            ("is-assumed is-narrow", "1 giả định", "2.94", ""),
-            ("is-estimate", "18 ước tính", "52.94", "18 ước tính")])
-        self.assertIn('<div class="kind-legend"><span class="kind-key"><span class="kind-sw is-assumed"></span>1 giả định</span></div>', trace)
+            ("is-measured", "15 đo thực tế", "41.67", "15 đo thực tế"),
+            ("is-assumed is-narrow", "3 giả định", "8.33", ""),
+            ("is-estimate", "18 ước tính", "50", "18 ước tính")])
+        self.assertIn('<div class="kind-legend"><span class="kind-key"><span class="kind-sw is-assumed"></span>3 giả định</span></div>', trace)
+        # UI round 2: the roadmap gate's figures trace to their source on page 9.
+        self.assertIn("Kế hoạch triển khai Q1", _text(trace))
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
         self.assertIn(".kind-note { display: flex; justify-content: flex-end; margin-top: 0.6em; }", html)
 
@@ -366,8 +476,24 @@ class UiReviewRound1(unittest.TestCase):
         self.assertLess(level, out)
         self.assertNotIn("Đơn hàng kênh bán sỉ B2B", board[level:out])
         self.assertIn("Ngoài phép tính", _text(board[out:]))
+        # UI round 2: the card sits in a branch wrapper, which hides the tree connector into it.
+        self.assertIn('<div class="vb-tree-branch"><div class="tree-node vb-tree-node is-excluded">', board[out:])
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
         self.assertNotIn("text-decoration: line-through", html)
+        self.assertIn(".vb-tree-branch > .tree-node::before", html)
+
+    # Code review N1: an excluded branch keeps its children on the board, with no gap badge for a parent.
+    def test_tree_excluded_branch_keeps_its_children(self):
+        data = _load("valid_wave3_blocks.json")
+        b2b = _slide(data, 2)["blocks"][0]["children"][2]
+        del b2b["text"]
+        b2b["children"] = [{"label": "Đơn đại lý cấp hai", "text": "Chờ hợp đồng khung"}]
+        board = slide_markup(render("board-deck", data), 2)
+        out = board[board.index('class="vb-tree-out"'):]
+        self.assertIn("Đơn đại lý cấp hai", _text(out))
+        self.assertIn("Chờ hợp đồng khung", _text(out))
+        self.assertIn('class="vb-tree-sub is-d2"', out)
+        self.assertNotIn("Chưa làm rõ", _text(out))
 
     # Tech status: a field listed for several places shows once, with each place.
     def test_gap_summary_merges_repeated_fields(self):
@@ -375,6 +501,14 @@ class UiReviewRound1(unittest.TestCase):
         self.assertEqual(gaps.count("Quy trình đổi tuyến khi đối tác quá tải"), 1)
         self.assertIn("Quy trình đổi tuyến khi đối tác quá tải (Trang 5; Yêu cầu)", gaps)
         self.assertEqual(gaps.count("Chưa làm rõ"), 3)
+
+    # Code review N6: a field listed twice for the same place names that place once.
+    def test_gap_summary_names_each_place_once(self):
+        data = _load("valid_wave2_blocks.json")
+        dup = next(g for g in data["gaps"] if g.get("field") == "Quy trình đổi tuyến khi đối tác quá tải")
+        data["gaps"].append(copy.deepcopy(dup))
+        gaps = _text(re.search(r'<section[^>]*id="gaps">(.*?)</section>', render("tech-prd", data)["markup"], re.S).group(1))
+        self.assertIn("Quy trình đổi tuyến khi đối tác quá tải (Trang 5; Yêu cầu)", gaps)
 
     # Tech phone: every table cell carries its column name, so a narrow screen shows stacked records.
     def test_tech_tables_label_every_cell_for_stacked_records(self):
@@ -453,6 +587,62 @@ class UiReviewRound1(unittest.TestCase):
             self.assertIn(rule, html)
         for cls in ("vb-fishbone-rib", "vb-fishbone-twig", "vb-funnel-leader", "vb-slope-line"):
             self.assertRegex(html, r"\.%s \{\s*stroke: var\(--quiet\);" % cls)
+
+
+@unittest.skipUnless(NODE, "node is not installed; the behavioural render tests need it")
+class UiReviewRound2(unittest.TestCase):
+    """Pin the runtime fixes of the spec 005 UI review, round 2 (captures in ui-review-005/r2b)."""
+
+    # Tech blocking: a table-shaped chart uses the section width, cells never split a word, nothing widens a section.
+    def test_tech_tables_get_room_and_sections_wrap(self):
+        html = (build_templates.OUT_DIR / "tech-prd.html").read_text(encoding="utf-8")
+        for rule in (".doc .chart.vb-chart-doc, .doc .chart.vb-radar-doc { max-width: none; }",
+                     "th, td { overflow-wrap: break-word; }",
+                     ".doc-section { overflow-wrap: break-word; }",
+                     ".doc-section > *, .doc-section figure { max-width: 100%; min-width: 0; }",
+                     ".figures-table tr { display: grid; grid-template-columns: auto minmax(0, 1fr);",
+                     ".compare:has(.side-list) { grid-template-columns: minmax(0, 1fr); }"):
+            self.assertIn(rule, html)
+        self.assertNotIn(".compare { grid-template-columns: minmax(0, 1fr); }", html)
+
+    # Board and tech: each bullet band is named with its bounds, so the headline can be checked.
+    def test_bullet_bands_name_their_bounds(self):
+        data = _load("valid_wave3_blocks.json")
+        board = slide_markup(render("board-deck", data), 7)
+        self.assertIn('class="vb-bullet-bounds">Kém &lt; 70% · Đạt 70%–85% · Tốt 85%–98%</text>', board)
+        tech = _text(section_markup(render("tech-prd", data), "sec-success-criteria"))
+        self.assertIn("Kém < 3,2 điểm · Đạt 3,2 điểm – 4 điểm · Tốt 4 điểm – 4,8 điểm", tech)
+
+    # Tech: an OKR result without a baseline says so; later rows name their objective or group.
+    def test_scorecard_and_value_chain_rows_name_their_group(self):
+        data = _load("valid_wave3_blocks.json")
+        tech = render("tech-prd", data)
+        okr = _text(section_markup(tech, "sec-success-criteria"))
+        self.assertIn("Giảm sai lệch tồn kho chi nhánh Chưa làm rõ", okr)
+        self.assertIn("Chờ số hiện tại", okr)
+        self.assertIn("↳ Rút ngắn chu kỳ xử lý đơn hoàn", okr)
+        self.assertNotRegex(tech["markup"], r">↳<")
+
+    # Board: an option without a figure shows its own summary, not a placeholder.
+    def test_option_without_figure_shows_its_summary(self):
+        board = slide_markup(render("board-deck", json.loads(EXAMPLE_DATA.read_text(encoding="utf-8"))), 4)
+        self.assertIn('<span class="opt-measure-label">Bắt đầu được ngay, chưa ước tính ngày xong</span>', board)
+        self.assertNotIn("Không có số đo", board)
+
+    # Board appendix: each open field once, with its places.
+    def test_appendix_chips_show_each_gap_once(self):
+        board = slide_markup(render("board-deck", _load("valid_wave2_blocks.json")), "appendix")
+        chips = re.findall(r'<span class="tag-gap">([^<]*)</span>', board)
+        self.assertEqual(len(chips), len(set(chips)))
+        self.assertIn("Quy trình đổi tuyến khi đối tác quá tải (Trang 5; Yêu cầu)", chips)
+
+    # Board low: radar ticks sit left of the axis; small scatter markers keep an outline; wide slides cap SVG height.
+    def test_radar_ticks_scatter_outline_and_svg_cap(self):
+        board = slide_markup(render("board-deck", _load("valid_wave2_blocks.json")), 4)
+        self.assertRegex(board, r'<text x="[0-9.]+" y="[0-9.]+" text-anchor="end" font-size="10" class="vb-radar-tick">')
+        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        self.assertRegex(html, r"\.vb-scatter-dot \{[^}]*stroke: var\(--quiet\);")
+        self.assertIn(".vb-funnel-svg, .vb-chart-svg { max-height: 26cqw; }", html)
 
 
 @unittest.skipUnless(NODE, "node is not installed; the behavioural render tests need it")
@@ -741,6 +931,26 @@ class RenderBehaviour(unittest.TestCase):
         for name in names:
             self.assertIn(f'{name}="vbd1-sec-figures vbd1-gaps"', g)
         self.assertIn('aria-label="Kho"', g)
+
+    # Round 5 R5-1: element() and -moz-element() paint a live page element, so the attribute is dropped.
+    def test_diagram_svg_attribute_element_function_is_dropped(self):
+        data = _load("valid_legacy_compat.json")
+        data["diagrams"] = [{"id": "d-x", "message": "Sơ đồ", "svg": (
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">'
+            '<rect mask="-moz-element(#sec-figures)" filter="ELEMENT(#gaps)" '
+            'stroke=\'\\65 lement(#sec-figures)\' fill="#123456" width="5" height="5"/></svg>')}]
+        _section(data, "business-context")["diagram"] = "d-x"
+        rect = re.search(r"<rect[^>]*>", render("tech-prd", data)["markup"]).group(0)
+        self.assertEqual(rect, '<rect fill="#123456" width="5" height="5">')
+
+    # Round 5 R5-1: aria-actions (ARIA 1.3 IDREFS) is prefixed like the other id references.
+    def test_diagram_svg_aria_actions_is_prefixed(self):
+        data = _load("valid_legacy_compat.json")
+        data["diagrams"] = [{"id": "d-x", "message": "Sơ đồ", "svg": (
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><g aria-actions="sec-figures"/></svg>')}]
+        _section(data, "business-context")["diagram"] = "d-x"
+        g = re.search(r"<g [^>]*>", render("tech-prd", data)["markup"]).group(0)
+        self.assertIn('aria-actions="vbd1-sec-figures"', g)
 
     # Round 2 CN1: a __proto__ key in a block reaches neither the copy's prototype nor the view.
     def test_capped_block_copy_ignores_proto_key(self):

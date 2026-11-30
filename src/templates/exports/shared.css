@@ -337,6 +337,7 @@
   }
   .card, .cell, .node, td, th, .chart-title, .num-caption { overflow-wrap: anywhere; }
   /* Headers, ids and periods never break inside a word; a long table scrolls instead. */
-  th { overflow-wrap: break-word; }
+  th, td { overflow-wrap: break-word; }
   .item-id, .figures-table td:nth-child(4) { white-space: nowrap; }
+  .figures-table td:nth-child(5) { white-space: nowrap; }
   /* ---- End of shared styles ---- */

@@ -168,8 +168,9 @@
   .vb-scatter-dot {
     fill: var(--mark);
     fill-opacity: 0.8;
-    stroke: var(--surface);
-    stroke-width: 2;
+    /* A quiet outline keeps a small marker visible in dark mode (--mark alone is under 3:1). */
+    stroke: var(--quiet);
+    stroke-width: 1.5;
   }
   .vb-scatter-dot.is-hl {
     fill: var(--accent);

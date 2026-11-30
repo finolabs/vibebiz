@@ -124,7 +124,10 @@
     var box = el("div", "gap-chips");
     if (!GAPS.length) { box.appendChild(el("p", "muted", t("noGaps"))); return box; }
     box.appendChild(el("div", "block-label", t("gapsTitle")));
-    GAPS.forEach(function (g) { box.appendChild(el("span", "tag-gap", gapText(g.field))); });
+    // Each field once, with the places it belongs to.
+    gapGroups().forEach(function (grp) {
+      box.appendChild(el("span", "tag-gap", gapText(grp.g.field) + (grp.places.length ? " (" + grp.places.join("; ") + ")" : "")));
+    });
     return box;
   }
 

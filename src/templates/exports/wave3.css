@@ -726,6 +726,13 @@
   .vb-bullet-val.is-hl {
     fill: var(--ink);
   }
+  .vb-bullet-bounds {
+    fill: var(--quiet);
+  }
+  .vb-bullet-range {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
   .vb-bullet-sw.is-actual { background: var(--accent); }
   .vb-bullet-sw.is-target { background: var(--risk-ink); width: 0.35em; }
   .vb-bullet-sw.is-poor { background: color-mix(in srgb, var(--quiet) 55%, var(--surface)); border: 1px solid var(--rule); }

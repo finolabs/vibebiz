@@ -216,8 +216,9 @@
     tickRings.forEach(function (trIdx) {
       var frac = trIdx / ringCount;
       var tickVal = Math.round(maxVal * frac * 100) / 100;
-      var ty = cy - R * frac + 4;
-      var tn = svgEl("text", { x: cx + 5, y: ty.toFixed(1), "text-anchor": "start", "font-size": 10, "class": "vb-radar-tick" });
+      // Left of the first axis and just above its ring, clear of the series drawn along that axis.
+      var ty = cy - R * frac - 3;
+      var tn = svgEl("text", { x: cx - 6, y: ty.toFixed(1), "text-anchor": "end", "font-size": 10, "class": "vb-radar-tick" });
       tn.textContent = formatPlain({ value: tickVal });
       svg.appendChild(tn);
     });

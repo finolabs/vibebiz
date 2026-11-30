@@ -77,7 +77,7 @@
       {
         "n": 3,
         "title": "Phễu xử lý đơn hàng nghẽn nặng nhất ở bước xác nhận tồn kho",
-        "message": "62% đơn bị kẹt tại bước kiểm tra tồn kho liên chi nhánh.",
+        "message": "62% trong 6.800 đơn chọn giao nhanh bị kẹt tại bước kiểm tra tồn kho liên chi nhánh.",
         "source_fields": ["Outcome", "SC-001"],
         "frameworks": ["Conversion funnel"],
         "blocks": [

@@ -818,7 +818,7 @@
   var SVG_ROOT_DROP = { overflow: 1, "clip-path": 1, transform: 1, style: 1 };
   // aria-* attributes whose value is one or more element ids.
   var SVG_ARIA_IDREFS = { "aria-labelledby": 1, "aria-describedby": 1, "aria-owns": 1, "aria-controls": 1,
-    "aria-activedescendant": 1, "aria-details": 1, "aria-errormessage": 1, "aria-flowto": 1 };
+    "aria-activedescendant": 1, "aria-details": 1, "aria-errormessage": 1, "aria-flowto": 1, "aria-actions": 1 };
   var DIAG_SEQ = 0;
 
   function svgLocalRefs(value, prefix) {
@@ -875,11 +875,12 @@
         var local = String(attr.localName).toLowerCase();
         var value = String(attr.value).replace(/[\u0000- ]+/g, "");
         var decoded = cssUnescape(String(attr.value));
-        // image-set() and src() take a URL as a quoted string, outside the url() rule.
+        // image-set() and src() take a URL as a quoted string, outside the url() rule;
+        // element() and -moz-element() paint a live copy of a page element.
         var drop = local.indexOf("on") === 0 || local === "class" ||
           (node === root && hasOwn.call(SVG_ROOT_DROP, local)) ||
           ((local === "href" || local === "src") && !/^#[A-Za-z0-9_.:-]*$/.test(value)) ||
-          /javascript:|vbscript:/i.test(value) || /image-set\(|src\(/i.test(decoded);
+          /javascript:|vbscript:/i.test(value) || /image-set\(|src\(|element\(/i.test(decoded);
         if (drop) { node.removeAttributeNode(attr); continue; }
         var aname = attr.name;
         var next = null;
@@ -1344,9 +1345,17 @@
         tag.appendChild(document.createTextNode(t("chosen")));
         nameCell.appendChild(tag);
       }
-      if (o.summary) { var s = el("div", "opt-summary"); s.appendChild(richText(o.summary, ctx)); nameCell.appendChild(s); }
+      // An option without a figure shows its own summary in the measure column instead of a placeholder.
+      var summaryAsMeasure = withMeasure && !o.ref && !!o.summary;
+      if (o.summary && !summaryAsMeasure) { var s = el("div", "opt-summary"); s.appendChild(richText(o.summary, ctx)); nameCell.appendChild(s); }
       row.appendChild(nameCell);
-      if (withMeasure) row.appendChild(optionMeasure(o, ctx, max));
+      if (summaryAsMeasure) {
+        var sm = el("div", "opt-measure");
+        var sml = el("span", "opt-measure-label");
+        sml.appendChild(richText(o.summary, ctx));
+        sm.appendChild(sml);
+        row.appendChild(sm);
+      } else if (withMeasure) row.appendChild(optionMeasure(o, ctx, max));
       [["pros", "plus", "opt-pro"], ["cons", "minus", "opt-con"]].forEach(function (k) {
         var cell = el("div", "opt-line " + k[2]);
         if (o[k[0]]) {
@@ -2240,12 +2249,8 @@
     }
   }
 
-  function gapsList() {
-    var box = el("div", "gaps-list");
-    box.appendChild(el("h3", null, t("gapsTitle")));
-    if (!GAPS.length) { box.appendChild(el("p", "muted", t("noGaps"))); return box; }
-    var ul = el("ul");
-    // A field listed for several slides or sections shows once, with every place it belongs to.
+  // A field listed for several slides or sections shows once, with every place it belongs to (each once).
+  function gapGroups() {
     var groups = [];
     var byField = {};
     GAPS.forEach(function (g) {
@@ -2262,13 +2267,22 @@
       return "";
     }
     groups.forEach(function (grp) {
+      grp.places = grp.at.length > 1
+        ? grp.at.map(gapPlace).filter(function (p, i, all) { return p && all.indexOf(p) === i; }) : [];
+    });
+    return groups;
+  }
+
+  function gapsList() {
+    var box = el("div", "gaps-list");
+    box.appendChild(el("h3", null, t("gapsTitle")));
+    if (!GAPS.length) { box.appendChild(el("p", "muted", t("noGaps"))); return box; }
+    var ul = el("ul");
+    gapGroups().forEach(function (grp) {
       var li = el("li");
       li.appendChild(gapBadge());
       li.appendChild(el("span", null, gapText(grp.g.field)));
-      if (grp.at.length > 1) {
-        var places = grp.at.map(gapPlace).filter(Boolean);
-        if (places.length) li.appendChild(el("span", "muted", " (" + places.join("; ") + ")"));
-      }
+      if (grp.places.length) li.appendChild(el("span", "muted", " (" + grp.places.join("; ") + ")"));
       ul.appendChild(li);
     });
     box.appendChild(ul);

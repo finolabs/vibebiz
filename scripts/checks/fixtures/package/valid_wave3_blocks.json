@@ -87,16 +87,16 @@
             "children": [
               {
                 "label": "Số đơn từ khách quay lại",
-                "operator": "+",
+                "text": "Tăng nhờ hai đòn bẩy bên dưới",
                 "highlight": true,
                 "children": [
                   {
-                    "label": "Đơn tăng nhờ nhắc lịch tự động",
+                    "label": "Đòn bẩy: mức tăng đơn nhờ nhắc lịch tự động",
                     "ref": "N-w3-tr-rem",
                     "highlight": true
                   },
                   {
-                    "label": "Đơn tăng nhờ ưu đãi thành viên",
+                    "label": "Đòn bẩy: mức tăng đơn nhờ ưu đãi thành viên",
                     "ref": "N-w3-tr-loy"
                   }
                 ]
@@ -238,7 +238,7 @@
       {
         "n": 5,
         "title": "Chuỗi giá trị tập trung tối ưu khâu tiếp nhận và hậu mãi để bảo vệ biên",
-        "message": "Hai hoạt động chính tạo phần lớn chênh lệch biên lợi nhuận gộp.",
+        "message": "Hai hoạt động chính quyết định phần lớn biên đóng góp ròng.",
         "source_fields": [
           "Solution sketch"
         ],
@@ -296,8 +296,8 @@
       },
       {
         "n": 6,
-        "title": "Phân nhóm MoSCoW khóa chặt phạm vi bản đầu tiên trong 3 hạng mục Must",
-        "message": "Các tính năng Won't được đẩy ra khỏi bản đầu để đảm bảo tiến độ.",
+        "title": "Phân nhóm MoSCoW khóa chặt phạm vi bản đầu tiên trong 3 hạng mục bắt buộc",
+        "message": "Các tính năng chưa làm ở bản 1 được đẩy ra khỏi bản đầu để đảm bảo tiến độ.",
         "source_fields": [
           "Scope",
           "FR-001"
@@ -363,7 +363,7 @@
       },
       {
         "n": 7,
-        "title": "Hai trên ba chỉ số vận hành đã vượt mức khá và tiệm cận mục tiêu năm",
+        "title": "Cả ba chỉ số vận hành đã vào dải tốt nhưng chưa chạm mục tiêu năm",
         "message": "Độ chính xác tồn kho đã vào dải tốt nhưng còn cách mục tiêu 6 điểm phần trăm.",
         "source_fields": [
           "Cost & Risk",
@@ -834,16 +834,16 @@
             "children": [
               {
                 "label": "Số đơn từ khách quay lại",
-                "operator": "+",
+                "text": "Tăng nhờ hai đòn bẩy bên dưới",
                 "highlight": true,
                 "children": [
                   {
-                    "label": "Đơn tăng nhờ nhắc lịch tự động",
+                    "label": "Đòn bẩy: mức tăng đơn nhờ nhắc lịch tự động",
                     "ref": "N-w3-tr-rem",
                     "highlight": true
                   },
                   {
-                    "label": "Đơn tăng nhờ ưu đãi thành viên",
+                    "label": "Đòn bẩy: mức tăng đơn nhờ ưu đãi thành viên",
                     "ref": "N-w3-tr-loy"
                   }
                 ]
@@ -908,7 +908,7 @@
         "source_fields": [
           "Glossary"
         ],
-        "content": "SIPOC, MoSCoW, OKR Scorecard, Porter Value Chain."
+        "content": "SIPOC: bảng mô tả một quy trình theo năm cột (nhà cung cấp, đầu vào, quy trình, đầu ra, khách hàng). MoSCoW: cách xếp phạm vi thành bắt buộc, nên có, có thể có và chưa làm ở bản này. OKR Scorecard: bảng theo dõi mục tiêu và các kết quả then chốt đo được. Porter Value Chain: chuỗi giá trị chia hoạt động chính và hoạt động hỗ trợ, cho thấy khâu nào tạo ra biên lợi nhuận."
       },
       {
         "id": "open-questions",

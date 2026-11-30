@@ -22,7 +22,7 @@
   /* On a wide slide dense figures keep their aspect ratio within the 16:9 page height,
      after the title and footer; a phone-width slide lets them use the full width. */
   @container slide (min-width: 681px) {
-    .vb-radar-svg, .vb-hub-svg, .vb-fishbone-svg, .vb-scatter-svg, .vb-funnel-svg, .vb-chart-svg { max-height: 34cqw; }
+    .vb-radar-svg, .vb-hub-svg, .vb-fishbone-svg, .vb-scatter-svg, .vb-funnel-svg, .vb-chart-svg { max-height: 26cqw; }
   }
   .vb-radar-svg text,
   .vb-hub-svg text,

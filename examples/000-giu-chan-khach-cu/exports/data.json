@@ -253,11 +253,13 @@
             "items": [
               {
                 "name": "Giữ nguyên",
+                "summary": "Không áp dụng: không có gì để triển khai",
                 "pros": "Không tốn chi phí",
                 "cons": "Tỷ lệ quay lại đứng yên"
               },
               {
                 "name": "Sửa quy trình",
+                "summary": "Bắt đầu được ngay, chưa ước tính ngày xong",
                 "pros": "Làm được ngay",
                 "cons": "Tốn giờ công, khó đo"
               },

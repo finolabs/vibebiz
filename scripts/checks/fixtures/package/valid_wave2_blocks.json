@@ -123,7 +123,7 @@
       {
         "n": 4,
         "title": "So sánh năng lực 5 chiều giữa hiện trạng và giải pháp mục tiêu",
-        "message": "Giải pháp mới nâng điểm tốc độ đồng bộ và độ chính xác lên mức 4,5/5.",
+        "message": "Giải pháp mới nâng tốc độ đồng bộ lên 4,6/5 và độ chính xác tồn lên 4,5/5.",
         "composition": "bento",
         "layout": "radar",
         "source_fields": ["Alternatives"],
@@ -345,7 +345,7 @@
       {
         "n": 9,
         "title": "Lộ trình thí điểm 12 tuần qua 3 giai đoạn kiểm soát chặt",
-        "message": "Mở rộng toàn chuỗi chỉ kích hoạt khi độ chính xác đạt 98% ở tuần 8.",
+        "message": "Mở rộng toàn chuỗi chỉ kích hoạt khi SLA đạt {{N-w2-rm-sla}} và sai lệch tồn kho không quá {{N-w2-rm-var}} ở tuần 8.",
         "composition": "hero-side",
         "source_fields": ["Plan"],
         "frameworks": ["Pilot Roadmap"],
@@ -356,7 +356,7 @@
             "source": "Kế hoạch triển khai Q1",
             "items": [
               { "when": "Tuần 1–4", "what": "Kết nối đồng bộ sự kiện cho 5 cửa hàng" },
-              { "when": "Tuần 5–8", "what": "Chạy định tuyến tự động", "decision": "Đạt SLA ≥ 95% và sai lệch ≤ 2%" },
+              { "when": "Tuần 5–8", "what": "Chạy định tuyến tự động", "decision": "Đạt SLA ≥ {{N-w2-rm-sla}} và sai lệch ≤ {{N-w2-rm-var}}" },
               { "when": "Tuần 9–12", "what": "Mở rộng lên 15 cửa hàng trọng điểm" }
             ]
           }
@@ -663,7 +663,7 @@
         "id": "glossary",
         "heading": "Thuật ngữ",
         "source_fields": ["Glossary"],
-        "content": "SLA, SKU, Event-driven inventory sync."
+        "content": "SLA (Service Level Agreement): mức dịch vụ đã cam kết, ví dụ thời gian giao tối đa. SKU: mã quản lý từng mẫu hàng theo màu và cỡ. Event-driven inventory sync: đồng bộ tồn kho ngay khi có sự kiện bán, nhập hay chuyển hàng, thay vì chạy theo lịch cố định."
       },
       {
         "id": "open-questions",
@@ -686,6 +686,8 @@
     { "id": "N-w2-pil-1", "value": 98, "unit": "%", "source": "Thiết kế vận hành 2027", "period": "2027-Q2", "label": "assumed", "estimate": true },
     { "id": "N-w2-pil-2", "value": 95, "unit": "%", "source": "Thiết kế vận hành 2027", "period": "2027-Q2", "label": "assumed", "estimate": true },
     { "id": "N-w2-pil-3", "value": 12, "unit": "phút", "source": "Đo thử tại kho mẫu", "period": "2026-Q4", "label": "measured" },
+    { "id": "N-w2-rm-sla", "value": 95, "unit": "%", "source": "Kế hoạch triển khai Q1", "period": "2027-Q1", "label": "assumed" },
+    { "id": "N-w2-rm-var", "value": 2, "unit": "%", "source": "Kế hoạch triển khai Q1", "period": "2027-Q1", "label": "assumed" },
     { "id": "N-w2-rad-max", "value": 5, "unit": "điểm", "source": "Thang chấm kiến trúc", "period": "2026-Q4", "label": "measured" },
     { "id": "N-w2-rad-c1", "value": 2.0, "unit": "điểm", "source": "Đánh giá kiến trúc nội bộ", "period": "2026-Q4", "label": "measured" },
     { "id": "N-w2-rad-c2", "value": 2.5, "unit": "điểm", "source": "Đánh giá kiến trúc nội bộ", "period": "2026-Q4", "label": "measured" },

@@ -31,6 +31,12 @@
   .section-gaps { display: flex; flex-wrap: wrap; gap: 0.4em; }
   .section-meta { display: grid; gap: 0.25em; font-size: var(--fs-small); color: var(--quiet); padding-top: var(--sp-2); border-top: 1px dashed var(--rule); }
   .doc .chart, .doc .compare-wrap, .doc .timeline-wrap, .doc .meter { max-width: 36rem; }
+  /* A chart drawn as a table uses the whole section width, so names and sources keep room. */
+  .doc .chart.vb-chart-doc, .doc .chart.vb-radar-doc { max-width: none; }
+  /* Nothing in a section may push it wider than the screen; long text wraps inside it. */
+  .doc-section { overflow-wrap: break-word; }
+  .doc-section > *, .doc-section figure { max-width: 100%; min-width: 0; }
+  .doc .text { max-width: min(62ch, 100%); }
   .doc .nums-row { --big: 2.75rem; }
   .doc .figures-table td, .doc .figures-table th { font-size: 0.9rem; }
   .snapshot { margin: 0; }
@@ -53,8 +59,10 @@
     .doc-nav a[aria-current="true"] { border-bottom-color: var(--accent); }
   }
   @container section (max-width: 560px) {
-    .compare { grid-template-columns: minmax(0, 1fr); }
-    .compare-arrow { transform: rotate(90deg); }
+    /* Two figures stay side by side with the arrow between them; only lists stack. */
+    .compare { gap: var(--sp-2); }
+    .compare:has(.side-list) { grid-template-columns: minmax(0, 1fr); }
+    .compare:has(.side-list) .compare-arrow { transform: rotate(90deg); }
     .tl { grid-auto-flow: row; gap: 14px; }
     .tl::before { left: calc(var(--tl-mark) / 2 - 1px); right: auto; top: 0; bottom: 0; width: 2px; height: auto; }
     .tl-item { grid-template-columns: var(--tl-mark) minmax(0, 1fr); column-gap: 0.8em; }
@@ -72,6 +80,11 @@
     td.num-cell { white-space: normal; }
     td[data-label]::before { content: attr(data-label); display: block; font-size: var(--fs-small); font-weight: 600; color: var(--quiet); }
     td:empty { display: none; }
+    /* Figures register: ID and value share the first line; source, period and kind follow, one line each. */
+    .figures-table tr { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.75em; }
+    .figures-table td.item-id::before, .figures-table td.num-cell::before { display: none; }
+    .figures-table td:nth-child(n+3) { grid-column: 1 / -1; white-space: normal; }
+    .figures-table td:nth-child(n+3)::before { display: inline; margin-right: 0.4em; }
   }
   @media print {
     @page { size: A4; margin: 16mm; }

@@ -470,7 +470,8 @@
             tdObj.appendChild(el("div", "muted", t("owner") + ": " + str(obj.owner)));
           }
         } else {
-          tdObj.appendChild(el("span", "muted", "↳"));
+          // Name the objective again, so a stacked phone record keeps its group.
+          tdObj.appendChild(el("span", "muted", "↳ " + str(obj.title)));
         }
         tr.appendChild(tdObj);
 
@@ -486,7 +487,7 @@
           figs.push(af);
           tdAct.appendChild(ar.node);
         } else {
-          tdAct.textContent = "—";
+          tdAct.appendChild(gapBadge());
         }
         tr.appendChild(tdAct);
 
@@ -507,7 +508,8 @@
         tr.appendChild(tdTgt);
 
         var pct = w3KrPct(af, tf);
-        tr.appendChild(el("td", "num-cell", pct !== null ? String(Math.round(pct)) + "%" : "—"));
+        tr.appendChild(el("td", "num-cell", pct !== null ? String(Math.round(pct)) + "%"
+          : (kr.actual_ref ? "—" : w3t("Chờ số hiện tại", "Awaits the actual"))));
         tbody.appendChild(tr);
       });
     });
@@ -678,7 +680,8 @@
       list.forEach(function (it, idx) {
         var tr = el("tr");
         if (it.highlight === true) tr.className = "is-hl";
-        tr.appendChild(el("td", idx > 0 ? "muted" : null, idx === 0 ? groupLabel : "↳"));
+        // Later rows name their group again, so a stacked phone record keeps it.
+        tr.appendChild(el("td", idx > 0 ? "muted" : null, idx === 0 ? groupLabel : "↳ " + groupLabel));
         var tdLab = el("td");
         tdLab.appendChild(el("strong", null, str(it.label)));
         tr.appendChild(tdLab);
@@ -941,7 +944,11 @@
         outRow = el("div", "vb-tree-out");
         outRow.appendChild(el("div", "vb-tree-out-label", w3t("Ngoài phép tính", "Outside the equation")));
       }
-      outRow.appendChild(buildTreeCard(k, false));
+      var exKids = arr(k.children).filter(isObj);
+      var exBranch = el("div", "vb-tree-branch");
+      exBranch.appendChild(buildTreeCard(k, exKids.length > 0));
+      if (exKids.length) exBranch.appendChild(renderSubList(exKids, 2));
+      outRow.appendChild(exBranch);
     });
     kids.filter(function (k) { return k.excluded !== true; }).forEach(function (k) {
       var d2Kids = arr(k.children).filter(isObj);
@@ -1121,6 +1128,19 @@
     return fig;
   }
 
+  // Each band's bounds in words: poor up to the first threshold, then fair and good between thresholds.
+  function w3BandBounds(bandFs) {
+    var names = [w3t("Kém", "Poor"), w3t("Đạt", "Fair"), w3t("Tốt", "Good")];
+    var parts = [];
+    bandFs.forEach(function (bf, i) {
+      if (!isNum(bf)) return;
+      var prev = i > 0 ? bandFs[i - 1] : null;
+      if (i === 0) parts.push(names[0] + " < " + figText(bf, true));
+      else if (isNum(prev)) parts.push(names[i] + " " + figText(prev, true) + "–" + figText(bf, true));
+    });
+    return parts.join(" · ");
+  }
+
   function chartBullet(b, ctx) {
     var items = arr(b.items).filter(isObj);
     if (!items.length) return fallbackBlock(b, ctx);
@@ -1158,9 +1178,23 @@
         var bandFrag = document.createDocumentFragment();
         var validBands = rd.bandIds.filter(Boolean);
         if (validBands.length) {
-          validBands.forEach(function (bid, bi) {
-            if (bi) bandFrag.appendChild(document.createTextNode(" / "));
-            bandFrag.appendChild(w3ValSpan(ctx, str(bid), false).node);
+          // Each band named with its bounds: poor below the first threshold, fair and good between thresholds.
+          var bandNames = [w3t("Kém", "Poor"), w3t("Đạt", "Fair"), w3t("Tốt", "Good")];
+          var firstBand = true;
+          rd.bandIds.forEach(function (bid, bi) {
+            if (!bid) return;
+            var prevId = bi > 0 ? rd.bandIds[bi - 1] : null;
+            if (bi > 0 && !prevId) return;
+            var line = el("span", "vb-bullet-range");
+            line.appendChild(document.createTextNode(bandNames[bi] + (bi === 0 ? " < " : " ")));
+            if (bi > 0) {
+              line.appendChild(w3ValSpan(ctx, str(prevId), false).node);
+              line.appendChild(document.createTextNode("–"));
+            }
+            line.appendChild(w3ValSpan(ctx, str(bid), false).node);
+            if (!firstBand) bandFrag.appendChild(document.createTextNode(" · "));
+            bandFrag.appendChild(line);
+            firstBand = false;
           });
         } else {
           bandFrag.appendChild(document.createTextNode("—"));
@@ -1170,7 +1204,7 @@
           str(rd.item.label),
           { cls: "num-cell", node: rAct.node },
           { cls: "num-cell", node: rTgt.node },
-          { cls: "num-cell", node: bandFrag }
+          { cls: "vb-bullet-ranges", node: bandFrag }
         ];
         // The scale maximum shows with its value and badge, as on the board.
         if (hasMaxCol) cells.push(rd.item.max_ref ? { cls: "num-cell", node: w3ValSpan(ctx, str(rd.item.max_ref), false).node } : "—");
@@ -1186,7 +1220,7 @@
         w3t("Chỉ tiêu", "Metric"),
         w3t("Thực tế", "Actual"),
         w3t("Mục tiêu", "Target"),
-        w3t("Ngưỡng (Kém / Đạt / Tốt)", "Bands (Poor / OK / Good)")
+        w3t("Dải ngưỡng", "Bands")
       ].concat(hasMaxCol ? [w3t("Thang tối đa", "Scale max")] : [], [t("source"), t("period")]), rows, figs, ctx, "vb-bullet-doc");
     }
 
@@ -1225,7 +1259,8 @@
     var minRowMax = minOf(rowsData.map(rowMaxOf));
     var useShared = sameUnit && !hasCustomMax && sharedMax <= minRowMax * 4;
 
-    var W = 560, LEFT = 176, RIGHT = 448, TOP = 12, ROW_H = 52, BOT = 12;
+    // W leaves room after RIGHT for the longest "actual / target" label.
+    var W = 600, LEFT = 176, RIGHT = 448, TOP = 12, ROW_H = 62, BOT = 12;
     var H = TOP + rowsData.length * ROW_H + BOT;
     var plotW = RIGHT - LEFT;
 
@@ -1268,6 +1303,12 @@
         }
         prevX = endX;
       });
+      var bounds = w3BandBounds(rd.bandFs);
+      if (bounds) {
+        var bNode = svgEl("text", { x: LEFT, y: (cy + 25).toFixed(1), "font-size": 10.5, "class": "vb-bullet-bounds" });
+        bNode.textContent = bounds;
+        svg.appendChild(bNode);
+      }
 
       if (isNum(rd.af)) {
         var aw = Math.max(3, px(rd.af.value) - LEFT);
