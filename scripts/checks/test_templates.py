@@ -462,6 +462,20 @@ class RenderBehaviour(unittest.TestCase):
         rect = re.search(r"<rect[^>]*>", markup).group(0)
         self.assertEqual(rect, '<rect fill="#123456" width="5" height="5">')
 
+    # Round 4 R4-2: every aria-* id reference points inside the diagram, never at a page id.
+    def test_diagram_svg_aria_id_references_are_prefixed(self):
+        names = ("aria-labelledby", "aria-describedby", "aria-owns", "aria-controls", "aria-activedescendant",
+                 "aria-details", "aria-errormessage", "aria-flowto")
+        data = _load("valid_legacy_compat.json")
+        data["diagrams"] = [{"id": "d-x", "message": "Sơ đồ", "svg": (
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><g '
+            + " ".join(f'{n}="sec-figures gaps"' for n in names) + ' aria-label="Kho"/></svg>')}]
+        _section(data, "business-context")["diagram"] = "d-x"
+        g = re.search(r"<g [^>]*>", render("tech-prd", data)["markup"]).group(0)
+        for name in names:
+            self.assertIn(f'{name}="vbd1-sec-figures vbd1-gaps"', g)
+        self.assertIn('aria-label="Kho"', g)
+
     # Round 2 CN1: a __proto__ key in a block reaches neither the copy's prototype nor the view.
     def test_capped_block_copy_ignores_proto_key(self):
         data = _load("valid_wave1_blocks.json")

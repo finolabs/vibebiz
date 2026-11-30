@@ -4498,6 +4498,9 @@
   };
   // The root <svg> also loses these, so it cannot paint outside its figure.
   var SVG_ROOT_DROP = { overflow: 1, "clip-path": 1, transform: 1, style: 1 };
+  // aria-* attributes whose value is one or more element ids.
+  var SVG_ARIA_IDREFS = { "aria-labelledby": 1, "aria-describedby": 1, "aria-owns": 1, "aria-controls": 1,
+    "aria-activedescendant": 1, "aria-details": 1, "aria-errormessage": 1, "aria-flowto": 1 };
   var DIAG_SEQ = 0;
 
   function svgLocalRefs(value, prefix) {
@@ -4565,7 +4568,7 @@
         if (local === "id") next = prefix + String(attr.value).trim();
         else if (local === "href") next = "#" + prefix + value.slice(1);
         else if (local === "style") next = svgStyle(String(attr.value), prefix);
-        else if (local === "aria-labelledby" || local === "aria-describedby") {
+        else if (hasOwn.call(SVG_ARIA_IDREFS, local)) {
           next = String(attr.value).trim().split(/\s+/).map(function (id) { return prefix + id; }).join(" ");
         } else if (/url\(/i.test(decoded)) {
           // The decoded value is written back; a backslash left after decoding could hide another url(.
