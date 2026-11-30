@@ -151,6 +151,7 @@
     tblWrap.appendChild(tbl);
     fig.appendChild(tblWrap);
     addNote(fig, w2ChartNote(b, parsed.figs, ctx));
+    fig.vbNoteProv = { source: str(b.source) || w2CollectSources(parsed.figs, "") };
     return fig;
   }
 

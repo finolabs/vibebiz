@@ -1046,7 +1046,7 @@
           ]
         };
       });
-      return w3DocTable(b, [
+      var slopeDoc = w3DocTable(b, [
         w3t("Chỉ số", "Metric"),
         str(b.left_label) || w3t("Trước", "Before"),
         str(b.right_label) || w3t("Sau", "After"),
@@ -1054,6 +1054,8 @@
         t("source"),
         t("period")
       ], rows, figs, ctx, "vb-slope-doc");
+      slopeDoc.vbNoteProv = { source: str(b.source) || w3CollectSources(figs, ""), period: w3CollectPeriods(figs, b.period) };
+      return slopeDoc;
     }
 
     var fig = el("figure", "chart vb-slope-wrap");

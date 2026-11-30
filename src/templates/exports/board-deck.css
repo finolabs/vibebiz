@@ -398,6 +398,8 @@
   .gauge-end { fill: var(--quiet); }
   .gauge-zone-ok { fill: var(--accent); font-weight: 700; }
   .gauge-zone-stop { fill: var(--risk-ink); font-weight: 700; }
+  .gauge-key-ok { fill: var(--accent); }
+  .gauge-key-stop { fill: var(--risk-line); }
   .gauge-big, .donut-value { fill: var(--ink); font-family: var(--font-display); font-weight: 700; }
   .gauge-note { fill: var(--ink-2); }
   .gauge-label { color: var(--quiet); }

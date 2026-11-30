@@ -5,6 +5,7 @@ Run:
 """
 import copy
 import json
+import math
 import os
 import re
 import shutil
@@ -777,18 +778,6 @@ class UiReviewRound4(unittest.TestCase):
     def _tech_html():
         return (build_templates.OUT_DIR / "tech-prd.html").read_text(encoding="utf-8")
 
-    # High (example-board-phone-light-07): both zone labels share a lane above the arc, flanking the tick.
-    def test_gauge_zone_labels_sit_above_the_arc(self):
-        board = slide_markup(render("board-deck", json.loads(EXAMPLE_DATA.read_text(encoding="utf-8"))), 8)
-        zones = re.findall(r'<text x="([0-9.]+)" y="([0-9.]+)" text-anchor="(end|start)" font-size="15" '
-                           r'class="gauge-zone-(ok|stop)">', board)
-        self.assertEqual([(a, k) for _, _, a, k in zones], [("end", "ok"), ("start", "stop")])
-        arc_top = 250 - 180 - 17  # cy - r - half the stroke
-        for x, y, _, _ in zones:
-            self.assertLessEqual(float(y), arc_top - 22)
-        self.assertLess(float(zones[0][0]), 230)
-        self.assertGreater(float(zones[1][0]), 230)
-
     # High (w3-tech-desk-light-04): no narrow source and period columns; provenance below each comparison.
     def test_kpi_threshold_table_puts_provenance_below_each_row(self):
         tech = section_markup(render("tech-prd", _load("valid_wave3_blocks.json")), "sec-success-criteria")
@@ -958,14 +947,6 @@ class UiReviewRound4(unittest.TestCase):
 class UiReviewRound5(unittest.TestCase):
     """UI review round 5 (board and tech), checked on the r6 captures, and code review round 9 F1-F4."""
 
-    @staticmethod
-    def _gauge(data):
-        board = slide_markup(render("board-deck", data), 8)
-        th = re.search(r'<text x="([0-9.]+)" y="([0-9.]+)" text-anchor="middle" font-size="16" class="gauge-th">([^<]*)<', board)
-        zones = re.findall(r'<text x="([0-9.]+)" y="([0-9.]+)" text-anchor="(end|start)" font-size="15" '
-                           r'class="gauge-zone-(ok|stop)">([^<]*)<', board)
-        return th, zones
-
     # Blocking (w3-board-desk-light-02, w3-tech-desk-light-06): an assumed "after" value reads as projected.
     def test_slope_marks_assumed_endpoints_as_projected(self):
         data = _load("valid_wave3_blocks.json")
@@ -1005,30 +986,6 @@ class UiReviewRound5(unittest.TestCase):
         self.assertNotRegex(html, r"\.badge-est[^{]*\{[^}]*display:\s*none")
         self.assertNotRegex(html, r"\.kicker[^{]*\{[^}]*display:\s*none")
 
-    # F1: a 13-character threshold never meets the zone labels (widths at the 22 px phone size).
-    def test_gauge_zone_labels_clear_a_long_threshold(self):
-        data = json.loads(EXAMPLE_DATA.read_text(encoding="utf-8"))
-        n10 = _fig(data, "N-10")
-        n10["value"], n10["unit"] = 30, "triệu đồng"
-        th, zones = self._gauge(data)
-        self.assertEqual(th.group(3), "30 triệu đồng")
-        half = len(th.group(3)) * 22 * 0.6 / 2
-        tx = float(th.group(1))
-        (okx, oky, _, _, _), (stx, sty, _, _, _) = zones
-        self.assertEqual(oky, sty)
-        self.assertLessEqual(float(okx), tx - half)
-        self.assertGreaterEqual(float(stx), tx + half)
-        # Zone labels too long to flank it drop below the threshold label's baseline instead.
-        slide = next(s for s in data["board"]["slides"] if s["n"] == 8)
-        gauge = next(b for b in slide["blocks"] if b.get("form") == "gauge")
-        gauge["below"] = "Tiếp tục triển khai mở rộng"
-        th, zones = self._gauge(data)
-        for x, y, anchor, _, text in zones:
-            self.assertGreaterEqual(float(y), float(th.group(2)) + 22)
-            self.assertLessEqual(float(y), 250 - 180 - 17)  # still above the arc's top
-            w = len(text) * 22 * 0.6
-            self.assertGreaterEqual(float(x) - (w if anchor == "end" else 0), 0)
-            self.assertLessEqual(float(x) + (w if anchor == "start" else 0), 460)
 
     # F2: shared figure provenance that differs from the block's source is named in the note.
     def test_kpi_table_names_shared_figure_source_unlike_the_block(self):
@@ -1471,6 +1428,118 @@ class RenderBehaviour(unittest.TestCase):
         board = slide_markup(render("board-deck", data), 4)
         lines = re.findall(r'<polyline points="([^"]*)" class="vb-radar-poly is-s0', board)
         self.assertEqual([len(p.split()) for p in lines], [4])
+
+
+@unittest.skipUnless(NODE, "node is not installed; the behavioural render tests need it")
+class ReviewRound10(unittest.TestCase):
+    """Code review round 10 N1-N3 and security review round 10 S10-1."""
+
+    CX, CY, R = 230, 250, 180
+
+    def _gauge_svg(self, value=None, unit=None, max_value=None, below=None, above=None):
+        data = json.loads(EXAMPLE_DATA.read_text(encoding="utf-8"))
+        gauge = next(b for b in _slide(data, 8)["blocks"] if b.get("form") == "gauge")
+        n10 = _fig(data, "N-10")
+        if value is not None:
+            n10["value"], n10["unit"] = value, unit
+        if max_value is not None:
+            data["numbers"].append(dict(n10, id="N-gauge-max", value=max_value))
+            gauge["max_ref"] = "N-gauge-max"
+        if below is not None:
+            gauge["below"] = below
+        if above is not None:
+            gauge["above"] = above
+        board = slide_markup(render("board-deck", data), 8)
+        return re.search(r'<svg viewBox="0 0 460 ([0-9.]+)" class="gauge-svg".*?</svg>', board, re.S)
+
+    def _check_legend(self, svg, p, case):
+        cx, cy, r = self.CX, self.CY, self.R
+        height = float(svg.group(1))
+        body = svg.group(0)
+        # The threshold label keeps its place at the tick.
+        th = re.search(r'<text x="([0-9.]+)" y="([0-9.]+)" text-anchor="middle" font-size="16" class="gauge-th">', body)
+        a = math.pi * (1 - p)
+        self.assertAlmostEqual(float(th.group(1)), cx + (r + 44) * math.cos(a), delta=0.11, msg=case)
+        ends = [float(y) for y in re.findall(r'<text x="[0-9.]+" y="([0-9.]+)" text-anchor="middle" font-size="14" class="gauge-end">', body)]
+        self.assertTrue(ends, case)
+        zones = re.findall(r'<text x="([0-9.]+)" y="([0-9.]+)" text-anchor="(end|start)" font-size="15" '
+                           r'class="gauge-zone-(ok|stop)">(.*?)</text>', body, re.S)
+        self.assertEqual([(anc, k) for _, _, anc, k, _ in zones], [("end", "ok"), ("start", "stop")], case)
+        keys = re.findall(r'<rect x="([0-9.]+)" y="([0-9.]+)" width="14" height="14" rx="3" class="gauge-key-(ok|stop)"', body)
+        self.assertEqual([k for _, _, k in keys], ["ok", "stop"], case)
+        for x, y, _ in keys:
+            self.assertGreater(float(y), max(ends) + 6, case)  # the swatch sits below the dial's end labels
+        self.assertLess(float(keys[0][0]) + 14, cx, case)
+        self.assertGreater(float(keys[1][0]), cx, case)
+        for x, y, anchor, _, inner in zones:
+            lines = re.findall(r"<tspan[^>]*>([^<]*)</tspan>", inner) or [inner]
+            self.assertLessEqual(len(lines), 2, case)
+            for k, text in enumerate(lines):
+                base = float(y) + 26 * k
+                # Its own row below the end labels (glyph top at the 22 px phone size), clear of the arc band.
+                self.assertGreaterEqual(base - 22, max(ends) + 6, case)
+                self.assertGreater(base - 22, cy, case)
+                self.assertLessEqual(base + 6, height, case)
+                w = len(text) * 22 * 0.6
+                if anchor == "end":
+                    self.assertGreaterEqual(float(x) - w, 0, case)
+                    self.assertLessEqual(float(x), cx - 28, case)
+                else:
+                    self.assertGreaterEqual(float(x), cx + 28, case)
+                    self.assertLessEqual(float(x) + w, 460, case)
+
+    # N1, N2: the zone names are a legend row below the dial at any threshold position and label length.
+    def test_gauge_zone_legend_sits_below_the_dial(self):
+        below, above = "Tiếp tục mở rộng dần", "Dừng lại, rà soát kỹ"
+        self.assertEqual((len(below), len(above)), (20, 20))
+        for p, mx in ((0.2, 150), (0.3, 100), (0.5, 60), (0.85, 30 / 0.85)):
+            svg = self._gauge_svg(30, "triệu đồng", mx, below, above)
+            self.assertIsNotNone(svg, p)
+            self.assertIn(">30 triệu đồng<", svg.group(0))
+            self._check_legend(svg, 30 / mx, p)
+            text = _text(svg.group(0))
+            self.assertIn("Tiếp tục mở rộng", text)
+            self.assertIn("Dừng lại, rà soát", text)
+
+    # N2: a name too long for two lines of its half ends with "…" inside its cell.
+    def test_gauge_long_zone_name_truncates_in_its_cell(self):
+        svg = self._gauge_svg(below="Tiếp tục triển khai mở rộng ra toàn bộ chuỗi cửa hàng")
+        self._check_legend(svg, 0.5, "long")
+        self.assertIn("…</tspan>", svg.group(0))
+
+    # The example's 2% gauge only moves its zone names into the one-line legend row.
+    def test_example_gauge_keeps_a_one_line_legend(self):
+        svg = self._gauge_svg()
+        self.assertEqual(svg.group(1), "326")
+        self._check_legend(svg, 0.5, "example")
+        self.assertIn('class="gauge-zone-ok">Tiếp tục</text>', svg.group(0))
+        self.assertIn('class="gauge-zone-stop">Dừng</text>', svg.group(0))
+
+    # N3, S10-1: a source every row shares stays in its column when the note names another source.
+    def test_radar_and_slope_keep_a_shared_source_the_note_does_not_name(self):
+        w3 = _load("valid_wave3_blocks.json")
+        for f in w3["numbers"]:
+            if f["id"].startswith("N-w3-sl-"):
+                f["source"] = "Kho dữ liệu POS"
+        slope = section_markup(render("tech-prd", w3), "sec-non-functional")
+        slope = slope[slope.index("vb-slope-doc"):]
+        slope = slope[:slope.index("</figure>")]
+        self.assertIn("<th>Nguồn</th>", slope)
+        self.assertIn("Kho dữ liệu POS", slope)
+        self.assertNotIn('vb-shared-prov" data-label="Nguồn"', slope)
+        self.assertIn('<th class="vb-shared-prov">Kỳ</th>', slope)  # the period the note shows stays hidden
+        w2 = _load("valid_wave2_blocks.json")
+        for f in w2["numbers"]:
+            if f["id"].startswith("N-w2-rad"):
+                f["source"] = "Kho dữ liệu POS"
+        radar = section_markup(render("tech-prd", w2), "sec-non-functional")
+        radar = radar[radar.index("vb-radar-doc"):]
+        radar = radar[:radar.index("</figure>")]
+        self.assertIn("<th>Nguồn</th>", radar)
+        self.assertIn("Kho dữ liệu POS", radar)
+        self.assertNotIn("vb-shared-prov", radar)
+        board = slide_markup(render("board-deck", w2), 4)
+        self.assertIn("<th>Nguồn</th>", board[board.index("vb-radar-doc"):])
 
 
 if __name__ == "__main__":
