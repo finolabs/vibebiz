@@ -3,6 +3,7 @@
   "sector": "consumer electronics",
   "fictional_company": "Điện Tử Bãi Cát (chuỗi bán điện thoại và phụ kiện, 48 cửa hàng)",
   "persona": "Giám đốc bán lẻ, quen số liệu doanh thu nhưng không rành quy trình hậu mãi, nói cộc",
+  "style": "cooperative",
   "intake_vi": "Khách mang máy đi bảo hành là than ầm lên, tao muốn tự động hóa khâu bảo hành cho nhanh.",
   "involves_ai": false,
   "key_facts": [

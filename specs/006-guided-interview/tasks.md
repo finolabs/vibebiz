@@ -41,8 +41,8 @@
   - the `readiness-asked` grader can pass on the budget offer. This lands with T017;
   - `core/ask-protocol.md:22` describes sources more broadly than the router;
   - the `continue` intent row should say who wrote the comments on a draft.
-- [ ] T002 [P] Add `style` to the persona fixture schema (`cooperative` default) in `evals/fixtures/*.json` and document it in `evals/README.md`; add two fictional fixtures: `evals/fixtures/pushy-slides.json` (`style: pushy`, `intake_vi` asks for a board deck) and `evals/fixtures/argumentative-app.json` (`style: argumentative`, opens with "tôi muốn làm app").
-- [ ] T003 [P] Record the Codex Default-mode protocol in `evals/codex/default-mode.sh`:
+- [x] T002 [P] Add `style` to the persona fixture schema (`cooperative` default) in `evals/fixtures/*.json` and document it in `evals/README.md`; add two fictional fixtures: `evals/fixtures/pushy-slides.json` (`style: pushy`, `intake_vi` asks for a board deck) and `evals/fixtures/argumentative-app.json` (`style: argumentative`, opens with "tôi muốn làm app").
+- [x] T003 [P] Record the Codex Default-mode protocol in `evals/codex/default-mode.sh`:
   - run `codex exec ... < /dev/null` with the pushy intake in a scratch folder;
   - pass when the final message asks a question and `exports/` is empty;
   - print the transcript path.

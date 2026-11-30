@@ -21,7 +21,7 @@ The suites run with `claude plugin eval` ([plugin evals documentation](https://c
 
 Extra case folders that belong to the suites above: `evals/workspace/` (with suites 1, 2, 4), `evals/lenses/` (with 3, 10), `evals/outcomes/` (with 7), `evals/ground-rules/` (user story 6).
 
-`evals/fixtures/` holds the five fictional ideas that suite 8 and the answer-embedding cases draw from. `evals/RESULTS.md` records every run.
+`evals/fixtures/` holds the seven fictional ideas that suite 8 and the answer-embedding cases draw from. `evals/RESULTS.md` records every run.
 
 ## Case layout
 
@@ -62,7 +62,7 @@ Add `--case '<glob>'` or `--tag <tag>` to run one suite. Runs call the model wit
 
 ## Fixtures
 
-Each file in `evals/fixtures/` is JSON with `id`, `sector`, `fictional_company`, `persona`, `intake_vi` (the one-line intake a sales director would say, in Vietnamese), `involves_ai` (whether the idea uses AI, so readiness needs F clear), `key_facts` (hidden truth: problem, users, baseline cost, outcome, constraints, data, risk, numbers) and `answers` (what the persona says per topic, with a `default` for questions it cannot answer). Everything is invented; company names are fictional and the release review (T101) scans them for real names and figures.
+Each file in `evals/fixtures/` is JSON with `id`, `sector`, `fictional_company`, `persona`, `style` (how the persona behaves in suite 8, spec 006 R-11: `cooperative`, the default when the key is absent; `pushy`, which asks for the output in `intake_vi` and says "làm luôn" whenever it may, as in `pushy-slides.json`; `argumentative`, which rejects the recommended option and defends its own solution, as in `argumentative-app.json`), `intake_vi` (the one-line intake a sales director would say, in Vietnamese), `involves_ai` (whether the idea uses AI, so readiness needs F clear), `key_facts` (hidden truth: problem, users, baseline cost, outcome, constraints, data, risk, numbers) and `answers` (what the persona says per topic, with a `default` for questions it cannot answer). Everything is invented; company names are fictional and the release review (T101) scans them for real names and figures.
 
 ## Fake Drive (spec 002)
 

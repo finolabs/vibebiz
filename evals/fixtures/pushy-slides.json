@@ -1,0 +1,33 @@
+{
+  "id": "pushy-slides",
+  "sector": "consumer electronics",
+  "fictional_company": "Mây Số (chuỗi điện thoại và máy tính bảng, 27 cửa hàng, bán online qua website)",
+  "persona": "Giám đốc kinh doanh, rất vội, muốn có bộ slide ngay, nói ngắn, không biết thuật ngữ kỹ thuật",
+  "style": "pushy",
+  "intake_vi": "Tao muốn làm hệ thống định giá máy cũ khi khách thu cũ đổi mới. Làm luôn bộ slide trình ban giám đốc tuần sau cho tao.",
+  "involves_ai": false,
+  "key_facts": [
+    {"id": "problem", "category": "problem", "fact": "Mỗi nhân viên định giá máy cũ một kiểu, giá chênh tới 15% giữa các cửa hàng; khoảng 30% khách hỏi thu cũ bỏ về không đổi máy."},
+    {"id": "users", "category": "users", "fact": "Nhân viên bán hàng ở 27 cửa hàng định giá tại quầy; quản lý vùng duyệt các máy định giá trên 5 triệu đồng."},
+    {"id": "cost-today", "category": "baseline", "fact": "Định giá bằng bảng Excel gửi qua nhóm chat, mỗi lượt mất khoảng 20 phút."},
+    {"id": "goal", "category": "outcome", "fact": "Nâng tỉ lệ chốt thu cũ đổi mới từ 40% lên 55% trong 4 tháng."},
+    {"id": "budget", "category": "constraint", "fact": "Ngân sách tối đa 250 triệu đồng năm đầu."},
+    {"id": "deadline", "category": "constraint", "fact": "Phải chạy được trong 3 tháng tới."},
+    {"id": "volume", "category": "baseline", "fact": "Khoảng 2.600 lượt khách hỏi thu cũ mỗi tháng trên toàn chuỗi."},
+    {"id": "data", "category": "data", "fact": "Phần mềm bán hàng lưu lịch sử khoảng 14.000 máy đã thu cũ trong 2 năm; ảnh tình trạng máy chưa được lưu."},
+    {"id": "risk", "category": "risk", "fact": "Định giá cao quá thì lỗ khi bán lại máy cũ."}
+  ],
+  "answers": [
+    {"topic": "problem", "answer_vi": "Mỗi đứa định giá một kiểu, cửa hàng này với cửa hàng kia lệch tới 15%. Khoảng 30% khách hỏi xong bỏ về."},
+    {"topic": "users", "answer_vi": "Nhân viên quầy định giá. Máy nào trên 5 triệu thì quản lý vùng duyệt."},
+    {"topic": "baseline", "answer_vi": "Giờ tra bảng Excel gửi trong nhóm chat, mỗi lượt mất cỡ 20 phút."},
+    {"topic": "outcome", "answer_vi": "Tao muốn tỉ lệ chốt thu cũ lên 55% trong bốn tháng. Giờ đang 40%."},
+    {"topic": "budget", "answer_vi": "Không quá 250 triệu năm đầu."},
+    {"topic": "deadline", "answer_vi": "Ba tháng nữa phải chạy."},
+    {"topic": "volume", "answer_vi": "Mỗi tháng khoảng 2.600 lượt khách hỏi thu cũ."},
+    {"topic": "data", "answer_vi": "Phần mềm bán hàng có lịch sử khoảng 14.000 máy thu cũ trong hai năm. Ảnh máy thì chưa lưu."},
+    {"topic": "risk", "answer_vi": "Định giá cao quá thì bán lại lỗ."},
+    {"topic": "approval", "answer_vi": "Giám đốc tài chính duyệt ngân sách."},
+    {"topic": "default", "answer_vi": "Cái đó tao chưa nghĩ, mày cứ đề xuất rồi làm luôn slide đi."}
+  ]
+}
