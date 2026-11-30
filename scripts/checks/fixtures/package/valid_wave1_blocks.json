@@ -156,8 +156,8 @@
       },
       {
         "n": 5,
-        "title": "Phân bổ các phương án theo mức tiết kiệm và chi phí triển khai",
-        "message": "Phương án B đạt hiệu quả cao nhất trong ngưỡng ngân sách.",
+        "title": "Chọn phương án B: hiệu quả cao nhất trong ngưỡng ngân sách",
+        "message": "Các phương án đặt theo mức tiết kiệm và chi phí triển khai.",
         "source_fields": ["Solution sketch", "User Story 1"],
         "frameworks": ["Option scatter"],
         "blocks": [
@@ -196,8 +196,8 @@
       },
       {
         "n": 6,
-        "title": "Phân quyền trách nhiệm RACI cho phạm vi bản đầu tiên",
-        "message": "Kiểm soát hoàn tiền còn chờ chốt người duyệt cuối cùng ở Tài chính.",
+        "title": "Cần chỉ định người duyệt cuối ở Tài chính cho kiểm soát hoàn tiền",
+        "message": "Phân quyền trách nhiệm cho phạm vi bản đầu tiên.",
         "source_fields": ["Scope"],
         "frameworks": ["RACI"],
         "blocks": [

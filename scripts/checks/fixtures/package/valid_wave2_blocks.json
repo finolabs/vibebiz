@@ -298,8 +298,8 @@
       },
       {
         "n": 8,
-        "title": "Sơ đồ xương cá Ishikawa chỉ ra 4 nhóm nguyên nhân gây lỗi tồn",
-        "message": "Nhóm hệ thống và quy trình cửa hàng là hai nhánh cần xử lý trước tiên.",
+        "title": "Xử lý trước hai nhánh nguyên nhân: hệ thống và quy trình cửa hàng",
+        "message": "Bốn nhóm nguyên nhân gây lỗi tồn.",
         "composition": "hero-full",
         "layout": "cause",
         "source_fields": ["Challenge", "Cost & Risk"],

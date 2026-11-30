@@ -697,7 +697,8 @@ class UiReviewRound3(unittest.TestCase):
     def test_takeaways_match_their_blocks(self):
         w1 = _text(slide_markup(render("board-deck", _load("valid_wave1_blocks.json")), 6))
         self.assertNotIn("Mỗi hạng mục có đúng một", w1)
-        self.assertIn("Kiểm soát hoàn tiền còn chờ chốt người duyệt cuối cùng", w1)
+        # UI round 6: the takeaway is now the decision in the title.
+        self.assertIn("Cần chỉ định người duyệt cuối ở Tài chính cho kiểm soát hoàn tiền", w1)
         w3 = _text(slide_markup(render("board-deck", _load("valid_wave3_blocks.json")), 5))
         self.assertIn("khâu xử lý đơn và hậu mãi", w3)
         w2 = render("board-deck", _load("valid_wave2_blocks.json"))
@@ -1763,6 +1764,24 @@ class UiReviewRound6(unittest.TestCase):
         tech = section_markup(render("tech-prd", _load("valid_wave3_blocks.json")), "sec-key-entities")
         self.assertIn("Bảng SIPOC", tech)
         self.assertNotIn("Sơ đồ SIPOC", tech)
+
+    # Medium (w1 04/05, w2 07, w3 07 board; w3 tech 05): the decision is the title and the framework is named in
+    # the footer; the AI-fit section opens with its two drivers and says the conclusion is not yet clarified.
+    def test_headlines_carry_the_decision(self):
+        cases = ((1, 5, "Chọn phương án B", "Option scatter"),
+                 (1, 6, "Cần chỉ định người duyệt cuối ở Tài chính", "RACI"),
+                 (2, 8, "Xử lý trước hai nhánh nguyên nhân", "Ishikawa Fishbone"),
+                 (3, 8, "Khâu kiểm tra tồn kho phải đồng bộ dưới 5 giây", "SIPOC"))
+        for wave, n, lead, framework in cases:
+            markup = slide_markup(render("board-deck", _load(f"valid_wave{wave}_blocks.json")), n)
+            title = re.search(r'<h2 class="slide-title">([^<]*)</h2>', markup).group(1)
+            self.assertTrue(title.startswith(lead), (wave, n, title))
+            frameworks = re.search(r'<p class="frameworks">(.*?)</p>', markup, re.S).group(1)
+            self.assertIn(framework, _text(frameworks), (wave, n))
+        tech = section_markup(render("tech-prd", _load("valid_wave3_blocks.json")), "sec-ai-fit")
+        body = tech[tech.index("</h2>") + 5:]
+        self.assertLess(body.index("nhắc lịch tự động và ưu đãi thành viên"), body.index("Doanh thu giữ chân"))
+        self.assertIn("kết luận cho từng đòn bẩy chưa làm rõ", _text(body))
 
 if __name__ == "__main__":
     unittest.main()

@@ -429,8 +429,8 @@
       },
       {
         "n": 8,
-        "title": "Luồng SIPOC xác định rõ đầu vào, yêu cầu SLA và đầu ra ở từng khâu rủi ro",
-        "message": "Khâu kiểm tra tồn kho có yêu cầu đồng bộ dưới 5 giây.",
+        "title": "Khâu kiểm tra tồn kho phải đồng bộ dưới 5 giây",
+        "message": "Đầu vào, yêu cầu SLA và đầu ra ở từng khâu rủi ro.",
         "source_fields": [
           "Challenge",
           "Cost & Risk"
@@ -850,6 +850,10 @@
           "AI-fit"
         ],
         "content": [
+          {
+            "type": "text",
+            "text": "Mức phù hợp của AI xét trên hai đòn bẩy tăng số đơn quay lại: nhắc lịch tự động và ưu đãi thành viên; kết luận cho từng đòn bẩy chưa làm rõ."
+          },
           {
             "type": "tree",
             "mirror_of": "s2-tree",
