@@ -41,6 +41,10 @@ conventions" lists them.
   `name`; a block with `type: "framework"` names its framework in `name`.
 * A tech section holds its blocks in `content` (an array of blocks or a plain
   string); a board slide holds them in `blocks`.
+* A tech block with the same type, kind, form and non-blank title as a board
+  block is a copy of it and must match it field for field, except `place`;
+  the board's estimate label stays on the copy or its section
+  (`tech-mirror-mismatch`).
 * `links` keys: board_artifact, tech_artifact, slides, docs.
 * Applied cards (spec 004 SC-004): when the idea folder holds `coverage.md`,
   every card id in a category's `frameworks` is named in `frameworks[]` of a
@@ -688,6 +692,94 @@ def _walk(node, path=""):
             yield from _walk(value, f"{path}[{i}]")
 
 
+# Block fields the tech view ignores, so a tech copy may differ in them.
+# `estimate_label` is compared as "shown or not" on the block or its slide/section.
+_MIRROR_IGNORED = ("place", "estimate_label")
+
+
+def _mirror_key(block):
+    """A block's identity for the mirror rule: type, kind, form and its non-blank title."""
+    title = block.get("title")
+    if _blank(title):
+        return None
+    return tuple(v if isinstance(v, str) else None for v in (
+        block.get("type"), block.get("kind"), block.get("form"))) + (title.strip(),)
+
+
+def _brief(value):
+    if value is _MISSING:
+        return "nothing"
+    text = json.dumps(value, ensure_ascii=False)
+    return text if len(text) <= 160 else text[:157] + "..."
+
+
+def _same(a, b):
+    """Deep equality that tells 1 from 1.0 and True (iterative, bounded by the list cap)."""
+    return _first_difference(a, b) is None
+
+
+def _first_difference(board, tech):
+    """The first difference between a board block and its tech copy, in reading
+    order, or None. Lists are compared up to MAX_BLOCK_ITEMS entries (the
+    templates draw no more); check_data has already bounded the depth."""
+    stack = [(board, tech, "")]
+    while stack:
+        b, t, path = stack.pop()
+        if isinstance(b, dict) and isinstance(t, dict):
+            keys = [k for k in b if not (path == "" and k in _MIRROR_IGNORED)]
+            keys += [k for k in t if k not in b and not (path == "" and k in _MIRROR_IGNORED)]
+            stack.extend((b.get(k, _MISSING), t.get(k, _MISSING), f"{path}.{k}" if path else k)
+                         for k in reversed(keys))
+        elif isinstance(b, list) and isinstance(t, list):
+            nb, nt = min(len(b), MAX_BLOCK_ITEMS), min(len(t), MAX_BLOCK_ITEMS)
+            if nb != nt:
+                i = next((i for i in range(min(nb, nt)) if not _same(b[i], t[i])), min(nb, nt))
+                return (f"{path} has {len(b)} entries on the board and {len(t)} in the tech copy; "
+                        f"first difference at {path}[{i}]: board {_brief(b[i] if i < nb else _MISSING)}, "
+                        f"tech {_brief(t[i] if i < nt else _MISSING)}")
+            stack.extend((b[i], t[i], f"{path}[{i}]") for i in reversed(range(nb)))
+        elif (b is _MISSING or t is _MISSING or isinstance(b, (dict, list)) or isinstance(t, (dict, list))
+              or type(b) is not type(t) or b != t):
+            return f"differs at {path or 'the block'}: board {_brief(b)}, tech {_brief(t)}"
+    return None
+
+
+def _tech_mirror_problems(slides, sections):
+    """tech-mirror-mismatch: a tech block that mirrors a board block (same
+    _mirror_key) must be a whole copy of it (core/export-guidelines.md §3)."""
+    board = {}
+    for slide in slides:
+        for j, block in enumerate(_blocks_of(slide)):
+            key = _mirror_key(block) if isinstance(block, dict) else None
+            if key:
+                board.setdefault(key, []).append((f"slide {str(slide.get('n')).lower()} block {j + 1}", block, slide))
+    out = []
+    for section in sections:
+        for j, block in enumerate(_blocks_of(section)):
+            key = _mirror_key(block) if isinstance(block, dict) else None
+            if not key or key not in board:
+                continue
+            # The label counts on the block or its slide/section; a section-wide label
+            # may cover other blocks, so only the tech block's own label can be "extra".
+            labelled = _has_estimate_label(block) or _has_estimate_label(section)
+            diffs = []
+            for bwhere, bblock, slide in board[key]:
+                diff = _first_difference(bblock, block)
+                board_labelled = _has_estimate_label(bblock) or _has_estimate_label(slide)
+                if diff is None and board_labelled and not labelled:
+                    diff = "the board shows the estimate label and the tech copy does not"
+                elif diff is None and _has_estimate_label(block) and not board_labelled:
+                    diff = "the tech copy shows the estimate label and the board does not"
+                if diff is None:
+                    break
+                diffs.append((bwhere, diff))
+            else:
+                bwhere, diff = diffs[0]
+                out.append(f"tech-mirror-mismatch: section {section.get('id')} block {j + 1} copies {bwhere} "
+                           f"({json.dumps(key[3], ensure_ascii=False)}) but {diff}")
+    return out
+
+
 def _is_estimate(figure):
     return figure.get("estimate") is True
 
@@ -851,6 +943,7 @@ def check_data(data, spec_text=None, links_md=None):
         check_element("slide", str(slide.get("n")).lower(), slide, True)
     for section in sections:
         check_element("section", section.get("id"), section, False)
+    problems.extend(_tech_mirror_problems(slides, sections))
 
     # Public sharing flags anywhere in the data.
     for path, node in _walk(data):

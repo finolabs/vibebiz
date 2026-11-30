@@ -766,7 +766,15 @@
           {
             "type": "sparkline",
             "title": "Xu hướng khách quay lại",
-            "text": "Tỷ lệ quay lại {{N-01}}"
+            "text": "Tỷ lệ quay lại {{N-01}} trong kỳ gần nhất",
+            "ref": "N-02",
+            "items": [
+              {
+                "label": "Cửa hàng thí điểm",
+                "ref": "N-11"
+              },
+              {}
+            ]
           }
         ],
         "estimate_label": "not tech-reviewed"

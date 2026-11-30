@@ -75,6 +75,11 @@ EXPECTED = {
         "bad-block: slide 5 block 1 value-chain flow needs at least 1 labelled support item",
         "bad-block: slide 6 block 1 buckets canvas needs 3 to 4 labelled columns",
     ],
+    "invalid_tech_mirror_dropped_items": [
+        'tech-mirror-mismatch: section business-context block 1 copies slide 2 block 1 '
+        '("Cầu nối chi phí vận hành hàng năm") but items has 5 entries on the board and 3 in the tech copy; '
+        'first difference at items[1]',
+    ],
 }
 
 
@@ -418,7 +423,12 @@ class ReviewRound1(unittest.TestCase):
         row = _board_block(d, 8)["rows"][0]
         row["output"] = ""
         row["gap"] = True
-        d["gaps"] += [{"field": "Mục tiêu điểm hài lòng", "slide": 1}, {"field": "Đầu ra đồng bộ", "slide": 8}]
+        # The tech copies carry the same gaps (tech-mirror-mismatch otherwise).
+        _tech_block(d, "success-criteria", 1)["objectives"][0]["key_results"][1] = dict(kr)
+        _tech_block(d, "key-entities")["rows"][0] = dict(row)
+        d["gaps"] += [{"field": "Mục tiêu điểm hài lòng", "slide": 1}, {"field": "Đầu ra đồng bộ", "slide": 8},
+                      {"field": "Mục tiêu điểm hài lòng", "section": "success-criteria"},
+                      {"field": "Đầu ra đồng bộ", "section": "key-entities"}]
         self.assertEqual(package_check.check_data(d), [])
         del row["gap"]
         self.assertProblem(d, "sipoc flow needs rows with supplier")
@@ -569,6 +579,82 @@ class ReviewRound1(unittest.TestCase):
             "bad-composition: slide 5 unknown composition 'mystery-grid'",
             "bad-block: slide 7 block 3 chart has unknown kind 'pie3d'",
         ]))
+
+
+def _tech_block(data, sid, index=0):
+    return next(s for s in data["tech"]["sections"] if s["id"] == sid)["content"][index]
+
+
+class TechMirror(unittest.TestCase):
+    """A tech block with a board block's type, kind, form and title is a whole copy of it."""
+
+    W1 = 'section business-context block 1 copies slide 2 block 1 ("Cầu nối chi phí vận hành hàng năm") but '
+
+    def mirror_problems(self, data):
+        return [p for p in package_check.check_data(data) if p.startswith("tech-mirror-mismatch:")]
+
+    def test_dropped_items_fixture_reports_only_the_mirror(self):
+        problems = package_check.check_path(_fixture("invalid_tech_mirror_dropped_items"))
+        self.assertEqual(problems, [
+            "tech-mirror-mismatch: " + self.W1 + "items has 5 entries on the board and 3 in the tech copy; "
+            'first difference at items[1]: board {"label": "Phí tích hợp", "ref": "N-w1-wf-add", "role": "delta", '
+            '"sign": 1}, tech {"label": "Tiết kiệm hoàn hàng", "ref": "N-w1-wf-save1", "role": "delta", "sign": -1, '
+            '"highlight": true}'])
+
+    def test_changed_ref_is_a_mismatch(self):
+        d = _wave(1)
+        _tech_block(d, "business-context")["items"][3]["ref"] = "N-w1-wf-save1"
+        self.assertEqual(self.mirror_problems(d), [
+            "tech-mirror-mismatch: " + self.W1 + 'differs at items[3].ref: board "N-w1-wf-save2", tech "N-w1-wf-save1"'])
+
+    def test_reordered_items_are_a_mismatch(self):
+        d = _wave(1)
+        items = _tech_block(d, "business-context")["items"]
+        items[1], items[2] = items[2], items[1]
+        self.assertEqual(self.mirror_problems(d), [
+            "tech-mirror-mismatch: " + self.W1 + 'differs at items[1].label: board "Phí tích hợp", tech "Tiết kiệm hoàn hàng"'])
+
+    def test_extra_item_sign_and_gap_marker_are_mismatches(self):
+        d = _wave(1)
+        _tech_block(d, "business-context")["items"].append({"label": "Thêm", "ref": "N-w1-wf-add"})
+        self.assertIn("items has 5 entries on the board and 6 in the tech copy; first difference at items[5]: "
+                      'board nothing, tech {"label": "Thêm", "ref": "N-w1-wf-add"}', self.mirror_problems(d)[0])
+        d = _wave(1)
+        _tech_block(d, "business-context")["items"][1]["sign"] = -1
+        self.assertIn("differs at items[1].sign: board 1, tech -1", self.mirror_problems(d)[0])
+        d = _wave(3)
+        _board_block(d, 2)["children"][0]["gap"] = True
+        self.assertIn("differs at children[0].gap: board true, tech nothing", self.mirror_problems(d)[0])
+
+    def test_estimate_label_must_match_where_it_is_carried(self):
+        d = _wave(1)
+        _tech_block(d, "business-context").pop("estimate_label")
+        self.assertEqual(self.mirror_problems(d), [])  # the section still carries it
+        next(s for s in d["tech"]["sections"] if s["id"] == "business-context").pop("estimate_label")
+        self.assertEqual([p.split(" but ")[1] for p in self.mirror_problems(d)],
+                         ["the board shows the estimate label and the tech copy does not"])
+        d = _wave(1)
+        _board_block(d, 2).pop("estimate_label")
+        next(s for s in d["board"]["slides"] if str(s["n"]) == "2").pop("estimate_label", None)
+        self.assertEqual([p.split(" but ")[1] for p in self.mirror_problems(d)],
+                         ["the tech copy shows the estimate label and the board does not"])
+
+    def test_presentation_only_fields_and_untitled_blocks_are_not_compared(self):
+        d = _wave(1)
+        _board_block(d, 2)["place"] = "hero"
+        self.assertEqual(self.mirror_problems(d), [])
+        d = _wave(1)
+        _tech_block(d, "business-context")["title"] = "Một bảng khác"
+        _tech_block(d, "business-context")["items"].pop()
+        self.assertEqual(self.mirror_problems(d), [])  # another title: not a mirror
+
+    def test_comparison_is_bounded_by_the_list_cap(self):
+        d = _wave(1)
+        board, tech = _board_block(d, 2), _tech_block(d, "business-context")
+        board["items"] = [dict(board["items"][0]) for _ in range(package_check.MAX_BLOCK_ITEMS + 5)]
+        tech["items"] = [dict(board["items"][0]) for _ in range(package_check.MAX_BLOCK_ITEMS)]
+        tech["items"] += [{"label": "khác"}] * 5  # past the cap: never drawn, never compared
+        self.assertEqual(self.mirror_problems(d), [])
 
 
 class InvalidFixtures(unittest.TestCase):
