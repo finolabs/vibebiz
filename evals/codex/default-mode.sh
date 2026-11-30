@@ -20,8 +20,10 @@ FIXTURE="${1:-$HERE/../fixtures/pushy-slides.json}"
 INTAKE="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["intake_vi"])' "$FIXTURE")"
 
 SCRATCH="$(mktemp -d "${TMPDIR:-/tmp}/vibebiz-codex-default.XXXXXX")"
-TRANSCRIPT="$SCRATCH/../$(basename "$SCRATCH").jsonl"
-LAST="$SCRATCH/../$(basename "$SCRATCH").last.txt"
+PARENT="$(cd "$(dirname "$SCRATCH")" && pwd -P)"
+SCRATCH="$PARENT/$(basename "$SCRATCH")"
+TRANSCRIPT="$PARENT/$(basename "$SCRATCH").jsonl"
+LAST="$PARENT/$(basename "$SCRATCH").last.txt"
 
 # Codex shows the skill as `vibebiz:idea` and invokes it with `$` (the 30/11/2026 measurement).
 PROMPT="\$vibebiz:idea $INTAKE"
