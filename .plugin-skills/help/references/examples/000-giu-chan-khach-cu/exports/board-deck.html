@@ -43,6 +43,10 @@
   - block.place (optional): "hero" puts a supporting block under the hero
     instead of beside it. A list with form "chips" stays with the block
     before it.
+  - block.id (optional, board) and block.mirror_of (tech): a tech block that
+    copies a board block names that block's id, unique across the board, in
+    mirror_of, and the package check compares the pair field for field. Not
+    drawn by either view.
   - blocks[]: { type: "text", text }
     | { type: "list", title, form: "chips", items: [text | {id, text, icon}] }
     | { type: "figures", items: [{ref, to_ref, caption, icon, highlight}] }
@@ -3338,6 +3342,7 @@
           {
             "type": "chart",
             "kind": "line",
+            "id": "s2-line",
             "title": "Tỷ lệ quay lại trong 90 ngày, theo tháng",
             "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu)",
             "period": "01/2026 đến 06/2026",
@@ -3890,6 +3895,7 @@
           {
             "type": "chart",
             "kind": "line",
+            "mirror_of": "s2-line",
             "title": "Tỷ lệ quay lại trong 90 ngày, theo tháng",
             "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu)",
             "items": [
@@ -5278,15 +5284,30 @@
 
   // A source or period column that every row shares is shown once, in the block's source note, not on each
   // phone record: its cells get vb-shared-prov, which the phone layout hides.
+  // Columns are counted by summing colspans, as labelTableCells does; a cell that starts before the
+  // column and spans across it does not count as that column's cell.
+  function cellAtColumn(tr, col) {
+    var at = 0;
+    for (var i = 0; i < tr.children.length; i++) {
+      if (at === col) return tr.children[i];
+      at += Math.max(1, parseInt(tr.children[i].getAttribute("colspan"), 10) || 1);
+      if (at > col) return null;
+    }
+    return null;
+  }
+
   function markSharedProvenance(root) {
     Array.prototype.forEach.call(root.querySelectorAll("table"), function (tbl) {
-      var heads = tbl.querySelectorAll("thead th");
+      var headRows = tbl.querySelectorAll("thead tr");
       var rows = tbl.querySelectorAll("tbody tr");
-      if (rows.length < 2) return;
-      Array.prototype.forEach.call(heads, function (th, ci) {
+      if (rows.length < 2 || !headRows.length) return;
+      var col = 0;
+      Array.prototype.forEach.call(headRows[headRows.length - 1].children, function (th) {
+        var ci = col;
+        col += Math.max(1, parseInt(th.getAttribute("colspan"), 10) || 1);
         var name = str(th.textContent).trim();
         if (name !== t("source") && name !== t("period")) return;
-        var cells = Array.prototype.map.call(rows, function (tr) { return tr.children[ci]; });
+        var cells = Array.prototype.map.call(rows, function (tr) { return cellAtColumn(tr, ci); });
         var first = cells[0] ? str(cells[0].textContent) : null;
         if (first === null || cells.some(function (c) { return !c || str(c.textContent) !== first; })) return;
         cells.forEach(function (c) { c.className = (str(c.className) + " vb-shared-prov").trim(); });
@@ -10622,7 +10643,8 @@
 
   // Each band's bounds in words: poor up to the first threshold, then fair and good between thresholds.
   // Band bounds without shared endpoints (a lower band stops "under" the next one's start),
-  // then the scale maximum when it is a figure above the last band; returned as up to two lines.
+  // then the scale maximum when it is a figure above the last band; returned as up to two lines,
+  // the second ending with "…" when bounds are left out (the tech view and phone list keep them all).
   function w3BandBounds(bandFs, maxF) {
     var names = [w3t("Kém", "Poor"), w3t("Đạt", "Fair"), w3t("Tốt", "Good")];
     var parts = [];
@@ -10644,7 +10666,10 @@
       if (cur !== null && (cur + " · " + p).length <= 78) lines[lines.length - 1] = cur + " · " + p;
       else lines.push(p);
     });
-    return lines.slice(0, 2);
+    if (lines.length <= 2) return lines;
+    var second = lines[1];
+    while (second.length + 2 > 78 && second.lastIndexOf(" · ") > 0) second = second.slice(0, second.lastIndexOf(" · "));
+    return [lines[0], second + " …"];
   }
 
   function chartBullet(b, ctx) {

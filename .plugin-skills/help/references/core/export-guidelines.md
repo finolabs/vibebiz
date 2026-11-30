@@ -173,7 +173,7 @@ The tech view is for the internal tech team and keeps the requirement's structur
 9. **Glossary**: every term with its plain meaning.
 10. **Open questions**, split into blocking and non-blocking, each with its owner and what it unblocks. Show an owner written `user` (a no-answer run's confirmation) as the idea's owner in the idea's language, "chủ ý tưởng" in Vietnamese, never the bare field value.
 
-A tech section that shows a block from a board slide carries a whole copy of it: every item, row, column, step, axis, branch, node, key result, threshold, gap and estimate label, in the order of the board block's data, never a shortened version. A tech block is a copy of a board block when it has the same `type`, `kind` and `form` and either the same non-blank `title` or figure refs that equal, contain or sit inside the board block's; renaming it does not make it something else. The package check then requires every other field to match, the title included, except `place`, and the board's estimate label to stay on the copy or its section when the board block shows an estimate. The tech template lays the copy out as tables and lists.
+A tech section that shows a block from a board slide carries a whole copy of it: every item, row, column, step, axis, branch, node, key result, threshold, gap and estimate label, in the order of the board block's data, never a shortened version. Link every copy explicitly: give the board block an `id` that no other board block uses (for example `s2-line`), and set the tech block's `mirror_of` to that id; the copy keeps the board block's `type`, `kind` and `form`. A tech block that shows only some of a board block's figures, or adds others, is a different block: give it no `mirror_of`. The package check compares only linked pairs and requires every field to match, the title included, except `place`, `id` and `mirror_of`, and the board's estimate label to stay on the copy or its section when the board block shows an estimate. The tech template lays the copy out as tables and lists.
 
 Use the section ids that the tech requirements template defines for these sections, so the package check can find them. Keep the requirement's ids (`FR-###`, `SC-###`, `D-###`, `A-###`, `Q-###`) unchanged; never renumber. The requirement snapshot (`exports/spec.md`) ships alongside, as an exact copy of the idea's `spec.md`: its Spec Kit headings stay in English in every language.
 
@@ -226,6 +226,6 @@ Check each output against this list; the package check verifies the structural i
 - every figure is referenced by id and carries source, period and label, and no figure value is typed into text;
 - every chart names its source and period;
 - estimate labels match `estimate_status`;
-- a tech block that shows a board block's figures is a whole copy of it with the same title, whatever its name (§3);
+- every tech copy of a board block names it with `mirror_of`, the board block's unique `id`, and is a whole copy with the same title (§3);
 - every framework applied is named on the slide or section its category feeds;
 - nothing is marked public or shared, and `links.md` lists the same links as `data.json`.
