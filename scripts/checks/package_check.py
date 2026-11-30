@@ -931,23 +931,44 @@ def check_applied_cards(data, coverage):
     return problems
 
 
+class _Unreadable(Exception):
+    pass
+
+
+def _read_bounded(file_path, root=None):
+    """Bytes of a regular file (inside the resolved `root` when given), at most MAX_INPUT_BYTES."""
+    real = file_path.resolve()
+    if not real.exists():
+        raise FileNotFoundError(str(file_path))
+    if not real.is_file() or (root is not None and not real.is_relative_to(root)):
+        where = " inside the idea folder" if root is not None else ""
+        raise _Unreadable(f"unreadable: {file_path} is not a regular file{where}")
+    with real.open("rb") as handle:
+        raw = handle.read(MAX_INPUT_BYTES + 1)
+    if len(raw) > MAX_INPUT_BYTES:
+        raise _Unreadable(f"unreadable: {file_path} is larger than {MAX_INPUT_BYTES // (1024 * 1024)} MB")
+    return raw
+
+
 def check_path(path):
     """Check an idea folder or a data.json file; return the problem list."""
     path = Path(path)
-    if path.is_dir():
-        data_path = path / "exports" / "data.json"
+    root = path.resolve() if path.is_dir() else None
+    if root is not None:
+        exports_dir = path / "exports"
+        if exports_dir.exists() and not (exports_dir.resolve().is_dir() and exports_dir.resolve().is_relative_to(root)):
+            return [f"unreadable: {exports_dir} is not a folder inside the idea folder"]
+        data_path = exports_dir / "data.json"
         if not data_path.exists() and (path / "data.json").exists():
             data_path = path / "data.json"
+        if data_path.is_symlink():
+            return [f"unreadable: {data_path} is a symbolic link; the idea folder holds the file itself"]
     else:
         data_path = path
-    if path.is_dir() and data_path.is_symlink():
-        return [f"unreadable: {data_path} is a symbolic link; the idea folder holds the file itself"]
     try:
-        with data_path.open("rb") as handle:
-            raw = handle.read(MAX_INPUT_BYTES + 1)
-        if len(raw) > MAX_INPUT_BYTES:
-            return [f"unreadable: {data_path} is larger than {MAX_INPUT_BYTES // (1024 * 1024)} MB"]
-        data = json.loads(raw.decode("utf-8"))
+        data = json.loads(_read_bounded(data_path, root).decode("utf-8"))
+    except _Unreadable as err:
+        return [str(err)]
     except FileNotFoundError:
         return [f"unreadable: {data_path} does not exist"]
     except RecursionError:
@@ -956,19 +977,23 @@ def check_path(path):
         return [f"unreadable: {data_path} is not valid JSON ({err})"]
     spec_text = links_md = None
     exports = data_path.parent
-    if path.is_dir():
-        spec = path / "spec.md"
-        if spec.exists():
-            spec_text = spec.read_text(encoding="utf-8")
-        links_file = exports / "links.md"
-        if links_file.exists():
-            links_md = links_file.read_text(encoding="utf-8")
-        else:
-            return check_data(data, spec_text, None) + ["links-mismatch: exports/links.md is missing"]
-        coverage_file = path / "coverage.md"
-        if coverage_file.exists():
+    if root is not None:
+        try:
+            spec = path / "spec.md"
+            if spec.exists():
+                spec_text = _read_bounded(spec, root).decode("utf-8")
+            links_file = exports / "links.md"
+            if links_file.exists():
+                links_md = _read_bounded(links_file, root).decode("utf-8")
+            else:
+                return check_data(data, spec_text, None) + ["links-mismatch: exports/links.md is missing"]
+            coverage_file = path / "coverage.md"
+            coverage_text = _read_bounded(coverage_file, root).decode("utf-8") if coverage_file.exists() else None
+        except _Unreadable as err:
+            return [str(err)]
+        if coverage_text is not None:
             try:
-                coverage, _ = frontmatter.parse_frontmatter(coverage_file.read_text(encoding="utf-8"))
+                coverage, _ = frontmatter.parse_frontmatter(coverage_text)
             except frontmatter.FrontmatterError as err:
                 return [f"unreadable: {coverage_file} has bad frontmatter ({err})"]
             return check_data(data, spec_text, links_md) + check_applied_cards(data, coverage)

@@ -112,6 +112,8 @@ def template_drift(src_dir: Path = SRC_DIR, out_dir: Path = OUT_DIR) -> list[str
 
 
 def write_templates(src_dir: Path = SRC_DIR, out_dir: Path = OUT_DIR) -> None:
+    if out_dir.is_symlink():
+        raise ValueError(f"{out_dir} is a symbolic link; refusing to write through it")
     out_dir.mkdir(parents=True, exist_ok=True)
     for view in VIEWS:
         target = out_dir / view["name"]
@@ -134,7 +136,11 @@ def main(argv=None) -> int:
             return 1
         return 0
 
-    write_templates()
+    try:
+        write_templates()
+    except ValueError as err:
+        print(err, file=sys.stderr)
+        return 1
     return 0
 
 

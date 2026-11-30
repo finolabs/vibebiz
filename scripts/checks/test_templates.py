@@ -96,6 +96,16 @@ class TemplateBuildTest(unittest.TestCase):
             self.assertEqual(outside.read_text(encoding="utf-8"), "keep")
             self.assertFalse((out_dir / "board-deck.html").is_symlink())
 
+    def test_build_refuses_a_symlinked_out_dir(self):  # round 2 SN3
+        with tempfile.TemporaryDirectory() as tmp:
+            real = Path(tmp) / "real"
+            real.mkdir()
+            link = Path(tmp) / "out"
+            link.symlink_to(real, target_is_directory=True)
+            with self.assertRaises(ValueError):
+                build_templates.write_templates(build_templates.SRC_DIR, link)
+            self.assertEqual(list(real.iterdir()), [])
+
     def test_json_escape_helper_escapes_angle_brackets(self):
         escaped = build_templates._escape_json_for_script('{"title":"A <script> B"}')
         self.assertNotIn("<", escaped)

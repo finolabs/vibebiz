@@ -504,6 +504,38 @@ class ReviewRound1(unittest.TestCase):
             (idea / "exports" / "data.json").symlink_to(FIX / "valid_wave1_blocks.json")
             self.assertIn("is a symbolic link", package_check.check_path(idea)[0])
 
+    def test_idea_folder_files_stay_inside_and_regular(self):  # round 2 SN3
+        with tempfile.TemporaryDirectory() as tmp:
+            outside = Path(tmp) / "outside"
+            outside.mkdir()
+            (outside / "data.json").write_text((FIX / "valid_wave1_blocks.json").read_text(encoding="utf-8"), encoding="utf-8")
+            idea = Path(tmp) / "idea"
+            idea.mkdir()
+            (idea / "exports").symlink_to(outside, target_is_directory=True)
+            self.assertEqual(package_check.check_path(idea),
+                             [f"unreadable: {idea / 'exports'} is not a folder inside the idea folder"])
+        names = (("spec.md", "spec.md"), ("links.md", "exports/links.md"), ("coverage.md", "coverage.md"))
+        for name, rel in names:
+            with self.subTest(file=name), tempfile.TemporaryDirectory() as tmp:
+                idea = Path(tmp) / "idea"
+                (idea / "exports").mkdir(parents=True)
+                (idea / "exports" / "data.json").write_text(
+                    (FIX / "valid_wave1_blocks.json").read_text(encoding="utf-8"), encoding="utf-8")
+                (idea / "exports" / "links.md").write_text("", encoding="utf-8")
+                (idea / rel).unlink(missing_ok=True)
+                (idea / rel).symlink_to("/dev/zero")
+                self.assertEqual(package_check.check_path(idea),
+                                 [f"unreadable: {idea / rel} is not a regular file inside the idea folder"])
+                (idea / rel).unlink()
+                big = Path(tmp) / f"big-{name}"
+                big.write_text(" " * (package_check.MAX_INPUT_BYTES + 1), encoding="utf-8")
+                (idea / rel).symlink_to(big)
+                self.assertEqual(package_check.check_path(idea),
+                                 [f"unreadable: {idea / rel} is not a regular file inside the idea folder"])
+                (idea / rel).unlink()
+                (idea / rel).write_text(" " * (package_check.MAX_INPUT_BYTES + 1), encoding="utf-8")
+                self.assertEqual(package_check.check_path(idea), [f"unreadable: {idea / rel} is larger than 5 MB"])
+
     def test_legacy_package_stays_valid(self):  # G1, FR-014
         self.assertEqual(package_check.check_path(FIX / "valid_legacy_compat.json"), [])
 
