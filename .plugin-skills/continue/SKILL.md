@@ -36,7 +36,7 @@ First decide which of these the user's message asks for, from its meaning, in an
 | the idea was presented, no decision yet | **presented** | "đã trình rồi, đang chờ ban lãnh đạo trả lời", "we presented it yesterday, waiting for an answer" |
 | the tech team checked the estimates | **tech review** | "đội kỹ thuật đã thẩm định chi phí", "bên IT xem lại ước tính rồi", "tech reviewed the estimates" |
 | work on an idea that was approved or rejected | **reopen** | "mở lại ý tưởng đã bị từ chối", "làm lại ý tưởng này", "reopen the loyalty idea" |
-| the user's own feedback on the deck or document (feedback the board gave is a board outcome) | **change the outputs** | "slide khó theo dõi", "mục tiêu tính cả đơn đổi trả", "the deck misses the pilot plan" |
+| the user's own feedback on the deck or document, or comments on a draft (the board's decision on a packaged or presented version is a board outcome) | **change the outputs** | "slide khó theo dõi", "mục tiêu tính cả đơn đổi trả", "the deck misses the pilot plan" |
 | anything else about an existing idea | **resume** | "làm tiếp ý tưởng hôm trước" |
 
 When one message reports two events (for example a board outcome and a tech review), handle them one after the other, board outcome first.
