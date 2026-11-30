@@ -39,4 +39,5 @@ Reported events about a packaged idea go to continue, which records them; help o
 | Muốn bỏ nhãn "chưa qua kỹ thuật thẩm định" khỏi tài liệu (cần báo kết quả thẩm định trước, rồi đóng gói lại) | /vibebiz:continue |
 | Muốn làm lại một ý tưởng đã được duyệt hoặc không được duyệt ("mở lại ý tưởng này") | /vibebiz:continue |
 | Góp ý về bản trình bày hoặc tài liệu đã làm ("slide khó theo dõi", "thiếu phần thử nghiệm") | /vibebiz:continue |
-| Muốn biết mỗi trạng thái của ý tưởng nghĩa là gì, hoặc ý tưởng nào đã được duyệt | /vibebiz:status |
+| Muốn biết mỗi trạng thái của ý tưởng nghĩa là gì ("Cần chỉnh sửa nghĩa là gì") | /vibebiz:help |
+| Muốn xem ý tưởng nào đã được duyệt ("ý tưởng nào được duyệt rồi") | /vibebiz:status |

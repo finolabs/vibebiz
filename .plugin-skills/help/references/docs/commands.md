@@ -114,7 +114,7 @@ Trong Antigravity, bạn hỏi bằng lời (ví dụ "vibebiz dùng thế nào?
 **vibebiz sẽ làm gì**:
 
 1. **Khi bạn nêu một ý tưởng**: vibebiz không đi vào phỏng vấn ngay mà hướng dẫn bạn gõ `/vibebiz:idea` (hoặc `/vibebiz:continue` nếu ý tưởng đã có sẵn) để bắt đầu quy trình làm rõ bài bản.
-2. **Khi bạn mô tả tình huống**: vibebiz đối chiếu tình huống của bạn với bảng tình huống, đọc chỉ dẫn hiện tại của kỹ năng đó rồi giải thích ngắn gọn trong hai, ba câu lý do vì sao lệnh đó phù hợp và bước đầu tiên lệnh sẽ làm, sau đó dừng lại. vibebiz không tự ý chạy lệnh thay bạn.
+2. **Khi bạn mô tả tình huống**: vibebiz đối chiếu tình huống của bạn với bảng tình huống, đọc phần mô tả lệnh đó trong tài liệu này rồi giải thích ngắn gọn trong hai, ba câu lý do vì sao lệnh đó phù hợp và bước đầu tiên lệnh sẽ làm, sau đó dừng lại. vibebiz không tự ý chạy lệnh thay bạn.
 3. **Khi bạn hỏi về cách dùng hoặc thuật ngữ**: vibebiz chỉ trả lời dựa trên các tài liệu chính thức đi kèm, dẫn nguồn rõ ràng theo tên tài liệu và tiêu đề mục. Nếu tài liệu chưa đề cập, vibebiz nói thẳng là chưa có thông tin thay vì tự đoán hoặc bịa ra tính năng.
 4. **Khi bạn muốn xem ý tưởng mẫu**: vibebiz giới thiệu ý tưởng mẫu hoàn chỉnh trong thư mục `examples/` để bạn hình dung kết quả đầu ra thực tế trông như thế nào.
 5. **Khi bạn hỏi về ứng dụng**: dùng được vibebiz trong ứng dụng nào, nối Google ở ứng dụng đang dùng ra sao, xem bản trình bày ở đâu. vibebiz trả lời theo ứng dụng bạn đang dùng, dựa trên [câu hỏi thường gặp](faq.md).
