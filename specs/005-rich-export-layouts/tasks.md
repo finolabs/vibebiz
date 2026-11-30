@@ -175,6 +175,8 @@ description: "Actionable, dependency-ordered task list for 005-rich-export-layou
 - [x] T055 Contain diagram SVGs (review round 2, 30/11/2026): `.diagram-svg` clips and contains paint, `sanitizeSvg` drops `class` everywhere and the root's `overflow`, `clip-path`, `transform` and `style`, and any attribute `url()` other than a local `url(#id)` (case-insensitive)
 - [x] T056 Harden the renderer and checker inputs (review round 2): `capLists` skips `__proto__`, `constructor` and `prototype` and the check rejects them with `bad-block`; radar lines break at a missing vertex; a SIPOC gap row keeps one filled cell; `check_path` keeps `exports/`, `data.json`, `spec.md`, `links.md` and `coverage.md` as regular files inside the idea folder, read through the bounded reader; the build refuses a symlinked output folder
 - [x] T057 Mark the provenance of each `data-model.md` §7 decision (settled by Fio, or chosen in fix round 1 pending review), add round-2 regression tests, and regenerate templates, example exports and `.plugin-skills/`
+- [x] T058 Fix review round 3 findings (30/11/2026): decode CSS escapes in diagram SVG attributes before the `url()` rule; draw open radar runs without fill; report a `spec.md`, `links.md` or `coverage.md` that is not UTF-8 or cannot be read as an `unreadable:` problem line
+- [x] T059 Mark the round-2 and round-3 rules in `data-model.md` §7 as pending Fio's review, add round-3 regression tests, and regenerate templates, example exports and `.plugin-skills/`
 - [ ] T051 Run final targeted checks (`test_templates.py`, `test_package_check.py`, `test_build.py`, `test_docs_map.py`, `package_check.py examples/000-giu-chan-khach-cu`) and complete `review-gate` + `security-review-gate` before opening PR
 
 ---
