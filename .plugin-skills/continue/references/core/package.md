@@ -151,7 +151,7 @@ Publish `board-deck.html` and `tech-prd.html` each as a private Artifact.
 
 ## 9. Google Slides and Google Docs
 
-Only for the views where the user chose Google in section 4.
+Only for the views where the user chose Google in section 4, and only with the fixed templates and the Google tools named here: a host's own deck or document builder stays unused.
 
 1. Write from `data.json` through the Google Slides or Docs tool or skill this session has, into the user's own Drive: one slide per `board.slides[]` for Slides, one heading per `tech.sections[]` for Docs, in order. Title the file with the idea's title and the version date.
 2. Show each figure by its value from `numbers[]` with its source, period and measured or assumed label; show the gap label, the estimate label and the draft mark exactly where the HTML views show them.

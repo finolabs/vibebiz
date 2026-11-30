@@ -1,6 +1,6 @@
 ---
 name: idea
-description: "Start a new business idea with vibebiz and interview the user until it is clear and measurable. Use when the user types /vibebiz:idea or describes an idea for a system, an AI use or an automation, for example 'I have an idea', 'brainstorm', 'I want an app for my stores', 'I want AI to remind customers to come back', 'I want to automate stock checks', 'tôi có ý tưởng', 'lên ý tưởng', 'tôi muốn làm một ứng dụng', 'tôi muốn dùng AI để...', 'tôi muốn tự động hóa...'. Not for questions about how to use vibebiz or what it can do (those go to help), and not for an idea already in the workspace (that goes to continue)."
+description: "Start a new business idea with vibebiz and interview the user until it is clear and measurable. Use when the user types /vibebiz:idea or describes one idea for a system, an AI use or an automation, for example 'I have an idea', 'brainstorm', 'I want an app for my stores', 'I want AI to remind customers to come back', 'I want to automate stock checks', 'tôi có ý tưởng', 'lên ý tưởng', 'tôi muốn làm một ứng dụng', 'tôi muốn dùng AI để...', 'tôi muốn tự động hóa...'. Not for a whole yearly strategy or a deck in a layout the user supplies, unless one initiative from it is taken on; not for questions about how to use vibebiz or what it can do (those go to help), and not for an idea already in the workspace (that goes to continue)."
 ---
 
 # vibebiz: new idea
@@ -37,9 +37,11 @@ Never overwrite or delete a file that exists. Hand edits by the user are authori
 
 Until the idea's `language` is recorded, use the language of the user's message; when it is unclear, use Vietnamese.
 
-## 3. Send an existing idea to continue
+## 3. One idea, and not one already started
 
 If the user's description clearly matches an idea that already has a folder in `specs/` (same problem, judged from its `title` and the `Input` line of its `spec.md`), ask through the question tool whether to continue that idea or start a separate one; recommend continuing it, naming its title. On continue, hand over to the `continue` entry skill; if you cannot start it from here, tell the user in one sentence to type `/vibebiz:continue`, and stop. Do not ask this when nothing matches.
+
+When the input is a whole plan rather than one idea (a yearly strategy, a portfolio of many initiatives, or a deck to build in a layout or style the user supplies), say in one sentence what vibebiz makes: it takes one initiative at a time to a measurable requirement, a board deck and a document, both in a fixed layout. Then ask through the question tool: start with one initiative (recommended; offer the two or three the user's words make most concrete, by their own names) or split them into separate ideas. On one initiative, it is the intake's input and the rest of the message is context. On split, start with the initiative the user named first and create the others by the router's "Two ideas in one" step 2. With nobody to answer, take the initiative named first and record the choice as an open question owned by the user. A layout or style the user supplies follows the router's "Requests for outputs" step 4.
 
 ## 4. First use: ground rules
 
@@ -66,6 +68,8 @@ Follow the specify module from its first step to its last: one open intake quest
 `cynefin` keeps the provisional value specify writes; the router owns it.
 
 ## 7. Start the router loop
+
+A request for slides, a document or a PRD at any point goes to `package` by the router's "Requests for outputs".
 
 Hand the new idea to the router and run its loop from the start of a session (it resets `budget_rounds_used` to `0`). The router computes the frontier, ranks it, looks facts up, hands each category to its module, asks each round through the ask protocol, writes back, updates `next_step` and rebuilds the table of contents after every round. Do not reorder, merge or skip its steps here.
 
