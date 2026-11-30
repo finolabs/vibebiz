@@ -521,8 +521,9 @@
   }
   .card, .cell, .node, td, th, .chart-title, .num-caption { overflow-wrap: anywhere; }
   /* Headers, ids and periods never break inside a word; a long table scrolls instead. */
-  th { overflow-wrap: break-word; }
+  th, td { overflow-wrap: break-word; }
   .item-id, .figures-table td:nth-child(4) { white-space: nowrap; }
+  .figures-table td:nth-child(5) { white-space: nowrap; }
   /* ---- End of shared styles ---- */
   /* ---- Wave 1 rich layout blocks: matrix, extended charts, flow ---- */
 
@@ -694,8 +695,9 @@
   .vb-scatter-dot {
     fill: var(--mark);
     fill-opacity: 0.8;
-    stroke: var(--surface);
-    stroke-width: 2;
+    /* A quiet outline keeps a small marker visible in dark mode (--mark alone is under 3:1). */
+    stroke: var(--quiet);
+    stroke-width: 1.5;
   }
   .vb-scatter-dot.is-hl {
     fill: var(--accent);
@@ -1241,7 +1243,7 @@
   /* On a wide slide dense figures keep their aspect ratio within the 16:9 page height,
      after the title and footer; a phone-width slide lets them use the full width. */
   @container slide (min-width: 681px) {
-    .vb-radar-svg, .vb-hub-svg, .vb-fishbone-svg, .vb-scatter-svg, .vb-funnel-svg, .vb-chart-svg { max-height: 34cqw; }
+    .vb-radar-svg, .vb-hub-svg, .vb-fishbone-svg, .vb-scatter-svg, .vb-funnel-svg, .vb-chart-svg { max-height: 26cqw; }
   }
   .vb-radar-svg text,
   .vb-hub-svg text,
@@ -2575,6 +2577,13 @@
   }
   .vb-bullet-val.is-hl {
     fill: var(--ink);
+  }
+  .vb-bullet-bounds {
+    fill: var(--quiet);
+  }
+  .vb-bullet-range {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
   }
   .vb-bullet-sw.is-actual { background: var(--accent); }
   .vb-bullet-sw.is-target { background: var(--risk-ink); width: 0.35em; }
@@ -5134,7 +5143,7 @@
   var SVG_ROOT_DROP = { overflow: 1, "clip-path": 1, transform: 1, style: 1 };
   // aria-* attributes whose value is one or more element ids.
   var SVG_ARIA_IDREFS = { "aria-labelledby": 1, "aria-describedby": 1, "aria-owns": 1, "aria-controls": 1,
-    "aria-activedescendant": 1, "aria-details": 1, "aria-errormessage": 1, "aria-flowto": 1 };
+    "aria-activedescendant": 1, "aria-details": 1, "aria-errormessage": 1, "aria-flowto": 1, "aria-actions": 1 };
   var DIAG_SEQ = 0;
 
   function svgLocalRefs(value, prefix) {
@@ -5191,11 +5200,12 @@
         var local = String(attr.localName).toLowerCase();
         var value = String(attr.value).replace(/[\u0000- ]+/g, "");
         var decoded = cssUnescape(String(attr.value));
-        // image-set() and src() take a URL as a quoted string, outside the url() rule.
+        // image-set() and src() take a URL as a quoted string, outside the url() rule;
+        // element() and -moz-element() paint a live copy of a page element.
         var drop = local.indexOf("on") === 0 || local === "class" ||
           (node === root && hasOwn.call(SVG_ROOT_DROP, local)) ||
           ((local === "href" || local === "src") && !/^#[A-Za-z0-9_.:-]*$/.test(value)) ||
-          /javascript:|vbscript:/i.test(value) || /image-set\(|src\(/i.test(decoded);
+          /javascript:|vbscript:/i.test(value) || /image-set\(|src\(|element\(/i.test(decoded);
         if (drop) { node.removeAttributeNode(attr); continue; }
         var aname = attr.name;
         var next = null;
@@ -5660,9 +5670,17 @@
         tag.appendChild(document.createTextNode(t("chosen")));
         nameCell.appendChild(tag);
       }
-      if (o.summary) { var s = el("div", "opt-summary"); s.appendChild(richText(o.summary, ctx)); nameCell.appendChild(s); }
+      // An option without a figure shows its own summary in the measure column instead of a placeholder.
+      var summaryAsMeasure = withMeasure && !o.ref && !!o.summary;
+      if (o.summary && !summaryAsMeasure) { var s = el("div", "opt-summary"); s.appendChild(richText(o.summary, ctx)); nameCell.appendChild(s); }
       row.appendChild(nameCell);
-      if (withMeasure) row.appendChild(optionMeasure(o, ctx, max));
+      if (summaryAsMeasure) {
+        var sm = el("div", "opt-measure");
+        var sml = el("span", "opt-measure-label");
+        sml.appendChild(richText(o.summary, ctx));
+        sm.appendChild(sml);
+        row.appendChild(sm);
+      } else if (withMeasure) row.appendChild(optionMeasure(o, ctx, max));
       [["pros", "plus", "opt-pro"], ["cons", "minus", "opt-con"]].forEach(function (k) {
         var cell = el("div", "opt-line " + k[2]);
         if (o[k[0]]) {
@@ -6556,12 +6574,8 @@
     }
   }
 
-  function gapsList() {
-    var box = el("div", "gaps-list");
-    box.appendChild(el("h3", null, t("gapsTitle")));
-    if (!GAPS.length) { box.appendChild(el("p", "muted", t("noGaps"))); return box; }
-    var ul = el("ul");
-    // A field listed for several slides or sections shows once, with every place it belongs to.
+  // A field listed for several slides or sections shows once, with every place it belongs to (each once).
+  function gapGroups() {
     var groups = [];
     var byField = {};
     GAPS.forEach(function (g) {
@@ -6578,13 +6592,22 @@
       return "";
     }
     groups.forEach(function (grp) {
+      grp.places = grp.at.length > 1
+        ? grp.at.map(gapPlace).filter(function (p, i, all) { return p && all.indexOf(p) === i; }) : [];
+    });
+    return groups;
+  }
+
+  function gapsList() {
+    var box = el("div", "gaps-list");
+    box.appendChild(el("h3", null, t("gapsTitle")));
+    if (!GAPS.length) { box.appendChild(el("p", "muted", t("noGaps"))); return box; }
+    var ul = el("ul");
+    gapGroups().forEach(function (grp) {
       var li = el("li");
       li.appendChild(gapBadge());
       li.appendChild(el("span", null, gapText(grp.g.field)));
-      if (grp.at.length > 1) {
-        var places = grp.at.map(gapPlace).filter(Boolean);
-        if (places.length) li.appendChild(el("span", "muted", " (" + places.join("; ") + ")"));
-      }
+      if (grp.places.length) li.appendChild(el("span", "muted", " (" + grp.places.join("; ") + ")"));
       ul.appendChild(li);
     });
     box.appendChild(ul);
@@ -8404,8 +8427,9 @@
     tickRings.forEach(function (trIdx) {
       var frac = trIdx / ringCount;
       var tickVal = Math.round(maxVal * frac * 100) / 100;
-      var ty = cy - R * frac + 4;
-      var tn = svgEl("text", { x: cx + 5, y: ty.toFixed(1), "text-anchor": "start", "font-size": 10, "class": "vb-radar-tick" });
+      // Left of the first axis and just above its ring, clear of the series drawn along that axis.
+      var ty = cy - R * frac - 3;
+      var tn = svgEl("text", { x: cx - 6, y: ty.toFixed(1), "text-anchor": "end", "font-size": 10, "class": "vb-radar-tick" });
       tn.textContent = formatPlain({ value: tickVal });
       svg.appendChild(tn);
     });
@@ -9861,7 +9885,8 @@
             tdObj.appendChild(el("div", "muted", t("owner") + ": " + str(obj.owner)));
           }
         } else {
-          tdObj.appendChild(el("span", "muted", "↳"));
+          // Name the objective again, so a stacked phone record keeps its group.
+          tdObj.appendChild(el("span", "muted", "↳ " + str(obj.title)));
         }
         tr.appendChild(tdObj);
 
@@ -9877,7 +9902,7 @@
           figs.push(af);
           tdAct.appendChild(ar.node);
         } else {
-          tdAct.textContent = "—";
+          tdAct.appendChild(gapBadge());
         }
         tr.appendChild(tdAct);
 
@@ -9898,7 +9923,8 @@
         tr.appendChild(tdTgt);
 
         var pct = w3KrPct(af, tf);
-        tr.appendChild(el("td", "num-cell", pct !== null ? String(Math.round(pct)) + "%" : "—"));
+        tr.appendChild(el("td", "num-cell", pct !== null ? String(Math.round(pct)) + "%"
+          : (kr.actual_ref ? "—" : w3t("Chờ số hiện tại", "Awaits the actual"))));
         tbody.appendChild(tr);
       });
     });
@@ -10069,7 +10095,8 @@
       list.forEach(function (it, idx) {
         var tr = el("tr");
         if (it.highlight === true) tr.className = "is-hl";
-        tr.appendChild(el("td", idx > 0 ? "muted" : null, idx === 0 ? groupLabel : "↳"));
+        // Later rows name their group again, so a stacked phone record keeps it.
+        tr.appendChild(el("td", idx > 0 ? "muted" : null, idx === 0 ? groupLabel : "↳ " + groupLabel));
         var tdLab = el("td");
         tdLab.appendChild(el("strong", null, str(it.label)));
         tr.appendChild(tdLab);
@@ -10332,7 +10359,11 @@
         outRow = el("div", "vb-tree-out");
         outRow.appendChild(el("div", "vb-tree-out-label", w3t("Ngoài phép tính", "Outside the equation")));
       }
-      outRow.appendChild(buildTreeCard(k, false));
+      var exKids = arr(k.children).filter(isObj);
+      var exBranch = el("div", "vb-tree-branch");
+      exBranch.appendChild(buildTreeCard(k, exKids.length > 0));
+      if (exKids.length) exBranch.appendChild(renderSubList(exKids, 2));
+      outRow.appendChild(exBranch);
     });
     kids.filter(function (k) { return k.excluded !== true; }).forEach(function (k) {
       var d2Kids = arr(k.children).filter(isObj);
@@ -10512,6 +10543,19 @@
     return fig;
   }
 
+  // Each band's bounds in words: poor up to the first threshold, then fair and good between thresholds.
+  function w3BandBounds(bandFs) {
+    var names = [w3t("Kém", "Poor"), w3t("Đạt", "Fair"), w3t("Tốt", "Good")];
+    var parts = [];
+    bandFs.forEach(function (bf, i) {
+      if (!isNum(bf)) return;
+      var prev = i > 0 ? bandFs[i - 1] : null;
+      if (i === 0) parts.push(names[0] + " < " + figText(bf, true));
+      else if (isNum(prev)) parts.push(names[i] + " " + figText(prev, true) + "–" + figText(bf, true));
+    });
+    return parts.join(" · ");
+  }
+
   function chartBullet(b, ctx) {
     var items = arr(b.items).filter(isObj);
     if (!items.length) return fallbackBlock(b, ctx);
@@ -10549,9 +10593,23 @@
         var bandFrag = document.createDocumentFragment();
         var validBands = rd.bandIds.filter(Boolean);
         if (validBands.length) {
-          validBands.forEach(function (bid, bi) {
-            if (bi) bandFrag.appendChild(document.createTextNode(" / "));
-            bandFrag.appendChild(w3ValSpan(ctx, str(bid), false).node);
+          // Each band named with its bounds: poor below the first threshold, fair and good between thresholds.
+          var bandNames = [w3t("Kém", "Poor"), w3t("Đạt", "Fair"), w3t("Tốt", "Good")];
+          var firstBand = true;
+          rd.bandIds.forEach(function (bid, bi) {
+            if (!bid) return;
+            var prevId = bi > 0 ? rd.bandIds[bi - 1] : null;
+            if (bi > 0 && !prevId) return;
+            var line = el("span", "vb-bullet-range");
+            line.appendChild(document.createTextNode(bandNames[bi] + (bi === 0 ? " < " : " ")));
+            if (bi > 0) {
+              line.appendChild(w3ValSpan(ctx, str(prevId), false).node);
+              line.appendChild(document.createTextNode("–"));
+            }
+            line.appendChild(w3ValSpan(ctx, str(bid), false).node);
+            if (!firstBand) bandFrag.appendChild(document.createTextNode(" · "));
+            bandFrag.appendChild(line);
+            firstBand = false;
           });
         } else {
           bandFrag.appendChild(document.createTextNode("—"));
@@ -10561,7 +10619,7 @@
           str(rd.item.label),
           { cls: "num-cell", node: rAct.node },
           { cls: "num-cell", node: rTgt.node },
-          { cls: "num-cell", node: bandFrag }
+          { cls: "vb-bullet-ranges", node: bandFrag }
         ];
         // The scale maximum shows with its value and badge, as on the board.
         if (hasMaxCol) cells.push(rd.item.max_ref ? { cls: "num-cell", node: w3ValSpan(ctx, str(rd.item.max_ref), false).node } : "—");
@@ -10577,7 +10635,7 @@
         w3t("Chỉ tiêu", "Metric"),
         w3t("Thực tế", "Actual"),
         w3t("Mục tiêu", "Target"),
-        w3t("Ngưỡng (Kém / Đạt / Tốt)", "Bands (Poor / OK / Good)")
+        w3t("Dải ngưỡng", "Bands")
       ].concat(hasMaxCol ? [w3t("Thang tối đa", "Scale max")] : [], [t("source"), t("period")]), rows, figs, ctx, "vb-bullet-doc");
     }
 
@@ -10616,7 +10674,8 @@
     var minRowMax = minOf(rowsData.map(rowMaxOf));
     var useShared = sameUnit && !hasCustomMax && sharedMax <= minRowMax * 4;
 
-    var W = 560, LEFT = 176, RIGHT = 448, TOP = 12, ROW_H = 52, BOT = 12;
+    // W leaves room after RIGHT for the longest "actual / target" label.
+    var W = 600, LEFT = 176, RIGHT = 448, TOP = 12, ROW_H = 62, BOT = 12;
     var H = TOP + rowsData.length * ROW_H + BOT;
     var plotW = RIGHT - LEFT;
 
@@ -10659,6 +10718,12 @@
         }
         prevX = endX;
       });
+      var bounds = w3BandBounds(rd.bandFs);
+      if (bounds) {
+        var bNode = svgEl("text", { x: LEFT, y: (cy + 25).toFixed(1), "font-size": 10.5, "class": "vb-bullet-bounds" });
+        bNode.textContent = bounds;
+        svg.appendChild(bNode);
+      }
 
       if (isNum(rd.af)) {
         var aw = Math.max(3, px(rd.af.value) - LEFT);
@@ -10831,7 +10896,10 @@
     var box = el("div", "gap-chips");
     if (!GAPS.length) { box.appendChild(el("p", "muted", t("noGaps"))); return box; }
     box.appendChild(el("div", "block-label", t("gapsTitle")));
-    GAPS.forEach(function (g) { box.appendChild(el("span", "tag-gap", gapText(g.field))); });
+    // Each field once, with the places it belongs to.
+    gapGroups().forEach(function (grp) {
+      box.appendChild(el("span", "tag-gap", gapText(grp.g.field) + (grp.places.length ? " (" + grp.places.join("; ") + ")" : "")));
+    });
     return box;
   }
 
