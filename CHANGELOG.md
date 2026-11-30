@@ -6,7 +6,7 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 
 ### Changed
 
-- Asking for slides, a document or a PRD in the middle of the questions now always goes through packaging (a labelled draft when the idea is not ready yet), so every deck comes from vibebiz's fixed templates and keeps its "not yet clarified" and "not tech-reviewed" labels; vibebiz no longer lets the app's own slide builder make it.
+- Asking for slides, a document or a PRD in the middle of the questions now always goes through packaging (when the idea is not ready yet, vibebiz first asks whether to keep answering or export a labelled draft, and a draft still has both the board deck and the tech document), so every deck comes from vibebiz's fixed templates and keeps its "not yet clarified" and "not tech-reviewed" labels; vibebiz no longer lets the app's own slide builder make it.
 - Feedback on a deck or document ("slide còn lủng củng", "100 tỷ là đơn tạo") is recorded as answers before a new version is made, and reopens the parts it touches; correcting how a figure is counted is handled as a contradiction with what was recorded.
 - When you bring a whole yearly strategy, a list of many initiatives, or a deck to build in your own layout, vibebiz says what it makes and offers to start with one initiative or split them.
 - When an attached file cannot be opened, vibebiz names it, asks you to save it in the working folder or paste or export the table as CSV, and keeps its figures as "not yet clarified" instead of analysing without them.
@@ -14,7 +14,11 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 
 ### Added
 
-- README and FAQ: the Codex agent in the ChatGPT desktop app runs vibebiz as a Codex plugin (not yet measured); plain ChatGPT chat does not run vibebiz.
+- README and FAQ: the ChatGPT desktop app that runs plugins is the Codex desktop app, so it runs vibebiz as Codex does; ChatGPT on the web or the phone does not run vibebiz.
+
+### Fixed
+
+- In Codex and the ChatGPT desktop app, vibebiz points to its help as `$vibebiz:help`: `$help` there selected another plugin's help first.
 
 ## [0.1.10] - 2026-11-28
 

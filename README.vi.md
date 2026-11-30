@@ -131,7 +131,7 @@ vibebiz xem ứng dụng bạn đang dùng làm được gì (mở thư mục, v
 
 Trên Codex, cách vibebiz dùng plugin Google Drive và nút chọn câu hỏi dựa theo mô tả của OpenAI; vibebiz chưa được chạy thử trên Codex với tài khoản Google thật.
 
-**ChatGPT.** Agent Codex trong ứng dụng ChatGPT trên máy tính tải vibebiz như một plugin Codex, nên cột Codex áp dụng cho nó. Một phiên của người dùng ở đó cho thấy lệnh được gõ dạng `$vibebiz:idea`, và tệp tải lên nằm ngoài thư mục làm việc; vì vậy hãy lưu tệp vào thư mục dự án thay vì đính kèm. Cách dùng này chưa được đo kỹ. ChatGPT dạng trò chuyện thường (web, điện thoại, hoặc ứng dụng máy tính không có agent Codex) không tải được plugin nên không chạy được vibebiz.
+**ChatGPT.** Ứng dụng ChatGPT trên máy tính chạy được plugin chính là ứng dụng Codex trên máy tính, nên cột Codex áp dụng cho nó. Tệp tải lên ở đó có thể nằm ngoài thư mục dự án, vì vậy hãy lưu tệp vào thư mục dự án thay vì đính kèm. ChatGPT trên web hoặc điện thoại không tải được plugin nên không chạy được vibebiz.
 
 Khi ứng dụng không có nút chọn, vibebiz hỏi đúng vòng đó bằng tin nhắn thường, các phương án được đánh số; bạn trả lời bằng số hoặc bằng lời của mình. Khi chưa mở thư mục nào và cũng chưa nối Google Drive, vibebiz không lưu gì và chỉ bạn hai cách: mở một thư mục làm việc trong ứng dụng, hoặc nối Google Drive.
 
@@ -174,7 +174,7 @@ codex plugin marketplace add finolabs/plugins
 codex plugin add vibebiz@finolabs
 ```
 
-Mở một thư mục làm việc trong Codex rồi gõ `$idea`, hoặc kể ý tưởng bằng lời thường. Codex hiện mọi lệnh vibebiz với dấu `$` ở đầu: `$continue`, `$package`, `$help`, v.v. Nếu danh mục chưa có vibebiz, lệnh cài sẽ báo không tìm thấy; hãy chờ đến khi vibebiz có trong danh mục.
+Mở một thư mục làm việc trong Codex rồi gõ `$idea`, hoặc kể ý tưởng bằng lời thường. Codex hiện mọi lệnh vibebiz với dấu `$` ở đầu: `$continue`, `$package`, v.v.; muốn trợ giúp thì gõ `$vibebiz:help`, vì `$help` có thể chọn trợ giúp của plugin khác. Nếu danh mục chưa có vibebiz, lệnh cài sẽ báo không tìm thấy; hãy chờ đến khi vibebiz có trong danh mục.
 
 ### Antigravity
 

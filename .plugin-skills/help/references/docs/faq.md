@@ -153,7 +153,7 @@ Lệnh này chỉ tắt bản đồng bộ trong Claude Code; Cowork vẫn dùng
 
 Nếu danh mục chưa có vibebiz, lệnh cài sẽ báo không tìm thấy. Khi đó, hãy tải tệp `vibebiz.plugin` lên Claude như với Cowork; Claude Code sẽ tự nhận bản này với tên `vibebiz@synced`. Ở Codex, hãy chờ đến khi vibebiz có trong danh mục. Ở Antigravity, nếu cài từ địa chỉ web không được, hãy tải mã nguồn của bản phát hành mới nhất, giải nén, rồi cài thư mục vừa giải nén bằng lệnh `agy plugin install`, kèm đường dẫn tới thư mục đó.
 
-**ChatGPT**: agent Codex trong ứng dụng ChatGPT trên máy tính tải được vibebiz như một plugin Codex, nên mọi điều về Codex dưới đây cũng áp dụng; ở đó lệnh có thể hiện dạng `$vibebiz:idea`. Cách dùng này chưa được đo kỹ. ChatGPT dạng trò chuyện thường (web, điện thoại, hoặc ứng dụng máy tính không có agent Codex) không chạy được vibebiz; hãy dùng agent Codex trong ứng dụng ChatGPT, Codex, Cowork, Claude Code hoặc Antigravity.
+**ChatGPT**: ứng dụng ChatGPT trên máy tính chạy được plugin chính là ứng dụng Codex, nên mọi điều về Codex dưới đây cũng áp dụng; muốn hỏi trợ giúp của vibebiz thì gõ `$vibebiz:help`. ChatGPT dạng trò chuyện trên web hoặc điện thoại không tải được plugin nên không chạy được vibebiz; hãy dùng ứng dụng ChatGPT/Codex trên máy tính, Cowork, Claude Code hoặc Antigravity.
 
 **Tệp đính kèm không mở được**: nếu vibebiz báo không đọc được một tệp bạn gửi (ví dụ bảng Excel tải lên ChatGPT nằm ngoài thư mục làm việc), hãy lưu tệp đó vào thư mục ý tưởng đang mở, hoặc dán bảng hay xuất ra CSV rồi gửi lại. Trong lúc chờ, các con số từ tệp đó được ghi là "chưa làm rõ"; vibebiz không phân tích như thể đã có số. vibebiz cũng không tự mở ứng dụng, trang web hay tài khoản khác để lấy tài liệu: tài liệu nằm ở đâu khác thì bạn gửi hoặc lưu vào thư mục.
 

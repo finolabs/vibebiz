@@ -12,13 +12,13 @@ vibebiz offers the same features on every supported host, each through that host
 | Google Docs | Docs connector | Docs connector tools when connected | the `google-docs` skill / Drive document tools (measure) | official `gdocs` skill: create or import a local Markdown file (T007) |
 | Views shown in the host | private Artifact | private Artifact when the `Artifact` tool is present (desktop app, T008); else file paths | `visualize` inline preview (desktop app) or in-app browser on the `file://` path; else file paths (measure) | app preview or built-in browser where available; else file paths (measure) |
 | Question tool | `AskUserQuestion` 1–4 questions, 2–4 options | `AskUserQuestion` | `request_user_input` 1–3 questions, 2–3 options, offered in Plan mode, in Default mode only when listed; else plain text | `ask_question`: options are plain strings, at least five accepted, multi-select; skipped in `agy -p` (T006) |
-| Skill name shown | `/vibebiz:idea` | `/vibebiz:idea` | `$idea` (model: `vibebiz:idea`; app-server lists `vibebiz:idea`) | `/idea`; `/help` opens Antigravity's own help, so vibebiz's help is reached by asking for it (T005) |
+| Skill name shown | `/vibebiz:idea` | `/vibebiz:idea` | `$idea` (model: `vibebiz:idea`; app-server lists `vibebiz:idea`); help as `$vibebiz:help` (measured 30/11/2026) | `/idea`; `/help` opens Antigravity's own help, so vibebiz's help is reached by asking for it (T005) |
 | Install | `vibebiz.plugin`, or a marketplace | catalog `vibebiz@finolabs` | catalog `vibebiz@finolabs` | `agy plugin install https://github.com/finolabs/vibebiz` |
 | Companion setup (`core/companions.md` §5) | user's steps only: Customize › Plugins › Add marketplace `cathrynlavery/diagram-design` › Install; Google through Connectors | agent runs `claude plugin marketplace add cathrynlavery/diagram-design` (when not listed), `claude plugin install diagram-design@diagram-design`; Google through the Claude app's Connectors | agent runs `codex plugin marketplace add cathrynlavery/diagram-design`, `codex plugin add diagram-design@diagram-design`; `codex plugin add google-drive@openai-curated-remote`, user signs in | agent runs `agy plugin install https://github.com/cathrynlavery/diagram-design`; `agy plugin install gslides@antigravity-plugins-official` / `gdocs@antigravity-plugins-official`, user signs in |
 
 ## ChatGPT desktop (Codex agent)
 
-The Codex agent inside the ChatGPT desktop app loads vibebiz as a Codex plugin, so it is a face of the Codex host and the Codex column applies. Plain ChatGPT chat (web, phone, or the desktop app without the Codex agent) cannot load plugins: vibebiz is not supported there.
+Measured on 30/11/2026: the macOS app named "ChatGPT" that runs vibebiz is the Codex desktop app (bundle `com.openai.codex`, CLI 0.171.0-alpha.13.2, originator "Codex Desktop"), so the Codex column applies. Plain ChatGPT chat (chatgpt.com, the phone app) cannot load plugins: vibebiz is not supported there.
 
 Observed in one user's shared session on 30/11/2026 (vibebiz 0.1.11-dev; tool outputs were redacted, so only the user's messages, the replies, shell commands and step titles were visible):
 
@@ -28,7 +28,14 @@ Observed in one user's shared session on 30/11/2026 (vibebiz 0.1.11-dev; tool ou
 - The session also had ChatGPT's Google Drive connector, web search, OpenAI's own deck builder, and control of other app windows (router "Requests for outputs" and "Sources stop there").
 - Questions went through `request_user_input`. No Artifact tool.
 
-Unverified, to measure before any module relies on it: whether `$idea` (the Codex form in `core/writing-rules.md`) or only `$vibebiz:idea` reaches the skill there, and where `$help` leads; the Drive and Slides tool names behind ChatGPT's connector, and whether they match the Codex row; the question tool's limits; whether the catalog serves this host from a release tag or from `main`.
+Measured on the owner's Mac on 30/11/2026 (vibebiz 0.1.11-dev from `~/.codex/plugins/cache/Finolabs/vibebiz/0.1.11-dev`, a new empty project under `~/Documents/ChatGPT/`; the owner's own Codex instructions leaked into the run):
+
+- Typing `$idea` lists "Vibebiz: Idea"; choosing it inserts a chip and the log names the skill `vibebiz:idea`. Typing `$help` lists three plugins' help skills with another plugin's selected by default, so vibebiz writes help as `$vibebiz:help` (`core/writing-rules.md`).
+- New projects are folders under `~/Documents/ChatGPT/`; the app asks "Trust this folder?" first.
+- The catalog served the dev build from `main`, not a release tag.
+- `idea` with "làm luôn bộ slide" asked no question, packaged a draft at 0 of 15 points clear, wrote no tech view and no links file (the package check fails), and loaded OpenAI's `presentations` skill. Router "Requests for outputs" now hands such a request to the full `package` run with its readiness question.
+
+Unverified: the Drive and Slides tool names behind the app's Google connector and whether they match the Codex row; the question tool's limits; reading files from the app's file library.
 
 ## Choosing a path
 

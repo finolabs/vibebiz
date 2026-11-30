@@ -7,7 +7,7 @@ Trang này viết tên lệnh như Cowork và Claude Code hiển thị. Ở ứn
 | Ứng dụng | Cách gõ | Ví dụ |
 |---|---|---|
 | Cowork, Claude Code | có `vibebiz:` ở đầu | `/vibebiz:idea` |
-| Codex | dấu `$` rồi tên lệnh | `$idea`, `$continue` |
+| Codex | dấu `$` rồi tên lệnh; riêng trợ giúp gõ `$vibebiz:help` | `$idea`, `$continue`, `$vibebiz:help` |
 | Antigravity | dấu `/` rồi tên lệnh | `/idea`, `/continue`; riêng trợ giúp thì hỏi bằng lời, vì `/help` mở trợ giúp của chính Antigravity |
 
 Hành trình của một ý tưởng trải qua các bước: khởi tạo với `/vibebiz:idea`, làm rõ và phản biện qua các vòng với `/vibebiz:continue`, đóng gói tài liệu với `/vibebiz:package`, và cập nhật kết quả thẩm định kỹ thuật hoặc quyết định của ban lãnh đạo.
