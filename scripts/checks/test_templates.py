@@ -1927,6 +1927,23 @@ class ReviewRound13(unittest.TestCase):
         self.assertRegex(self._core_markup(-5, "%", "Tăng 5% đơn"), r'class="vb-hub-core-val"[^>]*>-5%<')
         self.assertNotIn("vb-hub-core-val", self._core_markup(5, "%", "Giảm (5%) chi phí"))
 
+    # UI round 7: a filled SIPOC centres its stretched rows and draws no closing rule above the footer's rule.
+    def test_filled_sipoc_centres_rows_without_a_closing_rule(self):
+        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        block = html[html.index("@container slide (min-width: 681px) {\n    .slide-body.is-fill"):]
+        block = block[:block.index("\n  }\n")]
+        self.assertIn(".slide-body.is-fill .vb-sipoc-table tbody td { vertical-align: middle; }", block)
+        self.assertIn(".slide-body.is-fill .vb-sipoc-table tbody tr:last-child td { border-bottom: 0; }", block)
+        # The rule came from the last row's cells (wave3.css), not from an element after the table: nothing
+        # follows the table inside the figure, so no real element is hidden.
+        self.assertIn("border-bottom: 1px solid var(--rule);", html[html.index(".vb-sipoc-table tbody td {"):][:120])
+        sipoc = slide_markup(render("board-deck", _load("valid_wave3_blocks.json")), 8)
+        self.assertIn('<div class="slide-body is-fill">', sipoc)
+        self.assertRegex(sipoc, r"</table></div></figure></div></div><footer")
+        # The fill adds no height of its own, so the slide keeps its 1280×720 frame.
+        heights = re.findall(r"(?<![-\w])((?:min-|max-)?height)\s*:\s*([^;}]+)", block)
+        self.assertTrue(all(v.strip() in ("0", "100%") for _, v in heights), heights)
+
 
 if __name__ == "__main__":
     unittest.main()
