@@ -8,7 +8,7 @@ This contract extends `specs/001-idea-to-prd/contracts/exports.md` and governs `
 
 ## 1. Complete 41-Framework → Native Visual Mapping
 
-Every applied framework card maps automatically during packaging to a primary native block and slide composition (no user prompt is ever shown). Built-in rules (`Pyramid/SCQA` → slide order & `focus-banner`/`top-kpi-strip`; `Three scenarios` → Slide 7 `chart` `kind: "range"` or `"bar"`) remain unchanged.
+Every applied framework card maps automatically during packaging to a primary native block and slide composition (no user prompt is ever shown). Where a card is named follows `core/package.md` §6 rule 4 and the package check (decision 30/11/2026): the slide column lists only slides the card's categories feed. Built-in rules (`Pyramid/SCQA` → slide order & `focus-banner`/`top-kpi-strip`; `Three scenarios` → Slide 7 `chart` `kind: "range"` or `"bar"`) remain unchanged.
 
 | # | Framework ID | Wave | Primary Block & Variant | Default `slide.composition` | Primary Board Slide / Tech Section |
 |---|---|---|---|---|---|
@@ -18,15 +18,15 @@ Every applied framework card maps automatically during packaging to a primary na
 | 4 | `balanced-scorecard` | W2/W3 | `pillars` (4 perspectives) or `canvas` (`form: "scorecard"`) | `bento` | Slide 3 / `success-criteria` |
 | 5 | `bcg-matrix` | W1 | `matrix` (`form: "scatter"` with `size_ref`) | `hero-side` | Slide 4, 7 / `business-context` |
 | 6 | `build-buy-partner-roi` | W1 | `options` + `chart` (`kind: "waterfall"`) | `top-kpi-strip` | Slide 4, 7 / `business-context` |
-| 7 | `cost-of-inaction` | W1 | `chart` (`kind: "waterfall"` or `"hbar"`) | `hero-side` | Slide 2, 4, 7 / `business-context` |
-| 8 | `cynefin` | W1 | `matrix` (`form: "quadrant"`) or `callout` | `focus-banner` | Slide 1 / `business-context` |
+| 7 | `cost-of-inaction` | W1 | `chart` (`kind: "waterfall"` or `"hbar"`) | `hero-side` | Slide 4, 7 / `business-context` |
+| 8 | `cynefin` | W1 | `matrix` (`form: "quadrant"`) or `callout` | `focus-banner` | None (feeds no category) / `business-context` |
 | 9 | `driver-tree` | W3 | `tree` (multi-level with `operator`) | `hero-full` | Slide 3 / `success-criteria` |
 | 10 | `fishbone` | W2 | `cause` (`form: "fishbone"`) | `hero-full` | Slide 2 / `business-context` |
 | 11 | `five-forces` | W2 | `radar` (5 axes) | `hero-side` | Slide 4, 8 / `business-context` |
 | 12 | `five-whys` | W2 | `cause` (`form: "whys"`) | `hero-side` | Slide 2 / `business-context` |
 | 13 | `issue-tree` | W3 | `tree` (MECE multi-level with `excluded`) | `hero-full` | Slide 2 / `business-context` |
-| 14 | `jobs-to-be-done` | W2 | `cause` (`form: "forces"`) | `split-50` | Slide 2, 5 / `user-stories` |
-| 15 | `journey-map-service-blueprint` | Existing | `journey` | `hero-full` | Slide 5 / `user-stories` |
+| 14 | `jobs-to-be-done` | W2 | `cause` (`form: "forces"`) | `split-50` | Slide 2 / `user-stories` |
+| 15 | `journey-map-service-blueprint` | Existing | `journey` | `hero-full` | Slide 5, 9 / `user-stories` |
 | 16 | `kano` | W1/W3 | `matrix` (`form: "quadrant"`) or `canvas` (`form: "buckets"`) | `hero-side` | Slide 5, 6 / `requirements` |
 | 17 | `kotter` | W1 | `flow` (`form: "chevron"`) | `hero-full` | Slide 9 / `business-context` |
 | 18 | `leading-lagging` | W3 | `chart` (`kind: "bullet"`) or `cause` (`form: "whys"`) | `split-50` | Slide 3 / `success-criteria` |
@@ -48,7 +48,7 @@ Every applied framework card maps automatically during packaging to a primary na
 | 34 | `stp` | W1 | `flow` (`form: "funnel"`) or `chart` (`kind: "stacked"`) | `hero-side` | Slide 2, 6 / `business-context` |
 | 35 | `swot` | W1 | `matrix` (`form: "quadrant"`) | `split-50` | Slide 4, 8 / `business-context` |
 | 36 | `tco` | W1 | `chart` (`kind: "waterfall"` or `"stacked"`) | `top-kpi-strip` | Slide 7 / `non-functional` |
-| 37 | `test-and-control-pilot` | W3 | `chart` (`kind: "slope"`) + `timeline` (`form: "gantt"`) | `hero-full` | Slide 7, 8, 9 / `success-criteria` |
+| 37 | `test-and-control-pilot` | W3 | `chart` (`kind: "slope"`) + `timeline` (`form: "gantt"`) | `hero-full` | Slide 7, 8 / `success-criteria` |
 | 38 | `theory-of-constraints` | W1 | `flow` (`form: "funnel"` with `bottleneck: true`) | `hero-side` | Slide 4 / `non-functional` |
 | 39 | `value-chain` | W3 | `flow` (`form: "value-chain"`) | `hero-full` | Slide 2 / `business-context` |
 | 40 | `value-effort` | W1 | `matrix` (`form: "scatter"` or `"quadrant"`) | `hero-side` | Slide 6 / `requirements` |
@@ -80,14 +80,17 @@ Every applied framework card maps automatically during packaging to a primary na
 ## 3. Validation, Security & Compatibility Contract
 
 1. **`package_check.py` Error Codes**:
-   - `bad-composition`: `slide.composition` is present and not in `{"hero-side", "hero-full", "split-50", "top-kpi-strip", "bento", "focus-banner"}`.
+   - `bad-composition`: `slide.composition` is present and not in `{"hero-side", "hero-full", "split-50", "top-kpi-strip", "bento", "focus-banner"}`, or is set on the appendix.
+   - `unlisted-gap`: an inline `gap` marker inside a block has no matching `gaps[]` entry (data-model §1 rule 3).
    - `bad-block`: Missing required fields for any new `type`/`form`/`kind` (as specified in `data-model.md`), or `tree` depth > 3, or `radar` axes outside 4–7, or `pillars` items outside 3–6, or `hub` nodes outside 4–8.
    - `unknown-figure` / `figure-mismatch` / `missing-estimate-label` / `stale-estimate-label`: Checked across all nested `*_ref`, `refs[]`, `band_refs[]`, `figure_ids[]`, and `{{N-##}}` strings at any depth.
    - Note: `_REF_LIST_KEYS` in `package_check.py` MUST include `("refs", "figure_ids", "band_refs")`.
+   - Budgets and figure rules of data-model §7 (decisions 30/11/2026): input at most 5 MB and 64 nesting levels (`unreadable` / `bad-structure` line, never a crash), lists in a block at most 200 entries, figures that place a mark are numbers, ordered range bounds and bullet bands, positive radar maximum, no target where the chart cannot draw one.
 2. **Security & CSP Invariants**:
    - Strict CSP header stays unchanged (`default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'`).
    - Zero `innerHTML` or `outerHTML` anywhere in `src/templates/exports/`.
    - All user/data text injected solely via `textContent` / `createTextNode` / `setAttribute`.
    - `<` inside `<script type="application/json" id="vibebiz-data">` remains escaped as `\u003c`.
+   - Diagram SVG ids are prefixed per diagram with local references rewritten, and inline `style` keeps only SVG presentation properties (data-model §7 decision 7).
 3. **Backward Compatibility**:
    - Every existing fixture in `scripts/checks/fixtures/package/` and `examples/000-giu-chan-khach-cu/exports/data.json` MUST pass `package_check.py` and render without errors.

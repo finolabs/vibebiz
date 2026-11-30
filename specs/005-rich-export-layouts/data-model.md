@@ -12,7 +12,7 @@ This document defines the additive schema extensions to `exports/data.json` acro
    - `ref` or any key matching `*_ref` (`x_ref`, `y_ref`, `size_ref`, `low_ref`, `base_ref`, `high_ref`, `from_ref`, `to_ref`, `target_ref`, `actual_ref`, `delta_ref`, `capacity_ref`, `score_ref`, `threshold_ref`),
    - `figure_id`, `refs[]`, `figure_ids[]`, or `{{N-##}}` tokens in text.
 2. **Estimate Labelling Rule**: Whenever `idea.estimate_status == "not-tech-reviewed"`, any block, slide, or section containing a `*_ref` or `{{N-##}}` pointing to a figure with `estimate: true` MUST carry `estimate_label: "not tech-reviewed"` (either on the block or its enclosing slide/section). Once `tech-reviewed`, no `estimate_label` may remain.
-3. **Explicit Gap Rule**: Any block item or region lacking data sets `gap: true` (or uses `{ "type": "gap", "field": "..." }`), rendering `"chưa làm rõ"` (`"not yet clarified"`) and matching an entry in `gaps[]`.
+3. **Explicit Gap Rule**: Any block item or region lacking data sets `gap: true` or `gap: "<field>"` (or uses `{ "type": "gap", "field": "<field>" }`), rendering `"chưa làm rõ"` (`"not yet clarified"`) in place and matching an entry in `gaps[]`: `gap: "<field>"` matches an entry with that field; `gap: true` matches a `{field, slide}` or `{field, section}` entry of the enclosing slide or section. An unmatched marker is `unlisted-gap` (decision 30/11/2026).
 4. **Word Limits**: Card, cell, axis, and chip labels follow `core/export-guidelines.md` §6 (target ≤ 8 words per cell/card).
 
 ---
@@ -22,9 +22,9 @@ This document defines the additive schema extensions to `exports/data.json` acro
 | Field | Type | Wave | Required | Allowed Values / Rules |
 |---|---|---|---|---|
 | `layout` | string | Existing + W1–3 | Optional | Existing: `number`, `bars`, `line`, `ratio`, `compare`, `options`, `timeline`, `meter`, `tree`, `journey`, `table`, `list`, `diagram`. Added: `matrix`, `waterfall`, `hbar`, `stacked`, `range`, `slope`, `bullet`, `radar`, `pillars`, `hub`, `flow`, `cause`, `canvas`. |
-| `composition` | string | W2 | Optional | `hero-side` (default), `hero-full`, `split-50`, `top-kpi-strip`, `bento`, `focus-banner`. Unknown values fall back to `hero-side` in renderer and trigger `bad-composition` in `package_check.py`. |
+| `composition` | string | W2 | Optional | `hero-side`, `hero-full`, `split-50`, `top-kpi-strip`, `bento`, `focus-banner`. Unknown values fall back to `hero-side` in renderer and trigger `bad-composition` in `package_check.py`. Not allowed on the appendix (`bad-composition`; the appendix keeps its fixed three columns). `top-kpi-strip` puts the slide's `figures` blocks in a row above the hero; other supporting blocks stay beside or under it. |
 
-**Automatic `composition` inference** (when `slide.composition` is omitted):
+**Automatic `composition` inference** (when `slide.composition` is omitted; a slide with no new block type or chart kind gets no composition and lays out exactly as before this feature, FR-014):
 - `hero-full`: when hero is `journey`, `timeline` (`gantt`), `flow` (`sipoc`, `value-chain`), `cause` (`fishbone`), or `matrix` (`scatter`/`heatmap` with ≥ 5 columns).
 - `split-50`: when hero is `cause` (`forces`) or `canvas` (`fit`), or when `compare` has two rich sides with no extra supporting rail.
 - `hero-side`: all other cases (backward compatible with all existing decks).
@@ -190,8 +190,9 @@ Extends existing `{ title, root, children: [{ label, ref, to_ref, text, highligh
   - `left_label` (string, required), `right_label` (string, required),
   - `items` (required, ≥ 2 items): `{ label: string, from_ref: string, to_ref: string, highlight?: boolean }`.
 - **`kind: "bullet"`** (actual vs target over qualitative bands):
-  - `items` (required, ≥ 1 item): `{ label: string, actual_ref: string, target_ref: string, bands?: [string, string, string], max_ref?: string, highlight?: boolean }`.
-  - Note: `bands` are 3 threshold figure ids (`[poor_ref, ok_ref, good_ref]`) or normalized labels; if figure ids are used, `bands_refs: [string, string, string]` is preferred so `_REF_KEY` / list-ref rules check them cleanly. Let's standardize on `band_refs: [string, string, string]` (array of 3 figure ids) in `bullet`!
+  - `items` (required, ≥ 1 item): `{ label: string, actual_ref: string, target_ref: string, band_refs?: [string, string, string], max_ref?: string, highlight?: boolean }`.
+  - `band_refs` is the one field for thresholds: exactly 3 non-blank figure ids `[poor, fair, good]` whose values ascend. The `bands` alias is rejected by the check and ignored by the renderer (decision 30/11/2026). A missing threshold leaves its band undrawn; the other bands keep their slots.
+  - No block-level `target` (each item has `target_ref`).
 
 ---
 
@@ -200,6 +201,21 @@ Extends existing `{ title, root, children: [{ label, ref, to_ref, text, highligh
 | Condition | Board View (`board-deck.html`) | Tech View (`tech-prd.html`) | `package_check.py` |
 |---|---|---|---|
 | Unknown `slide.composition` | Falls back to `hero-side` | Ignored (uses document flow) | Emits `bad-composition` |
-| Unknown `block.type` | Skipped silently (existing behavior) | Skipped silently | Allowed (warning-free unless malformed known block) |
-| Known `block.type` with unknown `form` / `kind` | Falls back to plain `table` or `list` if items exist, else skipped | Falls back to structured key-value list/table | Emits `bad-block` |
+| Unknown `block.type` | Readable fallback: the block's text fields, its figures (value and estimate badge) and gap markers, then its lists as nested lists (FR-014, decision 30/11/2026) | Same readable fallback | Allowed (warning-free unless malformed known block) |
+| Known `block.type` with unknown `form` / `kind` | Same readable fallback | Same readable fallback | Emits `bad-block` |
+| A list longer than 200 entries | Draws the first 200 and says the rest is in the data file | Same | Emits `bad-block` |
 | Missing optional slot inside a block (`gap: true`) | Renders `"chưa làm rõ"` amber badge inside slot | Renders `"chưa làm rõ"` badge in table row/list item | Passes when listed in `gaps[]` |
+
+---
+
+## 7. Decisions after review round 1 (30/11/2026)
+
+Settled by Fio for spec 005 review round 1; the template header and `package_check.py` follow them.
+
+1. **Unknown block `type`** follows FR-014: both views show the readable fallback above instead of skipping the block. `package_check.py` keeps allowing unknown types.
+2. **Composition**: omitted → inference rules (§2); unknown value → `hero-side`; a slide without `composition` and without a new block type or chart kind keeps its pre-005 layout exactly. The appendix takes no `composition`: the check rejects it, the renderer keeps the fixed three columns.
+3. **Framework placement**: `core/package.md` §6 rule 4 and the package check decide where a card is named (the slide each of its categories feeds); the 41-framework table lists only those slides.
+4. **Gaps in required slots**: a scorecard key result with `gap` may omit `target_ref`; a SIPOC row with `gap` may leave a cell blank; a stage-gate stage may carry `gap`. Each shows "chưa làm rõ" in place in both views and needs its `gaps[]` entry (rule 3 of §1).
+5. **Figures that place a mark** (scatter coordinates, sizes, axis bounds and dividers; waterfall, hbar, stacked, range, slope and bullet values, thresholds, maxima and targets; radar values and maximum; funnel stages) must be numbers. A range's `low_ref` is at most its `high_ref`; a radar `max_ref` is positive; a percent stacked chart takes no negative figure and no target; slope and bullet charts take no block target. A waterfall delta steps down when `sign` is -1 or its figure is negative, and both views show that signed change; an unknown step leaves the running balance unknown until a known start or total. A difference between two % figures is shown in percentage points ("điểm %").
+6. **Budgets**: the check reads at most 5 MB and 64 nesting levels and reports a problem line instead of failing; a list inside a block holds at most 200 entries (check and renderer). Renderers compute extrema without spreading data into function arguments.
+7. **Diagram SVG**: every `id` is prefixed per diagram and local references (`href="#…"`, `url(#…)`, `aria-labelledby`) are rewritten to match; inline `style` keeps only SVG presentation properties (fill, stroke, stroke-width, stroke-dasharray, stroke-linecap, stroke-linejoin, opacity, fill-opacity, stroke-opacity, font-family, font-size, font-weight, font-style, text-anchor, dominant-baseline, letter-spacing, color, display, visibility).
