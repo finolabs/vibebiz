@@ -1639,5 +1639,20 @@ class UiReviewRound6(unittest.TestCase):
         tech = section_markup(render("tech-prd", data), "sec-non-functional")
         self.assertEqual(tech.count('<span class="vb-proj-tag">dự kiến</span>'), 2)
 
+    # Medium (w{1,2,3}-board-*-10): a source-page cell shows one marker per status present.
+    def test_trace_cell_shows_every_status_present(self):
+        result = render("board-deck", _load("valid_wave3_blocks.json"))
+        matrix = re.search(r'<table class="trace-matrix">.*?</table>', result["markup"], re.S).group(0)
+        heads = re.findall(r'<th scope="col"[^>]*>([^<]*)</th>', matrix)
+        row = re.search(r'<tr><th scope="row">Báo cáo thử nghiệm vận hành</th>(.*?)</tr>', matrix, re.S).group(1)
+        cells = re.findall(r'<td[^>]*>(.*?)</td>', row, re.S)
+        cell = cells[heads.index("3")]
+        self.assertEqual(re.findall(r'class="dot is-(\w+)"', cell), ["measured", "estimate"])
+        self.assertEqual(cell.count('class="sr-only"'), 2)
+        # Each marker lists only its own figures.
+        titles = re.findall(r'class="dot is-\w+" title="([^"]*)"', cell)
+        self.assertEqual(len(titles), 2)
+        self.assertFalse(set(titles[0].split(", ")) & set(titles[1].split(", ")))
+
 if __name__ == "__main__":
     unittest.main()

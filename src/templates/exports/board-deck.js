@@ -350,12 +350,16 @@
           if (!ids.length) {
             td.appendChild(el("span", "dot is-none"));
           } else {
-            var kinds = ids.map(function (id) { return kindOf(FIG[id]); });
-            var kind = ["unknown", "estimate", "assumed", "measured"].filter(function (k) { return kinds.indexOf(k) >= 0; })[0];
-            var dot = el("span", "dot is-" + kind);
-            dot.setAttribute("title", ids.join(", "));
-            td.appendChild(dot);
-            td.appendChild(el("span", "sr-only", ids.join(", ") + ": " + t(KINDS.filter(function (k) { return k[0] === kind; })[0][1])));
+            // One marker per provenance status the page draws from this source, so an estimate never hides
+            // an observed value beside it (UI round 6).
+            KINDS.forEach(function (k) {
+              var of = ids.filter(function (id) { return kindOf(FIG[id]) === k[0]; });
+              if (!of.length) return;
+              var dot = el("span", "dot is-" + k[0]);
+              dot.setAttribute("title", of.join(", "));
+              td.appendChild(dot);
+              td.appendChild(el("span", "sr-only", of.join(", ") + ": " + t(k[1])));
+            });
           }
           tr.appendChild(td);
         });

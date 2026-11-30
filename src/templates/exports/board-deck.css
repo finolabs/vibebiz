@@ -482,6 +482,7 @@
   .dot.is-assumed { background: var(--quiet); }
   .dot.is-estimate { border: 3px solid var(--quiet); }
   .dot.is-unknown { border: 2px dashed var(--bad-ink); }
+  .trace-matrix td .dot + .sr-only + .dot { margin-left: 3px; }
   .trace-legend { display: flex; flex-wrap: wrap; gap: 0.4em 1.6em; align-items: center; color: var(--quiet); font-size: var(--fs-small); }
   .trace-legend > span { display: inline-flex; gap: 0.5em; align-items: center; }
   .trace-legend > .kind-note { margin: 0 0 0 auto; }
