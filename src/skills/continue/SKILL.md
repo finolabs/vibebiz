@@ -1,6 +1,6 @@
 ---
 name: continue
-description: "Resume work on an idea already started with vibebiz: summarize what is settled, where the work stopped and the next question, then carry on the question rounds. Also records what happened to a packaged idea: the board approved, rejected or asked for changes, or the tech team reviewed the estimates. Use when the user types /vibebiz:continue, asks to pick an idea back up ('continue my idea', 'resume the win-back idea', 'làm tiếp ý tưởng', 'quay lại ý tưởng nhắc khách'), gives feedback on its deck or document ('slide còn lủng củng', 'sửa lại bản trình bày'), reports a board decision ('the board approved it', 'the board wants changes', 'sếp duyệt rồi', 'ban lãnh đạo không duyệt', 'ban giám đốc yêu cầu sửa') or a tech review ('tech reviewed the estimates', 'đội kỹ thuật đã thẩm định chi phí'). Not for a brand-new idea (that goes to idea), a list of all ideas (status) or questions about how to use vibebiz (help)."
+description: "Resume work on an idea already started with vibebiz: summarize what is settled, where the work stopped and the next question, then carry on the question rounds. Also records what happened to a packaged idea: the board approved, rejected or asked for changes, or the tech team reviewed the estimates. Use when the user types /vibebiz:continue, asks to pick an idea back up ('continue my idea', 'resume the win-back idea', 'làm tiếp ý tưởng', 'quay lại ý tưởng nhắc khách'), gives feedback on its deck or document ('slide khó theo dõi', 'sửa lại bản trình bày'), reports a board decision ('the board approved it', 'the board wants changes', 'sếp duyệt rồi', 'ban lãnh đạo không duyệt', 'ban giám đốc yêu cầu sửa') or a tech review ('tech reviewed the estimates', 'đội kỹ thuật đã thẩm định chi phí'). Not for a brand-new idea (that goes to idea), a list of all ideas (status) or questions about how to use vibebiz (help)."
 ---
 **Source copy, not for use.** Follow this plugin's `.plugin-skills/continue/SKILL.md` instead: this file under `src/` lacks the `references/` folder it names.
 
@@ -37,7 +37,7 @@ First decide which of these the user's message asks for, from its meaning, in an
 | the idea was presented, no decision yet | **presented** | "đã trình rồi, đang chờ ban lãnh đạo trả lời", "we presented it yesterday, waiting for an answer" |
 | the tech team checked the estimates | **tech review** | "đội kỹ thuật đã thẩm định chi phí", "bên IT xem lại ước tính rồi", "tech reviewed the estimates" |
 | work on an idea that was approved or rejected | **reopen** | "mở lại ý tưởng đã bị từ chối", "làm lại ý tưởng này", "reopen the loyalty idea" |
-| feedback on the deck or document, or a change to make in them | **change the outputs** | "slide còn lủng củng", "100 tỷ là đơn tạo", "the deck misses the pilot plan" |
+| the user's own feedback on the deck or document (feedback the board gave is a board outcome) | **change the outputs** | "slide khó theo dõi", "mục tiêu tính cả đơn đổi trả", "the deck misses the pilot plan" |
 | anything else about an existing idea | **resume** | "làm tiếp ý tưởng hôm trước" |
 
 When one message reports two events (for example a board outcome and a tech review), handle them one after the other, board outcome first.
@@ -51,7 +51,7 @@ Then pick the idea:
 
 From here on, speak in the idea's `language` from `coverage.md`. A resume of an `approved` or `rejected` idea is a reopen (section 3.4). For a board outcome, presented, tech review, reopen or change the outputs, run section 3 and go on where it says. For resume, go to section 4.
 
-Slides, a document or a PRD asked for in any intent: router "Requests for outputs", after section 3.
+Slides, a document or a PRD asked for in any other intent: router "Requests for outputs", after section 3.
 
 ## 3. Record what happened outside vibebiz
 
@@ -71,7 +71,6 @@ The idea's `status` moves only along these steps; never set it any other way:
 | `packaged` or `presented` | the board approved / rejected / asked for changes | `approved` / `rejected` / `needs-changes` (a `packaged` idea passes through `presented` in the same step) |
 | `needs-changes` | the user starts on the board's changes | `clarifying` |
 | `approved` or `rejected` | the user reopens the idea | `clarifying` |
-| `ready`, `packaged` or `presented` | the user's feedback on the outputs reopens a category (3.6) | `clarifying` |
 
 A tech review never changes `status`. If the user reports a board outcome for an idea in any other status, change nothing: say in one or two sentences why (for example the idea was reopened and not packaged since) and name the step that leads there (`/vibebiz:package`, or reopening). A labelled draft never counts as a presented version.
 
@@ -112,7 +111,7 @@ Then go to section 4. When the board's latest outcome had notes, hand them to th
 
 ### 3.6 Change the outputs
 
-Record each point by router "Feedback on the outputs"; when one reopens a category, set `status` to `clarifying` (3.1). Go to section 4.
+Record each point by router "Feedback on the outputs", which also says when the status changes and when to hand over to `package`. Go to section 4.
 
 ## 4. Re-read the idea as it is now
 

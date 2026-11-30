@@ -57,7 +57,7 @@ clarifying ──(readiness met)──▶ ready ──(package)──▶ package
                                                     approved          rejected          needs-changes ──▶ clarifying
 ```
 
-Feedback on the outputs that reopens a category returns a `ready`, `packaged` or `presented` idea to `clarifying` (`continue` 3.6). A labelled draft export does not change status. `approved` and `rejected` are terminal until the user reopens the idea, which returns it to `clarifying` and keeps the history.
+Feedback on the outputs that reopens a category returns a `ready` idea to `clarifying` and leaves `packaged` or `presented` unchanged until the next packaging (router "Feedback on the outputs"). A labelled draft export does not change status. `approved` and `rejected` are terminal until the user reopens the idea, which returns it to `clarifying` and keeps the history.
 
 ## Round (in `spec.md` Clarifications)
 
