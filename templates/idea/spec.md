@@ -58,7 +58,7 @@
 
 <!--
   Coverage D (alternatives); filled by the challenge lens.
-  Weigh every option before build is allowed (constitution Principle III):
+  Weigh every option before build is allowed (constitution Principle IV):
   - Do nothing: what waiting costs (cost of inaction).
   - Fix the process: what changes without new software.
   - Buy: an existing product or service.

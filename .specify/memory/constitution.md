@@ -1,6 +1,21 @@
 <!--
 Sync Impact Report
-Version change: 1.4.0 → 1.4.1 (PATCH)
+Version change: 1.4.1 → 1.5.0 (MINOR)
+Added sections: Principle I, Guided Interview, Not Theory: the core value, with outcome,
+critical and design thinking as its three expressions. Principles I to VII become II to VIII.
+Modified sections: Principle II (was I): the draft clause; a session that reaches its budget
+still offers continue, pause or draft, but no export happens while a person is present until the
+floor round is asked, and an all-skipped floor round pauses instead of exporting. Principle IV
+(was III): no praise and a concrete failure reason in every round and summary, whichever module
+wrote it (was the `challenge` lens only).
+Removed sections: none
+Version level: MINOR per research R-01 of spec 006 (a new principle; the draft clause keeps its
+purpose and its draft path for unattended runs). MAJOR (2.0.0) stays open if Fio reads the draft
+clause change as a redefinition. Content settled by Fio on 30/11/2026 (spec 006 Settled Decisions).
+Follow-up: CLAUDE.md opens with the core value and points at `core/ask-protocol.md` §10 and the
+card rule (spec 006 T049); README pair, docs and help follow in T051. Principle numbers renumbered
+in CLAUDE.md and `templates/idea/spec.md`; specs 001 to 006 keep the numbering of their time.
+Earlier on 14/11/2026, 1.4.0 → 1.4.1 (PATCH):
 Modified sections: Principle I: the audience is founders and business leaders who are not
 technical, with retail as the first supported industry (was retail business leaders). No rule
 changes. Fio approved on 14/11/2026; README pair and manifests changed the same day (156dc27).
@@ -22,7 +37,31 @@ amendments on 14/11/2026.
 
 ## Core Principles
 
-### I. Non-Technical User First
+### I. Guided Interview, Not Theory
+
+vibebiz turns dry, theory-heavy thinking and document writing into a simple guided interview.
+Principles, methods and frameworks lead every question; the user only answers questions and gives
+simple facts and figures, without needing any theory. The package still delivers everything,
+including what the user did not know they needed. Outcome, critical and design thinking are how
+this shows in every session, on every host:
+
+- **Outcome thinking.** Round 1 MUST ask what result the user wants and how it will be measured,
+  and the outcome MUST be settled before a solution is weighed. The outcome category MUST pass
+  through a framework's questions at every depth.
+- **Critical thinking.** From round 1, the user's stated goal or chosen solution MUST be challenged
+  with a concrete way it could miss, and every round MUST follow Principle IV.
+- **Design thinking.** Frameworks MUST lead the questions instead of decorating the outputs. At
+  `complicated` and `complex` depth an interview category MUST NOT be settled until a framework's
+  question for it was asked and answered by the user. A round built from a framework MUST open with
+  one plain line saying where the user is in the method, and questions MUST NOT ask the user to
+  choose or learn a framework. Every framework named in an output MUST trace to a user answer.
+- A request for an output ("làm luôn", "xuất luôn", slides, a document) MUST NOT waive the
+  interview while a person is present.
+
+Rationale: the user is not a strategist and should not have to become one; the method's value
+reaches them only through the questions it makes them answer.
+
+### II. Non-Technical User First
 
 vibebiz serves founders and business leaders who do not write code and never open a terminal;
 retail is the first supported industry.
@@ -38,11 +77,17 @@ retail is the first supported industry.
 - Answers MUST be written to the idea's files after every round, so an abandoned session loses
   nothing. A session MUST respect its question budget and then offer to continue, pause or
   export a draft.
+- While a person is present, nothing MUST be exported, draft or full, before the floor round:
+  one round, outside the budget, asking only what is not yet settled of how the result will be
+  measured, the most concrete way the idea could fail, and whether a cheaper way would do. When the
+  person skips the whole floor round, vibebiz MUST pause and say what packaging still needs instead
+  of exporting. Only when nobody can answer (an unattended or evaluation run whose prompt says so)
+  is a draft exported on recorded assumptions, with its gaps labelled.
 
 Rationale: an impatient, non-technical user abandons a long or jargon-heavy interview; the
 product fails the moment that happens.
 
-### II. Spec Kit Compatibility by Contract
+### III. Spec Kit Compatibility by Contract
 
 The tech-team handoff is a file format, not a tool dependency.
 
@@ -57,12 +102,13 @@ The tech-team handoff is a file format, not a tool dependency.
 
 Rationale: the tech team's process stays untouched, and an upstream upgrade stays a diff.
 
-### III. Evidence Over Agreement
+### IV. Evidence Over Agreement
 
 vibebiz exists to sharpen an idea, not to flatter it.
 
-- The `challenge` lens MUST NOT praise an idea, MUST give at least one reason the idea could be
-  wrong per round, and MUST weigh "do nothing" and "fix the process" before build is allowed.
+- Rounds and summaries MUST NOT praise the idea, and every round MUST give at least one concrete
+  reason something on file could be wrong, whichever module wrote its questions.
+- The `challenge` lens MUST weigh "do nothing" and "fix the process" before build is allowed.
 - A risk the user dismisses MUST be recorded in `decisions.md`, never deleted.
 - Every number in a spec or export MUST carry its source, period and a measured or assumed label.
   A missing baseline MUST become a measurement plan, never an invented figure.
@@ -72,7 +118,7 @@ vibebiz exists to sharpen an idea, not to flatter it.
 
 Rationale: the board decides on these documents; an unsupported claim costs real money.
 
-### IV. Self-Contained Runtime
+### V. Self-Contained Runtime
 
 The plugin runs with nothing but its own files and the user's connectors. Claude Cowork is the
 primary runtime; Claude Code, Codex and Antigravity are supported at parity with it, each
@@ -90,7 +136,7 @@ through its own tools.
 
 Rationale: a non-technical user cannot debug a missing interpreter or a clobbered file.
 
-### V. Eval-Proven Behavior
+### VI. Eval-Proven Behavior
 
 Skill behavior is code and is tested like code.
 
@@ -104,7 +150,7 @@ Skill behavior is code and is tested like code.
 
 Rationale: prompt behavior drifts silently; only a failing case proves a fix and guards it.
 
-### VI. Clean Source-Available Repository
+### VII. Clean Source-Available Repository
 
 - The repository MUST NOT contain internal data: no real people, companies, customers or figures,
   and no organization's constitution or brand. Examples, vertical packs and eval fixtures MUST be
@@ -118,7 +164,7 @@ Rationale: prompt behavior drifts silently; only a failing case proves a fix and
 Rationale: the repository is a product Finolabs will sell; one leaked record or licence slip is
 not reversible.
 
-### VII. Docs Ship With Behavior
+### VIII. Docs Ship With Behavior
 
 - A change to a command, skill, template or output MUST update, in the same change, every
   description of it: `README.md` and `README.vi.md`, `docs/`, the affected diagram briefs and
@@ -161,7 +207,7 @@ Rationale: users learn vibebiz from its docs and `help`; stale docs teach the wr
 - Every pull request needs a code review before merge; a change touching licensing, privacy or
   user data handling also needs a security and privacy review.
 - Before a version is cut, everything that describes the product is reviewed against what ships
-  (Principle VII), and the eval suites and smoke test pass (Principle V).
+  (Principle VIII), and the eval suites and smoke test pass (Principle VI).
 - Going public needs Fio's explicit approval. Fio approved publishing with v0.1.0 without a
   lawyer's review of the license, commercial terms and CLA (13/11/2026).
 
@@ -175,4 +221,4 @@ Rationale: users learn vibebiz from its docs and `help`; stale docs teach the wr
 - Reviews and plans check compliance; a justified exception is recorded in the plan's Complexity
   Tracking with its reason.
 
-**Version**: 1.4.1 | **Ratified**: 2026-11-12 | **Last Amended**: 2026-11-14
+**Version**: 1.5.0 | **Ratified**: 2026-11-12 | **Last Amended**: 2026-11-30

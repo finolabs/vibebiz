@@ -67,7 +67,7 @@ Mối liên hệ giữa bốn góc nhìn tư duy và các nhóm điểm cần l�
 
 Góc phản biện là đặc sản của vibebiz:
 - vibebiz **không bao giờ khen ngợi** ý tưởng để làm hài lòng người dùng.
-- Mỗi vòng có câu hỏi phản biện luôn đưa ra **ít nhất một lý do cụ thể vì sao ý tưởng có thể thất bại**.
+- Mỗi vòng hỏi, từ vòng đầu tiên, luôn đưa ra **ít nhất một lý do cụ thể vì sao ý tưởng có thể thất bại**. Vòng đầu tiên còn hỏi kết quả bạn muốn và cách đo, kèm một cách cụ thể khiến mục tiêu hay giải pháp bạn đang nghĩ có thể không đạt.
 - vibebiz luôn đặt lên bàn cân ba phương án thay thế trước khi chấp nhận phương án tự xây dựng:
   Bốn phương án cân nhắc trước khi quyết định tự làm: không làm gì, sửa quy trình thủ công, mua phần mềm có sẵn, hoặc tự xây dựng hệ thống mới.
 - Nếu bạn quyết định bỏ qua một rủi ro được cảnh báo, vibebiz tôn trọng quyết định của bạn nhưng sẽ **ghi lại rủi ro bị bỏ qua** kèm lý do của bạn vào tệp `decisions.md` để ban lãnh đạo nắm được khi xem xét.
@@ -87,9 +87,9 @@ Cây quyết định mức độ phù hợp với AI: phân biệt rõ ràng khi
 
 ## Các phương pháp quản trị có sẵn
 
-vibebiz có sẵn 41 phương pháp quản trị, mỗi phương pháp kèm câu hỏi và ví dụ cho ngành bán lẻ thời trang. vibebiz tự chọn phương pháp, bạn không phải chọn. Một phương pháp chỉ được dùng khi nó lấp một điểm còn thiếu trên cây phụ thuộc mà chưa có phương pháp nào lấp, và mỗi vòng chỉ thêm tối đa một phương pháp mới cho mỗi điểm. Các phương pháp lập kế hoạch được chọn và áp dụng lúc đóng gói.
+vibebiz có sẵn 41 phương pháp quản trị, mỗi phương pháp kèm câu hỏi và ví dụ cho ngành bán lẻ thời trang. vibebiz tự chọn phương pháp, bạn không phải chọn. Một phương pháp chỉ được dùng khi nó lấp một điểm còn thiếu trên cây phụ thuộc mà chưa có phương pháp nào lấp, và mỗi vòng chỉ thêm tối đa một phương pháp mới cho mỗi điểm. Các phương pháp lập kế hoạch được chọn lúc đóng gói và cũng hỏi bạn: phần kế hoạch chỉ dựa vào hồ sơ mà chưa được bạn trả lời thì ghi là giả định. Một phương pháp chỉ được tính là đã dùng khi bạn đã trả lời ít nhất một câu hỏi của nó; với ý tưởng ở cấp Cần phân tích hoặc Khó đoán trước (xem mục "Hỏi nhanh hay hỏi sâu"), một điểm do bốn góc nhìn phụ trách chỉ được coi là rõ khi đã đi qua một phương pháp như vậy, còn Kết quả mong muốn (C) thì luôn phải đi qua.
 
-Bạn không cần học thuộc các phương pháp này: vibebiz đặt câu hỏi bằng ngôn ngữ kinh doanh thông thường. Tên và nguồn gốc của phương pháp chỉ xuất hiện trong bản trình ban lãnh đạo và tài liệu cho đội kỹ thuật, nơi phương pháp được ghi công.
+Bạn không cần học thuộc các phương pháp này: vibebiz đặt câu hỏi bằng ngôn ngữ kinh doanh thông thường. Vòng đi theo một phương pháp mở đầu bằng một dòng như "Bước 2/3: tìm gốc vấn đề", cho biết bạn đang ở câu thứ mấy và bước đó để tìm ra điều gì; tên phương pháp có thể nằm trong ngoặc ở cuối dòng này. Ngoài dòng đó, tên và nguồn gốc của phương pháp chỉ xuất hiện trong bản trình ban lãnh đạo và tài liệu cho đội kỹ thuật, nơi phương pháp được ghi công.
 
 | Góc nhìn | Phương pháp |
 |---|---|
@@ -137,3 +137,5 @@ vibebiz đề xuất đóng gói chính thức khi ý tưởng đạt chuẩn:
 4. **Các điểm còn lại**: đã chốt. Điểm nào còn thiếu mà chính bạn trả lời được thì vibebiz hỏi tiếp, chưa đóng gói.
 
 Nếu chưa đạt chuẩn mà bạn cần tài liệu gấp, vibebiz sẽ xuất **Bản nháp (Draft)** với mọi vị trí chưa hoàn thiện được gắn nhãn rõ ràng là "chưa làm rõ".
+
+Trước khi xuất bất kỳ tài liệu nào, bản nháp hay bản chính thức, vibebiz hỏi một **vòng chốt** tối đa ba câu, chỉ về những điều còn chưa rõ: đo kết quả thế nào, lý do dễ khiến ý tưởng thất bại nhất, và có cách rẻ hơn không (không làm gì, sửa quy trình, mua phần mềm có sẵn). Vòng này không tính vào giới hạn ba vòng mỗi buổi. Nếu bạn bỏ qua cả vòng, vibebiz tạm dừng và nói rõ còn thiếu gì để đóng gói, chứ không xuất tài liệu.

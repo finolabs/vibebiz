@@ -208,18 +208,20 @@
 
 ## Phase 8: Polish — constitution, repo rules and docs
 
-- [ ] T048 Amend `.specify/memory/constitution.md` to 1.5.0 (research R-01):
+- [x] T048 Amend `.specify/memory/constitution.md` to 1.5.0 (research R-01):
   - new Principle I, the core value, with its three expressions; renumber the rest;
   - the draft clause, amended for the floor round;
   - Principle III widened to every round;
   - the Sync Impact Report and the version line.
-- [ ] T049 Open `CLAUDE.md` with the core-value statement, and update :29 (the §10 definition) and :30 (the card rule).
-- [ ] T050 [P] Record the Codex Default-mode note in `specs/003-multi-host/contracts/host-capabilities.md`: asks in plain text and ends the turn, with the measured result once Phase 9 runs.
-- [ ] T051 [P] Update the user docs in plain Vietnamese:
+- [x] T049 Open `CLAUDE.md` with the core-value statement, and update :29 (the §10 definition) and :30 (the card rule).
+- [x] T050 [P] Record the Codex Default-mode note in `specs/003-multi-host/contracts/host-capabilities.md`: asks in plain text and ends the turn, with the measured result once Phase 9 runs. Done 30/11/2026: the note records the rules and marks the measured result pending T055.
+- [x] T051 [P] Update the user docs in plain Vietnamese:
   - `docs/faq.md`: why vibebiz asks before making slides, and what "Bước n/m" means;
   - `docs/quick-start.md`, `docs/commands.md`, and `help`'s situation map if affected;
   - README.md and README.vi.md (same sections).
-- [ ] T052 Add CHANGELOG `[Unreleased]` entries (user-facing, one or two sentences each). Rebuild `.plugin-skills/`; run the light checks.
+
+  Done 30/11/2026: also `docs/workflow.md` (every-round challenge, planning cards ask, the signpost, the floor round). `help`'s situation map is unaffected: its rows still route to the same commands. The diagrams show no draft path and stay as they are.
+- [x] T052 Add CHANGELOG `[Unreleased]` entries (user-facing, one or two sentences each). Rebuild `.plugin-skills/`; run the light checks.
 
 ---
 

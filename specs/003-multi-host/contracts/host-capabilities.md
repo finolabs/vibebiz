@@ -37,6 +37,15 @@ Measured on the owner's Mac on 30/11/2026 (vibebiz 0.1.11-dev from `~/.codex/plu
 
 Unverified: the Drive and Slides tool names behind the app's Google connector and whether they match the Codex row; the question tool's limits; reading files from the app's file library.
 
+### Default mode: who decides (spec 006)
+
+Codex's Default-mode system prompt tells the model to prefer reasonable assumptions and to execute rather than stop for questions; a plugin cannot change it. vibebiz answers it in its own rules:
+- a person present is never "nobody" (`core/ask-protocol.md` §10);
+- where `request_user_input` is not offered, every decision is asked in plain text and the turn ends there (§0, §5a);
+- no export happens before the floor round (`core/package.md` §2).
+
+Pending: the measured result. `evals/codex/default-mode.sh` (pushy intake, `codex exec … < /dev/null`, passes when the last message asks a question and `exports/` is empty) and the ChatGPT desktop rerun are spec 006 Phase 9 (T055) and run only on Fio's yes. If Codex still runs on assumptions after these rules, record it here as a host limitation and show it to the user in one line (spec 006 Assumptions).
+
 ## Choosing a path
 
 1. **Storage** (`core/workspace.md` §1): a working folder the user chose → local mode; else Google Drive tools or skills present → Drive mode; else neither → the "Neither" message for this host.

@@ -6,6 +6,11 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 
 ### Changed
 
+- Saying "làm luôn" or asking for slides in your first message no longer skips the interview while you are there: vibebiz still asks about a real recent case and its first round before it makes anything.
+- Before any export, draft or full, vibebiz asks a short closing round of up to three questions on what is still open: how the result is measured, the likeliest way the idea fails, and whether a cheaper way would do. Skip all of it and vibebiz pauses and says what packaging still needs instead of exporting.
+- The first round always asks what result you want and how you would measure it, and names one concrete way your goal or chosen solution could miss; every round names at least one thing that could be wrong and never praises.
+- Frameworks now lead the questions instead of only being named in the outputs: a framework counts as used only once you answered one of its questions, the measurable goal always goes through one, and a round built from one opens with a plain line such as "Bước 2/3: tìm gốc vấn đề".
+- In apps that have no question buttons, vibebiz asks in plain text and waits for your answer instead of going on with its own assumptions.
 - Asking for slides, a document or a PRD in the middle of the questions now always goes through packaging (when the idea is not ready yet, vibebiz first asks whether to keep answering or export a labelled draft, and a draft still has both the board deck and the tech document), so every deck comes from vibebiz's fixed templates and keeps its "not yet clarified" and "not tech-reviewed" labels; vibebiz no longer lets the app's own slide builder make it.
 - Feedback on a deck or document ("slide khó theo dõi", "mục tiêu tính cả đơn đổi trả") is recorded as answers before a new version is made, and reopens the parts it touches; correcting how a figure is counted is handled as a contradiction with what was recorded.
 - When you bring a whole yearly strategy, a list of many initiatives, or a deck to build in your own layout, vibebiz says what it makes and offers to start with one initiative or split them.
@@ -14,6 +19,7 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 
 ### Added
 
+- FAQ: why vibebiz asks before making slides, and what the "Bước n/m" line at the top of a round means.
 - README and FAQ: the ChatGPT desktop app that runs plugins is the Codex desktop app, so it runs vibebiz as Codex does; ChatGPT on the web or the phone does not run vibebiz.
 
 ### Fixed

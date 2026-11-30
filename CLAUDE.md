@@ -1,5 +1,7 @@
 # vibebiz — project instructions
 
+**The core value** (Fio, 30/11/2026; constitution Principle I). vibebiz turns dry, theory-heavy thinking and document writing into a simple guided interview. Principles, methods and frameworks lead every question; the user only answers questions and gives simple facts and figures, without needing any theory. The package still delivers everything, including what the user did not know they needed. Outcome, critical and design thinking are how it shows: the result and its measure are asked from round 1, every round challenges, and frameworks lead the questions instead of decorating the outputs.
+
 vibebiz is a plugin for Claude Cowork (the primary runtime) and, at parity through each host's own tools, for Claude Code, Codex and Antigravity (Fio, 14/11/2026, constitution 1.4.0). It works as a product owner for founders and business leaders who are not technical, with retail as the first supported industry (Fio, 14/11/2026). A founder or a sales director (in retail: online or offline; fashion, electronics, home appliances and similar) starts from a vague idea about a system, an AI use or an automation; vibebiz interviews them until the idea is clear, challenged and measurable, and packages it as a PRD for the board and for the internal tech team.
 
 The constitution at `.specify/memory/constitution.md` is the governing law of this repository; this file holds the repository-wide rules and must not contradict it. When the two conflict, raise the conflict and resolve it by amendment instead of picking one.
@@ -26,8 +28,8 @@ These rules record the design decisions Fio settled on 12/11/2026. A rule here c
 - Write and edit every `SKILL.md`, `core/` module and framework card with the `writing-for-agents` skill (Fio, 13/11/2026): the description is a context pointer, steps end on completion criteria, detail moves into references, and no-ops and duplicates are pruned.
 - On Claude Code, Codex and Antigravity vibebiz offers the folder and Drive workspaces, Google Slides and Docs, and the views in the host's preview through that host's own tools, choosing each path by the tools present (`specs/003-multi-host/contracts/host-capabilities.md`).
 - Installed plugins also load in claude.ai chat and in Cowork on the web or a phone, which have no local folder. Every entry skill picks its storage first: a local folder, then Google Drive through the host's Drive tools or skills, otherwise it writes nothing and names both ways forward (`core/workspace.md` §1).
-- Questions follow the interview protocol (spec Appendix B) through the host's question tool (Cowork's `AskUserQuestion`, or its equivalent on another supported host): never add "None" or "Other" (the tool has Skip and free text), a skip leaves the category unchanged, and with nobody to answer (defined only in `core/ask-protocol.md` §10) proceed on recorded assumptions without inventing answers.
-- First-release content: `packs/retail-fashion`, `packs/ai-patterns-retail`, and the framework library in `packs/frameworks/` (spec 004); a card is applied only while its category is open and not already filled by a card.
+- Questions follow the interview protocol (spec Appendix B) through the host's question tool (Cowork's `AskUserQuestion`, or its equivalent on another supported host): never add "None" or "Other" (the tool has Skip and free text), a skip leaves the category unchanged, and with nobody to answer (defined only in `core/ask-protocol.md` §10) proceed on recorded assumptions without inventing answers. A person present is never "nobody": "làm luôn" or a request for slides waives neither the intake question nor the floor round before an export (`core/package.md` §2).
+- First-release content: `packs/retail-fashion`, `packs/ai-patterns-retail`, and the framework library in `packs/frameworks/` (spec 004); a card is applied only while its category is open and not already filled by a card. At `complicated` and `complex` depth a lens category, and C at every depth, becomes `clear` only through a card whose question the user answered, traced with `[card: <id>]` in Clarifications (`core/router.md` "Who fills what", `core/ask-protocol.md` §7).
 
 ## Workspace and outputs
 
@@ -64,7 +66,7 @@ Before cutting a version, review everything that describes the product (README p
 
 Findings from documentation and web sources on 12/11/2026, not yet run in Cowork:
 
-- Cowork runs a Linux VM with Bash, Python 3.10 and pip behind a network allowlist that admins can turn off; scripts stay optional (constitution Principle IV).
+- Cowork runs a Linux VM with Bash, Python 3.10 and pip behind a network allowlist that admins can turn off; scripts stay optional (constitution Principle V).
 - Cowork's question tool is `AskUserQuestion` with a Skip button; the 1–4 questions and 2–4 options limits are documented for Claude Code only.
 - Headless `claude -p` and `claude plugin eval` cannot answer `AskUserQuestion`; put answers in the eval prompt. The simulated-persona suite uses an Agent SDK harness that answers through `canUseTool`.
 - diagram-design's PNG export needs Playwright and a Chromium download that Cowork's allowlist blocks; SVG needs no script. Google Slides and Docs accept only PNG, JPEG or GIF from a public URL.
