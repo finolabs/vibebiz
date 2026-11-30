@@ -377,6 +377,8 @@
   .bar-row-below .bar-fill { background: var(--mark); }
   .bar-label.bar-row-hl { color: var(--ink); font-weight: 600; }
   .bar-value { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  /* The target line passes behind a value, never through it. */
+  .bar-value { position: relative; z-index: 1; background: var(--surface); padding: 0 0.25em; border-radius: 3px; }
   .bar-value .badge-est { margin-left: 0.4em; }
   .bar-target { grid-column: 2; position: relative; align-self: stretch; pointer-events: none; }
   .bar-target-line { position: absolute; top: -2.2em; bottom: 0; border-left: 2px dashed var(--risk-ink); }
@@ -518,6 +520,9 @@
     background: var(--tint);
   }
   .card, .cell, .node, td, th, .chart-title, .num-caption { overflow-wrap: anywhere; }
+  /* Headers, ids and periods never break inside a word; a long table scrolls instead. */
+  th { overflow-wrap: break-word; }
+  .item-id, .figures-table td:nth-child(4) { white-space: nowrap; }
   /* ---- End of shared styles ---- */
   /* ---- Wave 1 rich layout blocks: matrix, extended charts, flow ---- */
 
@@ -1124,7 +1129,7 @@
     fill: var(--ink);
   }
   .vb-funnel-leader {
-    stroke: var(--rule);
+    stroke: var(--quiet);
     stroke-width: 1.5;
   }
   .vb-funnel-leader.is-bottleneck {
@@ -1155,11 +1160,31 @@
     background: var(--risk-soft);
   }
 
+  /* Labels outside the marks carry a halo in the page colour, so guides and strokes pass behind them. */
+  .vb-chart-val, .vb-chart-target-label, .vb-axis-tick, .vb-chart-xlab, .vb-hbar-label, .vb-scatter-label,
+  .vb-scatter-qlabel, .vb-funnel-label, .vb-radar-tick, .vb-radar-axis-label, .vb-slope-label-l, .vb-slope-label-r,
+  .vb-bullet-label {
+    paint-order: stroke fill;
+    stroke: var(--surface);
+    stroke-width: 5px;
+    stroke-linejoin: round;
+  }
+  .vb-quad-coords { display: none; font-size: var(--fs-small); font-weight: 600; color: var(--ink-2); }
+  /* Phone lists: the tech rendering of a dense figure, shown only on a phone-width slide. */
+  .vb-phone-only { display: none; }
+  /* Beside its own figure, the phone list skips the repeated title and source line. */
+  .vb-phone-only.is-extra > .chart-title, .vb-phone-only.is-extra > .block-title, .vb-phone-only.is-extra > figcaption { display: none; }
+
   /* Responsive stacking in narrow viewports / containers */
   @container slide (max-width: 680px) {
+    .vb-phone-only { display: block; }
+    .vb-wide-only { display: none; }
+    .vb-phone-only.vb-radar-doc, .vb-phone-pair > .vb-phone-only { margin-top: var(--sp-2); }
     .vb-matrix-quad { grid-template-columns: minmax(0, 1fr); }
     .vb-matrix-quad-frame.has-yaxis { grid-template-columns: minmax(0, 1fr); }
-    .vb-quad-yaxis { flex-direction: row; border-right: 0; border-bottom: 1px solid var(--rule); max-width: none; padding: 0 0 var(--sp-1); }
+    /* Stacked quadrants each name their two axis ends, so the detached axes go. */
+    .vb-quad-yaxis, .vb-quad-xaxis { display: none; }
+    .vb-quad-coords { display: block; }
     .vb-flow-chevron, .vb-flow-stagegate { flex-direction: column; }
     .vb-chevron-sep { transform: rotate(90deg); }
   }
@@ -1213,8 +1238,11 @@
     height: auto;
     overflow: visible;
   }
-  /* On a slide the radar keeps its aspect ratio within the 16:9 page height. */
-  .slide .vb-radar-svg { max-height: 34cqw; }
+  /* On a wide slide dense figures keep their aspect ratio within the 16:9 page height,
+     after the title and footer; a phone-width slide lets them use the full width. */
+  @container slide (min-width: 681px) {
+    .vb-radar-svg, .vb-hub-svg, .vb-fishbone-svg, .vb-scatter-svg, .vb-funnel-svg, .vb-chart-svg { max-height: 34cqw; }
+  }
   .vb-radar-svg text,
   .vb-hub-svg text,
   .vb-fishbone-svg text {
@@ -1618,7 +1646,7 @@
     font-weight: 750;
   }
   .vb-fishbone-rib {
-    stroke: var(--mark);
+    stroke: var(--quiet);
     stroke-width: 2;
   }
   .vb-fishbone-rib.is-hl {
@@ -1627,7 +1655,7 @@
   }
   .vb-fishbone-cat {
     fill: var(--tint);
-    stroke: var(--rule);
+    stroke: var(--quiet);
     stroke-width: 1.25;
   }
   .vb-fishbone-cat.is-hl {
@@ -1642,7 +1670,7 @@
     fill: var(--accent);
   }
   .vb-fishbone-twig {
-    stroke: var(--rule);
+    stroke: var(--quiet);
     stroke-width: 1.5;
   }
   .vb-fishbone-twig.is-hl {
@@ -1785,7 +1813,7 @@
 
   /* Responsive stacking in narrow viewports / containers */
   @container slide (max-width: 680px) {
-    .vb-pillars { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .vb-pillars { grid-template-columns: minmax(0, 1fr); }
     .vb-forces-grid { grid-template-columns: minmax(0, 1fr); }
     .vb-forces-vs { display: none; }
     .vb-why-step { margin-left: 0; }
@@ -2384,21 +2412,34 @@
     justify-content: space-between;
     gap: 0.35em;
   }
+  /* Excluded: dashed card and an "excluded" tag; the text stays fully readable. */
   .vb-tree-node.is-excluded {
-    opacity: 0.62;
     border-style: dashed;
     background: var(--surface);
   }
   .vb-tree-node.is-excluded .tree-label,
   .vb-tree-node.is-excluded .tree-value {
-    text-decoration: line-through;
-    color: var(--quiet);
+    color: var(--ink-2);
+  }
+  .vb-tree-out {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2);
+    margin-top: var(--sp-2);
+    padding-top: var(--sp-2);
+    border-top: 1px dashed var(--rule);
+  }
+  .vb-tree-out-label {
+    font-size: var(--fs-small);
+    font-weight: 600;
+    color: var(--ink-2);
   }
   .vb-tree-excl-tag {
     font-size: var(--fs-badge);
     font-weight: 600;
-    color: var(--quiet);
-    border: 1px dashed var(--rule);
+    color: var(--ink-2);
+    border: 1px dashed var(--ink-2);
     border-radius: 4px;
     padding: 0 0.4em;
     text-decoration: none;
@@ -2421,12 +2462,8 @@
   .vb-tree-sub .tree-node::after {
     display: none;
   }
-  .vb-tree-doc-item.is-excluded > .vb-tree-doc-label {
-    text-decoration: line-through;
-    color: var(--quiet);
-  }
   .vb-tree-excl-note {
-    color: var(--quiet);
+    color: var(--ink-2);
     font-size: var(--fs-small);
     font-style: italic;
   }
@@ -2451,7 +2488,7 @@
     font-weight: 700;
   }
   .vb-slope-line {
-    stroke: var(--mark);
+    stroke: var(--quiet);
     stroke-width: 2;
     stroke-linecap: round;
   }
@@ -2463,10 +2500,10 @@
     stroke: var(--risk-ink);
   }
   .vb-slope-line.is-dim {
-    stroke-opacity: 0.55;
+    stroke-opacity: 0.8;
   }
   .vb-slope-dot {
-    fill: var(--mark);
+    fill: var(--quiet);
     stroke: var(--surface);
     stroke-width: 1.5;
   }
@@ -2503,17 +2540,24 @@
     stroke: var(--rule);
     stroke-width: 1;
   }
+  /* Bands: a surface-coloured seam between them, and the good band outlined in the accent. */
+  .vb-bullet-band {
+    stroke: var(--surface);
+    stroke-width: 2;
+  }
   .vb-bullet-band.is-poor {
-    fill: var(--mark);
+    fill: var(--quiet);
     fill-opacity: 0.55;
   }
   .vb-bullet-band.is-ok {
-    fill: var(--mark);
-    fill-opacity: 0.3;
+    fill: var(--quiet);
+    fill-opacity: 0.25;
   }
   .vb-bullet-band.is-good {
     fill: var(--accent-soft);
-    fill-opacity: 0.75;
+    fill-opacity: 1;
+    stroke: var(--accent);
+    stroke-width: 1.5;
   }
   .vb-bullet-actual {
     fill: var(--ink-2);
@@ -2534,9 +2578,9 @@
   }
   .vb-bullet-sw.is-actual { background: var(--accent); }
   .vb-bullet-sw.is-target { background: var(--risk-ink); width: 0.35em; }
-  .vb-bullet-sw.is-poor { background: color-mix(in srgb, var(--mark) 55%, var(--surface)); border: 1px solid var(--rule); }
-  .vb-bullet-sw.is-ok { background: color-mix(in srgb, var(--mark) 30%, var(--surface)); border: 1px solid var(--rule); }
-  .vb-bullet-sw.is-good { background: var(--accent-soft); border: 1px solid var(--rule); }
+  .vb-bullet-sw.is-poor { background: color-mix(in srgb, var(--quiet) 55%, var(--surface)); border: 1px solid var(--rule); }
+  .vb-bullet-sw.is-ok { background: color-mix(in srgb, var(--quiet) 25%, var(--surface)); border: 1px solid var(--rule); }
+  .vb-bullet-sw.is-good { background: var(--accent-soft); border: 1px solid var(--accent); }
 
   .vb-canvas-doc tr.is-hl td {
     background: var(--accent-soft);
@@ -2950,6 +2994,8 @@
   .g-bar.in-emph { background: var(--accent-soft); color: var(--ink); }
   .g-bar.is-emph { background: var(--accent); color: var(--on-accent); }
   .g-bar .tag-gap { background: var(--surface); font-weight: 500; }
+  .g-bar .g-text, .g-bar .tag-gap { position: relative; z-index: 2; }
+  .g-bar .g-text { background: inherit; border-radius: 3px; padding: 0 0.2em; margin: 0 -0.2em; }
   .g-range { display: none; font-weight: 700; }
   .g-mark { justify-self: end; align-self: stretch; width: 0; margin-right: -1px; margin-bottom: calc(-1 * max(1.4cqw, 10px)); border-right: 2px dashed var(--ink); pointer-events: none; z-index: 1; }
   .g-dec { position: relative; display: grid; gap: 0.15em; justify-items: center; text-align: center; padding-top: max(2.2cqw, 18px); }
@@ -3019,12 +3065,20 @@
   .layout-trace .slide-body { align-content: start; align-items: stretch; gap: max(1.1cqw, 10px); }
   .layout-trace .slide-body > * { min-width: 0; }
   .kind-bar { display: flex; min-height: max(3.1cqw, 30px); border-radius: 8px; overflow: hidden; }
-  .kind-seg { display: flex; align-items: center; padding: 0 max(1.1cqw, 10px); font-weight: 700; font-size: max(1.17cqw, 12px); white-space: nowrap; min-width: 0; overflow: hidden; }
+  .kind-seg { display: flex; flex: none; align-items: center; padding: 0 max(1.1cqw, 10px); font-weight: 700; font-size: max(1.17cqw, 12px); white-space: nowrap; min-width: 0; overflow: hidden; }
+  .kind-seg.is-narrow { padding: 0; }
+  .kind-legend { display: flex; flex-wrap: wrap; gap: 0.3em 1.2em; margin-top: 0.5em; font-weight: 700; font-size: max(1.17cqw, 12px); }
+  .kind-key { display: inline-flex; align-items: center; gap: 0.4em; }
+  .kind-sw { display: inline-block; width: 1em; height: 1em; border-radius: 3px; }
+  .kind-sw.is-measured { background: var(--accent); }
+  .kind-sw.is-assumed { background: var(--mark); }
+  .kind-sw.is-estimate { background: repeating-linear-gradient(45deg, var(--mark) 0 3px, var(--tint) 3px 6px); border: 1px solid var(--mark); }
+  .kind-sw.is-unknown { border: 1px dashed var(--bad-ink); }
   .kind-seg.is-measured { background: var(--accent); color: var(--on-accent); }
   .kind-seg.is-assumed { background: var(--mark); color: var(--ink); }
   .kind-seg.is-estimate { background: repeating-linear-gradient(45deg, var(--mark) 0 6px, var(--tint) 6px 12px); color: var(--ink); }
   .kind-seg.is-unknown { border: 1px dashed var(--bad-ink); color: var(--bad-ink); }
-  .kind-note { display: flex; justify-content: flex-end; margin-top: -0.4em; }
+  .kind-note { display: flex; justify-content: flex-end; margin-top: 0.6em; }
   .trace-matrix { font-size: max(1.1cqw, 12px); }
   .trace-matrix th, .trace-matrix td { border: 0; padding: 0.12em 0.2em; text-align: center; vertical-align: middle; line-height: 1.3; }
   .trace-matrix thead th { color: var(--quiet); font-weight: 700; }
@@ -3084,6 +3138,29 @@
     .g-dec, .g-dec.at-end, .g-dec.at-start { justify-items: start; text-align: left; padding: 0 0 0 26px; }
     .g-diamond { top: 0.75em; left: 8px !important; }
     .layout-trace .table-wrap { overflow-x: auto; }
+    /* Charts: full width, values above their bars (never clipped), labels at least the small text size. */
+    .gauge-svg { width: 100%; }
+    .donut-svg { width: min(100%, 220px); }
+    .line-svg .line-val, .line-svg .line-x, .line-svg .line-target-label { font-size: 20px; }
+    .slide .bar-track { flex-direction: column; align-items: flex-start; gap: 0.2em; }
+    .slide .bar-value { order: -1; }
+    .tree-kids { border-left: 2px solid var(--rule); padding-left: 12px; }
+    /* Source matrix: one card per source with a chip for each page that uses it. */
+    .trace-matrix, .trace-matrix tbody, .trace-matrix tr { display: block; }
+    .trace-matrix thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .trace-matrix tr { display: flex; flex-wrap: wrap; gap: 0.3em; padding: 0.5em 0; border-bottom: 1px solid var(--rule); }
+    .trace-matrix th[scope="row"] { flex-basis: 100%; width: auto; padding: 0; }
+    .trace-matrix td { display: inline-flex; align-items: center; gap: 0.3em; padding: 0.1em 0.45em; border: 1px solid var(--rule); border-radius: 999px; }
+    .trace-matrix td[data-label]::before { content: attr(data-label); font-weight: 700; }
+    .trace-matrix td:has(> .dot.is-none) { display: none; }
+    /* SIPOC and phone lists: one labelled card per table row. */
+    .vb-sipoc-table, .vb-sipoc-table tbody, .vb-sipoc-table tr, .vb-sipoc-table td,
+    .vb-phone-only table, .vb-phone-only tbody, .vb-phone-only tr, .vb-phone-only td { display: block; width: auto; }
+    .vb-sipoc-table thead, .vb-phone-only thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .vb-sipoc-table tr, .vb-phone-only tr { border: 1px solid var(--rule); border-radius: 8px; padding: 0.5em 0.75em; }
+    .vb-sipoc-table tr + tr, .vb-phone-only tr + tr { margin-top: 0.6em; }
+    .vb-sipoc-table tbody td, .vb-phone-only tbody td { border: 0; padding: 0.2em 0; overflow-wrap: break-word; white-space: normal; }
+    .vb-sipoc-table td[data-label]::before, .vb-phone-only td[data-label]::before { content: attr(data-label); display: block; font-size: var(--fs-small); font-weight: 600; color: var(--quiet); }
     .trace-based { grid-template-columns: minmax(0, 1fr); }
     .slide-foot { flex-direction: column; align-items: flex-start; }
   }
@@ -4288,6 +4365,7 @@
       basedOn: "Dựa trên",
       notes: "Ghi chú",
       chosen: "Phương án chọn",
+      noMeasure: "Không có số đo",
       given: "Cho trước",
       when: "Khi",
       then: "Thì",
@@ -4394,6 +4472,7 @@
       basedOn: "Based on",
       notes: "Notes",
       chosen: "Chosen",
+      noMeasure: "No measure",
       given: "Given",
       when: "When",
       then: "Then",
@@ -5059,6 +5138,9 @@
   };
   // The root <svg> also loses these, so it cannot paint outside its figure.
   var SVG_ROOT_DROP = { overflow: 1, "clip-path": 1, transform: 1, style: 1 };
+  // aria-* attributes whose value is one or more element ids.
+  var SVG_ARIA_IDREFS = { "aria-labelledby": 1, "aria-describedby": 1, "aria-owns": 1, "aria-controls": 1,
+    "aria-activedescendant": 1, "aria-details": 1, "aria-errormessage": 1, "aria-flowto": 1 };
   var DIAG_SEQ = 0;
 
   function svgLocalRefs(value, prefix) {
@@ -5114,18 +5196,19 @@
         var attr = node.attributes[j];
         var local = String(attr.localName).toLowerCase();
         var value = String(attr.value).replace(/[\u0000- ]+/g, "");
+        var decoded = cssUnescape(String(attr.value));
+        // image-set() and src() take a URL as a quoted string, outside the url() rule.
         var drop = local.indexOf("on") === 0 || local === "class" ||
           (node === root && hasOwn.call(SVG_ROOT_DROP, local)) ||
           ((local === "href" || local === "src") && !/^#[A-Za-z0-9_.:-]*$/.test(value)) ||
-          /javascript:|vbscript:/i.test(value);
+          /javascript:|vbscript:/i.test(value) || /image-set\(|src\(/i.test(decoded);
         if (drop) { node.removeAttributeNode(attr); continue; }
         var aname = attr.name;
         var next = null;
-        var decoded = cssUnescape(String(attr.value));
         if (local === "id") next = prefix + String(attr.value).trim();
         else if (local === "href") next = "#" + prefix + value.slice(1);
         else if (local === "style") next = svgStyle(String(attr.value), prefix);
-        else if (local === "aria-labelledby" || local === "aria-describedby") {
+        else if (hasOwn.call(SVG_ARIA_IDREFS, local)) {
           next = String(attr.value).trim().split(/\s+/).map(function (id) { return prefix + id; }).join(" ");
         } else if (/url\(/i.test(decoded)) {
           // The decoded value is written back; a backslash left after decoding could hide another url(.
@@ -5139,6 +5222,41 @@
       }
     }
     return document.importNode(root, true);
+  }
+
+  // A board figure plus its tech-view rendering of the same block, shown only on a phone-width slide.
+  // replace: the list stands in for the figure there; otherwise it follows the figure.
+  function withPhoneList(node, b, ctx, render, replace) {
+    if (/\bvb-fallback\b/.test(str(node.className))) return node;
+    var wrap = el("div", "vb-phone-pair");
+    if (replace) node.className = str(node.className) + " vb-wide-only";
+    wrap.appendChild(node);
+    var list = render(b, { refs: ctx.refs, role: "doc", sources: ctx.sources, shownGaps: ctx.shownGaps });
+    list.className = str(list.className) + " vb-phone-only" + (replace ? "" : " is-extra");
+    wrap.appendChild(list);
+    return wrap;
+  }
+
+  // Copy each column header onto its body cells as data-label, so a narrow screen can show every row as a
+  // stacked record with its labels (CSS reads attr(data-label)). Header text only; no markup is copied.
+  function labelTableCells(root, selector) {
+    Array.prototype.forEach.call(root.querySelectorAll(selector || "table"), function (tbl) {
+      var rows = tbl.querySelectorAll("thead tr");
+      if (!rows.length) return;
+      var names = [];
+      Array.prototype.forEach.call(rows[rows.length - 1].children, function (th) {
+        var span = Math.max(1, parseInt(th.getAttribute("colspan"), 10) || 1);
+        for (var s = 0; s < span; s++) names.push(str(th.textContent).trim());
+      });
+      Array.prototype.forEach.call(tbl.querySelectorAll("tbody tr"), function (tr) {
+        var col = 0;
+        Array.prototype.forEach.call(tr.children, function (cell) {
+          var span = Math.max(1, parseInt(cell.getAttribute("colspan"), 10) || 1);
+          if (cell.localName === "td" && names[col]) cell.setAttribute("data-label", names[col]);
+          col += span;
+        });
+      });
+    });
   }
 
   function table(columns, rows, ctx) {
@@ -5376,7 +5494,10 @@
       svg.appendChild(svgEl("path", { d: d, "class": "line-path" + ink }));
       pts.forEach(function (p, i) {
         svg.appendChild(svgEl("circle", { cx: x(i).toFixed(1), cy: y(p.f.value).toFixed(1), r: 4.5, "class": "line-dot" + ink }));
-        var val = svgEl("text", { x: x(i).toFixed(1), y: (y(p.f.value) - 12).toFixed(1), "text-anchor": "middle", "font-size": 15, "class": "line-val" });
+        // A label sits below its dot when every neighbour is higher, so the stroke never runs through it.
+        var nb = [pts[i - 1], pts[i + 1]].filter(Boolean);
+        var below = nb.length > 0 && nb.every(function (q) { return q.f.value > p.f.value; });
+        var val = svgEl("text", { x: x(i).toFixed(1), y: (y(p.f.value) + (below ? 24 : -12)).toFixed(1), "text-anchor": "middle", "font-size": 15, "class": "line-val" });
         val.textContent = formatValue(p.f);
         svg.appendChild(val);
         var lab = svgEl("text", { x: x(i).toFixed(1), y: H - 6, "text-anchor": "middle", "font-size": 13, "class": "line-x" });
@@ -5565,9 +5686,10 @@
 
   function optionMeasure(o, ctx, max) {
     var cell = el("div", "opt-measure");
+    // No figure for this option: say so instead of an empty track that reads as zero.
+    if (!o.ref) { cell.appendChild(el("span", "opt-measure-label muted", t("noMeasure"))); return cell; }
     var track = el("div", "opt-track");
     cell.appendChild(track);
-    if (!o.ref) return cell;
     var lo = useFig(ctx, str(o.ref));
     var hi = o.ref_high ? useFig(ctx, str(o.ref_high)) : null;
     var a = isNum(lo) && max > 0 ? Math.max(0, lo.value) / max * 100 : 0;
@@ -6445,10 +6567,30 @@
     box.appendChild(el("h3", null, t("gapsTitle")));
     if (!GAPS.length) { box.appendChild(el("p", "muted", t("noGaps"))); return box; }
     var ul = el("ul");
+    // A field listed for several slides or sections shows once, with every place it belongs to.
+    var groups = [];
+    var byField = {};
     GAPS.forEach(function (g) {
+      var key = "k" + str(g.field);
+      if (!hasOwn.call(byField, key)) { byField[key] = { g: g, at: [] }; groups.push(byField[key]); }
+      byField[key].at.push(g);
+    });
+    function gapPlace(g) {
+      if (g.slide !== undefined) return String(g.slide) === "appendix" ? t("appendix") : t("page", { n: str(g.slide) });
+      if (g.section !== undefined) {
+        var key = "sec_" + str(g.section).replace(/-/g, "_");
+        return hasOwn.call(L, key) ? t(key) : str(g.section);
+      }
+      return "";
+    }
+    groups.forEach(function (grp) {
       var li = el("li");
       li.appendChild(gapBadge());
-      li.appendChild(el("span", null, gapText(g.field)));
+      li.appendChild(el("span", null, gapText(grp.g.field)));
+      if (grp.at.length > 1) {
+        var places = grp.at.map(gapPlace).filter(Boolean);
+        if (places.length) li.appendChild(el("span", "muted", " (" + places.join("; ") + ")"));
+      }
       ul.appendChild(li);
     });
     box.appendChild(ul);
@@ -6624,6 +6766,10 @@
       head.appendChild(el("div", "vb-quad-label", str(q.label)));
       if (q.gap) head.appendChild(w1GapMark(q.gap, ctx));
       card.appendChild(head);
+      // The quadrant's two axis ends; shown only when the cards stack on a phone.
+      var coords = [hasY && idx < 4 ? str(idx < 2 ? b.y_axis.high : b.y_axis.low) : "",
+        hasX && idx < 4 ? str(idx % 2 === 0 ? b.x_axis.low : b.x_axis.high) : ""].filter(Boolean);
+      if (coords.length) card.appendChild(el("div", "vb-quad-coords", coords.join(" · ")));
       var items = arr(q.items);
       if (items.length) {
         var ul = el("ul", "vb-quad-items");
@@ -6737,6 +6883,11 @@
       addScale(w1t("Đường chia ", "Divider ") + yName, b.split.y_ref);
     }
     if (scale.childNodes.length) box.appendChild(scale);
+    // The board's four quadrant names, in its order: top-left, top-right, bottom-left, bottom-right.
+    var qLabs = isObj(b.split) ? arr(b.split.quadrant_labels) : [];
+    var qPlaces = [w1t("trên trái", "top left"), w1t("trên phải", "top right"), w1t("dưới trái", "bottom left"), w1t("dưới phải", "bottom right")];
+    var qText = qPlaces.map(function (place, qi) { return str(qLabs[qi]) ? place + ": " + str(qLabs[qi]) : ""; }).filter(Boolean);
+    if (qText.length) box.appendChild(el("p", "muted vb-scatter-quads", w1t("Góc phần tư — ", "Quadrants — ") + qText.join("; ")));
     addNote(box, sourceNote(b.source, figs, ctx));
     return box;
   }
@@ -6898,6 +7049,13 @@
     });
 
     fig.appendChild(svg);
+    // Key for bubble size, with the size figures' unit.
+    var sizeFig = null;
+    items.forEach(function (it) { if (!sizeFig && it.size_ref) sizeFig = figOf(str(it.size_ref)); });
+    if (items.some(function (it) { return !!it.size_ref; })) {
+      var unit = sizeFig ? str(sizeFig.unit) : "";
+      fig.appendChild(el("p", "muted vb-scatter-key", w1t("Kích thước bong bóng: quy mô", "Bubble size: scale") + (unit ? " (" + unit + ")" : "")));
+    }
     if (figs.some(isEstimate)) {
       var est = el("p", "chart-est");
       est.appendChild(estimateBadge());
@@ -6963,6 +7121,24 @@
     tbl.appendChild(tbody);
     tblWrap.appendChild(tbl);
     fig.appendChild(tblWrap);
+    // A RACI grid gets a short key for the letters it uses.
+    var RACI = { R: w1t("người thực hiện", "responsible"), A: w1t("người chịu trách nhiệm cuối", "accountable"),
+      C: w1t("người góp ý", "consulted"), I: w1t("người được báo", "informed") };
+    var used = {};
+    var raci = true;
+    arr(b.rows).forEach(function (r) {
+      if (!isObj(r)) return;
+      arr(r.cells).forEach(function (cell) {
+        if (!isObj(cell) || !str(cell.code)) return;
+        str(cell.code).split(/[\/,\s]+/).filter(Boolean).forEach(function (k) {
+          if (hasOwn.call(RACI, k)) used[k] = true; else raci = false;
+        });
+      });
+    });
+    var keys = ["R", "A", "C", "I"].filter(function (k) { return used[k]; });
+    if (raci && keys.length) {
+      fig.appendChild(el("p", "muted vb-hm-key", keys.map(function (k) { return k + ": " + RACI[k]; }).join(" · ")));
+    }
     if (b.source || figs.length) addNote(fig, sourceNote(b.source, figs, ctx));
     return fig;
   }
@@ -6970,7 +7146,7 @@
   BLOCKS.matrix = function (b, ctx) {
     if (!isObj(b)) return fallbackBlock(b, ctx);
     if (b.form === "quadrant") return ctx.role === "doc" ? matrixQuadrantDoc(b, ctx) : matrixQuadrantBoard(b, ctx);
-    if (b.form === "scatter") return ctx.role === "doc" ? matrixScatterDoc(b, ctx) : matrixScatterBoard(b, ctx);
+    if (b.form === "scatter") return ctx.role === "doc" ? matrixScatterDoc(b, ctx) : withPhoneList(matrixScatterBoard(b, ctx), b, ctx, matrixScatterDoc, false);
     if (b.form === "heatmap") return matrixHeatmap(b, ctx);
     return fallbackBlock(b, ctx);
   };
@@ -7610,14 +7786,12 @@
   }
 
   var _baseChart = BLOCKS.chart;
+  var W1_CHARTS = { waterfall: chartWaterfall, hbar: chartHbar, stacked: chartStacked, range: chartRange };
   BLOCKS.chart = function (b, ctx) {
-    if (isObj(b)) {
-      if (b.kind === "waterfall") return chartWaterfall(b, ctx);
-      if (b.kind === "hbar") return chartHbar(b, ctx);
-      if (b.kind === "stacked") return chartStacked(b, ctx);
-      if (b.kind === "range") return chartRange(b, ctx);
-    }
-    return _baseChart(b, ctx);
+    var fn = isObj(b) && hasOwn.call(W1_CHARTS, str(b.kind)) ? W1_CHARTS[str(b.kind)] : null;
+    if (!fn) return _baseChart(b, ctx);
+    // On a phone the chart keeps its shape and its values follow as readable rows.
+    return ctx.role === "doc" ? fn(b, ctx) : withPhoneList(fn(b, ctx), b, ctx, fn, false);
   };
 
   // ---- 3. Flow block (chevron, stage-gate, funnel) ----
@@ -7761,24 +7935,29 @@
       tr.appendChild(tdMetric);
 
       var g = isObj(st.gate) ? st.gate : null;
-      tr.appendChild(el("td", null, g ? str(g.label) : "—"));
-      var tdCond = el("td");
-      if (g) {
-        if (g.condition) tdCond.appendChild(richText(g.condition, ctx));
-        if (g.threshold_ref) {
-          var thRes = w1ValSpan(ctx, str(g.threshold_ref), false);
-          figs.push(thRes.f);
-          if (g.condition) tdCond.appendChild(document.createTextNode(" ("));
-          tdCond.appendChild(thRes.node);
-          if (g.condition) tdCond.appendChild(document.createTextNode(")"));
-        }
-      } else {
-        tdCond.textContent = "—";
+      if (!g) {
+        // No gate after this stage (as on the board): one plain note, not three dashes.
+        var tdNone = el("td", "muted", w1t("Không có cổng sau giai đoạn này", "No gate after this stage"));
+        tdNone.setAttribute("colspan", "3");
+        tr.appendChild(tdNone);
+        tbody.appendChild(tr);
+        return;
       }
+      tr.appendChild(el("td", null, str(g.label) || w1t("Cổng", "Gate")));
+      var tdCond = el("td");
+      if (g.condition) tdCond.appendChild(richText(g.condition, ctx));
+      if (g.threshold_ref) {
+        var thRes = w1ValSpan(ctx, str(g.threshold_ref), false);
+        figs.push(thRes.f);
+        if (g.condition) tdCond.appendChild(document.createTextNode(" ("));
+        tdCond.appendChild(thRes.node);
+        if (g.condition) tdCond.appendChild(document.createTextNode(")"));
+      }
+      if (!g.condition && !g.threshold_ref) tdCond.appendChild(gapBadge());
       tr.appendChild(tdCond);
 
       var tdKill = el("td");
-      if (g && g.kill_rule) tdKill.appendChild(richText(g.kill_rule, ctx)); else tdKill.textContent = "—";
+      if (g.kill_rule) tdKill.appendChild(richText(g.kill_rule, ctx)); else tdKill.appendChild(gapBadge());
       tr.appendChild(tdKill);
       tbody.appendChild(tr);
     });
@@ -7827,6 +8006,7 @@
         gateBox.appendChild(badge);
         if (g.condition) {
           var cond = el("div", "vb-gate-cond");
+          cond.appendChild(el("strong", "vb-gate-go", w1t("Đi tiếp: ", "Go: ")));
           cond.appendChild(richText(g.condition, ctx));
           gateBox.appendChild(cond);
         }
@@ -8008,7 +8188,7 @@
     if (!isObj(b)) return fallbackBlock(b, ctx);
     if (b.form === "chevron") return ctx.role === "doc" ? flowChevronDoc(b, ctx) : flowChevronBoard(b, ctx);
     if (b.form === "stage-gate") return ctx.role === "doc" ? flowStageGateDoc(b, ctx) : flowStageGateBoard(b, ctx);
-    if (b.form === "funnel") return ctx.role === "doc" ? flowFunnelDoc(b, ctx) : flowFunnelBoard(b, ctx);
+    if (b.form === "funnel") return ctx.role === "doc" ? flowFunnelDoc(b, ctx) : withPhoneList(flowFunnelBoard(b, ctx), b, ctx, flowFunnelDoc, false);
     return fallbackBlock(b, ctx);
   };
 
@@ -8344,7 +8524,8 @@
     if (!isObj(b)) return fallbackBlock(b, ctx);
     var parsed = radarParse(b, ctx);
     if (!parsed) return fallbackBlock(b, ctx);
-    return ctx.role === "doc" ? radarDoc(b, ctx, parsed) : radarBoard(b, ctx, parsed);
+    if (ctx.role === "doc") return radarDoc(b, ctx, parsed);
+    return withPhoneList(radarBoard(b, ctx, parsed), b, ctx, function (bb, dc) { return radarDoc(bb, dc, radarParse(bb, dc)); }, false);
   };
 
   // ---- 2. Pillars block ----
@@ -8761,7 +8942,8 @@
     var core = isObj(b.core) ? b.core : null;
     var nodes = arr(b.nodes).filter(isObj);
     if (!core || !str(core.label) || !nodes.length) return fallbackBlock(b, ctx);
-    return ctx.role === "doc" ? hubDoc(b, ctx, core, nodes) : hubBoard(b, ctx, core, nodes);
+    if (ctx.role === "doc") return hubDoc(b, ctx, core, nodes);
+    return withPhoneList(hubBoard(b, ctx, core, nodes), b, ctx, function (bb, dc) { return hubDoc(bb, dc, core, nodes); }, true);
   };
 
   // ---- 4. Cause block (whys, fishbone, forces) ----
@@ -9208,7 +9390,7 @@
   BLOCKS.cause = function (b, ctx) {
     if (!isObj(b)) return fallbackBlock(b, ctx);
     if (b.form === "whys") return ctx.role === "doc" ? causeWhysDoc(b, ctx) : causeWhysBoard(b, ctx);
-    if (b.form === "fishbone") return ctx.role === "doc" ? causeFishboneDoc(b, ctx) : causeFishboneBoard(b, ctx);
+    if (b.form === "fishbone") return ctx.role === "doc" ? causeFishboneDoc(b, ctx) : withPhoneList(causeFishboneBoard(b, ctx), b, ctx, causeFishboneDoc, true);
     if (b.form === "forces") return ctx.role === "doc" ? causeForcesDoc(b, ctx) : causeForcesBoard(b, ctx);
     return fallbackBlock(b, ctx);
   };
@@ -9805,7 +9987,7 @@
 
   BLOCKS.canvas = function (b, ctx) {
     if (!isObj(b)) return fallbackBlock(b, ctx);
-    if (b.form === "fit") return ctx.role === "doc" ? canvasFitDoc(b, ctx) : canvasFitBoard(b, ctx);
+    if (b.form === "fit") return ctx.role === "doc" ? canvasFitDoc(b, ctx) : withPhoneList(canvasFitBoard(b, ctx), b, ctx, canvasFitDoc, true);
     if (b.form === "buckets") return ctx.role === "doc" ? canvasBucketsDoc(b, ctx) : canvasBucketsBoard(b, ctx);
     if (b.form === "scorecard") return ctx.role === "doc" ? canvasScorecardDoc(b, ctx) : canvasScorecardBoard(b, ctx);
     return fallbackBlock(b, ctx);
@@ -10148,7 +10330,17 @@
     }
 
     var topRow = el("div", "tree-kids vb-tree-level is-d1");
+    // Excluded branches sit outside the equation, in their own row after it.
+    var outRow = null;
     kids.forEach(function (k) {
+      if (k.excluded !== true) return;
+      if (!outRow) {
+        outRow = el("div", "vb-tree-out");
+        outRow.appendChild(el("div", "vb-tree-out-label", w3t("Ngoài phép tính", "Outside the equation")));
+      }
+      outRow.appendChild(buildTreeCard(k, false));
+    });
+    kids.filter(function (k) { return k.excluded !== true; }).forEach(function (k) {
       var d2Kids = arr(k.children).filter(isObj);
       var branch = el("div", "vb-tree-branch");
       branch.appendChild(buildTreeCard(k, d2Kids.length > 0));
@@ -10164,6 +10356,7 @@
       topRow.appendChild(branch);
     });
     mFig.appendChild(topRow);
+    if (outRow) mFig.appendChild(outRow);
     if (b.source) addNote(mFig, sourceNote(b.source, [], ctx));
     return mFig;
   };
@@ -10513,11 +10706,9 @@
 
   var _prevChartW3 = BLOCKS.chart;
   BLOCKS.chart = function (b, ctx) {
-    if (isObj(b)) {
-      if (b.kind === "slope") return chartSlope(b, ctx);
-      if (b.kind === "bullet") return chartBullet(b, ctx);
-    }
-    return _prevChartW3(b, ctx);
+    var fn = isObj(b) ? (b.kind === "slope" ? chartSlope : (b.kind === "bullet" ? chartBullet : null)) : null;
+    if (!fn) return _prevChartW3(b, ctx);
+    return ctx.role === "doc" ? fn(b, ctx) : withPhoneList(fn(b, ctx), b, ctx, fn, false);
   };
   // ---- End of shared renderer ----
   // ---- Board deck ----
@@ -10785,13 +10976,25 @@
 
     var top = el("div", "kind-wrap");
     var bar = el("div", "kind-bar");
+    var outside = el("div", "kind-legend");
+    // Widths are exact shares of the count; a segment under 15% keeps its label outside the bar.
     KINDS.forEach(function (k) {
       if (!count[k[0]]) return;
-      var seg = el("div", "kind-seg is-" + k[0], count[k[0]] + " " + t(k[1]));
-      seg.style.flexGrow = String(count[k[0]]);
+      var label = count[k[0]] + " " + t(k[1]);
+      var share = count[k[0]] / FIG_ORDER.length;
+      var seg = el("div", "kind-seg is-" + k[0] + (share < 0.15 ? " is-narrow" : ""), share < 0.15 ? "" : label);
+      seg.style.setProperty("width", (Math.round(share * 10000) / 100) + "%");
+      seg.setAttribute("title", label);
       bar.appendChild(seg);
+      if (share < 0.15) {
+        var key = el("span", "kind-key");
+        key.appendChild(el("span", "kind-sw is-" + k[0]));
+        key.appendChild(document.createTextNode(label));
+        outside.appendChild(key);
+      }
     });
     if (bar.childNodes.length) top.appendChild(bar);
+    if (outside.childNodes.length) top.appendChild(outside);
     if (estimatePending && count.estimate) {
       var note = el("div", "kind-note");
       note.appendChild(el("span", "badge-est", t("estimatesPending", { n: count.estimate })));
@@ -10859,6 +11062,9 @@
     shell.sec.appendChild(shell.foot);
     deck.appendChild(shell.frame);
   })();
+
+  // On a phone, SIPOC rows, phone lists and the source matrix read as labelled records.
+  labelTableCells(deck, ".vb-sipoc-table, .trace-matrix, .vb-phone-only table");
 
   // One "not tech-reviewed" badge per slide, in the kicker row, instead of one beside every estimate.
   Array.prototype.forEach.call(deck.querySelectorAll(".frame"), function (frame) {
