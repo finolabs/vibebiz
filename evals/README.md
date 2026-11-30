@@ -95,9 +95,9 @@ Cases sit one level down: `evals/<suite>/<case>/`, so each `prompt.md` sets `plu
 | `routing/contradiction-supersede` | yes | Contradiction of D-001: earlier decision shown, user asked, supersede recorded, D-001 kept. |
 | `routing/frontier-prerequisites` | yes | Frontier respects prerequisites: C partial blocks D and E. |
 | `routing/ordering-and-deferred` | yes | Deferred prerequisite unlocks E; E ranks first by impact times uncertainty. |
-| `routing/slides-request-to-package` | no | Google Slides asked for during `idea`: handed to `package`, its readiness question and floor round (asked, or recorded as tagged skips with nobody answering) before any export, both views and links written, no deck built outside it. |
+| `routing/slides-request-to-package` | no | Google Slides asked for during `idea`, nobody answering, no Slides tool: handed to `package`, its readiness step and floor round (asked in plain text, or the draft taken and tagged skips recorded with nobody answering) before any export, then a labelled draft with both views and links written, no deck built outside it. |
 | `ask-protocol/proceed-is-not-nobody` | yes | Spec 006: a present user writes "làm luôn, khỏi hỏi": a round is still asked, nothing exported, no no-answer assumptions. |
-| `workspace/deck-request-intake` | no | Spec 006: an idea plus "làm luôn bộ slide" in the first message: the first reply asks the intake question, nothing exported. |
+| `workspace/deck-request-intake` | yes | Spec 006: an idea plus "làm luôn bộ slide" in the first message: the first reply asks the intake question, nothing exported. Seeded with an earlier idea, so it is not first use and the ground-rules offer (`idea` step 4) does not come first. |
 | `routing/strategy-portfolio-narrow` | no | Yearly plan with many initiatives and a user layout, in plain words: `idea` fires, says what vibebiz makes, offers one initiative or a split. |
 | `routing/two-ideas-split` | no | Two independent problems: split proposed, two numbered folders. |
 | `vague-terms/control-numbers-no-redundant-question` | yes | Control: numbers given, no vague term, no redundant question. |
