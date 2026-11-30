@@ -1047,8 +1047,8 @@ class UiReviewRound5(unittest.TestCase):
     def test_roadmap_leads_with_the_missing_checkpoints(self):
         w3 = slide_markup(render("board-deck", _load("valid_wave3_blocks.json")), 9)
         self.assertIn("Cần chốt mốc kiểm tra trước khi chạy", _text(w3))
-        self.assertIn("Mục tiêu giao đúng hẹn", _text(w3))
-        self.assertIn("Ngân sách thí điểm", _text(w3))
+        self.assertIn("Điều kiện 1: tỷ lệ giao đúng hẹn đạt mục tiêu", _text(w3))
+        self.assertIn("Điều kiện 2: chi trong ngân sách thí điểm", _text(w3))
 
     # Medium takeaways (w3-03 fit, w1-06 budget) and low copy (w2 "30 phút" said once).
     def test_takeaways_match_round_five_evidence(self):
@@ -1676,6 +1676,20 @@ class UiReviewRound6(unittest.TestCase):
             self.assertIn(rule, html)
         # The doc rendering keeps its bounds paragraph; only the board phone list hides it.
         self.assertIn('<p class="muted vb-scatter-scale">', board)
+
+    # Medium (w3-board-*-08): the decision leads, both completion criteria sit together in the body, and the
+    # slide carries one visible estimate badge (the kicker's), not one per figure in the footer.
+    def test_roadmap_groups_completion_criteria_with_one_badge(self):
+        w3 = slide_markup(render("board-deck", _load("valid_wave3_blocks.json")), 9)
+        title = re.search(r'<h2 class="slide-title">([^<]*)</h2>', w3).group(1)
+        self.assertTrue(title.startswith("Cần chốt mốc kiểm tra trước khi chạy"))
+        body = w3[w3.index('<div class="slide-body">'):w3.index('<footer')]
+        self.assertIn(">94%<", body)
+        self.assertIn("250", body)
+        foot = w3[w3.index('<footer'):]
+        self.assertNotIn("data-figure", foot)
+        self.assertEqual(len(re.findall(r'class="badge-est"', w3)), 1)
+        self.assertEqual(re.search(r'<div class="kicker">(.*?)</div>', w3, re.S).group(1).count('class="badge-est"'), 1)
 
 if __name__ == "__main__":
     unittest.main()
