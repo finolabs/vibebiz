@@ -1132,6 +1132,10 @@
   .vb-radar-tick {
     fill: var(--quiet);
     font-variant-numeric: tabular-nums;
+    paint-order: stroke;
+    stroke: var(--surface);
+    stroke-width: 3px;
+    stroke-linejoin: round;
   }
   .vb-radar-axis-label {
     fill: var(--ink-2);
@@ -2038,6 +2042,12 @@
     width: 100%;
     height: 0.4em;
   }
+  .vb-sc-none { font-style: italic; }
+  .vb-sc-await {
+    font-size: var(--fs-small);
+    color: var(--quiet);
+    font-style: italic;
+  }
   .vb-sc-bar-track { fill: var(--rule); }
   .vb-sc-bar-fill { fill: var(--mark); }
   .vb-sc-bar-fill.is-hl { fill: var(--accent); }
@@ -2427,11 +2437,14 @@
     stroke: var(--accent);
     stroke-width: 1.5;
   }
+  /* Every actual uses the legend's colour; a highlighted row is fully opaque. */
   .vb-bullet-actual {
-    fill: var(--ink-2);
+    fill: var(--accent);
+    fill-opacity: 0.7;
   }
   .vb-bullet-actual.is-hl {
     fill: var(--accent);
+    fill-opacity: 1;
   }
   .vb-bullet-target {
     stroke: var(--risk-ink);
@@ -2839,7 +2852,7 @@
             "root": "Doanh thu từ khách cũ",
             "children": [
               {
-                "label": "Số khách quay lại",
+                "label": "Số khách quay lại, nhờ tỷ lệ quay lại tăng",
                 "ref": "N-01",
                 "to_ref": "N-02",
                 "highlight": true
@@ -3303,7 +3316,7 @@
           {
             "type": "chart",
             "kind": "line",
-            "title": "Tỷ lệ khách quay lại trong 90 ngày, theo tháng",
+            "title": "Tỷ lệ quay lại trong 90 ngày, theo tháng",
             "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu)",
             "items": [
               {
@@ -3331,6 +3344,10 @@
                 "caption": "T6"
               }
             ],
+            "target": {
+              "ref": "N-02",
+              "label": "Mục tiêu"
+            },
             "period": "01/2026 đến 06/2026"
           }
         ],
@@ -4680,8 +4697,27 @@
     wrap.appendChild(node);
     var list = render(b, { refs: ctx.refs, role: "doc", sources: ctx.sources, shownGaps: ctx.shownGaps });
     list.className = str(list.className) + " vb-phone-only" + (replace ? "" : " is-extra");
+    markSharedProvenance(list);
     wrap.appendChild(list);
     return wrap;
+  }
+
+  // A source or period column that every row shares is shown once, in the block's source note, not on each
+  // phone record: its cells get vb-shared-prov, which the phone layout hides.
+  function markSharedProvenance(root) {
+    Array.prototype.forEach.call(root.querySelectorAll("table"), function (tbl) {
+      var heads = tbl.querySelectorAll("thead th");
+      var rows = tbl.querySelectorAll("tbody tr");
+      if (rows.length < 2) return;
+      Array.prototype.forEach.call(heads, function (th, ci) {
+        var name = str(th.textContent).trim();
+        if (name !== t("source") && name !== t("period")) return;
+        var cells = Array.prototype.map.call(rows, function (tr) { return tr.children[ci]; });
+        var first = cells[0] ? str(cells[0].textContent) : null;
+        if (first === null || cells.some(function (c) { return !c || str(c.textContent) !== first; })) return;
+        cells.forEach(function (c) { c.className = (str(c.className) + " vb-shared-prov").trim(); });
+      });
+    });
   }
 
   // Copy each column header onto its body cells as data-label, so a narrow screen can show every row as a
@@ -4699,7 +4735,8 @@
         var col = 0;
         Array.prototype.forEach.call(tr.children, function (cell) {
           var span = Math.max(1, parseInt(cell.getAttribute("colspan"), 10) || 1);
-          if (cell.localName === "td" && names[col]) cell.setAttribute("data-label", names[col]);
+          // A cell that names itself (a value spanning several columns) keeps its own label.
+          if (cell.localName === "td" && names[col] && !cell.getAttribute("data-label")) cell.setAttribute("data-label", names[col]);
           col += span;
         });
       });
@@ -6630,6 +6667,8 @@
       row.cells.forEach(function (cell) {
         var td = el("td");
         if (cell && cell.cls) td.className = cell.cls;
+        if (cell && cell.span > 1) td.setAttribute("colspan", String(cell.span));
+        if (cell && cell.label) td.setAttribute("data-label", cell.label);
         if (cell && cell.node) td.appendChild(cell.node);
         else td.appendChild(richText(cell, ctx));
         tr.appendChild(td);
@@ -7154,9 +7193,10 @@
         var tgNode = document.createDocumentFragment();
         tgNode.appendChild(document.createTextNode(tg.f ? formatValue(tg.f) : t("missingFigure", { id: tg.id })));
         if (isEstimate(tg.f)) tgNode.appendChild(estimateBadge());
-        var tgCells = [tg.label || t("target"), { cls: "num-cell", node: tgNode }];
-        if (hasBase) tgCells.push("—");
-        tgCells.push("—", w1CollectSources([tg.f], b.source), w1CollectPeriods([tg.f], b.period));
+        // The limit is one value, not a low end: it spans the value columns under its own label.
+        var tgCells = [tg.label || t("target"),
+          { cls: "num-cell", node: tgNode, span: hasBase ? 3 : 2, label: w1t("Giá trị", "Value") }];
+        tgCells.push(w1CollectSources([tg.f], b.source), w1CollectPeriods([tg.f], b.period));
         rows.push({ _hl: false, cells: tgCells });
       }
       var docFig = chartDocTable(b, cols, rows, figs, ctx);
@@ -7867,14 +7907,14 @@
     });
 
     var tickRings = ringCount === 5 ? [2, 4, 5] : [2, 4];
-    tickRings.forEach(function (trIdx) {
+    var tickNodes = tickRings.map(function (trIdx) {
       var frac = trIdx / ringCount;
       var tickVal = Math.round(maxVal * frac * 100) / 100;
       // Left of the first axis and just above its ring, clear of the series drawn along that axis.
       var ty = cy - R * frac - 3;
       var tn = svgEl("text", { x: cx - 6, y: ty.toFixed(1), "text-anchor": "end", "font-size": 10, "class": "vb-radar-tick" });
       tn.textContent = formatPlain({ value: tickVal });
-      svg.appendChild(tn);
+      return tn;
     });
 
     var ordered = seriesData.filter(function (sd) { return sd.s.highlight !== true; })
@@ -7963,10 +8003,12 @@
       if (sin < -0.55) ly -= 6;
       else if (sin > 0.55) ly += 10;
       else ly += 3;
-      svgWrapText(svg, str(ax.label), lx.toFixed(1), ly.toFixed(1), 16, 13, {
-        "text-anchor": anchor, "font-size": 12, "class": "vb-radar-axis-label"
+      svgWrapText(svg, str(ax.label), lx.toFixed(1), ly.toFixed(1), 16, 15, {
+        "text-anchor": anchor, "font-size": 14, "class": "vb-radar-axis-label"
       });
     });
+    // Ticks go on top of the series, with a backing halo, so a polygon edge never runs through a number.
+    tickNodes.forEach(function (tn) { svg.appendChild(tn); });
 
     fig.appendChild(svg);
     if (parsed.figs.some(isEstimate)) {
@@ -9345,7 +9387,8 @@
           figs.push(af);
           tdAct.appendChild(ar.node);
         } else {
-          tdAct.appendChild(gapBadge());
+          // Not a gap unless the data marks one: plain muted text, as on the board.
+          tdAct.appendChild(el("span", "muted", t("gap")));
         }
         tr.appendChild(tdAct);
 
@@ -9418,6 +9461,9 @@
             meta.appendChild(ar.node);
             meta.appendChild(el("span", "vb-sc-sep", " / "));
           } else {
+            // No current value yet: say so, as the tech row does (no gap badge unless the data marks a gap).
+            meta.appendChild(el("span", "vb-sc-none", t("gap")));
+            meta.appendChild(el("span", "vb-sc-sep", " · "));
             meta.appendChild(el("span", "vb-sc-tgt-lbl", t("target") + ": "));
           }
           if (kr.target_ref) {
@@ -9430,6 +9476,12 @@
           row.appendChild(meta);
 
           var pct = w3KrPct(af, tf);
+          if (!kr.actual_ref) {
+            // An empty track would read as 0% progress.
+            row.appendChild(el("div", "vb-sc-await", w3t("Chờ số hiện tại", "Awaits the actual")));
+            list.appendChild(row);
+            return;
+          }
           var barSvg = svgEl("svg", { viewBox: "0 0 100 6", preserveAspectRatio: "none", "aria-hidden": "true", focusable: "false", "class": "vb-sc-bar-svg" });
           barSvg.appendChild(svgEl("rect", { x: 0, y: 0, width: 100, height: 6, rx: 3, "class": "vb-sc-bar-track" }));
           if (pct !== null) {
@@ -9805,7 +9857,15 @@
       var exKids = arr(k.children).filter(isObj);
       var exBranch = el("div", "vb-tree-branch");
       exBranch.appendChild(buildTreeCard(k, exKids.length > 0));
-      if (exKids.length) exBranch.appendChild(renderSubList(exKids, 2));
+      if (exKids.length) {
+        var exOp = w3TreeOpBadge(k.operator, "vb-tree-op is-sub");
+        if (exOp) {
+          var exOpRow = el("div", "vb-tree-op-row is-sub");
+          exOpRow.appendChild(exOp);
+          exBranch.appendChild(exOpRow);
+        }
+        exBranch.appendChild(renderSubList(exKids, 2));
+      }
       outRow.appendChild(exBranch);
     });
     kids.filter(function (k) { return k.excluded !== true; }).forEach(function (k) {
@@ -9987,16 +10047,30 @@
   }
 
   // Each band's bounds in words: poor up to the first threshold, then fair and good between thresholds.
-  function w3BandBounds(bandFs) {
+  // Band bounds without shared endpoints (a lower band stops "under" the next one's start),
+  // then the scale maximum when it is a figure above the last band; returned as up to two lines.
+  function w3BandBounds(bandFs, maxF) {
     var names = [w3t("Kém", "Poor"), w3t("Đạt", "Fair"), w3t("Tốt", "Good")];
     var parts = [];
+    var last = bandFs.length - 1;
     bandFs.forEach(function (bf, i) {
       if (!isNum(bf)) return;
       var prev = i > 0 ? bandFs[i - 1] : null;
       if (i === 0) parts.push(names[0] + " < " + figText(bf, true));
-      else if (isNum(prev)) parts.push(names[i] + " " + figText(prev, true) + "–" + figText(bf, true));
+      else if (isNum(prev)) parts.push(names[i] + " " + figText(prev, true) + " – " + (i < last ? w3t("dưới ", "under ") : "") + figText(bf, true));
     });
-    return parts.join(" · ");
+    var top = bandFs[last];
+    if (parts.length && isNum(maxF) && isNum(top) && maxF.value > top.value) {
+      parts.push(w3t("Thang tối đa ", "Scale max ") + figText(maxF, true));
+    }
+    // Lines of whole segments, so a bound never splits across lines.
+    var lines = [];
+    parts.forEach(function (p) {
+      var cur = lines.length ? lines[lines.length - 1] : null;
+      if (cur !== null && (cur + " · " + p).length <= 78) lines[lines.length - 1] = cur + " · " + p;
+      else lines.push(p);
+    });
+    return lines.slice(0, 2);
   }
 
   function chartBullet(b, ctx) {
@@ -10047,7 +10121,7 @@
             line.appendChild(document.createTextNode(bandNames[bi] + (bi === 0 ? " < " : " ")));
             if (bi > 0) {
               line.appendChild(w3ValSpan(ctx, str(prevId), false).node);
-              line.appendChild(document.createTextNode("–"));
+              line.appendChild(document.createTextNode(" – " + (bi < rd.bandIds.length - 1 ? w3t("dưới ", "under ") : "")));
             }
             line.appendChild(w3ValSpan(ctx, str(bid), false).node);
             if (!firstBand) bandFrag.appendChild(document.createTextNode(" · "));
@@ -10161,12 +10235,12 @@
         }
         prevX = endX;
       });
-      var bounds = w3BandBounds(rd.bandFs);
-      if (bounds) {
-        var bNode = svgEl("text", { x: LEFT, y: (cy + 25).toFixed(1), "font-size": 10.5, "class": "vb-bullet-bounds" });
-        bNode.textContent = bounds;
+      // At most two lines of whole bounds, rather than run past the plot.
+      w3BandBounds(rd.bandFs, rd.mf).forEach(function (line, li) {
+        var bNode = svgEl("text", { x: LEFT, y: (cy + 25 + li * 12).toFixed(1), "font-size": 10.5, "class": "vb-bullet-bounds" });
+        bNode.textContent = line;
         svg.appendChild(bNode);
-      }
+      });
 
       if (isNum(rd.af)) {
         var aw = Math.max(3, px(rd.af.value) - LEFT);

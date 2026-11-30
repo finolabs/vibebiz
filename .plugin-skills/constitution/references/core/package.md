@@ -194,7 +194,7 @@ Only for the views where the user chose Google in section 4.
 
 ## 11. Check before handing over
 
-Check the set against these rules, fix what fails, and check again. Never report a set as delivered while a rule fails. Check from the files as written, not from what you meant to write: read `data.json` back from the idea folder and walk it element by element, and read each view back, on every host. Looking at how a view renders is not this check: rules 1 to 6 and 10 run on `data.json`, for every slide, the appendix and every tech section, before you report anything. Never close with a part of the set left unchecked.
+Check the set against these rules, fix what fails, and check again. Never report a set as delivered while a rule fails. Check from the files as written, not from what you meant to write: read `data.json` back from the idea folder and walk it element by element, and read each view back, on every host. Looking at how a view renders is not this check: rules 1 to 6, 10 and 11 run on `data.json`, for every slide, the appendix and every tech section, before you report anything. Never close with a part of the set left unchecked.
 
 1. Every slide 1 to 9, the appendix and every tech section listed in section 6 is present, or listed in `gaps`.
 2. Every figure referenced anywhere exists in `numbers[]` once, with source, period and label `measured` or `assumed`; no figure value is typed into text.
@@ -206,7 +206,8 @@ Check the set against these rules, fix what fails, and check again. Never report
 8. `exports/spec.md` is identical to the idea's `spec.md`, and its Spec Kit headings are in place.
 9. The HTML read-back of section 7 passes for both files.
 10. Every framework applied is named on the slide or section its category feeds, and every planning card named in the outputs has its `frameworks` and `framework_reasons` entries in `coverage.md`; the address-form decision appears nowhere.
-11. The rest of the export guidelines' list before handing over.
+11. A tech block that shows a board block's figures (same `type`, `kind` and `form`) is a whole copy of it with the same title, whatever its name (export guidelines §3).
+12. The rest of the export guidelines' list before handing over.
 
 A failure you can fix from the files (a missing id, a stray value in text, a missing label) is fixed here. A failure that needs a fact the files do not hold becomes a gap in the outputs and in `gaps[]`, and the set is then a draft: set `draft` to `true` and tell the user why.
 
