@@ -56,7 +56,7 @@ vibebiz sẽ tóm tắt đúng 3 dòng: điều gì đã thống nhất, lần t
 vibebiz tuân thủ nguyên tắc **Phản biện trung thực (Anti-sycophancy)**:
 - vibebiz ở đây để giúp bạn bảo vệ ý tưởng trước ban lãnh đạo, chứ không phải để làm vui lòng bạn bằng những lời khen sáo rỗng.
 - Trong kinh doanh bán lẻ, một dự án triển khai vội vã có thể gây lãng phí hàng trăm triệu đồng ngân sách và làm rối loạn vận hành tại cửa hàng.
-- Vì vậy, mỗi vòng hỏi, từ vòng đầu tiên, luôn chỉ ra ít nhất một lý do cụ thể vì sao ý tưởng có thể thất bại, buộc bạn phải suy nghĩ thấu đáo về rủi ro và các giải pháp thay thế.
+- Vì vậy, ngay từ vòng đầu tiên, vòng hỏi nào cũng chỉ ra ít nhất một lý do cụ thể vì sao ý tưởng có thể thất bại, buộc bạn phải suy nghĩ thấu đáo về rủi ro và các giải pháp thay thế.
 
 ---
 
@@ -244,12 +244,12 @@ vibebiz chỉ làm tài liệu từ câu trả lời của chính bạn. Nếu d
 - hỏi vòng đầu tiên, trong đó luôn có một câu về kết quả bạn muốn và cách đo kết quả đó, cùng một lý do cụ thể khiến mục tiêu hay giải pháp bạn chọn có thể không đạt;
 - trước khi xuất bất kỳ tài liệu nào, kể cả bản nháp, hỏi một **vòng chốt** ngắn, tối đa ba câu: đo kết quả thế nào, lý do dễ khiến ý tưởng thất bại nhất, và có cách nào rẻ hơn không (không làm gì, sửa quy trình, mua phần mềm có sẵn). Điều nào đã rõ từ trước thì vibebiz không hỏi lại. Vòng chốt không tính vào giới hạn ba vòng mỗi buổi.
 
-Câu nào cũng có phương án đề xuất đứng đầu, nên bạn chỉ cần bấm chọn. Nếu bạn bỏ qua cả vòng chốt, vibebiz tạm dừng và nói rõ trong một, hai câu còn thiếu gì để đóng gói, thay vì làm ra một tài liệu rỗng. Khi sẵn sàng, bạn trả lời vài câu đó rồi đóng gói tiếp.
+Câu nào cũng có phương án đề xuất đứng đầu, nên bạn chỉ cần bấm chọn. Nếu bạn bỏ qua cả vòng chốt, vibebiz tạm dừng và dùng một, hai câu nói rõ còn thiếu gì để đóng gói, thay vì làm ra một tài liệu rỗng. Khi sẵn sàng, bạn trả lời vài câu đó rồi đóng gói tiếp.
 
 ---
 
 ### 19. Dòng "Bước 2/3: …" ở đầu một vòng hỏi nghĩa là gì?
 
-Phía sau nhiều vòng hỏi là một phương pháp phân tích (framework) quen thuộc với giới quản lý, ví dụ hỏi "vì sao" nhiều lần để tìm ra gốc của vấn đề. Bạn không cần biết các phương pháp này: vibebiz tự chọn phương pháp hợp với chỗ còn trống của ý tưởng và biến nó thành những câu hỏi đời thường về trường hợp, con số và lựa chọn của chính bạn.
+Phía sau nhiều vòng hỏi là một phương pháp phân tích (framework) quen thuộc với giới quản lý, ví dụ hỏi "vì sao" nhiều lần để tìm ra gốc của vấn đề. Bạn không cần biết các phương pháp này. vibebiz tự chọn phương pháp hợp với chỗ còn trống của ý tưởng và biến nó thành những câu hỏi đời thường về trường hợp, con số và lựa chọn của chính bạn.
 
 Dòng "Bước n/m" cho bạn biết mình đang ở đâu trong phương pháp đó: m là số câu vibebiz định hỏi theo phương pháp này, n là câu đang hỏi, còn phần sau dấu hai chấm nói bước này nhằm tìm ra điều gì. Ví dụ, "Bước 2/3: tìm gốc vấn đề" là câu thứ hai trong ba câu, để tìm nguyên nhân gốc. Tên phương pháp có thể nằm trong ngoặc ở cuối dòng, chỉ để bạn tham khảo; vibebiz không bao giờ bắt bạn chọn hay học một phương pháp nào. Một phương pháp chỉ được tính là đã dùng khi bạn đã trả lời ít nhất một câu hỏi của nó.
