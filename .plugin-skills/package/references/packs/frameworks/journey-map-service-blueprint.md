@@ -1,6 +1,7 @@
 ---
 id: journey-map-service-blueprint
 name: Customer journey map and service blueprint
+plain_goal: "map each step of the journey"
 lens: solution-sketch
 fills: [E, J, L]
 core: true

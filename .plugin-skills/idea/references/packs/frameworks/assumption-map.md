@@ -1,6 +1,7 @@
 ---
 id: assumption-map
 name: Assumption map
+plain_goal: "find the riskiest belief"
 lens: challenge
 fills: [K, D]
 core: true

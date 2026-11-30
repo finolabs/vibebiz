@@ -62,9 +62,24 @@ Tuân thủ và thay đổi tổ chức: Tuân thủ quy định về bảo vệ
 
 ### Session 2026-11-10
 
-- Q: Tỷ lệ khách quay lại hiện nay là bao nhiêu và mục tiêu mong muốn sau thí điểm là gì? → A: Hiện nay tỷ lệ khách quay lại trong 90 ngày là 18% (N-01), mục tiêu nâng lên 24% (N-02) sau 12 tuần thí điểm.
+- Q: Vì sao khách mua lần đầu ở Lụa Hạ không quay lại cửa hàng? → A: Cửa hàng không có lịch nhắc khách cũ sau lần mua đầu [card: five-whys]
+- Q: Khi khách nữ công sở mua lần đầu ở Lụa Hạ, họ cần gì để muốn quay lại? → A: Được gợi ý món hợp với món đã mua, đúng lúc họ cần [card: jobs-to-be-done]
+- Q: Trong doanh thu từ khách cũ của Lụa Hạ, con số nào việc nhắc khách tác động trực tiếp nhất? → A: Tỷ lệ khách quay lại trong 90 ngày [card: driver-tree]
+- Q: Tỷ lệ khách quay lại hiện nay là bao nhiêu và mục tiêu mong muốn sau thí điểm là gì? → A: Hiện nay tỷ lệ khách quay lại trong 90 ngày là 18% (N-01), mục tiêu nâng lên 24% (N-02) sau 12 tuần thí điểm. [card: smart]
 - Q: Thời gian triển khai cần hoàn thành khi nào và ngân sách tối đa là bao nhiêu? → A: Cần hoàn thành trước đợt mua sắm Tết (trong vòng 5 tháng), ngân sách tối đa năm đầu 400 triệu đồng.
-- Q: Quy mô thí điểm bao gồm bao nhiêu cửa hàng? → A: Thí điểm tại 6 cửa hàng (N-07) và có 6 cửa hàng đối chứng (N-23) trong tổng số 34 cửa hàng của chuỗi Lụa Hạ.
+- Q: Để nhắc khách cũ quay lại kịp trước Tết, Lụa Hạ nên tự làm, mua công cụ có sẵn hay hợp tác với bên khác? → A: Mua công cụ nhắn tin có sẵn [card: build-buy-partner-roi]
+
+### Session 2026-11-11
+
+- Q: Sau lần mua đầu khoảng bao lâu thì khách Lụa Hạ bắt đầu quên cửa hàng? → A: Khoảng ngày thứ 30 [card: journey-map-service-blueprint]
+- Q: Ở bước nào của việc nhắc khách, nhân viên quầy phải làm thêm, và bước đó có thể hỏng ở đâu? → A: Xác nhận khách lúc thanh toán; số điện thoại sai thì tin không tới [card: journey-map-service-blueprint]
+- Q: Nếu sáu tháng sau chương trình nhắc khách bị dừng, lý do nào dễ xảy ra nhất? → A: Khách thấy bị làm phiền và hủy nhận tin [card: pre-mortem]
+- Q: Trong những điều phải đúng để việc nhắc khách chạy được, điều nào ít bằng chứng nhất? → A: Số điện thoại của khách trên hóa đơn là đúng [card: assumption-map]
+- Q: Quy mô thí điểm bao gồm bao nhiêu cửa hàng? → A: Thí điểm tại 6 cửa hàng (N-07) và có 6 cửa hàng đối chứng (N-23) trong tổng số 34 cửa hàng của chuỗi Lụa Hạ. [card: test-and-control-pilot]
+
+### Session 2026-11-12
+
+- Q: Trong bản đầu tiên của việc nhắc khách, việc nào bắt buộc phải có? → A: Tin nhắc ngày thứ 30, danh sách khách cho nhân viên và báo cáo so với nhóm đối chứng [card: moscow]
 
 ## User Scenarios & Testing *(mandatory)*
 

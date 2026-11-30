@@ -1,6 +1,7 @@
 ---
 id: moscow
 name: MoSCoW
+plain_goal: "decide what comes first"
 lens: plan
 fills: [E]
 core: true

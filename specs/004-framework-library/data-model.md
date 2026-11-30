@@ -61,6 +61,8 @@ instead_of: [value-effort]                    # same gap, choose one; declared o
 revisit_when: [M, board-changes, tech-review] # codes A–O, or the two events
 ```
 
+**Signpost phrase** (spec 006 FR-013, research R-06). Every card except the router's Cynefin card also carries `plain_goal`: one short English phrase, at most eight words, saying what the method finds out (`plain_goal: "find the root cause"`). A round built from the card opens with "Bước n/m: <plain_goal>" rendered in the user's language, where m is the number of the card's questions planned for the category and n the current one. `scripts/checks/test_cards.py` checks it.
+
 **Draft map.** Each card task finalizes its own row. The rows of the 15 existing cards are added in tasks Phase 5.
 
 | Card | needs | feeds → (passes) | instead_of | revisit_when |

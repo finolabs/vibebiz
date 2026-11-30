@@ -1,6 +1,7 @@
 ---
 id: raci
 name: RACI
+plain_goal: "decide who does and approves what"
 lens: plan
 fills: [B, L]
 core: false

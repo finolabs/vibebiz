@@ -1,6 +1,7 @@
 ---
 id: bcg-matrix
 name: BCG growth-share matrix
+plain_goal: "sort products by growth and share"
 lens: plan
 fills: [D, M]
 core: false

@@ -1,6 +1,7 @@
 ---
 id: pre-mortem
 name: Pre-mortem
+plain_goal: "find how the idea could fail"
 lens: challenge
 fills: [K]
 core: true

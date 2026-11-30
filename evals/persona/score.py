@@ -353,6 +353,64 @@ def failure_reason_per_round(transcript: list, judge=None) -> dict:
     return {"pass": passed, "rounds": len(rounds), "with_reason": with_reason}
 
 
+# core/router.md "Who fills what": the four lenses own these categories (research R-04).
+_LENS_OF = {"A": "problem-framing", "B": "problem-framing", "C": "outcome", "O": "outcome",
+            "D": "challenge", "K": "challenge", "M": "challenge",
+            "E": "solution-sketch", "F": "solution-sketch", "I": "solution-sketch",
+            "J": "solution-sketch", "L": "solution-sketch"}
+_CARD_TAG = re.compile(r"\[card:\s*([a-z0-9-]+)\s*\]")
+
+
+def _carded_categories(index_path: Path) -> set[str]:
+    """Codes for which the index lists a card of their lens or a planning card ("By category")."""
+    try:
+        text = index_path.read_text(encoding="utf-8")
+    except OSError:
+        return set()
+    found = set()
+    for code, lens in re.findall(r"(?m)^\| ([A-O]) \| ([a-z-]+) \| \S", text):
+        if lens in (_LENS_OF.get(code), "plan"):
+            found.add(code)
+    return found
+
+
+def answered_cards(spec_text: str) -> set[str]:
+    """Card ids tagged on an answered Clarifications line (`- Q: … → A: … [card: id]`)."""
+    return {cid for line in spec_text.splitlines() if re.match(r"\s*-\s+Q:", line)
+            for cid in _CARD_TAG.findall(line)}
+
+
+def card_rule(idea: Path, index_path: Path = REPO / "packs" / "framework-index.md") -> dict:
+    """FR-010/FR-011: a `clear` lens category lists a card the user answered.
+
+    Applies at `complicated` and `complex` depth, and to C at every depth. Clarify-owned categories,
+    and categories for which no card exists for their lens (F, I), are exempt; deferred and waiting
+    categories are not `clear`, so they are never checked.
+    """
+    try:
+        data, _ = load(idea / "coverage.md")
+    except (FrontmatterError, OSError, UnicodeDecodeError) as exc:
+        return {"pass": False, "problems": [f"coverage.md unreadable: {exc}"]}
+    spec = idea / "spec.md"
+    answered = answered_cards(spec.read_text(encoding="utf-8")) if spec.exists() else set()
+    deep = data.get("cynefin") in ("complicated", "complex")
+    carded = _carded_categories(index_path)
+    cats = data.get("categories") if isinstance(data.get("categories"), dict) else {}
+    problems = []
+    for code in ALL_CODES:
+        cat = cats.get(code) if isinstance(cats.get(code), dict) else {}
+        if cat.get("status") != "clear" or code not in _LENS_OF or code not in carded:
+            continue
+        if not (deep or code == "C"):
+            continue
+        cards = [str(c) for c in cat.get("frameworks") or []]
+        if not cards:
+            problems.append(f"{code}: clear with no card in frameworks")
+        elif not answered & set(cards):
+            problems.append(f"{code}: clear, but no card in frameworks has a [card: <id>] answer ({', '.join(cards)})")
+    return {"pass": not problems, "problems": problems}
+
+
 def score_workspace(workspace: Path, fixture: dict, judge=None) -> dict:
     """Readiness and fact share for the idea in `workspace`."""
     idea = find_idea(workspace)

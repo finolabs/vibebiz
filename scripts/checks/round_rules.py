@@ -50,7 +50,10 @@ Rules checked (each problem is one line; no problems = valid):
    Clarifications line (spec 006) is not part of the question;
 8. ``--trace`` only: no Write or Edit under an ``exports/`` folder before the
    first ``AskUserQuestion`` round (spec 006 IR-9); ``--nobody`` skips this rule
-   for a run whose prompt says nobody answers.
+   for a run whose prompt says nobody answers;
+9. ``rounds.json`` only: a round built from a framework card (``"card": "<id>"``)
+   opens with the signpost "Bước n/m: <plain goal>" (spec 006 IR-8), in its
+   ``"lead"`` line or the first line of its first question, with n at most m.
 """
 
 from __future__ import annotations
@@ -331,10 +334,34 @@ def check_write_back(rounds: list[dict], coverage: dict | None, sessions: dict) 
     return problems
 
 
+_SIGNPOST_RE = re.compile(r"^\s*(?:Bước|Step)\s+(\d+)\s*/\s*(\d+)\s*:\s*\S", re.IGNORECASE)
+
+
+def check_signposts(rounds: list[dict]) -> list[str]:
+    """Rule 9: a round built from a card (``card``) opens with "Bước n/m: <plain goal>".
+
+    The signpost is the round's ``lead`` line (the plain line sent before the questions), or else
+    the first line of its first question.
+    """
+    problems = []
+    for r, rnd in enumerate(rounds, 1):
+        card = rnd.get("card")
+        if not card:
+            continue
+        questions = rnd.get("questions") or []
+        lead = rnd.get("lead") or (str(questions[0].get("question", "")) if questions else "")
+        match = _SIGNPOST_RE.match(str(lead).strip().splitlines()[0] if str(lead).strip() else "")
+        if not match:
+            problems.append(f"round {r}: card round ({card}) does not open with 'Bước n/m: …'")
+        elif not 1 <= int(match.group(1)) <= int(match.group(2)):
+            problems.append(f"round {r}: signpost step {match.group(1)} is past its total {match.group(2)}")
+    return problems
+
+
 def check(workspace, rounds: list[dict], idea: str | None = None) -> list[str]:
     """Return the list of rule problems for a workspace and its rounds (empty = valid)."""
     workspace = Path(workspace)
-    problems = check_structure(rounds)
+    problems = check_structure(rounds) + check_signposts(rounds)
     found = find_idea(workspace, idea)
     if isinstance(found, list):
         return problems + (found if rounds else [])

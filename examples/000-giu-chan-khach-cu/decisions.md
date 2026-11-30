@@ -8,15 +8,15 @@ Every decision about this idea, oldest first. Nothing here is ever deleted.
 - type: answer
 - text: Chọn mua công cụ nhắn tin có sẵn thay vì tự xây hoặc sửa quy trình thủ công.
 - reason: Thời gian triển khai chỉ 4 tuần (N-19), kịp chạy trước mùa mua sắm Tết; ngân sách thí điểm 180 triệu đ (N-03) nằm trong trần ngân sách 400 triệu đ năm đầu.
-- notes: Framework build-buy-partner áp dụng tại vòng hỏi 1.
+- notes: Framework build-buy-partner-roi áp dụng tại vòng hỏi 1.
 
 ## D-002 — Chọn điểm rơi gửi tin là ngày thứ 30 sau lần mua đầu
 
 - date: 2026-11-11
 - type: answer
 - text: Gửi lời nhắc chăm sóc và gợi ý sản phẩm vào đúng ngày thứ 30 (N-24) sau lần mua đầu tiên của khách.
-- reason: Phân tích hành trình khách hàng (journey-map) cho thấy sau 30 ngày khách bắt đầu quên thương hiệu nhưng vẫn còn nhớ trải nghiệm mua sắm tích cực.
-- notes: Framework journey-map áp dụng tại vòng hỏi 2.
+- reason: Phân tích hành trình khách hàng (journey-map-service-blueprint) cho thấy sau 30 ngày khách bắt đầu quên thương hiệu nhưng vẫn còn nhớ trải nghiệm mua sắm tích cực.
+- notes: Framework journey-map-service-blueprint áp dụng tại vòng hỏi 2.
 
 ## D-003 — Đặt ngưỡng dừng thí điểm nếu tỷ lệ hủy nhận tin vượt 2%
 

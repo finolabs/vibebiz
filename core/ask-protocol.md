@@ -34,6 +34,8 @@ The **question tool** is whichever tool this session offers for asking the user 
 
 ## 3. How to write a tool question
 
+A round built from a framework card opens with its signpost (router "Frameworks" rule 4), "Bước n/m: <plain goal>", as one plain line sent just before the question-tool call; on a host that shows no text before the tool's questions, it is the first line of the first question's text. Each question still stands on its own.
+
 Each question sent through the question tool follows all of these rules:
 
 1. **Self-contained.** The `question` text is one full question ending with "?" that a person can answer without reading anything else: name the idea's subject in it ("ý tưởng nhắc khách quay lại mua"), never "như trên", "câu trước" or "phương án đã nói". Never use a category code (A–O), a requirement id (FR-###, SC-###, D-###), a file name, a path or a technical term the user has not been taught; follow `references/core/writing-rules.md`.
@@ -62,7 +64,7 @@ Some questions have no sensible options: "Lần gần nhất chuyện này xảy
 
 ## 5a. A round in plain text
 
-When section 0 sends a round or a question to plain text, write one message holding the round's questions, at most four, in rank order. Each multiple-choice question follows section 3 as a tool question does (self-contained, two to four exclusive choices, exactly one recommended and first with its marker and half-sentence reason, no escape choice such as "chưa biết", number options under rules 5 and 10) and lists its choices numbered `1.`, `2.`, …; the choices are exclusive unless the question says several may apply. Before the first text round of the session, say once that the user can answer by number or in their own words, or skip a question. Then end the turn (section 0) and read the reply as section 6 says: a number or a choice's words selects that choice, a question the reply leaves out is skipped.
+When section 0 sends a round or a question to plain text, write one message holding the round's questions, at most four, in rank order; a card round's message starts with its signpost line (section 3). Each multiple-choice question follows section 3 as a tool question does (self-contained, two to four exclusive choices, exactly one recommended and first with its marker and half-sentence reason, no escape choice such as "chưa biết", number options under rules 5 and 10) and lists its choices numbered `1.`, `2.`, …; the choices are exclusive unless the question says several may apply. Before the first text round of the session, say once that the user can answer by number or in their own words, or skip a question. Then end the turn (section 0) and read the reply as section 6 says: a number or a choice's words selects that choice, a question the reply leaves out is skipped.
 
 ## 6. Reading the answers
 
@@ -79,7 +81,7 @@ Before asking anything else, write the round to the idea's files, so a session a
 1. **Clarifications** in `spec.md`: under `## Clarifications`, use the heading `### Session YYYY-MM-DD` for today's date; create it if it is not there yet, reuse it if an earlier round today created it. Append one line per question in round order:
    - answered: `- Q: <the question as asked> → A: <the answer>`
    - skipped: `- Skipped: <the question as asked>`
-   A question of `package`'s floor round ends its line with the tag of its topic, after the answer or the skipped question: `[floor: measure]`, `[floor: failure]` or `[floor: cheaper]`, for example `- Skipped: Nếu ý tưởng thất bại, lý do dễ xảy ra nhất là gì? [floor: failure]`. The tag is plain text that the checks read; the line still starts with `- Q:` or `- Skipped:`.
+   A question of `package`'s floor round ends its line with the tag of its topic, after the answer or the skipped question: `[floor: measure]`, `[floor: failure]` or `[floor: cheaper]`, for example `- Skipped: Nếu ý tưởng thất bại, lý do dễ xảy ra nhất là gì? [floor: failure]`. A question taken from a framework card ends its line with `[card: <card id>]` the same way, answered or skipped, for example `- Q: Lần gần nhất khách cũ quay lại là khi nào? → A: Tuần trước, sau tin nhắn sinh nhật [card: five-whys]`; only an answered `- Q:` line makes the card applied (router "Frameworks" rule 5). A question may carry both tags. The tags are plain text that the checks read; the line still starts with `- Q:` or `- Skipped:`.
    Never write a skipped question as an answer and never write the same question twice in one session.
    A question asking whether to write a fact found in a document outside the workspace (router "Facts before questions") is recorded by its source and the decision only, whatever the answer and in every file this section or section 10 writes: name the document and what it was about, never the fact's figures, a sentence quoted from it, or the names of people or accounts it mentions. Example: `- Q: Ghi quỹ thưởng quý 4 theo tài liệu "Lương thưởng 2026" vào ý tưởng? → A: Không ghi`.
 2. **The right section of `spec.md`**: apply each answer where it belongs (the asking module says where; each module's "apply the answers" table lists the section for each of its categories). Replace the "not yet clarified" placeholder or the earlier ambiguous sentence the answer settles; leave no contradictory text behind. Keep every heading unchanged.

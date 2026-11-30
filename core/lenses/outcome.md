@@ -24,7 +24,7 @@ Ask through `references/core/ask-protocol.md`, write everything the user reads b
 
 **O. Completion signals** (prerequisites C and E): every user story in `spec.md` has acceptance scenarios a person can check, and every outcome in Measurable Outcomes can be checked with a named number and source (section 8).
 
-A category is `clear` when every required item is answered, `partial` when some are, `missing` when none is.
+A category is `clear` when every required item is answered and, by the router's card condition (router "Who fills what", "Through a card"), a card was applied through a user answer: for C at every depth, for O at `complicated` and `complex` depth. Otherwise `partial` when some items are answered, `missing` when none is.
 
 ## 2. From output to outcome
 
@@ -83,10 +83,14 @@ The router chooses cards and hands this lens at most one new card per category p
 |---|---|
 | `driver-tree` | C lacks the driver the idea moves or its leading indicator |
 | `balanced-scorecard` | the ground rules record a `strategy_map` and C lacks its strategy link, or the user asks to tie the idea to the company's strategy perspectives |
+| `smart` | C or O holds a goal with no number, date or owner; at `clear` depth it is C's one card (router "Frameworks" rule 3) |
+
+The index lists the other cards that fill C or O.
 
 - A request for a framework by name is handled by the router, which hands the card over when it fits.
+- Open the card's round with its signpost line (router "Frameworks" rule 4, for example "Bước 1/2: làm rõ mục tiêu"), and tag each of its questions `[card: <id>]` in Clarifications (`references/core/ask-protocol.md` §7).
 - Report to the router which handed-over card had at least one question answered; the router records its id in the `frameworks` list of the category it filled. Name the framework once in the section it shaped (for example "Cây chỉ số (driver tree): doanh thu online = lượt truy cập × tỷ lệ mua × giá trị đơn trung bình").
-- Without a card (none handed over, or the card file is missing), sections 2–6 and 8 still run in their plain form; they are this lens's own steps, and no card is reported.
+- Without a card (none handed over, or the card file is missing), sections 2–6 and 8 still run in their plain form; they are this lens's own steps, and no card is reported, so C, and O where the card condition applies, stays `partial` until a card's question is answered.
 
 ## 8. Completion signals
 

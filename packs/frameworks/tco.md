@@ -1,6 +1,7 @@
 ---
 id: tco
 name: Total cost of ownership
+plain_goal: "count the full cost over the years"
 lens: plan
 fills: [M]
 core: false

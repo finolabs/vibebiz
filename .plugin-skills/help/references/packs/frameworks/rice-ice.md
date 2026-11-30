@@ -1,6 +1,7 @@
 ---
 id: rice-ice
 name: RICE and ICE scoring
+plain_goal: "score the options to rank them"
 lens: plan
 fills: [E]
 core: false

@@ -1,6 +1,7 @@
 ---
 id: value-proposition-canvas
 name: Value Proposition Canvas
+plain_goal: "match the offer to customer needs"
 lens: solution-sketch
 fills: [E]
 core: false

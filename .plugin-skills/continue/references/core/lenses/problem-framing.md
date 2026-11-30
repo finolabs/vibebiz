@@ -28,7 +28,7 @@ Ask through `references/core/ask-protocol.md`, write everything the user reads b
 3. **Who approves**: the person or body who decides; check the ground rules' approval ceiling and mandatory approvals first.
 4. **Who may resist**: people who lose time, authority, income or habits, and why.
 
-A is `clear` when all seven items are answered; B is `clear` when all four are. Otherwise `partial` when any item is answered, `missing` when none is.
+A is `clear` when all seven items are answered; B is `clear` when all four are. At `complicated` and `complex` depth each also needs a card applied through a user answer (router "Who fills what", "Through a card"); without one it stays `partial`. Otherwise `partial` when any item is answered, `missing` when none is.
 
 ## 2. Start from what really happened
 
@@ -79,8 +79,9 @@ The router chooses cards and hands this lens at most one new card per category p
 | `jobs-to-be-done` | who suffers is known but what they are trying to get done is not, or B lacks what users and staff need |
 
 - A request for a framework by name is handled by the router, which hands the card over when it fits.
+- Open the card's round with its signpost line (router "Frameworks" rule 4, for example "Bước 1/3: tìm gốc vấn đề"), and tag each of its questions `[card: <id>]` in Clarifications (`references/core/ask-protocol.md` §7).
 - Report to the router which handed-over card had at least one question answered; the router records its id in the `frameworks` list of the category it filled. Name the framework once in the section it shaped (for example "Phân tích nguyên nhân theo cách hỏi 5 lần Tại sao (5 Whys)").
-- Without a card (none handed over, or the card file is missing), sections 2–5 still run in their plain form; they are this lens's own steps, and no card is reported.
+- Without a card (none handed over, or the card file is missing), sections 2–5 still run in their plain form; they are this lens's own steps, and no card is reported, so where the card condition applies the category stays `partial` until a card's question is answered.
 
 ## 7. Writing the round's questions for the router
 

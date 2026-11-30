@@ -17,7 +17,10 @@ updated: "{{YYYY-MM-DD}}"
 # Each category: status clear | partial | missing | deferred; reason is
 # required when status is deferred, null otherwise; prerequisites are fixed
 # (spec Appendix A); frameworks lists applied card ids (a card is added only
-# while the category is open and the card is not already listed);
+# while the category is open and the card is not already listed, and only
+# when a Clarifications answer carries [card: <id>]); at complicated and
+# complex depth, and for C at every depth, a lens category is clear only
+# with such a card (router "Who fills what");
 # framework_reasons, optional, maps a card id to one line on why it was chosen.
 categories:
   A:  # Problem and why

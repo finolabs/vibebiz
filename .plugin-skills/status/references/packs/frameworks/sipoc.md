@@ -1,6 +1,7 @@
 ---
 id: sipoc
 name: SIPOC (with a Requirements column)
+plain_goal: "map the process from supplier to customer"
 lens: solution-sketch
 fills: [E, J]
 core: false

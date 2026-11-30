@@ -1,6 +1,7 @@
 ---
 id: driver-tree
 name: Driver tree (KPI tree)
+plain_goal: "find the number the idea moves"
 lens: outcome
 fills: [C]
 core: true

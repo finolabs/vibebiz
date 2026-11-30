@@ -1,6 +1,7 @@
 ---
 id: kano
 name: Kano model
+plain_goal: "sort what customers must have"
 lens: solution-sketch
 fills: [E]
 core: false

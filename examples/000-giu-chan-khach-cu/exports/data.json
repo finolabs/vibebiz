@@ -75,7 +75,7 @@
         "diagram": null,
         "frameworks": [
           {
-            "id": "test-and-control",
+            "id": "test-and-control-pilot",
             "name": "Thí điểm có nhóm đối chứng",
             "result": "6 cửa hàng thí điểm, 6 cửa hàng đối chứng"
           }
@@ -173,6 +173,11 @@
             "id": "five-whys",
             "name": "5 Whys",
             "result": "nguyên nhân gốc: cửa hàng không có lịch nhắc khách cũ"
+          },
+          {
+            "id": "jobs-to-be-done",
+            "name": "Việc khách cần làm (Jobs to be done)",
+            "result": "khách cần được gợi ý món hợp với món đã mua, đúng lúc"
           }
         ]
       },
@@ -235,6 +240,11 @@
             "id": "driver-tree",
             "name": "Cây chỉ số",
             "result": "số khách quay lại là đòn bẩy chính"
+          },
+          {
+            "id": "smart",
+            "name": "Mục tiêu SMART",
+            "result": "mục tiêu có con số, nguồn đo và hạn 12 tuần"
           }
         ]
       },
@@ -282,7 +292,7 @@
         "diagram": null,
         "frameworks": [
           {
-            "id": "build-buy-partner",
+            "id": "build-buy-partner-roi",
             "name": "Tự làm, mua hay hợp tác",
             "result": "chọn mua công cụ nhắn tin có sẵn"
           }
@@ -350,7 +360,7 @@
         "diagram": null,
         "frameworks": [
           {
-            "id": "journey-map",
+            "id": "journey-map-service-blueprint",
             "name": "Bản đồ hành trình khách hàng",
             "result": "điểm rơi là ngày thứ 30 sau lần mua đầu"
           }
@@ -581,9 +591,14 @@
         "diagram": null,
         "frameworks": [
           {
-            "id": "test-and-control",
+            "id": "test-and-control-pilot",
             "name": "Thí điểm có nhóm đối chứng",
             "result": "6 cửa hàng thí điểm, 6 cửa hàng đối chứng"
+          },
+          {
+            "id": "journey-map-service-blueprint",
+            "name": "Bản đồ hành trình khách hàng",
+            "result": "nhân viên quầy xác nhận khách lúc thanh toán"
           }
         ]
       },
@@ -740,6 +755,13 @@
                 ]
               }
             ]
+          }
+        ],
+        "frameworks": [
+          {
+            "id": "journey-map-service-blueprint",
+            "name": "Bản đồ hành trình khách hàng",
+            "result": "số điện thoại sai thì tin nhắc không tới"
           }
         ]
       },

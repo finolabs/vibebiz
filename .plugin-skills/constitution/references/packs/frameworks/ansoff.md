@@ -1,6 +1,7 @@
 ---
 id: ansoff
 name: Ansoff matrix
+plain_goal: "choose where to grow"
 lens: plan
 fills: [D]
 core: false

@@ -127,7 +127,8 @@ def render_index(directory: Path = CARDS_DIR) -> str:
         "Generated from the frontmatter of the cards in `frameworks/` by `scripts/checks/framework_map.py render`; do not edit by hand. "
         "Look a category up here to find every card whose `fills` includes it, then read those cards' files. "
         "\"Fed by\" lists every card that feeds this one and what it passes; when one of them is applied to the idea, name it in the hand-off and start the reason line with `fed by <card> (<passes>);`. "
-        "The card file stays the authority for \"When to use\", \"When not to use\", `feeds` and `revisit_when`.",
+        "The card file stays the authority for \"When to use\", \"When not to use\", `feeds` and `revisit_when`. "
+        "Each card's `plain_goal` is the short phrase, in English, that a round built from it renders in the user's language after \"Bước n/m:\".",
         "",
         "## By category",
         "",

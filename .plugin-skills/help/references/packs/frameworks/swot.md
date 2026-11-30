@@ -1,6 +1,7 @@
 ---
 id: swot
 name: SWOT
+plain_goal: "weigh strengths, weaknesses, chances and threats"
 lens: challenge
 fills: [D, K]
 core: true

@@ -1,6 +1,7 @@
 ---
 id: fishbone
 name: Fishbone (Ishikawa diagram)
+plain_goal: "group the causes of the problem"
 lens: problem-framing
 fills: [A]
 core: true

@@ -1,6 +1,7 @@
 ---
 id: stage-gate
 name: Stage-gate rollout
+plain_goal: "set a checkpoint before each next step"
 lens: plan
 fills: [M, L]
 core: false

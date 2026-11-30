@@ -113,6 +113,8 @@
 
   A floor-round question (package, before any export) ends its line with
   its topic tag: [floor: measure], [floor: failure] or [floor: cheaper].
+  A question taken from a framework card ends its line with [card: <card id>];
+  only an answered line makes the card applied.
 
   Skipped questions are never written as answers.
 -->

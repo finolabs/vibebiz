@@ -278,6 +278,46 @@ class RoundJudgments(unittest.TestCase):
         self.assertEqual(result, {"pass": None, "rounds": 2, "with_reason": [None, None]})
 
 
+class CardRule(unittest.TestCase):
+    """Spec 006 FR-010/FR-011 / T026: a clear lens category, and C at every depth, has a card the user answered."""
+
+    IDEA = CANNED / "card-rule" / "specs" / "001-giu-khach-quen"
+
+    def copy(self):
+        import shutil, tempfile
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp)
+        shutil.copytree(self.IDEA, tmp / "001")
+        return tmp / "001"
+
+    def test_clear_without_an_answered_card_fails(self):
+        self.assertEqual(score.card_rule(self.IDEA), {"pass": False, "problems": [
+            "A: clear with no card in frameworks",
+            "D: clear, but no card in frameworks has a [card: <id>] answer (swot)"]})
+
+    def test_tagged_answers_pass(self):
+        idea = self.copy()
+        cov = idea / "coverage.md"
+        cov.write_text(cov.read_text(encoding="utf-8").replace(
+            "filled_by: problem-framing, frameworks: []", "filled_by: problem-framing, frameworks: [five-whys]", 1),
+            encoding="utf-8")
+        spec = idea / "spec.md"
+        spec.write_text(spec.read_text(encoding="utf-8") +
+                        "- Q: Vì sao khách quen không quay lại? → A: Không ai gọi lại [card: five-whys]\n"
+                        "- Q: Đối thủ gần nhất mạnh hơn ở điểm nào? → A: Giá [card: swot]\n", encoding="utf-8")
+        self.assertEqual(score.card_rule(idea), {"pass": True, "problems": []})
+
+    def test_at_clear_depth_only_c_needs_a_card(self):
+        idea = self.copy()
+        cov = idea / "coverage.md"
+        cov.write_text(cov.read_text(encoding="utf-8").replace("cynefin: complicated", "cynefin: clear"),
+                       encoding="utf-8")
+        self.assertEqual(score.card_rule(idea), {"pass": True, "problems": []})
+        cov.write_text(cov.read_text(encoding="utf-8").replace(
+            "filled_by: outcome, frameworks: [driver-tree]", "filled_by: outcome, frameworks: []"), encoding="utf-8")
+        self.assertEqual(score.card_rule(idea)["problems"], ["C: clear with no card in frameworks"])
+
+
 class Fixtures(unittest.TestCase):
     def test_fixtures_name_a_known_style(self):
         for path in sorted((HERE.parents[1] / "evals" / "fixtures").glob("*.json")):

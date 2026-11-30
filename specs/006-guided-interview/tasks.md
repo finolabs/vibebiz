@@ -127,20 +127,20 @@
 - every card round opens with the signpost;
 - no question names or teaches a framework.
 
-- [ ] T026 **RED** [P] [US3] Add the card-rule metric to `evals/persona/score.py`, reading `coverage.md` and the tagged Clarifications. Add a canned fixture where a lens category is `clear` with `frameworks: []` at `complicated`, and a failing test.
-- [ ] T027 **RED** [P] [US3] Add a signpost check to `scripts/checks/round_rules.py`: a card round's first line matches "Bước n/m: …". Add a failing case in `test_round_rules.py`.
-- [ ] T028 **RED** [P] [US3] Add a `plain_goal` check to `scripts/checks/test_cards.py` (every card has a non-empty English phrase) and confirm it fails.
-- [ ] T029 [US3] Add the card condition to `clear` in `core/router.md`:
+- [x] T026 **RED** [P] [US3] Add the card-rule metric to `evals/persona/score.py`, reading `coverage.md` and the tagged Clarifications. Add a canned fixture where a lens category is `clear` with `frameworks: []` at `complicated`, and a failing test.
+- [x] T027 **RED** [P] [US3] Add a signpost check to `scripts/checks/round_rules.py`: a card round's first line matches "Bước n/m: …". Add a failing case in `test_round_rules.py`.
+- [x] T028 **RED** [P] [US3] Add a `plain_goal` check to `scripts/checks/test_cards.py` (every card has a non-empty English phrase) and confirm it fails.
+- [x] T029 [US3] Add the card condition to `clear` in `core/router.md`:
   - "Who fills what" :114 and loop step 10 :24, with the lens-category scope and exemptions of research R-04;
   - the missing-lens fallback :112, with `next_step` "repair the install".
-- [ ] T030 [US3] Give C a card at every depth in `core/router.md` (depth table :37, rules 2 and 3 :121-122, loop step 8 :22), per research R-05. Apply the same in `specs/004-framework-library/contracts/framework-selection.md` condition 5.
-- [ ] T031 [US3] Add the card condition to each lens status rule and its "without a card" paragraph:
+- [x] T030 [US3] Give C a card at every depth in `core/router.md` (depth table :37, rules 2 and 3 :121-122, loop step 8 :22), per research R-05. Apply the same in `specs/004-framework-library/contracts/framework-selection.md` condition 5.
+- [x] T031 [US3] Add the card condition to each lens status rule and its "without a card" paragraph:
   - `core/lenses/problem-framing.md` (:31, :83);
   - `core/lenses/outcome.md` (:27, :89);
   - `core/lenses/challenge.md` (:175-179, :171);
   - `core/lenses/solution-sketch.md` (:155-160, :173).
-- [ ] T032 [US3] Close the clarify back door: `core/clarify.md` (:35, :94-97) cannot set a lens category `clear` without a card.
-- [ ] T033 [US3] Add the `[card: <id>]` tag:
+- [x] T032 [US3] Close the clarify back door: `core/clarify.md` (:35, :94-97) cannot set a lens category `clear` without a card.
+- [x] T033 [US3] Add the `[card: <id>]` tag:
   - define it in `core/ask-protocol.md` §7;
   - write it from each lens's card section (problem-framing :82, outcome :75/:88, challenge :170, solution-sketch :171);
   - tie router rule 5 (:124) to it;
@@ -151,20 +151,23 @@
   - `core/router.md` rule 6 (:125);
   - `core/package.md` §3 step 1 (:42) and check 10 (:190);
   - `specs/004-framework-library/contracts/framework-selection.md:32`.
-- [ ] T035 [US3] Add the signpost:
+
+  Done 30/11/2026 except `core/package.md` check 10 (§11), which spec 005 owns; it moves to T046 in Phase 7.
+- [x] T035 [US3] Add the signpost:
   - router rule 4 (:123): one plain line "Bước n/m: <plain_goal>", name in brackets allowed, never ask the user to choose or learn;
   - `core/writing-rules.md:24`: exception for the signpost;
   - each lens card section (problem-framing :72, outcome :79, challenge :168, solution-sketch :169);
   - `core/ask-protocol.md` §3 and §5a: the lead line of a round.
-- [ ] T036 [US3] Add `plain_goal` to the card frontmatter schema (`scripts/checks/frontmatter.py` if it validates fields, `packs/framework-index.md` header note) and to `specs/004-framework-library/data-model.md`.
-- [ ] T037 [P] [US3] Fill `plain_goal` on all 41 cards in `packs/frameworks/*.md` (one short English phrase each, what the method finds out). Delegable batch.
-- [ ] T038 [US3] Update `examples/000-giu-chan-khach-cu`:
+- [x] T036 [US3] Add `plain_goal` to the card frontmatter schema (`scripts/checks/frontmatter.py` if it validates fields, `packs/framework-index.md` header note) and to `specs/004-framework-library/data-model.md`.
+- [x] T037 [P] [US3] Fill `plain_goal` on all 41 cards in `packs/frameworks/*.md` (one short English phrase each, what the method finds out). Delegable batch.
+- [x] T038 [US3] Update `examples/000-giu-chan-khach-cu`:
   - tag the Clarifications answers with their cards;
   - make each `clear` lens category's `frameworks` hold a card with an answered question;
   - align old card ids with the current ids (`build-buy-partner-roi`, `journey-map-service-blueprint`, `test-and-control-pilot`).
 
   Confirm `package_check.py` still passes on it.
-- [ ] T039 [US3] Rebuild; run `test_cards.py`, `test_round_rules.py`, `evals/persona/test_score.py`, `test_framework_map.py` (two per command); confirm T026–T028 pass.
+  Done 30/11/2026: `package_check.py` passes and the scorer's `card_rule` passes on the example; J and L gain `journey-map-service-blueprint`, B `jobs-to-be-done`, O `smart`.
+- [x] T039 [US3] Rebuild; run `test_cards.py`, `test_round_rules.py`, `evals/persona/test_score.py`, `test_framework_map.py` (two per command); confirm T026–T028 pass.
 
 **Checkpoint**: frameworks lead the interview and every applied card has a user answer.
 

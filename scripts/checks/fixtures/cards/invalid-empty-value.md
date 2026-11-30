@@ -1,5 +1,6 @@
 ---
 id: invalid-empty-value
+plain_goal: "find a fictional result"
 name: ""
 lens: problem-framing
 fills: [A]

@@ -1,6 +1,7 @@
 ---
 id: five-whys
 name: 5 Whys
+plain_goal: "find the root cause"
 lens: problem-framing
 fills: [A]
 core: true

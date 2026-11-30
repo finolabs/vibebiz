@@ -1,6 +1,7 @@
 ---
 id: theory-of-constraints
 name: Theory of Constraints
+plain_goal: "find the bottleneck"
 lens: challenge
 fills: [D]
 core: false

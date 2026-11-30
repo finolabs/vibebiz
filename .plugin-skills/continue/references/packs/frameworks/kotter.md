@@ -1,6 +1,7 @@
 ---
 id: kotter
 name: Kotter's eight steps
+plain_goal: "plan how the change takes hold"
 lens: plan
 fills: [L]
 core: false

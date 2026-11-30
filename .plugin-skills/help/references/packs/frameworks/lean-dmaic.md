@@ -1,6 +1,7 @@
 ---
 id: lean-dmaic
 name: Lean and DMAIC
+plain_goal: "fix the process step by step"
 lens: solution-sketch
 fills: [E, J]
 core: false

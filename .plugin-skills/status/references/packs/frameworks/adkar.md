@@ -1,6 +1,7 @@
 ---
 id: adkar
 name: ADKAR
+plain_goal: "find where staff get stuck in the change"
 lens: plan
 fills: [L]
 core: true

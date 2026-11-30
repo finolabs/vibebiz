@@ -1,5 +1,6 @@
 ---
 id: invalid-lens
+plain_goal: "find a fictional result"
 name: Sample card
 lens: strategy
 fills: [A]
