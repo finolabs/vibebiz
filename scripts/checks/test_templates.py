@@ -1842,6 +1842,58 @@ class ReviewRound12(unittest.TestCase):
         self.assertIn("Kho POS miền Bắc", cap)
         self.assertIn("số liệu theo: Kho POS", cap)
 
+    # UI round 6 hierarchy and whitespace: a lone band visual fills the wide slide's body and its decision
+    # values are set larger; the fill flexes inside the body's fixed row, so it adds no height.
+    FILL_SLIDES = {1: (1, 6, 9), 2: (7, 9), 3: (8,)}
+
+    def test_lone_band_visuals_fill_the_slide_body(self):
+        for wave, slides in self.FILL_SLIDES.items():
+            result = render("board-deck", _load(f"valid_wave{wave}_blocks.json"))
+            for n in slides:
+                self.assertIn('<div class="slide-body is-fill"><div class="hero">', slide_markup(result, n), (wave, n))
+            filled = re.findall(r'id="slide-(\w+)">(?:(?!<div class="frame").)*?slide-body is-fill', result["markup"], re.S)
+            self.assertEqual(sorted(filled), sorted(str(n) for n in slides), wave)
+        # A legacy deck (no composition) keeps its layout; a supporting block beside the band keeps the split.
+        self.assertNotIn("is-fill", render("board-deck", json.loads(EXAMPLE_DATA.read_text(encoding="utf-8")))["markup"])
+        data = _load("valid_wave2_blocks.json")
+        _slide(data, 7)["blocks"].append({"type": "text", "text": "Ghi chú"})
+        self.assertNotIn("is-fill", slide_markup(render("board-deck", data), 7))
+
+    def test_filled_visuals_flex_inside_the_body_and_enlarge_decision_values(self):
+        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        block = html[html.index("@container slide (min-width: 681px) {\n    .slide-body.is-fill"):]
+        block = block[:block.index("\n  }\n")]
+        for rule in (
+            ".slide-body.is-fill { grid-template-rows: minmax(0, 1fr); align-content: stretch; align-items: stretch; }",
+            ".slide-body.is-fill > .hero { display: flex; flex-direction: column; justify-content: center; "
+            "gap: max(1.1cqw, 10px); min-height: 0; }",
+            ".slide-body.is-fill > .hero > * { flex: 1 1 auto; min-height: 0;",
+            ":is(.vb-flow-chevron, .vb-flow-stagegate, .vb-pillars, .table-wrap) { flex: 1 1 auto; min-height: 0; }",
+            ".slide-body.is-fill .vb-hm-cell.is-tone-risk .tag-gap { font-size: var(--fs-sub);",
+            ".slide-body.is-fill .vb-gate-cond { font-size: var(--fs-sub); }",
+            ".slide-body.is-fill .vb-sg-gate .vb-gate-th .fig-inline { font-size: max(4cqw, 30px);",
+            ".slide-body.is-fill .vb-pillar.is-hl .vb-pillar-metric { font-size: max(3.6cqw, 28px); }",
+            ".slide-body.is-fill .tl-decision .fig-inline { font-family: var(--font-display); font-size: max(2.8cqw, 24px); }",
+            ".slide-body.is-fill .vb-sipoc-table td.is-req .fig-inline {",
+        ):
+            self.assertIn(rule, block)
+        # No fixed or viewport heights: the visual can only take the space the slide row already has.
+        heights = re.findall(r"(?<![-\w])((?:min-|max-)?height)\s*:\s*([^;}]+)", block)
+        self.assertTrue(heights)
+        self.assertTrue(all(v.strip() in ("0", "100%") for _, v in heights), heights)
+        # The decision values these rules enlarge are the ones in the data.
+        w1 = render("board-deck", _load("valid_wave1_blocks.json"))
+        self.assertRegex(slide_markup(w1, 6), r'is-tone-risk"><span class="tag-gap">Chưa làm rõ</span>')
+        self.assertIn('<div class="vb-gate-th"><span class="fig-inline" data-figure="N-w1-sg-t1">95%</span>',
+                      slide_markup(w1, 9))
+        w2 = render("board-deck", _load("valid_wave2_blocks.json"))
+        self.assertIn('<div class="vb-pillar is-hl">', slide_markup(w2, 7))
+        self.assertIn('data-figure="N-w2-ben-1">380 triệu đ', slide_markup(w2, 7))
+        self.assertIn('data-figure="N-w2-rm-sla">95%', slide_markup(w2, 9))
+        sipoc = slide_markup(render("board-deck", _load("valid_wave3_blocks.json")), 8)
+        self.assertIn('<td class="is-req" data-label="Yêu cầu">Độ trễ dưới <span class="fig-inline" '
+                      'data-figure="N-w3-sp-lat">5 giây</span>', sipoc)
+
 
 if __name__ == "__main__":
     unittest.main()

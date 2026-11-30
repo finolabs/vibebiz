@@ -655,7 +655,7 @@
       var tr = el("tr");
       if (r.highlight === true) tr.className = "is-hl";
       keys.forEach(function (k, ki) {
-        var td = el("td", ki === 2 ? "is-process" : null);
+        var td = el("td", ki === 2 ? "is-process" : (k === "requirement" ? "is-req" : null));
         var val = r[k];
         if (val !== undefined && val !== null && str(val) !== "") {
           td.appendChild(richText(val, ctx));

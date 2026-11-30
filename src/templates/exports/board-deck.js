@@ -61,6 +61,13 @@
       (hb.type === "matrix" && hb.form === "heatmap" && arr(hb.columns).length >= 5))) return "hero-full";
     return "hero-side";
   }
+  // Hero blocks that draw a short band; alone on a rich-layout slide they fill the body (UI round 6 whitespace).
+  function fillsBody(hb) {
+    var f = str(hb.form);
+    return (hb.type === "flow" && (f === "chevron" || f === "stage-gate" || f === "sipoc")) ||
+      (hb.type === "matrix" && f === "heatmap") || hb.type === "pillars" ||
+      (hb.type === "timeline" && f !== "gantt" && f !== "steps");
+  }
   function hasSvg(id) { var d = hasOwn.call(DIAG, id) ? DIAG[id] : null; return !!(d && typeof d.svg === "string" && d.svg); }
 
   function pickLayout(s, blocks) {
@@ -237,6 +244,10 @@
       var hasAside = aside.childNodes.length > 0;
       // Legacy slides split only for the layouts that always had a side column.
       body = el("div", "slide-body" + (hasAside && (SPLIT[layout] || comp === "hero-side") ? " split" : ""));
+      // A legacy slide (no composition) keeps its layout (FR-014).
+      if (comp && heroBlock && !hasAside && !strip.childNodes.length && !extra.childNodes.length && fillsBody(heroBlock)) {
+        body.className += " is-fill";
+      }
       if (strip.childNodes.length) body.appendChild(strip);
       body.appendChild(hero);
       if (hasAside) body.appendChild(aside);
