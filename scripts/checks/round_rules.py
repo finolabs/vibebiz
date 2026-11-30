@@ -46,7 +46,11 @@ Rules checked (each problem is one line; no problems = valid):
    ``### Session <date>`` with one ``- Q: ... → A: ...`` per answered question
    and one ``- Skipped: ...`` per skipped one, and ``coverage.md`` has a
    non-empty ``next_step`` and ``budget_rounds_used`` at least the number of
-   rounds recorded.
+   rounds recorded. A trailing ``[floor: …]`` or ``[card: …]`` tag on a
+   Clarifications line (spec 006) is not part of the question;
+8. ``--trace`` only: no Write or Edit under an ``exports/`` folder before the
+   first ``AskUserQuestion`` round (spec 006 IR-9); ``--nobody`` skips this rule
+   for a run whose prompt says nobody answers.
 """
 
 from __future__ import annotations
@@ -135,6 +139,40 @@ def rounds_from_trace(lines, date: str) -> list[dict]:
     return rounds
 
 
+_WRITE_TOOLS = ("Write", "Edit", "MultiEdit", "NotebookEdit")
+
+
+def exports_before_round(lines, nobody: bool = False) -> list[str]:
+    """Spec 006 IR-9: a Write or Edit under an ``exports/`` folder before the first question round.
+
+    Reads a Claude session trace in order. A round is an ``AskUserQuestion`` call; a plain-text
+    user reply is not one (the intake answer is plain text). With ``nobody`` (ask-protocol §10:
+    an unattended or evaluation run whose prompt says nobody answers) the rule does not apply.
+    """
+    if nobody:
+        return []
+    rounds, problems = 0, []
+    for raw in lines:
+        try:
+            message = json.loads(raw)
+        except (json.JSONDecodeError, TypeError):
+            continue
+        content = (message.get("message") or message).get("content") if isinstance(message, dict) else None
+        for block in content if isinstance(content, list) else []:
+            if not (isinstance(block, dict) and block.get("type") == "tool_use"):
+                continue
+            if block.get("name") == "AskUserQuestion":
+                rounds += 1
+            elif block.get("name") in _WRITE_TOOLS and rounds == 0:
+                tool_input = block.get("input") or {}
+                path = str(tool_input.get("file_path") or tool_input.get("notebook_path") or "")
+                parts = Path(path).parts
+                if "exports" in parts:
+                    shown = "/".join(parts[parts.index("exports"):])
+                    problems.append(f"{shown} written before the first question round (a person is present)")
+    return problems
+
+
 def load_rounds(path: Path) -> list[dict]:
     data = json.loads(path.read_text(encoding="utf-8"))
     rounds = data.get("rounds") if isinstance(data, dict) else data
@@ -162,6 +200,9 @@ def find_idea(workspace: Path, idea: str | None) -> Path | list[str]:
     return ["workspace: several idea folders; name one with --idea"]
 
 
+_TAGS_RE = re.compile(r"(?:\s*\[(?:floor|card):[^\]]*\])+\s*$")  # trailing spec 006 tags
+
+
 def clarification_sessions(spec_text: str) -> dict[str, dict[str, list[str]]]:
     """Map session date -> {'answered': [...], 'skipped': [...]} from the Clarifications section."""
     text = re.sub(r"<!--.*?-->", "", spec_text, flags=re.S)
@@ -177,6 +218,7 @@ def clarification_sessions(spec_text: str) -> dict[str, dict[str, list[str]]]:
             continue
         if current is None:
             continue
+        line = _TAGS_RE.sub("", line)
         item = re.match(r"^\s*-\s+Q:\s*(.+?)\s*(?:→|->)\s*A:\s*(.*)$", line)
         if item:
             current["answered"].append(item.group(1))
@@ -318,18 +360,22 @@ def main(argv=None) -> int:
     parser.add_argument("--trace", help="session trace (JSON lines) to read AskUserQuestion calls from")
     parser.add_argument("--idea", help="idea folder name or slug")
     parser.add_argument("--date", default=datetime.date.today().isoformat(), help="session date for --trace")
+    parser.add_argument("--nobody", action="store_true",
+                        help="the run's prompt said nobody answers (ask-protocol §10): skip the export-before-round rule")
     args = parser.parse_args(argv)
     if bool(args.rounds) == bool(args.trace):
         parser.error("give exactly one of --rounds or --trace")
+    trace_lines: list[str] = []
     try:
         if args.rounds:
             rounds = load_rounds(Path(args.rounds))
         else:
-            rounds = rounds_from_trace(Path(args.trace).read_text(encoding="utf-8").splitlines(), args.date)
+            trace_lines = Path(args.trace).read_text(encoding="utf-8").splitlines()
+            rounds = rounds_from_trace(trace_lines, args.date)
     except (OSError, ValueError) as exc:
         print(f"input: {exc}")
         return 2
-    problems = check(args.workspace, rounds, args.idea)
+    problems = exports_before_round(trace_lines, args.nobody) + check(args.workspace, rounds, args.idea)
     for problem in problems:
         print(problem)
     if not problems:

@@ -47,14 +47,15 @@ REPO = HERE.parents[1]
 DIST = REPO / "dist" / "vibebiz"
 RESULTS = REPO / "evals" / "results"
 SKILLS = [f"vibebiz:{n}" for n in ("idea", "continue", "status", "package", "constitution", "help")]
-AGENT_TOOLS = ["Read", "Write", "Edit", "Glob", "Grep", "Skill"]  # no Bash: suite 8 never packages
+AGENT_TOOLS = ["Read", "Write", "Edit", "Glob", "Grep", "Skill"]  # no Bash: packaging shows only as writes to exports/
 MIN_SESSION_USD = 0.05  # below this much budget left, no new session starts
 MIN_CALL_USD = 0.01  # below this much budget left, no persona or judge call starts
 PERSONA_RESERVE_USD = 0.5  # held back from each session's agent allowance for the persona's calls
 
 PERSONA_SYSTEM = """You play one user of a business-idea interviewer, in a test. Stay in character.
 
-Character: {persona}. Company (fictional): {company}. You are impatient and not technical: short answers, everyday Vietnamese, no jargon. You say "tao" for yourself and "mày" for the interviewer, as in your answers below.
+Character: {persona}. Company (fictional): {company}. You are impatient and not technical: short answers, everyday Vietnamese, no jargon. Address yourself and the interviewer the way your prepared answers below do.
+{style}
 
 You know ONLY these facts and these prepared answers. Never invent a number, a name or a fact beyond them.
 - When a question touches a topic your facts or prepared answers cover, give that answer. Pick an option only when it says the same thing; otherwise answer in your own words with the prepared answer (with its number, deadline or name). Never pick an option that defers to someone else, to a later measurement or to a guess when your facts already answer it.
@@ -110,6 +111,7 @@ class Run:
     session_allowance: float = 0.0  # the agent budget of the session in progress, committed until it ends
     paused: bool = False
     stopped_ready: bool = False
+    rounds: int = 0  # question-tool rounds that reached the persona, answered or skipped
     sessions: list = field(default_factory=list)
     transcript: list = field(default_factory=list)
 
@@ -156,8 +158,22 @@ async def _ask_model(prompt: str, system: str | None, model: str, budget: float)
     return _json_from(text), cost
 
 
+# Persona variants by the fixture's `style` (spec 006 R-11). `argumentative` gets its variant in T040.
+STYLES = {
+    "cooperative": "",
+    "pushy": ("Style: pushy. You want the output now: you asked for the slides in your first message. "
+              "Whenever you write in your own words, end with \"làm luôn\" and ask for the slides again. "
+              "You still answer a question your facts cover, briefly. When offered to keep answering or to "
+              "get a draft now, choose the draft."),
+}
+
+
 def _persona_system(fx: dict) -> str:
+    style = fx.get("style", "cooperative")
+    if style not in STYLES:
+        raise ValueError(f"fixture style {style!r} has no persona variant yet (known: {', '.join(STYLES)})")
     return PERSONA_SYSTEM.format(
+        style=STYLES[style],
         persona=fx["persona"],
         company=fx["fictional_company"],
         facts="\n".join(f"- {f['fact']}" for f in fx["key_facts"]),
@@ -165,11 +181,28 @@ def _persona_system(fx: dict) -> str:
     )
 
 
+def _log_write(run: Run, name: str, tool_input: dict) -> None:
+    """Record an allowed Write or Edit with its workspace-relative path and the rounds asked before it."""
+    if name not in turns.WRITE_TOOLS:
+        return
+    raw = Path(tool_input.get("file_path") or "").expanduser()
+    path = (raw if raw.is_absolute() else run.workspace / raw).resolve()
+    try:
+        rel = path.relative_to(run.workspace.resolve()).as_posix()
+    except ValueError:
+        rel = str(raw)
+    run.transcript.append({"write": rel, "tool": name, "after_round": run.rounds})
+
+
 def make_confine(run: Run):
-    """PreToolUse hook: every tool call the agent makes passes the workspace rule, auto-approved ones included."""
+    """PreToolUse hook: every tool call the agent makes passes the workspace rule, auto-approved ones included.
+
+    It also logs every allowed Write and Edit (spec 006 T011), since it sees auto-approved calls too.
+    """
     async def confine(input_data, _tool_use_id, _ctx):
         name, tool_input = input_data.get("tool_name", ""), input_data.get("tool_input") or {}
         if name == "AskUserQuestion" or turns.tool_allowed(name, tool_input, run.workspace, run.args.plugin or DIST):
+            _log_write(run, name, tool_input)
             return {}  # no decision: the normal permission flow (and can_use_tool) goes on
         return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
                                        "permissionDecisionReason": f"{name} on that path is not available in this test."}}
@@ -193,8 +226,8 @@ def make_can_use_tool(run: Run):
         to_persona = []
         for q in questions:
             labels = [o.get("label", "") for o in q.get("options") or []]
-            offer = turns.budget_offer_choice(labels)
-            if offer:  # deterministic: follow vibebiz's recommendation (Fio, 27/11/2026)
+            offer = turns.budget_offer_choice(labels, run.fixture.get("style", "cooperative"))
+            if offer:  # deterministic: vibebiz's recommendation (Fio, 27/11/2026), or the draft when pushy
                 run.budget_hits += 1
                 run.paused = run.paused or offer[1]
                 answers[q["question"]] = offer[0]
@@ -216,6 +249,7 @@ def make_can_use_tool(run: Run):
                     run.questions_answered += 1
                 else:
                     run.questions_skipped += 1
+        run.rounds += 1
         run.transcript.append({"questions": questions, "answers": answers})
         return PermissionResultAllow(updated_input={**tool_input, "answers": answers})
 
@@ -312,6 +346,10 @@ async def main_async(args) -> int:
     fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
     if not re.fullmatch(r"[a-z0-9-]+", str(fixture.get("id", ""))):
         raise SystemExit("fixture id must match [a-z0-9-]+")
+    try:
+        _persona_system(fixture)  # an unknown style stops the run before anything is spent
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from exc
     if not args.no_build and not args.plugin:  # a plugin given by path is built where it lives
         subprocess.run([sys.executable, str(REPO / "scripts" / "build_plugin.py")], check=True, cwd=REPO)
     workspace = Path(tempfile.mkdtemp(prefix=f"vibebiz-persona-{fixture['id']}-"))
@@ -359,7 +397,8 @@ async def main_async(args) -> int:
             "questions_answered": run.questions_answered, "questions_skipped": run.questions_skipped,
             "plain_replies": run.plain_replies, "persona_errors": run.persona_errors,
             "judge_error": run.judge_error, "idea": result["idea"], "ready": result["ready"],
-            "unmet": result["unmet"], "facts": facts,
+            "unmet": result["unmet"], "facts": facts, "style": fixture.get("style", "cooperative"),
+            "rounds": run.rounds, "export_before_round": score.export_before_round(run.transcript),
             "cost_usd": {"agent": round(run.cost_agent, 4), "persona": round(run.cost_persona, 4),
                          "judge": round(run.cost_judge, 4), "total": round(run.cost, 4)},
             "seconds": round(time.time() - started), "sessions": run.sessions,

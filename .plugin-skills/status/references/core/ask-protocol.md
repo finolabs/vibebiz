@@ -29,7 +29,7 @@ The **question tool** is whichever tool this session offers for asking the user 
 - A **round** is one set of questions asked together: the current frontier the router hands you, meaning only questions whose prerequisite categories (the router's frontier table) are settled as the router's "Frontier" section defines it. Never add a question whose answer depends on another question that is still open; hold it for a later round.
 - A round has **one to four questions in total**: at most four tool questions sent in **one** question-tool call (or consecutive calls when the tool takes fewer, section 0), plus at most one open question in plain text (section 5), and the total of both never exceeds four.
 - Order the questions as the router ranked them (highest impact times uncertainty first).
-- The intake question (`references/core/specify.md`), the ground-rules round (`constitution`), the format round (`package`) and the budget offer (section 8) are asked with these rules but are not counted against the question budget.
+- The intake question (`references/core/specify.md`), the ground-rules round (`constitution`), the floor round and the format round (`package`) and the budget offer (section 8) are asked with these rules but are not counted against the question budget.
 
 ## 3. How to write a tool question
 
@@ -78,6 +78,7 @@ Before asking anything else, write the round to the idea's files, so a session a
 1. **Clarifications** in `spec.md`: under `## Clarifications`, use the heading `### Session YYYY-MM-DD` for today's date; create it if it is not there yet, reuse it if an earlier round today created it. Append one line per question in round order:
    - answered: `- Q: <the question as asked> → A: <the answer>`
    - skipped: `- Skipped: <the question as asked>`
+   A question of `package`'s floor round ends its line with the tag of its topic, after the answer or the skipped question: `[floor: measure]`, `[floor: failure]` or `[floor: cheaper]`, for example `- Skipped: Nếu ý tưởng thất bại, lý do dễ xảy ra nhất là gì? [floor: failure]`. The tag is plain text that the checks read; the line still starts with `- Q:` or `- Skipped:`.
    Never write a skipped question as an answer and never write the same question twice in one session.
    A question asking whether to write a fact found in a document outside the workspace (router "Facts before questions") is recorded by its source and the decision only, whatever the answer and in every file this section or section 10 writes: name the document and what it was about, never the fact's figures, a sentence quoted from it, or the names of people or accounts it mentions. Example: `- Q: Ghi quỹ thưởng quý 4 theo tài liệu "Lương thưởng 2026" vào ý tưởng? → A: Không ghi`.
 2. **The right section of `spec.md`**: apply each answer where it belongs (the asking module says where; each module's "apply the answers" table lists the section for each of its categories). Replace the "not yet clarified" placeholder or the earlier ambiguous sentence the answer settles; leave no contradictory text behind. Keep every heading unchanged.
@@ -98,7 +99,7 @@ Then tell the user in one or two plain sentences what was recorded and what come
   - export a draft with every gap labelled ("Xuất bản nháp").
   Recommend "Hỏi tiếp" when the router's askable frontier still holds a category scoring 6 or more on the router's impact × uncertainty ranking, otherwise "Tạm dừng". If the user skips this question, or nobody can answer, pause. When the askable frontier is empty and the user still chooses "Hỏi tiếp", ask nothing more: the router's "Budget" section says what to tell the user, then pause.
 - The router also makes this offer before the budget is used when only categories waiting on someone else are left and the idea is not ready (its "Frontier" section); then recommend "Tạm dừng". When those categories leave the idea ready, the router offers to package instead.
-- On "Hỏi tiếp", grant another budget of the same size in this session; the counter keeps counting and the offer returns at the next multiple (after six rounds, then nine). On "Tạm dừng", say in one sentence where the idea stopped and that `/vibebiz:continue` resumes it. On "Xuất bản nháp", hand over to the `package` entry skill's draft path.
+- On "Hỏi tiếp", grant another budget of the same size in this session; the counter keeps counting and the offer returns at the next multiple (after six rounds, then nine). On "Tạm dừng", say in one sentence where the idea stopped and that `/vibebiz:continue` resumes it. On "Xuất bản nháp", hand over to the `package` entry skill's draft path, which asks its floor round before any export (`references/core/package.md` §2).
 
 ## 9. A round where everything was skipped
 
@@ -106,7 +107,8 @@ When the user skips every question in a round (tool questions and the open quest
 
 - Write the round back anyway: each question as a `- Skipped:` line, no decisions, no status changes.
 - Do not ask the same questions again in this session.
-- Offer, in one question through the question tool, to pause ("Tạm dừng", recommended) or to export a draft with the gaps labelled ("Xuất bản nháp"). If that is skipped too, pause.
+- Offer, in one question through the question tool, to pause ("Tạm dừng", recommended) or to export a draft with the gaps labelled ("Xuất bản nháp", handed over as section 8 says). If that is skipped too, pause.
+- The floor round is the exception: when all of its questions are skipped, `package` pauses without this offer (`references/core/package.md` §2).
 
 ## 10. Nobody to answer
 

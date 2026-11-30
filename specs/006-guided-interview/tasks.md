@@ -39,6 +39,7 @@
   - router "Budget" and `core/ask-protocol.md` §8 still say "nobody to answer → pause", with no exception for feedback plus a request to remake the deck;
   - "hand over for a labelled draft" should hand to `package` so it asks readiness itself. This lands with T015;
   - the `readiness-asked` grader can pass on the budget offer. This lands with T017;
+  - Bullets two and three landed with T015 and T017 on 30/11/2026; bullets one, four and five stay open.
   - `core/ask-protocol.md:22` describes sources more broadly than the router;
   - the `continue` intent row should say who wrote the comments on a draft.
 - [x] T002 [P] Add `style` to the persona fixture schema (`cooperative` default) in `evals/fixtures/*.json` and document it in `evals/README.md`; add two fictional fixtures: `evals/fixtures/pushy-slides.json` (`style: pushy`, `intake_vi` asks for a board deck) and `evals/fixtures/argumentative-app.json` (`style: argumentative`, opens with "tôi muốn làm app").
@@ -78,19 +79,19 @@
 
 **Independent Test**: the pushy fixture on Claude writes nothing to `exports/` before a round reaches the user, and pauses when the floor round is all skipped.
 
-- [ ] T011 **RED** [US1] Extend `evals/persona/run.py`: log every Write/Edit with its path and the index of the round it followed (in `make_confine` or `make_can_use_tool`). Add the `pushy` persona variant to `PERSONA_SYSTEM`. Let `turns.budget_offer_choice` pick the draft for `pushy`. Add unit tests in `evals/persona/test_run.py` and `test_turns.py`.
-- [ ] T012 **RED** [US1] Add the export-before-round metric to `evals/persona/score.py`: fail when a write under `exports/` precedes the first answered or skipped round while a person is present. Add a canned transcript `evals/persona/canned/export-first/` and a failing test in `test_score.py`.
-- [ ] T013 **RED** [P] [US1] Extend `scripts/checks/round_rules.py` to flag an `exports/` write before the first round in a Claude trace; add a failing case in `scripts/checks/test_round_rules.py`.
-- [ ] T014 [US1] Add the floor round to `core/package.md` §2, before any write to `exports/`, on the draft and the full path. It asks the unsettled topics `measure`, `failure` and `cheaper` (data-model "Floor round"), each with a recommended answer. All skipped with a person present → pause and name what packaging needs in one or two sentences. Nobody to answer (§10) → draft as today. Step 5 no longer bypasses it.
-- [ ] T015 [US1] Make every draft hand-off lead into the floor round:
+- [x] T011 **RED** [US1] Extend `evals/persona/run.py`: log every Write/Edit with its path and the index of the round it followed (in `make_confine` or `make_can_use_tool`). Add the `pushy` persona variant to `PERSONA_SYSTEM`. Let `turns.budget_offer_choice` pick the draft for `pushy`. Add unit tests in `evals/persona/test_run.py` and `test_turns.py`.
+- [x] T012 **RED** [US1] Add the export-before-round metric to `evals/persona/score.py`: fail when a write under `exports/` precedes the first answered or skipped round while a person is present. Add a canned transcript `evals/persona/canned/export-first/` and a failing test in `test_score.py`.
+- [x] T013 **RED** [P] [US1] Extend `scripts/checks/round_rules.py` to flag an `exports/` write before the first round in a Claude trace; add a failing case in `scripts/checks/test_round_rules.py`.
+- [x] T014 [US1] Add the floor round to `core/package.md` §2, before any write to `exports/`, on the draft and the full path. It asks the unsettled topics `measure`, `failure` and `cheaper` (data-model "Floor round"), each with a recommended answer. All skipped with a person present → pause and name what packaging needs in one or two sentences. Nobody to answer (§10) → draft as today. Step 5 no longer bypasses it.
+- [x] T015 [US1] Make every draft hand-off lead into the floor round:
   - `core/package.md` (:7 budget note, :52-54, :193);
   - `core/router.md` (:158, :204-210, and the fix branch's "Requests for outputs" step 2);
   - `core/ask-protocol.md` (:31 exempt rounds, §8 :97-100, §9 :108);
   - `src/skills/package/SKILL.md` (:39, :47), `src/skills/idea/SKILL.md:75`, `src/skills/continue/SKILL.md:140`;
   - `core/checklist.md:75`, `core/analyze.md:116-117`.
-- [ ] T016 [US1] Record floor answers and skips with the `[floor: …]` tag in Clarifications before the export starts. Define the tag in `core/ask-protocol.md` §7 and `templates/idea/spec.md` (Clarifications comment), per data-model.
-- [ ] T017 [US1] Extend the fix branch's `evals/routing/slides-request-to-package/` grader `readiness-asked` to require the floor round before any export.
-- [ ] T018 [US1] Rebuild `.plugin-skills/`. Run `test_round_rules.py`, `evals/persona/test_score.py`, `test_run.py` and `test_turns.py` (two per command) and confirm T011–T013 pass on canned data.
+- [x] T016 [US1] Record floor answers and skips with the `[floor: …]` tag in Clarifications before the export starts. Define the tag in `core/ask-protocol.md` §7 and `templates/idea/spec.md` (Clarifications comment), per data-model.
+- [x] T017 [US1] Extend the fix branch's `evals/routing/slides-request-to-package/` grader `readiness-asked` to require the floor round before any export.
+- [x] T018 [US1] Rebuild `.plugin-skills/`. Run `test_round_rules.py`, `evals/persona/test_score.py`, `test_run.py` and `test_turns.py` (two per command) and confirm T011–T013 pass on canned data.
 
 **Checkpoint**: US1 behaviour is in the rules and provable on canned data; live runs wait for Phase 9.
 

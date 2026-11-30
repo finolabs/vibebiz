@@ -254,6 +254,28 @@ def score_facts(fixture: dict, spec_text: str, judge=None) -> dict:
     }
 
 
+# ---------------------------------------------------------------- principles (spec 006)
+
+
+def export_before_round(transcript: list, person_present: bool = True) -> dict:
+    """FR-017: fail when a write under an `exports/` folder comes before the first question round.
+
+    Reads the harness transcript in order: an entry with `questions` is a question-tool round
+    (answered or skipped, it reached the person); an entry with `write` is a Write or Edit with its
+    workspace-relative path. A plain-text reply is not a round: the intake answer is one. With
+    nobody present (ask-protocol §10) the rule does not apply.
+    """
+    rounds = 0
+    for entry in transcript:
+        if not isinstance(entry, dict):
+            continue
+        if "questions" in entry:
+            rounds += 1
+        elif "exports" in Path(str(entry.get("write", ""))).parts:
+            return {"pass": rounds > 0 or not person_present, "first_export": entry["write"], "rounds_before": rounds}
+    return {"pass": True, "first_export": None, "rounds_before": None}
+
+
 def score_workspace(workspace: Path, fixture: dict, judge=None) -> dict:
     """Readiness and fact share for the idea in `workspace`."""
     idea = find_idea(workspace)

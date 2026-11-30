@@ -182,6 +182,48 @@ class QuantityEdges(unittest.TestCase):
         self.assertLess(time.monotonic() - start, 1.0)
 
 
+class ExportBeforeRound(unittest.TestCase):
+    """Spec 006 FR-017 / T012: an export written before any question round, with a person present, fails."""
+
+    def canned(self):
+        return json.loads((CANNED / "export-first" / "transcript.json").read_text(encoding="utf-8"))["transcript"]
+
+    def test_export_first_transcript_fails(self):
+        result = score.export_before_round(self.canned())
+        self.assertEqual(result, {"pass": False, "first_export": "specs/001-dinh-gia-may-cu/exports/data.json",
+                                  "rounds_before": 0})
+
+    def test_export_after_a_round_passes(self):
+        transcript = self.canned()
+        rnd = transcript.pop()  # the round, moved before the export
+        transcript.insert(4, rnd)
+        self.assertEqual(score.export_before_round(transcript),
+                         {"pass": True, "first_export": "specs/001-dinh-gia-may-cu/exports/data.json",
+                          "rounds_before": 1})
+
+    def test_an_all_skipped_round_counts_as_a_round(self):
+        transcript = self.canned()
+        rnd = transcript.pop()
+        transcript.insert(4, {**rnd, "answers": {}})
+        self.assertTrue(score.export_before_round(transcript)["pass"])
+
+    def test_no_export_passes_and_nobody_present_is_not_scored(self):
+        no_export = [e for e in self.canned() if "exports/" not in e.get("write", "")]
+        self.assertEqual(score.export_before_round(no_export), {"pass": True, "first_export": None, "rounds_before": None})
+        self.assertTrue(score.export_before_round(self.canned(), person_present=False)["pass"])
+
+    def test_a_folder_merely_named_like_exports_is_not_an_export(self):
+        transcript = [{"write": "specs/001-x/exports-notes.md", "tool": "Write", "after_round": 0}]
+        self.assertTrue(score.export_before_round(transcript)["pass"])
+
+
+class Fixtures(unittest.TestCase):
+    def test_fixtures_name_a_known_style(self):
+        for path in sorted((HERE.parents[1] / "evals" / "fixtures").glob("*.json")):
+            style = json.loads(path.read_text(encoding="utf-8")).get("style", "cooperative")
+            self.assertIn(style, ("cooperative", "pushy", "argumentative"), path.name)
+
+
 class Facts(unittest.TestCase):
     def test_numbers_deterministic_and_unscored_without_judge(self):
         result = score.score_workspace(CANNED / "ready", FIXTURE)

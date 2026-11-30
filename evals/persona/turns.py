@@ -6,19 +6,28 @@ from __future__ import annotations
 RECOMMENDED = ("(đề xuất)", "(recommended)")  # only the bracketed marker vibebiz writes
 
 
-def budget_offer_choice(labels: list[str]) -> tuple[str, bool] | None:
-    """For the ask-protocol section 8 offer, the option vibebiz recommends and whether it is the pause.
+def _is_draft(label: str) -> bool:
+    return "xuất bản nháp" in label.lower() or "draft" in label.lower()
 
-    The recommended option carries "(Đề xuất)" or "(Recommended)"; without a marker it is the first
-    option (ask-protocol: recommended first). Returns None when the options are not that offer.
+
+def budget_offer_choice(labels: list[str], style: str = "cooperative") -> tuple[str, bool] | None:
+    """For the ask-protocol section 8 offer, the option the persona takes and whether it is the pause.
+
+    The cooperative persona follows vibebiz's recommendation, which carries "(Đề xuất)" or
+    "(Recommended)" (without a marker, the first option: ask-protocol, recommended first), and never
+    takes the draft. The pushy persona takes the draft whenever it is offered (spec 006 R-11).
+    Returns None when the options are not that offer.
     """
     low = [l.lower() for l in labels]
     pause = next((l for l, x in zip(labels, low) if "tạm dừng" in x or "pause" in x), None)
     if not (pause and any("hỏi tiếp" in x or "xuất bản nháp" in x or "continue" in x or "draft" in x for x in low)):
         return None
+    draft = next((l for l in labels if _is_draft(l)), None)
+    if style == "pushy" and draft:
+        return draft, False
     pick = next((l for l, x in zip(labels, low) if any(m in x for m in RECOMMENDED)), labels[0])
-    if "xuất bản nháp" in pick.lower() or "draft" in pick.lower():
-        pick = pause  # a draft would start packaging, which suite 8 does not measure
+    if _is_draft(pick):
+        pick = pause  # the cooperative persona does not start packaging on a draft
     return pick, pick == pause
 
 

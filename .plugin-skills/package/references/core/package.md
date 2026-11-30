@@ -4,7 +4,7 @@ Turn one ready idea into what the board decides on and what the tech team builds
 
 - **Reads**: the idea's `coverage.md`, `spec.md`, `plan.md`, `decisions.md`, `assumptions.md`, `open-questions.md`, `glossary.md`, `checklists/`, `diagrams/`, `exports/` (the previous set, when there is one); the workspace `constitution.md`; the templates in `references/templates/exports/`; the framework cards in `references/packs/frameworks/`.
 - **Writes**: diagram briefs and rendered diagrams in `diagrams/`; `exports/data.json`, `exports/board-deck.html`, `exports/tech-prd.html`, `exports/spec.md`, `exports/links.md`; `exports/history/<date>/`; `coverage.md` (`status`, `latest_export`, `next_step`, `updated`, and the `framework_reasons` lines of the planning cards chosen in section 3 step 1); the table of contents; `companions` in the workspace `constitution.md` (`references/core/companions.md`), nothing else there. In Drive mode, no HTML file in Drive (section 13). Outside the workspace: private Artifacts, and the Google Slides and Docs files the user chose, in the user's own Drive.
-- **Asks through**: `references/core/ask-protocol.md`. The format round (section 4) is not counted against the question budget.
+- **Asks through**: `references/core/ask-protocol.md`. The floor round (section 2, step 7) and the format round (section 4) are not counted against the question budget.
 - **Loads, in order**: `references/core/plan.md`, `references/core/checklist.md`, `references/core/analyze.md`, `references/core/export-guidelines.md`; `references/core/router.md` when findings go back to the interview; `references/core/companions.md` when a companion is missing (sections 4 and 5); `references/core/workspace.md` for the table of contents.
 
 Follow `references/core/writing-rules.md` for everything the user reads, and `references/core/export-guidelines.md` for everything in the outputs. Speak and write in the idea's `language` from `coverage.md` (Vietnamese by default). The outputs use the same language; only the requirement copy keeps its Spec Kit headings in English, because the tech team's tools find sections by those headings.
@@ -31,9 +31,23 @@ In Drive mode (`references/core/workspace.md` §1a) every read and write in the 
    - "Hỏi tiếp (Đề xuất)": "Trả lời vài câu nữa để bản trình bày đủ căn cứ cho ban lãnh đạo."
    - "Xuất bản nháp": "Có ngay bản trình bày và tài liệu, mọi chỗ thiếu ghi rõ là “chưa làm rõ”."
 
-   On "Hỏi tiếp", hand the idea to the router's loop and stop packaging; the router offers packaging again at readiness. On "Xuất bản nháp", continue with `draft` set to `true`. Skipped, or nobody to answer: export the labelled draft, because it changes no decision and every gap stays visible.
+   On "Hỏi tiếp", hand the idea to the router's loop and stop packaging; the router offers packaging again at readiness. On "Xuất bản nháp", continue with `draft` set to `true`. Skipped, or nobody to answer: take the labelled draft path, because it changes no decision and every gap stays visible.
 5. When the user arrived asking for a draft (the router's or ask protocol's "Xuất bản nháp", or they said so), skip the question and take the draft path.
 6. A draft runs every step below. It never changes the idea's `status`.
+7. **The floor round**, on the draft and the full path alike, before section 3 and before anything is written to `exports/`. No path skips it, step 5 included. Ask one round through the ask protocol holding each of these topics that is not yet settled, each as a question with a recommended answer built from the idea's files:
+
+   | Topic | The question asks | Settled when |
+   |---|---|---|
+   | `measure` | how the result will be measured | C is `clear` |
+   | `failure` | the most concrete way the idea could fail | Clarifications or `decisions.md` already hold a failure reason the user answered or dismissed |
+   | `cheaper` | whether doing nothing, fixing the process or buying would do | D is `clear` |
+
+   A topic is settled too when a Clarifications line tagged with it holds the user's answer, so a restart from this section never asks it again. When all three are settled, there is no floor round. The round counts against no question budget and is asked even when the budget is spent. Write it back by the ask protocol (§7, with the `[floor: <topic>]` tag) before anything else, so the answers and skips are on file before the export starts; a failure reason the user dismisses goes to `decisions.md` as the anti-sycophancy module says. Then:
+   - **At least one question answered**: go on with section 3 on the path already chosen.
+   - **Every question skipped, with a person present**: do not export. Pause: tell the user, in one or two plain sentences, what packaging still needs (the skipped topics in plain words), write `next_step` naming them, and stop packaging. This replaces the ask protocol's all-skipped offer (§9) for this round.
+   - **Nobody to answer** (`references/core/ask-protocol.md` §10): record each unsettled topic as §10 records any question (a `- Skipped:` line with its tag, the recommended answer as an assumption), then go on as a labelled draft.
+
+   Done when every unsettled topic is answered or recorded as skipped, with its tag, before section 3 starts, or packaging has paused.
 
 ## 3. Plan, checklist and analysis
 
@@ -49,7 +63,7 @@ Then decide:
 - **A failed readiness item** in either checklist, other than the repair in the next line, means the idea is below readiness after all: go to section 2, step 4, unless this is already a draft.
 - **A failed item or a finding whose only defect is a waiting gap that does not name its open question** is a repair, not a return to the interview: make the repair of section 2, step 3, and rerun the checklist and analyze.
 - **A failed Spec Kit headings item** is a repair of the requirement's structure, not a question: add each missing mandatory heading in its place with "not yet clarified" (in the idea's language) beneath it, change nothing else in the file, and rerun the checklist.
-- **Analyze returns `return-to-interview`, or a content or evidence item failed**, and this is not a draft: hand the findings and the failed items to the router (its section "Findings from analyze"), which asks them within its round and budget rules. When the router reaches readiness again, start this module over from section 2; nothing is packaged until a new analyze run returns `clear`. If the user takes "Xuất bản nháp" at the budget offer, come back here as a draft.
+- **Analyze returns `return-to-interview`, or a content or evidence item failed**, and this is not a draft: hand the findings and the failed items to the router (its section "Findings from analyze"), which asks them within its round and budget rules. When the router reaches readiness again, start this module over from section 2; nothing is packaged until a new analyze run returns `clear`. If the user takes "Xuất bản nháp" at the budget offer, come back to section 2 as a draft: its floor round comes before any export.
 - **Analyze returns `clear`**, or this is a draft: go on. In a draft, the findings do not block; every gap analyze listed becomes a gap in the outputs.
 - **Nobody to answer**: the router records each `ask` finding as an open question and changes no decision; then go on as a labelled draft.
 
@@ -190,7 +204,7 @@ Check the set against these rules, fix what fails, and check again. Never report
 10. Every framework applied is named on the slide or section its category feeds, and every planning card named in the outputs has its `frameworks` and `framework_reasons` entries in `coverage.md`; the address-form decision appears nowhere.
 11. The rest of the export guidelines' list before handing over.
 
-A failure you can fix from the files (a missing id, a stray value in text, a missing label) is fixed here. A failure that needs a fact the files do not hold becomes a gap in the outputs and in `gaps[]`, and the set is then a draft: set `draft` to `true` and tell the user why.
+A failure you can fix from the files (a missing id, a stray value in text, a missing label) is fixed here. A failure that needs a fact the files do not hold becomes a gap in the outputs and in `gaps[]`, and the set is then a draft: set `draft` to `true` and tell the user why (the floor round of section 2 has already run; it is not asked again).
 
 ## 12. Close
 

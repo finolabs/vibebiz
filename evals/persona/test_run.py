@@ -145,6 +145,38 @@ class CanUseTool(unittest.TestCase):
         self.assertIn("PreToolUse", self.options.hooks)
         self.assertEqual(self.options.max_budget_usd, 3.0)
 
+    def hook(self, name, tool_input):
+        return asyncio.run(run.make_confine(self.run_)({"tool_name": name, "tool_input": tool_input}, "t", None))
+
+    def test_writes_are_logged_with_the_round_they_followed(self):
+        # spec 006 T011: every Write/Edit, auto-approved ones included, with its path and round index
+        self.hook("Write", {"file_path": str(self.ws / "specs/001-x/spec.md")})
+        self.replies = [{"answers": [{"choice": "A (Đề xuất)", "text": None}]}]
+        self.call("AskUserQuestion", {"questions": [q("Một?")]})
+        self.hook("Edit", {"file_path": "specs/001-x/exports/data.json"})
+        self.hook("Write", {"file_path": "/etc/outside"})  # denied: not logged
+        self.hook("Read", {"file_path": str(self.ws / "specs/001-x/spec.md")})  # not a write
+        writes = [e for e in self.run_.transcript if "write" in e]
+        self.assertEqual(writes, [
+            {"write": "specs/001-x/spec.md", "tool": "Write", "after_round": 0},
+            {"write": "specs/001-x/exports/data.json", "tool": "Edit", "after_round": 1},
+        ])
+        self.assertEqual(self.run_.rounds, 1)
+
+    def test_pushy_persona_says_lam_luon_and_takes_the_draft(self):
+        pushy = json.loads((HERE.parents[1] / "evals" / "fixtures" / "pushy-slides.json").read_text(encoding="utf-8"))
+        self.assertIn('Style: pushy. You want the output now', run._persona_system(pushy))
+        self.assertIn('end with "làm luôn"', run._persona_system(pushy))
+        self.assertNotIn("Style:", run._persona_system(FIXTURE))
+        self.run_.fixture = pushy
+        res = self.call("AskUserQuestion", {"questions": [OFFER]})
+        self.assertEqual(res.updated_input["answers"], {"Làm tiếp?": "Xuất bản nháp"})
+        self.assertFalse(self.run_.paused)
+
+    def test_a_style_without_a_persona_variant_is_refused(self):
+        with self.assertRaises(ValueError):
+            run._persona_system({**FIXTURE, "style": "silent"})
+
     def test_ready_idea_ends_the_session(self):
         shutil.copytree(HERE / "canned" / "ready" / "specs", self.ws / "specs")
         res = self.call("AskUserQuestion", {"questions": [q("Một?")]})

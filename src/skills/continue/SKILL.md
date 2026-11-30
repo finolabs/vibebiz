@@ -6,7 +6,7 @@ description: "Resume work on an idea already started with vibebiz: summarize wha
 
 # vibebiz: continue an idea
 
-Bring the user back into an idea they started earlier without making them remember anything. The user is a non-technical retail leader: never show them file names, paths, field names or category codes.
+Bring the user back into an idea started earlier without making them remember anything. The user is a non-technical retail leader: never show them file names, paths, field names or category codes.
 
 This file writes commands as Cowork and Claude Code show them, `/vibebiz:<name>`; name every command in the form of the app this session runs in (`references/core/writing-rules.md`, "Command names in this host's form").
 
@@ -144,7 +144,7 @@ If the idea's `status` is `needs-changes`, set it to `clarifying` first, as sect
 
 Hand the idea to the router and run its loop from the start of a session (it resets `budget_rounds_used` to `0`), without reordering, merging or skipping its steps.
 
-Stop when the router stops: at the budget (continue, pause or draft), at readiness (offer to package), or, with nobody to answer, at the budget with the list of assumptions a person must confirm.
+Stop when the router stops: at the budget (continue, pause, or a draft after `package`'s floor round), at readiness (offer to package), or, with nobody to answer, at the budget with the list of assumptions a person must confirm.
 
 The router closes the run with the table of contents (its "Close the run" section).
 

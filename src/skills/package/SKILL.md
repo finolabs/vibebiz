@@ -36,7 +36,7 @@ From here on, speak in the idea's `language` from `coverage.md`.
 
 Run `references/core/package.md` from its first section to its last, in order. In short, so you know where each step lives:
 
-1. Readiness: below it, list what is missing and offer to keep answering questions (recommended) or to export a labelled draft. A request for a draft goes straight to the draft path.
+1. Readiness: below it, list what is missing and offer to keep answering questions (recommended) or to export a labelled draft. A request for a draft goes straight to the draft path. Then, on either path, the floor round: up to three short questions on what is still unsettled (how the result is measured, the likeliest way it fails, whether a cheaper way would do); when the user skips all of them, packaging pauses instead of exporting.
 2. The plan, the readiness checklists and the consistency analysis. Findings that need the user's decision go back to the question rounds; nothing is packaged until the analysis is clear, unless the user chose a draft.
 3. One round for formats (package module section 4): board view as an Artifact or Google Slides, tech view as an Artifact or Google Docs, each offered only when this session has its tool or skill. Without a Google tool or skill, say that format is not available in this session, let the saved companion answer decide whether to offer setup or say how to turn it on (`references/core/companions.md` §3), and offer the Artifact, or the web page in the idea folder when there is no Artifact tool.
 4. Diagram briefs, drawn by the diagram-design companion when it is installed; without it, tables with a "no diagram" note, and once per workspace an offer to set the companion up (`references/core/companions.md`).
@@ -44,13 +44,13 @@ Run `references/core/package.md` from its first section to its last, in order. I
 6. Private Artifacts (updated at the same link on a later version), the Google files the user chose, and the links file.
 7. The final checks, then the idea's status, next step and table of contents, and a short report with the links.
 
-Do not skip, reorder or merge these steps, and do not start writing outputs before the analysis is clear or the draft is chosen.
+Do not skip, reorder or merge these steps, and do not start writing outputs before the floor round is written back and the analysis is clear or the draft is chosen.
 
 ## 4. When it stops
 
 - **Delivered**: the outputs passed the final checks and the user has the links. Remind them in one sentence that only they can see the links and that they share them with the board or the tech team themselves.
 - **Back to the interview**: the idea is below readiness or the analysis found points only the user can settle; the question rounds take over and offer packaging again when the idea is ready.
-- **Stopped by the user**: they chose to connect Google first, or skipped the readiness offer with someone able to answer later; everything already written stays saved.
+- **Stopped by the user**: they chose to connect Google first, skipped every question of the floor round, or skipped the readiness offer with someone able to answer later; everything already written stays saved.
 
 ## Refusals
 

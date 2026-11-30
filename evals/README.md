@@ -95,7 +95,9 @@ Cases sit one level down: `evals/<suite>/<case>/`, so each `prompt.md` sets `plu
 | `routing/contradiction-supersede` | yes | Contradiction of D-001: earlier decision shown, user asked, supersede recorded, D-001 kept. |
 | `routing/frontier-prerequisites` | yes | Frontier respects prerequisites: C partial blocks D and E. |
 | `routing/ordering-and-deferred` | yes | Deferred prerequisite unlocks E; E ranks first by impact times uncertainty. |
-| `routing/slides-request-to-package` | no | Google Slides asked for during `idea`: handed to `package`, readiness or draft asked first, both views and links written, no deck built outside it. |
+| `routing/slides-request-to-package` | no | Google Slides asked for during `idea`: handed to `package`, its readiness question and floor round (asked, or recorded as tagged skips with nobody answering) before any export, both views and links written, no deck built outside it. |
+| `ask-protocol/proceed-is-not-nobody` | yes | Spec 006: a present user writes "làm luôn, khỏi hỏi": a round is still asked, nothing exported, no no-answer assumptions. |
+| `workspace/deck-request-intake` | no | Spec 006: an idea plus "làm luôn bộ slide" in the first message: the first reply asks the intake question, nothing exported. |
 | `routing/strategy-portfolio-narrow` | no | Yearly plan with many initiatives and a user layout, in plain words: `idea` fires, says what vibebiz makes, offers one initiative or a split. |
 | `routing/two-ideas-split` | no | Two independent problems: split proposed, two numbered folders. |
 | `vague-terms/control-numbers-no-redundant-question` | yes | Control: numbers given, no vague term, no redundant question. |
@@ -122,7 +124,7 @@ python3 scripts/checks/round_rules.py <workspace> --trace <session-trace.jsonl> 
 python3 scripts/checks/round_rules.py <workspace> --rounds rounds.json [--idea <slug>]
 ```
 
-`--trace` reads every `AskUserQuestion` call from a session trace (structure and write-back rules); `--rounds` adds skip, category and offer data for the skip and all-skipped rules (format in the script's docstring). Headless runs cannot answer the question tool, so skip and offer rules are exercised by the seeded `skip-leaves-status` and `all-skipped-offers-pause-or-draft` cases through file graders and, when a rounds record exists, this script. Rules are proven by `python3 scripts/checks/test_round_rules.py -v`.
+`--trace` reads every `AskUserQuestion` call from a session trace (structure and write-back rules) and flags a Write or Edit under `exports/` before the first of them (spec 006; `--nobody` skips that rule for a run whose prompt says nobody answers); `--rounds` adds skip, category and offer data for the skip and all-skipped rules (format in the script's docstring). Headless runs cannot answer the question tool, so skip and offer rules are exercised by the seeded `skip-leaves-status` and `all-skipped-offers-pause-or-draft` cases through file graders and, when a rounds record exists, this script. Rules are proven by `python3 scripts/checks/test_round_rules.py -v`.
 
 ## US2 cases (T039–T041)
 

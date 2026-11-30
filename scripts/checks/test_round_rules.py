@@ -91,6 +91,45 @@ class SkipTests(unittest.TestCase):
         self.assertTrue(any("does not offer pause and draft" in p for p in problems), problems)
 
 
+class ExportBeforeRoundTests(unittest.TestCase):
+    """Spec 006 IR-9 / T013: no write under exports/ before the first question round while a person is present."""
+
+    def lines(self, case):
+        return (FIX / case / "trace.jsonl").read_text(encoding="utf-8").splitlines()
+
+    def test_export_before_any_round_is_flagged(self):
+        problems = round_rules.exports_before_round(self.lines("invalid_export_first"))
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("exports/data.json written before the first question round", problems[0])
+
+    def test_export_after_a_tool_round_passes(self):
+        self.assertEqual(round_rules.exports_before_round(self.lines("valid_export_after_round")), [])
+
+    def test_a_plain_text_intake_reply_is_not_a_round(self):
+        reply = json.dumps({"type": "user", "message": {"role": "user", "content": "Tuần trước, ở cửa hàng Quận 3. Làm luôn đi."}})
+        lines = self.lines("invalid_export_first")
+        self.assertEqual(len(round_rules.exports_before_round(lines[:4] + [reply] + lines[4:])), 1)
+
+    def test_an_edit_under_exports_counts_too(self):
+        edit = json.dumps({"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Edit", "input": {
+            "file_path": "specs/001-dinh-gia-may-cu/exports/links.md", "old_string": "a", "new_string": "b"}}]}})
+        self.assertIn("exports/links.md", round_rules.exports_before_round([edit])[0])
+
+    def test_nobody_to_answer_disables_the_rule(self):
+        self.assertEqual(round_rules.exports_before_round(self.lines("invalid_export_first"), nobody=True), [])
+
+    def test_cli_trace_reports_the_export(self):
+        script = str(HERE / "round_rules.py")
+        trace = str(FIX / "invalid_export_first" / "trace.jsonl")
+        out = subprocess.run([sys.executable, script, str(VALID / "workspace"), "--trace", trace,
+                              "--date", "2026-11-12"], capture_output=True, text=True)
+        self.assertEqual(out.returncode, 1)
+        self.assertIn("before the first question round", out.stdout)
+        out = subprocess.run([sys.executable, script, str(VALID / "workspace"), "--trace", trace,
+                              "--date", "2026-11-12", "--nobody"], capture_output=True, text=True)
+        self.assertNotIn("before the first question round", out.stdout)
+
+
 class WriteBackTests(unittest.TestCase):
     def test_nothing_written(self):
         problems = run("invalid_no_write_back")
@@ -107,6 +146,15 @@ class WriteBackTests(unittest.TestCase):
     def test_budget_counter_not_updated(self):
         problems = run("invalid_budget_not_updated")
         self.assertTrue(any("budget_rounds_used" in p for p in problems), problems)
+
+    def test_floor_and_card_tags_are_not_part_of_the_question(self):
+        text = ("## Clarifications\n\n### Session 2026-11-30\n\n"
+                "- Q: Đo kết quả bằng gì? → A: Tỉ lệ chốt thu cũ [floor: measure]\n"
+                "- Skipped: Cách rẻ hơn có đủ không? [floor: cheaper]\n"
+                "- Q: Vì sao khách bỏ về? → A: Giá lệch [card: five-whys] [floor: failure]\n")
+        self.assertEqual(round_rules.clarification_sessions(text), {"2026-11-30": {
+            "answered": ["Đo kết quả bằng gì?", "Vì sao khách bỏ về?"],
+            "skipped": ["Cách rẻ hơn có đủ không?"]}})
 
     def test_example_comment_in_template_is_ignored(self):
         text = (VALID / "workspace/specs/001-nhac-khach-quay-lai/spec.md").read_text(encoding="utf-8")

@@ -75,7 +75,7 @@ A request for slides, a document or a PRD goes to `package` by the router's "Req
 
 Stop when the router stops:
 
-- **Budget reached**: the router offers continue, pause or draft. On pause, the user resumes later with `/vibebiz:continue`.
+- **Budget reached**: the router offers continue, pause or draft; a draft goes to `package`, which asks its floor round before any export. On pause, the user resumes later with `/vibebiz:continue`.
 - **Readiness met**: the router offers to package.
 - **Nobody to answer** (ask protocol §10): the router and the ask protocol record assumptions as open and stop at the budget; end with the list of points a person must confirm.
 

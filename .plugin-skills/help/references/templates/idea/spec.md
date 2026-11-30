@@ -111,6 +111,9 @@
   - Q: <question> → A: <answer>
   - Skipped: <question>
 
+  A floor-round question (package, before any export) ends its line with
+  its topic tag: [floor: measure], [floor: failure] or [floor: cheaper].
+
   Skipped questions are never written as answers.
 -->
 
