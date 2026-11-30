@@ -827,6 +827,16 @@
     return /url\(/i.test(local.replace(/url\(#[A-Za-z0-9_.:-]+\)/g, "")) ? "" : local;
   }
 
+  // CSS reads "\75 rl(" and "u\rl(" as url(: decode escapes (hex with one
+  // optional trailing space, or a backslash and any character) before testing.
+  function cssUnescape(value) {
+    return value.replace(/\\(?:([0-9a-fA-F]{1,6})(?:\r\n|[ \t\n\r\f])?|([\s\S]))/g, function (m, hex, ch) {
+      if (!hex) return ch;
+      var cp = parseInt(hex, 16);
+      return cp === 0 || cp > 0x10FFFF || (cp >= 0xD800 && cp <= 0xDFFF) ? "\uFFFD" : String.fromCodePoint(cp);
+    });
+  }
+
   function svgStyle(value, prefix) {
     return value.split(";").map(function (decl) {
       var i = decl.indexOf(":");
@@ -866,14 +876,19 @@
         if (drop) { node.removeAttributeNode(attr); continue; }
         var aname = attr.name;
         var next = null;
+        var decoded = cssUnescape(String(attr.value));
         if (local === "id") next = prefix + String(attr.value).trim();
         else if (local === "href") next = "#" + prefix + value.slice(1);
         else if (local === "style") next = svgStyle(String(attr.value), prefix);
         else if (local === "aria-labelledby" || local === "aria-describedby") {
           next = String(attr.value).trim().split(/\s+/).map(function (id) { return prefix + id; }).join(" ");
-        } else if (/url\(/i.test(attr.value)) next = svgUrlValue(String(attr.value), prefix);
+        } else if (/url\(/i.test(decoded)) {
+          // The decoded value is written back; a backslash left after decoding could hide another url(.
+          next = svgUrlValue(decoded, prefix);
+          if (next.indexOf("\\") >= 0) next = "";
+        }
         if (next === null) continue;
-        if (!next && (local === "style" || /url\(/i.test(attr.value))) { node.removeAttributeNode(attr); continue; }
+        if (!next && (local === "style" || /url\(/i.test(decoded))) { node.removeAttributeNode(attr); continue; }
         if (attr.namespaceURI) node.setAttributeNS(attr.namespaceURI, aname, next);
         else node.setAttribute(aname, next);
       }

@@ -432,7 +432,21 @@ class RenderBehaviour(unittest.TestCase):
         _section(data, "business-context")["diagram"] = "d-x"
         markup = render("tech-prd", data)["markup"]
         rect = re.search(r"<rect[^>]*>", markup).group(0)
-        self.assertEqual(rect, '<rect fill="url(#vbd1-g)" width="5" height="5">')
+        # Round 3: CSS decodes url(\#g) to the local url(#g), which is prefixed like the others.
+        self.assertEqual(rect, '<rect fill="url(#vbd1-g)" mask="url(#vbd1-g)" width="5" height="5">')
+
+    # Round 3 R3-2: a CSS escape spells url( differently; it is decoded before the url() rule.
+    def test_diagram_svg_attribute_escaped_urls_follow_the_style_rule(self):
+        data = _load("valid_legacy_compat.json")
+        data["diagrams"] = [{"id": "d-x", "message": "Sơ đồ", "svg": (
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><defs><linearGradient id="g"/></defs>'
+            '<rect fill="\\75 rl(https://evil.example/p.svg#g)" filter="u\\72l(#sec-figures)" '
+            'cursor="\\55RL(https://evil.example/c.png),auto" stroke="\\75rl(#g) \\\\75 rl(https://evil.example/s)" '
+            'mask="U\\RL( #g )" width="5" height="5"/></svg>')}]
+        _section(data, "business-context")["diagram"] = "d-x"
+        markup = render("tech-prd", data)["markup"]
+        rect = re.search(r"<rect[^>]*>", markup).group(0)
+        self.assertEqual(rect, '<rect filter="url(#vbd1-sec-figures)" mask="url(#vbd1-g)" width="5" height="5">')
 
     # Round 2 CN1: a __proto__ key in a block reaches neither the copy's prototype nor the view.
     def test_capped_block_copy_ignores_proto_key(self):
