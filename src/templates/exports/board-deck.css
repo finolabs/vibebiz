@@ -375,6 +375,8 @@
   .g-bar .g-text, .g-bar .tag-gap { position: relative; z-index: 2; }
   .g-bar .g-text { background: inherit; border-radius: 3px; padding: 0 0.2em; margin: 0 -0.2em; }
   .g-range { display: none; font-weight: 700; }
+  .g-bar.has-ms-left { padding-left: calc(var(--ms-l) + max(1.25cqw, 10px)); }
+  .g-bar.has-ms-right { padding-right: calc(var(--ms-r) + max(1.25cqw, 10px)); }
   .g-mark { justify-self: end; align-self: stretch; width: 0; margin-right: -1px; margin-bottom: calc(-1 * max(1.4cqw, 10px)); border-right: 2px dashed var(--ink); pointer-events: none; z-index: 1; }
   .g-dec { position: relative; display: grid; gap: 0.15em; justify-items: center; text-align: center; padding-top: max(2.2cqw, 18px); }
   .g-dec.at-end { justify-items: end; text-align: right; }
@@ -529,6 +531,7 @@
     .j-cell-step { position: static; width: auto; height: auto; overflow: visible; clip-path: none; flex-basis: 100%; font-size: var(--fs-small); font-weight: 700; }
     .gantt { grid-template-columns: minmax(0, 1fr); }
     .gantt > * { grid-column: 1 / -1; grid-row: auto; }
+    .g-bar.has-ms-left, .g-bar.has-ms-right { padding-left: max(1.25cqw, 10px); padding-right: max(1.25cqw, 10px); }
     .g-tick, .g-axis-label, .g-mark { display: none; }
     .g-range { display: inline; }
     .g-dec, .g-dec.at-end, .g-dec.at-start { justify-items: start; text-align: left; padding: 0 0 0 26px; }

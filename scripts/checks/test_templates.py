@@ -1234,7 +1234,7 @@ class RenderBehaviour(unittest.TestCase):
     # A05, B09: figure tokens resolve in the tree root (tech) and fishbone labels (board).
     def test_figure_tokens_resolve_in_tree_root_and_fishbone(self):
         w3 = _load("valid_wave3_blocks.json")
-        _section(w3, "ai-fit")["content"][0]["root"] = "Doanh thu {{N-w3-sl-1a}}"
+        next(b for b in _section(w3, "ai-fit")["content"] if b.get("type") == "tree")["root"] = "Doanh thu {{N-w3-sl-1a}}"
         tech = _text(section_markup(render("tech-prd", w3), "sec-ai-fit"))
         self.assertIn("Doanh thu 76%", tech)
         w2 = _load("valid_wave2_blocks.json")
@@ -1782,6 +1782,27 @@ class UiReviewRound6(unittest.TestCase):
         body = tech[tech.index("</h2>") + 5:]
         self.assertLess(body.index("nhắc lịch tự động và ưu đãi thành viên"), body.index("Doanh thu giữ chân"))
         self.assertIn("kết luận cho từng đòn bẩy chưa làm rõ", _text(body))
+
+    # Low (example-board-*-06, example-board-desk-*-08): a bar chart with a target puts its values in a lane
+    # after the track; a decision line inside a Gantt bar leaves the bar's copy on one side of it.
+    def test_example_bar_lane_and_gantt_line_clear_of_copy(self):
+        data = json.loads(EXAMPLE_DATA.read_text(encoding="utf-8"))
+        board = render("board-deck", data)
+        bars = slide_markup(board, 7)
+        box = re.search(r'<div class="bars has-target">.*', bars, re.S).group(0)
+        self.assertNotRegex(box, r'<div class="bar-track[^"]*"[^>]*>(?:(?!</div>).)*bar-value', "value inside a track")
+        # Each value follows its track as its own grid item (column 3), one per row.
+        rows = re.findall(r'<div class="bar-track[^"]*"><span class="bar-fill"></span></div><span class="bar-value bar-lane', box)
+        self.assertEqual(len(rows), len(re.findall(r'<div class="bar-label', box)))
+        self.assertGreater(len(rows), 0)
+        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        self.assertIn(".bars.has-target { padding-top: 2.2em; grid-template-columns: minmax(4.5em, 16%) minmax(0, 1fr) auto; }", html)
+        gantt = slide_markup(board, 9)
+        # Week 6 falls inside the week 5-12 bar (and the control lane's 1-12 bar): their copy starts after it.
+        self.assertIn('<div class="g-bar is-emph in-emph has-ms-left"><span class="g-range">Tuần 5–12</span>', gantt)
+        self.assertIn('<div class="g-bar has-ms-left"><span class="g-range">Tuần 1–12</span>', gantt)
+        self.assertIn('<div class="g-bar in-emph"><span class="g-range">Tuần 1–4</span>', gantt)
+        self.assertIn(".g-bar.has-ms-left { padding-left: calc(var(--ms-l) + max(1.25cqw, 10px)); }", html)
 
 if __name__ == "__main__":
     unittest.main()

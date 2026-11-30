@@ -1166,7 +1166,9 @@
       var f = figOf(str(it.ref));
       if (isNum(f) && f.value > max) max = f.value;
     });
-    var scale = max > 0 ? max * 1.25 : 0; // room for the value after the longest bar
+    // With a target the values sit in their own lane after the track, so the guide never crosses one
+    // (UI round 6); without one they follow their bar, which needs room after the longest.
+    var scale = max > 0 ? max * (tg ? 1.06 : 1.25) : 0;
     var anyHl = items.some(function (it) { return it.highlight === true; });
     var box = el("div", "bars" + (tg ? " has-target" : ""));
     var figs = [];
@@ -1198,9 +1200,16 @@
       } else {
         val.appendChild(el("span", "missing", t("missingFigure", { id: str(it.ref) })));
       }
-      track.appendChild(val);
       box.appendChild(label);
       box.appendChild(track);
+      if (tg) {
+        val.className = "bar-value bar-lane" + cls;
+        val.style.gridRow = String(i + 1);
+        val.style.gridColumn = "3";
+        box.appendChild(val);
+      } else {
+        track.appendChild(val);
+      }
     });
     if (tg) {
       figs.push(tg.f);
@@ -1627,6 +1636,8 @@
     var axis = str(b.axis_label);
     var grid = el("div", "gantt");
     grid.style.setProperty("--span", String(span));
+    var marks = arr(b.items).filter(function (it) { return isObj(it) && position(it.at) !== null; });
+    var msAt = marks.map(function (it) { return clamp(position(it.at), 1, span); });
     grid.appendChild(place(el("div", "g-axis-label", axis), 1, 2, 1));
     for (var i = 1; i <= span; i++) grid.appendChild(place(el("div", "g-tick", String(i)), i + 1, i + 2, 1));
     lanes.forEach(function (ln, li) {
@@ -1655,11 +1666,21 @@
           bar.appendChild(gapBadge(str(br.gap)));
           if (ctx.shownGaps) ctx.shownGaps.push(str(br.gap));
         }
+        // A decision line that falls inside the bar keeps clear of its copy: the copy starts after an early
+        // line or ends before a late one (UI round 6).
+        var cut = { left: 0, right: 0 };
+        msAt.forEach(function (at) {
+          if (at < from || at >= to) return;
+          var frac = (at - from + 1) / (to - from + 1);
+          if (frac <= 0.5) cut.left = Math.max(cut.left, frac);
+          else cut.right = Math.max(cut.right, 1 - frac);
+        });
+        if (cut.left) { bar.className += " has-ms-left"; bar.style.setProperty("--ms-l", (cut.left * 100).toFixed(2) + "%"); }
+        if (cut.right) { bar.className += " has-ms-right"; bar.style.setProperty("--ms-r", (cut.right * 100).toFixed(2) + "%"); }
         grid.appendChild(place(bar, from + 1, to + 2, row));
       });
     });
     var decRow = lanes.length + 2;
-    var marks = arr(b.items).filter(function (it) { return isObj(it) && position(it.at) !== null; });
     marks.forEach(function (it, k) {
       var at = clamp(position(it.at), 1, span);
       var last = k === marks.length - 1;
