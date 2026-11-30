@@ -418,8 +418,11 @@ def _wave1_flow_problems(block):
         rows = block.get("rows")
         req_cols = ("supplier", "input", "process", "output", "customer")
         # A row marked `gap` may leave a cell blank; the cell shows "not yet clarified".
+        # It still fills at least one cell (round 2 CN4).
         if not isinstance(rows, list) or not rows or any(
-            not isinstance(r, dict) or (not r.get("gap") and any(_blank(r.get(k)) for k in req_cols))
+            not isinstance(r, dict)
+            or (not r.get("gap") and any(_blank(r.get(k)) for k in req_cols))
+            or all(_blank(r.get(k)) for k in req_cols)
             for r in rows
         ):
             out.append("sipoc flow needs rows with supplier, input, process, output and customer")

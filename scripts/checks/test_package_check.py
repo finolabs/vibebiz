@@ -423,6 +423,13 @@ class ReviewRound1(unittest.TestCase):
         del row["gap"]
         self.assertProblem(d, "sipoc flow needs rows with supplier")
 
+    def test_sipoc_gap_row_still_needs_one_cell(self):  # round 2 CN4
+        d = _wave(3)
+        rows = _board_block(d, 8)["rows"]
+        rows[0] = {"gap": True}
+        d["gaps"] += [{"field": "Hàng SIPOC", "slide": 8}]
+        self.assertProblem(d, "slide 8 block 1 sipoc flow needs rows with supplier")
+
     def test_reserved_keys_in_blocks_are_rejected(self):  # round 2 CN1
         d = _wave(1)
         _board_block(d, 7, 1)["__proto__"] = {"target": {"ref": "N-w1-st-1a", "label": "x"}}
