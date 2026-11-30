@@ -6,6 +6,7 @@ import io
 import json
 import re
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -354,6 +355,150 @@ class InfographicBlocks(unittest.TestCase):
                 b.pop("form", None)
                 b.pop("target", None)
         self.assertNotIn("bad-block", " ".join(self.problems()))
+
+
+def _wave(n):
+    return json.loads((FIX / f"valid_wave{n}_blocks.json").read_text(encoding="utf-8"))
+
+
+def _board_block(data, n, index=0):
+    return next(s for s in data["board"]["slides"] if str(s["n"]) == str(n))["blocks"][index]
+
+
+def _figure(data, fid):
+    return next(f for f in data["numbers"] if f["id"] == fid)
+
+
+class ReviewRound1(unittest.TestCase):
+    """Spec 005 review round 1: each rule fails on the data that broke a view."""
+
+    def assertProblem(self, data, needle):
+        problems = package_check.check_data(data)
+        self.assertTrue(any(needle in p for p in problems), f"no problem containing {needle!r}; got {problems}")
+
+    def test_stacked_and_radar_refs_need_an_id_in_every_slot(self):  # A02, B03
+        d1 = _wave(1)
+        _board_block(d1, 7, 1)["categories"][0]["refs"] = [None, None]
+        self.assertProblem(d1, "stacked chart needs one ref per series")
+        d2 = _wave(2)
+        _board_block(d2, 4)["series"][0]["refs"][1] = None
+        self.assertProblem(d2, "radar series needs label and one ref per axis")
+
+    def test_bullet_thresholds_live_in_three_ascending_band_refs(self):  # A02, B06, SEC-04
+        d = _wave(3)
+        item = _board_block(d, 7)["items"][0]
+        item["band_refs"] = item["band_refs"][:2]
+        self.assertProblem(d, "band_refs needs exactly 3 figure ids")
+        item["bands"] = ["N-unknown", "N-w3-bl-1o", "N-w3-bl-1g"]
+        del item["band_refs"]
+        self.assertProblem(d, "names its thresholds in band_refs, not bands")
+        d = _wave(3)
+        item = _board_block(d, 7)["items"][0]
+        item["band_refs"] = list(reversed(item["band_refs"]))
+        self.assertProblem(d, "needs band_refs in ascending order")
+
+    def test_a_plotted_figure_must_be_a_number(self):  # A03
+        d = _wave(1)
+        _figure(d, _board_block(d, 5)["items"][0]["x_ref"])["value"] = "110"
+        self.assertProblem(d, "positions a mark, so its value must be a number")
+
+    def test_inline_gap_must_be_listed_in_gaps(self):  # A04
+        d = _wave(1)
+        d["gaps"] = [g for g in d["gaps"] if g.get("slide") != 4]
+        self.assertProblem(d, "unlisted-gap: slide 4 block 1")
+        d = _wave(3)
+        d["gaps"] = []
+        self.assertProblem(d, "unlisted-gap: slide 6 block 1 marks gap 'API đối tác ngoài chưa chốt'")
+
+    def test_explicit_gaps_may_replace_required_slots(self):  # A04, SEC-06, B10
+        d = _wave(3)
+        kr = _board_block(d, 1)["objectives"][0]["key_results"][1]
+        del kr["target_ref"]
+        kr["gap"] = True
+        row = _board_block(d, 8)["rows"][0]
+        row["output"] = ""
+        row["gap"] = True
+        d["gaps"] += [{"field": "Mục tiêu điểm hài lòng", "slide": 1}, {"field": "Đầu ra đồng bộ", "slide": 8}]
+        self.assertEqual(package_check.check_data(d), [])
+        del row["gap"]
+        self.assertProblem(d, "sipoc flow needs rows with supplier")
+
+    def test_range_low_above_high_is_rejected(self):  # B04
+        d = _wave(1)
+        item = _board_block(d, 7)["items"][0]
+        _figure(d, item["low_ref"])["value"] = _figure(d, item["high_ref"])["value"] + 1
+        self.assertProblem(d, "has low_ref above high_ref")
+
+    def test_radar_maximum_must_be_positive(self):  # B07
+        d = _wave(2)
+        _figure(d, _board_block(d, 4)["max_ref"])["value"] = 0
+        self.assertProblem(d, "radar max_ref must be a positive number")
+
+    def test_targets_the_chart_cannot_draw_are_rejected(self):  # B08
+        target = {"ref": "N-w3-bl-1t", "label": "Mục tiêu"}
+        d = _wave(3)
+        _board_block(d, 3)["target"] = dict(target)
+        _board_block(d, 7)["target"] = dict(target)
+        self.assertProblem(d, "slope chart cannot draw a block target")
+        self.assertProblem(d, "bullet chart takes its target from items[].target_ref")
+        d = _wave(1)
+        block = _board_block(d, 7, 1)
+        block["mode"] = "percent"
+        block["target"] = {"ref": block["categories"][0]["refs"][0], "label": "Mục tiêu"}
+        self.assertProblem(d, "percent stacked chart cannot draw a target")
+
+    def test_percent_stacked_rejects_a_negative_share(self):  # B02
+        d = _wave(1)
+        block = _board_block(d, 7, 1)
+        block["mode"] = "percent"
+        _figure(d, block["categories"][0]["refs"][0])["value"] = -40
+        self.assertProblem(d, "percent stacked chart cannot show a negative figure")
+
+    def test_appendix_keeps_its_fixed_layout(self):  # A07
+        d = _wave(1)
+        next(s for s in d["board"]["slides"] if s["n"] == "appendix")["composition"] = "bento"
+        self.assertProblem(d, "bad-composition: slide appendix keeps its fixed three-column layout")
+
+    def test_lists_in_a_block_are_capped(self):  # SEC-03
+        d = _wave(1)
+        block = _board_block(d, 5)
+        block["items"] = [dict(block["items"][0]) for _ in range(package_check.MAX_BLOCK_ITEMS + 1)]
+        self.assertProblem(d, "items has 201 entries; at most 200 are drawn")
+
+    def test_depth_and_size_budgets_give_a_problem_line(self):  # SEC-02
+        d = _wave(3)
+        node = _board_block(d, 2)["children"][0]
+        for _ in range(package_check.MAX_DEPTH + 5):
+            node["children"] = [{"label": "x"}]
+            node = node["children"][0]
+        self.assertEqual(package_check.check_data(d), [f"bad-structure: data.json nests deeper than {package_check.MAX_DEPTH} levels"])
+        with tempfile.TemporaryDirectory() as tmp:
+            deep = Path(tmp) / "deep.json"
+            deep.write_text("[" * 200000 + "]" * 200000, encoding="utf-8")
+            problems = package_check.check_path(deep)
+            self.assertEqual(len(problems), 1)
+            self.assertTrue(problems[0].startswith("unreadable:") or problems[0].startswith("bad-structure:"), problems)
+            big = Path(tmp) / "big.json"
+            big.write_text(" " * (package_check.MAX_INPUT_BYTES + 1), encoding="utf-8")
+            self.assertIn("is larger than 5 MB", package_check.check_path(big)[0])
+
+    def test_idea_folder_data_json_may_not_be_a_symlink(self):  # SEC-08
+        with tempfile.TemporaryDirectory() as tmp:
+            idea = Path(tmp) / "idea"
+            (idea / "exports").mkdir(parents=True)
+            (idea / "exports" / "data.json").symlink_to(FIX / "valid_wave1_blocks.json")
+            self.assertIn("is a symbolic link", package_check.check_path(idea)[0])
+
+    def test_legacy_package_stays_valid(self):  # G1, FR-014
+        self.assertEqual(package_check.check_path(FIX / "valid_legacy_compat.json"), [])
+
+    def test_unknown_type_passes_and_unknown_form_kind_composition_are_named(self):  # G1, SEC-07
+        problems = package_check.check_path(FIX / "valid_unknown_fallbacks.json")
+        self.assertEqual(sorted(problems), sorted([
+            "bad-block: slide 4 block 3 flow needs form: chevron, stage-gate, funnel, sipoc, or value-chain",
+            "bad-composition: slide 5 unknown composition 'mystery-grid'",
+            "bad-block: slide 7 block 3 chart has unknown kind 'pie3d'",
+        ]))
 
 
 class InvalidFixtures(unittest.TestCase):

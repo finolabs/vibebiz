@@ -53,6 +53,7 @@ conventions" lists them.
 
 import datetime
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -122,6 +123,12 @@ _REF_LIST_KEYS = ("refs", "figure_ids", "band_refs")
 # Blocks whose `items` may be bare figure ids (the templates read them as {ref: id}).
 _STRING_ITEM_TYPES = ("figures", "chart")
 VALID_COMPOSITIONS = ("hero-side", "hero-full", "split-50", "top-kpi-strip", "bento", "focus-banner")
+# Budgets (spec 005 SEC-02/SEC-03): the input size, the nesting depth, and the
+# entries of any one list inside a block. The templates draw at most
+# MAX_BLOCK_ITEMS entries per list and say so in the block.
+MAX_INPUT_BYTES = 5 * 1024 * 1024
+MAX_DEPTH = 64
+MAX_BLOCK_ITEMS = 200
 
 
 def _item_refs(node):
@@ -259,7 +266,28 @@ def _block_problems(block):
         out.extend(_wave2_cause_problems(block))
     elif btype == "canvas":
         out.extend(_wave3_canvas_problems(block))
+    out.extend(_list_budget_problems(block))
     return out
+
+
+def _list_budget_problems(block):
+    """Any list inside a block holds at most MAX_BLOCK_ITEMS entries."""
+    stack = [(block, "")]
+    while stack:
+        node, key = stack.pop()
+        if isinstance(node, list):
+            if len(node) > MAX_BLOCK_ITEMS:
+                return [f"{key or 'a list'} has {len(node)} entries; at most {MAX_BLOCK_ITEMS} are drawn"]
+            stack.extend((v, key) for v in node)
+        elif isinstance(node, dict):
+            stack.extend((v, k) for k, v in node.items())
+    return []
+
+
+def _id_list(value, length=None):
+    """A list of non-blank figure ids (of `length` entries when given)."""
+    return isinstance(value, list) and (length is None or len(value) == length) and all(
+        isinstance(v, str) and v.strip() for v in value)
 
 
 def _tree_depth_problems(children, depth):
@@ -340,10 +368,10 @@ def _wave1_chart_problems(block):
             out.append("stacked chart needs series, each with a label")
         if not _labelled(cats):
             out.append("stacked chart needs categories, each with a label")
-        elif isinstance(series, list) and any(
-            not isinstance(c.get("refs"), list) or len(c["refs"]) != len(series) for c in cats
-        ):
+        elif isinstance(series, list) and any(not _id_list(c.get("refs"), len(series)) for c in cats):
             out.append("stacked chart needs one ref per series in every category")
+        if "target" in block and block.get("mode") == "percent":
+            out.append("percent stacked chart cannot draw a target; drop target or use mode absolute")
     elif kind == "range":
         items = block.get("items")
         if not isinstance(items, list) or not items or any(
@@ -362,6 +390,8 @@ def _wave1_chart_problems(block):
             for it in items
         ):
             out.append("slope chart needs at least 2 items with label, from_ref and to_ref")
+        if "target" in block:
+            out.append("slope chart cannot draw a block target; drop target")
     elif kind == "bullet":
         items = block.get("items")
         if not isinstance(items, list) or not items or any(
@@ -370,6 +400,12 @@ def _wave1_chart_problems(block):
             for it in items
         ):
             out.append("bullet chart needs items with label, actual_ref and target_ref")
+        elif any("bands" in it for it in items):
+            out.append("bullet chart names its thresholds in band_refs, not bands")
+        elif any("band_refs" in it and not _id_list(it["band_refs"], 3) for it in items):
+            out.append("bullet chart band_refs needs exactly 3 figure ids (poor, fair, good)")
+        if "target" in block:
+            out.append("bullet chart takes its target from items[].target_ref; drop the block target")
     return out
 
 
@@ -381,8 +417,10 @@ def _wave1_flow_problems(block):
     if form == "sipoc":
         rows = block.get("rows")
         req_cols = ("supplier", "input", "process", "output", "customer")
+        # A row marked `gap` may leave a cell blank; the cell shows "not yet clarified".
         if not isinstance(rows, list) or not rows or any(
-            not isinstance(r, dict) or any(_blank(r.get(k)) for k in req_cols) for r in rows
+            not isinstance(r, dict) or (not r.get("gap") and any(_blank(r.get(k)) for k in req_cols))
+            for r in rows
         ):
             out.append("sipoc flow needs rows with supplier, input, process, output and customer")
         return out
@@ -424,7 +462,7 @@ def _wave2_radar_problems(block):
         out.append("radar needs 1 to 3 series")
     elif isinstance(axes, list):
         for sr in series:
-            if not isinstance(sr, dict) or _blank(sr.get("label")) or not isinstance(sr.get("refs"), list) or len(sr["refs"]) != len(axes):
+            if not isinstance(sr, dict) or _blank(sr.get("label")) or not _id_list(sr.get("refs"), len(axes)):
                 out.append("radar series needs label and one ref per axis")
                 break
     return out
@@ -513,13 +551,112 @@ def _wave3_canvas_problems(block):
             not isinstance(o, dict) or _blank(o.get("title"))
             or not isinstance(o.get("key_results"), list) or not o["key_results"]
             or any(
-                not isinstance(kr, dict) or _blank(kr.get("text")) or _blank(kr.get("target_ref"))
+                # A key result marked `gap` may leave target_ref out until it is known.
+                not isinstance(kr, dict) or _blank(kr.get("text"))
+                or (_blank(kr.get("target_ref")) and not kr.get("gap"))
                 for kr in o["key_results"]
             )
             for o in objs
         ):
             out.append("scorecard canvas needs 2 to 6 objectives with title and key_results (text and target_ref)")
     return out
+
+
+def _dicts(value):
+    return [v for v in value if isinstance(v, dict)] if isinstance(value, list) else []
+
+
+def _geometry_refs(block):
+    """Figure ids whose values position a mark in a new visual block (A03)."""
+    btype, kind = block.get("type"), block.get("kind")
+    ids = []
+    if btype == "matrix" and block.get("form") == "scatter":
+        for it in _dicts(block.get("items")):
+            ids += [it.get("x_ref"), it.get("y_ref"), it.get("size_ref")]
+        for axis in ("x_axis", "y_axis"):
+            ax = block.get(axis) if isinstance(block.get(axis), dict) else {}
+            ids += [ax.get("min_ref"), ax.get("max_ref")]
+        split = block.get("split") if isinstance(block.get("split"), dict) else {}
+        ids += [split.get("x_ref"), split.get("y_ref")]
+    elif btype == "chart" and kind in ("waterfall", "hbar", "stacked", "range", "slope", "bullet"):
+        target = block.get("target") if isinstance(block.get("target"), dict) else {}
+        ids.append(target.get("ref"))
+        for it in block.get("items") if isinstance(block.get("items"), list) else []:
+            if isinstance(it, str):
+                ids.append(it)
+            elif isinstance(it, dict):
+                ids += [it.get(k) for k in ("ref", "low_ref", "base_ref", "high_ref", "from_ref", "to_ref",
+                                            "actual_ref", "target_ref", "max_ref")]
+                ids += it.get("band_refs") if isinstance(it.get("band_refs"), list) else []
+        for cat in _dicts(block.get("categories")):
+            ids += cat.get("refs") if isinstance(cat.get("refs"), list) else []
+    elif btype == "radar":
+        ids.append(block.get("max_ref"))
+        for sr in _dicts(block.get("series")):
+            ids += sr.get("refs") if isinstance(sr.get("refs"), list) else []
+    elif btype == "flow" and block.get("form") == "funnel":
+        ids += [st.get("ref") for st in _dicts(block.get("stages"))]
+    return [i for i in ids if isinstance(i, str) and i]
+
+
+def _number(figure):
+    value = figure.get("value") if isinstance(figure, dict) else None
+    return value if isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value) else None
+
+
+def _figure_problems(block, figures):
+    """Rules on a new block that need the figure values (A03, B02, B04, B06, B07)."""
+    out = []
+    def num(fid):
+        return _number(figures.get(fid)) if isinstance(fid, str) else None
+    for fid in dict.fromkeys(_geometry_refs(block)):
+        if fid in figures and num(fid) is None:
+            out.append(f"figure {fid} positions a mark, so its value must be a number")
+    btype, kind = block.get("type"), block.get("kind")
+    if btype == "chart" and kind == "range":
+        for it in _dicts(block.get("items")):
+            low, high = num(it.get("low_ref")), num(it.get("high_ref"))
+            if low is not None and high is not None and low > high:
+                out.append(f"range chart item {it.get('label')!r} has low_ref above high_ref")
+    elif btype == "chart" and kind == "bullet":
+        for it in _dicts(block.get("items")):
+            bands = [num(b) for b in it.get("band_refs") or []] if _id_list(it.get("band_refs"), 3) else []
+            if len(bands) == 3 and None not in bands and not bands[0] < bands[1] < bands[2]:
+                out.append(f"bullet chart item {it.get('label')!r} needs band_refs in ascending order")
+    elif btype == "chart" and kind == "stacked" and block.get("mode") == "percent":
+        if any(num(fid) is not None and num(fid) < 0
+               for cat in _dicts(block.get("categories")) for fid in cat.get("refs") or []):
+            out.append("percent stacked chart cannot show a negative figure; use mode absolute")
+    elif btype == "radar" and isinstance(block.get("max_ref"), str):
+        top = num(block["max_ref"])
+        if top is not None and top <= 0:
+            out.append("radar max_ref must be a positive number")
+    return out
+
+
+def _inline_gaps(node):
+    """Values of `gap` markers on entries inside a block (True or a field name)."""
+    stack = [node]
+    while stack:
+        cur = stack.pop()
+        if isinstance(cur, dict):
+            if cur.get("type") != "gap" and cur.get("gap") not in (None, False, ""):
+                yield cur["gap"]
+            stack.extend(cur.values())
+        elif isinstance(cur, list):
+            stack.extend(cur)
+
+
+def _depth_exceeds(node, limit):
+    """True when `node` nests deeper than `limit` lists and objects (iterative)."""
+    stack = [(node, 1)]
+    while stack:
+        cur, depth = stack.pop()
+        if isinstance(cur, (dict, list)):
+            if depth > limit:
+                return True
+            stack.extend((v, depth + 1) for v in (cur.values() if isinstance(cur, dict) else cur))
+    return False
 
 
 def _walk(node, path=""):
@@ -551,6 +688,8 @@ def check_data(data, spec_text=None, links_md=None):
     add = problems.append
     if not isinstance(data, dict):
         return ["bad-structure: data.json must be a JSON object"]
+    if _depth_exceeds(data, MAX_DEPTH):
+        return [f"bad-structure: data.json nests deeper than {MAX_DEPTH} levels"]
     for key in TOP_KEYS:
         if key not in data:
             add(f"bad-structure: missing top-level key {key}")
@@ -564,7 +703,9 @@ def check_data(data, spec_text=None, links_md=None):
     not_reviewed = status == "not-tech-reviewed"
 
     gaps = _gap_refs(data)
-    board = data.get("board") if isinstance(data.get("board"), dict) else {}
+    gap_fields = {g if isinstance(g, str) else g.get("field") for g in data.get("gaps") or []
+                  if isinstance(g, (str, dict))}
+    board =data.get("board") if isinstance(data.get("board"), dict) else {}
     tech = data.get("tech") if isinstance(data.get("tech"), dict) else {}
     slides = [s for s in board.get("slides") or [] if isinstance(s, dict)]
     sections = [s for s in tech.get("sections") or [] if isinstance(s, dict)]
@@ -616,7 +757,9 @@ def check_data(data, spec_text=None, links_md=None):
             elif "messages" in element or "\n" in message.strip():
                 add(f"many-messages: {where} carries more than one message")
             comp = element.get("composition")
-            if comp is not None and comp not in VALID_COMPOSITIONS:
+            if comp is not None and name in ("appendix", "10"):
+                add(f"bad-composition: {where} keeps its fixed three-column layout; drop composition")
+            elif comp is not None and comp not in VALID_COMPOSITIONS:
                 add(f"bad-composition: {where} unknown composition {comp!r}")
         elif _blank(element.get("heading")):
             add(f"empty-title: {where} has no heading")
@@ -645,8 +788,16 @@ def check_data(data, spec_text=None, links_md=None):
                 add(f"unsourced-chart: {bwhere} is a chart without a source")
             if btype == "chart" and _blank(block.get("period")):
                 add(f"chart-no-period: {bwhere} is a chart without a period")
-            for problem in _block_problems(block):
+            for problem in _block_problems(block) + _figure_problems(block, figures):
                 add(f"bad-block: {bwhere} {problem}")
+            # An inline gap marker shows "not yet clarified" in place; gaps[] lists it
+            # (by its field name, or as a gap of this slide or section).
+            scope = f"slide:{name}" if is_slide else f"section:{name}"
+            for marker in dict.fromkeys(m if isinstance(m, str) else True for m in _inline_gaps(block)):
+                if marker is True and scope not in gaps:
+                    add(f"unlisted-gap: {bwhere} marks a gap that gaps[] does not list for this {kind}")
+                elif isinstance(marker, str) and marker not in gap_fields:
+                    add(f"unlisted-gap: {bwhere} marks gap {marker!r}, which gaps[] does not list")
             if (btype == "framework" or "framework" in block) and _blank(
                 block.get("name") if btype == "framework" else block.get("framework")
             ):
@@ -770,10 +921,18 @@ def check_path(path):
             data_path = path / "data.json"
     else:
         data_path = path
+    if path.is_dir() and data_path.is_symlink():
+        return [f"unreadable: {data_path} is a symbolic link; the idea folder holds the file itself"]
     try:
-        data = json.loads(data_path.read_text(encoding="utf-8"))
+        with data_path.open("rb") as handle:
+            raw = handle.read(MAX_INPUT_BYTES + 1)
+        if len(raw) > MAX_INPUT_BYTES:
+            return [f"unreadable: {data_path} is larger than {MAX_INPUT_BYTES // (1024 * 1024)} MB"]
+        data = json.loads(raw.decode("utf-8"))
     except FileNotFoundError:
         return [f"unreadable: {data_path} does not exist"]
+    except RecursionError:
+        return [f"unreadable: {data_path} nests too deeply to read"]
     except (OSError, ValueError) as err:
         return [f"unreadable: {data_path} is not valid JSON ({err})"]
     spec_text = links_md = None

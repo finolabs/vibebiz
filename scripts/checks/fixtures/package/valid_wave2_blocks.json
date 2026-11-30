@@ -547,6 +547,7 @@
   "gaps": [
     { "field": "SLA thu gom chặng cuối theo khung giờ cố định", "slide": 3 },
     { "field": "Quy trình đổi tuyến khi đối tác quá tải", "slide": 5 },
+    { "field": "Quy trình đổi tuyến khi đối tác quá tải", "section": "requirements" },
     { "field": "Cơ chế phân bổ giờ tăng ca tại cửa hàng", "slide": 6 }
   ],
   "links": {
