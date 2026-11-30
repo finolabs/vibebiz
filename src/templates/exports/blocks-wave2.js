@@ -642,13 +642,15 @@
     var labelProbe = str(core.label).trim().length > 22 ? 2 : 1;
     // A description that already states the value is the one metric label; the value is not repeated (UI round 6).
     // Only the lines the wrap keeps count, and the value must stand as a whole token there: "15%" does not
-    // state 5 %, and a value cut into "…" is not shown (code review N12-1, security S12-1).
+    // state 5 %, and a value cut into "…" is not shown (code review N12-1, security S12-1). Sentence punctuation
+    // after the value still states it; a sign before it ("-5%", "+5%") does not, nor does a value the wrap cut
+    // into "35…" (code review N13-1, security S13-1).
     var coreSaid = false;
     if (coreF && core.summary) {
       var coreShown = Array.prototype.map.call(svgWrapText(null, str(core.summary), 0, 0, 28, 15).childNodes,
         function (n) { return str(n.textContent); }).join(" ");
       var coreTok = figText(coreF, true).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      coreSaid = new RegExp("(^|[^\\d.,])" + coreTok + "(?![\\d.,])").test(coreShown);
+      coreSaid = new RegExp("(^|[^\\d.,+\\-−])" + coreTok + "(?![\\d…]|[.,]\\d)").test(coreShown);
     }
     var coreH = 42 + labelProbe * 18 + (core.ref && !coreSaid ? 22 : 0) + (core.summary ? 34 : 0);
     if (coreH < 72) coreH = 72;

@@ -1895,5 +1895,38 @@ class ReviewRound12(unittest.TestCase):
                       'data-figure="N-w3-sp-lat">5 giây</span>', sipoc)
 
 
+@unittest.skipUnless(NODE, "node is required to run the renderers")
+class ReviewRound13(unittest.TestCase):
+    @staticmethod
+    def _core_markup(core_value, unit, summary):
+        data = _load("valid_wave2_blocks.json")
+        _fig(data, "N-w2-hub-core").update({"value": core_value, "unit": unit})
+        next(b for b in _slide(data, 5)["blocks"] if b.get("type") == "hub")["core"]["summary"] = summary
+        return re.search(r'<g class="vb-hub-core">.*?</g>', slide_markup(render("board-deck", data), 5), re.S).group(0)
+
+    # N13-1: sentence punctuation after the value still states it, so the hub centre says it once.
+    def test_hub_core_value_followed_by_sentence_punctuation_is_said_once(self):
+        for summary in ("Tỷ lệ quay lại đạt 35%.", "Đạt 35%, tăng gấp đôi", "Đạt 35% khách"):
+            core = self._core_markup(35, "%", summary)
+            self.assertNotIn("vb-hub-core-val", core, summary)
+            self.assertEqual(_text(re.sub(r"<title>.*?</title>", "", core, flags=re.S)).count("35%"), 1, summary)
+        # A decimal point after the token is part of another number: "35.5%" does not state 35.
+        self.assertIn("vb-hub-core-val", self._core_markup(35, "", "Đạt 35.5 điểm"))
+        self.assertIn("vb-hub-core-val", self._core_markup(35, "", "Đạt 35,5 điểm"))
+
+    # S13-1 (1): a value the wrap cut ("350" kept as "35…") does not state the figure.
+    def test_hub_core_value_cut_by_the_wrap_is_drawn(self):
+        core = self._core_markup(35, "", "Số đơn online mỗi ngày tại tăng đều lên mức trung b 350 đơn mỗi ngày")
+        self.assertIn("35…", core)
+        self.assertRegex(core, r'class="vb-hub-core-val"[^>]*>35<')
+
+    # S13-1 (2): a signed token does not state an unsigned value, and the other way round.
+    def test_hub_core_value_with_a_different_sign_is_drawn(self):
+        for summary in ("Giảm −5% chi phí", "Giảm -5% chi phí", "Tăng +5% đơn"):
+            self.assertRegex(self._core_markup(5, "%", summary), r'class="vb-hub-core-val"[^>]*>5%<', summary)
+        self.assertRegex(self._core_markup(-5, "%", "Tăng 5% đơn"), r'class="vb-hub-core-val"[^>]*>-5%<')
+        self.assertNotIn("vb-hub-core-val", self._core_markup(5, "%", "Giảm (5%) chi phí"))
+
+
 if __name__ == "__main__":
     unittest.main()
