@@ -1,7 +1,7 @@
 // Minimal DOM shim that runs a built export template's renderer under node.
 // Development test helper for test_templates.py; never shipped.
 //
-// Usage: node render_harness.js <template.html> <data.json>
+// Usage: node render_harness.js <template.html> <data.json> [--styles]
 // Prints one JSON object: { ok, error, text, markup }. "text" is the rendered
 // text of <body> with a space between elements; "markup" is a serialization
 // of the rendered DOM (attributes included) for structural assertions.
@@ -270,10 +270,15 @@ function buildDocument(html) {
   return { doc: doc, dataScript: dataScript };
 }
 
+// With --styles, properties set through style.setProperty() are serialized as a style attribute.
+var WITH_STYLES = process.argv.indexOf("--styles") > 3;
+
 function serialize(n) {
   if (n.nodeType === 3) return n.data.replace(/&/g, "&amp;").replace(/</g, "&lt;");
   if (n.nodeType !== 1) return n.childNodes.map(serialize).join("");
   var attrs = n.attributes.map(function (a) { return " " + a.name + '="' + a.value.replace(/&/g, "&amp;").replace(/"/g, "&quot;") + '"'; }).join("");
+  var props = WITH_STYLES && n.style ? Object.keys(n.style._props) : [];
+  if (props.length) attrs += ' style="' + props.map(function (k) { return k + ": " + n.style._props[k]; }).join("; ") + '"';
   return "<" + n.localName + attrs + ">" + n.childNodes.map(serialize).join("") + "</" + n.localName + ">";
 }
 

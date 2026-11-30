@@ -62,6 +62,16 @@
     .tl-item > :not(.tl-mark) { grid-column: 2; }
     .defs { grid-template-columns: minmax(0, 1fr); }
     .defs dd { margin-bottom: 0.4em; }
+    /* Every table row becomes one stacked record; each value sits under its column name. */
+    table, tbody, tr, td, tbody th { display: block; width: auto; }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    tr { border: 1px solid var(--rule); border-radius: 8px; padding: 0.5em 0.75em; }
+    tr + tr { margin-top: 0.6em; }
+    td, tbody th { border: 0; padding: 0.2em 0; text-align: left; }
+    tr > :first-child { font-weight: 700; color: var(--ink); }
+    td.num-cell { white-space: normal; }
+    td[data-label]::before { content: attr(data-label); display: block; font-size: var(--fs-small); font-weight: 600; color: var(--quiet); }
+    td:empty { display: none; }
   }
   @media print {
     @page { size: A4; margin: 16mm; }

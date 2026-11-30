@@ -19,8 +19,11 @@
     height: auto;
     overflow: visible;
   }
-  /* On a slide the radar keeps its aspect ratio within the 16:9 page height. */
-  .slide .vb-radar-svg { max-height: 34cqw; }
+  /* On a wide slide dense figures keep their aspect ratio within the 16:9 page height,
+     after the title and footer; a phone-width slide lets them use the full width. */
+  @container slide (min-width: 681px) {
+    .vb-radar-svg, .vb-hub-svg, .vb-fishbone-svg, .vb-scatter-svg, .vb-funnel-svg, .vb-chart-svg { max-height: 34cqw; }
+  }
   .vb-radar-svg text,
   .vb-hub-svg text,
   .vb-fishbone-svg text {
@@ -424,7 +427,7 @@
     font-weight: 750;
   }
   .vb-fishbone-rib {
-    stroke: var(--mark);
+    stroke: var(--quiet);
     stroke-width: 2;
   }
   .vb-fishbone-rib.is-hl {
@@ -433,7 +436,7 @@
   }
   .vb-fishbone-cat {
     fill: var(--tint);
-    stroke: var(--rule);
+    stroke: var(--quiet);
     stroke-width: 1.25;
   }
   .vb-fishbone-cat.is-hl {
@@ -448,7 +451,7 @@
     fill: var(--accent);
   }
   .vb-fishbone-twig {
-    stroke: var(--rule);
+    stroke: var(--quiet);
     stroke-width: 1.5;
   }
   .vb-fishbone-twig.is-hl {
@@ -591,7 +594,7 @@
 
   /* Responsive stacking in narrow viewports / containers */
   @container slide (max-width: 680px) {
-    .vb-pillars { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .vb-pillars { grid-template-columns: minmax(0, 1fr); }
     .vb-forces-grid { grid-template-columns: minmax(0, 1fr); }
     .vb-forces-vs { display: none; }
     .vb-why-step { margin-left: 0; }

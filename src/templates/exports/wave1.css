@@ -603,7 +603,7 @@
     fill: var(--ink);
   }
   .vb-funnel-leader {
-    stroke: var(--rule);
+    stroke: var(--quiet);
     stroke-width: 1.5;
   }
   .vb-funnel-leader.is-bottleneck {
@@ -634,11 +634,31 @@
     background: var(--risk-soft);
   }
 
+  /* Labels outside the marks carry a halo in the page colour, so guides and strokes pass behind them. */
+  .vb-chart-val, .vb-chart-target-label, .vb-axis-tick, .vb-chart-xlab, .vb-hbar-label, .vb-scatter-label,
+  .vb-scatter-qlabel, .vb-funnel-label, .vb-radar-tick, .vb-radar-axis-label, .vb-slope-label-l, .vb-slope-label-r,
+  .vb-bullet-label {
+    paint-order: stroke fill;
+    stroke: var(--surface);
+    stroke-width: 5px;
+    stroke-linejoin: round;
+  }
+  .vb-quad-coords { display: none; font-size: var(--fs-small); font-weight: 600; color: var(--ink-2); }
+  /* Phone lists: the tech rendering of a dense figure, shown only on a phone-width slide. */
+  .vb-phone-only { display: none; }
+  /* Beside its own figure, the phone list skips the repeated title and source line. */
+  .vb-phone-only.is-extra > .chart-title, .vb-phone-only.is-extra > .block-title, .vb-phone-only.is-extra > figcaption { display: none; }
+
   /* Responsive stacking in narrow viewports / containers */
   @container slide (max-width: 680px) {
+    .vb-phone-only { display: block; }
+    .vb-wide-only { display: none; }
+    .vb-phone-only.vb-radar-doc, .vb-phone-pair > .vb-phone-only { margin-top: var(--sp-2); }
     .vb-matrix-quad { grid-template-columns: minmax(0, 1fr); }
     .vb-matrix-quad-frame.has-yaxis { grid-template-columns: minmax(0, 1fr); }
-    .vb-quad-yaxis { flex-direction: row; border-right: 0; border-bottom: 1px solid var(--rule); max-width: none; padding: 0 0 var(--sp-1); }
+    /* Stacked quadrants each name their two axis ends, so the detached axes go. */
+    .vb-quad-yaxis, .vb-quad-xaxis { display: none; }
+    .vb-quad-coords { display: block; }
     .vb-flow-chevron, .vb-flow-stagegate { flex-direction: column; }
     .vb-chevron-sep { transform: rotate(90deg); }
   }

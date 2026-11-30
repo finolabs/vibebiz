@@ -590,7 +590,7 @@
 
   BLOCKS.canvas = function (b, ctx) {
     if (!isObj(b)) return fallbackBlock(b, ctx);
-    if (b.form === "fit") return ctx.role === "doc" ? canvasFitDoc(b, ctx) : canvasFitBoard(b, ctx);
+    if (b.form === "fit") return ctx.role === "doc" ? canvasFitDoc(b, ctx) : withPhoneList(canvasFitBoard(b, ctx), b, ctx, canvasFitDoc, true);
     if (b.form === "buckets") return ctx.role === "doc" ? canvasBucketsDoc(b, ctx) : canvasBucketsBoard(b, ctx);
     if (b.form === "scorecard") return ctx.role === "doc" ? canvasScorecardDoc(b, ctx) : canvasScorecardBoard(b, ctx);
     return fallbackBlock(b, ctx);
@@ -933,7 +933,17 @@
     }
 
     var topRow = el("div", "tree-kids vb-tree-level is-d1");
+    // Excluded branches sit outside the equation, in their own row after it.
+    var outRow = null;
     kids.forEach(function (k) {
+      if (k.excluded !== true) return;
+      if (!outRow) {
+        outRow = el("div", "vb-tree-out");
+        outRow.appendChild(el("div", "vb-tree-out-label", w3t("Ngoài phép tính", "Outside the equation")));
+      }
+      outRow.appendChild(buildTreeCard(k, false));
+    });
+    kids.filter(function (k) { return k.excluded !== true; }).forEach(function (k) {
       var d2Kids = arr(k.children).filter(isObj);
       var branch = el("div", "vb-tree-branch");
       branch.appendChild(buildTreeCard(k, d2Kids.length > 0));
@@ -949,6 +959,7 @@
       topRow.appendChild(branch);
     });
     mFig.appendChild(topRow);
+    if (outRow) mFig.appendChild(outRow);
     if (b.source) addNote(mFig, sourceNote(b.source, [], ctx));
     return mFig;
   };
@@ -1298,9 +1309,7 @@
 
   var _prevChartW3 = BLOCKS.chart;
   BLOCKS.chart = function (b, ctx) {
-    if (isObj(b)) {
-      if (b.kind === "slope") return chartSlope(b, ctx);
-      if (b.kind === "bullet") return chartBullet(b, ctx);
-    }
-    return _prevChartW3(b, ctx);
+    var fn = isObj(b) ? (b.kind === "slope" ? chartSlope : (b.kind === "bullet" ? chartBullet : null)) : null;
+    if (!fn) return _prevChartW3(b, ctx);
+    return ctx.role === "doc" ? fn(b, ctx) : withPhoneList(fn(b, ctx), b, ctx, fn, false);
   };

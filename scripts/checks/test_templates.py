@@ -162,13 +162,14 @@ def _to_tech(data, n, index, sid="business-context"):
     _section(data, sid)["content"] = [copy.deepcopy(_slide(data, n)["blocks"][index])]
 
 
-def render(view, data):
+def render(view, data, styles=False):
     """Run a built template's renderer on `data` under node with a minimal DOM shim."""
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as handle:
         json.dump(data, handle, ensure_ascii=False)
         path = handle.name
     try:
-        out = subprocess.run([NODE, str(HARNESS), str(build_templates.OUT_DIR / f"{view}.html"), path],
+        out = subprocess.run([NODE, str(HARNESS), str(build_templates.OUT_DIR / f"{view}.html"), path]
+                             + (["--styles"] if styles else []),
                              capture_output=True, text=True, timeout=120)
     finally:
         os.unlink(path)
@@ -322,6 +323,136 @@ class BoardTechParity(unittest.TestCase):
                             for s in names:
                                 pos = tt.find(s, pos + 1)
                                 self.assertGreaterEqual(pos, 0, f"{s!r} out of order in {names}")
+
+
+@unittest.skipUnless(NODE, "node is not installed; the behavioural render tests need it")
+class UiReviewRound1(unittest.TestCase):
+    """Pin the runtime fixes of the spec 005 UI review, round 1 (board and tech screenshots)."""
+
+    # Tech blocking: the stage-gate rows carry metric, pass condition and stop rule; no gate is said once.
+    def test_stage_gate_rows_carry_conditions_and_say_when_no_gate(self):
+        data = _load("valid_wave1_blocks.json")
+        tech = section_markup(render("tech-prd", data), "sec-non-functional")
+        text = _text(tech)
+        self.assertIn("30 nhân viên", text)
+        self.assertIn("Dừng nếu sai lệch > 5%", text)
+        self.assertIn('colspan="3"', tech)
+        self.assertIn("Không có cổng sau giai đoạn này", text)
+        self.assertNotIn("— — —", text)
+        del _slide(data, 9)["blocks"][0]["stages"][0]["gate"]["kill_rule"]
+        _to_tech(data, 9, 0, "non-functional")
+        row = re.search(r"<tr>.*?</tr>", section_markup(render("tech-prd", data), "sec-non-functional").split("<tbody>")[1]).group(0)
+        self.assertIn('<td data-label="Điều kiện dừng"><span class="tag-gap">Chưa làm rõ</span></td>', row)
+        board = _text(slide_markup(render("board-deck", data), 9))
+        self.assertIn("Đi tiếp: Độ chính xác tồn kho đạt ngưỡng", board)
+
+    # Board blocking: trace-bar widths are exact shares; a narrow segment's label sits outside; badge on its own line.
+    def test_trace_bar_is_proportional_with_outside_labels(self):
+        trace = slide_markup(render("board-deck", _load("valid_wave2_blocks.json"), styles=True), "trace")
+        segs = re.findall(r'<div class="kind-seg ([^"]*)" title="([^"]*)" style="width: ([0-9.]+)%">([^<]*)</div>', trace)
+        self.assertEqual([(c, t, w, x) for c, t, w, x in segs], [
+            ("is-measured", "15 đo thực tế", "44.12", "15 đo thực tế"),
+            ("is-assumed is-narrow", "1 giả định", "2.94", ""),
+            ("is-estimate", "18 ước tính", "52.94", "18 ước tính")])
+        self.assertIn('<div class="kind-legend"><span class="kind-key"><span class="kind-sw is-assumed"></span>1 giả định</span></div>', trace)
+        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        self.assertIn(".kind-note { display: flex; justify-content: flex-end; margin-top: 0.6em; }", html)
+
+    # Board blocking: the excluded B2B branch sits outside the equation and keeps readable text.
+    def test_tree_excluded_branch_sits_outside_the_equation(self):
+        board = slide_markup(render("board-deck", _load("valid_wave3_blocks.json")), 2)
+        level = board.index('class="tree-kids vb-tree-level is-d1"')
+        out = board.index('class="vb-tree-out"')
+        self.assertLess(level, out)
+        self.assertNotIn("Đơn hàng kênh bán sỉ B2B", board[level:out])
+        self.assertIn("Ngoài phép tính", _text(board[out:]))
+        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        self.assertNotIn("text-decoration: line-through", html)
+
+    # Tech status: a field listed for several places shows once, with each place.
+    def test_gap_summary_merges_repeated_fields(self):
+        gaps = _text(re.search(r'<section[^>]*id="gaps">(.*?)</section>', render("tech-prd", _load("valid_wave2_blocks.json"))["markup"], re.S).group(1))
+        self.assertEqual(gaps.count("Quy trình đổi tuyến khi đối tác quá tải"), 1)
+        self.assertIn("Quy trình đổi tuyến khi đối tác quá tải (Trang 5; Yêu cầu)", gaps)
+        self.assertEqual(gaps.count("Chưa làm rõ"), 3)
+
+    # Tech phone: every table cell carries its column name, so a narrow screen shows stacked records.
+    def test_tech_tables_label_every_cell_for_stacked_records(self):
+        markup = render("tech-prd", _load("valid_wave1_blocks.json"))["markup"]
+        self.assertIn('<td class="item-id" data-label="Mã">N-w1-', markup)
+        self.assertNotRegex(markup, r"<td(?: class=\"[^\"]*\")?>")
+        html = (build_templates.OUT_DIR / "tech-prd.html").read_text(encoding="utf-8")
+        self.assertIn("td[data-label]::before { content: attr(data-label);", html)
+        self.assertIn(".item-id, .figures-table td:nth-child(4) { white-space: nowrap; }", html)
+
+    # Board phone: dense figures carry their tech-view list, shown only on a phone-width slide.
+    def test_board_dense_figures_carry_phone_lists(self):
+        board = render("board-deck", _load("valid_wave2_blocks.json"))
+        for n, kind, replace in ((4, "radar", False), (5, "hub", True), (8, "fishbone", True)):
+            with self.subTest(block=kind):
+                s = slide_markup(board, n)
+                self.assertIn('class="vb-phone-pair"', s)
+                self.assertEqual("vb-wide-only" in s, replace)
+                phone = s[s.index("vb-phone-only"):]
+                if "<table" in phone:
+                    self.assertIn("data-label=", phone)
+        hub = slide_markup(board, 5)
+        self.assertIn("Thưởng KPI đóng gói", _text(hub[hub.index("vb-phone-only"):]))
+        w1 = render("board-deck", _load("valid_wave1_blocks.json"))
+        self.assertIn("vb-phone-only is-extra", slide_markup(w1, 2))  # waterfall values as rows
+        fit = slide_markup(render("board-deck", _load("valid_wave3_blocks.json")), 4)
+        self.assertIn("vb-phone-only", fit)
+
+    # Board phone: each stacked quadrant names its two axis ends.
+    def test_quadrants_name_their_axis_ends(self):
+        board = slide_markup(render("board-deck", _load("valid_wave1_blocks.json")), 4)
+        self.assertEqual(re.findall(r'<div class="vb-quad-coords">([^<]*)</div>', board), [
+            "Tác động cao · Ít công sức", "Tác động cao · Nhiều công sức",
+            "Tác động thấp · Ít công sức", "Tác động thấp · Nhiều công sức"])
+
+    # Board labels: keys for RACI letters and bubble size; options without a figure say so.
+    def test_keys_for_raci_and_bubble_size_and_options_without_measure(self):
+        data = _load("valid_wave1_blocks.json")
+        board = render("board-deck", data)
+        self.assertIn("R: người thực hiện · A: người chịu trách nhiệm cuối · C: người góp ý · I: người được báo",
+                      _text(slide_markup(board, 6)))
+        self.assertIn("Kích thước bong bóng: quy mô", _text(slide_markup(board, 5)))
+        self.assertIn("R: người thực hiện", _text(section_markup(render("tech-prd", data), "sec-requirements")))
+        legacy = slide_markup(render("board-deck", _load("valid_legacy_compat.json")), 4)
+        self.assertEqual(legacy.count("Không có số đo"), 2)
+        self.assertNotIn('<div class="opt-track"></div>', legacy)
+
+    # Line charts: a value label sits below a dot whose neighbours are all higher, off the stroke.
+    def test_line_labels_move_below_local_minima(self):
+        board = slide_markup(render("board-deck", _load("valid_legacy_compat.json")), 2)
+        ys = [float(y) for y in re.findall(r'<text x="[0-9.]+" y="([0-9.]+)"[^>]*class="line-val"', board)]
+        dots = [float(y) for y in re.findall(r'<circle cx="[0-9.]+" cy="([0-9.]+)"[^>]*class="line-dot', board)]
+        data = _load("valid_legacy_compat.json")
+        vals = [_fig(data, it["ref"])["value"] for it in _slide(data, 2)["blocks"][3]["items"]]
+        self.assertEqual(len(ys), len(vals))
+        below = 0
+        for i, v in enumerate(vals):
+            nb = [vals[j] for j in (i - 1, i + 1) if 0 <= j < len(vals)]
+            with self.subTest(point=i):
+                if all(n > v for n in nb):
+                    below += 1
+                    self.assertGreater(ys[i], dots[i])
+                else:
+                    self.assertLess(ys[i], dots[i])
+        self.assertGreater(below, 0)
+
+    # CSS-only fixes: target lines pass behind values, labels get a halo, secondary marks reach 3:1.
+    def test_collision_and_contrast_rules_in_compiled_templates(self):
+        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        for rule in (".bar-value { position: relative; z-index: 1; background: var(--surface);",
+                     "paint-order: stroke fill;",
+                     ".g-bar .g-text, .g-bar .tag-gap { position: relative; z-index: 2; }",
+                     ".slide .bar-value { order: -1; }",
+                     ".vb-quad-yaxis, .vb-quad-xaxis { display: none; }",
+                     ".trace-matrix td:has(> .dot.is-none) { display: none; }"):
+            self.assertIn(rule, html)
+        for cls in ("vb-fishbone-rib", "vb-fishbone-twig", "vb-funnel-leader", "vb-slope-line"):
+            self.assertRegex(html, r"\.%s \{\s*stroke: var\(--quiet\);" % cls)
 
 
 @unittest.skipUnless(NODE, "node is not installed; the behavioural render tests need it")

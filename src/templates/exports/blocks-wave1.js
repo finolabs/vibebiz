@@ -166,6 +166,10 @@
       head.appendChild(el("div", "vb-quad-label", str(q.label)));
       if (q.gap) head.appendChild(w1GapMark(q.gap, ctx));
       card.appendChild(head);
+      // The quadrant's two axis ends; shown only when the cards stack on a phone.
+      var coords = [hasY && idx < 4 ? str(idx < 2 ? b.y_axis.high : b.y_axis.low) : "",
+        hasX && idx < 4 ? str(idx % 2 === 0 ? b.x_axis.low : b.x_axis.high) : ""].filter(Boolean);
+      if (coords.length) card.appendChild(el("div", "vb-quad-coords", coords.join(" · ")));
       var items = arr(q.items);
       if (items.length) {
         var ul = el("ul", "vb-quad-items");
@@ -445,6 +449,13 @@
     });
 
     fig.appendChild(svg);
+    // Key for bubble size, with the size figures' unit.
+    var sizeFig = null;
+    items.forEach(function (it) { if (!sizeFig && it.size_ref) sizeFig = figOf(str(it.size_ref)); });
+    if (items.some(function (it) { return !!it.size_ref; })) {
+      var unit = sizeFig ? str(sizeFig.unit) : "";
+      fig.appendChild(el("p", "muted vb-scatter-key", w1t("Kích thước bong bóng: quy mô", "Bubble size: scale") + (unit ? " (" + unit + ")" : "")));
+    }
     if (figs.some(isEstimate)) {
       var est = el("p", "chart-est");
       est.appendChild(estimateBadge());
@@ -510,6 +521,24 @@
     tbl.appendChild(tbody);
     tblWrap.appendChild(tbl);
     fig.appendChild(tblWrap);
+    // A RACI grid gets a short key for the letters it uses.
+    var RACI = { R: w1t("người thực hiện", "responsible"), A: w1t("người chịu trách nhiệm cuối", "accountable"),
+      C: w1t("người góp ý", "consulted"), I: w1t("người được báo", "informed") };
+    var used = {};
+    var raci = true;
+    arr(b.rows).forEach(function (r) {
+      if (!isObj(r)) return;
+      arr(r.cells).forEach(function (cell) {
+        if (!isObj(cell) || !str(cell.code)) return;
+        str(cell.code).split(/[\/,\s]+/).filter(Boolean).forEach(function (k) {
+          if (hasOwn.call(RACI, k)) used[k] = true; else raci = false;
+        });
+      });
+    });
+    var keys = ["R", "A", "C", "I"].filter(function (k) { return used[k]; });
+    if (raci && keys.length) {
+      fig.appendChild(el("p", "muted vb-hm-key", keys.map(function (k) { return k + ": " + RACI[k]; }).join(" · ")));
+    }
     if (b.source || figs.length) addNote(fig, sourceNote(b.source, figs, ctx));
     return fig;
   }
@@ -517,7 +546,7 @@
   BLOCKS.matrix = function (b, ctx) {
     if (!isObj(b)) return fallbackBlock(b, ctx);
     if (b.form === "quadrant") return ctx.role === "doc" ? matrixQuadrantDoc(b, ctx) : matrixQuadrantBoard(b, ctx);
-    if (b.form === "scatter") return ctx.role === "doc" ? matrixScatterDoc(b, ctx) : matrixScatterBoard(b, ctx);
+    if (b.form === "scatter") return ctx.role === "doc" ? matrixScatterDoc(b, ctx) : withPhoneList(matrixScatterBoard(b, ctx), b, ctx, matrixScatterDoc, false);
     if (b.form === "heatmap") return matrixHeatmap(b, ctx);
     return fallbackBlock(b, ctx);
   };
@@ -1157,14 +1186,12 @@
   }
 
   var _baseChart = BLOCKS.chart;
+  var W1_CHARTS = { waterfall: chartWaterfall, hbar: chartHbar, stacked: chartStacked, range: chartRange };
   BLOCKS.chart = function (b, ctx) {
-    if (isObj(b)) {
-      if (b.kind === "waterfall") return chartWaterfall(b, ctx);
-      if (b.kind === "hbar") return chartHbar(b, ctx);
-      if (b.kind === "stacked") return chartStacked(b, ctx);
-      if (b.kind === "range") return chartRange(b, ctx);
-    }
-    return _baseChart(b, ctx);
+    var fn = isObj(b) && hasOwn.call(W1_CHARTS, str(b.kind)) ? W1_CHARTS[str(b.kind)] : null;
+    if (!fn) return _baseChart(b, ctx);
+    // On a phone the chart keeps its shape and its values follow as readable rows.
+    return ctx.role === "doc" ? fn(b, ctx) : withPhoneList(fn(b, ctx), b, ctx, fn, false);
   };
 
   // ---- 3. Flow block (chevron, stage-gate, funnel) ----
@@ -1308,24 +1335,29 @@
       tr.appendChild(tdMetric);
 
       var g = isObj(st.gate) ? st.gate : null;
-      tr.appendChild(el("td", null, g ? str(g.label) : "—"));
-      var tdCond = el("td");
-      if (g) {
-        if (g.condition) tdCond.appendChild(richText(g.condition, ctx));
-        if (g.threshold_ref) {
-          var thRes = w1ValSpan(ctx, str(g.threshold_ref), false);
-          figs.push(thRes.f);
-          if (g.condition) tdCond.appendChild(document.createTextNode(" ("));
-          tdCond.appendChild(thRes.node);
-          if (g.condition) tdCond.appendChild(document.createTextNode(")"));
-        }
-      } else {
-        tdCond.textContent = "—";
+      if (!g) {
+        // No gate after this stage (as on the board): one plain note, not three dashes.
+        var tdNone = el("td", "muted", w1t("Không có cổng sau giai đoạn này", "No gate after this stage"));
+        tdNone.setAttribute("colspan", "3");
+        tr.appendChild(tdNone);
+        tbody.appendChild(tr);
+        return;
       }
+      tr.appendChild(el("td", null, str(g.label) || w1t("Cổng", "Gate")));
+      var tdCond = el("td");
+      if (g.condition) tdCond.appendChild(richText(g.condition, ctx));
+      if (g.threshold_ref) {
+        var thRes = w1ValSpan(ctx, str(g.threshold_ref), false);
+        figs.push(thRes.f);
+        if (g.condition) tdCond.appendChild(document.createTextNode(" ("));
+        tdCond.appendChild(thRes.node);
+        if (g.condition) tdCond.appendChild(document.createTextNode(")"));
+      }
+      if (!g.condition && !g.threshold_ref) tdCond.appendChild(gapBadge());
       tr.appendChild(tdCond);
 
       var tdKill = el("td");
-      if (g && g.kill_rule) tdKill.appendChild(richText(g.kill_rule, ctx)); else tdKill.textContent = "—";
+      if (g.kill_rule) tdKill.appendChild(richText(g.kill_rule, ctx)); else tdKill.appendChild(gapBadge());
       tr.appendChild(tdKill);
       tbody.appendChild(tr);
     });
@@ -1374,6 +1406,7 @@
         gateBox.appendChild(badge);
         if (g.condition) {
           var cond = el("div", "vb-gate-cond");
+          cond.appendChild(el("strong", "vb-gate-go", w1t("Đi tiếp: ", "Go: ")));
           cond.appendChild(richText(g.condition, ctx));
           gateBox.appendChild(cond);
         }
@@ -1555,6 +1588,6 @@
     if (!isObj(b)) return fallbackBlock(b, ctx);
     if (b.form === "chevron") return ctx.role === "doc" ? flowChevronDoc(b, ctx) : flowChevronBoard(b, ctx);
     if (b.form === "stage-gate") return ctx.role === "doc" ? flowStageGateDoc(b, ctx) : flowStageGateBoard(b, ctx);
-    if (b.form === "funnel") return ctx.role === "doc" ? flowFunnelDoc(b, ctx) : flowFunnelBoard(b, ctx);
+    if (b.form === "funnel") return ctx.role === "doc" ? flowFunnelDoc(b, ctx) : withPhoneList(flowFunnelBoard(b, ctx), b, ctx, flowFunnelDoc, false);
     return fallbackBlock(b, ctx);
   };

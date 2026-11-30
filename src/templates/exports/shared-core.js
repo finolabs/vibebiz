@@ -43,6 +43,7 @@
       basedOn: "Dựa trên",
       notes: "Ghi chú",
       chosen: "Phương án chọn",
+      noMeasure: "Không có số đo",
       given: "Cho trước",
       when: "Khi",
       then: "Thì",
@@ -149,6 +150,7 @@
       basedOn: "Based on",
       notes: "Notes",
       chosen: "Chosen",
+      noMeasure: "No measure",
       given: "Given",
       when: "When",
       then: "Then",
@@ -900,6 +902,41 @@
     return document.importNode(root, true);
   }
 
+  // A board figure plus its tech-view rendering of the same block, shown only on a phone-width slide.
+  // replace: the list stands in for the figure there; otherwise it follows the figure.
+  function withPhoneList(node, b, ctx, render, replace) {
+    if (/\bvb-fallback\b/.test(str(node.className))) return node;
+    var wrap = el("div", "vb-phone-pair");
+    if (replace) node.className = str(node.className) + " vb-wide-only";
+    wrap.appendChild(node);
+    var list = render(b, { refs: ctx.refs, role: "doc", sources: ctx.sources, shownGaps: ctx.shownGaps });
+    list.className = str(list.className) + " vb-phone-only" + (replace ? "" : " is-extra");
+    wrap.appendChild(list);
+    return wrap;
+  }
+
+  // Copy each column header onto its body cells as data-label, so a narrow screen can show every row as a
+  // stacked record with its labels (CSS reads attr(data-label)). Header text only; no markup is copied.
+  function labelTableCells(root, selector) {
+    Array.prototype.forEach.call(root.querySelectorAll(selector || "table"), function (tbl) {
+      var rows = tbl.querySelectorAll("thead tr");
+      if (!rows.length) return;
+      var names = [];
+      Array.prototype.forEach.call(rows[rows.length - 1].children, function (th) {
+        var span = Math.max(1, parseInt(th.getAttribute("colspan"), 10) || 1);
+        for (var s = 0; s < span; s++) names.push(str(th.textContent).trim());
+      });
+      Array.prototype.forEach.call(tbl.querySelectorAll("tbody tr"), function (tr) {
+        var col = 0;
+        Array.prototype.forEach.call(tr.children, function (cell) {
+          var span = Math.max(1, parseInt(cell.getAttribute("colspan"), 10) || 1);
+          if (cell.localName === "td" && names[col]) cell.setAttribute("data-label", names[col]);
+          col += span;
+        });
+      });
+    });
+  }
+
   function table(columns, rows, ctx) {
     var wrap = el("div", "table-wrap");
     var tbl = el("table");
@@ -1135,7 +1172,10 @@
       svg.appendChild(svgEl("path", { d: d, "class": "line-path" + ink }));
       pts.forEach(function (p, i) {
         svg.appendChild(svgEl("circle", { cx: x(i).toFixed(1), cy: y(p.f.value).toFixed(1), r: 4.5, "class": "line-dot" + ink }));
-        var val = svgEl("text", { x: x(i).toFixed(1), y: (y(p.f.value) - 12).toFixed(1), "text-anchor": "middle", "font-size": 15, "class": "line-val" });
+        // A label sits below its dot when every neighbour is higher, so the stroke never runs through it.
+        var nb = [pts[i - 1], pts[i + 1]].filter(Boolean);
+        var below = nb.length > 0 && nb.every(function (q) { return q.f.value > p.f.value; });
+        var val = svgEl("text", { x: x(i).toFixed(1), y: (y(p.f.value) + (below ? 24 : -12)).toFixed(1), "text-anchor": "middle", "font-size": 15, "class": "line-val" });
         val.textContent = formatValue(p.f);
         svg.appendChild(val);
         var lab = svgEl("text", { x: x(i).toFixed(1), y: H - 6, "text-anchor": "middle", "font-size": 13, "class": "line-x" });
@@ -1324,9 +1364,10 @@
 
   function optionMeasure(o, ctx, max) {
     var cell = el("div", "opt-measure");
+    // No figure for this option: say so instead of an empty track that reads as zero.
+    if (!o.ref) { cell.appendChild(el("span", "opt-measure-label muted", t("noMeasure"))); return cell; }
     var track = el("div", "opt-track");
     cell.appendChild(track);
-    if (!o.ref) return cell;
     var lo = useFig(ctx, str(o.ref));
     var hi = o.ref_high ? useFig(ctx, str(o.ref_high)) : null;
     var a = isNum(lo) && max > 0 ? Math.max(0, lo.value) / max * 100 : 0;
@@ -2204,10 +2245,30 @@
     box.appendChild(el("h3", null, t("gapsTitle")));
     if (!GAPS.length) { box.appendChild(el("p", "muted", t("noGaps"))); return box; }
     var ul = el("ul");
+    // A field listed for several slides or sections shows once, with every place it belongs to.
+    var groups = [];
+    var byField = {};
     GAPS.forEach(function (g) {
+      var key = "k" + str(g.field);
+      if (!hasOwn.call(byField, key)) { byField[key] = { g: g, at: [] }; groups.push(byField[key]); }
+      byField[key].at.push(g);
+    });
+    function gapPlace(g) {
+      if (g.slide !== undefined) return String(g.slide) === "appendix" ? t("appendix") : t("page", { n: str(g.slide) });
+      if (g.section !== undefined) {
+        var key = "sec_" + str(g.section).replace(/-/g, "_");
+        return hasOwn.call(L, key) ? t(key) : str(g.section);
+      }
+      return "";
+    }
+    groups.forEach(function (grp) {
       var li = el("li");
       li.appendChild(gapBadge());
-      li.appendChild(el("span", null, gapText(g.field)));
+      li.appendChild(el("span", null, gapText(grp.g.field)));
+      if (grp.at.length > 1) {
+        var places = grp.at.map(gapPlace).filter(Boolean);
+        if (places.length) li.appendChild(el("span", "muted", " (" + places.join("; ") + ")"));
+      }
       ul.appendChild(li);
     });
     box.appendChild(ul);

@@ -98,6 +98,9 @@
   snap.appendChild(el("span", "muted", ". " + t("snapshotNote")));
   addToc(t("snapshot"), "sec-snapshot");
 
+  // Narrow screens show each table row as a labelled record.
+  labelTableCells(document.body);
+
   // Mark the section in view in the nav.
   if (typeof IntersectionObserver !== "undefined") {
     var links = Array.prototype.slice.call(toc.querySelectorAll("a"));

@@ -263,13 +263,25 @@
 
     var top = el("div", "kind-wrap");
     var bar = el("div", "kind-bar");
+    var outside = el("div", "kind-legend");
+    // Widths are exact shares of the count; a segment under 15% keeps its label outside the bar.
     KINDS.forEach(function (k) {
       if (!count[k[0]]) return;
-      var seg = el("div", "kind-seg is-" + k[0], count[k[0]] + " " + t(k[1]));
-      seg.style.flexGrow = String(count[k[0]]);
+      var label = count[k[0]] + " " + t(k[1]);
+      var share = count[k[0]] / FIG_ORDER.length;
+      var seg = el("div", "kind-seg is-" + k[0] + (share < 0.15 ? " is-narrow" : ""), share < 0.15 ? "" : label);
+      seg.style.setProperty("width", (Math.round(share * 10000) / 100) + "%");
+      seg.setAttribute("title", label);
       bar.appendChild(seg);
+      if (share < 0.15) {
+        var key = el("span", "kind-key");
+        key.appendChild(el("span", "kind-sw is-" + k[0]));
+        key.appendChild(document.createTextNode(label));
+        outside.appendChild(key);
+      }
     });
     if (bar.childNodes.length) top.appendChild(bar);
+    if (outside.childNodes.length) top.appendChild(outside);
     if (estimatePending && count.estimate) {
       var note = el("div", "kind-note");
       note.appendChild(el("span", "badge-est", t("estimatesPending", { n: count.estimate })));
@@ -337,6 +349,9 @@
     shell.sec.appendChild(shell.foot);
     deck.appendChild(shell.frame);
   })();
+
+  // On a phone, SIPOC rows, phone lists and the source matrix read as labelled records.
+  labelTableCells(deck, ".vb-sipoc-table, .trace-matrix, .vb-phone-only table");
 
   // One "not tech-reviewed" badge per slide, in the kicker row, instead of one beside every estimate.
   Array.prototype.forEach.call(deck.querySelectorAll(".frame"), function (frame) {

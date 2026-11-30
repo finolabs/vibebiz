@@ -562,21 +562,34 @@
     justify-content: space-between;
     gap: 0.35em;
   }
+  /* Excluded: dashed card and an "excluded" tag; the text stays fully readable. */
   .vb-tree-node.is-excluded {
-    opacity: 0.62;
     border-style: dashed;
     background: var(--surface);
   }
   .vb-tree-node.is-excluded .tree-label,
   .vb-tree-node.is-excluded .tree-value {
-    text-decoration: line-through;
-    color: var(--quiet);
+    color: var(--ink-2);
+  }
+  .vb-tree-out {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2);
+    margin-top: var(--sp-2);
+    padding-top: var(--sp-2);
+    border-top: 1px dashed var(--rule);
+  }
+  .vb-tree-out-label {
+    font-size: var(--fs-small);
+    font-weight: 600;
+    color: var(--ink-2);
   }
   .vb-tree-excl-tag {
     font-size: var(--fs-badge);
     font-weight: 600;
-    color: var(--quiet);
-    border: 1px dashed var(--rule);
+    color: var(--ink-2);
+    border: 1px dashed var(--ink-2);
     border-radius: 4px;
     padding: 0 0.4em;
     text-decoration: none;
@@ -599,12 +612,8 @@
   .vb-tree-sub .tree-node::after {
     display: none;
   }
-  .vb-tree-doc-item.is-excluded > .vb-tree-doc-label {
-    text-decoration: line-through;
-    color: var(--quiet);
-  }
   .vb-tree-excl-note {
-    color: var(--quiet);
+    color: var(--ink-2);
     font-size: var(--fs-small);
     font-style: italic;
   }
@@ -629,7 +638,7 @@
     font-weight: 700;
   }
   .vb-slope-line {
-    stroke: var(--mark);
+    stroke: var(--quiet);
     stroke-width: 2;
     stroke-linecap: round;
   }
@@ -641,10 +650,10 @@
     stroke: var(--risk-ink);
   }
   .vb-slope-line.is-dim {
-    stroke-opacity: 0.55;
+    stroke-opacity: 0.8;
   }
   .vb-slope-dot {
-    fill: var(--mark);
+    fill: var(--quiet);
     stroke: var(--surface);
     stroke-width: 1.5;
   }
@@ -681,17 +690,24 @@
     stroke: var(--rule);
     stroke-width: 1;
   }
+  /* Bands: a surface-coloured seam between them, and the good band outlined in the accent. */
+  .vb-bullet-band {
+    stroke: var(--surface);
+    stroke-width: 2;
+  }
   .vb-bullet-band.is-poor {
-    fill: var(--mark);
+    fill: var(--quiet);
     fill-opacity: 0.55;
   }
   .vb-bullet-band.is-ok {
-    fill: var(--mark);
-    fill-opacity: 0.3;
+    fill: var(--quiet);
+    fill-opacity: 0.25;
   }
   .vb-bullet-band.is-good {
     fill: var(--accent-soft);
-    fill-opacity: 0.75;
+    fill-opacity: 1;
+    stroke: var(--accent);
+    stroke-width: 1.5;
   }
   .vb-bullet-actual {
     fill: var(--ink-2);
@@ -712,9 +728,9 @@
   }
   .vb-bullet-sw.is-actual { background: var(--accent); }
   .vb-bullet-sw.is-target { background: var(--risk-ink); width: 0.35em; }
-  .vb-bullet-sw.is-poor { background: color-mix(in srgb, var(--mark) 55%, var(--surface)); border: 1px solid var(--rule); }
-  .vb-bullet-sw.is-ok { background: color-mix(in srgb, var(--mark) 30%, var(--surface)); border: 1px solid var(--rule); }
-  .vb-bullet-sw.is-good { background: var(--accent-soft); border: 1px solid var(--rule); }
+  .vb-bullet-sw.is-poor { background: color-mix(in srgb, var(--quiet) 55%, var(--surface)); border: 1px solid var(--rule); }
+  .vb-bullet-sw.is-ok { background: color-mix(in srgb, var(--quiet) 25%, var(--surface)); border: 1px solid var(--rule); }
+  .vb-bullet-sw.is-good { background: var(--accent-soft); border: 1px solid var(--accent); }
 
   .vb-canvas-doc tr.is-hl td {
     background: var(--accent-soft);
