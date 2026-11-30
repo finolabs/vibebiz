@@ -498,6 +498,16 @@ class UiReviewRound1(unittest.TestCase):
         self.assertIn('class="vb-tree-sub is-d2"', out)
         self.assertNotIn("Chưa làm rõ", _text(out))
 
+    # Code review N8: an excluded branch shows its operator between its card and children, as an included one does.
+    def test_tree_excluded_branch_shows_its_operator(self):
+        data = _load("valid_wave3_blocks.json")
+        b2b = _slide(data, 2)["blocks"][0]["children"][2]
+        b2b["operator"] = "+"
+        b2b["children"] = [{"label": "Đơn đại lý cấp hai"}, {"label": "Đơn dự án"}]
+        board = slide_markup(render("board-deck", data), 2)
+        out = board[board.index('class="vb-tree-out"'):]
+        self.assertIn('<div class="vb-tree-op-row is-sub"><span class="vb-tree-op is-sub">+</span></div>', out)
+
     # Tech status: a field listed for several places shows once, with each place.
     def test_gap_summary_merges_repeated_fields(self):
         gaps = _text(re.search(r'<section[^>]*id="gaps">(.*?)</section>', render("tech-prd", _load("valid_wave2_blocks.json"))["markup"], re.S).group(1))
@@ -625,6 +635,23 @@ class UiReviewRound2(unittest.TestCase):
         self.assertIn("Chờ số hiện tại", okr)
         self.assertIn("↳ Rút ngắn chu kỳ xử lý đơn hoàn", okr)
         self.assertNotRegex(tech["markup"], r">↳<")
+
+    # Code review N9 + UI round 3: a KR without actual_ref reads the same on board and tech, with no
+    # gap badge the data does not mark and no empty track that reads as 0%.
+    def test_scorecard_kr_without_actual_matches_on_board_and_tech(self):
+        data = _load("valid_wave3_blocks.json")
+        board = slide_markup(render("board-deck", data), 1)
+        start = board.index('<div class="vb-sc-kr-text">Giảm sai lệch tồn kho chi nhánh')
+        row = board[start:board.index("</figure>", start)]
+        self.assertIn('<span class="vb-sc-none">Chưa làm rõ</span>', row)
+        self.assertIn('<div class="vb-sc-await">Chờ số hiện tại</div>', row)
+        self.assertNotIn("vb-sc-bar-svg", row)
+        self.assertNotIn("tag-gap", row)
+        tech = section_markup(render("tech-prd", data), "sec-success-criteria")
+        trow = re.search(r"<tr>(?:(?!</tr>).)*Giảm sai lệch tồn kho chi nhánh.*?</tr>", tech, re.S).group(0)
+        self.assertIn('<span class="muted">Chưa làm rõ</span>', trow)
+        self.assertIn("Chờ số hiện tại", trow)
+        self.assertNotIn("tag-gap", trow)
 
     # Board: an option without a figure shows its own summary, not a placeholder.
     def test_option_without_figure_shows_its_summary(self):

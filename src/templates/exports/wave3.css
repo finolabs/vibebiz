@@ -320,6 +320,12 @@
     width: 100%;
     height: 0.4em;
   }
+  .vb-sc-none { font-style: italic; }
+  .vb-sc-await {
+    font-size: var(--fs-small);
+    color: var(--quiet);
+    font-style: italic;
+  }
   .vb-sc-bar-track { fill: var(--rule); }
   .vb-sc-bar-fill { fill: var(--mark); }
   .vb-sc-bar-fill.is-hl { fill: var(--accent); }

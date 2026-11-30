@@ -487,7 +487,8 @@
           figs.push(af);
           tdAct.appendChild(ar.node);
         } else {
-          tdAct.appendChild(gapBadge());
+          // Not a gap unless the data marks one: plain muted text, as on the board.
+          tdAct.appendChild(el("span", "muted", t("gap")));
         }
         tr.appendChild(tdAct);
 
@@ -560,6 +561,9 @@
             meta.appendChild(ar.node);
             meta.appendChild(el("span", "vb-sc-sep", " / "));
           } else {
+            // No current value yet: say so, as the tech row does (no gap badge unless the data marks a gap).
+            meta.appendChild(el("span", "vb-sc-none", t("gap")));
+            meta.appendChild(el("span", "vb-sc-sep", " · "));
             meta.appendChild(el("span", "vb-sc-tgt-lbl", t("target") + ": "));
           }
           if (kr.target_ref) {
@@ -572,6 +576,12 @@
           row.appendChild(meta);
 
           var pct = w3KrPct(af, tf);
+          if (!kr.actual_ref) {
+            // An empty track would read as 0% progress.
+            row.appendChild(el("div", "vb-sc-await", w3t("Chờ số hiện tại", "Awaits the actual")));
+            list.appendChild(row);
+            return;
+          }
           var barSvg = svgEl("svg", { viewBox: "0 0 100 6", preserveAspectRatio: "none", "aria-hidden": "true", focusable: "false", "class": "vb-sc-bar-svg" });
           barSvg.appendChild(svgEl("rect", { x: 0, y: 0, width: 100, height: 6, rx: 3, "class": "vb-sc-bar-track" }));
           if (pct !== null) {
@@ -947,7 +957,15 @@
       var exKids = arr(k.children).filter(isObj);
       var exBranch = el("div", "vb-tree-branch");
       exBranch.appendChild(buildTreeCard(k, exKids.length > 0));
-      if (exKids.length) exBranch.appendChild(renderSubList(exKids, 2));
+      if (exKids.length) {
+        var exOp = w3TreeOpBadge(k.operator, "vb-tree-op is-sub");
+        if (exOp) {
+          var exOpRow = el("div", "vb-tree-op-row is-sub");
+          exOpRow.appendChild(exOp);
+          exBranch.appendChild(exOpRow);
+        }
+        exBranch.appendChild(renderSubList(exKids, 2));
+      }
       outRow.appendChild(exBranch);
     });
     kids.filter(function (k) { return k.excluded !== true; }).forEach(function (k) {
