@@ -401,6 +401,13 @@
     margin: 0;
     min-width: 0;
   }
+  /* Cost bridge table (UI round 4): role and period stay whole, an estimate badge sits under its value. */
+  .vb-wf-doc td:nth-child(2), .vb-wf-doc td:last-child { white-space: nowrap; }
+  .vb-wf-doc td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }
+  /* Scatter: the bubble-size key shares the title's row. */
+  .vb-scatter-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.2em 1.5em; margin-bottom: 0.7em; }
+  .vb-scatter-head > .chart-title { margin: 0; }
+  .vb-scatter-head > .vb-scatter-key { margin: 0; font-size: var(--fs-small); }
 
   /* Matrix: 2x2 Quadrant */
   .vb-matrix-quad-frame {
@@ -1110,6 +1117,13 @@
      after the title and footer; a phone-width slide lets them use the full width. */
   @container slide (min-width: 681px) {
     .vb-radar-svg, .vb-hub-svg, .vb-fishbone-svg, .vb-scatter-svg, .vb-funnel-svg, .vb-chart-svg { max-height: 26cqw; }
+    /* 16:9 budget (UI round 4): the hub spreads across the slide width, the radar shares its row with
+       the scores, and the bullet rows keep their labels at 14 px or more at 1280 px. */
+    .vb-hub-svg, .vb-radar-svg { max-height: 23cqw; }
+    .vb-bullet-svg { max-height: 22cqw; }
+    .hero > .vb-phone-pair:has(> .vb-radar-wrap) { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: max(2.4cqw, 16px); align-items: center; }
+    .hero > .vb-phone-pair > .vb-phone-only.vb-radar-doc { display: block; margin: 0; }
+    .hero > .vb-phone-pair > .vb-radar-doc .vb-radar-scale, .hero > .vb-phone-pair > .vb-radar-doc .vb-shared-prov { display: none; }
   }
   .vb-radar-svg text,
   .vb-hub-svg text,
@@ -1262,6 +1276,17 @@
     font-weight: 700;
     color: var(--accent);
     font-size: var(--fs-small);
+  }
+  /* On a wide slide the decision figures carry the card (UI round 4: thin bands between large gaps). */
+  @container slide (min-width: 681px) {
+    .slide .vb-pillar { padding: max(1.9cqw, 16px); gap: 0.7em; }
+    .slide .vb-pillar-label { font-size: max(1.48cqw, 16px); }
+    .slide .vb-pillar-metric { font-size: max(2cqw, 20px); padding: 0.1em 0.5em; }
+    .slide .vb-pillar-summary, .slide .vb-pillar-points { font-size: max(1.17cqw, 13px); }
+    .slide .vb-sg-label { font-size: max(1.48cqw, 16px); }
+    .slide .vb-sg-val { font-family: var(--font-display); font-size: max(2.2cqw, 22px); }
+    .slide .vb-sg-sum, .slide .vb-gate-cond { font-size: max(1.17cqw, 13px); }
+    .slide .vb-sg-gate .fig-inline { font-family: var(--font-display); font-size: max(1.7cqw, 18px); }
   }
   .vb-pillar-summary {
     font-size: var(--fs-small);
@@ -2345,6 +2370,18 @@
     font-size: var(--fs-small);
     font-style: italic;
   }
+  /* 16:9 budget on a wide slide (UI round 4): sibling leaves sit side by side, the excluded branch is a
+     one-line card under its dashed rule, and the root and operator rows are tighter. */
+  @container slide (min-width: 681px) {
+    .vb-tree-multi .chart-title { margin-bottom: max(1cqw, 8px); }
+    .vb-tree-multi .tree-root { padding-top: max(0.9cqw, 8px); padding-bottom: max(0.9cqw, 8px); }
+    .vb-tree-multi .vb-tree-op-row { margin-bottom: var(--sp-1); }
+    .vb-tree-sub.is-d2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12em), 1fr)); align-items: stretch; }
+    .vb-tree-out { margin-top: var(--sp-1); padding-top: var(--sp-1); }
+    .vb-tree-out .vb-tree-node { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2em 1em; padding-top: max(0.6cqw, 6px); padding-bottom: max(0.6cqw, 6px); }
+  }
+  .vb-tree-out-doc { margin-top: var(--sp-2); padding-top: var(--sp-2); border-top: 1px dashed var(--rule); }
+  .vb-tree-out-doc > .list { margin-top: 0.3em; }
   .vb-tree-op-inline {
     display: inline-block;
     padding: 0 0.4em;
@@ -2469,6 +2506,22 @@
   .vb-bullet-sw.is-poor { background: color-mix(in srgb, var(--quiet) 55%, var(--surface)); border: 1px solid var(--rule); }
   .vb-bullet-sw.is-ok { background: color-mix(in srgb, var(--quiet) 25%, var(--surface)); border: 1px solid var(--rule); }
   .vb-bullet-sw.is-good { background: var(--accent-soft); border: 1px solid var(--accent); }
+  /* Dark theme (r5b dark captures): over the dark track the fair band nearly vanished; both grey bands
+     get more weight so poor, fair and the empty tail stay three distinct steps. */
+  @media screen and (prefers-color-scheme: dark) {
+    .vb-bullet-band.is-poor { fill-opacity: 0.75; }
+    .vb-bullet-band.is-ok { fill-opacity: 0.45; }
+    .vb-bullet-sw.is-poor { background: color-mix(in srgb, var(--quiet) 75%, var(--surface)); }
+    .vb-bullet-sw.is-ok { background: color-mix(in srgb, var(--quiet) 45%, var(--surface)); }
+  }
+  /* KPI thresholds table: the metric name keeps room, an estimate badge sits under its value, and
+     provenance runs on its own line below each comparison (UI round 4). */
+  .vb-bullet-doc th:first-child, .vb-bullet-doc td:first-child { min-width: 9em; }
+  .vb-bullet-doc td.num-cell { white-space: nowrap; }
+  .vb-bullet-doc td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }
+  .vb-bullet-doc tr:has(+ tr.vb-row-prov) td { border-bottom: 0; padding-bottom: 0.15em; }
+  .vb-bullet-doc tr.vb-row-prov td { padding-top: 0; font-size: var(--fs-small); font-weight: 400; color: var(--quiet); }
+  .vb-bullet-doc tr.vb-row-prov td::before { display: none; }
 
   .vb-canvas-doc tr.is-hl td {
     background: var(--accent-soft);
@@ -2482,6 +2535,15 @@
     .vb-value-chain.has-margin { grid-template-columns: minmax(0, 1fr); }
     .vb-vc-primary { grid-auto-flow: row; }
     .vb-tree-level.is-d1 { grid-auto-flow: row; }
+    .vb-bullet-doc tr:has(+ tr.vb-row-prov) { border-bottom: 0; border-radius: 8px 8px 0 0; padding-bottom: 0.2em; }
+    .vb-bullet-doc tr.vb-row-prov { margin-top: 0; border-top: 0; border-radius: 0 0 8px 8px; padding-top: 0; }
+    /* One record per objective or activity group: later rows continue it under a dashed rule, without
+       repeating the heading, and the figures share a line (UI round 4). */
+    .vb-scorecard-doc tr.is-cont > td:first-child, .vb-vc-doc tr.is-cont > td:first-child { display: none; }
+    .vb-scorecard-doc tr:has(+ tr.is-cont), .vb-vc-doc tr:has(+ tr.is-cont) { border-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+    .vb-scorecard-doc tr.is-cont, .vb-vc-doc tr.is-cont { margin-top: 0; border-top: 1px dashed var(--rule); border-top-left-radius: 0; border-top-right-radius: 0; }
+    .vb-scorecard-doc td[data-label]::before, .vb-vc-doc td[data-label]::before { display: inline; margin-right: 0.4em; }
+    .vb-scorecard-doc td:nth-child(n+3) { display: inline-block; margin-right: 1.2em; }
   }
   @container section (max-width: 560px) {
     .vb-canvas-fit { grid-template-columns: minmax(0, 1fr); }
@@ -2490,6 +2552,15 @@
     .vb-value-chain.has-margin { grid-template-columns: minmax(0, 1fr); }
     .vb-vc-primary { grid-auto-flow: row; }
     .vb-tree-level.is-d1 { grid-auto-flow: row; }
+    .vb-bullet-doc tr:has(+ tr.vb-row-prov) { border-bottom: 0; border-radius: 8px 8px 0 0; padding-bottom: 0.2em; }
+    .vb-bullet-doc tr.vb-row-prov { margin-top: 0; border-top: 0; border-radius: 0 0 8px 8px; padding-top: 0; }
+    /* One record per objective or activity group: later rows continue it under a dashed rule, without
+       repeating the heading, and the figures share a line (UI round 4). */
+    .vb-scorecard-doc tr.is-cont > td:first-child, .vb-vc-doc tr.is-cont > td:first-child { display: none; }
+    .vb-scorecard-doc tr:has(+ tr.is-cont), .vb-vc-doc tr:has(+ tr.is-cont) { border-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+    .vb-scorecard-doc tr.is-cont, .vb-vc-doc tr.is-cont { margin-top: 0; border-top: 1px dashed var(--rule); border-top-left-radius: 0; border-top-right-radius: 0; }
+    .vb-scorecard-doc td[data-label]::before, .vb-vc-doc td[data-label]::before { display: inline; margin-right: 0.4em; }
+    .vb-scorecard-doc td:nth-child(n+3) { display: inline-block; margin-right: 1.2em; }
   }
 
   @media print {
@@ -2853,7 +2924,8 @@
             "root": "Doanh thu từ khách cũ",
             "children": [
               {
-                "label": "Số khách quay lại, nhờ tỷ lệ quay lại tăng",
+                "label": "Số khách quay lại",
+                "text": "Tỷ lệ quay lại",
                 "ref": "N-01",
                 "to_ref": "N-02",
                 "highlight": true
@@ -4979,7 +5051,8 @@
       svg.appendChild(svgEl("line", { x1: 0, x2: W, y1: H - BOTTOM + 8, y2: H - BOTTOM + 8, "class": "line-base" }));
       if (tv !== null) {
         svg.appendChild(svgEl("line", { x1: 0, x2: W, y1: y(tv).toFixed(1), y2: y(tv).toFixed(1), "class": "line-target" }));
-        var tl = svgEl("text", { x: W, y: (y(tv) - 8).toFixed(1), "text-anchor": "end", "font-size": 14, "class": "line-target-label" });
+        // Inset from the right edge so the last glyph and its halo stay inside a narrow section (UI round 4).
+        var tl = svgEl("text", { x: W - 6, y: (y(tv) - 8).toFixed(1), "text-anchor": "end", "font-size": 14, "class": "line-target-label" });
         tl.textContent = targetText(tg);
         svg.appendChild(tl);
       }
@@ -5443,9 +5516,18 @@
       var t1 = pt(p, r - 34), t2 = pt(p, r + 30);
       svg.appendChild(svgEl("line", { x1: t1[0], y1: t1[1], x2: t2[0], y2: t2[1], "class": "gauge-tick" }));
       txt(p, r + 44, figText(th, true), "gauge-th", 16);
-      // Zone labels sit just outside the arc, clear of the big number in the middle.
-      if (b.below) txt(p / 2, r + 36, str(b.below), "gauge-zone-ok", 15);
-      if (b.above) txt((1 + p) / 2, r + 36, str(b.above), "gauge-zone-stop", 15);
+      // Zone labels share one lane above the arc's top (a fixed 22-unit clearance over the stroke), flanking
+      // the threshold tick, so the arc never runs under them at any label size (UI round 4).
+      var lane = cy - r - 17 - 22, tickX = Number(m[0]);
+      var zone = function (text, cls, side) {
+        var w = text.length * 22 * 0.6;
+        var x = side < 0 ? Math.max(w, tickX - 42) : Math.min(460 - w, tickX + 42);
+        var node = svgEl("text", { x: x.toFixed(1), y: lane, "text-anchor": side < 0 ? "end" : "start", "font-size": 15, "class": cls });
+        node.textContent = text;
+        svg.appendChild(node);
+      };
+      if (b.below) zone(str(b.below), "gauge-zone-ok", -1);
+      if (b.above) zone(str(b.above), "gauge-zone-stop", 1);
       var zero = svgEl("text", { x: s[0], y: cy + 28, "text-anchor": "middle", "font-size": 14, "class": "gauge-end" });
       zero.textContent = "0";
       svg.appendChild(zero);
@@ -5584,7 +5666,19 @@
 
   function treeValue(k, ctx) {
     var box = el("span", "tree-value" + (k.ref ? " is-fig" : ""));
-    if (k.ref) {
+    if (k.ref && k.text) {
+      // A node whose figure belongs to a driver (UI round 4): the driver and its figures on their own line,
+      // "Tỷ lệ quay lại 18% → 24%", so the node's own label does not read as owning the percentage.
+      var a = useFig(ctx, str(k.ref)), z = k.to_ref ? useFig(ctx, str(k.to_ref)) : null;
+      box.className = "tree-value tree-driver";
+      box.appendChild(richText(k.text, ctx));
+      var fv = el("span", "tree-driver-fig", a ? figText(a, true) + (k.to_ref ? " → " + (z ? figText(z, true) : "?") : "") : "?");
+      fv.setAttribute("data-figure", str(k.ref) + (k.to_ref ? " " + str(k.to_ref) : ""));
+      box.appendChild(document.createTextNode(" "));
+      box.appendChild(fv);
+      if (!a || (k.to_ref && !z)) box.appendChild(el("span", "missing", t("missingFigure", { id: a ? str(k.to_ref) : str(k.ref) })));
+      if (itemEstimate(k)) box.appendChild(estimateBadge());
+    } else if (k.ref) {
       box.appendChild(itemValue(k, ctx, null, true));
       if (itemEstimate(k)) box.appendChild(estimateBadge());
     } else if (k.text) {
@@ -6560,7 +6654,13 @@
     items.forEach(function (it) { if (!sizeFig && it.size_ref) sizeFig = figOf(str(it.size_ref)); });
     if (items.some(function (it) { return !!it.size_ref; })) {
       var unit = sizeFig ? str(sizeFig.unit) : "";
-      fig.appendChild(el("p", "muted vb-scatter-key", w1t("Kích thước bong bóng: quy mô", "Bubble size: scale") + (unit ? " (" + unit + ")" : "")));
+      var key = el("p", "muted vb-scatter-key", w1t("Kích thước bong bóng: quy mô", "Bubble size: scale") + (unit ? " (" + unit + ")" : ""));
+      // The key shares the title's row, so the plot keeps the 16:9 height (UI round 4).
+      var head = el("div", "vb-scatter-head");
+      var titleNode = fig.firstChild && /\bchart-title\b/.test(str(fig.firstChild.className)) ? fig.firstChild : null;
+      fig.insertBefore(head, fig.firstChild);
+      if (titleNode) head.appendChild(titleNode);
+      head.appendChild(key);
     }
     if (figs.some(isEstimate)) {
       var est = el("p", "chart-est");
@@ -6659,8 +6759,8 @@
 
   // ---- 2. Chart extensions (waterfall, hbar, stacked, range) ----
 
-  function chartDocTable(b, columns, rows, figs, ctx) {
-    var fig = el("figure", "chart vb-chart-doc");
+  function chartDocTable(b, columns, rows, figs, ctx, cls) {
+    var fig = el("figure", "chart vb-chart-doc" + (cls ? " " + cls : ""));
     addNote(fig, blockTitle(b));
     var tblWrap = el("div", "table-wrap");
     var tbl = el("table");
@@ -6776,7 +6876,7 @@
       return chartDocTable(b, [
         w1t("Khoản mục", "Item"), w1t("Vai trò", "Role"), t("colValue"),
         w1t("Lũy kế", "Cumulative"), t("source"), t("period")
-      ], rows, figs, ctx);
+      ], rows, figs, ctx, "vb-wf-doc");
     }
 
     var fig = el("figure", "chart vb-wf-wrap");
@@ -7267,8 +7367,14 @@
         var loTxt = svgEl("text", { x: (x1 - 6).toFixed(1), y: (cy - 10).toFixed(1), "text-anchor": x1 < LEFT + 44 ? "start" : "end", "font-size": 11, "class": "vb-range-num" });
         loTxt.textContent = figText(rd.lf, true);
         svg.appendChild(loTxt);
-        var hiTxt = svgEl("text", { x: (x2 + 6).toFixed(1), y: (cy - 10).toFixed(1), "text-anchor": x2 > RIGHT - 44 ? "end" : "start", "font-size": 11, "class": "vb-range-num" });
-        hiTxt.textContent = figText(rd.hf, true);
+        // An end label that would run across the limit guide moves to the bar's side of it (UI round 4).
+        var hiLabel = figText(rd.hf, true);
+        var hiW = hiLabel.length * 11 * 0.62;
+        var crossesGuide = tx !== undefined && tx >= x2 && tx <= x2 + 6 + hiW + 4;
+        var hiEnd = x2 > RIGHT - 44 || crossesGuide;
+        var hiX = crossesGuide ? Math.min(x2 + 4, tx - 5) : (x2 + 6);
+        var hiTxt = svgEl("text", { x: hiX.toFixed(1), y: (cy - 10).toFixed(1), "text-anchor": hiEnd ? "end" : "start", "font-size": 11, "class": "vb-range-num" });
+        hiTxt.textContent = hiLabel;
         svg.appendChild(hiTxt);
       }
       if (isNum(rd.bf)) {
@@ -7880,7 +7986,8 @@
     }
     fig.appendChild(legend);
 
-    var W = 560, H = 370, cx = 280, cy = 186, R = 108;
+    // A larger plot in a tighter frame: the axis labels still fit, and the radar reads at the 16:9 cap.
+    var W = 560, H = 324, cx = 280, cy = 172, R = 128;
     var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vb-chart-svg vb-radar-svg", role: "img" });
     var ariaParts = seriesData.map(function (sd) {
       return str(sd.s.label) + ": " + axes.map(function (ax, ai) {
@@ -7921,7 +8028,8 @@
       var tickVal = Math.round(maxVal * frac * 100) / 100;
       // Left of the first axis and just above its ring, clear of the series drawn along that axis.
       var ty = cy - R * frac - 3;
-      var tn = svgEl("text", { x: cx - 6, y: ty.toFixed(1), "text-anchor": "end", "font-size": 10, "class": "vb-radar-tick" });
+      // At the 16:9 cap the ticks read at the footer's size (UI round 4).
+      var tn = svgEl("text", { x: cx - 6, y: ty.toFixed(1), "text-anchor": "end", "font-size": 13.5, "class": "vb-radar-tick" });
       tn.textContent = formatPlain({ value: tickVal });
       return tn;
     });
@@ -7991,7 +8099,7 @@
           var vy = cy + vRad * Math.sin(c.ang) + 4;
           var vt = svgEl("text", {
             x: vx.toFixed(1), y: vy.toFixed(1),
-            "text-anchor": "middle", "font-size": 11,
+            "text-anchor": "middle", "font-size": 13.5,
             "class": "vb-radar-val " + clsS
           });
           vt.textContent = figText(c.pt.f, true);
@@ -8313,12 +8421,14 @@
       fig.appendChild(legend);
     }
 
-    var W = 640, H = 390, cx = 320, cy = 195, rx = 216, ry = 136;
-    var nw = 138, nh = 64;
-    var coreW = 166;
-    var labelProbe = str(core.label).trim().length > 16 ? 2 : 1;
-    var coreH = 38 + labelProbe * 16 + (core.ref ? 20 : 0) + (core.summary ? 28 : 0);
-    if (coreH < 64) coreH = 64;
+    // A wide frame (UI round 4): the nodes spread into the slide's side space, so labels and notes keep
+    // at least the footer's size when the figure is held to the 16:9 height.
+    var W = 1000, H = 320, cx = 500, cy = 160, rx = 360, ry = 112;
+    var nw = 212, nh = 78;
+    var coreW = 230;
+    var labelProbe = str(core.label).trim().length > 22 ? 2 : 1;
+    var coreH = 42 + labelProbe * 18 + (core.ref ? 22 : 0) + (core.summary ? 34 : 0);
+    if (coreH < 72) coreH = 72;
 
     var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vb-hub-svg", role: "img" });
     svg.setAttribute("aria-label", (b.title ? str(b.title) + ": " : "") + str(core.label) + " — " + nodes.map(function (n) { return str(n.label); }).join(", "));
@@ -8365,35 +8475,35 @@
       }));
 
       var hasSub = !!(nd.ref || nd.summary || isGap);
-      var labY = hasSub ? (ny - 10) : (ny + 3);
-      svgWrapText(g, str(nd.label), nx.toFixed(1), labY.toFixed(1), 18, 13, {
-        "text-anchor": "middle", "font-size": 11.5, "class": "vb-hub-node-label" + stateCls
+      var labY = hasSub ? (ny - 12) : (ny + 5);
+      svgWrapText(g, str(nd.label), nx.toFixed(1), labY.toFixed(1), 24, 17, {
+        "text-anchor": "middle", "font-size": 15, "class": "vb-hub-node-label" + stateCls
       });
 
       if (nd.ref) {
         var valTxt = svgEl("text", {
-          x: nx.toFixed(1), y: (ny + (isGap ? 11 : 18)).toFixed(1),
-          "text-anchor": "middle", "font-size": 11.5,
+          x: nx.toFixed(1), y: (ny + (isGap ? 12 : 24)).toFixed(1),
+          "text-anchor": "middle", "font-size": 15,
           "class": "vb-hub-node-val" + (!nf ? " is-missing" : "")
         });
         valTxt.textContent = nf ? figText(nf, true) : "?";
         g.appendChild(valTxt);
       } else if (nd.summary && !isGap) {
-        svgWrapText(g, str(nd.summary), nx.toFixed(1), (ny + 15).toFixed(1), 20, 11, {
-          "text-anchor": "middle", "font-size": 10, "class": "vb-hub-node-sub"
+        svgWrapText(g, str(nd.summary), nx.toFixed(1), (ny + 20).toFixed(1), 26, 15, {
+          "text-anchor": "middle", "font-size": 14, "class": "vb-hub-node-sub"
         });
       }
 
       if (isGap) {
         var gapLabel = w2t("chưa làm rõ", "not clarified");
         g.appendChild(svgEl("rect", {
-          x: (nx - 42).toFixed(1), y: (ny + 13).toFixed(1),
-          width: 84, height: 15, rx: 7.5,
+          x: (nx - 52).toFixed(1), y: (ny + 14).toFixed(1),
+          width: 104, height: 20, rx: 10,
           "class": "vb-hub-gap-pill"
         }));
         var gapTxt = svgEl("text", {
-          x: nx.toFixed(1), y: (ny + 23.5).toFixed(1),
-          "text-anchor": "middle", "font-size": 9.5,
+          x: nx.toFixed(1), y: (ny + 28.5).toFixed(1),
+          "text-anchor": "middle", "font-size": 14,
           "class": "vb-hub-gap-text"
         });
         gapTxt.textContent = gapLabel;
@@ -8415,25 +8525,25 @@
       width: coreW, height: coreH, rx: 14,
       "class": "vb-hub-core-box"
     }));
-    var coreLabY = cy - coreH / 2 + 23;
-    var coreLabNode = svgWrapText(coreG, str(core.label), cx, coreLabY, 18, 15, {
-      "text-anchor": "middle", "font-size": 13.5, "class": "vb-hub-core-label"
+    var coreLabY = cy - coreH / 2 + 26;
+    var coreLabNode = svgWrapText(coreG, str(core.label), cx, coreLabY, 24, 18, {
+      "text-anchor": "middle", "font-size": 16, "class": "vb-hub-core-label"
     });
     var coreLines = Math.max(1, coreLabNode.querySelectorAll("tspan").length);
-    var nextY = coreLabY + coreLines * 15 + 4;
+    var nextY = coreLabY + coreLines * 18 + 4;
     if (core.ref) {
       var cVal = svgEl("text", {
         x: cx, y: nextY,
-        "text-anchor": "middle", "font-size": 12.5,
+        "text-anchor": "middle", "font-size": 15,
         "class": "vb-hub-core-val"
       });
       cVal.textContent = coreF ? figText(coreF, true) : "?";
       coreG.appendChild(cVal);
-      nextY += 16;
+      nextY += 20;
     }
     if (core.summary) {
-      svgWrapText(coreG, str(core.summary), cx, nextY, 22, 12, {
-        "text-anchor": "middle", "font-size": 10.5, "class": "vb-hub-core-sub"
+      svgWrapText(coreG, str(core.summary), cx, nextY, 28, 15, {
+        "text-anchor": "middle", "font-size": 14, "class": "vb-hub-core-sub"
       });
     }
     svg.appendChild(coreG);
@@ -9001,6 +9111,13 @@
         tr.appendChild(td);
       });
       tbody.appendChild(tr);
+      if (row.prov) {
+        var pr = el("tr", "vb-row-prov" + (row._hl ? " is-hl" : ""));
+        var pc = el("td", null, row.prov);
+        pc.setAttribute("colspan", String(columns.length));
+        pr.appendChild(pc);
+        tbody.appendChild(pr);
+      }
     });
     tbl.appendChild(tbody);
     tblWrap.appendChild(tbl);
@@ -9366,8 +9483,8 @@
       var krs = arr(obj.key_results).filter(isObj);
       if (!krs.length) krs = [{ text: "" }];
       krs.forEach(function (kr, ki) {
-        var tr = el("tr");
-        if (kr.highlight === true) tr.className = "is-hl";
+        // A later key result continues its objective's record (UI round 4: one heading per objective on a phone).
+        var tr = el("tr", ((kr.highlight === true ? "is-hl " : "") + (ki > 0 ? "is-cont" : "")).trim() || null);
         var tdObj = el("td");
         if (ki === 0) {
           if (obj.perspective) {
@@ -9597,9 +9714,8 @@
     var tbody = el("tbody");
     function appendGroup(groupLabel, list) {
       list.forEach(function (it, idx) {
-        var tr = el("tr");
-        if (it.highlight === true) tr.className = "is-hl";
-        // Later rows name their group again, so a stacked phone record keeps it.
+        var tr = el("tr", ((it.highlight === true ? "is-hl " : "") + (idx > 0 ? "is-cont" : "")).trim() || null);
+        // Later rows name their group again on a wide table; on a phone they continue the group's record.
         tr.appendChild(el("td", idx > 0 ? "muted" : null, idx === 0 ? groupLabel : "↳ " + groupLabel));
         var tdLab = el("td");
         tdLab.appendChild(el("strong", null, str(it.label)));
@@ -9786,9 +9902,19 @@
         return sub;
       }
 
-      if (kids.length) rootLi.appendChild(renderDocKids(kids, 1));
+      // Excluded top-level branches leave the equation's list and follow it under "Ngoài phép tính", as on
+      // the board, so they never read as a third operand (UI round 4).
+      var inKids = kids.filter(function (k) { return k.excluded !== true; });
+      var outKids = kids.filter(function (k) { return k.excluded === true; });
+      if (inKids.length) rootLi.appendChild(renderDocKids(inKids, 1));
       ul.appendChild(rootLi);
       wrap.appendChild(ul);
+      if (outKids.length) {
+        var outDoc = el("div", "vb-tree-out-doc");
+        outDoc.appendChild(el("div", "vb-tree-out-label", w3t("Ngoài phép tính", "Outside the equation")));
+        outDoc.appendChild(renderDocKids(outKids, 1));
+        wrap.appendChild(outDoc);
+      }
       if (b.source) addNote(wrap, sourceNote(b.source, [], ctx));
       return wrap;
     }
@@ -10059,6 +10185,15 @@
   // Band bounds without shared endpoints (a lower band stops "under" the next one's start),
   // then the scale maximum when it is a figure above the last band; returned as up to two lines,
   // the second ending with "…" when bounds are left out (the tech view and phone list keep them all).
+  // The stretch above the top band, named explicitly so no reading is left without a meaning (UI round 4):
+  // the recorded cutoffs stay as they are. Empty when the top band reaches the scale maximum.
+  function w3BandTail(bandFs, maxF) {
+    var top = bandFs.length === 3 ? bandFs[2] : null;
+    if (!isNum(top) || !isNum(bandFs[1])) return "";
+    if (isNum(maxF) && maxF.value <= top.value) return "";
+    return w3t("Trên ", "Above ") + figText(top, true) + w3t(": chưa xếp dải", ": no band set");
+  }
+
   function w3BandBounds(bandFs, maxF) {
     var names = [w3t("Kém", "Poor"), w3t("Đạt", "Fair"), w3t("Tốt", "Good")];
     var parts = [];
@@ -10070,6 +10205,8 @@
       else if (isNum(prev)) parts.push(names[i] + " " + figText(prev, true) + " – " + (i < last ? w3t("dưới ", "under ") : "") + figText(bf, true));
     });
     var top = bandFs[last];
+    var tail = w3BandTail(bandFs, maxF);
+    if (parts.length && tail) parts.push(tail);
     if (parts.length && isNum(maxF) && isNum(top) && maxF.value > top.value) {
       parts.push(w3t("Thang tối đa ", "Scale max ") + figText(maxF, true));
     }
@@ -10141,6 +10278,11 @@
             bandFrag.appendChild(line);
             firstBand = false;
           });
+          var tail = w3BandTail(rd.bandFs, rd.mf);
+          if (tail) {
+            bandFrag.appendChild(document.createTextNode(" · "));
+            bandFrag.appendChild(el("span", "vb-bullet-range", tail));
+          }
         } else {
           bandFrag.appendChild(document.createTextNode("—"));
         }
@@ -10155,18 +10297,19 @@
         if (hasMaxCol) cells.push(rd.item.max_ref ? { cls: "num-cell", node: w3ValSpan(ctx, str(rd.item.max_ref), false).node } : "—");
         return {
           _hl: rd.item.highlight === true,
-          cells: cells.concat([
-            w3CollectSources(rowFigs, b.source),
-            w3CollectPeriods(rowFigs, b.period)
-          ])
+          cells: cells,
+          // Provenance sits on its own line below the comparison (UI round 4), not in narrow columns.
+          prov: t("source") + ": " + (w3CollectSources(rowFigs, b.source) || "—") + " · " + t("period") + ": " + (w3CollectPeriods(rowFigs, b.period) || "—")
         };
       });
+      // Provenance every row shares is said once, in the block's source note.
+      if (rows.every(function (r) { return r.prov === rows[0].prov; })) rows.forEach(function (r) { delete r.prov; });
       return w3DocTable(b, [
         w3t("Chỉ tiêu", "Metric"),
         w3t("Thực tế", "Actual"),
         w3t("Mục tiêu", "Target"),
         w3t("Dải ngưỡng", "Bands")
-      ].concat(hasMaxCol ? [w3t("Thang tối đa", "Scale max")] : [], [t("source"), t("period")]), rows, figs, ctx, "vb-bullet-doc");
+      ].concat(hasMaxCol ? [w3t("Thang tối đa", "Scale max")] : []), rows, figs, ctx, "vb-bullet-doc");
     }
 
     var fig = el("figure", "chart vb-bullet-wrap");
