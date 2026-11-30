@@ -2425,6 +2425,29 @@
   .vb-slope-dot.is-hl {
     fill: var(--accent);
   }
+  .vb-slope-line.is-proj {
+    stroke-dasharray: 7 5;
+  }
+  .vb-slope-dot.is-proj {
+    fill: var(--surface);
+    stroke: var(--quiet);
+    stroke-width: 2;
+  }
+  .vb-slope-dot.is-proj.is-hl {
+    stroke: var(--accent);
+  }
+  .vb-slope-proj {
+    font-weight: 600;
+    font-style: italic;
+    fill: var(--ink-2);
+  }
+  .vb-proj-tag {
+    display: inline-block;
+    margin-left: 0.4em;
+    font-size: 0.85em;
+    font-style: italic;
+    color: var(--ink-2);
+  }
   .vb-slope-label-l,
   .vb-slope-label-r {
     fill: var(--ink-2);
@@ -2714,8 +2737,7 @@
   </main>
 </div>
 
-<script type="application/json" id="vibebiz-data">
-{
+<script type="application/json" id="vibebiz-data">{
   "idea": {
     "id": "000",
     "title": "Nhắc khách quay lại cửa hàng qua ứng dụng chat",
@@ -3853,8 +3875,7 @@
     "slides": null,
     "docs": null
   }
-}
-</script>
+}</script>
 
 <script>
 (function () {
@@ -5523,13 +5544,20 @@
       svg.appendChild(svgEl("path", { d: "M" + m[0] + " " + m[1] + " A" + r + " " + r + " 0 0 1 " + e[0] + " " + e[1], "class": "gauge-stop" }));
       var t1 = pt(p, r - 34), t2 = pt(p, r + 30);
       svg.appendChild(svgEl("line", { x1: t1[0], y1: t1[1], x2: t2[0], y2: t2[1], "class": "gauge-tick" }));
-      txt(p, r + 44, figText(th, true), "gauge-th", 16);
+      var thText = figText(th, true);
+      txt(p, r + 44, thText, "gauge-th", 16);
       // Zone labels share one lane above the arc's top (a fixed 22-unit clearance over the stroke), flanking
-      // the threshold tick, so the arc never runs under them at any label size (UI round 4).
-      var lane = cy - r - 17 - 22, tickX = Number(m[0]);
+      // the threshold tick, so the arc never runs under them at any label size (UI round 4). Widths use the
+      // 22 px phone size. On the threshold label's line they stand clear of it by half its width plus 8; when
+      // they cannot fit there, the lane drops below the threshold label's baseline (code review round 9 F1).
+      var lane = cy - r - 17 - 22, tickX = Number(m[0]), thY = Number(pt(p, r + 44)[1]);
+      var wide = function (text) { return text.length * 22 * 0.6; };
+      var off = Math.abs(thY - lane) < 22 ? Math.max(42, wide(thText) / 2 + 8) : 42;
+      var fits = (!b.below || tickX - off - wide(str(b.below)) >= 0) && (!b.above || tickX + off + wide(str(b.above)) <= 460);
+      if (!fits) { lane = thY + 26; off = 42; }
       var zone = function (text, cls, side) {
-        var w = text.length * 22 * 0.6;
-        var x = side < 0 ? Math.max(w, tickX - 42) : Math.min(460 - w, tickX + 42);
+        var w = wide(text);
+        var x = side < 0 ? Math.max(w, tickX - off) : Math.min(460 - w, tickX + off);
         var node = svgEl("text", { x: x.toFixed(1), y: lane, "text-anchor": side < 0 ? "end" : "start", "font-size": 15, "class": cls });
         node.textContent = text;
         svg.appendChild(node);
@@ -7381,7 +7409,9 @@
         var crossesGuide = tx !== undefined && tx >= x2 && tx <= x2 + 6 + hiW + 4;
         var hiEnd = x2 > RIGHT - 44 || crossesGuide;
         var hiX = crossesGuide ? Math.min(x2 + 4, tx - 5) : (x2 + 6);
-        var hiTxt = svgEl("text", { x: hiX.toFixed(1), y: (cy - 10).toFixed(1), "text-anchor": hiEnd ? "end" : "start", "font-size": 11, "class": "vb-range-num" });
+        // On a bar narrower than the label, that would reach the low label: take a line below the bar (review round 9 F4).
+        var hiY = crossesGuide && x2 - x1 < hiW ? cy + 20 : cy - 10;
+        var hiTxt = svgEl("text", { x: hiX.toFixed(1), y: hiY.toFixed(1), "text-anchor": hiEnd ? "end" : "start", "font-size": 11, "class": "vb-range-num" });
         hiTxt.textContent = hiLabel;
         svg.appendChild(hiTxt);
       }
@@ -10034,6 +10064,9 @@
 
   // ---- 4. Chart Wave 3 extensions (slope, bullet) ----
 
+  // An "after" value the data labels as an assumption is a projection, not a result: say so beside it.
+  function w3Projected(f) { return !!f && f.label === "assumed"; }
+
   function chartSlope(b, ctx) {
     var items = arr(b.items).filter(isObj);
     if (!items.length) return fallbackBlock(b, ctx);
@@ -10052,6 +10085,7 @@
       var rows = rowsData.map(function (rd) {
         var rFrom = w3ValSpan(ctx, str(rd.item.from_ref), false);
         var rTo = w3ValSpan(ctx, str(rd.item.to_ref), false);
+        if (w3Projected(rd.tf)) rTo.node.appendChild(el("span", "vb-proj-tag", w3t("dự kiến", "projected")));
         var diffStr = "—";
         if (isNum(rd.ff) && isNum(rd.tf) && str(rd.ff.unit) === str(rd.tf.unit)) {
           diffStr = deltaText(Math.round((rd.tf.value - rd.ff.value) * 100) / 100, rd.tf.unit, false);
@@ -10151,13 +10185,15 @@
       var hl = !anyHl || p.rd.item.highlight === true;
       var hlCls = hl ? " is-hl" : " is-dim";
       var dirCls = p.rd.tf.value >= p.rd.ff.value ? " is-up" : " is-down";
+      var proj = w3Projected(p.rd.tf);
+      var projCls = proj ? " is-proj" : "";
 
       svg.appendChild(svgEl("line", {
         x1: LEFT_X, x2: RIGHT_X, y1: p.y1.toFixed(1), y2: p.y2.toFixed(1),
-        "class": "vb-slope-line" + hlCls + dirCls
+        "class": "vb-slope-line" + hlCls + dirCls + projCls
       }));
       svg.appendChild(svgEl("circle", { cx: LEFT_X, cy: p.y1.toFixed(1), r: hl ? 4.5 : 3.5, "class": "vb-slope-dot" + hlCls }));
-      svg.appendChild(svgEl("circle", { cx: RIGHT_X, cy: p.y2.toFixed(1), r: hl ? 4.5 : 3.5, "class": "vb-slope-dot" + hlCls }));
+      svg.appendChild(svgEl("circle", { cx: RIGHT_X, cy: p.y2.toFixed(1), r: hl ? 4.5 : 3.5, "class": "vb-slope-dot" + hlCls + projCls }));
 
       var leftText = str(p.rd.item.label) + " · " + figText(p.rd.ff, true);
       svgWrapText(svg, leftText, LEFT_X - 10, p.ly1 + 4, 24, 13, {
@@ -10175,6 +10211,11 @@
         "class": "vb-slope-label-r" + hlCls
       });
       rLab.textContent = rightText;
+      if (proj) {
+        var tag = svgEl("tspan", { "class": "vb-slope-proj" });
+        tag.textContent = " · " + w3t("dự kiến", "projected");
+        rLab.appendChild(tag);
+      }
       svg.appendChild(rLab);
     });
 
@@ -10303,21 +10344,33 @@
         ];
         // The scale maximum shows with its value and badge, as on the board.
         if (hasMaxCol) cells.push(rd.item.max_ref ? { cls: "num-cell", node: w3ValSpan(ctx, str(rd.item.max_ref), false).node } : "—");
+        var rowSrc = w3CollectSources(rowFigs, b.source);
         return {
           _hl: rd.item.highlight === true,
           cells: cells,
+          _src: rowSrc,
           // Provenance sits on its own line below the comparison (UI round 4), not in narrow columns.
-          prov: t("source") + ": " + (w3CollectSources(rowFigs, b.source) || "—") + " · " + t("period") + ": " + (w3CollectPeriods(rowFigs, b.period) || "—")
+          prov: t("source") + ": " + (rowSrc || "—") + " · " + t("period") + ": " + (w3CollectPeriods(rowFigs, b.period) || "—")
         };
       });
-      // Provenance every row shares is said once, in the block's source note.
-      if (rows.every(function (r) { return r.prov === rows[0].prov; })) rows.forEach(function (r) { delete r.prov; });
-      return w3DocTable(b, [
+      // Provenance every row shares is said once, in the block's source note; when the figures' shared
+      // source is not the block's own, the note names it too (code review round 9 F2).
+      var sharedSrc = null;
+      if (rows.every(function (r) { return r.prov === rows[0].prov; })) {
+        sharedSrc = rows[0]._src;
+        rows.forEach(function (r) { delete r.prov; });
+      }
+      var bulletDoc = w3DocTable(b, [
         w3t("Chỉ tiêu", "Metric"),
         w3t("Thực tế", "Actual"),
         w3t("Mục tiêu", "Target"),
         w3t("Dải ngưỡng", "Bands")
       ].concat(hasMaxCol ? [w3t("Thang tối đa", "Scale max")] : []), rows, figs, ctx, "vb-bullet-doc");
+      var cap = bulletDoc.lastChild;
+      if (sharedSrc && str(b.source) && sharedSrc !== str(b.source) && cap && cap.tagName && cap.tagName.toLowerCase() === "figcaption") {
+        cap.appendChild(document.createTextNode("; " + w3t("số liệu theo", "figures from") + ": " + sharedSrc));
+      }
+      return bulletDoc;
     }
 
     var fig = el("figure", "chart vb-bullet-wrap");
