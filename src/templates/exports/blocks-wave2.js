@@ -230,6 +230,7 @@
     var ordered = seriesData.filter(function (sd) { return sd.s.highlight !== true; })
       .concat(seriesData.filter(function (sd) { return sd.s.highlight === true; }));
     var singleSeries = seriesData.length === 1;
+    var allCoords = [];
 
     ordered.forEach(function (sd) {
       var hl = sd.s.highlight === true;
@@ -249,6 +250,7 @@
         };
       });
 
+      allCoords.push(coords);
       var known = coords.filter(Boolean);
       var ptStr = function (c) { return c.x.toFixed(1) + "," + c.y.toFixed(1); };
       if (known.length === coords.length && known.length >= 2) {
@@ -317,8 +319,24 @@
         "text-anchor": anchor, "font-size": 14, "class": "vb-radar-axis-label"
       });
     });
-    // Ticks go on top of the series, with a backing halo, so a polygon edge never runs through a number.
-    tickNodes.forEach(function (tn) { svg.appendChild(tn); });
+    // Ticks share one lane left of every series edge they would meet (UI round 6): the lane's x is the
+    // leftmost edge crossing at any tick height, less a margin, kept inside the side axis labels.
+    var laneX = cx - 12;
+    tickNodes.forEach(function (tn) {
+      var y = parseFloat(tn.getAttribute("y"));
+      [y - 11, y - 4, y + 3].forEach(function (yy) {  // the glyph box at 13.5 px
+        allCoords.forEach(function (coords) {
+          coords.forEach(function (a, i) {
+            var c = coords[(i + 1) % coords.length];
+            if (!a || !c || a.y === c.y || (a.y - yy) * (c.y - yy) > 0) return;
+            var x = a.x + (c.x - a.x) * (yy - a.y) / (c.y - a.y);
+            if (x <= cx + 1) laneX = Math.min(laneX, x - 8);
+          });
+        });
+      });
+    });
+    laneX = Math.max(laneX, cx - R * 0.75);
+    tickNodes.forEach(function (tn) { tn.setAttribute("x", laneX.toFixed(1)); svg.appendChild(tn); });
 
     fig.appendChild(svg);
     if (parsed.figs.some(isEstimate)) {
@@ -622,7 +640,9 @@
     var nw = 236, nh = both ? 94 : 78;
     var coreW = 230;
     var labelProbe = str(core.label).trim().length > 22 ? 2 : 1;
-    var coreH = 42 + labelProbe * 18 + (core.ref ? 22 : 0) + (core.summary ? 34 : 0);
+    // A description that already states the value is the one metric label; the value is not repeated (UI round 6).
+    var coreSaid = !!(coreF && core.summary && str(core.summary).indexOf(figText(coreF, true)) >= 0);
+    var coreH = 42 + labelProbe * 18 + (core.ref && !coreSaid ? 22 : 0) + (core.summary ? 34 : 0);
     if (coreH < 72) coreH = 72;
 
     var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vb-hub-svg", role: "img" });
@@ -732,7 +752,7 @@
     });
     var coreLines = Math.max(1, coreLabNode.querySelectorAll("tspan").length);
     var nextY = coreLabY + coreLines * 18 + 4;
-    if (core.ref) {
+    if (core.ref && !coreSaid) {
       var cVal = svgEl("text", {
         x: cx, y: nextY,
         "text-anchor": "middle", "font-size": 15,

@@ -244,8 +244,10 @@
     stroke: var(--accent);
     stroke-width: 2.5;
   }
+  /* The unresolved route uses the gap ink, which stays bright in the dark theme (UI round 6). */
   .vb-hub-line.is-gap {
-    stroke: var(--gap-line);
+    stroke: var(--gap-ink);
+    stroke-width: 1.75;
     stroke-dasharray: 4 4;
   }
   .vb-hub-core-box {

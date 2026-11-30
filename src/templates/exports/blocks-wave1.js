@@ -867,7 +867,8 @@
     if (hi === lo) hi = lo + 1;
     if (hi > 0) hi = hi * 1.18;
 
-    var W = 560, LEFT = 196, RIGHT = 468, TOP = tg ? 30 : 12, ROW_H = 42, BOT = 16;
+    // Values sit in their own lane right of the plot, so a target guide never crosses one (UI round 6).
+    var W = 560, LEFT = 196, RIGHT = 448, TOP = tg ? 30 : 12, ROW_H = 42, BOT = 16;
     var H = TOP + rowsData.length * ROW_H + BOT;
     var plotW = RIGHT - LEFT;
     var px = function (v) { return LEFT + ((v - lo) / (hi - lo)) * plotW; };
@@ -905,9 +906,9 @@
           "class": "vb-hbar-fill" + (hl ? " is-hl" : "") + (rd.f.value < 0 ? " is-neg" : "")
         }));
         var valNode = svgEl("text", {
-          x: (Math.max(zeroX, vx) + 8).toFixed(1), y: (cy + 4).toFixed(1),
+          x: (RIGHT + 10).toFixed(1), y: (cy + 4).toFixed(1),
           "text-anchor": "start", "font-size": 13,
-          "class": "vb-chart-val" + (hl ? " is-hl" : "")
+          "class": "vb-chart-val vb-val-lane" + (hl ? " is-hl" : "")
         });
         valNode.textContent = figText(rd.f, true);
         svg.appendChild(valNode);

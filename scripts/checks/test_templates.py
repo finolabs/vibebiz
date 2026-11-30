@@ -1691,5 +1691,78 @@ class UiReviewRound6(unittest.TestCase):
         self.assertEqual(len(re.findall(r'class="badge-est"', w3)), 1)
         self.assertEqual(re.search(r'<div class="kicker">(.*?)</div>', w3, re.S).group(1).count('class="badge-est"'), 1)
 
+    # R11-1, S11-1: a first word longer than the line is cut with "…" in svgWrapText (zone names, hub, axes).
+    def test_long_first_word_is_truncated(self):
+        r10 = ReviewRound10()
+        for below in ("Omnichannel-rollout phase 2", "Tiếp-tục-mở-rộng-toàn-chuỗi ngay"):
+            svg = r10._gauge_svg(below=below)
+            r10._check_legend(svg, 0.5, below)
+            zone = re.search(r'class="gauge-zone-ok">(.*?)</text>', svg.group(0), re.S).group(1)
+            lines = re.findall(r"<tspan[^>]*>([^<]*)</tspan>", zone) or [zone]
+            self.assertTrue(lines[0].endswith("…"), lines)
+            self.assertLessEqual(len(lines[0]), 14)
+
+    # R11-2, S11-2: a board phone list that hides a shared figure source names it in the note.
+    def test_board_phone_list_names_a_hidden_shared_source(self):
+        data = _load("valid_wave1_blocks.json")
+        hbar = next(b for b in _slide(data, 8)["blocks"] if b.get("kind") == "hbar")
+        hbar["source"] = "Báo cáo nội bộ"
+        refs = {str(it.get("ref")) for it in hbar.get("items", [])} | {hbar["target"]["ref"]}
+        for f in data["numbers"]:
+            if f["id"] in refs:
+                f["source"] = "Kho dữ liệu POS"
+        board = slide_markup(render("board-deck", data), 8)
+        lst = board[board.index("vb-phone-only"):]
+        self.assertIn('<th class="vb-shared-prov">Nguồn</th>', lst)
+        cap = re.search(r'class="cap">(.*?)</(?:figcaption|p)>', lst, re.S).group(1)
+        self.assertIn("Báo cáo nội bộ", cap)
+        self.assertIn("số liệu theo: Kho dữ liệu POS", cap)
+        # When the note already names the shared source, nothing is added.
+        data = _load("valid_wave1_blocks.json")
+        board = slide_markup(render("board-deck", data), 8)
+        self.assertNotIn("số liệu theo:", board[board.index("vb-phone-only"):])
+
+    # Low: appendix rows name the page of a gap that shows in one place; hub centre says its metric once;
+    # radar ticks share a lane clear of every series edge; the unresolved hub route uses the gap ink;
+    # the hbar value sits in its own lane right of the target guide; SIPOC is a table.
+    def test_round_six_low_findings(self):
+        w1 = render("board-deck", _load("valid_wave1_blocks.json"))
+        app = slide_markup(w1, "appendix") or w1["markup"][w1["markup"].index('id="slide-appendix"'):]
+        self.assertIn("Chặng 3 chưa chốt điều kiện mở rộng (Trang 1)", _text(app))
+        self.assertIn("Tích hợp đối tác ngoài chưa rõ API (Trang 4)", _text(app))
+        w3 = render("board-deck", _load("valid_wave3_blocks.json"))
+        app3 = w3["markup"][w3["markup"].index('id="slide-appendix"'):]
+        self.assertIn("Mốc kiểm tra từng chặng của lộ trình 12 tuần (Trang 9)", _text(app3))
+        w2 = render("board-deck", _load("valid_wave2_blocks.json"))
+        core = re.search(r'<g class="vb-hub-core">.*?</g>', slide_markup(w2, 5), re.S).group(0)
+        core = _text(re.sub(r"<title>.*?</title>", "", core, flags=re.S))
+        self.assertEqual(core.count("2 giây"), 1)
+        self.assertIn("Phân bổ đơn dưới 2 giây", core)
+        radar = slide_markup(w2, 4)
+        polys = [[tuple(map(float, p.split(","))) for p in pts.split()]
+                 for pts in re.findall(r'points="([^"]*)" class="vb-radar-poly', radar)]
+        ticks = re.findall(r'<text x="([0-9.]+)" y="([0-9.]+)" text-anchor="end" font-size="13.5" class="vb-radar-tick">', radar)
+        self.assertEqual(len({x for x, _ in ticks}), 1)  # one lane
+        for x, y in ticks:
+            for yy in (float(y) - 11, float(y) - 4, float(y) + 3):
+                for poly in polys:
+                    for a, c in zip(poly, poly[1:] + poly[:1]):
+                        if a[1] == c[1] or (a[1] - yy) * (c[1] - yy) > 0:
+                            continue
+                        ex = a[0] + (c[0] - a[0]) * (yy - a[1]) / (c[1] - a[1])
+                        if ex <= 281:
+                            self.assertLessEqual(float(x), ex - 6, (x, y, ex))
+        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        self.assertRegex(html, r"\.vb-hub-line\.is-gap \{\s*stroke: var\(--gap-ink\);")
+        hb = slide_markup(w1, 8)
+        guide = float(re.search(r'<line x1="([0-9.]+)" x2="\1" y1="[0-9.]+" y2="[0-9.]+" class="vb-chart-target"', hb).group(1))
+        vals = [float(v) for v in re.findall(r'<text x="([0-9.]+)" y="[0-9.]+" text-anchor="start" font-size="13" class="vb-chart-val vb-val-lane', hb)]
+        self.assertTrue(vals)
+        self.assertEqual(len(set(vals)), 1)
+        self.assertGreater(min(vals), guide + 8)
+        tech = section_markup(render("tech-prd", _load("valid_wave3_blocks.json")), "sec-key-entities")
+        self.assertIn("Bảng SIPOC", tech)
+        self.assertNotIn("Sơ đồ SIPOC", tech)
+
 if __name__ == "__main__":
     unittest.main()
