@@ -978,19 +978,25 @@ def check_path(path):
     spec_text = links_md = None
     exports = data_path.parent
     if root is not None:
+        current = spec = path / "spec.md"
+        links_file = exports / "links.md"
+        coverage_file = path / "coverage.md"
         try:
-            spec = path / "spec.md"
             if spec.exists():
                 spec_text = _read_bounded(spec, root).decode("utf-8")
-            links_file = exports / "links.md"
+            current = links_file
             if links_file.exists():
                 links_md = _read_bounded(links_file, root).decode("utf-8")
             else:
                 return check_data(data, spec_text, None) + ["links-mismatch: exports/links.md is missing"]
-            coverage_file = path / "coverage.md"
+            current = coverage_file
             coverage_text = _read_bounded(coverage_file, root).decode("utf-8") if coverage_file.exists() else None
         except _Unreadable as err:
             return [str(err)]
+        except UnicodeDecodeError as err:
+            return [f"unreadable: {current} is not UTF-8 text ({err})"]
+        except OSError as err:
+            return [f"unreadable: {current} could not be read ({err})"]
         if coverage_text is not None:
             try:
                 coverage, _ = frontmatter.parse_frontmatter(coverage_text)

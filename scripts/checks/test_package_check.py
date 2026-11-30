@@ -536,6 +536,29 @@ class ReviewRound1(unittest.TestCase):
                 (idea / rel).write_text(" " * (package_check.MAX_INPUT_BYTES + 1), encoding="utf-8")
                 self.assertEqual(package_check.check_path(idea), [f"unreadable: {idea / rel} is larger than 5 MB"])
 
+    # Round 3 R3-2: a file that is not UTF-8, or cannot be opened, gives a problem line, not a traceback.
+    def test_idea_folder_files_that_fail_to_decode_or_open_are_reported(self):
+        names = (("spec.md", "spec.md"), ("links.md", "exports/links.md"), ("coverage.md", "coverage.md"))
+        for name, rel in names:
+            with self.subTest(file=name), tempfile.TemporaryDirectory() as tmp:
+                idea = Path(tmp) / "idea"
+                (idea / "exports").mkdir(parents=True)
+                (idea / "exports" / "data.json").write_text(
+                    (FIX / "valid_wave1_blocks.json").read_text(encoding="utf-8"), encoding="utf-8")
+                (idea / "exports" / "links.md").write_text("", encoding="utf-8")
+                (idea / rel).write_bytes("# Đà Lạt".encode("cp1258", errors="replace"))
+                problems = package_check.check_path(idea)
+                self.assertEqual(len(problems), 1)
+                self.assertTrue(problems[0].startswith(f"unreadable: {idea / rel} is not UTF-8 text"), problems)
+                (idea / rel).write_text("", encoding="utf-8")
+                (idea / rel).chmod(0)
+                try:
+                    problems = package_check.check_path(idea)
+                finally:
+                    (idea / rel).chmod(0o600)
+                self.assertEqual(len(problems), 1)
+                self.assertTrue(problems[0].startswith(f"unreadable: {idea / rel} could not be read"), problems)
+
     def test_legacy_package_stays_valid(self):  # G1, FR-014
         self.assertEqual(package_check.check_path(FIX / "valid_legacy_compat.json"), [])
 
