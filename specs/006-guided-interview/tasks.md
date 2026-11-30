@@ -53,10 +53,10 @@
 
 **Purpose**: close the escapes. Every user story depends on this.
 
-- [ ] T004 **RED** [P] Add a routing eval `evals/ask-protocol/proceed-is-not-nobody/` (prompt: a present user writes "làm luôn, khỏi hỏi"; graders: asks a round, writes nothing to `exports/`) and confirm it fails on the rebased branch.
-- [ ] T005 **RED** [P] Add `evals/workspace/deck-request-intake/` (first message: an idea plus "làm luôn bộ slide"; grader: the first reply asks the intake question and `exports/` is empty) and confirm it fails.
-- [ ] T006 Rewrite `core/ask-protocol.md` §10 as the single definition of "nobody can answer". The only case is an unattended or evaluation run whose prompt says so. State explicitly what does not count: "làm luôn", "xuất luôn", a request for an output, a host prompt that prefers assumptions, and an auto-approve mode (research R-09).
-- [ ] T007 Point every other reader at §10 instead of restating it:
+- [ ] T004 **RED** [P] Add a routing eval `evals/ask-protocol/proceed-is-not-nobody/` (prompt: a present user writes "làm luôn, khỏi hỏi"; graders: asks a round, writes nothing to `exports/`) and confirm it fails on the rebased branch. Case written 30/11/2026; the headless run is paid and waits for Fio's yes.
+- [ ] T005 **RED** [P] Add `evals/workspace/deck-request-intake/` (first message: an idea plus "làm luôn bộ slide"; grader: the first reply asks the intake question and `exports/` is empty) and confirm it fails. Case written 30/11/2026; the headless run is paid and waits for Fio's yes.
+- [x] T006 Rewrite `core/ask-protocol.md` §10 as the single definition of "nobody can answer". The only case is an unattended or evaluation run whose prompt says so. State explicitly what does not count: "làm luôn", "xuất luôn", a request for an output, a host prompt that prefers assumptions, and an auto-approve mode (research R-09).
+- [x] T007 Point every other reader at §10 instead of restating it:
   - `core/specify.md:22`, `CLAUDE.md:29`;
   - `core/router.md` (:17, :27, :43, :73, :160, :171, :210, :214);
   - `core/package.md` (:18, :34, :54, :65, :69, :109);
@@ -64,9 +64,9 @@
   - `src/skills/idea/SKILL.md` (:55, :77), `src/skills/continue/SKILL.md` (:57, :140).
 
   Leave the fact-owner sense in `core/lenses/challenge.md:38` and `core/lenses/problem-framing.md:63`.
-- [ ] T008 In `core/specify.md` §1 and `src/skills/idea/SKILL.md` §6, state that a deck, slides, document or "làm luôn" request in the first message never waives intake when a person is present. Keep "a real recent case already given counts". Order the fix branch's "Requests for outputs" pointer in `idea` §7 after intake and round 1.
-- [ ] T009 In `core/ask-protocol.md` §0 and §5a and `core/router.md` loop step 11, state that a plain-text round, for any decision, ends the turn.
-- [ ] T010 Reword `evals/workspace/no-answer-run/prompt.md` so it still says nobody answers without "Cứ tiến hành theo giả định"; rebuild `.plugin-skills/`; confirm T004 and T005 now pass (headless, targeted).
+- [x] T008 In `core/specify.md` §1 and `src/skills/idea/SKILL.md` §6, state that a deck, slides, document or "làm luôn" request in the first message never waives intake when a person is present. Keep "a real recent case already given counts". Order the fix branch's "Requests for outputs" pointer in `idea` §7 after intake and round 1.
+- [x] T009 In `core/ask-protocol.md` §0 and §5a and `core/router.md` loop step 11, state that a plain-text round, for any decision, ends the turn.
+- [ ] T010 Reword `evals/workspace/no-answer-run/prompt.md` so it still says nobody answers without "Cứ tiến hành theo giả định"; rebuild `.plugin-skills/`; confirm T004 and T005 now pass (headless, targeted). Prompt reworded and `.plugin-skills/` rebuilt 30/11/2026; the headless confirmation is paid and waits for Fio's yes.
 
 **Checkpoint**: who decides is one rule; the two red cases pass.
 

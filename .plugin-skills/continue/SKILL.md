@@ -5,7 +5,7 @@ description: "Resume work on an idea already started with vibebiz: summarize wha
 
 # vibebiz: continue an idea
 
-Bring the user back into an idea they started earlier, in their idea's language, without making them remember anything. The user is a non-technical retail leader: never show them file names, paths, field names or category codes.
+Bring the user back into an idea they started earlier without making them remember anything. The user is a non-technical retail leader: never show them file names, paths, field names or category codes.
 
 This file writes commands as Cowork and Claude Code show them, `/vibebiz:<name>`; name every command in the form of the app this session runs in (`references/core/writing-rules.md`, "Command names in this host's form").
 
@@ -13,7 +13,7 @@ Load each module from this skill's own folder when its step starts, and follow i
 
 - `references/core/workspace.md`: working folder check and table of contents.
 - `references/core/writing-rules.md`: wording of everything the user reads.
-- `references/core/ask-protocol.md`: how every question is asked, recorded and stopped.
+- `references/core/ask-protocol.md`: how every question is asked, recorded and stopped; its §10 alone defines "nobody to answer".
 - `references/core/router.md`: the question rounds, budget, readiness and next step.
 - `references/core/clarify.md`: loaded by the router when it hands a category to clarify.
 - `references/core/package.md`: only to read how export versions are named and moved to history (section 3.2).
@@ -71,7 +71,7 @@ The idea's `status` moves only along these steps; never set it any other way:
 | `needs-changes` | the user starts on the board's changes | `clarifying` |
 | `approved` or `rejected` | the user reopens the idea | `clarifying` |
 
-A tech review never changes `status`. If the user reports a board outcome for an idea in any other status, change nothing: say in one or two sentences why (for example the idea was reopened and not packaged since) and name the step that leads there (`/vibebiz:package`, or reopening). A labelled draft never counts as a presented version.
+A tech review never changes `status`. If the user reports a board outcome for an idea in any other status, change nothing: say in one or two sentences why (for example the idea was reopened and not packaged since) and name the step that leads there (`/vibebiz:package`, or reopening).
 
 ### 3.2 Board outcome
 
@@ -139,7 +139,7 @@ Use only what the files say; never fill a line with a guess. When nothing is set
 
 ## 6. Resume the router loop
 
-If the idea's `status` is `needs-changes` (the user chose to work on the board's changes later and has now come back), set it to `clarifying` first, as section 3.1 allows, and hand the notes of the latest `board-outcome` entry to the router as the changes to work on first.
+If the idea's `status` is `needs-changes`, set it to `clarifying` first, as section 3.1 allows, and hand the notes of the latest `board-outcome` entry to the router as the changes to work on first.
 
 Hand the idea to the router and run its loop from the start of a session (it resets `budget_rounds_used` to `0`), without reordering, merging or skipping its steps.
 

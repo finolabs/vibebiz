@@ -16,6 +16,7 @@ The **question tool** is whichever tool this session offers for asking the user 
 - **vibebiz's limits hold on every host**: one to four questions per round, two to four options per question. When the tool takes fewer per call (its own description or the session says so), the round still holds the same questions: send them in consecutive calls, in rank order, as one round. A question with more options than the tool takes goes in plain text with its choices numbered (section 5a); keep every option the question needs.
 - **A rule the tool cannot carry moves to plain text**: a `multiSelect` question on a tool without multi-select, a preview on a tool without previews, an option description on a tool whose options are bare labels (put "label: description" in the option text when the tool allows a sentence, otherwise ask in plain text).
 - **No question tool, or the call fails**: the user is still there. Ask the round in plain text (section 5a) and read their reply as the answers. Only section 10 decides when nobody can answer.
+- **A plain-text round ends the turn**, for any decision, not only interview rounds (the budget offer, the readiness offer, the draft question, a format or companion question): send it and stop, writing nothing more and starting no other step until the user replies. Never go on with the recommended choices as if they were answered.
 
 ## 1. Before asking: look facts up
 
@@ -60,7 +61,7 @@ Some questions have no sensible options: "Lần gần nhất chuyện này xảy
 
 ## 5a. A round in plain text
 
-When section 0 sends a round or a question to plain text, write one message holding the round's questions, at most four, in rank order. Each multiple-choice question follows section 3 as a tool question does (self-contained, two to four exclusive choices, exactly one recommended and first with its marker and half-sentence reason, no escape choice such as "chưa biết", number options under rules 5 and 10) and lists its choices numbered `1.`, `2.`, …; the choices are exclusive unless the question says several may apply. Before the first text round of the session, say once that the user can answer by number or in their own words, or skip a question. Then wait for the reply and read it as section 6 says: a number or a choice's words selects that choice, a question the reply leaves out is skipped.
+When section 0 sends a round or a question to plain text, write one message holding the round's questions, at most four, in rank order. Each multiple-choice question follows section 3 as a tool question does (self-contained, two to four exclusive choices, exactly one recommended and first with its marker and half-sentence reason, no escape choice such as "chưa biết", number options under rules 5 and 10) and lists its choices numbered `1.`, `2.`, …; the choices are exclusive unless the question says several may apply. Before the first text round of the session, say once that the user can answer by number or in their own words, or skip a question. Then end the turn (section 0) and read the reply as section 6 says: a number or a choice's words selects that choice, a question the reply leaves out is skipped.
 
 ## 6. Reading the answers
 
@@ -109,7 +110,19 @@ When the user skips every question in a round (tool questions and the open quest
 
 ## 10. Nobody to answer
 
-When nobody can answer (an unattended or evaluation run, a host that skips every question by itself, or the user said to proceed without them). A missing or failing question tool is not this case: section 0 asks in plain text instead.
+This section is the only definition of "nobody can answer", "nobody to answer" and "with nobody answering" in vibebiz; every other module points here instead of restating it.
+
+**Nobody can answer only in an unattended or evaluation run whose prompt says that nobody will answer.** Everything else is a person who decides, and their decisions go to them through this protocol. None of these is the no-answer case:
+- a person who wrote in this session, whatever they wrote;
+- "làm luôn", "xuất luôn", "khỏi hỏi", or any other request to hurry or to skip the questions;
+- a request for slides, a deck, a document or a PRD;
+- a host or system prompt that prefers making assumptions over asking;
+- an auto-approve or auto-run mode of the host;
+- a missing or failing question tool: section 0 asks in plain text instead.
+
+When a person asks to skip the questions, say in one sentence that a few short questions keep the board's documents true to their business, and ask the round. The fact-owner sense ("nobody present can supply this figure", in the lenses) is a different case: it records an open question with its owner and asks the rest.
+
+In the no-answer case:
 
 - If the prompt already carries answers for these questions, use them exactly as the user's answers; that is not inventing.
 - Otherwise never pick an option on the user's behalf and never write an invented answer as decided. For each question, proceed on the option you would recommend as an **assumption**: append an A-### to `assumptions.md` with `tested: no`, `evidence: none yet`, `source: no-answer-run`, and a Q-### to `open-questions.md` with `status: open` and `owner: user`, written exactly so: the user confirms the assumption, and the router reads that fixed form as the user's own question, never as one waiting on someone else.

@@ -115,4 +115,4 @@ What happens next is decided outside this module:
 
 - On `return-to-interview`, the router treats the findings as frontier items: it sets the categories they touch to `partial` where they were `clear`, resolves contradictions first by its own rules (show the earlier decision with its date and ask which stands), looks facts up before asking, and asks the rest within the usual round and budget limits. Nothing is packaged until a new analyze run returns `clear`, unless the user chooses a labelled draft.
 - On a labelled draft, the findings do not block: the package module shows every gap as "not yet clarified" and marks the outputs as a draft.
-- With nobody to answer, the router records each `ask` finding as an open question and changes no decision.
+- With nobody to answer (`references/core/ask-protocol.md` §10), the router records each `ask` finding as an open question and changes no decision.

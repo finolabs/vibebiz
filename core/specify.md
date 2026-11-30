@@ -19,7 +19,8 @@ Example in Vietnamese:
 - Ask nothing else in this step. Choices and multiple-choice rounds start in the router.
 - The intake question is not a question round and does not count toward `budget_rounds_used`.
 - If the user already described a real, recent case in their first message, do not ask again; use what they wrote.
-- If nobody can answer (an unattended or evaluation run), do not invent a situation: continue with the first message alone and record what is missing as `missing`.
+- A request in the first message for a deck, slides, a document or a PRD, or "làm luôn", never waives this question while a person is present: ask it. The router handles the request after intake and the first round ("Requests for outputs").
+- If nobody can answer (`references/core/ask-protocol.md` §10), do not invent a situation: continue with the first message alone and record what is missing as `missing`.
 
 ## 2. Set the language
 

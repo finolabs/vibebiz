@@ -149,7 +149,7 @@ Ask a card's questions without naming the framework. When at least one of a chos
    - "Trước 31/03/2027": "Thử nghiệm sẽ rơi vào mùa hè; khó tách kết quả của công cụ khỏi sức mua theo mùa."
    - "Theo kỳ duyệt ngân sách quý": "Đi theo lịch duyệt thường lệ; thời điểm thử nghiệm chưa chốt được."
 
-4. Apply each answer to its home in `spec.md` or `decisions.md` (the ask protocol writes the Clarifications and the `answer` entry), then to the plan. A skipped question leaves its element as `chưa làm rõ`. With nobody to answer, ask nothing, write the gaps and record no answer.
+4. Apply each answer to its home in `spec.md` or `decisions.md` (the ask protocol writes the Clarifications and the `answer` entry), then to the plan. A skipped question leaves its element as `chưa làm rõ`. With nobody to answer (`references/core/ask-protocol.md` §10), ask nothing, write the gaps and record no answer.
 5. Do not ask again in this packaging run; whatever is still missing goes to the package module as a gap.
 
 ## 9. Update coverage and hand back

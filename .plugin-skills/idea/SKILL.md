@@ -13,7 +13,7 @@ Load each module from this skill's own folder when its step starts, and follow i
 
 - `references/core/workspace.md`: working folder, workspace states, scaffold, repair, table of contents.
 - `references/core/writing-rules.md`: wording of everything the user reads, including how to address the user.
-- `references/core/ask-protocol.md`: how every question is asked, recorded and stopped.
+- `references/core/ask-protocol.md`: how every question is asked, recorded and stopped; its §10 alone defines "nobody to answer".
 - `references/core/specify.md`: intake question, idea folder, draft requirement, first coverage.
 - `references/core/router.md`: the question rounds, budget, readiness and next step.
 - `references/core/clarify.md`: loaded by the router when it hands a category to clarify.
@@ -63,21 +63,21 @@ On first use, offer the fictional example only when the `help` entry skill is in
 
 ## 6. Intake
 
-Follow the specify module from its first step to its last: one open intake question about a real, recent case; `language`; title, slug and the next free idea number; the idea folder from the templates; the draft requirement with every gap marked "not yet clarified" in the idea's language; the initial status of every category; the short table of what is clear and missing; `next_step`; the table of contents rebuild. Do not ask multiple-choice questions during intake.
+Follow the specify module from its first step to its last: one open intake question about a real, recent case, asked whenever a person is present even when the first message asks for a deck, slides, a document or "làm luôn" (specify §1); `language`; title, slug and the next free idea number; the idea folder from the templates; the draft requirement with every gap marked "not yet clarified" in the idea's language; the initial status of every category; the short table of what is clear and missing; `next_step`; the table of contents rebuild. Do not ask multiple-choice questions during intake.
 
 `cynefin` keeps the provisional value specify writes; the router owns it.
 
 ## 7. Start the router loop
 
-A request for slides, a document or a PRD at any point goes to `package` by the router's "Requests for outputs".
-
 Hand the new idea to the router and run its loop from the start of a session (it resets `budget_rounds_used` to `0`). The router computes the frontier, ranks it, looks facts up, hands each category to its module, asks each round through the ask protocol, writes back, updates `next_step` and rebuilds the table of contents after every round. Do not reorder, merge or skip its steps here.
+
+A request for slides, a document or a PRD goes to `package` by the router's "Requests for outputs": one made in the first message once intake and the first round are done, a later one at once.
 
 Stop when the router stops:
 
 - **Budget reached**: the router offers continue, pause or draft. On pause, the user resumes later with `/vibebiz:continue`.
 - **Readiness met**: the router offers to package.
-- **Nobody to answer**: the router and the ask protocol record assumptions as open and stop at the budget; end with the list of points a person must confirm.
+- **Nobody to answer** (ask protocol §10): the router and the ask protocol record assumptions as open and stop at the budget; end with the list of points a person must confirm.
 
 The router closes the run with the table of contents (its "Close the run" section).
 

@@ -4,7 +4,7 @@ Run the interview loop for one idea: decide what to ask next, hand each category
 
 - **Reads**: the idea's `coverage.md`, `spec.md`, `decisions.md`, `assumptions.md`, `open-questions.md`, `glossary.md`; the workspace `constitution.md`; the card index `references/packs/framework-index.md` and the framework cards in `references/packs/frameworks/`.
 - **Writes**: `coverage.md` (`cynefin`, `budget_rounds_used`, `next_step`, `status` between `clarifying` and `ready`, each category's `frameworks`, `updated`, the body table); `decisions.md` for `supersede` entries and for split decisions (type `answer`).
-- **Asks through**: `references/core/ask-protocol.md`, which owns the question rules, the default budget of three rounds, Skip, the all-skipped round, no-answer runs and the per-round write-back of answers, decisions and open questions.
+- **Asks through**: `references/core/ask-protocol.md`, which owns the question rules, the default budget of three rounds, Skip, the all-skipped round, no-answer runs and the per-round write-back of answers, decisions and open questions. "Nobody to answer", wherever this module says it, is only the case its §10 defines.
 
 Follow `references/core/writing-rules.md` for everything the user reads, including how to address the user. Speak to the user in the idea's `language`.
 
@@ -22,7 +22,7 @@ At the start of a session (the first round for this idea in this conversation), 
 8. **Choose the module** for each category in the round, choose its framework card if one fits (see "Frameworks", including any card waiting for a revisit), and let the module write the round's questions (see "Who fills what"). Do the card check in every round, not only the first: for each category in the round, look its code up in `references/packs/framework-index.md` ("By category", the row whose lens is the category's module), read the file of every card listed there, and hand one over unless every one is excluded by "Frameworks" rules 1, 2 and 8 or by the depth. One round holds at most four questions in total, taken from the highest-ranked categories first.
 9. **Ask the round** through the ask protocol, which writes the answers back.
 10. **Close the round**: increment `budget_rounds_used` by one (an all-skipped round counts too), make sure each category the round touched has its new status and its applied cards in `frameworks`, rebuild the `coverage.md` body table from the frontmatter, write `next_step` (see "Next step"), set `updated` to today, and rebuild the table of contents by the workspace module's rules (`references/core/workspace.md`). Do this after every round, so an abandoned session loses nothing.
-11. **Check the budget** (see "Budget"). If budget remains, go back to step 1 in the same turn: a round is not a stopping point, so do not end the turn, close the run or tell the user to type `/vibebiz:continue` between rounds.
+11. **Check the budget** (see "Budget"). If budget remains, go back to step 1 in the same turn: a round is not a stopping point, so do not end the turn, close the run or tell the user to type `/vibebiz:continue` between rounds. The one exception is a round asked in plain text: it ends the turn (`references/core/ask-protocol.md` §0), and the loop goes on from step 1 when the user replies.
 
 When the loop stops (readiness, the budget, only categories waiting on someone else, or nobody to answer), close the run (see "Close the run").
 
@@ -217,7 +217,7 @@ When ready and `status` is `clarifying`, set `status` to `ready`. When a later a
 
 ## Requests for outputs
 
-The `idea` and `continue` entry skills point here. When the user, at any point of a run, asks for slides, a deck, a presentation file, a document or a PRD of the idea (Google Slides and Docs included, in any words and any language), `package` makes it:
+The `idea` and `continue` entry skills point here. When the user, at any point of a run, asks for slides, a deck, a presentation file, a document or a PRD of the idea (Google Slides and Docs included, in any words and any language), `package` makes it. A request in the idea's first message waits until intake (`references/core/specify.md` §1) and the first round are done; then:
 
 1. **Record first.** Write back what the same message settles, as answers by the ask protocol, and handle any contradiction or corrected figure ("Contradictions") before handing over.
 2. **Hand over to the `package` entry skill**, which runs from its first section to its last: below readiness it lists what is missing and asks, through the question tool, whether to keep answering or export a labelled draft; either way its output is both views, the links file and the final checks. The request for slides is not a choice of draft: only the user's answer to that question, or their own words asking for a draft, is. Once `package` has asked that question, the request is used up: after "Hỏi tiếp" the rounds run, and packaging comes back only through "Readiness", the budget offer's "Xuất bản nháp" or a new request in a later message. If you cannot start it from here, tell the user in one sentence to type `/vibebiz:package`, and stop.
