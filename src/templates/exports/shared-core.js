@@ -256,7 +256,8 @@
       if (next.length <= max || !cur) {
         cur = next;
       } else {
-        lines.push(cur);
+        // A first word longer than the line is cut too, not only the last line (code review R11-1, S11-1).
+        lines.push(cur.length > max ? cur.slice(0, Math.max(1, max - 1)) + "…" : cur);
         cur = w;
         if (lines.length === 1) {
           var rest = words.slice(i).join(" ");
@@ -944,8 +945,33 @@
     var list = render(b, { refs: ctx.refs, role: "doc", sources: ctx.sources, shownGaps: ctx.shownGaps });
     list.className = str(list.className) + " vb-phone-only" + (replace ? "" : " is-extra");
     markSharedProvenance(list);
+    nameHiddenSource(list);
     wrap.appendChild(list);
     return wrap;
+  }
+
+  // A phone list hides a source column every row shares; when its note names another source (the block's own),
+  // the figures' source is added to the note, so it is said once rather than lost (code review R11-2, S11-2).
+  function nameHiddenSource(root) {
+    var cap = null;
+    Array.prototype.forEach.call(root.children, function (k) { if (/(^|\s)cap(\s|$)/.test(str(k.className))) cap = k; });
+    Array.prototype.forEach.call(root.querySelectorAll("table"), function (tbl) {
+      var heads = tbl.querySelectorAll("thead tr");
+      if (!heads.length) return;
+      var col = 0;
+      Array.prototype.forEach.call(heads[heads.length - 1].children, function (th) {
+        var ci = col;
+        col += Math.max(1, parseInt(th.getAttribute("colspan"), 10) || 1);
+        if (!/\bvb-shared-prov\b/.test(str(th.className)) || str(th.textContent).trim() !== t("source")) return;
+        var row = tbl.querySelector("tbody tr");
+        var cell = row ? cellAtColumn(row, ci) : null;
+        var value = cell ? str(cell.textContent).trim() : "";
+        if (!value || (cap && str(cap.textContent).indexOf(value) >= 0)) return;
+        if (!cap) { cap = el("p", "cap"); root.appendChild(cap); }
+        else cap.appendChild(document.createTextNode("; "));
+        cap.appendChild(document.createTextNode((isVi ? "số liệu theo" : "figures from") + ": " + value));
+      });
+    });
   }
 
   // A source or period column that every row shares is shown once, in the block's source note, not on each
@@ -2363,9 +2389,9 @@
       }
       return "";
     }
+    // Every gap names where it shows, even in one place, so the appendix row points to its page (UI round 6).
     groups.forEach(function (grp) {
-      grp.places = grp.at.length > 1
-        ? grp.at.map(gapPlace).filter(function (p, i, all) { return p && all.indexOf(p) === i; }) : [];
+      grp.places = grp.at.map(gapPlace).filter(function (p, i, all) { return p && all.indexOf(p) === i; });
     });
     return groups;
   }
