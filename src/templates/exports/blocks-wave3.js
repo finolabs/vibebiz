@@ -562,11 +562,16 @@
           var af = null;
           var tf = null;
           if (kr.actual_ref) {
+            // Each value names itself, so the pair never relies on its order (UI round 6).
             var ar = w3ValSpan(ctx, str(kr.actual_ref), true);
             af = ar.f;
             figs.push(af);
+            meta.appendChild(el("span", "vb-sc-tgt-lbl", w3t("Thực tế", "Actual") + ": "));
             meta.appendChild(ar.node);
-            meta.appendChild(el("span", "vb-sc-sep", " / "));
+            if (kr.target_ref || kr.gap) {
+              meta.appendChild(el("span", "vb-sc-sep", " · "));
+              meta.appendChild(el("span", "vb-sc-tgt-lbl", t("target") + ": "));
+            }
           } else {
             // No current value yet: say so, as the tech row does (no gap badge unless the data marks a gap).
             meta.appendChild(el("span", "vb-sc-none", t("gap")));
@@ -1025,10 +1030,13 @@
     });
 
     if (ctx.role === "doc") {
+      // A column already labelled as projected says it once for the series when every value in it is one.
+      var projOnce = /dự kiến|projected/i.test(str(b.right_label)) &&
+        rowsData.every(function (rd) { return w3Projected(rd.tf); });
       var rows = rowsData.map(function (rd) {
         var rFrom = w3ValSpan(ctx, str(rd.item.from_ref), false);
         var rTo = w3ValSpan(ctx, str(rd.item.to_ref), false);
-        if (w3Projected(rd.tf)) rTo.node.appendChild(el("span", "vb-proj-tag", w3t("dự kiến", "projected")));
+        if (w3Projected(rd.tf) && !projOnce) rTo.node.appendChild(el("span", "vb-proj-tag", w3t("dự kiến", "projected")));
         var diffStr = "—";
         if (isNum(rd.ff) && isNum(rd.tf) && str(rd.ff.unit) === str(rd.tf.unit)) {
           diffStr = deltaText(Math.round((rd.tf.value - rd.ff.value) * 100) / 100, rd.tf.unit, false);
@@ -1421,13 +1429,20 @@
         }));
       }
 
-      var valLabel = (rd.af ? figText(rd.af, true) : "?") + " / " + (rd.tf ? figText(rd.tf, true) : "?");
+      // Two labelled lines, actual over target, so the pair never relies on its order (UI round 6).
       var vNode = svgEl("text", {
-        x: RIGHT + 10, y: (cy + 4).toFixed(1),
+        x: RIGHT + 10, y: (cy - 3).toFixed(1),
         "text-anchor": "start", "font-size": 12,
         "class": "vb-chart-val vb-bullet-val" + (hl ? " is-hl" : "")
       });
-      vNode.textContent = valLabel;
+      [[w3t("Thực tế", "Actual"), rd.af], [w3t("Mục tiêu", "Target"), rd.tf]].forEach(function (pv, pi) {
+        var line = svgEl("tspan", { x: RIGHT + 10, dy: pi ? 15 : 0 });
+        var lbl = svgEl("tspan", { "class": "vb-pair-lbl" });
+        lbl.textContent = pv[0] + " ";
+        line.appendChild(lbl);
+        line.appendChild(document.createTextNode(pv[1] ? figText(pv[1], true) : "?"));
+        vNode.appendChild(line);
+      });
       svg.appendChild(vNode);
     });
 

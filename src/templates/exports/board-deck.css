@@ -572,6 +572,9 @@
     .vb-phone-only tr.is-hl { background: var(--accent-soft); }
     .vb-phone-only tr.is-hl td, .vb-phone-only td.is-hl { background: none; }
     .vb-phone-only td.num-cell.is-hl .fig-inline { background: var(--accent-soft); border-radius: 4px; padding: 0 0.3em; }
+    /* Paired comparisons (UI round 6): radar and slope values in two aligned columns, a badge under its value. */
+    .vb-phone-only.vb-radar-doc td.num-cell, .vb-phone-only.vb-slope-doc td.num-cell { box-sizing: border-box; width: 50%; margin-right: 0; padding-right: 0.75em; vertical-align: top; }
+    .vb-phone-only.vb-radar-doc td.num-cell .badge-est, .vb-phone-only.vb-slope-doc td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }
     .trace-based { grid-template-columns: minmax(0, 1fr); }
     .slide-foot { flex-direction: column; align-items: flex-start; }
   }

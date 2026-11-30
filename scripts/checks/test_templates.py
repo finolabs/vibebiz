@@ -957,7 +957,8 @@ class UiReviewRound5(unittest.TestCase):
         self.assertEqual(len(re.findall(r'class="vb-slope-line[^"]* is-proj"', board)), 3)
         tech = section_markup(render("tech-prd", data), "sec-non-functional")
         self.assertIn("<th>Dự kiến sau 12 tuần</th>", tech)
-        self.assertEqual(tech.count('<span class="vb-proj-tag">dự kiến</span>'), 3)
+        # UI round 6: the column says "Dự kiến" once for a series that is all projected.
+        self.assertEqual(tech.count('<span class="vb-proj-tag">dự kiến</span>'), 0)
         # A measured "after" value stays plain.
         for f in data["numbers"]:
             if f["id"] == "N-w3-sl-1b":
@@ -1613,6 +1614,30 @@ class UiReviewRound6(unittest.TestCase):
         self.assertLess(html.index(".figures-table tr.fig-prov { display: none; }"),
                         html.index(".figures-table tr.fig-prov { display: block; }"))
 
+
+    # Medium (w3-board-*-00, w3-board-desk-*-06; tech phone 04/06): paired values name themselves.
+    def test_paired_values_are_labelled_actual_and_target(self):
+        data = _load("valid_wave3_blocks.json")
+        board = render("board-deck", data)
+        okr = slide_markup(board, 1)
+        metas = [_text(m).strip() for m in re.findall(r'class="vb-sc-kr-meta">(.*?)</div>', okr, re.S)]
+        self.assertIn("Thực tế: 24% · Mục tiêu: 36%", metas)
+        self.assertNotIn(" / ", " ".join(metas))
+        bullet = slide_markup(board, 7)
+        vals = [_text(v).strip() for v in re.findall(r'<text[^>]*vb-bullet-val[^>]*>(.*?)</text>', bullet, re.S)]
+        self.assertIn("Thực tế 89% Mục tiêu 94%", vals)
+        self.assertEqual(len(re.findall(r'<tspan class="vb-pair-lbl">', bullet)), 2 * len(vals))
+        for css_view, rules in (
+                ("tech-prd", (".vb-radar-doc td.num-cell, .vb-slope-doc td.num-cell, .vb-scorecard-doc td.num-cell { display: inline-block; box-sizing: border-box; width: 50%;",
+                              ".vb-radar-doc td.num-cell .badge-est, .vb-slope-doc td.num-cell .badge-est, .vb-scorecard-doc td.num-cell .badge-est { display: table;")),
+                ("board-deck", (".vb-phone-only.vb-radar-doc td.num-cell, .vb-phone-only.vb-slope-doc td.num-cell { box-sizing: border-box; width: 50%;",))):
+            html = (build_templates.OUT_DIR / f"{css_view}.html").read_text(encoding="utf-8")
+            for rule in rules:
+                self.assertIn(rule, html)
+        # A mixed series keeps the per-value tag (round 5 semantics).
+        _fig(data, "N-w3-sl-1b")["label"] = "measured"
+        tech = section_markup(render("tech-prd", data), "sec-non-functional")
+        self.assertEqual(tech.count('<span class="vb-proj-tag">dự kiến</span>'), 2)
 
 if __name__ == "__main__":
     unittest.main()

@@ -111,6 +111,11 @@
     .vb-chart-doc td.num-cell, .vb-radar-doc td.num-cell { display: inline-block; margin-right: 1.2em; vertical-align: top; }
     .doc-section table tr.is-hl { background: var(--accent-soft); }
     .doc-section table tr.is-hl > td { background: none; }
+    /* Paired comparisons (UI round 6): radar, OKR and slope values sit in two aligned columns, a third
+       value starts the next line, and a review badge sits under its value. */
+    .vb-radar-doc td.num-cell, .vb-slope-doc td.num-cell, .vb-scorecard-doc td.num-cell { display: inline-block; box-sizing: border-box; width: 50%; margin-right: 0; padding-right: 0.75em; vertical-align: top; }
+    .vb-radar-doc td.num-cell .badge-est, .vb-slope-doc td.num-cell .badge-est, .vb-scorecard-doc td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }
+    .vb-scorecard-doc td[data-label]::before { display: inline; margin-right: 0.4em; }
   }
   @media print {
     @page { size: A4; margin: 16mm; }

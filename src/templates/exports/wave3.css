@@ -321,6 +321,8 @@
     height: 0.4em;
   }
   .vb-sc-none { font-style: italic; }
+  .vb-sc-tgt-lbl { color: var(--quiet); }
+  .vb-pair-lbl { font-weight: 500; fill: var(--quiet); }
   .vb-sc-await {
     font-size: var(--fs-small);
     color: var(--quiet);
