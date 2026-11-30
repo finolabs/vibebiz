@@ -1804,5 +1804,28 @@ class UiReviewRound6(unittest.TestCase):
         self.assertIn('<div class="g-bar in-emph"><span class="g-range">Tuần 1–4</span>', gantt)
         self.assertIn(".g-bar.has-ms-left { padding-left: calc(var(--ms-l) + max(1.25cqw, 10px)); }", html)
 
+
+@unittest.skipUnless(NODE, "node is required to run the renderers")
+class ReviewRound12(unittest.TestCase):
+    @staticmethod
+    def _hub_core(core_value, unit, summary):
+        data = _load("valid_wave2_blocks.json")
+        _fig(data, "N-w2-hub-core").update({"value": core_value, "unit": unit})
+        next(b for b in _slide(data, 5)["blocks"] if b.get("type") == "hub")["core"]["summary"] = summary
+        core = re.search(r'<g class="vb-hub-core">.*?</g>', slide_markup(render("board-deck", data), 5), re.S).group(0)
+        return _text(re.sub(r"<title>.*?</title>", "", core, flags=re.S))
+
+    # N12-1, S12-1: the hub centre keeps its figure unless the visible summary states it as a whole token.
+    def test_hub_core_figure_is_not_hidden_inside_another_number(self):
+        core = self._hub_core(5, "%", "Tăng 15% đơn giao đúng hẹn")
+        self.assertRegex(core, r"(^|[^\d.,])5 ?%")
+        self.assertIn("Tăng 15% đơn giao đúng hẹn", core)
+
+    def test_hub_core_figure_survives_a_cut_summary(self):
+        core = self._hub_core(2, "giây", "Phân bổ mọi đơn online về kho gần nhất trong vòng dưới 2 giây")
+        self.assertIn("…", core)
+        self.assertIn("2 giây", core)
+
+
 if __name__ == "__main__":
     unittest.main()
