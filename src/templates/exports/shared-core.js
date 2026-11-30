@@ -1664,13 +1664,20 @@
       svg.appendChild(svgEl("path", { d: "M" + m[0] + " " + m[1] + " A" + r + " " + r + " 0 0 1 " + e[0] + " " + e[1], "class": "gauge-stop" }));
       var t1 = pt(p, r - 34), t2 = pt(p, r + 30);
       svg.appendChild(svgEl("line", { x1: t1[0], y1: t1[1], x2: t2[0], y2: t2[1], "class": "gauge-tick" }));
-      txt(p, r + 44, figText(th, true), "gauge-th", 16);
+      var thText = figText(th, true);
+      txt(p, r + 44, thText, "gauge-th", 16);
       // Zone labels share one lane above the arc's top (a fixed 22-unit clearance over the stroke), flanking
-      // the threshold tick, so the arc never runs under them at any label size (UI round 4).
-      var lane = cy - r - 17 - 22, tickX = Number(m[0]);
+      // the threshold tick, so the arc never runs under them at any label size (UI round 4). Widths use the
+      // 22 px phone size. On the threshold label's line they stand clear of it by half its width plus 8; when
+      // they cannot fit there, the lane drops below the threshold label's baseline (code review round 9 F1).
+      var lane = cy - r - 17 - 22, tickX = Number(m[0]), thY = Number(pt(p, r + 44)[1]);
+      var wide = function (text) { return text.length * 22 * 0.6; };
+      var off = Math.abs(thY - lane) < 22 ? Math.max(42, wide(thText) / 2 + 8) : 42;
+      var fits = (!b.below || tickX - off - wide(str(b.below)) >= 0) && (!b.above || tickX + off + wide(str(b.above)) <= 460);
+      if (!fits) { lane = thY + 26; off = 42; }
       var zone = function (text, cls, side) {
-        var w = text.length * 22 * 0.6;
-        var x = side < 0 ? Math.max(w, tickX - 42) : Math.min(460 - w, tickX + 42);
+        var w = wide(text);
+        var x = side < 0 ? Math.max(w, tickX - off) : Math.min(460 - w, tickX + off);
         var node = svgEl("text", { x: x.toFixed(1), y: lane, "text-anchor": side < 0 ? "end" : "start", "font-size": 15, "class": cls });
         node.textContent = text;
         svg.appendChild(node);

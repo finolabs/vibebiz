@@ -1173,7 +1173,9 @@
         var crossesGuide = tx !== undefined && tx >= x2 && tx <= x2 + 6 + hiW + 4;
         var hiEnd = x2 > RIGHT - 44 || crossesGuide;
         var hiX = crossesGuide ? Math.min(x2 + 4, tx - 5) : (x2 + 6);
-        var hiTxt = svgEl("text", { x: hiX.toFixed(1), y: (cy - 10).toFixed(1), "text-anchor": hiEnd ? "end" : "start", "font-size": 11, "class": "vb-range-num" });
+        // On a bar narrower than the label, that would reach the low label: take a line below the bar (review round 9 F4).
+        var hiY = crossesGuide && x2 - x1 < hiW ? cy + 20 : cy - 10;
+        var hiTxt = svgEl("text", { x: hiX.toFixed(1), y: hiY.toFixed(1), "text-anchor": hiEnd ? "end" : "start", "font-size": 11, "class": "vb-range-num" });
         hiTxt.textContent = hiLabel;
         svg.appendChild(hiTxt);
       }

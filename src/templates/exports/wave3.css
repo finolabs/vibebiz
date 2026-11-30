@@ -678,6 +678,29 @@
   .vb-slope-dot.is-hl {
     fill: var(--accent);
   }
+  .vb-slope-line.is-proj {
+    stroke-dasharray: 7 5;
+  }
+  .vb-slope-dot.is-proj {
+    fill: var(--surface);
+    stroke: var(--quiet);
+    stroke-width: 2;
+  }
+  .vb-slope-dot.is-proj.is-hl {
+    stroke: var(--accent);
+  }
+  .vb-slope-proj {
+    font-weight: 600;
+    font-style: italic;
+    fill: var(--ink-2);
+  }
+  .vb-proj-tag {
+    display: inline-block;
+    margin-left: 0.4em;
+    font-size: 0.85em;
+    font-style: italic;
+    color: var(--ink-2);
+  }
   .vb-slope-label-l,
   .vb-slope-label-r {
     fill: var(--ink-2);

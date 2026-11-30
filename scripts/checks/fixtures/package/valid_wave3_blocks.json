@@ -119,8 +119,8 @@
       },
       {
         "n": 3,
-        "title": "Các chỉ số vận hành cốt lõi đều cải thiện rõ rệt sau 12 tuần thử nghiệm",
-        "message": "Tỷ lệ hoàn thành đơn đúng hẹn tăng thêm 18 điểm phần trăm.",
+        "title": "Các chỉ số vận hành cốt lõi dự kiến cải thiện rõ rệt sau 12 tuần thử nghiệm",
+        "message": "Tỷ lệ hoàn thành đơn đúng hẹn dự kiến tăng thêm 18 điểm phần trăm.",
         "source_fields": [
           "Outcome",
           "SC-001"
@@ -137,7 +137,7 @@
             "source": "Báo cáo thử nghiệm vận hành",
             "period": "2026-Q4",
             "left_label": "Trước triển khai",
-            "right_label": "Sau 12 tuần",
+            "right_label": "Dự kiến sau 12 tuần",
             "items": [
               {
                 "label": "Tỷ lệ giao đúng hẹn",
@@ -893,7 +893,7 @@
             "source": "Báo cáo thử nghiệm vận hành",
             "period": "2026-Q4",
             "left_label": "Trước triển khai",
-            "right_label": "Sau 12 tuần",
+            "right_label": "Dự kiến sau 12 tuần",
             "items": [
               {
                 "label": "Tỷ lệ giao đúng hẹn",

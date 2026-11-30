@@ -955,6 +955,110 @@ class UiReviewRound4(unittest.TestCase):
 
 
 @unittest.skipUnless(NODE, "node is not installed; the behavioural render tests need it")
+class UiReviewRound5(unittest.TestCase):
+    """UI review round 5 (board and tech), checked on the r6 captures, and code review round 9 F1-F4."""
+
+    @staticmethod
+    def _gauge(data):
+        board = slide_markup(render("board-deck", data), 8)
+        th = re.search(r'<text x="([0-9.]+)" y="([0-9.]+)" text-anchor="middle" font-size="16" class="gauge-th">([^<]*)<', board)
+        zones = re.findall(r'<text x="([0-9.]+)" y="([0-9.]+)" text-anchor="(end|start)" font-size="15" '
+                           r'class="gauge-zone-(ok|stop)">([^<]*)<', board)
+        return th, zones
+
+    # Blocking (w3-board-desk-light-02, w3-tech-desk-light-06): an assumed "after" value reads as projected.
+    def test_slope_marks_assumed_endpoints_as_projected(self):
+        data = _load("valid_wave3_blocks.json")
+        board = slide_markup(render("board-deck", data), 3)
+        self.assertIn("dự kiến cải thiện rõ rệt sau 12 tuần", _text(board))
+        self.assertIn(">Dự kiến sau 12 tuần<", board)
+        self.assertEqual(board.count('<tspan class="vb-slope-proj"> · dự kiến</tspan>'), 3)
+        self.assertEqual(len(re.findall(r'class="vb-slope-line[^"]* is-proj"', board)), 3)
+        tech = section_markup(render("tech-prd", data), "sec-non-functional")
+        self.assertIn("<th>Dự kiến sau 12 tuần</th>", tech)
+        self.assertEqual(tech.count('<span class="vb-proj-tag">dự kiến</span>'), 3)
+        # A measured "after" value stays plain.
+        for f in data["numbers"]:
+            if f["id"] == "N-w3-sl-1b":
+                f["label"] = "measured"
+        board = slide_markup(render("board-deck", data), 3)
+        self.assertEqual(board.count('class="vb-slope-proj"'), 2)
+
+    # High (w1-board-desk-light-01 and others): not reproduced on r6, the badge is in the kicker at every
+    # width. Guard: one kicker badge per slide with an estimate, and no rule hides it.
+    def test_estimate_badge_sits_in_the_kicker_at_every_width(self):
+        for wave in (1, 2, 3):
+            data = _load(f"valid_wave{wave}_blocks.json")
+            est = {f["id"] for f in data["numbers"] if f.get("estimate") is True}
+            result = render("board-deck", data)
+            badged = 0
+            for slide in data["board"]["slides"]:
+                markup = slide_markup(result, slide["n"])
+                kicker = re.search(r'<div class="kicker">(.*?)</div>', markup, re.S)
+                self.assertIsNotNone(kicker, (wave, slide["n"]))
+                shown = {i for ids in re.findall(r'data-figure="([^"]*)"', markup) for i in ids.split()}
+                want = 1 if shown & est else 0
+                self.assertEqual(kicker.group(1).count('class="badge-est"'), want, (wave, slide["n"]))
+                badged += want
+            self.assertGreater(badged, 0, wave)
+        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        self.assertNotRegex(html, r"\.badge-est[^{]*\{[^}]*display:\s*none")
+        self.assertNotRegex(html, r"\.kicker[^{]*\{[^}]*display:\s*none")
+
+    # F1: a 13-character threshold never meets the zone labels (widths at the 22 px phone size).
+    def test_gauge_zone_labels_clear_a_long_threshold(self):
+        data = json.loads(EXAMPLE_DATA.read_text(encoding="utf-8"))
+        n10 = _fig(data, "N-10")
+        n10["value"], n10["unit"] = 30, "triệu đồng"
+        th, zones = self._gauge(data)
+        self.assertEqual(th.group(3), "30 triệu đồng")
+        half = len(th.group(3)) * 22 * 0.6 / 2
+        tx = float(th.group(1))
+        (okx, oky, _, _, _), (stx, sty, _, _, _) = zones
+        self.assertEqual(oky, sty)
+        self.assertLessEqual(float(okx), tx - half)
+        self.assertGreaterEqual(float(stx), tx + half)
+        # Zone labels too long to flank it drop below the threshold label's baseline instead.
+        slide = next(s for s in data["board"]["slides"] if s["n"] == 8)
+        gauge = next(b for b in slide["blocks"] if b.get("form") == "gauge")
+        gauge["below"] = "Tiếp tục triển khai mở rộng"
+        th, zones = self._gauge(data)
+        for x, y, anchor, _, text in zones:
+            self.assertGreaterEqual(float(y), float(th.group(2)) + 22)
+            self.assertLessEqual(float(y), 250 - 180 - 17)  # still above the arc's top
+            w = len(text) * 22 * 0.6
+            self.assertGreaterEqual(float(x) - (w if anchor == "end" else 0), 0)
+            self.assertLessEqual(float(x) + (w if anchor == "start" else 0), 460)
+
+    # F2: shared figure provenance that differs from the block's source is named in the note.
+    def test_kpi_table_names_shared_figure_source_unlike_the_block(self):
+        data = _load("valid_wave3_blocks.json")
+        for f in data["numbers"]:
+            if f["id"].startswith("N-w3-bl-"):
+                f["source"], f["period"] = "Nguồn riêng", "2026-Q4"
+        for sec in data["tech"]["sections"]:
+            for b in sec.get("content") or []:
+                if isinstance(b, dict) and b.get("kind") == "bullet":
+                    b["source"] = "Nguồn khối"
+        tech = section_markup(render("tech-prd", data), "sec-success-criteria")
+        table = tech[tech.index("vb-bullet-doc"):]
+        self.assertNotIn("vb-row-prov", table)
+        cap = re.search(r'<figcaption class="cap">(.*?)</figcaption>', table, re.S).group(1)
+        self.assertIn("Nguồn khối", cap)
+        self.assertIn("số liệu theo: Nguồn riêng", cap)
+
+    # F4: on a narrow bar the high label that would cross the guide takes a line below the bar.
+    def test_range_high_label_on_a_narrow_bar_takes_a_second_line(self):
+        data = _load("valid_wave1_blocks.json")
+        _fig(data, "N-w1-rg-1l")["value"] = 10
+        _fig(data, "N-w1-rg-1b")["value"] = 10.2
+        board = slide_markup(render("board-deck", data), 7)
+        lo = re.search(r'<text x="[0-9.]+" y="([0-9.]+)" text-anchor="(?:end|start)" font-size="11" class="vb-range-num">10 tháng<', board)
+        hi = re.search(r'<text x="[0-9.]+" y="([0-9.]+)" text-anchor="(?:end|start)" font-size="11" class="vb-range-num">10,5 tháng<', board)
+        self.assertGreater(float(hi.group(1)), float(lo.group(1)) + 20)
+
+
+@unittest.skipUnless(NODE, "node is not installed; the behavioural render tests need it")
 class RenderBehaviour(unittest.TestCase):
     """Run each built template on real data (G4) and pin the review-round-1 fixes."""
 

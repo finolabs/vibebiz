@@ -1007,6 +1007,9 @@
 
   // ---- 4. Chart Wave 3 extensions (slope, bullet) ----
 
+  // An "after" value the data labels as an assumption is a projection, not a result: say so beside it.
+  function w3Projected(f) { return !!f && f.label === "assumed"; }
+
   function chartSlope(b, ctx) {
     var items = arr(b.items).filter(isObj);
     if (!items.length) return fallbackBlock(b, ctx);
@@ -1025,6 +1028,7 @@
       var rows = rowsData.map(function (rd) {
         var rFrom = w3ValSpan(ctx, str(rd.item.from_ref), false);
         var rTo = w3ValSpan(ctx, str(rd.item.to_ref), false);
+        if (w3Projected(rd.tf)) rTo.node.appendChild(el("span", "vb-proj-tag", w3t("dự kiến", "projected")));
         var diffStr = "—";
         if (isNum(rd.ff) && isNum(rd.tf) && str(rd.ff.unit) === str(rd.tf.unit)) {
           diffStr = deltaText(Math.round((rd.tf.value - rd.ff.value) * 100) / 100, rd.tf.unit, false);
@@ -1124,13 +1128,15 @@
       var hl = !anyHl || p.rd.item.highlight === true;
       var hlCls = hl ? " is-hl" : " is-dim";
       var dirCls = p.rd.tf.value >= p.rd.ff.value ? " is-up" : " is-down";
+      var proj = w3Projected(p.rd.tf);
+      var projCls = proj ? " is-proj" : "";
 
       svg.appendChild(svgEl("line", {
         x1: LEFT_X, x2: RIGHT_X, y1: p.y1.toFixed(1), y2: p.y2.toFixed(1),
-        "class": "vb-slope-line" + hlCls + dirCls
+        "class": "vb-slope-line" + hlCls + dirCls + projCls
       }));
       svg.appendChild(svgEl("circle", { cx: LEFT_X, cy: p.y1.toFixed(1), r: hl ? 4.5 : 3.5, "class": "vb-slope-dot" + hlCls }));
-      svg.appendChild(svgEl("circle", { cx: RIGHT_X, cy: p.y2.toFixed(1), r: hl ? 4.5 : 3.5, "class": "vb-slope-dot" + hlCls }));
+      svg.appendChild(svgEl("circle", { cx: RIGHT_X, cy: p.y2.toFixed(1), r: hl ? 4.5 : 3.5, "class": "vb-slope-dot" + hlCls + projCls }));
 
       var leftText = str(p.rd.item.label) + " · " + figText(p.rd.ff, true);
       svgWrapText(svg, leftText, LEFT_X - 10, p.ly1 + 4, 24, 13, {
@@ -1148,6 +1154,11 @@
         "class": "vb-slope-label-r" + hlCls
       });
       rLab.textContent = rightText;
+      if (proj) {
+        var tag = svgEl("tspan", { "class": "vb-slope-proj" });
+        tag.textContent = " · " + w3t("dự kiến", "projected");
+        rLab.appendChild(tag);
+      }
       svg.appendChild(rLab);
     });
 
@@ -1276,21 +1287,33 @@
         ];
         // The scale maximum shows with its value and badge, as on the board.
         if (hasMaxCol) cells.push(rd.item.max_ref ? { cls: "num-cell", node: w3ValSpan(ctx, str(rd.item.max_ref), false).node } : "—");
+        var rowSrc = w3CollectSources(rowFigs, b.source);
         return {
           _hl: rd.item.highlight === true,
           cells: cells,
+          _src: rowSrc,
           // Provenance sits on its own line below the comparison (UI round 4), not in narrow columns.
-          prov: t("source") + ": " + (w3CollectSources(rowFigs, b.source) || "—") + " · " + t("period") + ": " + (w3CollectPeriods(rowFigs, b.period) || "—")
+          prov: t("source") + ": " + (rowSrc || "—") + " · " + t("period") + ": " + (w3CollectPeriods(rowFigs, b.period) || "—")
         };
       });
-      // Provenance every row shares is said once, in the block's source note.
-      if (rows.every(function (r) { return r.prov === rows[0].prov; })) rows.forEach(function (r) { delete r.prov; });
-      return w3DocTable(b, [
+      // Provenance every row shares is said once, in the block's source note; when the figures' shared
+      // source is not the block's own, the note names it too (code review round 9 F2).
+      var sharedSrc = null;
+      if (rows.every(function (r) { return r.prov === rows[0].prov; })) {
+        sharedSrc = rows[0]._src;
+        rows.forEach(function (r) { delete r.prov; });
+      }
+      var bulletDoc = w3DocTable(b, [
         w3t("Chỉ tiêu", "Metric"),
         w3t("Thực tế", "Actual"),
         w3t("Mục tiêu", "Target"),
         w3t("Dải ngưỡng", "Bands")
       ].concat(hasMaxCol ? [w3t("Thang tối đa", "Scale max")] : []), rows, figs, ctx, "vb-bullet-doc");
+      var cap = bulletDoc.lastChild;
+      if (sharedSrc && str(b.source) && sharedSrc !== str(b.source) && cap && cap.tagName && cap.tagName.toLowerCase() === "figcaption") {
+        cap.appendChild(document.createTextNode("; " + w3t("số liệu theo", "figures from") + ": " + sharedSrc));
+      }
+      return bulletDoc;
     }
 
     var fig = el("figure", "chart vb-bullet-wrap");
