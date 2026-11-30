@@ -229,7 +229,7 @@
 
 - [ ] T053 Run suite 3 (with the T020 cases) and the `evals/lenses/*` cases headless. Record results in `evals/RESULTS.md` (SC-004, SC-007).
 - [ ] T054 Run persona suite 8 on Claude with the cooperative, pushy and argumentative fixtures. Record the principle summary per style (SC-001, SC-003 to SC-005, SC-008, SC-009).
-- [ ] T055 Run `evals/codex/default-mode.sh` and the quickstart on the ChatGPT desktop (Codex) app. Re-record T053 (17/11/2026) in `evals/RESULTS.md` as a gap, and add the new result (SC-001, SC-010). Update T050's note with the outcome.
+- [ ] T055 Run `evals/codex/default-mode.sh` and the quickstart on the ChatGPT desktop (Codex) app. Re-record T053 (17/11/2026) in `evals/RESULTS.md` as a gap, and add the new result (SC-001, SC-010). Update T050's note with the outcome. Partly done 01/12/2026: `default-mode.sh` PASS on 4f2a642, recorded in `RESULTS.md` and T050's note; the ChatGPT desktop rerun is still open.
 - [ ] T056 Run `checks` against every acceptance scenario. Then the posted code and security reviews (`review-gate`, another family), before Fio decides on push, PR and merge.
 
 ---

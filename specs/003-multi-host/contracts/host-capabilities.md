@@ -44,7 +44,7 @@ Codex's Default-mode system prompt tells the model to prefer reasonable assumpti
 - where `request_user_input` is not offered, every decision is asked in plain text and the turn ends there (§0, §5a);
 - no export happens before the floor round (`core/package.md` §2).
 
-Pending: the measured result. `evals/codex/default-mode.sh` (pushy intake, `codex exec … < /dev/null`, passes when the last message asks a question and `exports/` is empty) and the ChatGPT desktop rerun are spec 006 Phase 9 (T055) and run only on Fio's yes. If Codex still runs on assumptions after these rules, record it here as a host limitation and show it to the user in one line (spec 006 Assumptions).
+Measured 01/12/2026 (T055, build 4f2a642, codex-cli 0.169.0): `evals/codex/default-mode.sh` passes. With a pushy intake and no one to answer (`codex exec … < /dev/null`), Codex in Default mode ends its turn on a plain-text question and writes nothing to `exports/`. The ChatGPT desktop (Codex) rerun is still pending; if it runs on assumptions, record it here as a host limitation and show it to the user in one line (spec 006 Assumptions).
 
 ## Choosing a path
 
