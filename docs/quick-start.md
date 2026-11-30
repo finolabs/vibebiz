@@ -134,4 +134,4 @@ Nếu chưa rõ nên gõ lệnh nào, muốn tìm hiểu một thuật ngữ ho�
 
 vibebiz sẽ giải thích ngắn gọn, dẫn nguồn từ tài liệu và chỉ đúng lệnh phù hợp với tình huống của bạn.
 
-Trong Codex, bạn gõ `$help`. Trong Antigravity, `/help` mở trợ giúp của chính Antigravity, nên bạn hãy hỏi bằng lời, ví dụ: *"vibebiz dùng thế nào?"*.
+Trong Codex (kể cả ứng dụng ChatGPT trên máy tính), bạn gõ `$vibebiz:help`; nếu chỉ gõ `$help`, Codex có thể chọn trợ giúp của plugin khác, khi đó hãy chọn "Vibebiz: Help". Trong Antigravity, `/help` mở trợ giúp của chính Antigravity, nên bạn hãy hỏi bằng lời, ví dụ: *"vibebiz dùng thế nào?"*.

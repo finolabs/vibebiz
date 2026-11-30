@@ -131,6 +131,8 @@ vibebiz checks what the app in front of you can do (open a folder, reach Google 
 
 On Codex, vibebiz follows OpenAI's descriptions of its Google Drive plugin and its question tool; it has not yet been tried there with a real Google account.
 
+**ChatGPT.** The ChatGPT desktop app that runs plugins is the Codex desktop app, so the Codex column applies. Files uploaded there can stay outside the project folder, so save files in the project folder instead of attaching them. ChatGPT on the web or the phone cannot load plugins and does not run vibebiz.
+
 Without a question tool, vibebiz asks the same round in plain text with numbered choices, and you answer by number or in your own words. With neither a folder open nor Google Drive connected, vibebiz saves nothing and tells you the two ways forward: open a working folder in the app, or connect Google Drive.
 
 ### Connect Google
@@ -172,7 +174,7 @@ codex plugin marketplace add finolabs/plugins
 codex plugin add vibebiz@finolabs
 ```
 
-Open a workspace folder in Codex and type `$idea`, or describe your idea in plain words. Codex shows every vibebiz command with a `$` in front: `$continue`, `$package`, `$help` and so on. If the catalog does not list vibebiz yet, the install stops without finding it; wait for the listing.
+Open a workspace folder in Codex and type `$idea`, or describe your idea in plain words. Codex shows every vibebiz command with a `$` in front: `$continue`, `$package` and so on; for help type `$vibebiz:help`, since `$help` may select another plugin's help. If the catalog does not list vibebiz yet, the install stops without finding it; wait for the listing.
 
 ### Antigravity
 
