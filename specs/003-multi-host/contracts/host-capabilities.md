@@ -16,6 +16,20 @@ vibebiz offers the same features on every supported host, each through that host
 | Install | `vibebiz.plugin`, or a marketplace | catalog `vibebiz@finolabs` | catalog `vibebiz@finolabs` | `agy plugin install https://github.com/finolabs/vibebiz` |
 | Companion setup (`core/companions.md` §5) | user's steps only: Customize › Plugins › Add marketplace `cathrynlavery/diagram-design` › Install; Google through Connectors | agent runs `claude plugin marketplace add cathrynlavery/diagram-design` (when not listed), `claude plugin install diagram-design@diagram-design`; Google through the Claude app's Connectors | agent runs `codex plugin marketplace add cathrynlavery/diagram-design`, `codex plugin add diagram-design@diagram-design`; `codex plugin add google-drive@openai-curated-remote`, user signs in | agent runs `agy plugin install https://github.com/cathrynlavery/diagram-design`; `agy plugin install gslides@antigravity-plugins-official` / `gdocs@antigravity-plugins-official`, user signs in |
 
+## ChatGPT desktop (Codex agent)
+
+The Codex agent inside the ChatGPT desktop app loads vibebiz as a Codex plugin, so it is a face of the Codex host and the Codex column applies. Plain ChatGPT chat (web, phone, or the desktop app without the Codex agent) cannot load plugins: vibebiz is not supported there.
+
+Observed in one user's shared session on 30/11/2026 (vibebiz 0.1.11-dev; tool outputs were redacted, so only the user's messages, the replies, shell commands and step titles were visible):
+
+- The user typed commands as `$vibebiz:idea` and `$vibebiz:continue`; the skill link pointed at `~/.codex/plugins/cache/finolabs/vibebiz/<version>/.plugin-skills/`.
+- The working folder was the ChatGPT project folder `~/Documents/ChatGPT/<project>`.
+- Uploaded files sat in ChatGPT's file library, outside the working folder, and the agent could not open the cells of two Excel files (router "Facts before questions": a document that cannot be read).
+- The session also had ChatGPT's Google Drive connector, web search, OpenAI's own deck builder, and control of other app windows (router "Requests for outputs" and "Sources stop there").
+- Questions went through `request_user_input`. No Artifact tool.
+
+Unverified, to measure before any module relies on it: whether `$idea` (the Codex form in `core/writing-rules.md`) or only `$vibebiz:idea` reaches the skill there, and where `$help` leads; the Drive and Slides tool names behind ChatGPT's connector, and whether they match the Codex row; the question tool's limits; whether the catalog serves this host from a release tag or from `main`.
+
 ## Choosing a path
 
 1. **Storage** (`core/workspace.md` §1): a working folder the user chose → local mode; else Google Drive tools or skills present → Drive mode; else neither → the "Neither" message for this host.

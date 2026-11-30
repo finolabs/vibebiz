@@ -131,6 +131,8 @@ vibebiz checks what the app in front of you can do (open a folder, reach Google 
 
 On Codex, vibebiz follows OpenAI's descriptions of its Google Drive plugin and its question tool; it has not yet been tried there with a real Google account.
 
+**ChatGPT.** The Codex agent in the ChatGPT desktop app loads vibebiz as a Codex plugin, so the Codex column applies; one user session there showed commands typed as `$vibebiz:idea` and uploaded files kept outside the working folder, so save files in the project folder instead of attaching them. That surface is not yet measured. Plain ChatGPT chat (web, phone, or desktop without the Codex agent) cannot load plugins and does not run vibebiz.
+
 Without a question tool, vibebiz asks the same round in plain text with numbered choices, and you answer by number or in your own words. With neither a folder open nor Google Drive connected, vibebiz saves nothing and tells you the two ways forward: open a working folder in the app, or connect Google Drive.
 
 ### Connect Google

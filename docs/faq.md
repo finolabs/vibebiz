@@ -153,6 +153,10 @@ Lệnh này chỉ tắt bản đồng bộ trong Claude Code; Cowork vẫn dùng
 
 Nếu danh mục chưa có vibebiz, lệnh cài sẽ báo không tìm thấy. Khi đó, hãy tải tệp `vibebiz.plugin` lên Claude như với Cowork; Claude Code sẽ tự nhận bản này với tên `vibebiz@synced`. Ở Codex, hãy chờ đến khi vibebiz có trong danh mục. Ở Antigravity, nếu cài từ địa chỉ web không được, hãy tải mã nguồn của bản phát hành mới nhất, giải nén, rồi cài thư mục vừa giải nén bằng lệnh `agy plugin install`, kèm đường dẫn tới thư mục đó.
 
+**ChatGPT**: agent Codex trong ứng dụng ChatGPT trên máy tính tải được vibebiz như một plugin Codex, nên mọi điều về Codex dưới đây cũng áp dụng; ở đó lệnh có thể hiện dạng `$vibebiz:idea`. Cách dùng này chưa được đo kỹ. ChatGPT dạng trò chuyện thường (web, điện thoại, hoặc ứng dụng máy tính không có agent Codex) không chạy được vibebiz; hãy dùng agent Codex trong ứng dụng ChatGPT, Codex, Cowork, Claude Code hoặc Antigravity.
+
+**Tệp đính kèm không mở được**: nếu vibebiz báo không đọc được một tệp bạn gửi (ví dụ bảng Excel tải lên ChatGPT nằm ngoài thư mục làm việc), hãy lưu tệp đó vào thư mục ý tưởng đang mở, hoặc dán bảng hay xuất ra CSV rồi gửi lại. Trong lúc chờ, các con số từ tệp đó được ghi là "chưa làm rõ"; vibebiz không phân tích như thể đã có số. vibebiz cũng không tự mở ứng dụng, trang web hay tài khoản khác để lấy tài liệu: tài liệu nằm ở đâu khác thì bạn gửi hoặc lưu vào thư mục.
+
 **Cách gõ lệnh**: Cowork và Claude Code dùng `/vibebiz:idea`; Codex dùng `$idea`; Antigravity dùng `/idea`. Các lệnh khác cũng đổi theo cách đó. Trong Antigravity, `/help` mở trợ giúp của chính Antigravity, nên muốn hỏi vibebiz thì bạn hỏi bằng lời, ví dụ *"vibebiz dùng thế nào?"*. Ở ứng dụng nào bạn cũng có thể kể ý tưởng bằng lời thường thay cho gõ lệnh.
 
 **Nơi lưu ý tưởng**: thư mục đang mở trong ứng dụng (thư mục làm việc của Cowork, thư mục dự án của Claude Code, Codex hay Antigravity). Nếu chưa mở thư mục nào, vibebiz lưu vào Google Drive khi ứng dụng đã nối Drive. Nối Google như sau:
