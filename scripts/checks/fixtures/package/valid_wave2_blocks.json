@@ -30,7 +30,7 @@
       },
       {
         "n": 2,
-        "title": "Chuỗi 5-Whys truy ra nút thắt gốc tại quy tắc chia đơn thủ công",
+        "title": "Chuỗi 5-Whys truy ra nút thắt gốc tại lịch đồng bộ tồn kho theo lô",
         "message": "42% đơn trễ bắt nguồn từ việc chốt tồn kho theo lô 30 phút một lần.",
         "composition": "hero-side",
         "layout": "cause",
@@ -365,7 +365,7 @@
       {
         "n": "appendix",
         "title": "Giả định trọng yếu và các điểm chưa làm rõ",
-        "message": "Hai đầu mục vận hành cần chốt trước khi ký hợp đồng đối tác.",
+        "message": "Ba mục còn mở; SLA thu gom chặng cuối và quy trình đổi tuyến phải chốt trước khi ký hợp đồng đối tác.",
         "source_fields": ["Assumptions", "Open questions"],
         "frameworks": [],
         "blocks": []
@@ -382,12 +382,32 @@
           {
             "type": "cause",
             "form": "whys",
-            "title": "Chuỗi nguyên nhân trễ giao đơn",
-            "symptom": "Tỷ lệ trễ giao hiện tại {{N-w2-late-now}}",
+            "title": "Phân tích chuỗi nguyên nhân trễ giao đơn liên kho",
+            "source": "Nhật ký vận hành Q3",
+            "symptom": "Tỷ lệ đơn giao trễ cam kết tăng lên {{N-w2-late-now}}",
             "steps": [
-              { "level": 1, "text": "Điều chuyển chéo giữa các kho khu vực", "ref": "N-w2-why-1" },
-              { "level": 2, "text": "Đồng bộ tồn kho theo lô 30 phút", "ref": "N-w2-why-4", "root": true }
-            ]
+              {
+                "level": 1,
+                "text": "Đơn hàng phải điều chuyển chéo giữa các kho khu vực",
+                "ref": "N-w2-why-1"
+              },
+              {
+                "level": 2,
+                "text": "Cửa hàng gần khách thường báo hết hàng dù kho vẫn còn",
+                "ref": "N-w2-why-2"
+              },
+              {
+                "level": 3,
+                "text": "Hệ thống giữ tồn kho ảo cho các đơn chờ xác nhận quá lâu"
+              },
+              {
+                "level": 4,
+                "text": "Lịch đồng bộ tồn kho chạy theo lô 30 phút thay vì theo sự kiện",
+                "ref": "N-w2-why-4",
+                "root": true
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
           }
         ],
         "estimate_label": "not tech-reviewed"
@@ -400,12 +420,39 @@
           {
             "type": "cause",
             "form": "forces",
-            "title": "Lực đẩy và lực cản tại cửa hàng",
-            "change": "Áp dụng bộ điều phối đơn tự động",
-            "push": [{ "text": "Giảm rà đơn thủ công", "ref": "N-w2-frc-push" }],
-            "pull": ["Tự động chọn kho gần nhất"],
-            "anxiety": [{ "text": "Lo quá tải đóng gói", "ref": "N-w2-frc-anx" }],
-            "habit": ["Quen gom đơn cuối ngày"]
+            "title": "Lực đẩy và lực cản khi chuyển sang điều phối tự động",
+            "source": "Phỏng vấn 12 cửa hàng trưởng",
+            "change": "Áp dụng bộ điều phối đơn tự động cho 15 cửa hàng thí điểm",
+            "push": [
+              {
+                "text": "Nhân viên mất nhiều thời gian rà đơn thủ công",
+                "ref": "N-w2-frc-push",
+                "highlight": true
+              },
+              "Khách hủy đơn vì báo hết hàng muộn"
+            ],
+            "pull": [
+              {
+                "text": "Tự động gợi ý kho còn hàng gần nhất",
+                "highlight": true
+              },
+              "Giảm áp lực trực tổng đài kiểm tồn"
+            ],
+            "anxiety": [
+              {
+                "text": "Sợ hệ thống đẩy đơn vượt công suất đóng gói",
+                "ref": "N-w2-frc-anx"
+              },
+              "Lo sai lệch tồn kho dẫn đến bị phạt KPI"
+            ],
+            "habit": [
+              "Quen gom đơn cuối ngày thay vì xử lý liên tục",
+              {
+                "text": "Chưa chốt cơ chế phân bổ giờ tăng ca",
+                "gap": true
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
           }
         ],
         "estimate_label": "not tech-reviewed"
@@ -417,14 +464,50 @@
         "content": [
           {
             "type": "hub",
-            "title": "Kiến trúc bộ điều phối đơn",
-            "core": { "label": "Bộ điều phối sự kiện", "ref": "N-w2-hub-core" },
+            "title": "Kiến trúc trung tâm điều phối đơn hàng",
+            "source": "Hồ sơ giải pháp v2",
+            "core": {
+              "label": "Bộ điều phối sự kiện",
+              "summary": "Xử lý phân bổ đơn dưới 2 giây",
+              "ref": "N-w2-hub-core"
+            },
             "nodes": [
-              { "label": "Kho dữ liệu tồn", "group": "primary", "ref": "N-w2-hub-n1", "highlight": true },
-              { "label": "API vận chuyển", "group": "primary", "ref": "N-w2-hub-n2" },
-              { "label": "Đào tạo cửa hàng", "group": "secondary", "ref": "N-w2-hub-n4" },
-              { "label": "Quy trình đổi tuyến", "group": "secondary", "gap": true }
-            ]
+              {
+                "label": "Kho dữ liệu tồn",
+                "group": "hard",
+                "summary": "Đồng bộ theo sự kiện",
+                "ref": "N-w2-hub-n1",
+                "highlight": true
+              },
+              {
+                "label": "API vận chuyển",
+                "group": "hard",
+                "summary": "Đẩy lệnh lấy hàng tức thời",
+                "ref": "N-w2-hub-n2"
+              },
+              {
+                "label": "Cảnh báo ngoại lệ",
+                "group": "hard",
+                "summary": "Tự động chuyển kho dự phòng"
+              },
+              {
+                "label": "Đào tạo cửa hàng",
+                "group": "soft",
+                "summary": "Chuẩn thao tác nhận đơn",
+                "ref": "N-w2-hub-n4"
+              },
+              {
+                "label": "Thưởng KPI đóng gói",
+                "group": "soft",
+                "summary": "Gắn thưởng theo SLA 24h"
+              },
+              {
+                "label": "Quy trình đổi tuyến",
+                "group": "soft",
+                "gap": true
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
           }
         ],
         "estimate_label": "not tech-reviewed"
@@ -442,12 +525,40 @@
         "content": [
           {
             "type": "pillars",
-            "title": "Trụ cột đo lường thành công",
+            "title": "Bốn trụ cột năng lực giao nhận mới",
+            "source": "Thiết kế vận hành 2027",
             "items": [
-              { "label": "Tồn kho tức thời", "ref": "N-w2-pil-1", "summary": "Độ chính xác tồn khả dụng" },
-              { "label": "Định tuyến tối ưu", "ref": "N-w2-pil-2", "summary": "Tỷ lệ giao đúng hạn" },
-              { "label": "Chuẩn đóng gói", "ref": "N-w2-pil-3", "summary": "Thời gian xuất kho" }
-            ]
+              {
+                "label": "Tồn kho tức thời",
+                "icon": "store",
+                "ref": "N-w2-pil-1",
+                "summary": "Cập nhật theo từng giao dịch tại quầy và kho.",
+                "points": ["Giảm bán hụt do lệch số liệu", "Giải phóng tồn giữ ảo sau 5 phút"],
+                "highlight": true
+              },
+              {
+                "label": "Định tuyến tối ưu",
+                "icon": "target",
+                "ref": "N-w2-pil-2",
+                "summary": "Ưu tiên điểm xuất gần khách và đủ năng lực đóng gói.",
+                "points": ["Cân bằng tải theo giờ cao điểm", "Giảm quãng đường trung bình"]
+              },
+              {
+                "label": "Chuẩn đóng gói",
+                "icon": "box",
+                "ref": "N-w2-pil-3",
+                "summary": "Rút ngắn thời gian bàn giao cho đơn vị vận chuyển.",
+                "points": ["Quét mã vạch hai bước", "In nhãn tự động theo tuyến"]
+              },
+              {
+                "label": "Đối tác chặng cuối",
+                "icon": "clock",
+                "summary": "Cam kết SLA thu gom theo khung giờ cố định.",
+                "points": ["Theo dõi cảnh báo trễ chặng"],
+                "gap": true
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
           }
         ],
         "estimate_label": "not tech-reviewed"
@@ -465,31 +576,85 @@
         "content": [
           {
             "type": "radar",
-            "title": "So sánh năng lực phi chức năng",
+            "title": "Biểu đồ radar 5 trục năng lực điều phối đơn",
             "source": "Đánh giá kiến trúc nội bộ",
             "period": "2026-Q4",
             "max_ref": "N-w2-rad-max",
             "axes": [
-              { "label": "Tốc độ đồng bộ" },
-              { "label": "Độ chính xác tồn" },
-              { "label": "Tối ưu tuyến" },
-              { "label": "Khả năng chịu tải" }
+              {
+                "id": "sync",
+                "label": "Tốc độ đồng bộ"
+              },
+              {
+                "id": "accuracy",
+                "label": "Độ chính xác tồn"
+              },
+              {
+                "id": "routing",
+                "label": "Tối ưu tuyến"
+              },
+              {
+                "id": "resilience",
+                "label": "Khả năng chịu tải"
+              },
+              {
+                "id": "cost",
+                "label": "Hiệu quả chi phí"
+              }
             ],
             "series": [
-              { "label": "Hiện trạng", "refs": ["N-w2-rad-c1", "N-w2-rad-c2", "N-w2-rad-c3", "N-w2-rad-c4"] },
-              { "label": "Mục tiêu", "refs": ["N-w2-rad-t1", "N-w2-rad-t2", "N-w2-rad-t3", "N-w2-rad-t4"], "highlight": true }
-            ]
+              {
+                "label": "Hiện trạng",
+                "refs": ["N-w2-rad-c1", "N-w2-rad-c2", "N-w2-rad-c3", "N-w2-rad-c4", "N-w2-rad-c5"]
+              },
+              {
+                "label": "Phương án mục tiêu",
+                "refs": ["N-w2-rad-t1", "N-w2-rad-t2", "N-w2-rad-t3", "N-w2-rad-t4", "N-w2-rad-t5"],
+                "highlight": true
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
           },
           {
             "type": "cause",
             "form": "fishbone",
-            "title": "Nguyên nhân sai lệch tồn kho",
-            "problem": "Sai lệch tồn kho > 8%",
+            "title": "Sơ đồ Ishikawa các nguyên nhân làm sai lệch tồn kho khả dụng",
+            "source": "Kiểm toán vận hành Q3",
+            "problem": "Sai lệch tồn kho khả dụng trên 8%",
             "branches": [
-              { "category": "Hệ thống", "causes": [{ "text": "Lịch quét theo lô 30 phút", "ref": "N-w2-fb-1" }] },
-              { "category": "Cửa hàng", "causes": [{ "text": "Chậm xác nhận hàng hoàn", "ref": "N-w2-fb-2" }] },
-              { "category": "Dữ liệu", "causes": ["Trùng mã biến thể SKU"] }
-            ]
+              {
+                "category": "Hệ thống đồng bộ",
+                "highlight": true,
+                "causes": [
+                  {
+                    "text": "Lịch quét theo lô 30 phút",
+                    "ref": "N-w2-fb-1",
+                    "highlight": true
+                  },
+                  "Không có hàng đợi thử lại khi nghẽn"
+                ]
+              },
+              {
+                "category": "Quy trình cửa hàng",
+                "highlight": true,
+                "causes": [
+                  {
+                    "text": "Chậm xác nhận hàng hoàn trả",
+                    "ref": "N-w2-fb-2"
+                  },
+                  "Đặt hàng mẫu chung kệ bán"
+                ]
+              },
+              {
+                "category": "Dữ liệu danh mục",
+                "causes": ["Trùng mã biến thể giữa POS và web", "Thiếu ngưỡng tồn an toàn theo SKU"]
+              },
+              {
+                "category": "Đối tác vận chuyển",
+                "causes": ["Cập nhật trạng thái hủy giao chậm", "Lệch giờ chốt ca lấy hàng"]
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
           }
         ],
         "estimate_label": "not tech-reviewed"
@@ -546,9 +711,11 @@
   ],
   "gaps": [
     { "field": "SLA thu gom chặng cuối theo khung giờ cố định", "slide": 3 },
+    { "field": "SLA thu gom chặng cuối theo khung giờ cố định", "section": "success-criteria" },
     { "field": "Quy trình đổi tuyến khi đối tác quá tải", "slide": 5 },
     { "field": "Quy trình đổi tuyến khi đối tác quá tải", "section": "requirements" },
-    { "field": "Cơ chế phân bổ giờ tăng ca tại cửa hàng", "slide": 6 }
+    { "field": "Cơ chế phân bổ giờ tăng ca tại cửa hàng", "slide": 6 },
+    { "field": "Cơ chế phân bổ giờ tăng ca tại cửa hàng", "section": "user-stories" }
   ],
   "links": {
     "board_artifact": "https://example.com/artifact/wave2-board",

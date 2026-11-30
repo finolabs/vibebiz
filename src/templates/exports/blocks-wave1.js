@@ -279,6 +279,11 @@
       addScale(w1t("Đường chia ", "Divider ") + yName, b.split.y_ref);
     }
     if (scale.childNodes.length) box.appendChild(scale);
+    // The board's four quadrant names, in its order: top-left, top-right, bottom-left, bottom-right.
+    var qLabs = isObj(b.split) ? arr(b.split.quadrant_labels) : [];
+    var qPlaces = [w1t("trên trái", "top left"), w1t("trên phải", "top right"), w1t("dưới trái", "bottom left"), w1t("dưới phải", "bottom right")];
+    var qText = qPlaces.map(function (place, qi) { return str(qLabs[qi]) ? place + ": " + str(qLabs[qi]) : ""; }).filter(Boolean);
+    if (qText.length) box.appendChild(el("p", "muted vb-scatter-quads", w1t("Góc phần tư — ", "Quadrants — ") + qText.join("; ")));
     addNote(box, sourceNote(b.source, figs, ctx));
     return box;
   }

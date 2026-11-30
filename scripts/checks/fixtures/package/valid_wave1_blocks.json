@@ -318,7 +318,7 @@
       },
       {
         "n": 9,
-        "title": "Cổng kiểm soát Go/Kill giữa giai đoạn thử nghiệm và mở rộng",
+        "title": "Cổng kiểm soát đi tiếp hay dừng giữa giai đoạn thử nghiệm và mở rộng",
         "message": "Dừng ngay nếu tỷ lệ lỗi vượt ngưỡng cho phép.",
         "source_fields": ["Plan"],
         "frameworks": ["Stage-gate"],
@@ -355,7 +355,7 @@
       {
         "n": "appendix",
         "title": "Giả định và câu hỏi mở cần chốt trước khi khởi chạy",
-        "message": "Hai mục chưa làm rõ đã được gắn nhãn tại chỗ.",
+        "message": "Ba mục chưa làm rõ đã được gắn nhãn tại chỗ.",
         "source_fields": ["Assumptions", "Open questions"],
         "frameworks": [],
         "blocks": []
@@ -372,14 +372,46 @@
           {
             "type": "chart",
             "kind": "waterfall",
-            "title": "Cầu nối chi phí vận hành",
+            "title": "Cầu nối chi phí vận hành hàng năm",
             "source": "Báo cáo tài chính nội bộ",
             "period": "2026-Q3",
+            "target": {
+              "ref": "N-w1-wf-target",
+              "label": "Ngưỡng mục tiêu"
+            },
             "items": [
-              { "label": "Chi phí hiện tại", "ref": "N-w1-wf-start", "role": "start" },
-              { "label": "Tiết kiệm hoàn hàng", "ref": "N-w1-wf-save1", "role": "delta", "sign": -1 },
-              { "label": "Chi phí sau tối ưu", "ref": "N-w1-wf-total", "role": "total" }
-            ]
+              {
+                "label": "Chi phí hiện tại",
+                "ref": "N-w1-wf-start",
+                "role": "start"
+              },
+              {
+                "label": "Phí tích hợp",
+                "ref": "N-w1-wf-add",
+                "role": "delta",
+                "sign": 1
+              },
+              {
+                "label": "Tiết kiệm hoàn hàng",
+                "ref": "N-w1-wf-save1",
+                "role": "delta",
+                "sign": -1,
+                "highlight": true
+              },
+              {
+                "label": "Giảm nhân sự CSKH",
+                "ref": "N-w1-wf-save2",
+                "role": "delta",
+                "sign": -1
+              },
+              {
+                "label": "Chi phí sau tối ưu",
+                "ref": "N-w1-wf-total",
+                "role": "total",
+                "highlight": true
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
           }
         ],
         "estimate_label": "not tech-reviewed"
@@ -398,17 +430,49 @@
           {
             "type": "matrix",
             "form": "heatmap",
-            "title": "Phân công kỹ thuật",
-            "columns": ["Vận hành", "Kỹ thuật"],
+            "title": "Bảng phân công RACI bản đầu tiên",
+            "source": "Quy chế dự án",
+            "columns": ["Vận hành", "Kỹ thuật", "Tài chính"],
             "rows": [
               {
                 "label": "Đồng bộ tồn kho",
                 "cells": [
-                  { "code": "C", "tone": "medium" },
-                  { "code": "R/A", "tone": "strong", "ref": "N-w1-hm-hours" }
+                  {
+                    "code": "C",
+                    "tone": "medium",
+                    "text": "Góp ý quy trình"
+                  },
+                  {
+                    "code": "R/A",
+                    "tone": "strong",
+                    "ref": "N-w1-hm-hours"
+                  },
+                  {
+                    "code": "I",
+                    "tone": "low"
+                  }
+                ]
+              },
+              {
+                "label": "Kiểm soát hoàn tiền",
+                "cells": [
+                  {
+                    "code": "R",
+                    "tone": "strong"
+                  },
+                  {
+                    "code": "C",
+                    "tone": "medium"
+                  },
+                  {
+                    "code": "A",
+                    "tone": "risk",
+                    "gap": true
+                  }
                 ]
               }
-            ]
+            ],
+            "estimate_label": "not tech-reviewed"
           }
         ],
         "estimate_label": "not tech-reviewed"
@@ -440,22 +504,29 @@
           {
             "type": "flow",
             "form": "stage-gate",
-            "title": "Cổng kiểm soát vận hành",
+            "title": "Cổng duyệt mở rộng thí điểm",
+            "source": "Kế hoạch quản trị rủi ro",
             "stages": [
               {
                 "label": "Thử nghiệm nội bộ",
                 "span": "Tuần 1–4",
+                "summary": "Kiểm thử với nhân viên",
+                "ref": "N-w1-sg-m1",
                 "gate": {
                   "label": "Cổng 1",
-                  "condition": "Đạt độ chính xác tối thiểu",
-                  "threshold_ref": "N-w1-sg-t1"
+                  "condition": "Độ chính xác tồn kho đạt ngưỡng",
+                  "threshold_ref": "N-w1-sg-t1",
+                  "kill_rule": "Dừng nếu sai lệch > 5%"
                 }
               },
               {
                 "label": "Thí điểm khách thật",
-                "span": "Tuần 5–12"
+                "span": "Tuần 5–12",
+                "summary": "Mở 20% lưu lượng",
+                "ref": "N-w1-sg-m2"
               }
-            ]
+            ],
+            "estimate_label": "not tech-reviewed"
           }
         ],
         "estimate_label": "not tech-reviewed"
@@ -464,7 +535,7 @@
         "id": "glossary",
         "heading": "Thuật ngữ",
         "source_fields": ["Glossary"],
-        "content": "RACI, Go/Kill gate."
+        "content": "RACI (người thực hiện, người chịu trách nhiệm, người góp ý, người được báo); cổng đi tiếp hay dừng."
       },
       {
         "id": "open-questions",
@@ -529,7 +600,8 @@
   "gaps": [
     { "field": "Chặng 3 chưa chốt điều kiện mở rộng", "slide": 1 },
     { "field": "Tích hợp đối tác ngoài chưa rõ API", "slide": 4 },
-    { "field": "Quy trình duyệt hoàn tiền tài chính", "slide": 6 }
+    { "field": "Quy trình duyệt hoàn tiền tài chính", "slide": 6 },
+    { "field": "Quy trình duyệt hoàn tiền tài chính", "section": "requirements" }
   ],
   "links": {
     "board_artifact": "https://example.com/artifact/wave1-board",

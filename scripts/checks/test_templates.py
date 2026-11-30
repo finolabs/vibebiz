@@ -189,6 +189,141 @@ def section_markup(result, sid):
     return m.group(1) if m else ""
 
 
+# ---- Board/tech parity (UI review round 1) ----
+PARITY_DOCS = [FIX / f"valid_wave{n}_blocks.json" for n in (1, 2, 3)] + [EXAMPLE_DATA]
+# Block types and forms added by spec 005; older blocks keep their own tech wording.
+PARITY_KEYS = {("matrix", "quadrant"), ("matrix", "scatter"), ("matrix", "heatmap"), ("chart", "waterfall"),
+               ("chart", "hbar"), ("chart", "stacked"), ("chart", "range"), ("chart", "slope"), ("chart", "bullet"),
+               ("radar", None), ("pillars", None), ("hub", None), ("flow", "chevron"), ("flow", "stage-gate"),
+               ("flow", "funnel"), ("flow", "sipoc"), ("flow", "value-chain"), ("cause", "whys"),
+               ("cause", "fishbone"), ("cause", "forces"), ("canvas", "fit"), ("canvas", "buckets"),
+               ("canvas", "scorecard"), ("tree", None)}
+# Fields that style or link a block rather than name an item; the board shows none of them as an item label.
+PARITY_SKIP = {"type", "form", "kind", "tone", "status", "ref", "refs", "figure_ids", "band_refs", "estimate_label",
+               "composition", "role", "icon", "id", "n", "source", "period", "unit", "group"}
+
+
+def _block_key(b):
+    return (b.get("type"), b.get("form") or b.get("kind"))
+
+
+def _block_labels(node, out):
+    """Every item text in a block (labels, steps, causes, cells), skipping styling and link fields."""
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if k not in PARITY_SKIP and not k.endswith("_ref"):
+                _block_labels(v, out)
+    elif isinstance(node, list):
+        for v in node:
+            _block_labels(v, out)
+    elif isinstance(node, str) and node.strip() and "{{" not in node:
+        out.append(re.sub(r"\s+", " ", node.strip()))
+    return out
+
+
+def _block_refs(node, out):
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if isinstance(v, str) and (k == "ref" or k.endswith("_ref")):
+                out.append(v)
+            elif k in ("refs", "figure_ids", "band_refs") and isinstance(v, list):
+                out.extend(x for x in v if isinstance(x, str))
+            else:
+                _block_refs(v, out)
+    elif isinstance(node, list):
+        for v in node:
+            _block_refs(v, out)
+    elif isinstance(node, str):
+        out.extend(re.findall(r"\{\{([^}]+)\}\}", node))
+    return out
+
+
+def _item_lists(node, out):
+    """The names of each ordered list of items in a block (stages, steps, rows, branches, KRs...)."""
+    if isinstance(node, dict):
+        for v in node.values():
+            _item_lists(v, out)
+    elif isinstance(node, list):
+        names = [str(x.get("label") or x.get("text") or x.get("title") or "").strip()
+                 for x in node if isinstance(x, dict)]
+        names = [re.sub(r"\s+", " ", s) for s in names if len(s) > 2 and "{{" not in s]
+        if len(names) > 1 and len(set(names)) == len(names):
+            out.append(names)
+        for v in node:
+            _item_lists(v, out)
+    return out
+
+
+def _vi_number(v):
+    """A figure's number as the vi-VN templates print it (1.234,5)."""
+    s = f"{v:,.6f}".rstrip("0").rstrip(".") if isinstance(v, float) else f"{v:,}"
+    return s.replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def _parity_misses(data, block, board_text, tech_text):
+    """Item labels and figure numbers the board shows for `block` that the tech text lacks."""
+    figs = {f["id"]: f for f in data["numbers"] if isinstance(f, dict)}
+    miss = [s for s in _block_labels(block, []) if s in board_text and s not in tech_text]
+    for ref in _block_refs(block, []):
+        f = figs.get(ref)
+        if f and isinstance(f.get("value"), (int, float)) and not isinstance(f.get("value"), bool):
+            num = _vi_number(f["value"])
+            if num in board_text and num not in tech_text:
+                miss.append(f"{ref}={num}")
+    return miss
+
+
+@unittest.skipUnless(NODE, "node is not installed; the behavioural render tests need it")
+class BoardTechParity(unittest.TestCase):
+    """The tech view shows every item and figure the board shows for the same block, in both directions of
+    the data: blocks the package repeats in a tech section, and any board block rendered in the doc role."""
+
+    # Tech sections that repeat a board block carry the whole block, never a subset.
+    def test_tech_sections_repeat_every_board_item(self):
+        for path in PARITY_DOCS:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            board, tech = render("board-deck", data), render("tech-prd", data)
+            for sec in data["tech"]["sections"]:
+                for tb in [b for b in sec.get("content") or [] if isinstance(b, dict)]:
+                    key = _block_key(tb)
+                    if key not in PARITY_KEYS:
+                        continue
+                    own = set(_block_refs(tb, []))
+                    cands = [(s, b) for s in data["board"]["slides"] for b in s.get("blocks", [])
+                             if _block_key(b) == key]
+                    if not cands:
+                        continue
+                    slide, bb = max(cands, key=lambda sb: len(own & set(_block_refs(sb[1], []))))
+                    with self.subTest(doc=path.name, section=sec["id"], block=key):
+                        self.assertEqual(_parity_misses(data, bb, _text(slide_markup(board, slide["n"])),
+                                                         _text(section_markup(tech, "sec-" + sec["id"]))), [])
+
+    # Every board block, rendered in a tech section, keeps all its items, figures and their order.
+    def test_doc_role_renders_every_board_item(self):
+        for path in PARITY_DOCS:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            board = render("board-deck", data)
+            pairs = []
+            for s in data["board"]["slides"]:
+                for i, b in enumerate(s.get("blocks", [])):
+                    sid = f"parity-{s['n']}-{i}"
+                    data["tech"]["sections"].append({"id": sid, "heading": sid, "source_fields": ["Plan"],
+                                                     "content": [copy.deepcopy(b)]})
+                    pairs.append((s["n"], b, "sec-" + sid))
+            tech = render("tech-prd", data)
+            for n, b, sid in pairs:
+                bt, tt = _text(slide_markup(board, n)), _text(section_markup(tech, sid))
+                with self.subTest(doc=path.name, slide=n, block=_block_key(b)):
+                    self.assertEqual(_parity_misses(data, b, bt, tt), [])
+                    if _block_key(b) in PARITY_KEYS:
+                        for names in _item_lists(b, []):
+                            names = [s for s in names if s in bt]
+                            pos = -1
+                            for s in names:
+                                pos = tt.find(s, pos + 1)
+                                self.assertGreaterEqual(pos, 0, f"{s!r} out of order in {names}")
+
+
 @unittest.skipUnless(NODE, "node is not installed; the behavioural render tests need it")
 class RenderBehaviour(unittest.TestCase):
     """Run each built template on real data (G4) and pin the review-round-1 fixes."""
