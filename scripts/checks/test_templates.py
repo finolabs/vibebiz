@@ -1057,6 +1057,81 @@ class UiReviewRound5(unittest.TestCase):
         hi = re.search(r'<text x="[0-9.]+" y="([0-9.]+)" text-anchor="(?:end|start)" font-size="11" class="vb-range-num">10,5 tháng<', board)
         self.assertGreater(float(hi.group(1)), float(lo.group(1)) + 20)
 
+    # Medium (w2-board-desk-*-02, 799 px): a strip tile keeps its icon beside the value; pillar copy is short.
+    def test_kpi_strip_tiles_put_the_icon_beside_the_value(self):
+        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        self.assertIn(".kpi-strip .tile > .tile-ico { grid-column: 1; grid-row: 1 / span 2; }", html)
+        w2 = _text(slide_markup(render("board-deck", _load("valid_wave2_blocks.json")), 3))
+        self.assertIn("Bốn trụ cột nhắm 95% đơn giao đúng hẹn trong 24 giờ", w2)
+        self.assertNotIn("tại quầy và kho", w2)
+
+    # Medium (w2-board-desk-*-03; w2/w3 tech phone): a source column every row shares is hidden with its
+    # header on the board, and said once in the note for the tech radar and slope tables.
+    def test_shared_provenance_column_hides_with_its_header(self):
+        w2 = render("board-deck", _load("valid_wave2_blocks.json"))
+        radar = slide_markup(w2, 4)
+        self.assertIn('<th class="vb-shared-prov">Nguồn</th>', radar)
+        tech = render("tech-prd", _load("valid_wave3_blocks.json"))
+        slope = section_markup(tech, "sec-non-functional")
+        self.assertIn('<th class="vb-shared-prov">Nguồn</th>', slope)
+        self.assertIn('<th class="vb-shared-prov">Kỳ</th>', slope)
+        css = (build_templates.OUT_DIR / "tech-prd.html").read_text(encoding="utf-8")
+        self.assertIn(".vb-radar-doc .vb-shared-prov, .vb-slope-doc .vb-shared-prov { display: none; }", css)
+
+    # Medium (w2-board-desk-*-04): a hub node with a figure also shows its description.
+    def test_hub_node_shows_value_and_description(self):
+        hub = slide_markup(render("board-deck", _load("valid_wave2_blocks.json")), 5)
+        self.assertIn("Đồng bộ theo sự kiện", re.sub(r"<title>.*?</title>", "", hub, flags=re.S))
+        self.assertIn("Tự động chuyển kho dự phòng", re.sub(r"<title>.*?</title>", "", hub, flags=re.S))
+        self.assertIn('width="236" height="94"', hub)
+
+    # Medium (w3-board-*-08): the missing checkpoints lead; target and budget are its context.
+    def test_roadmap_leads_with_the_missing_checkpoints(self):
+        w3 = slide_markup(render("board-deck", _load("valid_wave3_blocks.json")), 9)
+        self.assertIn("Cần chốt mốc kiểm tra trước khi chạy", _text(w3))
+        self.assertIn("Mục tiêu giao đúng hẹn", _text(w3))
+        self.assertIn("Ngân sách thí điểm", _text(w3))
+
+    # Medium takeaways (w3-03 fit, w1-06 budget) and low copy (w2 "30 phút" said once).
+    def test_takeaways_match_round_five_evidence(self):
+        self.assertIn("tiến độ hoàn tiền mới là kỳ vọng, chưa đo",
+                      _text(slide_markup(render("board-deck", _load("valid_wave3_blocks.json")), 4)))
+        self.assertIn("theo hai giai đoạn",
+                      _text(slide_markup(render("board-deck", _load("valid_wave1_blocks.json")), 7)))
+        tech = _text(render("tech-prd", _load("valid_wave2_blocks.json"))["markup"])
+        self.assertNotIn("30 phút (30 phút)", tech)
+        self.assertNotIn("lô 30 phút", tech)
+
+    # Medium (appendix, all waves): full-width outlined rows that hold their signing badge.
+    def test_appendix_rows_are_full_width_outlines(self):
+        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        self.assertIn(".app-col > .gap-chips:has(.gap-list) { justify-self: stretch; }", html)
+        self.assertRegex(html, r"\.gap-row \{[^}]*border: 1px dashed var\(--gap-line\);")
+        self.assertIn(".gap-row > .tag-gap { font-size: max(1.1cqw, 13px); border: 0;", html)
+
+    # Medium (example-board-*-02): the driver is its own nested card under the count.
+    def test_tree_driver_is_a_nested_card(self):
+        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        self.assertRegex(html, r"\.tree-driver \{[^}]*display: grid;[^}]*border: 1px solid var\(--rule\);")
+
+    # Medium (tech phone): paired figures share a line; a highlighted row is one fill; register period+kind.
+    def test_tech_phone_records_pair_figures(self):
+        html = (build_templates.OUT_DIR / "tech-prd.html").read_text(encoding="utf-8")
+        phone = html[html.index("@container section (max-width: 560px)"):]
+        for rule in (".vb-chart-doc td.num-cell, .vb-radar-doc td.num-cell { display: inline-block;",
+                     ".doc-section table tr.is-hl > td { background: none; }",
+                     ".figures-table td:nth-child(n+4) { grid-column: auto; }"):
+            self.assertIn(rule, phone)
+
+    # Low: radar tick offset; dark muted connectors lighter.
+    def test_radar_tick_offset_and_dark_connectors(self):
+        board = slide_markup(render("board-deck", _load("valid_wave2_blocks.json")), 4)
+        cx = float(re.search(r'<line x1="([0-9.]+)" y1="[0-9.]+" x2="[0-9.]+" y2="[0-9.]+" class="vb-radar-spoke"', board).group(1))
+        for x in re.findall(r'<text x="([0-9.]+)" y="[0-9.]+" text-anchor="end" font-size="13.5" class="vb-radar-tick">', board):
+            self.assertLessEqual(float(x), cx - 12)
+        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        self.assertIn(".j-arrow:not(.is-emph), .ccards > .compare-arrow, .vb-chevron-sep { color: var(--quiet); }", html)
+
 
 @unittest.skipUnless(NODE, "node is not installed; the behavioural render tests need it")
 class RenderBehaviour(unittest.TestCase):

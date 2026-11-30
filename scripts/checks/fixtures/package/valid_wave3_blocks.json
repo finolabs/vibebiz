@@ -164,7 +164,7 @@
       {
         "n": 4,
         "title": "Khớp giải pháp thanh toán nhanh với hai điểm nghẽn lớn nhất của khách",
-        "message": "Mỗi tính năng bản đầu giải quyết trực tiếp một nỗi đau đo được.",
+        "message": "Hai tính năng giải quyết hai nỗi đau đo được; tiến độ hoàn tiền mới là kỳ vọng, chưa đo.",
         "source_fields": [
           "Alternatives",
           "Problem & Why"
@@ -480,8 +480,25 @@
         ],
         "blocks": [
           {
-            "type": "text",
+            "type": "callout",
+            "tone": "risk",
+            "icon": "shield",
+            "label": "Cần chốt mốc kiểm tra trước khi chạy",
             "text": "Điều kiện hoàn thành: tỷ lệ giao đúng hẹn đạt mục tiêu {{N-w3-bl-1t}}, trong ngân sách {{N-w3-bk-must}}."
+          },
+          {
+            "type": "figures",
+            "items": [
+              {
+                "ref": "N-w3-bl-1t",
+                "caption": "Mục tiêu giao đúng hẹn"
+              },
+              {
+                "ref": "N-w3-bk-must",
+                "caption": "Ngân sách thí điểm"
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
           }
         ],
         "estimate_label": "not tech-reviewed"

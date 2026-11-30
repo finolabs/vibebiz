@@ -48,7 +48,7 @@
               { "level": 1, "text": "Đơn hàng phải điều chuyển chéo giữa các kho khu vực", "ref": "N-w2-why-1" },
               { "level": 2, "text": "Cửa hàng gần khách thường báo hết hàng dù kho vẫn còn", "ref": "N-w2-why-2" },
               { "level": 3, "text": "Hệ thống giữ tồn kho ảo cho các đơn chờ xác nhận quá lâu" },
-              { "level": 4, "text": "Lịch đồng bộ tồn kho chạy theo lô 30 phút thay vì theo sự kiện", "ref": "N-w2-why-4", "root": true }
+              { "level": 4, "text": "Lịch đồng bộ tồn kho chạy theo lô thay vì theo sự kiện", "ref": "N-w2-why-4", "root": true }
             ],
             "estimate_label": "not tech-reviewed"
           }
@@ -56,7 +56,7 @@
       },
       {
         "n": 3,
-        "title": "Bốn trụ cột vận hành bảo đảm giao đúng hẹn trong 24 giờ",
+        "title": "Bốn trụ cột nhắm 95% đơn giao đúng hẹn trong 24 giờ",
         "message": "Đồng bộ tồn kho tức thời và định tuyến thông minh tạo 75% mức cải thiện.",
         "composition": "top-kpi-strip",
         "layout": "pillars",
@@ -81,10 +81,10 @@
                 "label": "Tồn kho tức thời",
                 "icon": "store",
                 "ref": "N-w2-pil-1",
-                "summary": "Chỉ số: độ chính xác tồn kho. Cập nhật theo từng giao dịch tại quầy và kho.",
+                "summary": "Chỉ số: độ chính xác tồn kho. Cập nhật theo từng giao dịch.",
                 "points": [
                   "Giảm bán hụt do lệch số liệu",
-                  "Giải phóng tồn giữ ảo sau 5 phút"
+                  "Nhả tồn giữ ảo sau 5 phút"
                 ],
                 "highlight": true
               },
@@ -92,7 +92,7 @@
                 "label": "Định tuyến tối ưu",
                 "icon": "target",
                 "ref": "N-w2-pil-2",
-                "summary": "Chỉ số: tỷ lệ đơn xuất từ điểm tối ưu. Ưu tiên điểm xuất gần khách và đủ năng lực đóng gói.",
+                "summary": "Chỉ số: tỷ lệ đơn xuất từ điểm tối ưu. Ưu tiên điểm gần khách.",
                 "points": [
                   "Cân bằng tải theo giờ cao điểm",
                   "Giảm quãng đường trung bình"
@@ -134,7 +134,7 @@
           {
             "type": "radar",
             "id": "s4-radar",
-            "title": "Biểu đồ radar 5 trục năng lực điều phối đơn",
+            "title": "Điểm theo 5 trục năng lực điều phối đơn",
             "source": "Đánh giá kiến trúc nội bộ",
             "period": "2026-Q4",
             "max_ref": "N-w2-rad-max",
@@ -309,7 +309,7 @@
             "type": "cause",
             "form": "fishbone",
             "id": "s8-fishbone",
-            "title": "Sơ đồ Ishikawa các nguyên nhân làm sai lệch tồn kho khả dụng",
+            "title": "Nhóm nguyên nhân Ishikawa làm sai lệch tồn kho khả dụng",
             "source": "Kiểm toán vận hành Q3",
             "problem": "Sai lệch tồn kho khả dụng trên 8%",
             "branches": [
@@ -317,7 +317,7 @@
                 "category": "Hệ thống đồng bộ",
                 "highlight": true,
                 "causes": [
-                  { "text": "Lịch quét theo lô 30 phút", "ref": "N-w2-fb-1", "highlight": true },
+                  { "text": "Lịch quét theo lô", "ref": "N-w2-fb-1", "highlight": true },
                   "Không có hàng đợi thử lại khi nghẽn"
                 ]
               },
@@ -418,7 +418,7 @@
               },
               {
                 "level": 4,
-                "text": "Lịch đồng bộ tồn kho chạy theo lô 30 phút thay vì theo sự kiện",
+                "text": "Lịch đồng bộ tồn kho chạy theo lô thay vì theo sự kiện",
                 "ref": "N-w2-why-4",
                 "root": true
               }
@@ -551,15 +551,15 @@
                 "label": "Tồn kho tức thời",
                 "icon": "store",
                 "ref": "N-w2-pil-1",
-                "summary": "Chỉ số: độ chính xác tồn kho. Cập nhật theo từng giao dịch tại quầy và kho.",
-                "points": ["Giảm bán hụt do lệch số liệu", "Giải phóng tồn giữ ảo sau 5 phút"],
+                "summary": "Chỉ số: độ chính xác tồn kho. Cập nhật theo từng giao dịch.",
+                "points": ["Giảm bán hụt do lệch số liệu", "Nhả tồn giữ ảo sau 5 phút"],
                 "highlight": true
               },
               {
                 "label": "Định tuyến tối ưu",
                 "icon": "target",
                 "ref": "N-w2-pil-2",
-                "summary": "Chỉ số: tỷ lệ đơn xuất từ điểm tối ưu. Ưu tiên điểm xuất gần khách và đủ năng lực đóng gói.",
+                "summary": "Chỉ số: tỷ lệ đơn xuất từ điểm tối ưu. Ưu tiên điểm gần khách.",
                 "points": ["Cân bằng tải theo giờ cao điểm", "Giảm quãng đường trung bình"]
               },
               {
@@ -596,7 +596,7 @@
           {
             "type": "radar",
             "mirror_of": "s4-radar",
-            "title": "Biểu đồ radar 5 trục năng lực điều phối đơn",
+            "title": "Điểm theo 5 trục năng lực điều phối đơn",
             "source": "Đánh giá kiến trúc nội bộ",
             "period": "2026-Q4",
             "max_ref": "N-w2-rad-max",
@@ -639,7 +639,7 @@
             "type": "cause",
             "form": "fishbone",
             "mirror_of": "s8-fishbone",
-            "title": "Sơ đồ Ishikawa các nguyên nhân làm sai lệch tồn kho khả dụng",
+            "title": "Nhóm nguyên nhân Ishikawa làm sai lệch tồn kho khả dụng",
             "source": "Kiểm toán vận hành Q3",
             "problem": "Sai lệch tồn kho khả dụng trên 8%",
             "branches": [
@@ -648,7 +648,7 @@
                 "highlight": true,
                 "causes": [
                   {
-                    "text": "Lịch quét theo lô 30 phút",
+                    "text": "Lịch quét theo lô",
                     "ref": "N-w2-fb-1",
                     "highlight": true
                   },

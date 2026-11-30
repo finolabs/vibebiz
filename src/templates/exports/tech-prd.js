@@ -100,6 +100,8 @@
 
   // Narrow screens show each table row as a labelled record.
   labelTableCells(document.body);
+  // Radar and slope tables say a source or period every row shares once, in the note below (UI round 5).
+  Array.prototype.forEach.call(document.querySelectorAll(".vb-radar-doc, .vb-slope-doc"), markSharedProvenance);
 
   // Mark the section in view in the nav.
   if (typeof IntersectionObserver !== "undefined") {

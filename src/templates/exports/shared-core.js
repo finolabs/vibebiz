@@ -945,7 +945,8 @@
         var cells = Array.prototype.map.call(rows, function (tr) { return cellAtColumn(tr, ci); });
         var first = cells[0] ? str(cells[0].textContent) : null;
         if (first === null || cells.some(function (c) { return !c || str(c.textContent) !== first; })) return;
-        cells.forEach(function (c) { c.className = (str(c.className) + " vb-shared-prov").trim(); });
+        // The header is marked too, so a wide layout that hides the cells leaves no empty column (UI round 5).
+        cells.concat([th]).forEach(function (c) { c.className = (str(c.className) + " vb-shared-prov").trim(); });
       });
     });
   }

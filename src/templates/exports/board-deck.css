@@ -89,6 +89,10 @@
     padding-bottom: max(1.2cqw, 10px);
     border-bottom: 1px solid var(--rule);
   }
+  /* A strip tile puts its icon beside the value, not on a row of its own (16:9 budget, UI round 5). */
+  .kpi-strip .tile { grid-template-columns: auto minmax(0, 1fr); column-gap: 0.8em; align-items: center; padding: max(0.9cqw, 10px) max(1.56cqw, 14px); }
+  .kpi-strip .tile > * { grid-column: 2; }
+  .kpi-strip .tile > .tile-ico { grid-column: 1; grid-row: 1 / span 2; }
   .comp-bento .slide-body {
     grid-template-columns: minmax(0, 1fr);
     gap: max(2cqw, 14px);
@@ -308,7 +312,8 @@
   .tree-value { color: var(--quiet); font-weight: 600; font-size: max(1.33cqw, 14px); }
   .tree-value.is-fig { font-family: var(--font-display); font-weight: 700; font-size: max(2cqw, 18px); color: var(--ink); }
   .tree-node.is-hl .tree-value.is-fig { color: var(--accent); }
-  .tree-driver { color: var(--ink-2); }
+  /* The driver behind a count is its own nested card under the node, not part of the count (UI round 5). */
+  .tree-driver { color: var(--ink-2); display: grid; justify-items: center; gap: 0.1em; margin-top: 0.55em; padding: 0.4em 0.8em; border-radius: 8px; border: 1px solid var(--rule); background: var(--surface); }
   .tree-driver-fig { font-family: var(--font-display); font-weight: 700; font-size: max(1.56cqw, 16px); color: var(--ink); white-space: nowrap; }
   .tree-node.is-hl .tree-driver-fig { color: var(--accent); }
 
@@ -324,6 +329,11 @@
   .j-lane.is-emph { color: var(--accent); }
   .j-arrow { align-self: center; justify-self: center; color: var(--mark); }
   .j-arrow.is-emph { color: var(--accent); }
+  /* Dark theme (UI round 5): muted arrows and connectors use the quiet ink, not the darker mark. */
+  @media screen and (prefers-color-scheme: dark) {
+    .j-arrow:not(.is-emph), .ccards > .compare-arrow, .vb-chevron-sep { color: var(--quiet); }
+    .tl-dot:not(.is-first) { stroke: var(--quiet); }
+  }
   .j-arrow .ico { width: max(3cqw, 24px); height: max(3cqw, 24px); stroke-width: 2.2; }
   .j-cell {
     position: relative; min-height: max(8.6cqw, 64px); border-radius: max(1.1cqw, 10px); padding: max(1.56cqw, 14px);
@@ -431,8 +441,11 @@
   /* Open items as one list (UI round 4): the whole width when the appendix has nothing else, and a badge
      on each row that must be settled before signing. */
   .gap-list { list-style: none; margin: 0; padding: 0; display: grid; gap: max(0.8cqw, 8px); justify-self: stretch; justify-items: start; text-align: left; }
-  .gap-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4em 0.8em; }
-  .gap-row > .tag-gap { font-size: max(1.1cqw, 13px); }
+  /* Each open item is one full-width outlined row that holds its signing badge (UI round 5). */
+  .app-col > .gap-chips:has(.gap-list) { justify-self: stretch; }
+  .gap-list { justify-items: stretch; }
+  .gap-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4em 0.8em; padding: 0.45em 0.8em; border: 1px dashed var(--gap-line); border-radius: max(1.1cqw, 10px); }
+  .gap-row > .tag-gap { font-size: max(1.1cqw, 13px); border: 0; padding: 0; border-radius: 0; }
   .gap-sign { font-size: var(--fs-badge); font-weight: 700; color: var(--bad-ink); border: 1px solid currentColor; border-radius: 999px; padding: 0.15em 0.7em; white-space: nowrap; }
   .layout-appendix .slide-body:has(> .app-col:only-child) { grid-template-columns: minmax(0, 1fr); }
   .layout-appendix .app-col:only-child > .gap-chips { justify-items: start; text-align: left; }

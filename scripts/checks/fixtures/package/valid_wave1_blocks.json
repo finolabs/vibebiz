@@ -232,7 +232,7 @@
       },
       {
         "n": 7,
-        "title": "Độ nhạy hoàn vốn và cơ cấu ngân sách theo từng quý",
+        "title": "Độ nhạy hoàn vốn và cơ cấu ngân sách theo hai giai đoạn",
         "message": "Ngay cả kịch bản xấu vẫn hoàn vốn dưới 11 tháng.",
         "source_fields": ["Cost & Risk"],
         "frameworks": ["Sensitivity analysis"],

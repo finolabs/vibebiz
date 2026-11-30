@@ -220,7 +220,8 @@
       // Left of the first axis and just above its ring, clear of the series drawn along that axis.
       var ty = cy - R * frac - 3;
       // At the 16:9 cap the ticks read at the footer's size (UI round 4).
-      var tn = svgEl("text", { x: cx - 6, y: ty.toFixed(1), "text-anchor": "end", "font-size": 13.5, "class": "vb-radar-tick" });
+      // Further left than the axis, so the 4 tick clears the target polygon's edge (UI round 5).
+      var tn = svgEl("text", { x: cx - 12, y: ty.toFixed(1), "text-anchor": "end", "font-size": 13.5, "class": "vb-radar-tick" });
       tn.textContent = formatPlain({ value: tickVal });
       return tn;
     });
@@ -615,7 +616,9 @@
     // A wide frame (UI round 4): the nodes spread into the slide's side space, so labels and notes keep
     // at least the footer's size when the figure is held to the 16:9 height.
     var W = 1000, H = 320, cx = 500, cy = 160, rx = 360, ry = 112;
-    var nw = 212, nh = 78;
+    // Wider nodes fit a value and a short description on one line each (UI round 5); a node with both is taller.
+    var both = nodes.some(function (n) { return n.ref && n.summary && !n.gap; });
+    var nw = 236, nh = both ? 94 : 78;
     var coreW = 230;
     var labelProbe = str(core.label).trim().length > 22 ? 2 : 1;
     var coreH = 42 + labelProbe * 18 + (core.ref ? 22 : 0) + (core.summary ? 34 : 0);
@@ -666,21 +669,27 @@
       }));
 
       var hasSub = !!(nd.ref || nd.summary || isGap);
-      var labY = hasSub ? (ny - 12) : (ny + 5);
+      var withSum = !!(nd.ref && nd.summary && !isGap);
+      var labY = withSum ? (ny - 20) : (hasSub ? (ny - 12) : (ny + 5));
       svgWrapText(g, str(nd.label), nx.toFixed(1), labY.toFixed(1), 24, 17, {
         "text-anchor": "middle", "font-size": 15, "class": "vb-hub-node-label" + stateCls
       });
 
       if (nd.ref) {
         var valTxt = svgEl("text", {
-          x: nx.toFixed(1), y: (ny + (isGap ? 12 : 24)).toFixed(1),
+          x: nx.toFixed(1), y: (ny + (isGap ? 12 : (withSum ? 8 : 24))).toFixed(1),
           "text-anchor": "middle", "font-size": 15,
           "class": "vb-hub-node-val" + (!nf ? " is-missing" : "")
         });
         valTxt.textContent = nf ? figText(nf, true) : "?";
         g.appendChild(valTxt);
+        if (withSum) {
+          svgWrapText(g, str(nd.summary), nx.toFixed(1), (ny + 28).toFixed(1), 30, 15, {
+            "text-anchor": "middle", "font-size": 14, "class": "vb-hub-node-sub"
+          });
+        }
       } else if (nd.summary && !isGap) {
-        svgWrapText(g, str(nd.summary), nx.toFixed(1), (ny + 20).toFixed(1), 26, 15, {
+        svgWrapText(g, str(nd.summary), nx.toFixed(1), (ny + 20).toFixed(1), 30, 15, {
           "text-anchor": "middle", "font-size": 14, "class": "vb-hub-node-sub"
         });
       }
