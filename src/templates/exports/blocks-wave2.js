@@ -177,7 +177,8 @@
     }
     fig.appendChild(legend);
 
-    var W = 560, H = 370, cx = 280, cy = 186, R = 108;
+    // A larger plot in a tighter frame: the axis labels still fit, and the radar reads at the 16:9 cap.
+    var W = 560, H = 324, cx = 280, cy = 172, R = 128;
     var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vb-chart-svg vb-radar-svg", role: "img" });
     var ariaParts = seriesData.map(function (sd) {
       return str(sd.s.label) + ": " + axes.map(function (ax, ai) {
@@ -218,7 +219,8 @@
       var tickVal = Math.round(maxVal * frac * 100) / 100;
       // Left of the first axis and just above its ring, clear of the series drawn along that axis.
       var ty = cy - R * frac - 3;
-      var tn = svgEl("text", { x: cx - 6, y: ty.toFixed(1), "text-anchor": "end", "font-size": 10, "class": "vb-radar-tick" });
+      // At the 16:9 cap the ticks read at the footer's size (UI round 4).
+      var tn = svgEl("text", { x: cx - 6, y: ty.toFixed(1), "text-anchor": "end", "font-size": 13.5, "class": "vb-radar-tick" });
       tn.textContent = formatPlain({ value: tickVal });
       return tn;
     });
@@ -288,7 +290,7 @@
           var vy = cy + vRad * Math.sin(c.ang) + 4;
           var vt = svgEl("text", {
             x: vx.toFixed(1), y: vy.toFixed(1),
-            "text-anchor": "middle", "font-size": 11,
+            "text-anchor": "middle", "font-size": 13.5,
             "class": "vb-radar-val " + clsS
           });
           vt.textContent = figText(c.pt.f, true);
@@ -610,12 +612,14 @@
       fig.appendChild(legend);
     }
 
-    var W = 640, H = 390, cx = 320, cy = 195, rx = 216, ry = 136;
-    var nw = 138, nh = 64;
-    var coreW = 166;
-    var labelProbe = str(core.label).trim().length > 16 ? 2 : 1;
-    var coreH = 38 + labelProbe * 16 + (core.ref ? 20 : 0) + (core.summary ? 28 : 0);
-    if (coreH < 64) coreH = 64;
+    // A wide frame (UI round 4): the nodes spread into the slide's side space, so labels and notes keep
+    // at least the footer's size when the figure is held to the 16:9 height.
+    var W = 1000, H = 320, cx = 500, cy = 160, rx = 360, ry = 112;
+    var nw = 212, nh = 78;
+    var coreW = 230;
+    var labelProbe = str(core.label).trim().length > 22 ? 2 : 1;
+    var coreH = 42 + labelProbe * 18 + (core.ref ? 22 : 0) + (core.summary ? 34 : 0);
+    if (coreH < 72) coreH = 72;
 
     var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vb-hub-svg", role: "img" });
     svg.setAttribute("aria-label", (b.title ? str(b.title) + ": " : "") + str(core.label) + " — " + nodes.map(function (n) { return str(n.label); }).join(", "));
@@ -662,35 +666,35 @@
       }));
 
       var hasSub = !!(nd.ref || nd.summary || isGap);
-      var labY = hasSub ? (ny - 10) : (ny + 3);
-      svgWrapText(g, str(nd.label), nx.toFixed(1), labY.toFixed(1), 18, 13, {
-        "text-anchor": "middle", "font-size": 11.5, "class": "vb-hub-node-label" + stateCls
+      var labY = hasSub ? (ny - 12) : (ny + 5);
+      svgWrapText(g, str(nd.label), nx.toFixed(1), labY.toFixed(1), 24, 17, {
+        "text-anchor": "middle", "font-size": 15, "class": "vb-hub-node-label" + stateCls
       });
 
       if (nd.ref) {
         var valTxt = svgEl("text", {
-          x: nx.toFixed(1), y: (ny + (isGap ? 11 : 18)).toFixed(1),
-          "text-anchor": "middle", "font-size": 11.5,
+          x: nx.toFixed(1), y: (ny + (isGap ? 12 : 24)).toFixed(1),
+          "text-anchor": "middle", "font-size": 15,
           "class": "vb-hub-node-val" + (!nf ? " is-missing" : "")
         });
         valTxt.textContent = nf ? figText(nf, true) : "?";
         g.appendChild(valTxt);
       } else if (nd.summary && !isGap) {
-        svgWrapText(g, str(nd.summary), nx.toFixed(1), (ny + 15).toFixed(1), 20, 11, {
-          "text-anchor": "middle", "font-size": 10, "class": "vb-hub-node-sub"
+        svgWrapText(g, str(nd.summary), nx.toFixed(1), (ny + 20).toFixed(1), 26, 15, {
+          "text-anchor": "middle", "font-size": 14, "class": "vb-hub-node-sub"
         });
       }
 
       if (isGap) {
         var gapLabel = w2t("chưa làm rõ", "not clarified");
         g.appendChild(svgEl("rect", {
-          x: (nx - 42).toFixed(1), y: (ny + 13).toFixed(1),
-          width: 84, height: 15, rx: 7.5,
+          x: (nx - 52).toFixed(1), y: (ny + 14).toFixed(1),
+          width: 104, height: 20, rx: 10,
           "class": "vb-hub-gap-pill"
         }));
         var gapTxt = svgEl("text", {
-          x: nx.toFixed(1), y: (ny + 23.5).toFixed(1),
-          "text-anchor": "middle", "font-size": 9.5,
+          x: nx.toFixed(1), y: (ny + 28.5).toFixed(1),
+          "text-anchor": "middle", "font-size": 14,
           "class": "vb-hub-gap-text"
         });
         gapTxt.textContent = gapLabel;
@@ -712,25 +716,25 @@
       width: coreW, height: coreH, rx: 14,
       "class": "vb-hub-core-box"
     }));
-    var coreLabY = cy - coreH / 2 + 23;
-    var coreLabNode = svgWrapText(coreG, str(core.label), cx, coreLabY, 18, 15, {
-      "text-anchor": "middle", "font-size": 13.5, "class": "vb-hub-core-label"
+    var coreLabY = cy - coreH / 2 + 26;
+    var coreLabNode = svgWrapText(coreG, str(core.label), cx, coreLabY, 24, 18, {
+      "text-anchor": "middle", "font-size": 16, "class": "vb-hub-core-label"
     });
     var coreLines = Math.max(1, coreLabNode.querySelectorAll("tspan").length);
-    var nextY = coreLabY + coreLines * 15 + 4;
+    var nextY = coreLabY + coreLines * 18 + 4;
     if (core.ref) {
       var cVal = svgEl("text", {
         x: cx, y: nextY,
-        "text-anchor": "middle", "font-size": 12.5,
+        "text-anchor": "middle", "font-size": 15,
         "class": "vb-hub-core-val"
       });
       cVal.textContent = coreF ? figText(coreF, true) : "?";
       coreG.appendChild(cVal);
-      nextY += 16;
+      nextY += 20;
     }
     if (core.summary) {
-      svgWrapText(coreG, str(core.summary), cx, nextY, 22, 12, {
-        "text-anchor": "middle", "font-size": 10.5, "class": "vb-hub-core-sub"
+      svgWrapText(coreG, str(core.summary), cx, nextY, 28, 15, {
+        "text-anchor": "middle", "font-size": 14, "class": "vb-hub-core-sub"
       });
     }
     svg.appendChild(coreG);

@@ -92,6 +92,13 @@
         tr.appendChild(td);
       });
       tbody.appendChild(tr);
+      if (row.prov) {
+        var pr = el("tr", "vb-row-prov" + (row._hl ? " is-hl" : ""));
+        var pc = el("td", null, row.prov);
+        pc.setAttribute("colspan", String(columns.length));
+        pr.appendChild(pc);
+        tbody.appendChild(pr);
+      }
     });
     tbl.appendChild(tbody);
     tblWrap.appendChild(tbl);
@@ -457,8 +464,8 @@
       var krs = arr(obj.key_results).filter(isObj);
       if (!krs.length) krs = [{ text: "" }];
       krs.forEach(function (kr, ki) {
-        var tr = el("tr");
-        if (kr.highlight === true) tr.className = "is-hl";
+        // A later key result continues its objective's record (UI round 4: one heading per objective on a phone).
+        var tr = el("tr", ((kr.highlight === true ? "is-hl " : "") + (ki > 0 ? "is-cont" : "")).trim() || null);
         var tdObj = el("td");
         if (ki === 0) {
           if (obj.perspective) {
@@ -688,9 +695,8 @@
     var tbody = el("tbody");
     function appendGroup(groupLabel, list) {
       list.forEach(function (it, idx) {
-        var tr = el("tr");
-        if (it.highlight === true) tr.className = "is-hl";
-        // Later rows name their group again, so a stacked phone record keeps it.
+        var tr = el("tr", ((it.highlight === true ? "is-hl " : "") + (idx > 0 ? "is-cont" : "")).trim() || null);
+        // Later rows name their group again on a wide table; on a phone they continue the group's record.
         tr.appendChild(el("td", idx > 0 ? "muted" : null, idx === 0 ? groupLabel : "↳ " + groupLabel));
         var tdLab = el("td");
         tdLab.appendChild(el("strong", null, str(it.label)));
@@ -877,9 +883,19 @@
         return sub;
       }
 
-      if (kids.length) rootLi.appendChild(renderDocKids(kids, 1));
+      // Excluded top-level branches leave the equation's list and follow it under "Ngoài phép tính", as on
+      // the board, so they never read as a third operand (UI round 4).
+      var inKids = kids.filter(function (k) { return k.excluded !== true; });
+      var outKids = kids.filter(function (k) { return k.excluded === true; });
+      if (inKids.length) rootLi.appendChild(renderDocKids(inKids, 1));
       ul.appendChild(rootLi);
       wrap.appendChild(ul);
+      if (outKids.length) {
+        var outDoc = el("div", "vb-tree-out-doc");
+        outDoc.appendChild(el("div", "vb-tree-out-label", w3t("Ngoài phép tính", "Outside the equation")));
+        outDoc.appendChild(renderDocKids(outKids, 1));
+        wrap.appendChild(outDoc);
+      }
       if (b.source) addNote(wrap, sourceNote(b.source, [], ctx));
       return wrap;
     }
@@ -1150,6 +1166,15 @@
   // Band bounds without shared endpoints (a lower band stops "under" the next one's start),
   // then the scale maximum when it is a figure above the last band; returned as up to two lines,
   // the second ending with "…" when bounds are left out (the tech view and phone list keep them all).
+  // The stretch above the top band, named explicitly so no reading is left without a meaning (UI round 4):
+  // the recorded cutoffs stay as they are. Empty when the top band reaches the scale maximum.
+  function w3BandTail(bandFs, maxF) {
+    var top = bandFs.length === 3 ? bandFs[2] : null;
+    if (!isNum(top) || !isNum(bandFs[1])) return "";
+    if (isNum(maxF) && maxF.value <= top.value) return "";
+    return w3t("Trên ", "Above ") + figText(top, true) + w3t(": chưa xếp dải", ": no band set");
+  }
+
   function w3BandBounds(bandFs, maxF) {
     var names = [w3t("Kém", "Poor"), w3t("Đạt", "Fair"), w3t("Tốt", "Good")];
     var parts = [];
@@ -1161,6 +1186,8 @@
       else if (isNum(prev)) parts.push(names[i] + " " + figText(prev, true) + " – " + (i < last ? w3t("dưới ", "under ") : "") + figText(bf, true));
     });
     var top = bandFs[last];
+    var tail = w3BandTail(bandFs, maxF);
+    if (parts.length && tail) parts.push(tail);
     if (parts.length && isNum(maxF) && isNum(top) && maxF.value > top.value) {
       parts.push(w3t("Thang tối đa ", "Scale max ") + figText(maxF, true));
     }
@@ -1232,6 +1259,11 @@
             bandFrag.appendChild(line);
             firstBand = false;
           });
+          var tail = w3BandTail(rd.bandFs, rd.mf);
+          if (tail) {
+            bandFrag.appendChild(document.createTextNode(" · "));
+            bandFrag.appendChild(el("span", "vb-bullet-range", tail));
+          }
         } else {
           bandFrag.appendChild(document.createTextNode("—"));
         }
@@ -1246,18 +1278,19 @@
         if (hasMaxCol) cells.push(rd.item.max_ref ? { cls: "num-cell", node: w3ValSpan(ctx, str(rd.item.max_ref), false).node } : "—");
         return {
           _hl: rd.item.highlight === true,
-          cells: cells.concat([
-            w3CollectSources(rowFigs, b.source),
-            w3CollectPeriods(rowFigs, b.period)
-          ])
+          cells: cells,
+          // Provenance sits on its own line below the comparison (UI round 4), not in narrow columns.
+          prov: t("source") + ": " + (w3CollectSources(rowFigs, b.source) || "—") + " · " + t("period") + ": " + (w3CollectPeriods(rowFigs, b.period) || "—")
         };
       });
+      // Provenance every row shares is said once, in the block's source note.
+      if (rows.every(function (r) { return r.prov === rows[0].prov; })) rows.forEach(function (r) { delete r.prov; });
       return w3DocTable(b, [
         w3t("Chỉ tiêu", "Metric"),
         w3t("Thực tế", "Actual"),
         w3t("Mục tiêu", "Target"),
         w3t("Dải ngưỡng", "Bands")
-      ].concat(hasMaxCol ? [w3t("Thang tối đa", "Scale max")] : [], [t("source"), t("period")]), rows, figs, ctx, "vb-bullet-doc");
+      ].concat(hasMaxCol ? [w3t("Thang tối đa", "Scale max")] : []), rows, figs, ctx, "vb-bullet-doc");
     }
 
     var fig = el("figure", "chart vb-bullet-wrap");

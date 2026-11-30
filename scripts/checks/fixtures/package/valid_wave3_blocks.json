@@ -471,7 +471,7 @@
       {
         "n": 9,
         "title": "Lộ trình thí điểm 12 tuần kiểm chứng toàn bộ chỉ số trước khi mở rộng",
-        "message": "Tổng ngân sách thử nghiệm giữ ở mức 250 triệu đồng.",
+        "message": "Lộ trình chưa có mốc kiểm tra cho từng chặng; cần chốt các mốc này trước khi chạy thí điểm.",
         "source_fields": [
           "Plan"
         ],
@@ -481,7 +481,7 @@
         "blocks": [
           {
             "type": "text",
-            "text": "Thử nghiệm 12 tuần với ngân sách {{N-w3-bk-must}} và kiểm soát ngưỡng hoàn thành {{N-w3-bl-1t}}."
+            "text": "Điều kiện hoàn thành: tỷ lệ giao đúng hẹn đạt mục tiêu {{N-w3-bl-1t}}, trong ngân sách {{N-w3-bk-must}}."
           }
         ],
         "estimate_label": "not tech-reviewed"

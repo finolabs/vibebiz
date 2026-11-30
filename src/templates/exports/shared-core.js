@@ -1200,7 +1200,8 @@
       svg.appendChild(svgEl("line", { x1: 0, x2: W, y1: H - BOTTOM + 8, y2: H - BOTTOM + 8, "class": "line-base" }));
       if (tv !== null) {
         svg.appendChild(svgEl("line", { x1: 0, x2: W, y1: y(tv).toFixed(1), y2: y(tv).toFixed(1), "class": "line-target" }));
-        var tl = svgEl("text", { x: W, y: (y(tv) - 8).toFixed(1), "text-anchor": "end", "font-size": 14, "class": "line-target-label" });
+        // Inset from the right edge so the last glyph and its halo stay inside a narrow section (UI round 4).
+        var tl = svgEl("text", { x: W - 6, y: (y(tv) - 8).toFixed(1), "text-anchor": "end", "font-size": 14, "class": "line-target-label" });
         tl.textContent = targetText(tg);
         svg.appendChild(tl);
       }
@@ -1664,9 +1665,18 @@
       var t1 = pt(p, r - 34), t2 = pt(p, r + 30);
       svg.appendChild(svgEl("line", { x1: t1[0], y1: t1[1], x2: t2[0], y2: t2[1], "class": "gauge-tick" }));
       txt(p, r + 44, figText(th, true), "gauge-th", 16);
-      // Zone labels sit just outside the arc, clear of the big number in the middle.
-      if (b.below) txt(p / 2, r + 36, str(b.below), "gauge-zone-ok", 15);
-      if (b.above) txt((1 + p) / 2, r + 36, str(b.above), "gauge-zone-stop", 15);
+      // Zone labels share one lane above the arc's top (a fixed 22-unit clearance over the stroke), flanking
+      // the threshold tick, so the arc never runs under them at any label size (UI round 4).
+      var lane = cy - r - 17 - 22, tickX = Number(m[0]);
+      var zone = function (text, cls, side) {
+        var w = text.length * 22 * 0.6;
+        var x = side < 0 ? Math.max(w, tickX - 42) : Math.min(460 - w, tickX + 42);
+        var node = svgEl("text", { x: x.toFixed(1), y: lane, "text-anchor": side < 0 ? "end" : "start", "font-size": 15, "class": cls });
+        node.textContent = text;
+        svg.appendChild(node);
+      };
+      if (b.below) zone(str(b.below), "gauge-zone-ok", -1);
+      if (b.above) zone(str(b.above), "gauge-zone-stop", 1);
       var zero = svgEl("text", { x: s[0], y: cy + 28, "text-anchor": "middle", "font-size": 14, "class": "gauge-end" });
       zero.textContent = "0";
       svg.appendChild(zero);
@@ -1805,7 +1815,19 @@
 
   function treeValue(k, ctx) {
     var box = el("span", "tree-value" + (k.ref ? " is-fig" : ""));
-    if (k.ref) {
+    if (k.ref && k.text) {
+      // A node whose figure belongs to a driver (UI round 4): the driver and its figures on their own line,
+      // "Tỷ lệ quay lại 18% → 24%", so the node's own label does not read as owning the percentage.
+      var a = useFig(ctx, str(k.ref)), z = k.to_ref ? useFig(ctx, str(k.to_ref)) : null;
+      box.className = "tree-value tree-driver";
+      box.appendChild(richText(k.text, ctx));
+      var fv = el("span", "tree-driver-fig", a ? figText(a, true) + (k.to_ref ? " → " + (z ? figText(z, true) : "?") : "") : "?");
+      fv.setAttribute("data-figure", str(k.ref) + (k.to_ref ? " " + str(k.to_ref) : ""));
+      box.appendChild(document.createTextNode(" "));
+      box.appendChild(fv);
+      if (!a || (k.to_ref && !z)) box.appendChild(el("span", "missing", t("missingFigure", { id: a ? str(k.to_ref) : str(k.ref) })));
+      if (itemEstimate(k)) box.appendChild(estimateBadge());
+    } else if (k.ref) {
       box.appendChild(itemValue(k, ctx, null, true));
       if (itemEstimate(k)) box.appendChild(estimateBadge());
     } else if (k.text) {

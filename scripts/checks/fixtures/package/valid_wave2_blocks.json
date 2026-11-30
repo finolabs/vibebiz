@@ -31,7 +31,7 @@
       {
         "n": 2,
         "title": "Chuỗi 5-Whys truy ra nút thắt gốc tại lịch đồng bộ tồn kho theo lô",
-        "message": "42% đơn trễ bắt nguồn từ việc chốt tồn kho theo lô 30 phút một lần.",
+        "message": "42% đơn trễ phải điều chuyển chéo giữa các kho; nguyên nhân gốc là lịch đồng bộ tồn kho chạy theo lô.",
         "composition": "hero-side",
         "layout": "cause",
         "source_fields": ["Problem & Why"],
@@ -81,7 +81,7 @@
                 "label": "Tồn kho tức thời",
                 "icon": "store",
                 "ref": "N-w2-pil-1",
-                "summary": "Cập nhật theo từng giao dịch tại quầy và kho.",
+                "summary": "Chỉ số: độ chính xác tồn kho. Cập nhật theo từng giao dịch tại quầy và kho.",
                 "points": [
                   "Giảm bán hụt do lệch số liệu",
                   "Giải phóng tồn giữ ảo sau 5 phút"
@@ -92,7 +92,7 @@
                 "label": "Định tuyến tối ưu",
                 "icon": "target",
                 "ref": "N-w2-pil-2",
-                "summary": "Ưu tiên điểm xuất gần khách và đủ năng lực đóng gói.",
+                "summary": "Chỉ số: tỷ lệ đơn xuất từ điểm tối ưu. Ưu tiên điểm xuất gần khách và đủ năng lực đóng gói.",
                 "points": [
                   "Cân bằng tải theo giờ cao điểm",
                   "Giảm quãng đường trung bình"
@@ -551,7 +551,7 @@
                 "label": "Tồn kho tức thời",
                 "icon": "store",
                 "ref": "N-w2-pil-1",
-                "summary": "Cập nhật theo từng giao dịch tại quầy và kho.",
+                "summary": "Chỉ số: độ chính xác tồn kho. Cập nhật theo từng giao dịch tại quầy và kho.",
                 "points": ["Giảm bán hụt do lệch số liệu", "Giải phóng tồn giữ ảo sau 5 phút"],
                 "highlight": true
               },
@@ -559,7 +559,7 @@
                 "label": "Định tuyến tối ưu",
                 "icon": "target",
                 "ref": "N-w2-pil-2",
-                "summary": "Ưu tiên điểm xuất gần khách và đủ năng lực đóng gói.",
+                "summary": "Chỉ số: tỷ lệ đơn xuất từ điểm tối ưu. Ưu tiên điểm xuất gần khách và đủ năng lực đóng gói.",
                 "points": ["Cân bằng tải theo giờ cao điểm", "Giảm quãng đường trung bình"]
               },
               {

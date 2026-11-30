@@ -492,7 +492,7 @@
         "id": "success-criteria",
         "heading": "Tiêu chí thành công",
         "source_fields": ["SC-001"],
-        "content": "Giảm thời gian xác nhận tồn kho và đạt {{N-w1-sg-t1}}.",
+        "content": "Giảm thời gian xác nhận tồn kho; độ chính xác tồn kho đạt {{N-w1-sg-t1}}.",
         "estimate_label": "not tech-reviewed"
       },
       {

@@ -623,6 +623,18 @@
     font-size: var(--fs-small);
     font-style: italic;
   }
+  /* 16:9 budget on a wide slide (UI round 4): sibling leaves sit side by side, the excluded branch is a
+     one-line card under its dashed rule, and the root and operator rows are tighter. */
+  @container slide (min-width: 681px) {
+    .vb-tree-multi .chart-title { margin-bottom: max(1cqw, 8px); }
+    .vb-tree-multi .tree-root { padding-top: max(0.9cqw, 8px); padding-bottom: max(0.9cqw, 8px); }
+    .vb-tree-multi .vb-tree-op-row { margin-bottom: var(--sp-1); }
+    .vb-tree-sub.is-d2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12em), 1fr)); align-items: stretch; }
+    .vb-tree-out { margin-top: var(--sp-1); padding-top: var(--sp-1); }
+    .vb-tree-out .vb-tree-node { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2em 1em; padding-top: max(0.6cqw, 6px); padding-bottom: max(0.6cqw, 6px); }
+  }
+  .vb-tree-out-doc { margin-top: var(--sp-2); padding-top: var(--sp-2); border-top: 1px dashed var(--rule); }
+  .vb-tree-out-doc > .list { margin-top: 0.3em; }
   .vb-tree-op-inline {
     display: inline-block;
     padding: 0 0.4em;
@@ -747,6 +759,22 @@
   .vb-bullet-sw.is-poor { background: color-mix(in srgb, var(--quiet) 55%, var(--surface)); border: 1px solid var(--rule); }
   .vb-bullet-sw.is-ok { background: color-mix(in srgb, var(--quiet) 25%, var(--surface)); border: 1px solid var(--rule); }
   .vb-bullet-sw.is-good { background: var(--accent-soft); border: 1px solid var(--accent); }
+  /* Dark theme (r5b dark captures): over the dark track the fair band nearly vanished; both grey bands
+     get more weight so poor, fair and the empty tail stay three distinct steps. */
+  @media screen and (prefers-color-scheme: dark) {
+    .vb-bullet-band.is-poor { fill-opacity: 0.75; }
+    .vb-bullet-band.is-ok { fill-opacity: 0.45; }
+    .vb-bullet-sw.is-poor { background: color-mix(in srgb, var(--quiet) 75%, var(--surface)); }
+    .vb-bullet-sw.is-ok { background: color-mix(in srgb, var(--quiet) 45%, var(--surface)); }
+  }
+  /* KPI thresholds table: the metric name keeps room, an estimate badge sits under its value, and
+     provenance runs on its own line below each comparison (UI round 4). */
+  .vb-bullet-doc th:first-child, .vb-bullet-doc td:first-child { min-width: 9em; }
+  .vb-bullet-doc td.num-cell { white-space: nowrap; }
+  .vb-bullet-doc td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }
+  .vb-bullet-doc tr:has(+ tr.vb-row-prov) td { border-bottom: 0; padding-bottom: 0.15em; }
+  .vb-bullet-doc tr.vb-row-prov td { padding-top: 0; font-size: var(--fs-small); font-weight: 400; color: var(--quiet); }
+  .vb-bullet-doc tr.vb-row-prov td::before { display: none; }
 
   .vb-canvas-doc tr.is-hl td {
     background: var(--accent-soft);
@@ -760,6 +788,15 @@
     .vb-value-chain.has-margin { grid-template-columns: minmax(0, 1fr); }
     .vb-vc-primary { grid-auto-flow: row; }
     .vb-tree-level.is-d1 { grid-auto-flow: row; }
+    .vb-bullet-doc tr:has(+ tr.vb-row-prov) { border-bottom: 0; border-radius: 8px 8px 0 0; padding-bottom: 0.2em; }
+    .vb-bullet-doc tr.vb-row-prov { margin-top: 0; border-top: 0; border-radius: 0 0 8px 8px; padding-top: 0; }
+    /* One record per objective or activity group: later rows continue it under a dashed rule, without
+       repeating the heading, and the figures share a line (UI round 4). */
+    .vb-scorecard-doc tr.is-cont > td:first-child, .vb-vc-doc tr.is-cont > td:first-child { display: none; }
+    .vb-scorecard-doc tr:has(+ tr.is-cont), .vb-vc-doc tr:has(+ tr.is-cont) { border-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+    .vb-scorecard-doc tr.is-cont, .vb-vc-doc tr.is-cont { margin-top: 0; border-top: 1px dashed var(--rule); border-top-left-radius: 0; border-top-right-radius: 0; }
+    .vb-scorecard-doc td[data-label]::before, .vb-vc-doc td[data-label]::before { display: inline; margin-right: 0.4em; }
+    .vb-scorecard-doc td:nth-child(n+3) { display: inline-block; margin-right: 1.2em; }
   }
   @container section (max-width: 560px) {
     .vb-canvas-fit { grid-template-columns: minmax(0, 1fr); }
@@ -768,6 +805,15 @@
     .vb-value-chain.has-margin { grid-template-columns: minmax(0, 1fr); }
     .vb-vc-primary { grid-auto-flow: row; }
     .vb-tree-level.is-d1 { grid-auto-flow: row; }
+    .vb-bullet-doc tr:has(+ tr.vb-row-prov) { border-bottom: 0; border-radius: 8px 8px 0 0; padding-bottom: 0.2em; }
+    .vb-bullet-doc tr.vb-row-prov { margin-top: 0; border-top: 0; border-radius: 0 0 8px 8px; padding-top: 0; }
+    /* One record per objective or activity group: later rows continue it under a dashed rule, without
+       repeating the heading, and the figures share a line (UI round 4). */
+    .vb-scorecard-doc tr.is-cont > td:first-child, .vb-vc-doc tr.is-cont > td:first-child { display: none; }
+    .vb-scorecard-doc tr:has(+ tr.is-cont), .vb-vc-doc tr:has(+ tr.is-cont) { border-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+    .vb-scorecard-doc tr.is-cont, .vb-vc-doc tr.is-cont { margin-top: 0; border-top: 1px dashed var(--rule); border-top-left-radius: 0; border-top-right-radius: 0; }
+    .vb-scorecard-doc td[data-label]::before, .vb-vc-doc td[data-label]::before { display: inline; margin-right: 0.4em; }
+    .vb-scorecard-doc td:nth-child(n+3) { display: inline-block; margin-right: 1.2em; }
   }
 
   @media print {

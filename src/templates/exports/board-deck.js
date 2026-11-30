@@ -119,16 +119,42 @@
     return { frame: frame, sec: sec, head: head, foot: foot, lines: lines };
   }
 
-  // Gap fields as chips (the appendix status column).
-  function gapChips() {
+  // Gap fields as one list (the appendix status column): each field once, with the places it belongs to,
+  // and the title of an appendix list that names it (such as "Cần chốt trước khi ký") as a badge on its row.
+  function gapChips(signs) {
     var box = el("div", "gap-chips");
     if (!GAPS.length) { box.appendChild(el("p", "muted", t("noGaps"))); return box; }
     box.appendChild(el("div", "block-label", t("gapsTitle")));
-    // Each field once, with the places it belongs to.
+    var list = el("ul", "gap-list");
     gapGroups().forEach(function (grp) {
-      box.appendChild(el("span", "tag-gap", gapText(grp.g.field) + (grp.places.length ? " (" + grp.places.join("; ") + ")" : "")));
+      var row = el("li", "gap-row");
+      row.appendChild(el("span", "tag-gap", gapText(grp.g.field) + (grp.places.length ? " (" + grp.places.join("; ") + ")" : "")));
+      var key = "k" + str(grp.g.field).trim();
+      if (signs && hasOwn.call(signs, key)) row.appendChild(el("span", "gap-sign", signs[key]));
+      list.appendChild(row);
     });
+    box.appendChild(list);
     return box;
+  }
+
+  // An appendix list item that repeats a gap field moves onto that field's row as a badge (UI round 4):
+  // returns the list without those items (null when none is left), recording the badges in `signs`.
+  function absorbGapItems(b, signs) {
+    if (b.type !== "list" || !str(b.title).trim()) return b;
+    var fields = GAPS.map(function (g) { return str(g.field).trim(); });
+    var items = arr(b.items);
+    var keep = items.filter(function (it) {
+      var text = str(isObj(it) ? it.text : it).trim();
+      if (!text || fields.indexOf(text) < 0) return true;
+      signs["k" + text] = str(b.title).trim();
+      return false;
+    });
+    if (keep.length === items.length) return b;
+    if (!keep.length) return null;
+    var copy = {};
+    Object.keys(b).forEach(function (k) { copy[k] = b[k]; });
+    copy.items = keep;
+    return copy;
   }
 
   SLIDE_MAP.forEach(function (slot, index) {
@@ -158,12 +184,15 @@
       // Three columns: how much is clarified and what is not, assumptions, open questions.
       layout = "appendix";
       var cols = [el("div", "app-col app-status"), el("div", "app-col"), el("div", "app-col")];
+      var signs = {};
       blocks.forEach(function (b) {
+        b = absorbGapItems(b, signs);
+        if (!b) return;
         var col = b.type === "meter" ? 0 : (b.type === "questions" ? 2 : 1);
         var role = b.type === "list" || b.type === "questions" ? "cards" : "aside";
         cols[col].appendChild(renderBlock(b, C(role)));
       });
-      cols[0].appendChild(gapChips());
+      cols[0].appendChild(gapChips(signs));
       if (s && s.diagram) cols[1].appendChild(diagramSlot(s.diagram, C("aside")));
       body = el("div", "slide-body");
       cols.forEach(function (c) { if (c.childNodes.length) body.appendChild(c); });
@@ -285,10 +314,10 @@
     });
     if (bar.childNodes.length) top.appendChild(bar);
     if (outside.childNodes.length) top.appendChild(outside);
+    var note = null;
     if (estimatePending && count.estimate) {
-      var note = el("div", "kind-note");
+      note = el("div", "kind-note");
       note.appendChild(el("span", "badge-est", t("estimatesPending", { n: count.estimate })));
-      top.appendChild(note);
     }
     body.appendChild(top);
 
@@ -344,8 +373,11 @@
         legend.appendChild(item);
       });
       legend.appendChild(el("span", null, t("traceNote")));
+      // The pending-estimates badge closes the legend row instead of taking a row of its own (16:9 budget).
+      if (note) { legend.appendChild(note); note = null; }
       body.appendChild(legend);
     }
+    if (note) top.appendChild(note);
 
 
     shell.sec.appendChild(body);

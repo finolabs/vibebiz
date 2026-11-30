@@ -454,7 +454,13 @@
     items.forEach(function (it) { if (!sizeFig && it.size_ref) sizeFig = figOf(str(it.size_ref)); });
     if (items.some(function (it) { return !!it.size_ref; })) {
       var unit = sizeFig ? str(sizeFig.unit) : "";
-      fig.appendChild(el("p", "muted vb-scatter-key", w1t("Kích thước bong bóng: quy mô", "Bubble size: scale") + (unit ? " (" + unit + ")" : "")));
+      var key = el("p", "muted vb-scatter-key", w1t("Kích thước bong bóng: quy mô", "Bubble size: scale") + (unit ? " (" + unit + ")" : ""));
+      // The key shares the title's row, so the plot keeps the 16:9 height (UI round 4).
+      var head = el("div", "vb-scatter-head");
+      var titleNode = fig.firstChild && /\bchart-title\b/.test(str(fig.firstChild.className)) ? fig.firstChild : null;
+      fig.insertBefore(head, fig.firstChild);
+      if (titleNode) head.appendChild(titleNode);
+      head.appendChild(key);
     }
     if (figs.some(isEstimate)) {
       var est = el("p", "chart-est");
@@ -553,8 +559,8 @@
 
   // ---- 2. Chart extensions (waterfall, hbar, stacked, range) ----
 
-  function chartDocTable(b, columns, rows, figs, ctx) {
-    var fig = el("figure", "chart vb-chart-doc");
+  function chartDocTable(b, columns, rows, figs, ctx, cls) {
+    var fig = el("figure", "chart vb-chart-doc" + (cls ? " " + cls : ""));
     addNote(fig, blockTitle(b));
     var tblWrap = el("div", "table-wrap");
     var tbl = el("table");
@@ -670,7 +676,7 @@
       return chartDocTable(b, [
         w1t("Khoản mục", "Item"), w1t("Vai trò", "Role"), t("colValue"),
         w1t("Lũy kế", "Cumulative"), t("source"), t("period")
-      ], rows, figs, ctx);
+      ], rows, figs, ctx, "vb-wf-doc");
     }
 
     var fig = el("figure", "chart vb-wf-wrap");
@@ -1161,8 +1167,14 @@
         var loTxt = svgEl("text", { x: (x1 - 6).toFixed(1), y: (cy - 10).toFixed(1), "text-anchor": x1 < LEFT + 44 ? "start" : "end", "font-size": 11, "class": "vb-range-num" });
         loTxt.textContent = figText(rd.lf, true);
         svg.appendChild(loTxt);
-        var hiTxt = svgEl("text", { x: (x2 + 6).toFixed(1), y: (cy - 10).toFixed(1), "text-anchor": x2 > RIGHT - 44 ? "end" : "start", "font-size": 11, "class": "vb-range-num" });
-        hiTxt.textContent = figText(rd.hf, true);
+        // An end label that would run across the limit guide moves to the bar's side of it (UI round 4).
+        var hiLabel = figText(rd.hf, true);
+        var hiW = hiLabel.length * 11 * 0.62;
+        var crossesGuide = tx !== undefined && tx >= x2 && tx <= x2 + 6 + hiW + 4;
+        var hiEnd = x2 > RIGHT - 44 || crossesGuide;
+        var hiX = crossesGuide ? Math.min(x2 + 4, tx - 5) : (x2 + 6);
+        var hiTxt = svgEl("text", { x: hiX.toFixed(1), y: (cy - 10).toFixed(1), "text-anchor": hiEnd ? "end" : "start", "font-size": 11, "class": "vb-range-num" });
+        hiTxt.textContent = hiLabel;
         svg.appendChild(hiTxt);
       }
       if (isNum(rd.bf)) {

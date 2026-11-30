@@ -8,6 +8,13 @@
     margin: 0;
     min-width: 0;
   }
+  /* Cost bridge table (UI round 4): role and period stay whole, an estimate badge sits under its value. */
+  .vb-wf-doc td:nth-child(2), .vb-wf-doc td:last-child { white-space: nowrap; }
+  .vb-wf-doc td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }
+  /* Scatter: the bubble-size key shares the title's row. */
+  .vb-scatter-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.2em 1.5em; margin-bottom: 0.7em; }
+  .vb-scatter-head > .chart-title { margin: 0; }
+  .vb-scatter-head > .vb-scatter-key { margin: 0; font-size: var(--fs-small); }
 
   /* Matrix: 2x2 Quadrant */
   .vb-matrix-quad-frame {

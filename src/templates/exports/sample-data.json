@@ -207,7 +207,8 @@
             "root": "Doanh thu từ khách cũ",
             "children": [
               {
-                "label": "Số khách quay lại, nhờ tỷ lệ quay lại tăng",
+                "label": "Số khách quay lại",
+                "text": "Tỷ lệ quay lại",
                 "ref": "N-01",
                 "to_ref": "N-02",
                 "highlight": true

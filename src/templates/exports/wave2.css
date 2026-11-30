@@ -23,6 +23,13 @@
      after the title and footer; a phone-width slide lets them use the full width. */
   @container slide (min-width: 681px) {
     .vb-radar-svg, .vb-hub-svg, .vb-fishbone-svg, .vb-scatter-svg, .vb-funnel-svg, .vb-chart-svg { max-height: 26cqw; }
+    /* 16:9 budget (UI round 4): the hub spreads across the slide width, the radar shares its row with
+       the scores, and the bullet rows keep their labels at 14 px or more at 1280 px. */
+    .vb-hub-svg, .vb-radar-svg { max-height: 23cqw; }
+    .vb-bullet-svg { max-height: 22cqw; }
+    .hero > .vb-phone-pair:has(> .vb-radar-wrap) { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: max(2.4cqw, 16px); align-items: center; }
+    .hero > .vb-phone-pair > .vb-phone-only.vb-radar-doc { display: block; margin: 0; }
+    .hero > .vb-phone-pair > .vb-radar-doc .vb-radar-scale, .hero > .vb-phone-pair > .vb-radar-doc .vb-shared-prov { display: none; }
   }
   .vb-radar-svg text,
   .vb-hub-svg text,
@@ -175,6 +182,17 @@
     font-weight: 700;
     color: var(--accent);
     font-size: var(--fs-small);
+  }
+  /* On a wide slide the decision figures carry the card (UI round 4: thin bands between large gaps). */
+  @container slide (min-width: 681px) {
+    .slide .vb-pillar { padding: max(1.9cqw, 16px); gap: 0.7em; }
+    .slide .vb-pillar-label { font-size: max(1.48cqw, 16px); }
+    .slide .vb-pillar-metric { font-size: max(2cqw, 20px); padding: 0.1em 0.5em; }
+    .slide .vb-pillar-summary, .slide .vb-pillar-points { font-size: max(1.17cqw, 13px); }
+    .slide .vb-sg-label { font-size: max(1.48cqw, 16px); }
+    .slide .vb-sg-val { font-family: var(--font-display); font-size: max(2.2cqw, 22px); }
+    .slide .vb-sg-sum, .slide .vb-gate-cond { font-size: max(1.17cqw, 13px); }
+    .slide .vb-sg-gate .fig-inline { font-family: var(--font-display); font-size: max(1.7cqw, 18px); }
   }
   .vb-pillar-summary {
     font-size: var(--fs-small);
