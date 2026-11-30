@@ -469,6 +469,11 @@ class RenderBehaviour(unittest.TestCase):
         lines = re.findall(r'<polyline points="([^"]*)" class="vb-radar-poly is-s0', board)
         # Known vertices 0, 2, 4: only 4 and 0 are adjacent (wrap-around).
         self.assertEqual([len(p.split()) for p in lines], [2])
+        # Round 3 R3-1: an open run has no fill, so no shading closes across the gap.
+        self.assertRegex(board, r'<polyline points="[^"]*" class="vb-radar-poly is-s0[^"]* is-open[" ]')
+        for view in ("board-deck", "tech-prd"):
+            html = (build_templates.OUT_DIR / f"{view}.html").read_text(encoding="utf-8")
+            self.assertRegex(html, r"\.vb-radar-poly\.is-open\s*\{\s*fill:\s*none")
         refs[3] = refs[2]
         refs[1] = ""
         board = slide_markup(render("board-deck", data), 4)

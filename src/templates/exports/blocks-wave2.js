@@ -257,7 +257,7 @@
           var c = coords[(start + k) % coords.length];
           if (c) run.push(c);
           if (!c || k === coords.length) {
-            if (run.length >= 2) svg.appendChild(svgEl("polyline", { points: run.map(ptStr).join(" "), "class": "vb-radar-poly " + clsS }));
+            if (run.length >= 2) svg.appendChild(svgEl("polyline", { points: run.map(ptStr).join(" "), "class": "vb-radar-poly " + clsS + " is-open" }));
             run = [];
           }
         }

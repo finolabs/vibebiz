@@ -74,6 +74,10 @@
     stroke: var(--gap-ink);
     background: var(--gap-ink);
   }
+  /* An open run (a missing vertex) is a line only: a fill would close across the gap. */
+  .vb-radar-poly.is-open {
+    fill: none;
+  }
   .vb-radar-dot {
     stroke: var(--surface);
     stroke-width: 1.75;
