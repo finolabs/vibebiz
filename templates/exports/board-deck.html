@@ -5491,7 +5491,12 @@
         var row = tbl.querySelector("tbody tr");
         var cell = row ? cellAtColumn(row, ci) : null;
         var value = cell ? str(cell.textContent).trim() : "";
-        if (!value || (cap && str(cap.textContent).indexOf(value) >= 0)) return;
+        // The note's sources are compared as exact entries of its "; " list, not as substrings, so "Kho POS"
+        // is not taken as named by "Kho POS miền Bắc" (code review N12-2, security S12-2).
+        var named = cap ? str(cap.textContent).split("; ").map(function (s) {
+          return s.replace(new RegExp("^(" + t("source") + "|" + (isVi ? "số liệu theo" : "figures from") + "): "), "").trim();
+        }) : [];
+        if (!value || named.indexOf(value) >= 0) return;
         if (!cap) { cap = el("p", "cap"); root.appendChild(cap); }
         else cap.appendChild(document.createTextNode("; "));
         cap.appendChild(document.createTextNode((isVi ? "số liệu theo" : "figures from") + ": " + value));

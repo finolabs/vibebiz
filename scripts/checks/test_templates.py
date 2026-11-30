@@ -1826,6 +1826,22 @@ class ReviewRound12(unittest.TestCase):
         self.assertIn("…", core)
         self.assertIn("2 giây", core)
 
+    # N12-2, S12-2: a hidden figure source is named unless the note lists exactly that source.
+    def test_hidden_source_compares_exact_values(self):
+        data = _load("valid_wave1_blocks.json")
+        hbar = next(b for b in _slide(data, 8)["blocks"] if b.get("kind") == "hbar")
+        hbar["source"] = "Kho POS miền Bắc"
+        refs = {str(it.get("ref")) for it in hbar.get("items", [])} | {hbar["target"]["ref"]}
+        for f in data["numbers"]:
+            if f["id"] in refs:
+                f["source"] = "Kho POS"
+        board = slide_markup(render("board-deck", data), 8)
+        lst = board[board.index("vb-phone-only"):]
+        self.assertIn('<th class="vb-shared-prov">Nguồn</th>', lst)
+        cap = re.search(r'class="cap">(.*?)</(?:figcaption|p)>', lst, re.S).group(1)
+        self.assertIn("Kho POS miền Bắc", cap)
+        self.assertIn("số liệu theo: Kho POS", cap)
+
 
 if __name__ == "__main__":
     unittest.main()
