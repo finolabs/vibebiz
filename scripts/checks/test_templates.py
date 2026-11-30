@@ -608,7 +608,7 @@ class UiReviewRound2(unittest.TestCase):
                      "th, td { overflow-wrap: break-word; }",
                      ".doc-section { overflow-wrap: break-word; }",
                      ".doc-section > *, .doc-section figure { max-width: 100%; min-width: 0; }",
-                     ".figures-table tr { display: grid; grid-template-columns: auto minmax(0, 1fr);",
+                     ".figures-table tr { display: grid; grid-template-columns: 8.5em minmax(0, 1fr);",
                      ".compare:has(.side-list) { grid-template-columns: minmax(0, 1fr); }"):
             self.assertIn(rule, html)
         self.assertNotIn(".compare { grid-template-columns: minmax(0, 1fr); }", html)
@@ -1567,6 +1567,51 @@ class UiReviewRound6(unittest.TestCase):
         _fig(data, "N-w1-wf-start")["label"] = "assumed"
         board = slide_markup(render("board-deck", data), 2)
         self.assertEqual(re.findall(r'<text[^>]*class="vb-wf-kind[^"]*">([^<]*)<', board), ["Dự kiến", "Thực tế"])
+
+    # High (example-tech-phone-*-09): figures with one source, period and kind form one card with a single
+    # provenance line; every ID, value and badge stays; the value sits at a fixed inset and the badge wraps.
+    def test_figures_register_groups_shared_provenance(self):
+        data = json.loads(EXAMPLE_DATA.read_text(encoding="utf-8"))
+        figs = data["numbers"]
+        sec = section_markup(render("tech-prd", data), "sec-figures")
+        bodies = re.findall(r'<tbody(?: class="([^"]*)")?>(.*?)</tbody>', sec, re.S)
+        shown = re.findall(r'<td class="item-id"[^>]*>([^<]*)</td>', sec)
+        self.assertEqual(shown, [f["id"] for f in figs])  # every ID, in order, once
+        est = sum(1 for f in figs if f.get("estimate") is True)
+        self.assertEqual(sec.count('class="badge-est"'), est)
+        # Expected runs from the data: consecutive figures with the same source, period and label.
+        runs = []
+        for f in figs:
+            key = (f.get("source"), f.get("period"), f.get("label")) if f.get("source") and f.get("period") else None
+            if runs and key is not None and runs[-1][0] == key:
+                runs[-1][1].append(f["id"])
+            else:
+                runs.append((key, [f["id"]]))
+        self.assertEqual(len(bodies), len(runs))
+        self.assertTrue(any(len(ids) > 1 for _, ids in runs))
+        for (cls, body), (key, ids) in zip(bodies, runs):
+            self.assertEqual(re.findall(r'<td class="item-id"[^>]*>([^<]*)</td>', body), ids)
+            if len(ids) > 1:
+                self.assertEqual(cls, "fig-group")
+                prov = re.findall(r'<tr class="fig-prov"><td class="fig-prov-cell" colspan="5"[^>]*>(.*?)</td></tr>', body, re.S)
+                self.assertEqual(len(prov), 1)
+                self.assertTrue(body.rstrip().endswith("</tr>") and body.rindex('class="fig-prov"') > body.rindex("item-id"))
+                self.assertIn("Nguồn: " + key[0], _text(prov[0]))
+                self.assertIn("Kỳ: " + key[1], _text(prov[0]))
+                self.assertEqual(body.count('class="vb-grp-prov"'), 3 * len(ids))
+            else:
+                self.assertIsNone(cls or None)
+                self.assertNotIn("fig-prov", body)
+        html = (build_templates.OUT_DIR / "tech-prd.html").read_text(encoding="utf-8")
+        phone = html[html.index("@container section (max-width: 560px)"):]
+        for rule in (".figures-table tr { display: grid; grid-template-columns: 8.5em minmax(0, 1fr);",
+                     ".figures-table td.num-cell { display: flex; flex-wrap: wrap;",
+                     ".figures-table td.num-cell .badge-est { margin: 0; max-width: 100%; white-space: normal; }",
+                     ".figures-table tbody.fig-group td.vb-grp-prov { display: none; }",
+                     ".figures-table tr.fig-prov { display: block; }"):
+            self.assertIn(rule, phone)
+        self.assertLess(html.index(".figures-table tr.fig-prov { display: none; }"),
+                        html.index(".figures-table tr.fig-prov { display: block; }"))
 
 
 if __name__ == "__main__":

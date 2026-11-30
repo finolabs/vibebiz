@@ -39,6 +39,9 @@
   .doc .text { max-width: min(62ch, 100%); }
   .doc .nums-row { --big: 2.75rem; }
   .doc .figures-table td, .doc .figures-table th { font-size: 0.9rem; }
+  /* A provenance line under a group of figures is for the phone card; the wide table keeps its columns. */
+  .figures-table tr.fig-prov { display: none; }
+  .figures-table tr.fig-prov span + span::before { content: " · "; }
   .snapshot { margin: 0; }
   .vb-radar-doc .vb-shared-prov, .vb-slope-doc .vb-shared-prov { display: none; }
   .doc-foot { margin-top: var(--sp-5); font-size: var(--fs-small); color: var(--quiet); }
@@ -81,13 +84,27 @@
     td.num-cell { white-space: normal; }
     td[data-label]::before { content: attr(data-label); display: block; font-size: var(--fs-small); font-weight: 600; color: var(--quiet); }
     td:empty { display: none; }
-    /* Figures register: ID and value share the first line; source, period and kind follow, one line each. */
-    .figures-table tr { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.75em; }
+    /* Figures register: ID and value share the first line, the value at the same inset in every card (a fixed
+       ID column); source, period and kind follow. A badge that does not fit wraps under the value (UI round 6). */
+    .figures-table tr { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); column-gap: 0.75em; }
+    .figures-table td.item-id { white-space: normal; overflow-wrap: anywhere; }
+    .figures-table td.num-cell { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3em 0.5em; min-width: 0; }
+    .figures-table td.num-cell .badge-est { margin: 0; max-width: 100%; white-space: normal; }
     .figures-table td.item-id::before, .figures-table td.num-cell::before { display: none; }
     .figures-table td:nth-child(n+3) { grid-column: 1 / -1; white-space: normal; }
     .figures-table td:nth-child(n+3)::before { display: inline; margin-right: 0.4em; }
     /* Period and kind share one line (UI round 5). */
     .figures-table td:nth-child(n+4) { grid-column: auto; }
+    /* A run of figures with one provenance is one card: rows split by a rule, provenance said once below. */
+    .figures-table tbody { display: block; }
+    .figures-table tbody + tbody { margin-top: 0.6em; }
+    .figures-table tbody.fig-group { border: 1px solid var(--rule); border-radius: 8px; padding: 0.25em 0.75em; }
+    .figures-table tbody.fig-group tr { border: 0; border-radius: 0; padding: 0.35em 0; margin: 0; }
+    .figures-table tbody.fig-group tr + tr { border-top: 1px solid var(--rule); }
+    .figures-table tbody.fig-group td.vb-grp-prov { display: none; }
+    .figures-table tr.fig-prov { display: block; }
+    .figures-table tr.fig-prov td { grid-column: 1 / -1; font-size: var(--fs-small); color: var(--quiet); font-weight: 400; }
+    .figures-table tr.fig-prov td::before { display: none; }
     /* Chart records (UI round 5): the paired figures of one row (change and cumulative, actual and target,
        before and after) share a line with their labels, and a highlighted row is one continuous fill. */
     .vb-chart-doc td[data-label]::before, .vb-radar-doc td[data-label]::before { display: inline; margin-right: 0.4em; }

@@ -760,29 +760,60 @@
     var thead = el("thead");
     thead.appendChild(head);
     tbl.appendChild(thead);
-    var tbody = el("tbody");
-    ids.forEach(function (id) {
+    // Consecutive figures with the same source, period and kind form one tbody; on a phone the group is one
+    // card whose provenance is said once, in its last line, while each ID, value and badge stays (UI round 6).
+    var provKey = function (id) {
       var f = hasOwn.call(FIG, id) ? FIG[id] : null;
-      var tr = el("tr");
-      tr.appendChild(el("td", "item-id", id));
-      if (!f) {
-        var miss = el("td", "missing", t("missingFigure", { id: id }));
-        miss.setAttribute("colspan", "4");
-        tr.appendChild(miss);
-        tbody.appendChild(tr);
-        return;
-      }
-      var v = el("td", "num-cell", formatValue(f));
-      if (isEstimate(f)) v.appendChild(estimateBadge());
-      tr.appendChild(v);
-      tr.appendChild(f.source ? el("td", null, str(f.source)) : el("td", "missing", t("noSource")));
-      tr.appendChild(f.period ? el("td", null, str(f.period)) : el("td", "missing", t("noPeriod")));
-      var k = el("td");
-      k.appendChild(kindText(f));
-      tr.appendChild(k);
-      tbody.appendChild(tr);
+      return f && f.source && f.period ? [str(f.source), str(f.period), str(f.label)].join("\u0001") : null;
+    };
+    var runs = [];
+    ids.forEach(function (id) {
+      var key = provKey(id);
+      var last = runs[runs.length - 1];
+      if (last && key !== null && last.key === key) last.ids.push(id);
+      else runs.push({ key: key, ids: [id] });
     });
-    tbl.appendChild(tbody);
+    runs.forEach(function (run) {
+      var tbody = el("tbody", run.ids.length > 1 ? "fig-group" : null);
+      var grouped = run.ids.length > 1;
+      run.ids.forEach(function (id) {
+        var f = hasOwn.call(FIG, id) ? FIG[id] : null;
+        var tr = el("tr");
+        tr.appendChild(el("td", "item-id", id));
+        if (!f) {
+          var miss = el("td", "missing", t("missingFigure", { id: id }));
+          miss.setAttribute("colspan", "4");
+          tr.appendChild(miss);
+          tbody.appendChild(tr);
+          return;
+        }
+        var v = el("td", "num-cell", formatValue(f));
+        if (isEstimate(f)) v.appendChild(estimateBadge());
+        tr.appendChild(v);
+        var pc = grouped ? "vb-grp-prov" : null;
+        tr.appendChild(f.source ? el("td", pc, str(f.source)) : el("td", "missing", t("noSource")));
+        tr.appendChild(f.period ? el("td", pc, str(f.period)) : el("td", "missing", t("noPeriod")));
+        var k = el("td", pc);
+        k.appendChild(kindText(f));
+        tr.appendChild(k);
+        tbody.appendChild(tr);
+      });
+      if (grouped) {
+        var f0 = FIG[run.ids[0]];
+        var pr = el("tr", "fig-prov");
+        var pd = el("td", "fig-prov-cell");
+        pd.setAttribute("colspan", "5");
+        pd.setAttribute("data-label", t("source"));
+        pd.appendChild(el("span", null, t("source") + ": " + str(f0.source)));
+        pd.appendChild(el("span", null, t("period") + ": " + str(f0.period)));
+        var kk = el("span", null, t("colKind") + ": ");
+        kk.appendChild(kindText(f0));
+        pd.appendChild(kk);
+        pr.appendChild(pd);
+        tbody.appendChild(pr);
+      }
+      tbl.appendChild(tbody);
+    });
     wrap.appendChild(tbl);
     return wrap;
   }
