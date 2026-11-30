@@ -4553,14 +4553,15 @@
         var attr = node.attributes[j];
         var local = String(attr.localName).toLowerCase();
         var value = String(attr.value).replace(/[\u0000- ]+/g, "");
+        var decoded = cssUnescape(String(attr.value));
+        // image-set() and src() take a URL as a quoted string, outside the url() rule.
         var drop = local.indexOf("on") === 0 || local === "class" ||
           (node === root && hasOwn.call(SVG_ROOT_DROP, local)) ||
           ((local === "href" || local === "src") && !/^#[A-Za-z0-9_.:-]*$/.test(value)) ||
-          /javascript:|vbscript:/i.test(value);
+          /javascript:|vbscript:/i.test(value) || /image-set\(|src\(/i.test(decoded);
         if (drop) { node.removeAttributeNode(attr); continue; }
         var aname = attr.name;
         var next = null;
-        var decoded = cssUnescape(String(attr.value));
         if (local === "id") next = prefix + String(attr.value).trim();
         else if (local === "href") next = "#" + prefix + value.slice(1);
         else if (local === "style") next = svgStyle(String(attr.value), prefix);

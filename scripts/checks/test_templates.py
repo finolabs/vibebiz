@@ -448,6 +448,20 @@ class RenderBehaviour(unittest.TestCase):
         rect = re.search(r"<rect[^>]*>", markup).group(0)
         self.assertEqual(rect, '<rect filter="url(#vbd1-sec-figures)" mask="url(#vbd1-g)" width="5" height="5">')
 
+    # Round 4 R4-1: image-set() and src() take a quoted URL; plain or escaped, the attribute is dropped.
+    def test_diagram_svg_attribute_image_set_and_src_are_dropped(self):
+        data = _load("valid_legacy_compat.json")
+        data["diagrams"] = [{"id": "d-x", "message": "Sơ đồ", "svg": (
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">'
+            '<rect cursor=\'image-set("https://e.example/c.png" 1x),auto\' '
+            'mask=\'\\69 mage-set("data:image/png;base64,AAAA" 1x)\' '
+            'filter=\'-WEBKIT-Image-Set("https://e.example/f.png" 1x)\' '
+            'stroke=\'SRC("https://e.example/s.svg")\' fill="#123456" width="5" height="5"/></svg>')}]
+        _section(data, "business-context")["diagram"] = "d-x"
+        markup = render("tech-prd", data)["markup"]
+        rect = re.search(r"<rect[^>]*>", markup).group(0)
+        self.assertEqual(rect, '<rect fill="#123456" width="5" height="5">')
+
     # Round 2 CN1: a __proto__ key in a block reaches neither the copy's prototype nor the view.
     def test_capped_block_copy_ignores_proto_key(self):
         data = _load("valid_wave1_blocks.json")
