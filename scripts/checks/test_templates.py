@@ -1542,5 +1542,32 @@ class ReviewRound10(unittest.TestCase):
         self.assertIn("<th>Nguồn</th>", board[board.index("vb-radar-doc"):])
 
 
+@unittest.skipUnless(NODE, "node is not installed; the behavioural render tests need it")
+class UiReviewRound6(unittest.TestCase):
+    """UI review round 6 (board and tech, r8 captures) and code/security review round 11 LOW findings."""
+
+    # Blocking (w1-board-*-01): a modelled end value is labelled "Dự kiến", the observed start "Thực tế".
+    def test_waterfall_endpoints_name_their_kind(self):
+        data = _load("valid_wave1_blocks.json")
+        board = slide_markup(render("board-deck", data), 2)
+        self.assertIn("Chi phí vận hành ròng dự kiến giảm từ 920 xuống 540", _text(board))
+        svg = re.search(r'<svg[^>]*vb-wf-svg.*?</svg>', board, re.S).group(0)
+        self.assertEqual(re.findall(r'<text[^>]*class="vb-wf-kind[^"]*">([^<]*)<', svg), ["Thực tế", "Dự kiến"])
+        # The phone list repeats the kinds beside the values.
+        self.assertEqual(re.findall(r'<span class="vb-wf-kind">([^<]*)</span>', board), ["Thực tế", "Dự kiến"])
+        tech = section_markup(render("tech-prd", data), "sec-business-context")
+        self.assertEqual(re.findall(r'<span class="vb-wf-kind">([^<]*)</span>', tech), ["Thực tế", "Dự kiến"])
+        # Observed endpoints only: no kind labels at all.
+        _fig(data, "N-w1-wf-total").update(label="measured", estimate=False)
+        board = slide_markup(render("board-deck", data), 2)
+        self.assertNotIn("vb-wf-kind", board)
+        # An assumed start is "Dự kiến" too.
+        data = _load("valid_wave1_blocks.json")
+        _fig(data, "N-w1-wf-total").update(label="measured", estimate=False)
+        _fig(data, "N-w1-wf-start")["label"] = "assumed"
+        board = slide_markup(render("board-deck", data), 2)
+        self.assertEqual(re.findall(r'<text[^>]*class="vb-wf-kind[^"]*">([^<]*)<', board), ["Dự kiến", "Thực tế"])
+
+
 if __name__ == "__main__":
     unittest.main()

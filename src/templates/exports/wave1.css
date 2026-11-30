@@ -319,6 +319,20 @@
     stroke: var(--ink);
     stroke-width: 2;
   }
+  .vb-wf-kind {
+    fill: var(--ink-2);
+    font-weight: 700;
+  }
+  .vb-wf-kind.is-in {
+    fill: var(--surface);
+  }
+  span.vb-wf-kind {
+    display: inline-block;
+    margin-left: 0.4em;
+    font-size: 0.85em;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
   .vb-hbar-fill {
     fill: var(--mark);
   }

@@ -633,6 +633,15 @@
       if (!br.f || br.signed === null) return br.f ? figText(br.f, short) : t("gap");
       return br.role === "delta" ? deltaText(br.signed, br.f.unit, short) : figText(br.f, short);
     };
+    // When a start or total is an estimate or assumption, every endpoint names its kind,
+    // so a modelled end value never reads as an achieved one.
+    var projEnd = function (f) { return !!f && (f.estimate === true || f.label === "assumed" || f.label === "estimate"); };
+    var isEnd = function (br) { return br.role === "start" || br.role === "total"; };
+    var labelEnds = bars.some(function (br) { return isEnd(br) && projEnd(br.f); });
+    var endKind = function (br) {
+      if (!labelEnds || !isEnd(br) || !br.f) return "";
+      return projEnd(br.f) ? w1t("Dự kiến", "Projected") : w1t("Thực tế", "Actual");
+    };
 
     if (ctx.role === "doc") {
       var roleText = function (r) {
@@ -646,6 +655,7 @@
           var vs = el("span", "fig-inline", barText(br, false));
           vs.setAttribute("data-figure", str(br.item.ref));
           valNode.appendChild(vs);
+          if (endKind(br)) valNode.appendChild(el("span", "vb-wf-kind", endKind(br)));
           if (isEstimate(br.f)) valNode.appendChild(estimateBadge());
         } else {
           valNode.appendChild(el("span", "missing", t("missingFigure", { id: str(br.item.ref) })));
@@ -749,6 +759,18 @@
       });
       valNode.textContent = barText(br, true);
       svg.appendChild(valNode);
+      var kindText = known ? endKind(br) : "";
+      if (kindText) {
+        // Inside the bar's foot when it has room, else just above the value.
+        var inBar = bh >= 34;
+        var kind = svgEl("text", {
+          x: cx.toFixed(1), y: (inBar ? botY - 9 : valY - 15).toFixed(1),
+          "text-anchor": "middle", "font-size": 11.5,
+          "class": "vb-wf-kind" + (inBar ? " is-in" : "")
+        });
+        kind.textContent = kindText;
+        svg.appendChild(kind);
+      }
 
       svgWrapText(svg, str(br.item.label), cx.toFixed(1), BOTTOM + 22, 14, 14, {
         "text-anchor": "middle", "font-size": 12, "class": "vb-chart-xlab"
