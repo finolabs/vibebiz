@@ -98,7 +98,7 @@ Eight orthogonal primitive groups cover every framework without inventing bespok
 | **3. Multi-dimensional assessment** | `radar`, `pillars`, `hub` | `radar`: non-empty `source`, 4–7 `axes[]`, 1–3 `series[]` (`len(refs) == len(axes)`). `pillars`: 3–6 labeled `items[]` with optional `ref`, `summary`, `points[]`. `hub`: `core` + 4–8 `nodes[]` (`group: "hard" \| "soft" \| "primary" \| "secondary"`). |
 | **4. Process, gate & bottleneck flows** | `flow`: `form: "chevron" \| "stage-gate" \| "funnel" \| "sipoc" \| "value-chain"` | `chevron`: ≥ 2 `stages[]`. `stage-gate`: ≥ 2 `stages[]` with ≥ 1 `gate` containing `condition` (and optional `threshold_ref`, `kill_rule`). `funnel`: ≥ 2 `stages[]` with `ref`, optional `rate_ref`, `bottleneck: true`. `sipoc`: ≥ 1 row (`supplier`, `input`, `process`, `output`, `customer`, optional `requirement`). `value-chain`: ≥ 1 `support[]`, ≥ 2 `primary[]`, optional `margin`. |
 | **5. Causal & force analysis** | `cause`: `form: "whys" \| "fishbone" \| "forces"` | `whys`: `symptom` + 2–5 `steps[]` (`root: true` on root cause). `fishbone`: `problem` + 3–6 `branches[]` (`category`, `causes[]`). `forces`: `change` + at least one driving (`push`/`pull`) and one restraining (`anxiety`/`habit`) side (or `gap: true`). |
-| **6. Fit & prioritization canvases** | `canvas`: `form: "fit" \| "buckets" \| "scorecard"` | `fit`: `value_side` + `customer_side` + optional `matches[]`. `buckets`: 3–4 `columns[]` (`must`/`should`/`could`/`wont`/`neutral`). `scorecard`: 2–6 `objectives[]` with `key_results[]` (`target_ref`, optional `actual_ref`). |
+| **6. Fit & prioritization canvases** | `canvas`: `form: "fit" \| "buckets" \| "scorecard"` | `fit`: `value_side` + `customer_side` + optional `matches[]`. `buckets`: 3–4 `columns[]` (`must`/`should`/`could`/`wont`/`neutral`). `scorecard`: 2–6 `objectives[]` with `key_results[]` (`target_ref`, optional `actual_ref`; `gap` instead of `target_ref` while the target is unknown). |
 | **7. Multi-level decomposition trees** | `tree` (depth 1–3) | Extends `tree` (`root` + `children[]`) up to depth 3 below `root`; nodes may add `operator` (`"×" \| "+" \| "="`), `excluded: true`, and nested `children[]`. |
 | **8. Slide macro-compositions** | `slide.composition` | `hero-side`, `hero-full`, `split-50`, `top-kpi-strip`, `bento`, `focus-banner` (plus `slide.layout` naming the hero `type` or chart `kind`). |
 
@@ -112,7 +112,7 @@ Eight orthogonal primitive groups cover every framework without inventing bespok
 
 #### 4. Complete 41-framework → visual mapping
 
-During packaging, map every applied framework card in `coverage.md` automatically using this table (never prompt the user to pick a chart type, block form, or slide composition). Built-in writing rules (`Pyramid/SCQA` → slide order & `focus-banner`/`top-kpi-strip`; `Three scenarios` → Slide 7 `chart` `kind: "range"` or `"bar"`) still apply automatically without entering `frameworks[]`.
+During packaging, map every applied framework card in `coverage.md` automatically using this table (never prompt the user to pick a chart type, block form, or slide composition). Where a card is named follows `core/package.md` §6 rule 4 (the slide each of its categories feeds, which the package check enforces); the slide column below lists only those slides. Built-in writing rules (`Pyramid/SCQA` → slide order & `focus-banner`/`top-kpi-strip`; `Three scenarios` → Slide 7 `chart` `kind: "range"` or `"bar"`) still apply automatically without entering `frameworks[]`.
 
 | # | Framework ID | Wave | Primary Block & Variant | Default `slide.composition` | Primary Board Slide / Tech Section |
 |---|---|---|---|---|---|
@@ -122,15 +122,15 @@ During packaging, map every applied framework card in `coverage.md` automaticall
 | 4 | `balanced-scorecard` | W2/W3 | `pillars` (4 perspectives) or `canvas` (`form: "scorecard"`) | `bento` | Slide 3 / `success-criteria` |
 | 5 | `bcg-matrix` | W1 | `matrix` (`form: "scatter"` with `size_ref`) | `hero-side` | Slide 4, 7 / `business-context` |
 | 6 | `build-buy-partner-roi` | W1 | `options` + `chart` (`kind: "waterfall"`) | `top-kpi-strip` | Slide 4, 7 / `business-context` |
-| 7 | `cost-of-inaction` | W1 | `chart` (`kind: "waterfall"` or `"hbar"`) | `hero-side` | Slide 2, 4, 7 / `business-context` |
-| 8 | `cynefin` | W1 | `matrix` (`form: "quadrant"`) or `callout` | `focus-banner` | Slide 1 / `business-context` |
+| 7 | `cost-of-inaction` | W1 | `chart` (`kind: "waterfall"` or `"hbar"`) | `hero-side` | Slide 4, 7 / `business-context` |
+| 8 | `cynefin` | W1 | `matrix` (`form: "quadrant"`) or `callout` | `focus-banner` | None (feeds no category) / `business-context` |
 | 9 | `driver-tree` | W3 | `tree` (multi-level with `operator`) | `hero-full` | Slide 3 / `success-criteria` |
 | 10 | `fishbone` | W2 | `cause` (`form: "fishbone"`) | `hero-full` | Slide 2 / `business-context` |
 | 11 | `five-forces` | W2 | `radar` (5 axes) | `hero-side` | Slide 4, 8 / `business-context` |
 | 12 | `five-whys` | W2 | `cause` (`form: "whys"`) | `hero-side` | Slide 2 / `business-context` |
 | 13 | `issue-tree` | W3 | `tree` (MECE multi-level with `excluded`) | `hero-full` | Slide 2 / `business-context` |
-| 14 | `jobs-to-be-done` | W2 | `cause` (`form: "forces"`) | `split-50` | Slide 2, 5 / `user-stories` |
-| 15 | `journey-map-service-blueprint` | Existing | `journey` | `hero-full` | Slide 5 / `user-stories` |
+| 14 | `jobs-to-be-done` | W2 | `cause` (`form: "forces"`) | `split-50` | Slide 2 / `user-stories` |
+| 15 | `journey-map-service-blueprint` | Existing | `journey` | `hero-full` | Slide 5, 9 / `user-stories` |
 | 16 | `kano` | W1/W3 | `matrix` (`form: "quadrant"`) or `canvas` (`form: "buckets"`) | `hero-side` | Slide 5, 6 / `requirements` |
 | 17 | `kotter` | W1 | `flow` (`form: "chevron"`) | `hero-full` | Slide 9 / `business-context` |
 | 18 | `leading-lagging` | W3 | `chart` (`kind: "bullet"`) or `cause` (`form: "whys"`) | `split-50` | Slide 3 / `success-criteria` |
@@ -152,7 +152,7 @@ During packaging, map every applied framework card in `coverage.md` automaticall
 | 34 | `stp` | W1 | `flow` (`form: "funnel"`) or `chart` (`kind: "stacked"`) | `hero-side` | Slide 2, 6 / `business-context` |
 | 35 | `swot` | W1 | `matrix` (`form: "quadrant"`) | `split-50` | Slide 4, 8 / `business-context` |
 | 36 | `tco` | W1 | `chart` (`kind: "waterfall"` or `"stacked"`) | `top-kpi-strip` | Slide 7 / `non-functional` |
-| 37 | `test-and-control-pilot` | W3 | `chart` (`kind: "slope"`) + `timeline` (`form: "gantt"`) | `hero-full` | Slide 7, 8, 9 / `success-criteria` |
+| 37 | `test-and-control-pilot` | W3 | `chart` (`kind: "slope"`) + `timeline` (`form: "gantt"`) | `hero-full` | Slide 7, 8 / `success-criteria` |
 | 38 | `theory-of-constraints` | W1 | `flow` (`form: "funnel"` with `bottleneck: true`) | `hero-side` | Slide 4 / `non-functional` |
 | 39 | `value-chain` | W3 | `flow` (`form: "value-chain"`) | `hero-full` | Slide 2 / `business-context` |
 | 40 | `value-effort` | W1 | `matrix` (`form: "scatter"` or `"quadrant"`) | `hero-side` | Slide 6 / `requirements` |

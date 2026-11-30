@@ -35,10 +35,11 @@
     (a chart block of that kind), "matrix", "flow", "radar", "pillars", "hub",
     "cause", "canvas", "ratio", "compare", "options", "timeline", "meter",
     "tree", "journey", "table", "list", or "diagram" (the slide's diagram).
-  - slide.composition (optional): macro-layout "hero-side" (default),
-    "hero-full", "split-50", "top-kpi-strip", "bento", or "focus-banner".
-    Without it, or when no block matches, the renderer picks automatically and
-    falls back cleanly on unknown variants.
+  - slide.composition (optional, not on the appendix): macro-layout
+    "hero-side", "hero-full", "split-50", "top-kpi-strip" (figures blocks
+    in a row above the hero), "bento", or "focus-banner". An unknown value
+    is "hero-side"; without it the renderer infers one from the hero, and a
+    slide with no new block type keeps the layout it always had.
   - block.place (optional): "hero" puts a supporting block under the hero
     instead of beside it. A list with form "chips" stays with the block
     before it.
@@ -55,7 +56,8 @@
         default 5: 18% is drawn as about 1 of 5, never total 100)
     | { type: "compare", form: "bars" | "cards", title, source,
         emphasis: 0 | 1 (default 1),
-        sides: [{label, ref, caption, items: [text | {text, ref, icon}]}, {...}] }
+        sides: [{label, ref, caption, items: [text | {text, ref, icon}]},
+        {label, ref, caption, items}] }
         (before and after, now and later; "bars" draws the two figures as
         bars, "cards" shows each item as a card under a count)
     | { type: "options", measure, items: [{name, summary, pros, cons, chosen,
@@ -74,15 +76,70 @@
         threshold_ref (required), below and above (zone names), note.
     | { type: "tree", title, root, children: [{label, ref, to_ref, text, highlight, operator, excluded, children}] }
         (up to 3 levels below root; operator "×" | "+" | "="; excluded dims out-of-scope branches)
-    | { type: "matrix", form: "quadrant" | "scatter" | "heatmap", title, source, ... }
-        ("quadrant": x_axis, y_axis, quadrants[4]; "scatter": x_axis, y_axis, split, items[{label, x_ref, y_ref, size_ref}]; "heatmap": columns[], rows[{label, cells[]}])
-    | { type: "chart", kind: "bar" | "line" | "waterfall" | "hbar" | "stacked" | "range" | "slope" | "bullet", ... }
-    | { type: "flow", form: "chevron" | "stage-gate" | "funnel" | "sipoc" | "value-chain", ... }
-    | { type: "radar", title, source, period, max_ref, axes[{label}], series[{label, refs[]}] }
-    | { type: "pillars", title, source, items[{label, icon, ref, summary, points[], highlight, gap}] }
-    | { type: "hub", title, source, core{label, summary, ref}, nodes[{label, group, summary, ref, highlight, gap}] }
-    | { type: "cause", form: "whys" | "fishbone" | "forces", ... }
-    | { type: "canvas", form: "fit" | "buckets" | "scorecard", ... }
+    | { type: "matrix", form: "quadrant" | "scatter" | "heatmap", title, source }
+        "quadrant": x_axis{low, high}, y_axis{low, high}, quadrants (4, in
+          order top-left, top-right, bottom-left, bottom-right):
+          [{label, tone: "positive"|"warning"|"risk"|"neutral", highlight, gap,
+          items: [text | {text, ref, icon, highlight, gap}]}];
+        "scatter": x_axis{label, min_ref, max_ref}, y_axis{label, min_ref,
+          max_ref}, split{x_ref, y_ref, quadrant_labels[4]},
+          items[{label, x_ref, y_ref, size_ref, highlight, note}];
+        "heatmap": corner, columns[text], rows[{label, cells (one per column):
+          [{text, code, tone: "strong"|"medium"|"low"|"risk"|"neutral", ref, gap}]}]
+    | { type: "chart", kind: "waterfall" | "hbar" | "stacked" | "range" |
+        "slope" | "bullet", title, source, period } (same source and period
+        rules as bar and line):
+        "waterfall": items (2+) [{label, ref, role: "start"|"delta"|"total",
+          sign: 1|-1, highlight}], target{ref, label} (a delta steps down
+          when sign is -1 or its figure is negative);
+        "hbar": items[{label, caption, ref, highlight} | id], sort:
+          "desc"|"asc"|"none", target{ref, label};
+        "stacked": mode: "absolute"|"percent", series[{label, tone}],
+          categories[{label, refs (one per series)}], target{ref, label}
+          (absolute only; percent takes no negative figure);
+        "range": items[{label, low_ref, base_ref, high_ref, highlight}]
+          (low <= high), target{ref, label};
+        "slope": left_label, right_label, items (2+) [{label, from_ref,
+          to_ref, highlight}] (no target);
+        "bullet": items[{label, actual_ref, target_ref, band_refs (3 ids,
+          poor < fair < good), max_ref, highlight}] (no block target)
+    | { type: "flow", form, title, source }
+        "chevron": stages (2+) [{label, summary, ref, status:
+          "done"|"active"|"next", highlight, gap}];
+        "stage-gate": stages (2+) [{label, summary, span, ref, gap, gate{label,
+          condition, threshold_ref, kill_rule}}] (one gate with a condition);
+        "funnel": stages (2+) [{label, ref, rate_ref, bottleneck, note}];
+        "sipoc": rows[{supplier, input, process, output, customer,
+          requirement, highlight, gap}] (gap lets a cell stay blank);
+        "value-chain": support[{label, note, highlight}], primary (2+)
+          [{label, note, ref, highlight}], margin{label, ref}
+    | { type: "radar", title, source, period, max_ref (positive),
+        axes (4-7) [{id, label}], series (1-3) [{label, refs (one per axis),
+        highlight}] }
+    | { type: "pillars", title, source, items (3-6) [{label, icon, ref, summary, points[], highlight, gap}] }
+    | { type: "hub", title, source, core{label, summary, ref}, nodes (4-8)
+        [{label, group: "hard"|"soft"|"primary"|"secondary", summary, ref, highlight, gap}] }
+    | { type: "cause", form, title, source }
+        "whys": symptom, steps (2-5) [{level, text, ref, root}];
+        "fishbone": problem, branches (3-6) [{category, highlight,
+          causes[text | {text, ref, highlight}]}];
+        "forces": change, push[], pull[], anxiety[], habit[] (each
+          [text | {text, ref, highlight, gap}]; one driving and one
+          restraining side, or gap on the block)
+    | { type: "canvas", form, title, source }
+        "fit": value_side{label, items[{group, text, ref, highlight}]},
+          customer_side{label, items[{group, text, ref,
+          highlight}]}, matches[{value_index,
+          customer_index, note}];
+        "buckets": columns (3-4) [{label, tone:
+          "must"|"should"|"could"|"wont"|"neutral", ref, items[text | {text,
+          ref, icon, highlight, gap}]}];
+        "scorecard": objectives (2-6) [{perspective, title, owner,
+          key_results[{text, actual_ref, target_ref, highlight, gap}]}]
+          (gap lets target_ref wait)
+    Any entry may carry gap: true or gap: "<field>"; gaps[] lists it (the
+    field, or a gap of that slide or section). A list draws at most 200
+    entries.
     | { type: "journey", steps: [text], highlight (step index),
         lanes: [{label, emphasis, cells: [{text, icon, empty}]}] }
         (one cell per step)
@@ -94,8 +151,9 @@
     | { type: "stories", items: [{priority, title, why, scenarios: [{given, when, then}]}] }
     | { type: "defs", items: [{term, meaning}] }
     | { type: "questions", items: [{id, text, owner, blocking}] }
-    | { type: "gap", field }. Unknown types and forms fall back: an unknown
-    type is skipped, an unknown form draws the plain block.
+    | { type: "gap", field }. Unknown types, forms and kinds fall back to a
+    readable list of the block's text, figures (value and estimate badge)
+    and gaps; nothing is skipped.
     Any slide, section or block may carry estimate_label: "not tech-reviewed"
     for the package check; the renderer does not need it.
   - icon names (list items, figure items, cards): target, coin, clock, store,
@@ -744,6 +802,7 @@
   }
   .vb-chart-val.is-neg { fill: var(--bad-ink); }
   .vb-chart-val.is-pos { fill: var(--accent); }
+  .vb-chart-val.is-gap { fill: var(--quiet); font-style: italic; }
   .vb-chart-xlab,
   .vb-hbar-label {
     fill: var(--ink-2);
@@ -1059,6 +1118,10 @@
   .vb-funnel-inval.is-bottleneck {
     fill: var(--risk-ink);
   }
+  /* Stages 3+ are pale tints of the accent: dark text keeps the value legible. */
+  .vb-funnel-inval.is-light {
+    fill: var(--ink);
+  }
   .vb-funnel-leader {
     stroke: var(--rule);
     stroke-width: 1.5;
@@ -1149,6 +1212,8 @@
     height: auto;
     overflow: visible;
   }
+  /* On a slide the radar keeps its aspect ratio within the 16:9 page height. */
+  .slide .vb-radar-svg { max-height: 34cqw; }
   .vb-radar-svg text,
   .vb-hub-svg text,
   .vb-fishbone-svg text {
@@ -2602,10 +2667,11 @@
     grid-template-columns: minmax(0, 1fr);
     gap: max(2cqw, 12px);
   }
-  .comp-top-kpi-strip .slide-body > .aside {
-    order: -1;
+  .comp-top-kpi-strip .slide-body > .kpi-strip {
+    display: grid;
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
+    gap: max(1.2cqw, 10px);
     padding-bottom: max(1.2cqw, 10px);
     border-bottom: 1px solid var(--rule);
   }
@@ -2982,7 +3048,7 @@
     .layout-number .split > .aside { border-left: 0; padding-left: 0; border-top: 1px solid var(--rule); padding-top: 14px; }
     .slide-body:not(.split) > .aside,
     .comp-hero-full .slide-body > .aside,
-    .comp-top-kpi-strip .slide-body > .aside,
+    .comp-top-kpi-strip .slide-body > .kpi-strip,
     .comp-focus-banner .slide-body > .aside { grid-auto-flow: row; }
     .compare { grid-template-columns: minmax(0, 1fr); }
     .compare-arrow { transform: rotate(90deg); }
@@ -4271,6 +4337,9 @@
       aboveTarget: "Vượt {label}",
       belowTarget: "Chưa tới {label}",
       threshold: "Ngưỡng",
+      pctPoints: "điểm %",
+      truncated: "Chỉ hiện {n} mục đầu; phần còn lại nằm trong tệp dữ liệu.",
+      invalidRange: "Khoảng không hợp lệ: mức thấp lớn hơn mức cao",
       ratioOf: "{n} trên {total}",
       optName: "Phương án",
       optPros: "Được",
@@ -4374,6 +4443,9 @@
       aboveTarget: "Above {label}",
       belowTarget: "Below {label}",
       threshold: "Threshold",
+      pctPoints: "pp",
+      truncated: "Only the first {n} items are shown; the rest are in the data file.",
+      invalidRange: "Invalid range: the low figure is above the high one",
       ratioOf: "{n} of {total}",
       optName: "Option",
       optPros: "Gains",
@@ -4450,25 +4522,74 @@
     return node;
   }
 
-  function fallbackBlock(b, ctx) {
-    var box = el("div", "vb-fallback");
-    var title = blockTitle(b);
-    if (title) box.appendChild(title);
-    var items = arr(b.items || b.stages || b.rows || b.columns || b.branches || b.steps || b.nodes);
-    if (items.length) {
-      var ul = el("ul", "list");
-      items.forEach(function (it) {
+  // The readable fallback for an unknown block type, form or kind (FR-014): the
+  // block's text fields, its figures (value and estimate badge) and its gap
+  // markers, then every list or object inside it as a nested list.
+  var FB_TEXT = ["label", "text", "name", "title", "category", "summary", "symptom", "problem", "change", "root",
+    "supplier", "input", "process", "output", "customer", "note", "condition", "kill_rule"];
+  var FB_REF = /^(?:ref|figure_id|ref_high|[a-z]+(?:_[a-z]+)*_ref)$/;
+  var FB_REF_LISTS = { refs: 1, figure_ids: 1, band_refs: 1 };
+
+  function fbParts(o, ctx, parent, isBlock) {
+    var any = false;
+    var sep = function () { if (any) parent.appendChild(document.createTextNode(" · ")); any = true; };
+    FB_TEXT.forEach(function (k) {
+      if (isBlock && k === "title") return;
+      if (str(o[k])) { sep(); parent.appendChild(richText(str(o[k]), ctx)); }
+    });
+    for (var k in o) {
+      if (!hasOwn.call(o, k)) continue;
+      var ids = FB_REF.test(k) && str(o[k]) ? [str(o[k])] : (hasOwn.call(FB_REF_LISTS, k) ? arr(o[k]).map(str) : []);
+      ids.forEach(function (id) { if (id) { sep(); parent.appendChild(inlineFigure(id, ctx)); } });
+    }
+    if (o.gap) {
+      var field = typeof o.gap === "string" ? o.gap : "";
+      if (field && ctx.shownGaps && ctx.shownGaps.indexOf(field) < 0) ctx.shownGaps.push(field);
+      sep();
+      parent.appendChild(gapBadge(field));
+    }
+    return any;
+  }
+
+  function fbLists(o, ctx, depth) {
+    if (depth > 3) return null;
+    var ul = null;
+    for (var k in o) {
+      if (!hasOwn.call(o, k) || hasOwn.call(FB_REF_LISTS, k)) continue;
+      var entries = Array.isArray(o[k]) ? o[k] : (isObj(o[k]) ? [o[k]] : []);
+      entries.forEach(function (it) {
+        if (!ul) ul = el("ul", "list");
         var li = el("li");
-        var txt = typeof it === "string" ? it : str(it && (it.label || it.text || it.name || it.category || it.title));
-        li.appendChild(richText(txt || t("notClarified"), ctx));
+        if (typeof it === "string" || typeof it === "number") {
+          if (str(it)) li.appendChild(richText(str(it), ctx)); else li.appendChild(gapBadge());
+        } else if (!isObj(it) || !fbParts(it, ctx, li, false)) {
+          li.appendChild(gapBadge());
+        }
+        var sub = isObj(it) ? fbLists(it, ctx, depth + 1) : null;
+        if (sub) li.appendChild(sub);
         ul.appendChild(li);
       });
-      box.appendChild(ul);
-    } else {
-      box.appendChild(gapBadge(str(b.type || "")));
     }
+    return ul;
+  }
+
+  function fallbackBlock(b, ctx) {
+    var box = el("div", "vb-fallback");
+    if (!isObj(b)) { box.appendChild(gapBadge()); return box; }
+    var title = blockTitle(b);
+    if (title) box.appendChild(title);
+    var p = el("p", "text");
+    var any = fbParts(b, ctx, p, true);
+    if (any) box.appendChild(p);
+    var lists = fbLists(b, ctx, 1);
+    if (lists) box.appendChild(lists);
+    if (!any && !lists) box.appendChild(gapBadge(str(b.type || "")));
     return box;
   }
+
+  // Smallest and largest of a list of numbers, without spreading the list into arguments.
+  function minOf(list) { var m = Infinity; for (var i = 0; i < list.length; i++) if (list[i] < m) m = list[i]; return m; }
+  function maxOf(list) { var m = -Infinity; for (var i = 0; i < list.length; i++) if (list[i] > m) m = list[i]; return m; }
 
   function arr(value) { return Array.isArray(value) ? value : []; }
   function str(value) { return typeof value === "string" ? value : (typeof value === "number" ? String(value) : ""); }
@@ -4759,6 +4880,25 @@
     return frag;
   }
 
+  // Plain text for SVG labels: each {{id}} becomes its short value, the figure
+  // is recorded for the footer sources and pushed to figs for the estimate badge.
+  function resolveTokens(text, ctx, figs) {
+    return str(text).replace(/\{\{([A-Za-z0-9._-]+)\}\}/g, function (m, id) {
+      var f = useFig(ctx, id);
+      if (figs) figs.push(f);
+      return f ? figText(f, true) : t("missingFigure", { id: id });
+    });
+  }
+
+  // A signed change for display: "+18 điểm %" between two % figures (percentage
+  // points, never "%"), otherwise "-340 triệu đ".
+  function deltaText(v, unit, short) {
+    var u = str(unit);
+    var p = figParts({ value: Math.abs(v), unit: u === "%" ? "" : u }, short);
+    var body = (p.rest ? p.num + " " + p.rest : p.num) + (u === "%" ? " " + t("pctPoints") : "");
+    return (v > 0 ? "+" : (v < 0 ? "-" : "")) + body;
+  }
+
   // Visible words, a figure reference counting as one.
   function words(text) {
     var s = str(text).replace(/\{\{[^}]*\}\}/g, "x").trim();
@@ -4894,14 +5034,43 @@
   // handler attribute (on*), and every href / xlink:href / src that does not
   // point inside the same SVG ("#id"). Markup that fails to parse, or whose
   // root is not <svg>, is dropped and the "no diagram" table shows instead.
+  // Every id is prefixed per diagram (prefix + id) and every local reference
+  // (href="#id", url(#id), aria-labelledby) is rewritten to match, so a
+  // diagram can neither reuse an id of the page nor point at one. Inline
+  // style keeps only SVG presentation properties (SVG_STYLE_OK) whose value
+  // holds no url() other than url(#id).
   // The Content Security Policy above blocks any load regardless.
   var SVG_DROP = {
     script: 1, foreignobject: 1, animate: 1, animatemotion: 1, animatetransform: 1,
     set: 1, discard: 1, handler: 1, listener: 1, iframe: 1, embed: 1, object: 1,
     audio: 1, video: 1, style: 1
   };
+  var SVG_STYLE_OK = {
+    fill: 1, stroke: 1, "stroke-width": 1, "stroke-dasharray": 1, "stroke-linecap": 1, "stroke-linejoin": 1,
+    opacity: 1, "fill-opacity": 1, "stroke-opacity": 1, "font-family": 1, "font-size": 1, "font-weight": 1,
+    "font-style": 1, "text-anchor": 1, "dominant-baseline": 1, "letter-spacing": 1, color: 1, display: 1, visibility: 1
+  };
+  var DIAG_SEQ = 0;
 
-  function sanitizeSvg(markup) {
+  function svgLocalRefs(value, prefix) {
+    return value.replace(/url\(\s*(["']?)#([A-Za-z0-9_.:-]+)\1\s*\)/g, function (m, q, id) { return "url(#" + prefix + id + ")"; });
+  }
+
+  function svgStyle(value, prefix) {
+    return value.split(";").map(function (decl) {
+      var i = decl.indexOf(":");
+      if (i < 0) return "";
+      var prop = decl.slice(0, i).trim().toLowerCase();
+      var val = decl.slice(i + 1).trim();
+      if (!hasOwn.call(SVG_STYLE_OK, prop) || !val || /[\\<>{}@]|expression|attr\(/i.test(val)) return "";
+      var local = svgLocalRefs(val, prefix);
+      if (/url\(/i.test(local.replace(/url\(#[A-Za-z0-9_.:-]+\)/g, ""))) return "";
+      return prop + ": " + local;
+    }).filter(Boolean).join("; ");
+  }
+
+  function sanitizeSvg(markup, prefix) {
+    prefix = prefix || "vbd-";
     if (typeof markup !== "string" || markup === "" || typeof DOMParser === "undefined") return null;
     var doc;
     try { doc = new DOMParser().parseFromString(markup, "image/svg+xml"); } catch (e) { return null; }
@@ -4923,7 +5092,19 @@
         var drop = local.indexOf("on") === 0 ||
           ((local === "href" || local === "src") && !/^#[A-Za-z0-9_.:-]*$/.test(value)) ||
           /javascript:|vbscript:/i.test(value);
-        if (drop) node.removeAttributeNode(attr);
+        if (drop) { node.removeAttributeNode(attr); continue; }
+        var aname = attr.name;
+        var next = null;
+        if (local === "id") next = prefix + String(attr.value).trim();
+        else if (local === "href") next = "#" + prefix + value.slice(1);
+        else if (local === "style") next = svgStyle(String(attr.value), prefix);
+        else if (local === "aria-labelledby" || local === "aria-describedby") {
+          next = String(attr.value).trim().split(/\s+/).map(function (id) { return prefix + id; }).join(" ");
+        } else if (/url\(/i.test(attr.value)) next = svgLocalRefs(String(attr.value), prefix);
+        if (next === null) continue;
+        if (local === "style" && !next) { node.removeAttributeNode(attr); continue; }
+        if (attr.namespaceURI) node.setAttributeNS(attr.namespaceURI, aname, next);
+        else node.setAttribute(aname, next);
       }
     }
     return document.importNode(root, true);
@@ -4959,7 +5140,7 @@
     if (!id) return null;
     var d = hasOwn.call(DIAG, id) ? DIAG[id] : null;
     var fig = el("figure", "diagram");
-    var svg = d ? sanitizeSvg(d.svg) : null;
+    var svg = d ? sanitizeSvg(d.svg, "vbd" + (++DIAG_SEQ) + "-") : null;
     if (svg) {
       svg.setAttribute("role", "img");
       if (d.message) svg.setAttribute("aria-label", str(d.message));
@@ -5146,8 +5327,8 @@
     if (pts.length) {
       var vals = pts.map(function (p) { return p.f.value; });
       if (tv !== null) vals.push(tv);
-      var lo = Math.min.apply(null, vals);
-      var hi = Math.max.apply(null, vals);
+      var lo = minOf(vals);
+      var hi = maxOf(vals);
       if (hi === lo) { hi += 1; lo -= 1; }
       var pad = (hi - lo) * 0.3;
       lo -= pad; hi += pad;
@@ -6135,14 +6316,42 @@
     }
   };
 
+  // Every block with a type is shown: a known type by its renderer, an unknown
+  // one by the readable fallback (FR-014).
   function validBlocks(blocks) {
-    return arr(blocks).filter(function (b) { return isObj(b) && hasOwn.call(BLOCKS, b.type); });
+    return arr(blocks).filter(function (b) { return isObj(b) && typeof b.type === "string" && b.type !== ""; });
+  }
+
+  // Budget: a block draws at most MAX_ITEMS entries of any list and at most
+  // MAX_DEPTH levels; the block then says the rest is in the data file.
+  var MAX_ITEMS = 200;
+  var MAX_DEPTH = 64;
+  function capLists(value, state, depth) {
+    if (depth > MAX_DEPTH) { state.cut = true; return null; }
+    if (Array.isArray(value)) {
+      if (value.length > MAX_ITEMS) state.cut = true;
+      return value.slice(0, MAX_ITEMS).map(function (v) { return capLists(v, state, depth + 1); });
+    }
+    if (isObj(value)) {
+      var out = {};
+      for (var k in value) if (hasOwn.call(value, k)) out[k] = capLists(value[k], state, depth + 1);
+      return out;
+    }
+    return value;
+  }
+
+  function renderBlock(b, ctx) {
+    var state = { cut: false };
+    var blk = capLists(b, state, 0);
+    var node = hasOwn.call(BLOCKS, blk.type) ? BLOCKS[blk.type](blk, ctx) : fallbackBlock(blk, ctx);
+    if (node && state.cut) node.appendChild(el("p", "missing", t("truncated", { n: MAX_ITEMS })));
+    return node;
   }
 
   function renderBlocks(blocks, ctx) {
     var frag = document.createDocumentFragment();
     validBlocks(blocks).forEach(function (b) {
-      var node = BLOCKS[b.type](b, ctx);
+      var node = renderBlock(b, ctx);
       if (node) frag.appendChild(node);
     });
     return frag;
@@ -6271,8 +6480,8 @@
     var arrVals = vals.filter(function (v) { return typeof v === "number" && isFinite(v); });
     if (includeZero) arrVals.push(0);
     if (!arrVals.length) return [0, 1];
-    var lo = Math.min.apply(null, arrVals);
-    var hi = Math.max.apply(null, arrVals);
+    var lo = minOf(arrVals);
+    var hi = maxOf(arrVals);
     if (lo === hi) {
       var pad = Math.max(1, Math.abs(lo) * 0.2);
       return [lo - pad, hi + pad];
@@ -6473,6 +6682,28 @@
     tbl.appendChild(tbody);
     tblWrap.appendChild(tbl);
     box.appendChild(tblWrap);
+    // Axis bounds and divider lines, with the same values and badges as the board.
+    var scale = el("p", "muted vb-scatter-scale");
+    var addScale = function (label, id) {
+      if (!str(id)) return;
+      if (scale.childNodes.length) scale.appendChild(document.createTextNode("; "));
+      scale.appendChild(document.createTextNode(label + ": "));
+      var r = w1ValSpan(ctx, str(id), false);
+      figs.push(r.f);
+      scale.appendChild(r.node);
+    };
+    var xName = str(b.x_axis && b.x_axis.label) || "X";
+    var yName = str(b.y_axis && b.y_axis.label) || "Y";
+    [[b.x_axis, xName], [b.y_axis, yName]].forEach(function (pair) {
+      if (!isObj(pair[0])) return;
+      addScale(pair[1] + " " + w1t("tối thiểu", "min"), pair[0].min_ref);
+      addScale(pair[1] + " " + w1t("tối đa", "max"), pair[0].max_ref);
+    });
+    if (isObj(b.split)) {
+      addScale(w1t("Đường chia ", "Divider ") + xName, b.split.x_ref);
+      addScale(w1t("Đường chia ", "Divider ") + yName, b.split.y_ref);
+    }
+    if (scale.childNodes.length) box.appendChild(scale);
     addNote(box, sourceNote(b.source, figs, ctx));
     return box;
   }
@@ -6528,8 +6759,8 @@
     if (xHi <= xLo) xHi = xLo + 1;
     if (yHi <= yLo) yHi = yLo + 1;
 
-    var sMin = sVals.length ? Math.min.apply(null, sVals) : 0;
-    var sMax = sVals.length ? Math.max.apply(null, sVals) : 0;
+    var sMin = sVals.length ? minOf(sVals) : 0;
+    var sMax = sVals.length ? maxOf(sVals) : 0;
 
     var W = 560, H = 340, LEFT = 74, RIGHT = 532, TOP = 26, BOTTOM = 282;
     var plotW = RIGHT - LEFT, plotH = BOTTOM - TOP;
@@ -6604,6 +6835,8 @@
 
     var ordered = pts.filter(function (p) { return p.item.highlight !== true; })
       .concat(pts.filter(function (p) { return p.item.highlight === true; }));
+    // Labels already placed; a label that would land on one moves below it.
+    var placed = [];
     ordered.forEach(function (p) {
       var hl = p.item.highlight === true;
       var cx = px(p.xf.value);
@@ -6617,6 +6850,12 @@
       g.appendChild(svgEl("circle", { cx: cx.toFixed(1), cy: cy.toFixed(1), r: r.toFixed(1), "class": "vb-scatter-dot" + (hl ? " is-hl" : "") }));
       var anchor = cx < LEFT + 65 ? "start" : (cx > RIGHT - 65 ? "end" : "middle");
       var ly = cy - r - 8 < TOP + 14 ? cy + r + 14 : cy - r - 7;
+      for (var guard = 0; guard < placed.length + 1; guard++) {
+        var hit = placed.some(function (q) { return Math.abs(q.x - cx) < 90 && Math.abs(q.y - ly) < 28; });
+        if (!hit) break;
+        ly += 28;
+      }
+      placed.push({ x: cx, y: ly });
       svgWrapText(g, str(p.item.label), cx.toFixed(1), ly.toFixed(1), 18, 13, {
         "text-anchor": anchor,
         "font-size": 12,
@@ -6743,6 +6982,10 @@
     var figs = [];
     if (tg) figs.push(tg.f);
 
+    // The signed contribution is computed once and used by the bar, its label,
+    // the accessible label and the tech table: a delta steps down when
+    // sign is -1 or its figure is negative. An unknown figure makes the
+    // running balance unknown until a known start or total resets it.
     var running = 0;
     var bars = [];
     var missing = [];
@@ -6751,19 +6994,28 @@
       figs.push(f);
       if (!f) missing.push(str(it.ref));
       var role = str(it.role) || (idx === 0 ? "start" : "delta");
-      var raw = isNum(f) ? f.value : 0;
-      var y0 = 0, y1 = 0, tone = "total", signed = raw;
+      var known = isNum(f);
+      var raw = known ? f.value : null;
+      var y0 = null, y1 = null, tone = "total", signed = raw;
       if (role === "start") {
         y0 = 0; y1 = raw; running = raw; tone = "start";
       } else if (role === "total") {
-        y0 = 0; y1 = isNum(f) ? raw : running; running = y1; tone = "total";
+        y0 = 0; y1 = known ? raw : running; running = y1; tone = "total";
       } else {
-        signed = it.sign === -1 ? -Math.abs(raw) : (it.sign === 1 ? Math.abs(raw) : raw);
-        y0 = running; y1 = running + signed; running = y1;
-        tone = signed >= 0 ? "pos" : "neg";
+        signed = known ? (it.sign === -1 ? -Math.abs(raw) : raw) : null;
+        y0 = running;
+        y1 = running !== null && signed !== null ? running + signed : null;
+        running = y1;
+        tone = signed === null ? "gap" : (signed >= 0 ? "pos" : "neg");
       }
+      if (y1 === null) y0 = null;
       bars.push({ item: it, f: f, role: role, y0: y0, y1: y1, signed: signed, tone: tone });
     });
+    // The shown value of a bar: a signed change for a delta, the figure otherwise.
+    var barText = function (br, short) {
+      if (!br.f || br.signed === null) return br.f ? figText(br.f, short) : t("gap");
+      return br.role === "delta" ? deltaText(br.signed, br.f.unit, short) : figText(br.f, short);
+    };
 
     if (ctx.role === "doc") {
       var roleText = function (r) {
@@ -6772,16 +7024,24 @@
         return w1t("Biến động", "Delta");
       };
       var rows = bars.map(function (br) {
-        var valRes = w1ValSpan(ctx, str(br.item.ref), false);
+        var valNode = document.createDocumentFragment();
+        if (br.f) {
+          var vs = el("span", "fig-inline", barText(br, false));
+          vs.setAttribute("data-figure", str(br.item.ref));
+          valNode.appendChild(vs);
+          if (isEstimate(br.f)) valNode.appendChild(estimateBadge());
+        } else {
+          valNode.appendChild(el("span", "missing", t("missingFigure", { id: str(br.item.ref) })));
+        }
         var unit = br.f && br.f.unit ? (br.f.unit === "%" ? "%" : " " + str(br.f.unit)) : "";
-        var cumStr = formatPlain({ value: br.y1 }) + unit;
+        var cumNode = br.y1 === null ? gapBadge() : document.createTextNode(formatPlain({ value: br.y1 }) + unit);
         return {
           _hl: br.item.highlight === true,
           cells: [
             str(br.item.label),
             roleText(br.role),
-            { cls: "num-cell", node: valRes.node },
-            { cls: "num-cell", node: document.createTextNode(cumStr) },
+            { cls: "num-cell", node: valNode },
+            { cls: "num-cell", node: cumNode },
             w1CollectSources([br.f], b.source),
             w1CollectPeriods([br.f], b.period)
           ]
@@ -6805,7 +7065,7 @@
     var fig = el("figure", "chart vb-wf-wrap");
     addNote(fig, blockTitle(b));
     var domVals = [0];
-    bars.forEach(function (br) { domVals.push(br.y0, br.y1); });
+    bars.forEach(function (br) { if (br.y1 !== null) domVals.push(br.y0, br.y1); });
     if (tv !== null) domVals.push(tv);
     var dom = w1NiceDomain(domVals, true);
     var lo = dom[0], hi = dom[1];
@@ -6821,7 +7081,7 @@
 
     var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vb-chart-svg vb-wf-svg", role: "img" });
     svg.setAttribute("aria-label", (b.title ? str(b.title) + ": " : "") + bars.map(function (br) {
-      return str(br.item.label) + " " + (br.f ? formatValue(br.f) : "");
+      return str(br.item.label) + " " + barText(br, false);
     }).join(", "));
 
     var zeroY = py(0);
@@ -6838,11 +7098,12 @@
     bars.forEach(function (br, i) {
       var cx = LEFT + (i + 0.5) * slotW;
       var bx = cx - barW / 2;
-      var topY = py(Math.max(br.y0, br.y1));
-      var botY = py(Math.min(br.y0, br.y1));
+      var known = br.y1 !== null;
+      var topY = known ? py(Math.max(br.y0, br.y1)) : zeroY;
+      var botY = known ? py(Math.min(br.y0, br.y1)) : zeroY;
       var bh = Math.max(3, botY - topY);
 
-      if (i > 0 && br.role === "delta") {
+      if (i > 0 && known && bars[i - 1].y1 !== null && (br.role === "delta" || br.role === "total")) {
         var prevEndY = py(bars[i - 1].y1);
         var prevRightX = LEFT + (i - 0.5) * slotW + barW / 2;
         svg.appendChild(svgEl("line", {
@@ -6850,32 +7111,26 @@
           y1: prevEndY.toFixed(1), y2: prevEndY.toFixed(1),
           "class": "vb-wf-conn"
         }));
-      } else if (i > 0 && br.role === "total") {
-        var prevEndY2 = py(bars[i - 1].y1);
-        var prevRightX2 = LEFT + (i - 0.5) * slotW + barW / 2;
-        svg.appendChild(svgEl("line", {
-          x1: prevRightX2.toFixed(1), x2: bx.toFixed(1),
-          y1: prevEndY2.toFixed(1), y2: prevEndY2.toFixed(1),
-          "class": "vb-wf-conn"
+      }
+
+      // A step whose position is unknown draws no bar, only its label.
+      if (known) {
+        svg.appendChild(svgEl("rect", {
+          x: bx.toFixed(1), y: topY.toFixed(1), width: barW.toFixed(1), height: bh.toFixed(1), rx: 4,
+          "class": "vb-wf-bar is-" + br.tone + (br.item.highlight === true ? " is-hl" : "")
         }));
       }
 
-      svg.appendChild(svgEl("rect", {
-        x: bx.toFixed(1), y: topY.toFixed(1), width: barW.toFixed(1), height: bh.toFixed(1), rx: 4,
-        "class": "vb-wf-bar is-" + br.tone + (br.item.highlight === true ? " is-hl" : "")
-      }));
-
-      var valStr = br.f ? figText(br.f, true) : "?";
-      if (br.f && br.role === "delta" && br.signed > 0 && valStr.charAt(0) !== "+" && valStr.charAt(0) !== "-") valStr = "+" + valStr;
-      if (br.f && br.role === "delta" && br.signed < 0 && valStr.charAt(0) !== "-") valStr = "-" + valStr;
-      var goDown = br.y1 < br.y0;
+      var goDown = known && br.y1 < br.y0;
       var valY = goDown ? botY + 15 : topY - 7;
+      // Keep the label off the dashed target line.
+      if (tv !== null && ty >= valY - 11 && ty <= valY + 3) valY = goDown ? ty + 14 : ty - 5;
       var valNode = svgEl("text", {
         x: cx.toFixed(1), y: valY.toFixed(1),
         "text-anchor": "middle", "font-size": 12,
-        "class": "vb-chart-val is-" + br.tone
+        "class": "vb-chart-val is-" + (known ? br.tone : "gap")
       });
-      valNode.textContent = valStr;
+      valNode.textContent = barText(br, true);
       svg.appendChild(valNode);
 
       svgWrapText(svg, str(br.item.label), cx.toFixed(1), BOTTOM + 22, 14, 14, {
@@ -6954,8 +7209,8 @@
     var vals = [0];
     rowsData.forEach(function (rd) { if (isNum(rd.f)) vals.push(rd.f.value); });
     if (tv !== null) vals.push(tv);
-    var lo = Math.min.apply(null, vals);
-    var hi = Math.max.apply(null, vals);
+    var lo = minOf(vals);
+    var hi = maxOf(vals);
     if (hi === lo) hi = lo + 1;
     if (hi > 0) hi = hi * 1.18;
 
@@ -7029,20 +7284,24 @@
     if (tg) figs.push(tg.f);
     var missing = [];
 
+    // Absolute mode stacks positive amounts up and negative ones down from zero
+    // and labels the signed net; percent mode shares only non-negative amounts
+    // (the package check rejects a negative one there).
     var catRows = cats.map(function (c) {
       var refs = arr(c.refs);
       var vals = [];
-      var sum = 0;
+      var sum = 0, pos = 0, neg = 0;
       series.forEach(function (_, si) {
         var id = str(refs[si]);
         var f = id ? useFig(ctx, id) : null;
         figs.push(f);
         if (id && !f) missing.push(id);
-        var v = isNum(f) ? Math.max(0, f.value) : 0;
+        var v = isNum(f) ? (isPct ? Math.max(0, f.value) : f.value) : 0;
         vals.push({ id: id, f: f, v: v });
         sum += v;
+        if (v > 0) pos += v; else neg += v;
       });
-      return { label: str(c.label), vals: vals, sum: sum };
+      return { label: str(c.label), vals: vals, sum: sum, pos: pos, neg: neg };
     });
 
     if (ctx.role === "doc") {
@@ -7093,21 +7352,24 @@
     });
     fig.appendChild(legend);
 
-    var totVals = catRows.map(function (c) { return c.sum; }).concat(tv !== null ? [tv] : []).filter(function (v) { return v > 0; });
-    var maxTotal = isPct ? 100 : (totVals.length ? Math.max.apply(null, totVals) : 1);
-    if (!isPct) maxTotal = maxTotal * 1.15;
+    var tops = catRows.map(function (c) { return c.pos; }).concat(tv !== null ? [tv] : []);
+    var bottoms = catRows.map(function (c) { return c.neg; }).concat(tv !== null ? [tv] : []);
+    var maxTotal = isPct ? 100 : Math.max(0, maxOf(tops)) * 1.15;
+    var minTotal = isPct ? 0 : Math.min(0, minOf(bottoms)) * 1.15;
+    if (maxTotal - minTotal <= 0) maxTotal = minTotal + 1;
 
     var W = Math.max(520, catRows.length * 96 + 64);
     var H = 290, LEFT = 32, RIGHT = W - 28, TOP = 30, BOTTOM = 232;
     var plotW = RIGHT - LEFT, plotH = BOTTOM - TOP;
-    var py = function (v) { return TOP + (1 - clamp(v / maxTotal, 0, 1)) * plotH; };
+    var py = function (v) { return TOP + (1 - clamp((v - minTotal) / (maxTotal - minTotal), 0, 1)) * plotH; };
+    var zeroY = py(0);
     var slotW = plotW / Math.max(1, catRows.length);
     var barW = Math.min(64, slotW * 0.56);
 
     var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vb-chart-svg vb-stacked-svg", role: "img" });
     svg.setAttribute("aria-label", (b.title ? str(b.title) + ": " : "") + catRows.map(function (c) { return c.label; }).join(", "));
 
-    svg.appendChild(svgEl("line", { x1: LEFT, x2: RIGHT, y1: BOTTOM, y2: BOTTOM, "class": "vb-chart-axis" }));
+    svg.appendChild(svgEl("line", { x1: LEFT, x2: RIGHT, y1: zeroY.toFixed(1), y2: zeroY.toFixed(1), "class": "vb-chart-axis" }));
 
     if (tv !== null && !isPct) {
       var ty = py(tv);
@@ -7120,13 +7382,14 @@
     catRows.forEach(function (cr, ci) {
       var cx = LEFT + (ci + 0.5) * slotW;
       var bx = cx - barW / 2;
-      var acc = 0;
+      var posAcc = 0, negAcc = 0;
       cr.vals.forEach(function (entry, si) {
         var segVal = isPct ? (cr.sum > 0 ? (entry.v / cr.sum) * 100 : 0) : entry.v;
-        var yBot = py(acc);
-        var yTop = py(acc + segVal);
-        var sh = Math.max(0, yBot - yTop);
-        acc += segVal;
+        var from = segVal >= 0 ? posAcc : negAcc;
+        var yA = py(from), yB = py(from + segVal);
+        var yTop = Math.min(yA, yB);
+        var sh = Math.abs(yA - yB);
+        if (segVal >= 0) posAcc += segVal; else negAcc += segVal;
         if (sh <= 0) return;
         var sTone = series[si].tone ? " is-tone-" + w1ToneClass(series[si].tone, ["positive", "warning", "risk", "neutral", "accent"], "accent") : "";
         svg.appendChild(svgEl("rect", {
@@ -7149,7 +7412,7 @@
       if (!isPct) {
         var firstF = cr.vals.find(function (e) { return !!e.f; });
         var totText = formatPlain({ value: cr.sum }) + (firstF && firstF.f.unit ? (firstF.f.unit === "%" ? "%" : " " + str(firstF.f.unit)) : "");
-        var totNode = svgEl("text", { x: cx.toFixed(1), y: (py(acc) - 7).toFixed(1), "text-anchor": "middle", "font-size": 12, "class": "vb-chart-val" });
+        var totNode = svgEl("text", { x: cx.toFixed(1), y: (py(posAcc) - 7).toFixed(1), "text-anchor": "middle", "font-size": 12, "class": "vb-chart-val" });
         totNode.textContent = totText;
         svg.appendChild(totNode);
       }
@@ -7189,8 +7452,14 @@
       if (!lf) missing.push(str(it.low_ref));
       if (it.base_ref && !bf) missing.push(str(it.base_ref));
       if (!hf) missing.push(str(it.high_ref));
-      return { item: it, lf: lf, bf: bf, hf: hf };
+      return { item: it, lf: lf, bf: bf, hf: hf, bad: isNum(lf) && isNum(hf) && lf.value > hf.value };
     });
+    // A range whose low figure is above its high one is not drawn; both views say so.
+    var badNotes = function (parent) {
+      rowsData.forEach(function (rd) {
+        if (rd.bad) parent.appendChild(el("p", "missing", str(rd.item.label) + ": " + t("invalidRange")));
+      });
+    };
 
     if (ctx.role === "doc") {
       var cols = [w1t("Biến số", "Item"), w1t("Thấp", "Low")];
@@ -7221,7 +7490,9 @@
         tgCells.push("—", w1CollectSources([tg.f], b.source), w1CollectPeriods([tg.f], b.period));
         rows.push({ _hl: false, cells: tgCells });
       }
-      return chartDocTable(b, cols, rows, figs, ctx);
+      var docFig = chartDocTable(b, cols, rows, figs, ctx);
+      badNotes(docFig);
+      return docFig;
     }
 
     var fig = el("figure", "chart vb-range-wrap");
@@ -7266,9 +7537,9 @@
         "text-anchor": "end", "font-size": 12, "class": "vb-hbar-label" + (hl ? " is-hl" : "")
       });
       svg.appendChild(svgEl("line", { x1: LEFT, x2: RIGHT, y1: cy.toFixed(1), y2: cy.toFixed(1), "class": "vb-range-track" }));
-      if (isNum(rd.lf) && isNum(rd.hf)) {
-        var x1 = px(Math.min(rd.lf.value, rd.hf.value));
-        var x2 = px(Math.max(rd.lf.value, rd.hf.value));
+      if (isNum(rd.lf) && isNum(rd.hf) && !rd.bad) {
+        var x1 = px(rd.lf.value);
+        var x2 = px(rd.hf.value);
         svg.appendChild(svgEl("rect", {
           x: x1.toFixed(1), y: (cy - 7).toFixed(1), width: Math.max(4, x2 - x1).toFixed(1), height: 14, rx: 7,
           "class": "vb-range-bar" + (hl ? " is-hl" : "")
@@ -7300,6 +7571,7 @@
     }
     missing.forEach(function (id) { fig.appendChild(el("p", "missing", t("missingFigure", { id: id }))); });
     if (tg && !tg.f) fig.appendChild(el("p", "missing", t("missingFigure", { id: tg.id })));
+    badNotes(fig);
     addNote(fig, w1ChartNote(b, figs, ctx));
     return fig;
   }
@@ -7437,6 +7709,7 @@
       var tr = el("tr");
       var tdStage = el("td");
       tdStage.appendChild(el("strong", null, String(idx + 1) + ". " + str(st.label)));
+      if (st.gap) { tdStage.appendChild(document.createTextNode(" ")); tdStage.appendChild(w1GapMark(st.gap, ctx)); }
       if (st.summary) {
         var sm = el("div", "muted");
         sm.appendChild(richText(st.summary, ctx));
@@ -7497,6 +7770,7 @@
       if (st.span) top.appendChild(el("span", "vb-sg-span", str(st.span)));
       card.appendChild(top);
       card.appendChild(el("div", "vb-sg-label", str(st.label)));
+      if (st.gap) card.appendChild(w1GapMark(st.gap, ctx));
       if (st.ref) {
         var valWrap = el("div", "vb-sg-val");
         var res = w1ValSpan(ctx, str(st.ref), true);
@@ -7617,7 +7891,7 @@
 
     var numVals = rows.map(function (r) { return isNum(r.f) ? Math.max(0, r.f.value) : 0; });
     var posVals = numVals.filter(function (v) { return v > 0; });
-    var maxVal = posVals.length ? Math.max.apply(null, posVals) : 1;
+    var maxVal = posVals.length ? maxOf(posVals) : 1;
     var MAX_W = 264, MIN_W = 58, CX = 148, ROW_H = 64, TOP = 12, BOT = 12, W = 560;
     var H = TOP + rows.length * ROW_H + BOT;
     var widths = rows.map(function (r, i) {
@@ -7654,7 +7928,7 @@
         var inTxt = svgEl("text", {
           x: CX, y: (midY + 5).toFixed(1),
           "text-anchor": "middle", "font-size": 14,
-          "class": "vb-funnel-inval" + (bn ? " is-bottleneck" : "")
+          "class": "vb-funnel-inval" + (bn ? " is-bottleneck" : (i >= 2 ? " is-light" : ""))
         });
         inTxt.textContent = figText(r.f, true);
         svg.appendChild(inTxt);
@@ -7779,7 +8053,8 @@
           if (f.value > dataMax) dataMax = f.value;
           if (str(f.unit) === "%") hasPct = true;
         }
-        return { id: id, f: f, v: isNum(f) ? Math.max(0, f.value) : 0 };
+        // A missing value stays unknown (null): its vertex is not plotted.
+        return { id: id, f: f, v: isNum(f) ? Math.max(0, f.value) : null };
       });
       return { s: s, si: si, pts: pts };
     });
@@ -7799,7 +8074,10 @@
       maxVal = dataMax > 0 ? dataMax * 1.15 : 5;
     }
 
-    return { axes: axes, seriesData: seriesData, maxF: maxF, maxVal: maxVal, figs: figs, missing: missing };
+    // The configured maximum counts only when it is a positive number; otherwise
+    // both views show the effective scale with a gap marker.
+    var maxOk = isNum(maxF) && maxF.value > 0;
+    return { axes: axes, seriesData: seriesData, maxF: maxF, maxOk: maxOk, maxVal: maxVal, figs: figs, missing: missing };
   }
 
   function radarDoc(b, ctx, parsed) {
@@ -7808,8 +8086,12 @@
     if (b.max_ref) {
       var scaleNote = el("p", "muted vb-radar-scale");
       scaleNote.appendChild(document.createTextNode(w2t("Thang tối đa: ", "Max scale: ")));
-      var mRes = w2ValSpan(ctx, str(b.max_ref), false);
-      scaleNote.appendChild(mRes.node);
+      if (parsed.maxOk) {
+        scaleNote.appendChild(w2ValSpan(ctx, str(b.max_ref), false).node);
+      } else {
+        scaleNote.appendChild(document.createTextNode(formatPlain({ value: parsed.maxVal }) + " "));
+        scaleNote.appendChild(gapBadge());
+      }
       fig.appendChild(scaleNote);
     }
 
@@ -7839,7 +8121,7 @@
           rowFigs.push(res.f);
           td.appendChild(res.node);
         } else {
-          td.textContent = "—";
+          td.appendChild(gapBadge());
         }
         tr.appendChild(td);
       });
@@ -7869,8 +8151,9 @@
       item.appendChild(document.createTextNode(str(sd.s.label)));
       legend.appendChild(item);
     });
-    if (parsed.maxF) {
-      var scaleChip = el("span", "vb-radar-max-chip", w2t("Tối đa ", "Max ") + figText(parsed.maxF, true));
+    if (b.max_ref) {
+      var scaleChip = el("span", "vb-radar-max-chip", w2t("Tối đa ", "Max ") + (parsed.maxOk ? figText(parsed.maxF, true) : formatPlain({ value: parsed.maxVal })));
+      if (!parsed.maxOk) scaleChip.appendChild(gapBadge());
       legend.appendChild(scaleChip);
     }
     fig.appendChild(legend);
@@ -7928,6 +8211,7 @@
       var hl = sd.s.highlight === true;
       var clsS = "is-s" + (sd.si % 3) + (hl ? " is-hl" : "");
       var coords = sd.pts.map(function (pt, ai) {
+        if (pt.v === null) return null;
         var norm = maxVal > 0 ? clamp(pt.v / maxVal, 0, 1) : 0;
         var rad = norm * R;
         var ang = angles[ai];
@@ -7941,10 +8225,20 @@
         };
       });
 
-      var polyPts = coords.map(function (c) { return c.x.toFixed(1) + "," + c.y.toFixed(1); }).join(" ");
-      svg.appendChild(svgEl("polygon", { points: polyPts, "class": "vb-radar-poly " + clsS }));
+      var known = coords.filter(Boolean);
+      var polyPts = known.map(function (c) { return c.x.toFixed(1) + "," + c.y.toFixed(1); }).join(" ");
+      if (known.length >= 2) svg.appendChild(svgEl(known.length === coords.length ? "polygon" : "polyline", { points: polyPts, "class": "vb-radar-poly " + clsS }));
 
-      coords.forEach(function (c) {
+      coords.forEach(function (c, ai) {
+        if (!c) {
+          // The axis has no value for this series: a gap label sits on the axis instead of a vertex.
+          var gx = cx + R * 0.35 * Math.cos(angles[ai]);
+          var gy = cy + R * 0.35 * Math.sin(angles[ai]) + 4;
+          var gt = svgEl("text", { x: gx.toFixed(1), y: gy.toFixed(1), "text-anchor": "middle", "font-size": 10, "class": "vb-chart-val is-gap" });
+          gt.textContent = t("gap");
+          svg.appendChild(gt);
+          return;
+        }
         var g = svgEl("g", { "class": "vb-radar-pt-group" });
         var titleNode = svgEl("title", {});
         titleNode.textContent = str(sd.s.label) + " · " + str(c.ax.label) + ": " + (c.pt.f ? formatValue(c.pt.f) : "?");
@@ -8538,7 +8832,9 @@
       var tr = el("tr");
       if (br.highlight === true) tr.className = "is-hl";
       var tdCat = el("td");
-      tdCat.appendChild(el("strong", null, str(br.category)));
+      var catStrong = el("strong");
+      catStrong.appendChild(richText(br.category, ctx));
+      tdCat.appendChild(catStrong);
       tr.appendChild(tdCat);
 
       var tdCauses = el("td");
@@ -8605,7 +8901,7 @@
     };
 
     var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vb-fishbone-svg", role: "img" });
-    svg.setAttribute("aria-label", (b.title ? str(b.title) + ": " : "") + str(b.problem) + " — " + branches.map(function (br) { return str(br.category); }).join(", "));
+    svg.setAttribute("aria-label", (b.title ? str(b.title) + ": " : "") + resolveTokens(b.problem, ctx) + " — " + branches.map(function (br) { return resolveTokens(br.category, ctx); }).join(", "));
 
     svg.appendChild(svgEl("line", {
       x1: spineX1, y1: spineY, x2: spineX2 - 8, y2: spineY,
@@ -8622,7 +8918,7 @@
       x: headX, y: headY, width: headW, height: headH, rx: 10,
       "class": "vb-fishbone-head"
     }));
-    svgWrapText(svg, str(b.problem), headX + headW / 2, spineY - 6, 17, 15, {
+    svgWrapText(svg, resolveTokens(b.problem, ctx, figs), headX + headW / 2, spineY - 6, 17, 15, {
       "text-anchor": "middle", "font-size": 12.5, "class": "vb-fishbone-head-label"
     });
 
@@ -8641,7 +8937,7 @@
       }));
 
       var catW = 134;
-      var catTextProbe = svgWrapText(null, str(br.category), bx.toFixed(1), 0, 16, 13, {
+      var catTextProbe = svgWrapText(null, resolveTokens(br.category, ctx, figs), bx.toFixed(1), 0, 16, 13, {
         "text-anchor": "middle", "font-size": 11.5, "class": "vb-fishbone-cat-label" + (hl ? " is-hl" : "")
       });
       var catLines = Math.max(1, catTextProbe.querySelectorAll("tspan").length);
@@ -8679,13 +8975,14 @@
           "class": "vb-fishbone-twig" + (cHl ? " is-hl" : "")
         }));
 
-        var cText = str(o.text);
+        // Figure tokens become their values in the SVG label and count for the estimate badge.
+        var cText = resolveTokens(o.text, ctx, figs);
         if (cf) cText += " (" + figText(cf, true) + ")";
         else if (o.ref) cText += " (?)";
 
         var cg = svgEl("g", { "class": "vb-fishbone-cause" + (cHl ? " is-hl" : "") });
         var cTitle = svgEl("title", {});
-        cTitle.textContent = str(br.category) + ": " + str(o.text) + (cf ? " (" + formatValue(cf) + ")" : "");
+        cTitle.textContent = resolveTokens(br.category, ctx) + ": " + resolveTokens(o.text, ctx) + (cf ? " (" + formatValue(cf) + ")" : "");
         cg.appendChild(cTitle);
         svgWrapText(cg, cText, (rx - 17).toFixed(1), (ry + 3).toFixed(1), cols >= 3 ? 19 : 24, 12, {
           "text-anchor": "end", "font-size": 11,
@@ -8930,8 +9227,8 @@
     var arrVals = vals.filter(function (v) { return typeof v === "number" && isFinite(v); });
     if (includeZero) arrVals.push(0);
     if (!arrVals.length) return [0, 1];
-    var lo = Math.min.apply(null, arrVals);
-    var hi = Math.max.apply(null, arrVals);
+    var lo = minOf(arrVals);
+    var hi = maxOf(arrVals);
     if (lo === hi) {
       var pad = Math.max(1, Math.abs(lo) * 0.2);
       return [lo - pad, hi + pad];
@@ -9367,8 +9664,12 @@
           tf = trRes.f;
           figs.push(tf);
           tdTgt.appendChild(trRes.node);
-        } else {
+        } else if (!kr.gap) {
           tdTgt.textContent = "—";
+        }
+        if (kr.gap) {
+          if (tdTgt.childNodes.length) tdTgt.appendChild(document.createTextNode(" "));
+          tdTgt.appendChild(w3GapMark(kr.gap, ctx));
         }
         tr.appendChild(tdTgt);
 
@@ -9432,6 +9733,7 @@
             figs.push(tf);
             meta.appendChild(trRes.node);
           }
+          if (kr.gap) meta.appendChild(w3GapMark(kr.gap, ctx));
           row.appendChild(meta);
 
           var pct = w3KrPct(af, tf);
@@ -9500,10 +9802,11 @@
         var val = r[k];
         if (val !== undefined && val !== null && str(val) !== "") {
           td.appendChild(richText(val, ctx));
-        } else if (r.gap === true) {
-          td.appendChild(w3GapMark(r.gap, ctx));
-        } else {
+        } else if (k === "requirement") {
           td.textContent = "—";
+        } else {
+          // A blank S, I, P, O or C cell is not yet clarified (the row carries gap).
+          td.appendChild(r.gap ? w3GapMark(r.gap, ctx) : gapBadge());
         }
         tr.appendChild(td);
       });
@@ -9690,7 +9993,9 @@
       addNote(wrap, blockTitle(b, "block-title"));
       var ul = el("ul", "list");
       var rootLi = el("li");
-      rootLi.appendChild(b.root ? el("strong", null, str(b.root)) : gapBadge());
+      var rootStrong = el("strong");
+      if (b.root) rootStrong.appendChild(richText(b.root, ctx));
+      rootLi.appendChild(b.root ? rootStrong : gapBadge());
       var rootOp = w3TreeOpBadge(b.operator, "vb-tree-op-inline");
       if (rootOp) {
         rootLi.appendChild(document.createTextNode(" "));
@@ -9837,10 +10142,7 @@
         var rTo = w3ValSpan(ctx, str(rd.item.to_ref), false);
         var diffStr = "—";
         if (isNum(rd.ff) && isNum(rd.tf) && str(rd.ff.unit) === str(rd.tf.unit)) {
-          var diff = Math.round((rd.tf.value - rd.ff.value) * 100) / 100;
-          var sign = diff > 0 ? "+" : "";
-          var unit = rd.tf.unit ? (rd.tf.unit === "%" ? "%" : " " + str(rd.tf.unit)) : "";
-          diffStr = sign + formatPlain({ value: diff }) + unit;
+          diffStr = deltaText(Math.round((rd.tf.value - rd.ff.value) * 100) / 100, rd.tf.unit, false);
         }
         var rowFigs = [rd.ff, rd.tf];
         return {
@@ -9953,10 +10255,7 @@
 
       var rightText = figText(p.rd.tf, true);
       if (str(p.rd.ff.unit) === str(p.rd.tf.unit)) {
-        var delta = Math.round((p.rd.tf.value - p.rd.ff.value) * 100) / 100;
-        var sign = delta > 0 ? "+" : "";
-        var unit = p.rd.tf.unit ? (p.rd.tf.unit === "%" ? "%" : " " + str(p.rd.tf.unit)) : "";
-        rightText += " (" + sign + formatPlain({ value: delta }) + unit + ")";
+        rightText += " (" + deltaText(Math.round((p.rd.tf.value - p.rd.ff.value) * 100) / 100, p.rd.tf.unit, true) + ")";
       }
       var rLab = svgEl("text", {
         x: RIGHT_X + 10, y: (p.ly2 + 4).toFixed(1),
@@ -9994,7 +10293,8 @@
       if (!tf) missing.push(str(it.target_ref));
       if (it.max_ref && !mf) missing.push(str(it.max_ref));
 
-      var bandIds = arr(it.band_refs || it.bands).slice(0, 3);
+      // Thresholds come only from band_refs: [poor, fair, good] in ascending order.
+      var bandIds = arr(it.band_refs).slice(0, 3);
       var bandFs = bandIds.map(function (bid) {
         var idStr = str(bid);
         if (!idStr) return null;
@@ -10007,6 +10307,7 @@
     });
 
     if (ctx.role === "doc") {
+      var hasMaxCol = rowsData.some(function (rd) { return !!rd.item.max_ref; });
       var rows = rowsData.map(function (rd) {
         var rAct = w3ValSpan(ctx, str(rd.item.actual_ref), false);
         var rTgt = w3ValSpan(ctx, str(rd.item.target_ref), false);
@@ -10021,26 +10322,28 @@
           bandFrag.appendChild(document.createTextNode("—"));
         }
         var rowFigs = [rd.af, rd.tf, rd.mf].concat(rd.bandFs);
+        var cells = [
+          str(rd.item.label),
+          { cls: "num-cell", node: rAct.node },
+          { cls: "num-cell", node: rTgt.node },
+          { cls: "num-cell", node: bandFrag }
+        ];
+        // The scale maximum shows with its value and badge, as on the board.
+        if (hasMaxCol) cells.push(rd.item.max_ref ? { cls: "num-cell", node: w3ValSpan(ctx, str(rd.item.max_ref), false).node } : "—");
         return {
           _hl: rd.item.highlight === true,
-          cells: [
-            str(rd.item.label),
-            { cls: "num-cell", node: rAct.node },
-            { cls: "num-cell", node: rTgt.node },
-            { cls: "num-cell", node: bandFrag },
+          cells: cells.concat([
             w3CollectSources(rowFigs, b.source),
             w3CollectPeriods(rowFigs, b.period)
-          ]
+          ])
         };
       });
       return w3DocTable(b, [
         w3t("Chỉ tiêu", "Metric"),
         w3t("Thực tế", "Actual"),
         w3t("Mục tiêu", "Target"),
-        w3t("Ngưỡng (Kém / Đạt / Tốt)", "Bands (Poor / OK / Good)"),
-        t("source"),
-        t("period")
-      ], rows, figs, ctx, "vb-bullet-doc");
+        w3t("Ngưỡng (Kém / Đạt / Tốt)", "Bands (Poor / OK / Good)")
+      ].concat(hasMaxCol ? [w3t("Thang tối đa", "Scale max")] : [], [t("source"), t("period")]), rows, figs, ctx, "vb-bullet-doc");
     }
 
     var fig = el("figure", "chart vb-bullet-wrap");
@@ -10071,11 +10374,11 @@
       if (isNum(rd.tf) && rd.tf.value > 0) vals.push(rd.tf.value);
       rd.bandFs.forEach(function (bf) { if (isNum(bf) && bf.value > 0) vals.push(bf.value); });
       if (!vals.length) vals.push(1);
-      if (isNum(rd.mf) && rd.mf.value > 0) return Math.max(rd.mf.value, Math.max.apply(null, vals));
-      return Math.max.apply(null, vals) * 1.1;
+      if (isNum(rd.mf) && rd.mf.value > 0) return Math.max(rd.mf.value, maxOf(vals));
+      return maxOf(vals) * 1.1;
     }
-    var sharedMax = Math.max.apply(null, rowsData.map(rowMaxOf));
-    var minRowMax = Math.min.apply(null, rowsData.map(rowMaxOf));
+    var sharedMax = maxOf(rowsData.map(rowMaxOf));
+    var minRowMax = minOf(rowsData.map(rowMaxOf));
     var useShared = sameUnit && !hasCustomMax && sharedMax <= minRowMax * 4;
 
     var W = 560, LEFT = 176, RIGHT = 448, TOP = 12, ROW_H = 52, BOT = 12;
@@ -10105,23 +10408,22 @@
         "class": "vb-bullet-track"
       }));
 
-      var bandVals = rd.bandFs.map(function (bf) { return isNum(bf) ? bf.value : null; }).filter(function (v) { return v !== null; });
-      bandVals.sort(function (a, c) { return a - c; });
-      if (bandVals.length) {
-        var bandCls = ["is-poor", "is-ok", "is-good"];
-        var prevX = LEFT;
-        bandVals.slice(0, 3).forEach(function (bv, bi) {
-          var endX = px(bv);
-          var bw = Math.max(0, endX - prevX);
-          if (bw > 0) {
-            svg.appendChild(svgEl("rect", {
-              x: prevX.toFixed(1), y: (cy - 12).toFixed(1), width: bw.toFixed(1), height: 24,
-              "class": "vb-bullet-band " + (bandCls[bi] || "is-good")
-            }));
-          }
-          prevX = endX;
-        });
-      }
+      // Each band keeps its own slot (poor, fair, good): a missing threshold
+      // leaves its band undrawn instead of shifting the others.
+      var bandCls = ["is-poor", "is-ok", "is-good"];
+      var prevX = LEFT;
+      rd.bandFs.forEach(function (bf, bi) {
+        if (!isNum(bf)) { prevX = null; return; }
+        var endX = px(bf.value);
+        var bw = prevX === null ? 0 : Math.max(0, endX - prevX);
+        if (bw > 0) {
+          svg.appendChild(svgEl("rect", {
+            x: prevX.toFixed(1), y: (cy - 12).toFixed(1), width: bw.toFixed(1), height: 24,
+            "class": "vb-bullet-band " + bandCls[bi]
+          }));
+        }
+        prevX = endX;
+      });
 
       if (isNum(rd.af)) {
         var aw = Math.max(3, px(rd.af.value) - LEFT);
@@ -10210,8 +10512,21 @@
     var k = str(b.kind);
     return (k === "line" || k === "waterfall" || k === "hbar" || k === "stacked" || k === "range" || k === "slope" || k === "bullet") ? k : "bars";
   }
-  function inferComposition(s, layout, hb) {
-    if (s && typeof s.composition === "string" && hasOwn.call(VALID_COMPS, s.composition)) return s.composition;
+  // Block types and chart kinds added by the rich layouts; a slide with none of
+  // them and no composition lays out exactly as before them (FR-014).
+  var NEW_TYPES = { matrix: 1, flow: 1, radar: 1, pillars: 1, hub: 1, cause: 1, canvas: 1 };
+  var NEW_KINDS = { waterfall: 1, hbar: 1, stacked: 1, range: 1, slope: 1, bullet: 1 };
+  function hasComposition(s) { return !!s && s.composition !== undefined && s.composition !== null; }
+  function isLegacySlide(s, blocks) {
+    return !hasComposition(s) && !blocks.some(function (b) {
+      return hasOwn.call(NEW_TYPES, b.type) || (b.type === "chart" && hasOwn.call(NEW_KINDS, str(b.kind)));
+    });
+  }
+  // A named composition wins; an unknown one falls back to hero-side; an
+  // omitted one is inferred from the hero; a legacy slide gets none.
+  function inferComposition(s, layout, hb, blocks) {
+    if (hasComposition(s)) return typeof s.composition === "string" && hasOwn.call(VALID_COMPS, s.composition) ? s.composition : "hero-side";
+    if (isLegacySlide(s, blocks || [])) return null;
     if (hb && ((hb.type === "cause" && hb.form === "forces") || (hb.type === "canvas" && hb.form === "fit"))) return "split-50";
     if (layout === "journey" || layout === "pillars" || layout === "canvas") return "hero-full";
     if (hb && ((hb.type === "timeline" && hb.form === "gantt") ||
@@ -10306,6 +10621,7 @@
     var blocks = s ? validBlocks(s.blocks) : [];
     var notes = [];
     var layout;
+    var comp = null;
     var heroBlock = null;
     var body;
 
@@ -10316,7 +10632,7 @@
       blocks.forEach(function (b) {
         var col = b.type === "meter" ? 0 : (b.type === "questions" ? 2 : 1);
         var role = b.type === "list" || b.type === "questions" ? "cards" : "aside";
-        cols[col].appendChild(BLOCKS[b.type](b, C(role)));
+        cols[col].appendChild(renderBlock(b, C(role)));
       });
       cols[0].appendChild(gapChips());
       if (s && s.diagram) cols[1].appendChild(diagramSlot(s.diagram, C("aside")));
@@ -10328,12 +10644,15 @@
       var aside = el("div", "aside");
       var pick = pickLayout(s || {}, blocks);
       layout = pick.layout;
+      if (layout !== "diagram" && pick.hero >= 0) heroBlock = blocks[pick.hero];
+      comp = inferComposition(s, layout, heroBlock, blocks);
+      // top-kpi-strip: the figures blocks form a row above the hero; the rest stay beside it.
+      var strip = el("div", "kpi-strip");
       var used = words(s && s.message);
       if (layout === "diagram") {
         hero.appendChild(diagramSlot(s.diagram, C("hero")));
       } else if (pick.hero >= 0) {
-        heroBlock = blocks[pick.hero];
-        hero.appendChild(BLOCKS[heroBlock.type](heroBlock, C("hero")));
+        hero.appendChild(renderBlock(heroBlock, C("hero")));
         used += blockWords(heroBlock);
       } else {
         var hg = el("div", "hero-gap");
@@ -10350,21 +10669,22 @@
           if (used + w > WORD_LIMIT) { notes.push(b); return; }
           used += w;
         }
-        var target = b.place === "hero" ? extra : (b.type === "list" && b.form === "chips" ? last : aside);
-        target.appendChild(BLOCKS[b.type](b, C("aside")));
+        var target = comp === "top-kpi-strip" && b.type === "figures" ? strip :
+          (b.place === "hero" ? extra : (b.type === "list" && b.form === "chips" ? last : aside));
+        target.appendChild(renderBlock(b, C("aside")));
         last = target;
       });
       if (s && s.diagram && layout !== "diagram") aside.appendChild(diagramSlot(s.diagram, C("aside")));
       if (extra.childNodes.length) hero.appendChild(extra);
       var hasAside = aside.childNodes.length > 0;
-      var comp = inferComposition(s, layout, heroBlock);
+      // Legacy slides split only for the layouts that always had a side column.
       body = el("div", "slide-body" + (hasAside && (SPLIT[layout] || comp === "hero-side") ? " split" : ""));
+      if (strip.childNodes.length) body.appendChild(strip);
       body.appendChild(hero);
       if (hasAside) body.appendChild(aside);
     }
 
-    var slideComp = isAppendix ? "hero-side" : inferComposition(s, layout, heroBlock);
-    shell.sec.className = "slide layout-" + layout + " comp-" + slideComp;
+    shell.sec.className = "slide layout-" + layout + (comp ? " comp-" + comp : "");
     shell.sec.appendChild(body);
 
     // Gaps for this slide, except those a block already shows in place.
