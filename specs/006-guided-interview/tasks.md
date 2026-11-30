@@ -34,7 +34,13 @@
 
 **Purpose**: a measured baseline and the red cases every later phase turns green.
 
-- [ ] T001 Rebase `006-guided-interview` onto `main` once `claude/nice-blackburn-16ff01` is merged; confirm `git log` shows the fix commits and the light checks pass.
+- [x] T001 Rebase `006-guided-interview` onto `main` once `claude/nice-blackburn-16ff01` is merged; confirm `git log` shows the fix commits and the light checks pass. Done 30/11/2026: PR #60 merged as ac41ca1, 12 light checks pass.
+- [ ] T001a Fold in the LOW findings PR #60's round-3 review left open:
+  - router "Budget" and `core/ask-protocol.md` §8 still say "nobody to answer → pause", with no exception for feedback plus a request to remake the deck;
+  - "hand over for a labelled draft" should hand to `package` so it asks readiness itself. This lands with T015;
+  - the `readiness-asked` grader can pass on the budget offer. This lands with T017;
+  - `core/ask-protocol.md:22` describes sources more broadly than the router;
+  - the `continue` intent row should say who wrote the comments on a draft.
 - [ ] T002 [P] Add `style` to the persona fixture schema (`cooperative` default) in `evals/fixtures/*.json` and document it in `evals/README.md`; add two fictional fixtures: `evals/fixtures/pushy-slides.json` (`style: pushy`, `intake_vi` asks for a board deck) and `evals/fixtures/argumentative-app.json` (`style: argumentative`, opens with "tôi muốn làm app").
 - [ ] T003 [P] Record the Codex Default-mode protocol in `evals/codex/default-mode.sh`:
   - run `codex exec ... < /dev/null` with the pushy intake in a scratch folder;
