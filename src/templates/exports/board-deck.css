@@ -467,6 +467,8 @@
   /* Phone and narrow windows: one column, the slide grows taller */
   @container slide (max-width: 680px) {
     .slide-body.split, .layout-appendix .slide-body,
+    .layout-ratio .slide-body.split, .layout-line .slide-body.split, .layout-compare .slide-body.split,
+    .layout-meter .slide-body.split, .layout-tree .slide-body.split,
     .comp-split-50 .slide-body.split, .comp-split-50 .slide-body:has(> .aside),
     .comp-bento .slide-body.split, .comp-bento .slide-body:has(> .aside) { grid-template-columns: minmax(0, 1fr); }
     .layout-number .split > .aside { border-left: 0; padding-left: 0; border-top: 1px solid var(--rule); padding-top: 14px; }
@@ -506,7 +508,9 @@
     /* Charts: full width, values above their bars (never clipped), labels at least the small text size. */
     .gauge-svg { width: 100%; }
     .donut-svg { width: min(100%, 220px); }
-    .line-svg .line-val, .line-svg .line-x, .line-svg .line-target-label { font-size: 20px; }
+    .line-svg .line-val, .line-svg .line-x, .line-svg .line-target-label { font-size: 24px; }
+    .gauge-svg .gauge-end, .gauge-svg .gauge-th, .gauge-svg .gauge-zone-ok, .gauge-svg .gauge-zone-stop { font-size: 22px; }
+    .gauge-svg .gauge-note { font-size: 20px; }
     .slide .bar-track { flex-direction: column; align-items: flex-start; gap: 0.2em; }
     .slide .bar-value { order: -1; }
     .tree-kids { border-left: 2px solid var(--rule); padding-left: 12px; }
@@ -526,6 +530,11 @@
     .vb-sipoc-table tr + tr, .vb-phone-only tr + tr { margin-top: 0.6em; }
     .vb-sipoc-table tbody td, .vb-phone-only tbody td { border: 0; padding: 0.2em 0; overflow-wrap: break-word; white-space: normal; }
     .vb-sipoc-table td[data-label]::before, .vb-phone-only td[data-label]::before { content: attr(data-label); display: block; font-size: var(--fs-small); font-weight: 600; color: var(--quiet); }
+    /* Compact chart fallbacks: label beside its value, the figures of one row side by side (actual and
+       target, before and after), and provenance every row shares only once, in the source note. */
+    .vb-phone-only td[data-label]::before { display: inline; margin-right: 0.5em; }
+    .vb-phone-only td.num-cell { display: inline-block; margin-right: 1.2em; }
+    .vb-phone-only td.vb-shared-prov { display: none; }
     .trace-based { grid-template-columns: minmax(0, 1fr); }
     .slide-foot { flex-direction: column; align-items: flex-start; }
   }

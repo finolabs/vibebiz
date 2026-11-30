@@ -1147,16 +1147,30 @@
   }
 
   // Each band's bounds in words: poor up to the first threshold, then fair and good between thresholds.
-  function w3BandBounds(bandFs) {
+  // Band bounds without shared endpoints (a lower band stops "under" the next one's start),
+  // then the scale maximum when it is a figure above the last band; returned as up to two lines.
+  function w3BandBounds(bandFs, maxF) {
     var names = [w3t("Kém", "Poor"), w3t("Đạt", "Fair"), w3t("Tốt", "Good")];
     var parts = [];
+    var last = bandFs.length - 1;
     bandFs.forEach(function (bf, i) {
       if (!isNum(bf)) return;
       var prev = i > 0 ? bandFs[i - 1] : null;
       if (i === 0) parts.push(names[0] + " < " + figText(bf, true));
-      else if (isNum(prev)) parts.push(names[i] + " " + figText(prev, true) + "–" + figText(bf, true));
+      else if (isNum(prev)) parts.push(names[i] + " " + figText(prev, true) + " – " + (i < last ? w3t("dưới ", "under ") : "") + figText(bf, true));
     });
-    return parts.join(" · ");
+    var top = bandFs[last];
+    if (parts.length && isNum(maxF) && isNum(top) && maxF.value > top.value) {
+      parts.push(w3t("Thang tối đa ", "Scale max ") + figText(maxF, true));
+    }
+    // Lines of whole segments, so a bound never splits across lines.
+    var lines = [];
+    parts.forEach(function (p) {
+      var cur = lines.length ? lines[lines.length - 1] : null;
+      if (cur !== null && (cur + " · " + p).length <= 78) lines[lines.length - 1] = cur + " · " + p;
+      else lines.push(p);
+    });
+    return lines.slice(0, 2);
   }
 
   function chartBullet(b, ctx) {
@@ -1207,7 +1221,7 @@
             line.appendChild(document.createTextNode(bandNames[bi] + (bi === 0 ? " < " : " ")));
             if (bi > 0) {
               line.appendChild(w3ValSpan(ctx, str(prevId), false).node);
-              line.appendChild(document.createTextNode("–"));
+              line.appendChild(document.createTextNode(" – " + (bi < rd.bandIds.length - 1 ? w3t("dưới ", "under ") : "")));
             }
             line.appendChild(w3ValSpan(ctx, str(bid), false).node);
             if (!firstBand) bandFrag.appendChild(document.createTextNode(" · "));
@@ -1321,12 +1335,12 @@
         }
         prevX = endX;
       });
-      var bounds = w3BandBounds(rd.bandFs);
-      if (bounds) {
-        var bNode = svgEl("text", { x: LEFT, y: (cy + 25).toFixed(1), "font-size": 10.5, "class": "vb-bullet-bounds" });
-        bNode.textContent = bounds;
+      // At most two lines of whole bounds, rather than run past the plot.
+      w3BandBounds(rd.bandFs, rd.mf).forEach(function (line, li) {
+        var bNode = svgEl("text", { x: LEFT, y: (cy + 25 + li * 12).toFixed(1), "font-size": 10.5, "class": "vb-bullet-bounds" });
+        bNode.textContent = line;
         svg.appendChild(bNode);
-      }
+      });
 
       if (isNum(rd.af)) {
         var aw = Math.max(3, px(rd.af.value) - LEFT);

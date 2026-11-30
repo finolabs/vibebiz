@@ -213,14 +213,14 @@
     });
 
     var tickRings = ringCount === 5 ? [2, 4, 5] : [2, 4];
-    tickRings.forEach(function (trIdx) {
+    var tickNodes = tickRings.map(function (trIdx) {
       var frac = trIdx / ringCount;
       var tickVal = Math.round(maxVal * frac * 100) / 100;
       // Left of the first axis and just above its ring, clear of the series drawn along that axis.
       var ty = cy - R * frac - 3;
       var tn = svgEl("text", { x: cx - 6, y: ty.toFixed(1), "text-anchor": "end", "font-size": 10, "class": "vb-radar-tick" });
       tn.textContent = formatPlain({ value: tickVal });
-      svg.appendChild(tn);
+      return tn;
     });
 
     var ordered = seriesData.filter(function (sd) { return sd.s.highlight !== true; })
@@ -309,10 +309,12 @@
       if (sin < -0.55) ly -= 6;
       else if (sin > 0.55) ly += 10;
       else ly += 3;
-      svgWrapText(svg, str(ax.label), lx.toFixed(1), ly.toFixed(1), 16, 13, {
-        "text-anchor": anchor, "font-size": 12, "class": "vb-radar-axis-label"
+      svgWrapText(svg, str(ax.label), lx.toFixed(1), ly.toFixed(1), 16, 15, {
+        "text-anchor": anchor, "font-size": 14, "class": "vb-radar-axis-label"
       });
     });
+    // Ticks go on top of the series, with a backing halo, so a polygon edge never runs through a number.
+    tickNodes.forEach(function (tn) { svg.appendChild(tn); });
 
     fig.appendChild(svg);
     if (parsed.figs.some(isEstimate)) {

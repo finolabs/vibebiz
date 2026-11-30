@@ -912,8 +912,27 @@
     wrap.appendChild(node);
     var list = render(b, { refs: ctx.refs, role: "doc", sources: ctx.sources, shownGaps: ctx.shownGaps });
     list.className = str(list.className) + " vb-phone-only" + (replace ? "" : " is-extra");
+    markSharedProvenance(list);
     wrap.appendChild(list);
     return wrap;
+  }
+
+  // A source or period column that every row shares is shown once, in the block's source note, not on each
+  // phone record: its cells get vb-shared-prov, which the phone layout hides.
+  function markSharedProvenance(root) {
+    Array.prototype.forEach.call(root.querySelectorAll("table"), function (tbl) {
+      var heads = tbl.querySelectorAll("thead th");
+      var rows = tbl.querySelectorAll("tbody tr");
+      if (rows.length < 2) return;
+      Array.prototype.forEach.call(heads, function (th, ci) {
+        var name = str(th.textContent).trim();
+        if (name !== t("source") && name !== t("period")) return;
+        var cells = Array.prototype.map.call(rows, function (tr) { return tr.children[ci]; });
+        var first = cells[0] ? str(cells[0].textContent) : null;
+        if (first === null || cells.some(function (c) { return !c || str(c.textContent) !== first; })) return;
+        cells.forEach(function (c) { c.className = (str(c.className) + " vb-shared-prov").trim(); });
+      });
+    });
   }
 
   // Copy each column header onto its body cells as data-label, so a narrow screen can show every row as a
@@ -931,7 +950,8 @@
         var col = 0;
         Array.prototype.forEach.call(tr.children, function (cell) {
           var span = Math.max(1, parseInt(cell.getAttribute("colspan"), 10) || 1);
-          if (cell.localName === "td" && names[col]) cell.setAttribute("data-label", names[col]);
+          // A cell that names itself (a value spanning several columns) keeps its own label.
+          if (cell.localName === "td" && names[col] && !cell.getAttribute("data-label")) cell.setAttribute("data-label", names[col]);
           col += span;
         });
       });

@@ -45,6 +45,10 @@
   .vb-radar-tick {
     fill: var(--quiet);
     font-variant-numeric: tabular-nums;
+    paint-order: stroke;
+    stroke: var(--surface);
+    stroke-width: 3px;
+    stroke-linejoin: round;
   }
   .vb-radar-axis-label {
     fill: var(--ink-2);

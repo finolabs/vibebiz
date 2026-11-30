@@ -619,12 +619,17 @@ class UiReviewRound2(unittest.TestCase):
         self.assertNotIn(".compare { grid-template-columns: minmax(0, 1fr); }", html)
 
     # Board and tech: each bullet band is named with its bounds, so the headline can be checked.
+    # UI round 3: no shared endpoints, the scale maximum named, a bound never split across lines.
     def test_bullet_bands_name_their_bounds(self):
         data = _load("valid_wave3_blocks.json")
         board = slide_markup(render("board-deck", data), 7)
-        self.assertIn('class="vb-bullet-bounds">Kém &lt; 70% · Đạt 70%–85% · Tốt 85%–98%</text>', board)
+        self.assertIn('class="vb-bullet-bounds">Kém &lt; 70% · Đạt 70% – dưới 85% · Tốt 85% – 98% · '
+                      'Thang tối đa 100%</text>', board)
+        self.assertIn('class="vb-bullet-bounds">Kém &lt; 3,2 điểm · Đạt 3,2 điểm – dưới 4 điểm · Tốt 4 điểm – 4,8 điểm'
+                      '</text>', board)
+        self.assertIn('class="vb-bullet-bounds">Thang tối đa 5 điểm</text>', board)
         tech = _text(section_markup(render("tech-prd", data), "sec-success-criteria"))
-        self.assertIn("Kém < 3,2 điểm · Đạt 3,2 điểm – 4 điểm · Tốt 4 điểm – 4,8 điểm", tech)
+        self.assertIn("Kém < 3,2 điểm · Đạt 3,2 điểm – dưới 4 điểm · Tốt 4 điểm – 4,8 điểm", tech)
 
     # Tech: an OKR result without a baseline says so; later rows name their objective or group.
     def test_scorecard_and_value_chain_rows_name_their_group(self):
@@ -673,6 +678,67 @@ class UiReviewRound2(unittest.TestCase):
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
         self.assertRegex(html, r"\.vb-scatter-dot \{[^}]*stroke: var\(--quiet\);")
         self.assertIn(".vb-funnel-svg, .vb-chart-svg { max-height: 26cqw; }", html)
+
+
+@unittest.skipUnless(NODE, "node is not installed; the behavioural render tests need it")
+class UiReviewRound3(unittest.TestCase):
+    """Board UI review round 3 (r3 captures at 6ebd3c0)."""
+
+    # High: a split slide (ratio, line, compare, meter, tree) stacks on a phone, and its chart labels grow.
+    def test_split_layouts_stack_on_phones_with_readable_labels(self):
+        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        phone = html[html.index("/* Phone and narrow windows: one column, the slide grows taller */"):]
+        rule = phone[phone.index(".slide-body.split, .layout-appendix .slide-body,"):]
+        self.assertTrue(rule[rule.index("{"):].startswith("{ grid-template-columns: minmax(0, 1fr); }"))
+        rule = rule[:rule.index("{")]
+        for layout in ("ratio", "line", "compare", "meter", "tree"):
+            self.assertIn(f".layout-{layout} .slide-body.split", rule)
+        self.assertIn(".line-svg .line-val, .line-svg .line-x, .line-svg .line-target-label { font-size: 24px; }", phone)
+        self.assertIn(".gauge-svg .gauge-note { font-size: 20px; }", phone)
+
+    # High and medium: takeaway and label text agree with what the block shows (fixture and example text).
+    def test_takeaways_match_their_blocks(self):
+        w1 = _text(slide_markup(render("board-deck", _load("valid_wave1_blocks.json")), 6))
+        self.assertNotIn("Mỗi hạng mục có đúng một", w1)
+        self.assertIn("Kiểm soát hoàn tiền còn chờ chốt người duyệt cuối cùng", w1)
+        w3 = _text(slide_markup(render("board-deck", _load("valid_wave3_blocks.json")), 5))
+        self.assertIn("khâu xử lý đơn và hậu mãi", w3)
+        w2 = render("board-deck", _load("valid_wave2_blocks.json"))
+        self.assertIn("Lên 15 cửa hàng chỉ khi tuần 8 đạt SLA", _text(slide_markup(w2, 9)))
+        appendix = slide_markup(w2, "appendix")
+        self.assertIn("Cần chốt trước khi ký", _text(appendix))
+        example = _text(slide_markup(render("board-deck", json.loads(EXAMPLE_DATA.read_text(encoding="utf-8"))), 3))
+        self.assertIn("Số khách quay lại, nhờ tỷ lệ quay lại tăng", example)
+
+    # Medium: every actual mark uses the legend's colour.
+    def test_bullet_actual_uses_the_legend_colour(self):
+        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        self.assertRegex(html, r"\.vb-bullet-actual \{\s*fill: var\(--accent\);")
+        self.assertRegex(html, r"\.vb-bullet-sw\.is-actual \{ background: var\(--accent\); \}")
+
+    # Medium: the range limit is one value on its own labelled row, not filed under "Thấp".
+    def test_range_limit_has_its_own_labelled_value(self):
+        board = slide_markup(render("board-deck", _load("valid_wave1_blocks.json")), 7)
+        row = re.search(r"<tr><td data-label=\"Biến số\">Giới hạn</td>(.*?)</tr>", board, re.S).group(1)
+        self.assertRegex(row, r'^<td class="num-cell" colspan="3" data-label="Giá trị">')
+        self.assertNotIn('data-label="Thấp"', row)
+
+    # Medium: provenance every phone record shares is marked once-only; a differing column is kept.
+    def test_shared_provenance_is_marked_on_phone_records(self):
+        board = slide_markup(render("board-deck", _load("valid_wave1_blocks.json")), 8)
+        table = board[board.index("vb-phone-only"):]
+        table = table[:table.index("</table>")]
+        self.assertNotIn('class="vb-shared-prov" data-label="Nguồn"', table)  # the threshold row has its own source
+        self.assertEqual(table.count('class="vb-shared-prov" data-label="Kỳ"'), table.count("<tr") - 1)
+        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        self.assertIn(".vb-phone-only td.vb-shared-prov { display: none; }", html)
+
+    # Low: radar ticks sit above the series with a backing halo.
+    def test_radar_ticks_draw_over_the_series(self):
+        board = slide_markup(render("board-deck", _load("valid_wave2_blocks.json")), 4)
+        self.assertGreater(board.rindex('class="vb-radar-tick"'), board.rindex('class="vb-radar-poly'))
+        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        self.assertRegex(html, r"\.vb-radar-tick \{[^}]*paint-order: stroke;[^}]*stroke: var\(--surface\);")
 
 
 @unittest.skipUnless(NODE, "node is not installed; the behavioural render tests need it")

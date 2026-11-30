@@ -570,6 +570,8 @@
       row.cells.forEach(function (cell) {
         var td = el("td");
         if (cell && cell.cls) td.className = cell.cls;
+        if (cell && cell.span > 1) td.setAttribute("colspan", String(cell.span));
+        if (cell && cell.label) td.setAttribute("data-label", cell.label);
         if (cell && cell.node) td.appendChild(cell.node);
         else td.appendChild(richText(cell, ctx));
         tr.appendChild(td);
@@ -1094,9 +1096,10 @@
         var tgNode = document.createDocumentFragment();
         tgNode.appendChild(document.createTextNode(tg.f ? formatValue(tg.f) : t("missingFigure", { id: tg.id })));
         if (isEstimate(tg.f)) tgNode.appendChild(estimateBadge());
-        var tgCells = [tg.label || t("target"), { cls: "num-cell", node: tgNode }];
-        if (hasBase) tgCells.push("—");
-        tgCells.push("—", w1CollectSources([tg.f], b.source), w1CollectPeriods([tg.f], b.period));
+        // The limit is one value, not a low end: it spans the value columns under its own label.
+        var tgCells = [tg.label || t("target"),
+          { cls: "num-cell", node: tgNode, span: hasBase ? 3 : 2, label: w1t("Giá trị", "Value") }];
+        tgCells.push(w1CollectSources([tg.f], b.source), w1CollectPeriods([tg.f], b.period));
         rows.push({ _hl: false, cells: tgCells });
       }
       var docFig = chartDocTable(b, cols, rows, figs, ctx);

@@ -715,11 +715,14 @@
     stroke: var(--accent);
     stroke-width: 1.5;
   }
+  /* Every actual uses the legend's colour; a highlighted row is fully opaque. */
   .vb-bullet-actual {
-    fill: var(--ink-2);
+    fill: var(--accent);
+    fill-opacity: 0.7;
   }
   .vb-bullet-actual.is-hl {
     fill: var(--accent);
+    fill-opacity: 1;
   }
   .vb-bullet-target {
     stroke: var(--risk-ink);
