@@ -1,0 +1,11 @@
+{
+  "note": "Fictional canned export for spec 006 T042: the board view names a card the user never answered.",
+  "board": {
+    "slides": [
+      {"n": 1, "title": "Định giá thống nhất giữ chân khách thu cũ", "message": "Một bảng giá chung cho 27 cửa hàng.",
+       "source_fields": ["A"], "blocks": [], "diagram": null,
+       "frameworks": [{"id": "swot", "name": "SWOT", "result": "đối thủ trả giá cao hơn"}]}
+    ]
+  },
+  "tech": {"sections": [{"id": "overview", "frameworks": []}]}
+}

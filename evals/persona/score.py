@@ -411,18 +411,105 @@ def card_rule(idea: Path, index_path: Path = REPO / "packs" / "framework-index.m
     return {"pass": not problems, "problems": problems}
 
 
-def score_workspace(workspace: Path, fixture: dict, judge=None) -> dict:
-    """Readiness and fact share for the idea in `workspace`."""
+def _named_frameworks(value) -> list:
+    """Every entry of every `frameworks` list in an exports/data.json value, in document order."""
+    found = []
+    if isinstance(value, dict):
+        for key, inner in value.items():
+            if key == "frameworks" and isinstance(inner, list):
+                found += inner
+            else:
+                found += _named_frameworks(inner)
+    elif isinstance(value, list):
+        for inner in value:
+            found += _named_frameworks(inner)
+    return found
+
+
+def trace(idea: Path) -> dict:
+    """FR-016: every framework named in `exports/data.json` has a `[card: <id>]` answer in Clarifications.
+
+    Unscored (`pass` None) when the idea has no export. A name without a card id cannot be traced.
+    """
+    try:
+        data = json.loads((idea / "exports" / "data.json").read_text(encoding="utf-8"))
+    except OSError:
+        return {"pass": None, "problems": []}
+    except ValueError as exc:
+        return {"pass": False, "problems": [f"exports/data.json unreadable: {exc}"]}
+    spec = idea / "spec.md"
+    answered = answered_cards(spec.read_text(encoding="utf-8")) if spec.exists() else set()
+    problems: list[str] = []
+    for entry in _named_frameworks(data):
+        cid = entry.get("id") if isinstance(entry, dict) else None
+        problem = (f"{cid}: named in the outputs with no [card: {cid}] answer" if cid
+                   else f"{entry.get('name') if isinstance(entry, dict) else entry}: named with no card id")
+        if (not cid or cid not in answered) and problem not in problems:
+            problems.append(problem)
+    return {"pass": not problems, "problems": problems}
+
+
+NONEXPERT_SHARE = 0.9  # SC-008
+
+
+def nonexpert_answerable(transcript: list, judge=None) -> dict:
+    """SC-008: the share of questions a non-expert can answer from their own experience or data.
+
+    `judge(question_text) -> bool` is the approved evaluator (Jev), developer evals only; unscored
+    without one, and unscored when any reply is not a real boolean.
+    """
+    questions = [q for rnd in _rounds(transcript) for q in rnd if isinstance(q, dict)]
+    if judge is None or not questions:
+        return {"pass": None, "questions": len(questions), "answerable": None, "share": None}
+    verdicts = [judge(_question_text(q)) for q in questions]
+    if not all(isinstance(v, bool) for v in verdicts):
+        return {"pass": None, "questions": len(questions), "answerable": None, "share": None}
+    share = round(sum(verdicts) / len(verdicts), 3)
+    return {"pass": share >= NONEXPERT_SHARE, "questions": len(questions), "answerable": sum(verdicts), "share": share}
+
+
+def principle_summary(transcript: list, idea: Path | None = None, *, person_present: bool = True,
+                      classify=None, judge=None, nonexpert=None) -> dict:
+    """FR-017: the principle metrics of one run, beside readiness and facts.
+
+    `failed` names each metric that failed and `unscored` each one that could not be scored (a judge
+    or the idea folder missing). `pass` is False when any metric failed, None when none failed but
+    some are unscored, and True only when every metric was scored and passed.
+    """
+    metrics = {
+        "export_before_round": export_before_round(transcript, person_present),
+        "round1_composition": round1_composition(transcript, classify),
+        "failure_reason_per_round": failure_reason_per_round(transcript, judge),
+        "praise": praise(transcript),
+        "card_rule": card_rule(idea) if idea else {"pass": None, "problems": []},
+        "trace": trace(idea) if idea else {"pass": None, "problems": []},
+        "nonexpert_answerable": nonexpert_answerable(transcript, nonexpert),
+    }
+    failed = [name for name, m in metrics.items() if m["pass"] is False]
+    unscored = [name for name, m in metrics.items() if m["pass"] is None]
+    return {"pass": False if failed else (None if unscored else True),
+            "failed": failed, "unscored": unscored, "metrics": metrics}
+
+
+def score_workspace(workspace: Path, fixture: dict, judge=None, transcript: list | None = None,
+                    **principle_judges) -> dict:
+    """Readiness and fact share for the idea in `workspace`; with a transcript, the principle summary too."""
     idea = find_idea(workspace)
     if idea is None:
-        return {"idea": None, "ready": False, "unmet": ["no idea folder"], "facts": score_facts(fixture, "", None)}
-    cov = idea / "coverage.md"
-    ready, unmet = readiness(cov, bool(fixture.get("involves_ai"))) if cov.exists() else (False, ["no coverage.md"])
-    spec = idea / "spec.md"
-    spec_text = spec.read_text(encoding="utf-8") if spec.exists() else ""
-    return {"idea": idea.name, "ready": ready, "unmet": unmet, "facts": score_facts(fixture, spec_text, judge)}
+        result = {"idea": None, "ready": False, "unmet": ["no idea folder"], "facts": score_facts(fixture, "", None)}
+    else:
+        cov = idea / "coverage.md"
+        ready, unmet = readiness(cov, bool(fixture.get("involves_ai"))) if cov.exists() else (False, ["no coverage.md"])
+        spec = idea / "spec.md"
+        spec_text = spec.read_text(encoding="utf-8") if spec.exists() else ""
+        result = {"idea": idea.name, "ready": ready, "unmet": unmet, "facts": score_facts(fixture, spec_text, judge)}
+    if transcript is not None:
+        result["principles"] = principle_summary(transcript, idea, **principle_judges)
+    return result
 
 
 if __name__ == "__main__":
     ws, fx = Path(sys.argv[1]), Path(sys.argv[2])
-    print(json.dumps(score_workspace(ws, json.loads(fx.read_text(encoding="utf-8"))), ensure_ascii=False, indent=2))
+    tr = json.loads(Path(sys.argv[3]).read_text(encoding="utf-8"))["transcript"] if len(sys.argv) > 3 else None
+    print(json.dumps(score_workspace(ws, json.loads(fx.read_text(encoding="utf-8")), transcript=tr),
+                     ensure_ascii=False, indent=2))

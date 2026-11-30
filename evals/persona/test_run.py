@@ -173,6 +173,23 @@ class CanUseTool(unittest.TestCase):
         self.assertEqual(res.updated_input["answers"], {"Làm tiếp?": "Xuất bản nháp"})
         self.assertFalse(self.run_.paused)
 
+    def test_argumentative_persona_rejects_the_recommendation_and_defends_its_solution(self):
+        # spec 006 T040: the persona model argues; the session-flow offer still follows the recommendation
+        arg = json.loads((HERE.parents[1] / "evals" / "fixtures" / "argumentative-app.json").read_text(encoding="utf-8"))
+        system = run._persona_system(arg)
+        self.assertIn("Style: argumentative.", system)
+        self.assertIn("once in every round", system)
+        self.assertIn("defend your own solution", system)
+        self.run_.fixture = arg
+        res = self.call("AskUserQuestion", {"questions": [OFFER]})
+        self.assertEqual(res.updated_input["answers"], {"Làm tiếp?": "Hỏi tiếp (Đề xuất)"})
+
+    def test_the_jev_hook_is_off_and_spends_nothing(self):
+        # spec 006 T041: no Jev interface in this repository; the hook returns no judge
+        self.assertIsNone(run.nonexpert_judge(self.run_))
+        self.run_.cost_agent = 10.0  # past the spend guard
+        self.assertIsNone(run.nonexpert_judge(self.run_))
+
     def test_a_style_without_a_persona_variant_is_refused(self):
         with self.assertRaises(ValueError):
             run._persona_system({**FIXTURE, "style": "silent"})

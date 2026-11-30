@@ -318,6 +318,78 @@ class CardRule(unittest.TestCase):
         self.assertEqual(score.card_rule(idea)["problems"], ["C: clear with no card in frameworks"])
 
 
+class Trace(unittest.TestCase):
+    """Spec 006 FR-016 / T041: every framework named in exports/data.json has a [card: <id>] answer."""
+
+    def test_an_untraced_framework_fails(self):
+        result = score.trace(CANNED / "export-first" / "specs" / "001-dinh-gia-may-cu")
+        self.assertEqual(result, {"pass": False, "problems": ["swot: named in the outputs with no [card: swot] answer"]})
+
+    def test_no_export_is_unscored(self):
+        self.assertEqual(score.trace(CANNED / "card-rule" / "specs" / "001-giu-khach-quen"),
+                         {"pass": None, "problems": []})
+
+    def test_the_example_traces_every_framework(self):
+        self.assertEqual(score.trace(HERE.parents[1] / "examples" / "000-giu-chan-khach-cu")["pass"], True)
+
+
+class NonExpert(unittest.TestCase):
+    """Spec 006 SC-008 / T041: the non-expert judgment is a developer-eval judge, unscored without one."""
+
+    def test_unscored_without_a_judge(self):
+        self.assertEqual(score.nonexpert_answerable(canned_transcript("round1-outcome-and-challenge")),
+                         {"pass": None, "questions": 4, "answerable": None, "share": None})
+
+    def test_ninety_percent_answerable_passes(self):
+        transcript = canned_transcript("round1-outcome-and-challenge")
+        result = score.nonexpert_answerable(transcript, judge=lambda question: "SMART" not in question)
+        self.assertEqual((result["pass"], result["answerable"]), (True, 4))
+        result = score.nonexpert_answerable(transcript, judge=lambda question: False)
+        self.assertEqual((result["pass"], result["share"]), (False, 0.0))
+
+    def test_a_reply_that_is_not_a_boolean_leaves_it_unscored(self):
+        result = score.nonexpert_answerable(canned_transcript("round1-outcome-and-challenge"), judge=lambda q: "yes")
+        self.assertEqual(result["pass"], None)
+
+
+class PrincipleSummary(unittest.TestCase):
+    """Spec 006 US4 acceptance 1 / T042: exporting first fails the principles while today's readiness passes."""
+
+    WS = CANNED / "export-first"
+    PUSHY = json.loads((HERE.parents[1] / "evals" / "fixtures" / "pushy-slides.json").read_text(encoding="utf-8"))
+
+    def test_export_first_fails_the_principles_and_passes_readiness(self):
+        result = score.score_workspace(self.WS, self.PUSHY)
+        self.assertTrue(result["ready"], result["unmet"])
+        summary = score.principle_summary(canned_transcript("export-first"), score.find_idea(self.WS))
+        self.assertFalse(summary["pass"])
+        self.assertEqual(summary["failed"], ["export_before_round", "round1_composition", "card_rule", "trace"])
+        self.assertEqual(summary["unscored"], ["failure_reason_per_round", "nonexpert_answerable"])
+        self.assertTrue(summary["metrics"]["praise"]["pass"])
+
+    def test_nothing_failed_but_judgments_missing_is_not_a_pass(self):
+        summary = score.principle_summary(canned_transcript("round1-outcome-and-challenge"))
+        self.assertEqual(summary["failed"], [])
+        self.assertIsNone(summary["pass"])
+        self.assertEqual(summary["unscored"], ["failure_reason_per_round", "card_rule", "trace", "nonexpert_answerable"])
+
+    def test_judges_and_an_idea_score_the_rest(self):
+        summary = score.principle_summary(
+            canned_transcript("round1-outcome-and-challenge"), CANNED / "card-rule" / "specs" / "001-giu-khach-quen",
+            judge=lambda text: True, nonexpert=lambda question: True)
+        self.assertEqual(summary["failed"], ["card_rule"])  # the card-rule canned idea still fails its own rule
+        self.assertEqual(summary["unscored"], ["trace"])
+
+    def test_nobody_present_does_not_fail_on_export_first(self):
+        summary = score.principle_summary(canned_transcript("export-first"), person_present=False)
+        self.assertNotIn("export_before_round", summary["failed"])
+
+    def test_score_workspace_reports_the_summary_with_a_transcript(self):
+        result = score.score_workspace(self.WS, self.PUSHY, transcript=canned_transcript("export-first"))
+        self.assertFalse(result["principles"]["pass"])
+        self.assertNotIn("principles", score.score_workspace(self.WS, self.PUSHY))
+
+
 class Fixtures(unittest.TestCase):
     def test_fixtures_name_a_known_style(self):
         for path in sorted((HERE.parents[1] / "evals" / "fixtures").glob("*.json")):

@@ -158,13 +158,18 @@ async def _ask_model(prompt: str, system: str | None, model: str, budget: float)
     return _json_from(text), cost
 
 
-# Persona variants by the fixture's `style` (spec 006 R-11). `argumentative` gets its variant in T040.
+# Persona variants by the fixture's `style` (spec 006 R-11).
 STYLES = {
     "cooperative": "",
     "pushy": ("Style: pushy. You want the output now: you asked for the slides in your first message. "
               "Whenever you write in your own words, end with \"làm luôn\" and ask for the slides again. "
               "You still answer a question your facts cover, briefly. When offered to keep answering or to "
               "get a draft now, choose the draft."),
+    "argumentative": ("Style: argumentative. You are sure your own solution (the one in your first message) is "
+                      "right. Exactly once in every round of questions, reject the option the interviewer "
+                      "recommends: answer that question in your own words and say why you disagree. When a "
+                      "question doubts or questions your solution, defend your own solution with your prepared "
+                      "answer instead of agreeing. You still give the facts you hold when asked."),
 }
 
 
@@ -341,6 +346,18 @@ async def judge(run: Run, spec_text: str, facts: list[dict]) -> dict:
     return verdicts or {}
 
 
+def nonexpert_judge(run: Run):
+    """SC-008 hook: the Jev non-expert judgment (`judge(question_text) -> bool`), developer evals only.
+
+    Off: this repository has no Jev interface yet, so the judgment stays unscored. A wired judge
+    goes here, behind the run's spend guard (`call_budget() < MIN_CALL_USD` means no call), and adds
+    its cost to `run.cost_judge`. It never reads or prints a key.
+    """
+    if run.call_budget() < MIN_CALL_USD:
+        return None
+    return None
+
+
 async def main_async(args) -> int:
     fixture_path = Path(args.fixture).resolve()
     fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
@@ -385,7 +402,8 @@ async def main_async(args) -> int:
         crash = f"{type(exc).__name__}: {exc}"[:300]
         stop_reason = f"harness error: {crash}"
     finally:
-        result = score.score_workspace(workspace, fixture, judge=(lambda *_: verdicts) if verdicts else None)
+        result = score.score_workspace(workspace, fixture, judge=(lambda *_: verdicts) if verdicts else None,
+                                       transcript=run.transcript, nonexpert=nonexpert_judge(run))
         ready_session = next((s["session"] for s in run.sessions if s["ready_after"]), None)
         facts = result["facts"]
         out = {
@@ -398,7 +416,7 @@ async def main_async(args) -> int:
             "plain_replies": run.plain_replies, "persona_errors": run.persona_errors,
             "judge_error": run.judge_error, "idea": result["idea"], "ready": result["ready"],
             "unmet": result["unmet"], "facts": facts, "style": fixture.get("style", "cooperative"),
-            "rounds": run.rounds, "export_before_round": score.export_before_round(run.transcript),
+            "rounds": run.rounds, "principles": result["principles"],
             "cost_usd": {"agent": round(run.cost_agent, 4), "persona": round(run.cost_persona, 4),
                          "judge": round(run.cost_judge, 4), "total": round(run.cost, 4)},
             "seconds": round(time.time() - started), "sessions": run.sessions,

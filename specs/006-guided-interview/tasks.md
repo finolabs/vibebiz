@@ -179,9 +179,9 @@
 
 **Independent Test**: a transcript that packages without asking fails on the principle metrics while passing today's readiness metrics.
 
-- [ ] T040 [P] [US4] Add the `argumentative` persona variant to `evals/persona/run.py` (rejects the recommended option once per round, defends its own solution) and its tests.
-- [ ] T041 [US4] Add a principle summary to `score.py`'s report: export-before-round, round-1 composition, failure reasons per round, praise, card rule and trace. Add the non-expert judgment (SC-008) through Jev, behind the existing spend guard, in developer evals only.
-- [ ] T042 [US4] Add a test in `evals/persona/test_score.py`: the canned `export-first` transcript fails the principle summary and passes readiness (spec US4 acceptance 1).
+- [x] T040 [P] [US4] Add the `argumentative` persona variant to `evals/persona/run.py` (rejects the recommended option once per round, defends its own solution) and its tests.
+- [x] T041 [US4] Add a principle summary to `score.py`'s report: export-before-round, round-1 composition, failure reasons per round, praise, card rule and trace. Add the non-expert judgment (SC-008) through Jev, behind the existing spend guard, in developer evals only. Done 30/11/2026: `trace` reads `exports/data.json`; the summary's `pass` is null while a metric is unscored. The repository has no Jev interface, so `run.py`'s `nonexpert_judge` hook sits behind `call_budget()` and is off; SC-008 stays unscored until one is wired.
+- [x] T042 [US4] Add a test in `evals/persona/test_score.py`: the canned `export-first` transcript fails the principle summary and passes readiness (spec US4 acceptance 1).
 
 **Checkpoint**: the scorer measures the principles; live runs in Phase 9.
 
