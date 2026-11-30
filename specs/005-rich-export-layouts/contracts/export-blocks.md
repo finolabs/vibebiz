@@ -72,7 +72,7 @@ Every applied framework card maps automatically during packaging to a primary na
 | `flow` (`sipoc`, `value-chain`) | 5-column SIPOC grid / Porter top-support + bottom-primary chevron chain | Full SIPOC table (5–6 columns) / Support vs Primary table | Native 5/6-column table (SIPOC) or 2-group table |
 | `cause` (`whys`, `fishbone`, `forces`) | Stepped root-cause chain / SVG horizontal fishbone / opposing 2-column force arrows | Indented causal list / categorized cause table / 2-column driving vs restraining table | Indented list or 2-column comparison table |
 | `canvas` (`fit`, `buckets`, `scorecard`) | Original 2-sided alignment grid / 3–4 bucket columns / KR scorecard grid with mini progress bars | Paired alignment table / categorized priority lists / Objective–KR table | 2-column table (`fit`), bucketed tables, or OKR table |
-| `tree` (depth 1–3) | Multi-tier tree with `×`/`+`/`=` operator pills & dimmed `excluded` branches | Indented hierarchical outline preserving operators & excluded flags | Indented multi-level bullet list |
+| `tree` (depth 1–3) | Multi-tier tree with `×`/`+`/`=` operator pills; `excluded` branches, with their children, shown undimmed in a separate "Ngoài phép tính" row after the equation | Indented hierarchical outline preserving operators & excluded flags, in data order (an excluded branch stays where the data puts it) | Indented multi-level bullet list |
 | `slide.composition` | Spatial CSS grid (`hero-side`, `hero-full`, `split-50`, `top-kpi-strip`, `bento`, `focus-banner`) | Ignored (keeps linear section reading order) | Keeps standard slide title + takeaway + body order |
 
 ---

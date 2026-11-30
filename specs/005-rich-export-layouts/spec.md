@@ -60,6 +60,7 @@ An internal engineering lead opens the tech requirements document, and an execut
 1. **Given** a packaged idea contains any new visual block from Waves 1–3, **When** the tech requirements document renders that section, **Then** the block displays as a structured, readable table, ordered hierarchy, or grouped list containing every label, figure, source, period, and note present in the board view.
 2. **Given** an unreviewed estimate is referenced inside a nested element of a new block (such as a matrix bubble size, waterfall contribution, radar axis, gate threshold, or deep tree node), **When** the package is verified and rendered, **Then** the unreviewed-estimate label appears consistently on that element or its enclosing block/slide/section across both views, and disappears once a technical review is recorded.
 3. **Given** a packaged idea was exported before these new blocks existed, **When** it is opened in the updated board or tech view, **Then** every existing slide, section, chart, and block renders identically with no visual or structural errors.
+   - *Open decision for Fio:* UI fix round 1 changes how legacy packages look on desktop and phone; see `data-model.md` §7 item 8.
 4. **Given** the user chooses Google Slides or Google Docs export, **When** the export is created, **Then** every new visual block's structured data, values, sources, gaps, and estimate labels are preserved in readable native slides, headings, and tables without requiring public image links.
 
 ---
