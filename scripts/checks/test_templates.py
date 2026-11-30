@@ -435,6 +435,22 @@ class RenderBehaviour(unittest.TestCase):
         self.assertNotIn("Mục tiêu lén", _text(render("tech-prd", data)["markup"]))
         self.assertNotIn("Mục tiêu lén", _text(render("board-deck", data)["markup"]))
 
+    # Round 2 CN2: a missing vertex breaks the radar line; no chord crosses its axis.
+    def test_radar_missing_vertex_draws_no_chord(self):
+        data = _load("valid_wave2_blocks.json")
+        radar = _slide(data, 4)["blocks"][0]
+        refs = radar["series"][0]["refs"]
+        refs[1] = refs[3] = ""
+        board = slide_markup(render("board-deck", data), 4)
+        lines = re.findall(r'<polyline points="([^"]*)" class="vb-radar-poly is-s0', board)
+        # Known vertices 0, 2, 4: only 4 and 0 are adjacent (wrap-around).
+        self.assertEqual([len(p.split()) for p in lines], [2])
+        refs[3] = refs[2]
+        refs[1] = ""
+        board = slide_markup(render("board-deck", data), 4)
+        lines = re.findall(r'<polyline points="([^"]*)" class="vb-radar-poly is-s0', board)
+        self.assertEqual([len(p.split()) for p in lines], [4])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -245,8 +245,23 @@
       });
 
       var known = coords.filter(Boolean);
-      var polyPts = known.map(function (c) { return c.x.toFixed(1) + "," + c.y.toFixed(1); }).join(" ");
-      if (known.length >= 2) svg.appendChild(svgEl(known.length === coords.length ? "polygon" : "polyline", { points: polyPts, "class": "vb-radar-poly " + clsS }));
+      var ptStr = function (c) { return c.x.toFixed(1) + "," + c.y.toFixed(1); };
+      if (known.length === coords.length && known.length >= 2) {
+        svg.appendChild(svgEl("polygon", { points: known.map(ptStr).join(" "), "class": "vb-radar-poly " + clsS }));
+      } else if (known.length >= 2) {
+        // A missing vertex breaks the line: segments join only adjacent known
+        // vertices (wrapping last to first), never a chord across the gap.
+        var start = coords.indexOf(null);
+        var run = [];
+        for (var k = 1; k <= coords.length; k++) {
+          var c = coords[(start + k) % coords.length];
+          if (c) run.push(c);
+          if (!c || k === coords.length) {
+            if (run.length >= 2) svg.appendChild(svgEl("polyline", { points: run.map(ptStr).join(" "), "class": "vb-radar-poly " + clsS }));
+            run = [];
+          }
+        }
+      }
 
       coords.forEach(function (c, ai) {
         if (!c) {
