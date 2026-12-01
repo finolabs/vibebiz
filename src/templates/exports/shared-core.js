@@ -989,8 +989,13 @@
         var value = cell ? str(cell.textContent).trim() : "";
         // The note's sources are compared as exact entries of its "; " list, not as substrings, so "Kho POS"
         // is not taken as named by "Kho POS miền Bắc" (code review N12-2, security S12-2).
+        // Literal prefixes, never a RegExp: a localised source label may hold regex metacharacters (S-FINAL-4).
+        var prefixes = [t("source") + ": ", (isVi ? "số liệu theo" : "figures from") + ": "];
         var named = cap ? str(cap.textContent).split("; ").map(function (s) {
-          return s.replace(new RegExp("^(" + t("source") + "|" + (isVi ? "số liệu theo" : "figures from") + "): "), "").trim();
+          for (var pi = 0; pi < prefixes.length; pi++) {
+            if (s.indexOf(prefixes[pi]) === 0) return s.slice(prefixes[pi].length).trim();
+          }
+          return s.trim();
         }) : [];
         if (!value || named.indexOf(value) >= 0) return;
         if (!cap) { cap = el("p", "cap"); root.appendChild(cap); }

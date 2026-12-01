@@ -2571,5 +2571,25 @@ class ReviewRound16(unittest.TestCase):
         self.assertIn("vb-scatter-scale", lst)
 
 
+    # S-FINAL-4: a localised source heading holding regex metacharacters is compared as a literal prefix,
+    # so the phone list still names the hidden shared source instead of throwing.
+    def test_localised_source_label_with_brackets_renders(self):
+        for label in ("Source (raw", "Source [x]"):
+            data = _load("valid_wave1_blocks.json")
+            data["idea"]["language"] = "en"
+            data["labels"] = {"source": label}
+            hbar = next(b for b in _slide(data, 8)["blocks"] if b.get("kind") == "hbar")
+            hbar["source"] = "Internal report"
+            refs = {str(it.get("ref")) for it in hbar.get("items", [])} | {hbar["target"]["ref"]}
+            for f in data["numbers"]:
+                if f["id"] in refs:
+                    f["source"] = "POS warehouse"
+            board = slide_markup(render("board-deck", data), 8)
+            lst = board[board.index("vb-phone-only"):]
+            self.assertIn('<th class="vb-shared-prov">%s</th>' % label, lst)
+            cap = re.search(r'class="cap">(.*?)</(?:figcaption|p)>', lst, re.S).group(1)
+            self.assertIn("figures from: POS warehouse", cap)
+
+
 if __name__ == "__main__":
     unittest.main()
