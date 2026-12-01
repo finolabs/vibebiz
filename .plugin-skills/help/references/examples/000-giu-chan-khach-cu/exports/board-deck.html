@@ -1315,6 +1315,15 @@
     stroke-width: 3px;
     stroke-linejoin: round;
   }
+  /* The scale lane's heading, above its top tick (round-16 leftover). */
+  .vb-radar-tick-head {
+    fill: var(--quiet);
+    font-style: italic;
+    paint-order: stroke;
+    stroke: var(--surface);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
   .vb-radar-axis-label {
     fill: var(--ink-2);
     font-weight: 650;
@@ -3364,15 +3373,16 @@
     .slide-body.is-fill .tl-when, .slide-body.is-fill .tl-what { font-size: var(--fs-sub); }
     .slide-body.is-fill .tl-decision { font-size: max(1.88cqw, 18px); line-height: 1.25; }
     .slide-body.is-fill .tl-decision .fig-inline { font-family: var(--font-display); font-size: max(2.8cqw, 24px); }
-    /* The decision is a callout card on the rail, one line per condition kept whole, and the milestones take
-       the slide's height instead of a thin band (UI round 7). */
+    /* The decision is a callout card on the rail, one line per condition, and the milestones take the slide's
+       height instead of a thin band (UI round 7). A long line wraps inside the card; only a figure stays whole
+       (N15-2). */
     .slide-body.is-fill .tl-item { gap: max(0.8cqw, 8px); }
     .slide-body.is-fill .tl { --tl-mark: max(1.9cqw, 18px); }
     .slide-body.is-fill .tl-item.is-decision .tl-decision {
       margin-top: max(1.2cqw, 10px); padding: max(1.4cqw, 12px) max(1.6cqw, 14px);
       background: var(--accent-soft); border-radius: var(--r-card); width: max-content; max-width: 100%;
     }
-    .slide-body.is-fill .tl-dec-line { white-space: nowrap; }
+    .slide-body.is-fill .tl-decision .fig-inline { white-space: nowrap; }
     .slide-body.is-fill .tl-dec-line + .tl-dec-line { margin-top: 0.3em; }
     /* SIPOC: the requirement figures stand out of the table. A stretched row centres its text as the RACI
        cells do, and the last row drops the bottom rule that would sit just above the footer's rule (UI round 7). */
@@ -9072,6 +9082,12 @@
       tn.textContent = formatPlain({ value: tickVal });
       return tn;
     });
+    // The lane names itself above its top tick, so a tick beside an axis label reads as the scale, not as that
+    // axis's score (round-16 leftover).
+    var topTickY = cy - R * tickRings[tickRings.length - 1] / ringCount;
+    var laneHead = svgEl("text", { x: laneX.toFixed(1), y: (topTickY - 13).toFixed(1), "text-anchor": "end", "font-size": 12, "class": "vb-radar-tick-head" });
+    laneHead.textContent = w2t("Thang điểm", "Scale");
+    tickNodes.push(laneHead);
 
     var ordered = seriesData.filter(function (sd) { return sd.s.highlight !== true; })
       .concat(seriesData.filter(function (sd) { return sd.s.highlight === true; }));
@@ -9477,9 +9493,17 @@
     var coreW = 230;
     var labelProbe = str(core.label).trim().length > 22 ? 2 : 1;
     // The centre states its figure once: a summary that names the centre's own figure by its token says the
-    // value there, so the value line is not drawn; otherwise the value line always is (Fio, 01/12/2026).
-    var coreSaid = !!coreF && hubCoreInSummary(core);
+    // value there, so the value line is not drawn; otherwise the value line always is (Fio, 01/12/2026). The token
+    // is necessary, not sufficient: the value must also survive whole in the two lines the wrap keeps (N15-1).
     var coreSum = core.summary ? resolveTokens(core.summary, ctx, figs) : "";
+    var coreSaid = false;
+    if (coreF && hubCoreInSummary(core)) {
+      var probe = svgWrapText(null, coreSum, 0, 0, 28, 15, {});
+      var kept = probe.querySelectorAll("tspan");
+      var keptLines = kept.length ? Array.prototype.map.call(kept, function (ts) { return ts.textContent; }) : [probe.textContent];
+      var coreVal = figText(coreF, true);
+      coreSaid = keptLines.some(function (ln) { return ln.indexOf(coreVal) >= 0; });
+    }
     var coreH = 42 + labelProbe * 18 + (core.ref && !coreSaid ? 22 : 0) + (core.summary ? 34 : 0);
     if (coreH < 72) coreH = 72;
 
@@ -11155,6 +11179,10 @@
         var av = isNum(a.rd.ff) ? a.rd.ff.value : -Infinity, cv = isNum(c.rd.ff) ? c.rd.ff.value : -Infinity;
         return av === cv ? a.i - c.i : cv - av;
       }).map(function (x) { return x.rd; });
+      // With every value's period said in its heading or beside it, the period column would repeat it (N15-3).
+      var periodSaid = !!ctx.seriesPeriod && rowsData.every(function (rd) {
+        return [rd.ff, rd.tf].every(function (f) { return f && str(f.period); });
+      });
       var rows = ordered.map(function (rd) {
         var rFrom = w3ValSpan(ctx, str(rd.item.from_ref), false);
         var rTo = w3ValSpan(ctx, str(rd.item.to_ref), false);
@@ -11173,9 +11201,8 @@
             { cls: "num-cell", node: rFrom.node },
             { cls: "num-cell", node: rTo.node },
             { cls: "num-cell", node: document.createTextNode(diffStr) },
-            w3CollectSources(rowFigs, b.source),
-            w3CollectPeriods(rowFigs, b.period)
-          ]
+            w3CollectSources(rowFigs, b.source)
+          ].concat(periodSaid ? [] : [w3CollectPeriods(rowFigs, b.period)])
         };
       });
       var slopeDoc = w3DocTable(b, [
@@ -11184,9 +11211,8 @@
         { text: str(b.left_label).replace(/(\d) (?=[^\s\d])/g, "$1 ") || w3t("Trước", "Before"), period: fromPeriod },
         { text: str(b.right_label).replace(/(\d) (?=[^\s\d])/g, "$1 ") || w3t("Sau", "After"), period: toPeriod },
         w3t("Thay đổi", "Change"),
-        t("source"),
-        t("period")
-      ], rows, figs, ctx, "vb-slope-doc");
+        t("source")
+      ].concat(periodSaid ? [] : [t("period")]), rows, figs, ctx, "vb-slope-doc");
       slopeDoc.vbNoteProv = { source: str(b.source) || w3CollectSources(figs, ""), period: w3CollectPeriods(figs, b.period) };
       return slopeDoc;
     }
@@ -11433,12 +11459,18 @@
         // The scale maximum shows with its value and badge, as on the board.
         if (hasMaxCol) cells.push(rd.item.max_ref ? { cls: "num-cell", node: w3ValSpan(ctx, str(rd.item.max_ref), false).node } : "—");
         var rowSrc = w3CollectSources(rowFigs, b.source);
+        // The actual and target name their periods beside them, so the provenance line names only the row's
+        // other periods (the bands', the maximum's), and none when there are none (N15-3).
+        var saidP = ctx.seriesPeriod ? [rAct.f, rTgt.f].filter(function (f) { return f && str(f.period); })
+          .map(function (f) { return str(f.period); }) : [];
+        var restP = saidP.length ? w3CollectPeriods(rowFigs.filter(function (f) { return f && saidP.indexOf(str(f.period)) < 0; }), "") : null;
+        var rowPeriod = restP === null ? (w3CollectPeriods(rowFigs, b.period) || "—") : restP;
         return {
           _hl: rd.item.highlight === true,
           cells: cells,
           _src: rowSrc,
           // Provenance sits on its own line below the comparison (UI round 4), not in narrow columns.
-          prov: t("source") + ": " + (rowSrc || "—") + " · " + t("period") + ": " + (w3CollectPeriods(rowFigs, b.period) || "—")
+          prov: t("source") + ": " + (rowSrc || "—") + (rowPeriod ? " · " + t("period") + ": " + rowPeriod : "")
         };
       });
       // Provenance every row shares is said once, in the block's source note; when the figures' shared
