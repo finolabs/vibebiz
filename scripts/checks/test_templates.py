@@ -1849,10 +1849,10 @@ class ReviewRound12(unittest.TestCase):
             ".slide-body.is-fill > .hero { display: flex; flex-direction: column; justify-content: center; "
             "gap: max(1.1cqw, 10px); min-height: 0; }",
             ".slide-body.is-fill > .hero > * { flex: 1 1 auto; min-height: 0;",
-            ":is(.vb-flow-chevron, .vb-flow-stagegate, .vb-pillars, .table-wrap) { flex: 1 1 auto; min-height: 0; }",
+            ".slide-body.is-fill > .hero > * > .table-wrap { flex: 1 1 auto; min-height: 0; }",
             ".slide-body.is-fill .vb-hm-cell.is-tone-risk .tag-gap { font-size: var(--fs-sub);",
             ".slide-body.is-fill .vb-gate-cond { font-size: var(--fs-sub); }",
-            ".slide-body.is-fill .vb-sg-gate .vb-gate-th .fig-inline { font-size: max(4cqw, 30px);",
+            ".slide-body.is-fill .vb-sg-gate .vb-gate-th .fig-inline { font-size: max(5cqw, 36px);",
             ".slide-body.is-fill .vb-pillar.is-hl .vb-pillar-metric { font-size: max(3.6cqw, 28px); }",
             ".slide-body.is-fill .tl-decision .fig-inline { font-family: var(--font-display); font-size: max(2.8cqw, 24px); }",
             ".slide-body.is-fill .vb-sipoc-table td.is-req .fig-inline {",
@@ -1943,7 +1943,9 @@ class UiReviewRound7(unittest.TestCase):
         self.assertRegex(gate, r'class="nums-cond-value" data-figure="N-w3-bl-1t">94%</span>.*?'
                                r'<span class="nums-and">và</span>.*?'
                                r'class="nums-cond-value" data-figure="N-w3-bk-must">250')
-        self.assertEqual(gate.count('class="badge-est"'), 1)
+        # The board moves every estimate badge to the kicker: one for the slide, none inside the gate.
+        self.assertEqual(slide.count('class="badge-est"'), 1)
+        self.assertNotIn("badge-est", gate)
         # Without the form the first figure stays the hero number.
         del next(b for b in _slide(data, 9)["blocks"] if b.get("type") == "figures")["form"]
         self.assertIn("num-hero", slide_markup(render("board-deck", data), 9))
@@ -1958,6 +1960,20 @@ class UiReviewRound7(unittest.TestCase):
         self.assertIn('và sai lệch tồn kho ≤ <span class="fig-inline" data-figure="N-w2-rm-var">2%', lines[1])
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
         self.assertIn(".slide-body.is-fill .tl-dec-line { white-space: nowrap; }", html)
+        self.assertIn("background: var(--accent-soft); border-radius: var(--r-card); width: max-content;", html)
+
+    # Medium (w1-board-desk-*-{00,08}, w2-board-desk-*-06): stage, gate and pillar cards keep their content
+    # height on a filled slide; the w1 gate card outranks the stages' own figures.
+    def test_filled_cards_are_content_sized_and_the_gate_leads(self):
+        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        block = html[html.index("@container slide (min-width: 681px) {\n    .slide-body.is-fill"):]
+        block = block[:block.index("\n  }\n")]
+        self.assertNotRegex(block, r"(?:vb-flow-chevron|vb-flow-stagegate|vb-pillars)[^{}]*\{\s*flex: 1 1 auto")
+        self.assertIn(".slide-body.is-fill .vb-sg-val { font-size: max(2.6cqw, 22px); line-height: 1.1; color: var(--ink); }", block)
+        self.assertIn(".slide-body.is-fill .vb-sg-gate { background: var(--accent-soft); border: 2px solid var(--accent); }", block)
+        w1 = slide_markup(render("board-deck", _load("valid_wave1_blocks.json")), 9)
+        self.assertIn('<div class="slide-body is-fill">', w1)
+        self.assertIn('data-figure="N-w1-sg-t1">95%', w1)
 
     # Medium (w2-board-phone-*-03, w3-board-phone-light-02): radar and slope records share their column
     # headings and align their numbers under them; a number keeps its unit and a heading keeps "12 tuần" whole.
@@ -1974,7 +1990,7 @@ class UiReviewRound7(unittest.TestCase):
         slope = slide_markup(render("board-deck", _load("valid_wave3_blocks.json")), 3)
         lst = slope[slope.index("vb-phone-only"):]
         self.assertIn("<th>Dự kiến sau 12 tuần</th>", lst)
-        self.assertNotIn("12 tuần", _text(lst))
+        self.assertNotIn("<th>Dự kiến sau 12 tuần</th>", lst)  # plain space: the heading could split there
 
     # Medium (w3-board-*-04): each value-chain figure shows the name of its measure, on the board and tech.
     def test_value_chain_figures_name_their_measure(self):
@@ -1985,12 +2001,11 @@ class UiReviewRound7(unittest.TestCase):
             self.assertIn('<span class="vb-vc-step-val"><span class="vb-vc-step-measure">%s</span>'
                           '<span class="fig-inline" data-figure="%s">%s' % (measure, ref, value), board)
         tech = render("tech-prd", data)["markup"]
-        self.assertIn('<td class="num-cell" data-label="Chỉ số">Tồn kho khớp:<span class="fig-inline" data-figure="N-w3-vc-p1">98%', tech)
+        self.assertIn('<td class="num-cell" data-label="Chỉ số">Tồn kho khớp: <span class="fig-inline" data-figure="N-w3-vc-p1">98%', tech)
         # Without a measure the figure stands alone, as before.
         for it in next(b for b in _slide(data, 5)["blocks"] if b.get("form") == "value-chain")["primary"]:
             it.pop("measure", None)
         self.assertNotIn("vb-vc-step-measure", slide_markup(render("board-deck", data), 5))
-        self.assertIn("background: var(--accent-soft); border-radius: var(--r-card); width: max-content;", html)
 
 
 if __name__ == "__main__":

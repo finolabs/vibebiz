@@ -3309,7 +3309,9 @@
     .slide-body.is-fill > .hero { display: flex; flex-direction: column; justify-content: center; gap: max(1.1cqw, 10px); min-height: 0; }
     .slide-body.is-fill > .hero > * { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: max(1.1cqw, 10px); }
     .slide-body.is-fill > .hero > * > * { flex: none; margin-top: 0; margin-bottom: 0; }
-    .slide-body.is-fill > .hero > * > :is(.vb-flow-chevron, .vb-flow-stagegate, .vb-pillars, .table-wrap) { flex: 1 1 auto; min-height: 0; }
+    /* Tables stretch; stage, gate and pillar cards keep their content height and centre in the body, so no tall
+       empty card surrounds centred copy (UI round 7). */
+    .slide-body.is-fill > .hero > * > .table-wrap { flex: 1 1 auto; min-height: 0; }
     .slide-body.is-fill > .hero > .timeline-wrap { justify-content: center; }
     .slide-body.is-fill .table-wrap > table { height: 100%; }
     .slide-body.is-fill :is(.vb-chevron-step, .vb-sg-stage, .vb-pillar) { align-content: center; }
@@ -3320,10 +3322,12 @@
     .slide-body.is-fill .vb-chevron-sum, .slide-body.is-fill .vb-chevron-step .tag-gap { font-size: var(--fs-sub); }
     /* Stage gate: the go condition, its threshold and the stop rule. */
     .slide-body.is-fill .vb-sg-label { font-size: max(1.56cqw, 16px); }
-    .slide-body.is-fill .vb-sg-val { font-size: max(3.4cqw, 26px); line-height: 1.1; }
+    .slide-body.is-fill .vb-sg-val { font-size: max(2.6cqw, 22px); line-height: 1.1; color: var(--ink); }
     .slide-body.is-fill .vb-sg-sum, .slide-body.is-fill .vb-gate-badge, .slide-body.is-fill .vb-gate-kill { font-size: var(--fs-body); }
     .slide-body.is-fill .vb-gate-cond { font-size: var(--fs-sub); }
-    .slide-body.is-fill .vb-sg-gate .vb-gate-th .fig-inline { font-size: max(4cqw, 30px); line-height: 1.1; }
+    .slide-body.is-fill .vb-sg-gate .vb-gate-th .fig-inline { font-size: max(5cqw, 36px); line-height: 1.1; }
+    /* The gate is the decision: the strongest card, over the stages' own figures (UI round 7). */
+    .slide-body.is-fill .vb-sg-gate { background: var(--accent-soft); border: 2px solid var(--accent); }
     /* RACI: the roles read at body size; the missing approver is the loudest cell. */
     .slide-body.is-fill .vb-heatmap { font-size: var(--fs-sub); }
     .slide-body.is-fill .vb-hm-text, .slide-body.is-fill .vb-hm-key { font-size: var(--fs-body); }
@@ -5782,19 +5786,19 @@
   }
 
   // figures form "all" on a slide (UI round 7): every item is required, so the items are one gate of equal
-  // conditions joined by "và", with one estimate badge for the gate.
+  // conditions joined by "và"; the slide's one estimate badge sits in its kicker row as on every slide.
   function allConditions(items, ctx) {
     var gate = el("div", "nums nums-all");
     var row = el("div", "nums-all-row");
     items.forEach(function (it, i) {
       if (i) row.appendChild(el("span", "nums-and", t("condAnd")));
       var cond = el("div", "nums-cond");
-      cond.appendChild(itemValue(it, ctx, "nums-cond-value", true));
       if (it.caption) { var c = el("div", "nums-cond-caption"); c.appendChild(richText(it.caption, ctx)); cond.appendChild(c); }
+      cond.appendChild(itemValue(it, ctx, "nums-cond-value", true));
+      if (itemEstimate(it)) cond.appendChild(estimateBadge());
       row.appendChild(cond);
     });
     gate.appendChild(row);
-    if (items.some(itemEstimate)) gate.appendChild(estimateBadge());
     return gate;
   }
 
