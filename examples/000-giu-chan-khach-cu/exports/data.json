@@ -384,7 +384,7 @@
       {
         "n": 6,
         "title": "Bản đầu có lời nhắc, danh sách và báo cáo",
-        "message": "Chưa quyết định về ưu đãi sinh nhật và lời nhắc theo mùa.",
+        "message": "Phạm vi sau thí điểm chưa làm rõ.",
         "layout": "canvas",
         "composition": "hero-full",
         "source_fields": [
@@ -427,15 +427,11 @@
               },
               {
                 "label": "Chưa quyết định",
-                "tone": "wont",
+                "tone": "neutral",
                 "items": [
                   {
-                    "text": "Ưu đãi sinh nhật",
-                    "icon": "gift"
-                  },
-                  {
-                    "text": "Nhắc theo mùa",
-                    "icon": "sun"
+                    "text": "Phạm vi sau thí điểm chưa làm rõ",
+                    "icon": "question"
                   }
                 ]
               }
@@ -1084,15 +1080,11 @@
               },
               {
                 "label": "Chưa quyết định",
-                "tone": "wont",
+                "tone": "neutral",
                 "items": [
                   {
-                    "text": "Ưu đãi sinh nhật",
-                    "icon": "gift"
-                  },
-                  {
-                    "text": "Nhắc theo mùa",
-                    "icon": "sun"
+                    "text": "Phạm vi sau thí điểm chưa làm rõ",
+                    "icon": "question"
                   }
                 ]
               }
