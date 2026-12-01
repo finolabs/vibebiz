@@ -31,11 +31,11 @@ Cấu trúc các trang trong bản trình bày:
 | **7** | **Bài toán kinh tế**: chi phí đầu tư, nguồn lực và lợi tức kỳ vọng theo ba kịch bản (thấp, cơ sở, cao) |
 | **8** | **Rủi ro và biện pháp phòng ngừa**: những cách ý tưởng có thể gặp trục trặc và kế hoạch đối phó |
 | **9** | **Lộ trình thử nghiệm và các mốc quyết định**: các giai đoạn triển khai thí điểm và tiêu chí đánh giá |
-| **Phụ lục** | **Giả định và các câu hỏi còn mở**: danh sách các điểm đang chờ kiểm chứng hoặc người phụ trách trả lời |
+| **Phụ lục** | **Giả định, câu hỏi còn mở và những điều vibebiz đã cân nhắc**: các điểm đang chờ kiểm chứng hoặc chờ người phụ trách trả lời, cùng các rủi ro, cách làm ít tốn kém hơn, cách đo và giả định mà vibebiz đã nêu cho bạn. Mỗi mục ghi mã hồ sơ hoặc chỉ rõ phiên phỏng vấn có câu trả lời hay quyết định tương ứng |
 
 Nếu trong quá trình phản biện, bạn và vibebiz thống nhất rằng phương án tối ưu là sửa quy trình hoặc mua phần mềm có sẵn thay vì tự xây dựng hệ thống mới, bản trình bày vẫn giữ nguyên cấu trúc chặt chẽ trên nhưng đề xuất chính xác phương án đó cho ban lãnh đạo.
 
-Khi một phương pháp quản trị (như SWOT, 5 Whys, Driver tree) được áp dụng để làm rõ ý tưởng, tên phương pháp và kết quả phân tích sẽ xuất hiện trên trang tương ứng kèm thông tin nguồn gốc phương pháp.
+Khi một phương pháp quản trị (như SWOT, 5 Whys hay cây chỉ số) được dùng để làm rõ ý tưởng, tên phương pháp và kết quả của nó hiện trên trang tương ứng, kèm nguồn gốc phương pháp. Tài liệu chỉ nêu tên phương pháp nếu bạn đã trả lời ít nhất một câu hỏi của phương pháp đó. Phần kế hoạch vibebiz suy ra từ hồ sơ mà chưa hỏi bạn được ghi "giả định, chưa hỏi anh/chị".
 
 Các trang trình bày tự động chọn bố cục phù hợp với từng phương pháp phân tích (bố cục toàn khung cho dòng chảy quy trình và xương cá, chia đôi cân đối cho đối chiếu lực đẩy/giá trị, dải chỉ số nổi bật ở đầu trang, lưới thẻ đa chiều, ma trận 2×2, biểu đồ cầu tài chính, biểu đồ khoảng kịch bản, biểu đồ radar đa trục, cổng duyệt từng chặng hay bảng điểm mục tiêu) mà không cần bạn tự chọn kiểu biểu đồ. Trong tài liệu kỹ thuật, toàn bộ các hình khối trực quan này được chuyển thành bảng số liệu và danh sách có cấu trúc để đội kỹ thuật dễ đọc và tra cứu chính xác.
 
@@ -54,7 +54,7 @@ Tài liệu này là một bản đặc tả yêu cầu sản phẩm (PRD) hoàn
 7. **Đánh giá mức độ phù hợp với AI**: làm rõ liệu bài toán chỉ cần quy tắc (rules), tự động hóa (automation) hay bắt buộc cần AI; chi phí thiệt hại khi AI đưa ra kết quả sai; và các điểm chốt chặn bắt buộc phải có con người phê duyệt.
 8. **Yêu cầu vận hành phi chức năng**: quy mô người dùng, lưu lượng giờ cao điểm, chất lượng mạng tại cửa hàng, loại thiết bị hỗ trợ.
 9. **Bảng thuật ngữ**: giải thích các từ ngữ nghiệp vụ đặc thù của công ty.
-10. **Các câu hỏi còn mở**: phân loại thành câu hỏi gây chặn tiến độ (blocking) và không chặn tiến độ (non-blocking), kèm người chịu trách nhiệm giải đáp.
+10. **Các câu hỏi còn mở**: phân loại thành câu hỏi gây chặn tiến độ (blocking) và không chặn tiến độ (non-blocking), kèm người chịu trách nhiệm giải đáp, cùng danh sách “Những điều vibebiz đã cân nhắc” giống phụ lục bản trình bày.
 
 ### Bản sao yêu cầu tương thích với Spec Kit
 
@@ -72,7 +72,8 @@ vibebiz sử dụng các nhãn chuẩn mực để người đọc nhận biết
 | **Bản nháp (Draft)** | Tài liệu được xuất khi ý tưởng chưa đạt đủ điều kiện hoàn thiện | Dùng để trao đổi sơ bộ trong nội bộ nhóm, không dùng để xin ban lãnh đạo phê duyệt chính thức |
 | **chưa qua kỹ thuật thẩm định** | Các con số ước tính về chi phí, nhân lực hoặc thời gian chưa được đội kỹ thuật xác nhận | Nhờ đội kỹ thuật thẩm định số liệu, sau đó báo lại cho vibebiz qua `/vibebiz:continue` để gỡ bỏ nhãn này |
 | **đo được** / **giả định** | Con số dựa trên dữ liệu thực tế đã đo đếm, hoặc là con số ước tính giả định | Thay thế các con số giả định bằng số liệu đo lường thực tế khi có |
-| **chưa có sơ đồ** | Thư viện vẽ sơ đồ chưa được cài đặt, vị trí sơ đồ được thay bằng bảng tóm tắt | Cài đặt thêm plugin companion diagram-design nếu muốn có sơ đồ trực quan |
+| **giả định, chưa hỏi anh/chị** | Phần kế hoạch vibebiz suy ra từ hồ sơ mà chưa hỏi bạn | Trả lời câu hỏi về phần đó ở lần đóng gói sau |
+| **chưa có sơ đồ** | Sơ đồ vẽ tự do chưa vẽ được vì chưa cài plugin diagram-design. Chỗ đó hiện bảng tóm tắt | Cài plugin diagram-design nếu muốn có hình (câu hỏi 17) |
 
 ---
 
