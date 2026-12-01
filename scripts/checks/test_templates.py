@@ -1043,7 +1043,8 @@ class UiReviewRound5(unittest.TestCase):
         self.assertIn('<th class="vb-shared-prov">Nguồn</th>', radar)
         tech = render("tech-prd", _load("valid_wave3_blocks.json"))
         slope = section_markup(tech, "sec-non-functional")
-        self.assertIn('<th class="vb-shared-prov">Nguồn</th>', slope)
+        # The slope's source heading also carries vb-prov-col, the class the phone hides it by (N16-2).
+        self.assertIn('<th class="vb-prov-col vb-shared-prov">Nguồn</th>', slope)
         # Each slope period is said in its column heading, so the table has no period column (N15-3).
         self.assertNotIn(">Kỳ</th>", slope)
         css = (build_templates.OUT_DIR / "tech-prd.html").read_text(encoding="utf-8")
@@ -1539,7 +1540,7 @@ class ReviewRound10(unittest.TestCase):
         slope = section_markup(render("tech-prd", w3), "sec-non-functional")
         slope = slope[slope.index("vb-slope-doc"):]
         slope = slope[:slope.index("</figure>")]
-        self.assertIn("<th>Nguồn</th>", slope)
+        self.assertIn('<th class="vb-prov-col">Nguồn</th>', slope)  # hidden on phone by class (N16-2)
         self.assertIn("Kho dữ liệu POS", slope)
         self.assertNotIn('vb-shared-prov" data-label="Nguồn"', slope)
         self.assertNotIn(">Kỳ</th>", slope)  # each period is said in its column heading, not a column (N15-3)
