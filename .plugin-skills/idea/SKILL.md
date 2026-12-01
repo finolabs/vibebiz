@@ -71,7 +71,7 @@ Done when specify §7 has handed the idea to the router.
 
 Hand the new idea to the router and run its loop from the start of a session, without reordering, merging or skipping its steps.
 
-A request for slides, a document or a PRD goes to `package` by the router's "Requests for outputs": one made in the first message once intake and the first round are done, a later one at once.
+A request for slides, a document or a PRD goes to `package` by the router's "Requests for outputs".
 
 Stop when the router stops:
 
