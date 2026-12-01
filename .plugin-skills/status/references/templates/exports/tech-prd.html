@@ -9546,11 +9546,12 @@
     return gapBadge(field);
   }
 
-  function w3ChartNote(b, figs, ctx) {
+  function w3ChartNote(b, figs, ctx, periodsShown) {
     if (ctx.role !== "doc" && ctx.sources && str(b.source) && ctx.sources.indexOf(str(b.source)) < 0) {
       ctx.sources.push(str(b.source));
     }
-    var cap = chartCaption(b.source, figs);
+    var cap = periodsShown ? chartCaption(str(b.source) || w3CollectSources(figs, ""), []) :
+      chartCaption(b.source, figs);
     var hasPeriod = figs.some(function (f) { return f && f.period; });
     if (!hasPeriod && b.period) {
       cap.appendChild(document.createTextNode("; " + t("periodLower") + ": " + str(b.period)));
@@ -10744,11 +10745,21 @@
       svg.appendChild(svgEl("circle", { cx: LEFT_X, cy: p.y1.toFixed(1), r: hl ? 4.5 : 3.5, "class": "vb-slope-dot" + hlCls }));
       svg.appendChild(svgEl("circle", { cx: RIGHT_X, cy: p.y2.toFixed(1), r: hl ? 4.5 : 3.5, "class": "vb-slope-dot" + hlCls + projCls }));
 
-      var leftText = str(p.rd.item.label) + " · " + figText(p.rd.ff, true);
-      svgWrapText(svg, leftText, LEFT_X - 10, p.ly1 + 4, 24, 13, {
+      var name = str(p.rd.item.label);
+      var value = figText(p.rd.ff, true);
+      var nameRoom = Math.max(0, 24 - value.length - 3);
+      var shortName = name.length > nameRoom ? name.slice(0, Math.max(0, nameRoom - 1)).trimEnd() + "…" : name;
+      var leftLab = svgEl("text", { x: LEFT_X - 10, y: (p.ly1 + 4).toFixed(1),
         "text-anchor": "end", "font-size": 12,
         "class": "vb-slope-label-l" + hlCls
       });
+      leftLab.textContent = nameRoom && shortName ? shortName + " · " + value : value;
+      if (shortName !== name || !nameRoom) {
+        var title = svgEl("title", {});
+        title.textContent = name + " · " + value;
+        leftLab.appendChild(title);
+      }
+      svg.appendChild(leftLab);
 
       var rightText = figText(p.rd.tf, true);
       if (str(p.rd.ff.unit) === str(p.rd.tf.unit)) {
@@ -10775,7 +10786,17 @@
       fig.appendChild(est);
     }
     missing.forEach(function (id) { fig.appendChild(el("p", "missing", t("missingFigure", { id: id }))); });
-    addNote(fig, w3ChartNote(b, figs, ctx));
+    // A mixed-period column maps periods to full metric names in the caption.
+    var cap = w3ChartNote(b, figs, ctx, true);
+    [[lPeriod, lHead.textContent, "ff"], [rPeriod, rHead.textContent, "tf"]].forEach(function (column) {
+      if (column[0] || !rowsData.some(function (rd) { return rd[column[2]] && rd[column[2]].period; })) return;
+      var periods = rowsData.map(function (rd) {
+        var f = rd[column[2]];
+        return str(rd.item.label) + ": " + (f && str(f.period) || t("noPeriod"));
+      });
+      cap.appendChild(document.createTextNode("; " + column[1] + " — " + periods.join(" · ")));
+    });
+    addNote(fig, cap);
     return fig;
   }
 

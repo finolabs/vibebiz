@@ -2723,6 +2723,44 @@ class ReviewRound19(unittest.TestCase):
                     self.assertEqual(r3, round(max(2, 22 * math.sqrt(3 / maximum)), 1))
                 self.assertNotIn("vb-scatter-sizes", slide)
 
+    @unittest.skipUnless(NODE, "node is required to run the renderers")
+    def test_desktop_slope_maps_mixed_periods_in_the_caption(self):
+        data = _load("valid_wave3_blocks.json")
+        block = next(b for b in _slide(data, 3)["blocks"] if b.get("type") == "chart")
+        first, second, third = block["items"]
+        first["label"] = "Tỷ lệ đơn hàng hoàn thành đúng thời kỳ"
+        second["label"] = "Tỷ lệ giao đúng hẹn marketplace Hà Nội"
+        for item, start, end in zip(block["items"], (50, 35.17757, 0), (100, 80, 60)):
+            _fig(data, item["from_ref"])["value"] = start
+            _fig(data, item["to_ref"])["value"] = end
+
+        def desktop():
+            slide = slide_markup(render("board-deck", data), 3)
+            markup = re.search(r'<figure[^>]*\bvb-slope-wrap\b[^>]*>.*?</figure>', slide, re.S)[0]
+            return ElementTree.fromstring(markup)
+
+        for mixed in (False, True):
+            with self.subTest(mixed=mixed):
+                if mixed:
+                    _fig(data, second["from_ref"])["period"] = "2026-Q2"
+                chart = desktop()
+                svg = chart.find("svg")
+                caption = chart.find("figcaption")
+                headings = [t.text for t in svg.findall("text") if t.get("class") == "vb-slope-colperiod"]
+                self.assertEqual(headings, ["2026-Q4"] if mixed else ["2026-Q3", "2026-Q4"])
+                note = "".join(caption.itertext())
+                if mixed:
+                    for item, period in ((first, "2026-Q3"), (second, "2026-Q2"), (third, "2026-Q3")):
+                        self.assertIn(item["label"] + ": " + period, note)
+                else:
+                    self.assertNotIn("2026-Q3", note)
+                self.assertNotIn("2026-Q4", note)
+                labels = [t for t in svg.findall("text") if "vb-slope-label-l" in t.get("class", "").split()]
+                self.assertTrue(all(t.find("tspan") is None for t in labels))
+                self.assertEqual({t.text.rsplit(" · ", 1)[-1] for t in labels}, {"50%", "35,178%", "0%"})
+                positions = sorted(float(t.get("y")) for t in labels)
+                self.assertTrue(all(b - a >= 19.9 for a, b in zip(positions, positions[1:])))
+
     # N19-2, S19-1: the phone hides the radar cards' scale note only when the legend chip already gives the
     # maximum; without max_ref the note stays visible, since the phone hides the plot's ticks too.
     def test_phone_radar_scale_note_hidden_only_beside_the_chip(self):
