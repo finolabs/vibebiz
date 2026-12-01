@@ -64,6 +64,15 @@
     stroke-width: 3px;
     stroke-linejoin: round;
   }
+  /* The scale lane's heading, above its top tick (round-16 leftover). */
+  .vb-radar-tick-head {
+    fill: var(--quiet);
+    font-style: italic;
+    paint-order: stroke;
+    stroke: var(--surface);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
   .vb-radar-axis-label {
     fill: var(--ink-2);
     font-weight: 650;

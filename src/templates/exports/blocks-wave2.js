@@ -246,6 +246,12 @@
       tn.textContent = formatPlain({ value: tickVal });
       return tn;
     });
+    // The lane names itself above its top tick, so a tick beside an axis label reads as the scale, not as that
+    // axis's score (round-16 leftover).
+    var topTickY = cy - R * tickRings[tickRings.length - 1] / ringCount;
+    var laneHead = svgEl("text", { x: laneX.toFixed(1), y: (topTickY - 13).toFixed(1), "text-anchor": "end", "font-size": 12, "class": "vb-radar-tick-head" });
+    laneHead.textContent = w2t("Thang điểm", "Scale");
+    tickNodes.push(laneHead);
 
     var ordered = seriesData.filter(function (sd) { return sd.s.highlight !== true; })
       .concat(seriesData.filter(function (sd) { return sd.s.highlight === true; }));

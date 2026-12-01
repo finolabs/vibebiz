@@ -2448,6 +2448,18 @@ class ReviewRound15(unittest.TestCase):
         slope = slope[slope.index("vb-slope-doc"):slope.index("</table>", slope.index("vb-slope-doc"))]
         self.assertIn('data-label="Kỳ"', slope)
 
+    # Round-16 leftover: the radar's scale lane names itself above its top tick, in the ticks' column, so tick 2
+    # beside an axis label reads as the scale; the ring guides stay.
+    def test_radar_scale_lane_has_a_heading(self):
+        board = slide_markup(render("board-deck", _load("valid_wave2_blocks.json")), 4)
+        ticks = re.findall(r'<text x="([0-9.]+)" y="([0-9.]+)" text-anchor="end" font-size="13.5" class="vb-radar-tick">', board)
+        head = re.search(r'<text x="([0-9.]+)" y="([0-9.]+)" text-anchor="end" font-size="12" class="vb-radar-tick-head">([^<]+)</text>', board)
+        self.assertTrue(ticks and head)
+        self.assertEqual(head.group(3), "Thang điểm")
+        self.assertEqual(head.group(1), ticks[0][0])
+        self.assertLess(float(head.group(2)), min(float(y) for _, y in ticks))
+        self.assertIn("vb-radar-tick-guide", board)
+
 
 if __name__ == "__main__":
     unittest.main()
