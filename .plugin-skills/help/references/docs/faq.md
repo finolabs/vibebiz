@@ -98,9 +98,9 @@ vibebiz sẽ:
 
 ### 10. Làm sao để có các sơ đồ trực quan trong bản trình bày?
 
-vibebiz viết sẵn cấu trúc và mô tả chi tiết cho các sơ đồ (cây chỉ số, hành trình khách hàng, ma trận rủi ro...). Để các sơ đồ này tự động vẽ thành hình ảnh đẹp mắt, bạn cần cài đặt thêm plugin companion miễn phí mang tên **`diagram-design`**.
+Phần lớn hình trong bản trình bày do chính vibebiz vẽ từ số liệu của bạn, như ma trận 2×2, bảng phân công, biểu đồ cầu chi phí, dải kịch bản, biểu đồ radar, lộ trình cần duyệt sau từng đợt, sơ đồ xương cá và cây chỉ số nhiều tầng. vibebiz tự chọn hình theo phương pháp đã dùng cho ý tưởng của bạn. Bạn không cần chọn hình hay cài thêm gì.
 
-Nếu chưa cài plugin này, tài liệu vẫn hiển thị đầy đủ thông tin dưới dạng bảng kèm ghi chú "chưa có sơ đồ". Lần đầu đóng gói, vibebiz hỏi bạn có muốn cài không; cách cài ở từng ứng dụng nằm ở câu hỏi 17.
+Với những sơ đồ không có bố cục sẵn, vibebiz viết bản mô tả để plugin đi kèm miễn phí **`diagram-design`** vẽ thành hình theo màu và logo của công ty bạn. Nếu chưa cài plugin này, chỗ sơ đồ đó hiện một bảng đủ thông tin kèm ghi chú "chưa có sơ đồ". Lần đầu đóng gói, vibebiz hỏi bạn có muốn cài không. Cách cài ở từng ứng dụng nằm ở câu hỏi 17.
 
 ---
 
