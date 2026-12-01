@@ -13,7 +13,7 @@
     board-outcome        the board's decision on a presented export version
     tech-review          the tech team reviewed the estimates
     ground-rule-conflict the idea conflicts with constitution.md
-    supersede            replaces an earlier decision (fill `supersedes`)
+    supersede            replaces an earlier decision (fill `supersedes`, or name the replaced spec line in `notes`)
 
   Entry format (copy below the last entry; leave optional fields out when
   they do not apply):

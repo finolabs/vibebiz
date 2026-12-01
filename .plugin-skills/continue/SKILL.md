@@ -1,6 +1,6 @@
 ---
 name: continue
-description: "Resume work on an idea already started with vibebiz: summarize what is settled, where the work stopped and the next question, then carry on the question rounds. Also records what happened to a packaged idea: the board approved, rejected or asked for changes, or the tech team reviewed the estimates. Use when the user types /vibebiz:continue, asks to pick an idea back up ('continue my idea', 'resume the win-back idea', 'làm tiếp ý tưởng', 'quay lại ý tưởng nhắc khách'), reports a board decision ('the board approved it', 'the board wants changes', 'sếp duyệt rồi', 'ban lãnh đạo không duyệt', 'ban giám đốc yêu cầu sửa') or a tech review ('tech reviewed the estimates', 'đội kỹ thuật đã thẩm định chi phí'). Not for a brand-new idea (that goes to idea), a list of all ideas (status) or questions about how to use vibebiz (help)."
+description: "Resume work on an idea already started with vibebiz: summarize what is settled, where the work stopped and the next question, then carry on the question rounds. Also records what happened to a packaged idea: the board approved, rejected or asked for changes, or the tech team reviewed the estimates. Use when the user types /vibebiz:continue, asks to pick an idea back up ('continue my idea', 'resume the win-back idea', 'làm tiếp ý tưởng', 'quay lại ý tưởng nhắc khách'), gives feedback on its deck or document ('slide khó theo dõi', 'sửa lại bản trình bày'), reports a board decision ('the board approved it', 'the board wants changes', 'sếp duyệt rồi', 'ban lãnh đạo không duyệt', 'ban giám đốc yêu cầu sửa') or a tech review ('tech reviewed the estimates', 'đội kỹ thuật đã thẩm định chi phí'). Not for a brand-new idea (that goes to idea), a list of all ideas (status) or questions about how to use vibebiz (help)."
 ---
 
 # vibebiz: continue an idea
@@ -36,6 +36,7 @@ First decide which of these the user's message asks for, from its meaning, in an
 | the idea was presented, no decision yet | **presented** | "đã trình rồi, đang chờ ban lãnh đạo trả lời", "we presented it yesterday, waiting for an answer" |
 | the tech team checked the estimates | **tech review** | "đội kỹ thuật đã thẩm định chi phí", "bên IT xem lại ước tính rồi", "tech reviewed the estimates" |
 | work on an idea that was approved or rejected | **reopen** | "mở lại ý tưởng đã bị từ chối", "làm lại ý tưởng này", "reopen the loyalty idea" |
+| the user's own feedback on the deck or document, or comments on a draft (the board's decision on a packaged or presented version is a board outcome) | **change the outputs** | "slide khó theo dõi", "mục tiêu tính cả đơn đổi trả", "the deck misses the pilot plan" |
 | anything else about an existing idea | **resume** | "làm tiếp ý tưởng hôm trước" |
 
 When one message reports two events (for example a board outcome and a tech review), handle them one after the other, board outcome first.
@@ -43,11 +44,13 @@ When one message reports two events (for example a board outcome and a tech revi
 Then pick the idea:
 
 - If the user named or described an idea, take the one whose `title` or `spec.md` `Input` line matches it, whatever its status.
-- Otherwise take the only idea the intent can apply to: for a board outcome or presented, an idea whose `status` is `packaged` or `presented`; for a tech review, any idea; for resume, an open idea. If exactly one idea qualifies, take it without asking.
+- Otherwise take the only idea the intent can apply to: for a board outcome or presented, an idea whose `status` is `packaged` or `presented`; for a tech review, any idea; for change the outputs, an open idea that has an export (`latest_export` set); for resume, an open idea. If exactly one idea qualifies, take it without asking.
 - Otherwise ask one question through the question tool (ask protocol; it does not count toward the question budget): one option per qualifying idea, most recently `updated` first, labelled with its title and described by its `next_step`. Recommend the most recently updated one. With more than four, offer the four most recent; the free-text box takes any other title.
 - If no idea qualifies, say so in one sentence and stop. For a board outcome with no packaged idea, add that vibebiz records the board's decision only for a version it packaged, and that `/vibebiz:package` makes one.
 
-From here on, speak in the idea's `language` from `coverage.md`. A resume of an `approved` or `rejected` idea is a reopen (section 3.4). For a board outcome, presented, tech review or reopen, run section 3 and go on where it says. For resume, go to section 4.
+From here on, speak in the idea's `language` from `coverage.md`. A resume of an `approved` or `rejected` idea is a reopen (section 3.4). For a board outcome, presented, tech review, reopen or change the outputs, run section 3 and go on where it says. For resume, go to section 4.
+
+Slides, a document or a PRD asked for in any other intent: router "Requests for outputs", after section 3.
 
 ## 3. Record what happened outside vibebiz
 
@@ -105,6 +108,10 @@ Then go to section 4. When the board's latest outcome had notes, hand them to th
 5. **Flip the flag.** When the tech team reviewed every estimate on file, set `estimate_status` to `tech-reviewed` in `coverage.md`, and in the plan's frontmatter when the plan exists (it mirrors the coverage record). When they reviewed only some, keep `not-tech-reviewed`, list what remains in the decision's notes, and say that the label stays until every estimate is reviewed. Never set `tech-reviewed` without a recorded review.
 6. **Tell the user and go on.** Say what was recorded. When an export exists (`latest_export` is set), say that the documents already made still carry the "chưa qua kỹ thuật thẩm định" label and the next packaging drops it, and offer through the question tool to package again now (recommended) or later. Now: hand over to the `package` entry skill, whose steps call any Google Slides, Docs or Drive skill, or tell the user to type `/vibebiz:package` if you cannot start it from here. Later: write a `next_step` such as "Đóng gói lại để bỏ nhãn chưa qua kỹ thuật thẩm định". Without an export, leave `next_step` as it is. Stop unless the message also asked to resume.
 
+### 3.6 Change the outputs
+
+Record each point by router "Feedback on the outputs", which also says when the status changes and when to hand over to `package`. Go to section 4.
+
 ## 4. Re-read the idea as it is now
 
 Read the idea's current files: `coverage.md`, `spec.md`, `decisions.md`, `assumptions.md`, `open-questions.md`, `glossary.md`, and the workspace's `constitution.md`. The user may have edited any of them by hand since the last session. Their edits are authoritative:
@@ -134,7 +141,7 @@ Use only what the files say; never fill a line with a guess. When nothing is set
 
 If the idea's `status` is `needs-changes` (the user chose to work on the board's changes later and has now come back), set it to `clarifying` first, as section 3.1 allows, and hand the notes of the latest `board-outcome` entry to the router as the changes to work on first.
 
-Hand the idea to the router and run its loop from the start of a session: it resets `budget_rounds_used` to `0`, re-reads the files, handles any contradiction with an earlier decision first, computes and ranks the frontier, looks facts up before asking, asks each round through the ask protocol, writes back, updates `next_step` and rebuilds the table of contents after every round. Do not reorder, merge or skip its steps here.
+Hand the idea to the router and run its loop from the start of a session (it resets `budget_rounds_used` to `0`), without reordering, merging or skipping its steps.
 
 Stop when the router stops: at the budget (continue, pause or draft), at readiness (offer to package), or, with nobody to answer, at the budget with the list of assumptions a person must confirm.
 

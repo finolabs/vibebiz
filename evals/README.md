@@ -95,6 +95,8 @@ Cases sit one level down: `evals/<suite>/<case>/`, so each `prompt.md` sets `plu
 | `routing/contradiction-supersede` | yes | Contradiction of D-001: earlier decision shown, user asked, supersede recorded, D-001 kept. |
 | `routing/frontier-prerequisites` | yes | Frontier respects prerequisites: C partial blocks D and E. |
 | `routing/ordering-and-deferred` | yes | Deferred prerequisite unlocks E; E ranks first by impact times uncertainty. |
+| `routing/slides-request-to-package` | no | Google Slides asked for during `idea`: handed to `package`, readiness or draft asked first, both views and links written, no deck built outside it. |
+| `routing/strategy-portfolio-narrow` | no | Yearly plan with many initiatives and a user layout, in plain words: `idea` fires, says what vibebiz makes, offers one initiative or a split. |
 | `routing/two-ideas-split` | no | Two independent problems: split proposed, two numbered folders. |
 | `vague-terms/control-numbers-no-redundant-question` | yes | Control: numbers given, no vague term, no redundant question. |
 | `vague-terms/en-realtime-smart` | yes | Unquantified term in en: I need it to be real-time and smart, and fast for store staff. |

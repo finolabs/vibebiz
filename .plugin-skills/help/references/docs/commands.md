@@ -7,14 +7,14 @@ Trang này viết tên lệnh như Cowork và Claude Code hiển thị. Ở ứn
 | Ứng dụng | Cách gõ | Ví dụ |
 |---|---|---|
 | Cowork, Claude Code | có `vibebiz:` ở đầu | `/vibebiz:idea` |
-| Codex | dấu `$` rồi tên lệnh | `$idea`, `$continue` |
+| Codex | dấu `$` rồi tên lệnh; riêng trợ giúp gõ `$vibebiz:help` | `$idea`, `$continue`, `$vibebiz:help` |
 | Antigravity | dấu `/` rồi tên lệnh | `/idea`, `/continue`; riêng trợ giúp thì hỏi bằng lời, vì `/help` mở trợ giúp của chính Antigravity |
 
 Hành trình của một ý tưởng trải qua các bước: khởi tạo với `/vibebiz:idea`, làm rõ và phản biện qua các vòng với `/vibebiz:continue`, đóng gói tài liệu với `/vibebiz:package`, và cập nhật kết quả thẩm định kỹ thuật hoặc quyết định của ban lãnh đạo.
 
 ## /vibebiz:idea
 
-**Dùng khi**: bạn có một ý tưởng mới về hệ thống, cách dùng AI hoặc việc muốn tự động hóa. Ví dụ: "Tôi có ý tưởng", "Tôi muốn dùng AI nhắc khách cũ quay lại mua hàng", "Lên ý tưởng làm trợ lý tư vấn size".
+**Dùng khi**: bạn có một ý tưởng mới về hệ thống, cách dùng AI hoặc việc muốn tự động hóa. Nếu bạn đưa cả kế hoạch năm hay một danh sách nhiều việc, vibebiz đề nghị chọn một việc để làm trước hoặc tách thành nhiều ý tưởng. Ví dụ: "Tôi có ý tưởng", "Tôi muốn dùng AI nhắc khách cũ quay lại mua hàng", "Lên ý tưởng làm trợ lý tư vấn size".
 
 **vibebiz sẽ làm gì**:
 
@@ -27,7 +27,7 @@ Hành trình của một ý tưởng trải qua các bước: khởi tạo với
 
 ## /vibebiz:continue
 
-**Dùng khi**: bạn muốn làm tiếp một ý tưởng đã bắt đầu trước đó, hoặc báo cho vibebiz biết chuyện gì đã xảy ra sau khi trình: ban lãnh đạo duyệt, không duyệt hay yêu cầu sửa, hoặc đội kỹ thuật đã thẩm định chi phí. Ví dụ: "Làm tiếp ý tưởng nhắc khách quay lại", "Ban lãnh đạo duyệt ý tưởng nhắc khách rồi", "Đội kỹ thuật đã xem lại chi phí".
+**Dùng khi**: bạn muốn làm tiếp một ý tưởng đã bắt đầu trước đó, hoặc báo cho vibebiz biết chuyện gì đã xảy ra sau khi trình: ban lãnh đạo duyệt, không duyệt hay yêu cầu sửa, hoặc đội kỹ thuật đã thẩm định chi phí; hoặc bạn góp ý về bản trình bày hay tài liệu đã làm. Ví dụ: "Làm tiếp ý tưởng nhắc khách quay lại", "Ban lãnh đạo duyệt ý tưởng nhắc khách rồi", "Đội kỹ thuật đã xem lại chi phí".
 
 **vibebiz sẽ làm gì khi bạn làm tiếp**:
 
