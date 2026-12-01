@@ -3525,7 +3525,7 @@
     /* Only the number columns head the records; a row's own source keeps its label in the record. */
     .vb-phone-only:is(.vb-radar-doc, .vb-slope-doc) thead th:first-child,
     .vb-phone-only.vb-radar-doc thead th:last-child,
-    .vb-phone-only.vb-slope-doc thead th:nth-last-child(-n+2) { display: none; }
+    .vb-phone-only.vb-slope-doc thead th.vb-prov-col { display: none; }
     .vb-phone-only.vb-slope-doc thead th, .vb-phone-only.vb-slope-doc td.num-cell { width: 33.333%; }
     .vb-phone-only:is(.vb-radar-doc, .vb-slope-doc) td.num-cell::before { display: none; }
     .vb-phone-only:is(.vb-radar-doc, .vb-slope-doc) .fig-inline { white-space: nowrap; }
@@ -5690,8 +5690,13 @@
         var value = cell ? str(cell.textContent).trim() : "";
         // The note's sources are compared as exact entries of its "; " list, not as substrings, so "Kho POS"
         // is not taken as named by "Kho POS miền Bắc" (code review N12-2, security S12-2).
+        // Literal prefixes, never a RegExp: a localised source label may hold regex metacharacters (S-FINAL-4).
+        var prefixes = [t("source") + ": ", (isVi ? "số liệu theo" : "figures from") + ": "];
         var named = cap ? str(cap.textContent).split("; ").map(function (s) {
-          return s.replace(new RegExp("^(" + t("source") + "|" + (isVi ? "số liệu theo" : "figures from") + "): "), "").trim();
+          for (var pi = 0; pi < prefixes.length; pi++) {
+            if (s.indexOf(prefixes[pi]) === 0) return s.slice(prefixes[pi].length).trim();
+          }
+          return s.trim();
         }) : [];
         if (!value || named.indexOf(value) >= 0) return;
         if (!cap) { cap = el("p", "cap"); root.appendChild(cap); }
@@ -7436,12 +7441,31 @@
     hr.appendChild(el("th", null, w1t("Mục", "Item")));
     // A phone card says the unit once (UI round 10): an axis name drops its "(unit)" when every value on that
     // axis carries a unit of its own, so "Chi phí (triệu đồng) 110 triệu đ" reads "Chi phí 110 triệu đ".
-    var shortAxis = function (axis, key, fallback) {
+    // Only a parenthetical that names the unit the values already carry is dropped ("(triệu đồng)" beside
+    // "triệu đ"); any other ("Chi phí (chưa gồm VAT)") stays. One bounded pass, no regex over the label.
+    var unitKey = function (s) {
+      return s.toLocaleLowerCase("vi").split(/\s+/).filter(Boolean).map(function (w) {
+        return w === "đồng" || w === "vnđ" || w === "vnd" ? "đ" : w;
+      }).join(" ");
+    };
+    var shortAxis = function (axis, key, fallback, extraId) {
       var name = str(axis && axis.label) || fallback;
       if (!ctx.phone) return name;
-      var allUnits = items.every(function (it) { var f = figOf(str(it[key])); return !!(f && str(f.unit)); });
-      var bare = name.replace(/\s*\([^()]*\)\s*$/, "");
-      return allUnits && bare ? bare : name;
+      var trimmed = name.trim();
+      if (trimmed.charAt(trimmed.length - 1) !== ")") return name;
+      var open = trimmed.lastIndexOf("(");
+      if (open < 1) return name;
+      var inner = trimmed.slice(open + 1, -1);
+      if (inner.indexOf(")") >= 0) return name;
+      var want = unitKey(inner);
+      var ids = items.map(function (it) { return str(it[key]); });
+      if (extraId) ids.push(str(extraId));  // the divider key checks its own figure's unit too
+      var same = !!want && ids.every(function (id) {
+        var f = figOf(id);
+        return !!(f && str(f.unit)) && unitKey(str(f.unit)) === want;
+      });
+      var bare = trimmed.slice(0, open).trim();
+      return same && bare ? bare : name;
     };
     hr.appendChild(el("th", null, shortAxis(b.x_axis, "x_ref", "X")));
     hr.appendChild(el("th", null, shortAxis(b.y_axis, "y_ref", "Y")));
@@ -7502,7 +7526,7 @@
         return s && c1 && c1 === c1.toLocaleLowerCase("vi") ? s.charAt(0).toLocaleLowerCase("vi") + s.slice(1) : s;
       };
       if (isObj(b.split)) {
-        [[shortAxis(b.x_axis, "x_ref", "X"), b.split.x_ref], [shortAxis(b.y_axis, "y_ref", "Y"), b.split.y_ref]].forEach(function (pair) {
+        [[shortAxis(b.x_axis, "x_ref", "X", b.split.x_ref), b.split.x_ref], [shortAxis(b.y_axis, "y_ref", "Y", b.split.y_ref), b.split.y_ref]].forEach(function (pair) {
           if (!str(pair[1])) return;
           if (scale.childNodes.length) scale.appendChild(document.createTextNode(" · "));
           scale.appendChild(document.createTextNode(w1t("Ngưỡng ", "Threshold ") + lower(pair[0]) + " "));
@@ -7597,7 +7621,6 @@
     if (xHi <= xLo) xHi = xLo + 1;
     if (yHi <= yLo) yHi = yLo + 1;
 
-    var sMin = sVals.length ? minOf(sVals) : 0;
     var sMax = sVals.length ? maxOf(sVals) : 0;
 
     // A hero-full plot spans the body (UI round 9): a wider, slightly lower frame, so it fills the width at the
@@ -7607,9 +7630,11 @@
     var px = function (v) { return LEFT + clamp((v - xLo) / (xHi - xLo), 0, 1) * plotW; };
     var py = function (v) { return BOTTOM - clamp((v - yLo) / (yHi - yLo), 0, 1) * plotH; };
     var pr = function (sf, hl) {
+      // A bubble's area, not its radius, is proportional to its size (UI board round 11): 8 weeks reads twice
+      // 4 weeks, so the radius goes with the square root. A tiny or non-positive size keeps a visible floor.
       if (isNum(sf)) {
-        if (sMax === sMin) return 14;
-        return 8 + ((sf.value - sMin) / (sMax - sMin)) * 16;
+        if (!(sMax > 0)) return 14;
+        return Math.max(4, 22 * Math.sqrt(Math.max(0, sf.value) / sMax));
       }
       return hl ? 9 : 7;
     };
@@ -9016,6 +9041,10 @@
         scaleNote.appendChild(gapBadge());
       }
       fig.appendChild(scaleNote);
+    } else if (ctx.phone) {
+      // Without max_ref the phone hides the plot's ticks, so the cards say the effective maximum once (N16-3).
+      fig.appendChild(el("p", "muted vb-radar-scale",
+        w2t("Thang tối đa: ", "Max scale: ") + formatPlain({ value: Math.round(parsed.maxVal * 100) / 100 })));
     }
 
     var tblWrap = el("div", "table-wrap");
@@ -9584,7 +9613,18 @@
       var kept = probe.querySelectorAll("tspan");
       var keptLines = kept.length ? Array.prototype.map.call(kept, function (ts) { return ts.textContent; }) : [probe.textContent];
       var coreVal = figText(coreF, true);
-      coreSaid = keptLines.some(function (ln) { return ln.indexOf(coreVal) >= 0; });
+      // Whole token only (N16-1, S-FINAL-3): another figure's "12 giây" or "15%" does not say "2 giây" or "5%".
+      var wordCh = function (c) { return !!c && (/[0-9]/.test(c) || c.toLowerCase() !== c.toUpperCase()); };
+      coreSaid = !!coreVal && keptLines.some(function (ln) {
+        for (var at = ln.indexOf(coreVal); at >= 0; at = ln.indexOf(coreVal, at + 1)) {
+          var before = at > 0 ? ln.charAt(at - 1) : "";
+          var after = ln.charAt(at + coreVal.length);
+          // "1,2 giây" or "0.5%" holds the number whole, so a separator after a digit also joins it.
+          var joined = (before === "," || before === ".") && at > 1 && /[0-9]/.test(ln.charAt(at - 2));
+          if (!wordCh(before) && !joined && !wordCh(after)) return true;
+        }
+        return false;
+      });
     }
     var coreH = 42 + labelProbe * 18 + (core.ref && !coreSaid ? 22 : 0) + (core.summary ? 34 : 0);
     if (coreH < 72) coreH = 72;
@@ -10286,7 +10326,7 @@
     // heading puts it on its own line rather than breaking inside "2026-Q4" (UI round 9).
     columns.forEach(function (c) {
       if (!isObj(c)) { hr.appendChild(el("th", null, c)); return; }
-      var th = el("th", null, str(c.text));
+      var th = el("th", str(c.cls) || null, str(c.text));
       if (str(c.period)) {
         th.appendChild(el("span", "vb-th-sep", " · "));
         th.appendChild(el("span", "vb-th-period", str(c.period)));
@@ -11293,8 +11333,9 @@
         { text: str(b.left_label).replace(/(\d) (?=[^\s\d])/g, "$1 ") || w3t("Trước", "Before"), period: fromPeriod },
         { text: str(b.right_label).replace(/(\d) (?=[^\s\d])/g, "$1 ") || w3t("Sau", "After"), period: toPeriod },
         w3t("Thay đổi", "Change"),
-        t("source")
-      ].concat(periodSaid ? [] : [t("period")]), rows, figs, ctx, "vb-slope-doc");
+        // Provenance headings are marked, so the phone hides them by class, whatever the column count (N16-2).
+        { text: t("source"), cls: "vb-prov-col" }
+      ].concat(periodSaid ? [] : [{ text: t("period"), cls: "vb-prov-col" }]), rows, figs, ctx, "vb-slope-doc");
       slopeDoc.vbNoteProv = { source: str(b.source) || w3CollectSources(figs, ""), period: w3CollectPeriods(figs, b.period) };
       return slopeDoc;
     }
@@ -11391,13 +11432,16 @@
       svg.appendChild(svgEl("circle", { cx: LEFT_X, cy: p.y1.toFixed(1), r: hl ? 4.5 : 3.5, "class": "vb-slope-dot" + hlCls }));
       svg.appendChild(svgEl("circle", { cx: RIGHT_X, cy: p.y2.toFixed(1), r: hl ? 4.5 : 3.5, "class": "vb-slope-dot" + hlCls + projCls }));
 
-      var leftText = str(p.rd.item.label) + " · " + figText(p.rd.ff, true);
+      // A column whose values mix periods names each beside its value, as the phone and tech do (N16-5).
+      var lOwn = !lPeriod && str(p.rd.ff.period) ? str(p.rd.ff.period) : "";
+      var rOwn = !rPeriod && str(p.rd.tf.period) ? str(p.rd.tf.period) : "";
+      var leftText = str(p.rd.item.label) + " · " + figText(p.rd.ff, true) + (lOwn ? " · " + lOwn : "");
       svgWrapText(svg, leftText, LEFT_X - 10, p.ly1 + 4, 24, 13, {
         "text-anchor": "end", "font-size": 12,
         "class": "vb-slope-label-l" + hlCls
       });
 
-      var rightText = figText(p.rd.tf, true);
+      var rightText = figText(p.rd.tf, true) + (rOwn ? " · " + rOwn : "");
       if (str(p.rd.ff.unit) === str(p.rd.tf.unit)) {
         rightText += " (" + deltaText(Math.round((p.rd.tf.value - p.rd.ff.value) * 100) / 100, p.rd.tf.unit, true) + ")";
       }
