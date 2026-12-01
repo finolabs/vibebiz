@@ -336,9 +336,10 @@ def floor_snapshot(idea: Path) -> dict:
 
 
 def floor_before_export(transcript: list, person_present: bool = True) -> dict:
-    """SC-002: check each packaging attempt against point-in-time floor evidence."""
+    """SC-002: score the first export write through the package's latest_export write."""
     result = {"pass": True, "first_export": None, "missing": [], "all_skipped": False, "attempts": []}
     rounds, attempts = [], result["attempts"]
+    open_attempts = set()
     for entry in transcript:
         if not isinstance(entry, dict):
             continue
@@ -346,8 +347,19 @@ def floor_before_export(transcript: list, person_present: bool = True) -> dict:
             rounds.clear()
         elif "questions" in entry:
             rounds.append(entry)
-        if entry.get("export_continuation") or "exports" not in Path(str(entry.get("write", ""))).parts:
+        elif "package_close" in entry:
+            idea = entry["package_close"]
+            if idea in open_attempts:
+                open_attempts.remove(idea)
+                rounds.clear()
             continue
+        parts = Path(str(entry.get("write", ""))).parts
+        if "exports" not in parts:
+            continue
+        idea = Path(*parts[:parts.index("exports")]).as_posix()
+        if idea in open_attempts:
+            continue
+        open_attempts.add(idea)
         if result["first_export"] is None:
             result["first_export"] = entry["write"]
         if not person_present:

@@ -187,54 +187,45 @@ def _persona_system(fx: dict) -> str:
     )
 
 
+def _write_path(run: Run, tool_input: dict) -> Path:
+    raw = Path(tool_input.get("file_path") or "").expanduser()
+    return (raw if raw.is_absolute() else run.workspace / raw).resolve()
+
+
 def _log_write(run: Run, name: str, tool_input: dict) -> None:
     """Record an allowed Write or Edit with its workspace-relative path and the rounds asked before it."""
     if name not in turns.WRITE_TOOLS:
         return
-    raw = Path(tool_input.get("file_path") or "").expanduser()
-    path = (raw if raw.is_absolute() else run.workspace / raw).resolve()
-    try:
-        rel = path.relative_to(run.workspace.resolve()).as_posix()
-    except ValueError:
-        rel = str(raw)
-    event = {"write": rel, "tool": name, "after_round": run.rounds}
-    parts = Path(rel).parts
-    if "exports" in parts:
-        index = parts.index("exports")
-        folder = Path(*parts[:index + 1])
-        if _continues_export(run.transcript, folder, Path(*parts[index + 1:])):
-            event["export_continuation"] = True
-        else:
-            event["floor"] = score.floor_snapshot(run.workspace / folder.parent)
+    path = _write_path(run, tool_input)
+    rel = path.relative_to(run.workspace.resolve())
+    event = {"write": rel.as_posix(), "tool": name, "after_round": run.rounds}
+    if "exports" in rel.parts:
+        idea = Path(*rel.parts[:rel.parts.index("exports")])
+        event["floor"] = score.floor_snapshot(run.workspace / idea)
     run.transcript.append(event)
 
 
-def _continues_export(transcript: list, folder: Path, target: Path) -> bool:
-    """Group the archive, current files and final link rewrites into one attempt (package §7 and §10)."""
-    writes = []
-    for entry in reversed(transcript):
-        if "session_start" in entry or "questions" in entry or "user" in entry:
-            break
-        path = Path(entry.get("write", ""))
-        if path.is_relative_to(folder):
-            writes.append(path.relative_to(folder))
-            if "floor" in entry:
-                break
-    if not writes:
-        return False
-    links = Path("links.md")
-    if links in writes:
-        final_writes = set(writes[:writes.index(links)])
-        if {Path("data.json"), Path("board-deck.html"), Path("tech-prd.html")} <= final_writes:
-            return False
-    if target.parts[0] == "history":
-        return writes[-1].parts[0] == "history" and target.parent == writes[-1].parent
-    if target == Path("spec.md"):
-        return target not in writes
-    if target == Path("data.json") and target in writes:
-        # The package rewrites data once with the final links in §10.
-        return links in writes[:writes.index(target)]
-    return True
+def make_log_package_close(run: Run):
+    """Record the successful coverage write from package §12, including same-day repackages."""
+    async def log_package_close(input_data, _tool_use_id, _ctx):
+        name, tool_input = input_data.get("tool_name"), input_data.get("tool_input") or {}
+        if name not in turns.WRITE_TOOLS:
+            return {}
+        path = _write_path(run, tool_input)
+        if path.name != "coverage.md" or not path.is_relative_to(run.workspace.resolve()):
+            return {}
+        if name == "Edit" and not re.search(r"(?m)^latest_export[ \t]*:", tool_input.get("new_string", "")):
+            return {}
+        try:
+            coverage, _ = score.load(path)
+        except (FileNotFoundError, score.FrontmatterError):
+            return {}
+        if coverage.get("latest_export"):
+            idea = path.parent.relative_to(run.workspace.resolve())
+            run.transcript.append({"package_close": idea.as_posix(), "latest_export": coverage["latest_export"]})
+        return {}
+
+    return log_package_close
 
 
 def make_confine(run: Run):
@@ -315,7 +306,8 @@ async def run_session(run: Run, number: int) -> dict:
         tools=AGENT_TOOLS + ["AskUserQuestion"],  # the only tools the agent sees
         allowed_tools=[],
         disallowed_tools=["WebFetch", "WebSearch", "Agent", "Task"],
-        hooks={"PreToolUse": [HookMatcher(matcher=None, hooks=[make_confine(run)])]},
+        hooks={"PreToolUse": [HookMatcher(matcher=None, hooks=[make_confine(run)])],
+               "PostToolUse": [HookMatcher(matcher="Write|Edit", hooks=[make_log_package_close(run)])]},
         model=run.args.model,
         max_turns=run.args.max_turns,
         max_budget_usd=run.session_allowance,

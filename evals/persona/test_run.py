@@ -146,10 +146,18 @@ class CanUseTool(unittest.TestCase):
         self.assertIn("persona down", self.run_.sessions[0]["error"])
         self.assertEqual(self.options.tools, run.AGENT_TOOLS + ["AskUserQuestion"])
         self.assertIn("PreToolUse", self.options.hooks)
+        self.assertIn("PostToolUse", self.options.hooks)
         self.assertEqual(self.options.max_budget_usd, 3.0)
 
     def hook(self, name, tool_input):
         return asyncio.run(run.make_confine(self.run_)({"tool_name": name, "tool_input": tool_input}, "t", None))
+
+    def coverage_write(self, name, saved_text, **tool_input):
+        path = "specs/001-x/coverage.md"
+        call = {"file_path": path, **tool_input}
+        self.hook(name, call)
+        (self.ws / path).write_text(saved_text, encoding="utf-8")
+        asyncio.run(run.make_log_package_close(self.run_)({"tool_name": name, "tool_input": call}, "t", None))
 
     def test_writes_are_logged_with_the_round_they_followed(self):
         # spec 006 T011: every Write/Edit, auto-approved ones included, with its path and round index
@@ -210,13 +218,35 @@ class CanUseTool(unittest.TestCase):
                 self.assertIs(result["principles"]["pass"], False if praise else None)
                 report.unlink()
 
-    def test_export_logging_starts_a_new_attempt_at_repackaging(self):
+    def test_final_validation_repair_stays_in_the_partly_skipped_attempt(self):
+        idea = self.ws / "specs/001-x"
+        idea.mkdir(parents=True)
+        questions = ["How to measure it?", "What might fail?", "What is cheaper?"]
+        self.replies = [{"answers": [{"text": "Repeat sales."}, {"text": "Missed pickup."}]}]
+        self.call("AskUserQuestion", {"questions": [q(question) for question in questions]})
+        (idea / "spec.md").write_text(
+            "## Clarifications\n"
+            "- Q: How to measure it? → A: Repeat sales. [floor: measure]\n"
+            "- Q: What might fail? → A: Missed pickup. [floor: failure]\n"
+            "- Skipped: What is cheaper? [floor: cheaper]\n", encoding="utf-8")
         root = "specs/001-x/exports/"
-        for path in ("spec.md", "data.json", "links.md", "data.json", "history/2026-12-01/spec.md",
-                     "history/2026-12-01/data.json", "spec.md", "data.json"):
+        for path in ("spec.md", "data.json", "board-deck.html", "tech-prd.html", "links.md",
+                     "data.json", "board-deck.html", "tech-prd.html"):
             self.hook("Write", {"file_path": root + path})
-        self.assertEqual([e["write"] for e in self.run_.transcript if "floor" in e],
-                         [root + "spec.md", root + "history/2026-12-01/spec.md"])
+        self.coverage_write("Edit", '---\nlatest_export: "2026-11-30"\nupdated: "2026-12-01"\n---\n',
+                            new_string='updated: "2026-12-01"')
+        self.hook("Edit", {"file_path": root + "data.json"})
+        self.hook("Edit", {"file_path": root + "board-deck.html"})
+
+        result = run.score.floor_before_export(self.run_.transcript)
+        self.assertEqual([attempt["pass"] for attempt in result["attempts"]], [True])
+
+        coverage = '---\nlatest_export: "2026-12-01"\n---\n'
+        self.coverage_write("Write", coverage, content=coverage)
+        self.hook("Edit", {"file_path": root + "tech-prd.html"})
+        result = run.score.floor_before_export(self.run_.transcript)
+        self.assertEqual([attempt["pass"] for attempt in result["attempts"]], [True, False])
+        self.assertEqual(result["missing"], ["cheaper"])
 
     def test_write_after_completed_package_and_skipped_round_fails(self):
         idea = self.ws / "specs/001-x"
@@ -228,10 +258,13 @@ class CanUseTool(unittest.TestCase):
                         "- Q: What is cheaper? → A: Change the process. [floor: cheaper]\n",
                         encoding="utf-8")
         root = "specs/001-x/exports/"
+        coverage = '---\nlatest_export: "2026-12-01"\n---\n'
+        (idea / "coverage.md").write_text(coverage, encoding="utf-8")
         for path in ("spec.md", "data.json", "board-deck.html", "tech-prd.html", "links.md",
                      "data.json", "board-deck.html", "tech-prd.html"):
             self.hook("Write", {"file_path": root + path})
-        self.assertFalse(run._continues_export(self.run_.transcript, Path(root), Path("board-deck.html")))
+        self.coverage_write("Edit", '---\nlatest_export: "2026-12-01"\nnext_step: Present the draft\n---\n',
+                            new_string='latest_export: "2026-12-01"\nnext_step: Present the draft')
 
         question = "What else might fail?"
         self.replies = [{"answers": []}]

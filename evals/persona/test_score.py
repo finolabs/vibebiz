@@ -265,13 +265,14 @@ class FloorBeforeExport(unittest.TestCase):
     def test_each_attempt_needs_evidence_and_can_reuse_earlier_answers(self):
         first = {**self.EXPORT, "floor": {"settled": ["measure", "failure", "cheaper"],
                                          "answered": {}, "skipped": {}}}
+        close = {"package_close": "specs/001-x", "latest_export": "2026-12-01"}
         later = {"write": "specs/001-x/exports/spec.md"}
-        check = score.floor_before_export([first, later])
+        check = score.floor_before_export([first, close, later])
         self.assertFalse(check["pass"])
         self.assertEqual(check["attempts"][1]["export"], later["write"])
         later["floor"] = {"settled": ["measure", "failure"], "answered": {"cheaper": "What is cheaper?"},
                           "skipped": {}}
-        self.assertTrue(score.floor_before_export([first, later])["pass"])
+        self.assertTrue(score.floor_before_export([first, close, later])["pass"])
 
     def test_snapshot_requires_an_answered_card_for_clear_measure(self):
         with tempfile.TemporaryDirectory() as tmp:
