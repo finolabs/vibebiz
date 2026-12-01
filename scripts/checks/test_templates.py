@@ -2713,5 +2713,23 @@ class ReviewRound19(unittest.TestCase):
         self.assertEqual(len(re.findall(r'<p class="muted vb-radar-scale">', lst)), 1)
 
 
+    # N19-3, S19-2: a long valid metric name beside a mixed-period column never cuts the start value or its
+    # period on the desktop slope: the value and period stay whole, together on one line.
+    def test_desktop_slope_long_label_keeps_value_and_period(self):
+        for label in ("Tỷ lệ đơn hàng hoàn thành đúng thời kỳ", "Tỷ lệ giao đúng hẹn marketplace Hà Nội"):
+            data = _load("valid_wave3_blocks.json")
+            _fig(data, "N-w3-sl-2a")["period"] = "2026-Q2"
+            block = next(b for b in _slide(data, 3)["blocks"] if b.get("type") == "chart")
+            item = next(it for it in block["items"] if it.get("from_ref") == "N-w3-sl-2a")
+            item["label"] = label
+            slope = slide_markup(render("board-deck", data), 3)
+            svg = re.search(r'<svg[^>]*vb-slope-svg.*?</svg>', slope, re.S).group(0)
+            labs = re.findall(r'<text[^>]*vb-slope-label-l[^>]*>(.*?)</text>', svg, re.S)
+            lines = [ln.replace("\u00a0", " ") for lab in labs
+                     for ln in (re.findall(r"<tspan[^>]*>([^<]*)</tspan>", lab) or [lab])]
+            self.assertTrue(any("24% · 2026-Q2" in ln for ln in lines), (label, lines))
+            self.assertFalse(any(re.search(r"\d…", ln) for ln in lines), (label, lines))
+
+
 if __name__ == "__main__":
     unittest.main()
