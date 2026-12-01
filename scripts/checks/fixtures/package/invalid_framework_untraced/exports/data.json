@@ -1,4 +1,5 @@
 {
+  "framework_trace": true,
   "idea": {
     "id": "size-advice-chat",
     "title": "Size advice chat",

@@ -97,6 +97,15 @@ class ValidFixtures(unittest.TestCase):
     def test_valid_folder_has_no_problems(self):
         self.assertEqual(package_check.check_path(FIX / "valid"), [])
 
+    def test_framework_trace_is_required_only_for_marked_packages(self):
+        folder = FIX / "invalid_framework_untraced"
+        data = json.loads((folder / "exports" / "data.json").read_text(encoding="utf-8"))
+        spec = (folder / "spec.md").read_text(encoding="utf-8")
+        data.pop("framework_trace", None)
+        self.assertEqual(package_check.check_data(data, spec), [])
+        data["framework_trace"] = True
+        self.assertTrue(any(p.startswith("untraced-framework:") for p in package_check.check_data(data, spec)))
+
     def test_applied_cards_named_where_their_category_feeds(self):
         # Spec 004 SC-004: four applied cards in coverage.md, each named on its slide.
         self.assertEqual(package_check.check_path(FIX / "valid_applied_cards_named"), [])

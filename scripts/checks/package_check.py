@@ -39,8 +39,8 @@ conventions" lists them.
   and a non-empty `period`.
 * `frameworks[]` entries are non-empty names or objects with a non-empty
   `name`; a block with `type: "framework"` names its framework in `name`.
-  In an idea folder each named framework needs an answered Clarifications
-  line tagged `[card: <id>]`.
+  In an idea folder with `framework_trace: true`, each named framework needs
+  an answered Clarifications line tagged `[card: <id>]`.
 * Optional `weighed[]` entries carry `kind`, `text` and `ref`. In an idea
   folder, `ref` names a Clarifications line or an existing record id.
 * A tech section holds its blocks in `content` (an array of blocks or a plain
@@ -902,10 +902,13 @@ def check_data(data, spec_text=None, links_md=None, *, record_ids=None):
     for key in TOP_KEYS:
         if key not in data:
             add(f"bad-structure: missing top-level key {key}")
+    if "framework_trace" in data and data["framework_trace"] is not True:
+        add("bad-structure: framework_trace must be true when present")
     clarification_lines = _clarification_lines(spec_text or "")
     if spec_text is not None or record_ids is not None:
         weighed_refs = set(clarification_lines) | (record_ids or set())
-        problems.extend(check_framework_trace(data, clarification_lines))
+        if data.get("framework_trace") is True:
+            problems.extend(check_framework_trace(data, clarification_lines))
     else:
         weighed_refs = None
     problems.extend(_check_weighed(data, weighed_refs))

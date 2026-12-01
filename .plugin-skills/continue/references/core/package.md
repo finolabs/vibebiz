@@ -128,6 +128,7 @@ Build the data in memory first; it is written in section 7, after the previous s
 
 Top level, in this order:
 
+- `framework_trace`: write `true` on every export or re-export after checking the answered-card traces in rule 4. Packages without the field predate that trace check.
 - `idea`: `id`, `title`, `language` from `coverage.md`; `version` today's date (`YYYY-MM-DD`); `draft` (`true` on the draft path, otherwise `false`); `estimate_status` from `coverage.md`.
 - `board.slides[]`: the nine slides and the appendix of the export guidelines' slide map, in order, `n` 1 to 9 then `"appendix"`, each `{n, title, message, layout, composition, source_fields, blocks, diagram, frameworks}` (`layout` and `composition` optional/inferred per `export-guidelines.md`).
 - `tech.sections[]`: the tech view's sections, in order, with the section ids the tech template lists (`business-context`, `user-stories`, `requirements`, `key-entities`, `success-criteria`, `assumptions` when the requirement has any, `ai-fit`, `non-functional`, `glossary`, `open-questions`), each `{id, heading, source_fields, content}`. Open questions are one section, with blocking and non-blocking questions marked by `blocking`.
