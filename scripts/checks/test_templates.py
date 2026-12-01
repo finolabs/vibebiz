@@ -2675,6 +2675,29 @@ class ReviewRound19(unittest.TestCase):
     """Round-19 code and security re-reviews, the Medium rows."""
 
     @unittest.skipUnless(NODE, "node is required to run the renderers")
+    def test_hub_keeps_its_value_when_an_equal_figure_survives_the_wrap(self):
+        data = _load("valid_wave2_blocks.json")
+        _fig(data, "N-w2-hub-n1").update(value=2, unit="giây")
+        _fig(data, "N-w2-hub-n2").update(value=95, unit="%")
+        hub = next(b for b in _slide(data, 5)["blocks"] if b.get("type") == "hub")
+        cases = (
+            ("Kiểm tra {{N-w2-hub-n1}}; phân bổ tự động cho cửa hàng gần nhất "
+             "với khách trong thời gian dưới {{N-w2-hub-core}}", True, "Kiểm tra 2 giây"),
+            ("Kiểm tra {{N-w2-hub-n1}}, dưới {{N-w2-hub-core}}", False, "dưới 2 giây"),
+            ("Phản hồi khách trong {{N-w2-hub-core}}, độ chính xác đạt {{N-w2-hub-n2}}",
+             False, "Phản hồi khách trong 2 giây, độ chính xác đạt 95%"),
+            ("Mã \ue000, dưới {{N-w2-hub-core}}", False, "Mã \ue000, dưới 2 giây"),
+        )
+        for summary, drawn, expected in cases:
+            with self.subTest(summary=summary):
+                hub["core"]["summary"] = summary
+                slide = slide_markup(render("board-deck", data), 5)
+                core = ElementTree.fromstring(re.search(r'<g class="vb-hub-core">.*?</g>', slide, re.S)[0])
+                labels = {node.get("class"): " ".join(node.itertext()) for node in core.findall("text")}
+                self.assertIn(expected, labels["vb-hub-core-sub"])
+                self.assertEqual(labels.get("vb-hub-core-val"), "2 giây" if drawn else None)
+
+    @unittest.skipUnless(NODE, "node is required to run the renderers")
     def test_scatter_scales_small_bubbles_and_keeps_tiny_ones_visible(self):
         data = _load("valid_wave1_blocks.json")
         block = next(b for b in _slide(data, 5)["blocks"] if b.get("form") == "scatter")
