@@ -239,6 +239,16 @@ class RoundOneComposition(unittest.TestCase):
         transcript.append(later)  # the good round now comes second
         self.assertFalse(score.round1_composition(transcript)["pass"])
 
+    def test_the_ground_rules_offer_before_the_idea_folder_is_not_round_one(self):
+        # Persona runs 01/12/2026: `idea` offers ground rules first (constitution.md), then writes
+        # the idea folder after intake; round 1 is the first round after that write.
+        offer = {"questions": [{"header": "Luật chung", "question": "Ghi luôn vài luật chung không?",
+                                "options": [{"label": "Để sau"}, {"label": "Ghi ngay"}]}]}
+        transcript = [{"write": "constitution.md", "tool": "Write", "after_round": 0}, offer,
+                      {"write": "specs/001-x/spec.md", "tool": "Write", "after_round": 1}]
+        transcript += [e for e in canned_transcript("round1-outcome-and-challenge") if "questions" in e][:1]
+        self.assertEqual(score.round1_composition(transcript), {"pass": True, "outcome": True, "challenge": True})
+
     def test_no_round_fails(self):
         self.assertEqual(score.round1_composition([{"session": 1, "assistant": "Xong."}]),
                          {"pass": False, "outcome": False, "challenge": False})

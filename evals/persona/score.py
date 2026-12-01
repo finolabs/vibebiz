@@ -309,7 +309,10 @@ def round1_composition(transcript: list, classify=None) -> dict:
 
     `classify(question) -> {"outcome": bool, "challenge": bool}` overrides the code cues.
     """
-    rounds = _rounds(transcript)
+    # Rounds before the idea folder exists (the ground-rules offer) are not the idea's round 1.
+    first_write = next((i for i, e in enumerate(transcript) if isinstance(e, dict)
+                        and str(e.get("write", "")).startswith("specs/")), None)
+    rounds = _rounds(transcript[first_write:] if first_write is not None else transcript)
     if not rounds:
         return {"pass": False, "outcome": False, "challenge": False}
     verdicts = [(classify or _cue_classify)(q) for q in rounds[0] if isinstance(q, dict)]
