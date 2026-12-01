@@ -63,7 +63,9 @@ Each slide is one infographic: an answer-first title, one hero visual, and at mo
 | 7 | bar `chart` (`bars`): the low, base and high scenarios, the base marked `highlight`, with `target` set to the cost figure | a `list` with `form: "chips"` for the project size |
 | 8 | `meter` with `form: "gauge"` (`meter`): `threshold_ref` set to the kill threshold, `below` and `above` naming the zones ("Tiếp tục", "Dừng") | `controls`: the controls in order, the stop rule marked `stop` |
 | 9 | `timeline` with `form: "gantt"` (`timeline`): one lane per group (pilot, control) with its figure in `ref`, bars by week, decision points with `at` and `decision`, `span_ref` set to the pilot length | none; a gap about one lane goes in that bar's `gap` |
-| appendix | the assumptions as a `list` with `title`, the open questions as `questions`, and a `meter` with `form: "donut"` for how much is clarified | none; the template adds the items not yet clarified |
+| appendix | the assumptions as a titled `list`, the open questions as `questions`, and a `meter` with `form: "donut"` for how much is clarified | the weighed-for-you list when `weighed[]` has items |
+
+Render `weighed[]` as a `list` block titled “What vibebiz weighed for you” in the user's language. Put the list on the board appendix slide and in the tech `open-questions` section, with the same items and source references in both. Put references in the displayed item text so the list's figure fields remain reserved for `numbers[]`.
 
 The template adds a trace page after the appendix (figures by kind, which slide uses which source, the fields each slide came from); it needs no blocks. Use the plain blocks (`text`, `list`, `figures`, `table`) when a slide's content does not fit its row, and choose the closest hero by `layout`; never force content into a shape it does not have. Write labels in the cells and cards short (two to eight words); the card count, axis positions and the trace counts are drawn by the template, never typed.
 
