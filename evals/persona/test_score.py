@@ -254,6 +254,20 @@ class FloorBeforeExport(unittest.TestCase):
         self.assertFalse(check["pass"])
         self.assertEqual(check["first_failing_write"], later["write"])
 
+    def test_fully_settled_interview_needs_no_floor_round(self):
+        # core/package.md: the floor round is left out when all three topics are settled.
+        event = {**self.EXPORT, "floor": {"settled": ["measure", "failure", "cheaper"],
+                                          "answered": {}, "skipped": {}}}
+        self.assertTrue(score.floor_before_export([event])["pass"])
+
+    def test_unattended_draft_counts_its_tagged_skips(self):
+        # SC-002's all-skipped rule applies only when a person is present.
+        floor = {"settled": [], "answered": {},
+                 "skipped": {"measure": "M?", "failure": "F?", "cheaper": "C?"}}
+        event = {**self.EXPORT, "floor": floor}
+        self.assertTrue(score.floor_before_export([event], person_present=False)["pass"])
+        self.assertFalse(score.floor_before_export([event])["pass"])
+
     def test_procedural_question_is_not_floor_evidence(self):
         round_ = {"questions": [{"question": "Where should the files go?"}]}
         event = {**self.EXPORT, "floor": {"settled": [], "answered": {}, "skipped": {}}}

@@ -375,12 +375,15 @@ def floor_before_export(transcript: list, person_present: bool = True) -> dict:
             recorded_skips = {topic for topic, question in skipped.items()
                               if question in questions - given and counts.get(question, 1) > prior.get(question, 0)}
             break
+        if not person_present:
+            # Nobody to ask: the run records the floor as tagged skips without a round.
+            recorded_skips = set(skipped)
 
         missing = [topic for topic in _FLOOR_TOPICS if topic not in settled | recorded_skips]
         # Only topics asked in this floor round count toward the all-skipped check.
         all_skipped = bool(person_present and floor_topics and floor_topics <= recorded_skips
                            and not (floor_topics & settled))
-        writes.append({"export": entry["write"], "pass": bool(floor_topics) and not (missing or all_skipped),
+        writes.append({"export": entry["write"], "pass": not (missing or all_skipped),
                        "missing": missing, "all_skipped": all_skipped})
 
     failed = next((write for write in writes if not write["pass"]), {})
