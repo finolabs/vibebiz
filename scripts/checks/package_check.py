@@ -39,6 +39,10 @@ conventions" lists them.
   and a non-empty `period`.
 * `frameworks[]` entries are non-empty names or objects with a non-empty
   `name`; a block with `type: "framework"` names its framework in `name`.
+  In an idea folder each named framework needs an answered Clarifications
+  line tagged `[card: <id>]`.
+* Optional `weighed[]` entries carry `kind`, `text` and `ref`. In an idea
+  folder, `ref` names a Clarifications line or an existing record id.
 * A tech section holds its blocks in `content` (an array of blocks or a plain
   string); a board slide holds them in `blocks`.
 * A board block may carry an `id`, unique across the board; a tech block
@@ -94,6 +98,8 @@ CATEGORY_SLIDES = {
 
 _FIG_TOKEN = re.compile(r"\{\{([A-Za-z0-9._-]+)\}\}")
 _SPEC_ID = re.compile(r"\b(?:FR|SC)-[A-Za-z0-9]+\b")
+_CARD_TAG = re.compile(r"\[card:\s*([a-z0-9-]+)\s*\]")
+_WEIGHED_KINDS = ("risk", "cheaper-option", "measure", "assumption")
 _URL = re.compile(r"https?://[^\s)>\]\"']+")
 _PUBLIC_FLAGS = {"public", "is_public", "shared", "publicly_shared", "share_public", "public_url"}
 _PUBLIC_VALUES = {"public", "anyone", "anyone-with-link", "anyone_with_link", "link", "everyone"}
@@ -880,11 +886,12 @@ def _has_estimate_label(element):
     return isinstance(label, str) and label.strip().lower() == ESTIMATE_LABEL
 
 
-def check_data(data, spec_text=None, links_md=None):
+def check_data(data, spec_text=None, links_md=None, *, record_ids=None):
     """Return the list of problems in a parsed data.json (empty when valid).
 
     `spec_text` (the idea's spec.md) enables the spec id lookup; `links_md`
-    (the text of exports/links.md) enables the links comparison.
+    (the text of exports/links.md) enables the links comparison. Pass
+    `record_ids` (possibly empty) when checking an idea folder.
     """
     problems = []
     add = problems.append
@@ -895,6 +902,13 @@ def check_data(data, spec_text=None, links_md=None):
     for key in TOP_KEYS:
         if key not in data:
             add(f"bad-structure: missing top-level key {key}")
+    clarification_lines = _clarification_lines(spec_text or "")
+    if spec_text is not None or record_ids is not None:
+        weighed_refs = set(clarification_lines) | (record_ids or set())
+        problems.extend(check_framework_trace(data, clarification_lines))
+    else:
+        weighed_refs = None
+    problems.extend(_check_weighed(data, weighed_refs))
     idea = data.get("idea") if isinstance(data.get("idea"), dict) else {}
     for key in IDEA_KEYS:
         if key not in idea:
@@ -1115,6 +1129,77 @@ def check_applied_cards(data, coverage):
     return problems
 
 
+def _clarification_lines(spec_text):
+    """Recorded answers and skips under the idea's Clarifications heading."""
+    section = re.search(r"^## Clarifications[ \t]*\n([\s\S]*?)(?=^#{1,2}[ \t]|\Z)",
+                        spec_text, re.MULTILINE)
+    if section is None:
+        return []
+    return [line for raw in section[1].splitlines() if (line := raw.strip())
+            and (line.startswith("- Skipped: ") or _clarification_answer(line))]
+
+
+def _clarification_answer(line):
+    question, marker, answer = line.partition(" → A: ")
+    return (question.startswith("- Q: ") and question[5:].strip() and marker
+            and _CARD_TAG.sub("", answer).strip())
+
+
+def check_framework_trace(data, clarification_lines):
+    """Problems for exported framework names without an answered card tag."""
+    answered = {card for line in clarification_lines if _clarification_answer(line)
+                for card in _CARD_TAG.findall(line)}
+    problems = []
+
+    def check_entry(entry, where):
+        name = entry.get("name") if isinstance(entry, dict) else entry
+        if _blank(name):
+            return  # the shape check already reports an unnamed framework
+        card = (entry.get("id") if isinstance(entry, dict) else None) or _slug(name)
+        if not isinstance(card, str) or card not in answered:
+            problems.append(f"untraced-framework: {where} names {card!r} "
+                            "without an answered card tag in Clarifications")
+
+    for view, collection, kind, key in (("board", "slides", "slide", "n"),
+                                       ("tech", "sections", "section", "id")):
+        group = data.get(view)
+        if not isinstance(group, dict):
+            continue
+        for element in _dicts(group.get(collection)):
+            where = f"{kind} {element.get(key)}"
+            entries = element.get("frameworks")
+            if isinstance(entries, list):
+                for entry in entries:
+                    check_entry(entry, where)
+            for j, block in enumerate(_blocks_of(element), 1):
+                if isinstance(block, dict):
+                    name = block.get("name") if block.get("type") == "framework" else block.get("framework")
+                    check_entry(name, f"{where} block {j}")
+    return problems
+
+
+def _check_weighed(data, refs):
+    weighed = data.get("weighed", [])
+    if not isinstance(weighed, list):
+        return ["bad-weighed: weighed must be an array"]
+    problems = []
+    for i, item in enumerate(weighed):
+        where = f"weighed[{i}]"
+        if not isinstance(item, dict):
+            problems.append(f"bad-weighed: {where} must be an object")
+            continue
+        if item.get("kind") not in _WEIGHED_KINDS:
+            problems.append(f"bad-weighed: {where} kind must be one of {', '.join(_WEIGHED_KINDS)}")
+        if _blank(item.get("text")):
+            problems.append(f"bad-weighed: {where} has no text")
+        ref = item.get("ref")
+        if _blank(ref):
+            problems.append(f"bad-weighed: {where} has no ref")
+        elif refs is not None and ref.strip() not in refs:
+            problems.append(f"unresolved-weighed-ref: {where} refers to {ref!r}, which is not on file")
+    return problems
+
+
 class _Unreadable(Exception):
     pass
 
@@ -1159,20 +1244,30 @@ def check_path(path):
         return [f"unreadable: {data_path} nests too deeply to read"]
     except (OSError, ValueError) as err:
         return [f"unreadable: {data_path} is not valid JSON ({err})"]
-    spec_text = links_md = None
+    spec_text = links_md = record_ids = None
     exports = data_path.parent
     if root is not None:
         current = spec = path / "spec.md"
         links_file = exports / "links.md"
         coverage_file = path / "coverage.md"
+        record_ids = set()
         try:
             if spec.exists():
                 spec_text = _read_bounded(spec, root).decode("utf-8")
             current = links_file
             if links_file.exists():
                 links_md = _read_bounded(links_file, root).decode("utf-8")
-            else:
-                return check_data(data, spec_text, None) + ["links-mismatch: exports/links.md is missing"]
+            if isinstance(data, dict) and isinstance(data.get("weighed"), list) and data["weighed"]:
+                for filename, prefix in (("decisions.md", "D"), ("assumptions.md", "A"),
+                                         ("open-questions.md", "Q")):
+                    current = path / filename
+                    if current.exists():
+                        records = _read_bounded(current, root).decode("utf-8")
+                        record_ids.update(re.findall(rf"^##[ \t]+({prefix}-[0-9]{{3}})(?=[ \t]|$)",
+                                                     records, re.MULTILINE))
+            if links_md is None:
+                return (check_data(data, spec_text, record_ids=record_ids)
+                        + ["links-mismatch: exports/links.md is missing"])
             current = coverage_file
             coverage_text = _read_bounded(coverage_file, root).decode("utf-8") if coverage_file.exists() else None
         except _Unreadable as err:
@@ -1186,8 +1281,9 @@ def check_path(path):
                 coverage, _ = frontmatter.parse_frontmatter(coverage_text)
             except frontmatter.FrontmatterError as err:
                 return [f"unreadable: {coverage_file} has bad frontmatter ({err})"]
-            return check_data(data, spec_text, links_md) + check_applied_cards(data, coverage)
-    return check_data(data, spec_text, links_md)
+            return (check_data(data, spec_text, links_md, record_ids=record_ids)
+                    + check_applied_cards(data, coverage))
+    return check_data(data, spec_text, links_md, record_ids=record_ids)
 
 
 def main(argv=None):
