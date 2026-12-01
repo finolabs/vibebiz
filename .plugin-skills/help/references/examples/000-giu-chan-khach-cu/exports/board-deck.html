@@ -11362,7 +11362,8 @@
     var lPeriod = w3SeriesPeriod(rowsData.map(function (rd) { return rd.ff; }));
     var rPeriod = w3SeriesPeriod(rowsData.map(function (rd) { return rd.tf; }));
     var W = 560, LEFT_X = 204, RIGHT_X = 368, TOP = (lPeriod || rPeriod) ? 58 : 42;
-    var H = Math.max(296, rowsData.length * 46 + 72);
+    var minGap = 34;
+    var H = Math.max(312, rowsData.length * (minGap + 26) + 72);
     var BOTTOM = H - 24;
     var plotH = BOTTOM - TOP;
     var py = function (v) { return TOP + (1 - (v - lo) / (hi - lo)) * plotH; };
@@ -11401,7 +11402,6 @@
 
     function deOverlap(list, key) {
       list.sort(function (a, c) { return a[key] - c[key]; });
-      var minGap = 20;
       for (var i = 1; i < list.length; i++) {
         if (list[i][key] - list[i - 1][key] < minGap) {
           list[i][key] = list[i - 1][key] + minGap;
@@ -11440,14 +11440,20 @@
 
       var name = str(p.rd.item.label);
       var value = figText(p.rd.ff, true);
-      var nameRoom = Math.max(0, 24 - value.length - 3);
-      var shortName = name.length > nameRoom ? name.slice(0, Math.max(0, nameRoom - 1)).trimEnd() + "…" : name;
-      var leftLab = svgEl("text", { x: LEFT_X - 10, y: (p.ly1 + 4).toFixed(1),
+      var nameChars = Array.from(name);
+      var shortName = nameChars.length > 24 ? nameChars.slice(0, 23).join("").trimEnd() + "…" : name;
+      var labelX = LEFT_X - 10;
+      var leftLab = svgEl("text", { x: labelX, y: (p.ly1 - 4).toFixed(1),
         "text-anchor": "end", "font-size": 12,
         "class": "vb-slope-label-l" + hlCls
       });
-      leftLab.textContent = nameRoom && shortName ? shortName + " · " + value : value;
-      if (shortName !== name || !nameRoom) {
+      var nameLine = svgEl("tspan", { x: labelX });
+      nameLine.textContent = shortName;
+      leftLab.appendChild(nameLine);
+      var valueLine = svgEl("tspan", { x: labelX, dy: 16 });
+      valueLine.textContent = value;
+      leftLab.appendChild(valueLine);
+      if (shortName !== name) {
         var title = svgEl("title", {});
         title.textContent = name + " · " + value;
         leftLab.appendChild(title);
