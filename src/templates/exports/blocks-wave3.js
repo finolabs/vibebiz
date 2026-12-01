@@ -10,11 +10,12 @@
     return gapBadge(field);
   }
 
-  function w3ChartNote(b, figs, ctx) {
+  function w3ChartNote(b, figs, ctx, periodsShown) {
     if (ctx.role !== "doc" && ctx.sources && str(b.source) && ctx.sources.indexOf(str(b.source)) < 0) {
       ctx.sources.push(str(b.source));
     }
-    var cap = chartCaption(b.source, figs);
+    var cap = periodsShown ? chartCaption(str(b.source) || w3CollectSources(figs, ""), []) :
+      chartCaption(b.source, figs);
     var hasPeriod = figs.some(function (f) { return f && f.period; });
     if (!hasPeriod && b.period) {
       cap.appendChild(document.createTextNode("; " + t("periodLower") + ": " + str(b.period)));
@@ -1132,7 +1133,8 @@
     var lPeriod = w3SeriesPeriod(rowsData.map(function (rd) { return rd.ff; }));
     var rPeriod = w3SeriesPeriod(rowsData.map(function (rd) { return rd.tf; }));
     var W = 560, LEFT_X = 204, RIGHT_X = 368, TOP = (lPeriod || rPeriod) ? 58 : 42;
-    var H = Math.max(296, rowsData.length * 46 + 72);
+    var minGap = 34;
+    var H = Math.max(312, rowsData.length * (minGap + 26) + 72);
     var BOTTOM = H - 24;
     var plotH = BOTTOM - TOP;
     var py = function (v) { return TOP + (1 - (v - lo) / (hi - lo)) * plotH; };
@@ -1171,7 +1173,6 @@
 
     function deOverlap(list, key) {
       list.sort(function (a, c) { return a[key] - c[key]; });
-      var minGap = 20;
       for (var i = 1; i < list.length; i++) {
         if (list[i][key] - list[i - 1][key] < minGap) {
           list[i][key] = list[i - 1][key] + minGap;
@@ -1208,11 +1209,27 @@
       svg.appendChild(svgEl("circle", { cx: LEFT_X, cy: p.y1.toFixed(1), r: hl ? 4.5 : 3.5, "class": "vb-slope-dot" + hlCls }));
       svg.appendChild(svgEl("circle", { cx: RIGHT_X, cy: p.y2.toFixed(1), r: hl ? 4.5 : 3.5, "class": "vb-slope-dot" + hlCls + projCls }));
 
-      var leftText = str(p.rd.item.label) + " · " + figText(p.rd.ff, true);
-      svgWrapText(svg, leftText, LEFT_X - 10, p.ly1 + 4, 24, 13, {
+      var name = str(p.rd.item.label);
+      var value = figText(p.rd.ff, true);
+      var nameChars = Array.from(name);
+      var shortName = nameChars.length > 24 ? nameChars.slice(0, 23).join("").trimEnd() + "…" : name;
+      var labelX = LEFT_X - 10;
+      var leftLab = svgEl("text", { x: labelX, y: (p.ly1 - 4).toFixed(1),
         "text-anchor": "end", "font-size": 12,
         "class": "vb-slope-label-l" + hlCls
       });
+      var nameLine = svgEl("tspan", { x: labelX });
+      nameLine.textContent = shortName;
+      leftLab.appendChild(nameLine);
+      var valueLine = svgEl("tspan", { x: labelX, dy: 16 });
+      valueLine.textContent = value;
+      leftLab.appendChild(valueLine);
+      if (shortName !== name) {
+        var title = svgEl("title", {});
+        title.textContent = name + " · " + value;
+        leftLab.appendChild(title);
+      }
+      svg.appendChild(leftLab);
 
       var rightText = figText(p.rd.tf, true);
       if (str(p.rd.ff.unit) === str(p.rd.tf.unit)) {
@@ -1239,7 +1256,17 @@
       fig.appendChild(est);
     }
     missing.forEach(function (id) { fig.appendChild(el("p", "missing", t("missingFigure", { id: id }))); });
-    addNote(fig, w3ChartNote(b, figs, ctx));
+    // A mixed-period column maps periods to full metric names in the caption.
+    var cap = w3ChartNote(b, figs, ctx, true);
+    [[lPeriod, lHead.textContent, "ff"], [rPeriod, rHead.textContent, "tf"]].forEach(function (column) {
+      if (column[0] || !rowsData.some(function (rd) { return rd[column[2]] && rd[column[2]].period; })) return;
+      var periods = rowsData.map(function (rd) {
+        var f = rd[column[2]];
+        return str(rd.item.label) + ": " + (f && str(f.period) || t("noPeriod"));
+      });
+      cap.appendChild(document.createTextNode("; " + column[1] + " — " + periods.join(" · ")));
+    });
+    addNote(fig, cap);
     return fig;
   }
 

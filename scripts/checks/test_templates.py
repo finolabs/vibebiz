@@ -15,6 +15,7 @@ import tempfile
 import unittest
 from html.parser import HTMLParser
 from pathlib import Path
+from xml.etree import ElementTree
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
@@ -2672,6 +2673,97 @@ class ReviewRound16(unittest.TestCase):
 
 class ReviewRound19(unittest.TestCase):
     """Round-19 code and security re-reviews, the Medium rows."""
+
+    @unittest.skipUnless(NODE, "node is required to run the renderers")
+    def test_hub_keeps_its_value_when_an_equal_figure_survives_the_wrap(self):
+        data = _load("valid_wave2_blocks.json")
+        _fig(data, "N-w2-hub-n1").update(value=2, unit="giây")
+        _fig(data, "N-w2-hub-n2").update(value=95, unit="%")
+        hub = next(b for b in _slide(data, 5)["blocks"] if b.get("type") == "hub")
+        cases = (
+            ("Kiểm tra {{N-w2-hub-n1}}; phân bổ tự động cho cửa hàng gần nhất "
+             "với khách trong thời gian dưới {{N-w2-hub-core}}", True, "Kiểm tra 2 giây"),
+            ("Kiểm tra {{N-w2-hub-n1}}, dưới {{N-w2-hub-core}}", False, "dưới 2 giây"),
+            ("Phản hồi khách trong {{N-w2-hub-core}}, độ chính xác đạt {{N-w2-hub-n2}}",
+             False, "Phản hồi khách trong 2 giây, độ chính xác đạt 95%"),
+            ("Mã \ue000, dưới {{N-w2-hub-core}}", False, "Mã \ue000, dưới 2 giây"),
+        )
+        for summary, drawn, expected in cases:
+            with self.subTest(summary=summary):
+                hub["core"]["summary"] = summary
+                slide = slide_markup(render("board-deck", data), 5)
+                markup = re.search(r'<svg[^>]*\bvb-hub-svg\b[^>]*>.*?</svg>', slide, re.S)[0]
+                svg = ElementTree.fromstring(markup)
+                core = svg.find(".//g[@class='vb-hub-core']")
+                self.assertIsNotNone(core)
+                labels = {node.get("class"): " ".join(node.itertext()) for node in core.findall("text")}
+                self.assertIn(expected, labels["vb-hub-core-sub"])
+                self.assertEqual(labels.get("vb-hub-core-val"), "2 giây" if drawn else None)
+
+    @unittest.skipUnless(NODE, "node is required to run the renderers")
+    def test_scatter_scales_small_bubbles_and_keeps_tiny_ones_visible(self):
+        data = _load("valid_wave1_blocks.json")
+        block = next(b for b in _slide(data, 5)["blocks"] if b.get("form") == "scatter")
+        first, second = block["items"]
+        third = dict(first, label="Thử nghiệm C", size_ref="N-w1-sc-size-c", highlight=False)
+        block["items"].append(third)
+        data["numbers"].append(dict(_fig(data, first["size_ref"]), id=third["size_ref"]))
+        for maximum in (100, 1_000_000):
+            with self.subTest(maximum=maximum):
+                for item, size in zip(block["items"], (1, 3, maximum)):
+                    _fig(data, item["size_ref"])["value"] = size
+                slide = slide_markup(render("board-deck", data), 5)
+                svgs = re.findall(r'<svg[^>]*\bvb-scatter-svg\b[^>]*>.*?</svg>', slide, re.S)
+                self.assertTrue(svgs)
+                for markup in svgs:
+                    points = [g for g in ElementTree.fromstring(markup).findall("g")
+                              if "vb-scatter-point" in g.get("class", "").split()]
+                    radii = {g.findtext("title").split(":", 1)[0]: float(g.find("circle").get("r"))
+                             for g in points}
+                    r1, r3, rmax = (radii[item["label"]] for item in (first, second, third))
+                    self.assertEqual(rmax, 22)
+                    self.assertEqual(r1, round(max(2, 22 * math.sqrt(1 / maximum)), 1))
+                    self.assertEqual(r3, round(max(2, 22 * math.sqrt(3 / maximum)), 1))
+                self.assertNotIn("vb-scatter-sizes", slide)
+
+    @unittest.skipUnless(NODE, "node is required to run the renderers")
+    def test_desktop_slope_maps_mixed_periods_in_the_caption(self):
+        data = _load("valid_wave3_blocks.json")
+        block = next(b for b in _slide(data, 3)["blocks"] if b.get("type") == "chart")
+        first, second, third = block["items"]
+        for item, start, end in zip(block["items"], (50, 35.17757, 0), (100, 80, 60)):
+            _fig(data, item["from_ref"])["value"] = start
+            _fig(data, item["to_ref"])["value"] = end
+
+        def desktop():
+            slide = slide_markup(render("board-deck", data), 3)
+            markup = re.search(r'<figure[^>]*\bvb-slope-wrap\b[^>]*>.*?</figure>', slide, re.S)[0]
+            return ElementTree.fromstring(markup)
+
+        for mixed in (False, True):
+            with self.subTest(mixed=mixed):
+                if mixed:
+                    _fig(data, second["from_ref"])["period"] = "2026-Q2"
+                chart = desktop()
+                svg = chart.find("svg")
+                caption = chart.find("figcaption")
+                headings = [t.text for t in svg.findall("text") if t.get("class") == "vb-slope-colperiod"]
+                self.assertEqual(headings, ["2026-Q4"] if mixed else ["2026-Q3", "2026-Q4"])
+                note = "".join(caption.itertext())
+                if mixed:
+                    for item, period in ((first, "2026-Q3"), (second, "2026-Q2"), (third, "2026-Q3")):
+                        self.assertIn(item["label"] + ": " + period, note)
+                else:
+                    self.assertNotIn("2026-Q3", note)
+                self.assertNotIn("2026-Q4", note)
+                labels = [t for t in svg.findall("text") if "vb-slope-label-l" in t.get("class", "").split()]
+                self.assertCountEqual(
+                    [tuple(line.text for line in t.findall("tspan")) for t in labels],
+                    [(first["label"], "50%"), (second["label"], "35,178%"), (third["label"], "0%")],
+                )
+                positions = sorted(float(t.get("y")) for t in labels)
+                for a, b in zip(positions, positions[1:]):
+                    self.assertGreaterEqual(round(b - a, 1), 34)
 
     # N19-2, S19-1: the phone hides the radar cards' scale note only when the legend chip already gives the
     # maximum; without max_ref the note stays visible, since the phone hides the plot's ticks too.

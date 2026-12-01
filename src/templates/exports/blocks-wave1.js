@@ -417,10 +417,11 @@
     var py = function (v) { return BOTTOM - clamp((v - yLo) / (yHi - yLo), 0, 1) * plotH; };
     var pr = function (sf, hl) {
       // A bubble's area, not its radius, is proportional to its size (UI board round 11): 8 weeks reads twice
-      // 4 weeks, so the radius goes with the square root. A tiny or non-positive size keeps a visible floor.
+      // 4 weeks, so the radius goes with the square root. A 2-unit floor keeps tiny bubbles visible
+      // without flattening sizes 1 and 3 when the largest size is 100.
       if (isNum(sf)) {
         if (!(sMax > 0)) return 14;
-        return Math.max(4, 22 * Math.sqrt(Math.max(0, sf.value) / sMax));
+        return Math.max(2, 22 * Math.sqrt(Math.max(0, sf.value) / sMax));
       }
       return hl ? 9 : 7;
     };
