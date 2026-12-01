@@ -2495,6 +2495,27 @@ class UiReviewRound10(unittest.TestCase):
         tech = render("tech-prd", data)["markup"]
         self.assertNotIn("vb-axis-num", tech)
 
+    # Medium (w3-board-desk-*-06): on a wide slide each bullet actual and target names its own period beside
+    # it, as the phone cards do, from the figure's period only; a figure without one shows none.
+    def test_desktop_bullet_values_name_their_period(self):
+        data = _load("valid_wave3_blocks.json")
+        figs = {f["id"]: f for f in data["numbers"]}
+        bullet = slide_markup(render("board-deck", data), 7)
+        svg = re.search(r'<svg[^>]*vb-bullet-svg.*?</svg>', bullet, re.S).group(0)
+        pairs = re.findall(r'<tspan class="vb-pair-lbl">([^<]*)</tspan>([^<]*)(?:<tspan class="vb-pair-period">([^<]*)</tspan>)?', svg)
+        self.assertEqual(pairs[0], ("Thực tế ", "89%", " · " + figs["N-w3-bl-1a"]["period"]))
+        self.assertEqual(pairs[1], ("Mục tiêu ", "94%", " · " + figs["N-w3-bl-1t"]["period"]))
+        self.assertEqual(pairs[0][2], " · 2026-Q4")
+        self.assertEqual(pairs[1][2], " · 2027-Q1")
+        self.assertTrue(all(p[2] for p in pairs), pairs)
+        # The period comes from the figure: without one, nothing is added.
+        del figs["N-w3-bl-1a"]["period"]
+        svg = re.search(r'<svg[^>]*vb-bullet-svg.*?</svg>', slide_markup(render("board-deck", data), 7), re.S).group(0)
+        first = re.search(r'<tspan class="vb-pair-lbl">Thực tế </tspan>89%(<tspan class="vb-pair-period">)?', svg)
+        self.assertIsNone(first.group(1))
+        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        self.assertIn(".vb-pair-period { font-weight: 400; fill: var(--quiet); }", html)
+
 
 if __name__ == "__main__":
     unittest.main()

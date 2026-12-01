@@ -1426,8 +1426,8 @@
     var minRowMax = minOf(rowsData.map(rowMaxOf));
     var useShared = sameUnit && !hasCustomMax && sharedMax <= minRowMax * 4;
 
-    // W leaves room after RIGHT for the longest "actual / target" label.
-    var W = 600, LEFT = 176, RIGHT = 448, TOP = 12, ROW_H = 62, BOT = 12;
+    // W leaves room after RIGHT for the longest "actual / target" label with its period (UI round 10).
+    var W = 672, LEFT = 176, RIGHT = 448, TOP = 12, ROW_H = 62, BOT = 12;
     var H = TOP + rowsData.length * ROW_H + BOT;
     var plotW = RIGHT - LEFT;
 
@@ -1506,6 +1506,12 @@
         lbl.textContent = pv[0] + " ";
         line.appendChild(lbl);
         line.appendChild(document.createTextNode(pv[1] ? figText(pv[1], true) : "?"));
+        // The value's own period beside it, from the figure only, as the phone cards show it (UI round 10).
+        if (pv[1] && str(pv[1].period)) {
+          var per = svgEl("tspan", { "class": "vb-pair-period" });
+          per.textContent = " · " + str(pv[1].period);
+          line.appendChild(per);
+        }
         vNode.appendChild(line);
       });
       svg.appendChild(vNode);
