@@ -1044,7 +1044,8 @@ class UiReviewRound5(unittest.TestCase):
         tech = render("tech-prd", _load("valid_wave3_blocks.json"))
         slope = section_markup(tech, "sec-non-functional")
         self.assertIn('<th class="vb-shared-prov">Nguồn</th>', slope)
-        self.assertIn('<th class="vb-shared-prov">Kỳ</th>', slope)
+        # Each slope period is said in its column heading, so the table has no period column (N15-3).
+        self.assertNotIn(">Kỳ</th>", slope)
         css = (build_templates.OUT_DIR / "tech-prd.html").read_text(encoding="utf-8")
         self.assertIn(".vb-radar-doc .vb-shared-prov, .vb-slope-doc .vb-shared-prov { display: none; }", css)
 
@@ -1541,7 +1542,7 @@ class ReviewRound10(unittest.TestCase):
         self.assertIn("<th>Nguồn</th>", slope)
         self.assertIn("Kho dữ liệu POS", slope)
         self.assertNotIn('vb-shared-prov" data-label="Nguồn"', slope)
-        self.assertIn('<th class="vb-shared-prov">Kỳ</th>', slope)  # the period the note shows stays hidden
+        self.assertNotIn(">Kỳ</th>", slope)  # each period is said in its column heading, not a column (N15-3)
         w2 = _load("valid_wave2_blocks.json")
         for f in w2["numbers"]:
             if f["id"].startswith("N-w2-rad"):
