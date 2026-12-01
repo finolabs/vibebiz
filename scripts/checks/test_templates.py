@@ -2754,5 +2754,40 @@ class ReviewRound19(unittest.TestCase):
                 self.assertNotIn("vb-hub-core-val", core, summary)
 
 
+    # N19-4: sizes 1, 3 and 100 keep distinct radii whose areas follow the sizes (radius ratio sqrt(1:3:100)),
+    # not a shared floor; where the smallest cannot reach the floor in the plot's room, a key states each size.
+    def test_scatter_small_sizes_stay_proportional(self):
+        data = _load("valid_wave1_blocks.json")
+        block = next(b for b in _slide(data, 5)["blocks"] if b.get("form") == "scatter")
+        refs = [it["size_ref"] for it in block["items"]]
+        if len(refs) < 3:
+            extra = dict(block["items"][0], label="Thử nghiệm C", highlight=False)
+            extra.pop("note", None)
+            extra["size_ref"] = "N-w1-sc-size-c"
+            data["numbers"].append(dict(_fig(data, refs[0]), id="N-w1-sc-size-c"))
+            block["items"].append(extra)
+            refs.append("N-w1-sc-size-c")
+        sizes = (1, 3, 100)
+        for ref, v in zip(refs, sizes):
+            _fig(data, ref)["value"] = v
+        labels = [it["label"] for it in block["items"]][:3]
+        slide = slide_markup(render("board-deck", data), 5)
+        figs = re.findall(r'<figure[^>]*>(?:(?!</figure>).)*vb-scatter-svg.*?</figure>', slide, re.S)
+        self.assertTrue(figs)
+        for fig in figs:
+            svg = re.search(r'<svg[^>]*vb-scatter-svg.*?</svg>', fig, re.S).group(0)
+            radii = dict((t, float(r)) for t, r in re.findall(
+                r'<g class="vb-scatter-point[^"]*"><title>([^<:]+):[^<]*</title><circle [^>]*r="([0-9.]+)"', svg))
+            r1, r3, r100 = (radii[l] for l in labels)
+            self.assertLess(r1, r3)
+            self.assertAlmostEqual(r3 / r1, math.sqrt(3), delta=0.05)
+            self.assertAlmostEqual(r100 / r1, 10, delta=0.2)
+            if r1 < 3.95:
+                key = _text(re.search(r'<p class="muted vb-scatter-sizes">(.*?)</p>', fig, re.S).group(1))
+                for l, v in zip(labels, sizes):
+                    self.assertIn(l, key)
+                    self.assertRegex(key, r"\b%d\b" % v)
+
+
 if __name__ == "__main__":
     unittest.main()
