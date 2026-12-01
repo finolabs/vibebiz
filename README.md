@@ -41,13 +41,15 @@ Commands in Vietnamese: [docs/commands.md](docs/commands.md).
 
 vibebiz turns dry, theory-heavy strategy work and document writing into a simple guided interview. Principles, methods and frameworks lead every question; you only answer questions and give simple facts and figures, without needing any theory, and the package still covers what you did not know you needed.
 
-You start with something like "we should use AI to bring lapsed customers back". vibebiz asks one short round of questions at a time, writes every answer to files in your folder, questions the idea honestly (including "do nothing" and "fix the process"), and makes sure every goal has a baseline, a target and a way to measure it. When the idea is ready it produces two views from one source: a board deck and a tech PRD. The board deck uses an infographic format (one central visual per slide, few words, takeaway in the title), automatically selecting from 41 framework-mapped visuals—including 2×2 matrices, RACI grids, waterfall bridges, scenario ranges, radar polygons, stage-gate and bottleneck flows, fishbone causes, and multi-level driver trees—with varied slide compositions that render as structured tables and lists in the tech view. The tech view includes a requirement file in a format compatible with Spec Kit, so your developers can plan from it without rework.
+You start with something like "we should use AI to bring lapsed customers back". vibebiz asks one short round of questions at a time, writes every answer to files in your folder, questions the idea honestly (including "do nothing" and "fix the process"), and makes sure every goal has a baseline, a target and a way to measure it. When the idea is ready it produces two views from one source: a board deck and a tech PRD. The board deck uses an infographic format (one central visual per slide, few words, takeaway in the title). vibebiz picks each slide's picture and arrangement from the methods applied to your idea, such as a 2×2 grid, a who-does-what table, a cost bridge, a low, base and high range, a radar of scores, a gated rollout, a fishbone or a driver tree of up to three levels. You never choose a chart. The tech view shows the same content as tables and lists, and includes a requirement file in a format compatible with Spec Kit, so your developers can plan from it without rework.
 
 vibebiz is not a coding tool. In Cowork you never need a terminal; in Claude Code, Codex and Antigravity, installing it takes one or two typed lines, and after that you work in plain conversation.
 
 ## How it works
 
 vibebiz works in rounds: each round picks one gap in the idea, asks about it in plain words and writes the answers to your files, until the idea is clear enough to package. The first round always asks what result you want and how you would measure it, and names one concrete way your goal or chosen solution could miss; every round after names at least one thing that could be wrong and never praises. Asking for the slides straight away does not skip this. Before any export, draft or full, a short closing round asks whatever is still open about the measure, the likeliest way the idea fails and a cheaper option; skip all of it and vibebiz pauses and says what is missing instead of exporting.
+
+The package also lists what vibebiz weighed for you (risks, cheaper options, measures and assumptions it raised). Each item points to the answer or decision behind it by record ID or interview session.
 
 ![vibebiz workflow, from a vague idea to the board and tech package](assets/diagrams/workflow.en.png)
 
@@ -65,7 +67,7 @@ Founders and leaders of small and mid-sized businesses who are not technical, wh
 
 ## What the outputs look like
 
-Six fictional examples, three board decks and three documents, each on a different business question and built with a different mix of frameworks. They show the output style vibebiz follows: slide titles that state the conclusion, every figure with its source, period and a measured or assumed label, estimates marked "not tech-reviewed" and gaps marked "not yet clarified". vibebiz writes in the language the user speaks; these are the English versions, and the Vietnamese originals are in [README.vi.md](README.vi.md). They were made as Google Slides and Docs for this README, not recorded from a vibebiz run, and some of the frameworks they use are not in the current release yet. Every company and figure in them is made up. Click an image to open the PDF.
+Six fictional examples, three board decks and three documents, each on a different business question and built with a different mix of frameworks. They show the output style vibebiz follows: slide titles that state the conclusion, every figure with its source, period and a measured or assumed label, estimates marked "not tech-reviewed" and gaps marked "not yet clarified". vibebiz writes in the language the user speaks; these are the English versions, and the Vietnamese originals are in [README.vi.md](README.vi.md). They were made as Google Slides and Docs for this README, not recorded from a vibebiz run. Every company and figure in them is made up. Click an image to open the PDF.
 
 | Board decks | Documents |
 |---|---|
@@ -188,7 +190,7 @@ Open a workspace folder in Antigravity and type `/idea`, or describe your idea i
 
 ## Companion: diagram-design
 
-vibebiz writes diagram briefs; the separate plugin [diagram-design](https://github.com/cathrynlavery/diagram-design) (MIT) renders them. It is not part of this repository. Without it, exports show a table with a "no diagram" note, and the first package in a workspace asks once whether to set it up; on a yes, vibebiz installs it in Claude Code, Codex and Antigravity and gives the steps in Cowork ([FAQ 17](docs/faq.md)).
+vibebiz draws its fixed-layout charts, matrices, flows and trees itself from your figures. For a free-form diagram it writes a brief for the separate plugin [diagram-design](https://github.com/cathrynlavery/diagram-design) (MIT) to render. Without that plugin, a free-form diagram appears as a table with a "no diagram" note, and the first package in a workspace asks once whether to set it up; on a yes, vibebiz installs it in Claude Code, Codex and Antigravity and gives the steps in Cowork ([FAQ 17](docs/faq.md)).
 
 ## Privacy
 
