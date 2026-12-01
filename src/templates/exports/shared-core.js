@@ -250,10 +250,11 @@
     var max = maxChars || 18;
     var lh = lineHeight || 14;
     var words = s ? s.split(/\s+/) : [];
-    // A number and the word after it ("30 phút") wrap as one unit (UI round 9).
+    // A number and the word after it ("30 phút") wrap as one unit (UI round 9), also after the hub's private
+    // marker (N19-1).
     words = words.reduce(function (acc, w) {
       var prev = acc[acc.length - 1];
-      if (prev !== undefined && /^[(\[]?[+\-\u2212]?\d[\d.,]*%?$/.test(prev) && !/^\d/.test(w)) acc[acc.length - 1] = prev + " " + w;
+      if (prev !== undefined && /^?[(\[]?[+\-\u2212]?\d[\d.,]*%?$/.test(prev) && !/^\d/.test(w)) acc[acc.length - 1] = prev + " " + w;
       else acc.push(w);
       return acc;
     }, []);

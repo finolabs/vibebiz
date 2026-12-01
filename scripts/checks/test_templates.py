@@ -2731,5 +2731,28 @@ class ReviewRound19(unittest.TestCase):
             self.assertFalse(any(re.search(r"\d…", ln) for ln in lines), (label, lines))
 
 
+    # N19-1, S-FINAL-3: another figure showing the same text as the centre ("Kiểm tra 2 giây") does not say
+    # the centre's value: the value line stays while the centre's own token is cut, and hides once it is kept.
+    def test_hub_core_value_follows_its_own_token(self):
+        tail = " phân bổ tự động cho cửa hàng gần nhất với khách trong thời gian dưới {{N-w2-hub-core}}"
+        data = _load("valid_wave2_blocks.json")
+        _fig(data, "N-w2-hub-n1").update({"value": 2, "unit": "giây"})
+        hub = next(b for b in _slide(data, 5)["blocks"] if b.get("type") == "hub")
+        for summary, drawn in (("Kiểm tra {{N-w2-hub-n1}};" + tail, True),
+                               ("Kiểm tra {{N-w2-hub-n1}}, dưới {{N-w2-hub-core}}", False)):
+            hub["core"]["summary"] = summary
+            board = slide_markup(render("board-deck", data), 5)
+            core = re.search(r'<g class="vb-hub-core">.*?</g>', board, re.S).group(0)
+            sub = _text(re.search(r'<text[^>]*vb-hub-core-sub.*?</text>', core, re.S).group(0))
+            self.assertIn("Kiểm tra 2 giây", sub, summary)
+            self.assertNotRegex(sub, "[\ue000\ue001]")
+            if drawn:
+                self.assertIn("…", sub)
+                self.assertRegex(core, r'class="vb-hub-core-val"[^>]*>2 giây<', summary)
+            else:
+                self.assertIn("dưới 2 giây", sub)
+                self.assertNotIn("vb-hub-core-val", core, summary)
+
+
 if __name__ == "__main__":
     unittest.main()
