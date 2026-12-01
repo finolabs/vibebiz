@@ -2418,6 +2418,36 @@ class ReviewRound15(unittest.TestCase):
         self.assertRegex(css, r"\.slide-body\.is-fill \.tl-item\.is-decision \.tl-decision \{[^}]*max-width: 100%;")
         self.assertIn(".slide-body.is-fill .tl-decision .fig-inline { white-space: nowrap; }", css)
 
+    # N15-3: a period already said in a column heading or beside a value is not repeated in a period column or
+    # a provenance line; a period said nowhere else stays.
+    def test_tech_slope_and_bullet_say_each_period_once(self):
+        data = _load("valid_wave3_blocks.json")
+        tech = render("tech-prd", data)
+        slope = section_markup(tech, "sec-non-functional")
+        slope = slope[slope.index("vb-slope-doc"):]
+        slope = slope[:slope.index("</table>")]
+        heads = [re.sub(r"<[^>]+>", "", h) for h in re.findall(r"<th[^>]*>(.*?)</th>", slope)]
+        self.assertNotIn("Kỳ", heads)
+        self.assertNotIn('data-label="Kỳ"', slope)
+        kpi = section_markup(tech, "sec-success-criteria")
+        provs = [_text(p) for p in re.findall(r'<tr class="vb-row-prov[^"]*">(.*?)</tr>', kpi, re.S)]
+        self.assertTrue(provs)
+        for p in provs:  # the bands' 2026 is said nowhere else; the actual and target periods are beside them
+            self.assertIn("Kỳ: 2026", p)
+            self.assertNotIn("2026-Q4", p)
+            self.assertNotIn("2027-Q1", p)
+        # A slope series whose periods differ names each beside its value, so the column still has nothing to add;
+        # a figure without a period brings the column back.
+        _fig(data, "N-w3-sl-2a")["period"] = "2026-Q2"
+        slope = section_markup(render("tech-prd", data), "sec-non-functional")
+        slope = slope[slope.index("vb-slope-doc"):slope.index("</table>", slope.index("vb-slope-doc"))]
+        self.assertIn('data-figure="N-w3-sl-2a">24%</span><span class="vb-val-period">2026-Q2</span>', slope)
+        self.assertNotIn('data-label="Kỳ"', slope)
+        del _fig(data, "N-w3-sl-2a")["period"]
+        slope = section_markup(render("tech-prd", data), "sec-non-functional")
+        slope = slope[slope.index("vb-slope-doc"):slope.index("</table>", slope.index("vb-slope-doc"))]
+        self.assertIn('data-label="Kỳ"', slope)
+
 
 if __name__ == "__main__":
     unittest.main()

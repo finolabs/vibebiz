@@ -1077,6 +1077,10 @@
         var av = isNum(a.rd.ff) ? a.rd.ff.value : -Infinity, cv = isNum(c.rd.ff) ? c.rd.ff.value : -Infinity;
         return av === cv ? a.i - c.i : cv - av;
       }).map(function (x) { return x.rd; });
+      // With every value's period said in its heading or beside it, the period column would repeat it (N15-3).
+      var periodSaid = !!ctx.seriesPeriod && rowsData.every(function (rd) {
+        return [rd.ff, rd.tf].every(function (f) { return f && str(f.period); });
+      });
       var rows = ordered.map(function (rd) {
         var rFrom = w3ValSpan(ctx, str(rd.item.from_ref), false);
         var rTo = w3ValSpan(ctx, str(rd.item.to_ref), false);
@@ -1095,9 +1099,8 @@
             { cls: "num-cell", node: rFrom.node },
             { cls: "num-cell", node: rTo.node },
             { cls: "num-cell", node: document.createTextNode(diffStr) },
-            w3CollectSources(rowFigs, b.source),
-            w3CollectPeriods(rowFigs, b.period)
-          ]
+            w3CollectSources(rowFigs, b.source)
+          ].concat(periodSaid ? [] : [w3CollectPeriods(rowFigs, b.period)])
         };
       });
       var slopeDoc = w3DocTable(b, [
@@ -1106,9 +1109,8 @@
         { text: str(b.left_label).replace(/(\d) (?=[^\s\d])/g, "$1 ") || w3t("Trước", "Before"), period: fromPeriod },
         { text: str(b.right_label).replace(/(\d) (?=[^\s\d])/g, "$1 ") || w3t("Sau", "After"), period: toPeriod },
         w3t("Thay đổi", "Change"),
-        t("source"),
-        t("period")
-      ], rows, figs, ctx, "vb-slope-doc");
+        t("source")
+      ].concat(periodSaid ? [] : [t("period")]), rows, figs, ctx, "vb-slope-doc");
       slopeDoc.vbNoteProv = { source: str(b.source) || w3CollectSources(figs, ""), period: w3CollectPeriods(figs, b.period) };
       return slopeDoc;
     }
@@ -1355,12 +1357,18 @@
         // The scale maximum shows with its value and badge, as on the board.
         if (hasMaxCol) cells.push(rd.item.max_ref ? { cls: "num-cell", node: w3ValSpan(ctx, str(rd.item.max_ref), false).node } : "—");
         var rowSrc = w3CollectSources(rowFigs, b.source);
+        // The actual and target name their periods beside them, so the provenance line names only the row's
+        // other periods (the bands', the maximum's), and none when there are none (N15-3).
+        var saidP = ctx.seriesPeriod ? [rAct.f, rTgt.f].filter(function (f) { return f && str(f.period); })
+          .map(function (f) { return str(f.period); }) : [];
+        var restP = saidP.length ? w3CollectPeriods(rowFigs.filter(function (f) { return f && saidP.indexOf(str(f.period)) < 0; }), "") : null;
+        var rowPeriod = restP === null ? (w3CollectPeriods(rowFigs, b.period) || "—") : restP;
         return {
           _hl: rd.item.highlight === true,
           cells: cells,
           _src: rowSrc,
           // Provenance sits on its own line below the comparison (UI round 4), not in narrow columns.
-          prov: t("source") + ": " + (rowSrc || "—") + " · " + t("period") + ": " + (w3CollectPeriods(rowFigs, b.period) || "—")
+          prov: t("source") + ": " + (rowSrc || "—") + (rowPeriod ? " · " + t("period") + ": " + rowPeriod : "")
         };
       });
       // Provenance every row shares is said once, in the block's source note; when the figures' shared
