@@ -2655,5 +2655,15 @@ class ReviewRound16(unittest.TestCase):
             self.assertNotRegex(flat, re.escape(value) + r" · 2026-Q4", value)
 
 
+    # UI Medium (w3-board-*-06): the bullet headline names the target the data holds; every target figure is
+    # 2027-Q1, so the title says the quarter, not the year.
+    def test_bullet_headline_names_the_quarter_target(self):
+        data = _load("valid_wave3_blocks.json")
+        title = _slide(data, 7)["title"]
+        self.assertNotIn("mục tiêu năm", title)
+        self.assertIn("mục tiêu quý I/2027", title)
+        self.assertEqual({f["period"] for f in data["numbers"] if re.match(r"N-w3-bl-\d+t$", f["id"])}, {"2027-Q1"})
+
+
 if __name__ == "__main__":
     unittest.main()
