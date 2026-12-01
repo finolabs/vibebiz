@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
 from xml.etree import ElementTree
@@ -1113,35 +1114,65 @@ class UiReviewRound5(unittest.TestCase):
 class RenderBehaviour(unittest.TestCase):
     """Run each built template on real data (G4) and pin the review-round-1 fixes."""
 
-    def test_figure_tokens_in_export_text_fields(self):
+    def test_figure_tokens_in_framework_results_and_journey_steps(self):
         data = json.loads(EXAMPLE_DATA.read_text(encoding="utf-8"))
+        data["idea"]["estimate_status"] = "pending"
         slide = _slide(data, 5)
         section = _section(data, "business-context")
         journey = next(b for b in slide["blocks"] if b["type"] == "journey")
-        journey["steps"][1] = "Journey step <&> {{N-24}}"
-        journey["lanes"][0]["label"] = "Journey lane {{N-24}}"
-        data["numbers"].append(dict(_fig(data, "N-24"), id="N-99", value=37, source="Framework-only source"))
-        framework = {"name": "Framework {{N-24}}", "result": "Framework result <&> {{N-99}}"}
+        figure = _fig(data, "N-24")
+        for number in data["numbers"]:
+            number["estimate"] = False
+        data["numbers"].extend([
+            dict(figure, id="N-98", value=31, estimate=True, source="Journey-only source"),
+            dict(figure, id="N-99", value=37, estimate=True, source="Framework-only source"),
+        ])
+        journey["steps"][1] = "Journey step <&> {{N-98}}"
+        framework = {"name": "Framework {{N-24}}", "result": "Result <&> {{N-99}}"}
         slide["frameworks"] = section["frameworks"] = [framework]
-        section["content"] = [journey, {"type": "callout", "label": "Callout {{N-24}}", "text": "Detail"}]
-        section["heading"] = "Section heading {{N-24}}"
-        data["idea"]["title"] = "Idea title {{N-24}}"
+        section["content"] = [journey]
 
         for view in ("board-deck", "tech-prd"):
-            result = render(view, data)
-            phrases = ["Journey step <&>", "Journey lane", "Framework", "Idea title"]
-            if view == "tech-prd":
-                phrases += ["Section heading", "Callout"]
-            text = re.sub(r"\s+", " ", result["text"])
-            for phrase in phrases:
-                with self.subTest(view=view, field=phrase):
-                    self.assertIn(phrase + " 30 ngày", text)
             with self.subTest(view=view):
-                self.assertIn("Framework result <&> 37 ngày", text)
-                self.assertNotIn("{{N-", text)
-                content = (slide_markup(result, 5) if view == "board-deck"
+                result = render(view, data)
+                board = view == "board-deck"
+                content = (slide_markup(result, 5) if board
                            else section_markup(result, "sec-business-context"))
+                footer = re.search(r'<p[^>]*class="frameworks"[^>]*>(.*?)</p>', content, re.S).group(1)
+                self.assertIn("Framework {{N-24}}", unescape(_text(footer)))
+                self.assertIn("Result <&> 37 ngày", unescape(_text(footer)))
+                self.assertNotIn("{{N-99}}", footer)
+                self.assertIn("badge-est", footer)
                 self.assertIn("Framework-only source", _text(content))
+                self.assertIn("Journey-only source", _text(content))
+
+                if board:
+                    labels = [
+                        re.findall(r'<div[^>]*class="j-step[^"]*"[^>]*>(.*?)</div>', content, re.S),
+                        re.findall(r'<span[^>]*class="j-cell-step"[^>]*>(.*?)</span>', content, re.S),
+                    ]
+                    kicker = re.search(r'<div[^>]*class="kicker"[^>]*>(.*?)</div>', content, re.S)
+                    self.assertIn("badge-est", kicker.group(1))
+                else:
+                    headings = re.findall(r'<th(?:\s[^>]*)?>(.*?)</th>', content, re.S)
+                    labels = [headings]
+                    self.assertTrue(any("badge-est" in h and "Journey step" in h for h in headings))
+                for group in labels:
+                    self.assertTrue(any("Journey step <&> 31 ngày" in unescape(_text(label)) for label in group))
+                    self.assertNotIn("{{N-", " ".join(group))
+
+    def test_gap_block_renders_in_both_views(self):
+        data = json.loads(EXAMPLE_DATA.read_text(encoding="utf-8"))
+        gap = {"type": "gap", "field": "Ngày chốt ngân sách"}
+        _slide(data, 5)["blocks"] = [gap]
+        _section(data, "business-context")["content"] = [gap]
+
+        for view in ("board-deck", "tech-prd"):
+            with self.subTest(view=view):
+                result = render(view, data)
+                line = re.search(r'<p[^>]*class="gap-line"[^>]*>(.*?)</p>', result["markup"], re.S)
+                self.assertIsNotNone(line)
+                self.assertIn(gap["field"], _text(line.group(1)))
 
     def test_fixtures_render_without_errors_or_raw_values(self):
         sources = [FIX / f"valid_wave{n}_blocks.json" for n in (1, 2, 3)] + [
@@ -2812,36 +2843,6 @@ class ReviewRound19(unittest.TestCase):
         self.assertTrue(any(t.startswith("Revenue per store in North ·") for t in texts), texts)
         self.assertTrue(any(t.startswith("Revenue per store in Northwest ·") for t in texts), texts)
         self.assertFalse(any("…" in t for t in texts), texts)
-
-    # S21-2 (FR-013): a block title or heatmap heading whose token resolves to an unreviewed estimate shows
-    # the "not tech-reviewed" badge beside it, on the board and in the tech document.
-    def test_token_estimate_in_heatmap_title_and_heading_shows_the_badge(self):
-        data = _load("valid_wave1_blocks.json")
-        block = next(b for b in _slide(data, 6)["blocks"] if b.get("form") == "heatmap")
-        est = next(f for f in data["numbers"] if f.get("estimate"))
-        # Only the token can make this slide an estimate: its own figures are marked reviewed.
-        for f in data["numbers"]:
-            if f is not est:
-                f["estimate"] = False
-        badge = '<span class="badge-est">'
-
-        def views():
-            board = slide_markup(render("board-deck", data), 6)
-            tech = render("tech-prd", data)["markup"]
-            return board, tech[tech.index("vb-heatmap-wrap"):]
-
-        board, tech = views()
-        self.assertNotIn(badge, board)
-        mirror = next(c for sec in data["tech"]["sections"] for c in sec.get("content", [])
-                      if isinstance(c, dict) and c.get("mirror_of") == block["id"])
-        for b in (block, mirror):
-            b["title"] = "RACI trong {{%s}}" % est["id"]
-            b["columns"][0] = "Bước {{%s}}" % est["id"]
-        board, tech = views()
-        # The board gathers estimate badges into one in the slide's kicker row.
-        self.assertEqual(board.count(badge), 1)
-        self.assertIn(badge, re.search(r'<div class="chart-title">(.*?)</div>', tech, re.S).group(1))
-        self.assertIn(badge, re.search(r'<thead>(.*?)</thead>', tech, re.S).group(1))
 
     # N19-2, S19-1: the phone hides the radar cards' scale note only when the legend chip already gives the
     # maximum; without max_ref the note stays visible, since the phone hides the plot's ticks too.

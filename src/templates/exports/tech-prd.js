@@ -27,9 +27,8 @@
     if (isObj(s) && typeof s.id === "string" && !known[s.id] && byId[s.id] === s) extra.push({ id: s.id, label: null, required: false });
   });
 
-  var ideaTitle = resolveTokens(idea.title);
-  document.getElementById("idea-title").textContent = ideaTitle;
-  if (idea.title) document.title = "vibebiz · " + ideaTitle;
+  document.getElementById("idea-title").textContent = str(idea.title);
+  if (idea.title) document.title = "vibebiz · " + str(idea.title);
   headerMeta(document.getElementById("doc-head"));
 
   var toc = document.getElementById("toc");
@@ -49,7 +48,7 @@
     if (!s && !slot.required) return;
     // seriesPeriod: series values name their period in place (UI round 8, tech KPI and slope).
     var ctx = { refs: [], role: "doc", seriesPeriod: true };
-    var heading = s && s.heading ? resolveTokens(s.heading, ctx) : (slot.label ? t(slot.label) : slot.id);
+    var heading = s && s.heading ? str(s.heading) : (slot.label ? t(slot.label) : slot.id);
     var anchor = "sec-" + slot.id.replace(/[^A-Za-z0-9_-]/g, "-");
 
     var sec = el("section", "doc-section");
@@ -62,7 +61,7 @@
     if (!blocks.length || gaps.length) {
       var gbox = el("div", "section-gaps");
       if (!blocks.length && !gaps.length) gbox.appendChild(gapBadge());
-      gaps.forEach(function (g) { gbox.appendChild(gapBadge(str(g.field), ctx)); });
+      gaps.forEach(function (g) { gbox.appendChild(gapBadge(str(g.field))); });
       sec.appendChild(gbox);
     }
     sec.appendChild(renderBlocks(blocks, ctx));
