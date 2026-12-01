@@ -529,10 +529,10 @@ def card_rule(idea: Path, index_path: Path = REPO / "packs" / "framework-index.m
     return {"pass": not problems, "problems": problems}
 
 
-def trace(idea: Path) -> dict:
+def trace(idea: Path, *, new_export: bool = True) -> dict:
     """FR-016: every framework named in `exports/data.json` has a `[card: <id>]` answer in Clarifications.
 
-    Unscored (`pass` None) when the idea has no export.
+    Unscored (`pass` None) when the idea has no export. Pass `new_export=False` for archived exports.
     """
     try:
         data = json.loads((idea / "exports" / "data.json").read_text(encoding="utf-8"))
@@ -542,7 +542,7 @@ def trace(idea: Path) -> dict:
         return {"pass": False, "problems": [f"exports/data.json unreadable: {exc}"]}
     spec = idea / "spec.md"
     lines = _clarification_lines(spec.read_text(encoding="utf-8")) if spec.exists() else []
-    problems = check_framework_trace(data, lines)
+    problems = check_framework_trace(data, lines, new_export=new_export)
     return {"pass": not problems, "problems": problems}
 
 

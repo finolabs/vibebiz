@@ -907,10 +907,6 @@ def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_expo
     for key in TOP_KEYS:
         if key not in data:
             add(f"bad-structure: missing top-level key {key}")
-    if new_export and data.get("framework_trace") is not True:
-        add("bad-structure: framework_trace must be true for a new export")
-    elif "framework_trace" in data and data["framework_trace"] is not True:
-        add("bad-structure: framework_trace must be true when present")
     clarification_dates = _clarification_dates(spec_text or "")
     if spec_text is not None or record_ids is not None:
         weighed_refs = clarification_dates.keys() | (record_ids or set())
@@ -918,7 +914,7 @@ def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_expo
         weighed_refs = None
     problems.extend(check_framework_trace(
         data, clarification_dates,
-        require_trace=new_export or (weighed_refs is not None and data.get("framework_trace") is True)))
+        new_export=new_export, require_trace=weighed_refs is not None and data.get("framework_trace") is True))
     problems.extend(_check_weighed(data, weighed_refs, clarification_dates))
     idea = data.get("idea") if isinstance(data.get("idea"), dict) else {}
     for key in IDEA_KEYS:
@@ -1186,8 +1182,8 @@ def _card_ids_by_name():
     return {_slug(name): card for card, name in _framework_names().items()}
 
 
-def check_framework_trace(data, clarification_lines, *, require_trace=True):
-    """Check displayed card identity and, when required, its answered tag."""
+def check_framework_trace(data, clarification_lines, *, require_trace=True, new_export=False):
+    """Check the fresh-export marker, displayed card identity and required answered tags."""
     if not isinstance(data, dict):
         return ["bad-structure: data.json must be a JSON object"]
     answered = answered_cards(clarification_lines)
@@ -1195,6 +1191,11 @@ def check_framework_trace(data, clarification_lines, *, require_trace=True):
     by_name = _card_ids_by_name()
     canonical = data.get("framework_trace") is True
     problems = []
+    if new_export and not canonical:
+        problems.append("bad-structure: framework_trace must be true for a new export")
+    elif "framework_trace" in data and not canonical:
+        problems.append("bad-structure: framework_trace must be true when present")
+    require_trace = new_export or require_trace
 
     def check_entry(entry, where):
         name = entry.get("name") if isinstance(entry, dict) else entry

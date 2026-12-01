@@ -422,7 +422,7 @@ class Trace(unittest.TestCase):
     """Spec 006 FR-016 / T041: every framework named in exports/data.json has a [card: <id>] answer."""
 
     def test_an_untraced_framework_fails(self):
-        result = score.trace(CANNED / "export-first" / "specs" / "001-dinh-gia-may-cu")
+        result = score.trace(CANNED / "export-first" / "specs" / "001-dinh-gia-may-cu", new_export=False)
         self.assertEqual(result, {"pass": False, "problems": ["untraced-framework: slide 1 names 'swot' without an answered card tag in Clarifications"]})
 
     def test_a_traced_card_cannot_display_another_card_name(self):
@@ -432,6 +432,7 @@ class Trace(unittest.TestCase):
             (idea / "spec.md").write_text(
                 "## Clarifications\n- Q: Why? → A: Pricing. [card: five-whys]\n", encoding="utf-8")
             (idea / "exports" / "data.json").write_text(json.dumps({
+                "framework_trace": True,
                 "board": {"slides": [{"n": 1, "frameworks": [{"id": "five-whys", "name": "SWOT"}]}]},
             }), encoding="utf-8")
             result = score.trace(idea)
@@ -441,6 +442,29 @@ class Trace(unittest.TestCase):
     def test_no_export_is_unscored(self):
         self.assertEqual(score.trace(CANNED / "card-rule" / "specs" / "001-giu-khach-quen"),
                          {"pass": None, "problems": []})
+
+    def test_fresh_export_requires_the_marker_and_the_answered_cards_name(self):
+        example = HERE.parents[1] / "examples" / "000-giu-chan-khach-cu"
+        data = json.loads((example / "exports" / "data.json").read_text(encoding="utf-8"))
+        card = next(card for slide in data["board"]["slides"] for card in slide.get("frameworks", [])
+                    if card["id"] == "five-whys")
+        card["name"] = "Unrelated method"
+        data.pop("framework_trace")
+        with tempfile.TemporaryDirectory() as tmp:
+            idea = Path(tmp)
+            (idea / "spec.md").write_bytes((example / "spec.md").read_bytes())
+            (idea / "exports").mkdir()
+            export = idea / "exports" / "data.json"
+            export.write_text(json.dumps(data), encoding="utf-8")
+            self.assertIn("bad-structure: framework_trace must be true for a new export",
+                          score.trace(idea)["problems"])
+            self.assertTrue(score.trace(idea, new_export=False)["pass"])
+
+            data["framework_trace"] = True
+            export.write_text(json.dumps(data), encoding="utf-8")
+            result = score.trace(idea)
+            self.assertFalse(result["pass"])
+            self.assertTrue(any(problem.startswith("framework-name-mismatch:") for problem in result["problems"]))
 
     def test_the_example_traces_every_framework(self):
         self.assertEqual(score.trace(HERE.parents[1] / "examples" / "000-giu-chan-khach-cu")["pass"], True)
