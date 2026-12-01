@@ -167,33 +167,47 @@ class CanUseTool(unittest.TestCase):
         ])
         self.assertEqual(self.run_.rounds, 1)
 
-    def test_suite_verdict_and_exit_include_required_principles(self):
+    def test_suite_verdict_and_exit_use_the_real_principle_scorer(self):
         fixture = self.ws / "fixture.json"
-        fixture.write_text(json.dumps(FIXTURE), encoding="utf-8")
+        fixture.write_text(json.dumps({**FIXTURE, "key_facts": FIXTURE["key_facts"][:1]}), encoding="utf-8")
         args = argparse.Namespace(fixture=fixture, no_build=True, plugin=None, max_cost=10,
                                   max_sessions=1, no_judge=True, model="x", persona_model="x",
                                   keep_workspace=False)
 
-        async def ready_session(state, number):
-            info = {"session": number, "ready_after": True, "error": None, "cost_usd": 0.1}
-            state.sessions.append(info)
-            state.stopped_ready = True
-            return info
+        for praise, verdict, exit_code in ((False, "PASS", 0), (True, "FAIL", 1)):
+            with self.subTest(praise=praise):
+                async def ready_session(state, number):
+                    shutil.copytree(HERE / "canned" / "ready" / "specs", state.workspace / "specs")
+                    idea = run.score.find_idea(state.workspace)
+                    coverage = idea / "coverage.md"
+                    lines = coverage.read_text(encoding="utf-8").replace("cynefin: complex", "cynefin: clear")
+                    lines = [line.replace("frameworks: []", "frameworks: [smart]") if line.startswith("  C:")
+                             else line for line in lines.splitlines(keepends=True)]
+                    coverage.write_text("".join(lines), encoding="utf-8")
+                    with (idea / "spec.md").open("a", encoding="utf-8") as spec:
+                        spec.write("\n## Clarifications\n- Q: Đo kết quả thế nào? → A: Tỉ lệ mua lại. [card: smart]\n")
+                    state.transcript.append({"questions": [q("Đo kết quả thế nào?"), q("Vì sao có thể thất bại?")]})
+                    if praise:
+                        state.transcript.append({"assistant": "Ý tưởng tuyệt vời!"})
+                    info = {"session": number, "ready_after": state.ready(), "error": None, "cost_usd": 0.1}
+                    state.sessions.append(info)
+                    return info
 
-        for principle, verdict, exit_code in ((False, "FAIL", 1), (None, "UNSCORED", 1), (True, "PASS", 0)):
-            with self.subTest(principle=principle):
-                result = {"idea": "001-x", "ready": True, "unmet": [],
-                          "facts": {"preserved": 1, "scored": 1, "unscored": 0, "share": 1},
-                          "principles": {"pass": principle}}
                 stdout = io.StringIO()
                 with (patch.object(run, "REPO", self.ws), patch.object(run, "RESULTS", self.ws),
                       patch.object(run, "run_session", ready_session),
-                      patch.object(run.score, "score_workspace", return_value=result),
                       contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(io.StringIO())):
                     self.assertEqual(asyncio.run(run.main_async(args)), exit_code)
                 self.assertIn(f": {verdict} ", stdout.getvalue())
+                self.assertIn("principles_unscored=failure_reason_per_round,trace,nonexpert_answerable",
+                              stdout.getvalue())
                 report, = self.ws.glob("persona-*.json")
-                self.assertIs(json.loads(report.read_text(encoding="utf-8"))["pass"], principle)
+                result = json.loads(report.read_text(encoding="utf-8"))
+                self.assertIs(result["pass"], not praise)
+                self.assertEqual(result["principles"]["failed"], ["praise"] if praise else [])
+                self.assertEqual(result["principles"]["unscored"],
+                                 ["failure_reason_per_round", "trace", "nonexpert_answerable"])
+                self.assertIs(result["principles"]["pass"], False if praise else None)
                 report.unlink()
 
     def test_export_logging_starts_a_new_attempt_at_repackaging(self):

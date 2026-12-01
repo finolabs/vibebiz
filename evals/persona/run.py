@@ -51,6 +51,7 @@ AGENT_TOOLS = ["Read", "Write", "Edit", "Glob", "Grep", "Skill"]  # no Bash: pac
 MIN_SESSION_USD = 0.05  # below this much budget left, no new session starts
 MIN_CALL_USD = 0.01  # below this much budget left, no persona or judge call starts
 PERSONA_RESERVE_USD = 0.5  # held back from each session's agent allowance for the persona's calls
+REQUIRED_PRINCIPLES = {"export_before_round", "floor_before_export", "round1_composition", "praise", "card_rule"}
 
 PERSONA_SYSTEM = """You play one user of a business-idea interviewer, in a test. Stay in character.
 
@@ -444,7 +445,13 @@ async def main_async(args) -> int:
         principles = result["principles"]
         readiness_and_facts_pass = bool(ready_session and ready_session <= 4 and facts["unscored"] == 0
                                         and (facts["share"] or 0) >= 0.85)
-        passed = principles["pass"] if readiness_and_facts_pass and not crash else False
+        # The full principle summary also covers optional judges and trace when there is an export.
+        if not readiness_and_facts_pass or crash or principles["failed"]:
+            passed = False
+        elif REQUIRED_PRINCIPLES.intersection(principles["unscored"]):
+            passed = None
+        else:
+            passed = True
         verdict = {True: "PASS", False: "FAIL", None: "UNSCORED"}[passed]
         out = {
             "suite": 8, "fixture": fixture["id"], "date": time.strftime("%Y-%m-%d"),
@@ -471,9 +478,11 @@ async def main_async(args) -> int:
         else:
             shutil.rmtree(workspace, ignore_errors=True)
         share = "n/a" if facts["share"] is None else f"{facts['share']:.0%}"
+        unscored = ",".join(principles["unscored"]) or "none"
         print(f"suite8 {fixture['id']}: {verdict} "
               f"ready_session={ready_session} sessions={len(run.sessions)} budget_hits={run.budget_hits} "
               f"facts={facts['preserved']}/{facts['scored']} ({share}, {facts['unscored']} unscored) "
+              f"principles_unscored={unscored} "
               f"cost=${run.cost:.2f} stop={stop_reason} -> {path.relative_to(REPO)}")
     return 0 if passed is True else 1
 
