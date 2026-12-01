@@ -7,7 +7,7 @@
   function w1GapMark(gapVal, ctx) {
     var field = typeof gapVal === "string" ? gapVal : "";
     if (field && ctx.shownGaps && ctx.shownGaps.indexOf(field) < 0) ctx.shownGaps.push(field);
-    return gapBadge(field, ctx);
+    return gapBadge(field);
   }
 
   function w1ChartNote(b, figs, ctx) {
@@ -17,7 +17,7 @@
     var cap = chartCaption(b.source, figs);
     var hasPeriod = figs.some(function (f) { return f && f.period; });
     if (!hasPeriod && b.period) {
-      cap.appendChild(document.createTextNode("; " + t("periodLower") + ": " + resolveTokens(b.period)));
+      cap.appendChild(document.createTextNode("; " + t("periodLower") + ": " + str(b.period)));
     }
     return cap;
   }
@@ -74,15 +74,15 @@
 
   function matrixQuadrantDoc(b, ctx) {
     var box = el("div", "vb-matrix-doc");
-    addNote(box, blockTitle(b, ctx, "block-title"));
+    addNote(box, blockTitle(b, "block-title"));
     var figs = [];
     if (isObj(b.x_axis) || isObj(b.y_axis)) {
       var parts = [];
       if (isObj(b.x_axis) && (b.x_axis.low || b.x_axis.high)) {
-        parts.push("X: " + resolveTokens(b.x_axis.low, ctx) + " → " + resolveTokens(b.x_axis.high, ctx));
+        parts.push("X: " + str(b.x_axis.low) + " → " + str(b.x_axis.high));
       }
       if (isObj(b.y_axis) && (b.y_axis.low || b.y_axis.high)) {
-        parts.push("Y: " + resolveTokens(b.y_axis.low, ctx) + " → " + resolveTokens(b.y_axis.high, ctx));
+        parts.push("Y: " + str(b.y_axis.low) + " → " + str(b.y_axis.high));
       }
       if (parts.length) box.appendChild(el("p", "muted", parts.join(" · ")));
     }
@@ -99,7 +99,7 @@
       if (!isObj(q)) return;
       var tr = el("tr");
       var tdLab = el("td");
-      var labStrong = el("strong", null, resolveTokens(q.label, ctx));
+      var labStrong = el("strong", null, str(q.label));
       tdLab.appendChild(labStrong);
       if (q.gap) {
         tdLab.appendChild(document.createTextNode(" "));
@@ -145,15 +145,15 @@
     var quads = arr(b.quadrants).filter(isObj);
     if (!quads.length) return fallbackBlock(b, ctx);
     var fig = el("figure", "vb-matrix-quad-wrap");
-    addNote(fig, blockTitle(b, ctx));
+    addNote(fig, blockTitle(b));
     var figs = [];
     var hasY = isObj(b.y_axis) && (b.y_axis.low || b.y_axis.high);
     var hasX = isObj(b.x_axis) && (b.x_axis.low || b.x_axis.high);
     var frame = el("div", "vb-matrix-quad-frame" + (hasY ? " has-yaxis" : ""));
     if (hasY) {
       var ya = el("div", "vb-quad-yaxis");
-      ya.appendChild(el("span", "vb-axis-end is-high", resolveTokens(b.y_axis.high, ctx)));
-      ya.appendChild(el("span", "vb-axis-end is-low", resolveTokens(b.y_axis.low, ctx)));
+      ya.appendChild(el("span", "vb-axis-end is-high", str(b.y_axis.high)));
+      ya.appendChild(el("span", "vb-axis-end is-low", str(b.y_axis.low)));
       frame.appendChild(ya);
     }
     var main = el("div", "vb-quad-main");
@@ -163,12 +163,12 @@
       var tone = w1ToneClass(q.tone, ["positive", "warning", "risk", "neutral"], "neutral");
       var card = el("div", "vb-quad-card is-tone-" + tone + " " + (posClasses[idx] || "") + (q.highlight === true ? " is-hl" : ""));
       var head = el("div", "vb-quad-head");
-      head.appendChild(el("div", "vb-quad-label", resolveTokens(q.label, ctx)));
+      head.appendChild(el("div", "vb-quad-label", str(q.label)));
       if (q.gap) head.appendChild(w1GapMark(q.gap, ctx));
       card.appendChild(head);
       // The quadrant's two axis ends; shown only when the cards stack on a phone.
-      var coords = [hasY && idx < 4 ? resolveTokens(idx < 2 ? b.y_axis.high : b.y_axis.low, ctx) : "",
-        hasX && idx < 4 ? resolveTokens(idx % 2 === 0 ? b.x_axis.low : b.x_axis.high, ctx) : ""].filter(Boolean);
+      var coords = [hasY && idx < 4 ? str(idx < 2 ? b.y_axis.high : b.y_axis.low) : "",
+        hasX && idx < 4 ? str(idx % 2 === 0 ? b.x_axis.low : b.x_axis.high) : ""].filter(Boolean);
       if (coords.length) card.appendChild(el("div", "vb-quad-coords", coords.join(" · ")));
       var items = arr(q.items);
       if (items.length) {
@@ -202,8 +202,8 @@
     main.appendChild(grid);
     if (hasX) {
       var xa = el("div", "vb-quad-xaxis");
-      xa.appendChild(el("span", "vb-axis-end is-low", resolveTokens(b.x_axis.low, ctx)));
-      xa.appendChild(el("span", "vb-axis-end is-high", resolveTokens(b.x_axis.high, ctx)));
+      xa.appendChild(el("span", "vb-axis-end is-low", str(b.x_axis.low)));
+      xa.appendChild(el("span", "vb-axis-end is-high", str(b.x_axis.high)));
       main.appendChild(xa);
     }
     frame.appendChild(main);
@@ -216,7 +216,7 @@
     var items = arr(b.items).filter(isObj);
     if (!items.length) return fallbackBlock(b, ctx);
     var box = el("div", "vb-scatter-doc");
-    addNote(box, blockTitle(b, ctx, "block-title"));
+    addNote(box, blockTitle(b, "block-title"));
     var hasSize = items.some(function (it) { return !!it.size_ref; });
     var hasNote = items.some(function (it) { return !!it.note; });
     var figs = [];
@@ -235,7 +235,7 @@
       }).join(" ");
     };
     var shortAxis = function (axis, key, fallback, extraId) {
-      var name = resolveTokens(axis && axis.label, ctx) || fallback;
+      var name = str(axis && axis.label) || fallback;
       if (!ctx.phone) return name;
       var trimmed = name.trim();
       if (trimmed.charAt(trimmed.length - 1) !== ")") return name;
@@ -264,7 +264,7 @@
     items.forEach(function (it) {
       var tr = el("tr");
       if (it.highlight === true) tr.className = "is-hl";
-      tr.appendChild(el("td", null, resolveTokens(it.label, ctx)));
+      tr.appendChild(el("td", null, str(it.label)));
       var rx = w1ValSpan(ctx, str(it.x_ref), false);
       var ry = w1ValSpan(ctx, str(it.y_ref), false);
       var rs = it.size_ref ? w1ValSpan(ctx, str(it.size_ref), false) : null;
@@ -283,7 +283,7 @@
         tr.appendChild(tdN);
       }
       var rowFigs = rs ? [rx.f, ry.f, rs.f] : [rx.f, ry.f];
-      tr.appendChild(el("td", null, resolveTokens(w1CollectSources(rowFigs, b.source)) || "—"));
+      tr.appendChild(el("td", null, w1CollectSources(rowFigs, b.source) || "—"));
       tbody.appendChild(tr);
     });
     tbl.appendChild(tbody);
@@ -299,8 +299,8 @@
       figs.push(r.f);
       scale.appendChild(r.node);
     };
-    var xName = resolveTokens(b.x_axis && b.x_axis.label, ctx) || "X";
-    var yName = resolveTokens(b.y_axis && b.y_axis.label, ctx) || "Y";
+    var xName = str(b.x_axis && b.x_axis.label) || "X";
+    var yName = str(b.y_axis && b.y_axis.label) || "Y";
     var qLabs = isObj(b.split) ? arr(b.split.quadrant_labels) : [];
     if (ctx.phone) {
       // A phone card list beside the plot (UI round 10): the axis bounds mean nothing to a board reader, so the
@@ -328,7 +328,7 @@
         var grid = el("div", "vb-scatter-qgrid");
         var qPl = [w1t("trên trái", "top left"), w1t("trên phải", "top right"), w1t("dưới trái", "bottom left"), w1t("dưới phải", "bottom right")];
         [0, 1, 2, 3].forEach(function (qi) {
-          var cell = el("span", "vb-scatter-qcell", resolveTokens(qLabs[qi], ctx) || "—");
+          var cell = el("span", "vb-scatter-qcell", str(qLabs[qi]) || "—");
           cell.setAttribute("title", qPl[qi]);
           grid.appendChild(cell);
         });
@@ -350,10 +350,7 @@
     if (scale.childNodes.length) box.appendChild(scale);
     // The board's four quadrant names, in its order: top-left, top-right, bottom-left, bottom-right.
     var qPlaces = [w1t("trên trái", "top left"), w1t("trên phải", "top right"), w1t("dưới trái", "bottom left"), w1t("dưới phải", "bottom right")];
-    var qText = qPlaces.map(function (place, qi) {
-      var label = resolveTokens(qLabs[qi], ctx);
-      return label ? place + ": " + label : "";
-    }).filter(Boolean);
+    var qText = qPlaces.map(function (place, qi) { return str(qLabs[qi]) ? place + ": " + str(qLabs[qi]) : ""; }).filter(Boolean);
     if (qText.length) box.appendChild(el("p", "muted vb-scatter-quads", w1t("Góc phần tư — ", "Quadrants — ") + qText.join("; ")));
     addNote(box, sourceNote(b.source, figs, ctx));
     return box;
@@ -363,7 +360,7 @@
     var items = arr(b.items).filter(isObj);
     if (!items.length) return fallbackBlock(b, ctx);
     var fig = el("figure", "vb-scatter-wrap");
-    addNote(fig, blockTitle(b, ctx));
+    addNote(fig, blockTitle(b));
     var figs = [];
     var missing = [];
     var xAxis = isObj(b.x_axis) ? b.x_axis : {};
@@ -430,7 +427,7 @@
     };
 
     var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vb-scatter-svg", role: "img" });
-    svg.setAttribute("aria-label", [resolveTokens(b.title, ctx), resolveTokens(xAxis.label, ctx), resolveTokens(yAxis.label, ctx)].filter(Boolean).join(" — "));
+    svg.setAttribute("aria-label", [str(b.title), str(xAxis.label), str(yAxis.label)].filter(Boolean).join(" — "));
 
     svg.appendChild(svgEl("rect", { x: LEFT, y: TOP, width: plotW, height: plotH, "class": "vb-scatter-frame" }));
     [0.25, 0.5, 0.75].forEach(function (frac) {
@@ -468,7 +465,7 @@
       ];
       qPos.forEach(function (pos, qi) {
         if (qLabs[qi]) {
-          svgWrapText(svg, resolveTokens(qLabs[qi], ctx), pos[0], pos[1], 22, 13, { "text-anchor": pos[2], "font-size": 11, "class": "vb-scatter-qlabel" });
+          svgWrapText(svg, str(qLabs[qi]), pos[0], pos[1], 22, 13, { "text-anchor": pos[2], "font-size": 11, "class": "vb-scatter-qlabel" });
         }
       });
     }
@@ -477,7 +474,7 @@
     svg.appendChild(svgEl("line", { x1: LEFT, x2: LEFT, y1: TOP, y2: BOTTOM, "class": "vb-scatter-axis" }));
 
     var xTitle = svgEl("text", { x: ((LEFT + RIGHT) / 2).toFixed(1), y: H - 10, "text-anchor": "middle", "font-size": 13, "class": "vb-axis-title" });
-    xTitle.textContent = resolveTokens(xAxis.label, ctx);
+    xTitle.textContent = str(xAxis.label);
     svg.appendChild(xTitle);
 
     var yTitle = svgEl("text", {
@@ -485,7 +482,7 @@
       transform: "rotate(-90 18 " + ((TOP + BOTTOM) / 2).toFixed(1) + ")",
       "text-anchor": "middle", "font-size": 13, "class": "vb-axis-title"
     });
-    yTitle.textContent = resolveTokens(yAxis.label, ctx);
+    yTitle.textContent = str(yAxis.label);
     svg.appendChild(yTitle);
 
     var xLoText = svgEl("text", { x: LEFT, y: BOTTOM + 16, "text-anchor": "start", "font-size": 11, "class": "vb-axis-tick" });
@@ -513,8 +510,8 @@
       var r = pr(p.sf, hl);
       var g = svgEl("g", { "class": "vb-scatter-point" + (hl ? " is-hl" : "") });
       var titleNode = svgEl("title", {});
-      titleNode.textContent = resolveTokens(p.item.label, ctx) + ": " + figText(p.xf, true) + ", " + figText(p.yf, true) +
-        (p.sf ? " (" + figText(p.sf, true) + ")" : "") + (p.item.note ? " — " + resolveTokens(p.item.note, ctx) : "");
+      titleNode.textContent = str(p.item.label) + ": " + figText(p.xf, true) + ", " + figText(p.yf, true) +
+        (p.sf ? " (" + figText(p.sf, true) + ")" : "") + (p.item.note ? " — " + str(p.item.note) : "");
       g.appendChild(titleNode);
       g.appendChild(svgEl("circle", { cx: cx.toFixed(1), cy: cy.toFixed(1), r: r.toFixed(1), "class": "vb-scatter-dot" + (hl ? " is-hl" : "") }));
       var anchor = cx < LEFT + 65 ? "start" : (cx > RIGHT - 65 ? "end" : "middle");
@@ -525,7 +522,7 @@
         ly += 28;
       }
       placed.push({ x: cx, y: ly });
-      svgWrapText(g, resolveTokens(p.item.label, ctx), cx.toFixed(1), ly.toFixed(1), 18, 13, {
+      svgWrapText(g, str(p.item.label), cx.toFixed(1), ly.toFixed(1), 18, 13, {
         "text-anchor": anchor,
         "font-size": 12,
         "class": "vb-scatter-label" + (hl ? " is-hl" : "")
@@ -562,16 +559,14 @@
     var rows = arr(b.rows).filter(isObj);
     if (!cols.length || !rows.length) return fallbackBlock(b, ctx);
     var fig = el("figure", "vb-heatmap-wrap");
-    addNote(fig, blockTitle(b, ctx));
+    addNote(fig, blockTitle(b));
     var figs = [];
     var tblWrap = el("div", "table-wrap");
     var tbl = el("table", "vb-heatmap");
     var thead = el("thead");
     var hr = el("tr");
-    var corner = el("th", "vb-hm-corner");
-    corner.appendChild(tokenNode(b.corner, ctx, figs));
-    hr.appendChild(corner);
-    cols.forEach(function (c) { var th = el("th"); th.appendChild(tokenNode(c, ctx, figs)); hr.appendChild(th); });
+    hr.appendChild(el("th", "vb-hm-corner", str(b.corner)));
+    cols.forEach(function (c) { hr.appendChild(el("th", null, str(c))); });
     thead.appendChild(hr);
     tbl.appendChild(thead);
 
@@ -592,7 +587,7 @@
           td.appendChild(w1GapMark(cell && cell.gap, ctx));
         } else {
           var inner = el("div", "vb-hm-cell-inner");
-          if (cell.code) inner.appendChild(el("span", "vb-pill vb-pill-" + tone, resolveTokens(cell.code, ctx)));
+          if (cell.code) inner.appendChild(el("span", "vb-pill vb-pill-" + tone, str(cell.code)));
           if (cell.ref) {
             var res = w1ValSpan(ctx, str(cell.ref), ctx.role !== "doc");
             figs.push(res.f);
@@ -648,12 +643,12 @@
 
   function chartDocTable(b, columns, rows, figs, ctx, cls) {
     var fig = el("figure", "chart vb-chart-doc" + (cls ? " " + cls : ""));
-    addNote(fig, blockTitle(b, ctx));
+    addNote(fig, blockTitle(b));
     var tblWrap = el("div", "table-wrap");
     var tbl = el("table");
     var thead = el("thead");
     var hr = el("tr");
-    columns.forEach(function (c) { hr.appendChild(el("th", null, resolveTokens(c, ctx))); });
+    columns.forEach(function (c) { hr.appendChild(el("th", null, c)); });
     thead.appendChild(hr);
     tbl.appendChild(thead);
     var tbody = el("tbody");
@@ -664,7 +659,7 @@
         var td = el("td");
         if (cell && cell.cls) td.className = cell.cls;
         if (cell && cell.span > 1) td.setAttribute("colspan", String(cell.span));
-        if (cell && cell.label) td.setAttribute("data-label", resolveTokens(cell.label, ctx));
+        if (cell && cell.label) td.setAttribute("data-label", cell.label);
         if (cell && cell.node) td.appendChild(cell.node);
         else td.appendChild(richText(cell, ctx));
         tr.appendChild(td);
@@ -752,7 +747,7 @@
         return {
           _hl: br.item.highlight === true,
           cells: [
-            resolveTokens(br.item.label, ctx),
+            str(br.item.label),
             roleText(br.role),
             { cls: "num-cell", node: valNode },
             { cls: "num-cell", node: cumNode },
@@ -777,7 +772,7 @@
     }
 
     var fig = el("figure", "chart vb-wf-wrap");
-    addNote(fig, blockTitle(b, ctx));
+    addNote(fig, blockTitle(b));
     var domVals = [0];
     bars.forEach(function (br) { if (br.y1 !== null) domVals.push(br.y0, br.y1); });
     if (tv !== null) domVals.push(tv);
@@ -794,8 +789,8 @@
     var barW = Math.min(ctx.wide ? 96 : 54, slotW * 0.58);
 
     var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vb-chart-svg vb-wf-svg", role: "img" });
-    svg.setAttribute("aria-label", (b.title ? resolveTokens(b.title, ctx) + ": " : "") + bars.map(function (br) {
-      return resolveTokens(br.item.label, ctx) + " " + barText(br, false);
+    svg.setAttribute("aria-label", (b.title ? str(b.title) + ": " : "") + bars.map(function (br) {
+      return str(br.item.label) + " " + barText(br, false);
     }).join(", "));
 
     var zeroY = py(0);
@@ -859,7 +854,7 @@
         svg.appendChild(kind);
       }
 
-      svgWrapText(svg, resolveTokens(br.item.label, ctx), cx.toFixed(1), BOTTOM + 22, 14, 14, {
+      svgWrapText(svg, str(br.item.label), cx.toFixed(1), BOTTOM + 22, 14, 14, {
         "text-anchor": "middle", "font-size": 12, "class": "vb-chart-xlab"
       });
     });
@@ -931,7 +926,7 @@
     }
 
     var fig = el("figure", "chart vb-hbar-wrap");
-    addNote(fig, blockTitle(b, ctx));
+    addNote(fig, blockTitle(b));
     var vals = [0];
     rowsData.forEach(function (rd) { if (isNum(rd.f)) vals.push(rd.f.value); });
     if (tv !== null) vals.push(tv);
@@ -948,8 +943,8 @@
     var zeroX = px(0);
 
     var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vb-chart-svg vb-hbar-svg", role: "img" });
-    svg.setAttribute("aria-label", (b.title ? resolveTokens(b.title, ctx) + ": " : "") + rowsData.map(function (rd) {
-      return resolveTokens(rd.label, ctx) + " " + (rd.f ? formatValue(rd.f) : "");
+    svg.setAttribute("aria-label", (b.title ? str(b.title) + ": " : "") + rowsData.map(function (rd) {
+      return rd.label + " " + (rd.f ? formatValue(rd.f) : "");
     }).join(", "));
 
     svg.appendChild(svgEl("line", { x1: zeroX.toFixed(1), x2: zeroX.toFixed(1), y1: TOP, y2: H - BOT, "class": "vb-chart-axis" }));
@@ -966,7 +961,7 @@
     rowsData.forEach(function (rd, i) {
       var cy = TOP + i * ROW_H + ROW_H / 2;
       var hl = !anyHl || rd.item.highlight === true;
-      svgWrapText(svg, resolveTokens(rd.label, ctx), LEFT - 12, cy + 4, 24, 14, {
+      svgWrapText(svg, rd.label, LEFT - 12, cy + 4, 24, 14, {
         "text-anchor": "end", "font-size": 12,
         "class": "vb-hbar-label" + (hl ? " is-hl" : "")
       });
@@ -1067,14 +1062,14 @@
     }
 
     var fig = el("figure", "chart vb-stacked-wrap");
-    addNote(fig, blockTitle(b, ctx));
+    addNote(fig, blockTitle(b));
 
     var legend = el("div", "vb-chart-legend");
     series.forEach(function (s, si) {
       var item = el("span", "vb-legend-item");
       var sw = el("span", "vb-legend-swatch is-s" + (si % 5) + (s.tone ? " is-tone-" + w1ToneClass(s.tone, ["positive", "warning", "risk", "neutral", "accent"], "accent") : ""));
       item.appendChild(sw);
-      item.appendChild(document.createTextNode(resolveTokens(s.label, ctx)));
+      item.appendChild(document.createTextNode(str(s.label)));
       legend.appendChild(item);
     });
     fig.appendChild(legend);
@@ -1094,7 +1089,7 @@
     var barW = Math.min(64, slotW * 0.56);
 
     var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vb-chart-svg vb-stacked-svg", role: "img" });
-    svg.setAttribute("aria-label", (b.title ? resolveTokens(b.title, ctx) + ": " : "") + catRows.map(function (c) { return resolveTokens(c.label, ctx); }).join(", "));
+    svg.setAttribute("aria-label", (b.title ? str(b.title) + ": " : "") + catRows.map(function (c) { return c.label; }).join(", "));
 
     svg.appendChild(svgEl("line", { x1: LEFT, x2: RIGHT, y1: zeroY.toFixed(1), y2: zeroY.toFixed(1), "class": "vb-chart-axis" }));
 
@@ -1143,7 +1138,7 @@
         totNode.textContent = totText;
         svg.appendChild(totNode);
       }
-      svgWrapText(svg, resolveTokens(cr.label, ctx), cx.toFixed(1), BOTTOM + 20, 14, 14, {
+      svgWrapText(svg, cr.label, cx.toFixed(1), BOTTOM + 20, 14, 14, {
         "text-anchor": "middle", "font-size": 12, "class": "vb-chart-xlab"
       });
     });
@@ -1184,7 +1179,7 @@
     // A range whose low figure is above its high one is not drawn; both views say so.
     var badNotes = function (parent) {
       rowsData.forEach(function (rd) {
-        if (rd.bad) parent.appendChild(el("p", "missing", resolveTokens(rd.item.label, ctx) + ": " + t("invalidRange")));
+        if (rd.bad) parent.appendChild(el("p", "missing", str(rd.item.label) + ": " + t("invalidRange")));
       });
     };
 
@@ -1224,7 +1219,7 @@
     }
 
     var fig = el("figure", "chart vb-range-wrap");
-    addNote(fig, blockTitle(b, ctx));
+    addNote(fig, blockTitle(b));
     var vals = [];
     rowsData.forEach(function (rd) {
       if (isNum(rd.lf)) vals.push(rd.lf.value);
@@ -1241,8 +1236,8 @@
     var px = function (v) { return LEFT + clamp((v - lo) / (hi - lo), 0, 1) * plotW; };
 
     var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vb-chart-svg vb-range-svg", role: "img" });
-    svg.setAttribute("aria-label", (b.title ? resolveTokens(b.title, ctx) + ": " : "") + rowsData.map(function (rd) {
-      return resolveTokens(rd.item.label, ctx) + " " + (rd.lf ? formatValue(rd.lf) : "?") + "–" + (rd.hf ? formatValue(rd.hf) : "?");
+    svg.setAttribute("aria-label", (b.title ? str(b.title) + ": " : "") + rowsData.map(function (rd) {
+      return str(rd.item.label) + " " + (rd.lf ? formatValue(rd.lf) : "?") + "–" + (rd.hf ? formatValue(rd.hf) : "?");
     }).join(", "));
 
     if (lo <= 0 && hi >= 0) {
@@ -1261,7 +1256,7 @@
     rowsData.forEach(function (rd, i) {
       var cy = TOP + i * ROW_H + ROW_H / 2;
       var hl = !anyHl || rd.item.highlight === true;
-      svgWrapText(svg, resolveTokens(rd.item.label, ctx), LEFT - 12, cy + 4, 24, 14, {
+      svgWrapText(svg, str(rd.item.label), LEFT - 12, cy + 4, 24, 14, {
         "text-anchor": "end", "font-size": 12, "class": "vb-hbar-label" + (hl ? " is-hl" : "")
       });
       svg.appendChild(svgEl("line", { x1: LEFT, x2: RIGHT, y1: cy.toFixed(1), y2: cy.toFixed(1), "class": "vb-range-track" }));
@@ -1334,7 +1329,7 @@
     var stages = arr(b.stages).filter(isObj);
     if (!stages.length) return fallbackBlock(b, ctx);
     var box = el("div", "vb-flow-doc");
-    addNote(box, blockTitle(b, ctx, "block-title"));
+    addNote(box, blockTitle(b, "block-title"));
     var figs = [];
     var tblWrap = el("div", "table-wrap");
     var tbl = el("table");
@@ -1380,7 +1375,7 @@
     var stages = arr(b.stages).filter(isObj);
     if (!stages.length) return fallbackBlock(b, ctx);
     var fig = el("figure", "vb-flow-wrap");
-    addNote(fig, blockTitle(b, ctx));
+    addNote(fig, blockTitle(b));
     var figs = [];
     var row = el("ol", "vb-flow-chevron");
     stages.forEach(function (st, idx) {
@@ -1423,7 +1418,7 @@
     var stages = arr(b.stages).filter(isObj);
     if (!stages.length) return fallbackBlock(b, ctx);
     var box = el("div", "vb-flow-doc");
-    addNote(box, blockTitle(b, ctx, "block-title"));
+    addNote(box, blockTitle(b, "block-title"));
     var figs = [];
     var tblWrap = el("div", "table-wrap");
     var tbl = el("table");
@@ -1442,7 +1437,7 @@
     stages.forEach(function (st, idx) {
       var tr = el("tr");
       var tdStage = el("td");
-      tdStage.appendChild(el("strong", null, String(idx + 1) + ". " + resolveTokens(st.label, ctx)));
+      tdStage.appendChild(el("strong", null, String(idx + 1) + ". " + str(st.label)));
       if (st.gap) { tdStage.appendChild(document.createTextNode(" ")); tdStage.appendChild(w1GapMark(st.gap, ctx)); }
       if (st.summary) {
         var sm = el("div", "muted");
@@ -1452,7 +1447,7 @@
       tr.appendChild(tdStage);
 
       var tdMetric = el("td", "num-cell");
-      if (st.span) tdMetric.appendChild(el("div", null, resolveTokens(st.span, ctx)));
+      if (st.span) tdMetric.appendChild(el("div", null, str(st.span)));
       if (st.ref) {
         var res = w1ValSpan(ctx, str(st.ref), false);
         figs.push(res.f);
@@ -1470,7 +1465,7 @@
         tbody.appendChild(tr);
         return;
       }
-      tr.appendChild(el("td", null, resolveTokens(g.label, ctx) || w1t("Cổng", "Gate")));
+      tr.appendChild(el("td", null, str(g.label) || w1t("Cổng", "Gate")));
       var tdCond = el("td");
       if (g.condition) tdCond.appendChild(richText(g.condition, ctx));
       if (g.threshold_ref) {
@@ -1499,16 +1494,16 @@
     var stages = arr(b.stages).filter(isObj);
     if (!stages.length) return fallbackBlock(b, ctx);
     var fig = el("figure", "vb-flow-wrap");
-    addNote(fig, blockTitle(b, ctx));
+    addNote(fig, blockTitle(b));
     var figs = [];
     var row = el("div", "vb-flow-stagegate");
     stages.forEach(function (st, idx) {
       var card = el("div", "vb-sg-stage");
       var top = el("div", "vb-sg-top");
       top.appendChild(el("span", "vb-chevron-num", String(idx + 1)));
-      if (st.span) top.appendChild(el("span", "vb-sg-span", resolveTokens(st.span, ctx)));
+      if (st.span) top.appendChild(el("span", "vb-sg-span", str(st.span)));
       card.appendChild(top);
-      card.appendChild(el("div", "vb-sg-label", resolveTokens(st.label, ctx)));
+      card.appendChild(el("div", "vb-sg-label", str(st.label)));
       if (st.gap) card.appendChild(w1GapMark(st.gap, ctx));
       if (st.ref) {
         var valWrap = el("div", "vb-sg-val");
@@ -1529,7 +1524,7 @@
         var gateBox = el("div", "vb-sg-gate");
         var badge = el("div", "vb-gate-badge");
         badge.appendChild(el("span", "vb-gate-diamond", ""));
-        badge.appendChild(el("span", "vb-gate-label", resolveTokens(g.label || w1t("Cổng", "Gate"), ctx)));
+        badge.appendChild(el("span", "vb-gate-label", str(g.label || w1t("Cổng", "Gate"))));
         gateBox.appendChild(badge);
         if (g.condition) {
           var cond = el("div", "vb-gate-cond");
@@ -1564,7 +1559,7 @@
     var stages = arr(b.stages).filter(isObj);
     if (!stages.length) return fallbackBlock(b, ctx);
     var box = el("div", "vb-flow-doc");
-    addNote(box, blockTitle(b, ctx, "block-title"));
+    addNote(box, blockTitle(b, "block-title"));
     var figs = [];
     var tblWrap = el("div", "table-wrap");
     var tbl = el("table");
@@ -1616,7 +1611,7 @@
     var stages = arr(b.stages).filter(isObj);
     if (!stages.length) return fallbackBlock(b, ctx);
     var fig = el("figure", "vb-funnel-wrap");
-    addNote(fig, blockTitle(b, ctx));
+    addNote(fig, blockTitle(b));
     var figs = [];
     var missing = [];
     var rows = stages.map(function (st) {
@@ -1640,8 +1635,8 @@
     });
 
     var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vb-funnel-svg", role: "img" });
-    svg.setAttribute("aria-label", (b.title ? resolveTokens(b.title, ctx) + ": " : "") + rows.map(function (r) {
-      return resolveTokens(r.st.label, ctx) + " " + (r.f ? formatValue(r.f) : "");
+    svg.setAttribute("aria-label", (b.title ? str(b.title) + ": " : "") + rows.map(function (r) {
+      return str(r.st.label) + " " + (r.f ? formatValue(r.f) : "");
     }).join(", "));
 
     rows.forEach(function (r, i) {
@@ -1681,7 +1676,7 @@
         "class": "vb-funnel-leader" + (bn ? " is-bottleneck" : "")
       }));
 
-      var labNode = svgWrapText(svg, resolveTokens(r.st.label, ctx), 306, midY - 10, 26, 14, {
+      var labNode = svgWrapText(svg, str(r.st.label), 306, midY - 10, 26, 14, {
         "text-anchor": "start", "font-size": 13,
         "class": "vb-funnel-label" + (bn ? " is-bottleneck" : "")
       });
@@ -1691,7 +1686,7 @@
       var metaParts = [];
       if (r.rf) metaParts.push(figText(r.rf, true));
       if (bn) metaParts.push(w1t("Điểm nghẽn", "Bottleneck"));
-      if (r.st.note) metaParts.push(resolveTokens(r.st.note, ctx));
+      if (r.st.note) metaParts.push(str(r.st.note));
       if (metaParts.length) {
         svgWrapText(svg, metaParts.join(" · "), 306, midY + (labLines > 1 ? 20 : 14), 30, 12, {
           "text-anchor": "start", "font-size": 11,
