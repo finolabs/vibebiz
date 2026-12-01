@@ -1958,6 +1958,21 @@ class UiReviewRound7(unittest.TestCase):
         self.assertIn('và sai lệch tồn kho ≤ <span class="fig-inline" data-figure="N-w2-rm-var">2%', lines[1])
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
         self.assertIn(".slide-body.is-fill .tl-dec-line { white-space: nowrap; }", html)
+
+    # Medium (w3-board-*-04): each value-chain figure shows the name of its measure, on the board and tech.
+    def test_value_chain_figures_name_their_measure(self):
+        data = _load("valid_wave3_blocks.json")
+        board = slide_markup(render("board-deck", data), 5)
+        for measure, ref, value in (("Tồn kho khớp", "N-w3-vc-p1", "98%"), ("Đóng góp biên", "N-w3-vc-p2", "140"),
+                                    ("Thời gian giao", "N-w3-vc-p3", "2,4"), ("Đóng góp biên", "N-w3-vc-p4", "190")):
+            self.assertIn('<span class="vb-vc-step-val"><span class="vb-vc-step-measure">%s</span>'
+                          '<span class="fig-inline" data-figure="%s">%s' % (measure, ref, value), board)
+        tech = render("tech-prd", data)["markup"]
+        self.assertIn('<td class="num-cell" data-label="Chỉ số">Tồn kho khớp:<span class="fig-inline" data-figure="N-w3-vc-p1">98%', tech)
+        # Without a measure the figure stands alone, as before.
+        for it in next(b for b in _slide(data, 5)["blocks"] if b.get("form") == "value-chain")["primary"]:
+            it.pop("measure", None)
+        self.assertNotIn("vb-vc-step-measure", slide_markup(render("board-deck", data), 5))
         self.assertIn("background: var(--accent-soft); border-radius: var(--r-card); width: max-content;", html)
 
 

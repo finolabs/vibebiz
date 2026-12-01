@@ -469,6 +469,12 @@
     font-weight: 700;
     color: var(--accent);
     font-size: var(--fs-small);
+    text-align: right;
+  }
+  .vb-vc-step-measure {
+    font-weight: 600;
+    color: var(--ink-2);
+    margin-right: 0.35em;
   }
   .vb-vc-step-label {
     font-weight: 700;

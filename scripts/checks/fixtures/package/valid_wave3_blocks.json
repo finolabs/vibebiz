@@ -271,22 +271,26 @@
               {
                 "label": "Nhập và phân bổ kho",
                 "note": "Tồn kho tức thời",
+                "measure": "Tồn kho khớp",
                 "ref": "N-w3-vc-p1"
               },
               {
                 "label": "Xử lý đơn hàng",
                 "note": "Tự động điều phối",
+                "measure": "Đóng góp biên",
                 "ref": "N-w3-vc-p2",
                 "highlight": true
               },
               {
                 "label": "Giao nhận đa kênh",
                 "note": "Lấy tại quầy hoặc giao nhanh",
+                "measure": "Thời gian giao",
                 "ref": "N-w3-vc-p3"
               },
               {
                 "label": "Hậu mãi và đổi trả",
                 "note": "Hoàn tiền tự động",
+                "measure": "Đóng góp biên",
                 "ref": "N-w3-vc-p4",
                 "highlight": true
               }
@@ -540,22 +544,26 @@
               {
                 "label": "Nhập và phân bổ kho",
                 "note": "Tồn kho tức thời",
+                "measure": "Tồn kho khớp",
                 "ref": "N-w3-vc-p1"
               },
               {
                 "label": "Xử lý đơn hàng",
                 "note": "Tự động điều phối",
+                "measure": "Đóng góp biên",
                 "ref": "N-w3-vc-p2",
                 "highlight": true
               },
               {
                 "label": "Giao nhận đa kênh",
                 "note": "Lấy tại quầy hoặc giao nhanh",
+                "measure": "Thời gian giao",
                 "ref": "N-w3-vc-p3"
               },
               {
                 "label": "Hậu mãi và đổi trả",
                 "note": "Hoàn tiền tự động",
+                "measure": "Đóng góp biên",
                 "ref": "N-w3-vc-p4",
                 "highlight": true
               }

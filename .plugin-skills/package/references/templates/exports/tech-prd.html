@@ -2237,6 +2237,12 @@
     font-weight: 700;
     color: var(--accent);
     font-size: var(--fs-small);
+    text-align: right;
+  }
+  .vb-vc-step-measure {
+    font-weight: 600;
+    color: var(--ink-2);
+    margin-right: 0.35em;
   }
   .vb-vc-step-label {
     font-weight: 700;
@@ -10003,6 +10009,7 @@
         if (it.ref) {
           var r = w3ValSpan(ctx, str(it.ref), false);
           figs.push(r.f);
+          if (str(it.measure)) tdRef.appendChild(document.createTextNode(str(it.measure) + ": "));
           tdRef.appendChild(r.node);
         } else {
           tdRef.textContent = "—";
@@ -10071,6 +10078,8 @@
         top.appendChild(el("span", "vb-vc-step-num", String(idx + 1)));
         if (p.ref) {
           var valWrap = el("span", "vb-vc-step-val");
+          // The measure's name sits beside its figure (UI round 7).
+          if (str(p.measure)) valWrap.appendChild(el("span", "vb-vc-step-measure", str(p.measure)));
           var r = w3ValSpan(ctx, str(p.ref), true);
           figs.push(r.f);
           valWrap.appendChild(r.node);

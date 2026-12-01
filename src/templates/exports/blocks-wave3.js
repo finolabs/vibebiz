@@ -710,6 +710,7 @@
         if (it.ref) {
           var r = w3ValSpan(ctx, str(it.ref), false);
           figs.push(r.f);
+          if (str(it.measure)) tdRef.appendChild(document.createTextNode(str(it.measure) + ": "));
           tdRef.appendChild(r.node);
         } else {
           tdRef.textContent = "—";
@@ -778,6 +779,8 @@
         top.appendChild(el("span", "vb-vc-step-num", String(idx + 1)));
         if (p.ref) {
           var valWrap = el("span", "vb-vc-step-val");
+          // The measure's name sits beside its figure (UI round 7).
+          if (str(p.measure)) valWrap.appendChild(el("span", "vb-vc-step-measure", str(p.measure)));
           var r = w3ValSpan(ctx, str(p.ref), true);
           figs.push(r.f);
           valWrap.appendChild(r.node);

@@ -179,7 +179,7 @@ All `chart` blocks continue to require non-empty `source` and non-empty `period`
   - `rows` (required, ≥ 1 row): `{ supplier: string, input: string, process: string, output: string, customer: string, requirement?: string, highlight?: boolean }`.
 - **`form: "value-chain"`**:
   - `support` (required, ≥ 1 item): `{ label: string, note?: string, highlight?: boolean }`.
-  - `primary` (required, ≥ 2 items): `{ label: string, note?: string, ref?: string, highlight?: boolean }`.
+  - `primary` (required, ≥ 2 items): `{ label: string, note?: string, ref?: string, measure?: string, highlight?: boolean }`. `measure` names what `ref` measures and is shown beside the figure in both views (UI round 7).
   - `margin` (optional): `{ label: string, ref?: string }`.
 
 ### 5.3 Multi-Level `tree` Upgrade (`type: "tree"`)
