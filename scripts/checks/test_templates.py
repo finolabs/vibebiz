@@ -2008,5 +2008,29 @@ class UiReviewRound7(unittest.TestCase):
         self.assertNotIn("vb-vc-step-measure", slide_markup(render("board-deck", data), 5))
 
 
+class UiReviewRound8(unittest.TestCase):
+    # Medium (w2-tech-phone-light-06, w3-tech-phone-*-06): the tech phone radar and slope records share their
+    # column headings like the board phone view; numbers align under them, keep their units, badges sit below.
+    def test_tech_phone_comparisons_share_column_headings(self):
+        html = (build_templates.OUT_DIR / "tech-prd.html").read_text(encoding="utf-8")
+        block = html[html.index("@container section (max-width: 560px)"):]
+        for rule in (
+            ":is(.vb-radar-doc, .vb-slope-doc) thead { position: static; width: auto; height: auto; overflow: visible; "
+            "clip-path: none; display: block; }",
+            ".vb-slope-doc thead th, .vb-slope-doc td.num-cell { width: 33.333%; }",
+            ":is(.vb-radar-doc, .vb-slope-doc) td.num-cell::before { display: none; }",
+            ":is(.vb-radar-doc, .vb-slope-doc) .fig-inline, .vb-slope-doc td.num-cell { white-space: nowrap; }",
+            ":is(.vb-radar-doc, .vb-slope-doc) td.num-cell .badge-est { max-width: 100%; white-space: normal; }",
+        ):
+            self.assertIn(rule, block)
+        # The headings the CSS shows are the number columns, in order.
+        slope = section_markup(render("tech-prd", _load("valid_wave3_blocks.json")), "sec-non-functional")
+        heads = re.findall(r"<th[^>]*>(.*?)</th>", slope[slope.index("vb-slope-doc"):])
+        self.assertEqual(heads[1:4], ["Trước triển khai", "Dự kiến sau 12 tuần", "Thay đổi"])
+        radar = section_markup(render("tech-prd", _load("valid_wave2_blocks.json")), "sec-non-functional")
+        heads = re.findall(r"<th[^>]*>(.*?)</th>", radar[radar.index("vb-radar-doc"):])
+        self.assertEqual(heads[1:3], ["Hiện trạng", "Phương án mục tiêu"])
+
+
 if __name__ == "__main__":
     unittest.main()
