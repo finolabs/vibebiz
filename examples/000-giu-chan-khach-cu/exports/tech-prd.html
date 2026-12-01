@@ -3265,8 +3265,8 @@
                 ]
               },
               {
-                "label": "Nên có",
-                "tone": "should",
+                "label": "Cách gợi ý",
+                "tone": "neutral",
                 "items": [
                   "Dùng quy tắc theo nhóm hàng"
                 ]
@@ -3302,8 +3302,8 @@
         "n": 7,
         "title": "Kịch bản cơ sở bù được chi phí thí điểm",
         "message": "Lợi nhuận gộp tăng thêm được tính cho năm đầu sau thí điểm.",
-        "layout": "waterfall",
-        "composition": "top-kpi-strip",
+        "layout": "bars",
+        "composition": "hero-full",
         "source_fields": [
           "spec.Cost & Risk",
           "plan.Size and scenarios",
@@ -3313,26 +3313,31 @@
         "blocks": [
           {
             "type": "chart",
-            "kind": "waterfall",
-            "title": "Lợi nhuận gộp tăng thêm năm đầu sau thí điểm, trừ phí thí điểm",
+            "kind": "bar",
+            "title": "Lợi nhuận gộp tăng thêm năm đầu sau thí điểm và phí thí điểm",
             "source": "Ước tính trong kế hoạch",
-            "period": "12 tuần thí điểm và năm đầu sau thí điểm",
-            "estimate_label": "not tech-reviewed",
             "items": [
               {
-                "label": "Lợi nhuận tăng thêm",
+                "ref": "N-04",
+                "caption": "Kịch bản thấp"
+              },
+              {
                 "ref": "N-05",
-                "role": "start",
+                "caption": "Cơ sở",
                 "highlight": true
               },
               {
-                "label": "Chi phí thí điểm",
-                "ref": "N-03",
-                "role": "delta",
-                "sign": -1
+                "ref": "N-06",
+                "caption": "Kịch bản cao"
               }
             ],
-            "id": "s7-waterfall"
+            "estimate_label": "not tech-reviewed",
+            "period": "12 tuần thí điểm và năm đầu sau thí điểm",
+            "target": {
+              "ref": "N-03",
+              "label": "Chi phí thí điểm"
+            },
+            "id": "s7-scenarios"
           },
           {
             "type": "list",
@@ -3720,7 +3725,6 @@
             "estimate_label": "not tech-reviewed"
           },
           {
-            "mirror_of": "s7-waterfall",
             "type": "chart",
             "kind": "waterfall",
             "title": "Lợi nhuận gộp tăng thêm năm đầu sau thí điểm, trừ phí thí điểm",
@@ -3767,7 +3771,8 @@
             "target": {
               "ref": "N-03",
               "label": "Chi phí thí điểm"
-            }
+            },
+            "mirror_of": "s7-scenarios"
           }
         ],
         "estimate_label": "not tech-reviewed"
@@ -3939,8 +3944,8 @@
                 ]
               },
               {
-                "label": "Nên có",
-                "tone": "should",
+                "label": "Cách gợi ý",
+                "tone": "neutral",
                 "items": [
                   "Dùng quy tắc theo nhóm hàng"
                 ]
