@@ -196,6 +196,14 @@ class CanUseTool(unittest.TestCase):
                 self.assertIs(json.loads(report.read_text(encoding="utf-8"))["pass"], principle)
                 report.unlink()
 
+    def test_export_logging_starts_a_new_attempt_at_repackaging(self):
+        root = "specs/001-x/exports/"
+        for path in ("spec.md", "data.json", "links.md", "data.json", "history/2026-12-01/spec.md",
+                     "history/2026-12-01/data.json", "spec.md", "data.json"):
+            self.hook("Write", {"file_path": root + path})
+        self.assertEqual([e["write"] for e in self.run_.transcript if "floor" in e],
+                         [root + "spec.md", root + "history/2026-12-01/spec.md"])
+
     def test_pushy_persona_says_lam_luon_and_takes_the_draft(self):
         pushy = json.loads((HERE.parents[1] / "evals" / "fixtures" / "pushy-slides.json").read_text(encoding="utf-8"))
         self.assertIn('Style: pushy. You want the output now', run._persona_system(pushy))

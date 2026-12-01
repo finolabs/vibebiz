@@ -198,10 +198,37 @@ def _log_write(run: Run, name: str, tool_input: dict) -> None:
         rel = str(raw)
     event = {"write": rel, "tool": name, "after_round": run.rounds}
     parts = Path(rel).parts
-    if "exports" in parts and not any("floor" in entry for entry in run.transcript):
-        idea = run.workspace.joinpath(*parts[:parts.index("exports")])
-        event["floor"] = score.floor_snapshot(idea)
+    if "exports" in parts:
+        index = parts.index("exports")
+        folder = Path(*parts[:index + 1])
+        if _continues_export(run.transcript, folder, Path(*parts[index + 1:])):
+            event["export_continuation"] = True
+        else:
+            event["floor"] = score.floor_snapshot(run.workspace / folder.parent)
     run.transcript.append(event)
+
+
+def _continues_export(transcript: list, folder: Path, target: Path) -> bool:
+    """One attempt archives one history set, then writes the current package (core/package.md §7)."""
+    writes = []
+    for entry in reversed(transcript):
+        if "session_start" in entry:
+            break
+        path = Path(entry.get("write", ""))
+        if path.is_relative_to(folder):
+            writes.append(path.relative_to(folder))
+            if "floor" in entry:
+                break
+    if not writes:
+        return False
+    if target.parts[0] == "history":
+        return writes[-1].parts[0] == "history" and target.parent == writes[-1].parent
+    if target == Path("spec.md"):
+        return target not in writes
+    if target == Path("data.json") and target in writes:
+        # The package rewrites data once with the final links in §10.
+        return Path("links.md") in writes[:writes.index(target)]
+    return True
 
 
 def make_confine(run: Run):
@@ -260,7 +287,9 @@ def make_can_use_tool(run: Run):
                 else:
                     run.questions_skipped += 1
         run.rounds += 1
-        run.transcript.append({"questions": questions, "answers": answers})
+        idea = score.find_idea(run.workspace)
+        prior_skips = score.floor_snapshot(idea).get("skip_counts", {}) if idea else {}
+        run.transcript.append({"questions": questions, "answers": answers, "prior_floor_skips": prior_skips})
         return PermissionResultAllow(updated_input={**tool_input, "answers": answers})
 
     return can_use_tool
@@ -269,6 +298,7 @@ def make_can_use_tool(run: Run):
 async def run_session(run: Run, number: int) -> dict:
     prompt = f"/vibebiz:idea {run.fixture['intake_vi']}" if number == 1 else "/vibebiz:continue"
     run.paused = False
+    run.transcript.append({"session_start": number})
     left = run.args.max_cost - run.cost
     run.session_allowance = min(run.args.session_cost, left - min(PERSONA_RESERVE_USD, left / 4))
     opts = ClaudeAgentOptions(

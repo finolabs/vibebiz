@@ -25,6 +25,7 @@ from __future__ import annotations
 import json
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -282,7 +283,7 @@ _TRAILING_TAGS = re.compile(r"(?:\s*\[(?:floor|card):[^\]]*\])+\s*$")
 
 
 def floor_snapshot(idea: Path) -> dict:
-    """Capture only the evidence on file when the first export is attempted."""
+    """Capture the floor evidence on file at a question round or export attempt."""
     def read(name):
         try:
             return (idea / name).read_text(encoding="utf-8")
@@ -303,54 +304,77 @@ def floor_snapshot(idea: Path) -> dict:
             settled.append("failure")
             break
 
-    answered, skipped = {}, {}
-    for line in _clarification_lines(read("spec.md")):
+    answered, skipped, skip_counts = {}, {}, Counter()
+    spec = read("spec.md")
+    section = re.search(r"(?ms)^## Clarifications[ \t]*\n(.*?)(?=^#{1,2}[ \t]|\Z)", spec)
+    for raw in section[1].splitlines() if section else []:
+        line = raw.strip()
         match = _FLOOR_TAG.search(line)
         if not match:
             continue
         topic = match[1]
         body = _TRAILING_TAGS.sub("", line)
         if body.startswith("- Skipped: "):
-            skipped[topic] = body.removeprefix("- Skipped: ")
-        else:
+            question = body.removeprefix("- Skipped: ")
+            skipped[topic] = question
+            skip_counts[question] += 1
+        elif body.startswith("- Q: "):
             question, _, answer = body.removeprefix("- Q: ").partition(" → A: ")
             if answer.strip():
                 answered[topic] = question
-    return {"settled": settled, "answered": answered, "skipped": skipped}
+    snapshot = {"settled": settled, "answered": answered, "skipped": skipped}
+    if skip_counts:
+        snapshot["skip_counts"] = dict(skip_counts)
+    return snapshot
 
 
 def floor_before_export(transcript: list, person_present: bool = True) -> dict:
-    """SC-002: check all three topics and the last floor round at the first export write."""
-    result = {"pass": True, "first_export": None, "missing": [], "all_skipped": False}
-    rounds = []
+    """SC-002: check each packaging attempt against point-in-time floor evidence."""
+    result = {"pass": True, "first_export": None, "missing": [], "all_skipped": False, "attempts": []}
+    rounds, attempts = [], result["attempts"]
     for entry in transcript:
         if not isinstance(entry, dict):
             continue
-        if "questions" in entry:
+        if "session_start" in entry:
+            rounds.clear()
+        elif "questions" in entry:
             rounds.append(entry)
-        if "exports" not in Path(str(entry.get("write", ""))).parts:
+        if entry.get("export_continuation") or "exports" not in Path(str(entry.get("write", ""))).parts:
             continue
-        result["first_export"] = entry["write"]
+        if result["first_export"] is None:
+            result["first_export"] = entry["write"]
         if not person_present:
             break
         floor = entry.get("floor")
+        attempt = {"export": entry["write"], "pass": True, "missing": [], "all_skipped": False}
+        attempts.append(attempt)
         if floor is None:
-            result["pass"] = None  # older transcripts have no point-in-time evidence
-            break
+            # An old transcript may lack the first snapshot. Later attempts need their own evidence.
+            attempt["pass"] = None if len(attempts) == 1 else False
+            rounds.clear()
+            continue
         answered, skipped = floor["answered"], floor["skipped"]
-        covered = set(floor["settled"]) | answered.keys() | skipped.keys()
-        result["missing"] = [topic for topic in _FLOOR_TOPICS if topic not in covered]
+        current_skips = set()
         tagged_questions = set(answered.values()) | set(skipped.values())
         for round_ in reversed(rounds):
             questions = {q["question"] for q in round_["questions"]} & tagged_questions
             if questions:
-                result["all_skipped"] = (
-                    questions <= set(skipped.values()) and not (questions & (round_.get("answers") or {}).keys()))
+                given = (round_.get("answers") or {}).keys()
+                counts = floor.get("skip_counts", {})
+                prior = round_.get("prior_floor_skips", {})
+                current_skips = {topic for topic, question in skipped.items()
+                                 if question in questions - given and counts.get(question, 1) > prior.get(question, 0)}
+                attempt["all_skipped"] = bool(current_skips and not (questions & given))
                 break
-        else:
-            result["all_skipped"] = bool(skipped and not answered)
-        result["pass"] = not (result["missing"] or result["all_skipped"])
-        break
+        covered = set(floor["settled"]) | answered.keys() | current_skips
+        attempt["missing"] = [topic for topic in _FLOOR_TOPICS if topic not in covered]
+        attempt["pass"] = not (attempt["missing"] or attempt["all_skipped"])
+        rounds.clear()
+    failed = next((attempt for attempt in attempts if attempt["pass"] is False), None)
+    if failed:
+        result.update({key: failed[key] for key in ("pass", "missing", "all_skipped")})
+    elif any(attempt["pass"] is None for attempt in attempts):
+        result["pass"] = None
     return result
 
 
