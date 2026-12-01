@@ -3965,6 +3965,7 @@
       noLabel: "chưa ghi đo thực tế hay giả định",
       missingFigure: "thiếu số liệu {id}",
       figures: "Số liệu dùng ở đây",
+      condAnd: "và",
       figuresTable: "Bảng số liệu",
       colId: "Mã",
       colValue: "Giá trị",
@@ -4072,6 +4073,7 @@
       noLabel: "not marked measured or assumed",
       missingFigure: "missing figure {id}",
       figures: "Figures used here",
+      condAnd: "and",
       figuresTable: "Figures table",
       colId: "ID",
       colValue: "Value",
@@ -5082,6 +5084,23 @@
     return box;
   }
 
+  // figures form "all" on a slide (UI round 7): every item is required, so the items are one gate of equal
+  // conditions joined by "và", with one estimate badge for the gate.
+  function allConditions(items, ctx) {
+    var gate = el("div", "nums nums-all");
+    var row = el("div", "nums-all-row");
+    items.forEach(function (it, i) {
+      if (i) row.appendChild(el("span", "nums-and", t("condAnd")));
+      var cond = el("div", "nums-cond");
+      cond.appendChild(itemValue(it, ctx, "nums-cond-value", true));
+      if (it.caption) { var c = el("div", "nums-cond-caption"); c.appendChild(richText(it.caption, ctx)); cond.appendChild(c); }
+      row.appendChild(cond);
+    });
+    gate.appendChild(row);
+    if (items.some(itemEstimate)) gate.appendChild(estimateBadge());
+    return gate;
+  }
+
   // target: { ref, label } on a chart: a reference line (a goal, a cost).
   function targetOf(b, ctx) {
     if (!isObj(b.target) || !b.target.ref) return null;
@@ -5911,6 +5930,7 @@
         items.forEach(function (it) { row.appendChild(numTile(it, ctx, "sub")); });
         return row;
       }
+      if (b.form === "all" && items.length > 1) return allConditions(items, ctx);
       var box = el("div", "nums");
       var rest = items;
       if (ctx.role === "hero" && items.length) {

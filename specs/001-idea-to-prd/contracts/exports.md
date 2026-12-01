@@ -27,7 +27,7 @@ What `scripts/checks/package_check.py` and the export templates (`board-deck.htm
   - `timeline` `{form: "steps" | "gantt", source, items: [{when, what, decision, at}]}`; `gantt` adds `axis_label`, `span_ref` and `lanes: [{label, ref, emphasis, bars: [{from, to, text, emphasis, gap}]}]`. Required for `gantt`: labelled lanes, bars with whole-number positions `from <= to` from 1, and `at` from 1 when given.
   - `meter` `{form: "gauge" | "donut", ref, max_ref, label, source}`; `gauge` adds `threshold_ref` (required), `below`, `above` (zone names) and `note`; `donut` requires `ref`.
   - `chart` adds `target: {ref, label}`, a reference line (a goal or a cost); `ref` is required when `target` is present.
-  - `figures` items add `to_ref` (a range, "18→24%") and `highlight`; `list` adds `title` and `form: "chips"`.
+  - `figures` items add `to_ref` (a range, "18→24%") and `highlight`; `figures` with `form: "all"` marks every item as a required condition, and the board shows them as one gate of equal figures joined by "và" with one estimate badge (spec 005, UI round 7); `list` adds `title` and `form: "chips"`.
   - `ratio` `{ref, max_ref, total, label}`: a pictogram ("1 of 5 people"); `ref` required, `total` a whole number from 2 to 10 (default 5).
   - `tree` `{title, root, children: [{label, ref, to_ref, text, highlight}]}`: a KPI tree; `root` and labelled `children` required.
   - `journey` `{steps: [text], highlight, lanes: [{label, emphasis, cells: [{text, icon, empty}]}]}`: lanes across ordered steps; named steps, labelled lanes and one cell per step required.

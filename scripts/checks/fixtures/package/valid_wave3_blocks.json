@@ -481,6 +481,7 @@
         "blocks": [
           {
             "type": "figures",
+            "form": "all",
             "items": [
               {
                 "ref": "N-w3-bl-1t",

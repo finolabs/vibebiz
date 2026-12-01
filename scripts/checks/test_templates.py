@@ -1929,5 +1929,25 @@ class ReviewRound13(unittest.TestCase):
         self.assertTrue(all(v.strip() in ("0", "100%") for _, v in heights), heights)
 
 
+@unittest.skipUnless(NODE, "node is required to run the renderers")
+class UiReviewRound7(unittest.TestCase):
+    # Medium (w3-board-*-08): both completion conditions sit in one gate, set at the same size, joined by
+    # "và", with one estimate badge for the gate.
+    def test_all_of_figures_form_one_gate(self):
+        data = _load("valid_wave3_blocks.json")
+        for ref in ("N-w3-bl-1t", "N-w3-bk-must"):
+            _fig(data, ref)["estimate"] = True
+        slide = slide_markup(render("board-deck", data), 9)
+        gate = re.search(r'<div class="nums nums-all">.*?(?=</div></div><footer)', slide, re.S).group(0)
+        self.assertNotIn("num-hero", slide)
+        self.assertRegex(gate, r'class="nums-cond-value" data-figure="N-w3-bl-1t">94%</span>.*?'
+                               r'<span class="nums-and">và</span>.*?'
+                               r'class="nums-cond-value" data-figure="N-w3-bk-must">250')
+        self.assertEqual(gate.count('class="badge-est"'), 1)
+        # Without the form the first figure stays the hero number.
+        del next(b for b in _slide(data, 9)["blocks"] if b.get("type") == "figures")["form"]
+        self.assertIn("num-hero", slide_markup(render("board-deck", data), 9))
+
+
 if __name__ == "__main__":
     unittest.main()
