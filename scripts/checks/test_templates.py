@@ -15,6 +15,7 @@ import tempfile
 import unittest
 from html.parser import HTMLParser
 from pathlib import Path
+from xml.etree import ElementTree
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
@@ -2672,6 +2673,32 @@ class ReviewRound16(unittest.TestCase):
 
 class ReviewRound19(unittest.TestCase):
     """Round-19 code and security re-reviews, the Medium rows."""
+
+    @unittest.skipUnless(NODE, "node is required to run the renderers")
+    def test_scatter_scales_small_bubbles_and_keeps_tiny_ones_visible(self):
+        data = _load("valid_wave1_blocks.json")
+        block = next(b for b in _slide(data, 5)["blocks"] if b.get("form") == "scatter")
+        first, second = block["items"]
+        third = dict(first, label="Thử nghiệm C", size_ref="N-w1-sc-size-c", highlight=False)
+        block["items"].append(third)
+        data["numbers"].append(dict(_fig(data, first["size_ref"]), id=third["size_ref"]))
+        for maximum in (100, 1_000_000):
+            with self.subTest(maximum=maximum):
+                for item, size in zip(block["items"], (1, 3, maximum)):
+                    _fig(data, item["size_ref"])["value"] = size
+                slide = slide_markup(render("board-deck", data), 5)
+                svgs = re.findall(r'<svg[^>]*\bvb-scatter-svg\b[^>]*>.*?</svg>', slide, re.S)
+                self.assertTrue(svgs)
+                for markup in svgs:
+                    points = [g for g in ElementTree.fromstring(markup).findall("g")
+                              if "vb-scatter-point" in g.get("class", "").split()]
+                    radii = {g.findtext("title").split(":", 1)[0]: float(g.find("circle").get("r"))
+                             for g in points}
+                    r1, r3, rmax = (radii[item["label"]] for item in (first, second, third))
+                    self.assertEqual(rmax, 22)
+                    self.assertEqual(r1, round(max(2, 22 * math.sqrt(1 / maximum)), 1))
+                    self.assertEqual(r3, round(max(2, 22 * math.sqrt(3 / maximum)), 1))
+                self.assertNotIn("vb-scatter-sizes", slide)
 
     # N19-2, S19-1: the phone hides the radar cards' scale note only when the legend chip already gives the
     # maximum; without max_ref the note stays visible, since the phone hides the plot's ticks too.
