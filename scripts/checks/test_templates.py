@@ -2595,14 +2595,34 @@ class ReviewRound16(unittest.TestCase):
     # or "5%": the value line stays when the centre's own token is cut. A whole value still hides the line.
     def test_hub_core_value_needs_its_whole_token(self):
         tail = " phân bổ tự động cho cửa hàng gần nhất với khách trong thời gian dưới {{N-w2-hub-core}}"
-        for lead, value, unit, shown in (("Mỗi đơn mất 12 giây chờ;", 2, "giây", "2 giây"),
-                                         ("Chi phí giảm 15% mỗi tháng;", 5, "%", "5%")):
+        for lead, other, value, unit, shown in (("Mỗi đơn mất 12 giây chờ;", "12 giây", 2, "giây", "2 giây"),
+                                                ("Chi phí giảm 15% mỗi tháng;", "15%", 5, "%", "5%")):
             core, text, _ = ReviewRound13._hub(lead + tail, value, unit)
             self.assertIn("…", text)
-            self.assertIn(lead.split(" ")[-2], text)
+            self.assertIn(other, text)
             self.assertRegex(core, r'class="vb-hub-core-val"[^>]*>' + re.escape(shown) + "<", lead)
         core, text, _ = ReviewRound13._hub("Mỗi đơn mất 12 giây, dưới {{N-w2-hub-core}}")
         self.assertNotIn("vb-hub-core-val", core)
+
+
+    # N16-2: the phone slope hides its provenance headings by class, so "Thay đổi" stays whether or not the
+    # period column is there; both shapes keep before, after and change as the three shown headings.
+    def test_phone_slope_hides_provenance_headings_by_class(self):
+        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        self.assertIn(".vb-phone-only.vb-slope-doc thead th.vb-prov-col { display: none; }", html)
+        self.assertNotIn("vb-slope-doc thead th:nth-last-child", html)
+        data = _load("valid_wave3_blocks.json")
+        for with_period in (False, True):
+            if with_period:  # a figure without a period brings the period column back
+                del _fig(data, "N-w3-sl-2a")["period"]
+            board = render("board-deck", data)["markup"]
+            doc = board[board.index("vb-slope-doc vb-phone-only"):]
+            heads = re.findall(r"<th([^>]*)>(.*?)</th>", doc[:doc.index("</thead>")], re.S)
+            shown = [_text(h) for c, h in heads if "vb-prov-col" not in c]
+            hidden = [_text(h) for c, h in heads if "vb-prov-col" in c]
+            self.assertEqual(len(shown), 4, heads)  # the metric heading is hidden by :first-child
+            self.assertEqual(shown[3], "Thay đổi")
+            self.assertEqual(hidden, ["Nguồn", "Kỳ"] if with_period else ["Nguồn"])
 
 
 if __name__ == "__main__":

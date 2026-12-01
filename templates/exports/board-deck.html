@@ -3525,7 +3525,7 @@
     /* Only the number columns head the records; a row's own source keeps its label in the record. */
     .vb-phone-only:is(.vb-radar-doc, .vb-slope-doc) thead th:first-child,
     .vb-phone-only.vb-radar-doc thead th:last-child,
-    .vb-phone-only.vb-slope-doc thead th:nth-last-child(-n+2) { display: none; }
+    .vb-phone-only.vb-slope-doc thead th.vb-prov-col { display: none; }
     .vb-phone-only.vb-slope-doc thead th, .vb-phone-only.vb-slope-doc td.num-cell { width: 33.333%; }
     .vb-phone-only:is(.vb-radar-doc, .vb-slope-doc) td.num-cell::before { display: none; }
     .vb-phone-only:is(.vb-radar-doc, .vb-slope-doc) .fig-inline { white-space: nowrap; }
@@ -10315,7 +10315,7 @@
     // heading puts it on its own line rather than breaking inside "2026-Q4" (UI round 9).
     columns.forEach(function (c) {
       if (!isObj(c)) { hr.appendChild(el("th", null, c)); return; }
-      var th = el("th", null, str(c.text));
+      var th = el("th", str(c.cls) || null, str(c.text));
       if (str(c.period)) {
         th.appendChild(el("span", "vb-th-sep", " · "));
         th.appendChild(el("span", "vb-th-period", str(c.period)));
@@ -11322,8 +11322,9 @@
         { text: str(b.left_label).replace(/(\d) (?=[^\s\d])/g, "$1 ") || w3t("Trước", "Before"), period: fromPeriod },
         { text: str(b.right_label).replace(/(\d) (?=[^\s\d])/g, "$1 ") || w3t("Sau", "After"), period: toPeriod },
         w3t("Thay đổi", "Change"),
-        t("source")
-      ].concat(periodSaid ? [] : [t("period")]), rows, figs, ctx, "vb-slope-doc");
+        // Provenance headings are marked, so the phone hides them by class, whatever the column count (N16-2).
+        { text: t("source"), cls: "vb-prov-col" }
+      ].concat(periodSaid ? [] : [{ text: t("period"), cls: "vb-prov-col" }]), rows, figs, ctx, "vb-slope-doc");
       slopeDoc.vbNoteProv = { source: str(b.source) || w3CollectSources(figs, ""), period: w3CollectPeriods(figs, b.period) };
       return slopeDoc;
     }
