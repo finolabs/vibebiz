@@ -2790,13 +2790,58 @@ class ReviewRound19(unittest.TestCase):
                     self.assertNotIn("2026-Q3", note)
                 self.assertNotIn("2026-Q4", note)
                 labels = [t for t in svg.findall("text") if "vb-slope-label-l" in t.get("class", "").split()]
+                # The start label wraps "name · value" as at 13c830b (S21-1 revert).
                 self.assertCountEqual(
-                    [tuple(line.text for line in t.findall("tspan")) for t in labels],
-                    [(first["label"], "50%"), (second["label"], "35,178%"), (third["label"], "0%")],
+                    [" ".join(" ".join(t.itertext()).split()) for t in labels],
+                    [first["label"] + " · 50%", second["label"] + " · 35,178%", third["label"] + " · 0%"],
                 )
                 positions = sorted(float(t.get("y")) for t in labels)
-                for a, b in zip(positions, positions[1:]):
-                    self.assertGreaterEqual(round(b - a, 1), 34)
+                self.assertTrue(all(b - a >= 19.9 for a, b in zip(positions, positions[1:])))
+
+    # S21-1: two start names that share their first 23 characters stay distinct on the desktop slope, as at
+    # 13c830b; the label wraps "name · value" instead of cutting the name at 24 characters.
+    def test_desktop_slope_keeps_similar_names_distinct(self):
+        data = _load("valid_wave3_blocks.json")
+        block = next(b for b in _slide(data, 3)["blocks"] if b.get("type") == "chart")
+        block["items"][0]["label"] = "Revenue per store in North"
+        block["items"][1]["label"] = "Revenue per store in Northwest"
+        slide = slide_markup(render("board-deck", data), 3)
+        svg = re.search(r'<svg[^>]*vb-slope-svg.*?</svg>', slide, re.S).group(0)
+        texts = [" ".join(re.sub(r"<[^>]+>", " ", m).split())
+                 for m in re.findall(r'<text[^>]*vb-slope-label-l[^>]*>(.*?)</text>', svg, re.S)]
+        self.assertTrue(any(t.startswith("Revenue per store in North ·") for t in texts), texts)
+        self.assertTrue(any(t.startswith("Revenue per store in Northwest ·") for t in texts), texts)
+        self.assertFalse(any("…" in t for t in texts), texts)
+
+    # S21-2 (FR-013): a block title or heatmap heading whose token resolves to an unreviewed estimate shows
+    # the "not tech-reviewed" badge beside it, on the board and in the tech document.
+    def test_token_estimate_in_heatmap_title_and_heading_shows_the_badge(self):
+        data = _load("valid_wave1_blocks.json")
+        block = next(b for b in _slide(data, 6)["blocks"] if b.get("form") == "heatmap")
+        est = next(f for f in data["numbers"] if f.get("estimate"))
+        # Only the token can make this slide an estimate: its own figures are marked reviewed.
+        for f in data["numbers"]:
+            if f is not est:
+                f["estimate"] = False
+        badge = '<span class="badge-est">'
+
+        def views():
+            board = slide_markup(render("board-deck", data), 6)
+            tech = render("tech-prd", data)["markup"]
+            return board, tech[tech.index("vb-heatmap-wrap"):]
+
+        board, tech = views()
+        self.assertNotIn(badge, board)
+        mirror = next(c for sec in data["tech"]["sections"] for c in sec.get("content", [])
+                      if isinstance(c, dict) and c.get("mirror_of") == block["id"])
+        for b in (block, mirror):
+            b["title"] = "RACI trong {{%s}}" % est["id"]
+            b["columns"][0] = "Bước {{%s}}" % est["id"]
+        board, tech = views()
+        # The board gathers estimate badges into one in the slide's kicker row.
+        self.assertEqual(board.count(badge), 1)
+        self.assertIn(badge, re.search(r'<div class="chart-title">(.*?)</div>', tech, re.S).group(1))
+        self.assertIn(badge, re.search(r'<thead>(.*?)</thead>', tech, re.S).group(1))
 
     # N19-2, S19-1: the phone hides the radar cards' scale note only when the legend chip already gives the
     # maximum; without max_ref the note stays visible, since the phone hides the plot's ticks too.

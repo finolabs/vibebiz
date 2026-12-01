@@ -8,16 +8,13 @@ Round 20 added three mechanisms, and its re-review found Medium regressions in t
 
 - scatter bubbles stay distinct above a fixed floor;
 - the hub keeps its value line when the summary is cut;
-- desktop slope labels use two fixed lines, and mixed periods are mapped in the caption.
+- desktop slope mixed periods are mapped in the caption (its two-fixed-line labels were later reverted, S21-1).
 
 What is left for spec 007:
 
 - **Scatter bubble sizes** (N19-4, S19-3). Areas are not exactly proportional near the floor. A redesign could keep true proportions and add a numeric size key when the plot cannot show the range.
 - **Hub centre value line** (N19-1, S-FINAL-3). Tracking the centre token's own span through the wrap without changing line lengths would replace today's text checks. The owner's rule from 01/12/2026 stays the necessary condition.
-- **Desktop slope labels** (N16-5; trial review L1–L3):
-  - Names longer than 24 characters are cut with "…". Two names that share their first 23 characters read the same, and the full name is only in the tooltip.
-  - Right labels are spaced 34 apart although they have one line.
-  - The name line of a label sitting at the top of the axis is about 1–2 px from the period heading.
+- **Desktop slope labels** (N16-5; trial review L1–L3; S21-1). The two-fixed-line labels cut names at 24 characters, so two names sharing their first 23 read the same; the final security review rated that a regression against `13c830b`, and the start label went back to the baseline "name · value" wrap. Mixed periods stay mapped in the caption. A redesign should measure label heights before spacing rows and never cut a value or make two names collide.
 
 ## Code and security Low rows
 

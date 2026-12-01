@@ -568,8 +568,10 @@
     var tbl = el("table", "vb-heatmap");
     var thead = el("thead");
     var hr = el("tr");
-    hr.appendChild(el("th", "vb-hm-corner", resolveTokens(b.corner, ctx)));
-    cols.forEach(function (c) { hr.appendChild(el("th", null, resolveTokens(c, ctx))); });
+    var corner = el("th", "vb-hm-corner");
+    corner.appendChild(tokenNode(b.corner, ctx, figs));
+    hr.appendChild(corner);
+    cols.forEach(function (c) { var th = el("th"); th.appendChild(tokenNode(c, ctx, figs)); hr.appendChild(th); });
     thead.appendChild(hr);
     tbl.appendChild(thead);
 
