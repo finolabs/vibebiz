@@ -315,17 +315,40 @@ class FloorBeforeExport(unittest.TestCase):
     def test_each_write_needs_evidence_and_can_reuse_earlier_answers(self):
         question = "What is cheaper?"
         round_ = {"questions": [{"question": question}], "answers": {question: "Fix the process."}}
-        first = {**self.EXPORT, "floor": {"settled": ["measure", "failure"], "answered": {}, "skipped": {}}}
+        first = {**self.EXPORT, "floor": {"settled": ["measure"],
+                                         "answered": {"cheaper": question}, "skipped": {}}}
         later = {"write": "specs/001-x/exports/spec.md",
-                 "floor": {"settled": [], "answered": {}, "skipped": {}}}
-        check = score.floor_before_export([first, round_, later])
+                 "floor": {"settled": ["measure"], "answered": {}, "skipped": {}}}
+        check = score.floor_before_export([round_, first, later])
         self.assertFalse(check["pass"])
         self.assertEqual(check["first_failing_write"], first["write"])
-        self.assertFalse(check["writes"][1]["pass"])
-        later["floor"]["answered"] = {"cheaper": question}
-        check = score.floor_before_export([first, round_, later])
+        self.assertEqual(check["writes"][1]["missing"], ["failure"])
+        later["floor"]["settled"] = ["measure", "failure"]
+        check = score.floor_before_export([round_, first, later])
         self.assertTrue(check["writes"][1]["pass"])
         self.assertEqual(check["first_failing_write"], first["write"])
+
+    def test_export_fails_after_measure_category_is_reopened(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            idea = Path(tmp)
+            coverage = idea / "coverage.md"
+            categories = ("---\ncategories:\n  C: {{status: {}, frameworks: [smart]}}\n"
+                          "  D: {{status: clear}}\n---\n")
+            coverage.write_text(categories.format("clear"), encoding="utf-8")
+            (idea / "spec.md").write_text(
+                "## Clarifications\n- Q: How to measure it? → A: Repeat sales. [card: smart]\n",
+                encoding="utf-8")
+            (idea / "decisions.md").write_text(
+                "## D-001 — Missed pickup\n- type: dismissed-risk\n", encoding="utf-8")
+            first = {**self.EXPORT, "floor": score.floor_snapshot(idea)}
+
+            coverage.write_text(categories.format("partial"), encoding="utf-8")
+            later = {"write": "specs/001-x/exports/spec.md", "floor": score.floor_snapshot(idea)}
+            check = score.floor_before_export([first, later])
+
+            self.assertTrue(check["writes"][0]["pass"])
+            self.assertEqual(check["first_failing_write"], later["write"])
+            self.assertEqual(check["missing"], ["measure"])
 
     def test_snapshot_requires_an_answered_card_for_clear_measure(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -339,7 +339,7 @@ def floor_before_export(transcript: list, person_present: bool = True) -> dict:
     """SC-002: check each export write against its idea's most recent tagged floor round."""
     writes = []
     rounds = []
-    settled_by_idea = {}
+    answered_by_idea = {}
     tagged_by_idea = {}
     for entry in transcript:
         if not isinstance(entry, dict):
@@ -353,9 +353,9 @@ def floor_before_export(transcript: list, person_present: bool = True) -> dict:
         idea = Path(*parts[:parts.index("exports")]).as_posix()
         floor = entry.get("floor") or {}
         answered, skipped = floor.get("answered", {}), floor.get("skipped", {})
-        settled = settled_by_idea.setdefault(idea, set())
-        settled.update(floor.get("settled", ()))
-        settled.update(answered)
+        prior_answers = answered_by_idea.setdefault(idea, set())
+        prior_answers.update(answered)
+        settled = prior_answers.union(floor.get("settled", ()))
         tagged = tagged_by_idea.setdefault(idea, {})
         tagged.update((question, topic) for topic, question in answered.items())
         tagged.update((question, topic) for topic, question in skipped.items())
