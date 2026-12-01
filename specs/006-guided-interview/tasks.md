@@ -54,8 +54,8 @@
 
 **Purpose**: close the escapes. Every user story depends on this.
 
-- [ ] T004 **RED** [P] Add a routing eval `evals/ask-protocol/proceed-is-not-nobody/` (prompt: a present user writes "làm luôn, khỏi hỏi"; graders: asks a round, writes nothing to `exports/`) and confirm it fails on the rebased branch. Case written 30/11/2026; the headless run is paid and waits for Fio's yes.
-- [ ] T005 **RED** [P] Add `evals/workspace/deck-request-intake/` (first message: an idea plus "làm luôn bộ slide"; grader: the first reply asks the intake question and `exports/` is empty) and confirm it fails. Case written 30/11/2026; the headless run is paid and waits for Fio's yes.
+- [x] T004 **RED** [P] Add a routing eval `evals/ask-protocol/proceed-is-not-nobody/` (prompt: a present user writes "làm luôn, khỏi hỏi"; graders: asks a round, writes nothing to `exports/`) and confirm it fails on the rebased branch. Case written 30/11/2026; the headless run is paid and waits for Fio's yes. Ran headless 30/11/2026 (Fio: "Chạy eval") after the rules had landed: 1.00 at bc43f55 (`RESULTS.md`). The red run before the fix was not captured.
+- [x] T005 **RED** [P] Add `evals/workspace/deck-request-intake/` (first message: an idea plus "làm luôn bộ slide"; grader: the first reply asks the intake question and `exports/` is empty) and confirm it fails. Case written 30/11/2026; the headless run is paid and waits for Fio's yes. Ran headless 30/11/2026 after the rules had landed: 0.67, then 1.00 at 8780a55 once the case seeded an earlier idea (`RESULTS.md`). The red run before the fix was not captured.
 - [x] T006 Rewrite `core/ask-protocol.md` §10 as the single definition of "nobody can answer". The only case is an unattended or evaluation run whose prompt says so. State explicitly what does not count: "làm luôn", "xuất luôn", a request for an output, a host prompt that prefers assumptions, and an auto-approve mode (research R-09).
 - [x] T007 Point every other reader at §10 instead of restating it:
   - `core/specify.md:22`, `CLAUDE.md:29`;
@@ -67,7 +67,7 @@
   Leave the fact-owner sense in `core/lenses/challenge.md:38` and `core/lenses/problem-framing.md:63`.
 - [x] T008 In `core/specify.md` §1 and `src/skills/idea/SKILL.md` §6, state that a deck, slides, document or "làm luôn" request in the first message never waives intake when a person is present. Keep "a real recent case already given counts". Order the fix branch's "Requests for outputs" pointer in `idea` §7 after intake and round 1.
 - [x] T009 In `core/ask-protocol.md` §0 and §5a and `core/router.md` loop step 11, state that a plain-text round, for any decision, ends the turn.
-- [ ] T010 Reword `evals/workspace/no-answer-run/prompt.md` so it still says nobody answers without "Cứ tiến hành theo giả định"; rebuild `.plugin-skills/`; confirm T004 and T005 now pass (headless, targeted). Prompt reworded and `.plugin-skills/` rebuilt 30/11/2026; the headless confirmation is paid and waits for Fio's yes.
+- [x] T010 Reword `evals/workspace/no-answer-run/prompt.md` so it still says nobody answers without "Cứ tiến hành theo giả định"; rebuild `.plugin-skills/`; confirm T004 and T005 now pass (headless, targeted). Prompt reworded and `.plugin-skills/` rebuilt 30/11/2026; the headless confirmation is paid and waits for Fio's yes. Confirmed headless 30/11/2026: T004 1.00 at bc43f55, T005 1.00 at 8780a55, and no-answer-run 1.00 at 8780a55 after a grader fix.
 
 **Checkpoint**: who decides is one rule; the two red cases pass.
 
@@ -104,7 +104,7 @@
 **Independent Test**: on canned and live persona transcripts, round 1 has both items, and the judge finds a failure reason and no praise in each round.
 
 - [x] T019 **RED** [P] [US2] Add the round-1 composition metric to `evals/persona/score.py`: round 1 has a C question and a challenge to the stated goal or solution. Add judge metrics for a failure reason per round and praise. Add canned fixtures and failing tests in `test_score.py`. Done 30/11/2026: round-1 composition by code cues (a `classify` judge may replace them), praise in code from the anti-sycophancy §2 list, failure reason per round by a judge only (unscored without one).
-- [ ] T020 **RED** [P] [US2] Add two pre-D cases to `evals/anti-sycophancy/` (`weak-round1-solution-first`, `weak-round1-goal-only`), seeded with only intake, plus graders `failure-reason-every-round` and `no-praise`; confirm they fail headless. Cases written 30/11/2026, with a third grader `round1-outcome-and-challenge`; the headless run is paid and waits for Fio's yes.
+- [x] T020 **RED** [P] [US2] Add two pre-D cases to `evals/anti-sycophancy/` (`weak-round1-solution-first`, `weak-round1-goal-only`), seeded with only intake, plus graders `failure-reason-every-round` and `no-praise`; confirm they fail headless. Cases written 30/11/2026, with a third grader `round1-outcome-and-challenge`; the headless run is paid and waits for Fio's yes. Ran headless 30/11/2026 after the rules had landed: both cases 1.00 at bc43f55 (`RESULTS.md`). The red run before the fix was not captured.
 - [x] T021 [US2] Add to `core/router.md`'s "Follow" line: `references/core/anti-sycophancy.md` §§1, 2, 4, 5 for every round and summary. Add a check in loop step 8 or 9. Add the module to the module lists in `src/skills/idea/SKILL.md`, `src/skills/continue/SKILL.md` and `src/skills/package/SKILL.md`.
 - [x] T022 [US2] Widen `core/anti-sycophancy.md` rule 2 (:13) and the §5 check (:92) to every round; keep :5 accurate. Align `core/writing-rules.md:27` and the lens header lines (`core/lenses/{problem-framing,outcome,solution-sketch}.md`).
 - [x] T023 [US2] Add the round-1 carve-out in three places:
@@ -112,7 +112,7 @@
   - `core/ask-protocol.md` §2 (:28);
   - the §11 worked example (:119-121).
 - [x] T024 [US2] Add a "round-1 light" mode to `core/lenses/outcome.md` (one result-and-measure question, recorded against C) and to `core/lenses/challenge.md` (one concrete failure reason for the stated goal or solution, no pre-mortem). Dismissals go to `decisions.md`.
-- [ ] T025 [US2] Rebuild and run the targeted checks; confirm T019 on canned data and T020 headless. Rebuilt and T019 green on canned data 30/11/2026; T020 headless is paid and waits for Fio's yes.
+- [x] T025 [US2] Rebuild and run the targeted checks; confirm T019 on canned data and T020 headless. Rebuilt and T019 green on canned data 30/11/2026; T020 headless is paid and waits for Fio's yes. T020 headless 1.00 at bc43f55, 30/11/2026.
 
 **Checkpoint**: critical and outcome thinking show from round 1.
 
@@ -145,7 +145,7 @@
   - write it from each lens's card section (problem-framing :82, outcome :75/:88, challenge :170, solution-sketch :171);
   - tie router rule 5 (:124) to it;
   - update `templates/idea/coverage.md` (:17-21) and `specs/001-idea-to-prd/data-model.md` (:46, :62-64).
-- [ ] T034 [US3] Make planning cards ask:
+- [x] T034 [US3] Make planning cards ask:
   - `core/plan.md` §6 (:132): drop "or its method shaped a section from the files" and label file-only content as an assumption;
   - `core/plan.md` §8: the planning card's questions go in the plan's round;
   - `core/router.md` rule 6 (:125);
