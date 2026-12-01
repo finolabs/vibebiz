@@ -57,6 +57,8 @@ When no baseline exists and nobody present knows it, **do not supply a number**.
 - **Who**: the person or team who will collect it; add an open question with them as owner and C as its category.
 - **Then**: the target is set from the measured value. When the user chooses a relative target now ("giảm 30% so với mức đo được"), record that decision; the absolute number follows the measurement.
 
+When you ask about it, the recommended option is a complete plan (what, where and for how long, from what the files and the retail pack make likely), never the indicator alone; with nobody to answer, write that recommended plan to `## Outcome` as an assumption and add the open question for its owner.
+
 The baseline item of C counts as answered by a complete measurement plan. Label the plan "not yet measured" in the idea's language wherever the baseline would appear.
 
 ## 5. Target, time frame, guardrails, kill criteria

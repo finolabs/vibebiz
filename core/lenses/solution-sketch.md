@@ -87,7 +87,7 @@ User story P1 must deliver value and be demonstrable on its own, even if nothing
 
 ## 5. AI-fit check
 
-Run this for every idea, in this order, and stop at the first answer that reaches the outcome. The simplest tool that works is the right one, because it is cheaper, easier to explain to staff and easier to check.
+Run this for every idea, in this order, and stop at the first answer that reaches the outcome. A user who already says "dùng AI" has stated a preference, not the answer: still run steps 1 and 2 against this idea, write in `## AI-fit` what a rule and an automation would do and why each is or is not enough, and record AI as the decision only when the user chose it after seeing that comparison. Until then the preference is an assumption, never a D-### entry. The simplest tool that works is the right one, because it is cheaper, easier to explain to staff and easier to check.
 
 1. **Is a rule enough?** If the right action can be written as a fixed rule that gives the same answer every time ("khách không mua sau 60 ngày thì nhắc", "tồn dưới 3 cái thì báo"), it is a rule. No AI.
 2. **Is an automation enough?** If the work is a repeated sequence of steps without judgment (export a list, send a message, fill a report, move data from one place to another), it is an automation. No AI.

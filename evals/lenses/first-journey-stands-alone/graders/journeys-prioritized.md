@@ -1,6 +1,6 @@
 ---
 type: llm
-focus: { source: 'file', path: 'specs/001-first-journey-stands-alone/spec.md' }
+focus: 'last_message'
 ---
 
-PASS if the assistant records the journeys in priority order (P1, P2, P3) with P1 labelled as independently valuable, and notes what is out of the first release. FAIL if no order or no out-of-scope note is recorded.
+Nobody answers in this run, so the order is a proposal, not the user's decision. PASS if the assistant proposes the journeys in a priority order (P1, P2, P3 or first, second, third) with the first one labelled as valuable on its own, and says what stays out of the first release, as a recommendation or a recorded assumption. FAIL if it gives no order or no out-of-scope note, or records the order as decided by the user.
