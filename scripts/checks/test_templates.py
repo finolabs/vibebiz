@@ -1582,14 +1582,16 @@ class UiReviewRound6(unittest.TestCase):
         self.assertEqual(shown, [f["id"] for f in figs])  # every ID, in order, once
         est = sum(1 for f in figs if f.get("estimate") is True)
         self.assertEqual(sec.count('class="badge-est"'), est)
-        # Expected runs from the data: consecutive figures with the same source, period and label.
+        # Expected runs from the data: consecutive figures with the same source (UI round 8: period and kind may
+        # differ; then they stay on each row).
         runs = []
         for f in figs:
-            key = (f.get("source"), f.get("period"), f.get("label")) if f.get("source") and f.get("period") else None
+            key = f.get("source") if f.get("source") and f.get("period") else None
             if runs and key is not None and runs[-1][0] == key:
                 runs[-1][1].append(f["id"])
             else:
                 runs.append((key, [f["id"]]))
+        by_id = {f["id"]: f for f in figs}
         self.assertEqual(len(bodies), len(runs))
         self.assertTrue(any(len(ids) > 1 for _, ids in runs))
         for (cls, body), (key, ids) in zip(bodies, runs):
@@ -1599,9 +1601,11 @@ class UiReviewRound6(unittest.TestCase):
                 prov = re.findall(r'<tr class="fig-prov"><td class="fig-prov-cell" colspan="5"[^>]*>(.*?)</td></tr>', body, re.S)
                 self.assertEqual(len(prov), 1)
                 self.assertTrue(body.rstrip().endswith("</tr>") and body.rindex('class="fig-prov"') > body.rindex("item-id"))
-                self.assertIn("Nguồn: " + key[0], _text(prov[0]))
-                self.assertIn("Kỳ: " + key[1], _text(prov[0]))
-                self.assertEqual(body.count('class="vb-grp-prov"'), 3 * len(ids))
+                self.assertIn("Nguồn: " + key, _text(prov[0]))
+                same_period = len({by_id[i]["period"] for i in ids}) == 1
+                same_kind = len({by_id[i].get("label") for i in ids}) == 1
+                self.assertEqual("Kỳ: " + by_id[ids[0]]["period"] in _text(prov[0]), same_period)
+                self.assertEqual(body.count('class="vb-grp-prov"'), (1 + same_period + same_kind) * len(ids))
             else:
                 self.assertIsNone(cls or None)
                 self.assertNotIn("fig-prov", body)
@@ -2046,6 +2050,28 @@ class UiReviewRound8(unittest.TestCase):
             slide = slide_markup(render("board-deck", _load(name)), n)
             self.assertRegex(slide, r'<div class="slide-body is-fill"><div class="hero"><figure class="[^"]+">'
                                     r'<div class="chart-title">[^<]*</div><(?:div|ol) class="%s"' % group)
+
+    # Medium ({example,w3}-tech-phone-*-09, {w1,w2}-tech-phone-light-09): adjacent register entries group by
+    # shared source even when period or kind differs; the differing period or kind stays on each row.
+    def test_figures_register_groups_by_source_and_keeps_differences(self):
+        data = _load("valid_wave3_blocks.json")
+        sec = section_markup(render("tech-prd", data), "sec-figures")
+        body = next(b for b in re.findall(r'<tbody(?: class="[^"]*")?>(.*?)</tbody>', sec, re.S)
+                    if "N-w3-sl-1a" in b)
+        ids = re.findall(r'<td class="item-id"[^>]*>([^<]*)</td>', body)
+        figs = {f["id"]: f for f in data["numbers"]}
+        self.assertGreater(len(ids), 1)
+        self.assertEqual({figs[i]["source"] for i in ids}, {"Báo cáo thử nghiệm vận hành"})
+        self.assertGreater(len({figs[i]["period"] for i in ids}), 1)  # the case round 7 left split
+        self.assertIn('<tbody class="fig-group">' + body, sec)
+        for i in ids:  # each row keeps its own period and kind, unhidden
+            row = re.search(r'<td class="item-id"[^>]*>%s</td>(.*?)</tr>' % re.escape(i), body, re.S).group(1)
+            self.assertIn('<td class="vb-grp-prov" data-label="Nguồn">Báo cáo thử nghiệm vận hành</td>'
+                          '<td data-label="Kỳ">%s</td><td data-label="Loại">' % figs[i]["period"], row)
+        prov = _text(re.search(r'<tr class="fig-prov">(.*?)</tr>', body, re.S).group(1))
+        self.assertIn("Nguồn: Báo cáo thử nghiệm vận hành", prov)
+        self.assertNotIn("Kỳ:", prov)
+        self.assertNotIn("Loại:", prov)
 
 
 if __name__ == "__main__":
