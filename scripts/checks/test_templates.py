@@ -957,7 +957,7 @@ class UiReviewRound5(unittest.TestCase):
         self.assertEqual(board.count('<tspan class="vb-slope-proj"> · dự kiến</tspan>'), 3)
         self.assertEqual(len(re.findall(r'class="vb-slope-line[^"]* is-proj"', board)), 3)
         tech = section_markup(render("tech-prd", data), "sec-non-functional")
-        self.assertIn("<th>Dự kiến sau 12 tuần</th>", tech)
+        self.assertIn("<th>Dự kiến sau 12 tuần</th>", tech)  # number and word kept together (UI round 7)
         # UI round 6: the column says "Dự kiến" once for a series that is all projected.
         self.assertEqual(tech.count('<span class="vb-proj-tag">dự kiến</span>'), 0)
         # A measured "after" value stays plain.
@@ -1958,6 +1958,23 @@ class UiReviewRound7(unittest.TestCase):
         self.assertIn('và sai lệch tồn kho ≤ <span class="fig-inline" data-figure="N-w2-rm-var">2%', lines[1])
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
         self.assertIn(".slide-body.is-fill .tl-dec-line { white-space: nowrap; }", html)
+
+    # Medium (w2-board-phone-*-03, w3-board-phone-light-02): radar and slope records share their column
+    # headings and align their numbers under them; a number keeps its unit and a heading keeps "12 tuần" whole.
+    def test_phone_comparisons_share_column_headings(self):
+        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        for rule in (
+            ".vb-phone-only:is(.vb-radar-doc, .vb-slope-doc) thead { position: static; width: auto; height: auto; "
+            "overflow: visible; clip-path: none; display: block; }",
+            ".vb-phone-only.vb-slope-doc thead th, .vb-phone-only.vb-slope-doc td.num-cell { width: 33.333%; }",
+            ".vb-phone-only:is(.vb-radar-doc, .vb-slope-doc) td.num-cell::before { display: none; }",
+            ".vb-phone-only:is(.vb-radar-doc, .vb-slope-doc) .fig-inline { white-space: nowrap; }",
+        ):
+            self.assertIn(rule, html)
+        slope = slide_markup(render("board-deck", _load("valid_wave3_blocks.json")), 3)
+        lst = slope[slope.index("vb-phone-only"):]
+        self.assertIn("<th>Dự kiến sau 12 tuần</th>", lst)
+        self.assertNotIn("12 tuần", _text(lst))
 
     # Medium (w3-board-*-04): each value-chain figure shows the name of its measure, on the board and tech.
     def test_value_chain_figures_name_their_measure(self):

@@ -3447,6 +3447,21 @@
     /* Paired comparisons (UI round 6): radar and slope values in two aligned columns, a badge under its value. */
     .vb-phone-only.vb-radar-doc td.num-cell, .vb-phone-only.vb-slope-doc td.num-cell { box-sizing: border-box; width: 50%; margin-right: 0; padding-right: 0.75em; vertical-align: top; }
     .vb-phone-only.vb-radar-doc td.num-cell .badge-est, .vb-phone-only.vb-slope-doc td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }
+    /* Shared column headings (UI round 7): the series names head their columns once, above the records, so each
+       record shows its name, then its numbers aligned under those headings; a number never leaves its unit. */
+    .vb-phone-only:is(.vb-radar-doc, .vb-slope-doc) thead { position: static; width: auto; height: auto; overflow: visible; clip-path: none; display: block; }
+    .vb-phone-only:is(.vb-radar-doc, .vb-slope-doc) thead tr { display: flex; align-items: end; border: 1px solid transparent; padding: 0 0.75em 0.3em; }
+    .vb-phone-only:is(.vb-radar-doc, .vb-slope-doc) thead th {
+      display: block; box-sizing: border-box; width: 50%; padding: 0 0.75em 0 0; border: 0; background: none;
+      text-align: left; font-size: var(--fs-small); font-weight: 600; color: var(--quiet); white-space: normal;
+    }
+    /* Only the number columns head the records; a row's own source keeps its label in the record. */
+    .vb-phone-only:is(.vb-radar-doc, .vb-slope-doc) thead th:first-child,
+    .vb-phone-only.vb-radar-doc thead th:last-child,
+    .vb-phone-only.vb-slope-doc thead th:nth-last-child(-n+2) { display: none; }
+    .vb-phone-only.vb-slope-doc thead th, .vb-phone-only.vb-slope-doc td.num-cell { width: 33.333%; }
+    .vb-phone-only:is(.vb-radar-doc, .vb-slope-doc) td.num-cell::before { display: none; }
+    .vb-phone-only:is(.vb-radar-doc, .vb-slope-doc) .fig-inline { white-space: nowrap; }
     .trace-based { grid-template-columns: minmax(0, 1fr); }
     .slide-foot { flex-direction: column; align-items: flex-start; }
   }
@@ -11039,8 +11054,9 @@
       });
       var slopeDoc = w3DocTable(b, [
         w3t("Chỉ số", "Metric"),
-        str(b.left_label) || w3t("Trước", "Before"),
-        str(b.right_label) || w3t("Sau", "After"),
+        // A number keeps its word ("12 tuần") when a narrow heading wraps (UI round 7).
+        str(b.left_label).replace(/(\d) (?=[^\s\d])/g, "$1 ") || w3t("Trước", "Before"),
+        str(b.right_label).replace(/(\d) (?=[^\s\d])/g, "$1 ") || w3t("Sau", "After"),
         w3t("Thay đổi", "Change"),
         t("source"),
         t("period")

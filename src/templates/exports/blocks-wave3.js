@@ -1059,8 +1059,9 @@
       });
       var slopeDoc = w3DocTable(b, [
         w3t("Chỉ số", "Metric"),
-        str(b.left_label) || w3t("Trước", "Before"),
-        str(b.right_label) || w3t("Sau", "After"),
+        // A number keeps its word ("12 tuần") when a narrow heading wraps (UI round 7).
+        str(b.left_label).replace(/(\d) (?=[^\s\d])/g, "$1 ") || w3t("Trước", "Before"),
+        str(b.right_label).replace(/(\d) (?=[^\s\d])/g, "$1 ") || w3t("Sau", "After"),
         w3t("Thay đổi", "Change"),
         t("source"),
         t("period")
