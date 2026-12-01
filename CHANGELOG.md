@@ -19,6 +19,9 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 
 ### Added
 
+- The board deck draws more kinds of pictures from your figures: a two-by-two grid or a bubble map to compare options, a colour-coded table for who does what, bridge, ranked, stacked, range, before-and-after and target charts, a step-by-step or gated rollout, a funnel with its bottleneck, a radar of scores, pillars, a hub, a root-cause chain or fishbone, a forces chart, fit and priority canvases, an objectives scorecard, a SIPOC table and a value chain, and a cost or revenue tree of up to three levels.
+- vibebiz picks each picture and the slide's arrangement (picture beside the text, full width, two halves, key figures on top, a tile grid or one highlighted message) from the methods applied to your idea; you are never asked to choose a chart.
+- The tech document shows the same content as tables and lists with every figure, its source and its "not tech-reviewed" mark, and anything still missing shows as "not yet clarified" in both views.
 - FAQ: why vibebiz asks before making slides, and what the "Bước n/m" line at the top of a round means.
 - README and FAQ: the ChatGPT desktop app that runs plugins is the Codex desktop app, so it runs vibebiz as Codex does; ChatGPT on the web or the phone does not run vibebiz.
 

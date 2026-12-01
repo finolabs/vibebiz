@@ -41,6 +41,13 @@ conventions" lists them.
   `name`; a block with `type: "framework"` names its framework in `name`.
 * A tech section holds its blocks in `content` (an array of blocks or a plain
   string); a board slide holds them in `blocks`.
+* A board block may carry an `id`, unique across the board; a tech block
+  whose `mirror_of` names it is a copy of it and must match it field for
+  field, except `place` and the link fields; the board's estimate label stays
+  on the copy or its section (`tech-mirror-mismatch`). Unlinked tech blocks
+  are never compared. A link naming no board block, a repeated or blank `id`,
+  `mirror_of` on a board block, or a copy of another type, kind or form is
+  `bad-mirror`.
 * `links` keys: board_artifact, tech_artifact, slides, docs.
 * Applied cards (spec 004 SC-004): when the idea folder holds `coverage.md`,
   every card id in a category's `frameworks` is named in `frameworks[]` of a
@@ -53,6 +60,7 @@ conventions" lists them.
 
 import datetime
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -118,9 +126,16 @@ def _blocks_of(element):
 
 
 _REF_KEY = re.compile(r"^(?:ref|figure_id|ref_high|[a-z]+(?:_[a-z]+)*_ref)$")
-_REF_LIST_KEYS = ("refs", "figure_ids")
+_REF_LIST_KEYS = ("refs", "figure_ids", "band_refs")
 # Blocks whose `items` may be bare figure ids (the templates read them as {ref: id}).
 _STRING_ITEM_TYPES = ("figures", "chart")
+VALID_COMPOSITIONS = ("hero-side", "hero-full", "split-50", "top-kpi-strip", "bento", "focus-banner")
+# Budgets (spec 005 SEC-02/SEC-03): the input size, the nesting depth, and the
+# entries of any one list inside a block. The templates draw at most
+# MAX_BLOCK_ITEMS entries per list and say so in the block.
+MAX_INPUT_BYTES = 5 * 1024 * 1024
+MAX_DEPTH = 64
+MAX_BLOCK_ITEMS = 200
 
 
 def _item_refs(node):
@@ -197,6 +212,8 @@ def _block_problems(block):
             out.append("tree needs root")
         if not _labelled(block.get("children")):
             out.append("tree needs children, each with a label")
+        else:
+            out.extend(_tree_depth_problems(block.get("children"), 1))
     elif btype == "journey":
         steps, lanes = block.get("steps"), block.get("lanes")
         if not (isinstance(steps, list) and steps and all(not _blank(s) for s in steps)):
@@ -236,11 +253,436 @@ def _block_problems(block):
             out.append("deadline needs date as YYYY-MM-DD")
         if _blank(block.get("label")):
             out.append("deadline needs a label")
-    elif btype == "chart" and "target" in block:
-        target = block.get("target")
-        if not isinstance(target, dict) or _blank(target.get("ref")):
-            out.append("chart target needs ref")
+    elif btype == "chart":
+        if "target" in block:
+            target = block.get("target")
+            if not isinstance(target, dict) or _blank(target.get("ref")):
+                out.append("chart target needs ref")
+        out.extend(_wave1_chart_problems(block))
+    elif btype == "matrix":
+        out.extend(_wave1_matrix_problems(block))
+    elif btype == "flow":
+        out.extend(_wave1_flow_problems(block))
+    elif btype == "radar":
+        out.extend(_wave2_radar_problems(block))
+    elif btype == "pillars":
+        out.extend(_wave2_pillars_problems(block))
+    elif btype == "hub":
+        out.extend(_wave2_hub_problems(block))
+    elif btype == "cause":
+        out.extend(_wave2_cause_problems(block))
+    elif btype == "canvas":
+        out.extend(_wave3_canvas_problems(block))
+    out.extend(_list_budget_problems(block))
     return out
+
+
+def _list_budget_problems(block):
+    """Any list inside a block holds at most MAX_BLOCK_ITEMS entries."""
+    stack = [(block, "")]
+    while stack:
+        node, key = stack.pop()
+        if isinstance(node, list):
+            if len(node) > MAX_BLOCK_ITEMS:
+                return [f"{key or 'a list'} has {len(node)} entries; at most {MAX_BLOCK_ITEMS} are drawn"]
+            stack.extend((v, key) for v in node)
+        elif isinstance(node, dict):
+            stack.extend((v, k) for k, v in node.items())
+    return []
+
+
+def _id_list(value, length=None):
+    """A list of non-blank figure ids (of `length` entries when given)."""
+    return isinstance(value, list) and (length is None or len(value) == length) and all(
+        isinstance(v, str) and v.strip() for v in value)
+
+
+def _tree_depth_problems(children, depth):
+    out = []
+    if depth > 3:
+        return ["tree depth exceeds 3"]
+    for ch in children:
+        if not isinstance(ch, dict) or _blank(ch.get("label")):
+            out.append("tree nested child needs a label")
+            continue
+        sub = ch.get("children")
+        if sub is not None:
+            if not isinstance(sub, list) or not sub:
+                out.append("tree nested children must be a non-empty list")
+            else:
+                out.extend(_tree_depth_problems(sub, depth + 1))
+    return out
+
+
+def _wave1_matrix_problems(block):
+    out = []
+    form = block.get("form")
+    if form not in ("quadrant", "scatter", "heatmap"):
+        return ["matrix needs form: quadrant, scatter, or heatmap"]
+    if form == "quadrant":
+        quads = block.get("quadrants")
+        if not isinstance(quads, list) or len(quads) != 4 or any(
+            not isinstance(q, dict) or _blank(q.get("label")) for q in quads
+        ):
+            out.append("quadrant matrix needs quadrants of length 4, each with a label")
+    elif form == "scatter":
+        xa, ya = block.get("x_axis"), block.get("y_axis")
+        if not (isinstance(xa, dict) and not _blank(xa.get("label"))):
+            out.append("scatter matrix needs x_axis.label")
+        if not (isinstance(ya, dict) and not _blank(ya.get("label"))):
+            out.append("scatter matrix needs y_axis.label")
+        items = block.get("items")
+        if not isinstance(items, list) or not items or any(
+            not isinstance(it, dict) or _blank(it.get("label"))
+            or _blank(it.get("x_ref")) or _blank(it.get("y_ref"))
+            for it in items
+        ):
+            out.append("scatter matrix needs items, each with label, x_ref and y_ref")
+    elif form == "heatmap":
+        cols, rows = block.get("columns"), block.get("rows")
+        if not (isinstance(cols, list) and cols and all(not _blank(c) for c in cols)):
+            out.append("heatmap matrix needs columns")
+        if not _labelled(rows):
+            out.append("heatmap matrix needs rows, each with a label")
+        elif isinstance(cols, list) and any(
+            not isinstance(r.get("cells"), list) or len(r["cells"]) != len(cols) for r in rows
+        ):
+            out.append("heatmap matrix needs one cell per column in every row")
+    return out
+
+
+def _wave1_chart_problems(block):
+    out = []
+    kind = block.get("kind")
+    if kind is not None and kind not in ("bar", "line", "waterfall", "hbar", "stacked", "range", "slope", "bullet"):
+        return [f"chart has unknown kind {kind!r}"]
+    if kind == "waterfall":
+        items = block.get("items")
+        if not isinstance(items, list) or len(items) < 2 or any(
+            not isinstance(it, dict) or _blank(it.get("label")) or _blank(it.get("ref")) for it in items
+        ):
+            out.append("waterfall chart needs at least 2 items with label and ref")
+    elif kind == "hbar":
+        items = block.get("items")
+        if not isinstance(items, list) or not items or any(
+            not (isinstance(it, dict) and not _blank(it.get("ref"))) and not (isinstance(it, str) and not _blank(it))
+            for it in items
+        ):
+            out.append("hbar chart needs items with ref")
+    elif kind == "stacked":
+        series, cats = block.get("series"), block.get("categories")
+        if not _labelled(series):
+            out.append("stacked chart needs series, each with a label")
+        if not _labelled(cats):
+            out.append("stacked chart needs categories, each with a label")
+        elif isinstance(series, list) and any(not _id_list(c.get("refs"), len(series)) for c in cats):
+            out.append("stacked chart needs one ref per series in every category")
+        if "target" in block and block.get("mode") == "percent":
+            out.append("percent stacked chart cannot draw a target; drop target or use mode absolute")
+    elif kind == "range":
+        items = block.get("items")
+        if not isinstance(items, list) or not items or any(
+            not isinstance(it, dict) or _blank(it.get("label"))
+            or _blank(it.get("low_ref")) or _blank(it.get("high_ref"))
+            for it in items
+        ):
+            out.append("range chart needs items with label, low_ref and high_ref")
+    elif kind == "slope":
+        if _blank(block.get("left_label")) or _blank(block.get("right_label")):
+            out.append("slope chart needs left_label and right_label")
+        items = block.get("items")
+        if not isinstance(items, list) or len(items) < 2 or any(
+            not isinstance(it, dict) or _blank(it.get("label"))
+            or _blank(it.get("from_ref")) or _blank(it.get("to_ref"))
+            for it in items
+        ):
+            out.append("slope chart needs at least 2 items with label, from_ref and to_ref")
+        if "target" in block:
+            out.append("slope chart cannot draw a block target; drop target")
+    elif kind == "bullet":
+        items = block.get("items")
+        if not isinstance(items, list) or not items or any(
+            not isinstance(it, dict) or _blank(it.get("label"))
+            or _blank(it.get("actual_ref")) or _blank(it.get("target_ref"))
+            for it in items
+        ):
+            out.append("bullet chart needs items with label, actual_ref and target_ref")
+        elif any("bands" in it for it in items):
+            out.append("bullet chart names its thresholds in band_refs, not bands")
+        elif any("band_refs" in it and not _id_list(it["band_refs"], 3) for it in items):
+            out.append("bullet chart band_refs needs exactly 3 figure ids (poor, fair, good)")
+        if "target" in block:
+            out.append("bullet chart takes its target from items[].target_ref; drop the block target")
+    return out
+
+
+def _wave1_flow_problems(block):
+    out = []
+    form = block.get("form")
+    if form not in ("chevron", "stage-gate", "funnel", "sipoc", "value-chain"):
+        return ["flow needs form: chevron, stage-gate, funnel, sipoc, or value-chain"]
+    if form == "sipoc":
+        rows = block.get("rows")
+        req_cols = ("supplier", "input", "process", "output", "customer")
+        # A row marked `gap` may leave a cell blank; the cell shows "not yet clarified".
+        # It still fills at least one cell (round 2 CN4).
+        if not isinstance(rows, list) or not rows or any(
+            not isinstance(r, dict)
+            or (not r.get("gap") and any(_blank(r.get(k)) for k in req_cols))
+            or all(_blank(r.get(k)) for k in req_cols)
+            for r in rows
+        ):
+            out.append("sipoc flow needs rows with supplier, input, process, output and customer")
+        return out
+    if form == "value-chain":
+        sup, pri = block.get("support"), block.get("primary")
+        if not _labelled(sup):
+            out.append("value-chain flow needs at least 1 labelled support item")
+        if not isinstance(pri, list) or len(pri) < 2 or any(
+            not isinstance(p, dict) or _blank(p.get("label")) for p in pri
+        ):
+            out.append("value-chain flow needs at least 2 labelled primary items")
+        return out
+    stages = block.get("stages")
+    if not isinstance(stages, list) or len(stages) < 2 or any(
+        not isinstance(st, dict) or _blank(st.get("label")) for st in stages
+    ):
+        return [f"{form} flow needs at least 2 labelled stages"]
+    if form == "stage-gate":
+        gates = [st.get("gate") for st in stages if isinstance(st.get("gate"), dict)]
+        if not gates or not any(not _blank(g.get("condition")) for g in gates):
+            out.append("stage-gate flow needs at least 1 gate with a non-blank condition")
+    elif form == "funnel":
+        if any(_blank(st.get("ref")) for st in stages):
+            out.append("funnel flow needs ref on every stage")
+    return out
+
+
+def _wave2_radar_problems(block):
+    out = []
+    if _blank(block.get("source")):
+        out.append("radar needs source")
+    axes = block.get("axes")
+    if not isinstance(axes, list) or not (4 <= len(axes) <= 7) or any(
+        not isinstance(a, dict) or _blank(a.get("label")) for a in axes
+    ):
+        out.append("radar needs 4 to 7 labelled axes")
+    series = block.get("series")
+    if not isinstance(series, list) or not (1 <= len(series) <= 3):
+        out.append("radar needs 1 to 3 series")
+    elif isinstance(axes, list):
+        for sr in series:
+            if not isinstance(sr, dict) or _blank(sr.get("label")) or not _id_list(sr.get("refs"), len(axes)):
+                out.append("radar series needs label and one ref per axis")
+                break
+    return out
+
+
+def _wave2_pillars_problems(block):
+    items = block.get("items")
+    if not isinstance(items, list) or not (3 <= len(items) <= 6) or any(
+        not isinstance(it, dict) or _blank(it.get("label")) for it in items
+    ):
+        return ["pillars needs 3 to 6 labelled items"]
+    return []
+
+
+def _wave2_hub_problems(block):
+    out = []
+    core = block.get("core")
+    if not isinstance(core, dict) or _blank(core.get("label")):
+        out.append("hub needs core.label")
+    nodes = block.get("nodes")
+    if not isinstance(nodes, list) or not (4 <= len(nodes) <= 8) or any(
+        not isinstance(n, dict) or _blank(n.get("label")) for n in nodes
+    ):
+        out.append("hub needs 4 to 8 labelled nodes")
+    return out
+
+
+def _wave2_cause_problems(block):
+    out = []
+    form = block.get("form")
+    if form not in ("whys", "fishbone", "forces"):
+        return ["cause needs form: whys, fishbone, or forces"]
+    if form == "whys":
+        if _blank(block.get("symptom")):
+            out.append("whys cause needs symptom")
+        steps = block.get("steps")
+        if not isinstance(steps, list) or not (2 <= len(steps) <= 5) or any(
+            not isinstance(st, dict) or _blank(st.get("text")) for st in steps
+        ):
+            out.append("whys cause needs 2 to 5 steps with text")
+    elif form == "fishbone":
+        if _blank(block.get("problem")):
+            out.append("fishbone cause needs problem")
+        branches = block.get("branches")
+        if not isinstance(branches, list) or not (3 <= len(branches) <= 6) or any(
+            not isinstance(br, dict) or _blank(br.get("category"))
+            or not isinstance(br.get("causes"), list) or not br["causes"]
+            or any(
+                not (isinstance(c, str) and not _blank(c))
+                and not (isinstance(c, dict) and not _blank(c.get("text")))
+                for c in br["causes"]
+            )
+            for br in branches
+        ):
+            out.append("fishbone cause needs 3 to 6 branches with category and causes")
+    elif form == "forces":
+        if _blank(block.get("change")):
+            out.append("forces cause needs change")
+        if not block.get("gap"):
+            has_drive = bool(block.get("push") or block.get("pull"))
+            has_restrain = bool(block.get("anxiety") or block.get("habit"))
+            if not (has_drive and has_restrain):
+                out.append("forces cause needs driving and restraining forces")
+    return out
+
+
+def _wave3_canvas_problems(block):
+    out = []
+    form = block.get("form")
+    if form not in ("fit", "buckets", "scorecard"):
+        return ["canvas needs form: fit, buckets, or scorecard"]
+    if form == "fit":
+        for side in ("value_side", "customer_side"):
+            sd = block.get(side)
+            if not isinstance(sd, dict) or _blank(sd.get("label")) or not isinstance(sd.get("items"), list):
+                out.append(f"fit canvas needs {side} with label and items")
+    elif form == "buckets":
+        cols = block.get("columns")
+        if not isinstance(cols, list) or not (3 <= len(cols) <= 4) or any(
+            not isinstance(c, dict) or _blank(c.get("label")) for c in cols
+        ):
+            out.append("buckets canvas needs 3 to 4 labelled columns")
+    elif form == "scorecard":
+        objs = block.get("objectives")
+        if not isinstance(objs, list) or not (2 <= len(objs) <= 6) or any(
+            not isinstance(o, dict) or _blank(o.get("title"))
+            or not isinstance(o.get("key_results"), list) or not o["key_results"]
+            or any(
+                # A key result marked `gap` may leave target_ref out until it is known.
+                not isinstance(kr, dict) or _blank(kr.get("text"))
+                or (_blank(kr.get("target_ref")) and not kr.get("gap"))
+                for kr in o["key_results"]
+            )
+            for o in objs
+        ):
+            out.append("scorecard canvas needs 2 to 6 objectives with title and key_results (text and target_ref)")
+    return out
+
+
+def _dicts(value):
+    return [v for v in value if isinstance(v, dict)] if isinstance(value, list) else []
+
+
+def _geometry_refs(block):
+    """Figure ids whose values position a mark in a new visual block (A03)."""
+    btype, kind = block.get("type"), block.get("kind")
+    ids = []
+    if btype == "matrix" and block.get("form") == "scatter":
+        for it in _dicts(block.get("items")):
+            ids += [it.get("x_ref"), it.get("y_ref"), it.get("size_ref")]
+        for axis in ("x_axis", "y_axis"):
+            ax = block.get(axis) if isinstance(block.get(axis), dict) else {}
+            ids += [ax.get("min_ref"), ax.get("max_ref")]
+        split = block.get("split") if isinstance(block.get("split"), dict) else {}
+        ids += [split.get("x_ref"), split.get("y_ref")]
+    elif btype == "chart" and kind in ("waterfall", "hbar", "stacked", "range", "slope", "bullet"):
+        target = block.get("target") if isinstance(block.get("target"), dict) else {}
+        ids.append(target.get("ref"))
+        for it in block.get("items") if isinstance(block.get("items"), list) else []:
+            if isinstance(it, str):
+                ids.append(it)
+            elif isinstance(it, dict):
+                ids += [it.get(k) for k in ("ref", "low_ref", "base_ref", "high_ref", "from_ref", "to_ref",
+                                            "actual_ref", "target_ref", "max_ref")]
+                ids += it.get("band_refs") if isinstance(it.get("band_refs"), list) else []
+        for cat in _dicts(block.get("categories")):
+            ids += cat.get("refs") if isinstance(cat.get("refs"), list) else []
+    elif btype == "radar":
+        ids.append(block.get("max_ref"))
+        for sr in _dicts(block.get("series")):
+            ids += sr.get("refs") if isinstance(sr.get("refs"), list) else []
+    elif btype == "flow" and block.get("form") == "funnel":
+        ids += [st.get("ref") for st in _dicts(block.get("stages"))]
+    return [i for i in ids if isinstance(i, str) and i]
+
+
+def _number(figure):
+    value = figure.get("value") if isinstance(figure, dict) else None
+    return value if isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value) else None
+
+
+def _figure_problems(block, figures):
+    """Rules on a new block that need the figure values (A03, B02, B04, B06, B07)."""
+    out = []
+    def num(fid):
+        return _number(figures.get(fid)) if isinstance(fid, str) else None
+    for fid in dict.fromkeys(_geometry_refs(block)):
+        if fid in figures and num(fid) is None:
+            out.append(f"figure {fid} positions a mark, so its value must be a number")
+    btype, kind = block.get("type"), block.get("kind")
+    if btype == "chart" and kind == "range":
+        for it in _dicts(block.get("items")):
+            low, high = num(it.get("low_ref")), num(it.get("high_ref"))
+            if low is not None and high is not None and low > high:
+                out.append(f"range chart item {it.get('label')!r} has low_ref above high_ref")
+    elif btype == "chart" and kind == "bullet":
+        for it in _dicts(block.get("items")):
+            bands = [num(b) for b in it.get("band_refs") or []] if _id_list(it.get("band_refs"), 3) else []
+            if len(bands) == 3 and None not in bands and not bands[0] < bands[1] < bands[2]:
+                out.append(f"bullet chart item {it.get('label')!r} needs band_refs in ascending order")
+    elif btype == "chart" and kind == "stacked" and block.get("mode") == "percent":
+        if any(num(fid) is not None and num(fid) < 0
+               for cat in _dicts(block.get("categories")) for fid in cat.get("refs") or []):
+            out.append("percent stacked chart cannot show a negative figure; use mode absolute")
+    elif btype == "radar" and isinstance(block.get("max_ref"), str):
+        top = num(block["max_ref"])
+        if top is not None and top <= 0:
+            out.append("radar max_ref must be a positive number")
+    return out
+
+
+def _inline_gaps(node):
+    """Values of `gap` markers on entries inside a block (True or a field name)."""
+    stack = [node]
+    while stack:
+        cur = stack.pop()
+        if isinstance(cur, dict):
+            if cur.get("type") != "gap" and cur.get("gap") not in (None, False, ""):
+                yield cur["gap"]
+            stack.extend(cur.values())
+        elif isinstance(cur, list):
+            stack.extend(cur)
+
+
+_RESERVED_KEYS = ("__proto__", "constructor", "prototype")
+
+
+def _reserved_key_problems(node):
+    """Keys the renderer skips (they would reach an object's prototype)."""
+    found, stack = set(), [node]
+    while stack:
+        cur = stack.pop()
+        if isinstance(cur, dict):
+            found.update(k for k in cur if k in _RESERVED_KEYS)
+            stack.extend(cur.values())
+        elif isinstance(cur, list):
+            stack.extend(cur)
+    return [f"uses reserved key {k!r}" for k in sorted(found)]
+
+
+def _depth_exceeds(node, limit):
+    """True when `node` nests deeper than `limit` lists and objects (iterative)."""
+    stack = [(node, 1)]
+    while stack:
+        cur, depth = stack.pop()
+        if isinstance(cur, (dict, list)):
+            if depth > limit:
+                return True
+            stack.extend((v, depth + 1) for v in (cur.values() if isinstance(cur, dict) else cur))
+    return False
 
 
 def _walk(node, path=""):
@@ -251,6 +693,182 @@ def _walk(node, path=""):
     elif isinstance(node, list):
         for i, value in enumerate(node):
             yield from _walk(value, f"{path}[{i}]")
+
+
+# Block fields the tech view ignores, so a tech copy may differ in them: the board
+# slot, the link fields, and `estimate_label` (compared as "shown or not" on the
+# block or its slide/section).
+_MIRROR_IGNORED = ("place", "estimate_label", "id", "mirror_of")
+_BRIEF_LIMIT = 160
+
+
+def _mirror_shape(block):
+    """type, kind and form: a copy keeps all three."""
+    return tuple(v if isinstance(v, str) else None for v in (
+        block.get("type"), block.get("kind"), block.get("form")))
+
+
+def _mirror_title(block):
+    title = block.get("title")
+    return None if _blank(title) else title.strip()
+
+
+def _preview(value, budget):
+    """A copy of `value` holding at most `budget[0]` nodes in reading order and
+    strings cut past the preview length; each node prints as at least one
+    character, so the cut parts lie beyond what _brief shows."""
+    budget[0] -= 1
+    if isinstance(value, str):
+        return value[:_BRIEF_LIMIT + 1]
+    if isinstance(value, list):
+        out = []
+        for item in value:
+            if budget[0] <= 0:
+                break
+            out.append(_preview(item, budget))
+        return out
+    if isinstance(value, dict):
+        out = {}
+        for key, item in value.items():
+            if budget[0] <= 0:
+                break
+            out[key[:_BRIEF_LIMIT + 1] if isinstance(key, str) else key] = _preview(item, budget)
+        return out
+    return value
+
+
+def _brief(value):
+    """JSON preview of at most 160 characters; serialises only what it shows."""
+    if value is _MISSING:
+        return "nothing"
+    text = json.dumps(_preview(value, [_BRIEF_LIMIT + 1]), ensure_ascii=False)
+    return text if len(text) <= _BRIEF_LIMIT else text[:_BRIEF_LIMIT - 3] + "..."
+
+
+def _same(a, b):
+    """Deep equality that tells 1 from 1.0 and True (iterative, bounded by the list cap)."""
+    return _first_difference(a, b) is None
+
+
+def _pairs(b, t, path):
+    """Child pairs of two dicts in reading order (the board's keys, then the
+    tech copy's extra keys), produced lazily so a walk that stops early does
+    not pay for the rest of a wide object."""
+    top = path == ""
+    for k in b:
+        if not (top and k in _MIRROR_IGNORED):
+            yield b[k], t.get(k, _MISSING), f"{path}.{k}" if path else k
+    for k in t:
+        if k not in b and not (top and k in _MIRROR_IGNORED):
+            yield _MISSING, t[k], f"{path}.{k}" if path else k
+
+
+def _entries(b, t, path, n):
+    """The first n entry pairs of two lists, lazily."""
+    for i in range(n):
+        yield b[i], t[i], f"{path}[{i}]"
+
+
+def _first_difference(board, tech):
+    """The first difference between a board block and its tech copy, in reading
+    order, or None. Lists are compared up to MAX_BLOCK_ITEMS entries (the
+    templates draw no more); check_data has already bounded the depth. The walk
+    stops at the first difference, so it costs at most about the size of the
+    tech copy."""
+    stack = [iter([(board, tech, "")])]
+    while stack:
+        nxt = next(stack[-1], None)
+        if nxt is None:
+            stack.pop()
+            continue
+        b, t, path = nxt
+        if isinstance(b, dict) and isinstance(t, dict):
+            stack.append(_pairs(b, t, path))
+        elif isinstance(b, list) and isinstance(t, list):
+            nb, nt = min(len(b), MAX_BLOCK_ITEMS), min(len(t), MAX_BLOCK_ITEMS)
+            if nb != nt:
+                i = next((i for i in range(min(nb, nt)) if not _same(b[i], t[i])), min(nb, nt))
+                return (f"{path} has {len(b)} entries on the board and {len(t)} in the tech copy; "
+                        f"first difference at {path}[{i}]: board {_brief(b[i] if i < nb else _MISSING)}, "
+                        f"tech {_brief(t[i] if i < nt else _MISSING)}")
+            stack.append(_entries(b, t, path, nb))
+        elif (b is _MISSING or t is _MISSING or isinstance(b, (dict, list)) or isinstance(t, (dict, list))
+              or type(b) is not type(t) or (b != t and not (b != b and t != t))):  # NaN equals NaN
+            return f"differs at {path or 'the block'}: board {_brief(b)}, tech {_brief(t)}"
+    return None
+
+
+_BOARD_LABEL_MISSING = "the board shows the estimate label and the tech copy does not"
+_TECH_LABEL_EXTRA = "the tech copy shows the estimate label and the board does not"
+
+
+def _shape_text(shape):
+    return "/".join(v if v is not None else "-" for v in shape)
+
+
+def _tech_mirror_problems(slides, sections, figures):
+    """bad-mirror and tech-mirror-mismatch (core/export-guidelines.md §3).
+
+    A board block may carry an `id`, unique across the board; a tech block that
+    copies it carries `mirror_of` naming that id and must be a whole copy of it.
+    Only these explicit pairs are compared; an unlinked tech block is never a
+    copy, whatever its title or figures. Each tech block is compared with one
+    board block at most, so the check runs in linear time."""
+    def board_labelled(block, slide):
+        # A slide-wide label counts for a block only when the block shows an estimate.
+        return _has_estimate_label(block) or (_has_estimate_label(slide) and any(
+            fid in figures and _is_estimate(figures[fid]) for fid, _ in _refs_in(block)))
+
+    out, by_id = [], {}
+    for slide in slides:
+        for j, block in enumerate(_blocks_of(slide)):
+            if not isinstance(block, dict):
+                continue
+            where = f"slide {str(slide.get('n')).lower()} block {j + 1}"
+            if "mirror_of" in block:
+                out.append(f"bad-mirror: {where} has mirror_of; only a tech block names the board block it copies")
+            if "id" not in block:
+                continue
+            bid = block["id"]
+            if not isinstance(bid, str) or not bid.strip():
+                out.append(f"bad-mirror: {where} id must be a non-empty string")
+            elif bid in by_id:
+                out.append(f"bad-mirror: {where} repeats id {_brief(bid)} of {by_id[bid][0]}")
+            else:
+                by_id[bid] = (where, block, board_labelled(block, slide))
+
+    for section in sections:
+        for j, block in enumerate(_blocks_of(section)):
+            if not isinstance(block, dict) or "mirror_of" not in block:
+                continue
+            where = f"section {section.get('id')} block {j + 1}"
+            target = block["mirror_of"]
+            if not isinstance(target, str) or not target.strip():
+                out.append(f"bad-mirror: {where} mirror_of must be a non-empty string")
+                continue
+            if target not in by_id:
+                out.append(f"bad-mirror: {where} mirror_of {_brief(target)} names no board block id")
+                continue
+            board_where, board, labelled_on_board = by_id[target]
+            if _mirror_shape(board) != _mirror_shape(block):
+                out.append(f"bad-mirror: {where} mirrors {board_where} but its type, kind or form differs: "
+                           f"board {_shape_text(_mirror_shape(board))}, tech {_shape_text(_mirror_shape(block))}")
+                continue
+            # The label counts on the block or its section; a section-wide label
+            # may cover other blocks, so only the tech block's own label can be "extra".
+            own = _has_estimate_label(block)
+            labelled = own or _has_estimate_label(section)
+            diff = _first_difference(board, block)
+            if diff is None and labelled_on_board and not labelled:
+                diff = _BOARD_LABEL_MISSING
+            elif diff is None and own and not labelled_on_board:
+                diff = _TECH_LABEL_EXTRA
+            if diff is None:
+                continue  # equal, or different only past the list cap, which is never drawn
+            btitle = _mirror_title(board)
+            named = f" ({_brief(btitle)})" if btitle is not None else ""
+            out.append(f"tech-mirror-mismatch: {where} copies {board_where}{named} but {diff}")
+    return out
 
 
 def _is_estimate(figure):
@@ -272,6 +890,8 @@ def check_data(data, spec_text=None, links_md=None):
     add = problems.append
     if not isinstance(data, dict):
         return ["bad-structure: data.json must be a JSON object"]
+    if _depth_exceeds(data, MAX_DEPTH):
+        return [f"bad-structure: data.json nests deeper than {MAX_DEPTH} levels"]
     for key in TOP_KEYS:
         if key not in data:
             add(f"bad-structure: missing top-level key {key}")
@@ -285,7 +905,9 @@ def check_data(data, spec_text=None, links_md=None):
     not_reviewed = status == "not-tech-reviewed"
 
     gaps = _gap_refs(data)
-    board = data.get("board") if isinstance(data.get("board"), dict) else {}
+    gap_fields = {g if isinstance(g, str) else g.get("field") for g in data.get("gaps") or []
+                  if isinstance(g, (str, dict))}
+    board =data.get("board") if isinstance(data.get("board"), dict) else {}
     tech = data.get("tech") if isinstance(data.get("tech"), dict) else {}
     slides = [s for s in board.get("slides") or [] if isinstance(s, dict)]
     sections = [s for s in tech.get("sections") or [] if isinstance(s, dict)]
@@ -336,6 +958,11 @@ def check_data(data, spec_text=None, links_md=None):
                 add(f"no-message: {where} has no message")
             elif "messages" in element or "\n" in message.strip():
                 add(f"many-messages: {where} carries more than one message")
+            comp = element.get("composition")
+            if comp is not None and name in ("appendix", "10"):
+                add(f"bad-composition: {where} keeps its fixed three-column layout; drop composition")
+            elif comp is not None and comp not in VALID_COMPOSITIONS:
+                add(f"bad-composition: {where} unknown composition {comp!r}")
         elif _blank(element.get("heading")):
             add(f"empty-title: {where} has no heading")
         sources = element.get("source_fields")
@@ -363,8 +990,16 @@ def check_data(data, spec_text=None, links_md=None):
                 add(f"unsourced-chart: {bwhere} is a chart without a source")
             if btype == "chart" and _blank(block.get("period")):
                 add(f"chart-no-period: {bwhere} is a chart without a period")
-            for problem in _block_problems(block):
+            for problem in _block_problems(block) + _figure_problems(block, figures) + _reserved_key_problems(block):
                 add(f"bad-block: {bwhere} {problem}")
+            # An inline gap marker shows "not yet clarified" in place; gaps[] lists it
+            # (by its field name, or as a gap of this slide or section).
+            scope = f"slide:{name}" if is_slide else f"section:{name}"
+            for marker in dict.fromkeys(m if isinstance(m, str) else True for m in _inline_gaps(block)):
+                if marker is True and scope not in gaps:
+                    add(f"unlisted-gap: {bwhere} marks a gap that gaps[] does not list for this {kind}")
+                elif isinstance(marker, str) and marker not in gap_fields:
+                    add(f"unlisted-gap: {bwhere} marks gap {marker!r}, which gaps[] does not list")
             if (btype == "framework" or "framework" in block) and _blank(
                 block.get("name") if btype == "framework" else block.get("framework")
             ):
@@ -399,6 +1034,7 @@ def check_data(data, spec_text=None, links_md=None):
         check_element("slide", str(slide.get("n")).lower(), slide, True)
     for section in sections:
         check_element("section", section.get("id"), section, False)
+    problems.extend(_tech_mirror_problems(slides, sections, figures))
 
     # Public sharing flags anywhere in the data.
     for path, node in _walk(data):
@@ -479,36 +1115,75 @@ def check_applied_cards(data, coverage):
     return problems
 
 
+class _Unreadable(Exception):
+    pass
+
+
+def _read_bounded(file_path, root=None):
+    """Bytes of a regular file (inside the resolved `root` when given), at most MAX_INPUT_BYTES."""
+    real = file_path.resolve()
+    if not real.exists():
+        raise FileNotFoundError(str(file_path))
+    if not real.is_file() or (root is not None and not real.is_relative_to(root)):
+        where = " inside the idea folder" if root is not None else ""
+        raise _Unreadable(f"unreadable: {file_path} is not a regular file{where}")
+    with real.open("rb") as handle:
+        raw = handle.read(MAX_INPUT_BYTES + 1)
+    if len(raw) > MAX_INPUT_BYTES:
+        raise _Unreadable(f"unreadable: {file_path} is larger than {MAX_INPUT_BYTES // (1024 * 1024)} MB")
+    return raw
+
+
 def check_path(path):
     """Check an idea folder or a data.json file; return the problem list."""
     path = Path(path)
-    if path.is_dir():
-        data_path = path / "exports" / "data.json"
+    root = path.resolve() if path.is_dir() else None
+    if root is not None:
+        exports_dir = path / "exports"
+        if exports_dir.exists() and not (exports_dir.resolve().is_dir() and exports_dir.resolve().is_relative_to(root)):
+            return [f"unreadable: {exports_dir} is not a folder inside the idea folder"]
+        data_path = exports_dir / "data.json"
         if not data_path.exists() and (path / "data.json").exists():
             data_path = path / "data.json"
+        if data_path.is_symlink():
+            return [f"unreadable: {data_path} is a symbolic link; the idea folder holds the file itself"]
     else:
         data_path = path
     try:
-        data = json.loads(data_path.read_text(encoding="utf-8"))
+        data = json.loads(_read_bounded(data_path, root).decode("utf-8"))
+    except _Unreadable as err:
+        return [str(err)]
     except FileNotFoundError:
         return [f"unreadable: {data_path} does not exist"]
+    except RecursionError:
+        return [f"unreadable: {data_path} nests too deeply to read"]
     except (OSError, ValueError) as err:
         return [f"unreadable: {data_path} is not valid JSON ({err})"]
     spec_text = links_md = None
     exports = data_path.parent
-    if path.is_dir():
-        spec = path / "spec.md"
-        if spec.exists():
-            spec_text = spec.read_text(encoding="utf-8")
+    if root is not None:
+        current = spec = path / "spec.md"
         links_file = exports / "links.md"
-        if links_file.exists():
-            links_md = links_file.read_text(encoding="utf-8")
-        else:
-            return check_data(data, spec_text, None) + ["links-mismatch: exports/links.md is missing"]
         coverage_file = path / "coverage.md"
-        if coverage_file.exists():
+        try:
+            if spec.exists():
+                spec_text = _read_bounded(spec, root).decode("utf-8")
+            current = links_file
+            if links_file.exists():
+                links_md = _read_bounded(links_file, root).decode("utf-8")
+            else:
+                return check_data(data, spec_text, None) + ["links-mismatch: exports/links.md is missing"]
+            current = coverage_file
+            coverage_text = _read_bounded(coverage_file, root).decode("utf-8") if coverage_file.exists() else None
+        except _Unreadable as err:
+            return [str(err)]
+        except UnicodeDecodeError as err:
+            return [f"unreadable: {current} is not UTF-8 text ({err})"]
+        except OSError as err:
+            return [f"unreadable: {current} could not be read ({err})"]
+        if coverage_text is not None:
             try:
-                coverage, _ = frontmatter.parse_frontmatter(coverage_file.read_text(encoding="utf-8"))
+                coverage, _ = frontmatter.parse_frontmatter(coverage_text)
             except frontmatter.FrontmatterError as err:
                 return [f"unreadable: {coverage_file} has bad frontmatter ({err})"]
             return check_data(data, spec_text, links_md) + check_applied_cards(data, coverage)

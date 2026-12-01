@@ -1,0 +1,136 @@
+{
+  "idea": {
+    "id": "invalid-wave2-radar-hub",
+    "title": "Invalid Wave 2 radar & hub fixture",
+    "language": "vi",
+    "version": "2026-11-29",
+    "draft": false,
+    "estimate_status": "tech-reviewed"
+  },
+  "board": {
+    "slides": [
+      {
+        "n": 1,
+        "title": "Quyết định thí điểm",
+        "message": "Thông qua ngân sách.",
+        "source_fields": ["Plan"],
+        "blocks": [{ "type": "text", "text": "Ngân sách {{N-rh-1}}." }]
+      },
+      {
+        "n": 2,
+        "title": "Vấn đề hiện tại",
+        "message": "Chi phí cao.",
+        "source_fields": ["Problem"],
+        "blocks": []
+      },
+      {
+        "n": 3,
+        "title": "Kết quả kỳ vọng",
+        "message": "Giảm lỗi.",
+        "source_fields": ["Outcome"],
+        "blocks": []
+      },
+      {
+        "n": 4,
+        "title": "Biểu đồ radar chỉ có 3 trục",
+        "message": "Số trục chưa đạt ngưỡng tối thiểu 4.",
+        "source_fields": ["Alternatives"],
+        "blocks": [
+          {
+            "type": "radar",
+            "title": "Radar thiếu trục",
+            "source": "Đánh giá nội bộ",
+            "period": "2026-Q4",
+            "axes": [
+              { "label": "Tốc độ" },
+              { "label": "Độ chính xác" },
+              { "label": "Chi phí" }
+            ],
+            "series": [
+              { "label": "Hiện trạng", "refs": ["N-rh-2", "N-rh-3", "N-rh-4"] }
+            ]
+          }
+        ]
+      },
+      {
+        "n": 5,
+        "title": "Sơ đồ hub chỉ có 3 nút vệ tinh",
+        "message": "Số nút vệ tinh chưa đạt ngưỡng tối thiểu 4.",
+        "source_fields": ["Solution"],
+        "blocks": [
+          {
+            "type": "hub",
+            "title": "Hub thiếu nút",
+            "core": { "label": "Trung tâm điều phối" },
+            "nodes": [
+              { "label": "Kho dữ liệu", "group": "hard" },
+              { "label": "API vận chuyển", "group": "hard" },
+              { "label": "Đào tạo cửa hàng", "group": "soft" }
+            ]
+          }
+        ]
+      },
+      {
+        "n": 6,
+        "title": "Phạm vi",
+        "message": "Bản đầu tiên.",
+        "source_fields": ["Scope"],
+        "blocks": []
+      },
+      {
+        "n": 7,
+        "title": "Chi phí và lợi ích",
+        "message": "Hoàn vốn nhanh.",
+        "source_fields": ["Cost"],
+        "blocks": []
+      },
+      {
+        "n": 8,
+        "title": "Rủi ro",
+        "message": "Kiểm soát ngưỡng dừng.",
+        "source_fields": ["Risk"],
+        "blocks": []
+      },
+      {
+        "n": 9,
+        "title": "Lộ trình",
+        "message": "Triển khai 12 tuần.",
+        "source_fields": ["Plan"],
+        "blocks": []
+      },
+      {
+        "n": "appendix",
+        "title": "Phụ lục",
+        "message": "Theo dõi trong hồ sơ.",
+        "source_fields": ["Assumptions"],
+        "blocks": []
+      }
+    ]
+  },
+  "tech": {
+    "sections": [
+      { "id": "business-context", "heading": "Bối cảnh kinh doanh", "source_fields": ["Problem"], "content": "Nội dung." },
+      { "id": "user-stories", "heading": "Câu chuyện người dùng", "source_fields": ["US"], "content": "Nội dung." },
+      { "id": "requirements", "heading": "Yêu cầu", "source_fields": ["FR-001"], "content": "Nội dung." },
+      { "id": "key-entities", "heading": "Dữ liệu chính", "source_fields": ["Entities"], "content": "Nội dung." },
+      { "id": "success-criteria", "heading": "Tiêu chí thành công", "source_fields": ["SC-001"], "content": "Nội dung." },
+      { "id": "ai-fit", "heading": "Mức phù hợp của AI", "source_fields": ["AI"], "content": "Nội dung." },
+      { "id": "non-functional", "heading": "Yêu cầu vận hành", "source_fields": ["NFR"], "content": "Nội dung." },
+      { "id": "glossary", "heading": "Thuật ngữ", "source_fields": ["Glossary"], "content": "Nội dung." },
+      { "id": "open-questions", "heading": "Câu hỏi mở", "source_fields": ["Questions"], "content": "Nội dung." }
+    ]
+  },
+  "numbers": [
+    { "id": "N-rh-1", "value": 420, "unit": "triệu đ", "source": "Kế hoạch", "period": "2026-Q4", "label": "measured" },
+    { "id": "N-rh-2", "value": 3, "unit": "điểm", "source": "Đánh giá nội bộ", "period": "2026-Q4", "label": "measured" },
+    { "id": "N-rh-3", "value": 4, "unit": "điểm", "source": "Đánh giá nội bộ", "period": "2026-Q4", "label": "measured" },
+    { "id": "N-rh-4", "value": 2, "unit": "điểm", "source": "Đánh giá nội bộ", "period": "2026-Q4", "label": "measured" }
+  ],
+  "gaps": [],
+  "links": {
+    "board_artifact": "https://example.com/artifact/invalid-radar-hub",
+    "tech_artifact": null,
+    "slides": null,
+    "docs": null
+  }
+}

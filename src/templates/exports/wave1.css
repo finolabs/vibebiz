@@ -1,0 +1,718 @@
+  /* ---- Wave 1 rich layout blocks: matrix, extended charts, flow ---- */
+
+  .vb-matrix-quad-wrap,
+  .vb-scatter-wrap,
+  .vb-heatmap-wrap,
+  .vb-flow-wrap,
+  .vb-funnel-wrap {
+    margin: 0;
+    min-width: 0;
+  }
+  /* Cost bridge table (UI round 4): role and period stay whole, an estimate badge sits under its value. */
+  .vb-wf-doc td:nth-child(2), .vb-wf-doc td:last-child { white-space: nowrap; }
+  .vb-wf-doc td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }
+  /* Scatter: the bubble-size key shares the title's row. */
+  .vb-scatter-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.2em 1.5em; margin-bottom: 0.7em; }
+  .vb-scatter-head > .chart-title { margin: 0; }
+  .vb-scatter-head > .vb-scatter-key { margin: 0; font-size: var(--fs-small); }
+
+  /* Matrix: 2x2 Quadrant */
+  .vb-matrix-quad-frame {
+    display: grid;
+    gap: var(--sp-2);
+  }
+  .vb-matrix-quad-frame.has-yaxis {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: stretch;
+  }
+  .vb-quad-yaxis {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding: var(--sp-2) var(--sp-1) var(--sp-2) 0;
+    border-right: 2px solid var(--rule);
+    font-size: var(--fs-small);
+    font-weight: 600;
+    color: var(--quiet);
+    max-width: 7.5em;
+    text-align: right;
+  }
+  .vb-quad-main {
+    display: grid;
+    gap: var(--sp-2);
+    min-width: 0;
+  }
+  .vb-quad-xaxis {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    padding-top: var(--sp-1);
+    border-top: 2px solid var(--rule);
+    font-size: var(--fs-small);
+    font-weight: 600;
+    color: var(--quiet);
+  }
+  .vb-matrix-quad {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-2);
+  }
+  .vb-quad-card {
+    background: var(--tint);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: var(--sp-3);
+    display: grid;
+    gap: var(--sp-2);
+    align-content: start;
+  }
+  .vb-quad-card.is-tone-positive {
+    background: var(--accent-soft);
+    border-color: color-mix(in srgb, var(--accent) 40%, var(--rule));
+  }
+  .vb-quad-card.is-tone-warning {
+    background: color-mix(in srgb, var(--gap-line) 18%, var(--surface));
+    border-color: var(--gap-line);
+  }
+  .vb-quad-card.is-tone-risk {
+    background: var(--risk-soft);
+    border-color: var(--risk-line);
+  }
+  .vb-quad-card.is-hl {
+    border-width: 2px;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent);
+  }
+  .vb-quad-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-1);
+  }
+  .vb-quad-label {
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+  .vb-quad-card.is-tone-positive .vb-quad-label { color: var(--accent); }
+  .vb-quad-card.is-tone-warning .vb-quad-label { color: var(--gap-ink); }
+  .vb-quad-card.is-tone-risk .vb-quad-label { color: var(--risk-ink); }
+  .vb-quad-items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.4em;
+  }
+  .vb-quad-item {
+    display: flex;
+    align-items: baseline;
+    gap: 0.45em;
+    color: var(--ink-2);
+    line-height: 1.35;
+  }
+  .vb-quad-item.is-hl {
+    font-weight: 650;
+    color: var(--ink);
+  }
+  .vb-quad-ico {
+    color: var(--accent);
+    width: 1em;
+    height: 1em;
+    flex: none;
+  }
+
+  /* Matrix: Scatter & SVG shared primitives */
+  .vb-scatter-svg,
+  .vb-chart-svg,
+  .vb-funnel-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .vb-scatter-svg text,
+  .vb-chart-svg text,
+  .vb-funnel-svg text {
+    font-family: var(--font-text);
+  }
+  .vb-scatter-frame {
+    fill: var(--tint);
+    fill-opacity: 0.45;
+    stroke: var(--rule);
+    stroke-width: 1;
+  }
+  .vb-scatter-grid {
+    stroke: var(--rule);
+    stroke-width: 1;
+    stroke-opacity: 0.65;
+  }
+  .vb-scatter-split {
+    stroke: var(--quiet);
+    stroke-width: 1.25;
+    stroke-dasharray: 5 5;
+  }
+  .vb-scatter-axis,
+  .vb-chart-axis {
+    stroke: var(--ink-2);
+    stroke-width: 1.5;
+  }
+  .vb-scatter-qlabel {
+    fill: var(--quiet);
+    font-weight: 600;
+    opacity: 0.85;
+  }
+  .vb-axis-title {
+    fill: var(--ink-2);
+    font-weight: 650;
+  }
+  .vb-scatter-th {
+    font-weight: 700;
+  }
+  .vb-axis-tick {
+    fill: var(--quiet);
+    font-variant-numeric: tabular-nums;
+  }
+  .vb-scatter-dot {
+    fill: var(--mark);
+    fill-opacity: 0.8;
+    /* A quiet outline keeps a small marker visible in dark mode (--mark alone is under 3:1). */
+    stroke: var(--quiet);
+    stroke-width: 1.5;
+  }
+  .vb-scatter-dot.is-hl {
+    fill: var(--accent);
+    fill-opacity: 0.9;
+  }
+  .vb-scatter-label {
+    fill: var(--ink-2);
+    font-weight: 600;
+  }
+  .vb-scatter-label.is-hl {
+    fill: var(--ink);
+    font-weight: 700;
+  }
+
+  /* Matrix: Heatmap & Pills */
+  .vb-heatmap {
+    border-collapse: collapse;
+    width: 100%;
+  }
+  .vb-heatmap th,
+  .vb-heatmap td {
+    padding: 0.5em 0.65em;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: middle;
+  }
+  .vb-heatmap thead th {
+    color: var(--quiet);
+    font-weight: 650;
+    text-align: center;
+  }
+  .vb-heatmap thead th.vb-hm-corner {
+    text-align: left;
+  }
+  .vb-hm-rowhead {
+    font-weight: 650;
+    color: var(--ink);
+    text-align: left;
+  }
+  .vb-hm-cell {
+    text-align: center;
+    border-radius: 4px;
+  }
+  .vb-hm-cell.is-tone-strong { background: var(--accent-soft); }
+  .vb-hm-cell.is-tone-medium { background: var(--tint); }
+  .vb-hm-cell.is-tone-low { background: transparent; }
+  .vb-hm-cell.is-tone-risk { background: var(--risk-soft); }
+  .vb-hm-cell-inner {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35em;
+  }
+  .vb-hm-text {
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+  }
+  .vb-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.75em;
+    padding: 0.1em 0.55em;
+    border-radius: 999px;
+    font-size: var(--fs-badge);
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .vb-pill-strong {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .vb-pill-medium {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--rule));
+  }
+  .vb-pill-low {
+    background: var(--tint);
+    color: var(--quiet);
+    border: 1px solid var(--rule);
+  }
+  .vb-pill-risk {
+    background: var(--risk-soft);
+    color: var(--risk-ink);
+    border: 1px solid var(--risk-line);
+  }
+  .vb-pill-neutral {
+    background: var(--tint);
+    color: var(--ink-2);
+    border: 1px solid var(--rule);
+  }
+
+  /* Chart extensions: waterfall, hbar, stacked, range */
+  .vb-chart-target {
+    stroke: var(--risk-ink);
+    stroke-width: 1.75;
+    stroke-dasharray: 6 4;
+  }
+  .vb-chart-target-label {
+    fill: var(--risk-ink);
+    font-weight: 700;
+  }
+  .vb-chart-val {
+    fill: var(--ink);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .vb-chart-val.is-neg { fill: var(--bad-ink); }
+  .vb-chart-val.is-pos { fill: var(--accent); }
+  .vb-chart-val.is-gap { fill: var(--quiet); font-style: italic; }
+  .vb-chart-xlab,
+  .vb-hbar-label {
+    fill: var(--ink-2);
+    font-weight: 600;
+  }
+  .vb-hbar-label.is-hl {
+    fill: var(--ink);
+    font-weight: 700;
+  }
+  .vb-wf-conn {
+    stroke: var(--quiet);
+    stroke-width: 1.25;
+    stroke-dasharray: 3 3;
+  }
+  .vb-wf-bar.is-start,
+  .vb-wf-bar.is-total {
+    fill: var(--ink-2);
+  }
+  .vb-wf-bar.is-pos {
+    fill: var(--accent);
+  }
+  .vb-wf-bar.is-neg {
+    fill: var(--bad-ink);
+  }
+  .vb-wf-bar.is-hl {
+    stroke: var(--ink);
+    stroke-width: 2;
+  }
+  .vb-wf-kind {
+    fill: var(--ink-2);
+    font-weight: 700;
+  }
+  .vb-wf-kind.is-in {
+    fill: var(--surface);
+  }
+  span.vb-wf-kind {
+    display: inline-block;
+    margin-left: 0.4em;
+    font-size: 0.85em;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+  .vb-hbar-fill {
+    fill: var(--mark);
+  }
+  .vb-hbar-fill.is-hl {
+    fill: var(--accent);
+  }
+  .vb-hbar-fill.is-neg {
+    fill: var(--bad-ink);
+  }
+  .vb-chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45em 1.2em;
+    margin-bottom: var(--sp-2);
+    font-size: var(--fs-small);
+    color: var(--ink-2);
+  }
+  .vb-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    font-weight: 600;
+  }
+  .vb-legend-swatch {
+    width: 0.85em;
+    height: 0.85em;
+    border-radius: 3px;
+    flex: none;
+  }
+  .vb-stacked-seg.is-s0, .vb-legend-swatch.is-s0 { fill: var(--accent); background: var(--accent); }
+  .vb-stacked-seg.is-s1, .vb-legend-swatch.is-s1 { fill: var(--ink-2); background: var(--ink-2); }
+  .vb-stacked-seg.is-s2, .vb-legend-swatch.is-s2 { fill: var(--mark); background: var(--mark); }
+  .vb-stacked-seg.is-s3, .vb-legend-swatch.is-s3 { fill: var(--gap-ink); background: var(--gap-ink); }
+  .vb-stacked-seg.is-s4, .vb-legend-swatch.is-s4 { fill: var(--risk-ink); background: var(--risk-ink); }
+  .vb-stacked-seg.is-tone-positive, .vb-legend-swatch.is-tone-positive { fill: var(--accent); background: var(--accent); }
+  .vb-stacked-seg.is-tone-warning, .vb-legend-swatch.is-tone-warning { fill: var(--gap-ink); background: var(--gap-ink); }
+  .vb-stacked-seg.is-tone-risk, .vb-legend-swatch.is-tone-risk { fill: var(--risk-ink); background: var(--risk-ink); }
+  .vb-stacked-seg.is-tone-neutral, .vb-legend-swatch.is-tone-neutral { fill: var(--mark); background: var(--mark); }
+  .vb-stacked-seglab {
+    fill: var(--on-accent);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .vb-stacked-seglab.is-s2,
+  .vb-stacked-seglab.is-tone-neutral {
+    fill: var(--ink);
+  }
+  .vb-range-track {
+    stroke: var(--rule);
+    stroke-width: 2;
+  }
+  .vb-range-bar {
+    fill: var(--mark);
+  }
+  .vb-range-bar.is-hl {
+    fill: var(--accent);
+  }
+  .vb-range-end {
+    fill: var(--surface);
+    stroke: var(--ink-2);
+    stroke-width: 2;
+  }
+  .vb-range-end.is-hl {
+    stroke: var(--accent);
+  }
+  .vb-range-base {
+    fill: var(--ink);
+    stroke: var(--surface);
+    stroke-width: 1.5;
+  }
+  .vb-range-num {
+    fill: var(--quiet);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .vb-range-base-num {
+    fill: var(--ink);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Flow: Chevron */
+  .vb-flow-chevron {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: stretch;
+    gap: var(--sp-2);
+  }
+  .vb-chevron-sep {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--mark);
+    flex: none;
+  }
+  .vb-chevron-step {
+    flex: 1 1 0;
+    min-width: 0;
+    background: var(--tint);
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--mark);
+    border-radius: var(--radius);
+    padding: var(--sp-3);
+    display: grid;
+    gap: 0.45em;
+    align-content: start;
+  }
+  .vb-chevron-step.is-done {
+    border-top-color: var(--ink-2);
+  }
+  .vb-chevron-step.is-active,
+  .vb-chevron-step.is-hl {
+    background: var(--accent-soft);
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--rule));
+    border-top: 3px solid var(--accent);
+  }
+  .vb-chevron-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4em;
+  }
+  .vb-chevron-num {
+    display: inline-grid;
+    place-items: center;
+    width: 1.65em;
+    height: 1.65em;
+    border-radius: 50%;
+    background: var(--ink-2);
+    color: var(--on-accent);
+    font-family: var(--font-display);
+    font-size: var(--fs-small);
+    font-weight: 700;
+  }
+  .vb-chevron-step.is-active .vb-chevron-num,
+  .vb-chevron-step.is-hl .vb-chevron-num {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .vb-chevron-status {
+    font-size: var(--fs-badge);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--quiet);
+  }
+  .vb-chevron-status.is-active { color: var(--accent); }
+  .vb-chevron-label {
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+  .vb-chevron-val {
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .vb-chevron-sum {
+    font-size: var(--fs-small);
+    color: var(--ink-2);
+    line-height: 1.35;
+  }
+
+  /* Flow: Stage-Gate */
+  .vb-flow-stagegate {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: var(--sp-2);
+  }
+  .vb-sg-stage {
+    flex: 1.2 1 0;
+    min-width: 0;
+    background: var(--tint);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: var(--sp-3);
+    display: grid;
+    gap: 0.4em;
+    align-content: start;
+  }
+  .vb-sg-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4em;
+  }
+  .vb-sg-span {
+    font-size: var(--fs-badge);
+    font-weight: 600;
+    color: var(--quiet);
+  }
+  .vb-sg-label {
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+  .vb-sg-val {
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .vb-sg-sum {
+    font-size: var(--fs-small);
+    color: var(--ink-2);
+  }
+  .vb-sg-gate {
+    flex: 0.9 1 0;
+    min-width: 0;
+    background: var(--surface);
+    border: 1.5px dashed var(--accent);
+    border-radius: var(--radius);
+    padding: var(--sp-2) var(--sp-3);
+    display: grid;
+    gap: 0.35em;
+    align-content: center;
+  }
+  .vb-gate-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    font-weight: 700;
+    color: var(--accent);
+    font-size: var(--fs-small);
+  }
+  .vb-gate-diamond {
+    width: 0.7em;
+    height: 0.7em;
+    background: var(--accent);
+    transform: rotate(45deg);
+    flex: none;
+  }
+  .vb-gate-cond {
+    font-size: var(--fs-small);
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+  .vb-gate-th {
+    font-size: var(--fs-small);
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .vb-gate-kill {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.35em;
+    padding: 0.25em 0.45em;
+    border-radius: 4px;
+    background: var(--risk-soft);
+    color: var(--risk-ink);
+    font-size: var(--fs-badge);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .vb-gate-kill .ico {
+    width: 1em;
+    height: 1em;
+    margin-top: 0.15em;
+    flex: none;
+  }
+
+  /* Flow: Funnel */
+  .vb-funnel-stage {
+    fill: var(--accent);
+    fill-opacity: 0.85;
+  }
+  .vb-funnel-stage.is-step-1 { fill-opacity: 0.7; }
+  .vb-funnel-stage.is-step-2 { fill-opacity: 0.56; }
+  .vb-funnel-stage.is-step-3 { fill-opacity: 0.44; }
+  .vb-funnel-stage.is-step-4 { fill-opacity: 0.34; }
+  .vb-funnel-stage.is-bottleneck {
+    fill: var(--risk-soft);
+    fill-opacity: 1;
+    stroke: var(--risk-ink);
+    stroke-width: 2;
+  }
+  .vb-funnel-inval {
+    fill: var(--on-accent);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .vb-funnel-inval.is-bottleneck {
+    fill: var(--risk-ink);
+  }
+  /* Stages 3+ are pale tints of the accent: dark text keeps the value legible. */
+  .vb-funnel-inval.is-light {
+    fill: var(--ink);
+  }
+  .vb-funnel-leader {
+    stroke: var(--quiet);
+    stroke-width: 1.5;
+  }
+  .vb-funnel-leader.is-bottleneck {
+    stroke: var(--risk-ink);
+    stroke-dasharray: 3 3;
+  }
+  .vb-funnel-label {
+    fill: var(--ink);
+    font-weight: 700;
+  }
+  .vb-funnel-label.is-bottleneck {
+    fill: var(--risk-ink);
+  }
+  .vb-funnel-meta {
+    fill: var(--quiet);
+  }
+  .vb-funnel-meta.is-bottleneck {
+    fill: var(--risk-ink);
+    font-weight: 600;
+  }
+
+  .vb-chart-doc tr.is-hl td,
+  .vb-flow-doc tr.is-hl td,
+  .vb-scatter-doc tr.is-hl td {
+    background: var(--accent-soft);
+  }
+  .vb-flow-doc tr.is-bottleneck td {
+    background: var(--risk-soft);
+  }
+
+  /* Labels outside the marks carry a halo in the page colour, so guides and strokes pass behind them. */
+  .vb-chart-val, .vb-chart-target-label, .vb-axis-tick, .vb-chart-xlab, .vb-hbar-label, .vb-scatter-label,
+  .vb-scatter-qlabel, .vb-funnel-label, .vb-radar-tick, .vb-radar-axis-label, .vb-slope-label-l, .vb-slope-label-r,
+  .vb-bullet-label {
+    paint-order: stroke fill;
+    stroke: var(--surface);
+    stroke-width: 5px;
+    stroke-linejoin: round;
+  }
+  .vb-quad-coords { display: none; font-size: var(--fs-small); font-weight: 600; color: var(--ink-2); }
+  /* Phone lists: the tech rendering of a dense figure, shown only on a phone-width slide. */
+  .vb-phone-only { display: none; }
+  /* Beside its own figure, the phone list skips the repeated title and source line. */
+  .vb-phone-only.is-extra > .chart-title, .vb-phone-only.is-extra > .block-title, .vb-phone-only.is-extra > figcaption { display: none; }
+
+  /* Responsive stacking in narrow viewports / containers */
+  @container slide (max-width: 680px) {
+    .vb-phone-only { display: block; }
+    .vb-wide-only { display: none; }
+    .vb-phone-only.vb-radar-doc, .vb-phone-pair > .vb-phone-only { margin-top: var(--sp-2); }
+    .vb-matrix-quad { grid-template-columns: minmax(0, 1fr); }
+    .vb-matrix-quad-frame.has-yaxis { grid-template-columns: minmax(0, 1fr); }
+    /* Stacked quadrants each name their two axis ends, so the detached axes go. */
+    .vb-quad-yaxis, .vb-quad-xaxis { display: none; }
+    .vb-quad-coords { display: block; }
+    .vb-flow-chevron, .vb-flow-stagegate { flex-direction: column; }
+    .vb-chevron-sep { transform: rotate(90deg); }
+  }
+  @container section (max-width: 560px) {
+    .vb-matrix-quad { grid-template-columns: minmax(0, 1fr); }
+    .vb-flow-chevron, .vb-flow-stagegate { flex-direction: column; }
+    .vb-chevron-sep { transform: rotate(90deg); }
+  }
+
+  @media print {
+    .vb-matrix-quad-wrap,
+    .vb-scatter-wrap,
+    .vb-heatmap-wrap,
+    .vb-flow-wrap,
+    .vb-funnel-wrap,
+    .vb-quad-card,
+    .vb-chevron-step,
+    .vb-sg-stage,
+    .vb-sg-gate {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .vb-quad-card,
+    .vb-chevron-step,
+    .vb-sg-stage,
+    .vb-sg-gate,
+    .vb-hm-cell,
+    .vb-pill {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }

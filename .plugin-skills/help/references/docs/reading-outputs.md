@@ -37,6 +37,8 @@ Nếu trong quá trình phản biện, bạn và vibebiz thống nhất rằng p
 
 Khi một phương pháp quản trị (như SWOT, 5 Whys, Driver tree) được áp dụng để làm rõ ý tưởng, tên phương pháp và kết quả phân tích sẽ xuất hiện trên trang tương ứng kèm thông tin nguồn gốc phương pháp.
 
+Các trang trình bày tự động chọn bố cục phù hợp với từng phương pháp phân tích (bố cục toàn khung cho dòng chảy quy trình và xương cá, chia đôi cân đối cho đối chiếu lực đẩy/giá trị, dải chỉ số nổi bật ở đầu trang, lưới thẻ đa chiều, ma trận 2×2, biểu đồ cầu tài chính, biểu đồ khoảng kịch bản, biểu đồ radar đa trục, cổng duyệt từng chặng hay bảng điểm mục tiêu) mà không cần bạn tự chọn kiểu biểu đồ. Trong tài liệu kỹ thuật, toàn bộ các hình khối trực quan này được chuyển thành bảng số liệu và danh sách có cấu trúc để đội kỹ thuật dễ đọc và tra cứu chính xác.
+
 ---
 
 ## Tài liệu cho đội kỹ thuật

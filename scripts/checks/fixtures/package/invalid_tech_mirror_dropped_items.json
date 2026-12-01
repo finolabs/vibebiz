@@ -1,0 +1,606 @@
+{
+  "idea": {
+    "id": "wave1-rich-checkout",
+    "title": "Tối ưu quy trình đổi trả và thanh toán đa kênh",
+    "language": "vi",
+    "version": "2026-11-29",
+    "draft": false,
+    "estimate_status": "not-tech-reviewed"
+  },
+  "board": {
+    "slides": [
+      {
+        "n": 1,
+        "title": "Lộ trình 3 chặng triển khai thí điểm trong 12 tuần",
+        "message": "Chặng 1 đã hoàn tất; chặng 2 quyết định điểm hòa vốn.",
+        "source_fields": ["Plan", "Cost & Risk"],
+        "frameworks": ["Stage-gate pilot"],
+        "blocks": [
+          {
+            "type": "flow",
+            "form": "chevron",
+            "title": "Tiến độ triển khai 3 chặng",
+            "source": "Kế hoạch thí điểm Q4",
+            "stages": [
+              {
+                "label": "Chặng 1: Chuẩn hóa dữ liệu",
+                "summary": "Hoàn tất đồng bộ danh mục",
+                "ref": "N-w1-cost-s1",
+                "status": "done"
+              },
+              {
+                "label": "Chặng 2: Thí điểm 5 cửa hàng",
+                "summary": "Đo tỷ lệ đổi trả thực tế",
+                "ref": "N-w1-cost-s2",
+                "status": "active",
+                "highlight": true
+              },
+              {
+                "label": "Chặng 3: Mở rộng toàn chuỗi",
+                "summary": "Phụ thuộc ngưỡng hoàn vốn",
+                "status": "next",
+                "gap": true
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "title": "Chi phí vận hành ròng dự kiến giảm từ 920 xuống 540 triệu đồng/năm",
+        "message": "Tự động hóa bù đắp phần lớn chi phí hoàn hàng thủ công.",
+        "source_fields": ["Problem & Why", "FR-001"],
+        "frameworks": ["Cost bridge"],
+        "blocks": [
+          {
+            "type": "chart",
+            "kind": "waterfall",
+            "id": "s2-waterfall",
+            "title": "Cầu nối chi phí vận hành hàng năm",
+            "source": "Báo cáo tài chính nội bộ",
+            "period": "2026-Q3",
+            "target": {
+              "ref": "N-w1-wf-target",
+              "label": "Ngưỡng mục tiêu"
+            },
+            "items": [
+              { "label": "Chi phí hiện tại", "ref": "N-w1-wf-start", "role": "start" },
+              { "label": "Phí tích hợp", "ref": "N-w1-wf-add", "role": "delta", "sign": 1 },
+              { "label": "Tiết kiệm hoàn hàng", "ref": "N-w1-wf-save1", "role": "delta", "sign": -1, "highlight": true },
+              { "label": "Giảm nhân sự CSKH", "ref": "N-w1-wf-save2", "role": "delta", "sign": -1 },
+              { "label": "Chi phí sau tối ưu", "ref": "N-w1-wf-total", "role": "total", "highlight": true }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ]
+      },
+      {
+        "n": 3,
+        "title": "Phễu xử lý đơn hàng nghẽn nặng nhất ở bước xác nhận tồn kho",
+        "message": "62% đơn bị kẹt tại bước kiểm tra tồn kho liên chi nhánh.",
+        "source_fields": ["Outcome", "SC-001"],
+        "frameworks": ["Conversion funnel"],
+        "blocks": [
+          {
+            "type": "flow",
+            "form": "funnel",
+            "title": "Phễu chuyển đổi đơn hoàn thành",
+            "source": "Nhật ký hệ thống bán hàng",
+            "stages": [
+              { "label": "Khách mở giỏ hàng", "ref": "N-w1-fn-1" },
+              { "label": "Chọn giao nhanh", "ref": "N-w1-fn-2", "rate_ref": "N-w1-fn-r2" },
+              {
+                "label": "Xác nhận tồn kho",
+                "ref": "N-w1-fn-3",
+                "rate_ref": "N-w1-fn-r3",
+                "bottleneck": true,
+                "note": "Đồng bộ chậm 15 phút"
+              },
+              { "label": "Thanh toán thành công", "ref": "N-w1-fn-4", "rate_ref": "N-w1-fn-r4" }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ]
+      },
+      {
+        "n": 4,
+        "title": "Ma trận ưu tiên đặt đồng bộ tồn kho ở góc làm ngay",
+        "message": "Nhóm tác động cao và dễ làm mang lại 70% giá trị bản đầu.",
+        "source_fields": ["Alternatives"],
+        "frameworks": ["Impact-effort matrix"],
+        "blocks": [
+          {
+            "type": "matrix",
+            "form": "quadrant",
+            "title": "Ma trận Tác động × Độ phức tạp",
+            "source": "Đánh giá nhóm sản phẩm",
+            "x_axis": { "low": "Ít công sức", "high": "Nhiều công sức" },
+            "y_axis": { "low": "Tác động thấp", "high": "Tác động cao" },
+            "quadrants": [
+              {
+                "label": "Làm ngay",
+                "tone": "positive",
+                "highlight": true,
+                "items": [
+                  { "text": "Đồng bộ tồn kho tức thời", "ref": "N-w1-q-impact", "icon": "check", "highlight": true },
+                  "Cảnh báo thiếu hàng tại giỏ"
+                ]
+              },
+              {
+                "label": "Dự án lớn",
+                "tone": "warning",
+                "items": [
+                  "Điều phối kho tự động bằng AI"
+                ]
+              },
+              {
+                "label": "Bổ sung nhanh",
+                "tone": "neutral",
+                "items": [
+                  "Gửi SMS xác nhận đơn"
+                ]
+              },
+              {
+                "label": "Hoãn lại",
+                "tone": "risk",
+                "gap": true,
+                "items": [
+                  { "text": "Tích hợp đối tác ngoài", "gap": true }
+                ]
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ]
+      },
+      {
+        "n": 5,
+        "title": "Phân bổ các phương án theo mức tiết kiệm và chi phí triển khai",
+        "message": "Phương án B đạt hiệu quả cao nhất trong ngưỡng ngân sách.",
+        "source_fields": ["Solution sketch", "User Story 1"],
+        "frameworks": ["Option scatter"],
+        "blocks": [
+          {
+            "type": "matrix",
+            "form": "scatter",
+            "title": "Tương quan Chi phí – Hiệu quả các phương án",
+            "source": "Hồ sơ kỹ thuật",
+            "x_axis": { "label": "Chi phí (triệu đồng)", "min_ref": "N-w1-sc-xmin", "max_ref": "N-w1-sc-xmax" },
+            "y_axis": { "label": "Tiết kiệm/năm (triệu đồng)", "min_ref": "N-w1-sc-ymin", "max_ref": "N-w1-sc-ymax" },
+            "split": {
+              "x_ref": "N-w1-sc-sx",
+              "y_ref": "N-w1-sc-sy",
+              "quadrant_labels": ["Ưu tiên", "Cân nhắc", "Tối ưu nhẹ", "Tránh"]
+            },
+            "items": [
+              {
+                "label": "Phương án A",
+                "x_ref": "N-w1-sc-ax",
+                "y_ref": "N-w1-sc-ay",
+                "size_ref": "N-w1-sc-as",
+                "note": "Làm thủ công"
+              },
+              {
+                "label": "Phương án B",
+                "x_ref": "N-w1-sc-bx",
+                "y_ref": "N-w1-sc-by",
+                "size_ref": "N-w1-sc-bs",
+                "highlight": true,
+                "note": "Chọn triển khai"
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ]
+      },
+      {
+        "n": 6,
+        "title": "Phân quyền trách nhiệm RACI cho phạm vi bản đầu tiên",
+        "message": "Mỗi hạng mục có đúng một người chịu trách nhiệm cuối cùng.",
+        "source_fields": ["Scope"],
+        "frameworks": ["RACI"],
+        "blocks": [
+          {
+            "type": "matrix",
+            "form": "heatmap",
+            "id": "s6-heatmap",
+            "title": "Bảng phân công RACI bản đầu tiên",
+            "source": "Quy chế dự án",
+            "columns": ["Vận hành", "Kỹ thuật", "Tài chính"],
+            "rows": [
+              {
+                "label": "Đồng bộ tồn kho",
+                "cells": [
+                  { "code": "C", "tone": "medium", "text": "Góp ý quy trình" },
+                  { "code": "R/A", "tone": "strong", "ref": "N-w1-hm-hours" },
+                  { "code": "I", "tone": "low" }
+                ]
+              },
+              {
+                "label": "Kiểm soát hoàn tiền",
+                "cells": [
+                  { "code": "R", "tone": "strong" },
+                  { "code": "C", "tone": "medium" },
+                  { "code": "A", "tone": "risk", "gap": true }
+                ]
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ]
+      },
+      {
+        "n": 7,
+        "title": "Độ nhạy hoàn vốn và cơ cấu ngân sách theo từng quý",
+        "message": "Ngay cả kịch bản xấu vẫn hoàn vốn dưới 11 tháng.",
+        "source_fields": ["Cost & Risk"],
+        "frameworks": ["Sensitivity analysis"],
+        "blocks": [
+          {
+            "type": "chart",
+            "kind": "range",
+            "title": "Biên độ thời gian hoàn vốn (tháng)",
+            "source": "Mô hình tài chính",
+            "period": "2027",
+            "target": { "ref": "N-w1-rg-target", "label": "Giới hạn" },
+            "items": [
+              {
+                "label": "Tỷ lệ áp dụng kênh online",
+                "low_ref": "N-w1-rg-1l",
+                "base_ref": "N-w1-rg-1b",
+                "high_ref": "N-w1-rg-1h",
+                "highlight": true
+              },
+              {
+                "label": "Chi phí bảo trì API",
+                "low_ref": "N-w1-rg-2l",
+                "high_ref": "N-w1-rg-2h"
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          },
+          {
+            "type": "chart",
+            "kind": "stacked",
+            "mode": "absolute",
+            "title": "Cơ cấu chi phí theo hạng mục",
+            "source": "Dự toán Q4",
+            "period": "2026-Q4",
+            "series": [
+              { "label": "Hạ tầng", "tone": "accent" },
+              { "label": "Nhân sự", "tone": "neutral" }
+            ],
+            "categories": [
+              { "label": "Giai đoạn 1", "refs": ["N-w1-st-1a", "N-w1-st-1b"] },
+              { "label": "Giai đoạn 2", "refs": ["N-w1-st-2a", "N-w1-st-2b"] }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ]
+      },
+      {
+        "n": 8,
+        "title": "Xếp hạng nguyên nhân lỗi và tỷ trọng rủi ro theo kênh",
+        "message": "Lỗi đồng bộ tồn kho chiếm tỷ trọng lớn nhất.",
+        "source_fields": ["Challenge"],
+        "frameworks": ["Pareto analysis"],
+        "blocks": [
+          {
+            "type": "chart",
+            "kind": "hbar",
+            "sort": "desc",
+            "title": "Số ca lỗi theo nguyên nhân (ca/tháng)",
+            "source": "Nhật ký vận hành",
+            "period": "2026-Q3",
+            "target": { "ref": "N-w1-hb-target", "label": "Ngưỡng cảnh báo" },
+            "items": [
+              { "label": "Trễ đồng bộ tồn kho kho tổng", "ref": "N-w1-hb-1", "highlight": true },
+              { "label": "Sai lệch kích thước sản phẩm", "ref": "N-w1-hb-2" },
+              { "label": "Lỗi cổng thanh toán phụ", "ref": "N-w1-hb-3" }
+            ]
+          },
+          {
+            "type": "chart",
+            "kind": "stacked",
+            "mode": "percent",
+            "title": "Tỷ trọng ca lỗi theo kênh bán",
+            "source": "Nhật ký vận hành",
+            "period": "2026-Q3",
+            "series": [
+              { "label": "Web", "tone": "positive" },
+              { "label": "App", "tone": "warning" }
+            ],
+            "categories": [
+              { "label": "Tháng 8", "refs": ["N-w1-sp-1a", "N-w1-sp-1b"] },
+              { "label": "Tháng 9", "refs": ["N-w1-sp-2a", "N-w1-sp-2b"] }
+            ]
+          }
+        ]
+      },
+      {
+        "n": 9,
+        "title": "Cổng kiểm soát đi tiếp hay dừng giữa giai đoạn thử nghiệm và mở rộng",
+        "message": "Dừng ngay nếu tỷ lệ lỗi vượt ngưỡng cho phép.",
+        "source_fields": ["Plan"],
+        "frameworks": ["Stage-gate"],
+        "blocks": [
+          {
+            "type": "flow",
+            "form": "stage-gate",
+            "id": "s9-stage-gate",
+            "title": "Cổng duyệt mở rộng thí điểm",
+            "source": "Kế hoạch quản trị rủi ro",
+            "stages": [
+              {
+                "label": "Thử nghiệm nội bộ",
+                "span": "Tuần 1–4",
+                "summary": "Kiểm thử với nhân viên",
+                "ref": "N-w1-sg-m1",
+                "gate": {
+                  "label": "Cổng 1",
+                  "condition": "Độ chính xác tồn kho đạt ngưỡng",
+                  "threshold_ref": "N-w1-sg-t1",
+                  "kill_rule": "Dừng nếu sai lệch > 5%"
+                }
+              },
+              {
+                "label": "Thí điểm khách thật",
+                "span": "Tuần 5–12",
+                "summary": "Mở 20% lưu lượng",
+                "ref": "N-w1-sg-m2"
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ]
+      },
+      {
+        "n": "appendix",
+        "title": "Giả định và câu hỏi mở cần chốt trước khi khởi chạy",
+        "message": "Ba mục chưa làm rõ đã được gắn nhãn tại chỗ.",
+        "source_fields": ["Assumptions", "Open questions"],
+        "frameworks": [],
+        "blocks": []
+      }
+    ]
+  },
+  "tech": {
+    "sections": [
+      {
+        "id": "business-context",
+        "heading": "Bối cảnh kinh doanh",
+        "source_fields": ["Problem & Why"],
+        "content": [
+          {
+            "type": "chart",
+            "kind": "waterfall",
+            "mirror_of": "s2-waterfall",
+            "title": "Cầu nối chi phí vận hành hàng năm",
+            "source": "Báo cáo tài chính nội bộ",
+            "period": "2026-Q3",
+            "target": {
+              "ref": "N-w1-wf-target",
+              "label": "Ngưỡng mục tiêu"
+            },
+            "items": [
+              {
+                "label": "Chi phí hiện tại",
+                "ref": "N-w1-wf-start",
+                "role": "start"
+              },
+              {
+                "label": "Tiết kiệm hoàn hàng",
+                "ref": "N-w1-wf-save1",
+                "role": "delta",
+                "sign": -1,
+                "highlight": true
+              },
+              {
+                "label": "Chi phí sau tối ưu",
+                "ref": "N-w1-wf-total",
+                "role": "total",
+                "highlight": true
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ],
+        "estimate_label": "not tech-reviewed"
+      },
+      {
+        "id": "user-stories",
+        "heading": "Câu chuyện người dùng",
+        "source_fields": ["User Story 1"],
+        "content": "Khách hàng nhận cảnh báo tồn kho theo thời gian thực."
+      },
+      {
+        "id": "requirements",
+        "heading": "Yêu cầu",
+        "source_fields": ["FR-001"],
+        "content": [
+          {
+            "type": "matrix",
+            "form": "heatmap",
+            "mirror_of": "s6-heatmap",
+            "title": "Bảng phân công RACI bản đầu tiên",
+            "source": "Quy chế dự án",
+            "columns": ["Vận hành", "Kỹ thuật", "Tài chính"],
+            "rows": [
+              {
+                "label": "Đồng bộ tồn kho",
+                "cells": [
+                  {
+                    "code": "C",
+                    "tone": "medium",
+                    "text": "Góp ý quy trình"
+                  },
+                  {
+                    "code": "R/A",
+                    "tone": "strong",
+                    "ref": "N-w1-hm-hours"
+                  },
+                  {
+                    "code": "I",
+                    "tone": "low"
+                  }
+                ]
+              },
+              {
+                "label": "Kiểm soát hoàn tiền",
+                "cells": [
+                  {
+                    "code": "R",
+                    "tone": "strong"
+                  },
+                  {
+                    "code": "C",
+                    "tone": "medium"
+                  },
+                  {
+                    "code": "A",
+                    "tone": "risk",
+                    "gap": true
+                  }
+                ]
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ],
+        "estimate_label": "not tech-reviewed"
+      },
+      {
+        "id": "key-entities",
+        "heading": "Dữ liệu chính",
+        "source_fields": ["Key Entities"],
+        "content": "Đơn hàng, Kho chi nhánh, Nhật ký đồng bộ."
+      },
+      {
+        "id": "success-criteria",
+        "heading": "Tiêu chí thành công",
+        "source_fields": ["SC-001"],
+        "content": "Giảm thời gian xác nhận tồn kho và đạt {{N-w1-sg-t1}}.",
+        "estimate_label": "not tech-reviewed"
+      },
+      {
+        "id": "ai-fit",
+        "heading": "Mức phù hợp của AI",
+        "source_fields": ["AI-fit"],
+        "content": "Không dùng AI ở bản đầu; ưu tiên đồng bộ quy tắc xác định."
+      },
+      {
+        "id": "non-functional",
+        "heading": "Yêu cầu vận hành",
+        "source_fields": ["Cost & Risk"],
+        "content": [
+          {
+            "type": "flow",
+            "form": "stage-gate",
+            "mirror_of": "s9-stage-gate",
+            "title": "Cổng duyệt mở rộng thí điểm",
+            "source": "Kế hoạch quản trị rủi ro",
+            "stages": [
+              {
+                "label": "Thử nghiệm nội bộ",
+                "span": "Tuần 1–4",
+                "summary": "Kiểm thử với nhân viên",
+                "ref": "N-w1-sg-m1",
+                "gate": {
+                  "label": "Cổng 1",
+                  "condition": "Độ chính xác tồn kho đạt ngưỡng",
+                  "threshold_ref": "N-w1-sg-t1",
+                  "kill_rule": "Dừng nếu sai lệch > 5%"
+                }
+              },
+              {
+                "label": "Thí điểm khách thật",
+                "span": "Tuần 5–12",
+                "summary": "Mở 20% lưu lượng",
+                "ref": "N-w1-sg-m2"
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ],
+        "estimate_label": "not tech-reviewed"
+      },
+      {
+        "id": "glossary",
+        "heading": "Thuật ngữ",
+        "source_fields": ["Glossary"],
+        "content": "RACI (người thực hiện, người chịu trách nhiệm, người góp ý, người được báo); cổng đi tiếp hay dừng."
+      },
+      {
+        "id": "open-questions",
+        "heading": "Câu hỏi mở",
+        "source_fields": ["Open questions"],
+        "content": "Cần chốt API đối tác giao hàng ngoài."
+      }
+    ]
+  },
+  "numbers": [
+    { "id": "N-w1-cost-s1", "value": 80, "unit": "triệu đ", "source": "Dự toán dự án", "period": "2026-Q4", "label": "measured" },
+    { "id": "N-w1-cost-s2", "value": 170, "unit": "triệu đ", "source": "Dự toán dự án", "period": "2026-Q4", "label": "assumed", "estimate": true },
+    { "id": "N-w1-wf-start", "value": 920, "unit": "triệu đ", "source": "Báo cáo tài chính nội bộ", "period": "2026-Q3", "label": "measured" },
+    { "id": "N-w1-wf-add", "value": 90, "unit": "triệu đ", "source": "Báo cáo tài chính nội bộ", "period": "2026-Q3", "label": "assumed", "estimate": true },
+    { "id": "N-w1-wf-save1", "value": 340, "unit": "triệu đ", "source": "Mô hình tiết kiệm", "period": "2027", "label": "assumed", "estimate": true },
+    { "id": "N-w1-wf-save2", "value": 130, "unit": "triệu đ", "source": "Mô hình tiết kiệm", "period": "2027", "label": "assumed", "estimate": true },
+    { "id": "N-w1-wf-total", "value": 540, "unit": "triệu đ", "source": "Mô hình tiết kiệm", "period": "2027", "label": "assumed", "estimate": true },
+    { "id": "N-w1-wf-target", "value": 600, "unit": "triệu đ", "source": "Ban giám đốc", "period": "2027", "label": "assumed" },
+    { "id": "N-w1-fn-1", "value": 10000, "unit": "đơn", "source": "Nhật ký bán hàng", "period": "2026-Q3", "label": "measured" },
+    { "id": "N-w1-fn-2", "value": 6800, "unit": "đơn", "source": "Nhật ký bán hàng", "period": "2026-Q3", "label": "measured" },
+    { "id": "N-w1-fn-r2", "value": 68, "unit": "%", "source": "Nhật ký bán hàng", "period": "2026-Q3", "label": "measured" },
+    { "id": "N-w1-fn-3", "value": 2600, "unit": "đơn", "source": "Nhật ký bán hàng", "period": "2026-Q3", "label": "measured" },
+    { "id": "N-w1-fn-r3", "value": 38, "unit": "%", "source": "Nhật ký bán hàng", "period": "2026-Q3", "label": "measured" },
+    { "id": "N-w1-fn-4", "value": 2100, "unit": "đơn", "source": "Mục tiêu thí điểm", "period": "2027-Q1", "label": "assumed", "estimate": true },
+    { "id": "N-w1-fn-r4", "value": 81, "unit": "%", "source": "Mục tiêu thí điểm", "period": "2027-Q1", "label": "assumed", "estimate": true },
+    { "id": "N-w1-q-impact", "value": 45, "unit": "%", "source": "Đánh giá sản phẩm", "period": "2026-Q4", "label": "assumed", "estimate": true },
+    { "id": "N-w1-sc-xmin", "value": 0, "unit": "triệu đ", "source": "Hồ sơ kỹ thuật", "period": "2026-Q4", "label": "measured" },
+    { "id": "N-w1-sc-xmax", "value": 400, "unit": "triệu đ", "source": "Hồ sơ kỹ thuật", "period": "2026-Q4", "label": "measured" },
+    { "id": "N-w1-sc-ymin", "value": 0, "unit": "triệu đ", "source": "Hồ sơ kỹ thuật", "period": "2026-Q4", "label": "measured" },
+    { "id": "N-w1-sc-ymax", "value": 600, "unit": "triệu đ", "source": "Hồ sơ kỹ thuật", "period": "2026-Q4", "label": "measured" },
+    { "id": "N-w1-sc-sx", "value": 200, "unit": "triệu đ", "source": "Hồ sơ kỹ thuật", "period": "2026-Q4", "label": "assumed" },
+    { "id": "N-w1-sc-sy", "value": 300, "unit": "triệu đ", "source": "Hồ sơ kỹ thuật", "period": "2026-Q4", "label": "assumed" },
+    { "id": "N-w1-sc-ax", "value": 110, "unit": "triệu đ", "source": "Hồ sơ kỹ thuật", "period": "2026-Q4", "label": "measured" },
+    { "id": "N-w1-sc-ay", "value": 180, "unit": "triệu đ", "source": "Hồ sơ kỹ thuật", "period": "2026-Q4", "label": "assumed" },
+    { "id": "N-w1-sc-as", "value": 4, "unit": "tuần", "source": "Hồ sơ kỹ thuật", "period": "2026-Q4", "label": "assumed" },
+    { "id": "N-w1-sc-bx", "value": 160, "unit": "triệu đ", "source": "Hồ sơ kỹ thuật", "period": "2026-Q4", "label": "assumed", "estimate": true },
+    { "id": "N-w1-sc-by", "value": 470, "unit": "triệu đ", "source": "Hồ sơ kỹ thuật", "period": "2026-Q4", "label": "assumed", "estimate": true },
+    { "id": "N-w1-sc-bs", "value": 8, "unit": "tuần", "source": "Hồ sơ kỹ thuật", "period": "2026-Q4", "label": "assumed", "estimate": true },
+    { "id": "N-w1-hm-hours", "value": 120, "unit": "giờ", "source": "Ước lượng kỹ thuật", "period": "2026-Q4", "label": "assumed", "estimate": true },
+    { "id": "N-w1-rg-target", "value": 12, "unit": "tháng", "source": "Ban giám đốc", "period": "2027", "label": "assumed" },
+    { "id": "N-w1-rg-1l", "value": 5, "unit": "tháng", "source": "Mô hình tài chính", "period": "2027", "label": "assumed", "estimate": true },
+    { "id": "N-w1-rg-1b", "value": 7, "unit": "tháng", "source": "Mô hình tài chính", "period": "2027", "label": "assumed", "estimate": true },
+    { "id": "N-w1-rg-1h", "value": 10.5, "unit": "tháng", "source": "Mô hình tài chính", "period": "2027", "label": "assumed", "estimate": true },
+    { "id": "N-w1-rg-2l", "value": 6, "unit": "tháng", "source": "Mô hình tài chính", "period": "2027", "label": "assumed" },
+    { "id": "N-w1-rg-2h", "value": 9, "unit": "tháng", "source": "Mô hình tài chính", "period": "2027", "label": "assumed" },
+    { "id": "N-w1-st-1a", "value": 40, "unit": "triệu đ", "source": "Dự toán Q4", "period": "2026-Q4", "label": "measured" },
+    { "id": "N-w1-st-1b", "value": 60, "unit": "triệu đ", "source": "Dự toán Q4", "period": "2026-Q4", "label": "assumed", "estimate": true },
+    { "id": "N-w1-st-2a", "value": 50, "unit": "triệu đ", "source": "Dự toán Q4", "period": "2026-Q4", "label": "assumed" },
+    { "id": "N-w1-st-2b", "value": 100, "unit": "triệu đ", "source": "Dự toán Q4", "period": "2026-Q4", "label": "assumed", "estimate": true },
+    { "id": "N-w1-hb-target", "value": 150, "unit": "ca", "source": "Mục tiêu vận hành", "period": "2026-Q3", "label": "assumed" },
+    { "id": "N-w1-hb-1", "value": 320, "unit": "ca", "source": "Nhật ký vận hành", "period": "2026-Q3", "label": "measured" },
+    { "id": "N-w1-hb-2", "value": 185, "unit": "ca", "source": "Nhật ký vận hành", "period": "2026-Q3", "label": "measured" },
+    { "id": "N-w1-hb-3", "value": 95, "unit": "ca", "source": "Nhật ký vận hành", "period": "2026-Q3", "label": "measured" },
+    { "id": "N-w1-sp-1a", "value": 240, "unit": "ca", "source": "Nhật ký vận hành", "period": "2026-Q3", "label": "measured" },
+    { "id": "N-w1-sp-1b", "value": 160, "unit": "ca", "source": "Nhật ký vận hành", "period": "2026-Q3", "label": "measured" },
+    { "id": "N-w1-sp-2a", "value": 210, "unit": "ca", "source": "Nhật ký vận hành", "period": "2026-Q3", "label": "measured" },
+    { "id": "N-w1-sp-2b", "value": 140, "unit": "ca", "source": "Nhật ký vận hành", "period": "2026-Q3", "label": "measured" },
+    { "id": "N-w1-sg-m1", "value": 30, "unit": "nhân viên", "source": "Kế hoạch quản trị rủi ro", "period": "2027-Q1", "label": "assumed" },
+    { "id": "N-w1-sg-t1", "value": 95, "unit": "%", "source": "Kế hoạch quản trị rủi ro", "period": "2027-Q1", "label": "assumed", "estimate": true },
+    { "id": "N-w1-sg-m2", "value": 20, "unit": "%", "source": "Kế hoạch quản trị rủi ro", "period": "2027-Q1", "label": "assumed" }
+  ],
+  "gaps": [
+    { "field": "Chặng 3 chưa chốt điều kiện mở rộng", "slide": 1 },
+    { "field": "Tích hợp đối tác ngoài chưa rõ API", "slide": 4 },
+    { "field": "Quy trình duyệt hoàn tiền tài chính", "slide": 6 },
+    { "field": "Quy trình duyệt hoàn tiền tài chính", "section": "requirements" }
+  ],
+  "links": {
+    "board_artifact": "https://example.com/artifact/wave1-board",
+    "tech_artifact": "https://example.com/artifact/wave1-tech",
+    "slides": null,
+    "docs": null
+  }
+}

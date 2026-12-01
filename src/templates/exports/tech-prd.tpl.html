@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>vibebiz · Tài liệu yêu cầu cho đội kỹ thuật</title>
+<!--
+  vibebiz tech requirements document. Fixed template: vibebiz writes only the
+  JSON block with id "vibebiz-data" (the idea's exports/data.json, unchanged,
+  the same data as the board deck); layout, styles and the renderer never
+  change between runs.
+
+  Layout: a document, read rather than presented, with a sticky section nav
+  (a side column on wide screens, a scrolling strip on top of narrow ones).
+  One section per tech.sections[] entry in a fixed order of section ids:
+  business-context, user-stories, requirements, key-entities,
+  success-criteria, assumptions (shown only when present), ai-fit,
+  non-functional, glossary, open-questions. A required section missing from
+  the data, or with no content, still shows with a "not yet clarified" tag.
+  Sections whose id is not in the list follow at the end. Each section shows
+  its heading, its content blocks (section.content is a blocks array, the same
+  block types and chart components as the board deck; a plain string is shown
+  as one paragraph; a list whose items all carry an id, such as FR-001, shows
+  as a table; the slide infographics read as text here: a Gantt timeline, a
+  journey and a gauge as tables, a KPI tree and control cards as lists, a
+  callout and a deadline as a sentence, options as cards, compare forms as
+  two columns, a donut as a plain meter), an optional diagram slot (section.diagram, a brief id in
+  diagrams[]), the frameworks applied, one line of figure sources (source,
+  period, measured or assumed) and the fields it is based on. After the
+  sections: the full figures table, the items not yet clarified, and the link
+  to the Spec Kit-compatible requirement file. Figures come only from
+  numbers[] by id, written in text as {{N-01}}.
+
+  Data shape beyond the export contract (including matrix, extended chart
+  kinds, flow, radar, pillars, hub, cause, canvas, multi-level tree, and
+  slide.composition), and the brand tokens, are documented in board-deck.html
+  and are the same here; every visual block renders as structured tables or
+  lists in this view.
+
+  Security: self-contained (no external scripts, fonts or images), strict CSP,
+  data inserted only with textContent, createTextNode and setAttribute; links
+  pass safeHref. Charts and icons are SVG built by the renderer with
+  createElementNS and setAttribute. The single exception to text-only
+  insertion is diagram SVG, sanitized as described at sanitizeSvg below.
+  Escape every "<" in the JSON block as \u003c so the block cannot close the
+  script tag early; SVG markup inside it is escaped the same way.
+-->
+<style>
+{{SHARED_CSS}}
+
+{{VIEW_CSS}}
+</style>
+</head>
+<body>
+<div class="doc-wrap">
+  <nav class="doc-nav" aria-labelledby="toc-title">
+    <p class="doc-nav-title" id="toc-title" data-label="contents">Mục lục</p>
+    <ol id="toc"></ol>
+  </nav>
+  <main class="doc">
+    <header class="doc-head" id="doc-head">
+      <h1 data-label="prdTitle">Tài liệu yêu cầu cho đội kỹ thuật</h1>
+      <p class="idea-title" id="idea-title"></p>
+    </header>
+    <div id="sections"></div>
+    <section class="doc-section" id="sec-figures"></section>
+    <section class="doc-section" id="gaps"></section>
+    <section class="doc-section" id="sec-snapshot">
+      <h2 data-label="snapshot">Bản yêu cầu dùng được với Spec Kit</h2>
+      <p class="snapshot" id="snapshot-link"></p>
+    </section>
+    <footer class="doc-foot" data-label="footer">Tài liệu do vibebiz dựng từ hồ sơ ý tưởng. Mọi số liệu lấy từ một bảng số liệu chung.</footer>
+  </main>
+</div>
+
+<script type="application/json" id="vibebiz-data">
+{{SAMPLE_DATA}}
+</script>
+
+<script>
+{{SHARED_JS}}
+{{VIEW_JS}}
+</script>
+</body>
+</html>
