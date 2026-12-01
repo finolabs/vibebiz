@@ -9602,7 +9602,18 @@
       var kept = probe.querySelectorAll("tspan");
       var keptLines = kept.length ? Array.prototype.map.call(kept, function (ts) { return ts.textContent; }) : [probe.textContent];
       var coreVal = figText(coreF, true);
-      coreSaid = keptLines.some(function (ln) { return ln.indexOf(coreVal) >= 0; });
+      // Whole token only (N16-1, S-FINAL-3): another figure's "12 giây" or "15%" does not say "2 giây" or "5%".
+      var wordCh = function (c) { return !!c && (/[0-9]/.test(c) || c.toLowerCase() !== c.toUpperCase()); };
+      coreSaid = !!coreVal && keptLines.some(function (ln) {
+        for (var at = ln.indexOf(coreVal); at >= 0; at = ln.indexOf(coreVal, at + 1)) {
+          var before = at > 0 ? ln.charAt(at - 1) : "";
+          var after = ln.charAt(at + coreVal.length);
+          // "1,2 giây" or "0.5%" holds the number whole, so a separator after a digit also joins it.
+          var joined = (before === "," || before === ".") && at > 1 && /[0-9]/.test(ln.charAt(at - 2));
+          if (!wordCh(before) && !joined && !wordCh(after)) return true;
+        }
+        return false;
+      });
     }
     var coreH = 42 + labelProbe * 18 + (core.ref && !coreSaid ? 22 : 0) + (core.summary ? 34 : 0);
     if (coreH < 72) coreH = 72;

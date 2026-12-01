@@ -2591,5 +2591,19 @@ class ReviewRound16(unittest.TestCase):
             self.assertIn("figures from: POS warehouse", cap)
 
 
+    # N16-1, S-FINAL-3: another figure's "12 giây" or "15%" kept by the wrap does not say the centre's "2 giây"
+    # or "5%": the value line stays when the centre's own token is cut. A whole value still hides the line.
+    def test_hub_core_value_needs_its_whole_token(self):
+        tail = " phân bổ tự động cho cửa hàng gần nhất với khách trong thời gian dưới {{N-w2-hub-core}}"
+        for lead, value, unit, shown in (("Mỗi đơn mất 12 giây chờ;", 2, "giây", "2 giây"),
+                                         ("Chi phí giảm 15% mỗi tháng;", 5, "%", "5%")):
+            core, text, _ = ReviewRound13._hub(lead + tail, value, unit)
+            self.assertIn("…", text)
+            self.assertIn(lead.split(" ")[-2], text)
+            self.assertRegex(core, r'class="vb-hub-core-val"[^>]*>' + re.escape(shown) + "<", lead)
+        core, text, _ = ReviewRound13._hub("Mỗi đơn mất 12 giây, dưới {{N-w2-hub-core}}")
+        self.assertNotIn("vb-hub-core-val", core)
+
+
 if __name__ == "__main__":
     unittest.main()
