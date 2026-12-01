@@ -6,12 +6,15 @@ cd evals/persona && uv run --frozen python -m unittest test_run -v
 
 import argparse
 import asyncio
+import contextlib
+import io
 import json
 import shutil
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -159,9 +162,39 @@ class CanUseTool(unittest.TestCase):
         writes = [e for e in self.run_.transcript if "write" in e]
         self.assertEqual(writes, [
             {"write": "specs/001-x/spec.md", "tool": "Write", "after_round": 0},
-            {"write": "specs/001-x/exports/data.json", "tool": "Edit", "after_round": 1},
+            {"write": "specs/001-x/exports/data.json", "tool": "Edit", "after_round": 1,
+             "floor": {"settled": [], "answered": {}, "skipped": {}}},
         ])
         self.assertEqual(self.run_.rounds, 1)
+
+    def test_suite_verdict_and_exit_include_required_principles(self):
+        fixture = self.ws / "fixture.json"
+        fixture.write_text(json.dumps(FIXTURE), encoding="utf-8")
+        args = argparse.Namespace(fixture=fixture, no_build=True, plugin=None, max_cost=10,
+                                  max_sessions=1, no_judge=True, model="x", persona_model="x",
+                                  keep_workspace=False)
+
+        async def ready_session(state, number):
+            info = {"session": number, "ready_after": True, "error": None, "cost_usd": 0.1}
+            state.sessions.append(info)
+            state.stopped_ready = True
+            return info
+
+        for principle, verdict, exit_code in ((False, "FAIL", 1), (None, "UNSCORED", 1), (True, "PASS", 0)):
+            with self.subTest(principle=principle):
+                result = {"idea": "001-x", "ready": True, "unmet": [],
+                          "facts": {"preserved": 1, "scored": 1, "unscored": 0, "share": 1},
+                          "principles": {"pass": principle}}
+                stdout = io.StringIO()
+                with (patch.object(run, "REPO", self.ws), patch.object(run, "RESULTS", self.ws),
+                      patch.object(run, "run_session", ready_session),
+                      patch.object(run.score, "score_workspace", return_value=result),
+                      contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(io.StringIO())):
+                    self.assertEqual(asyncio.run(run.main_async(args)), exit_code)
+                self.assertIn(f": {verdict} ", stdout.getvalue())
+                report, = self.ws.glob("persona-*.json")
+                self.assertIs(json.loads(report.read_text(encoding="utf-8"))["pass"], principle)
+                report.unlink()
 
     def test_pushy_persona_says_lam_luon_and_takes_the_draft(self):
         pushy = json.loads((HERE.parents[1] / "evals" / "fixtures" / "pushy-slides.json").read_text(encoding="utf-8"))

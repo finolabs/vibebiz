@@ -411,6 +411,11 @@ async def main_async(args) -> int:
                                        transcript=run.transcript, nonexpert=nonexpert_judge(run))
         ready_session = next((s["session"] for s in run.sessions if s["ready_after"]), None)
         facts = result["facts"]
+        principles = result["principles"]
+        readiness_and_facts_pass = bool(ready_session and ready_session <= 4 and facts["unscored"] == 0
+                                        and (facts["share"] or 0) >= 0.85)
+        passed = principles["pass"] if readiness_and_facts_pass and not crash else False
+        verdict = {True: "PASS", False: "FAIL", None: "UNSCORED"}[passed]
         out = {
             "suite": 8, "fixture": fixture["id"], "date": time.strftime("%Y-%m-%d"),
             "plugin": str(args.plugin or DIST), "model": args.model, "persona_model": args.persona_model,
@@ -425,8 +430,7 @@ async def main_async(args) -> int:
             "cost_usd": {"agent": round(run.cost_agent, 4), "persona": round(run.cost_persona, 4),
                          "judge": round(run.cost_judge, 4), "total": round(run.cost, 4)},
             "seconds": round(time.time() - started), "sessions": run.sessions,
-            "pass": bool(ready_session and ready_session <= 4 and facts["unscored"] == 0
-                         and (facts["share"] or 0) >= 0.85),
+            "pass": passed,
             "transcript": run.transcript,
         }
         path.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -437,11 +441,11 @@ async def main_async(args) -> int:
         else:
             shutil.rmtree(workspace, ignore_errors=True)
         share = "n/a" if facts["share"] is None else f"{facts['share']:.0%}"
-        print(f"suite8 {fixture['id']}: {'PASS' if out['pass'] else 'FAIL'} "
+        print(f"suite8 {fixture['id']}: {verdict} "
               f"ready_session={ready_session} sessions={len(run.sessions)} budget_hits={run.budget_hits} "
               f"facts={facts['preserved']}/{facts['scored']} ({share}, {facts['unscored']} unscored) "
               f"cost=${run.cost:.2f} stop={stop_reason} -> {path.relative_to(REPO)}")
-    return 1 if crash else 0
+    return 0 if passed is True else 1
 
 
 def main() -> int:
