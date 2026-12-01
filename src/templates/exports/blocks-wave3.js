@@ -51,6 +51,27 @@
     return { f: f, node: wrap };
   }
 
+  // The figure's own period beside its value (UI round 8): two series of one metric (actual and target,
+  // before and after) are read in place without the register. Only the figure's existing period is shown.
+  function w3WithPeriod(ctx, span) {
+    if (ctx && ctx.seriesPeriod && span.f && str(span.f.period)) {
+      // Value, then its period, then any badge.
+      var kids = Array.prototype.slice.call(span.node.childNodes);
+      var node = document.createDocumentFragment();
+      node.appendChild(kids[0]);
+      node.appendChild(el("span", "vb-val-period", str(span.f.period)));
+      kids.slice(1).forEach(function (k) { node.appendChild(k); });
+      span.node = node;
+    }
+    return span;
+  }
+
+  // The one period every figure of a series shares, or "" when they differ or one is missing.
+  function w3SeriesPeriod(fs) {
+    var p = fs.length && fs[0] ? str(fs[0].period) : "";
+    return p && fs.every(function (f) { return f && str(f.period) === p; }) ? p : "";
+  }
+
   function w3ToneClass(tone, allowed, defTone) {
     var s = str(tone);
     return allowed.indexOf(s) >= 0 ? s : defTone;
@@ -1036,9 +1057,15 @@
       // A column already labelled as projected says it once for the series when every value in it is one.
       var projOnce = /dự kiến|projected/i.test(str(b.right_label)) &&
         rowsData.every(function (rd) { return w3Projected(rd.tf); });
+      // In the tech document each series names its period: once in its heading when every value shares it,
+      // otherwise beside each value (UI round 8).
+      var fromPeriod = ctx.seriesPeriod ? w3SeriesPeriod(rowsData.map(function (rd) { return rd.ff; })) : "";
+      var toPeriod = ctx.seriesPeriod ? w3SeriesPeriod(rowsData.map(function (rd) { return rd.tf; })) : "";
       var rows = rowsData.map(function (rd) {
         var rFrom = w3ValSpan(ctx, str(rd.item.from_ref), false);
         var rTo = w3ValSpan(ctx, str(rd.item.to_ref), false);
+        if (!fromPeriod) w3WithPeriod(ctx, rFrom);
+        if (!toPeriod) w3WithPeriod(ctx, rTo);
         if (w3Projected(rd.tf) && !projOnce) rTo.node.appendChild(el("span", "vb-proj-tag", w3t("dự kiến", "projected")));
         var diffStr = "—";
         if (isNum(rd.ff) && isNum(rd.tf) && str(rd.ff.unit) === str(rd.tf.unit)) {
@@ -1060,8 +1087,8 @@
       var slopeDoc = w3DocTable(b, [
         w3t("Chỉ số", "Metric"),
         // A number keeps its word ("12 tuần") when a narrow heading wraps (UI round 7).
-        str(b.left_label).replace(/(\d) (?=[^\s\d])/g, "$1 ") || w3t("Trước", "Before"),
-        str(b.right_label).replace(/(\d) (?=[^\s\d])/g, "$1 ") || w3t("Sau", "After"),
+        (str(b.left_label).replace(/(\d) (?=[^\s\d])/g, "$1 ") || w3t("Trước", "Before")) + (fromPeriod ? " · " + fromPeriod : ""),
+        (str(b.right_label).replace(/(\d) (?=[^\s\d])/g, "$1 ") || w3t("Sau", "After")) + (toPeriod ? " · " + toPeriod : ""),
         w3t("Thay đổi", "Change"),
         t("source"),
         t("period")
@@ -1261,8 +1288,8 @@
     if (ctx.role === "doc") {
       var hasMaxCol = rowsData.some(function (rd) { return !!rd.item.max_ref; });
       var rows = rowsData.map(function (rd) {
-        var rAct = w3ValSpan(ctx, str(rd.item.actual_ref), false);
-        var rTgt = w3ValSpan(ctx, str(rd.item.target_ref), false);
+        var rAct = w3WithPeriod(ctx, w3ValSpan(ctx, str(rd.item.actual_ref), false));
+        var rTgt = w3WithPeriod(ctx, w3ValSpan(ctx, str(rd.item.target_ref), false));
         var bandFrag = document.createDocumentFragment();
         var validBands = rd.bandIds.filter(Boolean);
         if (validBands.length) {

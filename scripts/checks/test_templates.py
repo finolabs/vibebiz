@@ -957,7 +957,8 @@ class UiReviewRound5(unittest.TestCase):
         self.assertEqual(board.count('<tspan class="vb-slope-proj"> · dự kiến</tspan>'), 3)
         self.assertEqual(len(re.findall(r'class="vb-slope-line[^"]* is-proj"', board)), 3)
         tech = section_markup(render("tech-prd", data), "sec-non-functional")
-        self.assertIn("<th>Dự kiến sau 12 tuần</th>", tech)  # number and word kept together (UI round 7)
+        # Number and word kept together (UI round 7); the tech heading names the series period (UI round 8).
+        self.assertIn("<th>Dự kiến sau 12 tuần · 2026-Q4</th>", tech)
         # UI round 6: the column says "Dự kiến" once for a series that is all projected.
         self.assertEqual(tech.count('<span class="vb-proj-tag">dự kiến</span>'), 0)
         # A measured "after" value stays plain.
@@ -2030,7 +2031,7 @@ class UiReviewRound8(unittest.TestCase):
         # The headings the CSS shows are the number columns, in order.
         slope = section_markup(render("tech-prd", _load("valid_wave3_blocks.json")), "sec-non-functional")
         heads = re.findall(r"<th[^>]*>(.*?)</th>", slope[slope.index("vb-slope-doc"):])
-        self.assertEqual(heads[1:4], ["Trước triển khai", "Dự kiến sau 12 tuần", "Thay đổi"])
+        self.assertEqual(heads[1:4], ["Trước triển khai · 2026-Q3", "Dự kiến sau 12 tuần · 2026-Q4", "Thay đổi"])
         radar = section_markup(render("tech-prd", _load("valid_wave2_blocks.json")), "sec-non-functional")
         heads = re.findall(r"<th[^>]*>(.*?)</th>", radar[radar.index("vb-radar-doc"):])
         self.assertEqual(heads[1:3], ["Hiện trạng", "Phương án mục tiêu"])
@@ -2072,6 +2073,32 @@ class UiReviewRound8(unittest.TestCase):
         self.assertIn("Nguồn: Báo cáo thử nghiệm vận hành", prov)
         self.assertNotIn("Kỳ:", prov)
         self.assertNotIn("Loại:", prov)
+
+
+    # Medium (w3-tech-{desk-light,phone-light,phone-dark}-{04,06}): KPI and slope series name their period in
+    # place, from each figure's own period, so 89% (2026-Q4) and the 76% baseline (2026-Q3) read without the register.
+    def test_tech_series_values_name_their_period(self):
+        data = _load("valid_wave3_blocks.json")
+        tech = render("tech-prd", data)
+        kpi = section_markup(tech, "sec-success-criteria")
+        self.assertIn('data-figure="N-w3-bl-1a">89%</span><span class="vb-val-period">2026-Q4</span>', kpi)
+        self.assertIn('data-figure="N-w3-bl-1t">94%</span><span class="vb-val-period">2027-Q1</span>'
+                      '<span class="badge-est">', kpi)
+        slope = section_markup(tech, "sec-non-functional")
+        self.assertIn("<th>Tr\u01b0\u1edbc tri\u1ec3n khai \u00b7 2026-Q3</th>", slope)
+        self.assertNotIn("vb-val-period", slope)  # said once in the heading when the series shares it
+        # When a series' periods differ, each value names its own instead.
+        _fig(data, "N-w3-sl-2a")["period"] = "2026-Q2"
+        slope = section_markup(render("tech-prd", data), "sec-non-functional")
+        self.assertIn("<th>Tr\u01b0\u1edbc tri\u1ec3n khai</th>", slope)
+        self.assertIn('data-figure="N-w3-sl-2a">24%</span><span class="vb-val-period">2026-Q2</span>', slope)
+        self.assertIn('data-figure="N-w3-sl-1a">76%</span><span class="vb-val-period">2026-Q3</span>', slope)
+        # The board keeps its slides unchanged.
+        board = render("board-deck", _load("valid_wave3_blocks.json"))["markup"]
+        self.assertNotIn("vb-val-period", board)
+        html = (build_templates.OUT_DIR / "tech-prd.html").read_text(encoding="utf-8")
+        self.assertIn(".vb-val-period { margin-left: 0.4em; font-size: var(--fs-small); font-weight: 400; "
+                      "color: var(--quiet); white-space: nowrap; }", html)
 
 
 if __name__ == "__main__":

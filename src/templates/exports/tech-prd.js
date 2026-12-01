@@ -46,7 +46,8 @@
   SECTION_MAP.concat(extra).forEach(function (slot) {
     var s = hasOwn.call(byId, slot.id) ? byId[slot.id] : null;
     if (!s && !slot.required) return;
-    var ctx = { refs: [], role: "doc" };
+    // seriesPeriod: series values name their period in place (UI round 8, tech KPI and slope).
+    var ctx = { refs: [], role: "doc", seriesPeriod: true };
     var heading = s && s.heading ? str(s.heading) : (slot.label ? t(slot.label) : slot.id);
     var anchor = "sec-" + slot.id.replace(/[^A-Za-z0-9_-]/g, "-");
 
