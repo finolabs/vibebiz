@@ -70,8 +70,8 @@
       },
       {
         "n": 2,
-        "title": "Cây động lực tách doanh thu giữ chân thành 3 tầng và loại trừ kênh sỉ",
-        "message": "Nhắc lịch tự động và ưu đãi thành viên là hai đòn bẩy tăng số đơn quay lại.",
+        "title": "Nhắc lịch tự động và ưu đãi thành viên là hai đòn bẩy tăng đơn quay lại",
+        "message": "Cây động lực tách doanh thu giữ chân thành 3 tầng và loại trừ kênh sỉ.",
         "source_fields": [
           "Problem & Why",
           "Scope"
@@ -119,8 +119,8 @@
       },
       {
         "n": 3,
-        "title": "Các chỉ số vận hành cốt lõi dự kiến cải thiện rõ rệt sau 12 tuần thử nghiệm",
-        "message": "Tỷ lệ hoàn thành đơn đúng hẹn dự kiến tăng thêm 18 điểm phần trăm.",
+        "title": "Tỷ lệ giao đúng hẹn dự kiến tăng 18 điểm phần trăm sau 12 tuần",
+        "message": "Các chỉ số vận hành cốt lõi dự kiến cải thiện rõ rệt sau 12 tuần thử nghiệm.",
         "source_fields": [
           "Outcome",
           "SC-001"
@@ -373,7 +373,7 @@
       },
       {
         "n": 7,
-        "title": "Cả ba chỉ số vận hành đã vào dải tốt nhưng chưa chạm mục tiêu năm",
+        "title": "Cả ba chỉ số vận hành đã vào dải tốt nhưng chưa chạm mục tiêu quý I/2027",
         "message": "Độ chính xác tồn kho đã vào dải tốt nhưng còn cách mục tiêu 6 điểm phần trăm.",
         "source_fields": [
           "Cost & Risk",

@@ -232,8 +232,8 @@
       },
       {
         "n": 7,
-        "title": "Độ nhạy hoàn vốn và cơ cấu ngân sách theo hai giai đoạn",
-        "message": "Ngay cả kịch bản xấu vẫn hoàn vốn dưới 11 tháng.",
+        "title": "Ngay cả kịch bản xấu vẫn hoàn vốn dưới 11 tháng",
+        "message": "Độ nhạy hoàn vốn và cơ cấu ngân sách theo hai giai đoạn.",
         "source_fields": ["Cost & Risk"],
         "frameworks": ["Sensitivity analysis"],
         "blocks": [
@@ -281,8 +281,8 @@
       },
       {
         "n": 8,
-        "title": "Xếp hạng nguyên nhân lỗi và tỷ trọng rủi ro theo kênh",
-        "message": "Lỗi đồng bộ tồn kho chiếm tỷ trọng lớn nhất.",
+        "title": "Lỗi đồng bộ tồn kho chiếm tỷ trọng lớn nhất",
+        "message": "Xếp hạng nguyên nhân lỗi và tỷ trọng rủi ro theo kênh.",
         "source_fields": ["Challenge"],
         "frameworks": ["Pareto analysis"],
         "blocks": [

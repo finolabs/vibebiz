@@ -124,8 +124,8 @@
       },
       {
         "n": 4,
-        "title": "So sánh năng lực 5 chiều giữa hiện trạng và giải pháp mục tiêu",
-        "message": "Giải pháp mới nâng tốc độ đồng bộ lên 4,6/5 và độ chính xác tồn lên 4,5/5.",
+        "title": "Giải pháp mới nâng tốc độ đồng bộ lên 4,6/5 và độ chính xác tồn lên 4,5/5",
+        "message": "So sánh năng lực 5 chiều giữa hiện trạng và giải pháp mục tiêu.",
         "composition": "bento",
         "layout": "radar",
         "source_fields": ["Alternatives"],
@@ -221,8 +221,8 @@
       },
       {
         "n": 6,
-        "title": "Phân tích bốn lực tác động lên quá trình chuyển đổi tại cửa hàng",
-        "message": "Cần xóa bỏ lo ngại sai số đếm tay và giữ quy trình quét mã đơn giản.",
+        "title": "Cần xóa bỏ lo ngại sai số đếm tay và giữ quy trình quét mã đơn giản",
+        "message": "Bốn lực tác động lên quá trình chuyển đổi tại cửa hàng.",
         "composition": "split-50",
         "layout": "cause",
         "source_fields": ["Scope", "User Story 1"],
@@ -257,8 +257,8 @@
       },
       {
         "n": 7,
-        "title": "Ba trụ cột hoàn vốn và cấu trúc lợi ích ròng trong năm đầu",
-        "message": "Tiết kiệm chi phí vận chuyển chéo đóng góp 60% tổng giá trị thu hồi.",
+        "title": "Tiết kiệm vận chuyển chéo đóng góp 60% giá trị thu hồi năm đầu",
+        "message": "Ba trụ cột hoàn vốn và cấu trúc lợi ích ròng trong năm đầu.",
         "composition": "bento",
         "layout": "pillars",
         "source_fields": ["Cost & Risk"],
@@ -350,8 +350,8 @@
       },
       {
         "n": 9,
-        "title": "Lộ trình thí điểm 12 tuần qua 3 giai đoạn kiểm soát chặt",
-        "message": "Lên 15 cửa hàng chỉ khi tuần 8 đạt SLA {{N-w2-rm-sla}} và sai lệch tồn kho không quá {{N-w2-rm-var}}; mở toàn chuỗi là quyết định riêng sau thí điểm.",
+        "title": "Lên 15 cửa hàng chỉ khi tuần 8 đạt cả SLA và ngưỡng sai lệch tồn kho",
+        "message": "Lộ trình thí điểm 12 tuần qua 3 giai đoạn: tuần 8 cần SLA {{N-w2-rm-sla}} và sai lệch tồn kho không quá {{N-w2-rm-var}}; mở toàn chuỗi là quyết định riêng sau thí điểm.",
         "composition": "hero-side",
         "source_fields": ["Plan"],
         "frameworks": ["Pilot Roadmap"],

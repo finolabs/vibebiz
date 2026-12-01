@@ -7,7 +7,7 @@
   function w2GapMark(gapVal, ctx) {
     var field = typeof gapVal === "string" ? gapVal : "";
     if (field && ctx.shownGaps && ctx.shownGaps.indexOf(field) < 0) ctx.shownGaps.push(field);
-    return gapBadge(field);
+    return gapBadge(field, ctx);
   }
 
   function w2ChartNote(b, figs, ctx) {
@@ -17,7 +17,7 @@
     var cap = chartCaption(b.source, figs);
     var hasPeriod = figs.some(function (f) { return f && f.period; });
     if (!hasPeriod && b.period) {
-      cap.appendChild(document.createTextNode("; " + t("periodLower") + ": " + str(b.period)));
+      cap.appendChild(document.createTextNode("; " + t("periodLower") + ": " + resolveTokens(b.period)));
     }
     return cap;
   }
@@ -101,9 +101,10 @@
 
   function radarDoc(b, ctx, parsed) {
     var fig = el("figure", "chart vb-radar-doc");
-    addNote(fig, blockTitle(b));
+    addNote(fig, blockTitle(b, ctx));
     if (b.max_ref) {
-      var scaleNote = el("p", "muted vb-radar-scale");
+      // The slide's legend chip already gives this maximum, so only this note is hidden on a phone (N19-2).
+      var scaleNote = el("p", "muted vb-radar-scale is-chip-dup");
       scaleNote.appendChild(document.createTextNode(w2t("Thang tối đa: ", "Max scale: ")));
       if (parsed.maxOk) {
         scaleNote.appendChild(w2ValSpan(ctx, str(b.max_ref), false).node);
@@ -112,6 +113,10 @@
         scaleNote.appendChild(gapBadge());
       }
       fig.appendChild(scaleNote);
+    } else if (ctx.phone) {
+      // Without max_ref the phone hides the plot's ticks, so the cards say the effective maximum once (N16-3).
+      fig.appendChild(el("p", "muted vb-radar-scale",
+        w2t("Thang tối đa: ", "Max scale: ") + formatPlain({ value: Math.round(parsed.maxVal * 100) / 100 })));
     }
 
     var tblWrap = el("div", "table-wrap");
@@ -120,7 +125,13 @@
     var hr = el("tr");
     hr.appendChild(el("th", null, w2t("Trục đánh giá", "Dimension")));
     parsed.seriesData.forEach(function (sd) {
-      var th = el("th", sd.s.highlight === true ? "is-hl" : null, str(sd.s.label));
+      var th = el("th", sd.s.highlight === true ? "is-hl" : null, resolveTokens(sd.s.label, ctx));
+      // The series' own period, beneath its heading, when every score in it shares one (UI round 9).
+      var ps = sd.pts.map(function (p) { var f = p && p.id ? figOf(p.id) : null; return f ? str(f.period) : ""; });
+      if (ctx.seriesPeriod && ps.length && ps[0] && ps.every(function (p) { return p === ps[0]; })) {
+        th.appendChild(el("span", "vb-th-sep", " · "));
+        th.appendChild(el("span", "vb-th-period", resolveTokens(ps[0])));
+      }
       hr.appendChild(th);
     });
     hr.appendChild(el("th", null, t("source")));
@@ -130,7 +141,12 @@
     var tbody = el("tbody");
     parsed.axes.forEach(function (ax, ai) {
       var tr = el("tr");
-      tr.appendChild(el("td", null, str(ax.label)));
+      var axTd = el("td");
+      // On a phone the plot numbers its vertices instead of naming them, so each card leads with the same
+      // number (UI round 10).
+      if (ctx.phone) axTd.appendChild(el("span", "vb-axis-num", String(ai + 1)));
+      axTd.appendChild(document.createTextNode(resolveTokens(ax.label, ctx)));
+      tr.appendChild(axTd);
       var rowFigs = [];
       parsed.seriesData.forEach(function (sd) {
         var entry = sd.pts[ai];
@@ -144,7 +160,7 @@
         }
         tr.appendChild(td);
       });
-      tr.appendChild(el("td", null, w2CollectSources(rowFigs, b.source) || "—"));
+      tr.appendChild(el("td", null, resolveTokens(w2CollectSources(rowFigs, b.source)) || "—"));
       tbody.appendChild(tr);
     });
     tbl.appendChild(tbody);
@@ -162,13 +178,13 @@
     var n = axes.length;
 
     var fig = el("figure", "chart vb-radar-wrap");
-    addNote(fig, blockTitle(b));
+    addNote(fig, blockTitle(b, ctx));
 
     var legend = el("div", "vb-chart-legend vb-radar-legend");
     seriesData.forEach(function (sd) {
       var item = el("span", "vb-legend-item" + (sd.s.highlight === true ? " is-hl" : ""));
       item.appendChild(el("span", "vb-legend-swatch vb-radar-swatch is-s" + (sd.si % 3)));
-      item.appendChild(document.createTextNode(str(sd.s.label)));
+      item.appendChild(document.createTextNode(resolveTokens(sd.s.label, ctx)));
       legend.appendChild(item);
     });
     if (b.max_ref) {
@@ -182,12 +198,12 @@
     var W = 560, H = 324, cx = 280, cy = 172, R = 128;
     var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vb-chart-svg vb-radar-svg", role: "img" });
     var ariaParts = seriesData.map(function (sd) {
-      return str(sd.s.label) + ": " + axes.map(function (ax, ai) {
+      return resolveTokens(sd.s.label, ctx) + ": " + axes.map(function (ax, ai) {
         var pt = sd.pts[ai];
-        return str(ax.label) + " " + (pt && pt.f ? formatValue(pt.f) : "?");
+        return resolveTokens(ax.label, ctx) + " " + (pt && pt.f ? formatValue(pt.f) : "?");
       }).join(", ");
     });
-    svg.setAttribute("aria-label", (b.title ? str(b.title) + " — " : "") + ariaParts.join("; "));
+    svg.setAttribute("aria-label", (b.title ? resolveTokens(b.title, ctx) + " — " : "") + ariaParts.join("; "));
 
     var angles = axes.map(function (_, i) {
       return -Math.PI / 2 + (2 * Math.PI * i) / n;
@@ -240,6 +256,12 @@
       tn.textContent = formatPlain({ value: tickVal });
       return tn;
     });
+    // The lane names itself above its top tick, so a tick beside an axis label reads as the scale, not as that
+    // axis's score (round-16 leftover).
+    var topTickY = cy - R * tickRings[tickRings.length - 1] / ringCount;
+    var laneHead = svgEl("text", { x: laneX.toFixed(1), y: (topTickY - 13).toFixed(1), "text-anchor": "end", "font-size": 12, "class": "vb-radar-tick-head" });
+    laneHead.textContent = w2t("Thang điểm", "Scale");
+    tickNodes.push(laneHead);
 
     var ordered = seriesData.filter(function (sd) { return sd.s.highlight !== true; })
       .concat(seriesData.filter(function (sd) { return sd.s.highlight === true; }));
@@ -294,7 +316,7 @@
         }
         var g = svgEl("g", { "class": "vb-radar-pt-group" });
         var titleNode = svgEl("title", {});
-        titleNode.textContent = str(sd.s.label) + " · " + str(c.ax.label) + ": " + (c.pt.f ? formatValue(c.pt.f) : "?");
+        titleNode.textContent = resolveTokens(sd.s.label, ctx) + " · " + resolveTokens(c.ax.label, ctx) + ": " + (c.pt.f ? formatValue(c.pt.f) : "?");
         g.appendChild(titleNode);
         g.appendChild(svgEl("circle", {
           cx: c.x.toFixed(1), cy: c.y.toFixed(1), r: hl ? 4.5 : 3.5,
@@ -327,9 +349,18 @@
       if (sin < -0.55) ly -= 6;
       else if (sin > 0.55) ly += 10;
       else ly += 3;
-      svgWrapText(svg, str(ax.label), lx.toFixed(1), ly.toFixed(1), 16, 15, {
+      svgWrapText(svg, resolveTokens(ax.label, ctx), lx.toFixed(1), ly.toFixed(1), 16, 15, {
         "text-anchor": anchor, "font-size": 14, "class": "vb-radar-axis-label"
       });
+      // The vertex's number, shown only on a phone, where the names would fall under 12 px: at 22 units it
+      // stays at 12 px or more on a 390 px screen, and the card below leads with it (UI round 10).
+      var nR = R + 17;
+      var vn = svgEl("text", {
+        x: (cx + nR * cos).toFixed(1), y: (cy + nR * sin + 7.5).toFixed(1),
+        "text-anchor": "middle", "font-size": 22, "class": "vb-radar-vnum", "aria-hidden": "true"
+      });
+      vn.textContent = String(ai + 1);
+      svg.appendChild(vn);
     });
     // The ticks draw last, over the series, in their lane outside the outer ring.
     tickNodes.forEach(function (tn) { svg.appendChild(tn); });
@@ -359,7 +390,7 @@
 
   function pillarsDoc(b, ctx, items) {
     var box = el("div", "vb-pillars-doc");
-    addNote(box, blockTitle(b, "block-title"));
+    addNote(box, blockTitle(b, ctx, "block-title"));
     var figs = [];
     var hasRef = items.some(function (it) { return !!it.ref; });
 
@@ -443,7 +474,7 @@
 
   function pillarsBoard(b, ctx, items) {
     var fig = el("figure", "vb-pillars-wrap");
-    addNote(fig, blockTitle(b));
+    addNote(fig, blockTitle(b, ctx));
     var figs = [];
     var grid = el("div", "vb-pillars");
     grid.style.setProperty("--pillar-cols", String(Math.min(6, Math.max(1, items.length))));
@@ -544,7 +575,7 @@
 
   function hubDoc(b, ctx, core, nodes) {
     var box = el("div", "vb-hub-doc");
-    addNote(box, blockTitle(b, "block-title"));
+    addNote(box, blockTitle(b, ctx, "block-title"));
     var figs = [];
 
     var coreCard = el("div", "vb-hub-doc-core");
@@ -607,7 +638,7 @@
 
   function hubBoard(b, ctx, core, nodes) {
     var fig = el("figure", "vb-hub-wrap");
-    addNote(fig, blockTitle(b));
+    addNote(fig, blockTitle(b, ctx));
     var figs = [];
     var missing = [];
 
@@ -643,16 +674,38 @@
     var both = nodes.some(function (n) { return n.ref && n.summary && !n.gap; });
     var nw = 236, nh = both ? 94 : 78;
     var coreW = 230;
-    var labelProbe = str(core.label).trim().length > 22 ? 2 : 1;
-    // The centre states its figure once: a summary that names the centre's own figure by its token says the
-    // value there, so the value line is not drawn; otherwise the value line always is (Fio, 01/12/2026).
-    var coreSaid = !!coreF && hubCoreInSummary(core);
+    var labelProbe = resolveTokens(core.label, ctx).trim().length > 22 ? 2 : 1;
+    // Hide the separate value only when the summary references it and all whole copies survive the wrap.
+    // If an equal figure survives but another copy is cut, keep the centre value (N19-1).
     var coreSum = core.summary ? resolveTokens(core.summary, ctx, figs) : "";
+    var coreSaid = false;
+    if (coreF && hubCoreInSummary(core)) {
+      var probe = svgWrapText(null, coreSum, 0, 0, 28, 15, {});
+      var kept = probe.querySelectorAll("tspan");
+      var keptLines = kept.length ? Array.prototype.map.call(kept, function (ts) { return ts.textContent; }) : [probe.textContent];
+      var full = coreSum.trim().replace(/\s+/g, " ");
+      var visible = keptLines.join(" ");
+      if (visible !== full) visible = visible.replace(/…$/, "");
+      var coreVal = figText(coreF, true).trim().replace(/\s+/g, " ");
+      var valueChar = function (c) { return /[0-9+\-−%]/.test(c) || c.toLowerCase() !== c.toUpperCase(); };
+      if (coreVal && full.indexOf(visible) === 0) {
+        for (var at = full.indexOf(coreVal); at >= 0; at = full.indexOf(coreVal, at + 1)) {
+          var end = at + coreVal.length;
+          var before = full.charAt(at - 1), after = full.charAt(end);
+          // A decimal or grouping separator between digits is part of the value.
+          var joined = (/[.,]/.test(before) && /[0-9]/.test(full.charAt(at - 2))) ||
+            (/[.,]/.test(after) && /[0-9]/.test(full.charAt(end + 1)));
+          if (valueChar(before) || joined || valueChar(after)) continue;
+          coreSaid = end <= visible.length;
+          if (!coreSaid) break;
+        }
+      }
+    }
     var coreH = 42 + labelProbe * 18 + (core.ref && !coreSaid ? 22 : 0) + (core.summary ? 34 : 0);
     if (coreH < 72) coreH = 72;
 
     var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vb-hub-svg", role: "img" });
-    svg.setAttribute("aria-label", (b.title ? str(b.title) + ": " : "") + str(core.label) + " — " + nodes.map(function (n) { return str(n.label); }).join(", "));
+    svg.setAttribute("aria-label", (b.title ? resolveTokens(b.title, ctx) + ": " : "") + resolveTokens(core.label, ctx) + " — " + nodes.map(function (n) { return resolveTokens(n.label, ctx); }).join(", "));
 
     var linesLayer = svgEl("g", { "class": "vb-hub-lines" });
     var nodesLayer = svgEl("g", { "class": "vb-hub-nodes" });
@@ -682,10 +735,10 @@
 
       var g = svgEl("g", { "class": "vb-hub-node" + stateCls });
       var titleNode = svgEl("title", {});
-      titleNode.textContent = str(nd.label) +
-        (nd.group ? " [" + str(nd.group) + "]" : "") +
+      titleNode.textContent = resolveTokens(nd.label, ctx) +
+        (nd.group ? " [" + resolveTokens(nd.group, ctx) + "]" : "") +
         (nf ? ": " + formatValue(nf) : "") +
-        (nd.summary ? " — " + str(nd.summary) : "") +
+        (nd.summary ? " — " + resolveTokens(nd.summary, ctx) : "") +
         (isGap ? " (" + w2t("chưa làm rõ", "not yet clarified") + ")" : "");
       g.appendChild(titleNode);
 
@@ -698,7 +751,7 @@
       var hasSub = !!(nd.ref || nd.summary || isGap);
       var withSum = !!(nd.ref && nd.summary && !isGap);
       var labY = withSum ? (ny - 20) : (hasSub ? (ny - 12) : (ny + 5));
-      svgWrapText(g, str(nd.label), nx.toFixed(1), labY.toFixed(1), 24, 17, {
+      svgWrapText(g, resolveTokens(nd.label, ctx), nx.toFixed(1), labY.toFixed(1), 24, 17, {
         "text-anchor": "middle", "font-size": 15, "class": "vb-hub-node-label" + stateCls
       });
 
@@ -711,12 +764,12 @@
         valTxt.textContent = nf ? figText(nf, true) : "?";
         g.appendChild(valTxt);
         if (withSum) {
-          svgWrapText(g, str(nd.summary), nx.toFixed(1), (ny + 28).toFixed(1), 30, 15, {
+          svgWrapText(g, resolveTokens(nd.summary, ctx), nx.toFixed(1), (ny + 28).toFixed(1), 30, 15, {
             "text-anchor": "middle", "font-size": 14, "class": "vb-hub-node-sub"
           });
         }
       } else if (nd.summary && !isGap) {
-        svgWrapText(g, str(nd.summary), nx.toFixed(1), (ny + 20).toFixed(1), 30, 15, {
+        svgWrapText(g, resolveTokens(nd.summary, ctx), nx.toFixed(1), (ny + 20).toFixed(1), 30, 15, {
           "text-anchor": "middle", "font-size": 14, "class": "vb-hub-node-sub"
         });
       }
@@ -745,7 +798,7 @@
 
     var coreG = svgEl("g", { "class": "vb-hub-core" });
     var coreTitle = svgEl("title", {});
-    coreTitle.textContent = str(core.label) + (coreF ? ": " + formatValue(coreF) : "") + (coreSum ? " — " + coreSum : "");
+    coreTitle.textContent = resolveTokens(core.label, ctx) + (coreF ? ": " + formatValue(coreF) : "") + (coreSum ? " — " + coreSum : "");
     coreG.appendChild(coreTitle);
     coreG.appendChild(svgEl("rect", {
       x: (cx - coreW / 2).toFixed(1), y: (cy - coreH / 2).toFixed(1),
@@ -753,7 +806,7 @@
       "class": "vb-hub-core-box"
     }));
     var coreLabY = cy - coreH / 2 + 26;
-    var coreLabNode = svgWrapText(coreG, str(core.label), cx, coreLabY, 24, 18, {
+    var coreLabNode = svgWrapText(coreG, resolveTokens(core.label, ctx), cx, coreLabY, 24, 18, {
       "text-anchor": "middle", "font-size": 16, "class": "vb-hub-core-label"
     });
     var coreLines = Math.max(1, coreLabNode.querySelectorAll("tspan").length);
@@ -801,7 +854,7 @@
     var steps = arr(b.steps).filter(function (s) { return isObj(s) || typeof s === "string"; });
     if (!steps.length) return fallbackBlock(b, ctx);
     var box = el("div", "vb-cause-doc");
-    addNote(box, blockTitle(b, "block-title"));
+    addNote(box, blockTitle(b, ctx, "block-title"));
     var figs = [];
 
     var sym = el("p", "vb-cause-symptom");
@@ -839,7 +892,7 @@
     var steps = arr(b.steps).filter(function (s) { return isObj(s) || typeof s === "string"; });
     if (!steps.length) return fallbackBlock(b, ctx);
     var fig = el("figure", "vb-cause-wrap");
-    addNote(fig, blockTitle(b));
+    addNote(fig, blockTitle(b, ctx));
     var figs = [];
 
     var wrap = el("div", "vb-cause-whys");
@@ -888,7 +941,7 @@
     var branches = arr(b.branches).filter(isObj);
     if (!branches.length) return fallbackBlock(b, ctx);
     var box = el("div", "vb-cause-doc");
-    addNote(box, blockTitle(b, "block-title"));
+    addNote(box, blockTitle(b, ctx, "block-title"));
     var figs = [];
 
     var prob = el("p", "vb-cause-problem");
@@ -951,7 +1004,7 @@
     var branches = arr(b.branches).filter(isObj);
     if (!branches.length) return fallbackBlock(b, ctx);
     var fig = el("figure", "vb-fishbone-wrap");
-    addNote(fig, blockTitle(b));
+    addNote(fig, blockTitle(b, ctx));
     var figs = [];
     var missing = [];
 
@@ -980,7 +1033,7 @@
     };
 
     var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vb-fishbone-svg", role: "img" });
-    svg.setAttribute("aria-label", (b.title ? str(b.title) + ": " : "") + resolveTokens(b.problem, ctx) + " — " + branches.map(function (br) { return resolveTokens(br.category, ctx); }).join(", "));
+    svg.setAttribute("aria-label", (b.title ? resolveTokens(b.title, ctx) + ": " : "") + resolveTokens(b.problem, ctx) + " — " + branches.map(function (br) { return resolveTokens(br.category, ctx); }).join(", "));
 
     svg.appendChild(svgEl("line", {
       x1: spineX1, y1: spineY, x2: spineX2 - 8, y2: spineY,
@@ -1111,7 +1164,7 @@
   function causeForcesDoc(b, ctx) {
     var push = arr(b.push), pull = arr(b.pull), anxiety = arr(b.anxiety), habit = arr(b.habit);
     var box = el("div", "vb-forces-doc");
-    addNote(box, blockTitle(b, "block-title"));
+    addNote(box, blockTitle(b, ctx, "block-title"));
     var figs = [];
 
     var ch = el("p", "vb-forces-change-doc");
@@ -1170,7 +1223,7 @@
       return fallbackBlock(b, ctx);
     }
     var fig = el("figure", "vb-forces-wrap");
-    addNote(fig, blockTitle(b));
+    addNote(fig, blockTitle(b, ctx));
     var figs = [];
 
     var changeBar = el("div", "vb-forces-change");
