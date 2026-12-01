@@ -1162,6 +1162,13 @@
     stroke: var(--rule);
     stroke-width: 1;
   }
+  /* A tick's guide from its lane to its ring (UI round 8): faint and dotted, under the series. */
+  .vb-radar-tick-guide {
+    stroke: var(--quiet);
+    stroke-width: 1;
+    stroke-dasharray: 1 3;
+    opacity: 0.7;
+  }
   .vb-radar-tick {
     fill: var(--quiet);
     font-variant-numeric: tabular-nums;
@@ -2780,6 +2787,14 @@
     :is(.vb-radar-doc, .vb-slope-doc) td.num-cell::before { display: none; }
     :is(.vb-radar-doc, .vb-slope-doc) .fig-inline, .vb-slope-doc td.num-cell { white-space: nowrap; }
     :is(.vb-radar-doc, .vb-slope-doc) td.num-cell .badge-est { max-width: 100%; white-space: normal; }
+    /* Four Forces (UI round 8): the driving forces (Push, Pull) under one heading, then the restraining ones
+       (Anxiety, Habit) under the other, instead of alternating row by row. */
+    .vb-forces-doc tbody { display: grid; gap: 0.6em; }
+    .vb-forces-doc tbody tr { display: contents; }
+    .vb-forces-doc tbody td { order: 2; border: 1px solid var(--rule); border-radius: 8px; padding: 0.5em 0.75em; font-weight: 400; }
+    .vb-forces-doc tbody td:first-child { order: 1; }
+    .vb-forces-doc tbody tr:not(:first-child) td::before { display: none; }
+    .vb-forces-doc tbody tr:first-child td::before { margin: 0.4em 0 0.2em; font-size: var(--fs-body); color: var(--ink); }
   }
   @media print {
     @page { size: A4; margin: 16mm; }
@@ -8290,14 +8305,28 @@
     });
 
     var tickRings = ringCount === 5 ? [2, 4, 5] : [2, 4];
+    // Ticks sit in a lane outside the outer ring, level with their ring's vertex on the first axis, each joined
+    // to that vertex by a faint guide drawn under the series (UI round 8; before, tick 2 touched the outer ring).
+    // At the 16:9 cap the ticks read at the footer's size (UI round 4).
+    var outer = angles.map(function (ang) { return { x: cx + R * Math.cos(ang), y: cy + R * Math.sin(ang) }; });
+    var laneX = cx - 12;
+    tickRings.forEach(function (trIdx) {
+      var ry = cy - R * trIdx / ringCount;
+      [ry - 6, ry, ry + 5].forEach(function (yy) {  // the glyph box at 13.5 px, centred on the ring's level
+        outer.forEach(function (a, i) {
+          var c = outer[(i + 1) % outer.length];
+          if (a.y === c.y || (a.y - yy) * (c.y - yy) > 0) return;
+          var x = a.x + (c.x - a.x) * (yy - a.y) / (c.y - a.y);
+          if (x <= cx + 1) laneX = Math.min(laneX, x - 10);
+        });
+      });
+    });
     var tickNodes = tickRings.map(function (trIdx) {
       var frac = trIdx / ringCount;
       var tickVal = Math.round(maxVal * frac * 100) / 100;
-      // Left of the first axis and just above its ring, clear of the series drawn along that axis.
-      var ty = cy - R * frac - 3;
-      // At the 16:9 cap the ticks read at the footer's size (UI round 4).
-      // Further left than the axis, so the 4 tick clears the target polygon's edge (UI round 5).
-      var tn = svgEl("text", { x: cx - 12, y: ty.toFixed(1), "text-anchor": "end", "font-size": 13.5, "class": "vb-radar-tick" });
+      var ry = cy - R * frac;
+      svg.appendChild(svgEl("line", { x1: (laneX + 4).toFixed(1), y1: ry.toFixed(1), x2: cx, y2: ry.toFixed(1), "class": "vb-radar-tick-guide" }));
+      var tn = svgEl("text", { x: laneX.toFixed(1), y: (ry + 4.5).toFixed(1), "text-anchor": "end", "font-size": 13.5, "class": "vb-radar-tick" });
       tn.textContent = formatPlain({ value: tickVal });
       return tn;
     });
@@ -8305,7 +8334,6 @@
     var ordered = seriesData.filter(function (sd) { return sd.s.highlight !== true; })
       .concat(seriesData.filter(function (sd) { return sd.s.highlight === true; }));
     var singleSeries = seriesData.length === 1;
-    var allCoords = [];
 
     ordered.forEach(function (sd) {
       var hl = sd.s.highlight === true;
@@ -8325,7 +8353,6 @@
         };
       });
 
-      allCoords.push(coords);
       var known = coords.filter(Boolean);
       var ptStr = function (c) { return c.x.toFixed(1) + "," + c.y.toFixed(1); };
       if (known.length === coords.length && known.length >= 2) {
@@ -8394,24 +8421,8 @@
         "text-anchor": anchor, "font-size": 14, "class": "vb-radar-axis-label"
       });
     });
-    // Ticks share one lane left of every series edge they would meet (UI round 6): the lane's x is the
-    // leftmost edge crossing at any tick height, less a margin, kept inside the side axis labels.
-    var laneX = cx - 12;
-    tickNodes.forEach(function (tn) {
-      var y = parseFloat(tn.getAttribute("y"));
-      [y - 11, y - 4, y + 3].forEach(function (yy) {  // the glyph box at 13.5 px
-        allCoords.forEach(function (coords) {
-          coords.forEach(function (a, i) {
-            var c = coords[(i + 1) % coords.length];
-            if (!a || !c || a.y === c.y || (a.y - yy) * (c.y - yy) > 0) return;
-            var x = a.x + (c.x - a.x) * (yy - a.y) / (c.y - a.y);
-            if (x <= cx + 1) laneX = Math.min(laneX, x - 8);
-          });
-        });
-      });
-    });
-    laneX = Math.max(laneX, cx - R * 0.75);
-    tickNodes.forEach(function (tn) { tn.setAttribute("x", laneX.toFixed(1)); svg.appendChild(tn); });
+    // The ticks draw last, over the series, in their lane outside the outer ring.
+    tickNodes.forEach(function (tn) { svg.appendChild(tn); });
 
     fig.appendChild(svg);
     if (parsed.figs.some(isEstimate)) {

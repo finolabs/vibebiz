@@ -135,7 +135,9 @@
     var list = el("ul", "gap-list");
     gapGroups().forEach(function (grp) {
       var row = el("li", "gap-row");
-      row.appendChild(el("span", "tag-gap", gapText(grp.g.field) + (grp.places.length ? " (" + grp.places.join("; ") + ")" : "")));
+      // A page cue ("Trang 4") never breaks between its word and number (UI round 8).
+      var places = grp.places.map(function (p) { return p.replace(/^(\S+) (\d+)$/, "$1 $2"); });
+      row.appendChild(el("span", "tag-gap", gapText(grp.g.field) + (places.length ? " (" + places.join("; ") + ")" : "")));
       var key = "k" + str(grp.g.field).trim();
       if (signs && hasOwn.call(signs, key)) row.appendChild(el("span", "gap-sign", signs[key]));
       list.appendChild(row);

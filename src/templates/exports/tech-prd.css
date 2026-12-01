@@ -134,6 +134,14 @@
     :is(.vb-radar-doc, .vb-slope-doc) td.num-cell::before { display: none; }
     :is(.vb-radar-doc, .vb-slope-doc) .fig-inline, .vb-slope-doc td.num-cell { white-space: nowrap; }
     :is(.vb-radar-doc, .vb-slope-doc) td.num-cell .badge-est { max-width: 100%; white-space: normal; }
+    /* Four Forces (UI round 8): the driving forces (Push, Pull) under one heading, then the restraining ones
+       (Anxiety, Habit) under the other, instead of alternating row by row. */
+    .vb-forces-doc tbody { display: grid; gap: 0.6em; }
+    .vb-forces-doc tbody tr { display: contents; }
+    .vb-forces-doc tbody td { order: 2; border: 1px solid var(--rule); border-radius: 8px; padding: 0.5em 0.75em; font-weight: 400; }
+    .vb-forces-doc tbody td:first-child { order: 1; }
+    .vb-forces-doc tbody tr:not(:first-child) td::before { display: none; }
+    .vb-forces-doc tbody tr:first-child td::before { margin: 0.4em 0 0.2em; font-size: var(--fs-body); color: var(--ink); }
   }
   @media print {
     @page { size: A4; margin: 16mm; }

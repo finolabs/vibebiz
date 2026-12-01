@@ -354,6 +354,11 @@
   @media screen and (prefers-color-scheme: dark) {
     .j-arrow:not(.is-emph), .ccards > .compare-arrow, .vb-chevron-sep { color: var(--quiet); }
     .tl-dot:not(.is-first) { stroke: var(--quiet); }
+    /* Tree branches and the timeline rail (UI round 8): the quiet ink, so they hold against the dark canvas;
+       a highlighted branch keeps its accent. */
+    .tree-root::after, .tree-node::before { border-left-color: var(--quiet); }
+    .tree-node::after { border-top-color: var(--quiet); }
+    .slide .tl::before { background: var(--quiet); }
   }
   .j-arrow .ico { width: max(3cqw, 24px); height: max(3cqw, 24px); stroke-width: 2.2; }
   .j-cell {

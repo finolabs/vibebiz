@@ -666,7 +666,8 @@ class UiReviewRound2(unittest.TestCase):
         board = slide_markup(render("board-deck", _load("valid_wave2_blocks.json")), "appendix")
         chips = re.findall(r'<span class="tag-gap">([^<]*)</span>', board)
         self.assertEqual(len(chips), len(set(chips)))
-        self.assertIn("Quy trình đổi tuyến khi đối tác quá tải (Trang 5; Yêu cầu)", chips)
+        # The page cue keeps its number with a no-break space (UI round 8).
+        self.assertIn("Quy trình đổi tuyến khi đối tác quá tải (Trang 5; Yêu cầu)", chips)
 
     # Board low: radar ticks sit left of the axis; small scatter markers keep an outline; wide slides cap SVG height.
     def test_radar_ticks_scatter_outline_and_svg_cap(self):
@@ -2123,6 +2124,80 @@ class UiReviewRound8(unittest.TestCase):
         scatter = slide_markup(board, 5)
         self.assertEqual(len(re.findall(r'class="vb-scatter-qlabel"', scatter)), 4)  # the plot names all four
         self.assertIn('class="muted vb-scatter-quads"', scatter[scatter.index("vb-phone-only is-extra"):])
+
+
+    # LOW (example-board-desk-*-09, w1-board-phone-light-09, w2-board-phone-*-09): each appendix "Trang N" cue
+    # stays one unit; its word and number never break apart.
+    def test_appendix_page_cue_does_not_wrap(self):
+        board = render("board-deck", _load("valid_wave1_blocks.json"))["markup"]
+        rows = re.findall(r'<li class="gap-row"><span class="tag-gap">(.*?)</span>', board)
+        self.assertTrue(rows)
+        self.assertTrue(any("Trang\u00a0" in r for r in rows))
+        self.assertFalse(any(re.search(r"Trang \d", r) for r in rows), rows)
+
+
+    # LOW (example-board-desk-dark-{00,02}, w2-board-*-dark-08, w3-board-desk-dark-01): tree branches and the
+    # timeline rail use the quiet ink in the dark theme; a highlighted branch keeps its accent.
+    def test_dark_connectors_use_the_quiet_ink(self):
+        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        dark = html[html.index("@media screen and (prefers-color-scheme: dark) {\n    .j-arrow"):]
+        dark = dark[:dark.index("\n  }\n")]
+        for rule in (".tree-root::after, .tree-node::before { border-left-color: var(--quiet); }",
+                     ".tree-node::after { border-top-color: var(--quiet); }",
+                     ".slide .tl::before { background: var(--quiet); }"):
+            self.assertIn(rule, dark)
+        # The accent branch outranks the dark rule (more specific selector).
+        self.assertIn(".tree-node.is-hl::before { border-left-color: var(--accent); }", html)
+
+    # LOW (w2-tech-phone-light-01): on a phone the Four Forces put Push and Pull under the driving heading, then
+    # Anxiety and Habit under the restraining one.
+    def test_tech_phone_four_forces_group_by_direction(self):
+        html = (build_templates.OUT_DIR / "tech-prd.html").read_text(encoding="utf-8")
+        phone = html[html.index("@container section (max-width: 560px)"):]
+        for rule in (".vb-forces-doc tbody tr { display: contents; }",
+                     ".vb-forces-doc tbody td:first-child { order: 1; }",
+                     ".vb-forces-doc tbody tr:not(:first-child) td::before { display: none; }"):
+            self.assertIn(rule, phone)
+        sec = section_markup(render("tech-prd", _load("valid_wave2_blocks.json")), "sec-user-stories")
+        rows = re.findall(r"<tr>(.*?)</tr>", sec[sec.index("<tbody>"):], re.S)
+        self.assertEqual(len(rows), 2)
+        subs = [re.findall(r'<div class="vb-forces-doc-sub">([^<]*)</div>', r) for r in rows]
+        # First cells (order 1) are Push then Pull; last cells (order 2) are Anxiety then Habit.
+        self.assertEqual([x[0] for x in subs], ["B\u1ea5t c\u1eadp hi\u1ec7n t\u1ea1i (Push)", "S\u1ee9c h\u00fat gi\u1ea3i ph\u00e1p m\u1edbi (Pull)"])
+        self.assertTrue(subs[0][1].endswith("(Anxiety)") and subs[1][1].endswith("(Habit)"))
+
+
+    # LOW (w2-board-{desk,phone}-*-03): radar ticks sit in a lane outside the outer ring, each level with its
+    # ring's vertex on the first axis and joined to it by a guide drawn under the series; tick 2 clears the ring.
+    def test_radar_ticks_sit_in_a_lane_outside_the_plot(self):
+        board = slide_markup(render("board-deck", _load("valid_wave2_blocks.json")), 4)
+        cx = float(re.search(r'<line x1="([0-9.]+)" y1="[0-9.]+" x2="[0-9.]+" y2="[0-9.]+" class="vb-radar-spoke"', board).group(1))
+        outer = re.search(r'<polygon points="([^"]+)" class="vb-radar-ring is-outer"', board).group(1)
+        pts = [tuple(map(float, q.split(","))) for q in outer.split()]
+        ticks = re.findall(r'<text x="([0-9.]+)" y="([0-9.]+)" text-anchor="end" font-size="13.5" class="vb-radar-tick">([^<]+)</text>', board)
+        guides = re.findall(r'<line x1="([0-9.]+)" y1="([0-9.]+)" x2="([0-9.]+)" y2="([0-9.]+)" class="vb-radar-tick-guide"', board)
+        self.assertEqual([t[2] for t in ticks], ["2", "4", "5"])
+        self.assertEqual(len(guides), 3)
+        lanes = {t[0] for t in ticks}
+        self.assertEqual(len(lanes), 1)  # one lane
+        lane = float(lanes.pop())
+        for (x, y, _), (gx1, gy1, gx2, gy2) in zip(ticks, guides):
+            ry = float(gy1)
+            self.assertEqual(gy1, gy2)
+            self.assertAlmostEqual(float(y), ry + 4.5, places=1)  # level with its guide
+            self.assertAlmostEqual(float(gx2), cx, places=1)       # the guide reaches the ring's vertex
+            # The glyph box (about 8 px wide) is left of the outer ring at every height it spans.
+            for yy in (ry - 6, ry, ry + 5):
+                for a, c in zip(pts, pts[1:] + pts[:1]):
+                    if a[1] != c[1] and (a[1] - yy) * (c[1] - yy) <= 0:
+                        ex = a[0] + (c[0] - a[0]) * (yy - a[1]) / (c[1] - a[1])
+                        if ex <= cx + 1:
+                            self.assertLessEqual(lane, ex - 10 + 0.1)
+        # Guides draw before (under) the series; ticks after (over) it.
+        self.assertLess(board.index("vb-radar-tick-guide"), board.index('class="vb-radar-poly'))
+        self.assertGreater(board.rindex('class="vb-radar-tick"'), board.rindex('class="vb-radar-poly'))
+        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        self.assertRegex(html, r"\.vb-radar-tick-guide \{[^}]*stroke-dasharray: 1 3;")
 
 
 if __name__ == "__main__":
