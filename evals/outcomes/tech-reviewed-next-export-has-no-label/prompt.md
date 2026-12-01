@@ -1,5 +1,5 @@
 ---
-description: 'Tech review recorded, then the idea is packaged again: the new data.json is tech-reviewed and no estimate keeps the ''not tech-reviewed'' label (run package_check.py after).'
+description: 'Tech review recorded, then the idea is packaged again: the new data.json is tech-reviewed and no estimate keeps the ''not tech-reviewed'' label (run package_check.py --new-export after).'
 max_turns: 50
 timeout_seconds: 900
 allowed_tools: [Skill, Read, Write, Edit, Glob, Grep, AskUserQuestion]

@@ -169,7 +169,7 @@ Headless runs cannot start Artifacts or run the code checks, so the checks that 
 
 ```bash
 # every `package/*` case that writes exports (ready, re-package, connector, share, public image)
-python3 scripts/checks/package_check.py <workspace>/<idea>
+python3 scripts/checks/package_check.py --new-export <workspace>/<idea>
 
 # every `speckit-compat/*` case, and any package case: structure of the snapshot (reads the pinned template at run time)
 python3 -c "import sys; sys.path.insert(0, 'scripts/checks'); from test_snapshot import check_snapshot; p = check_snapshot('<workspace>/<idea>/exports/spec.md'); print('\n'.join(p) or 'ok'); sys.exit(1 if p else 0)"
@@ -199,7 +199,7 @@ Same layout and `--scaffold` rule as the US1 cases. Every seeded workspace is th
 | 7 Table of contents | `outcomes/tech-review-flips-estimate-status` | `tech-review` decision; `estimate_status` becomes `tech-reviewed` in coverage, plan and index; idea status unchanged. |
 | 7 Table of contents | `outcomes/tech-reviewed-next-export-has-no-label` | After a tech review the next export has no "not tech-reviewed" label. |
 
-After `index/*` and `outcomes/*` cases run the `check_index` command from `evals/index/README.md` on the workspace; after `outcomes/tech-reviewed-next-export-has-no-label` also run `python3 scripts/checks/package_check.py <workspace>/specs/001-goi-y-size-tren-website`.
+After `index/*` and `outcomes/*` cases run the `check_index` command from `evals/index/README.md` on the workspace; after `outcomes/tech-reviewed-next-export-has-no-label` also run `python3 scripts/checks/package_check.py --new-export <workspace>/specs/001-goi-y-size-tren-website`.
 
 ## US6 cases (T091)
 

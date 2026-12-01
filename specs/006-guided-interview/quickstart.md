@@ -15,6 +15,6 @@ Goal: see the guided interview in each host, with a person present.
      - both views;
      - a "những điều vibebiz đã xét giúp anh/chị" list whose items point to answers;
      - every framework named on a slide traced by a `[card: …]` line in Clarifications;
-     - `python3 scripts/checks/package_check.py <idea folder>` passes.
+     - `python3 scripts/checks/package_check.py --new-export <idea-folder>` passes.
 6. **Codex Default mode**: repeat step 1 in the ChatGPT desktop (Codex) app with no mode change.
    - Expect: it asks in plain text and ends its turn. If it still packages on assumptions, record the host limitation in `specs/003-multi-host/contracts/host-capabilities.md`.
