@@ -57,9 +57,9 @@ conventions" lists them.
   every card id in a category's `frameworks` is named in `frameworks[]` of a
   slide that category feeds (CATEGORY_SLIDES, from the export guidelines'
   slide map), or of the appendix; a category that feeds no slide names it in
-  a tech section. An entry names a card by its `id`, or by a name whose
-  lower-case words start with the id's words ("Driver tree (KPI tree)" names
-  `driver-tree`).
+  a tech section. An entry names a card by its `id`, its shipped name, or
+  a legacy name whose lower-case words start with the id's words
+  ("Driver tree (KPI tree)" names `driver-tree`).
 """
 
 import datetime
@@ -1100,7 +1100,10 @@ def _names_card(entry, card):
         if entry.get("id") == card:
             return True
         entry = entry.get("name")
-    return isinstance(entry, str) and (_slug(entry) + "-").startswith(card + "-")
+    if not isinstance(entry, str):
+        return False
+    shown = _slug(entry)
+    return _card_ids_by_name().get(shown) == card or (shown + "-").startswith(card + "-")
 
 
 def check_applied_cards(data, coverage):
@@ -1171,13 +1174,18 @@ def _framework_names():
             for meta, _ in [frontmatter.load(path)] if "id" in meta and "name" in meta}
 
 
+@lru_cache(maxsize=1)
+def _card_ids_by_name():
+    return {_slug(name): card for card, name in _framework_names().items()}
+
+
 def check_framework_trace(data, clarification_lines, *, require_trace=True):
     """Check displayed card identity and, when required, its answered tag."""
     if not isinstance(data, dict):
         return ["bad-structure: data.json must be a JSON object"]
     answered = answered_cards(clarification_lines)
     names = _framework_names()
-    by_name = {_slug(name): card for card, name in names.items()}
+    by_name = _card_ids_by_name()
     canonical = data.get("framework_trace") is True
     problems = []
 

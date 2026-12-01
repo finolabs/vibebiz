@@ -6,6 +6,7 @@ import copy
 import io
 import json
 import re
+import shutil
 import sys
 import tempfile
 import time
@@ -159,6 +160,18 @@ class ValidFixtures(unittest.TestCase):
     def test_applied_cards_named_where_their_category_feeds(self):
         # Spec 004 SC-004: four applied cards in coverage.md, each named on its slide.
         self.assertEqual(package_check.check_path(FIX / "valid_applied_cards_named"), [])
+
+    def test_shipped_name_only_counts_as_an_applied_card(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            idea = Path(tmp) / "idea"
+            shutil.copytree(EXAMPLE, idea)
+            data_path = idea / "exports" / "data.json"
+            data = json.loads(data_path.read_text(encoding="utf-8"))
+            for slide in data["board"]["slides"]:
+                slide["frameworks"] = ["5 Whys" if isinstance(entry, dict) and entry.get("id") == "five-whys"
+                                       else entry for entry in slide["frameworks"]]
+            data_path.write_text(json.dumps(data), encoding="utf-8")
+            self.assertEqual(package_check.check_path(idea), [])
 
     def test_valid_wave1_blocks_has_no_problems(self):
         self.assertEqual(package_check.check_path(FIX / "valid_wave1_blocks.json"), [])
