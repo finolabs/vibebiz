@@ -2987,7 +2987,6 @@
           {
             "type": "cause",
             "form": "forces",
-            "title": "Điều gì khiến khách quay lại?",
             "source": "Vấn đề và làm rõ",
             "change": "Quay lại mua sau lần đầu",
             "pull": [
@@ -2996,7 +2995,8 @@
             "habit": [
               "Gửi khuyến mãi đồng loạt"
             ],
-            "id": "s2-forces"
+            "id": "s2-forces",
+            "place": "hero"
           },
           {
             "type": "chart",
@@ -3042,12 +3042,12 @@
           {
             "id": "five-whys",
             "name": "5 Whys",
-            "result": "Chưa có lịch nhắc (Sakichi Toyoda, hệ thống Toyota)"
+            "result": "Chưa có lịch nhắc (Sakichi Toyoda)"
           },
           {
             "id": "jobs-to-be-done",
             "name": "Jobs to be done",
-            "result": "Gợi ý đúng món, đúng lúc (Clayton Christensen, Anthony Ulwick, Bob Moesta và cộng sự)"
+            "result": "Gợi ý đúng món, đúng lúc (Clayton Christensen và cộng sự)"
           }
         ]
       },
@@ -3111,7 +3111,8 @@
             "tone": "risk",
             "icon": "shield",
             "label": "Ngưỡng bảo vệ",
-            "text": "Khách hủy nhận tin dưới {{N-10}} mỗi tháng."
+            "text": "Khách hủy nhận tin dưới {{N-10}} mỗi tháng.",
+            "place": "hero"
           }
         ],
         "diagram": null,
@@ -3124,7 +3125,7 @@
           {
             "id": "driver-tree",
             "name": "Driver tree (KPI tree)",
-            "result": "Đo tỷ lệ mua lại, gửi tin thành công và mở tin (thực hành kế toán quản trị)"
+            "result": "Đo mua lại, gửi tin và mở tin (kế toán quản trị)"
           }
         ]
       },
@@ -3139,20 +3140,6 @@
           "D-001"
         ],
         "blocks": [
-          {
-            "type": "figures",
-            "estimate_label": "not tech-reviewed",
-            "items": [
-              {
-                "ref": "N-19",
-                "caption": "Thời gian triển khai"
-              },
-              {
-                "ref": "N-03",
-                "caption": "Ngân sách thí điểm"
-              }
-            ]
-          },
           {
             "type": "options",
             "measure": "Thời gian đến khi chạy được",
@@ -3595,12 +3582,12 @@
             "items": [
               {
                 "id": "A-001",
-                "text": "Khách đồng ý nhận tin qua ứng dụng chat. Chưa kiểm chứng.",
+                "text": "Khách đồng ý nhận tin qua ứng dụng chat; chưa kiểm chứng.",
                 "icon": "chat"
               },
               {
                 "id": "A-002",
-                "text": "Ít nhất {{N-25}} khách có số điện thoại đúng. Đây là giả định rủi ro nhất và chưa kiểm chứng.",
+                "text": "Ít nhất {{N-25}} khách có số điện thoại đúng; rủi ro nhất, chưa kiểm chứng.",
                 "icon": "phone"
               }
             ],
@@ -3637,9 +3624,9 @@
             "id": "weighed-for-you",
             "title": "Những điều vibebiz đã cân nhắc",
             "items": [
-              "Nhân viên quầy có thể ngại quét mã vào giờ cao điểm cuối tuần. (D-004)",
-              "Đã cân nhắc sửa quy trình thủ công trước khi chọn mua công cụ có sẵn. (D-001)",
-              "Cần kiểm tra số điện thoại khách lưu trong hệ thống bán hàng có chính xác không. (A-002)"
+              "Nhân viên quầy có thể ngại quét mã lúc cao điểm cuối tuần. (D-004)",
+              "Đã xét sửa quy trình thủ công trước khi mua công cụ. (D-001)",
+              "Cần kiểm tra số điện thoại khách lưu trong phần mềm bán hàng. (A-002)"
             ]
           }
         ],
@@ -3648,7 +3635,7 @@
           {
             "id": "assumption-map",
             "name": "Assumption map",
-            "result": "A-002 là giả định rủi ro nhất và chưa được kiểm chứng (David J. Bland và Alexander Osterwalder)"
+            "result": "A-002 rủi ro nhất, chưa kiểm chứng (David J. Bland, Alexander Osterwalder)"
           }
         ],
         "layout": "list"
@@ -3865,7 +3852,6 @@
             "mirror_of": "s2-forces",
             "type": "cause",
             "form": "forces",
-            "title": "Điều gì khiến khách quay lại?",
             "source": "Vấn đề và làm rõ",
             "change": "Quay lại mua sau lần đầu",
             "pull": [
@@ -4233,12 +4219,12 @@
             "items": [
               {
                 "id": "A-001",
-                "text": "Khách đồng ý nhận tin qua ứng dụng chat. Chưa kiểm chứng.",
+                "text": "Khách đồng ý nhận tin qua ứng dụng chat; chưa kiểm chứng.",
                 "icon": "chat"
               },
               {
                 "id": "A-002",
-                "text": "Ít nhất {{N-25}} khách có số điện thoại đúng. Đây là giả định rủi ro nhất và chưa kiểm chứng.",
+                "text": "Ít nhất {{N-25}} khách có số điện thoại đúng; rủi ro nhất, chưa kiểm chứng.",
                 "icon": "phone"
               }
             ]
@@ -4338,9 +4324,9 @@
             "type": "list",
             "title": "Những điều vibebiz đã cân nhắc",
             "items": [
-              "Nhân viên quầy có thể ngại quét mã vào giờ cao điểm cuối tuần. (D-004)",
-              "Đã cân nhắc sửa quy trình thủ công trước khi chọn mua công cụ có sẵn. (D-001)",
-              "Cần kiểm tra số điện thoại khách lưu trong hệ thống bán hàng có chính xác không. (A-002)"
+              "Nhân viên quầy có thể ngại quét mã lúc cao điểm cuối tuần. (D-004)",
+              "Đã xét sửa quy trình thủ công trước khi mua công cụ. (D-001)",
+              "Cần kiểm tra số điện thoại khách lưu trong phần mềm bán hàng. (A-002)"
             ]
           }
         ]
@@ -4543,7 +4529,7 @@
       "id": "N-25",
       "value": 70,
       "unit": "%",
-      "source": "Giả định A-002 trong hồ sơ ý tưởng",
+      "source": "Giả định A-002",
       "period": "tại ngày đóng gói 12/11/2026",
       "label": "assumed"
     }
@@ -4574,17 +4560,17 @@
   "weighed": [
     {
       "kind": "risk",
-      "text": "Nhân viên quầy có thể ngại quét mã vào giờ cao điểm cuối tuần.",
+      "text": "Nhân viên quầy có thể ngại quét mã lúc cao điểm cuối tuần.",
       "ref": "D-004"
     },
     {
       "kind": "cheaper-option",
-      "text": "Đã cân nhắc sửa quy trình thủ công trước khi chọn mua công cụ có sẵn.",
+      "text": "Đã xét sửa quy trình thủ công trước khi mua công cụ.",
       "ref": "D-001"
     },
     {
       "kind": "assumption",
-      "text": "Cần kiểm tra số điện thoại khách lưu trong hệ thống bán hàng có chính xác không.",
+      "text": "Cần kiểm tra số điện thoại khách lưu trong phần mềm bán hàng.",
       "ref": "A-002"
     }
   ],
