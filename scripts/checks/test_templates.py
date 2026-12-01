@@ -2101,5 +2101,29 @@ class UiReviewRound8(unittest.TestCase):
                       "color: var(--quiet); white-space: nowrap; }", html)
 
 
+    # Medium (w1-board-phone-light-{01,02,04,06,07}, w3-board-phone-light-06): where the card list follows a small
+    # plot on a phone, the plot keeps names and marks and the cards give the values; the scatter's quadrant key
+    # is not repeated under the plot that names its quadrants.
+    def test_phone_plots_leave_values_to_the_cards(self):
+        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        phone = html[html.index(".vb-phone-only.vb-scatter-doc .vb-scatter-scale { display: none; }"):]
+        self.assertIn(".vb-phone-pair:has(> .vb-phone-only.is-extra) svg :is(.vb-chart-val, .vb-funnel-inval, "
+                      ".vb-funnel-meta, .vb-range-num, .vb-range-base-num) { display: none; }", phone)
+        self.assertIn(".vb-phone-only.is-extra.vb-scatter-doc .vb-scatter-quads { display: none; }", phone)
+        # Every value the rule hides on the plot is in the card list that follows it.
+        board = render("board-deck", _load("valid_wave1_blocks.json"))
+        for n, plot_cls in ((2, "vb-chart-val"), (3, "vb-funnel-inval"), (7, "vb-range-num")):
+            slide = slide_markup(board, n)
+            pair = slide[slide.index('<div class="vb-phone-pair">'):]
+            cards = _text(pair[pair.index("vb-phone-only is-extra"):])
+            vals = re.findall(r'<text[^>]*class="%s[^"]*"[^>]*>([^<]+)</text>' % plot_cls, pair)
+            self.assertTrue(vals, (n, plot_cls))
+            for v in vals:
+                self.assertIn(v.strip().lstrip("+"), cards, (n, v))
+        scatter = slide_markup(board, 5)
+        self.assertEqual(len(re.findall(r'class="vb-scatter-qlabel"', scatter)), 4)  # the plot names all four
+        self.assertIn('class="muted vb-scatter-quads"', scatter[scatter.index("vb-phone-only is-extra"):])
+
+
 if __name__ == "__main__":
     unittest.main()
