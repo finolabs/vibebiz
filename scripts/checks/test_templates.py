@@ -2640,5 +2640,20 @@ class ReviewRound16(unittest.TestCase):
         self.assertIn('class="vb-radar-tick"', radar[:radar.index("vb-phone-only is-extra")])
 
 
+    # N16-5: a desktop slope column whose values mix periods names each beside its value, as the phone and
+    # tech do, and drops its shared period line; a column that shares one period keeps its line.
+    def test_desktop_slope_names_mixed_periods_beside_values(self):
+        data = _load("valid_wave3_blocks.json")
+        _fig(data, "N-w3-sl-2a")["period"] = "2026-Q2"
+        slope = slide_markup(render("board-deck", data), 3)
+        svg = re.search(r'<svg[^>]*vb-slope-svg.*?</svg>', slope, re.S).group(0)
+        self.assertEqual(re.findall(r'class="vb-slope-colperiod">([^<]+)<', svg), ["2026-Q4"])
+        flat = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", svg)).replace("\u00a0", " ")
+        for value, period in (("76%", "2026-Q3"), ("24%", "2026-Q2"), ("42%", "2026-Q3")):
+            self.assertRegex(flat, re.escape(value) + r" · " + re.escape(period), value)
+        for value in ("94%", "36%", "78%"):
+            self.assertNotRegex(flat, re.escape(value) + r" · 2026-Q4", value)
+
+
 if __name__ == "__main__":
     unittest.main()

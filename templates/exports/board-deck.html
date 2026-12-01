@@ -11425,13 +11425,16 @@
       svg.appendChild(svgEl("circle", { cx: LEFT_X, cy: p.y1.toFixed(1), r: hl ? 4.5 : 3.5, "class": "vb-slope-dot" + hlCls }));
       svg.appendChild(svgEl("circle", { cx: RIGHT_X, cy: p.y2.toFixed(1), r: hl ? 4.5 : 3.5, "class": "vb-slope-dot" + hlCls + projCls }));
 
-      var leftText = str(p.rd.item.label) + " · " + figText(p.rd.ff, true);
+      // A column whose values mix periods names each beside its value, as the phone and tech do (N16-5).
+      var lOwn = !lPeriod && str(p.rd.ff.period) ? str(p.rd.ff.period) : "";
+      var rOwn = !rPeriod && str(p.rd.tf.period) ? str(p.rd.tf.period) : "";
+      var leftText = str(p.rd.item.label) + " · " + figText(p.rd.ff, true) + (lOwn ? " · " + lOwn : "");
       svgWrapText(svg, leftText, LEFT_X - 10, p.ly1 + 4, 24, 13, {
         "text-anchor": "end", "font-size": 12,
         "class": "vb-slope-label-l" + hlCls
       });
 
-      var rightText = figText(p.rd.tf, true);
+      var rightText = figText(p.rd.tf, true) + (rOwn ? " · " + rOwn : "");
       if (str(p.rd.ff.unit) === str(p.rd.tf.unit)) {
         rightText += " (" + deltaText(Math.round((p.rd.tf.value - p.rd.ff.value) * 100) / 100, p.rd.tf.unit, true) + ")";
       }
