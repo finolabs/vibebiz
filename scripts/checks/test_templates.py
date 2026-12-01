@@ -1975,7 +1975,8 @@ class UiReviewRound7(unittest.TestCase):
         self.assertIn('Tuần 8 đạt SLA ≥ <span class="fig-inline" data-figure="N-w2-rm-sla">95%', lines[0])
         self.assertIn('và sai lệch tồn kho ≤ <span class="fig-inline" data-figure="N-w2-rm-var">2%', lines[1])
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
-        self.assertIn(".slide-body.is-fill .tl-dec-line { white-space: nowrap; }", html)
+        # N15-2: a line wraps inside the callout; only the figure stays whole (see ReviewRound15).
+        self.assertIn(".slide-body.is-fill .tl-decision .fig-inline { white-space: nowrap; }", html)
         self.assertIn("background: var(--accent-soft); border-radius: var(--r-card); width: max-content;", html)
 
     # Medium (w1-board-desk-*-{00,08}, w2-board-desk-*-06): stage, gate and pillar cards keep their content
@@ -2397,6 +2398,26 @@ class ReviewRound15(unittest.TestCase):
         core, text, _ = ReviewRound13._hub("Phân bổ đơn dưới {{N-w2-hub-core}}")
         self.assertNotIn("vb-hub-core-val", core)
         self.assertEqual(text.count("2 giây"), 1)
+
+    # N15-2: a long decision written on one line (no "\n") wraps inside its callout instead of overflowing the
+    # slide: no rule keeps a decision line unbroken, the callout is capped at its column, and the figure stays whole.
+    def test_long_one_line_decision_wraps_inside_the_callout(self):
+        data = _load("valid_wave2_blocks.json")
+        tl = next(b for b in _slide(data, 9)["blocks"] if b.get("type") == "timeline")
+        item = next(i for i in tl["items"] if i.get("decision"))
+        item["decision"] = ("Tuần 8 chỉ mở rộng khi đạt SLA ≥ {{N-w2-rm-sla}} trong ba tuần liên tiếp ở mọi cửa hàng "
+                            "thí điểm và sai lệch tồn kho ≤ {{N-w2-rm-var}}")
+        slide = slide_markup(render("board-deck", data), 9)
+        lines = re.findall(r'<span class="tl-dec-line">', slide)
+        self.assertEqual(len(lines), 1)
+        self.assertIn('SLA ≥\u00a0<span class="fig-inline" data-figure="N-w2-rm-sla">95%', slide)
+        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        css = re.sub(r"/\*.*?\*/", "", html, flags=re.S)
+        self.assertIsNone(re.search(r"\.tl-dec-line[^{}]*\{[^}]*white-space:\s*nowrap", css))
+        self.assertIsNone(re.search(r"\.tl-decision\s*\{[^}]*white-space:\s*nowrap", css))
+        self.assertRegex(css, r"\.slide-body\.is-fill \.tl-item\.is-decision \.tl-decision \{[^}]*max-width: 100%;")
+        self.assertIn(".slide-body.is-fill .tl-decision .fig-inline { white-space: nowrap; }", css)
+
 
 if __name__ == "__main__":
     unittest.main()

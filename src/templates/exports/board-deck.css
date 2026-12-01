@@ -572,15 +572,16 @@
     .slide-body.is-fill .tl-when, .slide-body.is-fill .tl-what { font-size: var(--fs-sub); }
     .slide-body.is-fill .tl-decision { font-size: max(1.88cqw, 18px); line-height: 1.25; }
     .slide-body.is-fill .tl-decision .fig-inline { font-family: var(--font-display); font-size: max(2.8cqw, 24px); }
-    /* The decision is a callout card on the rail, one line per condition kept whole, and the milestones take
-       the slide's height instead of a thin band (UI round 7). */
+    /* The decision is a callout card on the rail, one line per condition, and the milestones take the slide's
+       height instead of a thin band (UI round 7). A long line wraps inside the card; only a figure stays whole
+       (N15-2). */
     .slide-body.is-fill .tl-item { gap: max(0.8cqw, 8px); }
     .slide-body.is-fill .tl { --tl-mark: max(1.9cqw, 18px); }
     .slide-body.is-fill .tl-item.is-decision .tl-decision {
       margin-top: max(1.2cqw, 10px); padding: max(1.4cqw, 12px) max(1.6cqw, 14px);
       background: var(--accent-soft); border-radius: var(--r-card); width: max-content; max-width: 100%;
     }
-    .slide-body.is-fill .tl-dec-line { white-space: nowrap; }
+    .slide-body.is-fill .tl-decision .fig-inline { white-space: nowrap; }
     .slide-body.is-fill .tl-dec-line + .tl-dec-line { margin-top: 0.3em; }
     /* SIPOC: the requirement figures stand out of the table. A stretched row centres its text as the RACI
        cells do, and the last row drops the bottom rule that would sit just above the footer's rule (UI round 7). */

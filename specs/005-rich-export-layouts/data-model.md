@@ -14,6 +14,7 @@ This document defines the additive schema extensions to `exports/data.json` acro
 2. **Estimate Labelling Rule**: Whenever `idea.estimate_status == "not-tech-reviewed"`, any block, slide, or section containing a `*_ref` or `{{N-##}}` pointing to a figure with `estimate: true` MUST carry `estimate_label: "not tech-reviewed"` (either on the block or its enclosing slide/section). Once `tech-reviewed`, no `estimate_label` may remain.
 3. **Explicit Gap Rule**: Any block item or region lacking data sets `gap: true` or `gap: "<field>"` (or uses `{ "type": "gap", "field": "<field>" }`), rendering `"chưa làm rõ"` (`"not yet clarified"`) in place and matching an entry in `gaps[]`: `gap: "<field>"` matches an entry with that field; `gap: true` matches a `{field, slide}` or `{field, section}` entry of the enclosing slide or section. An unmatched marker is `unlisted-gap` (decision 30/11/2026).
 4. **Word Limits**: Card, cell, axis, and chip labels follow `core/export-guidelines.md` §6 (target ≤ 8 words per cell/card).
+5. **Timeline decision lines** (code review round 15, N15-2): a `timeline` item's `decision` puts each condition on its own line, separated by `"\n"`. The board shows one line per condition; a long line wraps inside its callout, each figure stays whole, and an operator before a `{{ref}}` stays with it. Without `"\n"` the decision is one wrapping line.
 
 **Copy link fields** (any block type; the renderers ignore both; `core/export-guidelines.md` §3 and §7; decision §7 item 9):
 
