@@ -2385,5 +2385,18 @@ class UiReviewRound9(unittest.TestCase):
             self.assertIn('<figure class="chart', body[aside:], n)
 
 
+@unittest.skipUnless(NODE, "node is required to run the renderers")
+class ReviewRound15(unittest.TestCase):
+    # N15-1, S15-1: the token is necessary, not sufficient (Fio, 01/12/2026). When the summary's two kept lines
+    # cut before the centre's value, the value line is drawn; a short summary still says the value once.
+    def test_hub_core_value_drawn_when_the_wrap_cuts_its_token(self):
+        long_sum = "Phân bổ đơn tự động cho cửa hàng gần nhất với khách trong thời gian dưới {{N-w2-hub-core}}"
+        core, text, _ = ReviewRound13._hub(long_sum)
+        self.assertIn("…", text)
+        self.assertRegex(core, r'class="vb-hub-core-val"[^>]*>2 giây<')
+        core, text, _ = ReviewRound13._hub("Phân bổ đơn dưới {{N-w2-hub-core}}")
+        self.assertNotIn("vb-hub-core-val", core)
+        self.assertEqual(text.count("2 giây"), 1)
+
 if __name__ == "__main__":
     unittest.main()

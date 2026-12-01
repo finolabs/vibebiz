@@ -651,9 +651,17 @@
     var coreW = 230;
     var labelProbe = str(core.label).trim().length > 22 ? 2 : 1;
     // The centre states its figure once: a summary that names the centre's own figure by its token says the
-    // value there, so the value line is not drawn; otherwise the value line always is (Fio, 01/12/2026).
-    var coreSaid = !!coreF && hubCoreInSummary(core);
+    // value there, so the value line is not drawn; otherwise the value line always is (Fio, 01/12/2026). The token
+    // is necessary, not sufficient: the value must also survive whole in the two lines the wrap keeps (N15-1).
     var coreSum = core.summary ? resolveTokens(core.summary, ctx, figs) : "";
+    var coreSaid = false;
+    if (coreF && hubCoreInSummary(core)) {
+      var probe = svgWrapText(null, coreSum, 0, 0, 28, 15, {});
+      var kept = probe.querySelectorAll("tspan");
+      var keptLines = kept.length ? Array.prototype.map.call(kept, function (ts) { return ts.textContent; }) : [probe.textContent];
+      var coreVal = figText(coreF, true);
+      coreSaid = keptLines.some(function (ln) { return ln.indexOf(coreVal) >= 0; });
+    }
     var coreH = 42 + labelProbe * 18 + (core.ref && !coreSaid ? 22 : 0) + (core.summary ? 34 : 0);
     if (coreH < 72) coreH = 72;
 
