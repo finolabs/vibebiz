@@ -136,7 +136,12 @@
     var tbody = el("tbody");
     parsed.axes.forEach(function (ax, ai) {
       var tr = el("tr");
-      tr.appendChild(el("td", null, str(ax.label)));
+      var axTd = el("td");
+      // On a phone the plot numbers its vertices instead of naming them, so each card leads with the same
+      // number (UI round 10).
+      if (ctx.phone) axTd.appendChild(el("span", "vb-axis-num", String(ai + 1)));
+      axTd.appendChild(document.createTextNode(str(ax.label)));
+      tr.appendChild(axTd);
       var rowFigs = [];
       parsed.seriesData.forEach(function (sd) {
         var entry = sd.pts[ai];
@@ -342,6 +347,15 @@
       svgWrapText(svg, str(ax.label), lx.toFixed(1), ly.toFixed(1), 16, 15, {
         "text-anchor": anchor, "font-size": 14, "class": "vb-radar-axis-label"
       });
+      // The vertex's number, shown only on a phone, where the names would fall under 12 px: at 22 units it
+      // stays at 12 px or more on a 390 px screen, and the card below leads with it (UI round 10).
+      var nR = R + 17;
+      var vn = svgEl("text", {
+        x: (cx + nR * cos).toFixed(1), y: (cy + nR * sin + 7.5).toFixed(1),
+        "text-anchor": "middle", "font-size": 22, "class": "vb-radar-vnum", "aria-hidden": "true"
+      });
+      vn.textContent = String(ai + 1);
+      svg.appendChild(vn);
     });
     // The ticks draw last, over the series, in their lane outside the outer ring.
     tickNodes.forEach(function (tn) { svg.appendChild(tn); });

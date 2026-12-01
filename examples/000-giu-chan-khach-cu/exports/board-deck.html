@@ -1328,6 +1328,14 @@
     fill: var(--ink-2);
     font-weight: 650;
   }
+  /* Vertex numbers and the matching card numbers (UI round 10) show only on a phone, where the axis names
+     would shrink under 12 px; a wide slide names its axes on the plot. */
+  .vb-radar-vnum {
+    display: none;
+    fill: var(--ink-2);
+    font-weight: 700;
+  }
+  .vb-axis-num { display: none; }
   .vb-radar-poly {
     fill-opacity: 0.16;
     stroke-width: 2;
@@ -3484,6 +3492,14 @@
        once, in the legend chip). */
     .vb-phone-pair:has(> .vb-phone-only.is-extra) svg text { display: none; }
     .vb-phone-pair > .vb-phone-only.is-extra.vb-radar-doc .vb-radar-scale { display: none; }
+    /* The radar numbers its vertices 1-N at 12 px or more, each card leads with the same number, and the dotted
+       scale guides go with the scale numbers they led to (UI round 10). */
+    .vb-phone-pair:has(> .vb-phone-only.is-extra) svg text.vb-radar-vnum { display: inline; }
+    .vb-phone-pair:has(> .vb-phone-only.is-extra) .vb-radar-tick-guide { display: none; }
+    .vb-phone-pair > .vb-phone-only.is-extra.vb-radar-doc .vb-axis-num {
+      display: inline-block; min-width: 1.6em; margin-right: 0.5em; padding: 0.05em 0; border-radius: 999px;
+      background: var(--ink-2); color: var(--surface); font-size: var(--fs-small); font-weight: 700; text-align: center;
+    }
     /* The gate stays the decision on a phone (UI round 9): the filled card and the large threshold of the wide
        slide, since a dashed white card means "not yet" elsewhere. */
     .slide .vb-sg-gate { background: var(--accent-soft); border: 2px solid var(--accent); }
@@ -8972,7 +8988,12 @@
     var tbody = el("tbody");
     parsed.axes.forEach(function (ax, ai) {
       var tr = el("tr");
-      tr.appendChild(el("td", null, str(ax.label)));
+      var axTd = el("td");
+      // On a phone the plot numbers its vertices instead of naming them, so each card leads with the same
+      // number (UI round 10).
+      if (ctx.phone) axTd.appendChild(el("span", "vb-axis-num", String(ai + 1)));
+      axTd.appendChild(document.createTextNode(str(ax.label)));
+      tr.appendChild(axTd);
       var rowFigs = [];
       parsed.seriesData.forEach(function (sd) {
         var entry = sd.pts[ai];
@@ -9178,6 +9199,15 @@
       svgWrapText(svg, str(ax.label), lx.toFixed(1), ly.toFixed(1), 16, 15, {
         "text-anchor": anchor, "font-size": 14, "class": "vb-radar-axis-label"
       });
+      // The vertex's number, shown only on a phone, where the names would fall under 12 px: at 22 units it
+      // stays at 12 px or more on a 390 px screen, and the card below leads with it (UI round 10).
+      var nR = R + 17;
+      var vn = svgEl("text", {
+        x: (cx + nR * cos).toFixed(1), y: (cy + nR * sin + 7.5).toFixed(1),
+        "text-anchor": "middle", "font-size": 22, "class": "vb-radar-vnum", "aria-hidden": "true"
+      });
+      vn.textContent = String(ai + 1);
+      svg.appendChild(vn);
     });
     // The ticks draw last, over the series, in their lane outside the outer ring.
     tickNodes.forEach(function (tn) { svg.appendChild(tn); });

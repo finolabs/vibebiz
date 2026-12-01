@@ -77,6 +77,14 @@
     fill: var(--ink-2);
     font-weight: 650;
   }
+  /* Vertex numbers and the matching card numbers (UI round 10) show only on a phone, where the axis names
+     would shrink under 12 px; a wide slide names its axes on the plot. */
+  .vb-radar-vnum {
+    display: none;
+    fill: var(--ink-2);
+    font-weight: 700;
+  }
+  .vb-axis-num { display: none; }
   .vb-radar-poly {
     fill-opacity: 0.16;
     stroke-width: 2;

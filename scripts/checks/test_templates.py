@@ -2462,5 +2462,39 @@ class ReviewRound15(unittest.TestCase):
         self.assertIn("vb-radar-tick-guide", board)
 
 
+@unittest.skipUnless(NODE, "node is not installed; the behavioural render tests need it")
+class UiReviewRound10(unittest.TestCase):
+    """UI review board round 10 (r14), the three Medium rows."""
+
+    # Medium regression (w2-board-phone-*-03): the phone radar hid every axis name. It numbers its vertices at
+    # 12 css px or more, each card leads with the same number, and the dotted scale guides hide with their ticks.
+    def test_phone_radar_numbers_its_vertices_and_cards(self):
+        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        phone = html[html.index("@container slide (max-width: 680px) {"):]
+        self.assertIn(".vb-phone-pair:has(> .vb-phone-only.is-extra) svg text.vb-radar-vnum { display: inline; }", phone)
+        self.assertIn(".vb-phone-pair:has(> .vb-phone-only.is-extra) .vb-radar-tick-guide { display: none; }", phone)
+        self.assertIn(".vb-phone-pair > .vb-phone-only.is-extra.vb-radar-doc .vb-axis-num {", phone)
+        wide = html[:html.index("@container slide (max-width: 680px) {")]
+        self.assertRegex(wide, r"\.vb-radar-vnum \{\s*display: none;")
+        self.assertIn(".vb-axis-num { display: none; }", wide)
+        data = _load("valid_wave2_blocks.json")
+        radar = slide_markup(render("board-deck", data), 4)
+        svg = re.search(r'<svg[^>]*viewBox="0 0 ([0-9.]+) [0-9.]+"[^>]*vb-radar-svg.*?</svg>', radar, re.S)
+        nums = re.findall(r'<text [^>]*font-size="([0-9.]+)" class="vb-radar-vnum"[^>]*>(\d+)</text>', svg.group(0))
+        block = next(b for s in data["board"]["slides"] if s["n"] == 4 for b in s["blocks"] if b.get("type") == "radar")
+        n = len(block["axes"])
+        self.assertEqual([x[1] for x in nums], [str(i) for i in range(1, n + 1)])
+        width = 390 - 2 * 20  # as in UiReviewRound9's floor
+        for size, _ in nums:
+            self.assertGreaterEqual(float(size) * width / float(svg.group(1)), 12)
+        lst = radar[radar.index("vb-phone-only is-extra"):]
+        labels = [a["label"] if isinstance(a, dict) else a for a in block["axes"]]
+        for i, label in enumerate(labels, 1):
+            self.assertIn('<td><span class="vb-axis-num">%d</span>%s</td>' % (i, label), lst)
+        # The tech page has no numbers: it keeps the plain axis names.
+        tech = render("tech-prd", data)["markup"]
+        self.assertNotIn("vb-axis-num", tech)
+
+
 if __name__ == "__main__":
     unittest.main()
