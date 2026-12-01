@@ -5167,7 +5167,22 @@
     }).filter(Boolean);
   }
 
-  function blockTitle(b, ctx, cls) { return b.title ? el("div", cls || "chart-title", resolveTokens(b.title, ctx)) : null; }
+  // Plain token text plus the estimate badge when a token resolves to an unreviewed estimate (FR-013, S21-2).
+  function tokenNode(text, ctx, figs) {
+    var used = [];
+    var frag = document.createDocumentFragment();
+    frag.appendChild(document.createTextNode(resolveTokens(text, ctx, used)));
+    if (figs) used.forEach(function (f) { if (f) figs.push(f); });
+    if (used.some(isEstimate)) { frag.appendChild(document.createTextNode(" ")); frag.appendChild(estimateBadge()); }
+    return frag;
+  }
+
+  function blockTitle(b, ctx, cls) {
+    if (!b.title) return null;
+    var node = el("div", cls || "chart-title");
+    node.appendChild(tokenNode(b.title, ctx));
+    return node;
+  }
 
   // Tech document: a figure tile (value, caption).
   function numTile(it, ctx, size) {
@@ -7098,8 +7113,10 @@
     var tbl = el("table", "vb-heatmap");
     var thead = el("thead");
     var hr = el("tr");
-    hr.appendChild(el("th", "vb-hm-corner", resolveTokens(b.corner, ctx)));
-    cols.forEach(function (c) { hr.appendChild(el("th", null, resolveTokens(c, ctx))); });
+    var corner = el("th", "vb-hm-corner");
+    corner.appendChild(tokenNode(b.corner, ctx, figs));
+    hr.appendChild(corner);
+    cols.forEach(function (c) { var th = el("th"); th.appendChild(tokenNode(c, ctx, figs)); hr.appendChild(th); });
     thead.appendChild(hr);
     tbl.appendChild(thead);
 
@@ -10681,8 +10698,7 @@
     var lPeriod = w3SeriesPeriod(rowsData.map(function (rd) { return rd.ff; }));
     var rPeriod = w3SeriesPeriod(rowsData.map(function (rd) { return rd.tf; }));
     var W = 560, LEFT_X = 204, RIGHT_X = 368, TOP = (lPeriod || rPeriod) ? 58 : 42;
-    var minGap = 34;
-    var H = Math.max(312, rowsData.length * (minGap + 26) + 72);
+    var H = Math.max(296, rowsData.length * 46 + 72);
     var BOTTOM = H - 24;
     var plotH = BOTTOM - TOP;
     var py = function (v) { return TOP + (1 - (v - lo) / (hi - lo)) * plotH; };
@@ -10721,6 +10737,7 @@
 
     function deOverlap(list, key) {
       list.sort(function (a, c) { return a[key] - c[key]; });
+      var minGap = 20;
       for (var i = 1; i < list.length; i++) {
         if (list[i][key] - list[i - 1][key] < minGap) {
           list[i][key] = list[i - 1][key] + minGap;
@@ -10757,27 +10774,13 @@
       svg.appendChild(svgEl("circle", { cx: LEFT_X, cy: p.y1.toFixed(1), r: hl ? 4.5 : 3.5, "class": "vb-slope-dot" + hlCls }));
       svg.appendChild(svgEl("circle", { cx: RIGHT_X, cy: p.y2.toFixed(1), r: hl ? 4.5 : 3.5, "class": "vb-slope-dot" + hlCls + projCls }));
 
-      var name = resolveTokens(p.rd.item.label, ctx);
-      var value = figText(p.rd.ff, true);
-      var nameChars = Array.from(name);
-      var shortName = nameChars.length > 24 ? nameChars.slice(0, 23).join("").trimEnd() + "…" : name;
-      var labelX = LEFT_X - 10;
-      var leftLab = svgEl("text", { x: labelX, y: (p.ly1 - 4).toFixed(1),
+      // The start label wraps "name · value" as at 13c830b; a fixed 24-character name cut made two similar
+      // names read the same (S21-1), so it was reverted under the owner's stop rule (02/12/2026).
+      var leftText = resolveTokens(p.rd.item.label, ctx) + " · " + figText(p.rd.ff, true);
+      svgWrapText(svg, leftText, LEFT_X - 10, p.ly1 + 4, 24, 13, {
         "text-anchor": "end", "font-size": 12,
         "class": "vb-slope-label-l" + hlCls
       });
-      var nameLine = svgEl("tspan", { x: labelX });
-      nameLine.textContent = shortName;
-      leftLab.appendChild(nameLine);
-      var valueLine = svgEl("tspan", { x: labelX, dy: 16 });
-      valueLine.textContent = value;
-      leftLab.appendChild(valueLine);
-      if (shortName !== name) {
-        var title = svgEl("title", {});
-        title.textContent = name + " · " + value;
-        leftLab.appendChild(title);
-      }
-      svg.appendChild(leftLab);
 
       var rightText = figText(p.rd.tf, true);
       if (str(p.rd.ff.unit) === str(p.rd.tf.unit)) {

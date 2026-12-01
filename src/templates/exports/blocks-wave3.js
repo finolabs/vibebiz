@@ -1133,8 +1133,7 @@
     var lPeriod = w3SeriesPeriod(rowsData.map(function (rd) { return rd.ff; }));
     var rPeriod = w3SeriesPeriod(rowsData.map(function (rd) { return rd.tf; }));
     var W = 560, LEFT_X = 204, RIGHT_X = 368, TOP = (lPeriod || rPeriod) ? 58 : 42;
-    var minGap = 34;
-    var H = Math.max(312, rowsData.length * (minGap + 26) + 72);
+    var H = Math.max(296, rowsData.length * 46 + 72);
     var BOTTOM = H - 24;
     var plotH = BOTTOM - TOP;
     var py = function (v) { return TOP + (1 - (v - lo) / (hi - lo)) * plotH; };
@@ -1173,6 +1172,7 @@
 
     function deOverlap(list, key) {
       list.sort(function (a, c) { return a[key] - c[key]; });
+      var minGap = 20;
       for (var i = 1; i < list.length; i++) {
         if (list[i][key] - list[i - 1][key] < minGap) {
           list[i][key] = list[i - 1][key] + minGap;
@@ -1209,27 +1209,13 @@
       svg.appendChild(svgEl("circle", { cx: LEFT_X, cy: p.y1.toFixed(1), r: hl ? 4.5 : 3.5, "class": "vb-slope-dot" + hlCls }));
       svg.appendChild(svgEl("circle", { cx: RIGHT_X, cy: p.y2.toFixed(1), r: hl ? 4.5 : 3.5, "class": "vb-slope-dot" + hlCls + projCls }));
 
-      var name = resolveTokens(p.rd.item.label, ctx);
-      var value = figText(p.rd.ff, true);
-      var nameChars = Array.from(name);
-      var shortName = nameChars.length > 24 ? nameChars.slice(0, 23).join("").trimEnd() + "…" : name;
-      var labelX = LEFT_X - 10;
-      var leftLab = svgEl("text", { x: labelX, y: (p.ly1 - 4).toFixed(1),
+      // The start label wraps "name · value" as at 13c830b; a fixed 24-character name cut made two similar
+      // names read the same (S21-1), so it was reverted under the owner's stop rule (02/12/2026).
+      var leftText = resolveTokens(p.rd.item.label, ctx) + " · " + figText(p.rd.ff, true);
+      svgWrapText(svg, leftText, LEFT_X - 10, p.ly1 + 4, 24, 13, {
         "text-anchor": "end", "font-size": 12,
         "class": "vb-slope-label-l" + hlCls
       });
-      var nameLine = svgEl("tspan", { x: labelX });
-      nameLine.textContent = shortName;
-      leftLab.appendChild(nameLine);
-      var valueLine = svgEl("tspan", { x: labelX, dy: 16 });
-      valueLine.textContent = value;
-      leftLab.appendChild(valueLine);
-      if (shortName !== name) {
-        var title = svgEl("title", {});
-        title.textContent = name + " · " + value;
-        leftLab.appendChild(title);
-      }
-      svg.appendChild(leftLab);
 
       var rightText = figText(p.rd.tf, true);
       if (str(p.rd.ff.unit) === str(p.rd.tf.unit)) {

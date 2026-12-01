@@ -1151,7 +1151,22 @@
     }).filter(Boolean);
   }
 
-  function blockTitle(b, ctx, cls) { return b.title ? el("div", cls || "chart-title", resolveTokens(b.title, ctx)) : null; }
+  // Plain token text plus the estimate badge when a token resolves to an unreviewed estimate (FR-013, S21-2).
+  function tokenNode(text, ctx, figs) {
+    var used = [];
+    var frag = document.createDocumentFragment();
+    frag.appendChild(document.createTextNode(resolveTokens(text, ctx, used)));
+    if (figs) used.forEach(function (f) { if (f) figs.push(f); });
+    if (used.some(isEstimate)) { frag.appendChild(document.createTextNode(" ")); frag.appendChild(estimateBadge()); }
+    return frag;
+  }
+
+  function blockTitle(b, ctx, cls) {
+    if (!b.title) return null;
+    var node = el("div", cls || "chart-title");
+    node.appendChild(tokenNode(b.title, ctx));
+    return node;
+  }
 
   // Tech document: a figure tile (value, caption).
   function numTile(it, ctx, size) {
