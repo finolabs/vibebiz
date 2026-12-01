@@ -100,8 +100,9 @@
     if (!hasOwn.call(byN, key)) byN[key] = s;
   });
 
-  document.getElementById("idea-title").textContent = str(idea.title);
-  if (idea.title) document.title = "vibebiz · " + str(idea.title);
+  var ideaTitle = resolveTokens(idea.title);
+  document.getElementById("idea-title").textContent = ideaTitle;
+  if (idea.title) document.title = "vibebiz · " + ideaTitle;
   headerMeta(document.getElementById("deck-meta"));
 
   var deck = document.getElementById("slides");
@@ -128,7 +129,7 @@
 
   // Gap fields as one list (the appendix status column): each field once, with the places it belongs to,
   // and the title of an appendix list that names it (such as "Cần chốt trước khi ký") as a badge on its row.
-  function gapChips(signs) {
+  function gapChips(signs, ctx) {
     var box = el("div", "gap-chips");
     if (!GAPS.length) { box.appendChild(el("p", "muted", t("noGaps"))); return box; }
     box.appendChild(el("div", "block-label", t("gapsTitle")));
@@ -137,9 +138,9 @@
       var row = el("li", "gap-row");
       // A page cue ("Trang 4") never breaks between its word and number (UI round 8).
       var places = grp.places.map(function (p) { return p.replace(/^(\S+) (\d+)$/, "$1 $2"); });
-      row.appendChild(el("span", "tag-gap", gapText(grp.g.field) + (places.length ? " (" + places.join("; ") + ")" : "")));
+      row.appendChild(el("span", "tag-gap", resolveTokens(gapText(grp.g.field), ctx) + (places.length ? " (" + places.join("; ") + ")" : "")));
       var key = "k" + str(grp.g.field).trim();
-      if (signs && hasOwn.call(signs, key)) row.appendChild(el("span", "gap-sign", signs[key]));
+      if (signs && hasOwn.call(signs, key)) row.appendChild(el("span", "gap-sign", resolveTokens(signs[key], ctx)));
       list.appendChild(row);
     });
     box.appendChild(list);
@@ -201,7 +202,7 @@
         var role = b.type === "list" || b.type === "questions" ? "cards" : "aside";
         cols[col].appendChild(renderBlock(b, C(role)));
       });
-      cols[0].appendChild(gapChips(signs));
+      cols[0].appendChild(gapChips(signs, C("aside")));
       if (s && s.diagram) cols[1].appendChild(diagramSlot(s.diagram, C("aside")));
       body = el("div", "slide-body");
       cols.forEach(function (c) { if (c.childNodes.length) body.appendChild(c); });
@@ -268,14 +269,14 @@
     if (!blocks.length || gaps.length) {
       var gbox = el("div", "slide-gaps");
       if (!blocks.length && !gaps.length) gbox.appendChild(gapBadge());
-      gaps.forEach(function (g) { gbox.appendChild(gapBadge(str(g.field))); });
+      gaps.forEach(function (g) { gbox.appendChild(gapBadge(str(g.field), C("aside"))); });
       shell.head.appendChild(gbox);
     }
 
     // Footer: figure sources, frameworks with their result, then notes that did not fit.
+    var fw = s ? frameworksLine(s.frameworks, C("aside"), true) : null;
     var src = sourcesLine({ refs: refs, sources: sources });
     if (src) shell.lines.appendChild(src);
-    var fw = s ? frameworksLine(s.frameworks, true) : null;
     if (fw) shell.lines.appendChild(fw);
     if (notes.length) {
       var np = el("p", "notes");
@@ -359,7 +360,7 @@
       var tbody = el("tbody");
       srcs.forEach(function (src) {
         var tr = el("tr");
-        var th = src ? el("th", null, src) : el("th", "missing", t("noSource"));
+        var th = src ? el("th", null, resolveTokens(src)) : el("th", "missing", t("noSource"));
         th.setAttribute("scope", "row");
         tr.appendChild(th);
         SLIDE_MAP.forEach(function (slot) {
