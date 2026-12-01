@@ -82,7 +82,7 @@
       },
       {
         "n": 2,
-        "title": "Chỉ {{N-01}} khách mua lại trong 90 ngày",
+        "title": "Chỉ {{N-01}} khách mua lại trong {{N-26}}",
         "message": "Cửa hàng chưa có lịch nhắc khách sau lần mua đầu.",
         "layout": "cause",
         "composition": "hero-side",
@@ -196,7 +196,7 @@
             "period": "01/2026 đến 06/2026 so với kỳ thí điểm",
             "items": [
               {
-                "label": "Tỷ lệ mua lại trong 90 ngày",
+                "label": "Tỷ lệ mua lại trong {{N-26}}",
                 "actual_ref": "N-01",
                 "target_ref": "N-02",
                 "highlight": true
@@ -286,7 +286,7 @@
                 "name": "Mua công cụ có sẵn",
                 "ref": "N-19",
                 "pros": "Chạy được sau {{N-19}}",
-                "cons": "Phí thuê hằng tháng",
+                "cons": "Phí thí điểm {{N-03}}",
                 "chosen": true
               },
               {
@@ -384,7 +384,7 @@
       {
         "n": 6,
         "title": "Bản đầu có lời nhắc, danh sách và báo cáo",
-        "message": "Ưu đãi sinh nhật và lời nhắc theo mùa để sau.",
+        "message": "Chưa quyết định về ưu đãi sinh nhật và lời nhắc theo mùa.",
         "layout": "canvas",
         "composition": "hero-full",
         "source_fields": [
@@ -426,7 +426,7 @@
                 ]
               },
               {
-                "label": "Để sau thí điểm",
+                "label": "Chưa quyết định",
                 "tone": "wont",
                 "items": [
                   {
@@ -486,7 +486,7 @@
               }
             ],
             "estimate_label": "not tech-reviewed",
-            "period": "12 tuần thí điểm và năm đầu sau thí điểm",
+            "period": "{{N-08}} thí điểm và năm đầu sau thí điểm",
             "target": {
               "ref": "N-03",
               "label": "Chi phí thí điểm"
@@ -691,8 +691,8 @@
       },
       {
         "n": "appendix",
-        "title": "Còn hai giả định cần kiểm chứng, một câu hỏi chặn tiến độ",
-        "message": "Những điều chưa chắc chắn được ghi rõ để theo dõi.",
+        "title": "Một câu hỏi chặn tiến độ",
+        "message": "Đã làm rõ {{N-17}} trên tổng số {{N-18}}.",
         "source_fields": [
           "assumptions.md",
           "open-questions.md",
@@ -703,20 +703,8 @@
         ],
         "blocks": [
           {
-            "type": "list",
-            "title": "Giả định cần kiểm chứng",
-            "items": [
-              {
-                "id": "A-001",
-                "text": "Khách đồng ý nhận tin qua ứng dụng chat; chưa kiểm chứng.",
-                "icon": "chat"
-              },
-              {
-                "id": "A-002",
-                "text": "Ít nhất {{N-25}} khách có số điện thoại đúng; rủi ro nhất, chưa kiểm chứng.",
-                "icon": "phone"
-              }
-            ],
+            "type": "text",
+            "text": "Giả định chưa kiểm chứng: A-001 khách đồng ý nhận tin qua ứng dụng chat. A-002 (rủi ro nhất): ít nhất {{N-25}} khách có số điện thoại đúng.",
             "id": "appendix-assumptions"
           },
           {
@@ -737,20 +725,11 @@
             ]
           },
           {
-            "type": "meter",
-            "ref": "N-17",
-            "max_ref": "N-18",
-            "label": "Nhóm câu hỏi đã làm rõ",
-            "source": "Hồ sơ làm rõ ý tưởng",
-            "form": "donut",
-            "id": "appendix-question-groups"
-          },
-          {
             "type": "list",
             "id": "weighed-for-you",
             "title": "Những điều vibebiz đã cân nhắc",
             "items": [
-              "Nhân viên quầy có thể ngại quét mã lúc cao điểm cuối tuần. (D-004)",
+              "Đã chấp nhận rủi ro thu ngân ngại quét mã cuối tuần vì tăng người hỗ trợ quầy giờ cao điểm đầu thí điểm. (D-004)",
               "Đã xét sửa quy trình thủ công trước khi mua công cụ. (D-001)",
               "Cần kiểm tra số điện thoại khách lưu trong phần mềm bán hàng. (A-002)"
             ]
@@ -784,7 +763,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Tỷ lệ khách quay lại trong 90 ngày là {{N-01}}. Mục tiêu là {{N-02}} sau {{N-08}} thí điểm tại {{N-07}}.",
+            "text": "Tỷ lệ khách quay lại trong {{N-26}} là {{N-01}}. Mục tiêu là {{N-02}} sau {{N-08}} thí điểm tại {{N-07}}.",
             "estimate_label": "not tech-reviewed"
           },
           {
@@ -865,7 +844,7 @@
                 "name": "Mua công cụ có sẵn",
                 "ref": "N-19",
                 "pros": "Chạy được sau {{N-19}}",
-                "cons": "Phí thuê hằng tháng",
+                "cons": "Phí thí điểm {{N-03}}",
                 "chosen": true
               },
               {
@@ -883,7 +862,7 @@
             "kind": "waterfall",
             "title": "Lợi nhuận gộp tăng thêm năm đầu sau thí điểm, trừ phí thí điểm",
             "source": "Ước tính trong kế hoạch",
-            "period": "12 tuần thí điểm và năm đầu sau thí điểm",
+            "period": "{{N-08}} thí điểm và năm đầu sau thí điểm",
             "estimate_label": "not tech-reviewed",
             "items": [
               {
@@ -921,7 +900,7 @@
               }
             ],
             "estimate_label": "not tech-reviewed",
-            "period": "12 tuần thí điểm và năm đầu sau thí điểm",
+            "period": "{{N-08}} thí điểm và năm đầu sau thí điểm",
             "target": {
               "ref": "N-03",
               "label": "Chi phí thí điểm"
@@ -1104,7 +1083,7 @@
                 ]
               },
               {
-                "label": "Để sau thí điểm",
+                "label": "Chưa quyết định",
                 "tone": "wont",
                 "items": [
                   {
@@ -1157,7 +1136,7 @@
             "items": [
               {
                 "id": "SC-001",
-                "text": "Tỷ lệ khách quay lại trong 90 ngày tại cửa hàng thí điểm đạt {{N-02}}, so với cửa hàng đối chứng."
+                "text": "Tỷ lệ khách quay lại trong {{N-26}} tại cửa hàng thí điểm đạt {{N-02}}, so với cửa hàng đối chứng."
               },
               {
                 "id": "SC-002",
@@ -1175,7 +1154,7 @@
             "period": "01/2026 đến 06/2026 so với kỳ thí điểm",
             "items": [
               {
-                "label": "Tỷ lệ mua lại trong 90 ngày",
+                "label": "Tỷ lệ mua lại trong {{N-26}}",
                 "actual_ref": "N-01",
                 "target_ref": "N-02",
                 "highlight": true
@@ -1340,20 +1319,8 @@
           },
           {
             "mirror_of": "appendix-assumptions",
-            "type": "list",
-            "title": "Giả định cần kiểm chứng",
-            "items": [
-              {
-                "id": "A-001",
-                "text": "Khách đồng ý nhận tin qua ứng dụng chat; chưa kiểm chứng.",
-                "icon": "chat"
-              },
-              {
-                "id": "A-002",
-                "text": "Ít nhất {{N-25}} khách có số điện thoại đúng; rủi ro nhất, chưa kiểm chứng.",
-                "icon": "phone"
-              }
-            ]
+            "type": "text",
+            "text": "Giả định chưa kiểm chứng: A-001 khách đồng ý nhận tin qua ứng dụng chat. A-002 (rủi ro nhất): ít nhất {{N-25}} khách có số điện thoại đúng."
           }
         ]
       },
@@ -1398,7 +1365,7 @@
             "items": [
               {
                 "term": "Khách quay lại",
-                "meaning": "khách mua thêm ít nhất một lần trong 90 ngày sau lần mua trước"
+                "meaning": "khách mua thêm ít nhất một lần trong {{N-26}} sau lần mua trước"
               },
               {
                 "term": "Cửa hàng đối chứng",
@@ -1420,7 +1387,6 @@
         ],
         "content": [
           {
-            "mirror_of": "appendix-question-groups",
             "type": "meter",
             "ref": "N-17",
             "max_ref": "N-18",
@@ -1450,7 +1416,7 @@
             "type": "list",
             "title": "Những điều vibebiz đã cân nhắc",
             "items": [
-              "Nhân viên quầy có thể ngại quét mã lúc cao điểm cuối tuần. (D-004)",
+              "Đã chấp nhận rủi ro thu ngân ngại quét mã cuối tuần vì tăng người hỗ trợ quầy giờ cao điểm đầu thí điểm. (D-004)",
               "Đã xét sửa quy trình thủ công trước khi mua công cụ. (D-001)",
               "Cần kiểm tra số điện thoại khách lưu trong phần mềm bán hàng. (A-002)"
             ]
@@ -1658,6 +1624,14 @@
       "source": "Giả định A-002",
       "period": "tại ngày đóng gói 12/11/2026",
       "label": "assumed"
+    },
+    {
+      "id": "N-26",
+      "value": 90,
+      "unit": "ngày",
+      "source": "spec.md: Problem & Why, FR-004 và SC-001",
+      "period": "sau lần mua trước",
+      "label": "assumed"
     }
   ],
   "diagrams": [],
@@ -1686,7 +1660,7 @@
   "weighed": [
     {
       "kind": "risk",
-      "text": "Nhân viên quầy có thể ngại quét mã lúc cao điểm cuối tuần.",
+      "text": "Đã chấp nhận rủi ro thu ngân ngại quét mã cuối tuần vì tăng người hỗ trợ quầy giờ cao điểm đầu thí điểm.",
       "ref": "D-004"
     },
     {
