@@ -2438,6 +2438,7 @@
     fill: var(--ink);
     font-weight: 700;
   }
+  .vb-slope-colperiod { fill: var(--quiet); }
   .vb-slope-line {
     stroke: var(--quiet);
     stroke-width: 2;
@@ -2787,6 +2788,11 @@
     :is(.vb-radar-doc, .vb-slope-doc) td.num-cell::before { display: none; }
     :is(.vb-radar-doc, .vb-slope-doc) .fig-inline, .vb-slope-doc td.num-cell { white-space: nowrap; }
     :is(.vb-radar-doc, .vb-slope-doc) td.num-cell .badge-est { max-width: 100%; white-space: normal; }
+    /* UI round 9: a series heading's period is a line of its own that never breaks inside "2026-Q4", and a slope
+       badge runs on one line under the aligned values, across the change column the values leave free. */
+    :is(.vb-radar-doc, .vb-slope-doc) thead .vb-th-sep { display: none; }
+    :is(.vb-radar-doc, .vb-slope-doc) thead .vb-th-period { display: block; white-space: nowrap; font-weight: 400; }
+    .vb-slope-doc td.num-cell .badge-est { max-width: none; white-space: nowrap; }
     /* Four Forces (UI round 8): the driving forces (Push, Pull) under one heading, then the restraining ones
        (Anxiety, Habit) under the other, instead of alternating row by row. */
     .vb-forces-doc tbody { display: grid; gap: 0.6em; }
@@ -2795,6 +2801,17 @@
     .vb-forces-doc tbody td:first-child { order: 1; }
     .vb-forces-doc tbody tr:not(:first-child) td::before { display: none; }
     .vb-forces-doc tbody tr:first-child td::before { margin: 0.4em 0 0.2em; font-size: var(--fs-body); color: var(--ink); }
+    /* One container per direction (UI round 9): the direction's heading and both its forces sit inside one
+       border, the forces split by a dashed rule; the two directions are spaced apart. A balanced title wraps
+       before its last words touch the edge ("tự động" stays whole). */
+    .vb-forces-doc tbody { gap: 0; }
+    .vb-forces-doc tbody td { border-top: 0; border-bottom: 0; border-radius: 0; }
+    .vb-forces-doc tbody tr:first-child td { border-top: 1px solid var(--rule); border-radius: 8px 8px 0 0; }
+    .vb-forces-doc tbody tr + tr td { border-top: 1px dashed var(--rule); }
+    .vb-forces-doc tbody tr:last-child td { border-bottom: 1px solid var(--rule); border-radius: 0 0 8px 8px; }
+    .vb-forces-doc tbody tr:only-child td { border-radius: 8px; }
+    .vb-forces-doc tbody tr:last-child td:first-child { margin-bottom: 0.6em; }
+    .vb-forces-doc > .block-title { text-wrap: balance; }
   }
   @media print {
     @page { size: A4; margin: 16mm; }
@@ -4217,6 +4234,13 @@
     var max = maxChars || 18;
     var lh = lineHeight || 14;
     var words = s ? s.split(/\s+/) : [];
+    // A number and the word after it ("30 phút") wrap as one unit (UI round 9).
+    words = words.reduce(function (acc, w) {
+      var prev = acc[acc.length - 1];
+      if (prev !== undefined && /^[(\[]?[+\-\u2212]?\d[\d.,]*%?$/.test(prev) && !/^\d/.test(w)) acc[acc.length - 1] = prev + " " + w;
+      else acc.push(w);
+      return acc;
+    }, []);
     var lines = [];
     var cur = "";
     for (var i = 0; i < words.length; i++) {
@@ -4656,7 +4680,8 @@
   // The board reads plain words: drop a "file.Section: " prefix from a gap field.
   function gapText(field) {
     var s = str(field);
-    return PLAIN_GAPS ? s.replace(/^[A-Za-z_-]+\.[^:]{1,80}:\s+/, "") : s;
+    // A number keeps its unit ("12 tuần") when the badge wraps (UI round 9).
+    return (PLAIN_GAPS ? s.replace(/^[A-Za-z_-]+\.[^:]{1,80}:\s+/, "") : s).replace(/(\d) (?=[^\s\d])/g, "$1\u00a0");
   }
   function gapBadge(field) {
     return el("span", "tag-gap", field ? t("gapField", { field: gapText(field) }) : t("gap"));
@@ -4731,8 +4756,9 @@
     thead.appendChild(head);
     tbl.appendChild(thead);
     // Consecutive figures with the same source form one tbody; on a phone the group is one card whose shared
-    // provenance is said once, in its last line, while each ID, value and badge stays (UI round 6). A period or
-    // kind that differs inside the group stays on each row (UI round 8).
+    // provenance is said once, in its first line, above the figures it covers (UI round 6, moved up in UI round
+    // 9), while each ID, value and badge stays. A period or kind that differs inside the group stays on each row
+    // (UI round 8).
     var provKey = function (id) {
       var f = hasOwn.call(FIG, id) ? FIG[id] : null;
       return f && f.source && f.period ? str(f.source) : null;
@@ -4752,6 +4778,22 @@
       var grouped = run.ids.length > 1;
       var samePeriod = grouped && sameIn(run, "period");
       var sameKind = grouped && sameIn(run, "label");
+      if (grouped) {
+        var f0 = FIG[run.ids[0]];
+        var pr = el("tr", "fig-prov");
+        var pd = el("td", "fig-prov-cell");
+        pd.setAttribute("colspan", "5");
+        pd.setAttribute("data-label", t("source"));
+        pd.appendChild(el("span", null, t("source") + ": " + str(f0.source)));
+        if (samePeriod) pd.appendChild(el("span", null, t("period") + ": " + str(f0.period)));
+        if (sameKind) {
+          var kk = el("span", null, t("colKind") + ": ");
+          kk.appendChild(kindText(f0));
+          pd.appendChild(kk);
+        }
+        pr.appendChild(pd);
+        tbody.appendChild(pr);
+      }
       run.ids.forEach(function (id) {
         var f = hasOwn.call(FIG, id) ? FIG[id] : null;
         var tr = el("tr");
@@ -4774,22 +4816,6 @@
         tr.appendChild(k);
         tbody.appendChild(tr);
       });
-      if (grouped) {
-        var f0 = FIG[run.ids[0]];
-        var pr = el("tr", "fig-prov");
-        var pd = el("td", "fig-prov-cell");
-        pd.setAttribute("colspan", "5");
-        pd.setAttribute("data-label", t("source"));
-        pd.appendChild(el("span", null, t("source") + ": " + str(f0.source)));
-        if (samePeriod) pd.appendChild(el("span", null, t("period") + ": " + str(f0.period)));
-        if (sameKind) {
-          var kk = el("span", null, t("colKind") + ": ");
-          kk.appendChild(kindText(f0));
-          pd.appendChild(kk);
-        }
-        pr.appendChild(pd);
-        tbody.appendChild(pr);
-      }
       tbl.appendChild(tbody);
     });
     wrap.appendChild(tbl);
@@ -4919,7 +4945,9 @@
     var wrap = el("div", "vb-phone-pair");
     if (replace) node.className = str(node.className) + " vb-wide-only";
     wrap.appendChild(node);
-    var list = render(b, { refs: ctx.refs, role: "doc", sources: ctx.sources, shownGaps: ctx.shownGaps });
+    // phone: the list stands beside its plot, so it follows the plot's order; seriesPeriod: a series value
+    // names its period, as on the tech page (UI round 9).
+    var list = render(b, { refs: ctx.refs, role: "doc", sources: ctx.sources, shownGaps: ctx.shownGaps, phone: true, seriesPeriod: true });
     list.className = str(list.className) + " vb-phone-only" + (replace ? "" : " is-extra");
     markSharedProvenance(list);
     nameHiddenSource(list);
@@ -4970,11 +4998,25 @@
     return null;
   }
 
+  // The single source and single period a list's own note names ("Nguồn: X; kỳ: Y"); a list of several is none.
+  function captionProv(root) {
+    var cap = null;
+    Array.prototype.forEach.call(root.children, function (k) { if (/(^|\s)cap(\s|$)/.test(str(k.className))) cap = k; });
+    var text = cap ? str(cap.textContent).trim() : "";
+    var head = t("source") + ": ";
+    if (text.indexOf(head) !== 0) return null;
+    var parts = text.slice(head.length).split("; " + t("periodLower") + ": ");
+    var source = parts[0].indexOf("; ") < 0 ? parts[0] : "";
+    var period = parts.length === 2 && parts[1].indexOf(", ") < 0 ? parts[1] : "";
+    return { source: source, period: period };
+  }
+
   // A block that knows the source and period its note shows sets root.vbNoteProv; a shared column is then
   // hidden only when it says exactly that, so the figures' own provenance is never lost (code review round 10
   // N3, security S10-1).
   function markSharedProvenance(root) {
     var shown = root.vbNoteProv;
+    var noted = shown || captionProv(root);
     Array.prototype.forEach.call(root.querySelectorAll("table"), function (tbl) {
       var headRows = tbl.querySelectorAll("thead tr");
       var rows = tbl.querySelectorAll("tbody tr");
@@ -4987,7 +5029,15 @@
         if (name !== t("source") && name !== t("period")) return;
         var cells = Array.prototype.map.call(rows, function (tr) { return cellAtColumn(tr, ci); });
         var first = cells[0] ? str(cells[0].textContent) : null;
-        if (first === null || cells.some(function (c) { return !c || str(c.textContent) !== first; })) return;
+        if (first === null) return;
+        if (cells.some(function (c) { return !c || str(c.textContent) !== first; })) {
+          // Mixed rows (UI round 9): the rows that say exactly what the block's note says leave it to the note;
+          // each exception keeps its own source or period beside its figures.
+          var said = noted ? str(name === t("source") ? noted.source : noted.period) : "";
+          if (!said) return;
+          cells.forEach(function (c) { if (c && str(c.textContent) === said) c.className = (str(c.className) + " vb-shared-prov").trim(); });
+          return;
+        }
         if (shown && first !== str(name === t("source") ? shown.source : shown.period)) return;
         // The header is marked too, so a wide layout that hides the cells leaves no empty column (UI round 5).
         cells.concat([th]).forEach(function (c) { c.className = (str(c.className) + " vb-shared-prov").trim(); });
@@ -6788,7 +6838,9 @@
     var sMin = sVals.length ? minOf(sVals) : 0;
     var sMax = sVals.length ? maxOf(sVals) : 0;
 
-    var W = 560, H = 340, LEFT = 74, RIGHT = 532, TOP = 26, BOTTOM = 282;
+    // A hero-full plot spans the body (UI round 9): a wider, slightly lower frame, so it fills the width at the
+    // slide's height budget and its labels render larger.
+    var W = ctx.wide ? 1000 : 560, H = ctx.wide ? 320 : 340, LEFT = 74, RIGHT = W - 28, TOP = 26, BOTTOM = H - 58;
     var plotW = RIGHT - LEFT, plotH = BOTTOM - TOP;
     var px = function (v) { return LEFT + clamp((v - xLo) / (xHi - xLo), 0, 1) * plotW; };
     var py = function (v) { return BOTTOM - clamp((v - yLo) / (yHi - yLo), 0, 1) * plotH; };
@@ -7155,12 +7207,12 @@
 
     var n = bars.length;
     var rightPad = tv !== null ? 138 : 28;
-    var W = Math.max(540, n * 86 + 36 + rightPad);
+    var W = Math.max(ctx.wide ? 1000 : 540, n * 86 + 36 + rightPad);  // a hero-full bridge spans the body (UI round 9)
     var H = 300, LEFT = 28, RIGHT = W - rightPad, TOP = 34, BOTTOM = 236;
     var plotW = RIGHT - LEFT, plotH = BOTTOM - TOP;
     var py = function (v) { return TOP + (1 - (v - lo) / (hi - lo)) * plotH; };
     var slotW = plotW / Math.max(1, n);
-    var barW = Math.min(54, slotW * 0.58);
+    var barW = Math.min(ctx.wide ? 96 : 54, slotW * 0.58);
 
     var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vb-chart-svg vb-wf-svg", role: "img" });
     svg.setAttribute("aria-label", (b.title ? str(b.title) + ": " : "") + bars.map(function (br) {
@@ -8211,6 +8263,12 @@
     hr.appendChild(el("th", null, w2t("Trục đánh giá", "Dimension")));
     parsed.seriesData.forEach(function (sd) {
       var th = el("th", sd.s.highlight === true ? "is-hl" : null, str(sd.s.label));
+      // The series' own period, beneath its heading, when every score in it shares one (UI round 9).
+      var ps = sd.pts.map(function (p) { var f = p && p.id ? figOf(p.id) : null; return f ? str(f.period) : ""; });
+      if (ctx.seriesPeriod && ps.length && ps[0] && ps.every(function (p) { return p === ps[0]; })) {
+        th.appendChild(el("span", "vb-th-sep", " · "));
+        th.appendChild(el("span", "vb-th-period", ps[0]));
+      }
       hr.appendChild(th);
     });
     hr.appendChild(el("th", null, t("source")));
@@ -9434,7 +9492,17 @@
     var tbl = el("table");
     var thead = el("thead");
     var hr = el("tr");
-    columns.forEach(function (c) { hr.appendChild(el("th", null, c)); });
+    // A series heading may carry its period: { text, period }; the period is a unit of its own, so a narrow
+    // heading puts it on its own line rather than breaking inside "2026-Q4" (UI round 9).
+    columns.forEach(function (c) {
+      if (!isObj(c)) { hr.appendChild(el("th", null, c)); return; }
+      var th = el("th", null, str(c.text));
+      if (str(c.period)) {
+        th.appendChild(el("span", "vb-th-sep", " · "));
+        th.appendChild(el("span", "vb-th-period", str(c.period)));
+      }
+      hr.appendChild(th);
+    });
     thead.appendChild(hr);
     tbl.appendChild(thead);
     var tbody = el("tbody");
@@ -10397,7 +10465,13 @@
       // otherwise beside each value (UI round 8).
       var fromPeriod = ctx.seriesPeriod ? w3SeriesPeriod(rowsData.map(function (rd) { return rd.ff; })) : "";
       var toPeriod = ctx.seriesPeriod ? w3SeriesPeriod(rowsData.map(function (rd) { return rd.tf; })) : "";
-      var rows = rowsData.map(function (rd) {
+      // Beside the plot on a phone, the records read top to bottom as the plot's start labels do: highest
+      // start value first, rows without a number last, ties in data order (UI round 9).
+      var ordered = !ctx.phone ? rowsData : rowsData.map(function (rd, i) { return { rd: rd, i: i }; }).sort(function (a, c) {
+        var av = isNum(a.rd.ff) ? a.rd.ff.value : -Infinity, cv = isNum(c.rd.ff) ? c.rd.ff.value : -Infinity;
+        return av === cv ? a.i - c.i : cv - av;
+      }).map(function (x) { return x.rd; });
+      var rows = ordered.map(function (rd) {
         var rFrom = w3ValSpan(ctx, str(rd.item.from_ref), false);
         var rTo = w3ValSpan(ctx, str(rd.item.to_ref), false);
         if (!fromPeriod) w3WithPeriod(ctx, rFrom);
@@ -10423,8 +10497,8 @@
       var slopeDoc = w3DocTable(b, [
         w3t("Chỉ số", "Metric"),
         // A number keeps its word ("12 tuần") when a narrow heading wraps (UI round 7).
-        (str(b.left_label).replace(/(\d) (?=[^\s\d])/g, "$1 ") || w3t("Trước", "Before")) + (fromPeriod ? " · " + fromPeriod : ""),
-        (str(b.right_label).replace(/(\d) (?=[^\s\d])/g, "$1 ") || w3t("Sau", "After")) + (toPeriod ? " · " + toPeriod : ""),
+        { text: str(b.left_label).replace(/(\d) (?=[^\s\d])/g, "$1 ") || w3t("Trước", "Before"), period: fromPeriod },
+        { text: str(b.right_label).replace(/(\d) (?=[^\s\d])/g, "$1 ") || w3t("Sau", "After"), period: toPeriod },
         w3t("Thay đổi", "Change"),
         t("source"),
         t("period")
@@ -10444,7 +10518,11 @@
     var dom = w3NiceDomain(vals, false);
     var lo = dom[0], hi = dom[1];
 
-    var W = 560, LEFT_X = 204, RIGHT_X = 368, TOP = 42;
+    // Each column names the period its values share on a line under its heading (UI round 9: 76% is 2026-Q3,
+    // 94% is 2026-Q4), so the plot starts one line lower.
+    var lPeriod = w3SeriesPeriod(rowsData.map(function (rd) { return rd.ff; }));
+    var rPeriod = w3SeriesPeriod(rowsData.map(function (rd) { return rd.tf; }));
+    var W = 560, LEFT_X = 204, RIGHT_X = 368, TOP = (lPeriod || rPeriod) ? 58 : 42;
     var H = Math.max(296, rowsData.length * 46 + 72);
     var BOTTOM = H - 24;
     var plotH = BOTTOM - TOP;
@@ -10465,6 +10543,12 @@
     var rHead = svgEl("text", { x: RIGHT_X, y: 20, "text-anchor": "start", "font-size": 13, "class": "vb-slope-colhead" });
     rHead.textContent = str(b.right_label) || w3t("Sau", "After");
     svg.appendChild(rHead);
+    [[lPeriod, LEFT_X, "end"], [rPeriod, RIGHT_X, "start"]].forEach(function (h) {
+      if (!h[0]) return;
+      var p = svgEl("text", { x: h[1], y: 37, "text-anchor": h[2], "font-size": 12, "class": "vb-slope-colperiod" });
+      p.textContent = h[0];
+      svg.appendChild(p);
+    });
 
     var pts = rowsData.filter(function (rd) { return isNum(rd.ff) && isNum(rd.tf); }).map(function (rd) {
       return {

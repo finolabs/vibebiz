@@ -121,6 +121,12 @@
     hr.appendChild(el("th", null, w2t("Trục đánh giá", "Dimension")));
     parsed.seriesData.forEach(function (sd) {
       var th = el("th", sd.s.highlight === true ? "is-hl" : null, str(sd.s.label));
+      // The series' own period, beneath its heading, when every score in it shares one (UI round 9).
+      var ps = sd.pts.map(function (p) { var f = p && p.id ? figOf(p.id) : null; return f ? str(f.period) : ""; });
+      if (ctx.seriesPeriod && ps.length && ps[0] && ps.every(function (p) { return p === ps[0]; })) {
+        th.appendChild(el("span", "vb-th-sep", " · "));
+        th.appendChild(el("span", "vb-th-period", ps[0]));
+      }
       hr.appendChild(th);
     });
     hr.appendChild(el("th", null, t("source")));

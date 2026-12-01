@@ -98,7 +98,17 @@
     var tbl = el("table");
     var thead = el("thead");
     var hr = el("tr");
-    columns.forEach(function (c) { hr.appendChild(el("th", null, c)); });
+    // A series heading may carry its period: { text, period }; the period is a unit of its own, so a narrow
+    // heading puts it on its own line rather than breaking inside "2026-Q4" (UI round 9).
+    columns.forEach(function (c) {
+      if (!isObj(c)) { hr.appendChild(el("th", null, c)); return; }
+      var th = el("th", null, str(c.text));
+      if (str(c.period)) {
+        th.appendChild(el("span", "vb-th-sep", " · "));
+        th.appendChild(el("span", "vb-th-period", str(c.period)));
+      }
+      hr.appendChild(th);
+    });
     thead.appendChild(hr);
     tbl.appendChild(thead);
     var tbody = el("tbody");
@@ -1061,7 +1071,13 @@
       // otherwise beside each value (UI round 8).
       var fromPeriod = ctx.seriesPeriod ? w3SeriesPeriod(rowsData.map(function (rd) { return rd.ff; })) : "";
       var toPeriod = ctx.seriesPeriod ? w3SeriesPeriod(rowsData.map(function (rd) { return rd.tf; })) : "";
-      var rows = rowsData.map(function (rd) {
+      // Beside the plot on a phone, the records read top to bottom as the plot's start labels do: highest
+      // start value first, rows without a number last, ties in data order (UI round 9).
+      var ordered = !ctx.phone ? rowsData : rowsData.map(function (rd, i) { return { rd: rd, i: i }; }).sort(function (a, c) {
+        var av = isNum(a.rd.ff) ? a.rd.ff.value : -Infinity, cv = isNum(c.rd.ff) ? c.rd.ff.value : -Infinity;
+        return av === cv ? a.i - c.i : cv - av;
+      }).map(function (x) { return x.rd; });
+      var rows = ordered.map(function (rd) {
         var rFrom = w3ValSpan(ctx, str(rd.item.from_ref), false);
         var rTo = w3ValSpan(ctx, str(rd.item.to_ref), false);
         if (!fromPeriod) w3WithPeriod(ctx, rFrom);
@@ -1087,8 +1103,8 @@
       var slopeDoc = w3DocTable(b, [
         w3t("Chỉ số", "Metric"),
         // A number keeps its word ("12 tuần") when a narrow heading wraps (UI round 7).
-        (str(b.left_label).replace(/(\d) (?=[^\s\d])/g, "$1 ") || w3t("Trước", "Before")) + (fromPeriod ? " · " + fromPeriod : ""),
-        (str(b.right_label).replace(/(\d) (?=[^\s\d])/g, "$1 ") || w3t("Sau", "After")) + (toPeriod ? " · " + toPeriod : ""),
+        { text: str(b.left_label).replace(/(\d) (?=[^\s\d])/g, "$1 ") || w3t("Trước", "Before"), period: fromPeriod },
+        { text: str(b.right_label).replace(/(\d) (?=[^\s\d])/g, "$1 ") || w3t("Sau", "After"), period: toPeriod },
         w3t("Thay đổi", "Change"),
         t("source"),
         t("period")
@@ -1108,7 +1124,11 @@
     var dom = w3NiceDomain(vals, false);
     var lo = dom[0], hi = dom[1];
 
-    var W = 560, LEFT_X = 204, RIGHT_X = 368, TOP = 42;
+    // Each column names the period its values share on a line under its heading (UI round 9: 76% is 2026-Q3,
+    // 94% is 2026-Q4), so the plot starts one line lower.
+    var lPeriod = w3SeriesPeriod(rowsData.map(function (rd) { return rd.ff; }));
+    var rPeriod = w3SeriesPeriod(rowsData.map(function (rd) { return rd.tf; }));
+    var W = 560, LEFT_X = 204, RIGHT_X = 368, TOP = (lPeriod || rPeriod) ? 58 : 42;
     var H = Math.max(296, rowsData.length * 46 + 72);
     var BOTTOM = H - 24;
     var plotH = BOTTOM - TOP;
@@ -1129,6 +1149,12 @@
     var rHead = svgEl("text", { x: RIGHT_X, y: 20, "text-anchor": "start", "font-size": 13, "class": "vb-slope-colhead" });
     rHead.textContent = str(b.right_label) || w3t("Sau", "After");
     svg.appendChild(rHead);
+    [[lPeriod, LEFT_X, "end"], [rPeriod, RIGHT_X, "start"]].forEach(function (h) {
+      if (!h[0]) return;
+      var p = svgEl("text", { x: h[1], y: 37, "text-anchor": h[2], "font-size": 12, "class": "vb-slope-colperiod" });
+      p.textContent = h[0];
+      svg.appendChild(p);
+    });
 
     var pts = rowsData.filter(function (rd) { return isNum(rd.ff) && isNum(rd.tf); }).map(function (rd) {
       return {

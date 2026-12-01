@@ -663,6 +663,7 @@
     fill: var(--ink);
     font-weight: 700;
   }
+  .vb-slope-colperiod { fill: var(--quiet); }
   .vb-slope-line {
     stroke: var(--quiet);
     stroke-width: 2;

@@ -134,6 +134,11 @@
     :is(.vb-radar-doc, .vb-slope-doc) td.num-cell::before { display: none; }
     :is(.vb-radar-doc, .vb-slope-doc) .fig-inline, .vb-slope-doc td.num-cell { white-space: nowrap; }
     :is(.vb-radar-doc, .vb-slope-doc) td.num-cell .badge-est { max-width: 100%; white-space: normal; }
+    /* UI round 9: a series heading's period is a line of its own that never breaks inside "2026-Q4", and a slope
+       badge runs on one line under the aligned values, across the change column the values leave free. */
+    :is(.vb-radar-doc, .vb-slope-doc) thead .vb-th-sep { display: none; }
+    :is(.vb-radar-doc, .vb-slope-doc) thead .vb-th-period { display: block; white-space: nowrap; font-weight: 400; }
+    .vb-slope-doc td.num-cell .badge-est { max-width: none; white-space: nowrap; }
     /* Four Forces (UI round 8): the driving forces (Push, Pull) under one heading, then the restraining ones
        (Anxiety, Habit) under the other, instead of alternating row by row. */
     .vb-forces-doc tbody { display: grid; gap: 0.6em; }
@@ -142,6 +147,17 @@
     .vb-forces-doc tbody td:first-child { order: 1; }
     .vb-forces-doc tbody tr:not(:first-child) td::before { display: none; }
     .vb-forces-doc tbody tr:first-child td::before { margin: 0.4em 0 0.2em; font-size: var(--fs-body); color: var(--ink); }
+    /* One container per direction (UI round 9): the direction's heading and both its forces sit inside one
+       border, the forces split by a dashed rule; the two directions are spaced apart. A balanced title wraps
+       before its last words touch the edge ("tự động" stays whole). */
+    .vb-forces-doc tbody { gap: 0; }
+    .vb-forces-doc tbody td { border-top: 0; border-bottom: 0; border-radius: 0; }
+    .vb-forces-doc tbody tr:first-child td { border-top: 1px solid var(--rule); border-radius: 8px 8px 0 0; }
+    .vb-forces-doc tbody tr + tr td { border-top: 1px dashed var(--rule); }
+    .vb-forces-doc tbody tr:last-child td { border-bottom: 1px solid var(--rule); border-radius: 0 0 8px 8px; }
+    .vb-forces-doc tbody tr:only-child td { border-radius: 8px; }
+    .vb-forces-doc tbody tr:last-child td:first-child { margin-bottom: 0.6em; }
+    .vb-forces-doc > .block-title { text-wrap: balance; }
   }
   @media print {
     @page { size: A4; margin: 16mm; }

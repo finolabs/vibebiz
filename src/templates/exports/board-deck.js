@@ -219,7 +219,12 @@
       if (layout === "diagram") {
         hero.appendChild(diagramSlot(s.diagram, C("hero")));
       } else if (pick.hero >= 0) {
-        hero.appendChild(renderBlock(heroBlock, C("hero")));
+        // A plot alone across the body (hero-full, or a hero with no side column) draws to the body's width
+        // (UI round 9).
+        var heroCtx = C("hero");
+        var alone = !(s && s.diagram) && blocks.every(function (b, i) { return i === pick.hero || b.place === "hero"; });
+        if (comp === "hero-full" || alone) heroCtx.wide = true;
+        hero.appendChild(renderBlock(heroBlock, heroCtx));
         used += blockWords(heroBlock);
       } else {
         var hg = el("div", "hero-gap");

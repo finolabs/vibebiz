@@ -346,7 +346,9 @@
     var sMin = sVals.length ? minOf(sVals) : 0;
     var sMax = sVals.length ? maxOf(sVals) : 0;
 
-    var W = 560, H = 340, LEFT = 74, RIGHT = 532, TOP = 26, BOTTOM = 282;
+    // A hero-full plot spans the body (UI round 9): a wider, slightly lower frame, so it fills the width at the
+    // slide's height budget and its labels render larger.
+    var W = ctx.wide ? 1000 : 560, H = ctx.wide ? 320 : 340, LEFT = 74, RIGHT = W - 28, TOP = 26, BOTTOM = H - 58;
     var plotW = RIGHT - LEFT, plotH = BOTTOM - TOP;
     var px = function (v) { return LEFT + clamp((v - xLo) / (xHi - xLo), 0, 1) * plotW; };
     var py = function (v) { return BOTTOM - clamp((v - yLo) / (yHi - yLo), 0, 1) * plotH; };
@@ -713,12 +715,12 @@
 
     var n = bars.length;
     var rightPad = tv !== null ? 138 : 28;
-    var W = Math.max(540, n * 86 + 36 + rightPad);
+    var W = Math.max(ctx.wide ? 1000 : 540, n * 86 + 36 + rightPad);  // a hero-full bridge spans the body (UI round 9)
     var H = 300, LEFT = 28, RIGHT = W - rightPad, TOP = 34, BOTTOM = 236;
     var plotW = RIGHT - LEFT, plotH = BOTTOM - TOP;
     var py = function (v) { return TOP + (1 - (v - lo) / (hi - lo)) * plotH; };
     var slotW = plotW / Math.max(1, n);
-    var barW = Math.min(54, slotW * 0.58);
+    var barW = Math.min(ctx.wide ? 96 : 54, slotW * 0.58);
 
     var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vb-chart-svg vb-wf-svg", role: "img" });
     svg.setAttribute("aria-label", (b.title ? str(b.title) + ": " : "") + bars.map(function (br) {

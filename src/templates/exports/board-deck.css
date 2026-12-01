@@ -53,6 +53,10 @@
   .layout-ratio .slide-body.split, .layout-line .slide-body.split { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
   .layout-compare .slide-body.split { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
   .layout-meter .slide-body.split, .layout-tree .slide-body.split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: max(5cqw, 18px); }
+  /* Two charts side by side (UI round 9): both columns start at the top, so their headings share one baseline,
+     and the pair is centred in the body as one group. */
+  .slide-body.split:has(> .hero figure.chart):has(> .aside figure.chart) { align-items: start; }
+  .slide-body.split:has(> .hero figure.chart):has(> .aside figure.chart) > :is(.hero, .aside) { align-content: start; }
   .hero { min-width: 0; display: grid; gap: max(2.2cqw, 14px); align-content: center; }
   .hero-extra { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12em), 1fr)); gap: max(1.1cqw, 10px); align-items: stretch; }
   .hero-extra > .nums, .hero-extra > .nums > .tiles { display: grid; }
@@ -358,6 +362,8 @@
        a highlighted branch keeps its accent. */
     .tree-root::after, .tree-node::before { border-left-color: var(--quiet); }
     .tree-node::after { border-top-color: var(--quiet); }
+    /* The driver tree's sub-driver rail too (UI round 9, w3-board-desk-dark-01). */
+    .vb-tree-sub { border-left-color: var(--quiet); }
     .slide .tl::before { background: var(--quiet); }
   }
   .j-arrow .ico { width: max(3cqw, 24px); height: max(3cqw, 24px); stroke-width: 2.2; }
@@ -670,12 +676,16 @@
     .vb-phone-only tr.is-bottleneck td { background: none; }
     .slide .vb-sipoc-table tbody tr.is-hl { background: var(--accent-soft); }
     .slide .vb-sipoc-table tbody tr.is-hl td { background: none; }
-    /* The scatter plot labels its bounds and dividers itself; the list below it keeps only the points. */
-    .vb-phone-only.vb-scatter-doc .vb-scatter-scale { display: none; }
-    /* One label per mark (UI round 8): where the card list follows the small plot, the plot keeps the names and
-       marks, the cards give the values, and the scatter's quadrant names stay on the plot only. */
-    .vb-phone-pair:has(> .vb-phone-only.is-extra) svg :is(.vb-chart-val, .vb-funnel-inval, .vb-funnel-meta, .vb-range-num, .vb-range-base-num) { display: none; }
-    .vb-phone-only.is-extra.vb-scatter-doc .vb-scatter-quads { display: none; }
+    /* One label per mark (UI round 9): a plot drawn for the slide shrinks on a phone until its text falls under
+       12 px, so where the card list follows it the plot keeps only its shapes and threshold lines, and the cards,
+       in the plot's order, carry every name and value (the scatter's bounds and quadrants, the radar's scale
+       once, in the legend chip). */
+    .vb-phone-pair:has(> .vb-phone-only.is-extra) svg text { display: none; }
+    .vb-phone-pair > .vb-phone-only.is-extra.vb-radar-doc .vb-radar-scale { display: none; }
+    /* The gate stays the decision on a phone (UI round 9): the filled card and the large threshold of the wide
+       slide, since a dashed white card means "not yet" elsewhere. */
+    .slide .vb-sg-gate { background: var(--accent-soft); border: 2px solid var(--accent); }
+    .slide .vb-sg-gate .vb-gate-th .fig-inline { font-family: var(--font-display); font-size: 36px; line-height: 1.1; }
     /* Paired comparisons (UI round 6): radar and slope values in two aligned columns, a badge under its value. */
     .vb-phone-only.vb-radar-doc td.num-cell, .vb-phone-only.vb-slope-doc td.num-cell { box-sizing: border-box; width: 50%; margin-right: 0; padding-right: 0.75em; vertical-align: top; }
     .vb-phone-only.vb-radar-doc td.num-cell .badge-est, .vb-phone-only.vb-slope-doc td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }
@@ -694,6 +704,10 @@
     .vb-phone-only.vb-slope-doc thead th, .vb-phone-only.vb-slope-doc td.num-cell { width: 33.333%; }
     .vb-phone-only:is(.vb-radar-doc, .vb-slope-doc) td.num-cell::before { display: none; }
     .vb-phone-only:is(.vb-radar-doc, .vb-slope-doc) .fig-inline { white-space: nowrap; }
+    /* A value's own period beside it, and a series heading's period on its own unbroken line (UI round 9). */
+    .vb-phone-only .vb-val-period { margin-left: 0.4em; font-size: var(--fs-small); font-weight: 400; color: var(--quiet); white-space: nowrap; }
+    .vb-phone-only:is(.vb-radar-doc, .vb-slope-doc) thead .vb-th-sep { display: none; }
+    .vb-phone-only:is(.vb-radar-doc, .vb-slope-doc) thead .vb-th-period { display: block; white-space: nowrap; font-weight: 400; }
     .trace-based { grid-template-columns: minmax(0, 1fr); }
     .slide-foot { flex-direction: column; align-items: flex-start; }
   }

@@ -250,6 +250,13 @@
     var max = maxChars || 18;
     var lh = lineHeight || 14;
     var words = s ? s.split(/\s+/) : [];
+    // A number and the word after it ("30 phút") wrap as one unit (UI round 9).
+    words = words.reduce(function (acc, w) {
+      var prev = acc[acc.length - 1];
+      if (prev !== undefined && /^[(\[]?[+\-\u2212]?\d[\d.,]*%?$/.test(prev) && !/^\d/.test(w)) acc[acc.length - 1] = prev + " " + w;
+      else acc.push(w);
+      return acc;
+    }, []);
     var lines = [];
     var cur = "";
     for (var i = 0; i < words.length; i++) {
@@ -689,7 +696,8 @@
   // The board reads plain words: drop a "file.Section: " prefix from a gap field.
   function gapText(field) {
     var s = str(field);
-    return PLAIN_GAPS ? s.replace(/^[A-Za-z_-]+\.[^:]{1,80}:\s+/, "") : s;
+    // A number keeps its unit ("12 tuần") when the badge wraps (UI round 9).
+    return (PLAIN_GAPS ? s.replace(/^[A-Za-z_-]+\.[^:]{1,80}:\s+/, "") : s).replace(/(\d) (?=[^\s\d])/g, "$1\u00a0");
   }
   function gapBadge(field) {
     return el("span", "tag-gap", field ? t("gapField", { field: gapText(field) }) : t("gap"));
@@ -764,8 +772,9 @@
     thead.appendChild(head);
     tbl.appendChild(thead);
     // Consecutive figures with the same source form one tbody; on a phone the group is one card whose shared
-    // provenance is said once, in its last line, while each ID, value and badge stays (UI round 6). A period or
-    // kind that differs inside the group stays on each row (UI round 8).
+    // provenance is said once, in its first line, above the figures it covers (UI round 6, moved up in UI round
+    // 9), while each ID, value and badge stays. A period or kind that differs inside the group stays on each row
+    // (UI round 8).
     var provKey = function (id) {
       var f = hasOwn.call(FIG, id) ? FIG[id] : null;
       return f && f.source && f.period ? str(f.source) : null;
@@ -785,6 +794,22 @@
       var grouped = run.ids.length > 1;
       var samePeriod = grouped && sameIn(run, "period");
       var sameKind = grouped && sameIn(run, "label");
+      if (grouped) {
+        var f0 = FIG[run.ids[0]];
+        var pr = el("tr", "fig-prov");
+        var pd = el("td", "fig-prov-cell");
+        pd.setAttribute("colspan", "5");
+        pd.setAttribute("data-label", t("source"));
+        pd.appendChild(el("span", null, t("source") + ": " + str(f0.source)));
+        if (samePeriod) pd.appendChild(el("span", null, t("period") + ": " + str(f0.period)));
+        if (sameKind) {
+          var kk = el("span", null, t("colKind") + ": ");
+          kk.appendChild(kindText(f0));
+          pd.appendChild(kk);
+        }
+        pr.appendChild(pd);
+        tbody.appendChild(pr);
+      }
       run.ids.forEach(function (id) {
         var f = hasOwn.call(FIG, id) ? FIG[id] : null;
         var tr = el("tr");
@@ -807,22 +832,6 @@
         tr.appendChild(k);
         tbody.appendChild(tr);
       });
-      if (grouped) {
-        var f0 = FIG[run.ids[0]];
-        var pr = el("tr", "fig-prov");
-        var pd = el("td", "fig-prov-cell");
-        pd.setAttribute("colspan", "5");
-        pd.setAttribute("data-label", t("source"));
-        pd.appendChild(el("span", null, t("source") + ": " + str(f0.source)));
-        if (samePeriod) pd.appendChild(el("span", null, t("period") + ": " + str(f0.period)));
-        if (sameKind) {
-          var kk = el("span", null, t("colKind") + ": ");
-          kk.appendChild(kindText(f0));
-          pd.appendChild(kk);
-        }
-        pr.appendChild(pd);
-        tbody.appendChild(pr);
-      }
       tbl.appendChild(tbody);
     });
     wrap.appendChild(tbl);
@@ -952,7 +961,9 @@
     var wrap = el("div", "vb-phone-pair");
     if (replace) node.className = str(node.className) + " vb-wide-only";
     wrap.appendChild(node);
-    var list = render(b, { refs: ctx.refs, role: "doc", sources: ctx.sources, shownGaps: ctx.shownGaps });
+    // phone: the list stands beside its plot, so it follows the plot's order; seriesPeriod: a series value
+    // names its period, as on the tech page (UI round 9).
+    var list = render(b, { refs: ctx.refs, role: "doc", sources: ctx.sources, shownGaps: ctx.shownGaps, phone: true, seriesPeriod: true });
     list.className = str(list.className) + " vb-phone-only" + (replace ? "" : " is-extra");
     markSharedProvenance(list);
     nameHiddenSource(list);
@@ -1003,11 +1014,25 @@
     return null;
   }
 
+  // The single source and single period a list's own note names ("Nguồn: X; kỳ: Y"); a list of several is none.
+  function captionProv(root) {
+    var cap = null;
+    Array.prototype.forEach.call(root.children, function (k) { if (/(^|\s)cap(\s|$)/.test(str(k.className))) cap = k; });
+    var text = cap ? str(cap.textContent).trim() : "";
+    var head = t("source") + ": ";
+    if (text.indexOf(head) !== 0) return null;
+    var parts = text.slice(head.length).split("; " + t("periodLower") + ": ");
+    var source = parts[0].indexOf("; ") < 0 ? parts[0] : "";
+    var period = parts.length === 2 && parts[1].indexOf(", ") < 0 ? parts[1] : "";
+    return { source: source, period: period };
+  }
+
   // A block that knows the source and period its note shows sets root.vbNoteProv; a shared column is then
   // hidden only when it says exactly that, so the figures' own provenance is never lost (code review round 10
   // N3, security S10-1).
   function markSharedProvenance(root) {
     var shown = root.vbNoteProv;
+    var noted = shown || captionProv(root);
     Array.prototype.forEach.call(root.querySelectorAll("table"), function (tbl) {
       var headRows = tbl.querySelectorAll("thead tr");
       var rows = tbl.querySelectorAll("tbody tr");
@@ -1020,7 +1045,15 @@
         if (name !== t("source") && name !== t("period")) return;
         var cells = Array.prototype.map.call(rows, function (tr) { return cellAtColumn(tr, ci); });
         var first = cells[0] ? str(cells[0].textContent) : null;
-        if (first === null || cells.some(function (c) { return !c || str(c.textContent) !== first; })) return;
+        if (first === null) return;
+        if (cells.some(function (c) { return !c || str(c.textContent) !== first; })) {
+          // Mixed rows (UI round 9): the rows that say exactly what the block's note says leave it to the note;
+          // each exception keeps its own source or period beside its figures.
+          var said = noted ? str(name === t("source") ? noted.source : noted.period) : "";
+          if (!said) return;
+          cells.forEach(function (c) { if (c && str(c.textContent) === said) c.className = (str(c.className) + " vb-shared-prov").trim(); });
+          return;
+        }
         if (shown && first !== str(name === t("source") ? shown.source : shown.period)) return;
         // The header is marked too, so a wide layout that hides the cells leaves no empty column (UI round 5).
         cells.concat([th]).forEach(function (c) { c.className = (str(c.className) + " vb-shared-prov").trim(); });
