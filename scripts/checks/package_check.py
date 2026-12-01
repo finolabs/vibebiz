@@ -905,14 +905,14 @@ def check_data(data, spec_text=None, links_md=None, *, record_ids=None):
             add(f"bad-structure: missing top-level key {key}")
     if "framework_trace" in data and data["framework_trace"] is not True:
         add("bad-structure: framework_trace must be true when present")
-    clarification_lines = _clarification_lines(spec_text or "")
+    clarification_dates = _clarification_dates(spec_text or "")
     if spec_text is not None or record_ids is not None:
-        weighed_refs = set(clarification_lines) | (record_ids or set())
+        weighed_refs = clarification_dates.keys() | (record_ids or set())
     else:
         weighed_refs = None
     problems.extend(check_framework_trace(
-        data, clarification_lines, require_trace=weighed_refs is not None and data.get("framework_trace") is True))
-    problems.extend(_check_weighed(data, weighed_refs))
+        data, clarification_dates, require_trace=weighed_refs is not None and data.get("framework_trace") is True))
+    problems.extend(_check_weighed(data, weighed_refs, clarification_dates))
     idea = data.get("idea") if isinstance(data.get("idea"), dict) else {}
     for key in IDEA_KEYS:
         if key not in idea:
@@ -1134,13 +1134,23 @@ def check_applied_cards(data, coverage):
 
 
 def _clarification_lines(spec_text):
-    """Recorded answers and skips under the idea's Clarifications heading."""
+    return list(_clarification_dates(spec_text))
+
+
+def _clarification_dates(spec_text):
+    """Recorded answers and skips with their latest Clarifications session date."""
     section = re.search(r"^## Clarifications[ \t]*\n([\s\S]*?)(?=^#{1,2}[ \t]|\Z)",
                         spec_text, re.MULTILINE)
-    if section is None:
-        return []
-    return [line for raw in section[1].splitlines() if (line := raw.strip())
-            and (line.startswith("- Skipped: ") or _clarification_answer(line))]
+    records = {}
+    date = None
+    for raw in section[1].splitlines() if section else []:
+        line = raw.strip()
+        if line.startswith("### "):
+            session = re.fullmatch(r"### Session (\d{4}-\d{2}-\d{2})", line)
+            date = session[1] if session else None
+        elif line.startswith("- Skipped: ") or _clarification_answer(line):
+            records[line] = date
+    return records
 
 
 def _clarification_answer(line):
@@ -1206,7 +1216,7 @@ def check_framework_trace(data, clarification_lines, *, require_trace=True):
     return problems
 
 
-def _check_weighed(data, refs):
+def _check_weighed(data, refs, clarification_dates):
     weighed = data.get("weighed", [])
     if not isinstance(weighed, list):
         return ["bad-weighed: weighed must be an array"]
@@ -1225,6 +1235,49 @@ def _check_weighed(data, refs):
             problems.append(f"bad-weighed: {where} has no ref")
         elif refs is not None and ref.strip() not in refs:
             problems.append(f"unresolved-weighed-ref: {where} refers to {ref!r}, which is not on file")
+    if weighed and not problems:
+        problems.extend(_check_weighed_displays(data, weighed, clarification_dates))
+    return problems
+
+
+def _check_weighed_displays(data, weighed, clarification_dates):
+    patterns = []
+    for item in weighed:
+        ref = item["ref"].strip()
+        if ref.startswith(("- Q: ", "- Skipped: ")):
+            date = clarification_dates.get(ref)
+            if ref in clarification_dates and date is None:
+                return ["weighed-display: a Clarifications reference has no session date"]
+            # A standalone data.json has no spec.md for checking the exact date.
+            short = "Clarifications " + (re.escape(date) if date else r"\d{4}-\d{2}-\d{2}")
+        else:
+            short = re.escape(ref)
+        patterns.append(re.compile(re.escape(item["text"]) + r" \(" + short + r"\)"))
+
+    displays = []
+    problems = []
+    for view, collection, key, target, where in (
+        ("board", "slides", "n", "appendix", "slide appendix"),
+        ("tech", "sections", "id", "open-questions", "section open-questions"),
+    ):
+        group = data.get(view)
+        matches = set()
+        for element in _dicts(group.get(collection) if isinstance(group, dict) else None):
+            if element.get(key) != target:
+                continue
+            for block in _dicts(_blocks_of(element)):
+                items = block.get("items")
+                if block.get("type") != "list" or not isinstance(items, list) or len(items) != len(patterns):
+                    continue
+                texts = tuple(item.get("text") if isinstance(item, dict) else item for item in items)
+                if all(isinstance(text, str) and pattern.fullmatch(text)
+                       for pattern, text in zip(patterns, texts)):
+                    matches.add(texts)
+        if not matches:
+            problems.append(f"weighed-display: {where} needs a list matching the items and refs in weighed[]")
+        displays.append(matches)
+    if not problems and not displays[0] & displays[1]:
+        problems.append("weighed-display: the board and tech lists show different references")
     return problems
 
 

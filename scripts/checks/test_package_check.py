@@ -122,6 +122,40 @@ class ValidFixtures(unittest.TestCase):
         slide["frameworks"][0]["name"] = "Invented method"
         self.assertTrue(any(p.startswith("framework-name-mismatch:") for p in package_check.check_data(data, spec)))
 
+    def test_both_views_display_the_weighed_items_and_refs(self):
+        data = json.loads((EXAMPLE / "exports" / "data.json").read_text(encoding="utf-8"))
+        appendix = next(s for s in data["board"]["slides"] if s["n"] == "appendix")
+        questions = next(s for s in data["tech"]["sections"] if s["id"] == "open-questions")
+        board_list = next(b for b in appendix["blocks"] if b.get("id") == "weighed-for-you")
+        tech_list = next(b for b in questions["content"] if b.get("mirror_of") == "weighed-for-you")
+        self.assertEqual(package_check.check_data(data), [])
+
+        board_list["items"][0] = data["weighed"][0]["text"] + " (D-999)"
+        tech_list["items"][0] = board_list["items"][0]
+        self.assertTrue(any(p.startswith("weighed-display: slide appendix") for p in package_check.check_data(data)))
+        self.assertTrue(any(p.startswith("weighed-display: section open-questions") for p in package_check.check_data(data)))
+
+        appendix["blocks"].remove(board_list)
+        questions["content"].remove(tech_list)
+        self.assertEqual(sum(p.startswith("weighed-display:") for p in package_check.check_data(data)), 2)
+
+    def test_weighed_lists_show_the_clarification_date_instead_of_the_raw_line(self):
+        data = json.loads((EXAMPLE / "exports" / "data.json").read_text(encoding="utf-8"))
+        line = "- Skipped: Could the handover happen at noon?"
+        spec = f"## Clarifications\n### Session 2026-12-01\n{line}\n"
+        refs = {item["ref"] for item in data["weighed"][1:]}
+        first = data["weighed"][0]
+        first["ref"] = line
+        blocks = data["board"]["slides"][-1]["blocks"] + data["tech"]["sections"][-1]["content"]
+        displays = [b for b in blocks if b.get("id") == "weighed-for-you" or b.get("mirror_of") == "weighed-for-you"]
+        for display in displays:
+            display["items"][0] = f"{first['text']} (Clarifications 2026-12-01)"
+        self.assertEqual(package_check.check_data(data, spec, record_ids=refs), [])
+        for display in displays:
+            display["items"][0] = f"{first['text']} ({line})"
+        self.assertEqual(sum(p.startswith("weighed-display:") for p in
+                             package_check.check_data(data, spec, record_ids=refs)), 2)
+
     def test_applied_cards_named_where_their_category_feeds(self):
         # Spec 004 SC-004: four applied cards in coverage.md, each named on its slide.
         self.assertEqual(package_check.check_path(FIX / "valid_applied_cards_named"), [])
