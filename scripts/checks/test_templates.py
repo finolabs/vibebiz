@@ -2545,5 +2545,31 @@ class UiReviewRound10(unittest.TestCase):
             self.assertIn(s, tech)
 
 
+
+@unittest.skipUnless(NODE, "node is not installed; the behavioural render tests need it")
+class ReviewRound16(unittest.TestCase):
+    """Final code, security and UI reviews (round 16 / board round 11), the Medium rows."""
+
+    # S-FINAL-1, N16-4: the phone scatter drops an axis name's "(...)" only when it names the unit the values
+    # carry, in one bounded pass (no unanchored whitespace regex); any other parenthetical stays on cards and key.
+    def test_phone_scatter_keeps_a_non_unit_parenthetical(self):
+        src = (build_templates.SRC_DIR / "blocks-wave1.js").read_text(encoding="utf-8")
+        body = src[src.index("var shortAxis"):src.index("hr.appendChild(el(\"th\", null, shortAxis")]
+        self.assertNotIn("\\s*\\(", body)
+        data = _load("valid_wave1_blocks.json")
+        sc = next(b for b in _slide(data, 5)["blocks"] if b.get("type") == "matrix")
+        sc["x_axis"]["label"] = "Chi phí (chưa gồm VAT)"
+        lst = slide_markup(render("board-deck", data), 5)
+        lst = lst[lst.index("vb-phone-only is-extra"):]
+        self.assertIn("Chi phí (chưa gồm VAT)", re.findall(r"<th[^>]*>([^<]*)</th>", lst))
+        self.assertIn("Tiết kiệm/năm", re.findall(r"<th[^>]*>([^<]*)</th>", lst))
+        scale = _text(re.search(r'<p class="muted vb-scatter-scale is-brief">(.*?)</p>', lst, re.S).group(1))
+        self.assertIn("Ngưỡng chi phí (chưa gồm VAT) 200", scale.replace("\u00a0", " "))
+        # A label with a long whitespace run and no closing unit renders whole, at once.
+        sc["x_axis"]["label"] = "Chi phí" + " " * 50000 + "(x"
+        lst = slide_markup(render("board-deck", data), 5)
+        self.assertIn("vb-scatter-scale", lst)
+
+
 if __name__ == "__main__":
     unittest.main()

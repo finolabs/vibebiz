@@ -227,12 +227,31 @@
     hr.appendChild(el("th", null, w1t("Mục", "Item")));
     // A phone card says the unit once (UI round 10): an axis name drops its "(unit)" when every value on that
     // axis carries a unit of its own, so "Chi phí (triệu đồng) 110 triệu đ" reads "Chi phí 110 triệu đ".
-    var shortAxis = function (axis, key, fallback) {
+    // Only a parenthetical that names the unit the values already carry is dropped ("(triệu đồng)" beside
+    // "triệu đ"); any other ("Chi phí (chưa gồm VAT)") stays. One bounded pass, no regex over the label.
+    var unitKey = function (s) {
+      return s.toLocaleLowerCase("vi").split(/\s+/).filter(Boolean).map(function (w) {
+        return w === "đồng" || w === "vnđ" || w === "vnd" ? "đ" : w;
+      }).join(" ");
+    };
+    var shortAxis = function (axis, key, fallback, extraId) {
       var name = str(axis && axis.label) || fallback;
       if (!ctx.phone) return name;
-      var allUnits = items.every(function (it) { var f = figOf(str(it[key])); return !!(f && str(f.unit)); });
-      var bare = name.replace(/\s*\([^()]*\)\s*$/, "");
-      return allUnits && bare ? bare : name;
+      var trimmed = name.trim();
+      if (trimmed.charAt(trimmed.length - 1) !== ")") return name;
+      var open = trimmed.lastIndexOf("(");
+      if (open < 1) return name;
+      var inner = trimmed.slice(open + 1, -1);
+      if (inner.indexOf(")") >= 0) return name;
+      var want = unitKey(inner);
+      var ids = items.map(function (it) { return str(it[key]); });
+      if (extraId) ids.push(str(extraId));  // the divider key checks its own figure's unit too
+      var same = !!want && ids.every(function (id) {
+        var f = figOf(id);
+        return !!(f && str(f.unit)) && unitKey(str(f.unit)) === want;
+      });
+      var bare = trimmed.slice(0, open).trim();
+      return same && bare ? bare : name;
     };
     hr.appendChild(el("th", null, shortAxis(b.x_axis, "x_ref", "X")));
     hr.appendChild(el("th", null, shortAxis(b.y_axis, "y_ref", "Y")));
@@ -293,7 +312,7 @@
         return s && c1 && c1 === c1.toLocaleLowerCase("vi") ? s.charAt(0).toLocaleLowerCase("vi") + s.slice(1) : s;
       };
       if (isObj(b.split)) {
-        [[shortAxis(b.x_axis, "x_ref", "X"), b.split.x_ref], [shortAxis(b.y_axis, "y_ref", "Y"), b.split.y_ref]].forEach(function (pair) {
+        [[shortAxis(b.x_axis, "x_ref", "X", b.split.x_ref), b.split.x_ref], [shortAxis(b.y_axis, "y_ref", "Y", b.split.y_ref), b.split.y_ref]].forEach(function (pair) {
           if (!str(pair[1])) return;
           if (scale.childNodes.length) scale.appendChild(document.createTextNode(" · "));
           scale.appendChild(document.createTextNode(w1t("Ngưỡng ", "Threshold ") + lower(pair[0]) + " "));
