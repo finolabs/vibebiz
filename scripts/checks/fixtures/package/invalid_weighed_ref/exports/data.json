@@ -1,0 +1,59 @@
+{
+  "idea": {
+    "id": "size-advice-chat",
+    "title": "Size advice chat",
+    "language": "en",
+    "version": "2026-11-12",
+    "draft": true,
+    "estimate_status": "not-tech-reviewed"
+  },
+  "board": {
+    "slides": [
+      {
+        "n": "appendix",
+        "title": "Questions remain before the pilot",
+        "message": "Review the risk before the pilot.",
+        "source_fields": ["Clarifications"],
+        "blocks": [
+          {"type": "list", "title": "What vibebiz weighed for you", "items": ["Shoppers might ignore the advice."]}
+        ],
+        "diagram": null,
+        "frameworks": []
+      }
+    ]
+  },
+  "tech": {
+    "sections": [
+      {
+        "id": "open-questions",
+        "heading": "Open questions",
+        "source_fields": ["Clarifications"],
+        "content": [
+          {"type": "list", "title": "What vibebiz weighed for you", "items": ["Shoppers might ignore the advice."]}
+        ]
+      }
+    ]
+  },
+  "numbers": [],
+  "gaps": [
+    {"field": "Board decision", "slide": 1},
+    {"field": "Problem", "slide": 2},
+    {"field": "Outcome", "slide": 3},
+    {"field": "Alternatives", "slide": 4},
+    {"field": "Solution sketch", "slide": 5},
+    {"field": "Scope", "slide": 6},
+    {"field": "Cost", "slide": 7},
+    {"field": "Risk", "slide": 8},
+    {"field": "Plan", "slide": 9},
+    {"field": "Problem", "section": "business-context"},
+    {"field": "User Stories", "section": "user-stories"},
+    {"field": "Requirements", "section": "requirements"},
+    {"field": "Key Entities", "section": "key-entities"},
+    {"field": "Success Criteria", "section": "success-criteria"},
+    {"field": "AI fit", "section": "ai-fit"},
+    {"field": "Non-functional needs", "section": "non-functional"},
+    {"field": "Glossary", "section": "glossary"}
+  ],
+  "links": {"board_artifact": null, "tech_artifact": null, "slides": null, "docs": null},
+  "weighed": [{"kind": "risk", "text": "Shoppers might ignore the advice.", "ref": "D-099"}]
+}

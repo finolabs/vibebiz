@@ -1,0 +1,46 @@
+{
+  "idea": {
+    "id": "size-advice-chat",
+    "title": "Size advice chat",
+    "language": "en",
+    "version": "2026-11-12",
+    "draft": true,
+    "estimate_status": "not-tech-reviewed"
+  },
+  "board": {
+    "slides": [
+      {
+        "n": 8,
+        "title": "Shoppers might ignore the advice",
+        "message": "Check whether shoppers use the advice during the pilot.",
+        "source_fields": ["Clarifications"],
+        "blocks": [],
+        "diagram": null,
+        "frameworks": [{"id": "pre-mortem", "name": "Pre-mortem"}]
+      }
+    ]
+  },
+  "tech": {"sections": []},
+  "numbers": [],
+  "gaps": [
+    {"field": "Board decision", "slide": 1},
+    {"field": "Problem", "slide": 2},
+    {"field": "Outcome", "slide": 3},
+    {"field": "Alternatives", "slide": 4},
+    {"field": "Solution sketch", "slide": 5},
+    {"field": "Scope", "slide": 6},
+    {"field": "Cost", "slide": 7},
+    {"field": "Plan", "slide": 9},
+    {"field": "Appendix", "slide": "appendix"},
+    {"field": "Problem", "section": "business-context"},
+    {"field": "User Stories", "section": "user-stories"},
+    {"field": "Requirements", "section": "requirements"},
+    {"field": "Key Entities", "section": "key-entities"},
+    {"field": "Success Criteria", "section": "success-criteria"},
+    {"field": "AI fit", "section": "ai-fit"},
+    {"field": "Non-functional needs", "section": "non-functional"},
+    {"field": "Glossary", "section": "glossary"},
+    {"field": "Open questions", "section": "open-questions"}
+  ],
+  "links": {"board_artifact": null, "tech_artifact": null, "slides": null, "docs": null}
+}

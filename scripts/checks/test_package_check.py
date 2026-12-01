@@ -50,6 +50,8 @@ EXPECTED = {
     "invalid_unknown_spec_id": ["untraceable: slide 2 cites FR-099"],
     "invalid_links_missing": ["links-mismatch: exports/links.md is missing"],
     "invalid_applied_card_unnamed": ["unnamed-applied-card: pre-mortem (category K)"],
+    "invalid_framework_untraced": ["untraced-framework: slide 8", "pre-mortem"],
+    "invalid_weighed_ref": ["unresolved-weighed-ref: weighed[0]", "D-099"],
     "invalid_wave1_matrix": [
         "bad-block: slide 4 block 1 quadrant matrix needs quadrants of length 4",
         "bad-block: slide 6 block 1 heatmap matrix needs one cell per column",
