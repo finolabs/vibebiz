@@ -67,6 +67,7 @@ import json
 import math
 import re
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -907,10 +908,10 @@ def check_data(data, spec_text=None, links_md=None, *, record_ids=None):
     clarification_lines = _clarification_lines(spec_text or "")
     if spec_text is not None or record_ids is not None:
         weighed_refs = set(clarification_lines) | (record_ids or set())
-        if data.get("framework_trace") is True:
-            problems.extend(check_framework_trace(data, clarification_lines))
     else:
         weighed_refs = None
+    problems.extend(check_framework_trace(
+        data, clarification_lines, require_trace=weighed_refs is not None and data.get("framework_trace") is True))
     problems.extend(_check_weighed(data, weighed_refs))
     idea = data.get("idea") if isinstance(data.get("idea"), dict) else {}
     for key in IDEA_KEYS:
@@ -1148,18 +1149,42 @@ def _clarification_answer(line):
             and _CARD_TAG.sub("", answer).strip())
 
 
-def check_framework_trace(data, clarification_lines):
-    """Problems for exported framework names without an answered card tag."""
-    answered = {card for line in clarification_lines if _clarification_answer(line)
-                for card in _CARD_TAG.findall(line)}
+def answered_cards(clarification_lines):
+    return {card for line in clarification_lines if _clarification_answer(line)
+            for card in _CARD_TAG.findall(line)}
+
+
+@lru_cache(maxsize=1)
+def _framework_names():
+    cards = Path(__file__).resolve().parents[2] / "packs" / "frameworks"
+    return {meta["id"]: meta["name"] for path in cards.glob("*.md")
+            for meta, _ in [frontmatter.load(path)] if "id" in meta and "name" in meta}
+
+
+def check_framework_trace(data, clarification_lines, *, require_trace=True):
+    """Check displayed card identity and, when required, its answered tag."""
+    if not isinstance(data, dict):
+        return ["bad-structure: data.json must be a JSON object"]
+    answered = answered_cards(clarification_lines)
+    names = _framework_names()
+    by_name = {_slug(name): card for card, name in names.items()}
+    canonical = data.get("framework_trace") is True
     problems = []
 
     def check_entry(entry, where):
         name = entry.get("name") if isinstance(entry, dict) else entry
         if _blank(name):
             return  # the shape check already reports an unnamed framework
-        card = (entry.get("id") if isinstance(entry, dict) else None) or _slug(name)
-        if not isinstance(card, str) or card not in answered:
+        shown = _slug(name)
+        named_card = by_name.get(shown)
+        supplied = entry.get("id") if isinstance(entry, dict) else None
+        card = supplied or named_card or shown
+        expected = names.get(card) if isinstance(card, str) else None
+        if (canonical and (expected is None or named_card != card)) or (
+                supplied and named_card and supplied != named_card):
+            problems.append(f"framework-name-mismatch: {where} displays {name!r} for {card!r}"
+                            f" (shipped name: {expected!r})")
+        if require_trace and (not isinstance(card, str) or card not in answered):
             problems.append(f"untraced-framework: {where} names {card!r} "
                             "without an answered card tag in Clarifications")
 

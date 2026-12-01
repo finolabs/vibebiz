@@ -106,6 +106,22 @@ class ValidFixtures(unittest.TestCase):
         data["framework_trace"] = True
         self.assertTrue(any(p.startswith("untraced-framework:") for p in package_check.check_data(data, spec)))
 
+    def test_framework_display_name_must_match_the_card_id(self):
+        data = json.loads((EXAMPLE / "exports" / "data.json").read_text(encoding="utf-8"))
+        spec = (EXAMPLE / "spec.md").read_text(encoding="utf-8")
+        data["board"]["slides"][0]["frameworks"].append({"id": "five-whys", "name": "SWOT"})
+        self.assertTrue(any(p.startswith("framework-name-mismatch: slide 1") and "SWOT" in p
+                            for p in package_check.check_data(data, spec)))
+
+    def test_marked_package_requires_the_shipped_display_name(self):
+        folder = FIX / "invalid_framework_untraced"
+        data = json.loads((folder / "exports" / "data.json").read_text(encoding="utf-8"))
+        spec = "## Clarifications\n- Q: Why? → A: Missed delivery. [card: pre-mortem]\n"
+        self.assertEqual(package_check.check_data(data, spec), [])
+        slide = next(slide for slide in data["board"]["slides"] if slide["frameworks"])
+        slide["frameworks"][0]["name"] = "Invented method"
+        self.assertTrue(any(p.startswith("framework-name-mismatch:") for p in package_check.check_data(data, spec)))
+
     def test_applied_cards_named_where_their_category_feeds(self):
         # Spec 004 SC-004: four applied cards in coverage.md, each named on its slide.
         self.assertEqual(package_check.check_path(FIX / "valid_applied_cards_named"), [])

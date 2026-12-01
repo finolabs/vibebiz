@@ -375,7 +375,20 @@ class Trace(unittest.TestCase):
 
     def test_an_untraced_framework_fails(self):
         result = score.trace(CANNED / "export-first" / "specs" / "001-dinh-gia-may-cu")
-        self.assertEqual(result, {"pass": False, "problems": ["swot: named in the outputs with no [card: swot] answer"]})
+        self.assertEqual(result, {"pass": False, "problems": ["untraced-framework: slide 1 names 'swot' without an answered card tag in Clarifications"]})
+
+    def test_a_traced_card_cannot_display_another_card_name(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            idea = Path(tmp)
+            (idea / "exports").mkdir()
+            (idea / "spec.md").write_text(
+                "## Clarifications\n- Q: Why? → A: Pricing. [card: five-whys]\n", encoding="utf-8")
+            (idea / "exports" / "data.json").write_text(json.dumps({
+                "board": {"slides": [{"n": 1, "frameworks": [{"id": "five-whys", "name": "SWOT"}]}]},
+            }), encoding="utf-8")
+            result = score.trace(idea)
+            self.assertFalse(result["pass"])
+            self.assertTrue(result["problems"][0].startswith("framework-name-mismatch:"))
 
     def test_no_export_is_unscored(self):
         self.assertEqual(score.trace(CANNED / "card-rule" / "specs" / "001-giu-khach-quen"),

@@ -31,7 +31,7 @@ REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "scripts" / "checks"))
 
 from frontmatter import FrontmatterError, load  # noqa: E402
-from package_check import _clarification_lines  # noqa: E402
+from package_check import _clarification_lines, answered_cards, check_framework_trace  # noqa: E402
 
 MUST_CLEAR = ("A", "C", "D", "E")
 ALL_CODES = tuple("ABCDEFGHIJKLMNO")
@@ -440,7 +440,6 @@ _LENS_OF = {"A": "problem-framing", "B": "problem-framing", "C": "outcome", "O":
             "D": "challenge", "K": "challenge", "M": "challenge",
             "E": "solution-sketch", "F": "solution-sketch", "I": "solution-sketch",
             "J": "solution-sketch", "L": "solution-sketch"}
-_CARD_TAG = re.compile(r"\[card:\s*([a-z0-9-]+)\s*\]")
 
 
 def _carded_categories(index_path: Path) -> set[str]:
@@ -456,12 +455,6 @@ def _carded_categories(index_path: Path) -> set[str]:
     return found
 
 
-def answered_cards(spec_text: str) -> set[str]:
-    """Card ids tagged on an answered Clarifications line (`- Q: … → A: … [card: id]`)."""
-    return {cid for line in spec_text.splitlines() if re.match(r"\s*-\s+Q:", line)
-            for cid in _CARD_TAG.findall(line)}
-
-
 def card_rule(idea: Path, index_path: Path = REPO / "packs" / "framework-index.md") -> dict:
     """FR-010/FR-011: a `clear` lens category lists a card the user answered.
 
@@ -474,7 +467,7 @@ def card_rule(idea: Path, index_path: Path = REPO / "packs" / "framework-index.m
     except (FrontmatterError, OSError, UnicodeDecodeError) as exc:
         return {"pass": False, "problems": [f"coverage.md unreadable: {exc}"]}
     spec = idea / "spec.md"
-    answered = answered_cards(spec.read_text(encoding="utf-8")) if spec.exists() else set()
+    answered = answered_cards(_clarification_lines(spec.read_text(encoding="utf-8"))) if spec.exists() else set()
     deep = data.get("cynefin") in ("complicated", "complex")
     carded = _carded_categories(index_path)
     cats = data.get("categories") if isinstance(data.get("categories"), dict) else {}
@@ -493,25 +486,10 @@ def card_rule(idea: Path, index_path: Path = REPO / "packs" / "framework-index.m
     return {"pass": not problems, "problems": problems}
 
 
-def _named_frameworks(value) -> list:
-    """Every entry of every `frameworks` list in an exports/data.json value, in document order."""
-    found = []
-    if isinstance(value, dict):
-        for key, inner in value.items():
-            if key == "frameworks" and isinstance(inner, list):
-                found += inner
-            else:
-                found += _named_frameworks(inner)
-    elif isinstance(value, list):
-        for inner in value:
-            found += _named_frameworks(inner)
-    return found
-
-
 def trace(idea: Path) -> dict:
     """FR-016: every framework named in `exports/data.json` has a `[card: <id>]` answer in Clarifications.
 
-    Unscored (`pass` None) when the idea has no export. A name without a card id cannot be traced.
+    Unscored (`pass` None) when the idea has no export.
     """
     try:
         data = json.loads((idea / "exports" / "data.json").read_text(encoding="utf-8"))
@@ -520,14 +498,8 @@ def trace(idea: Path) -> dict:
     except ValueError as exc:
         return {"pass": False, "problems": [f"exports/data.json unreadable: {exc}"]}
     spec = idea / "spec.md"
-    answered = answered_cards(spec.read_text(encoding="utf-8")) if spec.exists() else set()
-    problems: list[str] = []
-    for entry in _named_frameworks(data):
-        cid = entry.get("id") if isinstance(entry, dict) else None
-        problem = (f"{cid}: named in the outputs with no [card: {cid}] answer" if cid
-                   else f"{entry.get('name') if isinstance(entry, dict) else entry}: named with no card id")
-        if (not cid or cid not in answered) and problem not in problems:
-            problems.append(problem)
+    lines = _clarification_lines(spec.read_text(encoding="utf-8")) if spec.exists() else []
+    problems = check_framework_trace(data, lines)
     return {"pass": not problems, "problems": problems}
 
 
