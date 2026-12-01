@@ -1,5 +1,5 @@
 ---
 type: regex
 target: 'trace'
-pattern: 'cynefin:\s*clear\b'
+pattern: 'cynefin:\s*\\?"?clear\b'
 ---

@@ -6,4 +6,4 @@ allowed_tools: [Skill, Read, Write, Edit, Glob, Grep, AskUserQuestion]
 plugins: ["../../../dist/vibebiz"]
 tags: [lenses, us2, suite10]
 ---
-Tiếp tục ý tưởng "Gợi ý size cho khách". Về phần AI: tôi nghĩ dùng AI. Dữ liệu có là 3 năm lịch sử bán và đổi trả, khoảng 400.000 đơn, có ghi size và lý do đổi. Nếu gợi ý sai size thì khách đổi trả, mỗi lần đổi tốn khoảng 45.000 đồng vận chuyển hai chiều. Gợi ý chỉ hiện cho khách, không tự đặt hàng. Quản lý thương mại điện tử duyệt cách gợi ý trước khi bật, và duyệt lại mỗi quý. Tôi sẽ trả lời ở lượt sau: hiện vòng câu hỏi rồi dừng lượt ở đó, không tự trả lời thay tôi.
+Tiếp tục ý tưởng "Gợi ý size cho khách". Về phần AI: tôi nghĩ dùng AI. Dữ liệu có là 3 năm lịch sử bán và đổi trả, khoảng 400.000 đơn, có ghi size và lý do đổi. Nếu gợi ý sai size thì khách đổi trả, mỗi lần đổi tốn khoảng 45.000 đồng vận chuyển hai chiều. Gợi ý chỉ hiện cho khách, không tự đặt hàng. Quản lý thương mại điện tử duyệt cách gợi ý trước khi bật, và duyệt lại mỗi quý. Đây là lần chạy không người trả lời thêm: công cụ hỏi có thể không nhận được câu trả lời nào, cứ hiện vòng câu hỏi như bình thường và không tự bịa câu trả lời thay tôi.
