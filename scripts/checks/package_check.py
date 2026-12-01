@@ -3,7 +3,10 @@
 Checks an idea's `exports/data.json` before any output is shown, and is also
 used by the development tests and the packaging evals. Standard library only.
 
-    python3 scripts/checks/package_check.py <idea-folder | data.json>
+    python3 scripts/checks/package_check.py [--new-export] <idea-folder | data.json>
+
+Use --new-export to require framework_trace: true and verify answered cards.
+Pass the idea folder so the check can read Clarifications.
 
 Exit 0 when no problem is found, 1 when there are problems (printed one per
 line as `code: detail`), 2 when the input cannot be read.
@@ -62,6 +65,7 @@ conventions" lists them.
   ("Driver tree (KPI tree)" names `driver-tree`).
 """
 
+import argparse
 import datetime
 import json
 import math
@@ -887,7 +891,7 @@ def _has_estimate_label(element):
     return isinstance(label, str) and label.strip().lower() == ESTIMATE_LABEL
 
 
-def check_data(data, spec_text=None, links_md=None, *, record_ids=None):
+def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_export=False):
     """Return the list of problems in a parsed data.json (empty when valid).
 
     `spec_text` (the idea's spec.md) enables the spec id lookup; `links_md`
@@ -903,7 +907,9 @@ def check_data(data, spec_text=None, links_md=None, *, record_ids=None):
     for key in TOP_KEYS:
         if key not in data:
             add(f"bad-structure: missing top-level key {key}")
-    if "framework_trace" in data and data["framework_trace"] is not True:
+    if new_export and data.get("framework_trace") is not True:
+        add("bad-structure: framework_trace must be true for a new export")
+    elif "framework_trace" in data and data["framework_trace"] is not True:
         add("bad-structure: framework_trace must be true when present")
     clarification_dates = _clarification_dates(spec_text or "")
     if spec_text is not None or record_ids is not None:
@@ -911,7 +917,8 @@ def check_data(data, spec_text=None, links_md=None, *, record_ids=None):
     else:
         weighed_refs = None
     problems.extend(check_framework_trace(
-        data, clarification_dates, require_trace=weighed_refs is not None and data.get("framework_trace") is True))
+        data, clarification_dates,
+        require_trace=new_export or (weighed_refs is not None and data.get("framework_trace") is True)))
     problems.extend(_check_weighed(data, weighed_refs, clarification_dates))
     idea = data.get("idea") if isinstance(data.get("idea"), dict) else {}
     for key in IDEA_KEYS:
@@ -1308,7 +1315,7 @@ def _read_bounded(file_path, root=None):
     return raw
 
 
-def check_path(path):
+def check_path(path, *, new_export=False):
     """Check an idea folder or a data.json file; return the problem list."""
     path = Path(path)
     root = path.resolve() if path.is_dir() else None
@@ -1355,7 +1362,7 @@ def check_path(path):
                         record_ids.update(re.findall(rf"^##[ \t]+({prefix}-[0-9]{{3}})(?=[ \t]|$)",
                                                      records, re.MULTILINE))
             if links_md is None:
-                return (check_data(data, spec_text, record_ids=record_ids)
+                return (check_data(data, spec_text, record_ids=record_ids, new_export=new_export)
                         + ["links-mismatch: exports/links.md is missing"])
             current = coverage_file
             coverage_text = _read_bounded(coverage_file, root).decode("utf-8") if coverage_file.exists() else None
@@ -1370,17 +1377,17 @@ def check_path(path):
                 coverage, _ = frontmatter.parse_frontmatter(coverage_text)
             except frontmatter.FrontmatterError as err:
                 return [f"unreadable: {coverage_file} has bad frontmatter ({err})"]
-            return (check_data(data, spec_text, links_md, record_ids=record_ids)
+            return (check_data(data, spec_text, links_md, record_ids=record_ids, new_export=new_export)
                     + check_applied_cards(data, coverage))
-    return check_data(data, spec_text, links_md, record_ids=record_ids)
+    return check_data(data, spec_text, links_md, record_ids=record_ids, new_export=new_export)
 
 
 def main(argv=None):
-    argv = sys.argv[1:] if argv is None else argv
-    if len(argv) != 1:
-        print("usage: package_check.py <idea-folder | data.json>", file=sys.stderr)
-        return 2
-    problems = check_path(argv[0])
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], allow_abbrev=False)
+    parser.add_argument("path", metavar="<idea-folder | data.json>")
+    parser.add_argument("--new-export", action="store_true", help="require the trace marker and answered cards")
+    args = parser.parse_args(argv)
+    problems = check_path(args.path, new_export=args.new_export)
     for problem in problems:
         print(problem)
     if problems and all(p.startswith("unreadable:") for p in problems):

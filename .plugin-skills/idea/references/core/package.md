@@ -221,7 +221,7 @@ Check the set against these rules, fix what fails, and check again. Never report
 7. `links.md` lists exactly the addresses in `links`, and no address anywhere is a public or sharing link.
 8. `exports/spec.md` is identical to the idea's `spec.md`, and its Spec Kit headings are in place.
 9. The HTML read-back of section 7 passes for both files.
-10. Verify the framework traces and each `weighed[]` item against section 6 rule 4. Both views show the same weighed items in the prescribed locations. Every planning card named in the outputs has its `frameworks` and `framework_reasons` entries in `coverage.md`. Check that neither view contains the address-form decision (section 1 rule 4).
+10. Validate every new export and re-export with `python3 scripts/checks/package_check.py --new-export <idea-folder>` when the checker can read the idea folder. Fix any reported problems and rerun until it passes. Verify `framework_trace` is `true`, the answered-card traces and each `weighed[]` item against section 6 rule 4, including on hosts without the checker. Both views show the same weighed items in the prescribed locations. Every planning card named in the outputs has its `frameworks` and `framework_reasons` entries in `coverage.md`. Check that neither view contains the address-form decision (section 1 rule 4).
 11. Every tech block that copies a board block names it: the board block has an `id` no other board block uses, the tech block has `mirror_of` set to that id, and the copy is whole, with the same title (export guidelines §3). A tech block that shows only some of a board block's figures is a different block with no `mirror_of`.
 12. The rest of the export guidelines' list before handing over.
 

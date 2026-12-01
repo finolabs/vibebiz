@@ -107,6 +107,28 @@ class ValidFixtures(unittest.TestCase):
         data["framework_trace"] = True
         self.assertTrue(any(p.startswith("untraced-framework:") for p in package_check.check_data(data, spec)))
 
+    def test_new_export_cli_requires_the_trace_marker_and_answered_cards(self):
+        marker_error = "bad-structure: framework_trace must be true for a new export"
+
+        def cli(*args):
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                code = package_check.main(list(args))
+            return code, output.getvalue().splitlines()
+
+        legacy = str(FIX / "valid")
+        self.assertEqual(cli(legacy), (0, []))
+        self.assertEqual(cli("--new-export", legacy), (1, [marker_error]))
+        self.assertEqual(cli("--new-export", str(EXAMPLE)), (0, []))
+        code, problems = cli("--new-export", str(FIX / "invalid_framework_untraced"))
+        self.assertEqual(code, 1)
+        self.assertTrue(any(p.startswith("untraced-framework:") for p in problems), problems)
+
+        data = json.loads((EXAMPLE / "exports" / "data.json").read_text(encoding="utf-8"))
+        for marker in (False, 1, "true"):
+            data["framework_trace"] = marker
+            self.assertIn(marker_error, package_check.check_data(data, new_export=True))
+
     def test_framework_display_name_must_match_the_card_id(self):
         data = json.loads((EXAMPLE / "exports" / "data.json").read_text(encoding="utf-8"))
         spec = (EXAMPLE / "spec.md").read_text(encoding="utf-8")
