@@ -41,13 +41,15 @@ Chi tiết các lệnh: [docs/commands.md](docs/commands.md).
 
 vibebiz biến việc tư duy chiến lược và viết tài liệu vốn khô khan, nặng lý thuyết thành một buổi hỏi đáp có dẫn dắt. Các nguyên tắc, phương pháp và framework dẫn đường cho từng câu hỏi; bạn chỉ cần trả lời và đưa vài dữ kiện, con số đơn giản, không cần biết lý thuyết nào, vậy mà bộ tài liệu vẫn có đủ cả những điều bạn chưa biết là mình cần.
 
-Bạn bắt đầu với một câu như "mình muốn dùng AI để kéo khách cũ quay lại". vibebiz hỏi từng vòng ngắn, ghi mọi câu trả lời vào các tệp trong thư mục của bạn, phản biện ý tưởng một cách thẳng thắn (kể cả phương án "không làm gì" và "sửa quy trình") và bảo đảm mỗi mục tiêu đều có mốc hiện tại, mức đích và cách đo. Khi ý tưởng đã sẵn sàng, vibebiz tạo hai bản xem từ cùng một nguồn: bản trình bày cho ban lãnh đạo và bản PRD cho đội kỹ thuật. Bản trình bày được thiết kế theo dạng infographic trực quan (mỗi trang một hình ảnh trung tâm, ít chữ, thông điệp nổi bật ở tiêu đề), tự động chọn trực quan hóa phù hợp cho 41 phương pháp—như ma trận 2×2, bảng phân quyền RACI, biểu đồ cầu tài chính, dải kịch bản, đa giác radar, cổng duyệt giai đoạn, xương cá hay cây động lực nhiều tầng—với nhịp điệu bố cục đa dạng và tự chuyển thành bảng, danh sách mạch lạc trong bản kỹ thuật. Bản kỹ thuật có kèm một tệp yêu cầu theo định dạng tương thích với Spec Kit (bộ công cụ viết đặc tả của giới lập trình), để đội kỹ thuật lập kế hoạch tiếp mà không phải làm lại.
+Bạn bắt đầu với một câu như "mình muốn dùng AI để kéo khách cũ quay lại". vibebiz hỏi từng vòng ngắn, ghi mọi câu trả lời vào các tệp trong thư mục của bạn, phản biện ý tưởng một cách thẳng thắn (kể cả phương án "không làm gì" và "sửa quy trình") và bảo đảm mỗi mục tiêu đều có mốc hiện tại, mức đích và cách đo. Khi ý tưởng đã sẵn sàng, vibebiz tạo hai bản xem từ cùng một nguồn: bản trình bày cho ban lãnh đạo và bản PRD cho đội kỹ thuật. Bản trình bày theo kiểu infographic, mỗi trang có một hình lớn ở giữa, ít chữ và tiêu đề nêu luôn kết luận. vibebiz tự chọn hình và cách sắp xếp cho từng trang theo các phương pháp đã dùng cho ý tưởng của bạn, chẳng hạn ma trận 2×2, bảng phân công ai làm gì, biểu đồ cầu chi phí, biểu đồ so sánh ba kịch bản thấp, cơ sở và cao, biểu đồ radar chấm điểm, lộ trình cần duyệt sau từng đợt, sơ đồ xương cá hay cây chỉ số tới ba tầng. Bạn không phải chọn biểu đồ. Bản kỹ thuật trình bày cùng nội dung ấy bằng bảng và danh sách, kèm tệp yêu cầu theo định dạng tương thích với Spec Kit (bộ công cụ viết đặc tả cho đội kỹ thuật), để đội kỹ thuật lập kế hoạch tiếp mà không phải làm lại.
 
 vibebiz không phải công cụ lập trình. Trong Cowork, bạn không bao giờ phải mở cửa sổ dòng lệnh (terminal); trong Claude Code, Codex và Antigravity, bạn chỉ gõ một hai dòng lệnh lúc cài, sau đó mọi việc diễn ra bằng trò chuyện thông thường.
 
 ## vibebiz làm việc thế nào
 
 vibebiz làm theo từng vòng: mỗi vòng chọn một chỗ còn trống của ý tưởng, hỏi bằng lời dễ hiểu rồi ghi câu trả lời vào tệp của bạn, cho tới khi ý tưởng đủ rõ để đóng gói. Vòng đầu tiên luôn hỏi bạn muốn kết quả gì và đo bằng cách nào, đồng thời nêu một lý do cụ thể khiến mục tiêu hay giải pháp bạn chọn có thể không đạt; ở các vòng sau, vòng nào cũng nêu ít nhất một điều có thể sai và không khen suông. Dù bạn xin slide ngay từ đầu, bước này vẫn không bị bỏ qua. Trước khi xuất bất kỳ tài liệu nào, kể cả bản nháp, vibebiz hỏi một vòng chốt ngắn về những gì còn chưa rõ trong cách đo, lý do dễ khiến ý tưởng thất bại nhất và cách rẻ hơn; nếu bạn bỏ qua cả vòng này, vibebiz tạm dừng và nói rõ còn thiếu gì, chứ không xuất tài liệu.
+
+Bộ tài liệu còn có mục “Những điều vibebiz đã cân nhắc”, gồm các rủi ro, cách làm ít tốn kém hơn, cách đo và giả định mà vibebiz đã nêu. Mỗi mục ghi mã hồ sơ hoặc chỉ rõ phiên phỏng vấn có câu trả lời hay quyết định tương ứng.
 
 ![Quy trình vibebiz, từ ý tưởng mơ hồ đến bộ tài liệu cho ban lãnh đạo và đội kỹ thuật](assets/diagrams/workflow.vi.png)
 
@@ -65,7 +67,7 @@ Nhà sáng lập và lãnh đạo doanh nghiệp vừa và nhỏ (không cần r
 
 ## Kết quả trông như thế nào
 
-Sáu ví dụ hư cấu gồm ba bản trình bày và ba tài liệu, mỗi bản trả lời một câu hỏi kinh doanh khác nhau và dùng một bộ khung phân tích khác nhau. Các ví dụ cho thấy cách vibebiz trình bày kết quả: tiêu đề slide nêu thẳng kết luận, con số nào cũng ghi nguồn, kỳ và nhãn đo được hay giả định, ước tính ghi "chưa qua kỹ thuật thẩm định" và chỗ còn thiếu ghi "chưa làm rõ". Các bản này được làm bằng Google Slides và Google Docs cho phần giới thiệu này, không chép lại từ một lần chạy vibebiz, và một số khung phân tích trong đó chưa có trong bản phát hành hiện tại. Mọi công ty và con số đều là hư cấu. Bấm vào hình để mở bản PDF.
+Sáu ví dụ hư cấu gồm ba bản trình bày và ba tài liệu, mỗi bản trả lời một câu hỏi kinh doanh khác nhau và dùng một bộ khung phân tích khác nhau. Các ví dụ cho thấy cách vibebiz trình bày kết quả: tiêu đề slide nêu thẳng kết luận, con số nào cũng ghi nguồn, kỳ và nhãn đo được hay giả định, ước tính ghi "chưa qua kỹ thuật thẩm định" và chỗ còn thiếu ghi "chưa làm rõ". Các bản này được làm bằng Google Slides và Google Docs cho phần giới thiệu này, không chép lại từ một lần chạy vibebiz. Mọi công ty và con số đều là hư cấu. Bấm vào hình để mở bản PDF.
 
 | Bản trình bày | Tài liệu |
 |---|---|
@@ -188,7 +190,7 @@ Mở một thư mục làm việc trong Antigravity rồi gõ `/idea`, hoặc k�
 
 ## Plugin đi kèm: diagram-design
 
-vibebiz viết bản mô tả sơ đồ; plugin riêng [diagram-design](https://github.com/cathrynlavery/diagram-design) (MIT) vẽ chúng. Plugin này không nằm trong kho mã này. Khi không có nó, kết quả hiển thị một bảng kèm ghi chú "chưa có sơ đồ", và lần đóng gói đầu tiên trong một thư mục làm việc, vibebiz hỏi một lần bạn có muốn cài không; nếu đồng ý, vibebiz tự cài trong Claude Code, Codex và Antigravity, còn trong Cowork thì chỉ bạn từng bước ([FAQ 17](docs/faq.md)).
+vibebiz tự vẽ các biểu đồ, ma trận, sơ đồ quy trình và cây chỉ số có bố cục cố định từ số liệu của bạn. Với sơ đồ vẽ tự do, vibebiz viết bản mô tả để plugin riêng [diagram-design](https://github.com/cathrynlavery/diagram-design) (MIT) vẽ thành hình. Nếu chưa cài plugin này, chỗ sơ đồ đó hiện một bảng kèm ghi chú "chưa có sơ đồ", và lần đóng gói đầu tiên trong một thư mục làm việc, vibebiz hỏi một lần bạn có muốn cài không; nếu đồng ý, vibebiz tự cài trong Claude Code, Codex và Antigravity, còn trong Cowork thì chỉ bạn từng bước ([FAQ 17](docs/faq.md)).
 
 ## Quyền riêng tư
 

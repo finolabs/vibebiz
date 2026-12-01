@@ -111,7 +111,7 @@ vibebiz sẽ:
 1. Hỏi một **vòng chốt** ngắn trước khi xuất bất kỳ tài liệu nào, kể cả bản nháp: tối đa ba câu, chỉ hỏi điểm nào còn chưa rõ về cách đo kết quả, lý do dễ khiến ý tưởng thất bại nhất, và cách rẻ hơn (không làm gì, sửa quy trình, mua phần mềm có sẵn). Nếu bạn bỏ qua cả vòng, vibebiz tạm dừng và nói rõ còn thiếu gì, chứ không xuất tài liệu rỗng.
 2. Rà soát lại toàn bộ thông tin để đảm bảo không mâu thuẫn hay hổng logic.
 3. Hỏi bạn muốn nhận tài liệu dưới dạng nào: **Artifact trên Claude** (xem trực tiếp, riêng tư) hay **Google Slides / Google Docs** trong Google Drive của bạn. Ở ứng dụng không có Artifact (Codex, Antigravity, hoặc Claude Code khi ứng dụng Claude không có), lựa chọn đầu tiên là **trang web trong thư mục ý tưởng**, mở bằng trình duyệt. vibebiz chỉ đề nghị Google Slides và Docs khi ứng dụng đã nối được với chúng.
-4. Tự động vẽ sơ đồ trực quan (nếu cài thêm plugin `diagram-design`).
+4. Tự vẽ biểu đồ, ma trận và lộ trình từ số liệu của bạn. Sơ đồ vẽ tự do cần cài thêm plugin `diagram-design`.
 5. Xuất hai bộ tài liệu:
    - **Bản trình bày cho ban lãnh đạo**: Thiết kế dạng infographic trực quan, mỗi trang một thông điệp rõ ràng kèm hình ảnh lớn, không rườm rà chữ; nêu bật bài toán kinh doanh, kết quả kỳ vọng, chi phí, rủi ro và lộ trình thử nghiệm.
    - **Tài liệu cho đội kỹ thuật (PRD)**: Đầy đủ tình huống sử dụng, yêu cầu chức năng, tiêu chí nghiệm thu và tệp đặc tả kỹ thuật tương thích chuẩn Spec Kit để kỹ sư phần mềm có thể lên kế hoạch làm ngay mà không phải phỏng vấn lại bạn từ đầu.
