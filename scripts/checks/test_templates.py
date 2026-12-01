@@ -1110,6 +1110,36 @@ class UiReviewRound5(unittest.TestCase):
 class RenderBehaviour(unittest.TestCase):
     """Run each built template on real data (G4) and pin the review-round-1 fixes."""
 
+    def test_figure_tokens_in_export_text_fields(self):
+        data = json.loads(EXAMPLE_DATA.read_text(encoding="utf-8"))
+        slide = _slide(data, 5)
+        section = _section(data, "business-context")
+        journey = next(b for b in slide["blocks"] if b["type"] == "journey")
+        journey["steps"][1] = "Journey step <&> {{N-24}}"
+        journey["lanes"][0]["label"] = "Journey lane {{N-24}}"
+        data["numbers"].append(dict(_fig(data, "N-24"), id="N-99", value=37, source="Framework-only source"))
+        framework = {"name": "Framework {{N-24}}", "result": "Framework result <&> {{N-99}}"}
+        slide["frameworks"] = section["frameworks"] = [framework]
+        section["content"] = [journey, {"type": "callout", "label": "Callout {{N-24}}", "text": "Detail"}]
+        section["heading"] = "Section heading {{N-24}}"
+        data["idea"]["title"] = "Idea title {{N-24}}"
+
+        for view in ("board-deck", "tech-prd"):
+            result = render(view, data)
+            phrases = ["Journey step <&>", "Journey lane", "Framework", "Idea title"]
+            if view == "tech-prd":
+                phrases += ["Section heading", "Callout"]
+            text = re.sub(r"\s+", " ", result["text"])
+            for phrase in phrases:
+                with self.subTest(view=view, field=phrase):
+                    self.assertIn(phrase + " 30 ngày", text)
+            with self.subTest(view=view):
+                self.assertIn("Framework result <&> 37 ngày", text)
+                self.assertNotIn("{{N-", text)
+                content = (slide_markup(result, 5) if view == "board-deck"
+                           else section_markup(result, "sec-business-context"))
+                self.assertIn("Framework-only source", _text(content))
+
     def test_fixtures_render_without_errors_or_raw_values(self):
         sources = [FIX / f"valid_wave{n}_blocks.json" for n in (1, 2, 3)] + [
             FIX / "valid_legacy_compat.json", FIX / "valid_unknown_fallbacks.json", EXAMPLE_DATA]
