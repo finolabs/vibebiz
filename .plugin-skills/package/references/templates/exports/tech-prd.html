@@ -4662,18 +4662,20 @@
 
   // Plain text for SVG labels: each {{id}} becomes its short value, the figure
   // is recorded for the footer sources and pushed to figs for the estimate badge.
-  function resolveTokens(text, ctx, figs) {
+  function resolveTokens(text, ctx, figs, full) {
     return str(text).replace(/\{\{([A-Za-z0-9._-]+)\}\}/g, function (m, id) {
       var f = useFig(ctx, id);
       if (figs) figs.push(f);
-      return f ? figText(f, true) : t("missingFigure", { id: id });
+      return f ? figText(f, !full) : t("missingFigure", { id: id });
     });
   }
 
+  // The tech view shows exact amounts, like its figures register; the board
+  // keeps the short form.
   function journeyStepLabel(text, ctx) {
     var figs = [];
     var label = document.createDocumentFragment();
-    label.appendChild(document.createTextNode(resolveTokens(text, ctx, figs)));
+    label.appendChild(document.createTextNode(resolveTokens(text, ctx, figs, ctx && ctx.role === "doc")));
     if (figs.some(isEstimate)) {
       label.appendChild(document.createTextNode(" "));
       label.appendChild(estimateBadge());

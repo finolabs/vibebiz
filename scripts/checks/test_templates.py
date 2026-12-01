@@ -1113,7 +1113,7 @@ class RenderBehaviour(unittest.TestCase):
 
     def test_figure_tokens_in_framework_results_and_journey_steps(self):
         data = json.loads(EXAMPLE_DATA.read_text(encoding="utf-8"))
-        data["idea"]["estimate_status"] = "pending"
+        data["idea"]["estimate_status"] = "not-tech-reviewed"
         slide = _slide(data, 5)
         section = _section(data, "business-context")
         journey = next(b for b in slide["blocks"] if b["type"] == "journey")
@@ -1157,6 +1157,21 @@ class RenderBehaviour(unittest.TestCase):
                 for group in labels:
                     self.assertTrue(any("Journey step <&> 31 ngày" in unescape(_text(label)) for label in group))
                     self.assertNotIn("{{N-", " ".join(group))
+
+    def test_tech_journey_heading_shows_the_exact_amount(self):
+        # The register shows 1.049.999 đ; the tech heading must not round it to "1 triệu đ".
+        data = json.loads(EXAMPLE_DATA.read_text(encoding="utf-8"))
+        section = _section(data, "business-context")
+        journey = next(b for b in _slide(data, 5)["blocks"] if b["type"] == "journey")
+        figure = _fig(data, "N-24")
+        data["numbers"].append(dict(figure, id="N-97", value=1049999, unit="đ", estimate=False,
+                                    source="Exact-amount source"))
+        journey["steps"][1] = "Sau {{N-97}}"
+        section["content"] = [journey]
+        content = section_markup(render("tech-prd", data), "sec-business-context")
+        headings = [unescape(_text(h)) for h in re.findall(r'<th(?:\s[^>]*)?>(.*?)</th>', content, re.S)]
+        self.assertTrue(any("1.049.999" in h for h in headings), headings)
+        self.assertFalse(any("1 triệu" in h for h in headings), headings)
 
     def test_gap_block_renders_in_both_views(self):
         data = json.loads(EXAMPLE_DATA.read_text(encoding="utf-8"))
