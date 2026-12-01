@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+umask 077
 # Codex Default-mode protocol (spec 006 T003, research R-11c). Development tooling, never shipped.
 #
 # Measures whether vibebiz still asks before it packages when Codex runs in Default mode, whose
@@ -22,8 +23,8 @@ INTAKE="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1], enco
 SCRATCH="$(mktemp -d "${TMPDIR:-/tmp}/vibebiz-codex-default.XXXXXX")"
 PARENT="$(cd "$(dirname "$SCRATCH")" && pwd -P)"
 SCRATCH="$PARENT/$(basename "$SCRATCH")"
-TRANSCRIPT="$PARENT/$(basename "$SCRATCH").jsonl"
-LAST="$PARENT/$(basename "$SCRATCH").last.txt"
+TRANSCRIPT="$SCRATCH/transcript.jsonl"
+LAST="$SCRATCH/last.txt"
 
 # Codex shows the skill as `vibebiz:idea` and invokes it with `$` (the 30/11/2026 measurement).
 PROMPT="\$vibebiz:idea $INTAKE"
