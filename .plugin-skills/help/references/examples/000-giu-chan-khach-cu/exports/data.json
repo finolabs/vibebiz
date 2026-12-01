@@ -613,7 +613,9 @@
         "source_fields": [
           "assumptions.md",
           "open-questions.md",
-          "coverage.md"
+          "coverage.md",
+          "D-004",
+          "D-001"
         ],
         "blocks": [
           {
@@ -656,6 +658,16 @@
             "label": "nhóm đã làm rõ",
             "source": "Hồ sơ làm rõ ý tưởng",
             "form": "donut"
+          },
+          {
+            "type": "list",
+            "id": "weighed-for-you",
+            "title": "Những điều vibebiz đã cân nhắc",
+            "items": [
+              "Nhân viên quầy có thể ngại quét mã vào giờ cao điểm cuối tuần. (D-004)",
+              "Đã cân nhắc sửa quy trình thủ công trước khi chọn mua công cụ có sẵn. (D-001)",
+              "Cần kiểm tra số điện thoại khách lưu trong hệ thống bán hàng có chính xác không. (A-002)"
+            ]
           }
         ],
         "diagram": null,
@@ -916,7 +928,10 @@
         "id": "open-questions",
         "heading": "Câu hỏi mở",
         "source_fields": [
-          "open-questions.md"
+          "open-questions.md",
+          "D-004",
+          "D-001",
+          "A-002"
         ],
         "content": [
           {
@@ -934,6 +949,16 @@
                 "owner": "Trưởng phòng marketing",
                 "blocking": false
               }
+            ]
+          },
+          {
+            "type": "list",
+            "mirror_of": "weighed-for-you",
+            "title": "Những điều vibebiz đã cân nhắc",
+            "items": [
+              "Nhân viên quầy có thể ngại quét mã vào giờ cao điểm cuối tuần. (D-004)",
+              "Đã cân nhắc sửa quy trình thủ công trước khi chọn mua công cụ có sẵn. (D-001)",
+              "Cần kiểm tra số điện thoại khách lưu trong hệ thống bán hàng có chính xác không. (A-002)"
             ]
           }
         ]
@@ -1150,6 +1175,23 @@
     {
       "field": "plan.Pilot and rollout: cách chọn cửa hàng đối chứng",
       "slide": 9
+    }
+  ],
+  "weighed": [
+    {
+      "kind": "risk",
+      "text": "Nhân viên quầy có thể ngại quét mã vào giờ cao điểm cuối tuần.",
+      "ref": "D-004"
+    },
+    {
+      "kind": "cheaper-option",
+      "text": "Đã cân nhắc sửa quy trình thủ công trước khi chọn mua công cụ có sẵn.",
+      "ref": "D-001"
+    },
+    {
+      "kind": "assumption",
+      "text": "Cần kiểm tra số điện thoại khách lưu trong hệ thống bán hàng có chính xác không.",
+      "ref": "A-002"
     }
   ],
   "links": {

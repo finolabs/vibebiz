@@ -192,15 +192,15 @@
 **Purpose**: the parts that touch `core/package.md` §6/§11, `package_check.py` and the `data.json` contract, which 005 also changes.
 
 - [ ] T043 Rebase on `main` after `feat/005-rich-export-layouts` merges; confirm the light checks and `test_package_check.py` pass.
-- [ ] T044 **RED** [P] Add fixtures and failing tests in `scripts/checks/test_package_check.py`:
+- [x] T044 **RED** [P] Add fixtures and failing tests in `scripts/checks/test_package_check.py`:
   - `scripts/checks/fixtures/package/invalid_framework_untraced/` (a slide names a card with no `[card: id]` Clarifications line);
   - `invalid_weighed_ref/` (a `weighed[]` item whose `ref` does not resolve).
-- [ ] T045 Add the framework trace check (`check_framework_trace`, beside `check_applied_cards`) and the optional `weighed[]` key with `kind`/`text`/`ref` validation to `scripts/checks/package_check.py`. Update the `valid*` fixtures' `spec.md` with tags.
-- [ ] T046 Add `weighed[]`:
+- [x] T045 Add the framework trace check (`check_framework_trace`, beside `check_applied_cards`) and the optional `weighed[]` key with `kind`/`text`/`ref` validation to `scripts/checks/package_check.py`. Update the `valid*` fixtures' `spec.md` with tags.
+- [x] T046 Add `weighed[]`:
   - its content rule in `core/package.md` §6 and §11 (rule 4 and check 10);
   - placement in `core/export-guidelines.md`: a `list` block on the board appendix slide and in the tech open-questions section;
   - `specs/001-idea-to-prd/contracts/exports.md`.
-- [ ] T047 Add `weighed[]` to the example's `exports/data.json` (three or more items with refs). Re-render its views with the 005 templates and confirm `package_check.py` passes; confirm T044 passes.
+- [x] T047 Add `weighed[]` to the example's `exports/data.json` (three or more items with refs). Re-render its views with the 005 templates and confirm `package_check.py` passes; confirm T044 passes.
 
 **Checkpoint**: what vibebiz weighed is shown and traced; no untraced framework passes.
 
