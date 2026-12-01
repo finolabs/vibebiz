@@ -2031,6 +2031,22 @@ class UiReviewRound8(unittest.TestCase):
         heads = re.findall(r"<th[^>]*>(.*?)</th>", radar[radar.index("vb-radar-doc"):])
         self.assertEqual(heads[1:3], ["Hiện trạng", "Phương án mục tiêu"])
 
+    # Medium (w1-board-desk-*-{00,08}, w2-board-desk-*-06): the content-height stage, gate and pillar group is
+    # centred vertically in the filled body instead of leaving the empty band below it.
+    def test_filled_card_groups_centre_in_the_body(self):
+        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        block = html[html.index("@container slide (min-width: 681px) {\n    .slide-body.is-fill"):]
+        block = block[:block.index("\n  }\n")]
+        self.assertIn(".slide-body.is-fill > .hero > *:has(> :is(.vb-flow-chevron, .vb-flow-stagegate, .vb-pillars)) "
+                      "{ justify-content: center; }", block)
+        # The group the rule targets is the filled hero's direct child on every flagged slide.
+        for name, n, group in (("valid_wave1_blocks.json", 1, "vb-flow-chevron"),
+                               ("valid_wave1_blocks.json", 9, "vb-flow-stagegate"),
+                               ("valid_wave2_blocks.json", 7, "vb-pillars")):
+            slide = slide_markup(render("board-deck", _load(name)), n)
+            self.assertRegex(slide, r'<div class="slide-body is-fill"><div class="hero"><figure class="[^"]+">'
+                                    r'<div class="chart-title">[^<]*</div><(?:div|ol) class="%s"' % group)
+
 
 if __name__ == "__main__":
     unittest.main()
