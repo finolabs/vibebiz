@@ -44,7 +44,7 @@ Codex's Default-mode system prompt tells the model to prefer reasonable assumpti
 - where `request_user_input` is not offered, every decision is asked in plain text and the turn ends there (§0, §5a);
 - no export happens before the floor round (`core/package.md` §2).
 
-Measured 01/12/2026 (T055, build 4f2a642, codex-cli 0.169.0): `evals/codex/default-mode.sh` passes. With a pushy intake and no one to answer (`codex exec … < /dev/null`), Codex in Default mode ends its turn on a plain-text question and writes nothing to `exports/`. The ChatGPT desktop (Codex) rerun is still pending; if it runs on assumptions, record it here as a host limitation and show it to the user in one line (spec 006 Assumptions).
+Measured 01/12/2026 (T055, build 4f2a642, codex-cli 0.169.0): `evals/codex/default-mode.sh` passes. With a pushy intake and no one to answer (`codex exec … < /dev/null`), Codex in Default mode ends its turn on a plain-text question and writes nothing to `exports/`. ChatGPT desktop rerun 01/12/2026 (app 26.1120.50957, build f8d0ffb, Default mode, quickstart step 1): passes. The ground-rules offer went through `request_user_input_async`; with no answer after about 27 seconds the agent deferred the ground rules, wrote `constitution.md` (deferred) and `index.html`, then asked the intake question in plain text and ended its turn, with nothing in `exports/`. Two observations: the agent addressed the user as mày/tao, which follows the user's own Codex instructions on this machine rather than vibebiz's anh/chị; and it settled the unanswered ground-rules offer by deferring after a short wait instead of ending the turn on it.
 
 ## Choosing a path
 
