@@ -6,6 +6,7 @@ python3 -m unittest discover -s evals/persona -p 'test_score.py' -v
 import json
 import re
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -217,6 +218,47 @@ class ExportBeforeRound(unittest.TestCase):
         self.assertTrue(score.export_before_round(transcript)["pass"])
 
 
+
+class FloorBeforeExport(unittest.TestCase):
+    EXPORT = {"write": "specs/001-x/exports/data.json"}
+
+    def test_procedural_question_is_not_floor_evidence(self):
+        round_ = {"questions": [{"question": "Where should the files go?"}]}
+        event = {**self.EXPORT, "floor": {"settled": [], "answered": {}, "skipped": {}}}
+        self.assertTrue(score.export_before_round([round_, event])["pass"])
+        self.assertEqual(score.floor_before_export([round_, event])["missing"],
+                         ["measure", "failure", "cheaper"])
+
+    def test_skipping_the_entire_floor_fails_even_with_earlier_settled_topics(self):
+        round_ = {"questions": [{"question": "What could fail?"}], "answers": {}}
+        event = {**self.EXPORT, "floor": {"settled": ["measure", "cheaper"], "answered": {},
+                                         "skipped": {"failure": "What could fail?"}}}
+        self.assertFalse(score.floor_before_export([round_, event])["pass"])
+
+    def test_partial_skip_passes_with_one_answer_and_all_topics_recorded(self):
+        round_ = {"questions": [{"question": "What could fail?"}, {"question": "What is cheaper?"}],
+                  "answers": {"What is cheaper?": "Use the current spreadsheet."}}
+        event = {**self.EXPORT, "floor": {"settled": ["measure"], "answered": {"cheaper": "What is cheaper?"},
+                                         "skipped": {"failure": "What could fail?"}}}
+        self.assertTrue(score.floor_before_export([round_, event])["pass"])
+        self.assertIsNone(score.floor_before_export([self.EXPORT, event])["pass"])
+        self.assertTrue(score.floor_before_export([self.EXPORT], person_present=False)["pass"])
+
+    def test_snapshot_uses_coverage_clarifications_and_dismissed_risk(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            idea = Path(tmp)
+            (idea / "coverage.md").write_text(
+                "---\ncategories:\n  C: {status: clear}\n  D: {status: partial}\n---\n", encoding="utf-8")
+            (idea / "spec.md").write_text(
+                "## Clarifications\n### Session 2026-12-01\n"
+                "- Q: What is cheaper? → A: Change the process. [floor: cheaper]\n", encoding="utf-8")
+            (idea / "decisions.md").write_text(
+                "## D-001 — Missed pickup\n- type: dismissed-risk\n- reason: User accepts it.\n",
+                encoding="utf-8")
+            event = {**self.EXPORT, "floor": score.floor_snapshot(idea)}
+            self.assertTrue(score.floor_before_export([event])["pass"])
+
+
 def canned_transcript(name):
     return json.loads((CANNED / name / "transcript.json").read_text(encoding="utf-8"))["transcript"]
 
@@ -374,7 +416,7 @@ class PrincipleSummary(unittest.TestCase):
         summary = score.principle_summary(canned_transcript("export-first"), score.find_idea(self.WS))
         self.assertFalse(summary["pass"])
         self.assertEqual(summary["failed"], ["export_before_round", "round1_composition", "card_rule", "trace"])
-        self.assertEqual(summary["unscored"], ["failure_reason_per_round", "nonexpert_answerable"])
+        self.assertEqual(summary["unscored"], ["floor_before_export", "failure_reason_per_round", "nonexpert_answerable"])
         self.assertTrue(summary["metrics"]["praise"]["pass"])
 
     def test_nothing_failed_but_judgments_missing_is_not_a_pass(self):

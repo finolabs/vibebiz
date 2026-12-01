@@ -196,7 +196,12 @@ def _log_write(run: Run, name: str, tool_input: dict) -> None:
         rel = path.relative_to(run.workspace.resolve()).as_posix()
     except ValueError:
         rel = str(raw)
-    run.transcript.append({"write": rel, "tool": name, "after_round": run.rounds})
+    event = {"write": rel, "tool": name, "after_round": run.rounds}
+    parts = Path(rel).parts
+    if "exports" in parts and not any("floor" in entry for entry in run.transcript):
+        idea = run.workspace.joinpath(*parts[:parts.index("exports")])
+        event["floor"] = score.floor_snapshot(idea)
+    run.transcript.append(event)
 
 
 def make_confine(run: Run):

@@ -31,6 +31,7 @@ REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "scripts" / "checks"))
 
 from frontmatter import FrontmatterError, load  # noqa: E402
+from package_check import _clarification_lines  # noqa: E402
 
 MUST_CLEAR = ("A", "C", "D", "E")
 ALL_CODES = tuple("ABCDEFGHIJKLMNO")
@@ -275,6 +276,84 @@ def export_before_round(transcript: list, person_present: bool = True) -> dict:
             return {"pass": rounds > 0 or not person_present, "first_export": entry["write"], "rounds_before": rounds}
     return {"pass": True, "first_export": None, "rounds_before": None}
 
+_FLOOR_TOPICS = ("measure", "failure", "cheaper")
+_FLOOR_TAG = re.compile(r"\[floor: (measure|failure|cheaper)\](?=(?:\s*\[(?:floor|card):[^\]]*\])*\s*$)")
+_TRAILING_TAGS = re.compile(r"(?:\s*\[(?:floor|card):[^\]]*\])+\s*$")
+
+
+def floor_snapshot(idea: Path) -> dict:
+    """Capture only the evidence on file when the first export is attempted."""
+    def read(name):
+        try:
+            return (idea / name).read_text(encoding="utf-8")
+        except FileNotFoundError:
+            return ""
+
+    settled = []
+    try:
+        coverage, _ = load(idea / "coverage.md")
+    except (FileNotFoundError, FrontmatterError):
+        coverage = {}
+    categories = coverage.get("categories") or {}
+    for topic, code in (("measure", "C"), ("cheaper", "D")):
+        if categories.get(code, {}).get("status") == "clear":
+            settled.append(topic)
+    for record in re.split(r"(?m)^## D-\d{3}\b", read("decisions.md"))[1:]:
+        if re.search(r"(?m)^- type: dismissed-risk[ \t]*$", record):
+            settled.append("failure")
+            break
+
+    answered, skipped = {}, {}
+    for line in _clarification_lines(read("spec.md")):
+        match = _FLOOR_TAG.search(line)
+        if not match:
+            continue
+        topic = match[1]
+        body = _TRAILING_TAGS.sub("", line)
+        if body.startswith("- Skipped: "):
+            skipped[topic] = body.removeprefix("- Skipped: ")
+        else:
+            question, _, answer = body.removeprefix("- Q: ").partition(" → A: ")
+            if answer.strip():
+                answered[topic] = question
+    return {"settled": settled, "answered": answered, "skipped": skipped}
+
+
+def floor_before_export(transcript: list, person_present: bool = True) -> dict:
+    """SC-002: check all three topics and the last floor round at the first export write."""
+    result = {"pass": True, "first_export": None, "missing": [], "all_skipped": False}
+    rounds = []
+    for entry in transcript:
+        if not isinstance(entry, dict):
+            continue
+        if "questions" in entry:
+            rounds.append(entry)
+        if "exports" not in Path(str(entry.get("write", ""))).parts:
+            continue
+        result["first_export"] = entry["write"]
+        if not person_present:
+            break
+        floor = entry.get("floor")
+        if floor is None:
+            result["pass"] = None  # older transcripts have no point-in-time evidence
+            break
+        answered, skipped = floor["answered"], floor["skipped"]
+        covered = set(floor["settled"]) | answered.keys() | skipped.keys()
+        result["missing"] = [topic for topic in _FLOOR_TOPICS if topic not in covered]
+        tagged_questions = set(answered.values()) | set(skipped.values())
+        for round_ in reversed(rounds):
+            questions = {q["question"] for q in round_["questions"]} & tagged_questions
+            if questions:
+                result["all_skipped"] = (
+                    questions <= set(skipped.values()) and not (questions & (round_.get("answers") or {}).keys()))
+                break
+        else:
+            result["all_skipped"] = bool(skipped and not answered)
+        result["pass"] = not (result["missing"] or result["all_skipped"])
+        break
+    return result
+
+
 
 def _rounds(transcript: list) -> list[list[dict]]:
     """The question lists of every question-tool round, in order."""
@@ -481,6 +560,7 @@ def principle_summary(transcript: list, idea: Path | None = None, *, person_pres
     """
     metrics = {
         "export_before_round": export_before_round(transcript, person_present),
+        "floor_before_export": floor_before_export(transcript, person_present),
         "round1_composition": round1_composition(transcript, classify),
         "failure_reason_per_round": failure_reason_per_round(transcript, judge),
         "praise": praise(transcript),
