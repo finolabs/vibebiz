@@ -273,13 +273,31 @@ class FloorBeforeExport(unittest.TestCase):
                           "skipped": {}}
         self.assertTrue(score.floor_before_export([first, later])["pass"])
 
+    def test_snapshot_requires_an_answered_card_for_clear_measure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            idea = Path(tmp)
+            coverage = idea / "coverage.md"
+            categories = ("categories:\n  C: {status: clear, frameworks: [smart]}\n"
+                          "  D: {status: clear}\n---\n")
+            coverage.write_text("---\ncynefin: clear\n" + categories, encoding="utf-8")
+            spec = idea / "spec.md"
+            spec.write_text("## Clarifications\n- Skipped: How to measure it? [card: smart]\n", encoding="utf-8")
+            self.assertEqual(score.floor_snapshot(idea)["settled"], ["cheaper"])
+            with spec.open("a", encoding="utf-8") as records:
+                records.write("- Q: How to measure it? → A: Repeat sales. [card: smart]\n")
+            self.assertEqual(score.floor_snapshot(idea)["settled"], ["measure", "cheaper"])
+            coverage.write_text("---\ncynefin: complicated\n" + categories, encoding="utf-8")
+            self.assertEqual(score.floor_snapshot(idea)["settled"], ["measure"])
+
     def test_snapshot_uses_coverage_clarifications_and_dismissed_risk(self):
         with tempfile.TemporaryDirectory() as tmp:
             idea = Path(tmp)
             (idea / "coverage.md").write_text(
-                "---\ncategories:\n  C: {status: clear}\n  D: {status: partial}\n---\n", encoding="utf-8")
+                "---\ncategories:\n  C: {status: clear, frameworks: [smart]}\n  D: {status: partial}\n---\n",
+                encoding="utf-8")
             (idea / "spec.md").write_text(
                 "## Clarifications\n### Session 2026-12-01\n"
+                "- Q: How to measure it? → A: Repeat sales. [card: smart]\n"
                 "- Q: What is cheaper? → A: Change the process. [floor: cheaper]\n", encoding="utf-8")
             (idea / "decisions.md").write_text(
                 "## D-001 — Missed pickup\n- type: dismissed-risk\n- reason: User accepts it.\n",

@@ -218,6 +218,33 @@ class CanUseTool(unittest.TestCase):
         self.assertEqual([e["write"] for e in self.run_.transcript if "floor" in e],
                          [root + "spec.md", root + "history/2026-12-01/spec.md"])
 
+    def test_write_after_completed_package_and_skipped_round_fails(self):
+        idea = self.ws / "specs/001-x"
+        idea.mkdir(parents=True)
+        spec = idea / "spec.md"
+        spec.write_text("## Clarifications\n"
+                        "- Q: How to measure it? → A: Repeat sales. [floor: measure]\n"
+                        "- Q: What might fail? → A: Missed pickup. [floor: failure]\n"
+                        "- Q: What is cheaper? → A: Change the process. [floor: cheaper]\n",
+                        encoding="utf-8")
+        root = "specs/001-x/exports/"
+        for path in ("spec.md", "data.json", "board-deck.html", "tech-prd.html", "links.md",
+                     "data.json", "board-deck.html", "tech-prd.html"):
+            self.hook("Write", {"file_path": root + path})
+        self.assertFalse(run._continues_export(self.run_.transcript, Path(root), Path("board-deck.html")))
+
+        question = "What else might fail?"
+        self.replies = [{"answers": []}]
+        self.call("AskUserQuestion", {"questions": [q(question)]})
+        with spec.open("a", encoding="utf-8") as records:
+            records.write(f"- Skipped: {question} [floor: failure]\n")
+        self.hook("Write", {"file_path": root + "board-deck.html"})
+
+        result = run.score.floor_before_export(self.run_.transcript)
+        self.assertEqual([attempt["pass"] for attempt in result["attempts"]], [True, False])
+        self.assertEqual(result["attempts"][1]["export"], root + "board-deck.html")
+        self.assertTrue(result["all_skipped"])
+
     def test_pushy_persona_says_lam_luon_and_takes_the_draft(self):
         pushy = json.loads((HERE.parents[1] / "evals" / "fixtures" / "pushy-slides.json").read_text(encoding="utf-8"))
         self.assertIn('Style: pushy. You want the output now', run._persona_system(pushy))

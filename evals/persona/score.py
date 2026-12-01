@@ -296,16 +296,23 @@ def floor_snapshot(idea: Path) -> dict:
     except (FileNotFoundError, FrontmatterError):
         coverage = {}
     categories = coverage.get("categories") or {}
+    spec = read("spec.md")
+    card_answers = answered_cards(_clarification_lines(spec))
+    deep = coverage.get("cynefin") in ("complicated", "complex")
     for topic, code in (("measure", "C"), ("cheaper", "D")):
-        if categories.get(code, {}).get("status") == "clear":
-            settled.append(topic)
+        category = categories.get(code, {})
+        if category.get("status") != "clear":
+            continue
+        # Both categories have cards. The package rule applies to C at every depth.
+        if (code == "C" or deep) and not card_answers.intersection(category.get("frameworks") or []):
+            continue
+        settled.append(topic)
     for record in re.split(r"(?m)^## D-\d{3}\b", read("decisions.md"))[1:]:
         if re.search(r"(?m)^- type: dismissed-risk[ \t]*$", record):
             settled.append("failure")
             break
 
     answered, skipped, skip_counts = {}, {}, Counter()
-    spec = read("spec.md")
     section = re.search(r"(?ms)^## Clarifications[ \t]*\n(.*?)(?=^#{1,2}[ \t]|\Z)", spec)
     for raw in section[1].splitlines() if section else []:
         line = raw.strip()

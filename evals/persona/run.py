@@ -210,10 +210,10 @@ def _log_write(run: Run, name: str, tool_input: dict) -> None:
 
 
 def _continues_export(transcript: list, folder: Path, target: Path) -> bool:
-    """One attempt archives one history set, then writes the current package (core/package.md §7)."""
+    """Group the archive, current files and final link rewrites into one attempt (package §7 and §10)."""
     writes = []
     for entry in reversed(transcript):
-        if "session_start" in entry:
+        if "session_start" in entry or "questions" in entry or "user" in entry:
             break
         path = Path(entry.get("write", ""))
         if path.is_relative_to(folder):
@@ -222,13 +222,18 @@ def _continues_export(transcript: list, folder: Path, target: Path) -> bool:
                 break
     if not writes:
         return False
+    links = Path("links.md")
+    if links in writes:
+        final_writes = set(writes[:writes.index(links)])
+        if {Path("data.json"), Path("board-deck.html"), Path("tech-prd.html")} <= final_writes:
+            return False
     if target.parts[0] == "history":
         return writes[-1].parts[0] == "history" and target.parent == writes[-1].parent
     if target == Path("spec.md"):
         return target not in writes
     if target == Path("data.json") and target in writes:
         # The package rewrites data once with the final links in §10.
-        return Path("links.md") in writes[:writes.index(target)]
+        return links in writes[:writes.index(target)]
     return True
 
 
