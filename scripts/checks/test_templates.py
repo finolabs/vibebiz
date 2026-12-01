@@ -2664,6 +2664,24 @@ class ReviewRound16(unittest.TestCase):
         self.assertIn("mục tiêu quý I/2027", title)
         self.assertEqual({f["period"] for f in data["numbers"] if re.match(r"N-w3-bl-\d+t$", f["id"])}, {"2027-Q1"})
 
+    # UI Medium (w1-board-*-04): a bubble's area is proportional to its size, so sizes 4 and 8 have radii in
+    # the ratio sqrt(2), on the wide slide and in the phone pair alike.
+    def test_scatter_bubble_area_follows_size(self):
+        data = _load("valid_wave1_blocks.json")
+        figs = {f["id"]: f for f in data["numbers"]}
+        block = next(b for b in _slide(data, 5)["blocks"] if b.get("form") == "scatter")
+        sizes = {it["label"]: figs[it["size_ref"]]["value"] for it in block["items"]}
+        self.assertEqual(sorted(sizes.values()), [4, 8])
+        small = next(k for k, v in sizes.items() if v == 4)
+        big = next(k for k, v in sizes.items() if v == 8)
+        slide = slide_markup(render("board-deck", data), 5)
+        svgs = re.findall(r'<svg[^>]*vb-scatter-svg.*?</svg>', slide, re.S)
+        self.assertTrue(svgs)
+        for svg in svgs:
+            radii = dict((t, float(r)) for t, r in re.findall(
+                r'<g class="vb-scatter-point[^"]*"><title>([^<:]+):[^<]*</title><circle [^>]*r="([0-9.]+)"', svg))
+            self.assertAlmostEqual(radii[big] / radii[small], math.sqrt(2), delta=0.01)
+
 
 if __name__ == "__main__":
     unittest.main()

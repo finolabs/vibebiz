@@ -407,7 +407,6 @@
     if (xHi <= xLo) xHi = xLo + 1;
     if (yHi <= yLo) yHi = yLo + 1;
 
-    var sMin = sVals.length ? minOf(sVals) : 0;
     var sMax = sVals.length ? maxOf(sVals) : 0;
 
     // A hero-full plot spans the body (UI round 9): a wider, slightly lower frame, so it fills the width at the
@@ -417,9 +416,11 @@
     var px = function (v) { return LEFT + clamp((v - xLo) / (xHi - xLo), 0, 1) * plotW; };
     var py = function (v) { return BOTTOM - clamp((v - yLo) / (yHi - yLo), 0, 1) * plotH; };
     var pr = function (sf, hl) {
+      // A bubble's area, not its radius, is proportional to its size (UI board round 11): 8 weeks reads twice
+      // 4 weeks, so the radius goes with the square root. A tiny or non-positive size keeps a visible floor.
       if (isNum(sf)) {
-        if (sMax === sMin) return 14;
-        return 8 + ((sf.value - sMin) / (sMax - sMin)) * 16;
+        if (!(sMax > 0)) return 14;
+        return Math.max(4, 22 * Math.sqrt(Math.max(0, sf.value) / sMax));
       }
       return hl ? 9 : 7;
     };
