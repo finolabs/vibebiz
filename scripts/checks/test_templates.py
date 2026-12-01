@@ -2692,7 +2692,10 @@ class ReviewRound19(unittest.TestCase):
             with self.subTest(summary=summary):
                 hub["core"]["summary"] = summary
                 slide = slide_markup(render("board-deck", data), 5)
-                core = ElementTree.fromstring(re.search(r'<g class="vb-hub-core">.*?</g>', slide, re.S)[0])
+                markup = re.search(r'<svg[^>]*\bvb-hub-svg\b[^>]*>.*?</svg>', slide, re.S)[0]
+                svg = ElementTree.fromstring(markup)
+                core = svg.find(".//g[@class='vb-hub-core']")
+                self.assertIsNotNone(core)
                 labels = {node.get("class"): " ".join(node.itertext()) for node in core.findall("text")}
                 self.assertIn(expected, labels["vb-hub-core-sub"])
                 self.assertEqual(labels.get("vb-hub-core-val"), "2 giây" if drawn else None)
