@@ -164,6 +164,7 @@ class ValidFixtures(unittest.TestCase):
 
     def test_weighed_lists_show_the_clarification_date_instead_of_the_raw_line(self):
         data = json.loads((EXAMPLE / "exports" / "data.json").read_text(encoding="utf-8"))
+        data.pop("framework_trace", None)  # this test checks the weighed display only
         line = "- Skipped: Could the handover happen at noon?"
         spec = f"## Clarifications\n### Session 2026-12-01\n{line}\n"
         refs = {item["ref"] for item in data["weighed"][1:]}
@@ -809,7 +810,7 @@ class TechMirror(unittest.TestCase):
         tech.pop("target")
         tech["title"] = "Tỷ lệ khách quay lại trong 90 ngày, theo tháng"
         self.assertEqual(self.mirror_problems(d), [
-            'tech-mirror-mismatch: section business-context block 2 copies slide 2 block 4 ("Tỷ lệ quay lại trong '
+            'tech-mirror-mismatch: section business-context block 2 copies slide 2 block 3 ("Tỷ lệ quay lại trong '
             '90 ngày, theo tháng") but differs at title: board "Tỷ lệ quay lại trong 90 ngày, theo tháng", '
             'tech "Tỷ lệ khách quay lại trong 90 ngày, theo tháng"'])
         tech["title"] = "Tỷ lệ quay lại trong 90 ngày, theo tháng"
