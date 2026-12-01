@@ -703,7 +703,10 @@ class UiReviewRound3(unittest.TestCase):
         w3 = _text(slide_markup(render("board-deck", _load("valid_wave3_blocks.json")), 5))
         self.assertIn("khâu xử lý đơn và hậu mãi", w3)
         w2 = render("board-deck", _load("valid_wave2_blocks.json"))
-        self.assertIn("Lên 15 cửa hàng chỉ khi tuần 8 đạt SLA", _text(slide_markup(w2, 9)))
+        # Fix round 16: the title names both gate conditions the slide's own milestones state (SLA 95%, sai lệch 2%).
+        s9 = _text(slide_markup(w2, 9))
+        self.assertIn("Lên 15 cửa hàng chỉ khi tuần 8 đạt cả SLA và ngưỡng sai lệch tồn kho", s9)
+        self.assertIn("Tuần 8 đạt SLA ≥ 95% và sai lệch tồn kho ≤ 2%", s9)
         appendix = slide_markup(w2, "appendix")
         self.assertIn("Cần chốt trước khi ký", _text(appendix))
         example = _text(slide_markup(render("board-deck", json.loads(EXAMPLE_DATA.read_text(encoding="utf-8"))), 3))
@@ -1608,7 +1611,8 @@ class UiReviewRound6(unittest.TestCase):
                 self.assertEqual(cls, "fig-group")
                 prov = re.findall(r'<tr class="fig-prov"><td class="fig-prov-cell" colspan="5"[^>]*>(.*?)</td></tr>', body, re.S)
                 self.assertEqual(len(prov), 1)
-                self.assertTrue(body.rstrip().endswith("</tr>") and body.rindex('class="fig-prov"') > body.rindex("item-id"))
+                # Fix round 16 (item 4): the group's shared provenance comes first, above its figures.
+                self.assertTrue(body.lstrip().startswith('<tr class="fig-prov">') and body.index('class="fig-prov"') < body.index("item-id"))
                 self.assertIn("Nguồn: " + key, _text(prov[0]))
                 same_period = len({by_id[i]["period"] for i in ids}) == 1
                 same_kind = len({by_id[i].get("label") for i in ids}) == 1
@@ -2037,10 +2041,12 @@ class UiReviewRound8(unittest.TestCase):
             self.assertIn(rule, block)
         # The headings the CSS shows are the number columns, in order.
         slope = section_markup(render("tech-prd", _load("valid_wave3_blocks.json")), "sec-non-functional")
-        heads = [_text(h) for h in re.findall(r"<th[^>]*>(.*?)</th>", slope[slope.index("vb-slope-doc"):])]
-        self.assertEqual(heads[1:4], ["Trước triển khai · 2026-Q3", "Dự kiến sau 12 tuần · 2026-Q4", "Thay đổi"])
+        # Read the heading text as written: `_text` would pad each tag with a space and fold the no-break space.
+        heads = [re.sub(r"<[^>]+>", "", h) for h in re.findall(r"<th[^>]*>(.*?)</th>", slope[slope.index("vb-slope-doc"):])]
+        self.assertEqual(heads[1:4], ["Trước triển khai · 2026-Q3", "Dự kiến sau 12\u00a0tuần · 2026-Q4", "Thay đổi"])
+        self.assertIn('<span class="vb-th-period">2026-Q4</span>', slope)  # the period is one unbroken unit
         radar = section_markup(render("tech-prd", _load("valid_wave2_blocks.json")), "sec-non-functional")
-        heads = [_text(h) for h in re.findall(r"<th[^>]*>(.*?)</th>", radar[radar.index("vb-radar-doc"):])]
+        heads = [re.sub(r"<[^>]+>", "", h) for h in re.findall(r"<th[^>]*>(.*?)</th>", radar[radar.index("vb-radar-doc"):])]
         self.assertEqual(heads[1:3], ["Hiện trạng · 2026-Q4", "Phương án mục tiêu · 2027-Q1"])
 
     # Medium (w1-board-desk-*-{00,08}, w2-board-desk-*-06): the content-height stage, gate and pillar group is
@@ -2100,9 +2106,14 @@ class UiReviewRound8(unittest.TestCase):
         self.assertIn("<th>Tr\u01b0\u1edbc tri\u1ec3n khai</th>", slope)
         self.assertIn('data-figure="N-w3-sl-2a">24%</span><span class="vb-val-period">2026-Q2</span>', slope)
         self.assertIn('data-figure="N-w3-sl-1a">76%</span><span class="vb-val-period">2026-Q3</span>', slope)
-        # The board keeps its slides unchanged.
+        # Fix round 16 (item 3): the board names periods too: the bullet values each beside the value, the slope
+        # once per column heading when its series shares one (never repeated per value).
         board = render("board-deck", _load("valid_wave3_blocks.json"))["markup"]
-        self.assertNotIn("vb-val-period", board)
+        self.assertIn('data-figure="N-w3-bl-1a">89%</span><span class="vb-val-period">2026-Q4</span>', board)
+        self.assertIn('data-figure="N-w3-bl-1t">94%</span><span class="vb-val-period">2027-Q1</span>', board)
+        bslope = next(s for s in re.findall(r'<section class="slide[^"]*".*?</section>', board, re.S) if "vb-slope" in s)
+        self.assertIn('<span class="vb-th-period">2026-Q3</span>', bslope)
+        self.assertNotIn("vb-val-period", bslope)
         html = (build_templates.OUT_DIR / "tech-prd.html").read_text(encoding="utf-8")
         self.assertIn(".vb-val-period { margin-left: 0.4em; font-size: var(--fs-small); font-weight: 400; "
                       "color: var(--quiet); white-space: nowrap; }", html)
@@ -2310,7 +2321,8 @@ class UiReviewRound9(unittest.TestCase):
     # Medium (w1-board-phone-light-08): on a phone the gate keeps its filled card and large threshold.
     def test_phone_gate_keeps_its_fill_and_large_threshold(self):
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
-        phone = html[html.index("@container slide (max-width: 680px) {"):]
+        # The board view's own phone block, which follows the shared wave CSS (so its rule wins over `.vb-sg-gate`).
+        phone = html[html.rindex("@container slide (max-width: 680px) {"):]
         phone = phone[:phone.index("@media print")]
         self.assertIn(".slide .vb-sg-gate { background: var(--accent-soft); border: 2px solid var(--accent); }", phone)
         self.assertIn(".slide .vb-sg-gate .vb-gate-th .fig-inline { font-family: var(--font-display); font-size: 36px;", phone)
