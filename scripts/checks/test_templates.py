@@ -2625,5 +2625,20 @@ class ReviewRound16(unittest.TestCase):
             self.assertEqual(hidden, ["Nguồn", "Kỳ"] if with_period else ["Nguồn"])
 
 
+    # N16-3: a radar without max_ref still tells the phone reader its scale: the cards say the effective
+    # maximum once; the wide slide keeps its ticks and adds no chip.
+    def test_phone_radar_without_max_names_its_scale(self):
+        data = _load("valid_wave2_blocks.json")
+        block = next(b for b in _slide(data, 4)["blocks"] if b.get("type") == "radar")
+        del block["max_ref"]
+        radar = slide_markup(render("board-deck", data), 4)
+        lst = radar[radar.index("vb-phone-only is-extra"):]
+        scales = re.findall(r'<p class="muted vb-radar-scale">(.*?)</p>', lst, re.S)
+        self.assertEqual(len(scales), 1, scales)
+        self.assertEqual(_text(scales[0]), "Thang tối đa: 5")
+        self.assertNotIn("vb-radar-max-chip", radar)
+        self.assertIn('class="vb-radar-tick"', radar[:radar.index("vb-phone-only is-extra")])
+
+
 if __name__ == "__main__":
     unittest.main()

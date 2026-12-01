@@ -112,6 +112,10 @@
         scaleNote.appendChild(gapBadge());
       }
       fig.appendChild(scaleNote);
+    } else if (ctx.phone) {
+      // Without max_ref the phone hides the plot's ticks, so the cards say the effective maximum once (N16-3).
+      fig.appendChild(el("p", "muted vb-radar-scale",
+        w2t("Thang tối đa: ", "Max scale: ") + formatPlain({ value: Math.round(parsed.maxVal * 100) / 100 })));
     }
 
     var tblWrap = el("div", "table-wrap");
