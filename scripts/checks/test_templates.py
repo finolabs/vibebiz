@@ -2490,7 +2490,8 @@ class UiReviewRound10(unittest.TestCase):
         lst = radar[radar.index("vb-phone-only is-extra"):]
         labels = [a["label"] if isinstance(a, dict) else a for a in block["axes"]]
         for i, label in enumerate(labels, 1):
-            self.assertIn('<td><span class="vb-axis-num">%d</span>%s</td>' % (i, label), lst)
+            # The cell may carry attributes (the renderer adds data-label): compare its contents.
+            self.assertRegex(lst, r'<td(?: [^>]*)?><span class="vb-axis-num">%d</span>%s</td>' % (i, re.escape(label)))
         # The tech page has no numbers: it keeps the plain axis names.
         tech = render("tech-prd", data)["markup"]
         self.assertNotIn("vb-axis-num", tech)
