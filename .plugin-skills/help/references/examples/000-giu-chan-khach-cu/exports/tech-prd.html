@@ -2848,7 +2848,7 @@
         "title": "Duyệt thí điểm {{N-08}} tại {{N-07}}",
         "message": "Cần quyết định trước 30/11/2026 để kịp mùa mua sắm Tết.",
         "layout": "number",
-        "composition": "focus-banner",
+        "composition": "hero-side",
         "source_fields": [
           "plan.Decision requested",
           "plan.Size and scenarios",
@@ -2899,11 +2899,6 @@
               {
                 "when": "12/2026",
                 "what": "Đội kỹ thuật bắt đầu"
-              },
-              {
-                "when": "Tuần 12",
-                "what": "Quyết định mở rộng",
-                "decision": "Mở rộng hoặc dừng"
               }
             ]
           }
@@ -2913,7 +2908,7 @@
           {
             "id": "test-and-control-pilot",
             "name": "Test-and-control pilot",
-            "result": "So sánh {{N-07}} thí điểm với {{N-23}} đối chứng (R. A. Fisher và thực hành đối chứng trong bán lẻ)"
+            "result": "So sánh {{N-07}} thí điểm với {{N-23}} đối chứng (R. A. Fisher, thực hành bán lẻ)"
           }
         ],
         "estimate_label": "not tech-reviewed"
@@ -2933,7 +2928,7 @@
             "type": "cause",
             "form": "whys",
             "title": "Vì sao khách ít quay lại?",
-            "source": "Problem & Why và Clarifications",
+            "source": "Vấn đề và làm rõ",
             "symptom": "Khách ít mua lại",
             "steps": [
               {
@@ -2952,7 +2947,7 @@
             "type": "cause",
             "form": "forces",
             "title": "Điều gì khiến khách quay lại?",
-            "source": "Problem & Why và Clarifications",
+            "source": "Vấn đề và làm rõ",
             "change": "Quay lại mua sau lần đầu",
             "pull": [
               "Gợi ý món hợp đúng lúc"
@@ -2967,7 +2962,7 @@
             "kind": "line",
             "id": "s2-line",
             "title": "Tỷ lệ quay lại trong 90 ngày, theo tháng",
-            "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu)",
+            "source": "Báo cáo khách thân thiết (hư cấu)",
             "period": "01/2026 đến 06/2026",
             "items": [
               {
@@ -3006,12 +3001,12 @@
           {
             "id": "five-whys",
             "name": "5 Whys",
-            "result": "Cửa hàng chưa có lịch nhắc sau lần mua đầu (Sakichi Toyoda, Hệ thống sản xuất Toyota)"
+            "result": "Chưa có lịch nhắc (Sakichi Toyoda, hệ thống Toyota)"
           },
           {
             "id": "jobs-to-be-done",
             "name": "Jobs to be done",
-            "result": "Khách muốn được gợi ý món phù hợp đúng lúc (Clayton Christensen, Anthony Ulwick, Bob Moesta và cộng sự)"
+            "result": "Gợi ý đúng món, đúng lúc (Clayton Christensen, Anthony Ulwick, Bob Moesta và cộng sự)"
           }
         ]
       },
@@ -3030,7 +3025,7 @@
             "type": "chart",
             "kind": "bullet",
             "title": "Mục tiêu khách quay lại",
-            "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu) và mục tiêu do giám đốc bán hàng đặt",
+            "source": "Báo cáo khách thân thiết và mục tiêu bán hàng",
             "period": "01/2026 đến 06/2026 so với kỳ thí điểm",
             "items": [
               {
@@ -3054,8 +3049,8 @@
                 "highlight": true,
                 "children": [
                   {
-                    "label": "Tỷ lệ gửi tin thành công",
-                    "text": "Nhắc sau {{N-24}}"
+                    "label": "Thời điểm gửi lời nhắc",
+                    "text": "Sau {{N-24}}"
                   },
                   {
                     "label": "Tỷ lệ mở tin và quay lại"
@@ -3083,12 +3078,12 @@
           {
             "id": "smart",
             "name": "SMART goals",
-            "result": "Tỷ lệ quay lại đạt mục tiêu {{N-02}} sau {{N-08}} (George T. Doran)"
+            "result": "Đạt {{N-02}} sau {{N-08}} (George T. Doran)"
           },
           {
             "id": "driver-tree",
             "name": "Driver tree (KPI tree)",
-            "result": "Theo dõi tỷ lệ quay lại, gửi tin thành công và mở tin (thực hành kế toán quản trị)"
+            "result": "Đo tỷ lệ mua lại, gửi tin thành công và mở tin (thực hành kế toán quản trị)"
           }
         ]
       },
@@ -3157,7 +3152,7 @@
           {
             "id": "build-buy-partner-roi",
             "name": "Build, buy or partner with return and payback",
-            "result": "Mua công cụ có sẵn để kịp mùa Tết (Laurence Capron và Will Mitchell)"
+            "result": "Mua để kịp Tết (Laurence Capron và Will Mitchell)"
           }
         ],
         "estimate_label": "not tech-reviewed"
@@ -3270,8 +3265,8 @@
                 ]
               },
               {
-                "label": "Cách gợi ý",
-                "tone": "neutral",
+                "label": "Nên có",
+                "tone": "should",
                 "items": [
                   "Dùng quy tắc theo nhóm hàng"
                 ]
@@ -3317,25 +3312,10 @@
         ],
         "blocks": [
           {
-            "type": "figures",
-            "items": [
-              {
-                "ref": "N-07",
-                "caption": "Cửa hàng thí điểm",
-                "icon": "store"
-              },
-              {
-                "ref": "N-08",
-                "caption": "Thời gian thí điểm",
-                "icon": "clock"
-              }
-            ]
-          },
-          {
             "type": "chart",
             "kind": "waterfall",
             "title": "Lợi nhuận gộp tăng thêm năm đầu sau thí điểm, trừ phí thí điểm",
-            "source": "Ước tính sơ bộ trong kế hoạch",
+            "source": "Ước tính trong kế hoạch",
             "period": "12 tuần thí điểm và năm đầu sau thí điểm",
             "estimate_label": "not tech-reviewed",
             "items": [
@@ -3353,33 +3333,6 @@
               }
             ],
             "id": "s7-waterfall"
-          },
-          {
-            "type": "chart",
-            "kind": "bar",
-            "title": "Lợi nhuận gộp tăng thêm năm đầu sau thí điểm và phí thí điểm",
-            "source": "Ước tính sơ bộ trong kế hoạch",
-            "items": [
-              {
-                "ref": "N-04",
-                "caption": "Kịch bản thấp"
-              },
-              {
-                "ref": "N-05",
-                "caption": "Cơ sở",
-                "highlight": true
-              },
-              {
-                "ref": "N-06",
-                "caption": "Kịch bản cao"
-              }
-            ],
-            "estimate_label": "not tech-reviewed",
-            "period": "12 tuần thí điểm và năm đầu sau thí điểm",
-            "target": {
-              "ref": "N-03",
-              "label": "Chi phí thí điểm"
-            }
           },
           {
             "type": "list",
@@ -3426,7 +3379,7 @@
             "type": "matrix",
             "form": "heatmap",
             "title": "Rủi ro khi thí điểm",
-            "source": "Cost & Risk, D-003 và D-004",
+            "source": "Cost & Risk, D-003, D-004",
             "corner": "Tình huống",
             "columns": [
               "Đánh giá",
@@ -3479,10 +3432,6 @@
               }
             ],
             "id": "s8-controls"
-          },
-          {
-            "type": "gap",
-            "field": "Tỷ lệ mua lại trước và sau theo từng nhóm"
           }
         ],
         "diagram": null,
@@ -3495,7 +3444,7 @@
           {
             "id": "test-and-control-pilot",
             "name": "Test-and-control pilot",
-            "result": "So sánh {{N-07}} thí điểm với {{N-23}} đối chứng (R. A. Fisher và thực hành đối chứng trong bán lẻ)"
+            "result": "So sánh {{N-07}} thí điểm với {{N-23}} đối chứng (R. A. Fisher, thực hành bán lẻ)"
           }
         ]
       },
@@ -3532,7 +3481,8 @@
                     "from": 5,
                     "to": 12,
                     "text": "Nhắc sau {{N-24}} và đo mua lại",
-                    "emphasis": true
+                    "emphasis": true,
+                    "gap": "Tỷ lệ mua lại trước và sau theo từng nhóm"
                   }
                 ]
               },
@@ -3544,7 +3494,7 @@
                     "from": 1,
                     "to": 12,
                     "text": "Giữ nguyên cách làm hiện nay",
-                    "gap": "plan.Pilot and rollout: cách chọn cửa hàng đối chứng"
+                    "gap": "Cách chọn cửa hàng đối chứng"
                   }
                 ]
               }
@@ -3631,9 +3581,10 @@
             "type": "meter",
             "ref": "N-17",
             "max_ref": "N-18",
-            "label": "nhóm đã làm rõ",
+            "label": "Nhóm câu hỏi đã làm rõ",
             "source": "Hồ sơ làm rõ ý tưởng",
-            "form": "donut"
+            "form": "donut",
+            "id": "appendix-question-groups"
           },
           {
             "type": "list",
@@ -3644,10 +3595,6 @@
               "Đã cân nhắc sửa quy trình thủ công trước khi chọn mua công cụ có sẵn. (D-001)",
               "Cần kiểm tra số điện thoại khách lưu trong hệ thống bán hàng có chính xác không. (A-002)"
             ]
-          },
-          {
-            "type": "gap",
-            "field": "Điểm tác động và mức chắc chắn của giả định"
           }
         ],
         "diagram": null,
@@ -3686,7 +3633,7 @@
             "kind": "line",
             "mirror_of": "s2-line",
             "title": "Tỷ lệ quay lại trong 90 ngày, theo tháng",
-            "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu)",
+            "source": "Báo cáo khách thân thiết (hư cấu)",
             "items": [
               {
                 "ref": "N-11",
@@ -3724,7 +3671,7 @@
             "type": "cause",
             "form": "whys",
             "title": "Vì sao khách ít quay lại?",
-            "source": "Problem & Why và Clarifications",
+            "source": "Vấn đề và làm rõ",
             "symptom": "Khách ít mua lại",
             "steps": [
               {
@@ -3777,7 +3724,7 @@
             "type": "chart",
             "kind": "waterfall",
             "title": "Lợi nhuận gộp tăng thêm năm đầu sau thí điểm, trừ phí thí điểm",
-            "source": "Ước tính sơ bộ trong kế hoạch",
+            "source": "Ước tính trong kế hoạch",
             "period": "12 tuần thí điểm và năm đầu sau thí điểm",
             "estimate_label": "not tech-reviewed",
             "items": [
@@ -3794,6 +3741,33 @@
                 "sign": -1
               }
             ]
+          },
+          {
+            "type": "chart",
+            "kind": "bar",
+            "title": "Lợi nhuận gộp tăng thêm năm đầu sau thí điểm và phí thí điểm",
+            "source": "Ước tính trong kế hoạch",
+            "items": [
+              {
+                "ref": "N-04",
+                "caption": "Kịch bản thấp"
+              },
+              {
+                "ref": "N-05",
+                "caption": "Cơ sở",
+                "highlight": true
+              },
+              {
+                "ref": "N-06",
+                "caption": "Kịch bản cao"
+              }
+            ],
+            "estimate_label": "not tech-reviewed",
+            "period": "12 tuần thí điểm và năm đầu sau thí điểm",
+            "target": {
+              "ref": "N-03",
+              "label": "Chi phí thí điểm"
+            }
           }
         ],
         "estimate_label": "not tech-reviewed"
@@ -3846,7 +3820,7 @@
             "type": "cause",
             "form": "forces",
             "title": "Điều gì khiến khách quay lại?",
-            "source": "Problem & Why và Clarifications",
+            "source": "Vấn đề và làm rõ",
             "change": "Quay lại mua sau lần đầu",
             "pull": [
               "Gợi ý món hợp đúng lúc"
@@ -3965,8 +3939,8 @@
                 ]
               },
               {
-                "label": "Cách gợi ý",
-                "tone": "neutral",
+                "label": "Nên có",
+                "tone": "should",
                 "items": [
                   "Dùng quy tắc theo nhóm hàng"
                 ]
@@ -4039,7 +4013,7 @@
             "type": "chart",
             "kind": "bullet",
             "title": "Mục tiêu khách quay lại",
-            "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu) và mục tiêu do giám đốc bán hàng đặt",
+            "source": "Báo cáo khách thân thiết và mục tiêu bán hàng",
             "period": "01/2026 đến 06/2026 so với kỳ thí điểm",
             "items": [
               {
@@ -4063,8 +4037,8 @@
                 "highlight": true,
                 "children": [
                   {
-                    "label": "Tỷ lệ gửi tin thành công",
-                    "text": "Nhắc sau {{N-24}}"
+                    "label": "Thời điểm gửi lời nhắc",
+                    "text": "Sau {{N-24}}"
                   },
                   {
                     "label": "Tỷ lệ mở tin và quay lại"
@@ -4077,10 +4051,6 @@
                 "text": "Giữ nguyên"
               }
             ]
-          },
-          {
-            "type": "gap",
-            "field": "Tỷ lệ mua lại trước và sau theo từng nhóm"
           },
           {
             "mirror_of": "s9-gantt",
@@ -4104,7 +4074,8 @@
                     "from": 5,
                     "to": 12,
                     "text": "Nhắc sau {{N-24}} và đo mua lại",
-                    "emphasis": true
+                    "emphasis": true,
+                    "gap": "Tỷ lệ mua lại trước và sau theo từng nhóm"
                   }
                 ]
               },
@@ -4116,7 +4087,7 @@
                     "from": 1,
                     "to": 12,
                     "text": "Giữ nguyên cách làm hiện nay",
-                    "gap": "plan.Pilot and rollout: cách chọn cửa hàng đối chứng"
+                    "gap": "Cách chọn cửa hàng đối chứng"
                   }
                 ]
               }
@@ -4156,7 +4127,7 @@
             "type": "matrix",
             "form": "heatmap",
             "title": "Rủi ro khi thí điểm",
-            "source": "Cost & Risk, D-003 và D-004",
+            "source": "Cost & Risk, D-003, D-004",
             "corner": "Tình huống",
             "columns": [
               "Đánh giá",
@@ -4225,10 +4196,6 @@
                 "icon": "phone"
               }
             ]
-          },
-          {
-            "type": "gap",
-            "field": "Điểm tác động và mức chắc chắn của giả định"
           }
         ]
       },
@@ -4290,9 +4257,19 @@
           "open-questions.md",
           "D-004",
           "D-001",
-          "A-002"
+          "A-002",
+          "coverage.md"
         ],
         "content": [
+          {
+            "mirror_of": "appendix-question-groups",
+            "type": "meter",
+            "ref": "N-17",
+            "max_ref": "N-18",
+            "label": "Nhóm câu hỏi đã làm rõ",
+            "source": "Hồ sơ làm rõ ý tưởng",
+            "form": "donut"
+          },
           {
             "type": "questions",
             "items": [
@@ -4311,8 +4288,8 @@
             ]
           },
           {
-            "type": "list",
             "mirror_of": "weighed-for-you",
+            "type": "list",
             "title": "Những điều vibebiz đã cân nhắc",
             "items": [
               "Nhân viên quầy có thể ngại quét mã vào giờ cao điểm cuối tuần. (D-004)",
@@ -4329,15 +4306,15 @@
       "id": "N-01",
       "value": 18,
       "unit": "%",
-      "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu)",
-      "period": "01/2026 đến 06/2026",
+      "source": "Báo cáo khách thân thiết (hư cấu)",
+      "period": "01–06/2026",
       "label": "measured"
     },
     {
       "id": "N-02",
       "value": 24,
       "unit": "%",
-      "source": "Mục tiêu do giám đốc bán hàng đặt",
+      "source": "Giám đốc bán hàng",
       "period": "12 tuần thí điểm",
       "label": "assumed"
     },
@@ -4345,7 +4322,7 @@
       "id": "N-03",
       "value": 180000000,
       "unit": "đ",
-      "source": "Ước tính sơ bộ trong kế hoạch",
+      "source": "Ước tính trong kế hoạch",
       "period": "12 tuần thí điểm",
       "label": "assumed",
       "estimate": true
@@ -4354,7 +4331,7 @@
       "id": "N-04",
       "value": 120000000,
       "unit": "đ",
-      "source": "Ước tính sơ bộ trong kế hoạch",
+      "source": "Ước tính trong kế hoạch",
       "period": "năm đầu sau thí điểm",
       "label": "assumed",
       "estimate": true
@@ -4363,7 +4340,7 @@
       "id": "N-05",
       "value": 350000000,
       "unit": "đ",
-      "source": "Ước tính sơ bộ trong kế hoạch",
+      "source": "Ước tính trong kế hoạch",
       "period": "năm đầu sau thí điểm",
       "label": "assumed",
       "estimate": true
@@ -4372,7 +4349,7 @@
       "id": "N-06",
       "value": 600000000,
       "unit": "đ",
-      "source": "Ước tính sơ bộ trong kế hoạch",
+      "source": "Ước tính trong kế hoạch",
       "period": "năm đầu sau thí điểm",
       "label": "assumed",
       "estimate": true
@@ -4390,22 +4367,22 @@
       "value": 12,
       "unit": "tuần",
       "source": "Kế hoạch thí điểm",
-      "period": "12/2026 đến 02/2027",
+      "period": "12/2026–02/2027",
       "label": "assumed"
     },
     {
       "id": "N-09",
       "value": 650000,
       "unit": "đ",
-      "source": "Báo cáo bán hàng nội bộ (dữ liệu hư cấu)",
-      "period": "01/2026 đến 06/2026",
+      "source": "Báo cáo bán hàng nội bộ (hư cấu)",
+      "period": "01–06/2026",
       "label": "measured"
     },
     {
       "id": "N-10",
       "value": 2,
       "unit": "%",
-      "source": "Ngưỡng do giám đốc bán hàng đặt",
+      "source": "Giám đốc bán hàng",
       "period": "mỗi tháng",
       "label": "assumed"
     },
@@ -4413,7 +4390,7 @@
       "id": "N-11",
       "value": 17,
       "unit": "%",
-      "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu)",
+      "source": "Báo cáo khách thân thiết (hư cấu)",
       "period": "01/2026",
       "label": "measured"
     },
@@ -4421,7 +4398,7 @@
       "id": "N-12",
       "value": 19,
       "unit": "%",
-      "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu)",
+      "source": "Báo cáo khách thân thiết (hư cấu)",
       "period": "02/2026",
       "label": "measured"
     },
@@ -4429,7 +4406,7 @@
       "id": "N-13",
       "value": 18,
       "unit": "%",
-      "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu)",
+      "source": "Báo cáo khách thân thiết (hư cấu)",
       "period": "03/2026",
       "label": "measured"
     },
@@ -4437,7 +4414,7 @@
       "id": "N-14",
       "value": 17,
       "unit": "%",
-      "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu)",
+      "source": "Báo cáo khách thân thiết (hư cấu)",
       "period": "04/2026",
       "label": "measured"
     },
@@ -4445,7 +4422,7 @@
       "id": "N-15",
       "value": 18,
       "unit": "%",
-      "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu)",
+      "source": "Báo cáo khách thân thiết (hư cấu)",
       "period": "05/2026",
       "label": "measured"
     },
@@ -4453,7 +4430,7 @@
       "id": "N-16",
       "value": 19,
       "unit": "%",
-      "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu)",
+      "source": "Báo cáo khách thân thiết (hư cấu)",
       "period": "06/2026",
       "label": "measured"
     },
@@ -4477,8 +4454,8 @@
       "id": "N-19",
       "value": 4,
       "unit": "tuần",
-      "source": "Ước tính sơ bộ trong kế hoạch",
-      "period": "tại ngày đóng gói 12/11/2026",
+      "source": "Ước tính trong kế hoạch",
+      "period": "12/11/2026",
       "label": "assumed",
       "estimate": true
     },
@@ -4486,8 +4463,8 @@
       "id": "N-20",
       "value": 16,
       "unit": "tuần",
-      "source": "Ước tính sơ bộ trong kế hoạch",
-      "period": "tại ngày đóng gói 12/11/2026",
+      "source": "Ước tính trong kế hoạch",
+      "period": "12/11/2026",
       "label": "assumed",
       "estimate": true
     },
@@ -4495,8 +4472,8 @@
       "id": "N-21",
       "value": 26,
       "unit": "tuần",
-      "source": "Ước tính sơ bộ trong kế hoạch",
-      "period": "tại ngày đóng gói 12/11/2026",
+      "source": "Ước tính trong kế hoạch",
+      "period": "12/11/2026",
       "label": "assumed",
       "estimate": true
     },
@@ -4528,28 +4505,20 @@
   "diagrams": [],
   "gaps": [
     {
-      "field": "spec.Requirements: giờ cao điểm dùng hệ thống",
+      "field": "Giờ cao điểm dùng hệ thống",
       "section": "non-functional"
     },
     {
-      "field": "plan.Pilot and rollout: cách chọn cửa hàng đối chứng",
+      "field": "Cách chọn cửa hàng đối chứng",
       "slide": 9
     },
     {
       "field": "Tỷ lệ mua lại trước và sau theo từng nhóm",
-      "slide": 8
+      "slide": 9
     },
     {
-      "field": "Tỷ lệ mua lại trước và sau theo từng nhóm",
+      "field": "Cách chọn cửa hàng đối chứng",
       "section": "success-criteria"
-    },
-    {
-      "field": "plan.Pilot and rollout: cách chọn cửa hàng đối chứng",
-      "section": "success-criteria"
-    },
-    {
-      "field": "Điểm tác động và mức chắc chắn của giả định",
-      "slide": "appendix"
     },
     {
       "field": "Điểm tác động và mức chắc chắn của giả định",
