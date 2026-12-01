@@ -225,8 +225,17 @@
     var thead = el("thead");
     var hr = el("tr");
     hr.appendChild(el("th", null, w1t("Mục", "Item")));
-    hr.appendChild(el("th", null, str(b.x_axis && b.x_axis.label) || "X"));
-    hr.appendChild(el("th", null, str(b.y_axis && b.y_axis.label) || "Y"));
+    // A phone card says the unit once (UI round 10): an axis name drops its "(unit)" when every value on that
+    // axis carries a unit of its own, so "Chi phí (triệu đồng) 110 triệu đ" reads "Chi phí 110 triệu đ".
+    var shortAxis = function (axis, key, fallback) {
+      var name = str(axis && axis.label) || fallback;
+      if (!ctx.phone) return name;
+      var allUnits = items.every(function (it) { var f = figOf(str(it[key])); return !!(f && str(f.unit)); });
+      var bare = name.replace(/\s*\([^()]*\)\s*$/, "");
+      return allUnits && bare ? bare : name;
+    };
+    hr.appendChild(el("th", null, shortAxis(b.x_axis, "x_ref", "X")));
+    hr.appendChild(el("th", null, shortAxis(b.y_axis, "y_ref", "Y")));
     if (hasSize) hr.appendChild(el("th", null, w1t("Quy mô", "Size")));
     if (hasNote) hr.appendChild(el("th", null, w1t("Ghi chú", "Note")));
     hr.appendChild(el("th", null, t("source")));
@@ -273,6 +282,43 @@
     };
     var xName = str(b.x_axis && b.x_axis.label) || "X";
     var yName = str(b.y_axis && b.y_axis.label) || "Y";
+    var qLabs = isObj(b.split) ? arr(b.split.quadrant_labels) : [];
+    if (ctx.phone) {
+      // A phone card list beside the plot (UI round 10): the axis bounds mean nothing to a board reader, so the
+      // key says only the two dividers, briefly, and the quadrant names as a 2x2 key in the plot's places.
+      scale.className = "muted vb-scatter-scale is-brief";
+      // Mid-sentence the axis name starts in lower case, unless it opens with an acronym ("CAC").
+      var lower = function (s) {
+        var c1 = s.charAt(1);
+        return s && c1 && c1 === c1.toLocaleLowerCase("vi") ? s.charAt(0).toLocaleLowerCase("vi") + s.slice(1) : s;
+      };
+      if (isObj(b.split)) {
+        [[shortAxis(b.x_axis, "x_ref", "X"), b.split.x_ref], [shortAxis(b.y_axis, "y_ref", "Y"), b.split.y_ref]].forEach(function (pair) {
+          if (!str(pair[1])) return;
+          if (scale.childNodes.length) scale.appendChild(document.createTextNode(" · "));
+          scale.appendChild(document.createTextNode(w1t("Ngưỡng ", "Threshold ") + lower(pair[0]) + " "));
+          var r = w1ValSpan(ctx, str(pair[1]), false);
+          figs.push(r.f);
+          scale.appendChild(r.node);
+        });
+      }
+      if (scale.childNodes.length) box.appendChild(scale);
+      if (qLabs.some(function (q) { return str(q); })) {
+        var key = el("div", "muted vb-scatter-quads is-key");
+        key.appendChild(el("p", "vb-scatter-qhead", w1t("Góc phần tư", "Quadrants")));
+        var grid = el("div", "vb-scatter-qgrid");
+        var qPl = [w1t("trên trái", "top left"), w1t("trên phải", "top right"), w1t("dưới trái", "bottom left"), w1t("dưới phải", "bottom right")];
+        [0, 1, 2, 3].forEach(function (qi) {
+          var cell = el("span", "vb-scatter-qcell", str(qLabs[qi]) || "—");
+          cell.setAttribute("title", qPl[qi]);
+          grid.appendChild(cell);
+        });
+        key.appendChild(grid);
+        box.appendChild(key);
+      }
+      addNote(box, sourceNote(b.source, figs, ctx));
+      return box;
+    }
     [[b.x_axis, xName], [b.y_axis, yName]].forEach(function (pair) {
       if (!isObj(pair[0])) return;
       addScale(pair[1] + " " + w1t("tối thiểu", "min"), pair[0].min_ref);
@@ -284,7 +330,6 @@
     }
     if (scale.childNodes.length) box.appendChild(scale);
     // The board's four quadrant names, in its order: top-left, top-right, bottom-left, bottom-right.
-    var qLabs = isObj(b.split) ? arr(b.split.quadrant_labels) : [];
     var qPlaces = [w1t("trên trái", "top left"), w1t("trên phải", "top right"), w1t("dưới trái", "bottom left"), w1t("dưới phải", "bottom right")];
     var qText = qPlaces.map(function (place, qi) { return str(qLabs[qi]) ? place + ": " + str(qLabs[qi]) : ""; }).filter(Boolean);
     if (qText.length) box.appendChild(el("p", "muted vb-scatter-quads", w1t("Góc phần tư — ", "Quadrants — ") + qText.join("; ")));

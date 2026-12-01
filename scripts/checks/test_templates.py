@@ -1692,8 +1692,8 @@ class UiReviewRound6(unittest.TestCase):
                      ".slide .vb-sipoc-table tbody tr.is-hl { background: var(--accent-soft); }",
                      ".slide .vb-sipoc-table tbody tr.is-hl td { background: none; }"):
             self.assertIn(rule, html)
-        # The doc rendering keeps its bounds paragraph; only the board phone list hides it.
-        self.assertIn('<p class="muted vb-scatter-scale">', board)
+        # The board phone list keeps a key line (UI round 10 made it the brief dividers line).
+        self.assertIn('<p class="muted vb-scatter-scale is-brief">', board)
 
     # Medium (w3-board-*-08): the decision leads, both completion criteria sit together in the body, and the
     # slide carries one visible estimate badge (the kicker's), not one per figure in the footer.
@@ -2140,7 +2140,7 @@ class UiReviewRound8(unittest.TestCase):
                 self.assertIn(v.strip().lstrip("+"), cards, (n, v))
         scatter = slide_markup(board, 5)
         self.assertEqual(len(re.findall(r'class="vb-scatter-qlabel"', scatter)), 4)  # the plot names all four
-        self.assertIn('class="muted vb-scatter-quads"', scatter[scatter.index("vb-phone-only is-extra"):])
+        self.assertIn('class="muted vb-scatter-quads is-key"', scatter[scatter.index("vb-phone-only is-extra"):])
 
 
     # LOW (example-board-desk-*-09, w1-board-phone-light-09, w2-board-phone-*-09): each appendix "Trang N" cue
@@ -2515,6 +2515,33 @@ class UiReviewRound10(unittest.TestCase):
         self.assertIsNone(first.group(1))
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
         self.assertIn(".vb-pair-period { font-weight: 400; fill: var(--quiet); }", html)
+
+    # Medium (w1-board-phone-light-04): the phone scatter key drops the axis bounds, says the two dividers on one
+    # brief line and the quadrant names as a 2x2 key; a card says the unit once. The tech page keeps it all.
+    def test_phone_scatter_key_is_brief(self):
+        data = _load("valid_wave1_blocks.json")
+        slide = slide_markup(render("board-deck", data), 5)
+        lst = slide[slide.index("vb-phone-only is-extra"):]
+        text = _text(lst)
+        self.assertNotIn("tối thiểu", text)
+        self.assertNotIn("tối đa", text)
+        self.assertNotIn("Đường chia", text)
+        self.assertNotIn("N-w1-sc-xmin", lst)
+        self.assertNotIn("N-w1-sc-ymax", lst)
+        scale = re.search(r'<p class="muted vb-scatter-scale is-brief">(.*?)</p>', lst, re.S).group(1)
+        self.assertEqual(_text(scale).replace(" ", " "),
+                         "Ngưỡng chi phí 200 triệu đ · Ngưỡng tiết kiệm/năm 300 triệu đ")
+        cells = re.findall(r'<span class="vb-scatter-qcell"[^>]*>([^<]*)</span>', lst)
+        self.assertEqual(cells, ["Ưu tiên", "Cân nhắc", "Tối ưu nhẹ", "Tránh"])
+        heads = re.findall(r"<th[^>]*>([^<]*)</th>", lst)
+        self.assertIn("Chi phí", heads)
+        self.assertIn("Tiết kiệm/năm", heads)
+        self.assertNotIn("(triệu đồng)", lst)
+        # The tech page keeps the full axis names, bounds, dividers and the quadrant sentence.
+        _to_tech(data, 5, 0)
+        tech = _text(section_markup(render("tech-prd", data), "sec-business-context"))
+        for s in ("Chi phí (triệu đồng) tối thiểu", "Đường chia Tiết kiệm/năm (triệu đồng)", "Góc phần tư — trên trái: Ưu tiên"):
+            self.assertIn(s, tech)
 
 
 if __name__ == "__main__":
