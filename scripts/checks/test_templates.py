@@ -2617,7 +2617,7 @@ class ReviewRound16(unittest.TestCase):
                 del _fig(data, "N-w3-sl-2a")["period"]
             board = render("board-deck", data)["markup"]
             doc = board[board.index("vb-slope-doc vb-phone-only"):]
-            heads = re.findall(r"<th([^>]*)>(.*?)</th>", doc[:doc.index("</thead>")], re.S)
+            heads = re.findall(r"<th(\s[^>]*)?>(.*?)</th>", doc[:doc.index("</thead>")], re.S)
             shown = [_text(h) for c, h in heads if "vb-prov-col" not in c]
             hidden = [_text(h) for c, h in heads if "vb-prov-col" in c]
             self.assertEqual(len(shown), 4, heads)  # the metric heading is hidden by :first-child
