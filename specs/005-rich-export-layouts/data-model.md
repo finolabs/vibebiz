@@ -61,7 +61,7 @@ This document defines the additive schema extensions to `exports/data.json` acro
     - `label` (string, required),
     - `x_ref` (figure id, required),
     - `y_ref` (figure id, required),
-    - `size_ref` (figure id, optional bubble size: the bubble's area is proportional to every positive size; when the smallest bubble cannot reach the legible radius within the plot's room, the sizes are also listed under the plot),
+    - `size_ref` (figure id, optional bubble radius),
     - `highlight` (boolean, optional),
     - `note` (string, optional).
 - **Variant 3 — `form: "heatmap"`**:

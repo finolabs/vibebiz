@@ -415,22 +415,12 @@
     var plotW = RIGHT - LEFT, plotH = BOTTOM - TOP;
     var px = function (v) { return LEFT + clamp((v - xLo) / (xHi - xLo), 0, 1) * plotW; };
     var py = function (v) { return BOTTOM - clamp((v - yLo) / (yHi - yLo), 0, 1) * plotH; };
-    // A bubble's area, not its radius, is proportional to its size (UI board round 11): 8 weeks reads twice
-    // 4 weeks, so the radius goes with the square root. Every positive size stays proportional (N19-4): when
-    // the smallest would fall under the legible floor, the largest grows within the plot's room; past that
-    // room the sizes are also stated in a key under the plot. A non-positive size keeps the floor.
-    var R_FLOOR = 4;
-    var sPos = sVals.filter(function (v) { return v > 0; });
-    var sMin = sPos.length ? minOf(sPos) : 0;
-    var rMax = 22;
-    if (sMax > 0 && sMin > 0 && rMax * Math.sqrt(sMin / sMax) < R_FLOOR) {
-      rMax = Math.min(Math.min(plotW, plotH) / 6, R_FLOOR * Math.sqrt(sMax / sMin));
-    }
-    var sizeKey = sMax > 0 && sMin > 0 && rMax * Math.sqrt(sMin / sMax) < R_FLOOR - 0.05;
     var pr = function (sf, hl) {
+      // A bubble's area, not its radius, is proportional to its size (UI board round 11): 8 weeks reads twice
+      // 4 weeks, so the radius goes with the square root. A tiny or non-positive size keeps a visible floor.
       if (isNum(sf)) {
         if (!(sMax > 0)) return 14;
-        return sf.value > 0 ? rMax * Math.sqrt(sf.value / sMax) : R_FLOOR;
+        return Math.max(4, 22 * Math.sqrt(Math.max(0, sf.value) / sMax));
       }
       return hl ? 9 : 7;
     };
@@ -540,13 +530,6 @@
     });
 
     fig.appendChild(svg);
-    // Sizes too far apart for every bubble to reach the floor are stated in figures under the plot (N19-4).
-    if (sizeKey) {
-      fig.appendChild(el("p", "muted vb-scatter-sizes", w1t("Quy mô bong bóng: ", "Bubble sizes: ") +
-        pts.filter(function (p) { return isNum(p.sf); }).map(function (p) {
-          return str(p.item.label) + " " + figText(p.sf, true);
-        }).join(" · ")));
-    }
     // Key for bubble size, with the size figures' unit.
     var sizeFig = null;
     items.forEach(function (it) { if (!sizeFig && it.size_ref) sizeFig = figOf(str(it.size_ref)); });

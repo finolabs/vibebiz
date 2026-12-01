@@ -1208,35 +1208,13 @@
       svg.appendChild(svgEl("circle", { cx: LEFT_X, cy: p.y1.toFixed(1), r: hl ? 4.5 : 3.5, "class": "vb-slope-dot" + hlCls }));
       svg.appendChild(svgEl("circle", { cx: RIGHT_X, cy: p.y2.toFixed(1), r: hl ? 4.5 : 3.5, "class": "vb-slope-dot" + hlCls + projCls }));
 
-      // A column whose values mix periods names each beside its value, as the phone and tech do (N16-5).
-      var lOwn = !lPeriod && str(p.rd.ff.period) ? str(p.rd.ff.period) : "";
-      var rOwn = !rPeriod && str(p.rd.tf.period) ? str(p.rd.tf.period) : "";
-      var lValText = figText(p.rd.ff, true) + (lOwn ? " · " + lOwn : "");
-      var lAttrs = { "text-anchor": "end", "font-size": 12, "class": "vb-slope-label-l" + hlCls };
-      var leftLab = svgWrapText(null, str(p.rd.item.label) + " · " + lValText, LEFT_X - 10, p.ly1 + 4, 24, 13, lAttrs);
-      var lLines = leftLab.childNodes.length && leftLab.firstChild.nodeType === 1
-        ? Array.prototype.map.call(leftLab.childNodes, function (n) { return n.textContent; })
-        : [leftLab.textContent];
-      if (!lLines.some(function (ln) { return ln.indexOf(lValText) >= 0; })) {
-        // A long metric name would cut the value or its period: wrap only the name and give the value and
-        // period a line of their own, never truncated (N19-3).
-        var nameLab = svgWrapText(null, str(p.rd.item.label), LEFT_X - 10, 0, 24, 13, lAttrs);
-        var nameLines = nameLab.childNodes.length && nameLab.firstChild.nodeType === 1
-          ? Array.prototype.map.call(nameLab.childNodes, function (n) { return n.textContent; })
-          : [nameLab.textContent];
-        nameLines.push(lValText);
-        var lx = LEFT_X - 10;
-        leftLab = svgEl("text", { x: lx, y: (p.ly1 + 4 - 13 * (nameLines.length - 2) / 2).toFixed(1),
-          "text-anchor": "end", "font-size": 12, "class": "vb-slope-label-l" + hlCls });
-        nameLines.forEach(function (ln, idx) {
-          var ts = svgEl("tspan", { x: lx, dy: idx === 0 ? 0 : 13 });
-          ts.textContent = ln;
-          leftLab.appendChild(ts);
-        });
-      }
-      svg.appendChild(leftLab);
+      var leftText = str(p.rd.item.label) + " · " + figText(p.rd.ff, true);
+      svgWrapText(svg, leftText, LEFT_X - 10, p.ly1 + 4, 24, 13, {
+        "text-anchor": "end", "font-size": 12,
+        "class": "vb-slope-label-l" + hlCls
+      });
 
-      var rightText = figText(p.rd.tf, true) + (rOwn ? " · " + rOwn : "");
+      var rightText = figText(p.rd.tf, true);
       if (str(p.rd.ff.unit) === str(p.rd.tf.unit)) {
         rightText += " (" + deltaText(Math.round((p.rd.tf.value - p.rd.ff.value) * 100) / 100, p.rd.tf.unit, true) + ")";
       }

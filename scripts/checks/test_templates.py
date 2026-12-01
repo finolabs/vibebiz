@@ -2641,21 +2641,6 @@ class ReviewRound16(unittest.TestCase):
         self.assertIn('class="vb-radar-tick"', radar[:radar.index("vb-phone-only is-extra")])
 
 
-    # N16-5: a desktop slope column whose values mix periods names each beside its value, as the phone and
-    # tech do, and drops its shared period line; a column that shares one period keeps its line.
-    def test_desktop_slope_names_mixed_periods_beside_values(self):
-        data = _load("valid_wave3_blocks.json")
-        _fig(data, "N-w3-sl-2a")["period"] = "2026-Q2"
-        slope = slide_markup(render("board-deck", data), 3)
-        svg = re.search(r'<svg[^>]*vb-slope-svg.*?</svg>', slope, re.S).group(0)
-        self.assertEqual(re.findall(r'class="vb-slope-colperiod">([^<]+)<', svg), ["2026-Q4"])
-        flat = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", svg)).replace("\u00a0", " ")
-        for value, period in (("76%", "2026-Q3"), ("24%", "2026-Q2"), ("42%", "2026-Q3")):
-            self.assertRegex(flat, re.escape(value) + r" · " + re.escape(period), value)
-        for value in ("94%", "36%", "78%"):
-            self.assertNotRegex(flat, re.escape(value) + r" · 2026-Q4", value)
-
-
     # UI Medium (w3-board-*-06): the bullet headline names the target the data holds; every target figure is
     # 2027-Q1, so the title says the quarter, not the year.
     def test_bullet_headline_names_the_quarter_target(self):
@@ -2711,82 +2696,6 @@ class ReviewRound19(unittest.TestCase):
         self.assertNotIn("vb-radar-max-chip", radar)
         self.assertNotIn("is-chip-dup", lst)
         self.assertEqual(len(re.findall(r'<p class="muted vb-radar-scale">', lst)), 1)
-
-
-    # N19-3, S19-2: a long valid metric name beside a mixed-period column never cuts the start value or its
-    # period on the desktop slope: the value and period stay whole, together on one line.
-    def test_desktop_slope_long_label_keeps_value_and_period(self):
-        for label in ("Tỷ lệ đơn hàng hoàn thành đúng thời kỳ", "Tỷ lệ giao đúng hẹn marketplace Hà Nội"):
-            data = _load("valid_wave3_blocks.json")
-            _fig(data, "N-w3-sl-2a")["period"] = "2026-Q2"
-            block = next(b for b in _slide(data, 3)["blocks"] if b.get("type") == "chart")
-            item = next(it for it in block["items"] if it.get("from_ref") == "N-w3-sl-2a")
-            item["label"] = label
-            slope = slide_markup(render("board-deck", data), 3)
-            svg = re.search(r'<svg[^>]*vb-slope-svg.*?</svg>', slope, re.S).group(0)
-            labs = re.findall(r'<text[^>]*vb-slope-label-l[^>]*>(.*?)</text>', svg, re.S)
-            lines = [ln.replace("\u00a0", " ") for lab in labs
-                     for ln in (re.findall(r"<tspan[^>]*>([^<]*)</tspan>", lab) or [lab])]
-            self.assertTrue(any("24% · 2026-Q2" in ln for ln in lines), (label, lines))
-            self.assertFalse(any(re.search(r"\d…", ln) for ln in lines), (label, lines))
-
-
-    # N19-1, S-FINAL-3: another figure showing the same text as the centre ("Kiểm tra 2 giây") does not say
-    # the centre's value: the value line stays while the centre's own token is cut, and hides once it is kept.
-    def test_hub_core_value_follows_its_own_token(self):
-        tail = " phân bổ tự động cho cửa hàng gần nhất với khách trong thời gian dưới {{N-w2-hub-core}}"
-        data = _load("valid_wave2_blocks.json")
-        _fig(data, "N-w2-hub-n1").update({"value": 2, "unit": "giây"})
-        hub = next(b for b in _slide(data, 5)["blocks"] if b.get("type") == "hub")
-        for summary, drawn in (("Kiểm tra {{N-w2-hub-n1}};" + tail, True),
-                               ("Kiểm tra {{N-w2-hub-n1}}, dưới {{N-w2-hub-core}}", False)):
-            hub["core"]["summary"] = summary
-            board = slide_markup(render("board-deck", data), 5)
-            core = re.search(r'<g class="vb-hub-core">.*?</g>', board, re.S).group(0)
-            sub = _text(re.search(r'<text[^>]*vb-hub-core-sub.*?</text>', core, re.S).group(0))
-            self.assertIn("Kiểm tra 2 giây", sub, summary)
-            self.assertNotRegex(sub, "[\ue000\ue001]")
-            if drawn:
-                self.assertIn("…", sub)
-                self.assertRegex(core, r'class="vb-hub-core-val"[^>]*>2 giây<', summary)
-            else:
-                self.assertIn("dưới 2 giây", sub)
-                self.assertNotIn("vb-hub-core-val", core, summary)
-
-
-    # N19-4: sizes 1, 3 and 100 keep distinct radii whose areas follow the sizes (radius ratio sqrt(1:3:100)),
-    # not a shared floor; where the smallest cannot reach the floor in the plot's room, a key states each size.
-    def test_scatter_small_sizes_stay_proportional(self):
-        data = _load("valid_wave1_blocks.json")
-        block = next(b for b in _slide(data, 5)["blocks"] if b.get("form") == "scatter")
-        refs = [it["size_ref"] for it in block["items"]]
-        if len(refs) < 3:
-            extra = dict(block["items"][0], label="Thử nghiệm C", highlight=False)
-            extra.pop("note", None)
-            extra["size_ref"] = "N-w1-sc-size-c"
-            data["numbers"].append(dict(_fig(data, refs[0]), id="N-w1-sc-size-c"))
-            block["items"].append(extra)
-            refs.append("N-w1-sc-size-c")
-        sizes = (1, 3, 100)
-        for ref, v in zip(refs, sizes):
-            _fig(data, ref)["value"] = v
-        labels = [it["label"] for it in block["items"]][:3]
-        slide = slide_markup(render("board-deck", data), 5)
-        figs = re.findall(r'<figure[^>]*>(?:(?!</figure>).)*vb-scatter-svg.*?</figure>', slide, re.S)
-        self.assertTrue(figs)
-        for fig in figs:
-            svg = re.search(r'<svg[^>]*vb-scatter-svg.*?</svg>', fig, re.S).group(0)
-            radii = dict((t, float(r)) for t, r in re.findall(
-                r'<g class="vb-scatter-point[^"]*"><title>([^<:]+):[^<]*</title><circle [^>]*r="([0-9.]+)"', svg))
-            r1, r3, r100 = (radii[l] for l in labels)
-            self.assertLess(r1, r3)
-            self.assertAlmostEqual(r3 / r1, math.sqrt(3), delta=0.05)
-            self.assertAlmostEqual(r100 / r1, 10, delta=0.2)
-            if r1 < 3.95:
-                key = _text(re.search(r'<p class="muted vb-scatter-sizes">(.*?)</p>', fig, re.S).group(1))
-                for l, v in zip(labels, sizes):
-                    self.assertIn(l, key)
-                    self.assertRegex(key, r"\b%d\b" % v)
 
 
 if __name__ == "__main__":
