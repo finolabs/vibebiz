@@ -66,8 +66,8 @@ Edit the new `spec.md`; keep every heading exactly as written in the template, i
 
 For each category A–O (the elements are listed in the router's frontier table, `references/core/router.md`), judge it only against what the user wrote:
 
-- `clear`: every element the category lists is stated by the user (rare at intake).
-- `partial`: the user said something that belongs to the category, but not all of it.
+- `clear`: the user stated every element and the category meets the router’s "Through a card" rule ("Who fills what"). Use `partial` while the rule requires an answered card and intake has none.
+- `partial`: the user supplied some elements, or supplied them all and an answered card is still required.
 - `missing`: nothing yet.
 
 Never set `deferred` at intake; it needs the user's own reason. Never mark a category `clear` because its answer seems obvious; obvious answers are where ideas go wrong. Typical intake results: A and B `partial`, sometimes C or E `partial`, the rest `missing`. Set `reason: null` for every category.
