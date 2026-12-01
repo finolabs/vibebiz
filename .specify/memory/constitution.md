@@ -10,8 +10,8 @@ floor round is asked, and an all-skipped floor round pauses instead of exporting
 wrote it (was the `challenge` lens only).
 Removed sections: none
 Version level: MINOR per research R-01 of spec 006 (a new principle; the draft clause keeps its
-purpose and its draft path for unattended runs). MAJOR (2.0.0) stays open if Fio reads the draft
-clause change as a redefinition. Content settled by Fio on 30/11/2026 (spec 006 Settled Decisions).
+purpose and its draft path for unattended runs). Fio approved 1.5.0 as MINOR on 01/12/2026.
+Content settled by Fio on 30/11/2026 (spec 006 Settled Decisions).
 Follow-up: CLAUDE.md opens with the core value and points at `core/ask-protocol.md` §10 and the
 card rule (spec 006 T049); README pair, docs and help follow in T051. Principle numbers renumbered
 in CLAUDE.md and `templates/idea/spec.md`; specs 001 to 006 keep the numbering of their time.
