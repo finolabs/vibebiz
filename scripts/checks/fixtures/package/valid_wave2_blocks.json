@@ -176,7 +176,7 @@
             "source": "Hồ sơ giải pháp v2",
             "core": {
               "label": "Bộ điều phối sự kiện",
-              "summary": "Phân bổ đơn dưới 2 giây",
+              "summary": "Phân bổ đơn dưới {{N-w2-hub-core}}",
               "ref": "N-w2-hub-core"
             },
             "nodes": [
@@ -486,7 +486,7 @@
             "source": "Hồ sơ giải pháp v2",
             "core": {
               "label": "Bộ điều phối sự kiện",
-              "summary": "Phân bổ đơn dưới 2 giây",
+              "summary": "Phân bổ đơn dưới {{N-w2-hub-core}}",
               "ref": "N-w2-hub-core"
             },
             "nodes": [

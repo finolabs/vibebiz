@@ -1807,25 +1807,6 @@ class UiReviewRound6(unittest.TestCase):
 
 @unittest.skipUnless(NODE, "node is required to run the renderers")
 class ReviewRound12(unittest.TestCase):
-    @staticmethod
-    def _hub_core(core_value, unit, summary):
-        data = _load("valid_wave2_blocks.json")
-        _fig(data, "N-w2-hub-core").update({"value": core_value, "unit": unit})
-        next(b for b in _slide(data, 5)["blocks"] if b.get("type") == "hub")["core"]["summary"] = summary
-        core = re.search(r'<g class="vb-hub-core">.*?</g>', slide_markup(render("board-deck", data), 5), re.S).group(0)
-        return _text(re.sub(r"<title>.*?</title>", "", core, flags=re.S))
-
-    # N12-1, S12-1: the hub centre keeps its figure unless the visible summary states it as a whole token.
-    def test_hub_core_figure_is_not_hidden_inside_another_number(self):
-        core = self._hub_core(5, "%", "Tăng 15% đơn giao đúng hẹn")
-        self.assertRegex(core, r"(^|[^\d.,])5 ?%")
-        self.assertIn("Tăng 15% đơn giao đúng hẹn", core)
-
-    def test_hub_core_figure_survives_a_cut_summary(self):
-        core = self._hub_core(2, "giây", "Phân bổ mọi đơn online về kho gần nhất trong vòng dưới 2 giây")
-        self.assertIn("…", core)
-        self.assertIn("2 giây", core)
-
     # N12-2, S12-2: a hidden figure source is named unless the note lists exactly that source.
     def test_hidden_source_compares_exact_values(self):
         data = _load("valid_wave1_blocks.json")
@@ -1898,34 +1879,37 @@ class ReviewRound12(unittest.TestCase):
 @unittest.skipUnless(NODE, "node is required to run the renderers")
 class ReviewRound13(unittest.TestCase):
     @staticmethod
-    def _core_markup(core_value, unit, summary):
+    def _hub(summary, value=2, unit="giây"):
         data = _load("valid_wave2_blocks.json")
-        _fig(data, "N-w2-hub-core").update({"value": core_value, "unit": unit})
+        _fig(data, "N-w2-hub-core").update({"value": value, "unit": unit})
         next(b for b in _slide(data, 5)["blocks"] if b.get("type") == "hub")["core"]["summary"] = summary
-        return re.search(r'<g class="vb-hub-core">.*?</g>', slide_markup(render("board-deck", data), 5), re.S).group(0)
+        hub = slide_markup(render("board-deck", data), 5)
+        core = re.search(r'<g class="vb-hub-core">.*?</g>', hub, re.S).group(0)
+        phone = re.search(r'<div class="vb-hub-doc-core">.*?</div></div>', hub[hub.index("vb-phone-only"):], re.S).group(0)
+        return core, _text(re.sub(r"<title>.*?</title>", "", core, flags=re.S)), phone
 
-    # N13-1: sentence punctuation after the value still states it, so the hub centre says it once.
-    def test_hub_core_value_followed_by_sentence_punctuation_is_said_once(self):
-        for summary in ("Tỷ lệ quay lại đạt 35%.", "Đạt 35%, tăng gấp đôi", "Đạt 35% khách"):
-            core = self._core_markup(35, "%", summary)
-            self.assertNotIn("vb-hub-core-val", core, summary)
-            self.assertEqual(_text(re.sub(r"<title>.*?</title>", "", core, flags=re.S)).count("35%"), 1, summary)
-        # A decimal point after the token is part of another number: "35.5%" does not state 35.
-        self.assertIn("vb-hub-core-val", self._core_markup(35, "", "Đạt 35.5 điểm"))
-        self.assertIn("vb-hub-core-val", self._core_markup(35, "", "Đạt 35,5 điểm"))
+    # N14-1, S14-1 (Fio, 01/12/2026): the centre hides its value line only when the summary names the centre's
+    # own figure by its token; the summary then shows the value once, on desktop and on the phone list.
+    def test_hub_core_token_in_summary_says_the_value_once(self):
+        core, text, phone = self._hub("Phân bổ đơn dưới {{N-w2-hub-core}}")
+        self.assertNotIn("vb-hub-core-val", core)
+        self.assertIn("Phân bổ đơn dưới 2 giây", text)
+        self.assertEqual(text.count("2 giây"), 1)
+        self.assertEqual(phone.count('data-figure="N-w2-hub-core"'), 1)
+        self.assertIn('dưới <span class="fig-inline" data-figure="N-w2-hub-core">2 giây</span>', phone)
 
-    # S13-1 (1): a value the wrap cut ("350" kept as "35…") does not state the figure.
-    def test_hub_core_value_cut_by_the_wrap_is_drawn(self):
-        core = self._core_markup(35, "", "Số đơn online mỗi ngày tại tăng đều lên mức trung b 350 đơn mỗi ngày")
-        self.assertIn("35…", core)
-        self.assertRegex(core, r'class="vb-hub-core-val"[^>]*>35<')
-
-    # S13-1 (2): a signed token does not state an unsigned value, and the other way round.
-    def test_hub_core_value_with_a_different_sign_is_drawn(self):
-        for summary in ("Giảm −5% chi phí", "Giảm -5% chi phí", "Tăng +5% đơn"):
-            self.assertRegex(self._core_markup(5, "%", summary), r'class="vb-hub-core-val"[^>]*>5%<', summary)
-        self.assertRegex(self._core_markup(-5, "%", "Tăng 5% đơn"), r'class="vb-hub-core-val"[^>]*>-5%<')
-        self.assertNotIn("vb-hub-core-val", self._core_markup(5, "%", "Giảm (5%) chi phí"))
+    # Without the token the value line is always drawn, even when the summary repeats the number as text
+    # or names another figure's token.
+    def test_hub_core_value_drawn_without_its_token(self):
+        for summary, value, unit, shown in (
+            ("Phân bổ đơn dưới 2 giây", 2, "giây", "2 giây"),
+            ("Giảm –5% chi phí", 5, "%", "5%"),
+            ("Tỷ lệ đạt 35% khách", 35, "", "35"),
+            ("Đồng bộ {{N-w2-hub-n1}}", 2, "giây", "2 giây"),
+        ):
+            core, _, phone = self._hub(summary, value, unit)
+            self.assertRegex(core, r'class="vb-hub-core-val"[^>]*>' + re.escape(shown) + "<", summary)
+            self.assertIn('data-figure="N-w2-hub-core">', phone, summary)
 
     # UI round 7: a filled SIPOC centres its stretched rows and draws no closing rule above the footer's rule.
     def test_filled_sipoc_centres_rows_without_a_closing_rule(self):

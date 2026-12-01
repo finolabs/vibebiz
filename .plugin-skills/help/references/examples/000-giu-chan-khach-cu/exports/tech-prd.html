@@ -8563,6 +8563,11 @@
     return w2t("Thành phần liên kết", "Connected nodes");
   }
 
+  // True when the centre's summary names the centre's own figure as {{ref}}: the summary then says the value.
+  function hubCoreInSummary(core) {
+    return !!core.ref && str(core.summary).indexOf("{{" + str(core.ref) + "}}") >= 0;
+  }
+
   function hubDoc(b, ctx, core, nodes) {
     var box = el("div", "vb-hub-doc");
     addNote(box, blockTitle(b, "block-title"));
@@ -8573,7 +8578,10 @@
     var coreLab = el("strong", "vb-hub-doc-core-label");
     coreLab.appendChild(richText(core.label, ctx));
     coreCard.appendChild(coreLab);
-    if (core.ref) {
+    var coreInSum = hubCoreInSummary(core) ? useFig(ctx, str(core.ref)) : null;
+    if (coreInSum) {
+      figs.push(coreInSum);
+    } else if (core.ref) {
       var cRes = w2ValSpan(ctx, str(core.ref), false);
       figs.push(cRes.f);
       coreCard.appendChild(cRes.node);
@@ -8662,18 +8670,10 @@
     var nw = 236, nh = both ? 94 : 78;
     var coreW = 230;
     var labelProbe = str(core.label).trim().length > 22 ? 2 : 1;
-    // A description that already states the value is the one metric label; the value is not repeated (UI round 6).
-    // Only the lines the wrap keeps count, and the value must stand as a whole token there: "15%" does not
-    // state 5 %, and a value cut into "…" is not shown (code review N12-1, security S12-1). Sentence punctuation
-    // after the value still states it; a sign before it ("-5%", "+5%") does not, nor does a value the wrap cut
-    // into "35…" (code review N13-1, security S13-1).
-    var coreSaid = false;
-    if (coreF && core.summary) {
-      var coreShown = Array.prototype.map.call(svgWrapText(null, str(core.summary), 0, 0, 28, 15).childNodes,
-        function (n) { return str(n.textContent); }).join(" ");
-      var coreTok = figText(coreF, true).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      coreSaid = new RegExp("(^|[^\\d.,+\\-−])" + coreTok + "(?![\\d…]|[.,]\\d)").test(coreShown);
-    }
+    // The centre states its figure once: a summary that names the centre's own figure by its token says the
+    // value there, so the value line is not drawn; otherwise the value line always is (Fio, 01/12/2026).
+    var coreSaid = !!coreF && hubCoreInSummary(core);
+    var coreSum = core.summary ? resolveTokens(core.summary, ctx, figs) : "";
     var coreH = 42 + labelProbe * 18 + (core.ref && !coreSaid ? 22 : 0) + (core.summary ? 34 : 0);
     if (coreH < 72) coreH = 72;
 
@@ -8771,7 +8771,7 @@
 
     var coreG = svgEl("g", { "class": "vb-hub-core" });
     var coreTitle = svgEl("title", {});
-    coreTitle.textContent = str(core.label) + (coreF ? ": " + formatValue(coreF) : "") + (core.summary ? " — " + str(core.summary) : "");
+    coreTitle.textContent = str(core.label) + (coreF ? ": " + formatValue(coreF) : "") + (coreSum ? " — " + coreSum : "");
     coreG.appendChild(coreTitle);
     coreG.appendChild(svgEl("rect", {
       x: (cx - coreW / 2).toFixed(1), y: (cy - coreH / 2).toFixed(1),
@@ -8794,8 +8794,8 @@
       coreG.appendChild(cVal);
       nextY += 20;
     }
-    if (core.summary) {
-      svgWrapText(coreG, str(core.summary), cx, nextY, 28, 15, {
+    if (coreSum) {
+      svgWrapText(coreG, coreSum, cx, nextY, 28, 15, {
         "text-anchor": "middle", "font-size": 14, "class": "vb-hub-core-sub"
       });
     }
