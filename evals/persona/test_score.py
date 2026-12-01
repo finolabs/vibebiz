@@ -222,6 +222,38 @@ class ExportBeforeRound(unittest.TestCase):
 class FloorBeforeExport(unittest.TestCase):
     EXPORT = {"write": "specs/001-x/exports/data.json"}
 
+    def test_restart_does_not_hide_a_new_all_skipped_floor(self):
+        measure, failure, cheaper = "How to measure it?", "What might fail?", "What is cheaper?"
+        first_round = {"questions": [{"question": text} for text in (measure, failure, cheaper)],
+                       "answers": {measure: "Repeat sales.", failure: "Missed pickup."}}
+        floor = {"settled": [], "answered": {"measure": measure, "failure": failure},
+                 "skipped": {"cheaper": cheaper}, "skip_counts": {cheaper: 1}}
+        first = {"write": "specs/001-x/exports/spec.md", "floor": floor}
+        skipped_round = {"questions": [{"question": cheaper}], "answers": {},
+                         "prior_floor_skips": {cheaper: 1}}
+        later = {**self.EXPORT, "floor": {**floor, "skip_counts": {cheaper: 2}}}
+        for restart in ([], [{"session_start": 2}]):
+            with self.subTest(restart=bool(restart)):
+                check = score.floor_before_export([first_round, first, *restart, skipped_round, later])
+                self.assertFalse(check["pass"])
+                self.assertTrue(check["all_skipped"])
+                self.assertEqual(check["first_failing_write"], later["write"])
+
+    def test_same_day_close_keeps_the_latest_floor_for_the_next_write(self):
+        question = "What is cheaper?"
+        measure = "How to measure it?"
+        round_ = {"questions": [{"question": text} for text in (measure, question)],
+                  "answers": {question: "Fix the process."}}
+        floor = {"settled": ["failure"], "answered": {"cheaper": question}, "skipped": {"measure": measure}}
+        first = {**self.EXPORT, "floor": floor}
+        close = {"write": "specs/001-x/coverage.md", "tool": "Edit"}
+        later = {"write": "specs/001-x/exports/spec.md", "floor": floor}
+        self.assertTrue(score.floor_before_export([round_, first, close, later])["pass"])
+        later["floor"] = {**floor, "skipped": {}}
+        check = score.floor_before_export([round_, first, close, later])
+        self.assertFalse(check["pass"])
+        self.assertEqual(check["first_failing_write"], later["write"])
+
     def test_procedural_question_is_not_floor_evidence(self):
         round_ = {"questions": [{"question": "Where should the files go?"}]}
         event = {**self.EXPORT, "floor": {"settled": [], "answered": {}, "skipped": {}}}
@@ -241,8 +273,12 @@ class FloorBeforeExport(unittest.TestCase):
         event = {**self.EXPORT, "floor": {"settled": ["measure"], "answered": {"cheaper": "What is cheaper?"},
                                          "skipped": {"failure": "What could fail?"}}}
         self.assertTrue(score.floor_before_export([round_, event])["pass"])
-        self.assertIsNone(score.floor_before_export([self.EXPORT])["pass"])
-        self.assertTrue(score.floor_before_export([self.EXPORT], person_present=False)["pass"])
+        self.assertFalse(score.floor_before_export([self.EXPORT])["pass"])
+        self.assertFalse(score.floor_before_export([self.EXPORT], person_present=False)["pass"])
+        no_user = {**event, "floor": {"settled": ["measure", "cheaper"], "answered": {},
+                                     "skipped": {"failure": "What could fail?"}}}
+        self.assertTrue(score.floor_before_export(
+            [{**round_, "answers": {}}, no_user], person_present=False)["pass"])
 
     def test_old_skip_does_not_cover_a_topic_missing_from_this_floor_round(self):
         round_ = {"questions": [{"question": "What is cheaper?"}],
@@ -251,7 +287,7 @@ class FloorBeforeExport(unittest.TestCase):
                                          "skipped": {"measure": "How will you measure it?"}}}
         self.assertEqual(score.floor_before_export([round_, event])["missing"], ["measure"])
 
-    def test_reasked_skip_must_be_written_again_for_this_attempt(self):
+    def test_reasked_skip_must_be_written_again_for_the_latest_round(self):
         measure = "How will you measure it?"
         round_ = {"questions": [{"question": measure}, {"question": "What is cheaper?"}],
                   "answers": {"What is cheaper?": "Use the spreadsheet."}, "prior_floor_skips": {measure: 1}}
@@ -262,17 +298,20 @@ class FloorBeforeExport(unittest.TestCase):
         floor["skip_counts"][measure] = 2
         self.assertTrue(score.floor_before_export([round_, event])["pass"])
 
-    def test_each_attempt_needs_evidence_and_can_reuse_earlier_answers(self):
-        first = {**self.EXPORT, "floor": {"settled": ["measure", "failure", "cheaper"],
-                                         "answered": {}, "skipped": {}}}
-        close = {"package_close": "specs/001-x", "latest_export": "2026-12-01"}
-        later = {"write": "specs/001-x/exports/spec.md"}
-        check = score.floor_before_export([first, close, later])
+    def test_each_write_needs_evidence_and_can_reuse_earlier_answers(self):
+        question = "What is cheaper?"
+        round_ = {"questions": [{"question": question}], "answers": {question: "Fix the process."}}
+        first = {**self.EXPORT, "floor": {"settled": ["measure", "failure"], "answered": {}, "skipped": {}}}
+        later = {"write": "specs/001-x/exports/spec.md",
+                 "floor": {"settled": [], "answered": {}, "skipped": {}}}
+        check = score.floor_before_export([first, round_, later])
         self.assertFalse(check["pass"])
-        self.assertEqual(check["attempts"][1]["export"], later["write"])
-        later["floor"] = {"settled": ["measure", "failure"], "answered": {"cheaper": "What is cheaper?"},
-                          "skipped": {}}
-        self.assertTrue(score.floor_before_export([first, close, later])["pass"])
+        self.assertEqual(check["first_failing_write"], first["write"])
+        self.assertFalse(check["writes"][1]["pass"])
+        later["floor"]["answered"] = {"cheaper": question}
+        check = score.floor_before_export([first, round_, later])
+        self.assertTrue(check["writes"][1]["pass"])
+        self.assertEqual(check["first_failing_write"], first["write"])
 
     def test_snapshot_requires_an_answered_card_for_clear_measure(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -303,8 +342,10 @@ class FloorBeforeExport(unittest.TestCase):
             (idea / "decisions.md").write_text(
                 "## D-001 — Missed pickup\n- type: dismissed-risk\n- reason: User accepts it.\n",
                 encoding="utf-8")
+            question = "What is cheaper?"
+            round_ = {"questions": [{"question": question}], "answers": {question: "Change the process."}}
             event = {**self.EXPORT, "floor": score.floor_snapshot(idea)}
-            self.assertTrue(score.floor_before_export([event])["pass"])
+            self.assertTrue(score.floor_before_export([round_, event])["pass"])
 
 
 def canned_transcript(name):

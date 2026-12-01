@@ -205,29 +205,6 @@ def _log_write(run: Run, name: str, tool_input: dict) -> None:
     run.transcript.append(event)
 
 
-def make_log_package_close(run: Run):
-    """Record the successful coverage write from package §12, including same-day repackages."""
-    async def log_package_close(input_data, _tool_use_id, _ctx):
-        name, tool_input = input_data.get("tool_name"), input_data.get("tool_input") or {}
-        if name not in turns.WRITE_TOOLS:
-            return {}
-        path = _write_path(run, tool_input)
-        if path.name != "coverage.md" or not path.is_relative_to(run.workspace.resolve()):
-            return {}
-        if name == "Edit" and not re.search(r"(?m)^latest_export[ \t]*:", tool_input.get("new_string", "")):
-            return {}
-        try:
-            coverage, _ = score.load(path)
-        except (FileNotFoundError, score.FrontmatterError):
-            return {}
-        if coverage.get("latest_export"):
-            idea = path.parent.relative_to(run.workspace.resolve())
-            run.transcript.append({"package_close": idea.as_posix(), "latest_export": coverage["latest_export"]})
-        return {}
-
-    return log_package_close
-
-
 def make_confine(run: Run):
     """PreToolUse hook: every tool call the agent makes passes the workspace rule, auto-approved ones included.
 
@@ -306,8 +283,7 @@ async def run_session(run: Run, number: int) -> dict:
         tools=AGENT_TOOLS + ["AskUserQuestion"],  # the only tools the agent sees
         allowed_tools=[],
         disallowed_tools=["WebFetch", "WebSearch", "Agent", "Task"],
-        hooks={"PreToolUse": [HookMatcher(matcher=None, hooks=[make_confine(run)])],
-               "PostToolUse": [HookMatcher(matcher="Write|Edit", hooks=[make_log_package_close(run)])]},
+        hooks={"PreToolUse": [HookMatcher(matcher=None, hooks=[make_confine(run)])]},
         model=run.args.model,
         max_turns=run.args.max_turns,
         max_budget_usd=run.session_allowance,

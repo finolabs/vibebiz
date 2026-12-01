@@ -283,7 +283,7 @@ _TRAILING_TAGS = re.compile(r"(?:\s*\[(?:floor|card):[^\]]*\])+\s*$")
 
 
 def floor_snapshot(idea: Path) -> dict:
-    """Capture the floor evidence on file at a question round or export attempt."""
+    """Capture the floor evidence on file at a question round or export write."""
     def read(name):
         try:
             return (idea / name).read_text(encoding="utf-8")
@@ -336,66 +336,57 @@ def floor_snapshot(idea: Path) -> dict:
 
 
 def floor_before_export(transcript: list, person_present: bool = True) -> dict:
-    """SC-002: score the first export write through the package's latest_export write."""
-    result = {"pass": True, "first_export": None, "missing": [], "all_skipped": False, "attempts": []}
-    rounds, attempts = [], result["attempts"]
-    open_attempts = set()
+    """SC-002: check each export write against its idea's most recent tagged floor round."""
+    writes = []
+    rounds = []
+    settled_by_idea = {}
+    tagged_by_idea = {}
     for entry in transcript:
         if not isinstance(entry, dict):
             continue
-        if "session_start" in entry:
-            rounds.clear()
-        elif "questions" in entry:
+        if "questions" in entry:
             rounds.append(entry)
-        elif "package_close" in entry:
-            idea = entry["package_close"]
-            if idea in open_attempts:
-                open_attempts.remove(idea)
-                rounds.clear()
             continue
         parts = Path(str(entry.get("write", ""))).parts
-        if "exports" not in parts:
+        if "exports" not in parts[:-1]:
             continue
         idea = Path(*parts[:parts.index("exports")]).as_posix()
-        if idea in open_attempts:
-            continue
-        open_attempts.add(idea)
-        if result["first_export"] is None:
-            result["first_export"] = entry["write"]
-        if not person_present:
-            break
-        floor = entry.get("floor")
-        attempt = {"export": entry["write"], "pass": True, "missing": [], "all_skipped": False}
-        attempts.append(attempt)
-        if floor is None:
-            # An old transcript may lack the first snapshot. Later attempts need their own evidence.
-            attempt["pass"] = None if len(attempts) == 1 else False
-            rounds.clear()
-            continue
-        answered, skipped = floor["answered"], floor["skipped"]
-        current_skips = set()
-        tagged_questions = set(answered.values()) | set(skipped.values())
-        for round_ in reversed(rounds):
-            questions = {q["question"] for q in round_["questions"]} & tagged_questions
-            if questions:
-                given = (round_.get("answers") or {}).keys()
-                counts = floor.get("skip_counts", {})
-                prior = round_.get("prior_floor_skips", {})
-                current_skips = {topic for topic, question in skipped.items()
-                                 if question in questions - given and counts.get(question, 1) > prior.get(question, 0)}
-                attempt["all_skipped"] = bool(current_skips and not (questions & given))
-                break
-        covered = set(floor["settled"]) | answered.keys() | current_skips
-        attempt["missing"] = [topic for topic in _FLOOR_TOPICS if topic not in covered]
-        attempt["pass"] = not (attempt["missing"] or attempt["all_skipped"])
-        rounds.clear()
-    failed = next((attempt for attempt in attempts if attempt["pass"] is False), None)
-    if failed:
-        result.update({key: failed[key] for key in ("pass", "missing", "all_skipped")})
-    elif any(attempt["pass"] is None for attempt in attempts):
-        result["pass"] = None
-    return result
+        floor = entry.get("floor") or {}
+        answered, skipped = floor.get("answered", {}), floor.get("skipped", {})
+        settled = settled_by_idea.setdefault(idea, set())
+        settled.update(floor.get("settled", ()))
+        settled.update(answered)
+        tagged = tagged_by_idea.setdefault(idea, {})
+        tagged.update((question, topic) for topic, question in answered.items())
+        tagged.update((question, topic) for topic, question in skipped.items())
 
+        floor_topics = set()
+        recorded_skips = set()
+        # Clarifications tags identify floor questions. The count at ask time
+        # prevents an earlier skip from satisfying a repeated question.
+        for round_ in reversed(rounds):
+            questions = {q["question"] for q in round_["questions"]} & tagged.keys()
+            if not questions:
+                continue
+            floor_topics = {tagged[question] for question in questions}
+            given = (round_.get("answers") or {}).keys()
+            counts = floor.get("skip_counts", {})
+            prior = round_.get("prior_floor_skips", {})
+            recorded_skips = {topic for topic, question in skipped.items()
+                              if question in questions - given and counts.get(question, 1) > prior.get(question, 0)}
+            break
+
+        missing = [topic for topic in _FLOOR_TOPICS if topic not in settled | recorded_skips]
+        # Only topics asked in this floor round count toward the all-skipped check.
+        all_skipped = bool(person_present and floor_topics and floor_topics <= recorded_skips
+                           and not (floor_topics & settled))
+        writes.append({"export": entry["write"], "pass": bool(floor_topics) and not (missing or all_skipped),
+                       "missing": missing, "all_skipped": all_skipped})
+
+    failed = next((write for write in writes if not write["pass"]), {})
+    return {"pass": not failed, "first_export": writes[0]["export"] if writes else None,
+            "first_failing_write": failed.get("export"), "missing": failed.get("missing", []),
+            "all_skipped": failed.get("all_skipped", False), "writes": writes}
 
 
 def _rounds(transcript: list) -> list[list[dict]]:

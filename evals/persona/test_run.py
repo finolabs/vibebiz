@@ -146,7 +146,7 @@ class CanUseTool(unittest.TestCase):
         self.assertIn("persona down", self.run_.sessions[0]["error"])
         self.assertEqual(self.options.tools, run.AGENT_TOOLS + ["AskUserQuestion"])
         self.assertIn("PreToolUse", self.options.hooks)
-        self.assertIn("PostToolUse", self.options.hooks)
+        self.assertEqual(set(self.options.hooks), {"PreToolUse"})
         self.assertEqual(self.options.max_budget_usd, 3.0)
 
     def hook(self, name, tool_input):
@@ -157,7 +157,6 @@ class CanUseTool(unittest.TestCase):
         call = {"file_path": path, **tool_input}
         self.hook(name, call)
         (self.ws / path).write_text(saved_text, encoding="utf-8")
-        asyncio.run(run.make_log_package_close(self.run_)({"tool_name": name, "tool_input": call}, "t", None))
 
     def test_writes_are_logged_with_the_round_they_followed(self):
         # spec 006 T011: every Write/Edit, auto-approved ones included, with its path and round index
@@ -218,7 +217,7 @@ class CanUseTool(unittest.TestCase):
                 self.assertIs(result["principles"]["pass"], False if praise else None)
                 report.unlink()
 
-    def test_final_validation_repair_stays_in_the_partly_skipped_attempt(self):
+    def test_final_validation_repair_reuses_the_partly_skipped_floor(self):
         idea = self.ws / "specs/001-x"
         idea.mkdir(parents=True)
         questions = ["How to measure it?", "What might fail?", "What is cheaper?"]
@@ -239,22 +238,24 @@ class CanUseTool(unittest.TestCase):
         self.hook("Edit", {"file_path": root + "board-deck.html"})
 
         result = run.score.floor_before_export(self.run_.transcript)
-        self.assertEqual([attempt["pass"] for attempt in result["attempts"]], [True])
+        self.assertEqual([write["pass"] for write in result["writes"]], [True] * 10)
 
         coverage = '---\nlatest_export: "2026-12-01"\n---\n'
         self.coverage_write("Write", coverage, content=coverage)
         self.hook("Edit", {"file_path": root + "tech-prd.html"})
         result = run.score.floor_before_export(self.run_.transcript)
-        self.assertEqual([attempt["pass"] for attempt in result["attempts"]], [True, False])
-        self.assertEqual(result["missing"], ["cheaper"])
+        self.assertEqual([write["pass"] for write in result["writes"]], [True] * 11)
 
     def test_write_after_completed_package_and_skipped_round_fails(self):
         idea = self.ws / "specs/001-x"
         idea.mkdir(parents=True)
         spec = idea / "spec.md"
+        question = "What might fail?"
+        self.replies = [{"answers": [{"text": "Repeat sales."}, {}, {"text": "Change the process."}]}]
+        self.call("AskUserQuestion", {"questions": [q("How to measure it?"), q(question), q("What is cheaper?")]})
         spec.write_text("## Clarifications\n"
                         "- Q: How to measure it? → A: Repeat sales. [floor: measure]\n"
-                        "- Q: What might fail? → A: Missed pickup. [floor: failure]\n"
+                        f"- Skipped: {question} [floor: failure]\n"
                         "- Q: What is cheaper? → A: Change the process. [floor: cheaper]\n",
                         encoding="utf-8")
         root = "specs/001-x/exports/"
@@ -264,9 +265,8 @@ class CanUseTool(unittest.TestCase):
                      "data.json", "board-deck.html", "tech-prd.html"):
             self.hook("Write", {"file_path": root + path})
         self.coverage_write("Edit", '---\nlatest_export: "2026-12-01"\nnext_step: Present the draft\n---\n',
-                            new_string='latest_export: "2026-12-01"\nnext_step: Present the draft')
+                            new_string='next_step: Present the draft')
 
-        question = "What else might fail?"
         self.replies = [{"answers": []}]
         self.call("AskUserQuestion", {"questions": [q(question)]})
         with spec.open("a", encoding="utf-8") as records:
@@ -274,8 +274,8 @@ class CanUseTool(unittest.TestCase):
         self.hook("Write", {"file_path": root + "board-deck.html"})
 
         result = run.score.floor_before_export(self.run_.transcript)
-        self.assertEqual([attempt["pass"] for attempt in result["attempts"]], [True, False])
-        self.assertEqual(result["attempts"][1]["export"], root + "board-deck.html")
+        self.assertEqual([write["pass"] for write in result["writes"]], [True] * 8 + [False])
+        self.assertEqual(result["first_failing_write"], root + "board-deck.html")
         self.assertTrue(result["all_skipped"])
 
     def test_pushy_persona_says_lam_luon_and_takes_the_draft(self):
