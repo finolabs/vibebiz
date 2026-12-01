@@ -1593,7 +1593,13 @@
         var d = el("div", "tl-decision");
         d.appendChild(icon("flag"));
         var span = el("span");
-        span.appendChild(richText(it.decision, ctx));
+        // One line per "\n" (UI round 7): each metric stays with its threshold, and an operator before a
+        // figure never wraps away from it.
+        str(it.decision).split("\n").forEach(function (part) {
+          var line = el("span", "tl-dec-line");
+          line.appendChild(richText(part.trim().replace(/([≥≤<>=]) (?=\{\{)/g, "$1 "), ctx));
+          span.appendChild(line);
+        });
         d.appendChild(span);
         li.appendChild(d);
       }

@@ -1948,6 +1948,18 @@ class UiReviewRound7(unittest.TestCase):
         del next(b for b in _slide(data, 9)["blocks"] if b.get("type") == "figures")["form"]
         self.assertIn("num-hero", slide_markup(render("board-deck", data), 9))
 
+    # Medium (w2-board-desk-*-08): the week-8 decision is a two-line callout; each metric keeps its threshold
+    # (a no-break space after the operator, no wrap inside a line on the wide slide).
+    def test_timeline_decision_lines_keep_metric_and_threshold(self):
+        tl = slide_markup(render("board-deck", _load("valid_wave2_blocks.json")), 9)
+        lines = re.findall(r'<span class="tl-dec-line">(.*?)</span>(?=<span class="tl-dec-line">|</span>)', tl, re.S)
+        self.assertEqual(len(lines), 2, lines)
+        self.assertIn('Tuần 8 đạt SLA ≥ <span class="fig-inline" data-figure="N-w2-rm-sla">95%', lines[0])
+        self.assertIn('và sai lệch tồn kho ≤ <span class="fig-inline" data-figure="N-w2-rm-var">2%', lines[1])
+        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        self.assertIn(".slide-body.is-fill .tl-dec-line { white-space: nowrap; }", html)
+        self.assertIn("background: var(--accent-soft); border-radius: var(--r-card); width: max-content;", html)
+
 
 if __name__ == "__main__":
     unittest.main()

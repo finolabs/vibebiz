@@ -362,7 +362,7 @@
             "source": "Kế hoạch triển khai Q1",
             "items": [
               { "when": "Tuần 1–4", "what": "Kết nối đồng bộ sự kiện cho 5 cửa hàng" },
-              { "when": "Tuần 5–8", "what": "Chạy định tuyến tự động", "decision": "Đạt SLA ≥ {{N-w2-rm-sla}} và sai lệch ≤ {{N-w2-rm-var}}" },
+              { "when": "Tuần 5–8", "what": "Chạy định tuyến tự động", "decision": "Tuần 8 đạt SLA ≥ {{N-w2-rm-sla}}\nvà sai lệch tồn kho ≤ {{N-w2-rm-var}}" },
               { "when": "Tuần 9–12", "what": "Mở rộng lên 15 cửa hàng trọng điểm" }
             ]
           }

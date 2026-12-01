@@ -267,6 +267,7 @@
   .tl-what { color: var(--quiet); }
   .tl-decision { display: grid; grid-template-columns: auto 1fr; gap: 0.4em; align-items: start; color: var(--accent); font-weight: 600; }
   .tl-decision .ico { margin-top: 0.1em; }
+  .tl-dec-line { display: block; }
 
   /* Meter */
   .meter { display: grid; gap: 0.5em; }
