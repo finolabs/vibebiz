@@ -25,7 +25,7 @@ footer{margin-top:1.5rem;padding-top:.75rem;border-top:1px solid rgba(11,11,23,0
 <div class="wrap">
 <svg viewBox="0 0 1100 900" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="vibebiz-card-selection-title vibebiz-card-selection-desc">
 <title id="vibebiz-card-selection-title">Mỗi vòng, vibebiz chọn framework thế nào</title>
-<desc id="vibebiz-card-selection-desc">Decision flowchart of how vibebiz picks a framework card each round: open gap, filter candidates, prefer a card fed by an earlier card, hand it over with context, and ask only what is missing.</desc>
+<desc id="vibebiz-card-selection-desc">vibebiz chọn phương pháp theo phần còn thiếu và ưu tiên phương pháp dùng được kết quả trước đó. Vòng hỏi mở bằng “Bước n/m”. Phương pháp chỉ được tính khi bạn đã trả lời ít nhất một câu hỏi của phương pháp đó.</desc>
 <defs>
 <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#5B5B79"/></marker>
 <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4B1E73"/></marker>
@@ -81,8 +81,9 @@ footer{margin-top:1.5rem;padding-top:.75rem;border-top:1px solid rgba(11,11,23,0
 <text x="600" y="646" fill="#5B5B79" font-size="9" font-family="'JetBrains Mono', monospace" text-anchor="middle">framework_reasons · kết quả trước</text>
 <rect x="480" y="704" width="240" height="64" rx="8" fill="#F7F7FB"/>
 <rect x="480" y="704" width="240" height="64" rx="8" fill="#ffffff" stroke="#0B0B17" stroke-width="1"/>
-<text x="600" y="734" fill="#0B0B17" font-size="12" font-weight="600" font-family="'Space Grotesk', sans-serif" text-anchor="middle">Hỏi phần còn thiếu</text>
-<text x="600" y="750" fill="#5B5B79" font-size="9" font-family="'JetBrains Mono', monospace" text-anchor="middle">lời dễ hiểu · không nêu tên</text>
+<text x="600" y="728" fill="#0B0B17" font-size="12" font-weight="600" font-family="'Space Grotesk', sans-serif" text-anchor="middle">Hỏi phần còn thiếu</text>
+<text x="600" y="744" fill="#5B5B79" font-size="9" font-family="'JetBrains Mono', monospace" text-anchor="middle">Mở bằng “Bước n/m”</text>
+<text x="600" y="757" fill="#5B5B79" font-size="9" font-family="'JetBrains Mono', monospace" text-anchor="middle">Chỉ tính khi bạn đã trả lời</text>
 <text x="40" y="600" fill="#5B5B79" font-size="14" font-style="italic" font-family="'Newsreader', serif">Lọc bỏ card đã dùng ở mục này,</text>
 <text x="40" y="620" fill="#5B5B79" font-size="14" font-style="italic" font-family="'Newsreader', serif">card thiếu điều kiện needs,</text>
 <text x="40" y="640" fill="#5B5B79" font-size="14" font-style="italic" font-family="'Newsreader', serif">và card cùng nhóm instead_of</text>
