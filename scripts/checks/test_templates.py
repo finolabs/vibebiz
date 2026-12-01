@@ -1644,7 +1644,7 @@ class UiReviewRound6(unittest.TestCase):
         self.assertNotIn(" / ", " ".join(metas))
         bullet = slide_markup(board, 7)
         vals = [_text(v).strip() for v in re.findall(r'<text[^>]*vb-bullet-val[^>]*>(.*?)</text>', bullet, re.S)]
-        self.assertIn("Thực tế 89% Mục tiêu 94%", vals)
+        self.assertIn("Thực tế 89% · 2026-Q4 Mục tiêu 94% · 2027-Q1", vals)
         self.assertEqual(len(re.findall(r'<tspan class="vb-pair-lbl">', bullet)), 2 * len(vals))
         for css_view, rules in (
                 ("tech-prd", (".vb-radar-doc td.num-cell, .vb-slope-doc td.num-cell, .vb-scorecard-doc td.num-cell { display: inline-block; box-sizing: border-box; width: 50%;",
@@ -2474,9 +2474,9 @@ class UiReviewRound10(unittest.TestCase):
         self.assertIn(".vb-phone-pair:has(> .vb-phone-only.is-extra) svg text.vb-radar-vnum { display: inline; }", phone)
         self.assertIn(".vb-phone-pair:has(> .vb-phone-only.is-extra) .vb-radar-tick-guide { display: none; }", phone)
         self.assertIn(".vb-phone-pair > .vb-phone-only.is-extra.vb-radar-doc .vb-axis-num {", phone)
-        wide = html[:html.index("@container slide (max-width: 680px) {")]
-        self.assertRegex(wide, r"\.vb-radar-vnum \{\s*display: none;")
-        self.assertIn(".vb-axis-num { display: none; }", wide)
+        # The hiding rules sit at the top level (two-space indent), outside every container query.
+        self.assertRegex(html, r"\n  \.vb-radar-vnum \{\s*display: none;")
+        self.assertIn("\n  .vb-axis-num { display: none; }", html)
         data = _load("valid_wave2_blocks.json")
         radar = slide_markup(render("board-deck", data), 4)
         svg = re.search(r'<svg[^>]*viewBox="0 0 ([0-9.]+) [0-9.]+"[^>]*vb-radar-svg.*?</svg>', radar, re.S)
@@ -2529,7 +2529,7 @@ class UiReviewRound10(unittest.TestCase):
         self.assertNotIn("N-w1-sc-xmin", lst)
         self.assertNotIn("N-w1-sc-ymax", lst)
         scale = re.search(r'<p class="muted vb-scatter-scale is-brief">(.*?)</p>', lst, re.S).group(1)
-        self.assertEqual(_text(scale).replace(" ", " "),
+        self.assertEqual(_text(scale).replace(" ", " ").strip(),
                          "Ngưỡng chi phí 200 triệu đ · Ngưỡng tiết kiệm/năm 300 triệu đ")
         cells = re.findall(r'<span class="vb-scatter-qcell"[^>]*>([^<]*)</span>', lst)
         self.assertEqual(cells, ["Ưu tiên", "Cân nhắc", "Tối ưu nhẹ", "Tránh"])
