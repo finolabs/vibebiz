@@ -2255,7 +2255,7 @@ class UiReviewRound9(unittest.TestCase):
         # and the radar's scale is said once, in the legend chip.
         self.assertNotIn(".vb-scatter-scale { display: none; }", html)
         self.assertNotIn(".vb-scatter-quads { display: none; }", html)
-        self.assertIn(".vb-phone-pair > .vb-phone-only.is-extra.vb-radar-doc .vb-radar-scale { display: none; }", phone)
+        self.assertIn(".vb-phone-pair > .vb-phone-only.is-extra.vb-radar-doc .vb-radar-scale.is-chip-dup { display: none; }", phone)
         radar = slide_markup(render("board-deck", _load("valid_wave2_blocks.json")), 4)
         self.assertIn('<span class="vb-radar-max-chip">', radar)
 
@@ -2682,6 +2682,35 @@ class ReviewRound16(unittest.TestCase):
             radii = dict((t, float(r)) for t, r in re.findall(
                 r'<g class="vb-scatter-point[^"]*"><title>([^<:]+):[^<]*</title><circle [^>]*r="([0-9.]+)"', svg))
             self.assertAlmostEqual(radii[big] / radii[small], math.sqrt(2), delta=0.01)
+
+
+
+class ReviewRound19(unittest.TestCase):
+    """Round-19 code and security re-reviews, the Medium rows."""
+
+    # N19-2, S19-1: the phone hides the radar cards' scale note only when the legend chip already gives the
+    # maximum; without max_ref the note stays visible, since the phone hides the plot's ticks too.
+    def test_phone_radar_scale_note_hidden_only_beside_the_chip(self):
+        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        phone = html[html.index("@container slide (max-width: 680px) {"):]
+        hides = [r for r in re.findall(r"([^{}]*\.vb-radar-scale[^{}]*)\{\s*display:\s*none;", phone)]
+        self.assertTrue(hides)
+        for rule in hides:
+            for sel in rule.split(","):
+                if "vb-phone-only" in sel:
+                    self.assertIn(".vb-radar-scale.is-chip-dup", sel)
+        data = _load("valid_wave2_blocks.json")
+        radar = slide_markup(render("board-deck", data), 4)
+        lst = radar[radar.index("vb-phone-only is-extra"):]
+        self.assertIn('<span class="vb-radar-max-chip">', radar)
+        self.assertRegex(lst, r'<p class="muted vb-radar-scale is-chip-dup">')
+        block = next(b for b in _slide(data, 4)["blocks"] if b.get("type") == "radar")
+        del block["max_ref"]
+        radar = slide_markup(render("board-deck", data), 4)
+        lst = radar[radar.index("vb-phone-only is-extra"):]
+        self.assertNotIn("vb-radar-max-chip", radar)
+        self.assertNotIn("is-chip-dup", lst)
+        self.assertEqual(len(re.findall(r'<p class="muted vb-radar-scale">', lst)), 1)
 
 
 if __name__ == "__main__":

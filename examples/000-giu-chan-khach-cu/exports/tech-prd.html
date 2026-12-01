@@ -8345,7 +8345,8 @@
     var fig = el("figure", "chart vb-radar-doc");
     addNote(fig, blockTitle(b));
     if (b.max_ref) {
-      var scaleNote = el("p", "muted vb-radar-scale");
+      // The slide's legend chip already gives this maximum, so only this note is hidden on a phone (N19-2).
+      var scaleNote = el("p", "muted vb-radar-scale is-chip-dup");
       scaleNote.appendChild(document.createTextNode(w2t("Thang tối đa: ", "Max scale: ")));
       if (parsed.maxOk) {
         scaleNote.appendChild(w2ValSpan(ctx, str(b.max_ref), false).node);

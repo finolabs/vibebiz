@@ -3498,7 +3498,7 @@
        in the plot's order, carry every name and value (the scatter's bounds and quadrants, the radar's scale
        once, in the legend chip). */
     .vb-phone-pair:has(> .vb-phone-only.is-extra) svg text { display: none; }
-    .vb-phone-pair > .vb-phone-only.is-extra.vb-radar-doc .vb-radar-scale { display: none; }
+    .vb-phone-pair > .vb-phone-only.is-extra.vb-radar-doc .vb-radar-scale.is-chip-dup { display: none; }
     /* The radar numbers its vertices 1-N at 12 px or more, each card leads with the same number, and the dotted
        scale guides go with the scale numbers they led to (UI round 10). */
     .vb-phone-pair:has(> .vb-phone-only.is-extra) svg text.vb-radar-vnum { display: inline; }
@@ -9032,7 +9032,8 @@
     var fig = el("figure", "chart vb-radar-doc");
     addNote(fig, blockTitle(b));
     if (b.max_ref) {
-      var scaleNote = el("p", "muted vb-radar-scale");
+      // The slide's legend chip already gives this maximum, so only this note is hidden on a phone (N19-2).
+      var scaleNote = el("p", "muted vb-radar-scale is-chip-dup");
       scaleNote.appendChild(document.createTextNode(w2t("Thang tối đa: ", "Max scale: ")));
       if (parsed.maxOk) {
         scaleNote.appendChild(w2ValSpan(ctx, str(b.max_ref), false).node);
