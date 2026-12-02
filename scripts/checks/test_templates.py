@@ -1280,6 +1280,29 @@ class RenderBehaviour(unittest.TestCase):
         tech = _text(section_markup(render("tech-prd", data), "sec-business-context"))
         self.assertRegex(tech, r"Giai đoạn 1 -40 \S+ \S+ ?.*?60 [^0-9]*?20 ")
 
+    # UI r5: two thin series with an empty one between them touch (slate and violet, 1.04:1 in the
+    # dark board); every visible segment keeps a strip of the surface between it and its neighbour.
+    def test_stacked_thin_neighbours_keep_a_gap(self):
+        data = _load("valid_wave1_blocks.json")
+        block = data["board"]["slides"][7]["blocks"][1]
+        base = _fig(data, "N-w1-sp-1a")
+        block["series"] = [{"label": "S%d" % i} for i in range(5)]
+        refs = []
+        for i, value in enumerate((98.4, 0, 0.8, 0, 0.8)):
+            fig = dict(base, id="N-w1-thin-%d" % i, value=value)
+            data["numbers"].append(fig)
+            refs.append(fig["id"])
+        block["categories"] = [{"label": "Tháng 8", "refs": refs}]
+        board = slide_markup(render("board-deck", data), 8)
+        rects = {int(m.group(3)): (float(m.group(1)), float(m.group(2)))
+                 for m in re.finditer(r'<rect[^>]*?y="([\d.]+)"[^>]*?height="([\d.]+)"[^>]*?class="vb-stacked-seg is-s(\d)', board)}
+        self.assertEqual(sorted(rects), [0, 2, 4])
+        for si in (2, 4):
+            self.assertGreater(rects[si][1], 0.8)
+        ends = sorted((y, y + h) for y, h in rects.values())
+        for (_, bottom), (top, _) in zip(ends, ends[1:]):
+            self.assertGreater(top - bottom, 0.4)
+
     # B04: reversed range bounds are flagged, not silently swapped.
     def test_range_with_low_above_high_is_flagged(self):
         data = _load("valid_wave1_blocks.json")
