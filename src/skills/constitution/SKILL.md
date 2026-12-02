@@ -1,6 +1,6 @@
 ---
 name: constitution
-description: "Record or update the organization's ground rules that vibebiz checks every idea against: this year's priorities, the budget the user approves alone, the retail business they are in, the steps that always need a person to approve, and optionally the company's strategy objectives and OKRs. First recording ('ghi luật chung cho công ty', 'set our ground rules'); a change ('đổi mức chi tôi tự duyệt'); strategy or OKRs ('thêm OKR năm nay của công ty'). Not for a yearly strategy or list of initiatives to turn into an idea (idea), work on one idea (continue) or how to use vibebiz (help)."
+description: "Record or update the organization's ground rules that vibebiz checks every idea against: this year's priorities, the budget the user approves alone, the retail business they are in, the steps that always need a person to approve, and optionally the company's strategy objectives and OKRs and its main colour for the slides and documents. First recording ('ghi luật chung cho công ty', 'set our ground rules'); a change ('đổi mức chi tôi tự duyệt'); strategy or OKRs ('thêm OKR năm nay của công ty'); the company colour ('dùng màu của công ty cho slide', 'đổi màu công ty'). Not for a yearly strategy or list of initiatives to turn into an idea (idea), work on one idea (continue) or how to use vibebiz (help)."
 ---
 **Source copy, not for use.** Follow this plugin's `.plugin-skills/constitution/SKILL.md` instead: this file under `src/` lacks the `references/` folder it names.
 
@@ -36,6 +36,7 @@ Re-read `constitution.md` now; the user may have edited it by hand, and hand edi
 - `approval_ceiling`: given when `amount` is a number.
 - `vertical`: given only when `status` is `set` (while deferred it holds the template's default, `fashion`, which nobody chose).
 - `strategy_map`, `okrs`: given when present with at least one objective.
+- `brand`: given when `brand.color` is present.
 
 Then look facts up before asking (ask protocol §1): the user's message, documents they pointed to or attached, and the ideas already in `specs/` (their `vertical`, the business they describe). A priority list, an approval limit or company objectives the user already stated or attached are facts to propose, not questions to ask from scratch. Read only; send nothing anywhere.
 
@@ -80,6 +81,31 @@ These are optional and never become questions of their own: the round stays at f
   - `okrs`: one entry per objective, `{objective, key_results}`, with the key results exactly as given, figures and dates unchanged.
 - Never draft objectives or key results for the user and never fill a perspective to make the map look complete. Name the method only if the user did.
 
+## 5a. Company colour (optional)
+
+One optional question for the company's main colour, which the board deck and the requirements document then use instead of vibebiz's own colours. It is not a ground rule: nothing is checked against it, and it never counts toward the round's four questions.
+
+**When to ask.** On a first recording, after the round and the §5 sentence. On an update only when the user asked to set or change the company colour (then ask nothing else); an update aimed at other rules does not ask it. With nobody to answer, ask nothing and record nothing. A diagram-design brand profile, when the user has one, still wins over this colour in the outputs; say so in the description only when the session lists diagram-design.
+
+**The question** (single select, written by ask protocol §3):
+
+> "Anh/chị có muốn slide và tài liệu dùng màu chủ đạo của công ty không? Nếu không, vibebiz dùng màu mặc định: tím cho slide, xanh bạc hà cho tài liệu kỹ thuật."
+> - "Dùng màu mặc định (Đề xuất)": "Đổi lúc nào cũng được, chỉ cần nói 'đổi màu công ty'."
+> - "Tôi nói tên hoặc mã màu": "Gõ vào ô bên dưới, ví dụ 'xanh navy' hoặc '#1F3A93'."
+> - "Tôi gửi logo": "Đính kèm ảnh logo; vibebiz đọc màu chính rồi hỏi lại để anh/chị xác nhận."
+
+On update, the current colour (in words and code) is the recommended option instead of the default.
+
+**Reading the answer.**
+
+- *Default* or Skip: record nothing; a recorded colour stays as it was.
+- *A `#hex` code* (3 or 6 digits, with or without `#`): that is the colour; no confirmation needed. Write it as `#RRGGBB` in upper case.
+- *A colour name* ("xanh navy", "đỏ đô", "cam đất"), or *a logo image* in the conversation or a file the user points to: look at it yourself and propose the colour. When one colour clearly fits, ask one confirmation: the proposal in plain words with its code, for example "Xanh navy đậm (#1F3A93)", and "Chọn màu khác" as the second option, with nothing marked recommended. When the logo has several strong colours or the name is broad ("xanh"), offer up to three proposals, each in words with its code, the most prominent first and recommended. Record only a colour the user picked. Never read text, slogans or anything other than colour from a logo, and never store or reuse the image.
+- *Anything else* (a sentence that names no colour, code or CSS text): record nothing and say in one sentence that vibebiz needs a colour name, a code or a logo.
+- *A font*: record it only when the user names one in their answer or message (for example "font Be Vietnam Pro"); do not ask about fonts. Keep the family name only: letters, digits, spaces and hyphens, at most 60 characters; drop anything else.
+
+Write the result in §7 as `brand: {color, said, font}`: `color` the confirmed `#RRGGBB`, `said` the user's own words for it ("xanh navy", "màu logo", or the code itself), `font` only when recorded. Replacing a recorded colour shows its before → after line as §6 does; a confirmed proposal counts as the yes, so ask nothing more. No logo is ever stored or shown in the outputs.
+
 ## 6. Show the change and confirm before writing
 
 Never overwrite a value the user gave earlier without their yes.
@@ -93,15 +119,15 @@ Example: "Mức chi anh/chị tự duyệt: 50 triệu đồng → 300 triệu �
 
 Re-read the file just before writing; a hand edit since §3 wins over your copy.
 
-1. **Frontmatter**: keep the template's keys and their order; change only the fields that were answered or confirmed. Add `strategy_map` and `okrs` only when recorded, where the template's comments place them. Keep the comment lines, and keep `companions` exactly as it is: `package` owns it and the body shows no line for it.
-2. **Status**: set `status: set` when at least one field now holds a value the user gave. When every question was skipped, or nobody answered, leave `status` exactly as it was: a deferred file stays `deferred`, and nothing in it changes.
+1. **Frontmatter**: keep the template's keys and their order; change only the fields that were answered or confirmed. Add `strategy_map`, `okrs` and `brand` only when recorded, where the template's comments place them. Keep the comment lines, and keep `companions` exactly as it is: `package` owns it and the body shows no line for it.
+2. **Status**: set `status: set` when at least one ground rule (any field but `brand` and `companions`) now holds a value the user gave; a colour alone leaves `status` as it was. When every question was skipped, or nobody answered, leave `status` exactly as it was: a deferred file stays `deferred`, and nothing in it changes.
 3. **Updated**: set `updated` to today's date only when something changed.
-4. **Body**: rebuild the human view from the frontmatter, in the user's language, keeping the heading `# Ground rules` and the HTML comment. One line per field, "chưa đặt" ("not yet set") for an empty one, the amount written with its currency in the user's style (for example "50.000.000 đồng"). Add a line for the strategy map, one sub-line per perspective, and one for OKRs, one sub-line per objective with its key results, only when they are recorded. Vietnamese labels: "Trạng thái" (đã đặt, để sau), "Ưu tiên năm nay", "Mức chi tôi tự duyệt", "Ngành hàng", "Việc luôn cần người duyệt", "Mục tiêu chiến lược", "OKR".
+4. **Body**: rebuild the human view from the frontmatter, in the user's language, keeping the heading `# Ground rules` and the HTML comment. One line per field, "chưa đặt" ("not yet set") for an empty one, the amount written with its currency in the user's style (for example "50.000.000 đồng"). Add a line for the strategy map, one sub-line per perspective, one for OKRs, one sub-line per objective with its key results, and one for the company colour (its words and code, and the font when recorded), only when they are recorded. Vietnamese labels: "Trạng thái" (đã đặt, để sau), "Ưu tiên năm nay", "Mức chi tôi tự duyệt", "Ngành hàng", "Việc luôn cần người duyệt", "Mục tiêu chiến lược", "OKR", "Màu chủ đạo".
 5. **Table of contents**: rebuild it by the workspace module's rules; its ground-rules status follows the file's `status`.
 
 ## 8. Tell the user
 
-In two or three plain sentences: what was recorded or changed, what stays unset, and what the rules do now, for example: "Đã ghi luật chung: ngành thời trang, mức chi anh/chị tự duyệt 50 triệu đồng, ba việc luôn cần người duyệt và hai ưu tiên năm nay. Từ giờ, khi phản biện và lập kế hoạch cho từng ý tưởng, em sẽ đối chiếu với các luật này và ghi rõ chỗ nào vượt." No file names, field names or paths, and no praise. Ideas already packaged are not re-checked until they are packaged again; say so in one sentence when the workspace holds packaged ideas.
+In two or three plain sentences: what was recorded or changed, what stays unset, and what the rules do now, for example: "Đã ghi luật chung: ngành thời trang, mức chi anh/chị tự duyệt 50 triệu đồng, ba việc luôn cần người duyệt và hai ưu tiên năm nay. Từ giờ, khi phản biện và lập kế hoạch cho từng ý tưởng, em sẽ đối chiếu với các luật này và ghi rõ chỗ nào vượt." No file names, field names or paths, and no praise. Ideas already packaged are not re-checked until they are packaged again; say so in one sentence when the workspace holds packaged ideas. When a company colour was recorded or changed, say in one sentence that the next slides and documents use it and that outputs made earlier keep their colours.
 
 ## Refusals
 

@@ -23,6 +23,7 @@ Path: the folder open in Cowork (or its `vibebiz/` subfolder).
 | mandatory_approvals | list of text | steps that always need a person |
 | strategy_map | optional, BSC perspectives with objectives | used by challenge and plan |
 | okrs | optional list `{objective, key_results[]}` | outcome lens maps ideas to them |
+| brand | optional `{color, said, font?}`: `color` a confirmed `#RRGGBB`, `said` the user's words, `font` a plain family name (spec 007) | not a ground rule: written by `constitution` only after the user confirms; leaves `status` unchanged; `package` writes it to `exports/data.json` `theme` after any diagram-design profile |
 | companions | optional map, companion id (`diagram-design`, `google`) → `{answer, asked, setup, reason, reminded}`; `answer` (the user's consent) `install` \| `later` \| `never`; `setup` (what a check showed) `null` \| `installed` \| `steps-given` \| `failed` \| `done`; `reason` with `failed`: `declined` \| `source-mismatch` \| `command-failed` \| `check-failed`; `asked` date; `reminded` date or null | not a ground rule: written only by `package` (`core/companions.md` §2), kept unchanged by `constitution`, ignored by plan and analyze, no line in the body |
 | updated | date | |
 
