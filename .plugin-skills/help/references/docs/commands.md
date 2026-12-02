@@ -93,17 +93,18 @@ Bên cạnh trạng thái là nhãn ước tính: "Chưa qua kỹ thuật thẩm
 
 ## /vibebiz:constitution
 
-**Dùng khi**: bạn muốn ghi hoặc sửa luật chung cho mọi ý tưởng của công ty. Ví dụ: "Ghi luật chung cho công ty", "Đổi mức chi tôi tự duyệt thành 300 triệu", "Thêm OKR năm nay của công ty".
+**Dùng khi**: bạn muốn ghi hoặc sửa luật chung cho mọi ý tưởng của công ty. Ví dụ: "Ghi luật chung cho công ty", "Đổi mức chi tôi tự duyệt thành 300 triệu", "Thêm OKR năm nay của công ty", "Dùng màu của công ty cho slide".
 
 **vibebiz sẽ làm gì**:
 
 1. Chuẩn bị thư mục làm việc nếu chưa có, như khi bắt đầu ý tưởng mới. Bạn có thể ghi luật chung trước khi có ý tưởng nào.
 2. Hỏi một vòng tối đa bốn câu: ngành hàng của bạn, mức chi bạn được tự duyệt, những việc luôn cần người duyệt (ví dụ đổi giá bán, gửi tin cho khách, hoàn tiền, dùng dữ liệu cá nhân của khách) và hai, ba ưu tiên năm nay. Câu nào đã có câu trả lời trong lời bạn nói thì vibebiz không hỏi lại. Bạn bỏ qua câu nào thì luật đó giữ nguyên; bỏ qua cả vòng thì luật chung vẫn để sau.
 3. Nếu công ty đã có mục tiêu chiến lược theo bốn góc nhìn (tài chính, khách hàng, quy trình nội bộ, học hỏi và phát triển) hoặc OKR năm nay, bạn dán vào hoặc chỉ tài liệu; vibebiz ghi lại đúng như bạn đưa, không tự đặt thêm mục tiêu.
-4. Nếu bạn sửa luật đã ghi, vibebiz cho bạn xem phần thay đổi (trước và sau) và chỉ lưu khi bạn đồng ý.
-5. Lưu luật chung và cập nhật mục lục.
+4. Lần đầu ghi luật chung, vibebiz hỏi thêm một câu không bắt buộc: slide và tài liệu có dùng màu chủ đạo của công ty không. Bạn nói tên màu ("xanh navy"), gõ mã màu, hoặc gửi ảnh logo để vibebiz đọc màu chính rồi hỏi lại cho chắc; bạn có thể nói thêm tên font. Bỏ qua thì slide dùng màu tím, tài liệu kỹ thuật dùng màu xanh bạc hà của vibebiz. Muốn đổi sau, bạn chỉ cần nói "đổi màu công ty". vibebiz không đưa logo vào tài liệu.
+5. Nếu bạn sửa luật đã ghi, vibebiz cho bạn xem phần thay đổi (trước và sau) và chỉ lưu khi bạn đồng ý.
+6. Lưu luật chung và cập nhật mục lục.
 
-**Sau đó**: khi phản biện và lập kế hoạch cho từng ý tưởng, vibebiz đối chiếu với luật chung. Ý tưởng cần khoản chi vượt mức bạn tự duyệt, bỏ qua một việc luôn cần người duyệt, hoặc đi ngược mục tiêu đã ghi sẽ được ghi rõ trong kế hoạch và trên bản trình bày cho ban lãnh đạo. Nếu luật chung còn để sau, vibebiz nhắc bạn một lần khi lập kế hoạch.
+**Sau đó**: khi phản biện và lập kế hoạch cho từng ý tưởng, vibebiz đối chiếu với luật chung. Ý tưởng cần khoản chi vượt mức bạn tự duyệt, bỏ qua một việc luôn cần người duyệt, hoặc đi ngược mục tiêu đã ghi sẽ được ghi rõ trong kế hoạch và trên bản trình bày cho ban lãnh đạo. Nếu luật chung còn để sau, vibebiz nhắc bạn một lần khi lập kế hoạch. Màu công ty có hiệu lực từ lần đóng gói tiếp theo; vibebiz tự chỉnh màu đậm hoặc nhạt hơn một chút khi cần để chữ luôn dễ đọc, cả khi xem nền tối. Nếu bạn đã cài plugin diagram-design có hồ sơ thương hiệu, màu trong hồ sơ đó được dùng trước.
 
 ## /vibebiz:help
 
