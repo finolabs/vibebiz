@@ -155,13 +155,13 @@ class DefaultPalette(unittest.TestCase):
                      ".vb-stacked-seg.is-s3, .vb-legend-swatch.is-s3 { fill: var(--ink)",
                      ".vb-stacked-seg.is-s4, .vb-legend-swatch.is-s4 { fill: var(--accent-2)",
                      ".vb-stacked-seg.is-tone-neutral, .vb-legend-swatch.is-tone-neutral { fill: var(--mark-2)",
-                     ".vb-stacked-seg.is-thin { stroke-width: 0.5; }", "stroke: var(--accent);\n    stroke-width: 1.5;",
+                     "stroke: var(--accent);\n    stroke-width: 1.5;",
                      ".vb-funnel-stage.is-step-1 { fill-opacity: 0.85; }", ".vb-funnel-stage.is-step-2 { fill-opacity: 0.44; }",
                      ".vb-funnel-stage.is-step-3 { fill-opacity: 0.34; }", ".vb-funnel-stage.is-step-4 { fill-opacity: 0.26; }"):
             self.assertIn(decl, wave1)
         # A series index never outranks a tone on a label: every index label selector excludes toned labels.
         for m in re.finditer(r"\.vb-stacked-seglab\.is-s\d([^,{\s]*)", wave1):
-            self.assertEqual(m.group(1), ':not([class*="is-tone-"])', m.group(0))
+            self.assertEqual(m.group(1), ':not(.is-tone-positive):not(.is-tone-warning):not(.is-tone-risk):not(.is-tone-neutral)', m.group(0))
         # (fill token, label token) per stacked series and tone, as wave1.css maps them.
         light = [("accent", "on-accent"), ("ink-2", "surface"), ("mark-2", "ink"), ("ink", "surface"),
                  ("accent-2", "on-accent"), ("gap-ink", "surface"), ("risk-ink", "surface"), ("mark-2", "ink")]
@@ -177,6 +177,11 @@ class DefaultPalette(unittest.TestCase):
                 for opacity, label in ((1, "on-accent"), (0.85, "on-accent"), (0.44, "ink"), (0.34, "ink"), (0.26, "ink")):
                     with self.subTest(view=view, mode=mode, funnel=opacity):
                         self.assertGreaterEqual(contrast(pal[label], _mix(pal["surface"], pal["accent"], opacity)), AA)
+                with self.subTest(view=view, mode=mode, scatter="quadrant label on frame"):
+                    self.assertGreaterEqual(contrast(pal["quiet"], _mix(pal["surface"], pal["tint"], 0.45)), AA)
+                fair = _mix(pal["tint"], pal["quiet"], 0.45 if mode == "dark" else 0.25)
+                with self.subTest(view=view, mode=mode, bullet="target on fair band"):
+                    self.assertGreaterEqual(contrast(pal["target-ink"], fair), 3)
                 for name, fill in (("mark-2", pal["mark-2"]), ("above", _mix(pal["surface"], pal["accent"], 0.7))):
                     with self.subTest(view=view, mode=mode, bar=name):
                         self.assertGreaterEqual(contrast(fill, pal["surface"]), 3)

@@ -775,7 +775,7 @@
     stroke-width: 1.5;
   }
   .vb-bullet-target {
-    stroke: var(--risk-ink);
+    stroke: var(--target-ink);
     stroke-width: 3;
     stroke-linecap: round;
   }
@@ -793,7 +793,7 @@
     font-variant-numeric: tabular-nums;
   }
   .vb-bullet-sw.is-actual { background: var(--accent); }
-  .vb-bullet-sw.is-target { background: var(--risk-ink); width: 0.35em; }
+  .vb-bullet-sw.is-target { background: var(--target-ink); width: 0.35em; }
   .vb-bullet-sw.is-poor { background: color-mix(in srgb, var(--quiet) 55%, var(--surface)); border: 1px solid var(--rule); }
   .vb-bullet-sw.is-ok { background: color-mix(in srgb, var(--quiet) 25%, var(--surface)); border: 1px solid var(--rule); }
   .vb-bullet-sw.is-good { background: var(--accent-soft); border: 1px solid var(--accent); }

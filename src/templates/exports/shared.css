@@ -47,6 +47,7 @@
     --risk-ink: #A92C4B;
     --risk-soft: #FFF3F6;
     --risk-line: #FFC6D1;
+    --target-ink: var(--risk-ink);     /* chart target markers */
     /* Neutrals: card tint, secondary ink */
     --tint: #F7F7FB;
     --ink-2: #3D3D55;
@@ -96,6 +97,7 @@
       --risk-ink: #F17A90;
       --risk-soft: #3A1E28;
       --risk-line: #71152E;
+      --target-ink: #FFC6D1;           /* destructive-200: 3:1 on the dark fair band */
       --tint: #1F1E24;
       --ink-2: #DCDCE8;
     }
