@@ -12,7 +12,7 @@ Everything the user reads follows `references/core/writing-rules.md`, in the ide
 
 | Id | What it adds, in one plain sentence | Present in this session when |
 |---|---|---|
-| `diagram-design` | the diagrams are drawn as pictures instead of tables, in the brand colors and logo of its brand profile | the session lists a skill named `diagram-design` (with or without a `plugin:` prefix) |
+| `diagram-design` | the diagrams are drawn as pictures instead of tables, in the brand colors of its brand profile | the session lists a skill named `diagram-design` (with or without a `plugin:` prefix) |
 | `google` | the board view goes to Google Slides and the tech view to Google Docs, in the user's own Drive | the session has a tool or skill that creates the Google file the user asked for (`references/core/package.md` section 4) |
 
 Present means present in this session's list. An installed plugin that this session has not loaded is not present.
@@ -71,7 +71,7 @@ The question says what the companion adds (§1) in one plain sentence, and that 
 2. **"Để sau"**: "Lần đóng gói sau em nhắc một dòng, không hỏi lại."
 3. **"Không cần"**: "Em không hỏi lại; tài liệu vẫn dùng bảng." (for google: "vẫn dùng bản trên Claude hoặc trang web").
 
-Example, diagram-design on Claude Code: "Bản trình bày đang dùng bảng ở chỗ sơ đồ. Nếu cài thêm phần vẽ sơ đồ (diagram-design), các sơ đồ sẽ hiện thành hình theo màu và logo của công ty. Lần này em vẫn đóng gói bằng bảng. Anh/chị muốn thế nào?"
+Example, diagram-design on Claude Code: "Bản trình bày đang dùng bảng ở chỗ sơ đồ. Nếu cài thêm phần vẽ sơ đồ (diagram-design), các sơ đồ sẽ hiện thành hình theo màu của công ty. Lần này em vẫn đóng gói bằng bảng. Anh/chị muốn thế nào?"
 
 Record the answer by §2 right away, with `asked` today, `setup: null` and `reminded: null`: "Cài giúp tôi" or "Hướng dẫn tôi cài" is `install`, "Để sau" is `later`, "Không cần" is `never`. A skip records nothing, so the next package asks again. Then go to §5 on `install`, otherwise back to the package step.
 

@@ -100,7 +100,7 @@ vibebiz sẽ:
 
 Phần lớn hình trong bản trình bày do chính vibebiz vẽ từ số liệu của bạn, như ma trận 2×2, bảng phân công, biểu đồ cầu chi phí, dải kịch bản, biểu đồ radar, lộ trình cần duyệt sau từng đợt, sơ đồ xương cá và cây chỉ số nhiều tầng. vibebiz tự chọn hình theo phương pháp đã dùng cho ý tưởng của bạn. Bạn không cần chọn hình hay cài thêm gì.
 
-Với những sơ đồ không có bố cục sẵn, vibebiz viết bản mô tả để plugin đi kèm miễn phí **`diagram-design`** vẽ thành hình theo màu và logo trong hồ sơ thương hiệu của plugin đó. Nếu chưa cài plugin này, chỗ sơ đồ đó hiện một bảng đủ thông tin kèm ghi chú "chưa có sơ đồ". Lần đầu đóng gói, vibebiz hỏi bạn có muốn cài không. Cách cài ở từng ứng dụng nằm ở câu hỏi 17.
+Với những sơ đồ không có bố cục sẵn, vibebiz viết bản mô tả để plugin đi kèm miễn phí **`diagram-design`** vẽ thành hình theo màu trong hồ sơ thương hiệu của plugin đó (không kèm logo). Nếu chưa cài plugin này, chỗ sơ đồ đó hiện một bảng đủ thông tin kèm ghi chú "chưa có sơ đồ". Lần đầu đóng gói, vibebiz hỏi bạn có muốn cài không. Cách cài ở từng ứng dụng nằm ở câu hỏi 17.
 
 ---
 
@@ -208,7 +208,7 @@ Nếu sau này bản cũ quay lại, bạn gỡ và cài lại theo đúng cách
 
 vibebiz dùng được ngay, nhưng có hai phần đi kèm giúp tài liệu tốt hơn:
 
-- **Phần vẽ sơ đồ** (plugin `diagram-design`): các sơ đồ hiện thành hình theo màu và logo của công ty, thay cho bảng "chưa có sơ đồ".
+- **Phần vẽ sơ đồ** (plugin `diagram-design`): các sơ đồ hiện thành hình theo màu của công ty, thay cho bảng "chưa có sơ đồ".
 - **Kết nối Google Slides và Google Docs**: bản trình bày và tài liệu kỹ thuật được tạo thành tệp Google trong Drive của bạn.
 
 Lần đầu đóng gói mà thiếu một phần, vibebiz hỏi bạn một lần, với ba lựa chọn:

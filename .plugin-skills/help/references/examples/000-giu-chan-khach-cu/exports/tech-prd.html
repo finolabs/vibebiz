@@ -84,6 +84,7 @@
     --surface: var(--brand-surface-light, #FFFFFF);
     --rule: var(--brand-rule-light, #DCDCE8);
     --mark: var(--brand-mark-light, #BCBCD0);
+    --mark-2: #8B8BA6;                 /* ink-400: chart fills at 3:1 */
     /* Brand: type */
     --font-display: var(--brand-font-display, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
     --font-text: var(--brand-font-text, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
@@ -161,6 +162,7 @@
       --surface: #FFFFFF;
       --rule: var(--brand-rule-light, #BCBCD0);
       --mark: var(--brand-mark-light, #8B8BA6);
+      --mark-2: #5B5B79;               /* ink-500 */
       --gap-ink: #694A0F;
       --gap-line: #E2A53B;
       --est-ink: #3D3D55;
@@ -264,10 +266,11 @@
   .bar-value.bar-lane { justify-self: start; padding: 0; background: none; }
   .bar-label { color: var(--quiet); }
   .bar-track { display: flex; align-items: center; gap: 0.6em; min-width: 0; }
-  .bar-fill { display: block; flex: none; height: 1.6em; background: var(--mark); border-radius: 0 4px 4px 0; }
-  .bar-row-above .bar-fill { background: var(--accent-soft); background: color-mix(in srgb, var(--accent) 45%, var(--surface)); }
+  /* Bar fills reach 3:1 on the surface (WCAG 1.4.11). */
+  .bar-fill { display: block; flex: none; height: 1.6em; background: var(--mark-2); border-radius: 0 4px 4px 0; }
+  .bar-row-above .bar-fill { background: var(--accent-2); background: color-mix(in srgb, var(--accent) 70%, var(--surface)); }
   .bar-row-hl .bar-fill { background: var(--accent); }
-  .bar-row-below .bar-fill { background: var(--mark); }
+  .bar-row-below .bar-fill { background: var(--mark-2); }
   .bar-label.bar-row-hl { color: var(--ink); font-weight: 600; }
   .bar-value { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
   /* The target line passes behind a value, never through it. */
@@ -786,23 +789,35 @@
     border-radius: 3px;
     flex: none;
   }
+  /* Series fills step through lightness so any two series stay apart (spec 007);
+     a surface-coloured edge separates adjacent segments. */
+  .vb-stacked-seg { stroke: var(--surface); stroke-width: 1.5; }
   .vb-stacked-seg.is-s0, .vb-legend-swatch.is-s0 { fill: var(--accent); background: var(--accent); }
-  .vb-stacked-seg.is-s1, .vb-legend-swatch.is-s1 { fill: var(--ink-2); background: var(--ink-2); }
-  .vb-stacked-seg.is-s2, .vb-legend-swatch.is-s2 { fill: var(--mark); background: var(--mark); }
-  .vb-stacked-seg.is-s3, .vb-legend-swatch.is-s3 { fill: var(--accent-2); background: var(--accent-2); }
-  .vb-stacked-seg.is-s4, .vb-legend-swatch.is-s4 { fill: var(--quiet); background: var(--quiet); }
-  .vb-stacked-seg.is-tone-positive, .vb-legend-swatch.is-tone-positive { fill: var(--accent); background: var(--accent); }
+  .vb-stacked-seg.is-s1, .vb-legend-swatch.is-s1 { fill: var(--mark); background: var(--mark); }
+  .vb-stacked-seg.is-s2, .vb-legend-swatch.is-s2 { fill: var(--mark-2); background: var(--mark-2); }
+  .vb-stacked-seg.is-s3, .vb-legend-swatch.is-s3 { fill: var(--ink); background: var(--ink); }
+  .vb-stacked-seg.is-s4, .vb-legend-swatch.is-s4 { fill: var(--accent-2); background: var(--accent-2); }
+  .vb-stacked-seg.is-tone-positive, .vb-legend-swatch.is-tone-positive,
+  .vb-stacked-seg.is-tone-accent, .vb-legend-swatch.is-tone-accent { fill: var(--accent); background: var(--accent); }
   .vb-stacked-seg.is-tone-warning, .vb-legend-swatch.is-tone-warning { fill: var(--gap-ink); background: var(--gap-ink); }
   .vb-stacked-seg.is-tone-risk, .vb-legend-swatch.is-tone-risk { fill: var(--risk-ink); background: var(--risk-ink); }
   .vb-stacked-seg.is-tone-neutral, .vb-legend-swatch.is-tone-neutral { fill: var(--mark); background: var(--mark); }
+  /* Labels take the colour that reads on their own fill: a tone class wins over the series index. */
   .vb-stacked-seglab {
-    fill: var(--on-accent);
+    fill: var(--surface);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
-  .vb-stacked-seglab.is-s2,
-  .vb-stacked-seglab.is-tone-neutral {
-    fill: var(--ink);
+  .vb-stacked-seglab.is-s0, .vb-stacked-seglab.is-s4,
+  .vb-stacked-seglab.is-tone-positive, .vb-stacked-seglab.is-tone-accent { fill: var(--on-accent); }
+  .vb-stacked-seglab.is-s1, .vb-stacked-seglab.is-s2, .vb-stacked-seglab.is-tone-neutral { fill: var(--ink); }
+  .vb-stacked-seglab.is-tone-warning, .vb-stacked-seglab.is-tone-risk { fill: var(--surface); }
+  @media screen and (prefers-color-scheme: dark) {
+    .vb-stacked-seg.is-s4:not([class*="is-tone-"]), .vb-legend-swatch.is-s4:not([class*="is-tone-"]) { fill: var(--ink-2); background: var(--ink-2); }
+    .vb-stacked-seglab.is-s2:not([class*="is-tone-"]), .vb-stacked-seglab.is-s4:not([class*="is-tone-"]) { fill: var(--surface); }
+  }
+  @media print {
+    .vb-stacked-seglab.is-s2:not([class*="is-tone-"]) { fill: var(--surface); }
   }
   .vb-range-track {
     stroke: var(--rule);
@@ -1022,14 +1037,15 @@
   }
 
   /* Flow: Funnel */
+  /* Opacities keep on-accent text at AA on stages 0-1 and ink text on stages 2+, in both modes. */
   .vb-funnel-stage {
     fill: var(--accent);
-    fill-opacity: 0.85;
+    fill-opacity: 1;
   }
-  .vb-funnel-stage.is-step-1 { fill-opacity: 0.7; }
-  .vb-funnel-stage.is-step-2 { fill-opacity: 0.56; }
-  .vb-funnel-stage.is-step-3 { fill-opacity: 0.44; }
-  .vb-funnel-stage.is-step-4 { fill-opacity: 0.34; }
+  .vb-funnel-stage.is-step-1 { fill-opacity: 0.85; }
+  .vb-funnel-stage.is-step-2 { fill-opacity: 0.44; }
+  .vb-funnel-stage.is-step-3 { fill-opacity: 0.34; }
+  .vb-funnel-stage.is-step-4 { fill-opacity: 0.26; }
   .vb-funnel-stage.is-bottleneck {
     fill: var(--risk-soft);
     fill-opacity: 1;
@@ -4690,6 +4706,10 @@
       colGroup: "Nhóm",
       colWork: "Việc",
       colWhen: "Thời gian",
+      hmStrong: "Mạnh",
+      hmMedium: "Vừa",
+      hmLow: "Yếu",
+      hmRisk: "Rủi ro",
       traceHeadlineCount: "{n} con số, mỗi số truy được về một nguồn",
       traceCorner: "Nguồn \\ Trang",
       appendixShort: "PL",
@@ -4798,6 +4818,10 @@
       colGroup: "Group",
       colWork: "Work",
       colWhen: "When",
+      hmStrong: "Strong",
+      hmMedium: "Medium",
+      hmLow: "Low",
+      hmRisk: "Risk",
       traceHeadlineCount: "{n} figures, each traced to a source",
       traceCorner: "Source \\ Slide",
       appendixShort: "App.",
@@ -5019,6 +5043,18 @@
     light: { surface: "#ffffff", tint: "#f7f7fb", onDark: "#0a090f" },
     dark: { surface: "#15141a", tint: "#1f1e24", onDark: "#0a090f" }
   };
+  // Default text tokens of shared.css per mode: a profile background is kept
+  // only when these stay readable on it, so a readable foreground always exists.
+  var THEME_TEXT = {
+    light: { body: ["#0b0b17", "#3d3d55", "#5b5b79"], status: ["#835d16", "#8b1e3b", "#a92c4b"] },
+    dark: { body: ["#f7f7fb", "#dcdce8", "#bcbcd0"], status: ["#f0c57c", "#fda3b4", "#f17a90"] }
+  };
+  // The view's default accent soft, which a partial profile keeps (shared.css).
+  var THEME_SOFT = {
+    board: { light: "#f0e1fd", dark: "#2a1e3a" },
+    tech: { light: "#d9f6ee", dark: "#263537" }
+  };
+  var FONT_STACK = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
   var HEX_RE = /^#(?:[0-9A-Fa-f]{3,4}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$/;
   function hexRgb(h) {
     h = h.slice(1);
@@ -5078,18 +5114,24 @@
     for (var i = 0; i < 50 && !ok(c); i++) c = fromHsl(hsl[0], hsl[1], hsl[2] + step * (i + 1));
     return ok(c) ? c : (mode === "dark" ? "#ffffff" : "#000000");
   }
-  function themeMode(set, mode) {
-    var base = THEME_BASE[mode], out = {};
+  function themeMode(set, mode, view) {
+    var base = THEME_BASE[mode], text = THEME_TEXT[mode], out = {};
     THEME_COLORS.forEach(function (key) {
       var v = set[key];
       if (typeof v === "string" && HEX_RE.test(v)) out[key] = rgbHex(hexRgb(v));
     });
+    function holds(bg, fgs) { return fgs.every(function (f) { return ratio(f, bg) >= 4.5; }); }
+    // Drop a background the mode's default text cannot be read on (a dark surface in light mode).
+    if (out.surface && !holds(out.surface, text.body.concat(text.status))) delete out.surface;
+    if (out.canvas && !holds(out.canvas, text.body)) delete out.canvas;
+    if (out.accent_soft && !holds(out.accent_soft, text.body)) delete out.accent_soft;
     var surface = out.surface || base.surface, tint = base.tint;
     if (out.accent && !out.accent_soft) {
       var hsl = toHsl(out.accent);
       out.accent_soft = fromHsl(hsl[0], Math.min(hsl[1], 0.55), mode === "dark" ? 0.17 : 0.94);
     }
-    var bgs = [surface, tint].concat(out.accent_soft ? [out.accent_soft] : [], out.canvas ? [out.canvas] : []);
+    var soft = out.accent_soft || (THEME_SOFT[view] || THEME_SOFT.board)[mode];
+    var bgs = [surface, tint, soft].concat(out.canvas ? [out.canvas] : []);
     ["accent", "ink", "quiet"].forEach(function (key) {
       if (out[key]) out[key] = readable(out[key], bgs, mode);
     });
@@ -5105,7 +5147,9 @@
       var on = ["#ffffff", base.onDark], pick = null;
       for (var n = 0; n < 60 && !pick; n++) {
         for (var j = 0; j < on.length && !pick; j++) {
-          if (ratio(on[j], out.accent) >= 4.5 && ratio(on[j], out.accent_2) >= 4.5) pick = on[j];
+          // Also the accent at 85% on the surface (the second funnel stage).
+          if (ratio(on[j], out.accent) >= 4.5 && ratio(on[j], out.accent_2) >= 4.5 &&
+              ratio(on[j], mixHex(out.accent, surface, 0.15)) >= 4.5) pick = on[j];
         }
         if (!pick) {
           // Neither reaches AA: push both shades one step further from the surface.
@@ -5114,9 +5158,13 @@
           out.accent_2 = fromHsl(b[0], b[1], b[2] + st);
         }
       }
-      out.on_accent = pick || (mode === "dark" ? base.onDark : "#ffffff");
+      if (!pick) return {};
+      out.on_accent = pick;
     }
-    return out;
+    // Final check on the values as applied: any pair below AA drops the whole mode to the default.
+    var fgs = ["accent", "accent_2", "ink", "quiet"].filter(function (k) { return out[k]; });
+    var bad = bgs.some(function (bg) { return !holds(bg, fgs.map(function (k) { return out[k]; })); });
+    return bad ? {} : out;
   }
   (function applyTheme(theme) {
     if (!isObj(theme)) return;
@@ -5124,7 +5172,7 @@
     ["light", "dark"].forEach(function (mode) {
       var set = theme[mode];
       if (!isObj(set)) return;
-      var out = themeMode(set, mode);
+      var out = themeMode(set, mode, document.documentElement.getAttribute("data-view"));
       Object.keys(out).forEach(function (key) {
         root.setProperty("--brand-" + key.replace(/_/g, "-") + "-" + mode, out[key]);
       });
@@ -5133,7 +5181,11 @@
     if (isObj(fonts)) {
       ["display", "text"].forEach(function (key) {
         var v = fonts[key];
-        if (typeof v === "string" && /^[A-Za-z0-9 ,"'-]{1,200}$/.test(v)) root.setProperty("--brand-font-" + key, v);
+        if (typeof v !== "string" || !/^[A-Za-z0-9 ,"'-]{1,200}$/.test(v)) return;
+        // A family list of plain names; the system stack follows for a viewer without the font.
+        var names = v.split(",").map(function (n) { return n.trim(); });
+        if (names.some(function (n) { return !/^(?:"[A-Za-z0-9 '-]+"|'[A-Za-z0-9 "-]+'|[A-Za-z0-9-]+(?: [A-Za-z0-9-]+)*)$/.test(n); })) return;
+        root.setProperty("--brand-font-" + key, names.join(", ") + ", " + FONT_STACK);
       });
     }
   })(data.theme);
@@ -7809,7 +7861,10 @@
           td.appendChild(w1GapMark(cell && cell.gap, ctx));
         } else {
           var inner = el("div", "vb-hm-cell-inner");
+          // The grade is also written as text, so colour never carries it alone.
+          var gradeKey = { strong: "hmStrong", medium: "hmMedium", low: "hmLow", risk: "hmRisk" }[tone];
           if (cell.code) inner.appendChild(el("span", "vb-pill vb-pill-" + tone, str(cell.code)));
+          else if (gradeKey) inner.appendChild(el("span", "vb-pill vb-pill-" + tone, t(gradeKey)));
           if (cell.ref) {
             var res = w1ValSpan(ctx, str(cell.ref), ctx.role !== "doc");
             figs.push(res.f);
