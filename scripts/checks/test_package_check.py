@@ -2,10 +2,13 @@
 seeded fault is caught with its specific problem."""
 
 import contextlib
+import copy
 import io
 import json
 import re
 import sys
+import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -15,6 +18,7 @@ sys.path.insert(0, str(HERE))
 import package_check  # noqa: E402
 
 FIX = HERE / "fixtures" / "package"
+EXAMPLE = HERE.parent.parent / "examples" / "000-giu-chan-khach-cu"
 
 # fixture -> substrings that must each appear in some problem.
 EXPECTED = {
@@ -46,6 +50,39 @@ EXPECTED = {
     "invalid_unknown_spec_id": ["untraceable: slide 2 cites FR-099"],
     "invalid_links_missing": ["links-mismatch: exports/links.md is missing"],
     "invalid_applied_card_unnamed": ["unnamed-applied-card: pre-mortem (category K)"],
+    "invalid_wave1_matrix": [
+        "bad-block: slide 4 block 1 quadrant matrix needs quadrants of length 4",
+        "bad-block: slide 6 block 1 heatmap matrix needs one cell per column",
+    ],
+    "invalid_wave1_chart_flow": [
+        "bad-block: slide 2 block 1 waterfall chart needs at least 2 items",
+        "bad-block: slide 9 block 1 stage-gate flow needs at least 1 gate",
+    ],
+    "invalid_wave1_nested_estimate": [
+        "missing-estimate-label: slide 5 block 1 shows estimate N-est-size",
+        "missing-estimate-label: slide 7 block 1 shows estimate N-est-high",
+    ],
+    "invalid_bad_composition": ["bad-composition: slide 1 unknown composition 'mystery-grid'"],
+    "invalid_wave2_radar_hub": [
+        "bad-block: slide 4 block 1 radar needs 4 to 7 labelled axes",
+        "bad-block: slide 5 block 1 hub needs 4 to 8 labelled nodes",
+    ],
+    "invalid_wave2_cause": [
+        "bad-block: slide 2 block 1 whys cause needs 2 to 5 steps with text",
+        "bad-block: slide 8 block 1 fishbone cause needs 3 to 6 branches with category and causes",
+    ],
+    "invalid_wave3_tree_depth": [
+        "bad-block: slide 2 block 1 tree depth exceeds 3",
+    ],
+    "invalid_wave3_canvas_flow": [
+        "bad-block: slide 5 block 1 value-chain flow needs at least 1 labelled support item",
+        "bad-block: slide 6 block 1 buckets canvas needs 3 to 4 labelled columns",
+    ],
+    "invalid_tech_mirror_dropped_items": [
+        'tech-mirror-mismatch: section business-context block 1 copies slide 2 block 1 '
+        '("Cầu nối chi phí vận hành hàng năm") but items has 5 entries on the board and 3 in the tech copy; '
+        'first difference at items[1]',
+    ],
 }
 
 
@@ -61,6 +98,38 @@ class ValidFixtures(unittest.TestCase):
     def test_applied_cards_named_where_their_category_feeds(self):
         # Spec 004 SC-004: four applied cards in coverage.md, each named on its slide.
         self.assertEqual(package_check.check_path(FIX / "valid_applied_cards_named"), [])
+
+    def test_valid_wave1_blocks_has_no_problems(self):
+        self.assertEqual(package_check.check_path(FIX / "valid_wave1_blocks.json"), [])
+
+    def test_valid_wave2_blocks_has_no_problems(self):
+        self.assertEqual(package_check.check_path(FIX / "valid_wave2_blocks.json"), [])
+
+    def test_valid_wave3_blocks_has_no_problems(self):
+        self.assertEqual(package_check.check_path(FIX / "valid_wave3_blocks.json"), [])
+
+    def test_example_folder_passes_package_check(self):
+        example = HERE.parent.parent / "examples" / "000-giu-chan-khach-cu"
+        self.assertEqual(package_check.check_path(example), [])
+
+    def test_hbar_accepts_bare_string_figure_ids(self):
+        data = json.loads((FIX / "valid_wave1_blocks.json").read_text(encoding="utf-8"))
+        slide8 = next(s for s in data["board"]["slides"] if s["n"] == 8)
+        slide8["blocks"][0]["items"] = [it["ref"] for it in slide8["blocks"][0]["items"]]
+        self.assertEqual(package_check.check_data(data), [])
+
+    def test_unknown_chart_kind_and_invalid_scorecard_and_fishbone_caught(self):
+        d1 = json.loads((FIX / "valid_wave1_blocks.json").read_text(encoding="utf-8"))
+        d1["board"]["slides"][1]["blocks"][0]["kind"] = "pie3d"
+        self.assertTrue(any("chart has unknown kind 'pie3d'" in p for p in package_check.check_data(d1)))
+
+        d2 = json.loads((FIX / "valid_wave2_blocks.json").read_text(encoding="utf-8"))
+        d2["board"]["slides"][7]["blocks"][0]["branches"][0]["causes"] = [""]
+        self.assertTrue(any("fishbone cause needs 3 to 6 branches" in p for p in package_check.check_data(d2)))
+
+        d3 = json.loads((FIX / "valid_wave3_blocks.json").read_text(encoding="utf-8"))
+        d3["board"]["slides"][0]["blocks"][0]["objectives"][0]["key_results"][0]["target_ref"] = ""
+        self.assertTrue(any("scorecard canvas needs 2 to 6 objectives" in p for p in package_check.check_data(d3)))
 
     def test_gap_listed_omission_is_valid(self):
         self.assertEqual(package_check.check_path(FIX / "valid_gap_listed.json"), [])
@@ -294,6 +363,449 @@ class InfographicBlocks(unittest.TestCase):
                 b.pop("form", None)
                 b.pop("target", None)
         self.assertNotIn("bad-block", " ".join(self.problems()))
+
+
+def _wave(n):
+    return json.loads((FIX / f"valid_wave{n}_blocks.json").read_text(encoding="utf-8"))
+
+
+def _board_block(data, n, index=0):
+    return next(s for s in data["board"]["slides"] if str(s["n"]) == str(n))["blocks"][index]
+
+
+def _figure(data, fid):
+    return next(f for f in data["numbers"] if f["id"] == fid)
+
+
+class ReviewRound1(unittest.TestCase):
+    """Spec 005 review round 1: each rule fails on the data that broke a view."""
+
+    def assertProblem(self, data, needle):
+        problems = package_check.check_data(data)
+        self.assertTrue(any(needle in p for p in problems), f"no problem containing {needle!r}; got {problems}")
+
+    def test_stacked_and_radar_refs_need_an_id_in_every_slot(self):  # A02, B03
+        d1 = _wave(1)
+        _board_block(d1, 7, 1)["categories"][0]["refs"] = [None, None]
+        self.assertProblem(d1, "stacked chart needs one ref per series")
+        d2 = _wave(2)
+        _board_block(d2, 4)["series"][0]["refs"][1] = None
+        self.assertProblem(d2, "radar series needs label and one ref per axis")
+
+    def test_bullet_thresholds_live_in_three_ascending_band_refs(self):  # A02, B06, SEC-04
+        d = _wave(3)
+        item = _board_block(d, 7)["items"][0]
+        item["band_refs"] = item["band_refs"][:2]
+        self.assertProblem(d, "band_refs needs exactly 3 figure ids")
+        item["bands"] = ["N-unknown", "N-w3-bl-1o", "N-w3-bl-1g"]
+        del item["band_refs"]
+        self.assertProblem(d, "names its thresholds in band_refs, not bands")
+        d = _wave(3)
+        item = _board_block(d, 7)["items"][0]
+        item["band_refs"] = list(reversed(item["band_refs"]))
+        self.assertProblem(d, "needs band_refs in ascending order")
+
+    def test_a_plotted_figure_must_be_a_number(self):  # A03
+        d = _wave(1)
+        _figure(d, _board_block(d, 5)["items"][0]["x_ref"])["value"] = "110"
+        self.assertProblem(d, "positions a mark, so its value must be a number")
+
+    def test_inline_gap_must_be_listed_in_gaps(self):  # A04
+        d = _wave(1)
+        d["gaps"] = [g for g in d["gaps"] if g.get("slide") != 4]
+        self.assertProblem(d, "unlisted-gap: slide 4 block 1")
+        d = _wave(3)
+        d["gaps"] = []
+        self.assertProblem(d, "unlisted-gap: slide 6 block 1 marks gap 'API đối tác ngoài chưa chốt'")
+
+    def test_explicit_gaps_may_replace_required_slots(self):  # A04, SEC-06, B10
+        d = _wave(3)
+        kr = _board_block(d, 1)["objectives"][0]["key_results"][1]
+        del kr["target_ref"]
+        kr["gap"] = True
+        row = _board_block(d, 8)["rows"][0]
+        row["output"] = ""
+        row["gap"] = True
+        # The tech copies carry the same gaps (tech-mirror-mismatch otherwise).
+        _tech_block(d, "success-criteria", 1)["objectives"][0]["key_results"][1] = dict(kr)
+        _tech_block(d, "key-entities")["rows"][0] = dict(row)
+        d["gaps"] += [{"field": "Mục tiêu điểm hài lòng", "slide": 1}, {"field": "Đầu ra đồng bộ", "slide": 8},
+                      {"field": "Mục tiêu điểm hài lòng", "section": "success-criteria"},
+                      {"field": "Đầu ra đồng bộ", "section": "key-entities"}]
+        self.assertEqual(package_check.check_data(d), [])
+        del row["gap"]
+        self.assertProblem(d, "sipoc flow needs rows with supplier")
+
+    def test_sipoc_gap_row_still_needs_one_cell(self):  # round 2 CN4
+        d = _wave(3)
+        rows = _board_block(d, 8)["rows"]
+        rows[0] = {"gap": True}
+        d["gaps"] += [{"field": "Hàng SIPOC", "slide": 8}]
+        self.assertProblem(d, "slide 8 block 1 sipoc flow needs rows with supplier")
+
+    def test_reserved_keys_in_blocks_are_rejected(self):  # round 2 CN1
+        d = _wave(1)
+        _board_block(d, 7, 1)["__proto__"] = {"target": {"ref": "N-w1-st-1a", "label": "x"}}
+        self.assertProblem(d, "bad-block: slide 7 block 2 uses reserved key '__proto__'")
+        d = _wave(1)
+        _board_block(d, 7, 1)["series"][0]["constructor"] = "x"
+        self.assertProblem(d, "bad-block: slide 7 block 2 uses reserved key 'constructor'")
+
+    def test_range_low_above_high_is_rejected(self):  # B04
+        d = _wave(1)
+        item = _board_block(d, 7)["items"][0]
+        _figure(d, item["low_ref"])["value"] = _figure(d, item["high_ref"])["value"] + 1
+        self.assertProblem(d, "has low_ref above high_ref")
+
+    def test_radar_maximum_must_be_positive(self):  # B07
+        d = _wave(2)
+        _figure(d, _board_block(d, 4)["max_ref"])["value"] = 0
+        self.assertProblem(d, "radar max_ref must be a positive number")
+
+    def test_targets_the_chart_cannot_draw_are_rejected(self):  # B08
+        target = {"ref": "N-w3-bl-1t", "label": "Mục tiêu"}
+        d = _wave(3)
+        _board_block(d, 3)["target"] = dict(target)
+        _board_block(d, 7)["target"] = dict(target)
+        self.assertProblem(d, "slope chart cannot draw a block target")
+        self.assertProblem(d, "bullet chart takes its target from items[].target_ref")
+        d = _wave(1)
+        block = _board_block(d, 7, 1)
+        block["mode"] = "percent"
+        block["target"] = {"ref": block["categories"][0]["refs"][0], "label": "Mục tiêu"}
+        self.assertProblem(d, "percent stacked chart cannot draw a target")
+
+    def test_percent_stacked_rejects_a_negative_share(self):  # B02
+        d = _wave(1)
+        block = _board_block(d, 7, 1)
+        block["mode"] = "percent"
+        _figure(d, block["categories"][0]["refs"][0])["value"] = -40
+        self.assertProblem(d, "percent stacked chart cannot show a negative figure")
+
+    def test_appendix_keeps_its_fixed_layout(self):  # A07
+        d = _wave(1)
+        next(s for s in d["board"]["slides"] if s["n"] == "appendix")["composition"] = "bento"
+        self.assertProblem(d, "bad-composition: slide appendix keeps its fixed three-column layout")
+
+    def test_lists_in_a_block_are_capped(self):  # SEC-03
+        d = _wave(1)
+        block = _board_block(d, 5)
+        block["items"] = [dict(block["items"][0]) for _ in range(package_check.MAX_BLOCK_ITEMS + 1)]
+        self.assertProblem(d, "items has 201 entries; at most 200 are drawn")
+
+    def test_depth_and_size_budgets_give_a_problem_line(self):  # SEC-02
+        d = _wave(3)
+        node = _board_block(d, 2)["children"][0]
+        for _ in range(package_check.MAX_DEPTH + 5):
+            node["children"] = [{"label": "x"}]
+            node = node["children"][0]
+        self.assertEqual(package_check.check_data(d), [f"bad-structure: data.json nests deeper than {package_check.MAX_DEPTH} levels"])
+        with tempfile.TemporaryDirectory() as tmp:
+            deep = Path(tmp) / "deep.json"
+            deep.write_text("[" * 200000 + "]" * 200000, encoding="utf-8")
+            problems = package_check.check_path(deep)
+            self.assertEqual(len(problems), 1)
+            self.assertTrue(problems[0].startswith("unreadable:") or problems[0].startswith("bad-structure:"), problems)
+            big = Path(tmp) / "big.json"
+            big.write_text(" " * (package_check.MAX_INPUT_BYTES + 1), encoding="utf-8")
+            self.assertIn("is larger than 5 MB", package_check.check_path(big)[0])
+
+    def test_idea_folder_data_json_may_not_be_a_symlink(self):  # SEC-08
+        with tempfile.TemporaryDirectory() as tmp:
+            idea = Path(tmp) / "idea"
+            (idea / "exports").mkdir(parents=True)
+            (idea / "exports" / "data.json").symlink_to(FIX / "valid_wave1_blocks.json")
+            self.assertIn("is a symbolic link", package_check.check_path(idea)[0])
+
+    def test_idea_folder_files_stay_inside_and_regular(self):  # round 2 SN3
+        with tempfile.TemporaryDirectory() as tmp:
+            outside = Path(tmp) / "outside"
+            outside.mkdir()
+            (outside / "data.json").write_text((FIX / "valid_wave1_blocks.json").read_text(encoding="utf-8"), encoding="utf-8")
+            idea = Path(tmp) / "idea"
+            idea.mkdir()
+            (idea / "exports").symlink_to(outside, target_is_directory=True)
+            self.assertEqual(package_check.check_path(idea),
+                             [f"unreadable: {idea / 'exports'} is not a folder inside the idea folder"])
+        names = (("spec.md", "spec.md"), ("links.md", "exports/links.md"), ("coverage.md", "coverage.md"))
+        for name, rel in names:
+            with self.subTest(file=name), tempfile.TemporaryDirectory() as tmp:
+                idea = Path(tmp) / "idea"
+                (idea / "exports").mkdir(parents=True)
+                (idea / "exports" / "data.json").write_text(
+                    (FIX / "valid_wave1_blocks.json").read_text(encoding="utf-8"), encoding="utf-8")
+                (idea / "exports" / "links.md").write_text("", encoding="utf-8")
+                (idea / rel).unlink(missing_ok=True)
+                (idea / rel).symlink_to("/dev/zero")
+                self.assertEqual(package_check.check_path(idea),
+                                 [f"unreadable: {idea / rel} is not a regular file inside the idea folder"])
+                (idea / rel).unlink()
+                big = Path(tmp) / f"big-{name}"
+                big.write_text(" " * (package_check.MAX_INPUT_BYTES + 1), encoding="utf-8")
+                (idea / rel).symlink_to(big)
+                self.assertEqual(package_check.check_path(idea),
+                                 [f"unreadable: {idea / rel} is not a regular file inside the idea folder"])
+                (idea / rel).unlink()
+                (idea / rel).write_text(" " * (package_check.MAX_INPUT_BYTES + 1), encoding="utf-8")
+                self.assertEqual(package_check.check_path(idea), [f"unreadable: {idea / rel} is larger than 5 MB"])
+
+    # Round 3 R3-2: a file that is not UTF-8, or cannot be opened, gives a problem line, not a traceback.
+    def test_idea_folder_files_that_fail_to_decode_or_open_are_reported(self):
+        names = (("spec.md", "spec.md"), ("links.md", "exports/links.md"), ("coverage.md", "coverage.md"))
+        for name, rel in names:
+            with self.subTest(file=name), tempfile.TemporaryDirectory() as tmp:
+                idea = Path(tmp) / "idea"
+                (idea / "exports").mkdir(parents=True)
+                (idea / "exports" / "data.json").write_text(
+                    (FIX / "valid_wave1_blocks.json").read_text(encoding="utf-8"), encoding="utf-8")
+                (idea / "exports" / "links.md").write_text("", encoding="utf-8")
+                (idea / rel).write_bytes("# Đà Lạt".encode("cp1258", errors="replace"))
+                problems = package_check.check_path(idea)
+                self.assertEqual(len(problems), 1)
+                self.assertTrue(problems[0].startswith(f"unreadable: {idea / rel} is not UTF-8 text"), problems)
+                (idea / rel).write_text("", encoding="utf-8")
+                (idea / rel).chmod(0)
+                try:
+                    problems = package_check.check_path(idea)
+                finally:
+                    (idea / rel).chmod(0o600)
+                self.assertEqual(len(problems), 1)
+                self.assertTrue(problems[0].startswith(f"unreadable: {idea / rel} could not be read"), problems)
+
+    def test_legacy_package_stays_valid(self):  # G1, FR-014
+        self.assertEqual(package_check.check_path(FIX / "valid_legacy_compat.json"), [])
+
+    def test_unknown_type_passes_and_unknown_form_kind_composition_are_named(self):  # G1, SEC-07
+        problems = package_check.check_path(FIX / "valid_unknown_fallbacks.json")
+        self.assertEqual(sorted(problems), sorted([
+            "bad-block: slide 4 block 3 flow needs form: chevron, stage-gate, funnel, sipoc, or value-chain",
+            "bad-composition: slide 5 unknown composition 'mystery-grid'",
+            "bad-block: slide 7 block 3 chart has unknown kind 'pie3d'",
+        ]))
+
+
+def _tech_block(data, sid, index=0):
+    return next(s for s in data["tech"]["sections"] if s["id"] == sid)["content"][index]
+
+
+class TechMirror(unittest.TestCase):
+    """A tech block whose `mirror_of` names a board block's `id` is a whole copy of it."""
+
+    W1 = 'section business-context block 1 copies slide 2 block 1 ("Cầu nối chi phí vận hành hàng năm") but '
+
+    def mirror_problems(self, data, code="tech-mirror-mismatch:"):
+        return [p for p in package_check.check_data(data) if p.startswith(code)]
+
+    def test_dropped_items_fixture_reports_only_the_mirror(self):
+        problems = package_check.check_path(_fixture("invalid_tech_mirror_dropped_items"))
+        self.assertEqual(problems, [
+            "tech-mirror-mismatch: " + self.W1 + "items has 5 entries on the board and 3 in the tech copy; "
+            'first difference at items[1]: board {"label": "Phí tích hợp", "ref": "N-w1-wf-add", "role": "delta", '
+            '"sign": 1}, tech {"label": "Tiết kiệm hoàn hàng", "ref": "N-w1-wf-save1", "role": "delta", "sign": -1, '
+            '"highlight": true}'])
+
+    def test_changed_ref_is_a_mismatch(self):
+        d = _wave(1)
+        _tech_block(d, "business-context")["items"][3]["ref"] = "N-w1-wf-save1"
+        self.assertEqual(self.mirror_problems(d), [
+            "tech-mirror-mismatch: " + self.W1 + 'differs at items[3].ref: board "N-w1-wf-save2", tech "N-w1-wf-save1"'])
+
+    def test_reordered_items_are_a_mismatch(self):
+        d = _wave(1)
+        items = _tech_block(d, "business-context")["items"]
+        items[1], items[2] = items[2], items[1]
+        self.assertEqual(self.mirror_problems(d), [
+            "tech-mirror-mismatch: " + self.W1 + 'differs at items[1].label: board "Phí tích hợp", tech "Tiết kiệm hoàn hàng"'])
+
+    def test_extra_item_sign_and_gap_marker_are_mismatches(self):
+        d = _wave(1)
+        _tech_block(d, "business-context")["items"].append({"label": "Thêm", "ref": "N-w1-wf-add"})
+        self.assertIn("items has 5 entries on the board and 6 in the tech copy; first difference at items[5]: "
+                      'board nothing, tech {"label": "Thêm", "ref": "N-w1-wf-add"}', self.mirror_problems(d)[0])
+        d = _wave(1)
+        _tech_block(d, "business-context")["items"][1]["sign"] = -1
+        self.assertIn("differs at items[1].sign: board 1, tech -1", self.mirror_problems(d)[0])
+        d = _wave(3)
+        _board_block(d, 2)["children"][0]["gap"] = True
+        self.assertIn("differs at children[0].gap: board true, tech nothing", self.mirror_problems(d)[0])
+
+    def test_estimate_label_must_match_where_it_is_carried(self):
+        d = _wave(1)
+        _tech_block(d, "business-context").pop("estimate_label")
+        self.assertEqual(self.mirror_problems(d), [])  # the section still carries it
+        next(s for s in d["tech"]["sections"] if s["id"] == "business-context").pop("estimate_label")
+        self.assertEqual([p.split(" but ")[1] for p in self.mirror_problems(d)],
+                         ["the board shows the estimate label and the tech copy does not"])
+        d = _wave(1)
+        _board_block(d, 2).pop("estimate_label")
+        next(s for s in d["board"]["slides"] if str(s["n"]) == "2").pop("estimate_label", None)
+        self.assertEqual([p.split(" but ")[1] for p in self.mirror_problems(d)],
+                         ["the tech copy shows the estimate label and the board does not"])
+
+    def test_presentation_and_link_fields_are_not_compared(self):
+        d = _wave(1)
+        self.assertEqual(_board_block(d, 2)["id"], _tech_block(d, "business-context")["mirror_of"])
+        _board_block(d, 2)["place"] = "hero"
+        _tech_block(d, "business-context")["id"] = "tech-only"
+        self.assertEqual(self.mirror_problems(d), [])
+
+    # Round 7: only an explicit link makes a copy; a renamed linked copy is still one.
+    def test_linked_copy_with_dropped_items_fails(self):
+        d = _wave(1)
+        tech = _tech_block(d, "business-context")
+        tech["title"] = "Một bảng khác"
+        del tech["items"][1:3]
+        self.assertEqual(self.mirror_problems(d), [
+            "tech-mirror-mismatch: " + self.W1 + 'differs at title: board "Cầu nối chi phí vận hành hàng năm", '
+            'tech "Một bảng khác"'])
+        tech["title"] = _board_block(d, 2)["title"]
+        self.assertIn("items has 5 entries on the board and 3 in the tech copy", self.mirror_problems(d)[0])
+
+    def test_unlinked_tech_blocks_are_never_compared(self):
+        d = _wave(1)
+        tech = _tech_block(d, "business-context")
+        tech.pop("mirror_of")
+        del tech["items"][1:3]  # same title, type and refs it contains: still another block
+        self.assertEqual(self.mirror_problems(d), [])
+        tech["title"], tech["items"] = "Một bảng khác", [{"label": "Khác", "ref": "N-w1-cost-s2"}]
+        self.assertEqual(self.mirror_problems(d), [])
+
+    def test_subset_superset_and_drill_down_without_a_link_pass(self):
+        d = json.loads((EXAMPLE / "exports" / "data.json").read_text(encoding="utf-8"))
+        content = next(s for s in d["tech"]["sections"] if s["id"] == "success-criteria")["content"]
+        board_bar = _board_block(d, 7)
+        drill = copy.deepcopy(board_bar)
+        drill.pop("id", None)
+        drill["items"] = drill["items"][:2]  # same title, two of the board's three bars
+        content += [{"type": "figures", "items": [{"ref": "N-01"}]},
+                    {"type": "figures", "items": [{"ref": f["id"]} for f in d["numbers"]]},
+                    drill]
+        self.assertEqual([p for p in package_check.check_data(d) if "mirror" in p], [])
+
+    def test_bad_links_are_reported(self):
+        def bad(d):
+            return self.mirror_problems(d, "bad-mirror:") + self.mirror_problems(d)
+        d = _wave(1)
+        _tech_block(d, "business-context")["mirror_of"] = "nope"
+        self.assertEqual(bad(d), ['bad-mirror: section business-context block 1 mirror_of "nope" '
+                                  "names no board block id"])
+        d = _wave(1)
+        _board_block(d, 4)["id"] = _board_block(d, 2)["id"]
+        self.assertEqual(bad(d), ['bad-mirror: slide 4 block 1 repeats id "s2-waterfall" of slide 2 block 1'])
+        d = _wave(1)
+        _tech_block(d, "business-context")["kind"] = "bar"
+        self.assertEqual(bad(d), ["bad-mirror: section business-context block 1 mirrors slide 2 block 1 but its "
+                                  "type, kind or form differs: board chart/waterfall/-, tech chart/bar/-"])
+        d = _wave(1)
+        _board_block(d, 4)["mirror_of"] = "s2-waterfall"
+        self.assertEqual(bad(d), ["bad-mirror: slide 4 block 1 has mirror_of; only a tech block names "
+                                  "the board block it copies"])
+        d = _wave(1)
+        _board_block(d, 6)["id"] = " "
+        _tech_block(d, "requirements")["mirror_of"] = ["s6-heatmap"]
+        self.assertEqual(bad(d), ["bad-mirror: slide 6 block 1 id must be a non-empty string",
+                                  "bad-mirror: section requirements block 1 mirror_of must be a non-empty string"])
+
+    def test_example_line_chart_copy_keeps_title_and_target(self):
+        d = json.loads((EXAMPLE / "exports" / "data.json").read_text(encoding="utf-8"))
+        self.assertEqual(self.mirror_problems(d), [])
+        tech = _tech_block(d, "business-context", 1)
+        tech.pop("target")
+        tech["title"] = "Tỷ lệ khách quay lại trong 90 ngày, theo tháng"
+        self.assertEqual(self.mirror_problems(d), [
+            'tech-mirror-mismatch: section business-context block 2 copies slide 2 block 4 ("Tỷ lệ quay lại trong '
+            '90 ngày, theo tháng") but differs at title: board "Tỷ lệ quay lại trong 90 ngày, theo tháng", '
+            'tech "Tỷ lệ khách quay lại trong 90 ngày, theo tháng"'])
+        tech["title"] = "Tỷ lệ quay lại trong 90 ngày, theo tháng"
+        self.assertIn('differs at target: board {"ref": "N-02", "label": "Mục tiêu"}, tech nothing',
+                      self.mirror_problems(d)[0])
+
+    # N10: a slide-wide label counts for a board block only when the block shows an estimate.
+    def test_slide_label_counts_only_for_a_block_with_an_estimate(self):
+        d = _wave(1)
+        slide = next(s for s in d["board"]["slides"] if str(s["n"]) == "8")
+        slide["estimate_label"] = "not tech-reviewed"
+        slide["blocks"][0]["id"] = "s8-hbar"
+        hbar = copy.deepcopy(slide["blocks"][0])
+        self.assertFalse(any(package_check._is_estimate(f) for f in d["numbers"]
+                             if f["id"] in {fid for fid, _ in package_check._refs_in(hbar)}))
+        hbar["mirror_of"] = hbar.pop("id")
+        next(s for s in d["tech"]["sections"] if s["id"] == "ai-fit")["content"] = [hbar]
+        self.assertEqual(self.mirror_problems(d), [])
+        d = _wave(1)  # a block that does show an estimate still needs the label on its copy
+        _board_block(d, 2).pop("estimate_label")
+        next(s for s in d["board"]["slides"] if str(s["n"]) == "2")["estimate_label"] = "not tech-reviewed"
+        _tech_block(d, "business-context").pop("estimate_label")
+        next(s for s in d["tech"]["sections"] if s["id"] == "business-context").pop("estimate_label")
+        self.assertEqual([p.split(" but ")[1] for p in self.mirror_problems(d)],
+                         ["the board shows the estimate label and the tech copy does not"])
+
+    # R6-1 / R7-1: linked pairs only, so the check runs in linear time.
+    def test_linked_pairs_are_checked_in_linear_time(self):
+        n = 200
+        def blocks(key, last):
+            return [{"type": "chart", "kind": "bar", "title": "Cùng tiêu đề", key: f"b{i}",
+                     "items": [{"ref": f"N-{k}"} for k in range(n - 1)] + [{"ref": last}]} for i in range(n)]
+        slides = [{"n": 1, "blocks": blocks("id", "N-board")}]
+        sections = [{"id": "s", "content": blocks("mirror_of", "N-tech")}]
+        start = time.perf_counter()
+        problems = package_check._tech_mirror_problems(slides, sections, {})
+        self.assertLess(time.perf_counter() - start, 2.0)
+        self.assertEqual(len(problems), n)
+        self.assertIn(f"section s block {n} copies slide 1 block {n} (", problems[-1])
+        self.assertTrue(problems[0].endswith(f'differs at items[{n - 1}].ref: board "N-board", tech "N-tech"'))
+
+    # R7-2: a large board block copied by many small linked tech blocks.
+    def test_many_small_copies_of_a_large_block_are_fast(self):
+        cases = {
+            "list": ({"type": "x", "id": "a", "items": [{"label": f"mục {i}"} for i in range(40000)]},
+                     "differs at items: board [{"),
+            "object": ({"type": "x", "id": "a", "items": {f"k{i}": i for i in range(40000)}},
+                       "differs at items: board {"),
+            "string": ({"type": "x", "id": "a", "items": "chữ " * 250000}, 'differs at items: board "chữ'),
+        }
+        for name, (board, expected) in cases.items():
+            with self.subTest(name):
+                sections = [{"id": "s", "content": [{"type": "x", "mirror_of": "a"} for _ in range(4000)]}]
+                start = time.perf_counter()
+                problems = package_check._tech_mirror_problems([{"n": 1, "blocks": [board]}], sections, {})
+                self.assertLess(time.perf_counter() - start, 2.0)
+                self.assertEqual(len(problems), 4000)
+                self.assertIn(expected, problems[0])
+                self.assertLess(len(problems[0]), 400)
+                self.assertTrue(problems[0].endswith('..., tech nothing'))
+        # A wide object compared key by key stops at the first difference.
+        board = {"type": "x", "id": "a", "wide": {f"k{i}": i for i in range(40000)}}
+        tech = {"type": "x", "mirror_of": "a", "wide": {"k0": -1}}
+        start = time.perf_counter()
+        problems = package_check._tech_mirror_problems(
+            [{"n": 1, "blocks": [board]}], [{"id": "s", "content": [dict(tech) for _ in range(4000)]}], {})
+        self.assertLess(time.perf_counter() - start, 2.0)
+        self.assertTrue(problems[0].endswith("differs at wide.k0: board 0, tech -1"))
+
+    def test_brief_previews_small_values_whole(self):
+        self.assertEqual(package_check._brief({"a": [1, "x"], "b": None}), '{"a": [1, "x"], "b": null}')
+        self.assertEqual(package_check._brief(float("nan")), "NaN")
+        long = package_check._brief(list(range(1000)))
+        self.assertEqual(len(long), 160)
+        self.assertEqual(long, json.dumps(list(range(1000)))[:157] + "...")
+
+    def test_identical_nan_is_equal(self):
+        nan = float("nan")
+        self.assertIsNone(package_check._first_difference({"x": [nan]}, {"x": [nan]}))
+        board = {"type": "chart", "kind": "bar", "title": "T", "id": "a", "x": nan, "items": [{"ref": "N-1"}]}
+        tech = {k: v for k, v in board.items() if k != "id"}
+        tech["mirror_of"] = "a"
+        self.assertEqual(package_check._tech_mirror_problems(
+            [{"n": 1, "blocks": [board]}], [{"id": "s", "content": [tech]}], {}), [])
+
+    def test_comparison_is_bounded_by_the_list_cap(self):
+        d = _wave(1)
+        board, tech = _board_block(d, 2), _tech_block(d, "business-context")
+        board["items"] = [dict(board["items"][0]) for _ in range(package_check.MAX_BLOCK_ITEMS + 5)]
+        tech["items"] = [dict(board["items"][0]) for _ in range(package_check.MAX_BLOCK_ITEMS)]
+        tech["items"] += [{"label": "khác"}] * 5  # past the cap: never drawn, never compared
+        self.assertEqual(self.mirror_problems(d), [])
 
 
 class InvalidFixtures(unittest.TestCase):

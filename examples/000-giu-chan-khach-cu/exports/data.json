@@ -118,6 +118,7 @@
           {
             "type": "chart",
             "kind": "line",
+            "id": "s2-line",
             "title": "Tỷ lệ quay lại trong 90 ngày, theo tháng",
             "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu)",
             "period": "01/2026 đến 06/2026",
@@ -207,6 +208,7 @@
             "children": [
               {
                 "label": "Số khách quay lại",
+                "text": "Tỷ lệ quay lại",
                 "ref": "N-01",
                 "to_ref": "N-02",
                 "highlight": true
@@ -253,11 +255,13 @@
             "items": [
               {
                 "name": "Giữ nguyên",
+                "summary": "Không áp dụng: không có gì để triển khai",
                 "pros": "Không tốn chi phí",
                 "cons": "Tỷ lệ quay lại đứng yên"
               },
               {
                 "name": "Sửa quy trình",
+                "summary": "Bắt đầu được ngay, chưa ước tính ngày xong",
                 "pros": "Làm được ngay",
                 "cons": "Tốn giờ công, khó đo"
               },
@@ -668,7 +672,8 @@
           {
             "type": "chart",
             "kind": "line",
-            "title": "Tỷ lệ khách quay lại trong 90 ngày, theo tháng",
+            "mirror_of": "s2-line",
+            "title": "Tỷ lệ quay lại trong 90 ngày, theo tháng",
             "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu)",
             "items": [
               {
@@ -696,6 +701,10 @@
                 "caption": "T6"
               }
             ],
+            "target": {
+              "ref": "N-02",
+              "label": "Mục tiêu"
+            },
             "period": "01/2026 đến 06/2026"
           }
         ],

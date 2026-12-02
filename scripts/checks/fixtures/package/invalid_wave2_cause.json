@@ -1,0 +1,128 @@
+{
+  "idea": {
+    "id": "invalid-wave2-cause",
+    "title": "Invalid Wave 2 cause fixture",
+    "language": "vi",
+    "version": "2026-11-29",
+    "draft": false,
+    "estimate_status": "tech-reviewed"
+  },
+  "board": {
+    "slides": [
+      {
+        "n": 1,
+        "title": "Quyết định thí điểm",
+        "message": "Thông qua ngân sách.",
+        "source_fields": ["Plan"],
+        "blocks": [{ "type": "text", "text": "Ngân sách {{N-cs-1}}." }]
+      },
+      {
+        "n": 2,
+        "title": "Chuỗi 5-Whys chỉ có 1 bước",
+        "message": "Chưa đủ độ sâu tối thiểu 2 bước.",
+        "source_fields": ["Problem"],
+        "blocks": [
+          {
+            "type": "cause",
+            "form": "whys",
+            "title": "Whys thiếu bước",
+            "symptom": "Đơn giao trễ",
+            "steps": [
+              { "level": 1, "text": "Thiếu tồn kho tại cửa hàng", "root": true }
+            ]
+          }
+        ]
+      },
+      {
+        "n": 3,
+        "title": "Kết quả kỳ vọng",
+        "message": "Giảm lỗi.",
+        "source_fields": ["Outcome"],
+        "blocks": []
+      },
+      {
+        "n": 4,
+        "title": "Phương án",
+        "message": "Chọn phương án B.",
+        "source_fields": ["Alternatives"],
+        "blocks": []
+      },
+      {
+        "n": 5,
+        "title": "Giải pháp",
+        "message": "Đồng bộ tự động.",
+        "source_fields": ["Solution"],
+        "blocks": []
+      },
+      {
+        "n": 6,
+        "title": "Phạm vi",
+        "message": "Bản đầu tiên.",
+        "source_fields": ["Scope"],
+        "blocks": []
+      },
+      {
+        "n": 7,
+        "title": "Chi phí và lợi ích",
+        "message": "Hoàn vốn nhanh.",
+        "source_fields": ["Cost"],
+        "blocks": []
+      },
+      {
+        "n": 8,
+        "title": "Sơ đồ xương cá chỉ có 2 nhánh",
+        "message": "Số nhánh chưa đạt ngưỡng tối thiểu 3.",
+        "source_fields": ["Risk"],
+        "blocks": [
+          {
+            "type": "cause",
+            "form": "fishbone",
+            "title": "Fishbone thiếu nhánh",
+            "problem": "Sai lệch tồn kho cao",
+            "branches": [
+              { "category": "Hệ thống", "causes": ["Đồng bộ chậm"] },
+              { "category": "Quy trình", "causes": ["Cập nhật hàng hoàn trễ"] }
+            ]
+          }
+        ]
+      },
+      {
+        "n": 9,
+        "title": "Lộ trình",
+        "message": "Triển khai 12 tuần.",
+        "source_fields": ["Plan"],
+        "blocks": []
+      },
+      {
+        "n": "appendix",
+        "title": "Phụ lục",
+        "message": "Theo dõi trong hồ sơ.",
+        "source_fields": ["Assumptions"],
+        "blocks": []
+      }
+    ]
+  },
+  "tech": {
+    "sections": [
+      { "id": "business-context", "heading": "Bối cảnh kinh doanh", "source_fields": ["Problem"], "content": "Nội dung." },
+      { "id": "user-stories", "heading": "Câu chuyện người dùng", "source_fields": ["US"], "content": "Nội dung." },
+      { "id": "requirements", "heading": "Yêu cầu", "source_fields": ["FR-001"], "content": "Nội dung." },
+      { "id": "key-entities", "heading": "Dữ liệu chính", "source_fields": ["Entities"], "content": "Nội dung." },
+      { "id": "success-criteria", "heading": "Tiêu chí thành công", "source_fields": ["SC-001"], "content": "Nội dung." },
+      { "id": "ai-fit", "heading": "Mức phù hợp của AI", "source_fields": ["AI"], "content": "Nội dung." },
+      { "id": "non-functional", "heading": "Yêu cầu vận hành", "source_fields": ["NFR"], "content": "Nội dung." },
+      { "id": "glossary", "heading": "Thuật ngữ", "source_fields": ["Glossary"], "content": "Nội dung." },
+      { "id": "open-questions", "heading": "Câu hỏi mở", "source_fields": ["Questions"], "content": "Nội dung." }
+    ]
+  },
+  "numbers": [
+    { "id": "N-cs-1", "value": 420, "unit": "triệu đ", "source": "Kế hoạch", "period": "2026-Q4", "label": "measured" }
+  ],
+  "gaps": [],
+  "links": {
+    "board_artifact": "https://example.com/artifact/invalid-cause",
+    "tech_artifact": null,
+    "slides": null,
+    "docs": null
+  }
+}

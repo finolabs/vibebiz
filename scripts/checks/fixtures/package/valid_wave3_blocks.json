@@ -1,0 +1,1372 @@
+{
+  "idea": {
+    "id": "wave3-value-orchestration",
+    "title": "Chuẩn hóa chuỗi giá trị và bảng điểm vận hành đa kênh",
+    "language": "vi",
+    "version": "2026-11-29",
+    "draft": false,
+    "estimate_status": "not-tech-reviewed"
+  },
+  "board": {
+    "slides": [
+      {
+        "n": 1,
+        "title": "Mục tiêu quý 1 tập trung tăng tỷ lệ giữ chân và giảm thời gian xử lý",
+        "message": "Hai nhóm mục tiêu trọng tâm gắn trực tiếp với chỉ số đo hàng tuần.",
+        "source_fields": [
+          "Plan",
+          "Outcome"
+        ],
+        "frameworks": [
+          "OKR Scorecard"
+        ],
+        "blocks": [
+          {
+            "type": "canvas",
+            "form": "scorecard",
+            "id": "s1-scorecard",
+            "title": "Bảng điểm mục tiêu giai đoạn thí điểm",
+            "source": "Kế hoạch điều hành Q1",
+            "objectives": [
+              {
+                "perspective": "Khách hàng",
+                "title": "Nâng trải nghiệm mua lại đa kênh",
+                "owner": "Trưởng nhóm Tăng trưởng",
+                "key_results": [
+                  {
+                    "text": "Tỷ lệ khách mua lại trong 60 ngày",
+                    "actual_ref": "N-w3-sc-r1a",
+                    "target_ref": "N-w3-sc-r1t",
+                    "highlight": true
+                  },
+                  {
+                    "text": "Điểm hài lòng sau nhận hàng",
+                    "actual_ref": "N-w3-sc-r2a",
+                    "target_ref": "N-w3-sc-r2t"
+                  }
+                ]
+              },
+              {
+                "perspective": "Vận hành",
+                "title": "Rút ngắn chu kỳ xử lý đơn hoàn",
+                "owner": "Trưởng phòng Kho vận",
+                "key_results": [
+                  {
+                    "text": "Tỷ lệ đơn xử lý đúng SLA",
+                    "actual_ref": "N-w3-sc-r3a",
+                    "target_ref": "N-w3-sc-r3t",
+                    "highlight": true
+                  },
+                  {
+                    "text": "Giảm sai lệch tồn kho chi nhánh",
+                    "target_ref": "N-w3-sc-r4t"
+                  }
+                ]
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "title": "Nhắc lịch tự động và ưu đãi thành viên là hai đòn bẩy tăng đơn quay lại",
+        "message": "Cây động lực tách doanh thu giữ chân thành 3 tầng và loại trừ kênh sỉ.",
+        "source_fields": [
+          "Problem & Why",
+          "Scope"
+        ],
+        "frameworks": [
+          "Driver tree"
+        ],
+        "blocks": [
+          {
+            "type": "tree",
+            "id": "s2-tree",
+            "title": "Cây phân rã doanh thu giữ chân khách hàng",
+            "root": "Doanh thu giữ chân",
+            "operator": "×",
+            "children": [
+              {
+                "label": "Số đơn từ khách quay lại",
+                "text": "Tăng nhờ hai đòn bẩy bên dưới",
+                "highlight": true,
+                "children": [
+                  {
+                    "label": "Đòn bẩy: mức tăng đơn nhờ nhắc lịch tự động",
+                    "ref": "N-w3-tr-rem",
+                    "highlight": true
+                  },
+                  {
+                    "label": "Đòn bẩy: mức tăng đơn nhờ ưu đãi thành viên",
+                    "ref": "N-w3-tr-loy"
+                  }
+                ]
+              },
+              {
+                "label": "Giá trị giỏ hàng trung bình",
+                "ref": "N-w3-tr-aov"
+              },
+              {
+                "label": "Đơn hàng kênh bán sỉ B2B",
+                "excluded": true,
+                "text": "Loại trừ khỏi phạm vi bản đầu"
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ]
+      },
+      {
+        "n": 3,
+        "title": "Tỷ lệ giao đúng hẹn dự kiến tăng 18 điểm phần trăm sau 12 tuần",
+        "message": "Các chỉ số vận hành cốt lõi dự kiến cải thiện rõ rệt sau 12 tuần thử nghiệm.",
+        "source_fields": [
+          "Outcome",
+          "SC-001"
+        ],
+        "frameworks": [
+          "Before-After Slope"
+        ],
+        "blocks": [
+          {
+            "type": "chart",
+            "kind": "slope",
+            "id": "s3-slope",
+            "title": "So sánh chỉ số trước và sau thí điểm",
+            "source": "Báo cáo thử nghiệm vận hành",
+            "period": "2026-Q4",
+            "left_label": "Trước triển khai",
+            "right_label": "Dự kiến sau 12 tuần",
+            "items": [
+              {
+                "label": "Tỷ lệ giao đúng hẹn",
+                "from_ref": "N-w3-sl-1a",
+                "to_ref": "N-w3-sl-1b",
+                "highlight": true
+              },
+              {
+                "label": "Tỷ lệ khách quay lại",
+                "from_ref": "N-w3-sl-2a",
+                "to_ref": "N-w3-sl-2b",
+                "highlight": true
+              },
+              {
+                "label": "Tỷ lệ xử lý tự động",
+                "from_ref": "N-w3-sl-3a",
+                "to_ref": "N-w3-sl-3b"
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ]
+      },
+      {
+        "n": 4,
+        "title": "Khớp giải pháp thanh toán nhanh với hai điểm nghẽn lớn nhất của khách",
+        "message": "Hai tính năng giải quyết hai nỗi đau đo được; tiến độ hoàn tiền mới là kỳ vọng, chưa đo.",
+        "source_fields": [
+          "Alternatives",
+          "Problem & Why"
+        ],
+        "frameworks": [
+          "Value Proposition Fit"
+        ],
+        "blocks": [
+          {
+            "type": "canvas",
+            "form": "fit",
+            "id": "s4-fit",
+            "title": "Bảng đối chiếu Giá trị đề xuất – Nhu cầu khách hàng",
+            "source": "Phỏng vấn khách hàng Q3",
+            "value_side": {
+              "label": "Giá trị đề xuất",
+              "items": [
+                {
+                  "group": "Tạo lợi ích",
+                  "text": "Đặt lại đơn cũ trong 1 chạm",
+                  "ref": "N-w3-fit-v1",
+                  "highlight": true
+                },
+                {
+                  "group": "Giảm rào cản",
+                  "text": "Đồng bộ tồn kho tức thời"
+                },
+                {
+                  "group": "Sản phẩm",
+                  "text": "Theo dõi đổi trả trực tuyến"
+                }
+              ]
+            },
+            "customer_side": {
+              "label": "Hồ sơ khách hàng",
+              "items": [
+                {
+                  "group": "Nỗi đau",
+                  "text": "Mất thời gian nhập lại giỏ hàng",
+                  "ref": "N-w3-fit-c1",
+                  "highlight": true
+                },
+                {
+                  "group": "Nỗi đau",
+                  "text": "Đặt xong bị báo hết hàng",
+                  "ref": "N-w3-fit-c2"
+                },
+                {
+                  "group": "Kỳ vọng",
+                  "text": "Biết rõ tiến độ hoàn tiền"
+                }
+              ]
+            },
+            "matches": [
+              {
+                "value_index": 0,
+                "customer_index": 0,
+                "note": "Giảm thời gian đặt lại đơn"
+              },
+              {
+                "value_index": 1,
+                "customer_index": 1,
+                "note": "Chặn hủy đơn do thiếu tồn kho"
+              },
+              {
+                "value_index": 2,
+                "customer_index": 2,
+                "note": "Minh bạch trạng thái hoàn tiền"
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ]
+      },
+      {
+        "n": 5,
+        "title": "Chuỗi giá trị tập trung tối ưu khâu xử lý đơn và hậu mãi để bảo vệ biên",
+        "message": "Hai hoạt động chính quyết định phần lớn biên đóng góp ròng.",
+        "source_fields": [
+          "Solution sketch"
+        ],
+        "frameworks": [
+          "Porter Value Chain"
+        ],
+        "blocks": [
+          {
+            "type": "flow",
+            "form": "value-chain",
+            "id": "s5-value-chain",
+            "title": "Chuỗi giá trị vận hành đa kênh",
+            "source": "Phân tích chuỗi giá trị nội bộ",
+            "support": [
+              {
+                "label": "Nền tảng dữ liệu đồng bộ",
+                "note": "Kho và POS dùng chung API",
+                "highlight": true
+              },
+              {
+                "label": "Đào tạo nhân viên cửa hàng",
+                "note": "Quy trình xác nhận đơn 3 bước"
+              }
+            ],
+            "primary": [
+              {
+                "label": "Nhập và phân bổ kho",
+                "note": "Tồn kho tức thời",
+                "measure": "Tồn kho khớp",
+                "ref": "N-w3-vc-p1"
+              },
+              {
+                "label": "Xử lý đơn hàng",
+                "note": "Tự động điều phối",
+                "measure": "Đóng góp biên",
+                "ref": "N-w3-vc-p2",
+                "highlight": true
+              },
+              {
+                "label": "Giao nhận đa kênh",
+                "note": "Lấy tại quầy hoặc giao nhanh",
+                "measure": "Thời gian giao",
+                "ref": "N-w3-vc-p3"
+              },
+              {
+                "label": "Hậu mãi và đổi trả",
+                "note": "Hoàn tiền tự động",
+                "measure": "Đóng góp biên",
+                "ref": "N-w3-vc-p4",
+                "highlight": true
+              }
+            ],
+            "margin": {
+              "label": "Biên đóng góp ròng",
+              "ref": "N-w3-vc-margin"
+            },
+            "estimate_label": "not tech-reviewed"
+          }
+        ]
+      },
+      {
+        "n": 6,
+        "title": "Phân nhóm MoSCoW khóa chặt phạm vi bản đầu tiên trong 3 hạng mục bắt buộc",
+        "message": "Các tính năng chưa làm ở bản 1 được đẩy ra khỏi bản đầu để đảm bảo tiến độ.",
+        "source_fields": [
+          "Scope",
+          "FR-001"
+        ],
+        "frameworks": [
+          "MoSCoW Prioritization"
+        ],
+        "blocks": [
+          {
+            "type": "canvas",
+            "form": "buckets",
+            "id": "s6-buckets",
+            "title": "Phân nhóm phạm vi MoSCoW bản đầu tiên",
+            "source": "Hồ sơ phạm vi sản phẩm",
+            "columns": [
+              {
+                "label": "Bắt buộc (M)",
+                "tone": "must",
+                "ref": "N-w3-bk-must",
+                "items": [
+                  {
+                    "text": "Đồng bộ tồn kho POS",
+                    "highlight": true
+                  },
+                  {
+                    "text": "Đặt lại đơn trong 1 chạm"
+                  },
+                  "Cảnh báo thiếu hàng tức thời"
+                ]
+              },
+              {
+                "label": "Nên có (S)",
+                "tone": "should",
+                "items": [
+                  {
+                    "text": "Gợi ý điểm nhận gần nhất",
+                    "ref": "N-w3-bk-should"
+                  },
+                  "Nhắc lịch qua thông báo đẩy"
+                ]
+              },
+              {
+                "label": "Có thể có (C)",
+                "tone": "could",
+                "items": [
+                  "Tích điểm thành viên nâng cao"
+                ]
+              },
+              {
+                "label": "Chưa làm ở bản 1 (W)",
+                "tone": "wont",
+                "items": [
+                  "Cổng đặt hàng bán sỉ B2B",
+                  {
+                    "text": "Tích hợp kho đối tác ngoài",
+                    "gap": "API đối tác ngoài chưa chốt"
+                  }
+                ]
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ]
+      },
+      {
+        "n": 7,
+        "title": "Cả ba chỉ số vận hành đã vào dải tốt nhưng chưa chạm mục tiêu quý I/2027",
+        "message": "Độ chính xác tồn kho đã vào dải tốt nhưng còn cách mục tiêu 6 điểm phần trăm.",
+        "source_fields": [
+          "Cost & Risk",
+          "SC-001"
+        ],
+        "frameworks": [
+          "Bullet KPI Gauge"
+        ],
+        "blocks": [
+          {
+            "type": "chart",
+            "kind": "bullet",
+            "id": "s7-bullet",
+            "title": "Mức đạt KPI hiện tại so với mục tiêu và dải ngưỡng",
+            "source": "Hệ thống đo lường vận hành",
+            "period": "2026-Q4",
+            "items": [
+              {
+                "label": "Tỷ lệ giao đúng hẹn",
+                "actual_ref": "N-w3-bl-1a",
+                "target_ref": "N-w3-bl-1t",
+                "band_refs": [
+                  "N-w3-bl-1p",
+                  "N-w3-bl-1o",
+                  "N-w3-bl-1g"
+                ],
+                "max_ref": "N-w3-bl-1m",
+                "highlight": true
+              },
+              {
+                "label": "Độ chính xác tồn kho",
+                "actual_ref": "N-w3-bl-2a",
+                "target_ref": "N-w3-bl-2t",
+                "band_refs": [
+                  "N-w3-bl-2p",
+                  "N-w3-bl-2o",
+                  "N-w3-bl-2g"
+                ],
+                "max_ref": "N-w3-bl-2m"
+              },
+              {
+                "label": "Chỉ số hài lòng CSAT",
+                "actual_ref": "N-w3-bl-3a",
+                "target_ref": "N-w3-bl-3t",
+                "band_refs": [
+                  "N-w3-bl-3p",
+                  "N-w3-bl-3o",
+                  "N-w3-bl-3g"
+                ],
+                "max_ref": "N-w3-bl-3m",
+                "highlight": true
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ]
+      },
+      {
+        "n": 8,
+        "title": "Khâu kiểm tra tồn kho phải đồng bộ dưới 5 giây",
+        "message": "Đầu vào, yêu cầu SLA và đầu ra ở từng khâu rủi ro.",
+        "source_fields": [
+          "Challenge",
+          "Cost & Risk"
+        ],
+        "frameworks": [
+          "SIPOC"
+        ],
+        "blocks": [
+          {
+            "type": "flow",
+            "form": "sipoc",
+            "id": "s8-sipoc",
+            "title": "Bảng SIPOC quy trình xử lý đơn và đổi trả",
+            "source": "Tài liệu vận hành chuẩn",
+            "rows": [
+              {
+                "supplier": "Hệ thống POS cửa hàng",
+                "input": "Sự kiện thay đổi tồn kho",
+                "process": "Đồng bộ tồn kho liên kênh",
+                "output": "Số lượng khả dụng chuẩn",
+                "customer": "Kênh đặt hàng Web/App",
+                "requirement": "Độ trễ dưới {{N-w3-sp-lat}}",
+                "highlight": true
+              },
+              {
+                "supplier": "Khách hàng",
+                "input": "Yêu cầu đổi trả kèm mã đơn",
+                "process": "Đối chiếu điều kiện đổi trả",
+                "output": "Phiếu duyệt hoàn tự động",
+                "customer": "Bộ phận Tài chính & Kho",
+                "requirement": "Độ chính xác đạt {{N-w3-sp-acc}}"
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ]
+      },
+      {
+        "n": 9,
+        "title": "Cần chốt mốc kiểm tra trước khi chạy thí điểm 12 tuần",
+        "message": "Lộ trình chưa có mốc kiểm tra cho từng chặng; thí điểm chỉ hoàn thành khi đạt cả hai điều kiện dưới đây.",
+        "source_fields": [
+          "Plan"
+        ],
+        "frameworks": [
+          "Pilot plan"
+        ],
+        "blocks": [
+          {
+            "type": "figures",
+            "form": "all",
+            "items": [
+              {
+                "ref": "N-w3-bl-1t",
+                "caption": "Điều kiện 1: tỷ lệ giao đúng hẹn đạt mục tiêu"
+              },
+              {
+                "ref": "N-w3-bk-must",
+                "caption": "Điều kiện 2: chi trong ngân sách thí điểm"
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ],
+        "estimate_label": "not tech-reviewed"
+      },
+      {
+        "n": "appendix",
+        "title": "Giả định và mục chưa làm rõ trước khi khởi chạy",
+        "message": "Một mục tích hợp đối tác ngoài được đánh dấu rõ để xử lý ở pha sau.",
+        "source_fields": [
+          "Assumptions",
+          "Open questions"
+        ],
+        "frameworks": [],
+        "blocks": []
+      }
+    ]
+  },
+  "tech": {
+    "sections": [
+      {
+        "id": "business-context",
+        "heading": "Bối cảnh kinh doanh",
+        "source_fields": [
+          "Problem & Why"
+        ],
+        "content": [
+          {
+            "type": "flow",
+            "form": "value-chain",
+            "mirror_of": "s5-value-chain",
+            "title": "Chuỗi giá trị vận hành đa kênh",
+            "source": "Phân tích chuỗi giá trị nội bộ",
+            "support": [
+              {
+                "label": "Nền tảng dữ liệu đồng bộ",
+                "note": "Kho và POS dùng chung API",
+                "highlight": true
+              },
+              {
+                "label": "Đào tạo nhân viên cửa hàng",
+                "note": "Quy trình xác nhận đơn 3 bước"
+              }
+            ],
+            "primary": [
+              {
+                "label": "Nhập và phân bổ kho",
+                "note": "Tồn kho tức thời",
+                "measure": "Tồn kho khớp",
+                "ref": "N-w3-vc-p1"
+              },
+              {
+                "label": "Xử lý đơn hàng",
+                "note": "Tự động điều phối",
+                "measure": "Đóng góp biên",
+                "ref": "N-w3-vc-p2",
+                "highlight": true
+              },
+              {
+                "label": "Giao nhận đa kênh",
+                "note": "Lấy tại quầy hoặc giao nhanh",
+                "measure": "Thời gian giao",
+                "ref": "N-w3-vc-p3"
+              },
+              {
+                "label": "Hậu mãi và đổi trả",
+                "note": "Hoàn tiền tự động",
+                "measure": "Đóng góp biên",
+                "ref": "N-w3-vc-p4",
+                "highlight": true
+              }
+            ],
+            "margin": {
+              "label": "Biên đóng góp ròng",
+              "ref": "N-w3-vc-margin"
+            },
+            "estimate_label": "not tech-reviewed"
+          }
+        ],
+        "estimate_label": "not tech-reviewed"
+      },
+      {
+        "id": "user-stories",
+        "heading": "Câu chuyện người dùng",
+        "source_fields": [
+          "User Story 1"
+        ],
+        "content": [
+          {
+            "type": "canvas",
+            "form": "fit",
+            "mirror_of": "s4-fit",
+            "title": "Bảng đối chiếu Giá trị đề xuất – Nhu cầu khách hàng",
+            "source": "Phỏng vấn khách hàng Q3",
+            "value_side": {
+              "label": "Giá trị đề xuất",
+              "items": [
+                {
+                  "group": "Tạo lợi ích",
+                  "text": "Đặt lại đơn cũ trong 1 chạm",
+                  "ref": "N-w3-fit-v1",
+                  "highlight": true
+                },
+                {
+                  "group": "Giảm rào cản",
+                  "text": "Đồng bộ tồn kho tức thời"
+                },
+                {
+                  "group": "Sản phẩm",
+                  "text": "Theo dõi đổi trả trực tuyến"
+                }
+              ]
+            },
+            "customer_side": {
+              "label": "Hồ sơ khách hàng",
+              "items": [
+                {
+                  "group": "Nỗi đau",
+                  "text": "Mất thời gian nhập lại giỏ hàng",
+                  "ref": "N-w3-fit-c1",
+                  "highlight": true
+                },
+                {
+                  "group": "Nỗi đau",
+                  "text": "Đặt xong bị báo hết hàng",
+                  "ref": "N-w3-fit-c2"
+                },
+                {
+                  "group": "Kỳ vọng",
+                  "text": "Biết rõ tiến độ hoàn tiền"
+                }
+              ]
+            },
+            "matches": [
+              {
+                "value_index": 0,
+                "customer_index": 0,
+                "note": "Giảm thời gian đặt lại đơn"
+              },
+              {
+                "value_index": 1,
+                "customer_index": 1,
+                "note": "Chặn hủy đơn do thiếu tồn kho"
+              },
+              {
+                "value_index": 2,
+                "customer_index": 2,
+                "note": "Minh bạch trạng thái hoàn tiền"
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ],
+        "estimate_label": "not tech-reviewed"
+      },
+      {
+        "id": "requirements",
+        "heading": "Yêu cầu",
+        "source_fields": [
+          "FR-001"
+        ],
+        "content": [
+          {
+            "type": "canvas",
+            "form": "buckets",
+            "mirror_of": "s6-buckets",
+            "title": "Phân nhóm phạm vi MoSCoW bản đầu tiên",
+            "source": "Hồ sơ phạm vi sản phẩm",
+            "columns": [
+              {
+                "label": "Bắt buộc (M)",
+                "tone": "must",
+                "ref": "N-w3-bk-must",
+                "items": [
+                  {
+                    "text": "Đồng bộ tồn kho POS",
+                    "highlight": true
+                  },
+                  {
+                    "text": "Đặt lại đơn trong 1 chạm"
+                  },
+                  "Cảnh báo thiếu hàng tức thời"
+                ]
+              },
+              {
+                "label": "Nên có (S)",
+                "tone": "should",
+                "items": [
+                  {
+                    "text": "Gợi ý điểm nhận gần nhất",
+                    "ref": "N-w3-bk-should"
+                  },
+                  "Nhắc lịch qua thông báo đẩy"
+                ]
+              },
+              {
+                "label": "Có thể có (C)",
+                "tone": "could",
+                "items": [
+                  "Tích điểm thành viên nâng cao"
+                ]
+              },
+              {
+                "label": "Chưa làm ở bản 1 (W)",
+                "tone": "wont",
+                "items": [
+                  "Cổng đặt hàng bán sỉ B2B",
+                  {
+                    "text": "Tích hợp kho đối tác ngoài",
+                    "gap": "API đối tác ngoài chưa chốt"
+                  }
+                ]
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ]
+      },
+      {
+        "id": "key-entities",
+        "heading": "Dữ liệu chính",
+        "source_fields": [
+          "Key Entities"
+        ],
+        "content": [
+          {
+            "type": "flow",
+            "form": "sipoc",
+            "mirror_of": "s8-sipoc",
+            "title": "Bảng SIPOC quy trình xử lý đơn và đổi trả",
+            "source": "Tài liệu vận hành chuẩn",
+            "rows": [
+              {
+                "supplier": "Hệ thống POS cửa hàng",
+                "input": "Sự kiện thay đổi tồn kho",
+                "process": "Đồng bộ tồn kho liên kênh",
+                "output": "Số lượng khả dụng chuẩn",
+                "customer": "Kênh đặt hàng Web/App",
+                "requirement": "Độ trễ dưới {{N-w3-sp-lat}}",
+                "highlight": true
+              },
+              {
+                "supplier": "Khách hàng",
+                "input": "Yêu cầu đổi trả kèm mã đơn",
+                "process": "Đối chiếu điều kiện đổi trả",
+                "output": "Phiếu duyệt hoàn tự động",
+                "customer": "Bộ phận Tài chính & Kho",
+                "requirement": "Độ chính xác đạt {{N-w3-sp-acc}}"
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ],
+        "estimate_label": "not tech-reviewed"
+      },
+      {
+        "id": "success-criteria",
+        "heading": "Tiêu chí thành công",
+        "source_fields": [
+          "SC-001"
+        ],
+        "content": [
+          {
+            "type": "chart",
+            "kind": "bullet",
+            "mirror_of": "s7-bullet",
+            "title": "Mức đạt KPI hiện tại so với mục tiêu và dải ngưỡng",
+            "source": "Hệ thống đo lường vận hành",
+            "period": "2026-Q4",
+            "items": [
+              {
+                "label": "Tỷ lệ giao đúng hẹn",
+                "actual_ref": "N-w3-bl-1a",
+                "target_ref": "N-w3-bl-1t",
+                "band_refs": [
+                  "N-w3-bl-1p",
+                  "N-w3-bl-1o",
+                  "N-w3-bl-1g"
+                ],
+                "max_ref": "N-w3-bl-1m",
+                "highlight": true
+              },
+              {
+                "label": "Độ chính xác tồn kho",
+                "actual_ref": "N-w3-bl-2a",
+                "target_ref": "N-w3-bl-2t",
+                "band_refs": [
+                  "N-w3-bl-2p",
+                  "N-w3-bl-2o",
+                  "N-w3-bl-2g"
+                ],
+                "max_ref": "N-w3-bl-2m"
+              },
+              {
+                "label": "Chỉ số hài lòng CSAT",
+                "actual_ref": "N-w3-bl-3a",
+                "target_ref": "N-w3-bl-3t",
+                "band_refs": [
+                  "N-w3-bl-3p",
+                  "N-w3-bl-3o",
+                  "N-w3-bl-3g"
+                ],
+                "max_ref": "N-w3-bl-3m",
+                "highlight": true
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          },
+          {
+            "type": "canvas",
+            "form": "scorecard",
+            "mirror_of": "s1-scorecard",
+            "title": "Bảng điểm mục tiêu giai đoạn thí điểm",
+            "source": "Kế hoạch điều hành Q1",
+            "objectives": [
+              {
+                "perspective": "Khách hàng",
+                "title": "Nâng trải nghiệm mua lại đa kênh",
+                "owner": "Trưởng nhóm Tăng trưởng",
+                "key_results": [
+                  {
+                    "text": "Tỷ lệ khách mua lại trong 60 ngày",
+                    "actual_ref": "N-w3-sc-r1a",
+                    "target_ref": "N-w3-sc-r1t",
+                    "highlight": true
+                  },
+                  {
+                    "text": "Điểm hài lòng sau nhận hàng",
+                    "actual_ref": "N-w3-sc-r2a",
+                    "target_ref": "N-w3-sc-r2t"
+                  }
+                ]
+              },
+              {
+                "perspective": "Vận hành",
+                "title": "Rút ngắn chu kỳ xử lý đơn hoàn",
+                "owner": "Trưởng phòng Kho vận",
+                "key_results": [
+                  {
+                    "text": "Tỷ lệ đơn xử lý đúng SLA",
+                    "actual_ref": "N-w3-sc-r3a",
+                    "target_ref": "N-w3-sc-r3t",
+                    "highlight": true
+                  },
+                  {
+                    "text": "Giảm sai lệch tồn kho chi nhánh",
+                    "target_ref": "N-w3-sc-r4t"
+                  }
+                ]
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ],
+        "estimate_label": "not tech-reviewed"
+      },
+      {
+        "id": "ai-fit",
+        "heading": "Mức phù hợp của AI",
+        "source_fields": [
+          "AI-fit"
+        ],
+        "content": [
+          {
+            "type": "text",
+            "text": "Mức phù hợp của AI xét trên hai đòn bẩy tăng số đơn quay lại: nhắc lịch tự động và ưu đãi thành viên; kết luận cho từng đòn bẩy chưa làm rõ."
+          },
+          {
+            "type": "tree",
+            "mirror_of": "s2-tree",
+            "title": "Cây phân rã doanh thu giữ chân khách hàng",
+            "root": "Doanh thu giữ chân",
+            "operator": "×",
+            "children": [
+              {
+                "label": "Số đơn từ khách quay lại",
+                "text": "Tăng nhờ hai đòn bẩy bên dưới",
+                "highlight": true,
+                "children": [
+                  {
+                    "label": "Đòn bẩy: mức tăng đơn nhờ nhắc lịch tự động",
+                    "ref": "N-w3-tr-rem",
+                    "highlight": true
+                  },
+                  {
+                    "label": "Đòn bẩy: mức tăng đơn nhờ ưu đãi thành viên",
+                    "ref": "N-w3-tr-loy"
+                  }
+                ]
+              },
+              {
+                "label": "Giá trị giỏ hàng trung bình",
+                "ref": "N-w3-tr-aov"
+              },
+              {
+                "label": "Đơn hàng kênh bán sỉ B2B",
+                "excluded": true,
+                "text": "Loại trừ khỏi phạm vi bản đầu"
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ],
+        "estimate_label": "not tech-reviewed"
+      },
+      {
+        "id": "non-functional",
+        "heading": "Yêu cầu vận hành",
+        "source_fields": [
+          "Cost & Risk"
+        ],
+        "content": [
+          {
+            "type": "chart",
+            "kind": "slope",
+            "mirror_of": "s3-slope",
+            "title": "So sánh chỉ số trước và sau thí điểm",
+            "source": "Báo cáo thử nghiệm vận hành",
+            "period": "2026-Q4",
+            "left_label": "Trước triển khai",
+            "right_label": "Dự kiến sau 12 tuần",
+            "items": [
+              {
+                "label": "Tỷ lệ giao đúng hẹn",
+                "from_ref": "N-w3-sl-1a",
+                "to_ref": "N-w3-sl-1b",
+                "highlight": true
+              },
+              {
+                "label": "Tỷ lệ khách quay lại",
+                "from_ref": "N-w3-sl-2a",
+                "to_ref": "N-w3-sl-2b",
+                "highlight": true
+              },
+              {
+                "label": "Tỷ lệ xử lý tự động",
+                "from_ref": "N-w3-sl-3a",
+                "to_ref": "N-w3-sl-3b"
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ],
+        "estimate_label": "not tech-reviewed"
+      },
+      {
+        "id": "glossary",
+        "heading": "Thuật ngữ",
+        "source_fields": [
+          "Glossary"
+        ],
+        "content": "SIPOC: bảng mô tả một quy trình theo năm cột (nhà cung cấp, đầu vào, quy trình, đầu ra, khách hàng). MoSCoW: cách xếp phạm vi thành bắt buộc, nên có, có thể có và chưa làm ở bản này. OKR Scorecard: bảng theo dõi mục tiêu và các kết quả then chốt đo được. Porter Value Chain: chuỗi giá trị chia hoạt động chính và hoạt động hỗ trợ, cho thấy khâu nào tạo ra biên lợi nhuận."
+      },
+      {
+        "id": "open-questions",
+        "heading": "Câu hỏi mở",
+        "source_fields": [
+          "Open questions"
+        ],
+        "content": "Chốt API đối tác giao hàng ngoài trước pha 2."
+      }
+    ]
+  },
+  "numbers": [
+    {
+      "id": "N-w3-sc-r1a",
+      "value": 24,
+      "unit": "%",
+      "source": "Hệ thống CRM",
+      "period": "2026-Q3",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-sc-r1t",
+      "value": 36,
+      "unit": "%",
+      "source": "Kế hoạch điều hành Q1",
+      "period": "2027-Q1",
+      "label": "assumed",
+      "estimate": true
+    },
+    {
+      "id": "N-w3-sc-r2a",
+      "value": 4.1,
+      "unit": "điểm",
+      "source": "Khảo sát CSAT",
+      "period": "2026-Q3",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-sc-r2t",
+      "value": 4.6,
+      "unit": "điểm",
+      "source": "Kế hoạch điều hành Q1",
+      "period": "2027-Q1",
+      "label": "assumed",
+      "estimate": true
+    },
+    {
+      "id": "N-w3-sc-r3a",
+      "value": 76,
+      "unit": "%",
+      "source": "Nhật ký kho vận",
+      "period": "2026-Q3",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-sc-r3t",
+      "value": 94,
+      "unit": "%",
+      "source": "Kế hoạch điều hành Q1",
+      "period": "2027-Q1",
+      "label": "assumed",
+      "estimate": true
+    },
+    {
+      "id": "N-w3-sc-r4t",
+      "value": 1.5,
+      "unit": "%",
+      "source": "Kế hoạch điều hành Q1",
+      "period": "2027-Q1",
+      "label": "assumed",
+      "estimate": true
+    },
+    {
+      "id": "N-w3-tr-rem",
+      "value": 14,
+      "unit": "%",
+      "source": "Thử nghiệm nội bộ",
+      "period": "2026-Q3",
+      "label": "assumed",
+      "estimate": true
+    },
+    {
+      "id": "N-w3-tr-loy",
+      "value": 9,
+      "unit": "%",
+      "source": "Thử nghiệm nội bộ",
+      "period": "2026-Q3",
+      "label": "assumed",
+      "estimate": true
+    },
+    {
+      "id": "N-w3-tr-aov",
+      "value": 680,
+      "unit": "nghìn đ",
+      "source": "Hệ thống bán hàng",
+      "period": "2026-Q3",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-sl-1a",
+      "value": 76,
+      "unit": "%",
+      "source": "Báo cáo thử nghiệm vận hành",
+      "period": "2026-Q3",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-sl-1b",
+      "value": 94,
+      "unit": "%",
+      "source": "Báo cáo thử nghiệm vận hành",
+      "period": "2026-Q4",
+      "label": "assumed",
+      "estimate": true
+    },
+    {
+      "id": "N-w3-sl-2a",
+      "value": 24,
+      "unit": "%",
+      "source": "Báo cáo thử nghiệm vận hành",
+      "period": "2026-Q3",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-sl-2b",
+      "value": 36,
+      "unit": "%",
+      "source": "Báo cáo thử nghiệm vận hành",
+      "period": "2026-Q4",
+      "label": "assumed",
+      "estimate": true
+    },
+    {
+      "id": "N-w3-sl-3a",
+      "value": 42,
+      "unit": "%",
+      "source": "Báo cáo thử nghiệm vận hành",
+      "period": "2026-Q3",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-sl-3b",
+      "value": 78,
+      "unit": "%",
+      "source": "Báo cáo thử nghiệm vận hành",
+      "period": "2026-Q4",
+      "label": "assumed",
+      "estimate": true
+    },
+    {
+      "id": "N-w3-fit-v1",
+      "value": 18,
+      "unit": "giây",
+      "source": "Kiểm thử giao diện",
+      "period": "2026-Q4",
+      "label": "assumed",
+      "estimate": true
+    },
+    {
+      "id": "N-w3-fit-c1",
+      "value": 4.5,
+      "unit": "phút",
+      "source": "Phỏng vấn khách hàng Q3",
+      "period": "2026-Q3",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-fit-c2",
+      "value": 12,
+      "unit": "%",
+      "source": "Nhật ký hủy đơn",
+      "period": "2026-Q3",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-vc-p1",
+      "value": 98,
+      "unit": "%",
+      "source": "Phân tích chuỗi giá trị",
+      "period": "2026-Q4",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-vc-p2",
+      "value": 140,
+      "unit": "triệu đ",
+      "source": "Phân tích chuỗi giá trị",
+      "period": "2026-Q4",
+      "label": "assumed",
+      "estimate": true
+    },
+    {
+      "id": "N-w3-vc-p3",
+      "value": 2.4,
+      "unit": "giờ",
+      "source": "Phân tích chuỗi giá trị",
+      "period": "2026-Q4",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-vc-p4",
+      "value": 190,
+      "unit": "triệu đ",
+      "source": "Phân tích chuỗi giá trị",
+      "period": "2026-Q4",
+      "label": "assumed",
+      "estimate": true
+    },
+    {
+      "id": "N-w3-vc-margin",
+      "value": 28,
+      "unit": "%",
+      "source": "Mô hình tài chính",
+      "period": "2027",
+      "label": "assumed",
+      "estimate": true
+    },
+    {
+      "id": "N-w3-bk-must",
+      "value": 250,
+      "unit": "triệu đ",
+      "source": "Hồ sơ phạm vi sản phẩm",
+      "period": "2026-Q4",
+      "label": "assumed",
+      "estimate": true
+    },
+    {
+      "id": "N-w3-bk-should",
+      "value": 65,
+      "unit": "triệu đ",
+      "source": "Hồ sơ phạm vi sản phẩm",
+      "period": "2027-Q1",
+      "label": "assumed",
+      "estimate": true
+    },
+    {
+      "id": "N-w3-bl-1a",
+      "value": 89,
+      "unit": "%",
+      "source": "Hệ thống đo lường vận hành",
+      "period": "2026-Q4",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-bl-1t",
+      "value": 94,
+      "unit": "%",
+      "source": "Kế hoạch điều hành Q1",
+      "period": "2027-Q1",
+      "label": "assumed",
+      "estimate": true
+    },
+    {
+      "id": "N-w3-bl-1p",
+      "value": 70,
+      "unit": "%",
+      "source": "Chuẩn vận hành",
+      "period": "2026",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-bl-1o",
+      "value": 85,
+      "unit": "%",
+      "source": "Chuẩn vận hành",
+      "period": "2026",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-bl-1g",
+      "value": 98,
+      "unit": "%",
+      "source": "Chuẩn vận hành",
+      "period": "2026",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-bl-1m",
+      "value": 100,
+      "unit": "%",
+      "source": "Chuẩn vận hành",
+      "period": "2026",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-bl-2a",
+      "value": 91,
+      "unit": "%",
+      "source": "Hệ thống đo lường vận hành",
+      "period": "2026-Q4",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-bl-2t",
+      "value": 97,
+      "unit": "%",
+      "source": "Kế hoạch điều hành Q1",
+      "period": "2027-Q1",
+      "label": "assumed",
+      "estimate": true
+    },
+    {
+      "id": "N-w3-bl-2p",
+      "value": 75,
+      "unit": "%",
+      "source": "Chuẩn vận hành",
+      "period": "2026",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-bl-2o",
+      "value": 90,
+      "unit": "%",
+      "source": "Chuẩn vận hành",
+      "period": "2026",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-bl-2g",
+      "value": 99,
+      "unit": "%",
+      "source": "Chuẩn vận hành",
+      "period": "2026",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-bl-2m",
+      "value": 100,
+      "unit": "%",
+      "source": "Chuẩn vận hành",
+      "period": "2026",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-bl-3a",
+      "value": 4.4,
+      "unit": "điểm",
+      "source": "Khảo sát CSAT",
+      "period": "2026-Q4",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-bl-3t",
+      "value": 4.6,
+      "unit": "điểm",
+      "source": "Kế hoạch điều hành Q1",
+      "period": "2027-Q1",
+      "label": "assumed",
+      "estimate": true
+    },
+    {
+      "id": "N-w3-bl-3p",
+      "value": 3.2,
+      "unit": "điểm",
+      "source": "Chuẩn vận hành",
+      "period": "2026",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-bl-3o",
+      "value": 4.0,
+      "unit": "điểm",
+      "source": "Chuẩn vận hành",
+      "period": "2026",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-bl-3g",
+      "value": 4.8,
+      "unit": "điểm",
+      "source": "Chuẩn vận hành",
+      "period": "2026",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-bl-3m",
+      "value": 5.0,
+      "unit": "điểm",
+      "source": "Chuẩn vận hành",
+      "period": "2026",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-sp-lat",
+      "value": 5,
+      "unit": "giây",
+      "source": "Tài liệu vận hành chuẩn",
+      "period": "2026-Q4",
+      "label": "assumed",
+      "estimate": true
+    },
+    {
+      "id": "N-w3-sp-acc",
+      "value": 95,
+      "unit": "%",
+      "source": "Tài liệu vận hành chuẩn",
+      "period": "2026-Q4",
+      "label": "assumed",
+      "estimate": true
+    }
+  ],
+  "gaps": [
+    {
+      "field": "API đối tác ngoài chưa chốt",
+      "slide": 6
+    },
+    {
+      "field": "API đối tác ngoài chưa chốt",
+      "section": "requirements"
+    },
+    {
+      "field": "Mốc kiểm tra từng chặng của lộ trình 12 tuần",
+      "slide": 9
+    }
+  ],
+  "links": {
+    "board_artifact": "https://example.com/artifact/wave3-board",
+    "tech_artifact": "https://example.com/artifact/wave3-tech",
+    "slides": null,
+    "docs": null
+  }
+}
