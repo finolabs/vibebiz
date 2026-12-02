@@ -8394,9 +8394,10 @@
         if (segVal >= 0) posAcc += segVal; else negAcc += segVal;
         if (sh <= 0) return;
         var sTone = series[si].tone ? " is-tone-" + w1ToneClass(series[si].tone, ["positive", "warning", "risk", "neutral", "accent"], "accent") : "";
-        // A segment of 2 units or more gives up a quarter unit at each end, so a strip of the
-        // surface separates it from its neighbours; a thinner one keeps all of its fill.
-        var gap = sh >= 2 ? 0.25 : 0;
+        // A segment of half a unit or more gives up up to a quarter unit at each end (never more
+        // than a quarter of its height), so a strip of the surface separates it from its
+        // neighbours and at least half its fill stays; a thinner one keeps all of its fill.
+        var gap = sh >= 0.5 ? Math.min(0.25, sh / 4) : 0;
         svg.appendChild(svgEl("rect", {
           x: bx.toFixed(1), y: (yTop + gap).toFixed(2), width: barW.toFixed(1), height: (sh - 2 * gap).toFixed(2),
           "class": "vb-stacked-seg is-s" + (si % 5) + sTone
