@@ -122,6 +122,7 @@
       --risk-ink: #8B1E3B;
       --risk-soft: #FFF3F6;
       --risk-line: #FFC6D1;
+      --target-ink: var(--risk-ink);   /* reset the dark target under a dark preference */
       --tint: #F7F7FB;
       --ink-2: #3D3D55;
     }

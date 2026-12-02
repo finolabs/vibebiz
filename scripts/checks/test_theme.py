@@ -95,7 +95,9 @@ def _decls(body):
 
 def tokens(view, mode):
     css = _strip_comments(SHARED_CSS.read_text(encoding="utf-8"))
-    ctx = {"light": [""], "dark": ["", "@media (prefers-color-scheme: dark)"], "print": ["", "@media print"]}[mode]
+    # Print is resolved under a dark preference too: the dark block applies first and print must reset what it sets.
+    ctx = {"light": [""], "dark": ["", "@media (prefers-color-scheme: dark)"],
+           "print": ["", "@media (prefers-color-scheme: dark)", "@media print"]}[mode]
     sels = [":root"] + ([':root[data-view="tech"]'] if view == "tech" else [])
     out = {}
     for c in ctx:
@@ -285,6 +287,10 @@ class BrandTheme(unittest.TestCase):
         props = render_props({"fonts": {"display": "Be Vietnam Pro", "text": "Inter, sans-serif"}})
         self.assertEqual(props.get("--brand-font-display"), "Be Vietnam Pro, " + FONT_STACK)
         self.assertEqual(props.get("--brand-font-text"), "Inter, sans-serif, " + FONT_STACK)
+
+    def test_repeated_spaces_in_an_unquoted_font_are_collapsed(self):
+        props = render_props({"fonts": {"display": "Noto  Sans"}})
+        self.assertEqual(props.get("--brand-font-display"), "Noto Sans, " + FONT_STACK)
 
     def test_backgrounds_the_default_text_cannot_use_are_dropped(self):
         # A dark surface or soft in light mode leaves no readable foreground: it falls back.
