@@ -29,6 +29,11 @@
   .doc-section > * + * { margin-top: var(--sp-3); }
   .doc-section > h2 + * { margin-top: 0; }
   .section-gaps { display: flex; flex-wrap: wrap; gap: 0.4em; }
+  /* Target legend under a bar chart: the same chips as the board, sized for the document. */
+  .chips { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); margin: var(--sp-1) 0 0; padding: 0; list-style: none; }
+  .chip { display: inline-flex; align-items: center; gap: 0.5em; font-size: var(--fs-small); color: var(--ink-2); }
+  .chip-dot { width: 0.75em; height: 0.75em; border-radius: 50%; background: var(--mark-2); flex: none; }
+  .chip-dot.is-above { background: var(--accent); }
   .section-meta { display: grid; gap: 0.25em; font-size: var(--fs-small); color: var(--quiet); padding-top: var(--sp-2); border-top: 1px dashed var(--rule); }
   .doc .chart, .doc .compare-wrap, .doc .timeline-wrap, .doc .meter { max-width: 36rem; }
   /* A chart drawn as a table uses the whole section width, so names and sources keep room. */

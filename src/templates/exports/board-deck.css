@@ -223,7 +223,7 @@
   .chips { display: flex; flex-wrap: wrap; gap: max(0.8cqw, 8px); list-style: none; margin: 0; padding: 0; }
   .chip { display: inline-flex; align-items: center; gap: 0.55em; font-size: max(1.1cqw, 12px); color: var(--ink-2); background: var(--tint); border-radius: 999px; padding: 0.4em 1em; }
   .chip .ico { color: var(--quiet); }
-  .chip-dot { width: 0.75em; height: 0.75em; border-radius: 50%; background: var(--mark); flex: none; }
+  .chip-dot { width: 0.75em; height: 0.75em; border-radius: 50%; background: var(--mark-2); flex: none; }
   .chip-dot.is-above { background: var(--accent); }
 
   /* Compare as two bars */
