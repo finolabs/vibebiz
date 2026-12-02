@@ -313,6 +313,8 @@ function main() {
   built.dataScript.textContent = "";
   result.text = spacedText(built.doc.body).replace(/\s+/g, " ");
   result.markup = serialize(built.doc.body);
+  // Theme tokens the renderer set on <html> (spec 007), for contrast checks.
+  result.rootStyle = built.doc.documentElement ? built.doc.documentElement.style._props : {};
   process.stdout.write(JSON.stringify(result));
 }
 

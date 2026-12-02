@@ -432,18 +432,123 @@
   }
 
   // ---- Theme: brand tokens from data.json "theme" (see the token comment) ----
-  var THEME_COLORS = ["accent", "accent_soft", "ink", "quiet", "canvas", "surface", "rule", "mark"];
+  // Accepts only #hex colours and plain font names. Derives a missing
+  // accent_soft and accent_2 from accent, then moves each brand text colour
+  // darker (light) or lighter (dark) until it reaches WCAG AA (4.5:1) on the
+  // surface, the tint and the accent soft (spec 007, contracts/theme.md).
+  var THEME_COLORS = ["accent", "accent_soft", "accent_2", "ink", "quiet", "canvas", "surface", "rule", "mark"];
+  var THEME_BASE = {
+    light: { surface: "#ffffff", tint: "#f7f7fb", onDark: "#0a090f" },
+    dark: { surface: "#15141a", tint: "#1f1e24", onDark: "#0a090f" }
+  };
+  var HEX_RE = /^#(?:[0-9A-Fa-f]{3,4}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$/;
+  function hexRgb(h) {
+    h = h.slice(1);
+    if (h.length < 6) h = h.charAt(0) + h.charAt(0) + h.charAt(1) + h.charAt(1) + h.charAt(2) + h.charAt(2);
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  }
+  function rgbHex(c) {
+    return "#" + c.map(function (v) {
+      var x = Math.max(0, Math.min(255, Math.round(v))).toString(16);
+      return x.length < 2 ? "0" + x : x;
+    }).join("");
+  }
+  function lum(h) {
+    var c = hexRgb(h).map(function (v) {
+      v = v / 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  function ratio(a, b) {
+    var x = lum(a), y = lum(b);
+    return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+  }
+  function toHsl(h) {
+    var c = hexRgb(h).map(function (v) { return v / 255; });
+    var max = Math.max(c[0], c[1], c[2]), min = Math.min(c[0], c[1], c[2]);
+    var l = (max + min) / 2, d = max - min, hue = 0, sat = 0;
+    if (d) {
+      sat = d / (1 - Math.abs(2 * l - 1));
+      if (max === c[0]) hue = ((c[1] - c[2]) / d) % 6;
+      else if (max === c[1]) hue = (c[2] - c[0]) / d + 2;
+      else hue = (c[0] - c[1]) / d + 4;
+      hue = hue * 60;
+      if (hue < 0) hue += 360;
+    }
+    return [hue, Math.min(1, sat), l];
+  }
+  function fromHsl(hue, sat, l) {
+    l = Math.max(0, Math.min(1, l));
+    var k = (1 - Math.abs(2 * l - 1)) * sat, x = k * (1 - Math.abs((hue / 60) % 2 - 1)), m = l - k / 2, c;
+    if (hue < 60) c = [k, x, 0];
+    else if (hue < 120) c = [x, k, 0];
+    else if (hue < 180) c = [0, k, x];
+    else if (hue < 240) c = [0, x, k];
+    else if (hue < 300) c = [x, 0, k];
+    else c = [k, 0, x];
+    return rgbHex(c.map(function (v) { return (v + m) * 255; }));
+  }
+  function mixHex(a, b, t) {
+    var x = hexRgb(a), y = hexRgb(b);
+    return rgbHex([0, 1, 2].map(function (i) { return x[i] + (y[i] - x[i]) * t; }));
+  }
+  // Move `fg` darker (light mode) or lighter (dark mode) until it reaches AA on every background.
+  function readable(fg, bgs, mode) {
+    var hsl = toHsl(fg), step = mode === "dark" ? 0.02 : -0.02, c = fg;
+    function ok(v) { return bgs.every(function (b) { return ratio(v, b) >= 4.5; }); }
+    for (var i = 0; i < 50 && !ok(c); i++) c = fromHsl(hsl[0], hsl[1], hsl[2] + step * (i + 1));
+    return ok(c) ? c : (mode === "dark" ? "#ffffff" : "#000000");
+  }
+  function themeMode(set, mode) {
+    var base = THEME_BASE[mode], out = {};
+    THEME_COLORS.forEach(function (key) {
+      var v = set[key];
+      if (typeof v === "string" && HEX_RE.test(v)) out[key] = rgbHex(hexRgb(v));
+    });
+    var surface = out.surface || base.surface, tint = base.tint;
+    if (out.accent && !out.accent_soft) {
+      var hsl = toHsl(out.accent);
+      out.accent_soft = fromHsl(hsl[0], Math.min(hsl[1], 0.55), mode === "dark" ? 0.17 : 0.94);
+    }
+    var bgs = [surface, tint].concat(out.accent_soft ? [out.accent_soft] : [], out.canvas ? [out.canvas] : []);
+    ["accent", "ink", "quiet"].forEach(function (key) {
+      if (out[key]) out[key] = readable(out[key], bgs, mode);
+    });
+    if (out.accent && !out.accent_2) {
+      // The second shade sits a clear step away from the readable accent.
+      var ah = toHsl(out.accent);
+      if (mode === "dark") out.accent_2 = ratio(out.accent, surface) >= 9 ? mixHex(out.accent, surface, 0.35) : mixHex(out.accent, "#ffffff", 0.45);
+      else out.accent_2 = ah[2] > 0.18 ? fromHsl(ah[0], ah[1], ah[2] * 0.62) : fromHsl(ah[0], ah[1], ah[2] + 0.3);
+    }
+    if (out.accent_2) out.accent_2 = readable(out.accent_2, bgs, mode);
+    if (out.accent) {
+      // Text on the accent shades: white or the dark canvas, whichever reaches AA on both.
+      var on = ["#ffffff", base.onDark], pick = null;
+      for (var n = 0; n < 60 && !pick; n++) {
+        for (var j = 0; j < on.length && !pick; j++) {
+          if (ratio(on[j], out.accent) >= 4.5 && ratio(on[j], out.accent_2) >= 4.5) pick = on[j];
+        }
+        if (!pick) {
+          // Neither reaches AA: push both shades one step further from the surface.
+          var a = toHsl(out.accent), b = toHsl(out.accent_2), st = mode === "dark" ? 0.02 : -0.02;
+          out.accent = fromHsl(a[0], a[1], a[2] + st);
+          out.accent_2 = fromHsl(b[0], b[1], b[2] + st);
+        }
+      }
+      out.on_accent = pick || (mode === "dark" ? base.onDark : "#ffffff");
+    }
+    return out;
+  }
   (function applyTheme(theme) {
     if (!isObj(theme)) return;
     var root = document.documentElement.style;
     ["light", "dark"].forEach(function (mode) {
       var set = theme[mode];
       if (!isObj(set)) return;
-      THEME_COLORS.forEach(function (key) {
-        var v = set[key];
-        if (typeof v === "string" && /^#(?:[0-9A-Fa-f]{3,4}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$/.test(v)) {
-          root.setProperty("--brand-" + key.replace(/_/g, "-") + "-" + mode, v);
-        }
+      var out = themeMode(set, mode);
+      Object.keys(out).forEach(function (key) {
+        root.setProperty("--brand-" + key.replace(/_/g, "-") + "-" + mode, out[key]);
       });
     });
     var fonts = theme.fonts;
