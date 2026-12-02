@@ -365,23 +365,35 @@
     border-radius: 3px;
     flex: none;
   }
+  /* Series fills step through lightness so any two series stay apart (spec 007);
+     a surface-coloured edge separates adjacent segments. */
+  .vb-stacked-seg { stroke: var(--surface); stroke-width: 1.5; }
   .vb-stacked-seg.is-s0, .vb-legend-swatch.is-s0 { fill: var(--accent); background: var(--accent); }
-  .vb-stacked-seg.is-s1, .vb-legend-swatch.is-s1 { fill: var(--ink-2); background: var(--ink-2); }
-  .vb-stacked-seg.is-s2, .vb-legend-swatch.is-s2 { fill: var(--mark); background: var(--mark); }
-  .vb-stacked-seg.is-s3, .vb-legend-swatch.is-s3 { fill: var(--accent-2); background: var(--accent-2); }
-  .vb-stacked-seg.is-s4, .vb-legend-swatch.is-s4 { fill: var(--quiet); background: var(--quiet); }
-  .vb-stacked-seg.is-tone-positive, .vb-legend-swatch.is-tone-positive { fill: var(--accent); background: var(--accent); }
+  .vb-stacked-seg.is-s1, .vb-legend-swatch.is-s1 { fill: var(--mark); background: var(--mark); }
+  .vb-stacked-seg.is-s2, .vb-legend-swatch.is-s2 { fill: var(--mark-2); background: var(--mark-2); }
+  .vb-stacked-seg.is-s3, .vb-legend-swatch.is-s3 { fill: var(--ink); background: var(--ink); }
+  .vb-stacked-seg.is-s4, .vb-legend-swatch.is-s4 { fill: var(--accent-2); background: var(--accent-2); }
+  .vb-stacked-seg.is-tone-positive, .vb-legend-swatch.is-tone-positive,
+  .vb-stacked-seg.is-tone-accent, .vb-legend-swatch.is-tone-accent { fill: var(--accent); background: var(--accent); }
   .vb-stacked-seg.is-tone-warning, .vb-legend-swatch.is-tone-warning { fill: var(--gap-ink); background: var(--gap-ink); }
   .vb-stacked-seg.is-tone-risk, .vb-legend-swatch.is-tone-risk { fill: var(--risk-ink); background: var(--risk-ink); }
   .vb-stacked-seg.is-tone-neutral, .vb-legend-swatch.is-tone-neutral { fill: var(--mark); background: var(--mark); }
+  /* Labels take the colour that reads on their own fill: a tone class wins over the series index. */
   .vb-stacked-seglab {
-    fill: var(--on-accent);
+    fill: var(--surface);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
-  .vb-stacked-seglab.is-s2,
-  .vb-stacked-seglab.is-tone-neutral {
-    fill: var(--ink);
+  .vb-stacked-seglab.is-s0, .vb-stacked-seglab.is-s4,
+  .vb-stacked-seglab.is-tone-positive, .vb-stacked-seglab.is-tone-accent { fill: var(--on-accent); }
+  .vb-stacked-seglab.is-s1, .vb-stacked-seglab.is-s2, .vb-stacked-seglab.is-tone-neutral { fill: var(--ink); }
+  .vb-stacked-seglab.is-tone-warning, .vb-stacked-seglab.is-tone-risk { fill: var(--surface); }
+  @media screen and (prefers-color-scheme: dark) {
+    .vb-stacked-seg.is-s4:not([class*="is-tone-"]), .vb-legend-swatch.is-s4:not([class*="is-tone-"]) { fill: var(--ink-2); background: var(--ink-2); }
+    .vb-stacked-seglab.is-s2:not([class*="is-tone-"]), .vb-stacked-seglab.is-s4:not([class*="is-tone-"]) { fill: var(--surface); }
+  }
+  @media print {
+    .vb-stacked-seglab.is-s2:not([class*="is-tone-"]) { fill: var(--surface); }
   }
   .vb-range-track {
     stroke: var(--rule);
@@ -601,14 +613,15 @@
   }
 
   /* Flow: Funnel */
+  /* Opacities keep on-accent text at AA on stages 0-1 and ink text on stages 2+, in both modes. */
   .vb-funnel-stage {
     fill: var(--accent);
-    fill-opacity: 0.85;
+    fill-opacity: 1;
   }
-  .vb-funnel-stage.is-step-1 { fill-opacity: 0.7; }
-  .vb-funnel-stage.is-step-2 { fill-opacity: 0.56; }
-  .vb-funnel-stage.is-step-3 { fill-opacity: 0.44; }
-  .vb-funnel-stage.is-step-4 { fill-opacity: 0.34; }
+  .vb-funnel-stage.is-step-1 { fill-opacity: 0.85; }
+  .vb-funnel-stage.is-step-2 { fill-opacity: 0.44; }
+  .vb-funnel-stage.is-step-3 { fill-opacity: 0.34; }
+  .vb-funnel-stage.is-step-4 { fill-opacity: 0.26; }
   .vb-funnel-stage.is-bottleneck {
     fill: var(--risk-soft);
     fill-opacity: 1;

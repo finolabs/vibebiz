@@ -587,7 +587,10 @@
           td.appendChild(w1GapMark(cell && cell.gap, ctx));
         } else {
           var inner = el("div", "vb-hm-cell-inner");
+          // The grade is also written as text, so colour never carries it alone.
+          var gradeKey = { strong: "hmStrong", medium: "hmMedium", low: "hmLow", risk: "hmRisk" }[tone];
           if (cell.code) inner.appendChild(el("span", "vb-pill vb-pill-" + tone, str(cell.code)));
+          else if (gradeKey) inner.appendChild(el("span", "vb-pill vb-pill-" + tone, t(gradeKey)));
           if (cell.ref) {
             var res = w1ValSpan(ctx, str(cell.ref), ctx.role !== "doc");
             figs.push(res.f);
