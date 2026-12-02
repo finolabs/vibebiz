@@ -767,9 +767,12 @@
     fill: var(--accent);
     fill-opacity: 0.7;
   }
+  /* A surface-coloured edge keeps the highlighted actual's end visible on any band (WCAG 1.4.11). */
   .vb-bullet-actual.is-hl {
     fill: var(--accent);
     fill-opacity: 1;
+    stroke: var(--surface);
+    stroke-width: 1.5;
   }
   .vb-bullet-target {
     stroke: var(--risk-ink);

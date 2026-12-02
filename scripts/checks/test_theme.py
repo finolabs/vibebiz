@@ -155,7 +155,7 @@ class DefaultPalette(unittest.TestCase):
                      ".vb-stacked-seg.is-s3, .vb-legend-swatch.is-s3 { fill: var(--ink)",
                      ".vb-stacked-seg.is-s4, .vb-legend-swatch.is-s4 { fill: var(--accent-2)",
                      ".vb-stacked-seg.is-tone-neutral, .vb-legend-swatch.is-tone-neutral { fill: var(--mark-2)",
-                     ".vb-stacked-seg.is-thin { stroke: none; }",
+                     ".vb-stacked-seg.is-thin { stroke-width: 0.5; }", "stroke: var(--accent);\n    stroke-width: 1.5;",
                      ".vb-funnel-stage.is-step-1 { fill-opacity: 0.85; }", ".vb-funnel-stage.is-step-2 { fill-opacity: 0.44; }",
                      ".vb-funnel-stage.is-step-3 { fill-opacity: 0.34; }", ".vb-funnel-stage.is-step-4 { fill-opacity: 0.26; }"):
             self.assertIn(decl, wave1)

@@ -590,7 +590,7 @@
           // The grade is also written as text, so colour never carries it alone.
           var gradeKey = { strong: "hmStrong", medium: "hmMedium", low: "hmLow", risk: "hmRisk" }[tone];
           if (cell.code) inner.appendChild(el("span", "vb-pill vb-pill-" + tone, str(cell.code)));
-          if (gradeKey) inner.appendChild(el("span", cell.code ? "vb-hm-grade" : "vb-pill vb-pill-" + tone, t(gradeKey)));
+          else if (gradeKey) inner.appendChild(el("span", "vb-pill vb-pill-" + tone, t(gradeKey)));
           if (cell.ref) {
             var res = w1ValSpan(ctx, str(cell.ref), ctx.role !== "doc");
             figs.push(res.f);
@@ -1072,8 +1072,6 @@
       var item = el("span", "vb-legend-item");
       var sw = el("span", "vb-legend-swatch is-s" + (si % 5) + (s.tone ? " is-tone-" + w1ToneClass(s.tone, ["positive", "warning", "risk", "neutral", "accent"], "accent") : ""));
       item.appendChild(sw);
-      // The series number repeats on each labelled segment, so a series is found without its colour.
-      item.appendChild(el("span", "vb-legend-num", String(si + 1)));
       item.appendChild(document.createTextNode(str(s.label)));
       legend.appendChild(item);
     });
@@ -1131,7 +1129,7 @@
               "text-anchor": "middle", "font-size": 11,
               "class": "vb-stacked-seglab is-s" + (si % 5) + sTone
             });
-            txt.textContent = (si + 1) + " · " + lbl;
+            txt.textContent = lbl;
             svg.appendChild(txt);
           }
         }
