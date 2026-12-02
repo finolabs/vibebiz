@@ -19,7 +19,7 @@ Replace the teal default with the Finolabs palette in `shared.css`: violet for t
 
 | Principle | Check |
 |---|---|
-| I. Guided interview | The brand question is optional, skippable, asked through the question tool in the user's language; the user never meets a hex code unless they typed one. Pass. |
+| I. Guided interview | The brand question is optional, skippable, asked through the question tool in the user's language; a proposed colour is shown in plain words with its code and recorded only after the user picks it. Pass. |
 | II. Clarify before packaging | Unchanged. |
 | III. Lenses | Unchanged. |
 | IV. Evidence over agreement | The colour read from a name or a logo is proposed and confirmed, never assumed. Pass. |
@@ -67,7 +67,7 @@ The view picks its accent through `data-view="board"` or `data-view="tech"` on `
 | bucket `should` | ink-2 | accent-2 |
 | bucket `could` | gap-line (amber) | accent 40% on surface |
 | bucket `wont` | risk-line, risk-soft, risk-ink label | mark, tint, quiet label |
-| stacked series `s3` / `s4` | gap-ink / risk-ink | accent-2 / quiet |
+| stacked series `s1`–`s4` | ink-2, mark, gap-ink, risk-ink | ink-2, mark-2 (ink-400), ink, accent-2; each fill 3:1 on the surface, a surface edge between segments (none on thin ones), series numbered in the legend and on labels |
 | `warning`, `risk` tones | gap / risk | unchanged (status) |
 
 ### Brand path

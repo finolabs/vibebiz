@@ -357,7 +357,7 @@ Readiness to package: A, C, D and E settled, each of their listed elements recor
 
 **Tech view** (Artifact or Google Docs): business context summary; Spec Kit sections in full (User Stories P1..Pn with Given/When/Then, Functional Requirements, Key Entities, Success Criteria, Assumptions); AI fit; non-functional needs in plain words; glossary; open questions marked blocking or non-blocking; the requirement snapshot alongside.
 
-**Aesthetics**: the diagram-design brand profile is the single brand source; charts follow data-visualization rules (the right chart for the question, source and period on every chart, no 3D, no pie with more than five parts); word limits per slide; Vietnamese edited for natural wording; the plugin carries these guidelines in its own references.
+**Aesthetics**: colours and fonts follow the brand order of spec 007 (diagram-design brand profile, then the company colour in the ground rules, then the Finolabs default; no logo); charts follow data-visualization rules (the right chart for the question, source and period on every chart, no 3D, no pie with more than five parts); word limits per slide; Vietnamese edited for natural wording; the plugin carries these guidelines in its own references.
 
 **Package check**: every required field filled or labelled; numbers consistent across views; one message per slide with the takeaway as title; every chart sourced; "not tech-reviewed" labels correct; table of contents matches the folder.
 
