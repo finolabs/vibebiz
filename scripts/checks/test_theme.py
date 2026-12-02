@@ -56,6 +56,12 @@ def contrast(a, b):
     return (hi + 0.05) / (lo + 0.05)
 
 
+def _mix(a, b, t):
+    """`a` moved a fraction `t` toward `b` (an opaque fill at opacity t over a)."""
+    x, y = _rgb(a), _rgb(b)
+    return "#" + "".join("%02x" % round(x[i] + (y[i] - x[i]) * t) for i in range(3))
+
+
 # ---- Minimal CSS reader for the token blocks of shared.css ----
 
 def _strip_comments(css):
@@ -142,6 +148,32 @@ class DefaultPalette(unittest.TestCase):
                             self.assertRegex(pal.get(bg, ""), r"^#[0-9A-Fa-f]{6}$")
                             self.assertGreaterEqual(contrast(pal[fg], pal[bg]), AA)
 
+    def test_chart_labels_and_fills_meet_aa(self):
+        wave1 = (ROOT / "src" / "templates" / "exports" / "wave1.css").read_text(encoding="utf-8")
+        for decl in ("is-s2 { fill: var(--mark-2)", "is-s3 { fill: var(--ink)", "is-s4 { fill: var(--accent-2)",
+                     "fill: var(--ink-2); background: var(--ink-2)", ".vb-funnel-stage.is-step-1 { fill-opacity: 0.85; }",
+                     ".vb-funnel-stage.is-step-2 { fill-opacity: 0.44; }"):
+            self.assertIn(decl, wave1)
+        # (fill token, label token) per stacked series and tone, as wave1.css maps them.
+        stacked = {"light": [("accent", "on-accent"), ("mark", "ink"), ("mark-2", "ink"), ("ink", "surface"),
+                             ("accent-2", "on-accent"), ("gap-ink", "surface"), ("risk-ink", "surface")],
+                   "print": [("accent", "on-accent"), ("mark", "ink"), ("mark-2", "surface"), ("ink", "surface"),
+                             ("accent-2", "on-accent"), ("gap-ink", "surface"), ("risk-ink", "surface")],
+                   "dark": [("accent", "on-accent"), ("mark", "ink"), ("mark-2", "surface"), ("ink", "surface"),
+                            ("ink-2", "surface"), ("gap-ink", "surface"), ("risk-ink", "surface")]}
+        for view in ("board", "tech"):
+            for mode in ("light", "dark", "print"):
+                pal = palette(view, mode)
+                for fill, label in stacked[mode]:
+                    with self.subTest(view=view, mode=mode, stacked=fill):
+                        self.assertGreaterEqual(contrast(pal[label], pal[fill]), AA)
+                for opacity, label in ((1, "on-accent"), (0.85, "on-accent"), (0.44, "ink"), (0.34, "ink"), (0.26, "ink")):
+                    with self.subTest(view=view, mode=mode, funnel=opacity):
+                        self.assertGreaterEqual(contrast(pal[label], _mix(pal["surface"], pal["accent"], opacity)), AA)
+                for name, fill in (("mark-2", pal["mark-2"]), ("above", _mix(pal["surface"], pal["accent"], 0.7))):
+                    with self.subTest(view=view, mode=mode, bar=name):
+                        self.assertGreaterEqual(contrast(fill, pal["surface"]), 3)
+
     def test_board_is_violet_and_tech_is_mint(self):
         self.assertEqual(palette("board", "light")["accent"].upper(), "#793CA5")
         self.assertEqual(palette("tech", "light")["accent"].upper(), "#156B58")
@@ -161,14 +193,14 @@ class DefaultPalette(unittest.TestCase):
 
 # ---- Renderer: brand theme from data.json ----
 
-def render_props(theme):
+def render_props(theme, view="tech"):
     data = json.loads(SAMPLE.read_text(encoding="utf-8"))
     data["theme"] = theme
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as handle:
         json.dump(data, handle, ensure_ascii=False)
         path = handle.name
     try:
-        out = subprocess.run([NODE, str(HARNESS), str(build_templates.OUT_DIR / "tech-prd.html"), path, "--styles"],
+        out = subprocess.run([NODE, str(HARNESS), str(build_templates.OUT_DIR / ("tech-prd.html" if view == "tech" else "board-deck.html")), path, "--styles"],
                              capture_output=True, text=True, timeout=120)
     finally:
         os.unlink(path)
@@ -179,33 +211,33 @@ def render_props(theme):
 
 
 DEFAULT_BG = {"light": {"surface": "#FFFFFF", "tint": "#F7F7FB"}, "dark": {"surface": "#15141A", "tint": "#1F1E24"}}
+VIEW_SOFT = {"board": {"light": "#F0E1FD", "dark": "#2A1E3A"}, "tech": {"light": "#D9F6EE", "dark": "#263537"}}
+FONT_STACK = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'
+
 
 
 @unittest.skipUnless(NODE, "node is required to run the template renderer")
 class BrandTheme(unittest.TestCase):
-    def assert_readable(self, props, mode, given=None):
+    def assert_readable(self, props, mode, given=None, view="tech"):
         given = given or {}
         bg = dict(DEFAULT_BG[mode])
-        for key in ("surface", "tint"):
-            if key in given:
-                bg[key] = given[key]
-        accent = props["--brand-accent-%s" % mode]
-        soft = props["--brand-accent-soft-%s" % mode]
-        accent2 = props["--brand-accent-2-%s" % mode]
-        on = props["--brand-on-accent-%s" % mode]
-        for name, fg in (("accent", accent), ("accent_2", accent2)):
-            for bname, b in (("surface", bg["surface"]), ("tint", bg["tint"]), ("accent_soft", soft)):
-                with self.subTest(mode=mode, fg=name, bg=bname):
-                    self.assertGreaterEqual(contrast(fg, b), AA)
-        for name, b in (("accent", accent), ("accent_2", accent2)):
-            with self.subTest(mode=mode, fg="on_accent", bg=name):
-                self.assertGreaterEqual(contrast(on, b), AA)
-        for key in ("ink", "quiet"):
+        bg["surface"] = props.get("--brand-surface-%s" % mode, bg["surface"])
+        soft = props.get("--brand-accent-soft-%s" % mode, VIEW_SOFT[view][mode])
+        bgs = [("surface", bg["surface"]), ("tint", bg["tint"]), ("accent_soft", soft)]
+        if "--brand-canvas-%s" % mode in props:
+            bgs.append(("canvas", props["--brand-canvas-%s" % mode]))
+        for key in ("accent", "accent-2", "ink", "quiet"):
             prop = "--brand-%s-%s" % (key, mode)
             if prop in props:
-                for bname, b in (("surface", bg["surface"]), ("tint", bg["tint"]), ("accent_soft", soft)):
+                for bname, b in bgs:
                     with self.subTest(mode=mode, fg=key, bg=bname):
                         self.assertGreaterEqual(contrast(props[prop], b), AA)
+        if "--brand-accent-%s" % mode in props:
+            accent, accent2 = props["--brand-accent-%s" % mode], props["--brand-accent-2-%s" % mode]
+            on = props["--brand-on-accent-%s" % mode]
+            for name, b in (("accent", accent), ("accent_2", accent2), ("stage_85", _mix(bg["surface"], accent, 0.85))):
+                with self.subTest(mode=mode, fg="on_accent", bg=name):
+                    self.assertGreaterEqual(contrast(on, b), AA)
 
     def test_bad_seeds_are_nudged_to_aa(self):
         for seed in ("#FFF59D", "#FAFAFA", "#050505", "#1F3A93", "#7FE2CE", "#FF0000", "#ff0"):
@@ -227,7 +259,7 @@ class BrandTheme(unittest.TestCase):
         self.assertEqual(props["--brand-accent-soft-light"].upper(), "#EAF6FB")
         self.assertEqual(props["--brand-canvas-light"].upper(), "#F3F3F3")
         self.assert_readable(props, "light", light)
-        self.assert_readable(props, "dark", {"surface": "#101010", "tint": "#1F1E24"})
+        self.assert_readable(props, "dark")
 
     def test_values_that_are_not_hex_or_plain_fonts_are_ignored(self):
         bad = ["red;}", "url(x)", "#12", "#1F3A93;background:url(x)", "expression(1)", "", 42, None]
@@ -239,8 +271,52 @@ class BrandTheme(unittest.TestCase):
 
     def test_fonts_are_applied_when_plain(self):
         props = render_props({"fonts": {"display": "Be Vietnam Pro", "text": "Inter, sans-serif"}})
-        self.assertEqual(props.get("--brand-font-display"), "Be Vietnam Pro")
-        self.assertEqual(props.get("--brand-font-text"), "Inter, sans-serif")
+        self.assertEqual(props.get("--brand-font-display"), "Be Vietnam Pro, " + FONT_STACK)
+        self.assertEqual(props.get("--brand-font-text"), "Inter, sans-serif, " + FONT_STACK)
+
+    def test_backgrounds_the_default_text_cannot_use_are_dropped(self):
+        # A dark surface or soft in light mode leaves no readable foreground: it falls back.
+        cases = [{"surface": "#111111", "ink": "#777777"},
+                 {"accent": "#1F3A93", "accent_soft": "#15141A"},
+                 {"canvas": "#202020", "quiet": "#999999"}]
+        for light in cases:
+            for view in ("board", "tech"):
+                with self.subTest(light=light, view=view):
+                    props = render_props({"source": "diagram-design", "light": light}, view)
+                    for key in ("surface", "accent-soft", "canvas"):
+                        given = light.get(key.replace("-", "_"))
+                        if given:
+                            self.assertNotEqual(props.get("--brand-%s-light" % key, "").upper(), given)
+                    self.assert_readable(props, "light", view=view)
+
+    def test_a_partial_profile_is_checked_on_the_view_default_soft(self):
+        for view in ("board", "tech"):
+            with self.subTest(view=view):
+                props = render_props({"light": {"ink": "#6C6C6C"}, "dark": {"quiet": "#8A8A8A"}}, view)
+                self.assert_readable(props, "light", view=view)
+                self.assert_readable(props, "dark", view=view)
+
+    def test_font_lists_keep_the_system_stack(self):
+        props = render_props({"fonts": {"display": '"Be Vietnam Pro", Inter', "text": "Inter"}})
+        self.assertEqual(props.get("--brand-font-display"), '"Be Vietnam Pro", Inter, ' + FONT_STACK)
+        self.assertEqual(props.get("--brand-font-text"), "Inter, " + FONT_STACK)
+        for bad in (",,,", "Inter,", ' "Inter', "a'b\"c", "Inter, , Arial"):
+            with self.subTest(font=bad):
+                props = render_props({"fonts": {"display": bad}})
+                self.assertNotIn("--brand-font-display", props)
+
+    def test_hostile_values_never_reach_a_property(self):
+        bad = ["#1F3A93\n", "\uff031F3A93", "#" + "A" * 300, "#1f3a93 ", ["#1F3A93"], {"x": "#1F3A93"}, True]
+        for value in bad:
+            with self.subTest(value=value):
+                props = render_props({"light": {"accent": value}, "fonts": {"display": value},
+                                      "__proto__": {"accent": "#1F3A93"}})
+                self.assertFalse(any(k.startswith("--brand-") for k in props), props)
+        props = render_props({"light": {"accent": "#1F3A93", "__proto__": "#FF0000", "logo": "#FF0000"}})
+        self.assertFalse(any("proto" in k or "logo" in k for k in props), props)
+        for font in ("Inter;}", "url(x)", "@import x", "Inter\\", "expression(1)", "A" * 201):
+            with self.subTest(font=font):
+                self.assertNotIn("--brand-font-text", render_props({"fonts": {"text": font}}))
 
     def test_no_theme_sets_nothing(self):
         data = copy.deepcopy({})

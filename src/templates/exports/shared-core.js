@@ -112,6 +112,10 @@
       colGroup: "Nhóm",
       colWork: "Việc",
       colWhen: "Thời gian",
+      hmStrong: "Mạnh",
+      hmMedium: "Vừa",
+      hmLow: "Yếu",
+      hmRisk: "Rủi ro",
       traceHeadlineCount: "{n} con số, mỗi số truy được về một nguồn",
       traceCorner: "Nguồn \\ Trang",
       appendixShort: "PL",
@@ -220,6 +224,10 @@
       colGroup: "Group",
       colWork: "Work",
       colWhen: "When",
+      hmStrong: "Strong",
+      hmMedium: "Medium",
+      hmLow: "Low",
+      hmRisk: "Risk",
       traceHeadlineCount: "{n} figures, each traced to a source",
       traceCorner: "Source \\ Slide",
       appendixShort: "App.",
@@ -441,6 +449,18 @@
     light: { surface: "#ffffff", tint: "#f7f7fb", onDark: "#0a090f" },
     dark: { surface: "#15141a", tint: "#1f1e24", onDark: "#0a090f" }
   };
+  // Default text tokens of shared.css per mode: a profile background is kept
+  // only when these stay readable on it, so a readable foreground always exists.
+  var THEME_TEXT = {
+    light: { body: ["#0b0b17", "#3d3d55", "#5b5b79"], status: ["#835d16", "#8b1e3b", "#a92c4b"] },
+    dark: { body: ["#f7f7fb", "#dcdce8", "#bcbcd0"], status: ["#f0c57c", "#fda3b4", "#f17a90"] }
+  };
+  // The view's default accent soft, which a partial profile keeps (shared.css).
+  var THEME_SOFT = {
+    board: { light: "#f0e1fd", dark: "#2a1e3a" },
+    tech: { light: "#d9f6ee", dark: "#263537" }
+  };
+  var FONT_STACK = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
   var HEX_RE = /^#(?:[0-9A-Fa-f]{3,4}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$/;
   function hexRgb(h) {
     h = h.slice(1);
@@ -500,18 +520,24 @@
     for (var i = 0; i < 50 && !ok(c); i++) c = fromHsl(hsl[0], hsl[1], hsl[2] + step * (i + 1));
     return ok(c) ? c : (mode === "dark" ? "#ffffff" : "#000000");
   }
-  function themeMode(set, mode) {
-    var base = THEME_BASE[mode], out = {};
+  function themeMode(set, mode, view) {
+    var base = THEME_BASE[mode], text = THEME_TEXT[mode], out = {};
     THEME_COLORS.forEach(function (key) {
       var v = set[key];
       if (typeof v === "string" && HEX_RE.test(v)) out[key] = rgbHex(hexRgb(v));
     });
+    function holds(bg, fgs) { return fgs.every(function (f) { return ratio(f, bg) >= 4.5; }); }
+    // Drop a background the mode's default text cannot be read on (a dark surface in light mode).
+    if (out.surface && !holds(out.surface, text.body.concat(text.status))) delete out.surface;
+    if (out.canvas && !holds(out.canvas, text.body)) delete out.canvas;
+    if (out.accent_soft && !holds(out.accent_soft, text.body)) delete out.accent_soft;
     var surface = out.surface || base.surface, tint = base.tint;
     if (out.accent && !out.accent_soft) {
       var hsl = toHsl(out.accent);
       out.accent_soft = fromHsl(hsl[0], Math.min(hsl[1], 0.55), mode === "dark" ? 0.17 : 0.94);
     }
-    var bgs = [surface, tint].concat(out.accent_soft ? [out.accent_soft] : [], out.canvas ? [out.canvas] : []);
+    var soft = out.accent_soft || (THEME_SOFT[view] || THEME_SOFT.board)[mode];
+    var bgs = [surface, tint, soft].concat(out.canvas ? [out.canvas] : []);
     ["accent", "ink", "quiet"].forEach(function (key) {
       if (out[key]) out[key] = readable(out[key], bgs, mode);
     });
@@ -527,7 +553,9 @@
       var on = ["#ffffff", base.onDark], pick = null;
       for (var n = 0; n < 60 && !pick; n++) {
         for (var j = 0; j < on.length && !pick; j++) {
-          if (ratio(on[j], out.accent) >= 4.5 && ratio(on[j], out.accent_2) >= 4.5) pick = on[j];
+          // Also the accent at 85% on the surface (the second funnel stage).
+          if (ratio(on[j], out.accent) >= 4.5 && ratio(on[j], out.accent_2) >= 4.5 &&
+              ratio(on[j], mixHex(out.accent, surface, 0.15)) >= 4.5) pick = on[j];
         }
         if (!pick) {
           // Neither reaches AA: push both shades one step further from the surface.
@@ -536,9 +564,13 @@
           out.accent_2 = fromHsl(b[0], b[1], b[2] + st);
         }
       }
-      out.on_accent = pick || (mode === "dark" ? base.onDark : "#ffffff");
+      if (!pick) return {};
+      out.on_accent = pick;
     }
-    return out;
+    // Final check on the values as applied: any pair below AA drops the whole mode to the default.
+    var fgs = ["accent", "accent_2", "ink", "quiet"].filter(function (k) { return out[k]; });
+    var bad = bgs.some(function (bg) { return !holds(bg, fgs.map(function (k) { return out[k]; })); });
+    return bad ? {} : out;
   }
   (function applyTheme(theme) {
     if (!isObj(theme)) return;
@@ -546,7 +578,7 @@
     ["light", "dark"].forEach(function (mode) {
       var set = theme[mode];
       if (!isObj(set)) return;
-      var out = themeMode(set, mode);
+      var out = themeMode(set, mode, document.documentElement.getAttribute("data-view"));
       Object.keys(out).forEach(function (key) {
         root.setProperty("--brand-" + key.replace(/_/g, "-") + "-" + mode, out[key]);
       });
@@ -555,7 +587,11 @@
     if (isObj(fonts)) {
       ["display", "text"].forEach(function (key) {
         var v = fonts[key];
-        if (typeof v === "string" && /^[A-Za-z0-9 ,"'-]{1,200}$/.test(v)) root.setProperty("--brand-font-" + key, v);
+        if (typeof v !== "string" || !/^[A-Za-z0-9 ,"'-]{1,200}$/.test(v)) return;
+        // A family list of plain names; the system stack follows for a viewer without the font.
+        var names = v.split(",").map(function (n) { return n.trim(); });
+        if (names.some(function (n) { return !/^(?:"[A-Za-z0-9 '-]+"|'[A-Za-z0-9 "-]+'|[A-Za-z0-9-]+(?: [A-Za-z0-9-]+)*)$/.test(n); })) return;
+        root.setProperty("--brand-font-" + key, names.join(", ") + ", " + FONT_STACK);
       });
     }
   })(data.theme);

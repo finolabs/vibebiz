@@ -230,6 +230,8 @@ function makeDocument() {
 function buildDocument(html) {
   var doc = makeDocument();
   var root = makeElement(HTML_NS, "html");
+  var view = /<html[^>]*\sdata-view="([a-z]+)"/.exec(html);
+  if (view) root.setAttribute("data-view", view[1]);
   doc.appendChild(root);
   var body = makeElement(HTML_NS, "body");
   root.appendChild(body);
