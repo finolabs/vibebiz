@@ -1038,7 +1038,7 @@
           var frag = document.createDocumentFragment();
           if (entry.f) {
             var txt = formatValue(entry.f);
-            if (isPct && cr.sum > 0) txt += " (" + Math.round((entry.v / cr.sum) * 100) + "%)";
+            if (isPct && cr.sum > 0) txt += " (" + w1ShareText((entry.v / cr.sum) * 100) + ")";
             frag.appendChild(document.createTextNode(txt));
             if (isEstimate(entry.f)) frag.appendChild(estimateBadge());
           } else {
@@ -1126,7 +1126,7 @@
           "class": "vb-stacked-seg is-s" + (si % 5) + sTone
         }));
         if (sh >= 18) {
-          var lbl = isPct ? Math.round(segVal) + "%" : (entry.f ? figText(entry.f, true) : "");
+          var lbl = isPct ? w1ShareText(segVal) : (entry.f ? figText(entry.f, true) : "");
           if (lbl) {
             var txt = svgEl("text", {
               x: cx.toFixed(1), y: (yTop + sh / 2 + 4).toFixed(1),
@@ -1145,9 +1145,13 @@
         totNode.textContent = totText;
         svg.appendChild(totNode);
       }
-      svgWrapText(svg, cr.label, cx.toFixed(1), BOTTOM + 20, 14, 14, {
+      // The name uses its column's width (about 7 units a character at 12px); the full name stays in a title.
+      var xlab = svgWrapText(svg, cr.label, cx.toFixed(1), BOTTOM + 20, Math.max(10, Math.floor(slotW / 7)), 14, {
         "text-anchor": "middle", "font-size": 12, "class": "vb-chart-xlab"
       });
+      var xtitle = svgEl("title", {});
+      xtitle.textContent = str(cr.label);
+      xlab.appendChild(xtitle);
     });
 
     fig.appendChild(svg);
@@ -1160,6 +1164,14 @@
     if (tg && !tg.f) fig.appendChild(el("p", "missing", t("missingFigure", { id: tg.id })));
     addNote(fig, w1ChartNote(b, figs, ctx));
     return fig;
+  }
+
+  // A share as a whole percent, keeping one decimal when rounding would show 0% or 100% for a part
+  // that is neither (99.5 reads "99,5%", not "100%").
+  function w1ShareText(v) {
+    var r = Math.round(v);
+    var keep = (r === 0 && v > 0) || (r === 100 && v < 100);
+    return formatPlain({ value: keep ? Math.round(v * 10) / 10 : r }) + "%";
   }
 
   function chartRange(b, ctx) {

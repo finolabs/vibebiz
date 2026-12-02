@@ -1303,6 +1303,35 @@ class RenderBehaviour(unittest.TestCase):
         for (_, bottom), (top, _) in zip(ends, ends[1:]):
             self.assertGreater(top - bottom, 0.4)
 
+    # Fio 02/12/2026: a share that rounds to 0% or 100% keeps one decimal; category names use the
+    # width of their column and the full name stays in a title.
+    def test_stacked_shares_and_category_names_read_true(self):
+        data = _load("valid_wave1_blocks.json")
+        block = data["board"]["slides"][7]["blocks"][1]
+        base = _fig(data, "N-w1-sp-1a")
+        block["series"] = [{"label": "Cửa hàng"}, {"label": "Website"}]
+        long_name = "Bán sỉ qua đại lý cấp một tỉnh phía Bắc"
+        cats = []
+        for ci, (label, vals) in enumerate(((long_name, (99.5, 0.5)), ("Website", (60, 40)), ("Ứng dụng", (55, 45)))):
+            refs = []
+            for i, value in enumerate(vals):
+                fig = dict(base, id="N-sh-%d-%d" % (ci, i), value=value)
+                data["numbers"].append(fig)
+                refs.append(fig["id"])
+            cats.append({"label": label, "refs": refs})
+        block["categories"] = cats
+        board = slide_markup(render("board-deck", data), 8)
+        self.assertIn(">99,5%<", board)
+        self.assertNotIn(">100%<", board)
+        self.assertIn(">60%<", board)
+        self.assertNotIn("…", board)
+        self.assertIn("<title>" + long_name + "</title>", board)
+
+    def test_tech_target_legend_items_are_spaced(self):
+        css = (build_templates.OUT_DIR / "tech-prd.html").read_text(encoding="utf-8")
+        self.assertRegex(css, r"\.chips \{[^}]*display: flex;[^}]*gap:")
+        self.assertRegex(css, r"\.chip-dot \{[^}]*background: var\(--mark-2\)")
+
     # B04: reversed range bounds are flagged, not silently swapped.
     def test_range_with_low_above_high_is_flagged(self):
         data = _load("valid_wave1_blocks.json")
