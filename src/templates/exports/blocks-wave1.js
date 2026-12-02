@@ -590,7 +590,7 @@
           // The grade is also written as text, so colour never carries it alone.
           var gradeKey = { strong: "hmStrong", medium: "hmMedium", low: "hmLow", risk: "hmRisk" }[tone];
           if (cell.code) inner.appendChild(el("span", "vb-pill vb-pill-" + tone, str(cell.code)));
-          else if (gradeKey) inner.appendChild(el("span", "vb-pill vb-pill-" + tone, t(gradeKey)));
+          if (gradeKey) inner.appendChild(el("span", cell.code ? "vb-hm-grade" : "vb-pill vb-pill-" + tone, t(gradeKey)));
           if (cell.ref) {
             var res = w1ValSpan(ctx, str(cell.ref), ctx.role !== "doc");
             figs.push(res.f);
@@ -1072,6 +1072,8 @@
       var item = el("span", "vb-legend-item");
       var sw = el("span", "vb-legend-swatch is-s" + (si % 5) + (s.tone ? " is-tone-" + w1ToneClass(s.tone, ["positive", "warning", "risk", "neutral", "accent"], "accent") : ""));
       item.appendChild(sw);
+      // The series number repeats on each labelled segment, so a series is found without its colour.
+      item.appendChild(el("span", "vb-legend-num", String(si + 1)));
       item.appendChild(document.createTextNode(str(s.label)));
       legend.appendChild(item);
     });
@@ -1119,7 +1121,7 @@
         var sTone = series[si].tone ? " is-tone-" + w1ToneClass(series[si].tone, ["positive", "warning", "risk", "neutral", "accent"], "accent") : "";
         svg.appendChild(svgEl("rect", {
           x: bx.toFixed(1), y: yTop.toFixed(1), width: barW.toFixed(1), height: sh.toFixed(1),
-          "class": "vb-stacked-seg is-s" + (si % 5) + sTone
+          "class": "vb-stacked-seg is-s" + (si % 5) + sTone + (sh < 4 ? " is-thin" : "")
         }));
         if (sh >= 18) {
           var lbl = isPct ? Math.round(segVal) + "%" : (entry.f ? figText(entry.f, true) : "");
@@ -1129,7 +1131,7 @@
               "text-anchor": "middle", "font-size": 11,
               "class": "vb-stacked-seglab is-s" + (si % 5) + sTone
             });
-            txt.textContent = lbl;
+            txt.textContent = (si + 1) + " · " + lbl;
             svg.appendChild(txt);
           }
         }

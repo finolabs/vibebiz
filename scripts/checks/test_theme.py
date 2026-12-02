@@ -150,23 +150,30 @@ class DefaultPalette(unittest.TestCase):
 
     def test_chart_labels_and_fills_meet_aa(self):
         wave1 = (ROOT / "src" / "templates" / "exports" / "wave1.css").read_text(encoding="utf-8")
-        for decl in ("is-s2 { fill: var(--mark-2)", "is-s3 { fill: var(--ink)", "is-s4 { fill: var(--accent-2)",
-                     "fill: var(--ink-2); background: var(--ink-2)", ".vb-funnel-stage.is-step-1 { fill-opacity: 0.85; }",
-                     ".vb-funnel-stage.is-step-2 { fill-opacity: 0.44; }"):
+        for decl in (".vb-stacked-seg.is-s1, .vb-legend-swatch.is-s1 { fill: var(--ink-2)",
+                     ".vb-stacked-seg.is-s2, .vb-legend-swatch.is-s2 { fill: var(--mark-2)",
+                     ".vb-stacked-seg.is-s3, .vb-legend-swatch.is-s3 { fill: var(--ink)",
+                     ".vb-stacked-seg.is-s4, .vb-legend-swatch.is-s4 { fill: var(--accent-2)",
+                     ".vb-stacked-seg.is-tone-neutral, .vb-legend-swatch.is-tone-neutral { fill: var(--mark-2)",
+                     ".vb-stacked-seg.is-thin { stroke: none; }",
+                     ".vb-funnel-stage.is-step-1 { fill-opacity: 0.85; }", ".vb-funnel-stage.is-step-2 { fill-opacity: 0.44; }",
+                     ".vb-funnel-stage.is-step-3 { fill-opacity: 0.34; }", ".vb-funnel-stage.is-step-4 { fill-opacity: 0.26; }"):
             self.assertIn(decl, wave1)
+        # A series index never outranks a tone on a label: every index label selector excludes toned labels.
+        for m in re.finditer(r"\.vb-stacked-seglab\.is-s\d([^,{\s]*)", wave1):
+            self.assertEqual(m.group(1), ':not([class*="is-tone-"])', m.group(0))
         # (fill token, label token) per stacked series and tone, as wave1.css maps them.
-        stacked = {"light": [("accent", "on-accent"), ("mark", "ink"), ("mark-2", "ink"), ("ink", "surface"),
-                             ("accent-2", "on-accent"), ("gap-ink", "surface"), ("risk-ink", "surface")],
-                   "print": [("accent", "on-accent"), ("mark", "ink"), ("mark-2", "surface"), ("ink", "surface"),
-                             ("accent-2", "on-accent"), ("gap-ink", "surface"), ("risk-ink", "surface")],
-                   "dark": [("accent", "on-accent"), ("mark", "ink"), ("mark-2", "surface"), ("ink", "surface"),
-                            ("ink-2", "surface"), ("gap-ink", "surface"), ("risk-ink", "surface")]}
+        light = [("accent", "on-accent"), ("ink-2", "surface"), ("mark-2", "ink"), ("ink", "surface"),
+                 ("accent-2", "on-accent"), ("gap-ink", "surface"), ("risk-ink", "surface"), ("mark-2", "ink")]
+        dark = [("accent", "on-accent"), ("ink-2", "surface"), ("mark-2", "surface"), ("ink", "surface"),
+                ("accent-2", "on-accent"), ("gap-ink", "surface"), ("risk-ink", "surface"), ("mark-2", "surface")]
         for view in ("board", "tech"):
             for mode in ("light", "dark", "print"):
                 pal = palette(view, mode)
-                for fill, label in stacked[mode]:
+                for fill, label in (dark if mode == "dark" else light):
                     with self.subTest(view=view, mode=mode, stacked=fill):
                         self.assertGreaterEqual(contrast(pal[label], pal[fill]), AA)
+                        self.assertGreaterEqual(contrast(pal[fill], pal["surface"]), 3)
                 for opacity, label in ((1, "on-accent"), (0.85, "on-accent"), (0.44, "ink"), (0.34, "ink"), (0.26, "ink")):
                     with self.subTest(view=view, mode=mode, funnel=opacity):
                         self.assertGreaterEqual(contrast(pal[label], _mix(pal["surface"], pal["accent"], opacity)), AA)
