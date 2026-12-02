@@ -318,7 +318,9 @@ class BrandTheme(unittest.TestCase):
         props = render_props({"fonts": {"display": '"Be Vietnam Pro", Inter', "text": "Inter"}})
         self.assertEqual(props.get("--brand-font-display"), '"Be Vietnam Pro", Inter, ' + FONT_STACK)
         self.assertEqual(props.get("--brand-font-text"), "Inter, " + FONT_STACK)
-        for bad in (",,,", "Inter,", ' "Inter', "a'b\"c", "Inter, , Arial"):
+        props = render_props({"fonts": {"display": '"Acme, Sans", Arial'}})
+        self.assertEqual(props.get("--brand-font-display"), '"Acme, Sans", Arial, ' + FONT_STACK)
+        for bad in (",,,", "Inter,", ' "Inter', "a'b\"c", "Inter, , Arial", '"Acme, Sans', '"Acme", Sans"'):
             with self.subTest(font=bad):
                 props = render_props({"fonts": {"display": bad}})
                 self.assertNotIn("--brand-font-display", props)

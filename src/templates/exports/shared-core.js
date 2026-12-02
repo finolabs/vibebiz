@@ -589,8 +589,16 @@
         var v = fonts[key];
         if (typeof v !== "string" || !/^[A-Za-z0-9 ,"'-]{1,200}$/.test(v)) return;
         // A family list of plain names; the system stack follows for a viewer without the font.
-        var names = v.split(",").map(function (n) { n = n.trim(); return /^["']/.test(n) ? n : n.replace(/ {2,}/g, " "); });
-        if (names.some(function (n) { return !/^(?:"[A-Za-z0-9 '-]+"|'[A-Za-z0-9 "-]+'|[A-Za-z0-9-]+(?: [A-Za-z0-9-]+)*)$/.test(n); })) return;
+        // Commas separate families only outside quotes; a quoted name may hold one.
+        var names = [], cur = "", q = "";
+        for (var i = 0; i < v.length; i++) {
+          var ch = v.charAt(i);
+          if (q) { if (ch === q) q = ""; } else if (ch === '"' || ch === "'") q = ch; else if (ch === ",") { names.push(cur); cur = ""; continue; }
+          cur += ch;
+        }
+        names.push(cur);
+        names = names.map(function (n) { n = n.trim(); return /^["']/.test(n) ? n : n.replace(/ {2,}/g, " "); });
+        if (names.some(function (n) { return !/^(?:"[A-Za-z0-9 ,'-]+"|'[A-Za-z0-9 ,"-]+'|[A-Za-z0-9-]+(?: [A-Za-z0-9-]+)*)$/.test(n); })) return;
         root.setProperty("--brand-font-" + key, names.join(", ") + ", " + FONT_STACK);
       });
     }
