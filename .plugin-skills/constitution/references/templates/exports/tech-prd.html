@@ -279,7 +279,7 @@
   .bar-value { position: relative; z-index: 1; background: var(--surface); padding: 0 0.25em; border-radius: 3px; }
   .bar-value .badge-est { margin-left: 0.4em; }
   .bar-target { grid-column: 2; position: relative; align-self: stretch; pointer-events: none; }
-  .bar-target-line { position: absolute; top: -2.2em; bottom: 0; border-left: 2px dashed var(--risk-ink); }
+  .bar-target-line { position: absolute; top: -2.2em; bottom: 0; border-left: 2px dashed var(--risk-ink); box-shadow: -2px 0 0 var(--surface), 2px 0 0 var(--surface); }  /* the surface edge keeps the dash visible where it crosses a bar */
   .bar-target-label { position: absolute; top: 0; left: 0.5em; white-space: nowrap; color: var(--risk-ink); font-weight: 700; font-size: var(--fs-small); }
   .bar-target.is-missing .bar-target-line { border-left: 0; }
   .line-target { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 6 6; }
@@ -2753,6 +2753,11 @@
   .doc-section > * + * { margin-top: var(--sp-3); }
   .doc-section > h2 + * { margin-top: 0; }
   .section-gaps { display: flex; flex-wrap: wrap; gap: 0.4em; }
+  /* Target legend under a bar chart: the same chips as the board, sized for the document. */
+  .chips { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); margin: var(--sp-1) 0 0; padding: 0; list-style: none; }
+  .chip { display: inline-flex; align-items: center; gap: 0.5em; font-size: var(--fs-small); color: var(--ink-2); }
+  .chip-dot { width: 0.75em; height: 0.75em; border-radius: 50%; background: var(--mark-2); flex: none; }
+  .chip-dot.is-above { background: var(--accent); }
   .section-meta { display: grid; gap: 0.25em; font-size: var(--fs-small); color: var(--quiet); padding-top: var(--sp-2); border-top: 1px dashed var(--rule); }
   .doc .chart, .doc .compare-wrap, .doc .timeline-wrap, .doc .meter { max-width: 36rem; }
   /* A chart drawn as a table uses the whole section width, so names and sources keep room. */
@@ -7780,7 +7785,7 @@
           var frag = document.createDocumentFragment();
           if (entry.f) {
             var txt = formatValue(entry.f);
-            if (isPct && cr.sum > 0) txt += " (" + Math.round((entry.v / cr.sum) * 100) + "%)";
+            if (isPct && cr.sum > 0) txt += " (" + w1ShareText((entry.v / cr.sum) * 100) + ")";
             frag.appendChild(document.createTextNode(txt));
             if (isEstimate(entry.f)) frag.appendChild(estimateBadge());
           } else {
@@ -7868,7 +7873,7 @@
           "class": "vb-stacked-seg is-s" + (si % 5) + sTone
         }));
         if (sh >= 18) {
-          var lbl = isPct ? Math.round(segVal) + "%" : (entry.f ? figText(entry.f, true) : "");
+          var lbl = isPct ? w1ShareText(segVal) : (entry.f ? figText(entry.f, true) : "");
           if (lbl) {
             var txt = svgEl("text", {
               x: cx.toFixed(1), y: (yTop + sh / 2 + 4).toFixed(1),
@@ -7887,9 +7892,13 @@
         totNode.textContent = totText;
         svg.appendChild(totNode);
       }
-      svgWrapText(svg, cr.label, cx.toFixed(1), BOTTOM + 20, 14, 14, {
+      // The name uses its column's width (about 7 units a character at 12px); the full name stays in a title.
+      var xlab = svgWrapText(svg, cr.label, cx.toFixed(1), BOTTOM + 20, Math.max(10, Math.floor(slotW / 7)), 14, {
         "text-anchor": "middle", "font-size": 12, "class": "vb-chart-xlab"
       });
+      var xtitle = svgEl("title", {});
+      xtitle.textContent = str(cr.label);
+      xlab.appendChild(xtitle);
     });
 
     fig.appendChild(svg);
@@ -7902,6 +7911,14 @@
     if (tg && !tg.f) fig.appendChild(el("p", "missing", t("missingFigure", { id: tg.id })));
     addNote(fig, w1ChartNote(b, figs, ctx));
     return fig;
+  }
+
+  // A share as a whole percent, keeping one decimal when rounding would show 0% or 100% for a part
+  // that is neither (99.5 reads "99,5%", not "100%").
+  function w1ShareText(v) {
+    var r = Math.round(v);
+    var keep = (r === 0 && v > 0) || (r === 100 && v < 100);
+    return formatPlain({ value: keep ? Math.round(v * 10) / 10 : r }) + "%";
   }
 
   function chartRange(b, ctx) {
