@@ -188,6 +188,23 @@ class DefaultPalette(unittest.TestCase):
                     with self.subTest(view=view, mode=mode, bar=name):
                         self.assertGreaterEqual(contrast(fill, pal["surface"]), 3)
 
+    def test_bar_target_line_stays_visible_on_every_fill_it_crosses(self):
+        # A single colour cannot reach 3:1 against the dark surface and both above-target fills, so the
+        # rose dash carries a surface edge on each side (UI r6, Fio 02/12/2026: keep the 70% fill).
+        css = _strip_comments(SHARED_CSS.read_text(encoding="utf-8"))
+        rule = re.search(r"\.bar-target-line \{([^}]*)\}", css).group(1)
+        self.assertIn("border-left: 2px dashed var(--risk-ink)", rule)
+        self.assertIn("box-shadow: -2px 0 0 var(--surface), 2px 0 0 var(--surface)", rule)
+        for view in ("board", "tech"):
+            for mode in ("light", "dark", "print"):
+                pal = palette(view, mode)
+                crossed = {"highlighted": pal["accent"], "above": _mix(pal["surface"], pal["accent"], 0.7)}
+                with self.subTest(view=view, mode=mode, pair="dash on surface"):
+                    self.assertGreaterEqual(contrast(pal["risk-ink"], pal["surface"]), 3)
+                for name, fill in crossed.items():
+                    with self.subTest(view=view, mode=mode, pair="edge on " + name):
+                        self.assertGreaterEqual(contrast(pal["surface"], fill), 3)
+
     def test_board_is_violet_and_tech_is_mint(self):
         self.assertEqual(palette("board", "light")["accent"].upper(), "#793CA5")
         self.assertEqual(palette("tech", "light")["accent"].upper(), "#156B58")
