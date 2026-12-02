@@ -67,7 +67,7 @@ The view picks its accent through `data-view="board"` or `data-view="tech"` on `
 | bucket `should` | ink-2 | accent-2 |
 | bucket `could` | gap-line (amber) | accent 40% on surface |
 | bucket `wont` | risk-line, risk-soft, risk-ink label | mark, tint, quiet label |
-| stacked series `s1`–`s4` | ink-2, mark, gap-ink, risk-ink | ink-2, mark-2 (ink-400), ink, accent-2; each fill 3:1 on the surface, a surface edge between segments (0.5 on thin ones) |
+| stacked series `s1`–`s4` | ink-2, mark, gap-ink, risk-ink | ink-2, mark-2 (ink-400), ink, accent-2; each fill 3:1 on the surface; segments of 2 units or more leave a 0.25-unit gap at each end, smaller ones keep their whole fill |
 | `warning`, `risk` tones | gap / risk | unchanged (status) |
 
 ### Brand path
