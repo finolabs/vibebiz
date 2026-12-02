@@ -1,6 +1,7 @@
 ---
 id: cost-of-inaction
 name: Cost of inaction
+plain_goal: "price the cost of waiting"
 lens: challenge
 fills: [D, M]
 core: false

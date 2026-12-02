@@ -1,6 +1,7 @@
 ---
 id: npv
 name: NPV and payback
+plain_goal: "value the money over the years"
 lens: plan
 fills: [M]
 core: false

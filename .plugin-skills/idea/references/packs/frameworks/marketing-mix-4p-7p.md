@@ -1,6 +1,7 @@
 ---
 id: marketing-mix-4p-7p
 name: 4P / 7P marketing mix
+plain_goal: "shape the offer for the market"
 lens: plan
 fills: [E, M]
 core: true

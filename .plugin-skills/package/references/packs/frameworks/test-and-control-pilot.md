@@ -1,6 +1,7 @@
 ---
 id: test-and-control-pilot
 name: Test-and-control pilot
+plain_goal: "test small against a comparison group"
 lens: challenge
 fills: [M, K]
 core: true

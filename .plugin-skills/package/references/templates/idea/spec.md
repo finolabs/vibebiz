@@ -58,7 +58,7 @@
 
 <!--
   Coverage D (alternatives); filled by the challenge lens.
-  Weigh every option before build is allowed (constitution Principle III):
+  Weigh every option before build is allowed (constitution Principle IV):
   - Do nothing: what waiting costs (cost of inaction).
   - Fix the process: what changes without new software.
   - Buy: an existing product or service.
@@ -110,6 +110,11 @@
 
   - Q: <question> → A: <answer>
   - Skipped: <question>
+
+  A floor-round question (package, before any export) ends its line with
+  its topic tag: [floor: measure], [floor: failure] or [floor: cheaper].
+  A question taken from a framework card ends its line with [card: <card id>];
+  only an answered line makes the card applied.
 
   Skipped questions are never written as answers.
 -->

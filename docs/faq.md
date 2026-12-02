@@ -56,7 +56,7 @@ vibebiz sẽ tóm tắt đúng 3 dòng: điều gì đã thống nhất, lần t
 vibebiz tuân thủ nguyên tắc **Phản biện trung thực (Anti-sycophancy)**:
 - vibebiz ở đây để giúp bạn bảo vệ ý tưởng trước ban lãnh đạo, chứ không phải để làm vui lòng bạn bằng những lời khen sáo rỗng.
 - Trong kinh doanh bán lẻ, một dự án triển khai vội vã có thể gây lãng phí hàng trăm triệu đồng ngân sách và làm rối loạn vận hành tại cửa hàng.
-- Vì vậy, mỗi vòng phản biện luôn chỉ ra ít nhất một lý do vì sao ý tưởng có thể thất bại, buộc bạn phải suy nghĩ thấu đáo về rủi ro và các giải pháp thay thế.
+- Vì vậy, ngay từ vòng đầu tiên, vòng hỏi nào cũng chỉ ra ít nhất một lý do cụ thể vì sao ý tưởng có thể thất bại, buộc bạn phải suy nghĩ thấu đáo về rủi ro và các giải pháp thay thế.
 
 ---
 
@@ -98,9 +98,9 @@ vibebiz sẽ:
 
 ### 10. Làm sao để có các sơ đồ trực quan trong bản trình bày?
 
-vibebiz viết sẵn cấu trúc và mô tả chi tiết cho các sơ đồ (cây chỉ số, hành trình khách hàng, ma trận rủi ro...). Để các sơ đồ này tự động vẽ thành hình ảnh đẹp mắt, bạn cần cài đặt thêm plugin companion miễn phí mang tên **`diagram-design`**.
+Phần lớn hình trong bản trình bày do chính vibebiz vẽ từ số liệu của bạn, như ma trận 2×2, bảng phân công, biểu đồ cầu chi phí, dải kịch bản, biểu đồ radar, lộ trình cần duyệt sau từng đợt, sơ đồ xương cá và cây chỉ số nhiều tầng. vibebiz tự chọn hình theo phương pháp đã dùng cho ý tưởng của bạn. Bạn không cần chọn hình hay cài thêm gì.
 
-Nếu chưa cài plugin này, tài liệu vẫn hiển thị đầy đủ thông tin dưới dạng bảng kèm ghi chú "chưa có sơ đồ". Lần đầu đóng gói, vibebiz hỏi bạn có muốn cài không; cách cài ở từng ứng dụng nằm ở câu hỏi 17.
+Với những sơ đồ không có bố cục sẵn, vibebiz viết bản mô tả để plugin đi kèm miễn phí **`diagram-design`** vẽ thành hình theo màu và logo của công ty bạn. Nếu chưa cài plugin này, chỗ sơ đồ đó hiện một bảng đủ thông tin kèm ghi chú "chưa có sơ đồ". Lần đầu đóng gói, vibebiz hỏi bạn có muốn cài không. Cách cài ở từng ứng dụng nằm ở câu hỏi 17.
 
 ---
 
@@ -233,3 +233,23 @@ vibebiz chỉ cài đúng phần bạn đồng ý, chỉ từ nguồn chính th�
 Cách nối Google ở từng ứng dụng nằm ở câu hỏi 14. Ở Codex và Antigravity, vibebiz có thể cài giúp plugin Google, còn bước đăng nhập là của bạn.
 
 Muốn biết phiên này đã có những phần nào, bạn hỏi vibebiz *"đã cài đủ chưa?"*.
+
+---
+
+### 18. Tôi muốn có bộ slide ngay, sao vibebiz vẫn hỏi trước?
+
+vibebiz chỉ làm tài liệu từ câu trả lời của chính bạn. Nếu dựng slide ngay từ một câu mô tả, slide sẽ toàn những điều vibebiz tự đoán, và ban lãnh đạo sẽ hỏi đúng những điều chưa ai trả lời. Vì vậy, dù bạn nói "làm luôn" hay xin slide ngay trong tin nhắn đầu tiên, vibebiz vẫn:
+
+- hỏi một câu về tình huống thật gần nhất khiến bạn nghĩ tới ý tưởng;
+- hỏi vòng đầu tiên, trong đó luôn có một câu về kết quả bạn muốn và cách đo kết quả đó, cùng một lý do cụ thể khiến mục tiêu hay giải pháp bạn chọn có thể không đạt;
+- trước khi xuất bất kỳ tài liệu nào, kể cả bản nháp, hỏi một **vòng chốt** ngắn, tối đa ba câu: đo kết quả thế nào, lý do dễ khiến ý tưởng thất bại nhất, và có cách nào rẻ hơn không (không làm gì, sửa quy trình, mua phần mềm có sẵn). Điều nào đã rõ từ trước thì vibebiz không hỏi lại. Vòng chốt không tính vào giới hạn ba vòng mỗi buổi.
+
+Câu nào cũng có phương án đề xuất đứng đầu, nên bạn chỉ cần bấm chọn. Nếu bạn bỏ qua cả vòng chốt, vibebiz tạm dừng và dùng một, hai câu nói rõ còn thiếu gì để đóng gói, thay vì làm ra một tài liệu rỗng. Khi sẵn sàng, bạn trả lời vài câu đó rồi đóng gói tiếp.
+
+---
+
+### 19. Dòng "Bước 2/3: …" ở đầu một vòng hỏi nghĩa là gì?
+
+Phía sau nhiều vòng hỏi là một phương pháp phân tích (framework) quen thuộc với giới quản lý, ví dụ hỏi "vì sao" nhiều lần để tìm ra gốc của vấn đề. Bạn không cần biết các phương pháp này. vibebiz tự chọn phương pháp hợp với chỗ còn trống của ý tưởng và biến nó thành những câu hỏi đời thường về trường hợp, con số và lựa chọn của chính bạn.
+
+Dòng "Bước n/m" cho bạn biết mình đang ở đâu trong phương pháp đó: m là số câu vibebiz định hỏi theo phương pháp này, n là câu đang hỏi, còn phần sau dấu hai chấm nói bước này nhằm tìm ra điều gì. Ví dụ, "Bước 2/3: tìm gốc vấn đề" là câu thứ hai trong ba câu, để tìm nguyên nhân gốc. Tên phương pháp có thể nằm trong ngoặc ở cuối dòng, chỉ để bạn tham khảo; vibebiz không bao giờ bắt bạn chọn hay học một phương pháp nào. Một phương pháp chỉ được tính là đã dùng khi bạn đã trả lời ít nhất một câu hỏi của nó.

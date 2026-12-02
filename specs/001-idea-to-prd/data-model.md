@@ -43,9 +43,9 @@ Path: the folder open in Cowork (or its `vibebiz/` subfolder).
 | created, updated | date | |
 | categories | map A–O → category | see below |
 
-**Category**: `status` (`clear` \| `partial` \| `missing` \| `deferred`), `reason` (required when deferred), `prerequisites` (fixed, spec Appendix A), `filled_by` (module), `frameworks` (applied card ids; a card is added only while the category is open and not already listed, spec 004), `framework_reasons` (optional map from card id to one English line on why it was chosen, spec 004), `updated`.
+**Category**: `status` (`clear` \| `partial` \| `missing` \| `deferred`), `reason` (required when deferred), `prerequisites` (fixed, spec Appendix A), `filled_by` (module), `frameworks` (applied card ids; a card is added only while the category is open and not already listed, spec 004, and only when a Clarifications answer carries its `[card: <id>]` tag, spec 006), `framework_reasons` (optional map from card id to one English line on why it was chosen, spec 004), `updated`.
 
-**Validation**: a category is asked only when every prerequisite is `clear` or `deferred`; readiness is A, C, D, E settled, F settled when the idea involves AI, M at least sized, every other category settled; settled is `clear`, `deferred` with a reason, or `partial` waiting only on open questions someone else owns (for D, also on figures behind the chosen direction) (spec Appendix A, router "Readiness").
+**Validation**: a category is asked only when every prerequisite is `clear` or `deferred`; a lens category is `clear` only with a card in `frameworks` the user answered, at `complicated` and `complex` depth and for C at every depth (spec 006 FR-010, FR-011; clarify's categories, deferred and waiting ones, and those no card serves are exempt); readiness is A, C, D, E settled, F settled when the idea involves AI, M at least sized, every other category settled; settled is `clear`, `deferred` with a reason, or `partial` waiting only on open questions someone else owns (for D, also on figures behind the chosen direction) (spec Appendix A, router "Readiness").
 
 ### Idea status state machine
 
@@ -61,7 +61,7 @@ Feedback on the outputs that reopens a category returns a `ready` idea to `clari
 
 ## Round (in `spec.md` Clarifications)
 
-`### Session YYYY-MM-DD` then one bullet per answered question: `- Q: <question> → A: <answer>`. Skipped questions are not written as answers; they are listed under the session as `- Skipped: <question>`.
+`### Session YYYY-MM-DD` then one bullet per answered question: `- Q: <question> → A: <answer>`. Skipped questions are not written as answers; they are listed under the session as `- Skipped: <question>`. A line may end with trailing tags (spec 006): `[card: <card id>]` for a question taken from a framework card, `[floor: measure|failure|cheaper]` for a floor-round question.
 
 ## Decision (`decisions.md`)
 

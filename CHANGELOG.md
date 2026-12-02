@@ -4,20 +4,35 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
-### Added
-
-- The board deck draws more kinds of pictures from your figures: a two-by-two grid or a bubble map to compare options, a colour-coded table for who does what, bridge, ranked, stacked, range, before-and-after and target charts, a step-by-step or gated rollout, a funnel with its bottleneck, a radar of scores, pillars, a hub, a root-cause chain or fishbone, a forces chart, fit and priority canvases, an objectives scorecard, a SIPOC table and a value chain, and a cost or revenue tree of up to three levels.
-- vibebiz picks each picture and the slide's arrangement (picture beside the text, full width, two halves, key figures on top, a tile grid or one highlighted message) from the methods applied to your idea; you are never asked to choose a chart.
-- The tech document shows the same content as tables and lists with every figure, its source and its "not tech-reviewed" mark, and anything still missing shows as "not yet clarified" in both views.
-- README and FAQ: the ChatGPT desktop app that runs plugins is the Codex desktop app, so it runs vibebiz as Codex does; ChatGPT on the web or the phone does not run vibebiz.
-
 ### Changed
 
+- Saying "làm luôn" or asking for slides in your first message no longer skips the interview while you are there: vibebiz still asks about a real recent case and its first round before it makes anything.
+- Before any export, draft or full, vibebiz asks a short closing round of up to three questions on what is still open: how the result is measured, the likeliest way the idea fails, and whether a cheaper way would do. Skip all of it and vibebiz pauses and says what packaging still needs instead of exporting.
+- The first round always asks what result you want and how you would measure it. It names one concrete way the goal or solution could miss and offers four ways to respond (test it small first, fix the process, leave things as they are, or accept the risk). Every round names at least one thing that could be wrong and avoids praise.
+- Frameworks now lead the questions. Even a simple idea goes through one light method to pin down a measurable goal. For an idea that needs analysis, a point counts as clear only once you have answered one of a method's questions on it. A round built from a method opens with a plain line such as "Bước 2/3: tìm gốc vấn đề".
+- The board deck and tech document name a method only after you have answered at least one of its questions. Planning parts that vibebiz worked out from your files without asking you are labelled "giả định, chưa hỏi anh/chị".
+- Even if you ask for AI, vibebiz compares options based on simple rules and automation first. It records AI as the choice after you have seen the comparison and chosen AI.
+- When there is no measure yet, the recommended answer is a full measurement plan covering what to measure, where and for how long.
+- During an active crisis, vibebiz names the immediate aim, records the idea and ends its reply. It asks about the problem once you say you want to continue.
+- In apps that have no question buttons, vibebiz asks in plain text and waits for your answer instead of going on with its own assumptions.
 - Asking for slides, a document or a PRD in the middle of the questions now always goes through packaging (when the idea is not ready yet, vibebiz first asks whether to keep answering or export a labelled draft, and a draft still has both the board deck and the tech document), so every deck comes from vibebiz's fixed templates and keeps its "not yet clarified" and "not tech-reviewed" labels; vibebiz no longer lets the app's own slide builder make it.
 - Feedback on a deck or document ("slide khó theo dõi", "mục tiêu tính cả đơn đổi trả") is recorded as answers before a new version is made, and reopens the parts it touches; correcting how a figure is counted is handled as a contradiction with what was recorded.
 - When you bring a whole yearly strategy, a list of many initiatives, or a deck to build in your own layout, vibebiz says what it makes and offers to start with one initiative or split them.
 - When an attached file cannot be opened, vibebiz names it, asks you to save it in the working folder or paste or export the table as CSV, and keeps its figures as "not yet clarified" instead of analysing without them.
 - vibebiz reads only files you attach, files in the workspace and your connected Google Drive; it asks you to send a document kept elsewhere instead of opening another app, website or account to fetch it.
+- vibebiz draws its fixed-layout matrices, charts, flows and trees itself. Only free-form diagrams need the `diagram-design` plugin.
+- Packages made with an earlier version still open and look as before. A picture type the templates do not know falls back to a readable layout.
+- In Google Slides and Docs, the new pictures appear as tables and lists with every figure, source and label.
+- Help describes each command only as the shipped documentation describes it.
+
+### Added
+
+- The board deck's appendix and the tech document's open questions now list what vibebiz weighed for you (risks, cheaper options, measures and assumptions it raised, including risks you chose to accept). Each item points to the answer or decision behind it by record ID or interview session.
+- The board deck draws more kinds of pictures from your figures: a two-by-two grid or a bubble map to compare options, a colour-coded table for who does what, bridge, ranked, stacked, range, before-and-after and target charts, a step-by-step or gated rollout, a funnel with its bottleneck, a radar of scores, pillars, a hub, a root-cause chain or fishbone, a forces chart, fit and priority canvases, an objectives scorecard, a SIPOC table and a value chain, and a cost or revenue tree of up to three levels.
+- vibebiz picks each picture and the slide's arrangement (picture beside the text, full width, two halves, key figures on top, a tile grid or one highlighted message) from the methods applied to your idea; you are never asked to choose a chart.
+- The tech document shows the same content as tables and lists with every figure, its source and its "not tech-reviewed" mark, and anything still missing shows as "not yet clarified" in both views.
+- FAQ: why vibebiz asks before making slides, and what the "Bước n/m" line at the top of a round means.
+- README and FAQ: the ChatGPT desktop app that runs plugins is the Codex desktop app, so it runs vibebiz as Codex does; ChatGPT on the web or the phone does not run vibebiz.
 
 ### Fixed
 

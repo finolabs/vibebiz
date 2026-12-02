@@ -1,6 +1,7 @@
 ---
 id: six-thinking-hats
 name: Six Thinking Hats
+plain_goal: "look at the idea from every side"
 lens: challenge
 fills: [D, K]
 core: false

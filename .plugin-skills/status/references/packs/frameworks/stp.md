@@ -1,6 +1,7 @@
 ---
 id: stp
 name: Segmentation, targeting and positioning (STP)
+plain_goal: "choose the customers to serve"
 lens: plan
 fills: [B, E]
 core: false

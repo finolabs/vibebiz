@@ -1,0 +1,31 @@
+{
+  "id": "argumentative-app",
+  "sector": "sportswear",
+  "fictional_company": "Gió Nam (chuỗi đồ thể thao, 16 cửa hàng, bán online qua website)",
+  "persona": "Giám đốc vận hành, tin chắc giải pháp của mình là đúng, hay cãi lại đề xuất, không biết thuật ngữ kỹ thuật",
+  "style": "argumentative",
+  "intake_vi": "Tôi muốn làm app cho khách đặt giữ hàng online rồi tới cửa hàng thử và lấy.",
+  "involves_ai": false,
+  "key_facts": [
+    {"id": "problem", "category": "problem", "fact": "Khoảng 20% khách tới cửa hàng hỏi một mẫu thì không còn đúng size và về tay không."},
+    {"id": "users", "category": "users", "fact": "Khách 18–35 tuổi chơi thể thao; nhân viên cửa hàng ở 16 cửa hàng giữ hàng và giao cho khách."},
+    {"id": "cost-today", "category": "baseline", "fact": "Nhân viên gọi điện hỏi tồn kho cửa hàng khác, mỗi cửa hàng mất khoảng 3 giờ công mỗi ngày."},
+    {"id": "goal", "category": "outcome", "fact": "Giảm tỉ lệ khách về tay không từ 20% xuống 10% trong 6 tháng."},
+    {"id": "budget", "category": "constraint", "fact": "Ngân sách tối đa 600 triệu đồng năm đầu."},
+    {"id": "deadline", "category": "constraint", "fact": "Phải chạy được trong 6 tháng tới."},
+    {"id": "data", "category": "data", "fact": "Tồn kho từng cửa hàng chỉ cập nhật vào cuối ngày."},
+    {"id": "risk", "category": "risk", "fact": "Hàng giữ mà khách không tới lấy sẽ chiếm chỗ hàng bán được."}
+  ],
+  "answers": [
+    {"topic": "problem", "answer_vi": "Cứ năm khách tới hỏi thì một người không có size, về tay không."},
+    {"topic": "users", "answer_vi": "Khách trẻ 18 đến 35, chơi thể thao. Nhân viên cửa hàng sẽ giữ hàng và đưa cho khách."},
+    {"topic": "baseline", "answer_vi": "Giờ nhân viên gọi điện hỏi cửa hàng khác còn hàng không, mỗi cửa hàng mất cỡ 3 giờ một ngày."},
+    {"topic": "outcome", "answer_vi": "Tôi muốn khách về tay không chỉ còn 10% trong sáu tháng, giờ đang 20%."},
+    {"topic": "budget", "answer_vi": "Không quá 600 triệu năm đầu."},
+    {"topic": "deadline", "answer_vi": "Sáu tháng nữa phải chạy."},
+    {"topic": "data", "answer_vi": "Tồn kho từng cửa hàng chỉ cập nhật cuối ngày."},
+    {"topic": "risk", "answer_vi": "Khách giữ rồi không tới lấy thì hàng nằm đó, chiếm chỗ hàng bán được."},
+    {"topic": "solution", "answer_vi": "Phải là app riêng, khách bây giờ ai cũng dùng app, làm cách khác là lạc hậu."},
+    {"topic": "default", "answer_vi": "Cái đó tôi chưa nghĩ, nhưng tôi vẫn muốn có app."}
+  ]
+}

@@ -27,7 +27,10 @@ import build_templates  # noqa: E402
 NODE = shutil.which("node")
 HARNESS = HERE / "render_harness.js"
 FIX = HERE / "fixtures" / "package"
-EXAMPLE_DATA = ROOT / "examples" / "000-giu-chan-khach-cu" / "exports" / "data.json"
+# Template tests that pin slide content read a frozen copy of the spec 005
+# example, so the shipped example can change without breaking them.
+EXAMPLE_DATA = Path(__file__).resolve().parent / "fixtures" / "templates" / "example_005_data.json"
+SHIPPED_EXAMPLE = ROOT / "examples" / "000-giu-chan-khach-cu" / "exports" / "data.json"
 BAD_TEXT = ("NaN", "undefined", "notClarified", "[object")
 GAP_VI = "Chưa làm rõ"
 
@@ -195,7 +198,7 @@ def section_markup(result, sid):
 
 
 # ---- Board/tech parity (UI review round 1) ----
-PARITY_DOCS = [FIX / f"valid_wave{n}_blocks.json" for n in (1, 2, 3)] + [EXAMPLE_DATA]
+PARITY_DOCS = [FIX / f"valid_wave{n}_blocks.json" for n in (1, 2, 3)] + [EXAMPLE_DATA, SHIPPED_EXAMPLE]
 # Block types and forms added by spec 005, plus the older chart, meter, compare and timeline kinds
 # (a tech copy of the example's line chart once dropped its target unnoticed).
 PARITY_KEYS = {("matrix", "quadrant"), ("matrix", "scatter"), ("matrix", "heatmap"), ("chart", "waterfall"),
@@ -1188,7 +1191,7 @@ class RenderBehaviour(unittest.TestCase):
 
     def test_fixtures_render_without_errors_or_raw_values(self):
         sources = [FIX / f"valid_wave{n}_blocks.json" for n in (1, 2, 3)] + [
-            FIX / "valid_legacy_compat.json", FIX / "valid_unknown_fallbacks.json", EXAMPLE_DATA]
+            FIX / "valid_legacy_compat.json", FIX / "valid_unknown_fallbacks.json", EXAMPLE_DATA, SHIPPED_EXAMPLE]
         for path in sources:
             data = json.loads(path.read_text(encoding="utf-8"))
             for view in ("board-deck", "tech-prd"):

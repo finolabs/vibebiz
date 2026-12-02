@@ -1,6 +1,7 @@
 ---
 id: jobs-to-be-done
 name: Jobs to be done
+plain_goal: "find what customers try to get done"
 lens: problem-framing
 fills: [A, B]
 core: true

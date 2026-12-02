@@ -1,6 +1,7 @@
 ---
 id: build-buy-partner-roi
 name: Build, buy or partner with return and payback
+plain_goal: "compare building, buying and partnering"
 lens: plan
 fills: [D, M]
 core: true

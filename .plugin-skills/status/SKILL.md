@@ -1,6 +1,6 @@
 ---
 name: status
-description: "Show where every vibebiz idea in the workspace stands: status, how many points are clear and the next step. Use when the user types /vibebiz:status or asks for an overview, for example 'where are my ideas', 'show my ideas', 'what is the status of my ideas', 'các ý tưởng của tôi đến đâu rồi', 'xem danh sách ý tưởng', 'tình hình các ý tưởng'. Only lists; it never asks questions. Not for working on one idea (continue), starting one (idea) or questions about how to use vibebiz (help)."
+description: "Show where every vibebiz idea in the workspace stands: status, points clear, next step and links. Where the ideas stand ('các ý tưởng của tôi đến đâu rồi', 'where are my ideas'); which ideas were approved ('ý tưởng nào được duyệt rồi'). Not for working on one idea (continue), starting one (idea), or what a status means and how to use vibebiz (help)."
 ---
 
 # vibebiz: status
@@ -16,7 +16,7 @@ Load these modules from this skill's own folder when their step starts:
 
 ## 1. Check where the workspace lives
 
-Follow the workspace module's storage check (§1) first: a local folder, or Google Drive when the session has none. In Drive mode follow §1a, which hands every file step to `references/core/drive-workspace.md`. With neither, read §1 of `references/core/workspace.md` and give its stop message word for word, then stop.
+Follow the workspace module's storage check (`references/core/workspace.md` §1) before anything else: a local folder, or Google Drive when the session has none, where §1a hands every file step to `references/core/drive-workspace.md`. With neither, give §1's stop message for this host word for word, then stop: write nothing, ask nothing, publish nothing.
 
 If the folder holds no vibebiz workspace (no table of contents, no ground rules file and no `specs/` folder), say in one sentence that there is no idea yet and that `/vibebiz:idea` starts one, and stop. Do not create a workspace here.
 
@@ -46,7 +46,7 @@ Show one table, ideas ordered by number (in Drive mode with several workspaces, 
 | Tài liệu | each kept link as a Markdown link named by its label; "Chưa có" when there is none |
 | Cập nhật | `updated`, as DD/MM/YYYY |
 
-Status words (use the same words as the table of contents page, so the user sees one name for one state): `clarifying` → "Đang làm rõ", `ready` → "Sẵn sàng đóng gói", `packaged` → "Đã đóng gói", `presented` → "Đã trình ban lãnh đạo", `approved` → "Được duyệt", `rejected` → "Không được duyệt", `needs-changes` → "Cần chỉnh sửa". In English: clarifying, ready to package, packaged, presented to the board, approved, rejected, needs changes.
+Status words (copied from the status labels in `references/templates/workspace/index.html`, the table of contents page, so the user sees one name for one state): `clarifying` → "Đang làm rõ", `ready` → "Sẵn sàng đóng gói", `packaged` → "Đã đóng gói", `presented` → "Đã trình ban lãnh đạo", `approved` → "Được duyệt", `rejected` → "Không được duyệt", `needs-changes` → "Cần chỉnh sửa". In English: clarifying, ready to package, packaged, presented to the board, approved, rejected, needs changes.
 
 Estimate words: `not-tech-reviewed` → "Chưa qua kỹ thuật thẩm định", `tech-reviewed` → "Đã qua kỹ thuật thẩm định". In English: not tech-reviewed, tech-reviewed.
 
@@ -55,3 +55,5 @@ The command for the next step: when `next_step` already names a `/vibebiz:` comm
 Show only `https://` links: the documents inside the working folder are reached from the table of contents page, and a file path means nothing to the user.
 
 After the table, add two short sentences: to work on an idea, type `/vibebiz:continue` and name it; to report what the board decided or what the tech team concluded, say it in plain words, for example "ban lãnh đạo đã duyệt ý tưởng nhắc khách quay lại". Then say that the table of contents page in the working folder ("Mục lục ý tưởng") shows the same list with buttons to copy each command and links to every document; in Drive mode, give the private Artifact link of the table of contents instead, or say that the table above is the table of contents when there is none. Then stop.
+
+Done when every idea folder under `specs/` has one row, every link shown passed the checks in §2, and nothing but the table of contents was written.

@@ -1,5 +1,6 @@
 ---
 id: invalid-core-not-boolean
+plain_goal: "find a fictional result"
 name: Sample card
 lens: problem-framing
 fills: [A]

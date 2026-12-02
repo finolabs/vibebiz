@@ -1,6 +1,7 @@
 ---
 id: five-forces
 name: Porter Five Forces
+plain_goal: "see the pressure from rivals and partners"
 lens: challenge
 fills: [D, K]
 core: false

@@ -7,7 +7,7 @@ Turn the chosen alternative into something the board can picture and the tech te
 - **Writes**: `spec.md` (`## User Scenarios & Testing` user stories and `### Edge Cases`, `### Functional Requirements`, `## AI-fit`, `## Cost & Risk` for organizational change, `## Assumptions`, Clarifications through the ask protocol), the journey diagram brief `diagrams/NN-journey.brief.md`, `decisions.md`, `assumptions.md` and `open-questions.md` through the ask protocol, `coverage.md` (statuses of E, F, I, J and L).
 - **Fills**: E (scope and behavior), F (AI fit), I (non-functional needs), J (edge cases and failures), L (organizational change).
 
-Follow `references/core/ask-protocol.md` for every question and `references/core/writing-rules.md` for every word the user reads. Do not praise the idea or an answer; say what the answer changes.
+Follow `references/core/ask-protocol.md` for every question, `references/core/writing-rules.md` for every word the user reads, and `references/core/anti-sycophancy.md` §§1, 2, 4 and 5 in every round: no praise (say what the answer changes), and a concrete failure reason in a question or option (the router adds one when this lens's questions carry none).
 
 ## 1. Start from the chosen alternative
 
@@ -87,7 +87,7 @@ User story P1 must deliver value and be demonstrable on its own, even if nothing
 
 ## 5. AI-fit check
 
-Run this for every idea, in this order, and stop at the first answer that reaches the outcome. The simplest tool that works is the right one, because it is cheaper, easier to explain to staff and easier to check.
+Run this for every idea, in this order, and stop at the first answer that reaches the outcome. A user who already says "dùng AI" has stated a preference, not the answer: still run steps 1 and 2 against this idea, write in `## AI-fit` what a rule and an automation would do and why each is or is not enough, and record AI as the decision only when the user chose it after seeing that comparison. Until then the preference is an assumption, never a D-### entry. The simplest tool that works is the right one, because it is cheaper, easier to explain to staff and easier to check.
 
 1. **Is a rule enough?** If the right action can be written as a fixed rule that gives the same answer every time ("khách không mua sau 60 ngày thì nhắc", "tồn dưới 3 cái thì báo"), it is a rule. No AI.
 2. **Is an automation enough?** If the work is a repeated sequence of steps without judgment (export a list, send a message, fill a report, move data from one place to another), it is an automation. No AI.
@@ -157,6 +157,7 @@ Set each handed-over category's status from section 2, using only what the files
 - **E** `clear` when both journeys are written, an approach was chosen from three, the stories are in priority order with a P1 that stands alone, out of scope is written and each story's requirements are testable.
 - **F** `clear` when the decision and, for AI, the data, the cost of an error and the approval points are written (or AI is recorded as not involved with the reason).
 - **I**, **J**, **L** `clear` when every item in their section 2 list is answered or recorded as an open question whose answer would not change the board's decision.
+- At `complicated` and `complex` depth, each of these is `clear` only with a card applied through a user answer (router "Who fills what", "Through a card"); F and I have no card and are exempt, as is E on the do-nothing path (section 1).
 - `partial` when some items are answered; `missing` when none are. A category whose only question was skipped keeps its status and its `updated` date. `deferred` only when the user says so, with their reason.
 
 Then rebuild the coverage table as the ask protocol says, leave `next_step` and `budget_rounds_used` to the router, and tell the user in one or two plain sentences what is now settled. Never show file names, codes or paths.
@@ -166,8 +167,8 @@ Then rebuild the coverage table as the ask protocol says, leave `next_step` and 
 The router may hand this lens one framework card for an open category; it never picks one itself. Use a card only when it was handed over, its `lens` is `solution-sketch`, and its `fills` includes a category of yours that is still `missing` or `partial`. The solution-sketch cards are the rows with lens `solution-sketch` in `references/packs/framework-index.md`; load the handed one from `references/packs/frameworks/<id>.md`.
 - When the hand-off names a feeding card and its result, read that result from the idea's files first and drop every question of this card that it already answers (spec 004 FR-015); a revisit hand-off asks only about the change it names.
 
-- Ask the card's questions in plain words, through the ask protocol, without making the user learn the framework; name it only if the user asked for it by name.
+- Ask the card's questions in plain words, through the ask protocol, without making the user learn the framework. Open the round with its signpost line (router "Frameworks" rule 4, for example "Bước 2/4: vẽ lại từng bước khách đi qua"), where the method's name may follow in brackets, and tag each of its questions `[card: <id>]` in Clarifications (`references/core/ask-protocol.md` §7).
 - Write its result where the card's "Writes to" says, within this lens's sections.
 - The router decides how many cards this lens uses: one new card per open category per round, never one already applied there, with no limit per lens. It records the applied card ids in the category's `frameworks` field; report to it which handed-over card had at least one question answered.
 - A handed card replaces the step of section 4 that covers the same part, for that round: `sipoc` replaces 4.1 for an internal process (its before and after tables are the journeys), `journey-map-service-blueprint` is 4.1 in full, and a card that cuts scope (such as `moscow`, `kano` or `value-proposition-canvas`) replaces 4.3 and 4.4. Do not run the replaced step beside the card, and do not read another card's file to fill it: one method per category per round.
-- Without a card, sections 4 and 5 still run in their plain form; they are this lens's own steps.
+- Without a card, sections 4 and 5 still run in their plain form; they are this lens's own steps, and no card is reported, so where the card condition applies the category stays `partial` until a card's question is answered.

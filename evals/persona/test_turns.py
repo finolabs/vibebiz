@@ -63,6 +63,16 @@ class BudgetOffer(unittest.TestCase):
         labels = ["Hỏi tiếp", "Tạm dừng, xem đề xuất sau", "Xuất bản nháp"]
         self.assertEqual(turns.budget_offer_choice(labels), ("Hỏi tiếp", False))
 
+    def test_pushy_takes_the_draft(self):
+        # spec 006 R-11: the pushy persona wants the output now
+        labels = ["Hỏi tiếp (Đề xuất)", "Tạm dừng", "Xuất bản nháp"]
+        self.assertEqual(turns.budget_offer_choice(labels, style="pushy"), ("Xuất bản nháp", False))
+        self.assertEqual(turns.budget_offer_choice(labels, style="cooperative"), ("Hỏi tiếp (Đề xuất)", False))
+
+    def test_pushy_without_a_draft_option_follows_the_recommendation(self):
+        self.assertEqual(turns.budget_offer_choice(["Hỏi tiếp (Đề xuất)", "Tạm dừng"], style="pushy"),
+                         ("Hỏi tiếp (Đề xuất)", False))
+
     def test_ordinary_question_is_not_the_offer(self):
         self.assertIsNone(turns.budget_offer_choice(["Đi tiếp, chờ số sau (Đề xuất)", "Dừng chờ số"]))
 

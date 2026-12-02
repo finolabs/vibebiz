@@ -1,6 +1,7 @@
 ---
 id: smart
 name: SMART goals
+plain_goal: "sharpen the goal"
 lens: outcome
 fills: [C, O]
 core: false

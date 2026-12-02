@@ -30,26 +30,30 @@ vibebiz ships six skills. Each command is a skill of the same name; you can also
 
 - `/vibebiz:idea`: start a new idea. Sets up the workspace in your folder if needed, asks about a real recent case, drafts a first requirement with every gap marked, then interviews you in short rounds (at most four multiple-choice questions, recommended answer first) and saves every answer.
 - `/vibebiz:continue`: pick an idea back up. Re-reads its files (your own edits win), summarizes in three lines what is settled, where it stopped and the next question, then continues the rounds. Also records board outcomes (approved, rejected, needs changes) and tech team reviews of estimates.
-- `/vibebiz:package`: package a clarified idea for the board and the tech team. Checks readiness (or offers a labelled draft), builds the plan, checks for gaps and contradictions, then makes a board deck and a requirements document as private Claude Artifacts (web pages in the idea folder in apps without Artifacts) or your own Google Slides and Docs, plus a Spec Kit-compatible requirement file. The same figures appear in every view with their source; earlier versions are kept. Nothing is shared or made public.
+- `/vibebiz:package`: package a clarified idea for the board and the tech team. Checks readiness (or offers a labelled draft), asks a short closing round on what is still open, builds the plan, checks for gaps and contradictions, then makes a board deck and a requirements document as private Claude Artifacts (web pages in the idea folder in apps without Artifacts) or your own Google Slides and Docs, plus a Spec Kit-compatible requirement file. The same figures appear in every view with their source; earlier versions are kept. Nothing is shared or made public.
 - `/vibebiz:status`: list every idea with its status, how many of the 15 points are clear and the next step. Asks nothing.
 - `/vibebiz:constitution`: record or update your organization's ground rules in one round of at most four questions: this year's priorities, the budget you approve alone, your business, and the steps that always need a person to approve; optionally your strategy objectives and OKRs. Skip it and the rules stay "later". Challenge and planning check every idea against them, and the plan and the board deck show any conflict. Changing a recorded rule shows the change and asks before saving.
-- `/vibebiz:help`: guide you to the right command for your situation and answer questions from the shipped documentation, citing the section. Reads a skill's current instructions before describing it, points to a fictional example idea (`examples/`) on request, and writes nothing to the workspace.
+- `/vibebiz:help`: guide you to the right command for your situation and answer questions from the shipped documentation, citing the section. Describes a command only as the shipped docs describe it, points to a fictional example idea (`examples/`) on request, and writes nothing to the workspace.
 
 Commands in Vietnamese: [docs/commands.md](docs/commands.md).
 
 ## What vibebiz is
 
-You start with something like "we should use AI to bring lapsed customers back". vibebiz asks one short round of questions at a time, writes every answer to files in your folder, questions the idea honestly (including "do nothing" and "fix the process"), and makes sure every goal has a baseline, a target and a way to measure it. When the idea is ready it produces two views from one source: a board deck and a tech PRD. The board deck uses an infographic format (one central visual per slide, few words, takeaway in the title), automatically selecting from 41 framework-mapped visuals—including 2×2 matrices, RACI grids, waterfall bridges, scenario ranges, radar polygons, stage-gate and bottleneck flows, fishbone causes, and multi-level driver trees—with varied slide compositions that render as structured tables and lists in the tech view. The tech view includes a requirement file in a format compatible with Spec Kit, so your developers can plan from it without rework.
+vibebiz turns dry, theory-heavy strategy work and document writing into a simple guided interview. Principles, methods and frameworks lead every question; you only answer questions and give simple facts and figures, without needing any theory, and the package still covers what you did not know you needed.
+
+You start with something like "we should use AI to bring lapsed customers back". vibebiz asks one short round of questions at a time, writes every answer to files in your folder, questions the idea honestly (including "do nothing" and "fix the process"), and makes sure every goal has a baseline, a target and a way to measure it. When the idea is ready it produces two views from one source: a board deck and a tech PRD. The board deck uses an infographic format (one central visual per slide, few words, takeaway in the title). vibebiz picks each slide's picture and arrangement from the methods applied to your idea, such as a 2×2 grid, a who-does-what table, a cost bridge, a low, base and high range, a radar of scores, a gated rollout, a fishbone or a driver tree of up to three levels. You never choose a chart. The tech view shows the same content as tables and lists, and includes a requirement file in a format compatible with Spec Kit, so your developers can plan from it without rework.
 
 vibebiz is not a coding tool. In Cowork you never need a terminal; in Claude Code, Codex and Antigravity, installing it takes one or two typed lines, and after that you work in plain conversation.
 
 ## How it works
 
-vibebiz works in rounds: each round picks one gap in the idea, asks about it in plain words and writes the answers to your files, until the idea is clear enough to package.
+vibebiz works in rounds: each round picks one gap in the idea, asks about it in plain words and writes the answers to your files, until the idea is clear enough to package. The first round always asks what result you want and how you would measure it, and names one concrete way your goal or chosen solution could miss; every round after names at least one thing that could be wrong and never praises. Asking for the slides straight away does not skip this. Before any export, draft or full, a short closing round asks whatever is still open about the measure, the likeliest way the idea fails and a cheaper option; skip all of it and vibebiz pauses and says what is missing instead of exporting.
+
+The package also lists what vibebiz weighed for you (risks, cheaper options, measures and assumptions it raised). Each item points to the answer or decision behind it by record ID or interview session.
 
 ![vibebiz workflow, from a vague idea to the board and tech package](assets/diagrams/workflow.en.png)
 
-Behind each round, vibebiz picks the management frameworks itself. You never choose one. What you bring decides where it starts, and the result of each framework decides which one comes next. This release ships 41 frameworks, from 5 Whys and the driver tree to NPV and RACI; a framework is used only to fill a gap that no other framework has filled. [docs/framework-map.md](docs/framework-map.md) shows what each one needs first and where its result goes.
+Behind each round, vibebiz picks the management frameworks itself. You never choose one or need to learn one: a round built from a framework opens with one plain line such as "Step 2/3: find the root cause", and a framework counts as used only once you answered one of its questions. What you bring decides where it starts, and the result of each framework decides which one comes next. This release ships 41 frameworks, from 5 Whys and the driver tree to NPV and RACI; a framework is used only to fill a gap that no other framework has filled. [docs/framework-map.md](docs/framework-map.md) shows what each one needs first and where its result goes.
 
 ![Where to start: four starting situations, each routed through two frameworks to the driver tree](assets/diagrams/route-start.en.png)
 
@@ -63,7 +67,7 @@ Founders and leaders of small and mid-sized businesses who are not technical, wh
 
 ## What the outputs look like
 
-Six fictional examples, three board decks and three documents, each on a different business question and built with a different mix of frameworks. They show the output style vibebiz follows: slide titles that state the conclusion, every figure with its source, period and a measured or assumed label, estimates marked "not tech-reviewed" and gaps marked "not yet clarified". vibebiz writes in the language the user speaks; these are the English versions, and the Vietnamese originals are in [README.vi.md](README.vi.md). They were made as Google Slides and Docs for this README, not recorded from a vibebiz run, and some of the frameworks they use are not in the current release yet. Every company and figure in them is made up. Click an image to open the PDF.
+Six fictional examples, three board decks and three documents, each on a different business question and built with a different mix of frameworks. They show the output style vibebiz follows: slide titles that state the conclusion, every figure with its source, period and a measured or assumed label, estimates marked "not tech-reviewed" and gaps marked "not yet clarified". vibebiz writes in the language the user speaks; these are the English versions, and the Vietnamese originals are in [README.vi.md](README.vi.md). They were made as Google Slides and Docs for this README, not recorded from a vibebiz run. Every company and figure in them is made up. Click an image to open the PDF.
 
 | Board decks | Documents |
 |---|---|
@@ -186,7 +190,7 @@ Open a workspace folder in Antigravity and type `/idea`, or describe your idea i
 
 ## Companion: diagram-design
 
-vibebiz writes diagram briefs; the separate plugin [diagram-design](https://github.com/cathrynlavery/diagram-design) (MIT) renders them. It is not part of this repository. Without it, exports show a table with a "no diagram" note, and the first package in a workspace asks once whether to set it up; on a yes, vibebiz installs it in Claude Code, Codex and Antigravity and gives the steps in Cowork ([FAQ 17](docs/faq.md)).
+vibebiz draws its fixed-layout charts, matrices, flows and trees itself from your figures. For a free-form diagram it writes a brief for the separate plugin [diagram-design](https://github.com/cathrynlavery/diagram-design) (MIT) to render. Without that plugin, a free-form diagram appears as a table with a "no diagram" note, and the first package in a workspace asks once whether to set it up; on a yes, vibebiz installs it in Claude Code, Codex and Antigravity and gives the steps in Cowork ([FAQ 17](docs/faq.md)).
 
 ## Privacy
 

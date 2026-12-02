@@ -32,7 +32,7 @@ An idea whose chosen alternative needs no system (for example "fix the process")
 - two words used for the same thing in the idea's files (choose one);
 - unquantified quality words from the writing rules' list, which must become a number or an open question.
 
-**Leftover partial categories**. When the router hands over a category another module owns that is still `partial` and only details remain (a missing number, an unclear word, a "not yet clarified" placeholder, a `[NEEDS CLARIFICATION]` marker, a vague adjective), check it against that category's elements in the router's frontier table (`references/core/router.md`) and the owning module's list, and ask only about the missing details. If what is missing is a new line of thinking (for example the alternatives were never compared), do not ask: return it to the router for its owning lens.
+**Leftover partial categories**. When the router hands over a category another module owns that is still `partial` and only details remain (a missing number, an unclear word, a "not yet clarified" placeholder, a `[NEEDS CLARIFICATION]` marker, a vague adjective), check it against that category's elements in the router's frontier table (`references/core/router.md`) and the owning module's list, and ask only about the missing details. If what is missing is a new line of thinking (for example the alternatives were never compared), or only a card's answer under the router's card condition (router "Who fills what", "Through a card"), do not ask: return it to the router for its owning lens.
 
 ## 2. Scan before asking
 
@@ -94,7 +94,7 @@ Rules for every edit:
 
 Set each handed-over category's status in `coverage.md` from the section 1 list, using only what the files now hold:
 
-- `clear`: every item is answered, or recorded as an open question whose answer would not change the board's decision.
+- `clear`: every item is answered, or recorded as an open question whose answer would not change the board's decision. A leftover category a lens owns becomes `clear` here only when the router's card condition also holds (router "Who fills what", "Through a card": a card in its `frameworks` with a tagged user answer, at `complicated` and `complex` depth and for C at every depth); otherwise it stays `partial` and goes back to the router. G, H and N, and a lens's categories in the missing-lens fallback, need no card.
 - `partial`: some items are answered and at least one that matters is still missing.
 - `missing`: nothing is answered yet.
 - `deferred`: only with a written `reason`, and only when the user chose to settle it later. When the answer belongs to someone else, record the open question (Q-###) with that owner and keep the category `partial`: it waits on that answer, and waiting does not hold back readiness (the router's "Readiness"). Running out of questions is not a reason to defer; the ask protocol's budget offer handles that.

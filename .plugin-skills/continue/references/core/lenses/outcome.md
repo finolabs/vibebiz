@@ -7,7 +7,7 @@ Turn what the user wants to have into the result they want to change, and make t
 - **Reads**: the idea's `spec.md`, `coverage.md`, `decisions.md`, `assumptions.md` and `open-questions.md`; the workspace `constitution.md` (its `status`, `priorities`, `strategy_map` and `okrs`); when the idea's `vertical` is `fashion`, the fashion pack's `references/packs/retail-fashion/metrics.md` (metrics with a plain definition and a formula, to propose the outcome metric and check that baseline and target use the same definition) and the outcome examples in `questions.md`; the framework card the router hands over (section 7).
 - **Writes**: the `## Outcome` section, `### Measurable Outcomes` under Success Criteria, and the **Acceptance Scenarios** of each user story in `spec.md`; `coverage.md` (status and `updated` of C and O; the router records `frameworks`); and, through the ask protocol, Clarifications, `decisions.md`, `assumptions.md` and `open-questions.md`.
 
-Ask through `references/core/ask-protocol.md` and write everything the user reads by `references/core/writing-rules.md`. Use the fashion pack by its README's rules: it suggests, the user's answers decide, and no pack figure is ever written as the user's own.
+Ask through `references/core/ask-protocol.md`, write everything the user reads by `references/core/writing-rules.md`, and follow `references/core/anti-sycophancy.md` §§1, 2, 4 and 5 in every round: no praise, and a concrete failure reason in a question or option (the router adds one when this lens's questions carry none). Use the fashion pack by its README's rules: it suggests, the user's answers decide, and no pack figure is ever written as the user's own.
 
 ## 1. What C and O need to be clear
 
@@ -24,7 +24,7 @@ Ask through `references/core/ask-protocol.md` and write everything the user read
 
 **O. Completion signals** (prerequisites C and E): every user story in `spec.md` has acceptance scenarios a person can check, and every outcome in Measurable Outcomes can be checked with a named number and source (section 8).
 
-A category is `clear` when every required item is answered, `partial` when some are, `missing` when none is.
+A category is `clear` when every required item is answered and, by the router's card condition (router "Who fills what", "Through a card"), a card was applied through a user answer: for C at every depth, for O at `complicated` and `complex` depth. Otherwise `partial` when some items are answered, `missing` when none is.
 
 ## 2. From output to outcome
 
@@ -57,6 +57,8 @@ When no baseline exists and nobody present knows it, **do not supply a number**.
 - **Who**: the person or team who will collect it; add an open question with them as owner and C as its category.
 - **Then**: the target is set from the measured value. When the user chooses a relative target now ("giảm 30% so với mức đo được"), record that decision; the absolute number follows the measurement.
 
+When you ask about it, the recommended option is a complete plan (what, where and for how long, from what the files and the retail pack make likely), never the indicator alone; with nobody to answer, write that recommended plan to `## Outcome` as an assumption and add the open question for its owner.
+
 The baseline item of C counts as answered by a complete measurement plan. Label the plan "not yet measured" in the idea's language wherever the baseline would appear.
 
 ## 5. Target, time frame, guardrails, kill criteria
@@ -83,10 +85,14 @@ The router chooses cards and hands this lens at most one new card per category p
 |---|---|
 | `driver-tree` | C lacks the driver the idea moves or its leading indicator |
 | `balanced-scorecard` | the ground rules record a `strategy_map` and C lacks its strategy link, or the user asks to tie the idea to the company's strategy perspectives |
+| `smart` | C or O holds a goal with no number, date or owner; at `clear` depth it is C's one card (router "Frameworks" rule 3) |
+
+The index lists the other cards that fill C or O.
 
 - A request for a framework by name is handled by the router, which hands the card over when it fits.
+- Open the card's round with its signpost line (router "Frameworks" rule 4, for example "Bước 1/2: làm rõ mục tiêu"), and tag each of its questions `[card: <id>]` in Clarifications (`references/core/ask-protocol.md` §7).
 - Report to the router which handed-over card had at least one question answered; the router records its id in the `frameworks` list of the category it filled. Name the framework once in the section it shaped (for example "Cây chỉ số (driver tree): doanh thu online = lượt truy cập × tỷ lệ mua × giá trị đơn trung bình").
-- Without a card (none handed over, or the card file is missing), sections 2–6 and 8 still run in their plain form; they are this lens's own steps, and no card is reported.
+- Without a card (none handed over, or the card file is missing), sections 2–6 and 8 still run in their plain form; they are this lens's own steps, and no card is reported, so C, and O where the card condition applies, stays `partial` until a card's question is answered.
 
 ## 8. Completion signals
 
@@ -104,6 +110,8 @@ The router tells you which of C and O are in the round and how many question slo
 2. For each remaining item, draft a candidate: a tool question that follows the ask protocol's rules for tool questions (self-contained, short header, two to four exclusive options, recommended first with its marker and reason, no escape options, ranges for numbers, previews for draft statements and scenarios), or the round's single open question in plain text when no sensible options exist.
 3. Rank the candidates by impact × uncertainty and return the top ones within your slots, highest first. Hold any question that depends on an answer not yet given: the target before the outcome statement and the baseline (or the plan) are settled, the kill criterion before the target, acceptance scenarios before the stories exist.
 4. Hand the questions to the router; the router asks the round.
+
+**Round-1 light.** When the router hands C for round 1 (router "Frontier", "Round 1"), write exactly one question, even while A is `partial`: what result the user wants to change and how they would see it. Offer two to four candidate measures built from the intake case and the problem on file, recommending the one closest to the cost or the case the user told. Use no card and ask no baseline, target or time frame yet. Write the answer into `## Outcome` (the result and its measure; every other item stays "not yet clarified"); C becomes `partial` at most. Done when the one question is handed to the router.
 
 Example round (C, fictional chain "Áo Mây", no baseline on file): one preview question choosing between three outcome statements, one question on the time frame ("Anh/chị muốn thấy kết quả của việc trả lời khách nhanh hơn về cỡ trong bao lâu?", options "3 tháng (Đề xuất)", "6 tháng", "Hết mùa Tết"), and one question on the guardrail most at risk.
 

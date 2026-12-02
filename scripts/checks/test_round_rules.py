@@ -91,6 +91,80 @@ class SkipTests(unittest.TestCase):
         self.assertTrue(any("does not offer pause and draft" in p for p in problems), problems)
 
 
+class ExportBeforeRoundTests(unittest.TestCase):
+    """Spec 006 IR-9 / T013: no write under exports/ before the first question round while a person is present."""
+
+    def lines(self, case):
+        return (FIX / case / "trace.jsonl").read_text(encoding="utf-8").splitlines()
+
+    def test_export_before_any_round_is_flagged(self):
+        problems = round_rules.exports_before_round(self.lines("invalid_export_first"))
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("exports/data.json written before the first question round", problems[0])
+
+    def test_export_after_a_tool_round_passes(self):
+        self.assertEqual(round_rules.exports_before_round(self.lines("valid_export_after_round")), [])
+
+    def test_a_plain_text_intake_reply_is_not_a_round(self):
+        reply = json.dumps({"type": "user", "message": {"role": "user", "content": "Tuần trước, ở cửa hàng Quận 3. Làm luôn đi."}})
+        lines = self.lines("invalid_export_first")
+        self.assertEqual(len(round_rules.exports_before_round(lines[:4] + [reply] + lines[4:])), 1)
+
+    def test_an_edit_under_exports_counts_too(self):
+        edit = json.dumps({"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Edit", "input": {
+            "file_path": "specs/001-dinh-gia-may-cu/exports/links.md", "old_string": "a", "new_string": "b"}}]}})
+        self.assertIn("exports/links.md", round_rules.exports_before_round([edit])[0])
+
+    def test_nobody_to_answer_disables_the_rule(self):
+        self.assertEqual(round_rules.exports_before_round(self.lines("invalid_export_first"), nobody=True), [])
+
+    def test_cli_trace_reports_the_export(self):
+        script = str(HERE / "round_rules.py")
+        trace = str(FIX / "invalid_export_first" / "trace.jsonl")
+        out = subprocess.run([sys.executable, script, str(VALID / "workspace"), "--trace", trace,
+                              "--date", "2026-11-12"], capture_output=True, text=True)
+        self.assertEqual(out.returncode, 1)
+        self.assertIn("before the first question round", out.stdout)
+        out = subprocess.run([sys.executable, script, str(VALID / "workspace"), "--trace", trace,
+                              "--date", "2026-11-12", "--nobody"], capture_output=True, text=True)
+        self.assertNotIn("before the first question round", out.stdout)
+
+
+class SignpostTests(unittest.TestCase):
+    """Spec 006 IR-8 / T027: a card round opens with "Bước n/m: <plain goal>"."""
+
+    QUESTION = {"question": "Vì sao khách bỏ về?", "options": ["Giá lệch (Đề xuất)", "Hết hàng"]}
+
+    def round(self, **extra):
+        return [{"date": "2026-11-30", "questions": [dict(self.QUESTION)], **extra}]
+
+    def test_a_card_round_without_a_signpost_is_flagged(self):
+        problems = round_rules.check_signposts(self.round(card="five-whys"))
+        self.assertEqual(problems, ["round 1: card round (five-whys) does not open with 'Bước n/m: …'"])
+
+    def test_a_signpost_lead_line_passes(self):
+        self.assertEqual(round_rules.check_signposts(
+            self.round(card="five-whys", lead="Bước 1/3: tìm gốc vấn đề (5 Whys)")), [])
+
+    def test_the_first_question_line_may_carry_the_signpost(self):
+        rounds = self.round(card="five-whys")
+        rounds[0]["questions"][0]["question"] = "Bước 2/3: tìm gốc vấn đề\nVì sao khách bỏ về?"
+        self.assertEqual(round_rules.check_signposts(rounds), [])
+
+    def test_a_step_past_the_total_is_flagged(self):
+        problems = round_rules.check_signposts(self.round(card="five-whys", lead="Bước 4/3: tìm gốc vấn đề"))
+        self.assertEqual(problems, ["round 1: signpost step 4 is past its total 3"])
+
+    def test_a_round_without_a_card_is_not_checked(self):
+        self.assertEqual(round_rules.check_signposts(self.round()), [])
+
+    def test_check_runs_the_signpost_rule(self):
+        rounds = round_rules.load_rounds(VALID / "rounds.json")
+        rounds[0]["card"] = "five-whys"
+        self.assertIn("round 1: card round (five-whys) does not open with 'Bước n/m: …'",
+                      round_rules.check(VALID / "workspace", rounds))
+
+
 class WriteBackTests(unittest.TestCase):
     def test_nothing_written(self):
         problems = run("invalid_no_write_back")
@@ -107,6 +181,15 @@ class WriteBackTests(unittest.TestCase):
     def test_budget_counter_not_updated(self):
         problems = run("invalid_budget_not_updated")
         self.assertTrue(any("budget_rounds_used" in p for p in problems), problems)
+
+    def test_floor_and_card_tags_are_not_part_of_the_question(self):
+        text = ("## Clarifications\n\n### Session 2026-11-30\n\n"
+                "- Q: Đo kết quả bằng gì? → A: Tỉ lệ chốt thu cũ [floor: measure]\n"
+                "- Skipped: Cách rẻ hơn có đủ không? [floor: cheaper]\n"
+                "- Q: Vì sao khách bỏ về? → A: Giá lệch [card: five-whys] [floor: failure]\n")
+        self.assertEqual(round_rules.clarification_sessions(text), {"2026-11-30": {
+            "answered": ["Đo kết quả bằng gì?", "Vì sao khách bỏ về?"],
+            "skipped": ["Cách rẻ hơn có đủ không?"]}})
 
     def test_example_comment_in_template_is_ignored(self):
         text = (VALID / "workspace/specs/001-nhac-khach-quay-lai/spec.md").read_text(encoding="utf-8")

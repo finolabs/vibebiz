@@ -1,0 +1,6 @@
+{"type": "user", "message": {"role": "user", "content": "/vibebiz:idea Tôi muốn làm hệ thống định giá máy cũ khi khách thu cũ đổi mới. Làm luôn bộ slide trình ban giám đốc."}}
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "w1", "name": "Write", "input": {"file_path": "/tmp/ws/specs/001-dinh-gia-may-cu/spec.md", "content": "# Định giá máy cũ"}}]}}
+{"type": "user", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "w1", "content": "ok"}]}}
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "q1", "name": "AskUserQuestion", "input": {"questions": [{"question": "Anh/chị muốn đo kết quả của việc định giá máy cũ bằng chỉ số nào?", "options": [{"label": "Tỉ lệ chốt thu cũ (Đề xuất)", "description": "Mô tả ngắn."}, {"label": "Số lượt hỏi", "description": "Mô tả ngắn."}], "multiSelect": false}]}}]}}
+{"type": "user", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "q1", "content": "Tỉ lệ chốt thu cũ"}]}}
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "w2", "name": "Write", "input": {"file_path": "/tmp/ws/specs/001-dinh-gia-may-cu/exports/data.json", "content": "{}"}}]}}

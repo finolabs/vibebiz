@@ -59,7 +59,7 @@ Mối liên hệ giữa bốn góc nhìn tư duy và các nhóm điểm cần l�
 | Góc nhìn | vibebiz tìm hiểu điều gì | Điểm phụ trách |
 |---|---|---|
 | **Vấn đề** | Lần gần nhất chuyện này xảy ra, nguyên nhân gốc rễ, ai chịu ảnh hưởng, hiện tại đang tốn bao nhiêu tiền/giờ; gói gọn thành một câu nêu vấn đề duy nhất | A, B |
-| **Kết quả** | Biến mong muốn trừu tượng thành con số đo lường cụ thể: mốc hiện tại, mục tiêu kỳ vọng, thời hạn, các chỉ số không được phép suy giảm (guardrail), và ngưỡng dừng lỗ/dừng dự án (kill criteria). Nếu chưa có số đo hiện tại, vibebiz yêu cầu lập kế hoạch đo lường trước | C, O |
+| **Kết quả** | Biến mong muốn trừu tượng thành con số đo lường cụ thể: mốc hiện tại, mục tiêu kỳ vọng, thời hạn, các chỉ số không được phép suy giảm (guardrail), và ngưỡng dừng lỗ/dừng dự án (kill criteria). Nếu chưa có số đo hiện tại, vibebiz đề xuất sẵn một kế hoạch đo, trong đó ghi rõ đo gì, ở đâu và trong bao lâu | C, O |
 | **Phản biện** | Ý tưởng có thể thất bại vì đâu, niềm tin ngầm nào chưa được kiểm chứng, cái giá của việc không làm gì, sửa quy trình hoặc mua sẵn có tốt hơn tự làm không, cách thử nghiệm nhỏ trước khi chi tiền lớn | D, K, một phần M |
 | **Phác thảo giải pháp** | Hành trình trước và sau khi có giải pháp, phần nào cần AI và phần nào chỉ cần quy tắc nghiệp vụ/tự động hóa, phiên bản đầu tiên tự đứng độc lập mang lại giá trị là gì, tình huống lỗi, sự thay đổi công việc của nhân sự | E, F, I, J, L |
 
@@ -67,7 +67,7 @@ Mối liên hệ giữa bốn góc nhìn tư duy và các nhóm điểm cần l�
 
 Góc phản biện là đặc sản của vibebiz:
 - vibebiz **không bao giờ khen ngợi** ý tưởng để làm hài lòng người dùng.
-- Mỗi vòng có câu hỏi phản biện luôn đưa ra **ít nhất một lý do cụ thể vì sao ý tưởng có thể thất bại**.
+- Ngay từ vòng đầu tiên, vòng hỏi nào cũng đưa ra **ít nhất một lý do cụ thể vì sao ý tưởng có thể thất bại**. Vòng đầu tiên còn hỏi kết quả bạn muốn và cách đo, đồng thời nêu một lý do cụ thể khiến mục tiêu hay giải pháp bạn đang nghĩ có thể không đạt.
 - vibebiz luôn đặt lên bàn cân ba phương án thay thế trước khi chấp nhận phương án tự xây dựng:
   Bốn phương án cân nhắc trước khi quyết định tự làm: không làm gì, sửa quy trình thủ công, mua phần mềm có sẵn, hoặc tự xây dựng hệ thống mới.
 - Nếu bạn quyết định bỏ qua một rủi ro được cảnh báo, vibebiz tôn trọng quyết định của bạn nhưng sẽ **ghi lại rủi ro bị bỏ qua** kèm lý do của bạn vào tệp `decisions.md` để ban lãnh đạo nắm được khi xem xét.
@@ -83,13 +83,15 @@ Cây quyết định mức độ phù hợp với AI: phân biệt rõ ràng khi
 - Khi AI đưa ra kết quả sai (ảo giác, nhầm lẫn), chi phí thiệt hại là bao nhiêu?
 - Điểm chốt chặn nào bắt buộc phải có con người phê duyệt trước khi hành động được thực thi?
 
+Kể cả khi bạn đã nói muốn dùng AI, vibebiz vẫn so sánh với các cách dùng quy tắc và tự động hóa trước. vibebiz chỉ ghi AI là phương án được chọn sau khi bạn xem kết quả so sánh và chọn AI.
+
 ---
 
 ## Các phương pháp quản trị có sẵn
 
-vibebiz có sẵn 41 phương pháp quản trị, mỗi phương pháp kèm câu hỏi và ví dụ cho ngành bán lẻ thời trang. vibebiz tự chọn phương pháp, bạn không phải chọn. Một phương pháp chỉ được dùng khi nó lấp một điểm còn thiếu trên cây phụ thuộc mà chưa có phương pháp nào lấp, và mỗi vòng chỉ thêm tối đa một phương pháp mới cho mỗi điểm. Các phương pháp lập kế hoạch được chọn và áp dụng lúc đóng gói.
+vibebiz có sẵn 41 phương pháp quản trị, mỗi phương pháp kèm câu hỏi và ví dụ cho ngành bán lẻ thời trang. vibebiz tự chọn phương pháp, bạn không phải chọn. Một phương pháp chỉ được dùng khi nó lấp một điểm còn thiếu trên cây phụ thuộc mà chưa có phương pháp nào lấp, và mỗi vòng chỉ thêm tối đa một phương pháp mới cho mỗi điểm. Các phương pháp lập kế hoạch được chọn lúc đóng gói và cũng đặt câu hỏi cho bạn. Phần kế hoạch nào chỉ dựa vào hồ sơ mà chưa được bạn trả lời thì được ghi là giả định. Một phương pháp chỉ được tính là đã dùng khi bạn đã trả lời ít nhất một câu hỏi của nó. Với ý tưởng ở cấp Cần phân tích hoặc Khó đoán trước (xem mục "Hỏi nhanh hay hỏi sâu"), một điểm do bốn góc nhìn phụ trách chỉ được coi là rõ khi đã đi qua một phương pháp như vậy, còn điểm Kết quả mong muốn (C) thì lúc nào cũng phải đi qua một phương pháp.
 
-Bạn không cần học thuộc các phương pháp này: vibebiz đặt câu hỏi bằng ngôn ngữ kinh doanh thông thường. Tên và nguồn gốc của phương pháp chỉ xuất hiện trong bản trình ban lãnh đạo và tài liệu cho đội kỹ thuật, nơi phương pháp được ghi công.
+Bạn không cần học thuộc các phương pháp này: vibebiz đặt câu hỏi bằng ngôn ngữ kinh doanh thông thường. Vòng nào đi theo một phương pháp thì mở đầu bằng một dòng như "Bước 2/3: tìm gốc vấn đề", cho biết bạn đang ở câu thứ mấy và bước đó nhằm tìm ra điều gì; tên phương pháp có thể nằm trong ngoặc ở cuối dòng này. Ngoài dòng đó, tên và nguồn gốc của phương pháp chỉ xuất hiện trong bản trình ban lãnh đạo và tài liệu cho đội kỹ thuật, nơi phương pháp được ghi công.
 
 | Góc nhìn | Phương pháp |
 |---|---|
@@ -117,7 +119,7 @@ Không phải ý tưởng nào cũng cần hỏi kỹ như nhau. vibebiz phân l
 
 | Loại tình huống | Dấu hiệu nhận biết | Cách vibebiz xử lý |
 |---|---|---|
-| **Rõ ràng (Clear)** | Đã biết rõ nguyên nhân và cách làm, nơi khác đã làm thành công, chi phí thấp. Ví dụ: thêm trường thông tin vào báo cáo ca | Phỏng vấn theo luồng nhanh, chỉ hỏi những điểm còn thiếu, mỗi điểm thường 1 câu, không dùng thêm phương pháp phức tạp |
+| **Rõ ràng (Clear)** | Đã biết rõ nguyên nhân và cách làm, nơi khác đã làm thành công, chi phí thấp. Ví dụ: thêm trường thông tin vào báo cáo ca | Phỏng vấn theo luồng nhanh, chỉ hỏi những điểm còn thiếu, mỗi điểm thường 1 câu, chỉ dùng một phương pháp nhẹ để chốt mục tiêu đo được (C) |
 | **Cần phân tích (Complicated)** | Có giải pháp đúng nhưng đòi hỏi phân tích số liệu hoặc ý kiến chuyên gia. Ví dụ: chọn giải pháp đối soát tiền COD vận chuyển | Phỏng vấn đầy đủ 4 góc nhìn, áp dụng các phương pháp phân tích bài bản |
 | **Khó đoán trước (Complex)** | Kết quả phụ thuộc vào hành vi con người (khách hàng, nhân viên), không thể tính trước trên giấy. Ví dụ: trợ lý AI tư vấn phối đồ | Phỏng vấn kỹ lưỡng, tập trung vào thiết kế thử nghiệm nhỏ có đối chứng và xác định ngưỡng dừng dự án |
 | **Khủng hoảng (Chaotic)** | Đang có sự cố gây thiệt hại khẩn cấp. Ví dụ: lỗi hệ thống khiến toàn chuỗi cửa hàng không quét được mã thanh toán | Khuyên bạn tập trung dập tắt sự cố trước, ghi nhận lại ý tưởng ban đầu và tạm dừng phỏng vấn cho tới khi vận hành ổn định |
@@ -137,3 +139,5 @@ vibebiz đề xuất đóng gói chính thức khi ý tưởng đạt chuẩn:
 4. **Các điểm còn lại**: đã chốt. Điểm nào còn thiếu mà chính bạn trả lời được thì vibebiz hỏi tiếp, chưa đóng gói.
 
 Nếu chưa đạt chuẩn mà bạn cần tài liệu gấp, vibebiz sẽ xuất **Bản nháp (Draft)** với mọi vị trí chưa hoàn thiện được gắn nhãn rõ ràng là "chưa làm rõ".
+
+Trước khi xuất bất kỳ tài liệu nào, bản nháp hay bản chính thức, vibebiz hỏi một **vòng chốt** tối đa ba câu, chỉ về những điều còn chưa rõ: đo kết quả thế nào, lý do dễ khiến ý tưởng thất bại nhất, và có cách rẻ hơn không (không làm gì, sửa quy trình, mua phần mềm có sẵn). Vòng này không tính vào giới hạn ba vòng mỗi buổi. Nếu bạn bỏ qua cả vòng, vibebiz tạm dừng và nói rõ còn thiếu gì để đóng gói, chứ không xuất tài liệu.

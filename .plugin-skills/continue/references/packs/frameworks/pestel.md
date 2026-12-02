@@ -1,6 +1,7 @@
 ---
 id: pestel
 name: PESTEL
+plain_goal: "scan the forces outside the business"
 lens: challenge
 fills: [K]
 core: false

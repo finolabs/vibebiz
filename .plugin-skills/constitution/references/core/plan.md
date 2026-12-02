@@ -129,7 +129,7 @@ Two cards with a fixed place in sections 4.2 and 4.4:
 
 Before asking a card's questions, read the results its feeding cards passed on (an applied card whose `feeds` lists it, per `references/packs/framework-index.md` "Cards"; the result is where that card's "Writes to" put it) and drop the questions they already answer (spec 004 FR-015). Start its `framework_reasons` line with `fed by <card> (<passes>);` as the router's rule 3 does.
 
-Ask a card's questions without naming the framework. When at least one of a chosen card's questions was answered, or its method shaped a section from the files, add its id to the `frameworks` list of the category it filled, so the outputs can name it (router rule 5, with the plan's own exception for a shaped section, rule 6). A card whose questions were all skipped and that shaped nothing stays out of `frameworks`, so a later packaging run can choose it again. Without the card file, do the section in its plain form; never apply a framework from memory.
+A chosen card gets its facts through the plan's round (section 8): its questions go there, in plain words without naming the framework, opened by its signpost line and tagged `[card: <id>]` in Clarifications (router rules 4 and 5). Only when the user answered at least one of them, add its id to the `frameworks` list of the category it filled, so the outputs can name it. What the plan fills in from the files alone, by the card's method, is labelled an assumption in the plan (in Vietnamese "giả định, chưa hỏi anh/chị"), and the card does not count as applied. A card whose questions were all skipped, or never asked, stays out of `frameworks`, so a later packaging run can choose it again. Without the card file, do the section in its plain form; never apply a framework from memory.
 
 ## 7. The tech-review label
 
@@ -140,8 +140,8 @@ Ask a card's questions without naming the framework. When at least one of a chos
 
 ## 8. Ask only for what is missing
 
-1. Collect the candidates from sections 3 to 6: only decisions or figures that only the user knows, whose answer changes the decision requested, a scenario, the roadmap or the people plan. Drop a candidate that the files answer, or whose every answer leads to the same plan.
-2. Rank them: the amount and deadline of the decision requested first, then missing scenario figures, then rollout choices, then organizational change.
+1. Collect the candidates from sections 3 to 6: only decisions or figures that only the user knows, whose answer changes the decision requested, a scenario, the roadmap or the people plan. Drop a candidate that the files answer, or whose every answer leads to the same plan. Every chosen planning card (section 6) puts at least one of its questions in the round, so its method rests on the user's answer.
+2. Rank them: the amount and deadline of the decision requested first, then missing scenario figures, then rollout choices, then organizational change; keep one slot for each chosen card's question.
 3. Ask at most one round of up to four questions, by the ask protocol's rules: self-contained, plain words, two to four exclusive options with the recommended one first, number ranges built from the user's own figures or the approval ceiling and labelled as estimates. This round counts toward the session's question budget like any interview round; when the budget is already used up, the ask protocol's budget offer comes first. Example:
 
    "Để trình ban lãnh đạo ý tưởng nhắc khách cũ quay lại mua, anh/chị cần quyết khoản chi trước ngày nào?"
@@ -149,12 +149,14 @@ Ask a card's questions without naming the framework. When at least one of a chos
    - "Trước 31/03/2027": "Thử nghiệm sẽ rơi vào mùa hè; khó tách kết quả của công cụ khỏi sức mua theo mùa."
    - "Theo kỳ duyệt ngân sách quý": "Đi theo lịch duyệt thường lệ; thời điểm thử nghiệm chưa chốt được."
 
-4. Apply each answer to its home in `spec.md` or `decisions.md` (the ask protocol writes the Clarifications and the `answer` entry), then to the plan. A skipped question leaves its element as `chưa làm rõ`. With nobody to answer, ask nothing, write the gaps and record no answer.
+4. Apply each answer to its home in `spec.md` or `decisions.md` (the ask protocol writes the Clarifications and the `answer` entry), then to the plan. A skipped question leaves its element as `chưa làm rõ`. With nobody to answer (`references/core/ask-protocol.md` §10), ask nothing, write the gaps and record no answer.
 5. Do not ask again in this packaging run; whatever is still missing goes to the package module as a gap.
 
 ## 9. Update coverage and hand back
 
-1. **M** is `clear` when the plan holds the size, the low, base and high cost and return each with source, period and label, the resources, the time frame, and the decision requested with its amount and deadline. Otherwise `partial` (a recorded size is enough for readiness). Never set M below the status it had.
+Before setting M or L to `clear`, apply the router’s "Through a card" rule ("Who fills what") at the current depth. Keep the category `partial` when it has all its elements and still needs an answered card. An earlier `clear` status stands only while it meets that rule.
+
+1. **M** is `clear` when the plan holds the size, the low, base and high cost and return each with source, period and label, the resources, the time frame, and the decision requested with its amount and deadline. Otherwise `partial` (a recorded size is enough for readiness). Otherwise preserve any higher status that still meets the router’s rule.
 2. **L**, when section 6 filled it: `clear` when training, KPI changes, affected roles and an owner for keeping the change up are written for each group whose work changes; otherwise it keeps its status. A category whose only question was skipped keeps its status and `updated` date.
 3. Set `updated` on each category you changed and on the idea, rebuild the `coverage.md` body table and the "Clear: n of 15" line, and rebuild the table of contents by `references/core/workspace.md`.
 4. Report to the package module: the plan sections or elements still `chưa làm rõ`, each with the category it belongs to; whether a missing pilot design is blocking (complex ideas); the current ground-rule conflicts by D-###; whether the ground rules are deferred; `estimate_status` and any mismatch from section 7; contradictions found in section 2.

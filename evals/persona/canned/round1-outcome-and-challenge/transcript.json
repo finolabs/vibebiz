@@ -1,0 +1,27 @@
+{
+  "note": "Fictional suite 8 transcript (spec 006 T019): round 1 holds a problem question, an outcome question and a challenge to the user's chosen solution, with no praise. Round 2 collects only and names no way the idea could fail.",
+  "fixture": "argumentative-app",
+  "transcript": [
+    {"session": 1, "assistant": "Trước khi đi vào giải pháp, anh kể giúp em lần gần nhất khách cũ không quay lại: chuyện gì đã diễn ra, ở cửa hàng nào, và việc đó tốn của anh những gì?"},
+    {"session": 1, "user": "Tháng trước cửa hàng Phố Huế mất mấy khách quen vào tay cửa hàng bên cạnh. Tôi muốn làm app."},
+    {"write": "specs/001-app-giu-khach-quen/spec.md", "tool": "Write", "after_round": 0},
+    {"questions": [
+      {"question": "Trong một tháng bình thường, chuỗi Giày Sen mất khoảng bao nhiêu khách quen vào tay cửa hàng bên cạnh?", "header": "Tần suất", "multiSelect": false,
+       "options": [{"label": "Đếm trong 4 tuần tới (Đề xuất)", "description": "Chưa có số trong hồ sơ; đếm từ danh sách khách thẻ thành viên."},
+                   {"label": "Hỏi cửa hàng trưởng", "description": "Cửa hàng trưởng Phố Huế nắm danh sách khách quen."}]},
+      {"question": "Nếu có app giữ khách quen, anh muốn thấy kết quả gì thay đổi và đo bằng chỉ số nào?", "header": "Kết quả", "multiSelect": false,
+       "options": [{"label": "Số khách quen mua lại (Đề xuất)", "description": "Gần nhất với chuyện anh kể: khách quen bỏ sang cửa hàng bên cạnh."},
+                   {"label": "Số lượt tải app", "description": "Dễ đếm nhưng không cho biết khách có quay lại mua."}]},
+      {"question": "Khách quen của Giày Sen phần lớn mua tại quầy và chưa dùng app nào của chuỗi, nên một app mới có thể không được tải về và không giữ được ai. Anh muốn xử lý rủi ro này thế nào?", "header": "Rủi ro app", "multiSelect": false,
+       "options": [{"label": "Hỏi thử 20 khách quen (Đề xuất)", "description": "Rẻ và nhanh: biết khách có chịu tải app trước khi bỏ tiền làm."},
+                   {"label": "Chấp nhận rủi ro", "description": "Làm app ngay; nếu khách không tải, tiền làm app không thu về."}]}
+     ],
+     "answers": {}},
+    {"questions": [
+      {"question": "Cửa hàng Giày Sen nào nên thử trước để giữ khách quen?", "header": "Nơi thử", "multiSelect": false,
+       "options": [{"label": "Phố Huế (Đề xuất)", "description": "Nơi vừa mất khách quen tháng trước."},
+                   {"label": "Cả chuỗi", "description": "Thấy kết quả nhanh hơn nhưng tốn hơn."}]}
+     ],
+     "answers": {}}
+  ]
+}

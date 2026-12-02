@@ -1,6 +1,7 @@
 ---
 id: balanced-scorecard
 name: Balanced Scorecard
+plain_goal: "tie the result to company strategy"
 lens: outcome
 fills: [C]
 core: true

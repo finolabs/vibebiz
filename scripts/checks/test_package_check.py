@@ -6,6 +6,7 @@ import copy
 import io
 import json
 import re
+import shutil
 import sys
 import tempfile
 import time
@@ -50,6 +51,8 @@ EXPECTED = {
     "invalid_unknown_spec_id": ["untraceable: slide 2 cites FR-099"],
     "invalid_links_missing": ["links-mismatch: exports/links.md is missing"],
     "invalid_applied_card_unnamed": ["unnamed-applied-card: pre-mortem (category K)"],
+    "invalid_framework_untraced": ["untraced-framework: slide 8", "pre-mortem"],
+    "invalid_weighed_ref": ["unresolved-weighed-ref: weighed[0]", "D-099"],
     "invalid_wave1_matrix": [
         "bad-block: slide 4 block 1 quadrant matrix needs quadrants of length 4",
         "bad-block: slide 6 block 1 heatmap matrix needs one cell per column",
@@ -95,9 +98,103 @@ class ValidFixtures(unittest.TestCase):
     def test_valid_folder_has_no_problems(self):
         self.assertEqual(package_check.check_path(FIX / "valid"), [])
 
+    def test_framework_trace_is_required_only_for_marked_packages(self):
+        folder = FIX / "invalid_framework_untraced"
+        data = json.loads((folder / "exports" / "data.json").read_text(encoding="utf-8"))
+        spec = (folder / "spec.md").read_text(encoding="utf-8")
+        data.pop("framework_trace", None)
+        self.assertEqual(package_check.check_data(data, spec), [])
+        data["framework_trace"] = True
+        self.assertTrue(any(p.startswith("untraced-framework:") for p in package_check.check_data(data, spec)))
+
+    def test_new_export_cli_requires_the_trace_marker_and_answered_cards(self):
+        marker_error = "bad-structure: framework_trace must be true for a new export"
+
+        def cli(*args):
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                code = package_check.main(list(args))
+            return code, output.getvalue().splitlines()
+
+        legacy = str(FIX / "valid")
+        self.assertEqual(cli(legacy), (0, []))
+        self.assertEqual(cli("--new-export", legacy), (1, [marker_error]))
+        self.assertEqual(cli("--new-export", str(EXAMPLE)), (0, []))
+        code, problems = cli("--new-export", str(FIX / "invalid_framework_untraced"))
+        self.assertEqual(code, 1)
+        self.assertTrue(any(p.startswith("untraced-framework:") for p in problems), problems)
+
+        data = json.loads((EXAMPLE / "exports" / "data.json").read_text(encoding="utf-8"))
+        for marker in (False, 1, "true"):
+            data["framework_trace"] = marker
+            self.assertIn(marker_error, package_check.check_data(data, new_export=True))
+
+    def test_framework_display_name_must_match_the_card_id(self):
+        data = json.loads((EXAMPLE / "exports" / "data.json").read_text(encoding="utf-8"))
+        spec = (EXAMPLE / "spec.md").read_text(encoding="utf-8")
+        data["board"]["slides"][0]["frameworks"].append({"id": "five-whys", "name": "SWOT"})
+        self.assertTrue(any(p.startswith("framework-name-mismatch: slide 1") and "SWOT" in p
+                            for p in package_check.check_data(data, spec)))
+
+    def test_marked_package_requires_the_shipped_display_name(self):
+        folder = FIX / "invalid_framework_untraced"
+        data = json.loads((folder / "exports" / "data.json").read_text(encoding="utf-8"))
+        spec = "## Clarifications\n- Q: Why? → A: Missed delivery. [card: pre-mortem]\n"
+        self.assertEqual(package_check.check_data(data, spec), [])
+        slide = next(slide for slide in data["board"]["slides"] if slide["frameworks"])
+        slide["frameworks"][0]["name"] = "Invented method"
+        self.assertTrue(any(p.startswith("framework-name-mismatch:") for p in package_check.check_data(data, spec)))
+
+    def test_both_views_display_the_weighed_items_and_refs(self):
+        data = json.loads((EXAMPLE / "exports" / "data.json").read_text(encoding="utf-8"))
+        appendix = next(s for s in data["board"]["slides"] if s["n"] == "appendix")
+        questions = next(s for s in data["tech"]["sections"] if s["id"] == "open-questions")
+        board_list = next(b for b in appendix["blocks"] if b.get("id") == "weighed-for-you")
+        tech_list = next(b for b in questions["content"] if b.get("mirror_of") == "weighed-for-you")
+        self.assertEqual(package_check.check_data(data), [])
+
+        board_list["items"][0] = data["weighed"][0]["text"] + " (D-999)"
+        tech_list["items"][0] = board_list["items"][0]
+        self.assertTrue(any(p.startswith("weighed-display: slide appendix") for p in package_check.check_data(data)))
+        self.assertTrue(any(p.startswith("weighed-display: section open-questions") for p in package_check.check_data(data)))
+
+        appendix["blocks"].remove(board_list)
+        questions["content"].remove(tech_list)
+        self.assertEqual(sum(p.startswith("weighed-display:") for p in package_check.check_data(data)), 2)
+
+    def test_weighed_lists_show_the_clarification_date_instead_of_the_raw_line(self):
+        data = json.loads((EXAMPLE / "exports" / "data.json").read_text(encoding="utf-8"))
+        data.pop("framework_trace", None)  # this test checks the weighed display only
+        line = "- Skipped: Could the handover happen at noon?"
+        spec = f"## Clarifications\n### Session 2026-12-01\n{line}\n"
+        refs = {item["ref"] for item in data["weighed"][1:]}
+        first = data["weighed"][0]
+        first["ref"] = line
+        blocks = data["board"]["slides"][-1]["blocks"] + data["tech"]["sections"][-1]["content"]
+        displays = [b for b in blocks if b.get("id") == "weighed-for-you" or b.get("mirror_of") == "weighed-for-you"]
+        for display in displays:
+            display["items"][0] = f"{first['text']} (Clarifications 2026-12-01)"
+        self.assertEqual(package_check.check_data(data, spec, record_ids=refs), [])
+        for display in displays:
+            display["items"][0] = f"{first['text']} ({line})"
+        self.assertEqual(sum(p.startswith("weighed-display:") for p in
+                             package_check.check_data(data, spec, record_ids=refs)), 2)
+
     def test_applied_cards_named_where_their_category_feeds(self):
         # Spec 004 SC-004: four applied cards in coverage.md, each named on its slide.
         self.assertEqual(package_check.check_path(FIX / "valid_applied_cards_named"), [])
+
+    def test_shipped_name_only_counts_as_an_applied_card(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            idea = Path(tmp) / "idea"
+            shutil.copytree(EXAMPLE, idea)
+            data_path = idea / "exports" / "data.json"
+            data = json.loads(data_path.read_text(encoding="utf-8"))
+            for slide in data["board"]["slides"]:
+                slide["frameworks"] = ["5 Whys" if isinstance(entry, dict) and entry.get("id") == "five-whys"
+                                       else entry for entry in slide["frameworks"]]
+            data_path.write_text(json.dumps(data), encoding="utf-8")
+            self.assertEqual(package_check.check_path(idea), [])
 
     def test_valid_wave1_blocks_has_no_problems(self):
         self.assertEqual(package_check.check_path(FIX / "valid_wave1_blocks.json"), [])
@@ -713,7 +810,7 @@ class TechMirror(unittest.TestCase):
         tech.pop("target")
         tech["title"] = "Tỷ lệ khách quay lại trong 90 ngày, theo tháng"
         self.assertEqual(self.mirror_problems(d), [
-            'tech-mirror-mismatch: section business-context block 2 copies slide 2 block 4 ("Tỷ lệ quay lại trong '
+            'tech-mirror-mismatch: section business-context block 2 copies slide 2 block 3 ("Tỷ lệ quay lại trong '
             '90 ngày, theo tháng") but differs at title: board "Tỷ lệ quay lại trong 90 ngày, theo tháng", '
             'tech "Tỷ lệ khách quay lại trong 90 ngày, theo tháng"'])
         tech["title"] = "Tỷ lệ quay lại trong 90 ngày, theo tháng"

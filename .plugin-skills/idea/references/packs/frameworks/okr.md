@@ -1,6 +1,7 @@
 ---
 id: okr
 name: OKR
+plain_goal: "set the objective and key results"
 lens: outcome
 fills: [C, O]
 core: false

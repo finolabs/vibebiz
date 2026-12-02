@@ -1,6 +1,7 @@
 ---
 id: north-star-metric
 name: North Star metric
+plain_goal: "choose the one number that matters"
 lens: outcome
 fills: [C]
 core: false

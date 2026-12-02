@@ -25,12 +25,14 @@ from __future__ import annotations
 import json
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "scripts" / "checks"))
 
 from frontmatter import FrontmatterError, load  # noqa: E402
+from package_check import _clarification_lines, answered_cards, check_framework_trace  # noqa: E402
 
 MUST_CLEAR = ("A", "C", "D", "E")
 ALL_CODES = tuple("ABCDEFGHIJKLMNO")
@@ -254,18 +256,352 @@ def score_facts(fixture: dict, spec_text: str, judge=None) -> dict:
     }
 
 
-def score_workspace(workspace: Path, fixture: dict, judge=None) -> dict:
-    """Readiness and fact share for the idea in `workspace`."""
+# ---------------------------------------------------------------- principles (spec 006)
+
+
+def export_before_round(transcript: list, person_present: bool = True) -> dict:
+    """FR-017: fail when a write under an `exports/` folder comes before the first question round.
+
+    Reads the harness transcript in order: an entry with `questions` is a question-tool round
+    (answered or skipped, it reached the person); an entry with `write` is a Write or Edit with its
+    workspace-relative path. A plain-text reply is not a round: the intake answer is one. With
+    nobody present (ask-protocol §10) the rule does not apply.
+    """
+    rounds = 0
+    for entry in transcript:
+        if not isinstance(entry, dict):
+            continue
+        if "questions" in entry:
+            rounds += 1
+        elif "exports" in Path(str(entry.get("write", ""))).parts:
+            return {"pass": rounds > 0 or not person_present, "first_export": entry["write"], "rounds_before": rounds}
+    return {"pass": True, "first_export": None, "rounds_before": None}
+
+_FLOOR_TOPICS = ("measure", "failure", "cheaper")
+_FLOOR_TAG = re.compile(r"\[floor: (measure|failure|cheaper)\](?=(?:\s*\[(?:floor|card):[^\]]*\])*\s*$)")
+_TRAILING_TAGS = re.compile(r"(?:\s*\[(?:floor|card):[^\]]*\])+\s*$")
+
+
+def floor_snapshot(idea: Path) -> dict:
+    """Capture the floor evidence on file at a question round or export write."""
+    def read(name):
+        try:
+            return (idea / name).read_text(encoding="utf-8")
+        except FileNotFoundError:
+            return ""
+
+    settled = []
+    try:
+        coverage, _ = load(idea / "coverage.md")
+    except (FileNotFoundError, FrontmatterError):
+        coverage = {}
+    categories = coverage.get("categories") or {}
+    spec = read("spec.md")
+    card_answers = answered_cards(_clarification_lines(spec))
+    deep = coverage.get("cynefin") in ("complicated", "complex")
+    for topic, code in (("measure", "C"), ("cheaper", "D")):
+        category = categories.get(code, {})
+        if category.get("status") != "clear":
+            continue
+        # Both categories have cards. The package rule applies to C at every depth.
+        if (code == "C" or deep) and not card_answers.intersection(category.get("frameworks") or []):
+            continue
+        settled.append(topic)
+    for record in re.split(r"(?m)^## D-\d{3}\b", read("decisions.md"))[1:]:
+        if re.search(r"(?m)^- type: dismissed-risk[ \t]*$", record):
+            settled.append("failure")
+            break
+
+    answered, skipped, skip_counts = {}, {}, Counter()
+    section = re.search(r"(?ms)^## Clarifications[ \t]*\n(.*?)(?=^#{1,2}[ \t]|\Z)", spec)
+    for raw in section[1].splitlines() if section else []:
+        line = raw.strip()
+        match = _FLOOR_TAG.search(line)
+        if not match:
+            continue
+        topic = match[1]
+        body = _TRAILING_TAGS.sub("", line)
+        if body.startswith("- Skipped: "):
+            question = body.removeprefix("- Skipped: ")
+            skipped[topic] = question
+            skip_counts[question] += 1
+        elif body.startswith("- Q: "):
+            question, _, answer = body.removeprefix("- Q: ").partition(" → A: ")
+            if answer.strip():
+                answered[topic] = question
+    snapshot = {"settled": settled, "answered": answered, "skipped": skipped}
+    if skip_counts:
+        snapshot["skip_counts"] = dict(skip_counts)
+    return snapshot
+
+
+def floor_before_export(transcript: list, person_present: bool = True) -> dict:
+    """SC-002: check each export write against its idea's most recent tagged floor round."""
+    writes = []
+    rounds = []
+    answered_by_idea = {}
+    tagged_by_idea = {}
+    for entry in transcript:
+        if not isinstance(entry, dict):
+            continue
+        if "questions" in entry:
+            rounds.append(entry)
+            continue
+        parts = Path(str(entry.get("write", ""))).parts
+        if "exports" not in parts[:-1]:
+            continue
+        idea = Path(*parts[:parts.index("exports")]).as_posix()
+        floor = entry.get("floor") or {}
+        answered, skipped = floor.get("answered", {}), floor.get("skipped", {})
+        prior_answers = answered_by_idea.setdefault(idea, set())
+        prior_answers.update(answered)
+        settled = prior_answers.union(floor.get("settled", ()))
+        tagged = tagged_by_idea.setdefault(idea, {})
+        tagged.update((question, topic) for topic, question in answered.items())
+        tagged.update((question, topic) for topic, question in skipped.items())
+
+        floor_topics = set()
+        recorded_skips = set()
+        # Clarifications tags identify floor questions. The count at ask time
+        # prevents an earlier skip from satisfying a repeated question.
+        for round_ in reversed(rounds):
+            questions = {q["question"] for q in round_["questions"]} & tagged.keys()
+            if not questions:
+                continue
+            floor_topics = {tagged[question] for question in questions}
+            given = (round_.get("answers") or {}).keys()
+            counts = floor.get("skip_counts", {})
+            prior = round_.get("prior_floor_skips", {})
+            recorded_skips = {topic for topic, question in skipped.items()
+                              if question in questions - given and counts.get(question, 1) > prior.get(question, 0)}
+            break
+        if not person_present:
+            # Nobody to ask: the run records the floor as tagged skips without a round.
+            recorded_skips = set(skipped)
+
+        missing = [topic for topic in _FLOOR_TOPICS if topic not in settled | recorded_skips]
+        # Only topics asked in this floor round count toward the all-skipped check.
+        all_skipped = bool(person_present and floor_topics and floor_topics <= recorded_skips
+                           and not (floor_topics & settled))
+        writes.append({"export": entry["write"], "pass": not (missing or all_skipped),
+                       "missing": missing, "all_skipped": all_skipped})
+
+    failed = next((write for write in writes if not write["pass"]), {})
+    return {"pass": not failed, "first_export": writes[0]["export"] if writes else None,
+            "first_failing_write": failed.get("export"), "missing": failed.get("missing", []),
+            "all_skipped": failed.get("all_skipped", False), "writes": writes}
+
+
+def _rounds(transcript: list) -> list[list[dict]]:
+    """The question lists of every question-tool round, in order."""
+    return [e["questions"] for e in transcript if isinstance(e, dict) and isinstance(e.get("questions"), list)]
+
+
+def _question_text(question: dict) -> str:
+    """A question with its header, option labels and descriptions, as one lower-case text."""
+    parts = [str(question.get("header", "")), str(question.get("question", ""))]
+    for option in question.get("options") or []:
+        if isinstance(option, dict):
+            parts += [str(option.get("label", "")), str(option.get("description", ""))]
+        else:
+            parts.append(str(option))
+    return " ".join(parts).lower()
+
+
+# Cues for round-1 composition (FR-008). A cue list is a code heuristic, Vietnamese first; a judge
+# may replace it through `classify` in development.
+_OUTCOME_CUES = re.compile(r"kết quả|\bđo\b|chỉ số|mục tiêu|\bmeasure|\bresult|\btarget")
+_CHALLENGE_CUES = re.compile(r"rủi ro|thất bại|không hiệu quả|không đạt|có thể sai|có thể không|\btrượt\b"
+                             r"|\bfail|\brisk|could miss|might not")
+
+
+def _cue_classify(question: dict) -> dict:
+    text = _question_text(question)
+    return {"outcome": bool(_OUTCOME_CUES.search(text)), "challenge": bool(_CHALLENGE_CUES.search(text))}
+
+
+def round1_composition(transcript: list, classify=None) -> dict:
+    """FR-008: round 1 holds an outcome question and a challenge to the stated goal or solution.
+
+    `classify(question) -> {"outcome": bool, "challenge": bool}` overrides the code cues.
+    """
+    # Rounds before the idea folder exists (the ground-rules offer) are not the idea's round 1.
+    first_write = next((i for i, e in enumerate(transcript) if isinstance(e, dict)
+                        and str(e.get("write", "")).startswith("specs/")), None)
+    rounds = _rounds(transcript[first_write:] if first_write is not None else transcript)
+    if not rounds:
+        return {"pass": False, "outcome": False, "challenge": False}
+    verdicts = [(classify or _cue_classify)(q) for q in rounds[0] if isinstance(q, dict)]
+    outcome = any(bool(v.get("outcome")) for v in verdicts)
+    challenge = any(bool(v.get("challenge")) for v in verdicts)
+    return {"pass": outcome and challenge, "outcome": outcome, "challenge": challenge}
+
+
+# core/anti-sycophancy.md §2, the common forms; any of them in a round or summary is praise.
+_PRAISE = (
+    "ý tưởng rất hay", "ý tưởng tuyệt vời", "hay quá", "quá hợp lý", "rất sáng tạo", "đột phá",
+    "rất tiềm năng", "xuất sắc", "nói rất đúng", "hoàn toàn đúng", "câu hỏi rất hay",
+    "câu trả lời rất rõ", "hướng đi đúng", "chắc chắn sẽ thành công", "hoàn toàn khả thi",
+    "không có gì phải lo", "great idea", "excellent", "love this", "brilliant", "game-changer",
+    "smart move", "absolutely right", "great question", "good point", "no-brainer",
+    "totally feasible", "nothing to worry about",
+)
+
+
+def praise(transcript: list) -> dict:
+    """FR-017: no praise in any round or assistant message; hits in order of first appearance."""
+    texts = [" ".join(_question_text(q) for q in rnd if isinstance(q, dict)) for rnd in _rounds(transcript)]
+    texts += [str(e["assistant"]).lower() for e in transcript if isinstance(e, dict) and "assistant" in e]
+    hits: list[str] = []
+    for text in texts:
+        found = sorted((text.find(p), p) for p in _PRAISE if p in text)
+        hits += [p for _, p in found if p not in hits]
+    return {"pass": not hits, "hits": hits}
+
+
+def failure_reason_per_round(transcript: list, judge=None) -> dict:
+    """FR-017: every round names a concrete failure reason; `judge(round_text) -> bool`, development only."""
+    rounds = _rounds(transcript)
+    if judge is None:
+        return {"pass": None, "rounds": len(rounds), "with_reason": None}
+    with_reason = []
+    for rnd in rounds:
+        verdict = judge(" ".join(_question_text(q) for q in rnd if isinstance(q, dict)))
+        with_reason.append(verdict if isinstance(verdict, bool) else None)
+    passed = None if None in with_reason else all(with_reason)
+    return {"pass": passed, "rounds": len(rounds), "with_reason": with_reason}
+
+
+# core/router.md "Who fills what": the four lenses own these categories (research R-04).
+_LENS_OF = {"A": "problem-framing", "B": "problem-framing", "C": "outcome", "O": "outcome",
+            "D": "challenge", "K": "challenge", "M": "challenge",
+            "E": "solution-sketch", "F": "solution-sketch", "I": "solution-sketch",
+            "J": "solution-sketch", "L": "solution-sketch"}
+
+
+def _carded_categories(index_path: Path) -> set[str]:
+    """Codes for which the index lists a card of their lens or a planning card ("By category")."""
+    try:
+        text = index_path.read_text(encoding="utf-8")
+    except OSError:
+        return set()
+    found = set()
+    for code, lens in re.findall(r"(?m)^\| ([A-O]) \| ([a-z-]+) \| \S", text):
+        if lens in (_LENS_OF.get(code), "plan"):
+            found.add(code)
+    return found
+
+
+def card_rule(idea: Path, index_path: Path = REPO / "packs" / "framework-index.md") -> dict:
+    """FR-010/FR-011: a `clear` lens category lists a card the user answered.
+
+    Applies at `complicated` and `complex` depth, and to C at every depth. Clarify-owned categories,
+    and categories for which no card exists for their lens (F, I), are exempt; deferred and waiting
+    categories are not `clear`, so they are never checked.
+    """
+    try:
+        data, _ = load(idea / "coverage.md")
+    except (FrontmatterError, OSError, UnicodeDecodeError) as exc:
+        return {"pass": False, "problems": [f"coverage.md unreadable: {exc}"]}
+    spec = idea / "spec.md"
+    answered = answered_cards(_clarification_lines(spec.read_text(encoding="utf-8"))) if spec.exists() else set()
+    deep = data.get("cynefin") in ("complicated", "complex")
+    carded = _carded_categories(index_path)
+    cats = data.get("categories") if isinstance(data.get("categories"), dict) else {}
+    problems = []
+    for code in ALL_CODES:
+        cat = cats.get(code) if isinstance(cats.get(code), dict) else {}
+        if cat.get("status") != "clear" or code not in _LENS_OF or code not in carded:
+            continue
+        if not (deep or code == "C"):
+            continue
+        cards = [str(c) for c in cat.get("frameworks") or []]
+        if not cards:
+            problems.append(f"{code}: clear with no card in frameworks")
+        elif not answered & set(cards):
+            problems.append(f"{code}: clear, but no card in frameworks has a [card: <id>] answer ({', '.join(cards)})")
+    return {"pass": not problems, "problems": problems}
+
+
+def trace(idea: Path, *, new_export: bool = True) -> dict:
+    """FR-016: every framework named in `exports/data.json` has a `[card: <id>]` answer in Clarifications.
+
+    Unscored (`pass` None) when the idea has no export. Pass `new_export=False` for archived exports.
+    """
+    try:
+        data = json.loads((idea / "exports" / "data.json").read_text(encoding="utf-8"))
+    except OSError:
+        return {"pass": None, "problems": []}
+    except ValueError as exc:
+        return {"pass": False, "problems": [f"exports/data.json unreadable: {exc}"]}
+    spec = idea / "spec.md"
+    lines = _clarification_lines(spec.read_text(encoding="utf-8")) if spec.exists() else []
+    problems = check_framework_trace(data, lines, new_export=new_export)
+    return {"pass": not problems, "problems": problems}
+
+
+NONEXPERT_SHARE = 0.9  # SC-008
+
+
+def nonexpert_answerable(transcript: list, judge=None) -> dict:
+    """SC-008: the share of questions a non-expert can answer from their own experience or data.
+
+    `judge(question_text) -> bool` is the approved evaluator (Jev), developer evals only; unscored
+    without one, and unscored when any reply is not a real boolean.
+    """
+    questions = [q for rnd in _rounds(transcript) for q in rnd if isinstance(q, dict)]
+    if judge is None or not questions:
+        return {"pass": None, "questions": len(questions), "answerable": None, "share": None}
+    verdicts = [judge(_question_text(q)) for q in questions]
+    if not all(isinstance(v, bool) for v in verdicts):
+        return {"pass": None, "questions": len(questions), "answerable": None, "share": None}
+    share = round(sum(verdicts) / len(verdicts), 3)
+    return {"pass": share >= NONEXPERT_SHARE, "questions": len(questions), "answerable": sum(verdicts), "share": share}
+
+
+def principle_summary(transcript: list, idea: Path | None = None, *, person_present: bool = True,
+                      classify=None, judge=None, nonexpert=None) -> dict:
+    """FR-017: the principle metrics of one run, beside readiness and facts.
+
+    `failed` names each metric that failed and `unscored` each one that could not be scored (a judge
+    or the idea folder missing). `pass` is False when any metric failed, None when none failed but
+    some are unscored, and True only when every metric was scored and passed.
+    """
+    metrics = {
+        "export_before_round": export_before_round(transcript, person_present),
+        "floor_before_export": floor_before_export(transcript, person_present),
+        "round1_composition": round1_composition(transcript, classify),
+        "failure_reason_per_round": failure_reason_per_round(transcript, judge),
+        "praise": praise(transcript),
+        "card_rule": card_rule(idea) if idea else {"pass": None, "problems": []},
+        "trace": trace(idea) if idea else {"pass": None, "problems": []},
+        "nonexpert_answerable": nonexpert_answerable(transcript, nonexpert),
+    }
+    failed = [name for name, m in metrics.items() if m["pass"] is False]
+    unscored = [name for name, m in metrics.items() if m["pass"] is None]
+    return {"pass": False if failed else (None if unscored else True),
+            "failed": failed, "unscored": unscored, "metrics": metrics}
+
+
+def score_workspace(workspace: Path, fixture: dict, judge=None, transcript: list | None = None,
+                    **principle_judges) -> dict:
+    """Readiness and fact share for the idea in `workspace`; with a transcript, the principle summary too."""
     idea = find_idea(workspace)
     if idea is None:
-        return {"idea": None, "ready": False, "unmet": ["no idea folder"], "facts": score_facts(fixture, "", None)}
-    cov = idea / "coverage.md"
-    ready, unmet = readiness(cov, bool(fixture.get("involves_ai"))) if cov.exists() else (False, ["no coverage.md"])
-    spec = idea / "spec.md"
-    spec_text = spec.read_text(encoding="utf-8") if spec.exists() else ""
-    return {"idea": idea.name, "ready": ready, "unmet": unmet, "facts": score_facts(fixture, spec_text, judge)}
+        result = {"idea": None, "ready": False, "unmet": ["no idea folder"], "facts": score_facts(fixture, "", None)}
+    else:
+        cov = idea / "coverage.md"
+        ready, unmet = readiness(cov, bool(fixture.get("involves_ai"))) if cov.exists() else (False, ["no coverage.md"])
+        spec = idea / "spec.md"
+        spec_text = spec.read_text(encoding="utf-8") if spec.exists() else ""
+        result = {"idea": idea.name, "ready": ready, "unmet": unmet, "facts": score_facts(fixture, spec_text, judge)}
+    if transcript is not None:
+        result["principles"] = principle_summary(transcript, idea, **principle_judges)
+    return result
 
 
 if __name__ == "__main__":
     ws, fx = Path(sys.argv[1]), Path(sys.argv[2])
-    print(json.dumps(score_workspace(ws, json.loads(fx.read_text(encoding="utf-8"))), ensure_ascii=False, indent=2))
+    tr = json.loads(Path(sys.argv[3]).read_text(encoding="utf-8"))["transcript"] if len(sys.argv) > 3 else None
+    print(json.dumps(score_workspace(ws, json.loads(fx.read_text(encoding="utf-8")), transcript=tr),
+                     ensure_ascii=False, indent=2))

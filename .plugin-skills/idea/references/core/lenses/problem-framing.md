@@ -7,7 +7,7 @@ Find the real problem behind the idea before anyone talks about a solution: who 
 - **Reads**: the idea's `spec.md`, `coverage.md`, `decisions.md`, `assumptions.md`, `open-questions.md` and `glossary.md`; the workspace `constitution.md` (its `vertical`, `mandatory_approvals` and `approval_ceiling`); when the idea's `vertical` is `fashion`, the fashion pack's `references/packs/retail-fashion/drivers.md` (what moves results, for sharper questions about where the pain comes from), `traps.md` (readings that look right and are not, to catch a wrongly read cause) and the problem-framing examples in `questions.md`; the framework card the router hands over (section 6).
 - **Writes**: the `## Problem & Why` section of `spec.md`; `coverage.md` (status and `updated` of A and B; the router records `frameworks`); and, through the ask protocol, Clarifications, `decisions.md`, `assumptions.md` and `open-questions.md`.
 
-Ask through `references/core/ask-protocol.md` and write everything the user reads by `references/core/writing-rules.md`. Use the fashion pack by its README's rules: it suggests, the user's answers decide, and no pack figure is ever written as the user's own.
+Ask through `references/core/ask-protocol.md`, write everything the user reads by `references/core/writing-rules.md`, and follow `references/core/anti-sycophancy.md` §§1, 2, 4 and 5 in every round: no praise, and a concrete failure reason in a question or option (the router adds one when this lens's questions carry none). Use the fashion pack by its README's rules: it suggests, the user's answers decide, and no pack figure is ever written as the user's own.
 
 ## 1. What A and B need to be clear
 
@@ -28,7 +28,7 @@ Ask through `references/core/ask-protocol.md` and write everything the user read
 3. **Who approves**: the person or body who decides; check the ground rules' approval ceiling and mandatory approvals first.
 4. **Who may resist**: people who lose time, authority, income or habits, and why.
 
-A is `clear` when all seven items are answered; B is `clear` when all four are. Otherwise `partial` when any item is answered, `missing` when none is.
+A is `clear` when all seven items are answered; B is `clear` when all four are. At `complicated` and `complex` depth each also needs a card applied through a user answer (router "Who fills what", "Through a card"); without one it stays `partial`. Otherwise `partial` when any item is answered, `missing` when none is.
 
 ## 2. Start from what really happened
 
@@ -79,8 +79,9 @@ The router chooses cards and hands this lens at most one new card per category p
 | `jobs-to-be-done` | who suffers is known but what they are trying to get done is not, or B lacks what users and staff need |
 
 - A request for a framework by name is handled by the router, which hands the card over when it fits.
+- Open the card's round with its signpost line (router "Frameworks" rule 4, for example "Bước 1/3: tìm gốc vấn đề"), and tag each of its questions `[card: <id>]` in Clarifications (`references/core/ask-protocol.md` §7).
 - Report to the router which handed-over card had at least one question answered; the router records its id in the `frameworks` list of the category it filled. Name the framework once in the section it shaped (for example "Phân tích nguyên nhân theo cách hỏi 5 lần Tại sao (5 Whys)").
-- Without a card (none handed over, or the card file is missing), sections 2–5 still run in their plain form; they are this lens's own steps, and no card is reported.
+- Without a card (none handed over, or the card file is missing), sections 2–5 still run in their plain form; they are this lens's own steps, and no card is reported, so where the card condition applies the category stays `partial` until a card's question is answered.
 
 ## 7. Writing the round's questions for the router
 

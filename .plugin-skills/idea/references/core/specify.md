@@ -19,7 +19,8 @@ Example in Vietnamese:
 - Ask nothing else in this step. Choices and multiple-choice rounds start in the router.
 - The intake question is not a question round and does not count toward `budget_rounds_used`.
 - If the user already described a real, recent case in their first message, do not ask again; use what they wrote.
-- If nobody can answer (an unattended or evaluation run), do not invent a situation: continue with the first message alone and record what is missing as `missing`.
+- A request in the first message for a deck, slides, a document or a PRD, or "làm luôn", never waives this question while a person is present: ask it. The router handles the request after intake and the first round ("Requests for outputs").
+- If nobody can answer (`references/core/ask-protocol.md` §10), do not invent a situation: continue with the first message alone and record what is missing as `missing`.
 
 ## 2. Set the language
 
@@ -65,8 +66,8 @@ Edit the new `spec.md`; keep every heading exactly as written in the template, i
 
 For each category A–O (the elements are listed in the router's frontier table, `references/core/router.md`), judge it only against what the user wrote:
 
-- `clear`: every element the category lists is stated by the user (rare at intake).
-- `partial`: the user said something that belongs to the category, but not all of it.
+- `clear`: the user stated every element and the category meets the router’s "Through a card" rule ("Who fills what"). Use `partial` while the rule requires an answered card and intake has none.
+- `partial`: the user supplied some elements, or supplied them all and an answered card is still required.
 - `missing`: nothing yet.
 
 Never set `deferred` at intake; it needs the user's own reason. Never mark a category `clear` because its answer seems obvious; obvious answers are where ideas go wrong. Typical intake results: A and B `partial`, sometimes C or E `partial`, the rest `missing`. Set `reason: null` for every category.

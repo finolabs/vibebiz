@@ -52,7 +52,7 @@ Check each companion the run needs: diagram-design when at least one brief is to
 | The companion is present | no question and no setup line; when the record's `setup` is not `done`, set it to `done` and `reminded` to null (except with nobody to answer, when nothing is written) |
 | The user asked in this session to set it up ("cài phần vẽ sơ đồ giúp tôi") | that request is the yes: record `answer: install`, `setup: null`, `reminded: null`, and go to §5 |
 | `answer` is `never`, or `reminded` holds a date | no question and no setup line |
-| Nobody can answer (an unattended run, an eval without the answer in its prompt) | ask nothing, write nothing, install nothing; give the package module's one sentence for a missing companion |
+| Nobody can answer (`references/core/ask-protocol.md` §10) | ask nothing, write nothing, install nothing; give the package module's one sentence for a missing companion |
 | No record | ask the question in §4 |
 | `later` | one line, no question: it is not set up yet, and the user can say "cài giúp tôi" any time; set `reminded` to today |
 | `install`, `setup: installed` | one line: it was installed last time but this session does not have it yet, so open a new session (or finish signing in to Google) and package again; set `reminded` |

@@ -1,6 +1,7 @@
 ---
 id: value-chain
 name: Porter value chain
+plain_goal: "find where value is made"
 lens: problem-framing
 fills: [A, B]
 core: false

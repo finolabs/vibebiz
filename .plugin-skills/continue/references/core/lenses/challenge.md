@@ -128,6 +128,7 @@ The router tells you how many of the round's four slots are yours and which cate
 
 5. **Risk questions.** For a risk the user must accept or reduce, offer distinct handlings ("Thử ở 3 cửa hàng trước", "Thêm bước quản lý duyệt", "Chấp nhận rủi ro này"). Choosing to accept is a dismissal (section 6).
 6. Return the drafted entries to the router with, for each, the category and the section its answer goes to. Never reveal questions you plan to ask later.
+7. **Round-1 light.** When the router hands the stated goal or the chosen solution for round 1 (router "Frontier", "Round 1"), before D reaches the frontier, write exactly one question: the most plausible concrete way that goal or solution could miss the result the user wants (`references/core/anti-sycophancy.md` §3), put as a decision with these four handlings: testing it small first (usually recommended, because it is cheapest to reverse); fixing the process or making a smaller change that removes the cause; leaving things as they are, with what waiting costs or saves in the user's own figures (or that the cost is not yet known); and accepting the risk. Keep all four: leaving things as they are and fixing the process are what the user weighs the idea against. Run no pre-mortem, alternatives question or assumption map, and use no card; D, K and M keep their status. Write the reason into `## Cost & Risk` whatever the answer; an accepted or dismissed risk gets its `dismissed-risk` entry (section 6). Done when the one question is handed to the router.
 
 ## 6. Apply the answers
 
@@ -165,10 +166,10 @@ Rules for every edit: replace the "not yet clarified" text the answer settles; l
 The router may hand this lens one framework card for an open category; it never picks one itself. Use a card only when it was handed over, its `lens` is `challenge`, and its `fills` includes a category of yours that is still `missing` or `partial`. The challenge cards are the rows with lens `challenge` in `references/packs/framework-index.md`; load the handed one from `references/packs/frameworks/<id>.md`.
 - When the hand-off names a feeding card and its result, read that result from the idea's files first and drop every question of this card that it already answers (spec 004 FR-015); a revisit hand-off asks only about the change it names.
 
-- Ask the card's questions in plain words, through the ask protocol, without making the user learn the framework; name it only if the user asked for it by name.
+- Ask the card's questions in plain words, through the ask protocol, without making the user learn the framework. Open the round with its signpost line (router "Frameworks" rule 4, for example "Bước 1/2: tìm cách ý tưởng có thể thất bại"), where the method's name may follow in brackets, and tag each of its questions `[card: <id>]` in Clarifications (`references/core/ask-protocol.md` §7).
 - Write its result where the card's "Writes to" says, within this lens's sections.
 - The router decides how many cards this lens uses: one new card per open category per round, never one already applied there, with no limit per lens. It records the applied card ids in the category's `frameworks` field; report to it which handed-over card had at least one question answered.
-- Without a card, sections 4.1–4.5 still run in their plain form; they are this lens's own steps.
+- Without a card, sections 4.1–4.5 still run in their plain form; they are this lens's own steps, and no card is reported, so where the card condition applies the category stays `partial` until a card's question is answered.
 
 ## 8. Update coverage and hand back
 
@@ -177,6 +178,7 @@ Set each handed-over category's status from section 2, using only what the files
 - **D** `clear` when all four options have effect, cost and risk written (or the reason one was ruled out), the cost of inaction is written or recorded as a measurement plan, and a decision chose an option; plus, when `cynefin` is `complex`, the pilot design is written. Otherwise `partial`, or `missing` when nothing is written.
 - **K** `clear` when the pre-mortem reasons and compliance points each have a handling, a dismissal or an owned open question.
 - **M** `partial` once a size is recorded; never `clear` from this lens.
+- At `complicated` and `complex` depth, D and K are `clear` only with a card applied through a user answer (router "Who fills what", "Through a card"); otherwise they stay `partial`.
 - A category whose only question was skipped keeps its status and its `updated` date. `deferred` only when the user says so, with their reason.
 
 Then rebuild the coverage table as the ask protocol says, leave `next_step` and `budget_rounds_used` to the router, and tell the user in one or two plain sentences what is now settled and the failure reason they should keep in mind. Never show file names, codes or paths, and never close with praise.

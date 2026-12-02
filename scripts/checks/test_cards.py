@@ -1,7 +1,9 @@
 """Checks for the framework cards in packs/frameworks/ (T042).
 
 A card is valid when it has the frontmatter keys id, name, lens, fills, core,
-diagram_type and origin (data-model "Framework card") and the seven body
+diagram_type and origin (data-model "Framework card"), a short English
+``plain_goal`` for the signpost line (spec 006 R-06; not on the router's own
+card), and the seven body
 sections below. The shipped set must hold exactly fifteen cards with
 ``core: true`` (the first-release library). Every card also carries the four
 routing-map link keys (needs, feeds, instead_of, revisit_when), possibly empty. Python 3.10+ standard library only.
@@ -44,6 +46,7 @@ LENSES = ("problem-framing", "outcome", "challenge", "solution-sketch", "plan", 
 CORE_COUNT = 15
 TOTAL_COUNT = 41  # the first-release library plus the 25 catalog cards (spec 004 US4)
 
+_PLAIN_GOAL_RE = re.compile(r"[A-Za-z][A-Za-z0-9 ,'()-]*")
 _HEADING_RE = re.compile(r"^#{2,6}\s+(.+?)\s*#*\s*$", re.MULTILINE)
 
 
@@ -73,6 +76,14 @@ def check_card(path) -> list[str]:
             problems.append(f"{name}: missing link key '{key}'")
         elif data[key] is not None and not isinstance(data[key], list):
             problems.append(f"{name}: link key '{key}' must be a list")
+
+    # The signpost phrase (spec 006 FR-013, research R-06); the router's own card is never signposted.
+    if data.get("lens") != "router":
+        goal = data.get("plain_goal")
+        if "plain_goal" not in data:
+            problems.append(f"{name}: missing frontmatter key 'plain_goal'")
+        elif not isinstance(goal, str) or not _PLAIN_GOAL_RE.fullmatch(goal.strip()) or len(goal.split()) > 8:
+            problems.append(f"{name}: 'plain_goal' must be a short English phrase (at most eight words)")
 
     card_id = data.get("id")
     if isinstance(card_id, str) and card_id and card_id != path.stem:
@@ -134,6 +145,8 @@ class CardFixtures(unittest.TestCase):
         "invalid-empty-value.md": "frontmatter key 'name' is empty",
         "invalid-lens.md": "'lens' must be one of",
         "invalid-missing-link-key.md": "missing link key 'revisit_when'",
+        "invalid-missing-plain-goal.md": "missing frontmatter key 'plain_goal'",
+        "invalid-plain-goal-not-english.md": "'plain_goal' must be a short English phrase",
     }
 
     def test_every_invalid_fixture_is_covered(self):

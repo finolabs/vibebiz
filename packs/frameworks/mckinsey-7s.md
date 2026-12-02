@@ -1,6 +1,7 @@
 ---
 id: mckinsey-7s
 name: McKinsey 7S
+plain_goal: "check what must change together"
 lens: plan
 fills: [L]
 core: false

@@ -1,6 +1,7 @@
 ---
 id: value-effort
 name: Value-effort matrix
+plain_goal: "find the quick wins"
 lens: plan
 fills: [E]
 core: false

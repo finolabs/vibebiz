@@ -1,5 +1,6 @@
 ---
 id: valid-core
+plain_goal: "find a fictional result"
 name: Sample card
 lens: problem-framing
 fills: [A]

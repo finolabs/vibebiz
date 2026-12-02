@@ -1,6 +1,7 @@
 ---
 id: leading-lagging
 name: Leading and lagging indicators
+plain_goal: "find an early signal of the result"
 lens: outcome
 fills: [C]
 core: false

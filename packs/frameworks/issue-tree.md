@@ -1,6 +1,7 @@
 ---
 id: issue-tree
 name: Issue tree (MECE)
+plain_goal: "break the problem into parts"
 lens: problem-framing
 fills: [A]
 core: false

@@ -72,7 +72,7 @@ Return to the package module, for each file:
 
 Which failures mean what, so packaging can decide:
 
-- A failed **readiness** item means the idea is below the readiness threshold: packaging offers to continue the interview or to export a labelled draft.
+- A failed **readiness** item means the idea is below the readiness threshold: packaging offers to continue the interview or to export a labelled draft, and asks its floor round before any export (`references/core/package.md` §2).
 - A failed **content** or **evidence** item is a gap: it goes back to the interview through the router, or, in a labelled draft, shows as "not yet clarified".
 - A failed **Spec Kit headings** item is a repair of the requirement file, not a question for the user.
 
