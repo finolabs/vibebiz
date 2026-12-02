@@ -224,7 +224,7 @@
     border-radius: 4px;
   }
   .vb-hm-cell.is-tone-strong { background: var(--accent-soft); }
-  .vb-hm-cell.is-tone-medium { background: var(--tint); }
+  .vb-hm-cell.is-tone-medium { background: var(--tint); background: color-mix(in srgb, var(--accent-soft) 50%, var(--surface)); }
   .vb-hm-cell.is-tone-low { background: transparent; }
   .vb-hm-cell.is-tone-risk { background: var(--risk-soft); }
   .vb-hm-cell-inner {
@@ -368,8 +368,8 @@
   .vb-stacked-seg.is-s0, .vb-legend-swatch.is-s0 { fill: var(--accent); background: var(--accent); }
   .vb-stacked-seg.is-s1, .vb-legend-swatch.is-s1 { fill: var(--ink-2); background: var(--ink-2); }
   .vb-stacked-seg.is-s2, .vb-legend-swatch.is-s2 { fill: var(--mark); background: var(--mark); }
-  .vb-stacked-seg.is-s3, .vb-legend-swatch.is-s3 { fill: var(--gap-ink); background: var(--gap-ink); }
-  .vb-stacked-seg.is-s4, .vb-legend-swatch.is-s4 { fill: var(--risk-ink); background: var(--risk-ink); }
+  .vb-stacked-seg.is-s3, .vb-legend-swatch.is-s3 { fill: var(--accent-2); background: var(--accent-2); }
+  .vb-stacked-seg.is-s4, .vb-legend-swatch.is-s4 { fill: var(--quiet); background: var(--quiet); }
   .vb-stacked-seg.is-tone-positive, .vb-legend-swatch.is-tone-positive { fill: var(--accent); background: var(--accent); }
   .vb-stacked-seg.is-tone-warning, .vb-legend-swatch.is-tone-warning { fill: var(--gap-ink); background: var(--gap-ink); }
   .vb-stacked-seg.is-tone-risk, .vb-legend-swatch.is-tone-risk { fill: var(--risk-ink); background: var(--risk-ink); }

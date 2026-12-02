@@ -44,7 +44,7 @@ Source: Finolabs design system, `packages/tokens/theme.css` (ramps `fn-violet`, 
 |---|---|---|---|
 | `--ink` | ink-900 #0B0B17 | ink-50 #F7F7FB | ink-900 |
 | `--ink-2` | ink-600 #3D3D55 | ink-200 #DCDCE8 | ink-600 |
-| `--quiet` | ink-500 #5B5B79 | ink-400 #8B8BA6 | ink-500 |
+| `--quiet` | ink-500 #5B5B79 (muted-foreground) | ink-300 #BCBCD0 (muted-foreground, dark) | ink-500 |
 | `--canvas` | ink-100 #EEEEF5 | background #0A090F | #FFFFFF |
 | `--surface` | #FFFFFF | card #15141A | #FFFFFF |
 | `--tint` | ink-50 #F7F7FB | muted #1F1E24 | ink-50 |
