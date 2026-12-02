@@ -4,6 +4,8 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.1.11] - 2026-12-02
+
 ### Changed
 
 - Saying "làm luôn" or asking for slides in your first message no longer skips the interview while you are there: vibebiz still asks about a real recent case and its first round before it makes anything.
@@ -37,6 +39,12 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 ### Fixed
 
 - In Codex and the ChatGPT desktop app, vibebiz points to its help as `$vibebiz:help`: `$help` there selected another plugin's help first.
+
+### Known gaps
+
+- The Cowork smoke test has not been run for this version. A headless Claude Code run of the built plugin packaged the fictional example and listed the workspace; starting a new idea was not observed in that run.
+- The persona eval's automatic SC-002 check is advisory for this version: it can miss a reworded closing-round question whose skip is not written back, and it reuses a skip from an earlier package (`evals/RESULTS.md`).
+- Figure references such as `{{N-01}}` are resolved only in the deck's method footers and journey steps; elsewhere they still show as written. Wider support, and the layout follow-ups listed in `specs/005-rich-export-layouts/follow-ups.md`, are planned for a later version.
 
 ## [0.1.10] - 2026-11-28
 
