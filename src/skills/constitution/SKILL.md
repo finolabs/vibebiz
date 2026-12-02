@@ -42,6 +42,7 @@ Then look facts up before asking (ask protocol §1): the user's message, documen
 
 Decide the mode:
 
+- **Colour only**: the user asked only to set or change the company colour ("đổi màu công ty"), whatever `status` is. Go straight to §5a, ask nothing else, then §6 and §7; a deferred file stays deferred.
 - **First recording**: `status` is `deferred`. Ask the round in §4.
 - **Update**: `status` is `set`. When the user named what to change ("đổi mức tự duyệt thành 300 triệu"), ask only about that field, or nothing when their words already give the new value. When they did not say, ask the round in §4 with each question showing the current value and keeping it as the recommended option.
 
