@@ -650,7 +650,6 @@
   .vb-hm-cell.is-tone-medium { background: var(--tint); background: color-mix(in srgb, var(--accent-soft) 50%, var(--surface)); }
   .vb-hm-cell.is-tone-low { background: transparent; }
   .vb-hm-cell.is-tone-risk { background: var(--risk-soft); }
-  .vb-hm-grade { color: var(--ink-2); font-size: var(--fs-small); font-weight: 600; }
   .vb-hm-cell-inner {
     display: inline-flex;
     flex-wrap: wrap;
@@ -783,7 +782,6 @@
     gap: 0.4em;
     font-weight: 600;
   }
-  .vb-legend-num { font-weight: 700; font-variant-numeric: tabular-nums; }
   .vb-legend-swatch {
     width: 0.85em;
     height: 0.85em;
@@ -794,7 +792,7 @@
      adjacent segments (left off thin segments, which it would hide). Fills and
      labels use fixed tokens: only the accent family can be branded (spec 007). */
   .vb-stacked-seg { stroke: var(--surface); stroke-width: 1.5; }
-  .vb-stacked-seg.is-thin { stroke: none; }
+  .vb-stacked-seg.is-thin { stroke-width: 0.5; }
   .vb-stacked-seg.is-s0, .vb-legend-swatch.is-s0 { fill: var(--accent); background: var(--accent); }
   .vb-stacked-seg.is-s1, .vb-legend-swatch.is-s1 { fill: var(--ink-2); background: var(--ink-2); }
   .vb-stacked-seg.is-s2, .vb-legend-swatch.is-s2 { fill: var(--mark-2); background: var(--mark-2); }
@@ -1040,6 +1038,9 @@
   .vb-funnel-stage {
     fill: var(--accent);
     fill-opacity: 1;
+    /* A full-accent outline keeps each stage's shape at 3:1 when its fill is pale. */
+    stroke: var(--accent);
+    stroke-width: 1.5;
   }
   .vb-funnel-stage.is-step-1 { fill-opacity: 0.85; }
   .vb-funnel-stage.is-step-2 { fill-opacity: 0.44; }
@@ -2605,9 +2606,12 @@
     fill: var(--accent);
     fill-opacity: 0.7;
   }
+  /* A surface-coloured edge keeps the highlighted actual's end visible on any band (WCAG 1.4.11). */
   .vb-bullet-actual.is-hl {
     fill: var(--accent);
     fill-opacity: 1;
+    stroke: var(--surface);
+    stroke-width: 1.5;
   }
   .vb-bullet-target {
     stroke: var(--risk-ink);
@@ -7863,7 +7867,7 @@
           // The grade is also written as text, so colour never carries it alone.
           var gradeKey = { strong: "hmStrong", medium: "hmMedium", low: "hmLow", risk: "hmRisk" }[tone];
           if (cell.code) inner.appendChild(el("span", "vb-pill vb-pill-" + tone, str(cell.code)));
-          if (gradeKey) inner.appendChild(el("span", cell.code ? "vb-hm-grade" : "vb-pill vb-pill-" + tone, t(gradeKey)));
+          else if (gradeKey) inner.appendChild(el("span", "vb-pill vb-pill-" + tone, t(gradeKey)));
           if (cell.ref) {
             var res = w1ValSpan(ctx, str(cell.ref), ctx.role !== "doc");
             figs.push(res.f);
@@ -8345,8 +8349,6 @@
       var item = el("span", "vb-legend-item");
       var sw = el("span", "vb-legend-swatch is-s" + (si % 5) + (s.tone ? " is-tone-" + w1ToneClass(s.tone, ["positive", "warning", "risk", "neutral", "accent"], "accent") : ""));
       item.appendChild(sw);
-      // The series number repeats on each labelled segment, so a series is found without its colour.
-      item.appendChild(el("span", "vb-legend-num", String(si + 1)));
       item.appendChild(document.createTextNode(str(s.label)));
       legend.appendChild(item);
     });
@@ -8404,7 +8406,7 @@
               "text-anchor": "middle", "font-size": 11,
               "class": "vb-stacked-seglab is-s" + (si % 5) + sTone
             });
-            txt.textContent = (si + 1) + " · " + lbl;
+            txt.textContent = lbl;
             svg.appendChild(txt);
           }
         }
