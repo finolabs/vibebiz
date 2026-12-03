@@ -978,15 +978,15 @@
     "view-working": {
       "js": {
         "file": "view-working.js",
-        "bytes": 11475,
-        "sha256": "7c3647f3fb93c9b5d64e32088ab7b931462c8043b5a622785232f82622464c79"
+        "bytes": 11631,
+        "sha256": "616c954438cccc7594e778c9e4f347044d40f94b5ca3fc61b25165428d987323"
       },
       "tech": {
         "file": "view-working.tech.css",
-        "bytes": 9475,
-        "sha256": "3c438c193061ebbe7ef3dd6e62f2ca59b552d735da158374b5471d5804115ab6"
+        "bytes": 9469,
+        "sha256": "5ee4be06e75c34d4284e5b52cb1c43eb00fc2dae67a5930304d791c1e7fdaf55"
       }
     }
   },
-  "build": "657c88cc4dab00eb3d4f12b90f5bb419dc3d32e7aeb312f6288158f6591a153a"
+  "build": "7259ad408487febf9d4393a600740ffe27a47634057a5248413cb8f5bb330544"
 }

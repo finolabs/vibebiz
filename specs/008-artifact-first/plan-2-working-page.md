@@ -25,7 +25,7 @@ Fio asked on 03/12/2026 for the whole backlog in one go, with one test pass at t
 | `theme` | as `data.json` `theme`, only when a brand is on file |
 | `build`, `parts` | the manifest's `build` value and the part ids of the page last shown: when either differs, the page itself is sent again and not only its data |
 
-`view/figures.json` is a list in the shape of `numbers[]`. `view/blocks/<id>.json` is `{"id", "topic", "block", "from": [{"field", "text"}]}`: `block` in the shape of `exports/data.json`, `from` the fields it came from with a short copy of the text it was written from. Block ids are `<topic>-<n>` in lowercase English.
+`view/figures.json` is a list in the shape of `numbers[]`, each entry with a `name` in plain words that the page shows in place of the id. `view/blocks/<id>.json` is `{"id", "topic", "block", "from": [{"field", "text"}]}`: `block` in the shape of `exports/data.json`, `from` the fields it came from with a short copy of the text it was written from. Block ids are `<topic>-<n>` in lowercase English.
 
 The manifest gets `build`: the SHA-256 of all shell and part hashes in order.
 
