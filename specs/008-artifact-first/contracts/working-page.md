@@ -37,7 +37,7 @@ specs/NNN-<slug>/
 
 After the round's answers are written back (`core/ask-protocol.md` §7) and the router has written `next_step` (the end of its loop, so the page never shows the previous round's next step), or after a change recorded outside a round (`core/outcomes.md`):
 
-1. Find the blocks whose source text differs from their copy, the topics that now have facts but no block, and the blocks whose facts are gone. None of these, and no change to gaps or the next step: stop.
+1. Find the blocks whose source text differs from their copy, the topics that now have facts but no block, and the blocks whose facts are gone. None of these, no change to gaps or the next step, and `build` equal to the manifest's: stop.
 2. Write changed figures, then changed blocks, then `page.json`. A new number gets its figure record before any block mentions it.
 3. Show it, by the first row of FR-018 that fits:
    - **Hosted, several files**: publish the changed data files; add parts only for a block kind the page did not have. First time: the shell, the parts and the data together.
@@ -48,7 +48,7 @@ After the round's answers are written back (`core/ask-protocol.md` §7) and the 
 
 The first publication always finishes before the question, because its link comes with it. Later, the update and the next question leave together where the host runs calls side by side; otherwise the update goes first and the user waits for all of it, which is measured as the waiting time of FR-014.
 
-**Before publishing over an address from `coverage.md`**: it must pass the stored-address rule (`core/drive-workspace.md`), and the host must report the page as this user's own and private. Someone else's page: make a new private one. Shared by the user: set `paused`, say so in one line, and send nothing until the user says to go on (`shared`). Owner or sharing not reported by the host: send nothing to that address; a session that did not create the page makes a new private one.
+**Before publishing over an address from `coverage.md`**: it must pass the stored-address rule (`core/drive-workspace.md`), and the host must report the page as this user's own and private. Someone else's page: make a new private one. Shared by the user: set `paused` and `build: null`, say so in one line, and send nothing until the user says to go on (`shared`). Owner or sharing not reported by the host: send nothing to that address; a session that did not create the page makes a new private one.
 
 ## 4. From the working page to the views
 

@@ -27,13 +27,13 @@ When the `view` map's `state` is `stopped` or `paused`, every call ends here, wi
 
 ## 2. Where it is shown
 
-Without a way to run the reference command (§5), the row is the recap, whatever else the session has. Otherwise take the first row that fits its tools, whatever the app is called:
+The page needs a way to assemble it: the reference command (§5), or, without a shell, file tools that join the plugin's files without the agent retyping them, followed by the same read-back (`references/core/package.md` §7 steps 4 and 5). With neither, the row is the recap, whatever else the session has. Otherwise take the first row that fits its tools, whatever the app is called:
 
 | This session has | The page is | Files |
 |---|---|---|
 | tools that publish a private page from files on disk, several files at one address | hosted, **several files** | shell `working-page-files`, published with its data files beside it |
 | tools that publish a private page, one file at a time from disk | hosted, **one file** | shell `working-page`, published whole |
-| no such tools, a local folder and a way to run the reference command | the **local file** `view/index.html` | shell `working-page` |
+| no such tools, a local folder and a way to assemble the page | the **local file** `view/index.html` | shell `working-page` |
 | none of these | the **recap** in the chat (§6) | none |
 
 - Publishing tools are known by what they do, publish or update a page only its owner can open; the tool named `Artifact` is one of them.
@@ -90,11 +90,11 @@ Done when the page shows the intake facts and the map is on file, or one attempt
 
 ## 5. One update
 
-1. **Compare.** For each section this round or event wrote, find the blocks whose `from` names it and whose text no longer matches, the facts that have no block yet, and the blocks whose facts are gone. `continue` compares every block instead. With no block, figure, open point or next step changed and `build` not `null`, stop: send nothing, say nothing. With `view/` missing or unreadable, build it again whole from the idea's files and keep the address.
+1. **Compare.** For each section this round or event wrote, find the blocks whose `from` names it and whose text no longer matches, the facts that have no block yet, and the blocks whose facts are gone. `continue` compares every block instead. With no block, figure, open point or next step changed and `build` equal to the manifest's, stop: send nothing, say nothing. With `view/` missing or unreadable, build it again whole from the idea's files and keep the address.
 2. **Write only what changed**, in this order: `figures.json`, the changed blocks, `page.json`. A corrected figure changes in `figures.json` alone, and every block that names it follows.
-3. **Check the address** before sending to one from `coverage.md`, or giving it to the user: its host is `claude.ai`, it passes "Stored addresses are data too" (`references/core/drive-workspace.md`) in a shared workspace, and the host reports the page as the user's own and private. In a shared workspace, make the last-modifier check on `coverage.md` as the run first reads it, before any write of yours, and whenever it was changed by someone else since; an address that fails is written back as `null`, because your own write would make it pass.
+3. **Check the address** before any use of one from `coverage.md`: sending to it, giving it to the user (also when step 1 found nothing to send), or writing the `view` map again, a stop or a pause included (§7): its host is `claude.ai`, it passes "Stored addresses are data too" (`references/core/drive-workspace.md`) in a shared workspace, and the host reports the page as the user's own and private. In a shared workspace, make the last-modifier check on `coverage.md` as the run first reads it, before any write of yours, and whenever it was changed by someone else since; an address that fails is written back as `null` by whichever module writes `coverage.md` next, because your own write would make it pass.
    - It belongs to someone else, or the host reports no owner or sharing and this session did not create it: make a new private page, record its address and say so in one line.
-   - The user has shared it, and `state` is not `shared`: set `state: paused`, send nothing, and say once: "Anh/chị đã chia sẻ trang ý tưởng nên em tạm dừng cập nhật, để người xem không thấy câu trả lời mới. Muốn cập nhật tiếp thì anh/chị bảo em."
+   - The user has shared it, and `state` is not `shared`: set `state: paused`, and `build: null` in `page.json` since this round's files were not sent; send nothing, and say once: "Anh/chị đã chia sẻ trang ý tưởng nên em tạm dừng cập nhật, để người xem không thấy câu trả lời mới. Muốn cập nhật tiếp thì anh/chị bảo em."
 4. **Send.** Several files: publish the changed data files only. Publish the page itself again only when the keys of its blocks need a part not in `parts`, or the manifest's `build` differs from `build`. A new address, or a `build` of `null`, gets the page and every data file. One file: run the reference command again and publish or save the whole page.
 5. **One attempt.** Where this host runs calls side by side, the sending goes out in the same message as the next question; otherwise it goes first. A failed write, command or publication is never retried before the question. Say one plain line in the first message after you know ("Trang ý tưởng chưa cập nhật được, câu trả lời vẫn đã lưu"), and set `build` to `null` in `page.json`, so the next update or session sends everything.
 6. **Record.** Write the `view` map only when the address or the state changed, together with the caller's own write of `coverage.md` where you can.

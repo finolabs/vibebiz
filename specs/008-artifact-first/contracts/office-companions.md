@@ -52,7 +52,7 @@ The file is made in scratch space and read back, by the companion's own reader o
 1. It is the right type and opens.
 2. Every slide 1 to 9 and the appendix, or every tech section, is there and in order.
 3. Every figure used in that view appears with its value, unit, source, period and label.
-4. No number appears that is not in the brief.
+4. Every visible text and picture comes from the brief: no other name, number, claim, logo or picture.
 5. Every gap, estimate label and the draft mark appears where the brief has it.
 6. No web address appears, linked pictures and files included, except those in the version's links, and the companion reported no hosted copy.
 7. Speaker notes, comments, hidden slides or text and the file's properties hold nothing that is not in the brief.
