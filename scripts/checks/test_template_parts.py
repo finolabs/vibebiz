@@ -833,7 +833,9 @@ def needs_problems(parts):
         for need in sorted(needs & set(parts)):
             used_names = read[pid]["uses"] & read[need]["defines"]
             used_classes = {c for c in classes.get(need, set()) if c in words or c.startswith(prefixes or ("\0",))}
-            if not used_names and not used_classes:
+            # A view may need a block whose registered type it creates by name (the tech view makes `text` blocks).
+            creates = p["layer"] == "view" and any(key in words for key in read[need]["keys"])
+            if not used_names and not used_classes and not creates:
                 problems.append("%s declares an unused need %s" % (pid, need))
     seen = {}
     for pid in sorted(parts):
