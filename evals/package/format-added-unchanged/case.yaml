@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: package-format-added-unchanged
+context:
+  scaffold_script: scaffold.sh
