@@ -13,6 +13,14 @@ Both example views printed from their HTML by a Chromium browser session (Headle
 
 Not measured: a separate browser started from a command, which is what most sessions would do (agents may not start one on this Mac), and Cowork, Codex and Antigravity themselves.
 
+## Blocks that no longer match a48ee14, 03/12/2026
+
+These looks were changed on purpose after parity was proved, so the a48ee14 comparison (`scripts/checks/test_template_parts.py`, `RETIRED_RULES`) leaves out only what changed. Everything else is still compared, these blocks in the board view included.
+
+| Block, view | Why |
+|---|---|
+| slope table, tech | when only some rows have their own source, the rows that leave it to the note now keep a blank cell under the source heading on a wide page, so the row background has no gap (T017) |
+
 ## PowerPoint and Word (M8, in part), 03/12/2026
 
 One real file of each, made in the Claude desktop app (Code tab, macOS) with the skills `anthropic-skills:pptx` and `anthropic-skills:docx`, from the example's `data.json` and the rules of `contracts/office-companions.md` §3.

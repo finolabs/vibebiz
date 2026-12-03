@@ -2928,6 +2928,13 @@
   }
 /* vibebiz part: chart-bar */
   .chip-dot { width: 0.75em; height: 0.75em; border-radius: 50%; background: var(--mark-2); flex: none; }
+/* vibebiz part: chart-slope */
+  @container section (width > 560px) {
+    /* A provenance column that only some rows leave to the note keeps its heading, so those rows keep a blank
+       cell under it and the row's rule and highlight run without a gap (T017). */
+    .vb-slope-doc table:has(th.vb-prov-col:nth-child(5):not(.vb-shared-prov)) td.vb-shared-prov:nth-child(5),
+    .vb-slope-doc table:has(th.vb-prov-col:nth-child(6):not(.vb-shared-prov)) td.vb-shared-prov:nth-child(6) { display: table-cell; font-size: 0; }
+  }
 /* vibebiz part: compare */
   @container section (max-width: 560px) {
     .compare:has(.side-list) .compare-arrow { transform: rotate(90deg); }
