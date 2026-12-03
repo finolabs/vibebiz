@@ -51,6 +51,11 @@
               { "level": 4, "text": "Thông tin nhà khách không chuyển sang đội lắp đặt và bảo hành", "ref": "N-w2-why-4", "root": true }
             ],
             "estimate_label": "not tech-reviewed"
+          },
+          {
+            "type": "callout",
+            "label": "Cần sửa trước",
+            "text": "Ghi nhu cầu vào phiếu, gửi ngay cho đội lắp đặt."
           }
         ]
       },
@@ -124,7 +129,7 @@
       },
       {
         "n": 4,
-        "title": "Cách làm mới cải thiện rõ nhất ở khâu hỏi nhu cầu và gợi ý đúng mẫu máy",
+        "title": "Cách làm mới cải thiện rõ nhất ở khâu hỏi nhu cầu và hẹn lắp đặt",
         "message": "Điểm từng khâu chăm sóc khách hiện nay và dự kiến sau thí điểm.",
         "composition": "bento",
         "layout": "radar",

@@ -241,8 +241,8 @@
       },
       {
         "n": 5,
-        "title": "Khâu chia hàng về cửa hàng và bán tại quầy quyết định phần lớn biên lợi nhuận",
-        "message": "Hai khâu này tạo phần lớn biên lợi nhuận góp của mẫu bán chạy.",
+        "title": "Chia hàng đúng cỡ và bán tại quầy cùng góp thêm vào biên lợi nhuận",
+        "message": "Hai khâu tô đậm đã tính được phần đóng góp bằng tiền.",
         "source_fields": [
           "Solution sketch"
         ],

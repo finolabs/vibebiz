@@ -81,7 +81,7 @@ BLOCKS = [
      "Lịch trình", "Công việc trên trục thời gian (Gantt), lấy từ ví dụ mẫu."),
     ("radar", "w2-board-03", "w2-tech-06-0", "Radar", "Several options scored on the same axes.",
      "Radar", "Nhiều phương án chấm điểm trên cùng các trục."),
-    ("pillars", "w2-board-06", "w2-tech-04-0", "Pillars", "Three to six pillars, each with its figure.",
+    ("pillars", "w2-board-02", "w2-tech-04-0", "Pillars", "Three to six pillars, each with its figure.",
      "Trụ cột", "Ba đến sáu trụ cột, mỗi trụ có con số riêng."),
     ("hub", "w2-board-04", "w2-tech-02-0", "Hub", "One core with the parts around it.",
      "Trung tâm và các nhánh", "Một phần cốt lõi ở giữa, các phần khác nối vào xung quanh."),
@@ -157,7 +157,10 @@ def sources(work):
     for doc, rel in DATA.items():
         data = json.loads((ROOT / rel).read_text(encoding="utf-8"))
         if doc == "w1":
-            board = {b.get("form") or b.get("kind"): b for s in data["board"]["slides"] for b in s.get("blocks", [])}
+            board = {}
+            for slide in data["board"]["slides"]:
+                for block in slide.get("blocks", []):
+                    board.setdefault(block.get("form") or block.get("kind"), block)  # the first, as in BLOCKS
             for sec in data["tech"]["sections"]:
                 if sec["id"] in W1_TECH_COPIES:
                     content = sec["content"]
@@ -184,6 +187,9 @@ def collect(work):
     missing = [s for s in images().values() if not (shots / f"{s}.png").is_file()]
     if missing:
         sys.exit("missing shots: " + ", ".join(sorted(missing)))
+    for old in OUT.glob("*.png"):
+        if old.name not in images():
+            old.unlink()
     for name, shot in images().items():
         shutil.copyfile(shots / f"{shot}.png", OUT / name)
     print(f"{len(images())} images copied to {OUT.relative_to(ROOT)}")
