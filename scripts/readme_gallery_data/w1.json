@@ -55,6 +55,7 @@
           {
             "type": "chart",
             "kind": "waterfall",
+            "better": "lower",
             "id": "s2-waterfall",
             "title": "Thiệt hại mỗi năm do đơn hủy và đổi trả vì lệch tồn",
             "source": "Báo cáo tài chính nội bộ",
@@ -366,6 +367,7 @@
           {
             "type": "chart",
             "kind": "waterfall",
+            "better": "lower",
             "mirror_of": "s2-waterfall",
             "title": "Thiệt hại mỗi năm do đơn hủy và đổi trả vì lệch tồn",
             "source": "Báo cáo tài chính nội bộ",

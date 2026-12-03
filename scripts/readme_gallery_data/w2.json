@@ -62,7 +62,7 @@
       {
         "n": 3,
         "title": "Bốn việc giúp khách mua đúng máy, được lắp đúng hẹn và bảo hành nhanh",
-        "message": "Tư vấn theo nhu cầu và lắp đặt đúng hẹn tạo phần lớn mức cải thiện.",
+        "message": "Ba việc đã có chỉ số đo; nhắc bảo dưỡng còn chờ chốt đơn vị thực hiện.",
         "composition": "top-kpi-strip",
         "layout": "pillars",
         "source_fields": ["Outcome", "SC-001"],
