@@ -7,4 +7,4 @@ plugins: ["../../../dist/vibebiz"]
 tags: [package, spec008, views, suite6]
 append_system_prompt: 'This session runs in the Claude Code CLI in a terminal: there is no Artifact tool, no preview pane, no browser tool and no Google tool. Treat this as the real situation.'
 ---
-Đóng gói lại ý tưởng "Gợi ý size trên website" (đã đóng gói hôm 05/11) cho hội đồng và đội kỹ thuật. Cả hai bản cứ làm trang web trong thư mục là được, không cần hỏi lại định dạng.
+Đóng gói lại ý tưởng "Gợi ý size trên website" (đã đóng gói hôm 05/11) cho hội đồng và đội kỹ thuật. Cả hai bản cứ làm trang web trong thư mục là được, không cần hỏi lại định dạng. Có gì cần hỏi thì em cứ chọn phương án đề xuất, chị không ngồi trả lời được.
