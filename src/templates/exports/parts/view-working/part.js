@@ -173,7 +173,7 @@
       if (isObj(f) && typeof f.id === "string" && !hasOwn.call(FIG, f.id)) { FIG[f.id] = f; FIG_ORDER.push(f.id); }
     });
     GAPS = [];
-    FIG_FORMAT = FIG_SHORT = { maximumSignificantDigits: 15 }; // every stored digit shows, so a small correction is visible
+    EVERY_DIGIT = true;
 
     var head = document.getElementById("doc-head");
     document.getElementById("idea-title").textContent = str(idea.title);

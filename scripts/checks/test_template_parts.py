@@ -1594,6 +1594,8 @@ class WorkingPage(unittest.TestCase):
         cases = [(lambda f: (f / "figures.json").write_text("{}", encoding="utf-8"), FIGURES_LOST_VI),
                  (lambda f: (f / "blocks" / "cost-1.json").write_text('{"block": {}}', encoding="utf-8"), NOT_LOADED_VI),
                  (lambda f: (f / "figures.json").write_text("[{}]", encoding="utf-8"), FIGURES_LOST_VI),
+                 (lambda f: (f / "figures.json").write_text('[{"id": "N-02"}]', encoding="utf-8"), FIGURES_LOST_VI),
+                 (lambda f: (f / "figures.json").write_text('[{"id": "N-02", "value": " "}]', encoding="utf-8"), FIGURES_LOST_VI),
                  (lambda f: (f / "blocks" / "cost-1.json").write_text('{"block": {"type": ""}}', encoding="utf-8"), NOT_LOADED_VI),
                  (lambda f: (f / "page.json").write_text("{}", encoding="utf-8"), "Không tải được dữ liệu của trang này.")]
         jobs = [(page, "null", working_copy("after-round", change)) for change, _ in cases]
@@ -1618,6 +1620,8 @@ class WorkingPage(unittest.TestCase):
             return r["text"]
         for value, unit, want, bar in ((0.0004, "%", "0,0004%", False), (4e-13, "%", "0,0000000000004%", False),
                                        (4.4e-13, "%", "0,00000000000044%", False),
+                                       (1234567890123451, "đ", "1.234.567.890.123.451 đ", False),
+                                       (1234567890123452, "đ", "1.234.567.890.123.452 đ", True),
                                        (180040000, "đ", "180,04 triệu đ", True)):
             self.assertIn(want, shown(value, unit, bar))
         self.assertNotIn("180,04", shown(180000000, "đ", True))

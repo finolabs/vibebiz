@@ -250,8 +250,8 @@
     "core": {
       "js": {
         "file": "core.js",
-        "bytes": 63691,
-        "sha256": "8d7a512fa5b9e432c8621d0ab442cc3ff448556fef59bd01218e8753b7a641f8"
+        "bytes": 63992,
+        "sha256": "369629e153200719c555e05b8350455c01a0d9982c1beeaac9e0b91e4546c03f"
       },
       "shared": {
         "file": "core.shared.css",
@@ -978,8 +978,8 @@
     "view-working": {
       "js": {
         "file": "view-working.js",
-        "bytes": 11942,
-        "sha256": "0f7bea21e2588bd555d810c618c7d7dce7b9635f924202835d9fcbde0a1afe2d"
+        "bytes": 11841,
+        "sha256": "3ad83468f6007ddfa0ec9c1850265326843290118bb30c320d0ba6696ac1c5e4"
       },
       "tech": {
         "file": "view-working.tech.css",
@@ -988,5 +988,5 @@
       }
     }
   },
-  "build": "725cf2763728aa653505c828a57a6e90d3859c0377fbf4c07fe9e0ae27b9f615"
+  "build": "b1f4863f17cb56c1f4954228f85b5043c28b32e1bdf1b4047a39c9df52ed24b5"
 }

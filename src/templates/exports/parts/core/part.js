@@ -694,11 +694,13 @@
   }
 
   // ---- Figures: always looked up by id in numbers[] ----
-  var FIG_FORMAT = { maximumFractionDigits: 3 }, FIG_SHORT = { maximumFractionDigits: 1 }; // the working page shows every digit
+  var EVERY_DIGIT = false; // the working page sets it, so a small correction is visible
+  function digits(v) { return String(Math.abs(v)).replace(/e.*$/, "").replace(".", "").replace(/^0+/, "").length || 1; }
+  function figFormat(v, places) { return EVERY_DIGIT ? { maximumSignificantDigits: digits(v) } : { maximumFractionDigits: places }; }
   function formatPlain(f) {
     var v = f.value;
     if (typeof v === "number" && isFinite(v)) {
-      try { return v.toLocaleString(isVi ? "vi-VN" : lang, FIG_FORMAT); } catch (e) { return String(v); }
+      try { return v.toLocaleString(isVi ? "vi-VN" : lang, figFormat(v, 3)); } catch (e) { return String(v); }
     }
     return str(v);
   }
@@ -728,10 +730,10 @@
     var unit = str(f.unit);
     var num = formatPlain(f);
     var scale = "";
-    if (short && isNum(f) && Math.abs(v) >= 1e6 && unit !== "%") {
+    if (short && isNum(f) && Math.abs(v) >= 1e6 && unit !== "%" && !(EVERY_DIGIT && digits(v) > 15)) { // dividing would lose the last digits
       var big = Math.abs(v) >= 1e9;
       var n = v / (big ? 1e9 : 1e6);
-      try { num = n.toLocaleString(isVi ? "vi-VN" : lang, FIG_SHORT); } catch (e) { num = String(Math.round(n * 10) / 10); }
+      try { num = n.toLocaleString(isVi ? "vi-VN" : lang, figFormat(n, 1)); } catch (e) { num = String(Math.round(n * 10) / 10); }
       scale = t(big ? "billion" : "million");
     }
     if (unit === "%") return { num: num + "%", rest: scale };
