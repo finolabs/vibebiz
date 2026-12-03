@@ -179,8 +179,8 @@ vibebiz xem ứng dụng bạn đang dùng làm được gì (mở thư mục, v
 | Lưu ý tưởng trong Google Drive | kết nối Google Drive của Cowork | kết nối Google Drive của ứng dụng Claude | plugin Google Drive của OpenAI | plugin Google Drive chính thức của Antigravity |
 | Bản trình bày trên Google Slides, PRD trên Google Docs | kết nối Slides và Docs của Cowork | khi ứng dụng Claude đã nối Slides và Docs | plugin Google Drive của OpenAI | plugin Google Slides và Google Docs chính thức của Antigravity |
 | Xem bản trình bày và PRD ở đâu | Artifact riêng tư (trang chỉ bạn mở được trong Claude) | Artifact riêng tư nếu ứng dụng Claude có; nếu không, trang web trong thư mục ý tưởng | trang web trong thư mục ý tưởng, mở bằng trình duyệt | trang web trong thư mục ý tưởng, mở bằng trình duyệt |
-| Trang ý tưởng trong lúc phỏng vấn | Artifact riêng tư | Artifact riêng tư nếu ứng dụng Claude có; nếu không, một trang trong thư mục ý tưởng | một trang trong thư mục ý tưởng, mở bằng trình duyệt | một trang trong thư mục ý tưởng, mở bằng trình duyệt |
-| PDF | in từ trang web nếu ứng dụng in được; nếu không, bạn tự in trong hai, ba bước | như Cowork | như Cowork | như Cowork |
+| Trang ý tưởng trong lúc phỏng vấn (phiên nào không đăng được trang riêng tư, cũng không dựng được trang trong thư mục, thì vibebiz tóm tắt trong khung chat) | Artifact riêng tư | Artifact riêng tư nếu ứng dụng Claude có; nếu không, một trang trong thư mục ý tưởng | một trang trong thư mục ý tưởng, mở bằng trình duyệt | một trang trong thư mục ý tưởng, mở bằng trình duyệt |
+| PDF | in từ trang web nếu ứng dụng in được; nếu không: có thư mục trên máy thì bạn tự in trong hai, ba bước, chỉ dùng Google Drive thì bạn tải bản Google Slides hoặc Docs xuống dạng PDF | như Cowork | như Cowork | như Cowork |
 | PowerPoint và Word | chưa có; tải xuống từ Google Slides và Docs | công cụ PowerPoint và Word của chính Claude trong ứng dụng Claude trên máy tính, khi mở thư mục trên máy; không có trong terminal | chưa có; tải xuống từ Google Slides và Docs | chưa có; tải xuống từ Google Slides và Docs |
 | Câu hỏi hiện ra thế nào | nút chọn, tối đa bốn câu, mỗi câu tối đa bốn phương án | như Cowork | nút chọn của Codex nếu Codex có (tối đa ba câu mỗi lần, nên một vòng có thể chia làm hai lượt); nếu không, các phương án đánh số trong tin nhắn | nút chọn của Antigravity |
 
@@ -197,7 +197,7 @@ Khi ứng dụng không có nút chọn, vibebiz hỏi đúng vòng đó bằng 
 - **Codex**: cài plugin Google Drive trong Codex rồi đăng nhập tài khoản Google; plugin này dùng được cho cả Docs và Slides.
 - **Antigravity**: cài plugin Google Drive chính thức của Antigravity (thêm plugin Google Slides và Google Docs để đóng gói) rồi đăng nhập tài khoản Google. Các plugin này cần kết nối mạng và lần đầu sẽ tự tải một chương trình nhỏ đi kèm; bản thân vibebiz không chạy chương trình nào.
 
-Ở ứng dụng nào, tệp cũng chỉ nằm trong thư mục của bạn hoặc Google Drive của chính bạn, ở chế độ riêng tư; vibebiz không bao giờ chia sẻ hay công khai tệp nào. Ngoại lệ duy nhất là khi bạn đồng ý cài một phần đi kèm: ứng dụng tự ghi tệp và thiết lập plugin của nó (`PRIVACY.md`).
+Ở ứng dụng nào, tệp cũng chỉ nằm trong thư mục của bạn hoặc Google Drive của chính bạn, ai mở được thư mục đó thì mở được tệp. Ở ứng dụng có Artifact, trang ý tưởng và hai bản hoàn chỉnh còn là trang riêng tư trong tài khoản Claude của bạn. vibebiz không bao giờ chia sẻ hay công khai tệp nào. Ngoại lệ duy nhất là khi bạn đồng ý cài một phần đi kèm: ứng dụng tự ghi tệp và thiết lập plugin của nó (`PRIVACY.md`).
 
 ## Cài đặt
 
@@ -245,7 +245,7 @@ vibebiz tự vẽ các biểu đồ, ma trận, sơ đồ quy trình và cây ch
 
 ## Quyền riêng tư
 
-Ở mọi ứng dụng, dữ liệu kinh doanh của bạn nằm trong thư mục làm việc và Google Drive của bạn; vibebiz không gửi nó đi đâu khác. Trong Codex và Antigravity, vibebiz chỉ vào Google qua tích hợp Google chính thức của chính ứng dụng đó. Artifact được đăng ở chế độ riêng tư; vibebiz không bao giờ tự chia sẻ kết quả thay bạn hay công khai tệp nào. Chi tiết: [PRIVACY.md](PRIVACY.md).
+Ở mọi ứng dụng, dữ liệu kinh doanh của bạn nằm trong thư mục làm việc, Google Drive của bạn và, ở ứng dụng có Artifact, các trang riêng tư trong tài khoản Claude của bạn, kể từ trang ý tưởng sau những câu trả lời đầu tiên; vibebiz không gửi nó đi đâu khác. Trong Codex và Antigravity, vibebiz chỉ vào Google qua tích hợp Google chính thức của chính ứng dụng đó. Artifact được đăng ở chế độ riêng tư; vibebiz không bao giờ tự chia sẻ kết quả thay bạn hay công khai tệp nào. Chi tiết: [PRIVACY.md](PRIVACY.md).
 
 ## Đóng góp và bảo mật
 

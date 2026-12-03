@@ -179,8 +179,8 @@ vibebiz checks what the app in front of you can do (open a folder, reach Google 
 | Ideas kept in Google Drive | Cowork's Google Drive connector | the Claude app's Google Drive connector | OpenAI's Google Drive plugin | Antigravity's official Google Drive plugin |
 | Board deck in Google Slides, PRD in Google Docs | Cowork's Slides and Docs connectors | when the Claude app has them connected | OpenAI's Google Drive plugin | Antigravity's official Google Slides and Google Docs plugins |
 | Where you see the board deck and the PRD | a private Artifact (a page only you can open in Claude) | a private Artifact where the Claude app offers one; otherwise web pages in the idea folder | web pages in the idea folder, opened in your browser | web pages in the idea folder, opened in your browser |
-| The idea page during the interview | a private Artifact | a private Artifact where the Claude app offers one; otherwise a page in the idea folder | a page in the idea folder, opened in your browser | a page in the idea folder, opened in your browser |
-| PDF | printed from the web page where the app can print; otherwise you print it in two or three steps | the same | the same | the same |
+| The idea page during the interview (a short summary in the chat where the session can neither publish a page nor build one in a folder) | a private Artifact | a private Artifact where the Claude app offers one; otherwise a page in the idea folder | a page in the idea folder, opened in your browser | a page in the idea folder, opened in your browser |
+| PDF | printed from the web page where the app can print; otherwise, with a folder on your computer, you print it in two or three steps, and with Google Drive only, you download the Google Slides or Docs version as PDF | the same | the same | the same |
 | PowerPoint and Word | not offered yet; download from Google Slides and Docs | Claude's own PowerPoint and Word skills in the Claude desktop app, with a local folder; not in a terminal | not offered; download from Google Slides and Docs | not offered; download from Google Slides and Docs |
 | How questions arrive | answer buttons, up to four questions with up to four choices | the same | Codex's answer buttons where Codex offers them (at most three at a time, so one round may come in two parts); otherwise numbered choices in text | Antigravity's answer buttons |
 
@@ -197,7 +197,7 @@ Without a question tool, vibebiz asks the same round in plain text with numbered
 - **Codex**: install the Google Drive plugin in Codex and sign in with your Google account; the same plugin covers Docs and Slides.
 - **Antigravity**: install Antigravity's official Google Drive plugin (and its Google Slides and Google Docs plugins for packaging) and sign in with your Google account. These plugins need internet access and download their own small helper program the first time; vibebiz itself runs no program.
 
-In every app the files go only into your folder or your own Google Drive, private; vibebiz never shares a file or makes one public. The one exception is a companion install you said yes to, where the app writes its own plugin files and settings (`PRIVACY.md`).
+In every app the files go only into your folder or your own Google Drive, with the access that folder already has; in apps with Artifacts, the idea page and the finished pages are also private pages in your Claude account. vibebiz never shares a file or makes one public. The one exception is a companion install you said yes to, where the app writes its own plugin files and settings (`PRIVACY.md`).
 
 ## Install
 
@@ -245,7 +245,7 @@ vibebiz draws its fixed-layout charts, matrices, flows and trees itself from you
 
 ## Privacy
 
-In every app, your business data stays in your workspace folder and your Google Drive; vibebiz sends it nowhere else. In Codex and Antigravity it reaches Google only through those apps' own official Google integrations. Artifacts are published private and vibebiz never shares an output for you or makes a file public. Details: [PRIVACY.md](PRIVACY.md).
+In every app, your business data stays in your workspace folder, your Google Drive and, in apps with Artifacts, the private pages hosted in your Claude account, from the idea page after your first answers on; vibebiz sends it nowhere else. In Codex and Antigravity it reaches Google only through those apps' own official Google integrations. Artifacts are published private and vibebiz never shares an output for you or makes a file public. Details: [PRIVACY.md](PRIVACY.md).
 
 ## Contributing and security
 

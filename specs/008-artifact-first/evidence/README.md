@@ -73,4 +73,8 @@ In both valid runs of `package/views-from-parts` the agent found Google Chrome o
 
 The two decks, made from one idea by two runs, printed on 14 and 15 sheets, with empty sheets after slides 8 to 35 px taller than the paper (the first had 15 before the agent shortened two slides). With the corrected print margins, the same two `data.json` files print on 12 sheets each, measured on the shared Chromium: nine slides, an appendix on two sheets, and the sources; every sheet was looked at. The shipped example still prints on 11. A slide more than about 40 px too tall would still spill over; the PDF check of §9a catches that.
 
-The M6 comparison was not repeated after this change. It touches only rules inside `@media print` of the board view, named in `RETIRED_RULES`.
+This change touches only rules inside `@media print` of the board view, named in `RETIRED_RULES`. The M6 comparison is repeated on the pages of the reviewed head; its result is on the pull request, because a commit holding it would change the head it measured.
+
+## Commit hashes
+
+The work was first published on the branch `008-artifact-first` (finolabs/vibebiz#68) and moved, with the same commits and files, to `008-idea-page`, because one commit message lacked its co-author line. From that commit on ("Add the rules for the idea page") the hashes differ. The one hash cited for a measurement after it, `b31766e` in `evals/RESULTS.md`, is on `008-artifact-first`.

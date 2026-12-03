@@ -15,7 +15,7 @@ Built after increment 2. The Codex Site (FR-032) stays off and is not part of th
 
 ## Measured on this Mac, and left open
 
-- **M7 in part**: both views of the example printed by the shared Chromium with the view's own paper size, every page looked at, including why ten slides came to 11 pages. Starting a separate browser from a command is what most users' sessions do, but the rules of this Mac forbid it to agents, so it stays unmeasured.
+- **M7 in part**: both views of the example printed by the shared Chromium with the view's own paper size, every page looked at, including why ten slides came to 11 pages. Starting a separate browser from a command is what most users' sessions do, but the rules of this Mac forbid it to agents. Two eval runs later did it in Claude Code on macOS ([evidence/README.md](evidence/README.md), 04/12/2026); other systems and hosts stay unmeasured.
 - **M8 in part**: the Claude desktop app's own PowerPoint and Word skills are present in this session without an install, so one real file of each is made from the fictional example and checked. Other hosts need an install and stay not offered.
 - **M9, M11**: unmeasured; Codex does not offer Office files, and Drive mode gives the PDF through P7's fallback.
 

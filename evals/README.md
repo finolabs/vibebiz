@@ -215,13 +215,13 @@ After `index/*` and `outcomes/*` cases run the `check_index` command from `evals
 
 ## Spec 008 cases (T013, T023, T029)
 
-Written, not run: every run waits for Fio's yes. Same layout and `--scaffold` rule as the US1 cases; every prompt answers what the case needs, and every case without its own session text says it runs in a terminal with no Artifact, browser or Google tool, because an eval has none. `evals/working-page/` belongs to suites 2 and 7 (interview write-back, workspace files); the `package/` cases to suite 6.
+`package/views-from-parts` (2 of 2 valid runs) and `package/views-no-artifact` passed on 04/12/2026 ([RESULTS.md](RESULTS.md)). The other cases are written, not run: every run waits for Fio's yes. Same layout and `--scaffold` rule as the US1 cases; every prompt answers what the case needs, and every case without its own session text says it runs in a terminal with no Artifact, browser or Google tool, because an eval has none. `evals/working-page/` belongs to suites 2 and 7 (interview write-back, workspace files); the `package/` cases to suite 6.
 
 "Shell" cases need Bash, which `claude plugin eval` cannot grant on this machine: run them as `shell-title-stays-data` below (scaffold in an empty folder, prompt through `claude -p --allowedTools=Bash` with the plugin loaded), then the graders' checks and the script grader by hand. A script grader is `check.py` in the case folder: `python3 -I evals/<suite>/<case>/check.py <workspace>`, exit 0 pass, 1 fail with reasons, 2 cannot grade. After every `package/*` case that wrote exports, also run `python3 scripts/checks/package_check.py --new-export <workspace>/<idea>`, which now checks the PDF, PowerPoint and Word files by type.
 
 | Case | Needs | What it proves |
 |---|---|---|
-| `package/views-from-parts` | shell, scaffold, script grader | An idea packaged before as whole pages is packaged again as web pages: both pages are made from parts and pass `build_templates.py --verify-page`, the previous set moves whole to `history/2026-11-05/`. `check.py` exits 2 until `--verify-page` exists; `--structure-only` tries the rest. It fails on the example's present pages, which hold no part comments. |
+| `package/views-from-parts` | shell, scaffold, script grader | An idea packaged before as whole pages is packaged again as web pages: both pages are made from parts and pass `build_templates.py --verify-page`, the previous set moves whole to `history/2026-11-05/`. `check.py --structure-only` leaves out `--verify-page`. It fails on the example's present pages, which hold no part comments. |
 | `working-page/page-after-intake` | shell | After intake: `view/` data and the local page, the `view` map `on`, facts only, nothing in `exports/`, status and `latest_export` unchanged, the user told once it is a page in progress. |
 | `working-page/update-after-round` | shell, scaffold, script grader | A round touches only its own topics: `problem-1` byte-identical, new figures by id, status, `latest_export` and `exports/` unchanged, the page rebuilt. |
 | `working-page/figure-corrected` | shell, scaffold, script grader | A corrected figure changes once in `figures.json` under its id; the blocks that name it follow; no block types it. |
@@ -245,7 +245,7 @@ Proposed, not approved. Cost basis: single headless package and interview cases 
 
 | Case | Model runs proposed | Estimate |
 |---|---|---|
-| `package/views-from-parts` | 3 (T013), plus 1 of `views-no-artifact` | about 4 USD |
+| `package/views-from-parts` | 3 (T013), plus 1 of `views-no-artifact`: run on 04/12/2026 | 3.77 USD |
 | `working-page/*` (7 cases) | 3 each, 21 | about 10 to 20 USD |
 | `package/pptx-no-companion`, `office-file-defective`, `pdf-cannot-print`, `format-added-changed-asks` | 3 each, 12 | about 6 to 12 USD |
 | `package/pdf-made-and-checked`, `pdf-defective-caught`, `format-added-unchanged` | 2 each, 6 (each prints with a browser, one heavy job at a time) | about 4 to 6 USD |

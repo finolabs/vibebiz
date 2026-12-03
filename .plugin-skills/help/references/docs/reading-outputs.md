@@ -99,17 +99,17 @@ Trong lúc hỏi, vibebiz giữ cho mỗi ý tưởng một **trang ý tưởng*
 
 ### Các định dạng hỗ trợ
 
-- **Claude Artifact (Khuyên dùng)**: Bản trình bày và tài liệu kỹ thuật được tạo dưới dạng trang web tương tác riêng tư ngay trong Claude. Khi bạn cập nhật hoặc đóng gói lại, Artifact được cập nhật trực tiếp tại đúng liên kết cũ.
+- **Claude Artifact (Khuyên dùng)**: Bản trình bày và tài liệu kỹ thuật được tạo dưới dạng trang web tương tác riêng tư ngay trong Claude. Khi bạn cập nhật hoặc đóng gói lại, Artifact được cập nhật tại đúng liên kết cũ. Nếu ứng dụng không cập nhật được trang cũ, vibebiz gửi liên kết mới và nói rõ liên kết cũ vẫn hiện phiên bản trước.
 - **Google Slides và Google Docs**: Được tạo trực tiếp trong Google Drive cá nhân của bạn nếu bạn chọn liên kết tài khoản. Mỗi lần đóng gói lại sẽ tạo một tệp phiên bản mới trong Drive của bạn.
-- **PDF**: Là chính trang web được in ra, giữ nguyên bố cục: bản trình bày mỗi trang một slide, tài liệu kỹ thuật khổ A4. vibebiz xem lại từng trang trước khi đưa cho bạn. Nếu ứng dụng không in được, vibebiz gửi trang web kèm cách tự in trong hai, ba bước.
+- **PDF**: Là chính trang web được in ra, giữ nguyên bố cục: bản trình bày mỗi trang một slide, tài liệu kỹ thuật khổ A4. vibebiz xem lại từng trang trước khi đưa cho bạn. Nếu ứng dụng không in được mà ý tưởng nằm trong thư mục trên máy, vibebiz gửi trang web kèm cách tự in trong hai, ba bước. Nếu ý tưởng chỉ nằm trong Google Drive, bạn tải bản Google Slides hoặc Google Docs xuống dạng PDF.
 - **PowerPoint và Word**: Chỉ có trong Claude Code của ứng dụng Claude trên máy tính, do công cụ làm PowerPoint và Word có sẵn của Claude dàn trang. vibebiz kiểm tra đủ trang, đủ số liệu và nhãn, còn phần trình bày bạn nên lướt qua trước khi trình.
 - **Tệp liên kết `links.md`**: Lưu toàn bộ đường dẫn trực tuyến của phiên bản mới nhất ngay trong thư mục của ý tưởng để bạn tiện mở lại.
 
 ### Bảo mật và quyền riêng tư
 
-- Toàn bộ dữ liệu kinh doanh của bạn nằm trọn vẹn trong thư mục làm việc trên máy tính và tài khoản Google Drive của bạn.
+- Dữ liệu kinh doanh của bạn nằm trong thư mục làm việc trên máy tính và Google Drive của bạn. Ở ứng dụng có Artifact, trang ý tưởng (từ sau những câu trả lời đầu tiên) và hai bản hoàn chỉnh còn là trang riêng tư trong tài khoản Claude của bạn.
 - vibebiz **không bao giờ tự chia sẻ tài liệu**, không gửi email, không công khai đường dẫn cho bất kỳ ai.
-- Tài liệu xuất ra chỉ có duy nhất bạn truy cập được; khi bạn muốn chia sẻ cho ban lãnh đạo hoặc đội kỹ thuật, bạn tự chủ động bấm nút chia sẻ trong Claude hoặc Google Drive.
+- Artifact chỉ mình bạn mở được. Tệp lưu trong thư mục hay trong Google Drive thì theo quyền sẵn có của thư mục đó: ai mở được thư mục thì mở được tệp. Khi bạn muốn chia sẻ cho ban lãnh đạo hoặc đội kỹ thuật, bạn tự chủ động bấm nút chia sẻ trong Claude hoặc Google Drive.
 
 ---
 

@@ -26,9 +26,9 @@ Khi bạn trò chuyện thông thường với Claude, Claude thường có xu h
 ### 3. Dữ liệu kinh doanh của tôi có được bảo mật không?
 
 **Rất an toàn**:
-- Toàn bộ các tệp thông tin ý tưởng và mục lục nằm trọn vẹn trong thư mục làm việc trên máy tính của bạn và tài khoản Google Drive cá nhân của bạn (nếu bạn chọn lưu trên Google).
+- Các tệp thông tin ý tưởng và mục lục nằm trong thư mục làm việc trên máy tính của bạn, hoặc trong Google Drive của bạn nếu bạn chọn lưu ở đó. Ở ứng dụng có Artifact, trang ý tưởng (từ sau những câu trả lời đầu tiên) và hai bản hoàn chỉnh còn là trang riêng tư trong tài khoản Claude của bạn.
 - vibebiz không gửi dữ liệu của bạn sang bất kỳ hệ thống phân tích bên thứ ba nào.
-- vibebiz không bao giờ tự ý gửi email, chia sẻ liên kết hay công khai tài liệu cho bất kỳ ai. Mọi tài liệu tạo ra chỉ một mình bạn có quyền truy cập cho tới khi bạn chủ động chia sẻ.
+- vibebiz không bao giờ tự ý gửi email, chia sẻ liên kết hay công khai tài liệu cho bất kỳ ai. Artifact chỉ mình bạn mở được cho tới khi bạn chủ động chia sẻ; tệp trong thư mục hay trong Google Drive thì ai mở được thư mục đó sẽ mở được.
 - Điều này đúng ở mọi ứng dụng: Cowork, Claude Code, Codex và Antigravity. Cách vibebiz dùng Google trong Codex và Antigravity: xem [câu hỏi 15](#15-nối-google-trong-codex-hoặc-antigravity-dữ-liệu-của-tôi-đi-đâu).
 
 ---
@@ -271,7 +271,7 @@ Muốn dùng màu công ty, bạn gõ `/vibebiz:constitution` (hoặc nói "đ�
 
 Đó là một trang tóm tắt ý tưởng của bạn, lớn dần theo câu trả lời. Trang có ngay sau câu hỏi mở đầu và được cập nhật sau mỗi vòng, gồm: ý tưởng trong một câu, những điều đã chốt theo từng chủ đề, các con số tới lúc này, những chỗ còn "chưa làm rõ" và bước tiếp theo.
 
-- **Ai xem được**: chỉ bạn. Trong Cowork và ứng dụng Claude, trang là một Artifact riêng tư. Ở ứng dụng không có Artifact, trang là một tệp trong thư mục của ý tưởng, bạn mở bằng trình duyệt và tải lại để thấy phần mới. Nếu cả hai cách đều không có, vibebiz tóm tắt trong khung chat.
+- **Trang nằm ở đâu, ai xem được**: trong Cowork và ứng dụng Claude, trang là một Artifact riêng tư, chỉ bạn mở được. Ở ứng dụng không có Artifact, trang là một tệp trong thư mục của ý tưởng, bạn mở bằng trình duyệt và tải lại để thấy phần mới; ai mở được thư mục đó thì mở được trang. Phiên nào không làm được cả hai, chẳng hạn chỉ có Google Drive mà không có Artifact, thì không có trang: vibebiz tóm tắt trong khung chat.
 - **Có phải bản để trình không**: không. Đó là trang đang làm. Bản cho ban lãnh đạo và đội kỹ thuật được làm khi bạn đóng gói.
 - **Muốn dừng**: bạn nói "đừng cập nhật trang nữa". vibebiz ngừng cập nhật; trang đã có vẫn còn đó cho tới khi bạn tự xóa trong tài khoản Claude. Đổi ý thì nói "cập nhật lại trang ý tưởng".
 - **Bạn chia sẻ trang cho người khác**: vibebiz tạm ngừng cập nhật để họ không thấy các câu trả lời mới của bạn, và chỉ làm tiếp khi bạn đồng ý.
@@ -281,11 +281,11 @@ Muốn dùng màu công ty, bạn gõ `/vibebiz:constitution` (hoặc nói "đ�
 
 ### 22. Tôi muốn nhận PDF, PowerPoint hoặc Word được không?
 
-Được, tùy ứng dụng bạn đang dùng. Bạn chọn lúc đóng gói, hoặc nói thẳng, ví dụ "đóng gói và cho tôi bản PDF". Trang web luôn được làm kèm, dù bạn chọn gì.
+Được, tùy ứng dụng bạn đang dùng. Bạn chọn lúc đóng gói, hoặc nói thẳng, ví dụ "đóng gói và cho tôi bản PDF". Trang web luôn được làm kèm, dù bạn chọn gì, trừ khi ý tưởng chỉ nằm trong Google Drive và ứng dụng không có Artifact: khi đó bạn xem bằng Google Slides và Google Docs.
 
 | Định dạng | Có ở đâu | Ai làm ra tệp |
 |---|---|---|
-| PDF | Mọi ứng dụng. Nơi nào vibebiz không in được, bạn tự in từ trang web: mở trang, nhấn Ctrl+P (Mac: Command+P), chọn "Lưu dưới dạng PDF", bật in hình nền và tắt đầu trang, chân trang | vibebiz in từ trang web rồi xem lại từng trang |
+| PDF | Ý tưởng nằm trong thư mục trên máy: mọi ứng dụng. Nơi nào vibebiz không in được, bạn tự in từ trang web trong thư mục: mở trang, nhấn Ctrl+P (Mac: Command+P), chọn "Lưu dưới dạng PDF", bật in hình nền và tắt đầu trang, chân trang. Ý tưởng chỉ nằm trong Google Drive: khi vibebiz in được thì tệp được lưu vào Drive hoặc đưa ngay trong phiên; nếu không, bạn tải bản Google Slides hoặc Google Docs xuống dạng PDF | vibebiz in từ trang web rồi xem lại từng trang |
 | PowerPoint, Word | Claude Code trong ứng dụng Claude trên máy tính, khi ý tưởng nằm trong thư mục trên máy và công cụ PowerPoint, Word của Claude đang bật | Công cụ của Claude dàn trang từ nội dung vibebiz đưa; vibebiz kiểm tra đủ trang, đủ số liệu và nhãn |
 | Google Slides, Google Docs | Ứng dụng đã nối Google (câu hỏi 14) | vibebiz, trong Drive của bạn |
 
