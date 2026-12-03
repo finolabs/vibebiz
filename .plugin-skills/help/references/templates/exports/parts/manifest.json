@@ -798,6 +798,11 @@
         "file": "options.board.css",
         "bytes": 2217,
         "sha256": "fa64f98666fe6500ade01bc0a9417dab1387afaada2e632cacf7d1e8355e1c42"
+      },
+      "tech": {
+        "file": "options.tech.css",
+        "bytes": 232,
+        "sha256": "a5395a88803af6554bdad5442f8a8c3c79aa6eb7a49a409f6618ace74b86b459"
       }
     },
     "pillars": {

@@ -2954,6 +2954,11 @@
   /* An estimate label sits on its own line under its value, as in the cost bridge table, so it never squeezes
      the value columns (T018). */
   .vb-scatter-doc td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }
+/* vibebiz part: options */
+  @media print {
+    /* An option card is never split across pages, and a line keeps its estimate label with its text (T026). */
+    .opt, .opt-line { break-inside: avoid; page-break-inside: avoid; }
+  }
 /* vibebiz part: radar */
   @container section (max-width: 560px) {
     .vb-radar-doc tr:has(> td.num-cell:nth-child(4)) > td.num-cell { width: 33.3%; }  /* three series: each value under its own heading */
