@@ -29,7 +29,7 @@ specs/NNN-<slug>/
 - **Rebuildable** from the idea's files. A missing, unreadable or older page is rebuilt whole.
 - `figures.json` uses the entry shape of `numbers[]` plus `name`, the plain words the page shows in place of the id. A block file wraps a block in the shape `exports/data.json` uses, so the same renderer draws both, together with page-only notes: the idea fields it came from and a short copy of the text it was written from. Today `data.json` names sources by slide and section, not by block, and only by heading or record id; the copy is what shows that a source changed. The notes are dropped when `data.json` is built, so its shape stays (FR-006).
 - **Figure ids** are not reused or renumbered while `view/`, the latest export or a diagram brief holds them. `package` keeps them; this replaces "in order of first use" in `core/package.md` §6. A rebuild takes the ids already used by the latest `exports/data.json` and the diagram briefs before giving new ones.
-- `coverage.md` gets one optional map, `view`: `artifact` (the address or null), `state` (`on`, `stopped` by the user, `paused` because it was shared) and `updated`. Missing means no page yet.
+- `coverage.md` gets one optional map, `view`: `artifact` (the address or null), `state` (`on`, `stopped` by the user, `paused` because it was shared, `shared` when the user shared it and said to go on updating it) and `updated`. Missing means no page yet.
 - **One owner**: a new core module for the working page is the only writer of `view/` and of the `view` map. It writes the map when the address or the state changes, not at every update, together with the round's own write of `coverage.md` where the timing allows, so a normal round needs no extra write and no extra rebuild of the table of contents.
 - In **Drive mode** `view/` is not created. The page is built in scratch space and published; only the `view` map in `coverage.md` is kept in Drive. With no page data there to compare, `continue` rebuilds the page once when a session opens.
 
@@ -43,17 +43,17 @@ After the round's answers are written back (`core/ask-protocol.md` §7) and the 
    - **Hosted, several files**: publish the changed data files; add parts only for a block kind the page did not have. First time: the shell, the parts and the data together.
    - **Hosted, one file only, or a local file**: join shell, parts and data with one throwaway command. Text from the idea is read from files and never placed on the command line. Every `<` inside the data is escaped as `core/package.md` §7 says. The template is not copied with a file-copy command.
    - **Neither**: the chat recap, at most five lines.
-4. One attempt. On failure, one plain line in the first message sent after it is known (after the answer, when update and question left together), and the next update sends everything that differs from what is shown.
+4. One attempt. On failure, one plain line in the first message sent after it is known (after the answer, when update and question left together), and the next update sends everything: `build` in `page.json` is `null` until then.
 5. **A decline** of a `view/` write, the assembling command or the publication sets the page to `stopped`, is not tried by another route, and leaves the interview running. This is an exception to "A declined write is final" in `core/workspace.md`, for the page only; a declined write of the idea's files keeps that rule.
 
 The first publication always finishes before the question, because its link comes with it. Later, the update and the next question leave together where the host runs calls side by side; otherwise the update goes first and the user waits for all of it, which is measured as the waiting time of FR-014.
 
-**Before publishing over an address from `coverage.md`**: it must pass the stored-address rule (`core/drive-workspace.md`), and the host must report the page as this user's own and private. Someone else's page: make a new private one. Shared by the user: set `paused`, say so in one line, and send nothing until the user says to go on. Owner or sharing not reported by the host: send nothing to that address; a session that did not create the page makes a new private one.
+**Before publishing over an address from `coverage.md`**: it must pass the stored-address rule (`core/drive-workspace.md`), and the host must report the page as this user's own and private. Someone else's page: make a new private one. Shared by the user: set `paused`, say so in one line, and send nothing until the user says to go on (`shared`). Owner or sharing not reported by the host: send nothing to that address; a session that did not create the page makes a new private one.
 
 ## 4. From the working page to the views
 
 1. `package` re-reads every idea file, as today.
-2. A block whose source text still matches its copy is taken over as it is; any other is rewritten.
+2. A block whose source text still matches its copy, and whose own statements that source supports, is taken over as it is; any other is rewritten.
 3. `exports/data.json` is assembled in today's shape. From there the packaging rules, checks, history and links are unchanged.
 4. Board and tech are published as two pages with their own links. The working page stays where it is, and continues if the idea is worked on again.
 

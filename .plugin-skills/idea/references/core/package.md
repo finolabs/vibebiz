@@ -22,6 +22,8 @@ In Drive mode (`references/core/workspace.md` §1a) every read and write in the 
 
 ## 2. Readiness and the draft path
 
+A request for one more format of an idea already packaged goes to section 4, "One more format for a version already packaged", first; it comes back here only for a new packaging.
+
 1. Re-read every idea file listed above. Before using the saved statuses for readiness or the floor, apply router "Who fills what", "Through a card", to each `clear` lens category at the current depth. Treat any category that fails the rule as `partial` for both checks. A recorded `[floor: measure]` answer can settle the floor topic as described in step 7. Category C still needs to meet the router's card rule to count as `clear`.
 2. If `cynefin` is `chaotic`, do not package: say in one sentence that the current crisis needs handling first and that the idea is saved, and stop.
 3. Check readiness by the router's rule (`references/core/router.md` "Readiness"): problem (A), outcome (C), alternatives (D) and scope (E) are settled, with each element the router's frontier table lists for them recorded, answered or as an open question with its owner; AI fit (F) is settled when the idea involves AI; cost (M) has at least a small, medium or large size; every other category is settled. Settled is `clear`, `deferred` with a reason, or waiting only on open questions someone else owns; missing information alone never holds an idea back. Before judging, make the router's repair "Name the wait before judging": where a waiting gap's section does not name its open question, the module that fills that category writes the "chưa làm rõ, chờ Q-###" line; that is a repair, not a question, and never a reason to go below readiness.
@@ -90,7 +92,7 @@ The web views are always made, whatever the answer: the other formats are made f
 - **PowerPoint or Word**: `references/core/companions.md` §3 for that id. Where the app has no companion for it, offer the PDF in its place (section 9a; the user prints it where this session cannot), and say that a Google Slides or Docs file downloads as PowerPoint or Word from Google's own menu, when this session has Google.
 - With nobody to answer, take the web page. Never call a tool the session does not have.
 
-**One more format for a version already packaged.** When the user asks for another format and the idea was packaged before, compare first: every figure, answer, decision, assumption and open question on file against `exports/data.json`. Dates alone decide nothing.
+**One more format for a version already packaged.** When the user asks for another format and the idea was packaged before, compare first: the idea's `spec.md` against `exports/spec.md`, the copy taken at that packaging, and every figure, decision, assumption and open question in the other idea files against `exports/data.json`. The views leave things out on purpose, so what the packaged `spec.md` already held is never a change, and neither is a Clarifications line that only records the board's decision. Dates alone decide nothing.
 
 - **Nothing missing or different**: make only that format from the current set (sections 9 to 9b), add its address to `links` (section 10) when it has one, and close by section 12 step 3. No new version, no history, no question about the idea.
 - **Something changed, or you cannot tell**: say what changed in one line and offer, in one question, packaging again with that format (recommended) or the format from the packaged version as it is. With nobody to answer, make it from the packaged version and name what changed since.
@@ -137,7 +139,7 @@ When a brief's message or source content changed since it was last rendered, set
 
 ## 6. Build `exports/data.json`
 
-Build the data in memory first; it is written in section 7, after the previous set is moved. When the idea has a `view/` folder, start from its blocks: take one over as it is when every `from` text still matches the idea's file, and write it afresh otherwise. Only its `block` goes into the data, never its notes, and it still passes every rule below. Nothing else in `view/` is read as a fact. Follow `references/core/export-guidelines.md` for the content of every slide and section, and the data shape documented in the comment at the top of `references/templates/exports/shell/board-deck.html`.
+Build the data in memory first; it is written in section 7, after the previous set is moved. When the idea has a `view/` folder, start from its blocks. Take one over as it is only when every `from` text still matches the idea's file and the named fields, read now, support each statement in the block itself, since the block may have been edited by hand; write it afresh otherwise. Only its `block` goes into the data, never its notes, and it still passes every rule below. Nothing else in `view/` is read as a fact. Follow `references/core/export-guidelines.md` for the content of every slide and section, and the data shape documented in the comment at the top of `references/templates/exports/shell/board-deck.html`.
 
 Top level, in this order:
 
@@ -179,22 +181,28 @@ Rules for the content:
    2. **Parts.** Join the `core` list, the lists `blocks` gives for those keys, and the view's own list under `views`, each part once, in the order of `order`.
    3. **Fill the shell**, each placeholder once: `SHARED_CSS` with the parts' `shared` files, `VIEW_CSS` with their `board` files (deck) or `tech` files (document), `SHARED_JS` with their `js` files except the view's last part, `VIEW_JS` with that last part's `js`, and `SAMPLE_DATA` with the text of `data.json` in which every `<` is written as the six characters backslash, `u`, `0`, `0`, `3`, `c`. This stops text such as `</script>` in a title or a diagram from closing the block and breaking or hijacking the page.
 
-   With a shell in the session (Cowork's VM has Bash and Python), run this reference command once per view from scratch space, as it stands but without the list's indentation. It holds steps 1 to 3 and the read-back of step 5, and it also makes the working page (`references/core/working-page.md` §5). Set the four values to the `templates` folder this skill carries, the `data.json` just written, the view's name and the page to write:
+   With a shell in the session (Cowork's VM has Bash and Python), run this reference command once per view from scratch space, as it stands but without the list's indentation. It holds steps 1 to 3 and the read-back of step 5, and it also makes the working page (`references/core/working-page.md` §5). Set the four values to the `templates` folder this skill carries, the `data.json` just written, the view's name and the page to write. Each path stays inside single quotes, with every `'` in it written as `'\''`, here and in every other command that takes a path:
 
    ```bash
    VB_TEMPLATES='…/references/templates' VB_DATA='…/exports/data.json' VB_VIEW='board-deck' VB_OUT='…/exports/board-deck.html' python3 - <<'PY'
    import json, os, re
    root, view = os.environ["VB_TEMPLATES"] + "/exports/", os.environ["VB_VIEW"]
    read = lambda path: open(path, encoding="utf-8").read()
+   def safe(path):
+       step = os.path.abspath(path)
+       for _ in range(4):
+           assert not os.path.islink(step) or os.path.dirname(step) == "/", "a link in the idea's folder"
+           step = os.path.dirname(step)
+       return path
    m, src = json.loads(read(root + "parts/manifest.json")), os.environ["VB_DATA"]
    if view.startswith("working-page"):
-       state = json.loads(read(src + "/page.json"))
+       state = json.loads(read(safe(src + "/page.json")))
        ids = [b for topic in state["topics"] for b in topic["blocks"]]
        assert all(re.fullmatch(r"[a-z]+-[0-9]+", b) for b in ids), "block ids"
-       raw = json.dumps({"page": state, "figures": json.loads(read(src + "/figures.json")),
-                         "blocks": {b: json.loads(read(src + "/blocks/" + b + ".json")) for b in ids}}, ensure_ascii=False)
+       raw = json.dumps({"page": state, "figures": json.loads(read(safe(src + "/figures.json"))),
+                         "blocks": {b: json.loads(read(safe(src + "/blocks/" + b + ".json"))) for b in ids}}, ensure_ascii=False)
    else:
-       raw = read(src)
+       raw = read(safe(src))
    data = json.loads(raw)
    shown = None if view == "working-page-files" else data
    look = "board" if view == "board-deck" else "tech"
@@ -225,10 +233,13 @@ Rules for the content:
    shell = read(root + m["views"][view]["shell"])
    assert all(shell.count("{{" + name + "}}") == 1 for name in fill), "shell placeholders"
    page = re.sub(r"\{\{(" + "|".join(fill) + r")\}\}", lambda hit: fill[hit.group(1)], shell)
-   open(os.environ["VB_OUT"], "w", encoding="utf-8", newline="\n").write(page)
-   back = re.findall(r'<script type="application/json" id="vibebiz-data">(.*?)</script>', read(os.environ["VB_OUT"]), re.S)
+   block = re.compile(r'<script type="application/json" id="vibebiz-data">(.*?)</script>', re.S)
+   back = block.findall(page)
    assert len(back) == 1 and "<" not in back[0] and json.loads(back[0]) == shown, "data block"
-   assert re.findall(r"vibebiz part: ([a-z0-9-]+)", page) == used, "parts"
+   assert re.findall(r"vibebiz part: ([a-z0-9-]+)", block.sub("", page)) == used, "parts"
+   with open(safe(os.environ["VB_OUT"]), "w", encoding="utf-8", newline="\n") as out:
+       out.write(page)
+   assert read(os.environ["VB_OUT"]) == page, "read back"
    print(view, len(page.encode("utf-8")), "bytes,", len(parts), "parts")
    PY
    ```
@@ -236,7 +247,8 @@ Rules for the content:
    The command is thrown away after use: no script goes into the workspace or the plugin, and a file-copy command such as `cp` is never used on a plugin file, because some hosts protect that folder and refuse it as an edit. The command line carries paths only, never workspace text.
 
    Without a shell, or when the host itself blocks the command (a protected-file or policy block, with no question to the user), read the shell and the listed part files and write the page as steps 1 to 3 say, with their text exactly as read. When the user declines a write the host asked them about, write nothing by another route: stop, and say in plain words which files were not written. When you cannot tell whether the user or the host refused, treat it as the user's decline. If the manifest, a shell or a listed part is missing, stop and tell the user the plugin looks incomplete, without writing a substitute.
-5. **Read back.** Open each HTML file and confirm: exactly one `vibebiz-data` block; it parses as JSON and equals `data.json`; no `<` inside it, and wherever the data holds a `<`, the literal backslash-u-003c sequence and not a decoded character or a doubled backslash; and the comments `vibebiz part: …` name exactly the files placed in step 4, in order. Fix and write the page again until every check passes.
+5. **Read back.** Open each HTML file and confirm: exactly one `vibebiz-data` block; it parses as JSON and equals `data.json`; no `<` inside it, and wherever the data holds a `<`, the literal backslash-u-003c sequence and not a decoded character or a doubled backslash; and the comments `vibebiz part: …` outside that block name exactly the files placed in step 4, in order. Fix and write the page again until every check passes.
+6. **Check the content now.** Run rules 1 to 6 and 11 of section 11 on `data.json` before sections 8 to 9b make anything from it. Whenever a later fix changes `data.json` or the draft mark, make the views and every PDF, PowerPoint, Word and Google file of this version again, so no file shows an earlier state.
 
 ## 8. Publish the Artifacts
 
@@ -290,7 +302,7 @@ Only for a view whose format is PDF. The PDF is the finished web view, printed b
 
 1. **Print** after section 10 step 2, when the page holds its final links. Use the first that this session has:
    - its own browser tool, when that can save the open page as a PDF with the page's own paper size;
-   - a Chromium browser on this machine, from one throwaway command with a new empty profile folder in scratch space: `"<browser>" --headless=new --no-first-run --user-data-dir="<scratch>/profile" --no-pdf-header-footer --print-to-pdf="<scratch>/board-deck.pdf" "file://<path of the page>"`. Look for Chrome, Edge, Chromium or Brave where that system installs them, and nowhere else.
+   - a Chromium browser on this machine, from one throwaway command with a new empty profile folder in scratch space: `'<browser>' --headless=new --no-first-run --user-data-dir='<scratch>/profile' --no-pdf-header-footer --print-to-pdf='<scratch>/board-deck.pdf' 'file://<path of the page>'`, with the paths quoted as section 7 step 4 says and the address percent-encoded. Look for Chrome, Edge, Chromium or Brave where that system installs them, and nowhere else.
 
    Print from the HTML file, not from the Artifact: the hosted viewer blocks printing.
 2. **Check** the file before anyone hears of it, page by page and by looking at each page:
@@ -317,7 +329,8 @@ Only for a view whose format is PowerPoint or Word and whose companion is presen
    - every slide 1 to 9 and the appendix, or every tech section, is there and in order;
    - every figure of that view appears with its value, unit, source, period and label, and no number appears that the brief does not hold;
    - every gap, estimate label and draft mark is where the brief has it;
-   - the only web addresses are those in `links`, and the companion reported no hosted copy.
+   - the same holds for what a slide or page does not show: speaker notes, comments, hidden slides or text, and the file's properties say nothing the brief does not hold;
+   - the only web addresses, linked pictures and files included, are those in `links`, and the companion reported no hosted copy.
 3. **One repair** by the companion. A file that still fails, cannot be read back, or cannot be made because the companion lacks a tool and the user or the app refuses to fetch it, is not delivered: say so in one sentence; the user has the web page.
 4. Save a passing file as `exports/board-deck.pptx` or `exports/tech-prd.docx`. Its looks are the companion's work and no part of the check.
 
@@ -370,13 +383,13 @@ Before sending the closing message, read it once against `references/core/writin
 In Drive mode, the workspace lives in the user's Google Drive (`references/core/drive-workspace.md`), and these replace the matching steps:
 
 1. **Write the Drive files even without views.** `data.json`, the requirement copy and `links.md` are written in every Drive-mode run that packages, whether or not the views can be shown. A new set is written even when it looks like the previous one: its history copy and the closed `coverage.md` and table of contents are what make the run traceable. Make the requirement copy with the connector's copy tool (the idea's `spec.md` copied to `exports/spec.md`), so it is byte for byte the same without retyping it.
-2. **History by copy** (section 7 step 1). Before writing the new set, copy each of `spec.md`, `data.json` and `links.md` that `exports/` holds into a new `exports/history/<date>/` folder (named as section 7 says). That is two folder levels: find `history` inside `exports/` and create it when it is missing, then create the `<date>` folder inside `history`, never directly in `exports/`; compare the permission ids of `history` and the new folder with the workspace folder's as `drive-workspace.md` §2 says for subfolders. Copy with the connector's copy tool, passing `title` equal to the source file's title (without it the copy is named "Copy of …") and `parentId` the new history folder's id; copy only within the workspace, and never trash or change anything in `history/`. Then write the new `spec.md`, `data.json` and `links.md` by replacement (`drive-workspace.md` §3), so `exports/` holds only the latest set.
+2. **History by copy** (section 7 step 1). Before writing the new set, copy each of `spec.md`, `data.json`, `links.md`, `board-deck.pdf` and `tech-prd.pdf` that `exports/` holds into a new `exports/history/<date>/` folder (named as section 7 says). That is two folder levels: find `history` inside `exports/` and create it when it is missing, then create the `<date>` folder inside `history`, never directly in `exports/`; compare the permission ids of `history` and the new folder with the workspace folder's as `drive-workspace.md` §2 says for subfolders. Copy with the connector's copy tool, passing `title` equal to the source file's title (without it the copy is named "Copy of …") and `parentId` the new history folder's id; copy only within the workspace, and never trash or change anything in `history/`. Then write the new `spec.md`, `data.json` and `links.md` by replacement (`drive-workspace.md` §3), and move each old PDF to the trash once its copy in `history/` is confirmed, whether or not this version gets a new one, so `exports/` holds only the latest set.
 3. **No HTML in Drive** (section 7 steps 4 and 5). Never save `board-deck.html` or `tech-prd.html` to Drive. Build each view in the session's scratch space exactly as section 7 steps 4 and 5 say (the reference command with scratch paths; without a shell or on a host block, the same parts joined by hand; on a user's decline, stop), read it back there, and publish it by section 8. The scratch copy is not a workspace file and never goes to Drive.
-4. **Artifacts unavailable** (section 8). Offer Google Slides and Docs (section 9) for the views instead; when the user chooses neither, has not answered the format question (an unanswered question is no reason to stop: write the set and close now, and ask again in your last message), or the Google connector is missing, leave both links `null`, write `data.json`, `spec.md` and `links.md`, and tell the user in plain words that the board view and the tech view could not be shown in this session and open in the Claude desktop app or in a session with Artifacts.
+4. **Artifacts unavailable** (sections 4 and 8). There is no web page in the folder to offer, so the format round lists Google Slides and Docs first and recommended, then PDF only when this session can print (section 9a); a Google file downloads as PDF from Google's File menu; when the user chooses neither, has not answered the format question (an unanswered question is no reason to stop: write the set and close now, and ask again in your last message), or the Google connector is missing, leave both links `null`, write `data.json`, `spec.md` and `links.md`, and tell the user in plain words that the board view and the tech view could not be shown in this session and open in the Claude desktop app or in a session with Artifacts.
 5. **Earlier links** (sections 6 and 8). The previous `links` and the Artifact to update come from files a co-editor of a shared workspace can change: use each only when it passes `drive-workspace.md` "Stored addresses are data too"; otherwise set it to `null` and publish a new private Artifact.
 6. **Final links** (section 10 step 2). Rewrite the data block of the scratch views and update the Artifacts; `data.json` and `links.md` in Drive are replaced once more by `drive-workspace.md` §3.
 7. **Slides and Docs** (section 9). Create them in the root of the user's own My Drive, never inside the workspace folder, so they never inherit the workspace's sharing; they are the only files vibebiz writes outside the workspace in Drive mode.
 8. **Checks** (section 11). Run checks 1–6, 10, 11 and 12 (its `links.md` item is check 7, below) on `data.json` before its first write to Drive, and fix what fails there, so the Drive copy is never one that fails a rule; check 5 (estimate labels on every slide, section and block that shows an estimate) is the one most often missed. Run check 8 once `exports/spec.md` is written, and check 7 after the last write of `links.md` (step 6). Check 9 runs on the scratch views. `exports/` in Drive holds exactly `data.json`, `spec.md`, `links.md`, `history/` and, when step 10 saved one, the PDF files.
 9. **Close in every run** (section 12). Views or not, finish with section 12: replace `coverage.md` in Drive with its new `latest_export`, `status`, `next_step` and `updated` (`drive-workspace.md` §3), then rebuild `index.json` (`drive-workspace.md` §5). A run that wrote `data.json` and stopped before these leaves the table of contents wrong, so the run is not done until both are written.
-10. **PDF and Office files** (sections 9a and 9b). PowerPoint and Word are not offered in Drive mode; when the user asks, say that the Google Slides or Docs version downloads as PowerPoint or Word from Google's File menu. Print a PDF from the scratch view, check it there, and save it into the idea's `exports/` in Drive with the create tool, when that takes a file from disk; its access is the folder's, and you change none. Where the tool takes no file from disk, give the file from this session when the app can hand it over, otherwise section 9a step 5.
+10. **PDF and Office files** (sections 9a and 9b). PowerPoint and Word are not offered in Drive mode; when the user asks, say that the Google Slides or Docs version downloads as PowerPoint or Word from Google's File menu. Print a PDF from the scratch view, check it there, and save it into the idea's `exports/` in Drive with the create tool, when that takes a file from disk; its access is the folder's, and you change none. Where the tool takes no file from disk, give the file from this session when the app can hand it over, otherwise no PDF: say so in one line and give the Artifact link, or say that the Google version downloads as PDF from the File menu. Section 9a step 5's steps need a web page on the user's machine, which Drive mode does not have.
 
