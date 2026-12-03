@@ -25,7 +25,7 @@ def names(block_id, file):
     if block.get("type") == "list":
         drawn = [item.get("text") for item in block.get("items") or [] if isinstance(item, dict)]
     else:
-        drawn = [block.get("text")]
+        drawn = [block.get("text")] if block.get("type") == "text" else []
     return any("{{N-02}}" in text for text in drawn if isinstance(text, str))
 
 
