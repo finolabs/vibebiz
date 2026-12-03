@@ -90,7 +90,7 @@ When the coverage record shows the idea is ready, the user asks vibebiz to packa
 **Acceptance Scenarios**:
 
 1. **Given** an idea below the readiness threshold, **When** the user asks to package, **Then** vibebiz lists what is missing and offers to continue the interview or export a labelled draft.
-2. **Given** a ready idea, **When** packaging starts, **Then** the user chooses the format for each view through one question round (board: Artifact or Slides; tech: Artifact or Docs).
+2. **Given** a ready idea, **When** packaging starts, **Then** the user chooses the format for each view through one question round (board: web page, PDF, PowerPoint or Google Slides; tech: web page, PDF, Word or Google Docs; spec 008).
 3. **Given** a field that is empty, **When** a view is produced, **Then** the field appears as "not yet clarified" and is never silently dropped.
 4. **Given** both views, **When** they are compared, **Then** every number matches and carries its source, period and a measured or assumed label.
 5. **Given** estimates not yet reviewed by the tech team, **When** a view is produced, **Then** every estimate is labelled "not tech-reviewed".

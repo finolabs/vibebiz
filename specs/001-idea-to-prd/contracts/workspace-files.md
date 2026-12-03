@@ -18,6 +18,8 @@ specs/NNN-<slug>/
   diagrams/NN-<name>.brief.md    plus rendered .html/.svg
   exports/
     board-deck.html  tech-prd.html  spec.md  data.json  links.md
+    board-deck.pptx  tech-prd.docx   optional, made by a companion when the user chose them
+    board-deck.pdf  tech-prd.pdf     optional, printed from the views by the agent when the user chose PDF
     history/YYYY-MM-DD/          previous export sets
   view/                        optional working page, derived from the files above (specs/008-artifact-first/contracts/working-page.md)
 examples/000-<slug>/             same layout as an idea

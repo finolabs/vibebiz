@@ -1,6 +1,15 @@
 <!--
 Sync Impact Report
-Version change: 1.6.0 → 1.7.0 (MINOR)
+Version change: 1.7.0 → 1.8.0 (MINOR)
+Modified sections: Principle V: PowerPoint and Word only through a companion, no generator. Runtime
+and Distribution Constraints: those two formats, and the PDF the agent prints from the web view.
+Added sections: none
+Removed sections: none
+Version level: MINOR, materially expanded guidance. Approved by Fio on 03/12/2026 (spec 008,
+`specs/008-artifact-first/amendments.md` C2, C3 second part).
+Follow-up: CLAUDE.md "Independence", PRIVACY.md, the contracts of specs 001 and 003,
+`core/companions.md` and `core/package.md`, in the same change.
+Earlier on 03/12/2026, 1.6.0 → 1.7.0 (MINOR):
 Modified sections: Principle II: the working page is a labelled view and needs no floor round.
 Runtime and Distribution Constraints: the working page as a private Artifact or the host's nearest
 equivalent, and the output format asked only at packaging; what counts as a breaking change of the
@@ -155,6 +164,9 @@ through its own tools.
 - The plugin MUST NOT depend on, import or reference `finolabs-vibecode` or any of its skills.
 - `diagram-design` is a companion plugin and MUST NOT be copied into this repository. When it is
   absent, exports MUST show a table with a "no diagram" note instead of a substitute drawing.
+  PowerPoint and Word files are made only by a companion plugin or skill the user's app has, from
+  the official source vibebiz names for that host. vibebiz MUST NOT ship or write a generator for
+  them, and without the companion there is no such file.
 - `/vibebiz:idea` MUST NOT overwrite an existing user file; it repairs only missing pieces of the
   workspace contract.
 
@@ -219,7 +231,10 @@ Rationale: users learn vibebiz from its docs and `help`; stale docs teach the wr
 - While an idea is being worked on, its working page is shown as a private Artifact or the host's
   nearest equivalent, and the output format is asked only at packaging. Board view exports to an
   Artifact, the host's preview or Google Slides; tech view exports to an Artifact, the host's
-  preview or Google Docs, always with the `spec.md` snapshot.
+  preview or Google Docs, always with the `spec.md` snapshot. Through a companion, the board view
+  also exports to PowerPoint and the tech view to Word. For PDF, the agent prints the finished web
+  view with what the session already has and checks the file; the plugin ships no PDF library,
+  script or layout engine.
 - The user workspace layout and file names defined in `CLAUDE.md` are a public contract. A change
   to a name, a place or a required field of the local layout is a breaking change for existing
   users and MUST bump the plugin's MAJOR version from 1.0 on, and its MINOR version before that
@@ -255,4 +270,4 @@ Rationale: users learn vibebiz from its docs and `help`; stale docs teach the wr
 - Reviews and plans check compliance; a justified exception is recorded in the plan's Complexity
   Tracking with its reason.
 
-**Version**: 1.7.0 | **Ratified**: 2026-11-12 | **Last Amended**: 2026-12-03
+**Version**: 1.8.0 | **Ratified**: 2026-11-12 | **Last Amended**: 2026-12-03
