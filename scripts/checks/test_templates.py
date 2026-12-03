@@ -1335,6 +1335,9 @@ class RenderBehaviour(unittest.TestCase):
         self.assertEqual(marks, [{"circle"}, {"rect"}, {"path"}])
         legend = re.search(r'class="vb-chart-legend vb-radar-legend".*?</div>', board, re.S).group(0)
         self.assertEqual(re.findall(r'class="vb-radar-key is-s(\d) vb-t(\d)"', legend), [("0", "1"), ("1", "3"), ("2", "5")])
+        for view in ("board-deck", "tech-prd"):  # on a phone the third value stays under the third heading
+            css = (build_templates.OUT_DIR / f"{view}.html").read_text(encoding="utf-8")
+            self.assertIn(".vb-radar-doc tr:has(> td.num-cell:nth-child(4)) > td.num-cell { width: 33.3%; }", css)
         css = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
         for i in (1, 2):
             self.assertRegex(css, r"\.vb-radar-line\.is-s%d[^{]*\{[^}]*stroke-dasharray" % i)
@@ -1715,6 +1718,50 @@ class ReviewRound10(unittest.TestCase):
         self._check_legend(svg, 0.5, "example")
         self.assertIn('class="gauge-zone-ok">Tiếp tục</text>', svg.group(0))
         self.assertIn('class="gauge-zone-stop">Dừng</text>', svg.group(0))
+
+    # The current value is a pointer at the dial, and the big threshold text fits between its ends.
+    def test_gauge_text_and_pointer_stay_apart(self):
+        data = json.loads(EXAMPLE_DATA.read_text(encoding="utf-8"))
+        gauge = next(b for b in _slide(data, 8)["blocks"] if b.get("form") == "gauge")
+        n10 = _fig(data, "N-10")
+        data["numbers"].append(dict(n10, id="N-gauge-max", value=500))
+        data["numbers"].append(dict(n10, id="N-gauge-now", value=150))
+        gauge["max_ref"], gauge["ref"] = "N-gauge-max", "N-gauge-now"
+        for value, unit in ((5, "%"), (480, "triệu đồng")):
+            n10["value"], n10["unit"] = value, unit
+            board = slide_markup(render("board-deck", data), 8)
+            x1, y1, x2, y2 = map(float, re.search(
+                r'<line x1="([0-9.]+)" y1="([0-9.]+)" x2="([0-9.]+)" y2="([0-9.]+)" class="gauge-needle"', board).groups())
+            inner = min(math.hypot(x1 - self.CX, y1 - self.CY), math.hypot(x2 - self.CX, y2 - self.CY))
+            size, text = re.search(r'font-size="([0-9.]+)" class="gauge-big">([^<]*)<', board).groups()
+            corner = math.hypot(len(text.replace("&gt;", ">")) * float(size) * 0.28, 50 + 0.72 * float(size))
+            self.assertLess(corner, inner, text)
+        # The stop arc and its key keep a strong outline on any surface, like the funnel's blocked step.
+        self.assertRegex(board, r'class="gauge-stop-edge"[^>]*></path><path [^>]*class="gauge-stop"')
+        css = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        self.assertRegex(css, r"\.gauge-stop-edge \{ stroke: var\(--risk-ink\); \}")
+        self.assertRegex(css, r"\.gauge-key-stop \{[^}]*stroke: var\(--risk-ink\)")
+
+    def test_donut_names_a_missing_figure_below_the_ring(self):
+        data = json.loads(EXAMPLE_DATA.read_text(encoding="utf-8"))
+        gauge = next(b for b in _slide(data, 8)["blocks"] if b.get("form") == "gauge")
+        gauge.clear()
+        gauge.update({"type": "meter", "form": "donut", "ref": "N-nope", "label": "Chưa rõ"})
+        board = slide_markup(render("board-deck", data), 8)
+        self.assertNotIn('class="donut-value"', board)
+        self.assertRegex(board, r'</svg><p class="missing">[^<]*N-nope')
+
+    # A share of an unknown whole is not a share: no "100%" for the only part that is known.
+    def test_stacked_shares_wait_for_every_part(self):
+        data = _load("valid_wave1_blocks.json")
+        block = data["board"]["slides"][7]["blocks"][1]
+        full = slide_markup(render("board-deck", data), 8)
+        block["categories"][0]["refs"][1] = "N-nope"
+        board = slide_markup(render("board-deck", data), 8)
+        self.assertEqual(len(re.findall(r'class="vb-stacked-seg ', board)),
+                         len(re.findall(r'class="vb-stacked-seg ', full)) - 2)
+        self.assertNotIn("100%", board)
+        self.assertIn("N-nope", board)
 
     # N3, S10-1: a source every row shares stays in its column when the note names another source.
     def test_radar_and_slope_keep_a_shared_source_the_note_does_not_name(self):

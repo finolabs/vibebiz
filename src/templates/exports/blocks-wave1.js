@@ -1015,18 +1015,18 @@
     var catRows = cats.map(function (c) {
       var refs = arr(c.refs);
       var vals = [];
-      var sum = 0, pos = 0, neg = 0;
+      var sum = 0, pos = 0, neg = 0, whole = true;
       series.forEach(function (_, si) {
         var id = str(refs[si]);
         var f = id ? useFig(ctx, id) : null;
         figs.push(f);
-        if (id && !f) missing.push(id);
+        if (id && !f) { missing.push(id); whole = false; }
         var v = isNum(f) ? (isPct ? Math.max(0, f.value) : f.value) : 0;
         vals.push({ id: id, f: f, v: v });
         sum += v;
         if (v > 0) pos += v; else neg += v;
       });
-      return { label: str(c.label), vals: vals, sum: sum, pos: pos, neg: neg };
+      return { label: str(c.label), vals: vals, sum: sum, pos: pos, neg: neg, base: whole ? sum : 0 };  // base: what a share is of; a missing part leaves it unknown
     });
 
     if (ctx.role === "doc") {
@@ -1038,7 +1038,7 @@
           var frag = document.createDocumentFragment();
           if (entry.f) {
             var txt = formatValue(entry.f);
-            if (isPct && cr.sum > 0) txt += " (" + w1ShareText((entry.v / cr.sum) * 100) + ")";
+            if (isPct && cr.base > 0) txt += " (" + w1ShareText((entry.v / cr.base) * 100) + ")";
             frag.appendChild(document.createTextNode(txt));
             if (isEstimate(entry.f)) frag.appendChild(estimateBadge());
           } else {
@@ -1116,7 +1116,7 @@
       var bx = cx - barW / 2;
       var posAcc = 0, negAcc = 0;
       cr.vals.forEach(function (entry, si) {
-        var segVal = isPct ? (cr.sum > 0 ? (entry.v / cr.sum) * 100 : 0) : entry.v;
+        var segVal = isPct ? (cr.base > 0 ? (entry.v / cr.base) * 100 : 0) : entry.v;
         var from = segVal >= 0 ? posAcc : negAcc;
         var yA = py(from), yB = py(from + segVal);
         var yTop = Math.min(yA, yB);

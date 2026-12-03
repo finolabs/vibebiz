@@ -2013,7 +2013,9 @@
       var p = clamp(tv / max, 0, 1);
       var s = pt(0, r), m = pt(p, r), e = pt(1, r);
       svg.appendChild(svgEl("path", { d: "M" + s[0] + " " + s[1] + " A" + r + " " + r + " 0 0 1 " + m[0] + " " + m[1], "class": "gauge-ok" }));
-      svg.appendChild(svgEl("path", { d: "M" + m[0] + " " + m[1] + " A" + r + " " + r + " 0 0 1 " + e[0] + " " + e[1], "class": "gauge-stop" }));
+      ["gauge-stop-edge", "gauge-stop"].forEach(function (cls) {
+        svg.appendChild(svgEl("path", { d: "M" + m[0] + " " + m[1] + " A" + r + " " + r + " 0 0 1 " + e[0] + " " + e[1], "class": cls }));
+      });
       var t1 = pt(p, r - 34), t2 = pt(p, r + 30);
       svg.appendChild(svgEl("line", { x1: t1[0], y1: t1[1], x2: t2[0], y2: t2[1], "class": "gauge-tick" }));
       var thText = figText(th, true);
@@ -2041,11 +2043,13 @@
         svg.appendChild(end);
       }
       if (isNum(cur)) {
-        var nd = pt(clamp(cur.value / max, 0, 1), r - 48);
-        svg.appendChild(svgEl("line", { x1: cx, y1: cy, x2: nd[0], y2: nd[1], "class": "gauge-needle" }));
+        // A pointer at the dial's inner edge, so it never crosses the big number or the note.
+        var now = clamp(cur.value / max, 0, 1), n1 = pt(now, r - 42), n2 = pt(now, r - 20);
+        svg.appendChild(svgEl("line", { x1: n1[0], y1: n1[1], x2: n2[0], y2: n2[1], "class": "gauge-needle" }));
       }
-      var big = svgEl("text", { x: cx, y: cy - 50, "text-anchor": "middle", "font-size": 56, "class": "gauge-big" });
-      big.textContent = "> " + figText(th, true);
+      var bigText = "> " + figText(th, true);
+      var big = svgEl("text", { x: cx, y: cy - 50, "text-anchor": "middle", "font-size": Math.min(56, Math.floor(380 / bigText.length)), "class": "gauge-big" });
+      big.textContent = bigText;
       svg.appendChild(big);
       if (b.note) {
         var note = svgEl("text", { x: cx, y: cy - 16, "text-anchor": "middle", "font-size": 16, "class": "gauge-note" });
@@ -2094,7 +2098,7 @@
     }
     var v = svgEl("text", { x: 110, y: 118, "text-anchor": "middle", "font-size": text.length > 6 ? 34 : 44, "class": "donut-value" });
     v.textContent = text;
-    svg.appendChild(v);
+    if (f) svg.appendChild(v);
     var short = str(b.label).length <= 18;
     if (b.label && short) {
       var lab = svgEl("text", { x: 110, y: 146, "text-anchor": "middle", "font-size": 14, "class": "donut-label" });
@@ -2104,6 +2108,7 @@
     svg.setAttribute("aria-label", text + (b.label ? " " + str(b.label) : ""));
     fig.appendChild(svg);
     if (b.label && !short) fig.appendChild(el("figcaption", "gauge-label", str(b.label)));
+    if (!f) fig.appendChild(el("p", "missing", text));
     if (b.max_ref && !m) fig.appendChild(el("p", "missing", t("missingFigure", { id: str(b.max_ref) })));
     if (isEstimate(f) || isEstimate(m)) fig.appendChild(estimateBadge());
     addNote(fig, sourceNote(b.source, [f, m], ctx));
