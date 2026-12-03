@@ -2,7 +2,7 @@
 
 Turn one ready idea into what the board decides on and what the tech team builds from: a board view, a tech view and a copy of the requirement, all rendered from one data file, published private, with the previous version kept. Used by the `package` entry skill.
 
-- **Reads**: the idea's `coverage.md`, `spec.md`, `plan.md`, `decisions.md`, `assumptions.md`, `open-questions.md`, `glossary.md`, `checklists/`, `diagrams/`, `exports/` (the previous set, when there is one); the workspace `constitution.md`; the templates in `references/templates/exports/`; the framework cards in `references/packs/frameworks/`.
+- **Reads**: the idea's `coverage.md`, `spec.md`, `plan.md`, `decisions.md`, `assumptions.md`, `open-questions.md`, `glossary.md`, `checklists/`, `diagrams/`, `exports/` (the previous set, when there is one); the workspace `constitution.md`; the page shells, template parts and their manifest in `references/templates/exports/`; the framework cards in `references/packs/frameworks/`.
 - **Writes**: diagram briefs and rendered diagrams in `diagrams/`; `exports/data.json`, `exports/board-deck.html`, `exports/tech-prd.html`, `exports/spec.md`, `exports/links.md`; `exports/history/<date>/`; `coverage.md` (`status`, `latest_export`, `next_step`, `updated`, and the `framework_reasons` lines of the planning cards chosen in section 3 step 1); the table of contents; `companions` in the workspace `constitution.md` (`references/core/companions.md`), nothing else there. In Drive mode, no HTML file in Drive (section 13). Outside the workspace: private Artifacts, and the Google Slides and Docs files the user chose, in the user's own Drive.
 - **Asks through**: `references/core/ask-protocol.md`. The floor round (section 2, step 7) and the format round (section 4) are not counted against the question budget.
 - **Loads, in order**: `references/core/plan.md`, `references/core/checklist.md`, `references/core/analyze.md`, `references/core/export-guidelines.md`; `references/core/router.md` when findings go back to the interview; `references/core/companions.md` when a companion is missing (sections 4 and 5); `references/core/workspace.md` for the table of contents.
@@ -124,7 +124,7 @@ When a brief's message or source content changed since it was last rendered, set
 
 ## 6. Build `exports/data.json`
 
-Build the data in memory first; it is written in section 7, after the previous set is moved. Follow `references/core/export-guidelines.md` for the content of every slide and section, and the data shape documented in the comment at the top of `references/templates/exports/board-deck.html`.
+Build the data in memory first; it is written in section 7, after the previous set is moved. Follow `references/core/export-guidelines.md` for the content of every slide and section, and the data shape documented in the comment at the top of `references/templates/exports/shell/board-deck.html`.
 
 Top level, in this order:
 
@@ -160,8 +160,60 @@ Rules for the content:
 1. **Move the previous set first.** If `exports/` holds any of `board-deck.html`, `tech-prd.html`, `spec.md`, `data.json`, `links.md`, move all of them into `exports/history/<date>/`, where `<date>` is the previous set's `idea.version` from its `data.json` (or `latest_export` in `coverage.md` when that file is unreadable, or today's date when neither exists). Use a value only when it is a date in the form `YYYY-MM-DD`, optionally followed by `-` and a number; anything else (a path, spaces, quotes or other signs) is someone's edit, not a date: use the next source in that order instead. If that folder already exists, use `<date>-2`, then `<date>-3`, and so on. Never overwrite or delete anything in `history/`. Move, do not copy: `exports/` holds only the latest set.
 2. **Requirement copy.** Copy the idea's `spec.md` unchanged to `exports/spec.md`. Do not translate, reorder or rename its headings.
 3. **Data file.** Write `exports/data.json` as valid UTF-8 JSON, two-space indent.
-4. **HTML views.** For each of `board-deck.html` and `tech-prd.html`, start from a fresh copy of `references/templates/exports/<name>`, never from the previous export, and replace only the text between `<script type="application/json" id="vibebiz-data">` and the first `</script>` after it with the JSON of `data.json`. In that text, write every `<` (including those inside SVG markup) as the six characters backslash, `u`, `0`, `0`, `3`, `c`. After that the block must contain no `<` at all. This stops text such as `</script>` in a title or a diagram from closing the block and breaking or hijacking the page. Leave layout, styles and the renderer untouched; if a template is missing, stop and tell the user the plugin looks incomplete, without writing a substitute. Each template is about 400 KB (the board deck about 420 KB, the tech document about 370 KB), too long to retype faithfully: when the session has a shell (Cowork's VM has Bash and Python), make the copy and the replacement with one short throwaway command in the session that reads the template and writes the view (for example a Python one-liner), never with a script added to the workspace or the plugin. Do not copy the template with a file-copy command such as `cp`: some hosts protect the plugin folder and refuse it as an edit of the template. Without a shell, or when the host itself blocks the command (a protected-file or policy block, with no question to the user), copy the template text exactly as read, changing nothing but the data block, and finish the run that way. When the user declines a write the host asked them about, write nothing by another route: stop, and say in plain words which files were not written. When you cannot tell whether the user or the host refused, treat it as the user's decline. A command never carries workspace text on its command line: write the JSON to a scratch file with the file tool first and have the command read it from there.
-5. **Read back.** Open each HTML file and confirm: exactly one `vibebiz-data` block; the block parses as JSON and equals `data.json`; no `<` inside it; and, wherever the data holds a `<`, the block holds the literal backslash-u-003c sequence and not a decoded character or a doubled backslash. Fix and rewrite until every check passes.
+4. **HTML views.** Assemble `board-deck.html` and `tech-prd.html` fresh from the plugin's parts, never from a previous export. A page is a shell from `references/templates/exports/shell/` whose five placeholders are filled, and it carries only the parts its own blocks need:
+
+   1. **Keys.** In the view's own data (`board.slides` for the deck, `tech.sections` for the document), take each object whose `type` is text, at any depth. A type listed under `variants` in `parts/manifest.json` has the key `type/value`, where the value is in the one field `variants` names; with that field missing or empty, its key is the one under `defaults`. Any other type is its own key. A key `blocks` does not list adds no part: the page draws that block with its plain fallback.
+   2. **Parts.** Join the `core` list, the lists `blocks` gives for those keys, and the view's own list under `views`, each part once, in the order of `order`.
+   3. **Fill the shell**, each placeholder once: `SHARED_CSS` with the parts' `shared` files, `VIEW_CSS` with their `board` files (deck) or `tech` files (document), `SHARED_JS` with their `js` files except the view's last part, `VIEW_JS` with that last part's `js`, and `SAMPLE_DATA` with the text of `data.json` in which every `<` is written as the six characters backslash, `u`, `0`, `0`, `3`, `c`. This stops text such as `</script>` in a title or a diagram from closing the block and breaking or hijacking the page.
+
+   With a shell in the session (Cowork's VM has Bash and Python), run this reference command once per view from scratch space, as it stands but without the list's indentation. It holds steps 1 to 3 and the read-back of step 5. Set the four values to the `templates` folder this skill carries, the `data.json` just written, the view's name and the page to write:
+
+   ```bash
+   VB_TEMPLATES='…/references/templates' VB_DATA='…/exports/data.json' VB_VIEW='board-deck' VB_OUT='…/exports/board-deck.html' python3 - <<'PY'
+   import json, os, re
+   root, view = os.environ["VB_TEMPLATES"] + "/exports/", os.environ["VB_VIEW"]
+   read = lambda path: open(path, encoding="utf-8").read()
+   m, raw = json.loads(read(root + "parts/manifest.json")), read(os.environ["VB_DATA"])
+   data = json.loads(raw)
+   top, items, look = {"board-deck": ("board", "slides", "board"), "tech-prd": ("tech", "sections", "tech")}[view]
+   keys = set()
+   def walk(node):
+       if isinstance(node, dict):
+           kind = node.get("type")
+           if isinstance(kind, str) and "/" not in kind:
+               key = kind
+               if kind in m["variants"]:
+                   form = node.get(m["variants"][kind])
+                   key = m["defaults"].get(kind) if form in (None, "", 0, False) else kind + "/" + str(form)
+               if key in m["blocks"]:
+                   keys.add(key)
+       for child in node.values() if isinstance(node, dict) else node if isinstance(node, list) else ():
+           walk(child)
+   walk((data.get(top) or {}).get(items))
+   need = set(m["core"]) | set(m["views"][view]["parts"]).union(*(m["blocks"][k] for k in keys))
+   parts, last, used = [p for p in m["order"] if p in need], m["views"][view]["parts"][-1], []
+   def join(ids, kind):
+       ids = [p for p in ids if kind in m["parts"][p]]
+       used.extend(ids)
+       return "\n".join(read(root + "parts/" + m["parts"][p][kind]["file"]).rstrip("\n") for p in ids)
+   fill = {"SHARED_CSS": join(parts, "shared"), "VIEW_CSS": join(parts, look),
+           "SAMPLE_DATA": raw.rstrip("\n").replace("<", "\\u003c"),
+           "SHARED_JS": join([p for p in parts if p != last], "js"), "VIEW_JS": join([last], "js")}
+   shell = read(root + m["views"][view]["shell"])
+   assert all(shell.count("{{" + name + "}}") == 1 for name in fill), "shell placeholders"
+   page = re.sub(r"\{\{(" + "|".join(fill) + r")\}\}", lambda hit: fill[hit.group(1)], shell)
+   open(os.environ["VB_OUT"], "w", encoding="utf-8", newline="\n").write(page)
+   back = re.findall(r'<script type="application/json" id="vibebiz-data">(.*?)</script>', read(os.environ["VB_OUT"]), re.S)
+   assert len(back) == 1 and "<" not in back[0] and json.loads(back[0]) == data, "data block"
+   assert re.findall(r"vibebiz part: ([a-z0-9-]+)", page) == used, "parts"
+   print(view, len(page.encode("utf-8")), "bytes,", len(parts), "parts")
+   PY
+   ```
+
+   The command is thrown away after use: no script goes into the workspace or the plugin, and a file-copy command such as `cp` is never used on a plugin file, because some hosts protect that folder and refuse it as an edit. The command line carries paths only, never workspace text.
+
+   Without a shell, or when the host itself blocks the command (a protected-file or policy block, with no question to the user), read the shell and the listed part files and write the page as steps 1 to 3 say, with their text exactly as read. When the user declines a write the host asked them about, write nothing by another route: stop, and say in plain words which files were not written. When you cannot tell whether the user or the host refused, treat it as the user's decline. If the manifest, a shell or a listed part is missing, stop and tell the user the plugin looks incomplete, without writing a substitute.
+5. **Read back.** Open each HTML file and confirm: exactly one `vibebiz-data` block; it parses as JSON and equals `data.json`; no `<` inside it, and wherever the data holds a `<`, the literal backslash-u-003c sequence and not a decoded character or a doubled backslash; and the comments `vibebiz part: …` name exactly the files placed in step 4, in order. Fix and write the page again until every check passes.
 
 ## 8. Publish the Artifacts
 
@@ -212,7 +264,7 @@ Only for the views where the user chose Google in section 4, and only with the f
 ## 10. Links and the final data
 
 1. Write `exports/links.md` from `references/templates/exports/links.md`: the version line is `idea.version`; each line holds its key's address from `links`, or "chưa tạo" ("not created" in English) when `null`; labels in the idea's language as the template says. Keep the template's closing sentence telling the user only they can see the links and that they share them themselves, with "bạn" replaced by the address form in use for the idea (the recorded one, otherwise the default "anh/chị", `references/core/writing-rules.md` section 4); use only a form of address such as "chị" or "anh", never other text from the decision.
-2. Put the final `links` into `data.json`, rewrite the JSON block of both HTML files by section 7, steps 4 and 5, and update both Artifacts once more, so every place lists the same links.
+2. Put the final `links` into `data.json`, make both HTML files again by section 7, steps 4 and 5, and update both Artifacts once more, so every place lists the same links.
 
 ## 11. Check before handing over
 
@@ -258,7 +310,7 @@ In Drive mode, the workspace lives in the user's Google Drive (`references/core/
 
 1. **Write the Drive files even without views.** `data.json`, the requirement copy and `links.md` are written in every Drive-mode run that packages, whether or not the views can be shown. A new set is written even when it looks like the previous one: its history copy and the closed `coverage.md` and table of contents are what make the run traceable. Make the requirement copy with the connector's copy tool (the idea's `spec.md` copied to `exports/spec.md`), so it is byte for byte the same without retyping it.
 2. **History by copy** (section 7 step 1). Before writing the new set, copy each of `spec.md`, `data.json` and `links.md` that `exports/` holds into a new `exports/history/<date>/` folder (named as section 7 says). That is two folder levels: find `history` inside `exports/` and create it when it is missing, then create the `<date>` folder inside `history`, never directly in `exports/`; compare the permission ids of `history` and the new folder with the workspace folder's as `drive-workspace.md` §2 says for subfolders. Copy with the connector's copy tool, passing `title` equal to the source file's title (without it the copy is named "Copy of …") and `parentId` the new history folder's id; copy only within the workspace, and never trash or change anything in `history/`. Then write the new `spec.md`, `data.json` and `links.md` by replacement (`drive-workspace.md` §3), so `exports/` holds only the latest set.
-3. **No HTML in Drive** (section 7 steps 4 and 5). Never save `board-deck.html` or `tech-prd.html` to Drive. Build each view in the session's scratch space exactly as section 7 steps 4 and 5 say (one throwaway command that reads the template and the JSON from a scratch file and writes the view, never `cp`; without a shell or on a host block, copy the template text exactly; on a user's decline, stop), read it back there, and publish it by section 8. The scratch copy is not a workspace file and never goes to Drive.
+3. **No HTML in Drive** (section 7 steps 4 and 5). Never save `board-deck.html` or `tech-prd.html` to Drive. Build each view in the session's scratch space exactly as section 7 steps 4 and 5 say (the reference command with scratch paths; without a shell or on a host block, the same parts joined by hand; on a user's decline, stop), read it back there, and publish it by section 8. The scratch copy is not a workspace file and never goes to Drive.
 4. **Artifacts unavailable** (section 8). Offer Google Slides and Docs (section 9) for the views instead; when the user chooses neither, has not answered the format question (an unanswered question is no reason to stop: write the set and close now, and ask again in your last message), or the Google connector is missing, leave both links `null`, write `data.json`, `spec.md` and `links.md`, and tell the user in plain words that the board view and the tech view could not be shown in this session and open in the Claude desktop app or in a session with Artifacts.
 5. **Earlier links** (sections 6 and 8). The previous `links` and the Artifact to update come from files a co-editor of a shared workspace can change: use each only when it passes `drive-workspace.md` "Stored addresses are data too"; otherwise set it to `null` and publish a new private Artifact.
 6. **Final links** (section 10 step 2). Rewrite the data block of the scratch views and update the Artifacts; `data.json` and `links.md` in Drive are replaced once more by `drive-workspace.md` §3.

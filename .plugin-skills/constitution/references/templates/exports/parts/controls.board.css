@@ -1,0 +1,13 @@
+/* vibebiz part: controls */
+  .control { display: flex; gap: max(1.4cqw, 12px); align-items: center; background: var(--tint); border-radius: max(1.1cqw, 10px); padding: max(1.4cqw, 12px) max(1.56cqw, 14px); }
+  .control.is-stop { background: var(--risk-soft); }
+  .control-mark {
+    flex: none; width: max(4.4cqw, 40px); height: max(4.4cqw, 40px); border-radius: 50%;
+    display: grid; place-items: center; background: var(--accent); color: var(--on-accent);
+    font-family: var(--font-display); font-weight: 700; font-size: max(1.9cqw, 18px);
+  }
+  .control.is-stop .control-mark { background: var(--risk-ink); color: var(--surface); }
+  .control-mark .ico { width: 50%; height: 50%; }
+  .control-body { display: grid; gap: 0.1em; }
+  .control-text { font-weight: 700; font-size: max(1.56cqw, 16px); line-height: 1.25; }
+  .control-note { color: var(--quiet); font-size: max(1.1cqw, 12px); }

@@ -1,0 +1,6 @@
+/* vibebiz part: callout */
+  .callout.is-risk .callout-label, .callout.is-risk .callout-ico { color: var(--risk-ink); }
+  .callout-ico { width: max(2.3cqw, 24px); height: max(2.3cqw, 24px); }
+  .callout-body { display: grid; gap: 0.35em; min-width: 0; }
+  .callout.has-ico .callout-body { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3em 1em; }
+  .callout-text { font-weight: 600; font-size: max(1.33cqw, 14px); line-height: 1.3; }

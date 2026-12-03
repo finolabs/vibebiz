@@ -1,0 +1,4 @@
+/* vibebiz part: canvas-scorecard */
+  @container section (max-width: 560px) {
+    .vb-scorecard-doc td[data-label]::before { display: inline; margin-right: 0.4em; }
+  }

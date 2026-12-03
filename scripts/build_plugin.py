@@ -27,8 +27,8 @@ CONTENT_DIRS = ["templates", "packs", "docs", "examples"]
 # copied; only these junk names are dropped at any depth, so nested content such as an example's specs/ ships.
 EXCLUDED_NAMES = {".DS_Store", ".gitkeep", "__pycache__"}
 BUILD_OUTPUTS = {"vibebiz", "vibebiz.plugin", "vibebiz-fakedrive"}
-# The plugin still ships the two full pages; the parts and shells join it in spec 008's step 4 (T011).
-LEFT_OUT = [Path("templates") / "exports" / "parts", Path("templates") / "exports" / "shell"]
+# The plugin ships the parts and shells a page is made from; the two full pages stay here for tests and the gallery.
+LEFT_OUT = [Path("templates") / "exports" / "board-deck.html", Path("templates") / "exports" / "tech-prd.html"]
 FAKE_DRIVE_SERVER = Path("evals") / "fake-drive" / "server.py"
 
 

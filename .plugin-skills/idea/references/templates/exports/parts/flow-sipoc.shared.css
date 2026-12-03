@@ -1,0 +1,32 @@
+/* vibebiz part: flow-sipoc */
+  /* Flow: SIPOC */
+  .vb-sipoc-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .vb-sipoc-table thead th {
+    background: var(--tint);
+    color: var(--ink);
+    font-weight: 700;
+    padding: 0.55em 0.65em;
+    border-bottom: 2px solid var(--accent);
+  }
+  .vb-sipoc-table tbody td {
+    padding: 0.55em 0.65em;
+    border-bottom: 1px solid var(--rule);
+    color: var(--ink-2);
+  }
+  .vb-sipoc-table tbody td.is-process {
+    font-weight: 650;
+    color: var(--ink);
+  }
+  .vb-sipoc-table tbody tr.is-hl td {
+    background: var(--accent-soft);
+    color: var(--ink);
+  }
+  @media print {
+    .vb-sipoc-table tbody tr.is-hl td {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }

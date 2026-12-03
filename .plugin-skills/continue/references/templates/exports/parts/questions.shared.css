@@ -1,0 +1,5 @@
+/* vibebiz part: questions */
+  .q-group { font-size: 1em; margin: var(--sp-3) 0 0.4em; }
+  .q-group:first-child { margin-top: 0; }
+  .q-group.blocking { color: var(--bad-ink); }
+  .q-owner { color: var(--quiet); }

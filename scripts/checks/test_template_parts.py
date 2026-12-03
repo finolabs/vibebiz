@@ -38,22 +38,6 @@ VIEWS = ("board-deck", "tech-prd")
 PLACEHOLDERS = ("SHARED_CSS", "VIEW_CSS", "SAMPLE_DATA", "SHARED_JS", "VIEW_JS")
 PART_COMMENT_RE = re.compile(r"vibebiz part: ([a-z0-9-]+)")
 
-# ---- Expected-failure marks, one per later task ----
-# Set to False to see every pending check fail with its own reason (it should name the missing manifest).
-MARKS_ON = True
-
-
-def pending(task, why):
-    def mark(fn):
-        if not MARKS_ON:
-            return fn
-        fn.__doc__ = "[expected failure until %s: %s] %s" % (task, why, fn.__doc__ or "")
-        return unittest.expectedFailure(fn)
-    return mark
-
-
-T010 = pending("T010", "core/package.md section 7 has no reference command yet")
-
 SRC_PARTS = ROOT / "src" / "templates" / "exports" / "parts"
 PACKAGE_MD = ROOT / "core" / "package.md"
 
@@ -936,6 +920,8 @@ def reference_commands(text):
             continue
         end = next((k for k in range(j + 1, len(lines)) if lines[k].lstrip().startswith("```")), len(lines))
         body = textwrap.dedent("\n".join(lines[j + 1:end])).strip("\n") + "\n"
+        # The command opens with the four values to set; run_reference() gives its own in their place.
+        body = re.sub(r"\A(?:VB_[A-Z]+='[^']*' )+", "", body)
         if re.match(r"python3\s+(?:-\s*<<|-c\b)", body):
             found.append(body)
     return found
@@ -1292,7 +1278,6 @@ class Size(unittest.TestCase):
 
 
 class ReferenceCommand(unittest.TestCase):
-    @T010
     def test_reference_command_makes_the_builds_page(self):
         commands = reference_commands(PACKAGE_MD.read_text(encoding="utf-8"))
         self.assertEqual(len(commands), 1, "core/package.md section 7 needs one reference command block")

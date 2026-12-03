@@ -1,0 +1,17 @@
+/* vibebiz part: flow-stage-gate */
+  @container slide (min-width: 681px) {
+    /* Stage gate: the go condition, its threshold and the stop rule. */
+    .slide-body.is-fill .vb-sg-label { font-size: max(1.56cqw, 16px); }
+    .slide-body.is-fill .vb-sg-val { font-size: max(2.6cqw, 22px); line-height: 1.1; color: var(--ink); }
+    .slide-body.is-fill .vb-sg-sum, .slide-body.is-fill .vb-gate-badge, .slide-body.is-fill .vb-gate-kill { font-size: var(--fs-body); }
+    .slide-body.is-fill .vb-gate-cond { font-size: var(--fs-sub); }
+    .slide-body.is-fill .vb-sg-gate .vb-gate-th .fig-inline { font-size: max(5cqw, 36px); line-height: 1.1; }
+    /* The gate is the decision: the strongest card, over the stages' own figures (UI round 7). */
+    .slide-body.is-fill .vb-sg-gate { background: var(--accent-soft); border: 2px solid var(--accent); }
+  }
+  @container slide (max-width: 680px) {
+    /* The gate stays the decision on a phone (UI round 9): the filled card and the large threshold of the wide
+       slide, since a dashed white card means "not yet" elsewhere. */
+    .slide .vb-sg-gate { background: var(--accent-soft); border: 2px solid var(--accent); }
+    .slide .vb-sg-gate .vb-gate-th .fig-inline { font-family: var(--font-display); font-size: 36px; line-height: 1.1; }
+  }

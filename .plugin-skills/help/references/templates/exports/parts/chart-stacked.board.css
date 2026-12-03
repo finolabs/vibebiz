@@ -1,0 +1,4 @@
+/* vibebiz part: chart-stacked */
+  @container slide (max-width: 680px) {
+    .vb-phone-pair:has(> .vb-phone-only.is-extra) .vb-stacked-vals { display: none; }
+  }

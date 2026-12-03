@@ -1,0 +1,48 @@
+/* vibebiz part: figures */
+  .hero-extra > .nums, .hero-extra > .nums > .tiles { display: grid; }
+  /* A strip tile puts its icon beside the value, not on a row of its own (16:9 budget, UI round 5). */
+  .kpi-strip .tile { grid-template-columns: auto minmax(0, 1fr); column-gap: 0.8em; align-items: center; padding: max(0.9cqw, 10px) max(1.56cqw, 14px); }
+  .kpi-strip .tile > * { grid-column: 2; }
+  .kpi-strip .tile > .tile-ico { grid-column: 1; grid-row: 1 / span 2; }
+
+  /* Hero number and metric tiles */
+  .num-hero { display: grid; gap: max(0.8cqw, 6px); justify-items: start; }
+  .num-hero .num-label { font-size: max(1.17cqw, 12px); }
+  .num-hero .num-value {
+    font-family: var(--font-display); font-size: var(--big); font-weight: 700;
+    line-height: 0.95; letter-spacing: -0.04em; color: var(--accent); font-variant-numeric: tabular-nums;
+  }
+  .slide .nums { gap: max(2.8cqw, 16px); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5em), 1fr)); gap: max(1.25cqw, 10px); }
+  .tile {
+    background: var(--tint); border-radius: var(--r-card);
+    padding: max(1.4cqw, 12px) max(1.56cqw, 14px);
+    display: grid; gap: 0.4em; align-content: start; justify-items: start;
+  }
+  .tile.is-hl { background: var(--accent-soft); }
+  .tile-ico { width: max(2cqw, 22px); height: max(2cqw, 22px); color: var(--accent); }
+  .tile-value { font-family: var(--font-display); font-weight: 700; font-size: max(2.8cqw, 24px); line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .tile.is-hl .tile-value { color: var(--accent); }
+  .tile-caption { color: var(--quiet); font-size: max(1.1cqw, 12px); }
+  .tile.is-hl .tile-caption { color: var(--ink-2); }
+  /* All-of gate: equal conditions joined by "và" in one panel, one estimate badge (UI round 7). */
+  .nums-all {
+    display: grid; gap: max(1.25cqw, 10px); justify-items: start;
+    background: var(--accent-soft); border-radius: var(--r-card); padding: max(2cqw, 16px) max(2.4cqw, 18px);
+  }
+  .nums-all-row { display: grid; gap: max(1cqw, 8px); width: 100%; align-items: center; }
+  .nums-cond { display: grid; gap: 0.4em; align-content: start; min-width: 0; }
+  .nums-cond-value {
+    font-family: var(--font-display); font-weight: 700; font-size: max(5cqw, 34px); line-height: 1;
+    letter-spacing: -0.03em; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  .nums-cond-value .unit { font-size: 0.55em; letter-spacing: -0.01em; }
+  .nums-cond-caption { color: var(--ink-2); font-size: max(1.4cqw, 14px); }
+  .nums-and {
+    justify-self: start; font-weight: 700; font-size: max(1.4cqw, 14px); color: var(--ink);
+    border: 1.5px solid var(--accent); border-radius: 999px; padding: 0.2em 0.9em; background: var(--surface);
+  }
+  @container slide (min-width: 681px) {
+    .nums-all-row { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr) auto; }
+    .nums-and { justify-self: center; }
+  }

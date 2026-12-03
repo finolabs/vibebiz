@@ -1,0 +1,55 @@
+/* vibebiz part: matrix-heatmap */
+  /* Matrix: Heatmap & Pills */
+  .vb-heatmap {
+    border-collapse: collapse;
+    width: 100%;
+  }
+  .vb-heatmap th,
+  .vb-heatmap td {
+    padding: 0.5em 0.65em;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: middle;
+  }
+  .vb-heatmap thead th {
+    color: var(--quiet);
+    font-weight: 650;
+    text-align: center;
+  }
+  .vb-heatmap thead th.vb-hm-corner {
+    text-align: left;
+  }
+  .vb-hm-rowhead {
+    font-weight: 650;
+    color: var(--ink);
+    text-align: left;
+  }
+  .vb-hm-cell {
+    text-align: center;
+    border-radius: 4px;
+  }
+  .vb-hm-cell.is-tone-strong { background: var(--accent-soft); }
+  .vb-hm-cell.is-tone-medium { background: var(--tint); background: color-mix(in srgb, var(--accent-soft) 50%, var(--surface)); }
+  .vb-hm-cell.is-tone-low { background: transparent; }
+  .vb-hm-cell.is-tone-risk { background: var(--risk-soft); }
+  .vb-hm-cell-inner {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35em;
+  }
+  .vb-hm-text {
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+  }
+  .vb-pill-low {
+    background: var(--tint);
+    color: var(--quiet);
+    border: 1px solid var(--rule);
+  }
+  @media print {
+    .vb-hm-cell {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }

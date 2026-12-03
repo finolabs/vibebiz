@@ -1,0 +1,8 @@
+/* vibebiz part: pillars */
+  @container slide (min-width: 681px) {
+    /* Pillars: every contribution larger, the highlighted one largest. */
+    .slide-body.is-fill .vb-pillar-label { font-size: max(1.72cqw, 17px); }
+    .slide-body.is-fill .vb-pillar-metric { font-size: max(2.6cqw, 22px); }
+    .slide-body.is-fill .vb-pillar.is-hl .vb-pillar-metric { font-size: max(3.6cqw, 28px); }
+    .slide-body.is-fill .vb-pillar-summary, .slide-body.is-fill .vb-pillar-points { font-size: var(--fs-body); }
+  }
