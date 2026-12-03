@@ -964,5 +964,94 @@ class Cli(unittest.TestCase):
         self.assertEqual(self._run(FIX / "does-not-exist")[0], 2)
 
 
+def _zip(path, names):
+    import zipfile
+    with zipfile.ZipFile(path, "w") as archive:
+        for name in names:
+            archive.writestr(name, "<x/>")
+
+
+_PDF = b"%PDF-1.7\n1 0 obj <<>> endobj\ntrailer <<>>\n%%EOF\n"
+
+
+class ExportFiles(unittest.TestCase):
+    """Spec 008: the four optional export files, their type, and unknown names."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.idea = Path(self._tmp.name) / "idea"
+        shutil.copytree(FIX / "valid", self.idea)
+        self.exports = self.idea / "exports"
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def _codes(self):
+        return [p for p in package_check.check_path(self.idea) if p.split(":")[0] in ("unexpected-export", "bad-export-file")]
+
+    def test_the_four_optional_files_of_their_type_pass(self):
+        (self.exports / "board-deck.pdf").write_bytes(_PDF)
+        (self.exports / "tech-prd.pdf").write_bytes(_PDF)
+        _zip(self.exports / "board-deck.pptx", ["[Content_Types].xml", "ppt/presentation.xml"])
+        _zip(self.exports / "tech-prd.docx", ["[Content_Types].xml", "word/document.xml"])
+        (self.exports / "history" / "2026-11-05").mkdir(parents=True)
+        self.assertEqual(package_check.check_path(self.idea), [])
+
+    def test_view_folder_beside_exports_is_accepted(self):
+        (self.idea / "view" / "blocks").mkdir(parents=True)
+        (self.idea / "view" / "page.json").write_text("{}", encoding="utf-8")
+        self.assertEqual(package_check.check_path(self.idea), [])
+
+    def test_unknown_export_name_is_refused(self):
+        for name in ("deck.pdf", "board-deck.docx", "tech-prd.pptx", "board-deck.PDF"):
+            with self.subTest(name=name):
+                (self.exports / name).write_bytes(_PDF)
+                self.assertEqual(self._codes(), [f"unexpected-export: exports/{name} is not a file packaging writes"])
+                (self.exports / name).unlink()
+
+    def test_defective_optional_files_are_named(self):
+        cases = {
+            "board-deck.pdf": (b"", "is empty"),
+            "tech-prd.pdf": (b"<html>not a pdf</html>", "does not start with the PDF header"),
+        }
+        for name, (raw, reason) in cases.items():
+            with self.subTest(name=name):
+                (self.exports / name).write_bytes(raw)
+                self.assertEqual(self._codes(), [f"bad-export-file: exports/{name} {reason}"])
+                (self.exports / name).unlink()
+        with self.subTest("cut-off pdf"):
+            (self.exports / "board-deck.pdf").write_bytes(_PDF[:-7])
+            self.assertEqual(self._codes(), ["bad-export-file: exports/board-deck.pdf has no PDF end marker"])
+            (self.exports / "board-deck.pdf").unlink()
+        with self.subTest("pptx as text"):
+            (self.exports / "board-deck.pptx").write_text("slides", encoding="utf-8")
+            self.assertEqual(self._codes(), ["bad-export-file: exports/board-deck.pptx is not a zip file"])
+            (self.exports / "board-deck.pptx").unlink()
+        with self.subTest("docx named pptx"):
+            _zip(self.exports / "board-deck.pptx", ["[Content_Types].xml", "word/document.xml"])
+            self.assertEqual(self._codes(), ["bad-export-file: exports/board-deck.pptx lacks ppt/presentation.xml"])
+            (self.exports / "board-deck.pptx").unlink()
+        with self.subTest("docx without content types"):
+            _zip(self.exports / "tech-prd.docx", ["word/document.xml"])
+            self.assertEqual(self._codes(), ["bad-export-file: exports/tech-prd.docx lacks [Content_Types].xml"])
+
+    def test_optional_file_may_not_be_a_symlink_or_folder(self):
+        outside = Path(self._tmp.name) / "outside.pdf"
+        outside.write_bytes(_PDF)
+        (self.exports / "board-deck.pdf").symlink_to(outside)
+        (self.exports / "tech-prd.pdf").mkdir()
+        self.assertEqual(self._codes(), [
+            "bad-export-file: exports/board-deck.pdf is not a regular file inside the idea folder",
+            "bad-export-file: exports/tech-prd.pdf is not a regular file inside the idea folder",
+        ])
+
+    def test_cli_exits_one_on_a_bad_export_file(self):
+        (self.exports / "board-deck.pdf").write_bytes(b"")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(package_check.main([str(self.idea)]), 1)
+        self.assertIn("bad-export-file", out.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

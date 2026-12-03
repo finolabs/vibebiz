@@ -25,6 +25,9 @@ IDEA_FILES = (
 IDEA_DIRS = ("checklists", "diagrams", "exports")
 CHECKLISTS = ("board.md", "tech.md")
 EXPORT_FILES = ("board-deck.html", "tech-prd.html", "spec.md", "data.json", "links.md")
+# Spec 008: files packaging adds only for a format the user chose (core/package.md §9a, §9b);
+# package_check.py checks their type.
+OPTIONAL_EXPORT_FILES = ("board-deck.pdf", "tech-prd.pdf", "board-deck.pptx", "tech-prd.docx")
 # Drive mode (specs/002-drive-workspace/data-model.md "Drive workspace"): index.json replaces index.html,
 # and the two HTML views are never written to Drive.
 DRIVE_WORKSPACE_FILES = ("index.json", "constitution.md")
@@ -76,7 +79,7 @@ def _check_diagrams(folder, rel):
 
 
 def _check_export_set(folder, rel, drive=False):
-    allowed = DRIVE_EXPORT_FILES if drive else EXPORT_FILES
+    allowed = DRIVE_EXPORT_FILES if drive else EXPORT_FILES + OPTIONAL_EXPORT_FILES
     problems = []
     for entry in sorted(folder.iterdir()):
         if _ignored(entry.name) or (entry.name == "history" and entry.is_dir() and rel.endswith("exports")):
@@ -127,6 +130,8 @@ def check_idea_folder(path, example=False, rel=None, drive=False):
             continue
         where = f"{rel}/{entry.name}"
         if entry.is_dir():
+            if entry.name == "view" and not drive:
+                continue  # spec 008: the optional working page, derived and never read as facts
             if entry.name not in IDEA_DIRS:
                 problems.append(f"{where}: unexpected folder")
             elif entry.name == "checklists":
@@ -303,6 +308,17 @@ class Fixtures(unittest.TestCase):
                 mutate(ws)
                 problems = check_workspace(ws)
                 self.assertTrue(any(fragment in p for p in problems), problems)
+
+    def test_optional_exports_and_view_folder_pass(self):  # spec 008
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp) / "ws"
+            shutil.copytree(VALID, ws)
+            for name in OPTIONAL_EXPORT_FILES:
+                _add(f"{IDEA1}/exports/{name}")(ws)
+                _add(f"{IDEA1}/exports/history/2026-11-10/{name}")(ws)
+            _add(f"{IDEA1}/view/page.json", "{}")(ws)
+            _add(f"{IDEA1}/view/blocks/problem-1.json", "{}")(ws)
+            self.assertEqual(check_workspace(ws), [])
 
 
 class DriveLayout(unittest.TestCase):
