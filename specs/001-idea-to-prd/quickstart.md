@@ -61,6 +61,7 @@ Upload `dist/vibebiz.plugin` in Cowork, open an empty folder, then:
 | Answer until the budget | offer to continue, pause or export a draft |
 | `/vibebiz:status` | `index.html` lists the idea with coverage |
 | `/vibebiz:package` on the example idea | private Artifact published; Slides and Docs written through the connectors; images inserted privately or replaced by table plus link |
+| Ask Claude's own PowerPoint and Word skills in Cowork for one file each from the example's `data.json`, then check both by `specs/008-artifact-first/contracts/office-companions.md` §4 | recorded there; when both pass, the two formats can be offered in Cowork |
 | Package again | previous set moved to `exports/history/<date>/`; Artifact updated at the same link |
 | `/vibebiz:help` "what can it do?" | answer cites the docs; unknown feature answered with "not covered" |
 | Invoke a skill in claude.ai chat | message to open Cowork with a folder; nothing written |

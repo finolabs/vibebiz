@@ -102,7 +102,7 @@ Trong lúc hỏi, vibebiz giữ cho mỗi ý tưởng một **trang ý tưởng*
 - **Claude Artifact (Khuyên dùng)**: Bản trình bày và tài liệu kỹ thuật được tạo dưới dạng trang web tương tác riêng tư ngay trong Claude. Khi bạn cập nhật hoặc đóng gói lại, Artifact được cập nhật trực tiếp tại đúng liên kết cũ.
 - **Google Slides và Google Docs**: Được tạo trực tiếp trong Google Drive cá nhân của bạn nếu bạn chọn liên kết tài khoản. Mỗi lần đóng gói lại sẽ tạo một tệp phiên bản mới trong Drive của bạn.
 - **PDF**: Là chính trang web được in ra, giữ nguyên bố cục: bản trình bày mỗi trang một slide, tài liệu kỹ thuật khổ A4. vibebiz xem lại từng trang trước khi đưa cho bạn. Nếu ứng dụng không in được, vibebiz gửi trang web kèm cách tự in trong hai, ba bước.
-- **PowerPoint và Word**: Chỉ có trong ứng dụng Claude trên máy tính, do công cụ làm PowerPoint và Word có sẵn của Claude dàn trang. vibebiz kiểm tra đủ trang, đủ số liệu và nhãn, còn phần trình bày bạn nên lướt qua trước khi trình.
+- **PowerPoint và Word**: Chỉ có trong Claude Code của ứng dụng Claude trên máy tính, do công cụ làm PowerPoint và Word có sẵn của Claude dàn trang. vibebiz kiểm tra đủ trang, đủ số liệu và nhãn, còn phần trình bày bạn nên lướt qua trước khi trình.
 - **Tệp liên kết `links.md`**: Lưu toàn bộ đường dẫn trực tuyến của phiên bản mới nhất ngay trong thư mục của ý tưởng để bạn tiện mở lại.
 
 ### Bảo mật và quyền riêng tư
