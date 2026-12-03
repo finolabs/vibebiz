@@ -1,6 +1,6 @@
 ---
 name: package
-description: "Package a vibebiz idea into a board view and a tech view, as private Claude Artifacts or the user's own Google Slides and Docs, plus a requirement file the tech team can use with Spec Kit. Package or make slides ('đóng gói ý tưởng', 'làm slide', 'write the PRD'); a labelled draft ('xuất bản nháp'); Google Slides and Docs ('đóng gói thành Google Slides và Google Docs'). Open this skill before any Google Slides, Docs or Drive skill: its steps call them. Not for a new idea (idea), more questions, feedback on a deck already made or the board's decision (continue), the list of ideas (status) or how to use vibebiz (help)."
+description: "Package a vibebiz idea into a board view and a tech view, as private web pages, PDF, PowerPoint and Word, or the user's own Google Slides and Docs, plus a requirement file the tech team can use with Spec Kit. Package or make slides ('đóng gói ý tưởng', 'làm slide', 'write the PRD'); a labelled draft ('xuất bản nháp'); one named format ('đóng gói thành Google Slides', 'cho tôi bản PDF', 'xuất PowerPoint'). Open this skill before any Google, PowerPoint, Word or PDF skill: its steps call them. Not for a new idea (idea), more questions, feedback on a deck already made or the board's decision (continue), the list of ideas (status) or how to use vibebiz (help)."
 ---
 
 # vibebiz: package an idea
@@ -41,7 +41,7 @@ Run `references/core/package.md` from its first section to its last, in order, a
 3. The format round: module §4. With nobody to answer, it takes the first options.
 4. Diagram briefs: module §5.
 5. The data file, the previous version moved to history, both views and the requirement copy: module §§6–7 (Drive mode: §13).
-6. Private Artifacts, the Google files the user chose, and the links file: module §§8–10.
+6. Private Artifacts, the Google, PDF, PowerPoint or Word files the user chose, and the links file: module §§8–10. Asked only for one more format of a version already packaged: module §4, "One more format".
 7. Final checks and close: module §§11–12.
 
 Done when module §12 has closed the run, or the run stopped at one of the points in §4 below.
@@ -55,6 +55,6 @@ Done when module §12 has closed the run, or the run stopped at one of the point
 
 ## Refusals
 
-Outputs stay private and hold only what the idea's files hold (module §1 rules 1–2); every "not yet clarified" and "not tech-reviewed" label stays until the files settle it. Writes stay inside the workspace, apart from the Google files the user chose in their own Drive; earlier versions move to the idea's history (module §7).
+Outputs stay private and hold only what the idea's files hold (module §1 rules 1–2); every "not yet clarified" and "not tech-reviewed" label stays until the files settle it. Writes stay inside the workspace, apart from the private pages on the user's own host and the Google files the user chose in their own Drive; earlier versions move to the idea's history (module §7).
 
 When the user asks for something outside these, state the refusal plainly in one or two sentences in their language, then offer what vibebiz can do instead: answer the missing points, or, for sharing, their own share button. Example: "vibebiz không tự chia sẻ tài liệu cho người khác. Anh/chị mở liên kết rồi bấm chia sẻ để gửi cho ban lãnh đạo nhé."
