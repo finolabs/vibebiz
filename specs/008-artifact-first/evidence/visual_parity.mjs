@@ -148,7 +148,8 @@ const COLLECT = `(() => {
     const cs = getComputedStyle(el);
     const r = el.getBoundingClientRect();
     const name = el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") + (typeof el.className === "string" && el.className ? "." + el.className.trim().split(/\\s+/).join(".") : "");
-    out.push([path, name, props.map((p) => id(el === document.documentElement && p in window.__m6root ? window.__m6root[p] : cs.getPropertyValue(p))), [r.x + scrollX, r.y + scrollY, r.width, r.height].map((n) => Math.round(n * 100) / 100)]);
+    const shown = el.getClientRects().length > 0; // an element without a box has no place to add the scroll to
+    out.push([path, name, props.map((p) => id(el === document.documentElement && p in window.__m6root ? window.__m6root[p] : cs.getPropertyValue(p))), [shown ? r.x + scrollX : 0, shown ? r.y + scrollY : 0, r.width, r.height].map((n) => Math.round(n * 100) / 100)]);
     for (const pe of ["::before", "::after"]) {
       const ps = getComputedStyle(el, pe);
       const c = ps.getPropertyValue("content");
@@ -200,6 +201,14 @@ async function load(br, ctx, url, mode) {
     const loaded = br.once(s, "Page.loadEventFired");
     await br.send("Page.navigate", { url }, s);
     await loaded;
+    // The media set on the blank page is sometimes lost when the browser moves to the file:
+    // set it again until the page reports it, or the two sides are measured in different media.
+    const inMode = `matchMedia("${m.media}").matches && matchMedia("(prefers-color-scheme: ${m.scheme})").matches`;
+    for (let n = 0; !(await br.send("Runtime.evaluate", { expression: inMode, returnByValue: true }, s)).result.value; n++) {
+      if (n > 20) throw new Error(`${mode}: the page never took the emulated media`);
+      await br.send("Emulation.setEmulatedMedia", { media: "" }, s);
+      await br.send("Emulation.setEmulatedMedia", { media: m.media, features: [{ name: "prefers-color-scheme", value: m.scheme }] }, s);
+    }
     const settled = await br.send("Runtime.evaluate", { expression: SETTLE, awaitPromise: true, returnByValue: true }, s);
     if (settled.exceptionDetails) throw new Error(`settle failed: ${settled.exceptionDetails.exception?.description || settled.exceptionDetails.text}`);
     const r = await br.send("Runtime.evaluate", { expression: COLLECT, returnByValue: true }, s);
