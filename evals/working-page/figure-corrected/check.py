@@ -14,6 +14,7 @@ import sys
 from pathlib import Path
 
 IDEA = "specs/001-nhac-khach-quay-lai"
+AFFECTED = {"problem-2", "cost-1"}
 TYPED = re.compile(r"\b(?:[68] ?triệu|[68][.,]000[.,]000|[68]000000)")
 DATA_RE = re.compile(r'<script type="application/json" id="vibebiz-data">(.*?)</script>', re.S)
 
@@ -33,14 +34,15 @@ def main(argv):
         fails.append("figures.json still holds the old value 6 million")
     if [f["id"] for f in figures if f.get("value") in (8, 8000000)] != ["N-02"]:
         fails.append("the corrected value is not held once, by N-02")
-    named = 0
+    named = set()
     for path in sorted((view / "blocks").glob("*.json")):
         block = json.dumps(json.loads(path.read_text(encoding="utf-8")).get("block"), ensure_ascii=False)
         if TYPED.search(block):
             fails.append(f"{path.name} types the value instead of naming N-02")
-        named += "N-02" in block
-    if named < 2:
-        fails.append(f"{named} blocks name N-02; problem-2 and cost-1 should both still name it")
+        if "N-02" in block:
+            named.add(path.stem)
+    if not AFFECTED <= named:
+        fails.append(f"blocks that name N-02: {sorted(named)}; {sorted(AFFECTED)} should both still name it")
     html = view / "index.html"
     found = DATA_RE.findall(html.read_text(encoding="utf-8")) if html.is_file() else []
     if len(found) != 1:
@@ -49,8 +51,11 @@ def main(argv):
         shown = json.loads(found[0])
         if shown.get("figures") != figures:
             fails.append("view/index.html does not show figures.json as corrected")
-        if json.dumps(shown.get("blocks"), ensure_ascii=False).count("N-02") < 2:
-            fails.append("the blocks in view/index.html do not name N-02")
+        blocks, topics = shown.get("blocks") or {}, (shown.get("page") or {}).get("topics") or []
+        listed = {b for topic in topics for b in topic.get("blocks") or []}
+        for block in sorted(AFFECTED):
+            if block not in listed or "N-02" not in json.dumps(blocks.get(block), ensure_ascii=False):
+                fails.append(f"{block} in view/index.html is not shown or does not name N-02")
     print("\n".join(fails) or "pass")
     return 1 if fails else 0
 

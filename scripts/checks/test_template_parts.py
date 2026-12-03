@@ -1593,6 +1593,8 @@ class WorkingPage(unittest.TestCase):
         page = assemble("working-page-files", data)
         cases = [(lambda f: (f / "figures.json").write_text("{}", encoding="utf-8"), FIGURES_LOST_VI),
                  (lambda f: (f / "blocks" / "cost-1.json").write_text('{"block": {}}', encoding="utf-8"), NOT_LOADED_VI),
+                 (lambda f: (f / "figures.json").write_text("[{}]", encoding="utf-8"), FIGURES_LOST_VI),
+                 (lambda f: (f / "blocks" / "cost-1.json").write_text('{"block": {"type": ""}}', encoding="utf-8"), NOT_LOADED_VI),
                  (lambda f: (f / "page.json").write_text("{}", encoding="utf-8"), "Không tải được dữ liệu của trang này.")]
         jobs = [(page, "null", working_copy("after-round", change)) for change, _ in cases]
         for r, (_, notice) in zip(render_working(jobs), cases):
@@ -1602,17 +1604,23 @@ class WorkingPage(unittest.TestCase):
         for _, notice in cases:
             self.assertNotIn(notice, good["text"])
 
-    def test_every_stored_decimal_shows(self):
-        def small(value):
-            return lambda f: edit_json(f / "figures.json", lambda fs: fs[0].update(value=value))
-        texts = []
-        for value in (0.0004, 0.0005):
-            text = working_text(working_copy("after-round", small(value)))
+    def test_every_stored_digit_shows(self):
+        def shown(value, unit, bar):
+            def change(folder):
+                edit_json(folder / "figures.json", lambda fs: fs[0].update(value=value, unit=unit))
+                if bar:
+                    ref = _json(folder / "figures.json")[0]["id"]
+                    edit_json(folder / "blocks" / "cost-1.json", lambda b: b.update(block={
+                        "type": "chart", "kind": "bar", "title": "T", "items": [{"ref": ref, "caption": "A"}]}))
+            text = working_text(working_copy("after-round", change))
             r, = render_working([(assemble("working-page", text), text, None)])
-            texts.append(r["text"])
-        self.assertIn("0,0004%", texts[0])
-        self.assertIn("0,0005%", texts[1])
-        self.assertNotIn("0,0004%", texts[1])
+            self.assertTrue(r["ok"], r["error"])
+            return r["text"]
+        for value, unit, want, bar in ((0.0004, "%", "0,0004%", False), (4e-13, "%", "0,0000000000004%", False),
+                                       (4.4e-13, "%", "0,00000000000044%", False),
+                                       (180040000, "đ", "180,04 triệu đ", True)):
+            self.assertIn(want, shown(value, unit, bar))
+        self.assertNotIn("180,04", shown(180000000, "đ", True))
 
     def test_idea_text_that_names_a_part(self):
         folder = working_copy("after-intake", lambda f: edit_json(
@@ -1631,6 +1639,14 @@ class WorkingPage(unittest.TestCase):
             (Path(work) / "out").mkdir()
             (Path(work) / "out" / "working-page.html").symlink_to(outside)
             with self.assertRaisesRegex(AssertionError, "a link in the idea's folder"):
+                run_reference(command, "working-page", WORKING / "after-intake", work)
+            self.assertEqual(outside.read_text(encoding="utf-8"), "keep")
+        with tempfile.TemporaryDirectory(dir=TMP) as work:
+            outside = Path(work) / "outside.html"
+            outside.write_text("keep", encoding="utf-8")
+            (Path(work) / "out").mkdir()
+            (Path(work) / "out" / "working-page.html").hardlink_to(outside)
+            with self.assertRaisesRegex(AssertionError, "shared with another name"):
                 run_reference(command, "working-page", WORKING / "after-intake", work)
             self.assertEqual(outside.read_text(encoding="utf-8"), "keep")
         with tempfile.TemporaryDirectory(dir=TMP) as work:

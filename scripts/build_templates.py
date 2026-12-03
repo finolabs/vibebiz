@@ -73,10 +73,10 @@ SHELL_FILL = {
         left += 1;
         get(name, function (v) { if (keep(v) === false) return false; done(); }, function () { fail(); done(); });
       };
-      load("figures.json", function (v) { if (!Array.isArray(v)) return false; input.figures = v; }, function () { lost = true; });
+      load("figures.json", function (v) { if (!Array.isArray(v) || !v.every(function (f) { return isObj(f) && typeof f.id === "string" && f.id; })) return false; input.figures = v; }, function () { lost = true; });
       ids.forEach(function (id) {
         load("blocks/" + id + ".json", function (v) {
-          if (!isObj(v) || !isObj(v.block) || typeof v.block.type !== "string") return false;
+          if (!isObj(v) || !isObj(v.block) || typeof v.block.type !== "string" || !v.block.type) return false;
           input.blocks[id] = v;
         }, function () {});
       });
