@@ -76,7 +76,7 @@ See [contracts/office-companions.md](contracts/office-companions.md). Names and 
 |---|---|---|---|
 | M1 | ChatGPT desktop (Codex): does the in-app browser show a local page, and does it refresh or need a reload? | increment 2 | evening of 03/12/2026, when quota returns (Fio) |
 | M2 | Antigravity app: does a file made by a shell show in its browser or panel, can an existing file be registered, does overwriting refresh it? | increment 2 | evening of 03/12/2026 (Fio) |
-| M3 | Cowork: the same Artifact tools? Can parts be published straight from the plugin's folder? Desktop, web and phone | increment 2 | Cowork smoke test |
+| M3 | Cowork: the same Artifact tools? Can parts be published straight from the plugin's folder (the tool's guide says a client may refuse paths outside the working folder; the same question for the Claude desktop app with an installed plugin)? Do the tools report the owner and the sharing state (FR-021)? Desktop, web and phone | increment 2 | Cowork smoke test |
 | M4 | Claude Artifacts: will a several-file page run under a content policy that allows only its own files? | increment 2 | plan |
 | M5 | Delay per host, at least five updates, each part apart | increment 2 | during the increment |
 | M6 | Pixel comparison of pages with split styles | increment 1 | during the increment |
@@ -90,7 +90,7 @@ See [contracts/office-companions.md](contracts/office-companions.md). Names and 
 1. Assemble the working page as one file and ask the app to show it the way a skill would. Record the exact tool and words.
 2. Change one figure, update the file in place, and record whether the open page changes by itself, after a reload, or not at all.
 3. Record whether one part can be sent or the whole page must be.
-4. Record who can see it: this Mac, the account, the workspace, or anyone with the link.
+4. Record who can see it: this Mac, the account, the workspace, or anyone with the link; and whether the tool itself reports the owner and sharing.
 5. Time writing, assembling and showing separately, at least five times.
 6. Publish no Site, install nothing and share nothing.
 

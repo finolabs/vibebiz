@@ -24,7 +24,7 @@ Extends `core/companions.md` with two companion ids, `pptx` and `docx`. Its reco
 
 - Only when the user chose PowerPoint or Word in the format round, or asked for it in their own words.
 - Missing: the module's one question, saying what the plugin adds and that this packaging goes on with the web page. No file of that type in this run, even after a successful install, when the plugin loads only in a new session.
-- The format stays visible as a choice on a host that can set it up, unless the user said "Không cần"; asking for it in their own words opens it again.
+- The format stays visible as a choice on a host that can set it up, unless the user said "Không cần" or the one reminder was already given (`reminded` holds a date). So a choice the user can pick always leads to a file, the question or the reminder. Asking for the format in their own words opens it again, as the module's "The user asked in this session" row does.
 
 ## 3. The handoff
 

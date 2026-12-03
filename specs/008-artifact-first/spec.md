@@ -92,10 +92,10 @@ A sales director starts with "I want to remind customers to come back". After th
 **Acceptance Scenarios**:
 
 1. **Given** intake has just been written to the idea's files, **When** the next question appears, **Then** the user has the page's link or location, one line saying it is a page in progress that only they can see, and the page shows the intake facts.
-2. **Given** a round changes two facts, **When** the page updates, **Then** only the blocks holding those facts, the figures and the page's own state are rewritten, and the link is the same.
+2. **Given** a round, or a tech review or board decision recorded outside a round, changes two facts, **When** the page updates, **Then** only the blocks holding those facts, the figures and the page's own state are rewritten, and the link is the same.
 3. **Given** a figure appears in three blocks and the user corrects it, **When** the page updates, **Then** all three show the new value with its source, period and measured or assumed label.
 4. **Given** something nobody has answered, **When** the page shows its place, **Then** it reads "chưa làm rõ" and is counted among what is still open.
-5. **Given** an update fails, **When** the next question is asked, **Then** it comes without waiting, with one plain line saying the page is not up to date; the next round brings the page fully up to date.
+5. **Given** an update fails, **When** the interview goes on, **Then** the next question is not held back, the user reads one plain line about it in the first message sent after the failure is known, and the next update brings the page fully up to date.
 6. **Given** the user says they do not want the page, **When** later rounds and sessions run, **Then** it is not updated or offered again until they ask for it.
 7. **Given** only a working page exists, **When** the idea's files are checked, **Then** nothing is in `exports/` and `status` and `latest_export` are unchanged.
 8. **Given** the user returns days later with `continue`, **When** the session opens, **Then** the same link is given, and the page is rebuilt first when the idea's files are newer.
@@ -169,6 +169,7 @@ A founder using Codex asks for a link to open on another computer. vibebiz says 
 
 ### Edge Cases
 
+- **The user declines the host's prompt to write or publish the page.** The page is stopped, as if they had asked for that; nothing is tried by another route, and the interview goes on. A declined write of the idea's own files still ends the run, as today.
 - **The user edits a file in `view/` by hand.** The idea's files win. The edit is not read as a fact and is replaced at the next update.
 - **The idea's files were edited by hand between sessions.** The page is rebuilt from them at the next `continue`.
 - **`view/` was deleted.** The next round rebuilds it. The link is kept, because it is recorded with the idea's state and not in `view/`.
@@ -191,24 +192,24 @@ A founder using Codex asks for a link to open on another computer. vibebiz says 
 
 - **FR-001**: Each layout or block the views can show MUST be a separate part, and the shared core MUST be split so that a page carries only the core pieces its blocks need. Parts are named by what they draw, not by the release that added them.
 - **FR-002**: A manifest shipped with the plugin MUST list every part, the block kinds it draws and the complete set of parts each kind needs, already worked out and in a fixed order, so that choosing the parts for a page needs no calculation beyond joining lists.
-- **FR-003**: A page made from parts MUST render the same content as today's full template for the same data. A repository check MUST compare both for every fixture, the sample and the example. Captures in light, dark, print and phone width MUST accompany the change.
+- **FR-003**: A page made from parts MUST render the same content as today's full template for the same data. "Today's full template" is the pair built at commit a48ee14, kept unchanged as the baseline, so that a fault introduced while splitting cannot appear on both sides. The baseline is retired only when a later change alters a block's look on purpose, and that change records it. A repository check MUST compare both for every fixture, the sample and the example. Captures in light, dark, print and phone width MUST accompany the change.
 - **FR-004**: The parts, the manifest and any full template kept in the plugin MUST be generated from one source, and a check MUST fail when they drift apart.
 - **FR-005**: Every page MUST keep today's protections: no outside request, no text from the idea's files run as code, and the same treatment of drawings and links. A page in one file MUST keep today's content policy; a page in several files MUST load only its own files.
 - **FR-006**: `exports/data.json` MUST keep its shape and stay the one data file of a packaged version. Increment 1 MUST change nothing the user sees, is asked or finds in their folder, apart from smaller page files.
 
 **The working page (increment 2)**
 
-- **FR-007**: vibebiz MUST make one working page per idea right after intake is written to the idea's files, and update it after every round whose answers changed a fact.
+- **FR-007**: vibebiz MUST make one working page per idea right after intake is written to the idea's files, and update it once after every round whose answers changed a fact, when the round's answers and the next step are on file. A change recorded outside a round (a tech review, new cost figures, a board decision) updates it too, once per event.
 - **FR-008**: The page MUST show, in this order: the idea in one sentence; what is settled, by topic in plain words; the figures so far; what is "chưa làm rõ" and who is to supply it; and what comes next. A topic's block MUST use the kind of block the views would use for the same content, as soon as the facts for it exist.
 - **FR-009**: The page MUST carry a permanent visible label saying it is a page in progress and not the version to present ("Bản đang làm, chưa phải bản trình").
 - **FR-010**: Every value MUST come from the idea's files as written after the round. The page MUST add no fact, MUST show each gap as "chưa làm rõ", MUST label each estimate "chưa qua kỹ thuật thẩm định" until the tech review is recorded, and MUST leave out the address-form decision. A framework MUST be named only when the user answered its question.
 - **FR-011**: Every figure MUST be recorded once, with value, unit, source, period and measured or assumed label, before any block mentions it, and blocks MUST refer to it instead of repeating it. A number in an answer that cannot be recorded this way MUST appear as a gap naming what is missing and MUST NOT disappear.
 - **FR-012**: An update MUST rewrite only the blocks whose facts changed, the figures when one changed, and the page's own state. The plugin's shared parts MUST be sent again only when the page first uses a new block kind or the plugin's version changed.
-- **FR-013**: An update MUST NOT hold back the next question beyond its one attempt: no retry before the question, and where the host runs calls side by side, the update goes out together with the question. A failure is one plain line; the next update MUST bring the page fully up to date.
-- **FR-014**: The time an update adds to a round MUST be measured in three parts (writing, assembling, publishing) on every host that shows the page. Target: median at most 20 seconds, of which writing at most 10, assembling at most 1 and publishing at most 10, over at least five updates per host. A host above the target is reported to Fio with its numbers before release.
+- **FR-013**: An update MUST NOT hold back the next question beyond its one attempt: no retry before the question, and where the host runs calls side by side, the update goes out together with the question. The first publication goes before the question, because its link comes with it. A failure is one plain line in the first message sent after it is known; the next update MUST bring the page fully up to date. A declined prompt stops the page and not the interview.
+- **FR-014**: The time an update adds to a round MUST be measured in three parts (writing, assembling, publishing) on every host that shows the page. Target: median at most 20 seconds, of which writing at most 10, assembling at most 1 and publishing at most 9, over at least five updates per host. A host above the target is reported to Fio with its numbers before release.
 - **FR-015**: The page is a view, not an export. Making or updating it MUST NOT write to `exports/`, change `status` or `latest_export`, need the floor round or count against the question budget. The floor round MUST still come before any export.
 - **FR-016**: The page's files MUST live in `view/` inside the idea's folder, MUST be rebuildable from the idea's files alone, and MUST never be read as a source of facts. In Drive mode nothing of the page is written to Drive except its address in the idea's state (FR-017).
-- **FR-017**: The page's address MUST be kept in an optional field of the idea's state, under the rules for stored addresses. The page MUST keep the same link for the life of the idea where the host allows it, and the link MUST be separate from the links of the board and tech views.
+- **FR-017**: The page's address MUST be kept in an optional field of the idea's state, written by one module only and only when the address or the page's state changes, under the rules for stored addresses. The page MUST keep the same link for the life of the idea where the host allows it, and the link MUST be separate from the links of the board and tech views.
 - **FR-018**: Each host MUST use the first row that fits what the session has, never the host's name:
 
   | The session has | The working page is |
@@ -221,8 +222,8 @@ A founder using Codex asks for a link to open on another computer. vibebiz says 
 
 - **FR-019**: Artifact tools MUST be recognised by what they do (publish or update a private page), not by the single tool name `Artifact`.
 - **FR-020**: vibebiz MUST publish the page private, MUST tell the user once, at the first publication, that only they can see it and that they can ask to stop it, and MUST remember a request to stop.
-- **FR-021**: Before updating a published page, vibebiz MUST use what the host reports about it. When it belongs to someone else, a new private page is made. When the user has shared it, updates stop until the user says to go on (P3).
-- **FR-022**: `idea`, `continue`, `status` and `help` MUST know the page: `continue` gives its link and refreshes it, `status` and the table of contents may link to it, `help` explains what it is and how it differs from the deck. The number of skills stays six.
+- **FR-021**: Before updating a published page, vibebiz MUST use what the host reports about it. When it belongs to someone else, a new private page is made. When the user has shared it, updates stop until the user says to go on (P3). When the host cannot report who owns or sees the page, nothing is sent to the old address: a session that did not create the page makes a new private one and says so in one line.
+- **FR-022**: `idea`, `continue`, `status` and `help` MUST know the page: `continue` gives its link and refreshes it, `status` and the table of contents may link to it, `idea` and `continue` tell the user that a page they stop stays online until they delete it themselves, `help` explains what it is and how it differs from the deck. The number of skills stays six.
 
 **Packaging and formats (increment 3)**
 
@@ -233,7 +234,7 @@ A founder using Codex asks for a link to open on another computer. vibebiz says 
 - **FR-027**: PowerPoint and Word MUST be made only by the companion named for that host and type in [contracts/office-companions.md](contracts/office-companions.md), with detection, one question, a remembered answer and pinned sources as `core/companions.md` already does. Without the companion there MUST be no such file. vibebiz MUST ship no generator code, library or substitute for them.
 - **FR-028**: The handoff MUST give the companion the same content as the views, under the rules listed in the contract: identical figures with source, period and label; gaps and estimate labels shown; draft mark; no added facts, images or logos; local file only; nothing hosted or shared.
 - **FR-029**: vibebiz MUST read the file back and check it against the version's data before naming it to the user. One repair is allowed; a file that still fails is not delivered. Layout quality is the companion's job and is not judged.
-- **FR-030**: Adding a format to an unchanged packaged version MUST use that version's data and make no new version. When the idea changed since, the user is offered a new packaging first.
+- **FR-030**: Adding a format to an unchanged packaged version MUST use that version's data and make no new version. The idea counts as changed when a figure, answer, decision, assumption or open question on file is missing from that data or differs from it; dates alone do not decide, because packaging and an edit can fall on one day. When it changed, or this cannot be told, the user is offered a new packaging first.
 - **FR-031**: PowerPoint and Word files MUST be kept in `exports/` beside the views and move to history with them.
 - **FR-032**: A Codex Site MUST be created only when the user asks for a link and confirms after one line saying that OpenAI hosts it and workspace admins can open it. vibebiz MUST NOT widen its access. The option MUST stay off until User Story 6's test is recorded.
 
@@ -258,7 +259,7 @@ A founder using Codex asks for a link to open on another computer. vibebiz says 
 | Increment | Contains | Done when |
 |---|---|---|
 | **1. Split** | FR-001 to FR-006 | pages from parts match today's pages on every fixture, the sample and the example; no change the user can see; can be released alone |
-| **2. Working page** | FR-007 to FR-022 | User Stories 2 and 5 pass on every host offered; delays recorded per host; the amendments for increment 2 are applied |
+| **2. Working page** | FR-007 to FR-022 | User Stories 2 and 5 pass on every host offered; delays recorded per host; its amendments are applied |
 | **3. Formats** | FR-023 to FR-031 | User Stories 3 and 4 pass; an Office type is offered only on a host where a real file was made and checked |
 | **Later** | FR-032 (Codex Site) | Fio says yes to a test Site and its result is recorded |
 
@@ -272,7 +273,7 @@ Each increment has its own plan check, reviews and release decision. All three a
 - **SC-002**: For the example idea, each view is at least 25% smaller than today's. The trial measured 31% and 32% before styles were split.
 - **SC-003**: In every test session on a host that can show a page, the user has their page before the second question round starts.
 - **SC-004**: Over at least five updates per host, the median time added to a round is at most 20 seconds.
-- **SC-005**: In every test session with a forced update failure, the next question still arrives and the user reads exactly one line about it.
+- **SC-005**: In every test session with a forced update failure, the next question is not held back, and the user reads exactly one line about the failure.
 - **SC-006**: After a figure is corrected, 100% of its appearances on the page show the new value by the end of that update.
 - **SC-007**: In every interview test where the user does not mention a format, zero format questions or offers appear before packaging.
 - **SC-008**: Every PowerPoint or Word file delivered in tests holds all slides or sections, and 100% of its figures match the packaged data with their labels.

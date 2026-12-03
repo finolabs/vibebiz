@@ -6,12 +6,14 @@
 
 | Increment | Changes |
 |---|---|
-| 1. Split | E1 to E5 |
-| 2. Working page | C1, C3 to C5, L2 to L6, V1, V2, W1 to W3, D1, H1, H3 |
-| 3. Formats | C2, L1, V3, V4, H2, and the parts of C3 and L4 about PDF, PowerPoint and Word |
-| Codex Site, later | the sentences about a Site in C5, L6, V1 and V2 |
+| 1. Split | E1 to E5, L5 first part, W6 |
+| 2. Working page (constitution 1.7.0) | C1, C3 first part, C4, C5, L2 to L4, L5 second part, L6, V1, V2, W1, W2, W3 first line, W4 (`view`), W5 (working page), D1, D2, H1, H3 |
+| 3. Formats (constitution 1.8.0) | C2, C3 second part, L1, V3, V4, W3 second line, W4 (`companions`), W5 (companions), W7, H2 |
+| Codex Site, later (its own constitution version) | the sentences about a Site in C5, L6, V1, V2 and H1 |
 
-## Constitution, 1.6.0 to 1.7.0 (MINOR: materially expanded guidance)
+The sentence "the output format is asked only at packaging" goes in with increment 2: the format round already runs only there today.
+
+## Constitution, from 1.6.0 (each increment's change is MINOR: materially expanded guidance)
 
 ### C1. Principle II, floor round
 
@@ -41,7 +43,11 @@ Now:
 
 Proposed:
 
-> While an idea is being worked on, its working page is shown as a private Artifact or the host's nearest equivalent, and the output format is asked only at packaging. Board view exports to an Artifact, the host's preview, Google Slides or, through a companion, PowerPoint; tech view exports to an Artifact, the host's preview, Google Docs or, through a companion, Word; always with the `spec.md` snapshot. PDF is printed by the user from the web page.
+> While an idea is being worked on, its working page is shown as a private Artifact or the host's nearest equivalent, and the output format is asked only at packaging. Board view exports to an Artifact, the host's preview or Google Slides; tech view exports to an Artifact, the host's preview or Google Docs, always with the `spec.md` snapshot.
+
+Second part, added at its end in increment 3:
+
+> Through a companion, the board view also exports to PowerPoint and the tech view to Word. PDF is printed by the user from the web page.
 
 ### C4. Runtime and Distribution Constraints, workspace layout
 
@@ -117,7 +123,11 @@ Now:
 
 Proposed:
 
-> All packaged outputs render from `exports/data.json` into fixed layouts built from shared parts, and the working page uses the same parts and block shapes; a page carries only the parts its data needs;
+> All packaged outputs render from `exports/data.json` into fixed layouts built from shared parts, and a page carries only the parts its data needs;
+
+Second part, added after it in increment 2:
+
+> the working page uses the same parts and block shapes;
 
 ### L6. Workspace and outputs, privacy
 
@@ -149,7 +159,7 @@ Now:
 
 Proposed:
 
-> In apps with Artifacts, vibebiz publishes a private page of your idea after your first answers and updates it after each round, so what you answer reaches Anthropic's Artifact hosting from that moment, not only when you package. vibebiz tells you when it first does this, and stops when you ask. If you share that page, it stops updating until you say to go on. In apps without Artifacts (Codex, Antigravity, and Claude Code where the Claude app offers none), the pages stay in your folder. If you ask for a link in Codex, OpenAI hosts the page, and your workspace's admins can open it; vibebiz says so and asks before it makes one.
+> In apps with Artifacts, vibebiz publishes a private page of your idea after your first answers and updates it after each round, so what you answer reaches Anthropic's Artifact hosting from that moment, not only when you package. vibebiz tells you when it first does this, and stops when you ask; a page already online stays in your Claude account until you delete it. If you share that page, it stops updating until you say to go on. In apps without Artifacts (Codex, Antigravity, and Claude Code where the Claude app offers none), the pages stay in your folder. If you ask for a link in Codex, OpenAI hosts the page, and your workspace's admins can open it; vibebiz says so and asks before it makes one.
 
 ### V3. The companion exception
 
@@ -199,19 +209,68 @@ Now:
 
 > history/YYYY-MM-DD/          previous export sets
 
-Proposed, adding below it, at the level of `exports/`, and to the list of files in `exports/`:
+First line, added in increment 2 at the level of `exports/`:
 
-> history/YYYY-MM-DD/          previous export sets
-> board-deck.pptx  tech-prd.docx   optional, made by a companion when the user chose them
 > view/                        optional working page, derived from the files above (specs/008-artifact-first/contracts/working-page.md)
+
+Second line, added in increment 3 to the files in `exports/`:
+
+> board-deck.pptx  tech-prd.docx   optional, made by a companion when the user chose them
+
+### W4. specs/001-idea-to-prd/data-model.md
+
+- "Idea" table: add the row `view`, "optional map `{artifact, state, updated}`; `state` `on`, `stopped` or `paused`; written only by the working-page module (spec 008)".
+- `companions` row. Now:
+
+> optional map, companion id (`diagram-design`, `google`)
+
+Proposed:
+
+> optional map, companion id (`diagram-design`, `google`, `pptx`, `docx`)
+
+### W5. specs/001-idea-to-prd/contracts/modules.md
+
+Add a row for the working-page module (reads the idea's files; writes `view/`, the `view` map in coverage and the private page). In the companions row, now:
+
+> offer and setup of diagram-design and the Google tools
+
+Proposed:
+
+> offer and setup of diagram-design, the Google tools and the PowerPoint and Word companions
+
+### W6. specs/001-idea-to-prd/contracts/exports.md, the HTML views
+
+Now:
+
+> Fixed templates with one `<script type="application/json" id="vibebiz-data">` block holding `data.json` and an inline renderer.
+
+Proposed:
+
+> Pages with fixed layouts, assembled from the template parts their data needs (spec 008), with one `<script type="application/json" id="vibebiz-data">` block holding `data.json` and an inline renderer.
+
+### W7. specs/001-idea-to-prd/spec.md, packaging scenario
+
+Now:
+
+> (board: Artifact or Slides; tech: Artifact or Docs)
+
+Proposed:
+
+> (board: web page, PDF, PowerPoint or Google Slides; tech: web page, PDF, Word or Google Docs; spec 008)
 
 ## Spec 002
 
 ### D1. specs/002-drive-workspace/contracts/drive-workspace.md, differences
 
-In the sentence listing "exactly three differences", add: "The optional `view/` folder of local mode does not exist in Drive; the working page is published as a private Artifact or replaced by a recap in the chat." The same line goes into `core/drive-workspace.md`, beside:
+After the sentence listing "exactly three differences", which stays true for the required files, add: "The optional `view/` folder of local mode does not exist in Drive; the working page is published as a private Artifact or replaced by a recap in the chat." The same line goes into `core/drive-workspace.md`, beside:
 
 > `board-deck.html` and `tech-prd.html` are never written to Drive;
+
+### D2. specs/002-drive-workspace/data-model.md and the opening of core/drive-workspace.md
+
+Both name "three differences". Add the same sentence as D1 after each, for example in the data model after:
+
+> with three differences:
 
 ## Spec 003, contracts/host-capabilities.md
 
@@ -289,4 +348,4 @@ Proposed:
 
 ## Modules that change with the code
 
-Listed so nothing is missed; their wording is written in each increment, with the `writing-for-agents` skill: `core/package.md` §§1, 4, 6 to 13, `core/ask-protocol.md` §7, `core/router.md` ("Requests for outputs" item 3), `core/workspace.md`, `core/drive-workspace.md`, `core/companions.md`, `core/export-guidelines.md`, the entry skills `idea`, `continue`, `status`, `package` and `help`, `templates/idea/coverage.md`, and the docs `commands.md`, `quick-start.md`, `reading-outputs.md` and `faq.md`.
+Listed so nothing is missed; their wording is written in each increment, with the `writing-for-agents` skill: a new module for the working page, `core/package.md` §§1, 4, 6 to 13, `core/ask-protocol.md` §7, `core/router.md` (the end of its loop, "Requests for outputs" item 3), `core/specify.md` (after intake), `core/outcomes.md` (tech review and board decision), `core/workspace.md` (including "A declined write is final"), `core/drive-workspace.md`, `core/companions.md`, `core/export-guidelines.md`, the entry skills `idea`, `continue`, `status`, `package` and `help`, `templates/idea/coverage.md`, and the docs `commands.md`, `quick-start.md`, `reading-outputs.md` and `faq.md`.
