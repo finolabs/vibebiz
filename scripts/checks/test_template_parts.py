@@ -13,10 +13,15 @@ import copy
 import gzip
 import hashlib
 import json
+import os
 import re
+import shutil
 import subprocess
+import sys
 import tempfile
+import textwrap
 import unittest
+from html import unescape
 from pathlib import Path
 
 import test_templates as tt
@@ -48,6 +53,10 @@ def pending(task, why):
 
 
 T007 = pending("T007", "no parts, shells or manifest yet")
+T010 = pending("T010", "core/package.md section 7 has no reference command yet")
+
+SRC_PARTS = ROOT / "src" / "templates" / "exports" / "parts"
+PACKAGE_MD = ROOT / "core" / "package.md"
 
 
 class MissingParts(AssertionError):
@@ -177,6 +186,11 @@ def assemble(view, data_text, out=OUT, full=False):
     return page
 
 
+def part_comments(page):
+    """The part comments of a page, in order; text in the data block (an idea's title) is not a comment."""
+    return PART_COMMENT_RE.findall(tt.DATA_SCRIPT_RE.sub("", page))
+
+
 def read_back(page, data_text, placed, shell):
     """Step 4. `placed` lists the part of every file put in, in order."""
     problems = []
@@ -191,7 +205,7 @@ def read_back(page, data_text, placed, shell):
     leftover = [n for n in PLACEHOLDERS if shell.count("{{%s}}" % n) != 1]
     if leftover:
         problems.append("placeholders left in the shell: %s" % leftover)
-    comments = PART_COMMENT_RE.findall(page)
+    comments = part_comments(page)
     if comments != placed:
         problems.append("part comments %s, expected %s" % (comments, placed))
     return problems
@@ -360,6 +374,612 @@ def parts_pages():
     return _parts_pages["all"]
 
 
+# ---- The one CSS reader (Same rules, Left-out styles, Needs) ----
+
+def _skip_string(text, i):
+    """Index after the string that starts at text[i]."""
+    q, i, n = text[i], i + 1, len(text)
+    while i < n and text[i] != q:
+        i += 2 if text[i] == "\\" else 1
+    return i + 1
+
+
+def _strip_css_comments(text):
+    out, i, n = [], 0, len(text)
+    while i < n:
+        if text[i] in "\"'":
+            j = _skip_string(text, i)
+            out.append(text[i:j])
+            i = j
+        elif text.startswith("/*", i):
+            j = text.find("*/", i + 2)
+            out.append(" ")
+            i = n if j < 0 else j + 2
+        else:
+            out.append(text[i])
+            i += 1
+    return "".join(out)
+
+
+def _scan(text, i, stops, end=None):
+    """Index of the first character in `stops` outside strings, parentheses and brackets, or `end`."""
+    end = len(text) if end is None else end
+    depth = 0
+    while i < end:
+        c = text[i]
+        if c in "\"'":
+            i = _skip_string(text, i)
+            continue
+        if depth <= 0 and c in stops:
+            return i
+        if c in "([":
+            depth += 1
+        elif c in ")]":
+            depth -= 1
+        i += 1
+    return end
+
+
+def _split_top(text, sep=","):
+    out, start = [], 0
+    while True:
+        j = _scan(text, start, sep)
+        out.append(text[start:j])
+        if j >= len(text):
+            return out
+        start = j + 1
+
+
+def _ws(text):
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def _decls(body):
+    out = []
+    for d in _split_top(body, ";"):
+        if d.strip():
+            name, _, value = d.partition(":")
+            out.append("%s: %s" % (name.strip().lower(), _ws(value)))
+    return tuple(out)
+
+
+def css_rules(text):
+    """Every rule of a style sheet, in order, as (at-rules, selector, declarations). At-rules is the tuple
+    of enclosing at-rule preludes, outermost first; selector is one branch of a comma list, or '' for an
+    at-rule without selectors (@page, @font-face, a statement such as @import)."""
+    text = _strip_css_comments(text)
+    out = []
+
+    def block(i, end, chain):
+        while i < end:
+            j = _scan(text, i, "{;}", end)
+            prelude = _ws(text[i:j])
+            if j >= end or text[j] in ";}":
+                if prelude.startswith("@"):
+                    out.append((chain + (prelude,), "", ()))
+                i = j + 1
+                continue
+            close, depth = j + 1, 1
+            while depth:
+                close = _scan(text, close, "{}", end)
+                if close >= end:
+                    break
+                depth += 1 if text[close] == "{" else -1
+                close += 1
+            body_end = close - 1 if not depth else end
+            if prelude.startswith("@"):
+                if _scan(text, j + 1, "{", body_end) < body_end:
+                    block(j + 1, body_end, chain + (prelude,))
+                else:
+                    out.append((chain + (prelude,), "", _decls(text[j + 1:body_end])))
+            else:
+                for sel in _split_top(prelude):
+                    out.append((chain, _ws(sel), _decls(text[j + 1:body_end])))
+            i = close
+    block(0, len(text), ())
+    return out
+
+
+def _functions(sel, names):
+    """(start, open, close) of each top-level pseudo-class `:name(` of `sel` whose name is in `names`."""
+    found, i, depth = [], 0, 0
+    while i < len(sel):
+        c = sel[i]
+        if c in "\"'":
+            i = _skip_string(sel, i)
+            continue
+        if depth == 0 and c == ":":
+            m = re.match(r":([\w-]+)\(", sel[i:])
+            if m and m.group(1) in names:
+                open_ = i + m.end() - 1
+                close = _scan(sel, open_ + 1, ")")
+                found.append((i, open_, close))
+                i = close + 1
+                continue
+        if c in "([":
+            depth += 1
+        elif c in ")]":
+            depth -= 1
+        i += 1
+    return found
+
+
+def _weight(sel):
+    """Rough specificity (ids, classes, types) of one :is() entry; enough to tell entries apart."""
+    return (len(re.findall(r"#[\w-]+", sel)),
+            len(re.findall(r"\.[\w-]+|\[|(?<!:):[\w-]+", sel)),
+            len(re.findall(r"(?:^|[\s>+~(])[a-zA-Z][\w-]*|::[\w-]+", sel)))
+
+
+_COMPOUND_RE = re.compile(r"^(?:[.#][\w-]+|\[[^\]]*\]|:[\w-]+(?:\([^)]*\))?)+$")
+
+
+def same_rule_keys(css):
+    """The set compared by "Same rules": an :is() list whose entries weigh the same counts as one selector
+    per entry, and an :is() of one compound without a type is written into its compound."""
+    keys = set()
+    for chain, sel, decls in css_rules(css):
+        variants = [""]
+        rest = 0
+        for start, open_, close in _functions(sel, ("is",)):
+            entries = [_ws(e) for e in _split_top(sel[open_ + 1:close])]
+            if len(entries) > 1 and len({_weight(e) for e in entries}) > 1:
+                entries = [None]
+            head = sel[rest:start]
+            options = [sel[start:close + 1] if e is None else (e if _COMPOUND_RE.match(e) else ":is(%s)" % e)
+                       for e in entries]
+            variants = [v + head + o for v in variants for o in options]
+            rest = close + 1
+        for v in variants:
+            keys.add((chain, _ws(v + sel[rest:]), decls))
+    return keys
+
+
+def page_css(page):
+    return "\n".join(re.findall(r"<style[^>]*>(.*?)</style>", page, re.S))
+
+
+# ---- Left-out styles ----
+
+def page_presence(markup, page=""):
+    """Classes, ids and attribute values found in rendered markup and on the page's own <html> tag."""
+    have = {"class": set(), "id": set(), "attr": {}}
+    tags = re.findall(r"<[a-zA-Z][^>]*>", markup) + re.findall(r"<html\b[^>]*>", page)[:1]
+    for tag in tags:
+        for name, value in re.findall(r'\s([^\s=>"]+)(?:="([^"]*)")?', tag):
+            value = unescape(value)
+            have["attr"].setdefault(name, set()).add(value)
+            if name == "class":
+                have["class"].update(value.split())
+            elif name == "id":
+                have["id"].add(value)
+    return have
+
+
+def _attr_met(cond, have):
+    m = re.match(r"""\[\s*([^\s~|^$*=\]]+)\s*(?:([~|^$*]?=)\s*("[^"]*"|'[^']*'|[^\s\]]+)\s*([iIsS])?\s*)?\]$""", cond)
+    if not m:
+        return True
+    name, op, value, flag = m.groups()
+    values = have["attr"].get(name)
+    if values is None:
+        return False
+    if not op:
+        return True
+    value = value.strip("\"'")
+    fold = (lambda s: s.lower()) if flag in ("i", "I") else (lambda s: s)
+    value = fold(value)
+    for v in map(fold, values):
+        if ((op == "=" and v == value) or (op == "~=" and value in v.split())
+                or (op == "|=" and (v == value or v.startswith(value + "-")))
+                or (op == "^=" and value and v.startswith(value)) or (op == "$=" and value and v.endswith(value))
+                or (op == "*=" and value and value in v)):
+            return True
+    return False
+
+
+def could_match(sel, have):
+    """False only when `sel` needs a class, id or attribute the page lacks. An :is(), :where() or :has()
+    is unmet only when every entry is unmet; :not() never counts; other pseudo-classes are ignored."""
+    i = 0
+    while i < len(sel):
+        c = sel[i]
+        if c in ".#":
+            m = re.match(r"[\w-]+", sel[i + 1:])
+            name = m.group() if m else ""
+            if name and name not in have["class" if c == "." else "id"]:
+                return False
+            i += 1 + len(name)
+        elif c == "[":
+            j = _scan(sel, i + 1, "]")
+            if not _attr_met(sel[i:j + 1], have):
+                return False
+            i = j + 1
+        elif c == ":":
+            m = re.match(r"::?([\w-]+)(\()?", sel[i:])
+            if not m:
+                i += 1
+                continue
+            j = i + m.end()
+            if m.group(2):
+                close = _scan(sel, j, ")")
+                if m.group(1) in ("is", "where", "has"):
+                    if not any(could_match(e, have) for e in _split_top(sel[j:close])):
+                        return False
+                j = close + 1
+            i = j
+        elif c in "\"'":
+            i = _skip_string(sel, i)
+        else:
+            i += 1
+    return True
+
+
+def left_out_problems(full_css, page_css_text, markup, page=""):
+    """Rules of the full page left off this page that could match something on it."""
+    have = page_presence(markup, page)
+    left = same_rule_keys(full_css) - same_rule_keys(page_css_text)
+    return sorted("%s %s" % (" ".join(chain), sel or "(no selector)")
+                  for chain, sel, _ in left if not sel or could_match(sel, have))
+
+
+# ---- A small JavaScript reader (Needs) ----
+
+_JS_KEYWORDS = set("break case catch continue debugger default delete do else finally for function if in "
+                   "instanceof new return switch this throw try typeof var void while with let const class "
+                   "true false null undefined arguments of".split())
+_REGEX_AFTER = set("(,=:[!&|?{};+-*%<>~^") | {"return", "typeof", "instanceof", "in", "of", "new", "delete",
+                                              "void", "throw", "case", "do", "else"}
+
+
+def js_tokens(src):
+    """(kind, text) tokens: name, str (its content), num, regex, punct. Comments are dropped."""
+    toks, i, n = [], 0, len(src)
+    while i < n:
+        c = src[i]
+        if c.isspace():
+            i += 1
+        elif src.startswith("//", i):
+            j = src.find("\n", i)
+            i = n if j < 0 else j
+        elif src.startswith("/*", i):
+            j = src.find("*/", i + 2)
+            i = n if j < 0 else j + 2
+        elif c in "\"'`":
+            j = _skip_string(src, i)
+            toks.append(("str", src[i + 1:j - 1]))
+            i = j
+        elif c.isalpha() or c in "_$":
+            m = re.compile(r"[\w$]+").match(src, i)
+            toks.append(("name", m.group()))
+            i = m.end()
+        elif c.isdigit():
+            m = re.compile(r"[\w.]+").match(src, i)
+            toks.append(("num", m.group()))
+            i = m.end()
+        elif c == "/" and (not toks or toks[-1][1] in _REGEX_AFTER and toks[-1][0] in ("punct", "name")):
+            j, in_class = i + 1, False
+            while j < n and src[j] != "\n":
+                if src[j] == "\\":
+                    j += 1
+                elif src[j] == "[":
+                    in_class = True
+                elif src[j] == "]":
+                    in_class = False
+                elif src[j] == "/" and not in_class:
+                    break
+                j += 1
+            m = re.compile(r"[a-z]*").match(src, j + 1)
+            toks.append(("regex", src[i:m.end()]))
+            i = m.end()
+        else:
+            toks.append(("punct", c))
+            i += 1
+    return toks
+
+
+def js_names(src):
+    """What one part's code defines and uses: its top-level names, the names it uses that no enclosing
+    function or the part itself declares, the keys it registers, and the words of its string literals.
+    The code may open or close the page's one closure without closing or opening it (core, a view)."""
+    toks = js_tokens(src)
+    top = {"decl": set(), "up": None}
+    scope, stack, var_levels, uses, keys, words = top, [], [], [], [], set()
+    expect_decl, i = False, 0
+    while i < len(toks):
+        kind, text = toks[i]
+        prev = toks[i - 1] if i else ("punct", ";")
+        nxt = toks[i + 1] if i + 1 < len(toks) else ("punct", "")
+        if kind == "str":
+            words.update(w for w in text.split() if re.match(r"^-?[_a-zA-Z][\w-]*$", w))
+        elif kind == "punct":
+            if text in "{([":
+                stack.append(None)
+            elif text in "})]":
+                if stack:
+                    saved = stack.pop()
+                    if saved is not None:
+                        scope = saved
+                while var_levels and var_levels[-1] > len(stack):
+                    var_levels.pop()
+            elif text == "," and var_levels and var_levels[-1] == len(stack):
+                expect_decl = True
+            elif text == ";" and var_levels and var_levels[-1] == len(stack):
+                var_levels.pop()
+        elif kind == "name":
+            if expect_decl:
+                scope["decl"].add(text)
+                expect_decl = False
+            elif text in ("var", "let", "const"):
+                var_levels.append(len(stack))
+                expect_decl = True
+            elif text == "function":
+                j, fname = i + 1, None
+                if toks[j][0] == "name":
+                    fname, j = toks[j][1], j + 1
+                params = []
+                j += 1  # "("
+                while j < len(toks) and toks[j] != ("punct", ")"):
+                    if toks[j][0] == "name":
+                        params.append(toks[j][1])
+                    j += 1
+                statement = prev[0] == "punct" and prev[1] in ";{}" or prev == ("name", "else")
+                if fname and statement:
+                    scope["decl"].add(fname)
+                inner = {"decl": set(params) | ({fname} if fname and not statement else set()), "up": scope}
+                stack.append(scope)  # the "{" after the parameters
+                scope = inner
+                i = j + 2
+                continue
+            elif text == "catch" and nxt == ("punct", "(") and i + 2 < len(toks):
+                scope["decl"].add(toks[i + 2][1])
+                i += 3
+                stack.append(None)
+                continue
+            elif text == "register" and nxt == ("punct", "(") and i + 2 < len(toks) and toks[i + 2][0] == "str":
+                keys.append(toks[i + 2][1])
+            if text not in _JS_KEYWORDS and prev != ("punct", ".") and not (
+                    prev[0] == "punct" and prev[1] in "{," and nxt == ("punct", ":")):
+                uses.append((text, scope))
+        i += 1
+
+    def declared(name, sc):
+        while sc is not None:
+            if name in sc["decl"]:
+                return True
+            sc = sc["up"]
+        return False
+    free = {name for name, sc in uses if not declared(name, sc)}
+    return {"defines": set(top["decl"]), "uses": free, "keys": keys, "words": words}
+
+
+# ---- Parts read from the source (Needs, Only what is used) ----
+
+def load_source_parts(src=SRC_PARTS):
+    """{id: {layer, needs, draws, js, css}} from src/templates/exports/parts/<id>/."""
+    if not src.is_dir():
+        raise MissingParts("missing %s: the source has not been cut into parts" % src.relative_to(ROOT))
+    parts = {}
+    for meta in sorted(src.glob("*/part.json")):
+        folder = meta.parent
+        info = json.loads(meta.read_text(encoding="utf-8"))
+        js = folder / "part.js"
+        parts[folder.name] = {
+            "layer": info.get("layer"), "needs": list(info.get("needs") or []), "draws": list(info.get("draws") or []),
+            "js": js.read_text(encoding="utf-8") if js.is_file() else "",
+            "css": "\n".join(p.read_text(encoding="utf-8") for p in
+                             (folder / "shared.css", folder / "board.css", folder / "tech.css") if p.is_file())}
+    if not parts:
+        raise MissingParts("no part.json under %s" % src.relative_to(ROOT))
+    return parts
+
+
+def _sole_classes(css):
+    """Classes whose rules live in `css`: the only class, id or attribute of a selector, :not() aside."""
+    out = set()
+    for _, sel, _ in css_rules(css):
+        plain = sel
+        for start, _, close in reversed(_functions(sel, ("not",))):
+            plain = plain[:start] + plain[close + 1:]
+        conds = re.findall(r"\.([\w-]+)|#[\w-]+|\[", plain)
+        if len(conds) == 1 and conds[0]:
+            out.add(conds[0])
+    return out
+
+
+def _closure(pid, parts):
+    seen, todo = set(), [pid]
+    while todo:
+        p = todo.pop()
+        if p in seen or p not in parts:
+            continue
+        seen.add(p)
+        todo += parts[p]["needs"]
+    return seen
+
+
+def needs_problems(parts):
+    """Contract "Needs": names and classes of another part used without declaring it, unused needs,
+    loops, unknown needs, and a key registered twice. A name or class of core or a view never counts."""
+    problems = []
+    read = {pid: js_names(p["js"]) for pid, p in parts.items()}
+    shared = {pid for pid, p in parts.items() if p["layer"] not in ("core", "view")}
+    names, classes, sole = {}, {}, {}
+    for pid in shared:
+        for name in read[pid]["defines"]:
+            names.setdefault(name, set()).add(pid)
+        rules = css_rules(parts[pid]["css"])
+        classes[pid] = {c for _, sel, _ in rules for c in re.findall(r"\.([\w-]+)", sel)}
+        for c in _sole_classes(parts[pid]["css"]):
+            sole.setdefault(c, set()).add(pid)
+    for pid, p in sorted(parts.items()):
+        needs = set(p["needs"])
+        for need in sorted(needs - set(parts)):
+            problems.append("%s needs unknown part %s" % (pid, need))
+        if pid in _closure_without(pid, parts):
+            problems.append("%s is in a loop of needs" % pid)
+        own_classes = _sole_classes(p["css"])
+        for name in sorted(read[pid]["uses"]):
+            owners = names.get(name, set()) - {pid}
+            if owners and not owners & needs and name not in read[pid]["defines"]:
+                problems.append("%s uses %s of %s without declaring it" % (pid, name, "/".join(sorted(owners))))
+        for word in sorted(read[pid]["words"]):
+            owners = sole.get(word, set()) - {pid}
+            if owners and word not in own_classes:
+                for owner in sorted(owners - needs):
+                    problems.append("%s uses class %s of %s without declaring it" % (pid, word, owner))
+        words = read[pid]["words"]
+        prefixes = tuple(w for w in words if w.endswith("-"))
+        for need in sorted(needs & set(parts)):
+            used_names = read[pid]["uses"] & read[need]["defines"]
+            used_classes = {c for c in classes.get(need, set()) if c in words or c.startswith(prefixes or ("\0",))}
+            if not used_names and not used_classes:
+                problems.append("%s declares an unused need %s" % (pid, need))
+    seen = {}
+    for pid in sorted(parts):
+        for key in read[pid]["keys"]:
+            if key in seen:
+                problems.append("key %s registered twice (%s, %s)" % (key, seen[key], pid))
+            seen.setdefault(key, pid)
+    return problems
+
+
+def _closure_without(pid, parts):
+    """Every part reachable from pid's needs (pid itself only through a loop)."""
+    seen = set()
+    for need in parts[pid]["needs"]:
+        seen |= _closure(need, parts)
+    return seen
+
+
+# ---- Only what is used ----
+
+def extra_parts(page, view, data, m):
+    """Parts on a page that neither core, the view nor any block of its data needs."""
+    need = set(m["core"]) | set(m["views"][view]["parts"])
+    for key in page_keys(view, data, m):
+        need |= set(m["blocks"][key])
+    return sorted(set(part_comments(page)) - need)
+
+
+def manifest_list_problems(m, parts):
+    """Each list of the manifest is the closure of its own part's needs beyond core, in page order."""
+    core = set(m["core"])
+    drawer = {key: pid for pid, p in parts.items() for key in p["draws"]}
+    lists = [("blocks " + key, drawer.get(key), lst) for key, lst in sorted(m["blocks"].items())]
+    lists += [("view " + v, (spec["parts"] or [None])[-1], spec["parts"]) for v, spec in sorted(m["views"].items())]
+    problems = []
+    for label, own, lst in lists:
+        if own is None:
+            problems.append("%s: no part draws it" % label)
+            continue
+        want = [p for p in m["order"] if p in _closure(own, parts) - core]
+        if lst != want:
+            problems.append("%s: %s, expected %s" % (label, lst, want))
+    return problems
+
+
+# ---- Safety ----
+
+UNSAFE_CODE_RE = re.compile(r"\b(?:innerHTML|outerHTML|insertAdjacentHTML)\b|\beval\s*\(|\bnew\s+Function\s*\("
+                            r"|\bdocument\.write(?:ln)?\s*\(")
+OUTSIDE_RE = re.compile(r"""\b(?:src|href|action|poster|srcset|data)\s*=\s*["']?\s*(?:[a-z][\w+.-]*:)?//"""
+                        r"""|@import\b|\burl\(\s*["']?\s*(?:[a-z][\w+.-]*:)?//|\bfetch\s*\(|\bXMLHttpRequest\b"""
+                        r"""|\bWebSocket\b|\bEventSource\b|\bimportScripts\b|\bimport\s*\(|\bsendBeacon\b""", re.I)
+CSP_RE = re.compile(r"<meta\s+http-equiv=[\"']Content-Security-Policy[\"']\s+content=\"([^\"]*)\"", re.I)
+
+
+def safety_problems(text, label, page=True):
+    """Unsafe sinks, eval, an outside address loaded, and (for a page) a content policy other than today's.
+    The data block is left out: it is the user's text, which the renderer only ever writes as text."""
+    code = tt.DATA_SCRIPT_RE.sub("", text)
+    problems = ["%s: %s" % (label, m.group()) for m in UNSAFE_CODE_RE.finditer(code)]
+    problems += ["%s loads an outside address: %s" % (label, m.group()) for m in OUTSIDE_RE.finditer(code)]
+    policies = CSP_RE.findall(code)
+    if page and policies != [tt.EXPECTED_CSP]:
+        problems.append("%s: content policies %s, expected today's one" % (label, policies))
+    elif not page and policies:
+        problems.append("%s: a part carries a content policy" % label)
+    return problems
+
+
+# ---- Size, Reference command, Drift ----
+
+def with_data(page, data_text):
+    """`page` with its data block replaced by `data_text`, escaped as the contract says."""
+    m = tt.DATA_SCRIPT_RE.search(page)
+    return page[:m.start(1)] + data_text.rstrip("\n").replace("<", "\\u003c") + page[m.end(1):]
+
+
+def size_problem(view, data_text, page):
+    base = len(with_data(baseline_page(view).read_text(encoding="utf-8"), data_text).encode("utf-8"))
+    got = len(page.encode("utf-8"))
+    if got > 0.75 * base:
+        return "%s: %d bytes, baseline %d: %.1f%% smaller, at least 25%% needed" % (view, got, base, 100 - 100.0 * got / base)
+    return None
+
+
+def reference_commands(text):
+    """The fenced python3 heredoc or `python3 -c` blocks right after a line naming the reference command,
+    in section 7 of core/package.md."""
+    m = re.search(r"^## 7\..*?(?=^## )", text, re.S | re.M)
+    lines = (m.group() if m else "").splitlines()
+    found = []
+    for i, line in enumerate(lines):
+        if not re.search(r"reference command", line, re.I):
+            continue
+        j = i + 1
+        while j < len(lines) and not lines[j].strip():
+            j += 1
+        if j >= len(lines) or not lines[j].lstrip().startswith("```"):
+            continue
+        end = next((k for k in range(j + 1, len(lines)) if lines[k].lstrip().startswith("```")), len(lines))
+        body = textwrap.dedent("\n".join(lines[j + 1:end])).strip("\n") + "\n"
+        if re.match(r"python3\s+(?:-\s*<<|-c\b)", body):
+            found.append(body)
+    return found
+
+
+def run_reference(command, view, data_path, workdir):
+    """Run the reference command on a copy of templates/ and the data, with a synthetic environment."""
+    workdir = Path(workdir)
+    shutil.copytree(ROOT / "templates", workdir / "templates")
+    data = workdir / "data.json"
+    shutil.copyfile(data_path, data)
+    out = workdir / "out" / (view + ".html")
+    out.parent.mkdir()
+    env = {"PATH": os.pathsep.join([str(Path(sys.executable).parent), "/usr/bin", "/bin"]), "PYTHONUTF8": "1",
+           "VB_TEMPLATES": str(workdir / "templates"), "VB_DATA": str(data), "VB_VIEW": view, "VB_OUT": str(out)}
+    run = subprocess.run(["/bin/sh", "-c", command], cwd=workdir, env=env, capture_output=True, text=True, timeout=60)
+    if run.returncode or not out.is_file():
+        raise AssertionError("%s: the reference command exited %d and wrote %s: %s"
+                             % (view, run.returncode, "a page" if out.is_file() else "nothing", run.stderr[-1000:]))
+    return out.read_text(encoding="utf-8")
+
+
+def _lines(page):
+    """A page's lines without blank lines or trailing spaces: how parts are joined is not fixed."""
+    return [line.rstrip() for line in page.splitlines() if line.strip()]
+
+
+def generated_file_problems(out=OUT):
+    """Files in parts/ and shell/ that the manifest does not list, or listed files that differ from it."""
+    m = load_manifest(out)
+    want = {Path("parts") / "manifest.json"} | {Path(v["shell"]) for v in m["views"].values()}
+    problems = []
+    for pid, files in sorted(m["parts"].items()):
+        for kind, entry in sorted(files.items()):
+            path = out / "parts" / entry["file"]
+            want.add(path.relative_to(out))
+            raw = path.read_bytes() if path.is_file() else b""
+            if len(raw) != entry["bytes"] or hashlib.sha256(raw).hexdigest() != entry["sha256"]:
+                problems.append("%s %s: %s differs from the manifest" % (pid, kind, entry["file"]))
+    have = {p.relative_to(out) for d in ("parts", "shell") for p in (out / d).rglob("*") if p.is_file() or p.is_symlink()}
+    problems += ["unexpected file %s" % p for p in sorted(have - want)]
+    problems += ["missing file %s" % p for p in sorted(want - have)]
+    return problems
+
+
 # =====================================================================
 # Checks
 
@@ -469,6 +1089,242 @@ class Closure(unittest.TestCase):
                 bad.append("%s %s: differs at %s, %s" % (label, view, places or "the page",
                                                          first_difference(base["markup"], got["markup"])))
         self.assertEqual(bad, [])
+
+
+# ---- T004: the checks that judge the parts themselves ----
+
+def _part(layer, needs=(), js="", css="", draws=()):
+    return {"layer": layer, "needs": list(needs), "draws": list(draws), "js": js, "css": css}
+
+
+def _synthetic_parts(**changes):
+    """A right set of small parts; `changes` replaces whole parts."""
+    parts = {
+        "core": _part("core", js="(function () {\n  function el(t, c) { return c; }\n  function register(k, f) {}\n"),
+        "lib-chart": _part("lib", js="  function fmtPct(v) { return v + '%'; }\n",
+                           css=".chart-axis { stroke: red; }\n"),
+        "chart-bar": _part("block", ["lib-chart"], draws=["chart/bar"],
+                           js='  register("chart/bar", function (b) { return el("div", "chart-axis " + fmtPct(b.v)); });\n',
+                           css=".chart-bar { fill: blue; }\n"),
+        "chart-line": _part("block", draws=["chart/line"],
+                            js='  register("chart/line", function (b) {\n'
+                               '    var fmtPct = function (v) { return v; };\n'
+                               '    function inner(chart) { return fmtPct(chart); }\n'
+                               '    return el("div", "chart-line", inner(b));\n  });\n'),
+        "view-board": _part("view", ["lib-chart"], js="  var PLAIN_GAPS = 1;\n  fmtPct(PLAIN_GAPS);\n})();\n"),
+    }
+    parts.update(changes)
+    return parts
+
+
+class NeedsProofs(unittest.TestCase):
+    """Wrong inputs fail "Needs"; right ones pass (contract, table "Checks")."""
+
+    def test_right_parts_pass_with_a_local_named_like_another_parts_function(self):
+        self.assertEqual(needs_problems(_synthetic_parts()), [])
+
+    def test_undeclared_helper(self):
+        parts = _synthetic_parts(**{"chart-line": _part(
+            "block", draws=["chart/line"], js='  register("chart/line", function (b) { return fmtPct(b); });\n')})
+        self.assertEqual(needs_problems(parts), ["chart-line uses fmtPct of lib-chart without declaring it"])
+
+    def test_undeclared_class(self):
+        parts = _synthetic_parts(**{"chart-line": _part(
+            "block", draws=["chart/line"], js='  register("chart/line", function (b) { return el("g", "chart-axis"); });\n')})
+        self.assertEqual(needs_problems(parts), ["chart-line uses class chart-axis of lib-chart without declaring it"])
+
+    def test_unused_need(self):
+        parts = _synthetic_parts(**{"chart-line": _part(
+            "block", ["lib-chart"], draws=["chart/line"], js='  register("chart/line", function (b) { return b; });\n')})
+        self.assertEqual(needs_problems(parts), ["chart-line declares an unused need lib-chart"])
+
+    def test_loop(self):
+        parts = _synthetic_parts(**{"lib-chart": _part("lib", ["chart-bar"], js="  function fmtPct(v) { return v; }\n"
+                                                       "  function bar() { return chartBarHelper(); }\n"),
+                                    "chart-bar": _part("block", ["lib-chart"], draws=["chart/bar"],
+                                                       js='  function chartBarHelper() { return fmtPct(1); }\n'
+                                                          '  register("chart/bar", chartBarHelper);\n')})
+        problems = needs_problems(parts)
+        self.assertIn("chart-bar is in a loop of needs", problems)
+        self.assertIn("lib-chart is in a loop of needs", problems)
+
+    def test_key_registered_twice(self):
+        parts = _synthetic_parts(**{"chart-line": _part(
+            "block", draws=["chart/line"], js='  register("chart/bar", function (b) { return b; });\n')})
+        self.assertEqual(needs_problems(parts), ["key chart/bar registered twice (chart-bar, chart-line)"])
+
+    @T007
+    def test_source_parts_declare_what_they_use(self):
+        self.assertEqual(needs_problems(load_source_parts()), [])
+
+
+class CssReaderProofs(unittest.TestCase):
+    def test_comments_strings_and_nested_at_rules(self):
+        css = ('/* .gone { a: 1 } */ .q::after { content: "} {"; color: red }\n'
+               "@media print { @container s (min-width: 1px) { .a, .b > .c { x: 1;y:2 } } }\n@page { margin: 0 }")
+        self.assertEqual(css_rules(css), [
+            ((), ".q::after", ('content: "} {"', "color: red")),
+            (("@media print", "@container s (min-width: 1px)"), ".a", ("x: 1", "y: 2")),
+            (("@media print", "@container s (min-width: 1px)"), ".b > .c", ("x: 1", "y: 2")),
+            (("@page",), "", ("margin: 0",))])
+
+    def test_same_rules_divide_is_lists_of_equal_weight_only(self):
+        self.assertEqual(same_rule_keys(".a:is(.b, .c) p { x: 1 }"), same_rule_keys(".a.b p { x: 1 } .a.c p { x: 1 }"))
+        self.assertEqual(len(same_rule_keys(".a:is(.b, #c) { x: 1 }")), 1)
+        self.assertNotEqual(same_rule_keys(".a { x: 1 }"), same_rule_keys(".a { x: 2 }"))
+
+
+class LeftOutProofs(unittest.TestCase):
+    MARKUP = '<div class="c d"><span id="s" data-k="bar"></span></div>'
+
+    def _problems(self, full, kept=""):
+        return left_out_problems(full, kept, self.MARKUP)
+
+    def test_selector_that_could_match(self):
+        self.assertEqual(self._problems(".a { x: 1 } .c span { x: 2 }", ".a { x: 1 }"), [" .c span"])
+
+    def test_selector_inside_is_with_one_entry_on_the_page(self):
+        self.assertEqual(self._problems(".c :where(.zz, .d) { x: 1 }"), [" .c :where(.zz, .d)"])
+        self.assertEqual(self._problems(".zz:is(.c, .d) { x: 1 } .c:is(.zz, .yy) { x: 1 }"), [])
+
+    def test_rules_that_are_never_left_out(self):
+        self.assertEqual(self._problems(":root { --x: 1 } svg text { x: 1 } @page { margin: 0 }"),
+                         [" :root", " svg text", "@page (no selector)"])
+
+    def test_unmet_selectors_may_be_left_out(self):
+        self.assertEqual(self._problems(".zz:not(.c) { x: 1 } [data-k=line] { x: 1 } #t { x: 1 } .c:has(> .yy) { x: 1 }"), [])
+        self.assertEqual(self._problems("[data-k=bar] { x: 1 }"), [" [data-k=bar]"])
+
+
+class OnlyWhatIsUsedProofs(unittest.TestCase):
+    MANIFEST = {"order": ["core", "lib-chart", "chart-bar", "chart-line", "view-board"], "core": ["core"],
+                "views": {"board-deck": {"parts": ["lib-chart", "view-board"], "shell": "shell/board-deck.html"}},
+                "variants": {"chart": "kind"}, "defaults": {"chart": "chart/bar"},
+                "blocks": {"chart/bar": ["lib-chart", "chart-bar"], "chart/line": ["chart-line"]}, "parts": {}}
+
+    def test_extra_part_on_a_page(self):
+        data = {"board": {"slides": [{"blocks": [{"type": "chart", "kind": "bar"}]}]}}
+        page = "".join("/* vibebiz part: %s */\n" % p for p in ("core", "lib-chart", "chart-bar", "chart-line", "view-board"))
+        self.assertEqual(extra_parts(page, "board-deck", data, self.MANIFEST), ["chart-line"])
+        page = page.replace("/* vibebiz part: chart-line */\n", "")
+        self.assertEqual(extra_parts(page, "board-deck", data, self.MANIFEST), [])
+
+    def test_extra_part_in_a_manifest_list(self):
+        parts = _synthetic_parts()
+        self.assertEqual(manifest_list_problems(self.MANIFEST, parts), [])
+        m = copy.deepcopy(self.MANIFEST)
+        m["blocks"]["chart/line"] = ["lib-chart", "chart-line"]
+        self.assertEqual(manifest_list_problems(m, parts),
+                         ["blocks chart/line: ['lib-chart', 'chart-line'], expected ['chart-line']"])
+
+
+class SameRules(unittest.TestCase):
+    def _compare(self, page_of):
+        for view in VIEWS:
+            base = same_rule_keys(page_css(baseline_page(view).read_text(encoding="utf-8")))
+            got = same_rule_keys(page_css(page_of(view)))
+            self.assertEqual(sorted(map(repr, base - got))[:20], [], "%s: rules missing" % view)
+            self.assertEqual(sorted(map(repr, got - base))[:20], [], "%s: rules added" % view)
+
+    def test_full_page_has_the_baseline_rules(self):
+        self._compare(lambda view: (OUT / (view + ".html")).read_text(encoding="utf-8"))
+
+    @T007
+    def test_full_page_from_parts_has_the_baseline_rules(self):
+        sample = SAMPLE.read_text(encoding="utf-8")
+        self._compare(lambda view: assemble(view, sample, full=True))
+
+
+@unittest.skipUnless(tt.NODE, "node is required to run the renderers")
+class LeftOutStyles(unittest.TestCase):
+    @T007
+    def test_no_rule_left_off_a_page_could_match_on_it(self):
+        sample = SAMPLE.read_text(encoding="utf-8")
+        full = {view: page_css(assemble(view, sample, full=True)) for view in VIEWS}
+        pages = parts_pages()
+        results = render_all([(page, data) for _, _, data, page, _ in pages])
+        bad = []
+        for (label, view, data, page, _), result in zip(pages, results):
+            for problem in left_out_problems(full[view], page_css(page), result["markup"], page):
+                bad.append("%s %s: %s" % (label, view, problem))
+        self.assertEqual(bad[:30], [])
+
+
+@unittest.skipUnless(tt.NODE, "node is required to choose the documents the harness can render")
+class OnlyWhatIsUsed(unittest.TestCase):
+    @T007
+    def test_pages_and_manifest_lists_hold_only_needed_parts(self):
+        m = load_manifest()
+        bad = manifest_list_problems(m, load_source_parts())
+        for label, view, data, page, _ in parts_pages():
+            extra = extra_parts(page, view, data, m)
+            if extra:
+                bad.append("%s %s: %s" % (label, view, extra))
+        self.assertEqual(bad[:30], [])
+
+
+class Safety(unittest.TestCase):
+    """Calls test_templates' content policy and data block pattern; adds eval and outside addresses."""
+
+    def test_full_pages(self):
+        bad = []
+        for view in VIEWS:
+            bad += safety_problems((OUT / (view + ".html")).read_text(encoding="utf-8"), view)
+        self.assertEqual(bad, [])
+
+    @unittest.skipUnless(tt.NODE, "node is required to choose the documents the harness can render")
+    @T007
+    def test_parts_shells_and_pages_from_parts(self):
+        m = load_manifest()
+        bad = []
+        for pid, files in sorted(m["parts"].items()):
+            for entry in files.values():
+                bad += safety_problems((OUT / "parts" / entry["file"]).read_text(encoding="utf-8"), entry["file"], page=False)
+        for view, spec in sorted(m["views"].items()):
+            bad += safety_problems((OUT / spec["shell"]).read_text(encoding="utf-8"), spec["shell"])
+        for label, view, _, page, _ in parts_pages():
+            bad += safety_problems(page, "%s %s" % (label, view))
+        self.assertEqual(bad[:30], [])
+
+
+class Size(unittest.TestCase):
+    # T007 alone should pass this: the baseline board page with the example's data is 546 KB, and the trial's split
+    # script (155 KB of 327 KB) saves about 31%. If it does not, move the mark to T008.
+    @T007
+    def test_example_views_are_a_quarter_smaller(self):
+        bad = []
+        for path in (tt.SHIPPED_EXAMPLE, tt.EXAMPLE_DATA):
+            text = path.read_text(encoding="utf-8")
+            for view in VIEWS:
+                problem = size_problem(view, text, assemble(view, text))
+                if problem:
+                    bad.append("%s %s" % (path.name if path != tt.SHIPPED_EXAMPLE else "example", problem))
+        self.assertEqual(bad, [])
+
+
+class ReferenceCommand(unittest.TestCase):
+    @T010
+    def test_reference_command_makes_the_builds_page(self):
+        commands = reference_commands(PACKAGE_MD.read_text(encoding="utf-8"))
+        self.assertEqual(len(commands), 1, "core/package.md section 7 needs one reference command block")
+        data_text = tt.SHIPPED_EXAMPLE.read_text(encoding="utf-8")
+        for view in VIEWS:
+            with tempfile.TemporaryDirectory(dir=TMP) as work:
+                got = _lines(run_reference(commands[0], view, tt.SHIPPED_EXAMPLE, work))
+            want = _lines(assemble(view, data_text))
+            at = next((i for i, (a, b) in enumerate(zip(want, got)) if a != b), min(len(want), len(got)))
+            self.assertEqual(got, want, "%s differs at line %d: %r" % (view, at, (got[at:at + 1], want[at:at + 1])))
+
+
+class Drift(unittest.TestCase):
+    def test_build_check_passes(self):
+        run = subprocess.run([sys.executable, str(ROOT / "scripts" / "build_templates.py"), "--check"],
+                             capture_output=True, text=True, timeout=120)
+        self.assertEqual(run.returncode, 0, run.stderr[-2000:])
+
+    @T007
+    def test_parts_and_shell_hold_only_the_manifests_files(self):
+        self.assertEqual(generated_file_problems(), [])
 
 
 if __name__ == "__main__":
