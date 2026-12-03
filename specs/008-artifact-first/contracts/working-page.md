@@ -18,7 +18,7 @@ The behaviour here is the contract. File names inside the plugin are the plan's 
 ```
 specs/NNN-<slug>/
   view/                     optional; made and rebuilt by vibebiz
-    index.html              the page in one file, for opening from disk; written only where the page is not a hosted Artifact
+    index.html              the page in one file, for opening from disk; written where the page is not a hosted Artifact, or where the host publishes only from the opened folder
     figures.json            every figure, once
     page.json               order of blocks, gaps, what comes next, what it was built from
     blocks/<block-id>.json  one block each
