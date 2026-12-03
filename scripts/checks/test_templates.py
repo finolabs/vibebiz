@@ -1371,6 +1371,60 @@ class RenderBehaviour(unittest.TestCase):
         for text in labels:
             self.assertLessEqual(sum(0.3 if c in " .," else 0.66 for c in text) * 11, bar)
 
+    # Round 8: a stack of six drew a warning or risk series like any other; its table heading and its
+    # phone card label keep the status, as the status colour and a word.
+    def test_stacked_table_keeps_a_series_status(self):
+        data = _load("valid_wave1_blocks.json")
+        block = data["board"]["slides"][7]["blocks"][1]
+        base = _fig(data, "N-w1-sp-1a")
+        block["series"] = ([{"label": "Kênh %d" % i} for i in range(4)]
+                           + [{"label": "Đại lý", "tone": "warning"}, {"label": "Sỉ", "tone": "risk"}])
+        refs = ["N-status-%d" % i for i in range(6)]
+        data["numbers"] += [dict(base, id=r, value=11 + i) for i, r in enumerate(refs)]
+        block["categories"] = [{"label": "Tháng 8", "refs": refs}]
+        data["board"]["slides"][7]["blocks"] = [block]
+        board = slide_markup(render("board-deck", data), 8)
+        wide = board[board.index("vb-wide-only"):board.index("vb-phone-only")]
+        phone = board[board.index("vb-phone-only"):]
+        heads = re.findall(r"<th([^>]*)>(.*?)</th>", wide)
+        self.assertIn((' class="vb-status-warning"', "Đại lý · Cảnh báo"), heads)
+        self.assertIn((' class="vb-status-risk"', "Sỉ · Rủi ro"), heads)
+        self.assertIn(("", "Kênh 0"), heads)
+        cells = re.findall(r'<td class="([^"]*)" data-label="([^"]*)"', phone)
+        self.assertIn(("num-cell vb-status-warning", "Đại lý · Cảnh báo"), cells)
+        self.assertIn(("num-cell vb-status-risk", "Sỉ · Rủi ro"), cells)
+        self.assertIn(("num-cell", "Kênh 0"), cells)
+        css = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        for tone, ink in (("warning", "--gap-ink"), ("risk", "--risk-ink")):
+            self.assertRegex(css, r"th\.vb-status-%s[^{]*\{[^}]*color: var\(%s\)" % (tone, ink))
+            self.assertRegex(css, r"\.vb-phone-only td\.vb-status-%s\[data-label\]::before[^{]*\{[^}]*color: var\(%s\)"
+                             % (tone, ink))
+
+    # Round 8: a glyph outside the measured set (CJK, fullwidth letters) was given a Latin width, so its
+    # white label passed the fit test and spilled past the bar; such a label is listed under the chart.
+    def test_stacked_labels_with_unmeasured_glyphs_are_listed_below(self):
+        for unit, vals, inside in (("立方公尺", (123, 98), None), ("ｍｉｎｕｔｅ", (1, 2), None),
+                                   ("triệu", (20, 30), ["20 triệu", "30 triệu"]), ("%", (45, 40), ["45%", "40%"]),
+                                   ("orders", (12, 15), ["12 orders", "15 orders"])):
+            data = _load("valid_wave1_blocks.json")
+            block = data["board"]["slides"][7]["blocks"][1]
+            base = _fig(data, "N-w1-sp-1a")
+            block["mode"] = "absolute"
+            block["series"] = [{"label": "Kho A"}, {"label": "Kho B"}]
+            refs = ["N-glyph-%d" % i for i in range(2)]
+            data["numbers"] += [dict(base, id=r, value=v, unit=unit) for r, v in zip(refs, vals)]
+            block["categories"] = [{"label": "Tháng 8", "refs": refs}]
+            board = slide_markup(render("board-deck", data), 8)
+            labels = re.findall(r'class="vb-stacked-seglab [^"]*">([^<]*)<', board)
+            with self.subTest(unit=unit):
+                if inside:
+                    self.assertEqual(labels, inside)
+                    continue
+                self.assertEqual(labels, [])
+                listed = re.search(r'class="vb-chart-legend vb-stacked-vals">(.*?)</div>', board, re.S).group(1)
+                self.assertEqual(re.findall(r"<span>(.*?)</span>", listed),
+                                 ["Tháng 8: Kho A %d · Kho B %d %s" % (vals[0], vals[1], unit)])
+
     def test_radar_series_differ_by_tone_line_and_marker(self):
         data = _load("valid_wave2_blocks.json")
         radar = _slide(data, 4)["blocks"][0]

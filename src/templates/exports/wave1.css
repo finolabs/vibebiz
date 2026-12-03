@@ -375,6 +375,9 @@
   .vb-t5 { --tone: var(--tone-5); --on-tone: var(--on-tone-5); }
   .vb-tone.is-tone-warning { --tone: var(--gap-ink); --on-tone: var(--surface); }
   .vb-tone.is-tone-risk { --tone: var(--risk-ink); --on-tone: var(--surface); }
+  /* A stack drawn as its table keeps the status in the series' heading and its phone card label. */
+  .vb-chart-doc th.vb-status-warning, .vb-phone-only td.vb-status-warning[data-label]::before { color: var(--gap-ink); }
+  .vb-chart-doc th.vb-status-risk, .vb-phone-only td.vb-status-risk[data-label]::before { color: var(--risk-ink); }
   .vb-stacked-seg { fill: var(--tone); }
   .vb-legend-swatch.vb-tone { background: var(--tone); }
   .vb-stacked-seglab {

@@ -651,7 +651,7 @@
     var tbl = el("table");
     var thead = el("thead");
     var hr = el("tr");
-    columns.forEach(function (c) { hr.appendChild(el("th", null, c)); });
+    columns.forEach(function (c) { hr.appendChild(isObj(c) ? el("th", c.cls, c.text) : el("th", null, c)); });
     thead.appendChild(hr);
     tbl.appendChild(thead);
     var tbody = el("tbody");
@@ -1002,8 +1002,10 @@
   var W1_STACK_SERIES = 5;
   function stackedAsTable(b) { return str(b.kind) === "stacked" && arr(b.series).filter(isObj).length > W1_STACK_SERIES; }
 
-  // An upper bound of a bold label's width, in ems, over the system faces the exports use.
+  // An upper bound of a bold label's width, in ems, over the system faces the exports use. Only the
+  // characters of Vietnamese and English labels are measured; any other (CJK, fullwidth) has no bound.
   function w1BoldEms(text) {
+    if (/[^\u0000-\u007f\u00a0-\u024f\u0300-\u036f\u1e00-\u1eff\u2009\u2010-\u2015\u202f\u2212\u20ab\u20ac]/.test(text)) return Infinity;
     var w = 0;
     for (var i = 0; i < text.length; i++) {
       var c = text.charAt(i);
@@ -1045,11 +1047,21 @@
 
     if (ctx.role === "doc" || stackedAsTable(b)) {
       var cellText = function (f) { return ctx.role === "doc" ? formatValue(f) : figText(f, true); };
-      var cols = [w1t("Nhóm", "Category")].concat(series.map(function (s) { return str(s.label); }));
+      // The board's table and its phone cards keep a warning or risk series' status, as its colour and a word.
+      var marked = stackedAsTable(b) && (ctx.role !== "doc" || ctx.phone);
+      var statusOf = function (s) {
+        if (!marked || (s.tone !== "warning" && s.tone !== "risk")) return "";
+        return s.tone;
+      };
+      var cols = [w1t("Nhóm", "Category")].concat(series.map(function (s) {
+        var st = statusOf(s);
+        if (!st) return str(s.label);
+        return { cls: "vb-status-" + st, text: str(s.label) + " · " + (st === "risk" ? w1t("Rủi ro", "Risk") : w1t("Cảnh báo", "Warning")) };
+      }));
       if (!isPct) cols.push(w1t("Tổng", "Total"));
       var rows = catRows.map(function (cr) {
         var cells = [cr.label];
-        cr.vals.forEach(function (entry) {
+        cr.vals.forEach(function (entry, si) {
           var frag = document.createDocumentFragment();
           if (entry.f) {
             var txt = cellText(entry.f);
@@ -1059,7 +1071,8 @@
           } else {
             frag.appendChild(el("span", "missing", t("missingFigure", { id: entry.id })));
           }
-          cells.push({ cls: "num-cell", node: frag });
+          var st = statusOf(series[si]);
+          cells.push({ cls: "num-cell" + (st ? " vb-status-" + st : ""), node: frag });
         });
         if (!isPct) {
           var firstF = cr.vals.find(function (e) { return !!e.f; });
