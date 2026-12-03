@@ -27,6 +27,8 @@ CONTENT_DIRS = ["templates", "packs", "docs", "examples"]
 # copied; only these junk names are dropped at any depth, so nested content such as an example's specs/ ships.
 EXCLUDED_NAMES = {".DS_Store", ".gitkeep", "__pycache__"}
 BUILD_OUTPUTS = {"vibebiz", "vibebiz.plugin", "vibebiz-fakedrive"}
+# The plugin still ships the two full pages; the parts and shells join it in spec 008's step 4 (T011).
+LEFT_OUT = [Path("templates") / "exports" / "parts", Path("templates") / "exports" / "shell"]
 FAKE_DRIVE_SERVER = Path("evals") / "fake-drive" / "server.py"
 
 
@@ -34,9 +36,13 @@ def _ignore(_dir, names):
     return [n for n in names if n in EXCLUDED_NAMES or n.startswith(".git")]
 
 
-def _copy_tree(src: Path, dst: Path) -> None:
+def _copy_tree(src: Path, dst: Path, root: Path = ROOT) -> None:
+    left_out = {(root / p).resolve() for p in LEFT_OUT}
+
+    def ignore(folder, names):
+        return _ignore(folder, names) + [n for n in names if (Path(folder) / n).resolve() in left_out]
     if src.is_dir():
-        shutil.copytree(src, dst, ignore=_ignore, dirs_exist_ok=True)
+        shutil.copytree(src, dst, ignore=ignore, dirs_exist_ok=True)
     else:
         dst.mkdir(parents=True, exist_ok=True)
 
@@ -63,7 +69,7 @@ def lay_out_skills(dst: Path, root: Path = ROOT) -> None:
         _copy_tree(root / "core", dst / skill / "references" / "core")
         # Templates too: a skill may only rely on files inside its own folder in Cowork.
         for shared in ("templates", "packs"):
-            _copy_tree(root / shared, dst / skill / "references" / shared)
+            _copy_tree(root / shared, dst / skill / "references" / shared, root)
     # help answers only from the shipped docs and shows the example, so it carries its own copy of both.
     for shared in ("docs", "examples"):
         _copy_tree(root / shared, dst / "help" / "references" / shared)
@@ -139,7 +145,7 @@ def build(out: Path, root: Path = ROOT, fake_drive: bool = False) -> Path:
     lay_out_skills(plugin / "skills", root)
 
     for name in CONTENT_DIRS:
-        _copy_tree(root / name, plugin / name)
+        _copy_tree(root / name, plugin / name, root)
     # The README pair and the license ship with the plugin so an installed copy says what it is and its terms.
     for name in ("README.md", "README.vi.md", "LICENSE", "COMMERCIAL-LICENSE.md", "PRIVACY.md", "TERMS.md", "THIRD_PARTY_LICENSES.md"):
         if (root / name).is_file():

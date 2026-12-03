@@ -62,11 +62,14 @@ class TemplateBuildTest(unittest.TestCase):
                 self.assertNotIn("outerHTML", chunk, f"{view['name']} script[{idx}] contains outerHTML")
                 self.assertNotIn("insertAdjacentHTML", chunk, f"{view['name']} script[{idx}] contains insertAdjacentHTML")
 
-        for js_file in sorted((build_templates.SRC_DIR).glob("*.js")):
+        js_files = sorted((build_templates.SRC_DIR / "parts").glob("*/*.js"))
+        self.assertTrue(js_files, "no part code found under src/templates/exports/parts/")
+        for js_file in js_files:
             src = js_file.read_text(encoding="utf-8")
-            self.assertNotIn("innerHTML", src, f"{js_file.name} contains innerHTML")
-            self.assertNotIn("outerHTML", src, f"{js_file.name} contains outerHTML")
-            self.assertNotIn("insertAdjacentHTML", src, f"{js_file.name} contains insertAdjacentHTML")
+            name = js_file.relative_to(build_templates.SRC_DIR).as_posix()
+            self.assertNotIn("innerHTML", src, f"{name} contains innerHTML")
+            self.assertNotIn("outerHTML", src, f"{name} contains outerHTML")
+            self.assertNotIn("insertAdjacentHTML", src, f"{name} contains insertAdjacentHTML")
 
     def test_embedded_json_escaping_and_validity(self):
         for view in build_templates.VIEWS:
@@ -2991,7 +2994,7 @@ class ReviewRound16(unittest.TestCase):
     # S-FINAL-1, N16-4: the phone scatter drops an axis name's "(...)" only when it names the unit the values
     # carry, in one bounded pass (no unanchored whitespace regex); any other parenthetical stays on cards and key.
     def test_phone_scatter_keeps_a_non_unit_parenthetical(self):
-        src = (build_templates.SRC_DIR / "blocks-wave1.js").read_text(encoding="utf-8")
+        src = (build_templates.SRC_DIR / "parts" / "matrix-scatter" / "part.js").read_text(encoding="utf-8")
         body = src[src.index("var shortAxis"):src.index("hr.appendChild(el(\"th\", null, shortAxis")]
         self.assertNotIn("\\s*\\(", body)
         data = _load("valid_wave1_blocks.json")

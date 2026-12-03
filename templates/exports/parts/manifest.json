@@ -1,0 +1,596 @@
+{
+  "order": [
+    "core",
+    "lib-w1",
+    "lib-w2",
+    "lib-w3",
+    "callout",
+    "canvas-buckets",
+    "canvas-fit",
+    "canvas-scorecard",
+    "cause-fishbone",
+    "cause-forces",
+    "cause-whys",
+    "chart-bar",
+    "chart-bullet",
+    "chart-hbar",
+    "chart-line",
+    "chart-range",
+    "chart-slope",
+    "chart-stacked",
+    "chart-waterfall",
+    "compare",
+    "controls",
+    "deadline",
+    "defs",
+    "figures",
+    "flow-chevron",
+    "flow-funnel",
+    "flow-sipoc",
+    "flow-stage-gate",
+    "flow-value-chain",
+    "gap",
+    "hub",
+    "journey",
+    "list",
+    "matrix-heatmap",
+    "matrix-quadrant",
+    "matrix-scatter",
+    "meter",
+    "options",
+    "pillars",
+    "questions",
+    "radar",
+    "ratio",
+    "stories",
+    "table",
+    "text",
+    "timeline",
+    "tree",
+    "view-board",
+    "view-tech"
+  ],
+  "core": [
+    "core"
+  ],
+  "views": {
+    "board-deck": {
+      "parts": [
+        "view-board"
+      ],
+      "shell": "shell/board-deck.html"
+    },
+    "tech-prd": {
+      "parts": [
+        "text",
+        "view-tech"
+      ],
+      "shell": "shell/tech-prd.html"
+    }
+  },
+  "variants": {
+    "chart": "kind",
+    "matrix": "form",
+    "flow": "form",
+    "cause": "form",
+    "canvas": "form"
+  },
+  "blocks": {
+    "callout": [
+      "callout"
+    ],
+    "canvas/buckets": [
+      "lib-w3",
+      "canvas-buckets"
+    ],
+    "canvas/fit": [
+      "lib-w3",
+      "canvas-fit"
+    ],
+    "canvas/scorecard": [
+      "lib-w3",
+      "canvas-scorecard"
+    ],
+    "cause/fishbone": [
+      "lib-w2",
+      "cause-fishbone"
+    ],
+    "cause/forces": [
+      "lib-w2",
+      "cause-forces"
+    ],
+    "cause/whys": [
+      "lib-w2",
+      "cause-whys"
+    ],
+    "chart/bar": [
+      "chart-bar"
+    ],
+    "chart/bullet": [
+      "lib-w3",
+      "chart-bullet"
+    ],
+    "chart/hbar": [
+      "lib-w1",
+      "chart-hbar"
+    ],
+    "chart/line": [
+      "chart-line"
+    ],
+    "chart/range": [
+      "lib-w1",
+      "chart-range"
+    ],
+    "chart/slope": [
+      "lib-w3",
+      "chart-slope"
+    ],
+    "chart/stacked": [
+      "lib-w1",
+      "chart-stacked"
+    ],
+    "chart/waterfall": [
+      "lib-w1",
+      "chart-waterfall"
+    ],
+    "compare": [
+      "compare"
+    ],
+    "controls": [
+      "controls"
+    ],
+    "deadline": [
+      "deadline"
+    ],
+    "defs": [
+      "defs"
+    ],
+    "figures": [
+      "figures"
+    ],
+    "flow/chevron": [
+      "lib-w1",
+      "flow-chevron"
+    ],
+    "flow/funnel": [
+      "lib-w1",
+      "flow-funnel"
+    ],
+    "flow/sipoc": [
+      "lib-w3",
+      "flow-sipoc"
+    ],
+    "flow/stage-gate": [
+      "lib-w1",
+      "flow-stage-gate"
+    ],
+    "flow/value-chain": [
+      "lib-w3",
+      "flow-value-chain"
+    ],
+    "gap": [
+      "gap"
+    ],
+    "hub": [
+      "lib-w2",
+      "hub"
+    ],
+    "journey": [
+      "journey"
+    ],
+    "list": [
+      "list"
+    ],
+    "matrix/heatmap": [
+      "lib-w1",
+      "matrix-heatmap"
+    ],
+    "matrix/quadrant": [
+      "lib-w1",
+      "matrix-quadrant"
+    ],
+    "matrix/scatter": [
+      "lib-w1",
+      "matrix-scatter"
+    ],
+    "meter": [
+      "meter"
+    ],
+    "options": [
+      "options"
+    ],
+    "pillars": [
+      "lib-w2",
+      "pillars"
+    ],
+    "questions": [
+      "questions"
+    ],
+    "radar": [
+      "lib-w2",
+      "radar"
+    ],
+    "ratio": [
+      "ratio"
+    ],
+    "stories": [
+      "stories"
+    ],
+    "table": [
+      "table"
+    ],
+    "text": [
+      "text"
+    ],
+    "timeline": [
+      "timeline"
+    ],
+    "tree": [
+      "lib-w3",
+      "tree"
+    ]
+  },
+  "defaults": {
+    "chart": "chart/bar"
+  },
+  "parts": {
+    "core": {
+      "js": {
+        "file": "core.js",
+        "bytes": 63569,
+        "sha256": "f92f8183b334c45c32b780041805b39398a83ef580d528386511e12c18b5301c"
+      },
+      "shared": {
+        "file": "core.shared.css",
+        "bytes": 82011,
+        "sha256": "31ad4836c305f0e64b5029d9b62bdd61a845b4b848335eb6422aef32abb67a32"
+      }
+    },
+    "lib-w1": {
+      "js": {
+        "file": "lib-w1.js",
+        "bytes": 3842,
+        "sha256": "4f24ee2fb22ba56ae00938065a44e7e85ea8b7d937198eda751ef0c5e4fd2c14"
+      }
+    },
+    "lib-w2": {
+      "js": {
+        "file": "lib-w2.js",
+        "bytes": 870,
+        "sha256": "42a007ad2553c3676057630135726fd159c8a62689f913b12967768d39180f5c"
+      }
+    },
+    "lib-w3": {
+      "js": {
+        "file": "lib-w3.js",
+        "bytes": 4553,
+        "sha256": "ed087ddd39a5080befe48f039c0292793b9771799b0eb3dfe395a18af874e5e7"
+      }
+    },
+    "callout": {
+      "js": {
+        "file": "callout.js",
+        "bytes": 813,
+        "sha256": "73b277c227b2fc306f6b782ae7054859228dfc9b661703f0a1558c48ca2eae0e"
+      }
+    },
+    "canvas-buckets": {
+      "js": {
+        "file": "canvas-buckets.js",
+        "bytes": 4932,
+        "sha256": "318530be422c5484c4c852f88ef5dc5ebf32a1161276a93d7ba06d8ddce13eaa"
+      }
+    },
+    "canvas-fit": {
+      "js": {
+        "file": "canvas-fit.js",
+        "bytes": 7873,
+        "sha256": "edb56a58955e30032590778baac07624c9ed3a7050ad60cf755a2059c410ada7"
+      }
+    },
+    "canvas-scorecard": {
+      "js": {
+        "file": "canvas-scorecard.js",
+        "bytes": 7424,
+        "sha256": "82e4f7c798da6c57cfa09d4a2f4e21defd8da4bacbb3fe88f6e08c401d829b74"
+      }
+    },
+    "cause-fishbone": {
+      "js": {
+        "file": "cause-fishbone.js",
+        "bytes": 8115,
+        "sha256": "30786d86bd25fda444efc439b19c4f082a4c24e22f057bd5e12be1dfb494481a"
+      }
+    },
+    "cause-forces": {
+      "js": {
+        "file": "cause-forces.js",
+        "bytes": 6373,
+        "sha256": "57688deb100781a78fc61973adbb0cd8285b5e572aa6b8e4eb193c4f02ce2fd4"
+      }
+    },
+    "cause-whys": {
+      "js": {
+        "file": "cause-whys.js",
+        "bytes": 3693,
+        "sha256": "4c0757d89e84c943cc32b36bd46ac0b9a474798a769140b1d4e19da0bb07e695"
+      }
+    },
+    "chart-bar": {
+      "js": {
+        "file": "chart-bar.js",
+        "bytes": 4005,
+        "sha256": "6f0ded75cc370156885a703a9d9b7b4e6c3d69487307574faf3a958e0ea15701"
+      }
+    },
+    "chart-bullet": {
+      "js": {
+        "file": "chart-bullet.js",
+        "bytes": 13839,
+        "sha256": "63c46cde4390cacaa04997b7af43929bcbf99e5a84e05e5f440f56fe1f9d580c"
+      }
+    },
+    "chart-hbar": {
+      "js": {
+        "file": "chart-hbar.js",
+        "bytes": 5362,
+        "sha256": "fc857b34b813947134bc4017b5ae1f81019456fd2c1d717f60734ec67c63470d"
+      }
+    },
+    "chart-line": {
+      "js": {
+        "file": "chart-line.js",
+        "bytes": 3640,
+        "sha256": "77abf9ea85876328e25a23987f2f992704bf6f9854a258f46e69aabee3c9e29a"
+      }
+    },
+    "chart-range": {
+      "js": {
+        "file": "chart-range.js",
+        "bytes": 8087,
+        "sha256": "1d79f642ac57d63b84d039115ad2c320779850d5ee9a4040cbc18ac529972b7d"
+      }
+    },
+    "chart-slope": {
+      "js": {
+        "file": "chart-slope.js",
+        "bytes": 11521,
+        "sha256": "53cdc3d8836249f4b0cd3086a1f2c7edb8fe4aa7cf074bbb50561c06021c36ce"
+      }
+    },
+    "chart-stacked": {
+      "js": {
+        "file": "chart-stacked.js",
+        "bytes": 11955,
+        "sha256": "6fd1e6c0d5694d31a6e73348108ef2f24afb5d8044aa7acc1df63cd46a0884eb"
+      }
+    },
+    "chart-waterfall": {
+      "js": {
+        "file": "chart-waterfall.js",
+        "bytes": 9435,
+        "sha256": "6416e12cc377753fc5914a2fc53c2f6c6f304961660890e900a9b562d378c92c"
+      }
+    },
+    "compare": {
+      "js": {
+        "file": "compare.js",
+        "bytes": 5597,
+        "sha256": "6bf7927c76e45759a6f8db6ae679e6aa705d9c97739aa92dd74bad2a6e793376"
+      }
+    },
+    "controls": {
+      "js": {
+        "file": "controls.js",
+        "bytes": 1603,
+        "sha256": "fc92650c032bf41c5a8d288ec62fca8a11743b914113273da8e757f857d050ee"
+      }
+    },
+    "deadline": {
+      "js": {
+        "file": "deadline.js",
+        "bytes": 1242,
+        "sha256": "a73ddb504c3d066b4106ed3a19b3e37474ba422a4ccecc3a63ba9c65339dcb30"
+      }
+    },
+    "defs": {
+      "js": {
+        "file": "defs.js",
+        "bytes": 401,
+        "sha256": "31df1810dcba4bbce969701b36e978964579fa7bb76c05cec6c7ac8d667e4754"
+      }
+    },
+    "figures": {
+      "js": {
+        "file": "figures.js",
+        "bytes": 3548,
+        "sha256": "a39268d7d72e1e0c379071bac0d82428758ca9af3405343935cafbb4914e911e"
+      }
+    },
+    "flow-chevron": {
+      "js": {
+        "file": "flow-chevron.js",
+        "bytes": 3946,
+        "sha256": "03e4f13d0ff14decff511cdd031d10bc6c4739a3fe339af1a9858f6a08b98d81"
+      }
+    },
+    "flow-funnel": {
+      "js": {
+        "file": "flow-funnel.js",
+        "bytes": 6198,
+        "sha256": "29bb533447c75d283e431a0e1cb5387809bd5845de94e70a2ed0615e3fec373d"
+      }
+    },
+    "flow-sipoc": {
+      "js": {
+        "file": "flow-sipoc.js",
+        "bytes": 2167,
+        "sha256": "3ed331e7164d98f0115fb135f614c066a3008af6c49272c956fc0c8b34cbee35"
+      }
+    },
+    "flow-stage-gate": {
+      "js": {
+        "file": "flow-stage-gate.js",
+        "bytes": 5629,
+        "sha256": "4be8b66f9fa6175cf53c59d18df6e5759f758000a1b10f33c9b26858d0a53ba7"
+      }
+    },
+    "flow-value-chain": {
+      "js": {
+        "file": "flow-value-chain.js",
+        "bytes": 5857,
+        "sha256": "2674ca851ee3ff7e5490db77851f15294275f2623525b752130a64d5b1594156"
+      }
+    },
+    "gap": {
+      "js": {
+        "file": "gap.js",
+        "bytes": 152,
+        "sha256": "263606185d78f4bc6ce3fa357449130af1ac67a557f0d13acdc0425bd6345dc6"
+      }
+    },
+    "hub": {
+      "js": {
+        "file": "hub.js",
+        "bytes": 13270,
+        "sha256": "ca501490a7b5c1fcab330cec51fcae77df617056454d349c3a89bb794569607b"
+      }
+    },
+    "journey": {
+      "js": {
+        "file": "journey.js",
+        "bytes": 2879,
+        "sha256": "c711fa177652af93ed62a4ee1c3ee270254d11491ca0014b1f13d6ce2922278c"
+      }
+    },
+    "list": {
+      "js": {
+        "file": "list.js",
+        "bytes": 2710,
+        "sha256": "22a51677173b5fad4373d3b36a1b3cfe952d63063505bc6c20176667a5e9e89d"
+      }
+    },
+    "matrix-heatmap": {
+      "js": {
+        "file": "matrix-heatmap.js",
+        "bytes": 3648,
+        "sha256": "d8c9d23546baef1766d50ad6f0c087a821ba5a9255140b621485e85cb426a1c6"
+      }
+    },
+    "matrix-quadrant": {
+      "js": {
+        "file": "matrix-quadrant.js",
+        "bytes": 6036,
+        "sha256": "884fa9b5a524217447bce72d5016920741fa83ebd1870c637772309247249224"
+      }
+    },
+    "matrix-scatter": {
+      "js": {
+        "file": "matrix-scatter.js",
+        "bytes": 18044,
+        "sha256": "9c4633b3adcd881f58e0a97edb62344305827e7976381566f7f5bddbfab65509"
+      }
+    },
+    "meter": {
+      "js": {
+        "file": "meter.js",
+        "bytes": 9174,
+        "sha256": "6dd73208ce70bb61f8fe92357abbc2fafc2e6189ae7dbcce8202a5dad63451c3"
+      }
+    },
+    "options": {
+      "js": {
+        "file": "options.js",
+        "bytes": 5411,
+        "sha256": "45918f5cb442177fae92a199dd9f2edc4fa8d6e35f0b9b27dbd826baffe4b9f2"
+      }
+    },
+    "pillars": {
+      "js": {
+        "file": "pillars.js",
+        "bytes": 5283,
+        "sha256": "632349a9937377c133737f27edfcfe2e33749e4f742319c6e3bbe484bd39038a"
+      }
+    },
+    "questions": {
+      "js": {
+        "file": "questions.js",
+        "bytes": 2028,
+        "sha256": "57cee0b5038a344def532cd156019fd373749a9ae61b3e2f144a345780ef9597"
+      }
+    },
+    "radar": {
+      "js": {
+        "file": "radar.js",
+        "bytes": 16523,
+        "sha256": "3157955ea0bcd67468bc4a7be7b7c69a65db3de2bbe32f07ba8171fe73cd1661"
+      }
+    },
+    "ratio": {
+      "js": {
+        "file": "ratio.js",
+        "bytes": 1626,
+        "sha256": "619557e4699efe0b5a408e657400919a017237c71261e718995a45eabd1f1468"
+      }
+    },
+    "stories": {
+      "js": {
+        "file": "stories.js",
+        "bytes": 1265,
+        "sha256": "4ee54e98df65ee3f4dd1460edeebec49e0bc880e51057e1e03f0472609296695"
+      }
+    },
+    "table": {
+      "js": {
+        "file": "table.js",
+        "bytes": 224,
+        "sha256": "7400d35db0b4b075e38efcf149554767b01341126728128bd65905f2312ad9a7"
+      }
+    },
+    "text": {
+      "js": {
+        "file": "text.js",
+        "bytes": 155,
+        "sha256": "9a6225d73837b99438e58da3f60da428abef33ea591f25b28c37c055e51cd122"
+      }
+    },
+    "timeline": {
+      "js": {
+        "file": "timeline.js",
+        "bytes": 9400,
+        "sha256": "5bf9a981d838b4674dbc1631a6318944c77dcd03fb54ee3820c0e1de3b018876"
+      }
+    },
+    "tree": {
+      "js": {
+        "file": "tree.js",
+        "bytes": 8622,
+        "sha256": "9b1c64871236d6e51fd88cf693f5c34fec3837a0755aac939b61e77d7d35f3cc"
+      }
+    },
+    "view-board": {
+      "js": {
+        "file": "view-board.js",
+        "bytes": 22038,
+        "sha256": "1c753dda4014375b6bf2427f0dc5b9797a96d247e2a8e3d6a9e5f79dd8069bf9"
+      },
+      "board": {
+        "file": "view-board.board.css",
+        "bytes": 51736,
+        "sha256": "6420b2fbd741d46df91de2bdcc34be9ae4c346e6bc2f41f6f237691f2070207c"
+      }
+    },
+    "view-tech": {
+      "js": {
+        "file": "view-tech.js",
+        "bytes": 9809,
+        "sha256": "3d9c9366fb53a0268070a802a3d485ea8c0c6eab78f75abf5045352a0310ec8b"
+      },
+      "tech": {
+        "file": "view-tech.tech.css",
+        "bytes": 13111,
+        "sha256": "598202444d55ebfe27b7ee336175170af69d8ba2c8f57474d9f2a8e438a6fbf2"
+      }
+    }
+  }
+}
