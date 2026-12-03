@@ -378,6 +378,8 @@
   /* A stack drawn as its table keeps the status in the series' heading and its phone card label. */
   .vb-chart-doc th.vb-status-warning, .vb-phone-only td.vb-status-warning[data-label]::before { color: var(--gap-ink); }
   .vb-chart-doc th.vb-status-risk, .vb-phone-only td.vb-status-risk[data-label]::before { color: var(--risk-ink); }
+  /* Its target belongs to no series: the tint shows the value spans them all, and it is not under the first heading. */
+  .vb-wide-only td.vb-span-all { text-align: center; background: var(--accent-soft); }
   .vb-stacked-seg { fill: var(--tone); }
   .vb-legend-swatch.vb-tone { background: var(--tone); }
   .vb-stacked-seglab {

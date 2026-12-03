@@ -1382,6 +1382,9 @@ class RenderBehaviour(unittest.TestCase):
         refs = ["N-status-%d" % i for i in range(6)]
         data["numbers"] += [dict(base, id=r, value=11 + i) for i, r in enumerate(refs)]
         block["categories"] = [{"label": "Tháng 8", "refs": refs}]
+        data["numbers"].append(dict(base, id="N-status-target", value=100))
+        block["mode"] = "absolute"
+        block["target"] = {"ref": "N-status-target", "label": "Mục tiêu tháng"}
         data["board"]["slides"][7]["blocks"] = [block]
         board = slide_markup(render("board-deck", data), 8)
         wide = board[board.index("vb-wide-only"):board.index("vb-phone-only")]
@@ -1394,7 +1397,16 @@ class RenderBehaviour(unittest.TestCase):
         self.assertIn(("num-cell vb-status-warning", "Đại lý · Cảnh báo"), cells)
         self.assertIn(("num-cell vb-status-risk", "Sỉ · Rủi ro"), cells)
         self.assertIn(("num-cell", "Kênh 0"), cells)
+        # Round 9: the target is the whole chart's, so its one value spans the series and takes no series' name or status.
+        for part in (wide, phone):
+            row = re.search(r"<tr[^>]*>(?:(?!</tr>).)*Mục tiêu tháng.*?</tr>", part, re.S).group(0)
+            tds = re.findall(r"<td([^>]*)>(.*?)</td>", row, re.S)
+            self.assertEqual([_text(body).strip() for _, body in tds], ["Mục tiêu tháng", "100 ca"])
+            self.assertIn('colspan="7"', tds[1][0])
+            self.assertIn('data-label="Giá trị"', tds[1][0])
+            self.assertNotIn("vb-status", row)
         css = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        self.assertIn(".vb-wide-only td.vb-span-all { text-align: center; background: var(--accent-soft); }", css)
         for tone, ink in (("warning", "--gap-ink"), ("risk", "--risk-ink")):
             self.assertRegex(css, r"th\.vb-status-%s[^{]*\{[^}]*color: var\(%s\)" % (tone, ink))
             self.assertRegex(css, r"\.vb-phone-only td\.vb-status-%s\[data-label\]::before[^{]*\{[^}]*color: var\(%s\)"

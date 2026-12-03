@@ -1085,8 +1085,11 @@
         var tgNode = document.createDocumentFragment();
         tgNode.appendChild(document.createTextNode(tg.f ? cellText(tg.f) : t("missingFigure", { id: tg.id })));
         if (isEstimate(tg.f)) tgNode.appendChild(estimateBadge());
-        var tgCells = [tg.label || t("target"), { cls: "num-cell", node: tgNode }];
-        while (tgCells.length < cols.length) tgCells.push("—");
+        var tgCell = { cls: "num-cell", node: tgNode };
+        // On the slide the target is the whole chart's: one value across the series, named for itself on a phone card.
+        if (marked) { tgCell.cls += " vb-span-all"; tgCell.span = cols.length - 1; tgCell.label = w1t("Giá trị", "Value"); }
+        var tgCells = [tg.label || t("target"), tgCell];
+        while (!marked && tgCells.length < cols.length) tgCells.push("—");
         rows.push({ _hl: false, cells: tgCells });
       }
       return chartDocTable(b, cols, rows, figs, ctx);
