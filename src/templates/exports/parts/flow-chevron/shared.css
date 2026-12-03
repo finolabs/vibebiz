@@ -1,0 +1,90 @@
+  /* Flow: Chevron */
+  .vb-flow-chevron {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: stretch;
+    gap: var(--sp-2);
+  }
+  .vb-chevron-sep {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--mark);
+    flex: none;
+  }
+  .vb-chevron-step {
+    flex: 1 1 0;
+    min-width: 0;
+    background: var(--tint);
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--mark);
+    border-radius: var(--radius);
+    padding: var(--sp-3);
+    display: grid;
+    gap: 0.45em;
+    align-content: start;
+  }
+  .vb-chevron-step.is-done {
+    border-top-color: var(--ink-2);
+  }
+  .vb-chevron-step.is-active,
+  .vb-chevron-step.is-hl {
+    background: var(--accent-soft);
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--rule));
+    border-top: 3px solid var(--accent);
+  }
+  .vb-chevron-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4em;
+  }
+  .vb-chevron-step.is-active .vb-chevron-num,
+  .vb-chevron-step.is-hl .vb-chevron-num {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .vb-chevron-status {
+    font-size: var(--fs-badge);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--quiet);
+  }
+  .vb-chevron-status.is-active { color: var(--accent); }
+  .vb-chevron-label {
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+  .vb-chevron-val {
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .vb-chevron-sum {
+    font-size: var(--fs-small);
+    color: var(--ink-2);
+    line-height: 1.35;
+  }
+  @container slide (max-width: 680px) {
+    .vb-flow-chevron { flex-direction: column; }
+    .vb-chevron-sep { transform: rotate(90deg); }
+  }
+  @container section (max-width: 560px) {
+    .vb-flow-chevron { flex-direction: column; }
+    .vb-chevron-sep { transform: rotate(90deg); }
+  }
+  @media print {
+    .vb-chevron-step {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .vb-chevron-step {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }

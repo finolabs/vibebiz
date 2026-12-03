@@ -1,0 +1,72 @@
+/* vibebiz part: chart-slope */
+  /* Chart: Slope */
+  .vb-slope-guide {
+    stroke: var(--rule);
+    stroke-width: 1.5;
+  }
+  .vb-slope-colhead {
+    fill: var(--ink);
+    font-weight: 700;
+  }
+  .vb-slope-colperiod { fill: var(--quiet); }
+  .vb-slope-line {
+    stroke: var(--quiet);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  .vb-slope-line.is-hl {
+    stroke: var(--accent);
+    stroke-width: 3;
+  }
+  .vb-slope-line.is-hl.is-down {
+    stroke: var(--risk-ink);
+  }
+  .vb-slope-line.is-dim {
+    stroke-opacity: 0.8;
+  }
+  .vb-slope-dot {
+    fill: var(--quiet);
+    stroke: var(--surface);
+    stroke-width: 1.5;
+  }
+  .vb-slope-dot.is-hl {
+    fill: var(--accent);
+  }
+  .vb-slope-line.is-proj {
+    stroke-dasharray: 7 5;
+  }
+  .vb-slope-dot.is-proj {
+    fill: var(--surface);
+    stroke: var(--quiet);
+    stroke-width: 2;
+  }
+  .vb-slope-dot.is-proj.is-hl {
+    stroke: var(--accent);
+  }
+  .vb-slope-proj {
+    font-weight: 600;
+    font-style: italic;
+    fill: var(--ink-2);
+  }
+  .vb-proj-tag {
+    display: inline-block;
+    margin-left: 0.4em;
+    font-size: 0.85em;
+    font-style: italic;
+    color: var(--ink-2);
+  }
+  .vb-slope-label-l,
+  .vb-slope-label-r {
+    fill: var(--ink-2);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .vb-slope-label-l.is-hl,
+  .vb-slope-label-r.is-hl {
+    fill: var(--ink);
+    font-weight: 700;
+  }
+  .vb-slope-label-l.is-dim,
+  .vb-slope-label-r.is-dim {
+    fill: var(--quiet);
+  }

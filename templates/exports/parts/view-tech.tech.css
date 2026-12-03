@@ -33,7 +33,6 @@
   /* Target legend under a bar chart: the same chips as the board, sized for the document. */
   .chips { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); margin: var(--sp-1) 0 0; padding: 0; list-style: none; }
   .chip { display: inline-flex; align-items: center; gap: 0.5em; font-size: var(--fs-small); color: var(--ink-2); }
-  .chip-dot { width: 0.75em; height: 0.75em; border-radius: 50%; background: var(--mark-2); flex: none; }
   .section-meta { display: grid; gap: 0.25em; font-size: var(--fs-small); color: var(--quiet); padding-top: var(--sp-2); border-top: 1px dashed var(--rule); }
   .doc .chart, .doc .compare-wrap, .doc .timeline-wrap, .doc .meter { max-width: 36rem; }
   /* A chart drawn as a table uses the whole section width, so names and sources keep room. */
@@ -42,15 +41,12 @@
   .doc-section { overflow-wrap: break-word; }
   .doc-section > *, .doc-section figure { max-width: 100%; min-width: 0; }
   .doc .text { max-width: min(62ch, 100%); }
-  .doc .nums-row { --big: 2.75rem; }
   .doc .figures-table td, .doc .figures-table th { font-size: 0.9rem; }
   /* A provenance line under a group of figures is for the phone card; the wide table keeps its columns. */
   .figures-table tr.fig-prov { display: none; }
   .figures-table tr.fig-prov span + span::before { content: " · "; }
   .snapshot { margin: 0; }
   .vb-radar-doc .vb-shared-prov, .vb-slope-doc .vb-shared-prov { display: none; }
-  /* A series value's own period, read in place (UI round 8). */
-  .vb-val-period { margin-left: 0.4em; font-size: var(--fs-small); font-weight: 400; color: var(--quiet); white-space: nowrap; }
   .doc-foot { margin-top: var(--sp-5); font-size: var(--fs-small); color: var(--quiet); }
   @media (min-width: 960px) {
     .doc-wrap { grid-template-columns: 210px minmax(0, 1fr); column-gap: var(--sp-6); }
@@ -73,14 +69,6 @@
     /* Two figures stay side by side with the arrow between them; only lists stack. */
     .compare { gap: var(--sp-2); }
     .compare:has(.side-list) { grid-template-columns: minmax(0, 1fr); }
-    .compare:has(.side-list) .compare-arrow { transform: rotate(90deg); }
-    .tl { grid-auto-flow: row; gap: 14px; }
-    .tl::before { left: calc(var(--tl-mark) / 2 - 1px); right: auto; top: 0; bottom: 0; width: 2px; height: auto; }
-    .tl-item { grid-template-columns: var(--tl-mark) minmax(0, 1fr); column-gap: 0.8em; }
-    .tl-item > .tl-mark { grid-row: 1 / span 3; margin: 0; }
-    .tl-item > :not(.tl-mark) { grid-column: 2; }
-    .defs { grid-template-columns: minmax(0, 1fr); }
-    .defs dd { margin-bottom: 0.4em; }
     /* Every table row becomes one stacked record; each value sits under its column name. */
     table, tbody, tr, td, tbody th { display: block; width: auto; }
     thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -121,10 +109,7 @@
     /* Paired comparisons (UI round 6): radar, OKR and slope values sit in two aligned columns, a third
        value starts the next line, and a review badge sits under its value. */
     .vb-radar-doc td.num-cell, .vb-slope-doc td.num-cell, .vb-scorecard-doc td.num-cell { display: inline-block; box-sizing: border-box; width: 50%; margin-right: 0; padding-right: 0.75em; vertical-align: top; }
-    .vb-radar-doc tr:has(> td.num-cell:nth-child(4)) > td.num-cell { width: 33.3%; }  /* three series: each value under its own heading */
-    .vb-radar-doc thead tr:has(> th:nth-child(5)) > th { width: 33.3%; }
     .vb-radar-doc td.num-cell .badge-est, .vb-slope-doc td.num-cell .badge-est, .vb-scorecard-doc td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }
-    .vb-scorecard-doc td[data-label]::before { display: inline; margin-right: 0.4em; }
     /* Shared column headings (UI round 8, as the board phone view): the series names head their columns once,
        above the records; each record's numbers align under them, a number keeps its unit, and a review badge
        sits under its value at the same spacing in every record. */
@@ -146,25 +131,6 @@
     :is(.vb-radar-doc, .vb-slope-doc) thead .vb-th-sep { display: none; }
     :is(.vb-radar-doc, .vb-slope-doc) thead .vb-th-period { display: block; white-space: nowrap; font-weight: 400; }
     .vb-slope-doc td.num-cell .badge-est { max-width: none; white-space: nowrap; }
-    /* Four Forces (UI round 8): the driving forces (Push, Pull) under one heading, then the restraining ones
-       (Anxiety, Habit) under the other, instead of alternating row by row. */
-    .vb-forces-doc tbody { display: grid; gap: 0.6em; }
-    .vb-forces-doc tbody tr { display: contents; }
-    .vb-forces-doc tbody td { order: 2; border: 1px solid var(--rule); border-radius: 8px; padding: 0.5em 0.75em; font-weight: 400; }
-    .vb-forces-doc tbody td:first-child { order: 1; }
-    .vb-forces-doc tbody tr:not(:first-child) td::before { display: none; }
-    .vb-forces-doc tbody tr:first-child td::before { margin: 0.4em 0 0.2em; font-size: var(--fs-body); color: var(--ink); }
-    /* One container per direction (UI round 9): the direction's heading and both its forces sit inside one
-       border, the forces split by a dashed rule; the two directions are spaced apart. A balanced title wraps
-       before its last words touch the edge ("tự động" stays whole). */
-    .vb-forces-doc tbody { gap: 0; }
-    .vb-forces-doc tbody td { border-top: 0; border-bottom: 0; border-radius: 0; }
-    .vb-forces-doc tbody tr:first-child td { border-top: 1px solid var(--rule); border-radius: 8px 8px 0 0; }
-    .vb-forces-doc tbody tr + tr td { border-top: 1px dashed var(--rule); }
-    .vb-forces-doc tbody tr:last-child td { border-bottom: 1px solid var(--rule); border-radius: 0 0 8px 8px; }
-    .vb-forces-doc tbody tr:only-child td { border-radius: 8px; }
-    .vb-forces-doc tbody tr:last-child td:first-child { margin-bottom: 0.6em; }
-    .vb-forces-doc > .block-title { text-wrap: balance; }
   }
   @media print {
     @page { size: A4; margin: 16mm; }

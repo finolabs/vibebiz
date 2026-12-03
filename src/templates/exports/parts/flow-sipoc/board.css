@@ -1,0 +1,12 @@
+  @container slide (min-width: 681px) {
+    /* SIPOC: the requirement figures stand out of the table. A stretched row centres its text as the RACI
+       cells do, and the last row drops the bottom rule that would sit just above the footer's rule (UI round 7). */
+    .slide-body.is-fill .vb-sipoc-table { font-size: max(1.33cqw, 14px); }
+    .slide-body.is-fill .vb-sipoc-table tbody td { vertical-align: middle; }
+    .slide-body.is-fill .vb-sipoc-table tbody tr:last-child td { border-bottom: 0; }
+    .slide-body.is-fill .vb-sipoc-table td.is-req .fig-inline { font-family: var(--font-display); font-size: max(2.3cqw, 20px); color: var(--accent); white-space: nowrap; }
+  }
+  @container slide (max-width: 680px) {
+    .slide .vb-sipoc-table tbody tr.is-hl { background: var(--accent-soft); }
+    .slide .vb-sipoc-table tbody tr.is-hl td { background: none; }
+  }

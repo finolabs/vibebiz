@@ -207,6 +207,29 @@ def section_markup(result, sid):
     return m.group(1) if m else ""
 
 
+def at_rule_css(html, prelude):
+    """The rules inside every block of the at-rule `prelude` on a page, in page order: each part of the
+    templates puts its own rules under the same at-rule (spec 008), so one at-rule has several blocks."""
+    out, start = [], 0
+    while True:
+        i = html.find(prelude + " {", start)
+        if i < 0:
+            return "\n".join(out)
+        j, depth = i + len(prelude) + 1, 0
+        while True:
+            depth += {"{": 1, "}": -1}.get(html[j], 0)
+            j += 1
+            if not depth:
+                break
+        out.append(html[i + len(prelude) + 2:j - 1])
+        start = j
+
+
+def css_rules_with(css, needle):
+    """The rules of `css` (no nested blocks) whose selector holds `needle`, joined."""
+    return "\n".join(m.group(0) for m in re.finditer(r"[^{}]*\{[^{}]*\}", css) if needle in m.group(0).split("{")[0])
+
+
 # ---- Board/tech parity (UI review round 1) ----
 PARITY_DOCS = [FIX / f"valid_wave{n}_blocks.json" for n in (1, 2, 3)] + [EXAMPLE_DATA, SHIPPED_EXAMPLE]
 # Block types and forms added by spec 005, plus the older chart, meter, compare and timeline kinds
@@ -700,7 +723,7 @@ class UiReviewRound3(unittest.TestCase):
     # High: a split slide (ratio, line, compare, meter, tree) stacks on a phone, and its chart labels grow.
     def test_split_layouts_stack_on_phones_with_readable_labels(self):
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
-        phone = html[html.index("/* Phone and narrow windows: one column, the slide grows taller */"):]
+        phone = at_rule_css(html, "@container slide (max-width: 680px)")
         rule = phone[phone.index(".slide-body.split, .layout-appendix .slide-body,"):]
         self.assertTrue(rule[rule.index("{"):].startswith("{ grid-template-columns: minmax(0, 1fr); }"))
         rule = rule[:rule.index("{")]
@@ -843,8 +866,7 @@ class UiReviewRound4(unittest.TestCase):
     # 16:9 (seven slides over 720 px at 1280): the rules and structure each slide's fit relies on.
     def test_sixteen_nine_budget_rules(self):
         html = self._board_html()
-        wide = html[html.index("@container slide (min-width: 681px) {\n    .vb-radar-svg"):]
-        wide = wide[:wide.index("\n  }\n")]
+        wide = at_rule_css(html, "@container slide (min-width: 681px)")
         for rule in (".vb-hub-svg, .vb-radar-svg { max-height: 23cqw; }", ".vb-bullet-svg { max-height: 22cqw; }",
                      ".hero > .vb-phone-pair:has(> .vb-radar-wrap) { display: grid;",
                      ".hero > .vb-phone-pair > .vb-phone-only.vb-radar-doc { display: block; margin: 0; }"):
@@ -2300,8 +2322,7 @@ class ReviewRound12(unittest.TestCase):
 
     def test_filled_visuals_flex_inside_the_body_and_enlarge_decision_values(self):
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
-        block = html[html.index("@container slide (min-width: 681px) {\n    .slide-body.is-fill"):]
-        block = block[:block.index("\n  }\n")]
+        block = css_rules_with(at_rule_css(html, "@container slide (min-width: 681px)"), ".slide-body.is-fill")
         for rule in (
             ".slide-body.is-fill { grid-template-rows: minmax(0, 1fr); align-content: stretch; align-items: stretch; }",
             ".slide-body.is-fill > .hero { display: flex; flex-direction: column; justify-content: center; "
@@ -2372,11 +2393,10 @@ class ReviewRound13(unittest.TestCase):
     # UI round 7: a filled SIPOC centres its stretched rows and draws no closing rule above the footer's rule.
     def test_filled_sipoc_centres_rows_without_a_closing_rule(self):
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
-        block = html[html.index("@container slide (min-width: 681px) {\n    .slide-body.is-fill"):]
-        block = block[:block.index("\n  }\n")]
+        block = css_rules_with(at_rule_css(html, "@container slide (min-width: 681px)"), ".slide-body.is-fill")
         self.assertIn(".slide-body.is-fill .vb-sipoc-table tbody td { vertical-align: middle; }", block)
         self.assertIn(".slide-body.is-fill .vb-sipoc-table tbody tr:last-child td { border-bottom: 0; }", block)
-        # The rule came from the last row's cells (wave3.css), not from an element after the table: nothing
+        # The rule came from the last row's cells (the SIPOC part), not from an element after the table: nothing
         # follows the table inside the figure, so no real element is hidden.
         self.assertIn("border-bottom: 1px solid var(--rule);", html[html.index(".vb-sipoc-table tbody td {"):][:120])
         sipoc = slide_markup(render("board-deck", _load("valid_wave3_blocks.json")), 8)
@@ -2425,8 +2445,7 @@ class UiReviewRound7(unittest.TestCase):
     # height on a filled slide; the w1 gate card outranks the stages' own figures.
     def test_filled_cards_are_content_sized_and_the_gate_leads(self):
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
-        block = html[html.index("@container slide (min-width: 681px) {\n    .slide-body.is-fill"):]
-        block = block[:block.index("\n  }\n")]
+        block = css_rules_with(at_rule_css(html, "@container slide (min-width: 681px)"), ".slide-body.is-fill")
         self.assertNotRegex(block, r"(?:vb-flow-chevron|vb-flow-stagegate|vb-pillars)[^{}]*\{\s*flex: 1 1 auto")
         self.assertIn(".slide-body.is-fill .vb-sg-val { font-size: max(2.6cqw, 22px); line-height: 1.1; color: var(--ink); }", block)
         self.assertIn(".slide-body.is-fill .vb-sg-gate { background: var(--accent-soft); border: 2px solid var(--accent); }", block)
@@ -2496,8 +2515,7 @@ class UiReviewRound8(unittest.TestCase):
     # centred vertically in the filled body instead of leaving the empty band below it.
     def test_filled_card_groups_centre_in_the_body(self):
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
-        block = html[html.index("@container slide (min-width: 681px) {\n    .slide-body.is-fill"):]
-        block = block[:block.index("\n  }\n")]
+        block = css_rules_with(at_rule_css(html, "@container slide (min-width: 681px)"), ".slide-body.is-fill")
         self.assertIn(".slide-body.is-fill > .hero > *:has(> :is(.vb-flow-chevron, .vb-flow-stagegate, .vb-pillars)) "
                       "{ justify-content: center; }", block)
         # The group the rule targets is the filled hero's direct child on every flagged slide.
@@ -2598,8 +2616,7 @@ class UiReviewRound8(unittest.TestCase):
     # timeline rail use the quiet ink in the dark theme; a highlighted branch keeps its accent.
     def test_dark_connectors_use_the_quiet_ink(self):
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
-        dark = html[html.index("@media screen and (prefers-color-scheme: dark) {\n    .j-arrow"):]
-        dark = dark[:dark.index("\n  }\n")]
+        dark = at_rule_css(html, "@media screen and (prefers-color-scheme: dark)")
         for rule in (".tree-root::after, .tree-node::before { border-left-color: var(--quiet); }",
                      ".tree-node::after { border-top-color: var(--quiet); }",
                      ".slide .tl::before { background: var(--quiet); }"):
@@ -2764,11 +2781,14 @@ class UiReviewRound9(unittest.TestCase):
     # Medium (w1-board-phone-light-08): on a phone the gate keeps its filled card and large threshold.
     def test_phone_gate_keeps_its_fill_and_large_threshold(self):
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
-        # The board view's own phone block, which follows the shared wave CSS (so its rule wins over `.vb-sg-gate`).
-        phone = html[html.rindex("@container slide (max-width: 680px) {"):]
-        phone = phone[:phone.index("@media print")]
-        self.assertIn(".slide .vb-sg-gate { background: var(--accent-soft); border: 2px solid var(--accent); }", phone)
-        self.assertIn(".slide .vb-sg-gate .vb-gate-th .fig-inline { font-family: var(--font-display); font-size: 36px;", phone)
+        # The gate's board phone rules, which follow its shared rules (so they win over `.vb-sg-gate`).
+        phone = at_rule_css(html, "@container slide (max-width: 680px)")
+        fill = ".slide .vb-sg-gate { background: var(--accent-soft); border: 2px solid var(--accent); }"
+        threshold = ".slide .vb-sg-gate .vb-gate-th .fig-inline { font-family: var(--font-display); font-size: 36px;"
+        self.assertIn(fill, phone)
+        self.assertIn(threshold, phone)
+        self.assertGreater(html.index(fill), html.index("\n  .vb-sg-gate {"))
+        self.assertGreater(html.index(threshold), html.index(".slide .vb-sg-gate .fig-inline {"))
         self.assertIn('class="vb-gate-th"', slide_markup(render("board-deck", _load("valid_wave1_blocks.json")), 9))
 
     # Medium (w1 06/07, w2 03/05/06/08, w3 01/02): the title states the slide's result; the topic moves to the
@@ -2800,8 +2820,8 @@ class UiReviewRound9(unittest.TestCase):
         self.assertIn("lộ trình 12 tuần", road)
         self.assertNotIn("lộ trình 12 tuần", road)
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
-        dark = html[html.index("@media screen and (prefers-color-scheme: dark) {\n    .j-arrow"):]
-        self.assertIn(".vb-tree-sub { border-left-color: var(--quiet); }", dark[:dark.index("\n  }\n")])
+        dark = at_rule_css(html, "@media screen and (prefers-color-scheme: dark)")
+        self.assertIn(".vb-tree-sub { border-left-color: var(--quiet); }", dark)
         tech = (build_templates.OUT_DIR / "tech-prd.html").read_text(encoding="utf-8")
         phone = tech[tech.index("@container section (max-width: 560px)"):]
         for rule in (".vb-forces-doc tbody { gap: 0; }",

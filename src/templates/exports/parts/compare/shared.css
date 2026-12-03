@@ -1,0 +1,14 @@
+  .side-label { color: var(--quiet); font-weight: 600; }
+  .side.is-emph .side-label { color: var(--ink); }
+  .side-value {
+    font-family: var(--font-display); font-weight: 750;
+    font-size: calc(var(--big) * 0.8); line-height: 1; letter-spacing: -0.035em;
+    font-variant-numeric: tabular-nums; color: var(--quiet);
+  }
+  .side.is-emph .side-value { color: var(--accent); }
+  .side-caption { color: var(--quiet); }
+  .side-list { list-style: none; margin: 0.2em 0 0; padding: 0; display: grid; gap: 0.45em; }
+  .side-list li { display: grid; grid-template-columns: auto 1fr; gap: 0.55em; align-items: start; }
+  .side-list .ico { color: var(--mark); margin-top: 0.1em; }
+  .side.is-emph .side-list .ico { color: var(--accent); }
+  .compare-arrow { align-self: center; color: var(--quiet); width: 1.8em; height: 1.8em; }

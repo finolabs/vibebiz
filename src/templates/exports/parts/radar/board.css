@@ -1,0 +1,12 @@
+  @container slide (max-width: 680px) {
+    .vb-phone-pair > .vb-phone-only.is-extra.vb-radar-doc .vb-radar-scale.is-chip-dup { display: none; }
+    /* The radar numbers its vertices 1-N at 12 px or more, each card leads with the same number, and the dotted
+       scale guides go with the scale numbers they led to (UI round 10). */
+    .vb-phone-pair:has(> .vb-phone-only.is-extra) svg text.vb-radar-vnum { display: inline; }
+    .vb-phone-pair:has(> .vb-phone-only.is-extra) .vb-radar-tick-guide { display: none; }
+    .vb-phone-pair > .vb-phone-only.is-extra.vb-radar-doc .vb-axis-num {
+      display: inline-block; min-width: 1.6em; margin-right: 0.5em; padding: 0.05em 0; border-radius: 999px;
+      background: var(--ink-2); color: var(--surface); font-size: var(--fs-small); font-weight: 700; text-align: center;
+    }
+    .vb-phone-only.vb-radar-doc tr:has(> td.num-cell:nth-child(4)) > td.num-cell { width: 33.3%; }
+  }

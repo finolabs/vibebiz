@@ -52,7 +52,6 @@ def pending(task, why):
     return mark
 
 
-T007 = pending("T007", "no parts, shells or manifest yet")
 T010 = pending("T010", "core/package.md section 7 has no reference command yet")
 
 SRC_PARTS = ROOT / "src" / "templates" / "exports" / "parts"
@@ -1032,11 +1031,9 @@ class Parity(unittest.TestCase):
     def test_full_page_renders_like_the_baseline(self):
         self._compare(lambda view, data: OUT / (view + ".html"))
 
-    @T007
     def test_page_from_parts_renders_like_the_baseline(self):
         self._compare(lambda view, data: assemble(view, json.dumps(data, ensure_ascii=False)))
 
-    @T007
     def test_full_page_from_parts_renders_like_the_baseline(self):
         self._compare(lambda view, data: assemble(view, json.dumps(data, ensure_ascii=False), full=True))
 
@@ -1064,14 +1061,12 @@ class Fallback(unittest.TestCase):
     def test_full_page_draws_odd_blocks_like_the_baseline(self):
         self._compare(lambda view, data: OUT / (view + ".html"))
 
-    @T007
     def test_page_from_parts_draws_odd_blocks_like_the_baseline(self):
         self._compare(lambda view, data: assemble(view, json.dumps(data, ensure_ascii=False)))
 
 
 @unittest.skipUnless(tt.NODE, "node is required to run the renderers")
 class Closure(unittest.TestCase):
-    @T007
     def test_each_variant_alone_renders_like_the_baseline_in_four_places(self):
         """A page that draws nothing where the baseline draws differs from it, so it fails here too."""
         pages = [p for p in parts_pages() if p[0].startswith(("closure ", "no blocks"))]
@@ -1155,7 +1150,6 @@ class NeedsProofs(unittest.TestCase):
             "block", draws=["chart/line"], js='  register("chart/bar", function (b) { return b; });\n')})
         self.assertEqual(needs_problems(parts), ["key chart/bar registered twice (chart-bar, chart-line)"])
 
-    @T007
     def test_source_parts_declare_what_they_use(self):
         self.assertEqual(needs_problems(load_source_parts()), [])
 
@@ -1231,7 +1225,6 @@ class SameRules(unittest.TestCase):
     def test_full_page_has_the_baseline_rules(self):
         self._compare(lambda view: (OUT / (view + ".html")).read_text(encoding="utf-8"))
 
-    @T007
     def test_full_page_from_parts_has_the_baseline_rules(self):
         sample = SAMPLE.read_text(encoding="utf-8")
         self._compare(lambda view: assemble(view, sample, full=True))
@@ -1239,7 +1232,6 @@ class SameRules(unittest.TestCase):
 
 @unittest.skipUnless(tt.NODE, "node is required to run the renderers")
 class LeftOutStyles(unittest.TestCase):
-    @T007
     def test_no_rule_left_off_a_page_could_match_on_it(self):
         sample = SAMPLE.read_text(encoding="utf-8")
         full = {view: page_css(assemble(view, sample, full=True)) for view in VIEWS}
@@ -1254,7 +1246,6 @@ class LeftOutStyles(unittest.TestCase):
 
 @unittest.skipUnless(tt.NODE, "node is required to choose the documents the harness can render")
 class OnlyWhatIsUsed(unittest.TestCase):
-    @T007
     def test_pages_and_manifest_lists_hold_only_needed_parts(self):
         m = load_manifest()
         bad = manifest_list_problems(m, load_source_parts())
@@ -1275,7 +1266,6 @@ class Safety(unittest.TestCase):
         self.assertEqual(bad, [])
 
     @unittest.skipUnless(tt.NODE, "node is required to choose the documents the harness can render")
-    @T007
     def test_parts_shells_and_pages_from_parts(self):
         m = load_manifest()
         bad = []
@@ -1290,9 +1280,6 @@ class Safety(unittest.TestCase):
 
 
 class Size(unittest.TestCase):
-    # T007 alone should pass this: the baseline board page with the example's data is 546 KB, and the trial's split
-    # script (155 KB of 327 KB) saves about 31%. If it does not, move the mark to T008.
-    @T007
     def test_example_views_are_a_quarter_smaller(self):
         bad = []
         for path in (tt.SHIPPED_EXAMPLE, tt.EXAMPLE_DATA):
@@ -1324,7 +1311,6 @@ class Drift(unittest.TestCase):
                              capture_output=True, text=True, timeout=120)
         self.assertEqual(run.returncode, 0, run.stderr[-2000:])
 
-    @T007
     def test_parts_and_shell_hold_only_the_manifests_files(self):
         self.assertEqual(generated_file_problems(), [])
 

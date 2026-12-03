@@ -1,0 +1,8 @@
+/* vibebiz part: timeline */
+  @container section (max-width: 560px) {
+    .tl { grid-auto-flow: row; gap: 14px; }
+    .tl::before { left: calc(var(--tl-mark) / 2 - 1px); right: auto; top: 0; bottom: 0; width: 2px; height: auto; }
+    .tl-item { grid-template-columns: var(--tl-mark) minmax(0, 1fr); column-gap: 0.8em; }
+    .tl-item > .tl-mark { grid-row: 1 / span 3; margin: 0; }
+    .tl-item > :not(.tl-mark) { grid-column: 2; }
+  }

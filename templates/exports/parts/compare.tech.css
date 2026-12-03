@@ -1,0 +1,4 @@
+/* vibebiz part: compare */
+  @container section (max-width: 560px) {
+    .compare:has(.side-list) .compare-arrow { transform: rotate(90deg); }
+  }

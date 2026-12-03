@@ -24,12 +24,9 @@ PARTS = "parts"
 SHELL = "shell"
 MANIFEST = "manifest.json"
 
-# Styles that have not moved into parts yet, by (part, style kind): files under src/templates/exports/.
-# The core part's shared styles keep their address, shared.css, for good.
+# The core part's shared styles keep their address, src/templates/exports/shared.css (contract, "Source part").
 STYLE_SOURCES = {
-    ("core", "shared"): ["shared.css", "wave1.css", "wave2.css", "wave3.css"],
-    ("view-board", "board"): ["board-deck.css"],
-    ("view-tech", "tech"): ["tech-prd.css"],
+    ("core", "shared"): ["shared.css"],
 }
 
 VIEWS = [
