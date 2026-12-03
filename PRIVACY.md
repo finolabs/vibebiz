@@ -1,13 +1,13 @@
 # Privacy
 
-**Your business data stays in your workspace folder and your Google Drive, in every app vibebiz runs in. vibebiz sends it nowhere else.**
+**Your business data stays in your workspace folder, your Google Drive and the private pages your own app hosts for you (Claude Artifacts). vibebiz sends it nowhere else.**
 
 ## What vibebiz does with data
 
 - vibebiz is a plugin made of instructions and file templates. It runs inside the app you installed it in: Claude Cowork, Claude Code, Codex or Antigravity. It has no server, no account system and no analytics of its own.
 - Everything you tell vibebiz (ideas, numbers, decisions) is written to files in the folder you opened in that app, and to Google Docs, Slides or Drive only when you ask for an export through your own connectors or Google integrations.
 - When a session has no folder open (for example Cowork on the web or a phone) and Google Drive is connected, vibebiz keeps the same files in one Google Drive folder you choose, and nowhere else. Before its first write there, it tells you if anyone else can see that folder and asks before going on. It never changes who can see a file, never moves a file out of that folder, and never deletes a file permanently: a replaced file goes to your Drive trash.
-- vibebiz's instructions publish Artifacts private, never share an output with anyone, and never make an image or file public to put it into Slides or Docs; they use a table plus the Artifact link instead. In apps without Artifacts (Codex, Antigravity, and Claude Code where the Claude app offers none), the views stay as web pages in your folder. You decide who sees an output: your Artifact and Google Drive sharing settings, and wherever you later save or send an exported file (for example `board-deck.html`), still apply.
+- vibebiz's instructions publish Artifacts private, never share an output with anyone, and never make an image or file public to put it into Slides or Docs; they use a table plus the Artifact link instead. In apps with Artifacts, vibebiz publishes a private page of your idea after your first answers and updates it after each round, so what you answer reaches Anthropic's Artifact hosting from that moment, not only when you package. vibebiz tells you when it first does this, and stops when you ask; a page already online stays in your Claude account until you delete it. If you share that page, it stops updating until you say to go on. In apps without Artifacts (Codex, Antigravity, and Claude Code where the Claude app offers none), the pages stay in your folder. You decide who sees an output: your Artifact and Google Drive sharing settings, and wherever you later save or send an exported file (for example `board-deck.html`), still apply.
 
 ## What vibebiz does not do
 

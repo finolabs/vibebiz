@@ -1,6 +1,6 @@
 # Contract: Workspace Files
 
-The user workspace is a public contract (constitution, Runtime and Distribution Constraints): changing a name or a required field after 1.0 is a MAJOR version change.
+The user workspace is a public contract (constitution, Runtime and Distribution Constraints): changing a name, a place or a required field after 1.0 is a MAJOR version change, and before 1.0 a MINOR one; adding an optional part that older versions can ignore is MINOR after 1.0 and PATCH before it (constitution 1.7.0).
 
 ```
 index.html                       fixed template + JSON block (data-model "Table of contents data")
@@ -19,6 +19,7 @@ specs/NNN-<slug>/
   exports/
     board-deck.html  tech-prd.html  spec.md  data.json  links.md
     history/YYYY-MM-DD/          previous export sets
+  view/                        optional working page, derived from the files above (specs/008-artifact-first/contracts/working-page.md)
 examples/000-<slug>/             same layout as an idea
 ```
 

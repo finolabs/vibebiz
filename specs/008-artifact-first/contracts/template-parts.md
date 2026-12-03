@@ -44,7 +44,7 @@ Input: the view's name, `data.json`, the manifest.
 
 1. Walk the view's own data (`board.slides` for the deck, `tech.sections` for the document) and find the key of each object whose `type` is text:
    - A type holding `/` has no key.
-   - A type listed under `variants` is told apart by that one field only (`kind` for a chart, `form` for the others); the other field is ignored. When the field is missing, null, empty, zero or false, the key is the type's entry under `defaults`, or none. Otherwise it is `type/value` when the manifest has it, else none.
+   - A type listed under `variants` is told apart by that one field only (`kind` for a chart, `form` for the others); the other field is ignored. When the field is missing, null, empty, zero or false, the key is the type's entry under `defaults`, or none. Otherwise it is `type/value` when the value is text and the manifest has that key, else none.
    - Any other type is its own key when the manifest has it, else none; its form changes nothing.
 
    This is what the renderer does today: only a chart has a default, and a block without a key is drawn by the fallback in core. The renderer's registry looks blocks up by the same rule. Keys are only compared with the manifest's keys and never become file names.
