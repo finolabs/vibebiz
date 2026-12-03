@@ -223,7 +223,7 @@ Third line, added in increment 3 beside it:
 
 ### W4. specs/001-idea-to-prd/data-model.md
 
-- "Idea" table: add the row `view`, "optional map `{artifact, state, updated}`; `state` `on`, `stopped` or `paused`; written only by the working-page module (spec 008)".
+- "Idea" table: add the row `view`, "optional map `{artifact, state, updated}`; `state` `on`, `stopped`, `paused` or `shared`; written only by the working-page module (spec 008)".
 - `companions` row. Now:
 
 > optional map, companion id (`diagram-design`, `google`)

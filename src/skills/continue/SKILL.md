@@ -40,6 +40,7 @@ First decide which of these the user's message asks for, from its meaning, in an
 | the tech team checked the estimates | **tech review** | "đội kỹ thuật đã thẩm định chi phí", "bên IT xem lại ước tính rồi", "tech reviewed the estimates" |
 | work on an idea that was approved or rejected | **reopen** | "mở lại ý tưởng đã bị từ chối", "làm lại ý tưởng này", "reopen the loyalty idea" |
 | feedback on the board view or tech view, the user's own or comments on a draft from anyone (only the user's own words are answers; router "Feedback on the outputs"); the board's decision on a version is a board outcome | **change the outputs** | "slide khó theo dõi", "mục tiêu tính cả đơn đổi trả", "the deck misses the pilot plan" |
+| the idea's page (trang ý tưởng): stop it, bring it back, they shared it, go on updating it | **idea page** | "đừng cập nhật trang ý tưởng nữa", "tôi gửi trang đó cho chị Lan rồi", "cứ cập nhật tiếp trang đó" |
 | anything else about an existing idea | **resume** | "làm tiếp ý tưởng hôm trước" |
 
 When one message reports two events (for example a board outcome and a tech review), handle them one after the other, board outcome first.
@@ -47,11 +48,11 @@ When one message reports two events (for example a board outcome and a tech revi
 Then pick the idea:
 
 - If the user named or described an idea, take the one whose `title` or `spec.md` `Input` line matches it, whatever its status.
-- Otherwise take the only idea the intent can apply to: for a board outcome or presented, an idea whose `status` is `packaged` or `presented`; for a tech review, any idea; for change the outputs, an open idea that has an export (`latest_export` set); for resume, an open idea. If exactly one idea qualifies, take it without asking.
+- Otherwise take the only idea the intent can apply to: for a board outcome or presented, an idea whose `status` is `packaged` or `presented`; for a tech review, any idea; for change the outputs, an open idea that has an export (`latest_export` set); for the idea page, an idea with a `view` map; for resume, an open idea. If exactly one idea qualifies, take it without asking.
 - Otherwise ask one question through the question tool (ask protocol; it does not count toward the question budget): one option per qualifying idea, most recently `updated` first, labelled with its title and described by its `next_step`. Recommend the most recently updated one. With more than four, offer the four most recent; the free-text box takes any other title.
 - If no idea qualifies, say so in one sentence and stop. For a board outcome with no packaged idea, add that vibebiz records the board's decision only for a version it packaged, and that `/vibebiz:package` makes one.
 
-From here on, speak in the idea's `language` from `coverage.md`. A resume of an `approved` or `rejected` idea is a reopen. For a board outcome, presented, tech review, reopen or change the outputs, run §3 and go on where it says. For resume, go to §4.
+From here on, speak in the idea's `language` from `coverage.md`. A resume of an `approved` or `rejected` idea is a reopen. For a board outcome, presented, tech review, reopen, change the outputs or idea page, run §3 and go on where it says. For resume, go to §4.
 
 Slides, a document or a PRD asked for in any other intent: router "Requests for outputs", after §3.
 
@@ -60,6 +61,7 @@ Done when every event in the message has an intent and one idea is picked, or th
 ## 3. Record what happened outside vibebiz
 
 - **Board outcome, presented, reopen, tech review**: run `references/core/outcomes.md` from §1, then its section for the intent (§3 board outcome, §4 presented, §5 reopen, §6 tech review). It says when to stop and when to go on to §4 here.
+- **Idea page**: do its row of `references/core/working-page.md` §7. When the message asks for nothing else, say what was done and stop; otherwise go to §4.
 - **Change the outputs**: record each point by router "Feedback on the outputs", which also says when the status changes and when to hand over to `package`. Go to §4.
 
 Done when every event the message reports is recorded, or the outcomes module stopped and said why.

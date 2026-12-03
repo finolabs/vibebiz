@@ -40,7 +40,7 @@ Path: the folder open in Cowork (or its `vibebiz/` subfolder).
 | estimate_status | `not-tech-reviewed` \| `tech-reviewed` | flips only on a recorded tech review |
 | budget_rounds_used | integer | per session counter, reset at session start |
 | latest_export | date or null | folder name under `exports/` history |
-| view | optional map `{artifact, state, updated}` | `state` `on`, `stopped` or `paused`; written only by the working-page module (spec 008) |
+| view | optional map `{artifact, state, updated}` | `state` `on`, `stopped`, `paused` or `shared`; written only by the working-page module (spec 008) |
 | next_step | text | short next action in the user's language, written by the router after every round; the table of contents copies it |
 | created, updated | date | |
 | categories | map A–O → category | see below |

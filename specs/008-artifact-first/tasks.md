@@ -42,7 +42,7 @@
 
 - [x] T014 Add the `Changed` entry to `CHANGELOG.md` under Unreleased in user words (smaller pages, same look), and read `docs/`, `src/skills/help/` and `UPSTREAM.md` for any description of one large template; change what no longer holds. Leave the README pair, `assets/demos/layouts/` and `scripts/readme_gallery*` alone, and confirm the gallery script on `docs/readme-layout-gallery` still finds the full pages at their address. *Easy · coordinator.*
 - [x] T015 Run `quickstart.md` steps 1 to 6 on the final head, M6 included, and record the results in `specs/008-artifact-first/evidence/README.md`. *Easy · coordinator.*
-- [ ] T016 Reviews on the final head: code and security (data turned into keys, escaping, files written by the build), and UI from the M6 evidence. Settle findings, rerun the checks they touch. Push and pull request only with Fio's yes. *Medium · Codex reviews when it has quota; the coordinator settles.*
+- [ ] T016 Reviews on the final head: code and security (data turned into keys, escaping, files written by the build), and UI from the M6 evidence. Settle findings, rerun the checks they touch. Push and pull request only with Fio's yes. *Medium · Codex reviews when it has quota; the coordinator settles.* Closed on the pull request, not here: a commit that ticks it would make the reviews stale.
 
 ## Dependencies and order
 
@@ -99,5 +99,5 @@ Plans: [plan-2-working-page.md](plan-2-working-page.md), [plan-3-formats.md](pla
 
 - [x] T030 Docs, `help`, `PRIVACY.md`, README pair and `CHANGELOG.md` [Unreleased]: this work, the Finolabs palette and company colour (pull request 66) and the waterfall `better` field (pull request 67). Merge `main` first. *Medium · coordinator.*
 - [x] T031 One test pass on the final head: the modules covering the changed code and their consumers, one after another in one heavy-job turn; parity and size at the last increment 1 commit; M6; then the four paid runs of T013. *Coordinator.*
-- [ ] T032 Reviews on the final head (T016's, for everything). *Codex when it has quota; the coordinator settles.*
-- [ ] T033 Report: commits, figures, tests, what is unmeasured, and the number of paid runs increments 2 and 3 need. *Coordinator.*
+- [ ] T032 Reviews on the final head (T016's, for everything). *Codex when it has quota; the coordinator settles.* Closed on the pull request, not here: a commit that ticks it would make the reviews stale.
+- [ ] T033 Report: commits, figures, tests, what is unmeasured, and the number of paid runs increments 2 and 3 need. *Coordinator.* Closed on the pull request, not here: a commit that ticks it would make the reviews stale.

@@ -12,7 +12,7 @@ estimate_status: not-tech-reviewed  # not-tech-reviewed | tech-reviewed; flips o
 budget_rounds_used: 0             # question rounds used this session; reset at session start
 latest_export: null               # date folder name under exports/ history, or null
 # view (optional, written only by the working-page module):
-#   view: {artifact: <address or null>, state: on | stopped | paused, updated: "YYYY-MM-DD"}
+#   view: {artifact: <address or null>, state: on | stopped | paused | shared, updated: "YYYY-MM-DD"}
 next_step: "{{next step}}"        # short next action in the user's language; written by the router after every round
 created: "{{YYYY-MM-DD}}"
 updated: "{{YYYY-MM-DD}}"

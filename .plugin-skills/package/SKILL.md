@@ -9,7 +9,7 @@ Turn an idea the user has worked through into what the board decides on and what
 
 This file writes commands as Cowork and Claude Code show them, `/vibebiz:<name>`; name every command in the form of the app this session runs in (`references/core/writing-rules.md`, "Command names in this host's form").
 
-**Google skills and tools run only from this skill's steps.** Follow this file first; open a Google Slides, Docs or Drive skill or tool only when a step below or a module it loads names it (`references/core/package.md` §9, `references/core/drive-workspace.md`). The board view and the tech view come only from the fixed templates and the Google tools named there: leave a host's own deck or document builder unused.
+**Google skills and tools run only from this skill's steps.** Follow this file first; open a Google Slides, Docs or Drive skill or tool only when a step below or a module it loads names it (`references/core/package.md` §9, `references/core/drive-workspace.md`). The board view and the tech view come only from the fixed templates and the Google tools named there: leave a host's own deck or document builder unused, except the PowerPoint or Word companion when `references/core/package.md` §9b calls it.
 
 Load each module from this skill's own folder when its step starts, and follow it exactly:
 
