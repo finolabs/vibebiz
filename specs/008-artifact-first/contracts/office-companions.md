@@ -6,11 +6,11 @@ Extends `core/companions.md` with two companion ids, `pptx` and `docx`. Its reco
 
 ## 1. Which companion, by host
 
-"Seen" means listed on the owner's Mac or in the source's own catalog on 03/12/2026. **No install was run and no file was made.** A type is offered on a host only after a real file from that companion passed §4 and was recorded (M8, M9 in [../research.md](../research.md)).
+"Seen" means listed on the owner's Mac or in the source's own catalog on 03/12/2026. One file of each type was made and passed §4 in the Claude desktop app on macOS (../evidence/README.md); no plugin was installed and no file was made anywhere else. A type is offered on a host only after a real file from that companion passed §4 and was recorded (M8, M9 in [../research.md](../research.md)).
 
 | Host | PowerPoint | Word | Pinned source | When missing | Open |
 |---|---|---|---|---|---|
-| Cowork, Claude desktop app | Anthropic's `pptx` skill (seen as `anthropic-skills:pptx`) | Anthropic's `docx` skill (seen as `anthropic-skills:docx`) | the skills that come with the Claude app | the user turns the skill on in the app; exact steps to be confirmed | which plans and organisations have them, and the steps |
+| Cowork, Claude desktop app | Anthropic's `pptx` skill (seen as `anthropic-skills:pptx`) | Anthropic's `docx` skill (seen as `anthropic-skills:docx`) | the skills that come with the Claude app | the user turns the skill on in the app; exact steps to be confirmed | Cowork itself, which plans and organisations have them, and the steps; outside Cowork the skills may have to fetch a library first |
 | Claude Code in a terminal | `document-skills` | `document-skills`, the same plugin | GitHub `anthropics/skills`, marketplace `anthropic-agent-skills` (names read at commit `6e83444ffacecd38b93d1be8381967de84a427f6`) | on a yes, the agent runs `claude plugin marketplace add anthropics/skills`, then `claude plugin install document-skills@anthropic-agent-skills` | install not run; the skills need a shell and may need Node or LibreOffice |
 | Codex, ChatGPT desktop | `presentations` | `documents` | OpenAI's `openai-primary-runtime`, which comes with the app (seen 26.1130.10127, enabled) | to be confirmed; until then not offered when missing | `presentations` sends deck requests to OpenAI-hosted Spaces by default, and its skill text allows a local file only in some cases (M9) |
 | Antigravity | not offered | not offered | none: no such plugin in the official catalog (20 entries) or the partners catalog (56 entries), as cached on 03/12/2026 | Google Slides or Docs, then that app's own download as PowerPoint or Word | look again at each release |

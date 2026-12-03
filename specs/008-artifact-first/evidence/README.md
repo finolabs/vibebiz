@@ -1,0 +1,28 @@
+# Evidence
+
+Measured on the owner's Mac with the fictional example `examples/000-giu-chan-khach-cu/`. Nothing here holds real business data.
+
+## Printing the views (M7, in part), 03/12/2026
+
+Both example views printed from their HTML by a Chromium browser session (HeadlessChrome 156, `Page.printToPDF` with the page's own paper size, backgrounds on, no browser header or footer), then every page looked at.
+
+| View | Pages | Paper | Result |
+|---|---|---|---|
+| board deck | 11 | 338.67 × 190.5 mm | right: nine slides and an appendix of two pages. The deck numbers its frames "1/11" to "11/11", so eleven pages are what the page itself shows. Nothing cut off, overlapping or blank |
+| tech document | 10 | A4 | one defect: in "Bối cảnh kinh doanh" the option card that crosses from page 1 to page 2 is split, and an estimate label lies over the next line. Corrected with the two table defects (T017, T018) and printed again |
+
+Not measured: a separate browser started from a command, which is what most sessions would do (agents may not start one on this Mac), and Cowork, Codex and Antigravity themselves.
+
+## PowerPoint and Word (M8, in part), 03/12/2026
+
+One real file of each, made in the Claude desktop app (Code tab, macOS) with the skills `anthropic-skills:pptx` and `anthropic-skills:docx`, from the example's `data.json` and the rules of `contracts/office-companions.md` §3.
+
+| File | Size | Check of §4 |
+|---|---|---|
+| `board-deck.pptx` | 65 KB | ten slides in order; every figure of each slide on that slide with value, unit, source, period and label; estimate labels and the gaps of slide 9 present; no number outside the brief; no external address; two native charts; the skill's own validator passes |
+| `tech-prd.docx` | 14 KB | ten sections in order; all 25 figures with source, period and label; every gap present; no number outside the brief; no external address; the skill's own validator passes |
+
+- Both opened in LibreOffice, every page was looked at. They were not opened in Microsoft PowerPoint or Word, which this Mac does not have.
+- The skills expect the libraries `pptxgenjs` and `docx` to be there already, as they are in Cowork by the skills' own text. Here both had to be fetched from npm into a temporary folder first. Another user's app may ask before that, or refuse.
+- Looks are plain: tables and charts, no icons. They are the companion's work and not part of the check.
+- Not measured: Cowork itself, which plans and organizations have the skills, Claude Code in a terminal, Codex and Antigravity.

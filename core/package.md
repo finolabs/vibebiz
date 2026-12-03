@@ -318,7 +318,7 @@ Only for a view whose format is PowerPoint or Word and whose companion is presen
    - every figure of that view appears with its value, unit, source, period and label, and no number appears that the brief does not hold;
    - every gap, estimate label and draft mark is where the brief has it;
    - the only web addresses are those in `links`, and the companion reported no hosted copy.
-3. **One repair** by the companion. A file that still fails, or cannot be read back, is not delivered: say so in one sentence; the user has the web page.
+3. **One repair** by the companion. A file that still fails, cannot be read back, or cannot be made because the companion lacks a tool and the user or the app refuses to fetch it, is not delivered: say so in one sentence; the user has the web page.
 4. Save a passing file as `exports/board-deck.pptx` or `exports/tech-prd.docx`. Its looks are the companion's work and no part of the check.
 
 ## 10. Links and the final data
