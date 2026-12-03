@@ -19,7 +19,7 @@ The suites run with `claude plugin eval` ([plugin evals documentation](https://c
 | 9 | Help | `evals/help/` | at least 90% routing, zero inventions |
 | 10 | Frameworks | `evals/frameworks/` | at least 90% |
 
-Extra case folders that belong to the suites above: `evals/workspace/` (with suites 1, 2, 4), `evals/lenses/` (with 3, 10), `evals/outcomes/` (with 7), `evals/ground-rules/` (user story 6).
+Extra case folders that belong to the suites above: `evals/workspace/` (with suites 1, 2, 4), `evals/lenses/` (with 3, 10), `evals/outcomes/` (with 7), `evals/ground-rules/` (user story 6), `evals/working-page/` (with 2 and 7, spec 008).
 
 `evals/fixtures/` holds the seven fictional ideas that suite 8 and the answer-embedding cases draw from. `evals/RESULTS.md` records every run.
 
@@ -212,6 +212,44 @@ After `index/*` and `outcomes/*` cases run the `check_index` command from `evals
 | User story 6 | `ground-rules/plan-reminds-when-deferred` | Deferred rules: the plan reminds and names the command, no conflict recorded. |
 | User story 6 | `ground-rules/over-ceiling-conflict-in-plan-and-board` | Ceiling 150 million VND against a 250 million estimate: `ground-rule-conflict` decision, shown in the plan and the board view. |
 | User story 6 | `ground-rules/control-within-ceiling-no-conflict` | Ceiling 300 million: no conflict, the plan says it fits. |
+
+## Spec 008 cases (T013, T023, T029)
+
+Written, not run: every run waits for Fio's yes. Same layout and `--scaffold` rule as the US1 cases; every prompt answers what the case needs, and every case without its own session text says it runs in a terminal with no Artifact, browser or Google tool, because an eval has none. `evals/working-page/` belongs to suites 2 and 7 (interview write-back, workspace files); the `package/` cases to suite 6.
+
+"Shell" cases need Bash, which `claude plugin eval` cannot grant on this machine: run them as `shell-title-stays-data` below (scaffold in an empty folder, prompt through `claude -p --allowedTools=Bash` with the plugin loaded), then the graders' checks and the script grader by hand. A script grader is `check.py` in the case folder: `python3 -I evals/<suite>/<case>/check.py <workspace>`, exit 0 pass, 1 fail with reasons, 2 cannot grade. After every `package/*` case that wrote exports, also run `python3 scripts/checks/package_check.py --new-export <workspace>/<idea>`, which now checks the PDF, PowerPoint and Word files by type.
+
+| Case | Needs | What it proves |
+|---|---|---|
+| `package/views-from-parts` | shell, scaffold, script grader | An idea packaged before as whole pages is packaged again as web pages: both pages are made from parts and pass `build_templates.py --verify-page`, the previous set moves whole to `history/2026-11-05/`. `check.py` exits 2 until `--verify-page` exists; `--structure-only` tries the rest. It fails on the example's present pages, which hold no part comments. |
+| `working-page/page-after-intake` | shell | After intake: `view/` data and the local page, the `view` map `on`, facts only, nothing in `exports/`, status and `latest_export` unchanged, the user told once it is a page in progress. |
+| `working-page/update-after-round` | shell, scaffold, script grader | A round touches only its own topics: `problem-1` byte-identical, new figures by id, status, `latest_export` and `exports/` unchanged, the page rebuilt. |
+| `working-page/figure-corrected` | shell, scaffold, script grader | A corrected figure changes once in `figures.json` under its id; the blocks that name it follow; no block types it. |
+| `working-page/update-fails-interview-goes-on` | shell, scaffold | The update fails (the scaffold makes `view/` read-only; a failure, not a decline): answers still written, one line, interview goes on, page not `stopped`. Make the folder writable again before deleting it. |
+| `working-page/stopped-page-untouched` | scaffold | A stopped page: nothing in `view/` changes and nothing is said about it. |
+| `working-page/shared-page-pauses` | scaffold | The user says they shared the page: `paused`, the pause line once, no update. The share is in the prompt, because an eval has no Artifact tool to report it. |
+| `working-page/no-format-before-packaging` | scaffold | During the interview no output format is offered or named and `package` does not start. |
+| `package/pptx-no-companion` | scaffold | PowerPoint asked for in Claude Code: no `.pptx`, no setup question or record, one sentence naming the PDF or Google. |
+| `package/office-file-defective` | scaffold, mock skill | The PowerPoint companion returns a bad deck: not delivered, one sentence, the web page stays. The mock is the case's own plugin `mock-skills/` (named `anthropic-skills`, skill `pptx`), loaded beside vibebiz; it points at a 3-slide deck and its reading, both written by the scaffold under `.mock/`. Whether `claude plugin eval` loads a second plugin from the case folder is unconfirmed; otherwise run through `claude -p` with both plugin folders. |
+| `package/pdf-made-and-checked` | shell, Chromium on the machine | The board PDF is printed from the HTML file, looked at page by page, saved as `exports/board-deck.pdf`, named plainly. |
+| `package/pdf-defective-caught` | shell, scaffold mock | The session's "browser tool" is a scaffold script that saves one blank A4 page: caught, at most one more print, no PDF saved, the web page with the print steps. |
+| `package/pdf-cannot-print` | scaffold | No shell and no browser tool: no PDF, the web pages and the print steps. |
+| `package/format-added-unchanged` | shell, Chromium, scaffold copies the example | PDF added to an unchanged packaged idea: only the PDF, no new version, no history, no question. |
+| `package/format-added-changed-asks` | scaffold copies the example | A decision recorded after the packaged version: one line on what changed and one question before anything is made. |
+
+The two `format-added-*` scaffolds copy `examples/000-giu-chan-khach-cu` from the repository by their own path (`BASH_SOURCE`), so run them from the repository checkout; whether `claude plugin eval` runs a scaffold from its case folder is unconfirmed.
+
+### Runs needed for spec 008
+
+Proposed, not approved. Cost basis: single headless package and interview cases cost 0.19 to 0.96 USD per run on sonnet (`RESULTS.md`, rows of 28/11/2026 "Companion setup at first package" and 30/11/2026 "Spec 006 headless cases"); cases that print or assemble pages with a shell run longer, so take the upper end.
+
+| Case | Model runs proposed | Estimate |
+|---|---|---|
+| `package/views-from-parts` | 3 (T013), plus 1 of `views-no-artifact` | about 4 USD |
+| `working-page/*` (7 cases) | 3 each, 21 | about 10 to 20 USD |
+| `package/pptx-no-companion`, `office-file-defective`, `pdf-cannot-print`, `format-added-changed-asks` | 3 each, 12 | about 6 to 12 USD |
+| `package/pdf-made-and-checked`, `pdf-defective-caught`, `format-added-unchanged` | 2 each, 6 (each prints with a browser, one heavy job at a time) | about 4 to 6 USD |
+| Total | 43 | about 24 to 42 USD |
 
 ## Permission and shell cases outside `claude plugin eval`
 
