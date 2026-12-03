@@ -14,7 +14,6 @@ import sys
 from pathlib import Path
 
 IDEA = "specs/001-nhac-khach-quay-lai"
-OLD = re.compile(r"\b(?:6 ?triệu|6[.,]000[.,]000|6000000)")
 TYPED = re.compile(r"\b(?:[68] ?triệu|[68][.,]000[.,]000|[68]000000)")
 DATA_RE = re.compile(r'<script type="application/json" id="vibebiz-data">(.*?)</script>', re.S)
 
@@ -43,10 +42,15 @@ def main(argv):
     if named < 2:
         fails.append(f"{named} blocks name N-02; problem-2 and cost-1 should both still name it")
     html = view / "index.html"
-    if html.is_file():
-        found = DATA_RE.findall(html.read_text(encoding="utf-8"))
-        if len(found) == 1 and OLD.search(json.dumps(json.loads(found[0]).get("figures"), ensure_ascii=False)):
-            fails.append("view/index.html still shows the old figure")
+    found = DATA_RE.findall(html.read_text(encoding="utf-8")) if html.is_file() else []
+    if len(found) != 1:
+        fails.append("view/index.html holds no page data")
+    else:
+        shown = json.loads(found[0])
+        if shown.get("figures") != figures:
+            fails.append("view/index.html does not show figures.json as corrected")
+        if json.dumps(shown.get("blocks"), ensure_ascii=False).count("N-02") < 2:
+            fails.append("the blocks in view/index.html do not name N-02")
     print("\n".join(fails) or "pass")
     return 1 if fails else 0
 
