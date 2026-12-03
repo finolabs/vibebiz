@@ -48,7 +48,8 @@
     "timeline",
     "tree",
     "view-board",
-    "view-tech"
+    "view-tech",
+    "view-working"
   ],
   "core": [
     "core"
@@ -66,6 +67,18 @@
         "view-tech"
       ],
       "shell": "shell/tech-prd.html"
+    },
+    "working-page": {
+      "parts": [
+        "view-working"
+      ],
+      "shell": "shell/working-page.html"
+    },
+    "working-page-files": {
+      "parts": [
+        "view-working"
+      ],
+      "shell": "shell/working-page-files.html"
     }
   },
   "variants": {
@@ -961,6 +974,19 @@
         "bytes": 10347,
         "sha256": "52e18bf78e01ceb7d616b2c15bdc6ee62f67a146a99680d2ebfc63e130028b92"
       }
+    },
+    "view-working": {
+      "js": {
+        "file": "view-working.js",
+        "bytes": 11475,
+        "sha256": "7c3647f3fb93c9b5d64e32088ab7b931462c8043b5a622785232f82622464c79"
+      },
+      "tech": {
+        "file": "view-working.tech.css",
+        "bytes": 9475,
+        "sha256": "3c438c193061ebbe7ef3dd6e62f2ca59b552d735da158374b5471d5804115ab6"
+      }
     }
-  }
+  },
+  "build": "657c88cc4dab00eb3d4f12b90f5bb419dc3d32e7aeb312f6288158f6591a153a"
 }

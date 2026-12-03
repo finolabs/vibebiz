@@ -9,6 +9,7 @@ Usage:
     python3 scripts/build_templates.py --check  # exit 1 if a written file is missing, changed or extra
     python3 scripts/build_templates.py --assemble <page> --data <data.json> --view <board-deck|tech-prd>
     python3 scripts/build_templates.py --verify-page <page> --data <data.json> --view <board-deck|tech-prd>
+    python3 scripts/build_templates.py --assemble <page> --data <view folder> --view <working-page|working-page-files>
 """
 import argparse
 import hashlib
@@ -35,7 +36,50 @@ VIEWS = [
     {"name": "tech-prd.html", "view": "tech-prd", "tpl": "tech-prd.tpl.html", "part": "view-tech",
      "style": "tech", "root": ("tech", "sections")},
 ]
-VIEW_BY_NAME = {v["view"]: v for v in VIEWS}
+# The working page (specs/008-artifact-first/plan-2-working-page.md): two shells made from one template, no full
+# page. Its data is a folder (page.json, figures.json, blocks/<id>.json), joined into {"page", "figures", "blocks"}.
+WORKING_TPL = "working-page.tpl.html"
+WORKING_VIEWS = [
+    {"view": "working-page", "part": "view-working", "style": "tech", "files": False},
+    {"view": "working-page-files", "part": "view-working", "style": "tech", "files": True},
+]
+VIEW_BY_NAME = {v["view"]: v for v in VIEWS + WORKING_VIEWS}
+BLOCK_ID_RE = re.compile(r"[a-z]+-[0-9]+")
+# What differs between the two shells: the files shell may connect to its own folder, holds null in its data
+# block, and its loader brings the data from that folder; the one-file shell draws its data block.
+SHELL_FILL = {
+    False: {"[[CONNECT]]": "",
+            "[[LOADER]]": "  drawWorking(data, false);"},
+    True: {"[[CONNECT]]": "; connect-src 'self'",
+           "[[LOADER]]": """\
+  // Several files: page.json first, then figures.json and the block files it names, all from this page's own
+  // folder and never from the cache. A block id is checked before its file is asked for; a file that cannot
+  // be loaded leaves the rest of the page standing and says so where it belongs.
+  (function () {
+    var get = function (name, keep, fail) {
+      fetch(name, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (v) { if (v === null) fail(); else keep(v); }, function () { fail(); });
+    };
+    get("page.json", function (page) {
+      var input = { page: page, figures: [], blocks: {} }, lost = false, left = 1, ids = [];
+      (isObj(page) ? arr(page.topics) : []).forEach(function (topic) {
+        arr(isObj(topic) ? topic.blocks : null).forEach(function (id) {
+          if (typeof id === "string" && /^[a-z]+-[0-9]+$/.test(id) && ids.indexOf(id) < 0) ids.push(id);
+        });
+      });
+      var done = function () { left -= 1; if (!left) drawWorking(input, lost); };
+      var load = function (name, keep, fail) {
+        left += 1;
+        get(name, function (v) { keep(v); done(); }, function () { fail(); done(); });
+      };
+      load("figures.json", function (v) { input.figures = v; }, function () { lost = true; });
+      ids.forEach(function (id) {
+        load("blocks/" + id + ".json", function (v) { input.blocks[id] = v; }, function () {});
+      });
+      done();
+    }, function () { drawWorking(null, false); });
+  })();"""},
+}
 
 LAYERS = ("core", "lib", "block", "view")
 KINDS = ("js", "shared", "board", "tech")
@@ -277,7 +321,7 @@ def _closure(pid: str, parts: dict, trail=()) -> set:
 def validate(parts: dict) -> list:
     """The build's own rules on parts; an empty list when they hold."""
     problems = []
-    view_parts = {v["part"] for v in VIEWS}
+    view_parts = {v["part"] for v in VIEW_BY_NAME.values()}
     for pid, p in parts.items():
         if not PART_ID_RE.match(pid):
             problems.append(f"{pid}: a part id holds only lowercase letters, digits and hyphens")
@@ -294,7 +338,7 @@ def validate(parts: dict) -> list:
                 problems.append(f"{pid}: core is never listed as a need")
             elif parts[need]["layer"] == "view" and p["layer"] == "block":
                 problems.append(f"{pid}: a block never needs a view ({need})")
-    for v in VIEWS:
+    for v in VIEW_BY_NAME.values():
         if parts.get(v["part"], {}).get("layer") != "view":
             problems.append(f"{v['part']}: missing view part")
     if problems:
@@ -385,21 +429,36 @@ def generate(src_dir: Path = SRC_DIR) -> tuple:
     manifest = {
         "order": order,
         "core": core,
-        "views": {v["view"]: {"parts": listed(v["part"]), "shell": f"{SHELL}/{v['view']}.html"} for v in VIEWS},
+        "views": {v["view"]: {"parts": listed(v["part"]), "shell": f"{SHELL}/{v['view']}.html"}
+                  for v in VIEWS + WORKING_VIEWS},
         "variants": _js_object(core_js, "VARIANTS"),
         "blocks": {key: listed(pid) for pid in order for key in sorted(parts[pid]["draws"])},
         "defaults": _js_object(core_js, "DEFAULTS"),
         "parts": entries,
     }
     manifest["blocks"] = dict(sorted(manifest["blocks"].items()))
-    files[f"{PARTS}/{MANIFEST}"] = json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"
-    for v in VIEWS:
-        shell = _read(src_dir / v["tpl"])
+    shells = {}
+    for v in VIEWS + WORKING_VIEWS:
+        tpl = v.get("tpl", WORKING_TPL)
+        shell = _read(src_dir / tpl)
+        if tpl == WORKING_TPL:
+            for marker, text in SHELL_FILL[v["files"]].items():
+                if shell.count(marker) != 1:
+                    raise PartError(f"{tpl}: {marker} occurs {shell.count(marker)} times, expected 1")
+                shell = shell.replace(marker, text)
         for name in PLACEHOLDERS:
             count = shell.count("{{" + name + "}}")
             if count != 1:
-                raise PartError(f"{v['tpl']}: placeholder {{{{{name}}}}} occurs {count} times, expected 1")
-        files[f"{SHELL}/{v['view']}.html"] = shell
+                raise PartError(f"{tpl}: placeholder {{{{{name}}}}} occurs {count} times, expected 1")
+        shells[f"{SHELL}/{v['view']}.html"] = shell
+    # `build`: one value that changes whenever a shell or a part file changes, so a page shown earlier can tell
+    # it is out of date: the SHA-256 of the shells' hashes (in `views` order), then the part files' hashes (in
+    # `order`, each part's files in manifest order), one per line.
+    hashes = [hashlib.sha256(shells[spec["shell"]].encode("utf-8")).hexdigest() for spec in manifest["views"].values()]
+    hashes += [entry["sha256"] for pid in order for entry in entries[pid].values()]
+    manifest["build"] = hashlib.sha256("\n".join(hashes).encode("ascii")).hexdigest()
+    files[f"{PARTS}/{MANIFEST}"] = json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"
+    files.update(shells)
     return manifest, files
 
 
@@ -426,9 +485,12 @@ def page_parts(view: str, data, m: dict, full: bool = False) -> list:
         for lst in m["blocks"].values():
             ids |= set(lst)
     else:
-        field, own_field = VIEW_BY_NAME[view]["root"]
-        root = data.get(field) if isinstance(data, dict) else None
-        stack = [root.get(own_field)] if isinstance(root, dict) else []
+        if "root" in VIEW_BY_NAME[view]:
+            field, own_field = VIEW_BY_NAME[view]["root"]
+            root = data.get(field) if isinstance(data, dict) else None
+            stack = [root.get(own_field)] if isinstance(root, dict) else []
+        else:
+            stack = [data.get("blocks")] if isinstance(data, dict) else []
         while stack:
             node = stack.pop()
             if isinstance(node, dict):
@@ -462,13 +524,37 @@ def _assemble(view: str, data_text: str, m: dict, read, full: bool = False) -> s
     for name, _, file in _placed(view, ids, m):
         content[name].append(read(f"{PARTS}/{file}").rstrip("\n"))
     content = {name: "\n".join(texts) for name, texts in content.items()}
-    content["SAMPLE_DATA"] = _escape_json_for_script(data_text.rstrip("\n"))
+    content["SAMPLE_DATA"] = _escape_json_for_script(_shown(view, data_text).rstrip("\n"))
     shell = read(m["views"][view]["shell"])
     for name in PLACEHOLDERS:
         if shell.count("{{" + name + "}}") != 1:
             raise PartError(f"{view}: placeholder {{{{{name}}}}} occurs {shell.count('{{' + name + '}}')} times")
     # One pass over the shell only, so text inside a part or the data is never taken for a placeholder.
     return re.sub(r"\{\{(" + "|".join(PLACEHOLDERS) + r")\}\}", lambda mt: content[mt.group(1)], shell)
+
+
+def _shown(view: str, data_text: str) -> str:
+    """The text of the page's data block: the data, or null on the several-file working page."""
+    return "null" if VIEW_BY_NAME[view].get("files") else data_text
+
+
+def working_data(folder: Path) -> str:
+    """The working page's data from its folder, joined as core/package.md §7 step 4 joins it:
+    {"page", "figures", "blocks"} with the block files page.json names, in topic order."""
+    folder = Path(folder)
+    page = json.loads(_read(folder / "page.json"))
+    ids = [b for topic in page["topics"] for b in topic["blocks"]]
+    bad = [b for b in ids if not (isinstance(b, str) and BLOCK_ID_RE.fullmatch(b))]
+    if bad:
+        raise PartError(f"{folder}: block ids not of the form <topic>-<n>: {bad}")
+    return json.dumps({"page": page, "figures": json.loads(_read(folder / "figures.json")),
+                       "blocks": {b: json.loads(_read(folder / "blocks" / (b + ".json"))) for b in ids}},
+                      ensure_ascii=False)
+
+
+def _data_text(view: str, data: Path) -> str:
+    """The data argument of the command form: a data.json, or the working page's folder."""
+    return working_data(data) if "root" not in VIEW_BY_NAME[view] else data.read_text(encoding="utf-8")
 
 
 def _reader(out_dir: Path):
@@ -480,7 +566,7 @@ def load_manifest(out_dir: Path = OUT_DIR) -> dict:
 
 
 def assemble(view: str, data_text: str, out_dir: Path = OUT_DIR, full: bool = False) -> str:
-    """The page of `view` for the text of a data.json, from the written parts, read back."""
+    """The page of `view` for the text of a data.json (or of working_data()), from the written parts, read back."""
     m = load_manifest(out_dir)
     page = _assemble(view, data_text, m, _reader(out_dir), full)
     problems = verify_page(page, data_text, view, out_dir, full)
@@ -501,8 +587,8 @@ def verify_page(page: str, data_text: str, view: str, out_dir: Path = OUT_DIR, f
         if "<" in blocks[0]:
             problems.append("a '<' in the data block")
         try:
-            if json.loads(blocks[0]) != json.loads(data_text):
-                problems.append("the data block differs from data.json")
+            if json.loads(blocks[0]) != json.loads(_shown(view, data_text)):
+                problems.append("the data block differs from the page's data")
         except ValueError as err:
             problems.append(f"the data block is not JSON: {err}")
     placed = _placed(view, page_parts(view, json.loads(data_text), m, full), m)
@@ -594,7 +680,7 @@ def main(argv=None) -> int:
     parser.add_argument("--check", action="store_true", help="Fail if templates/exports/ differs from a fresh build.")
     parser.add_argument("--assemble", type=Path, metavar="PAGE", help="Write the page for --data and --view to PAGE.")
     parser.add_argument("--verify-page", type=Path, metavar="PAGE", help="Read back PAGE against --data and --view.")
-    parser.add_argument("--data", type=Path, help="The data.json the page is for.")
+    parser.add_argument("--data", type=Path, help="The data.json the page is for, or the working page's folder.")
     parser.add_argument("--view", choices=sorted(VIEW_BY_NAME), help="The view of the page.")
     args = parser.parse_args(argv)
 
@@ -602,7 +688,7 @@ def main(argv=None) -> int:
         if args.assemble or args.verify_page:
             if not args.data or not args.view:
                 parser.error("--assemble and --verify-page need --data and --view")
-            data_text = args.data.read_text(encoding="utf-8")
+            data_text = _data_text(args.view, args.data)
             if args.verify_page:
                 problems = verify_page(args.verify_page.read_text(encoding="utf-8"), data_text, args.view)
                 for p in problems:
