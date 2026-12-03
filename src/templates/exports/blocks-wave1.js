@@ -688,6 +688,9 @@
     // the accessible label and the tech table: a delta steps down when
     // sign is -1 or its figure is negative. An unknown figure makes the
     // running balance unknown until a known start or total resets it.
+    // is-pos and is-neg mean good and bad, not up and down: with better "lower"
+    // a decrease (or no change) is good and an increase is bad.
+    var lowerIsBetter = b.better === "lower";
     var running = 0;
     var bars = [];
     var missing = [];
@@ -708,7 +711,7 @@
         y0 = running;
         y1 = running !== null && signed !== null ? running + signed : null;
         running = y1;
-        tone = signed === null ? "gap" : (signed >= 0 ? "pos" : "neg");
+        tone = signed === null ? "gap" : ((lowerIsBetter ? signed <= 0 : signed >= 0) ? "pos" : "neg");
       }
       if (y1 === null) y0 = null;
       bars.push({ item: it, f: f, role: role, y0: y0, y1: y1, signed: signed, tone: tone });

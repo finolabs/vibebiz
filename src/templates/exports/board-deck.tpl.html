@@ -94,8 +94,10 @@
         "slope" | "bullet", title, source, period } (same source and period
         rules as bar and line):
         "waterfall": items (2+) [{label, ref, role: "start"|"delta"|"total",
-          sign: 1|-1, highlight}], target{ref, label} (a delta steps down
-          when sign is -1 or its figure is negative);
+          sign: 1|-1, highlight}], target{ref, label}, better: "higher"|
+          "lower" (a delta steps down when sign is -1 or its figure is
+          negative; with better "lower" a decrease is drawn good, an
+          increase bad; omitted, an increase is good);
         "hbar": items[{label, caption, ref, highlight} | id], sort:
           "desc"|"asc"|"none", target{ref, label};
         "stacked": mode: "absolute"|"percent", series[{label, tone}],
