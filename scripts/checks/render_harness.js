@@ -2,6 +2,7 @@
 // Development test helper for test_templates.py; never shipped.
 //
 // Usage: node render_harness.js <template.html> <data.json> [--styles]
+//        node render_harness.js --batch <jobs.json> [--styles]   (a JSON list of results)
 // Prints one JSON object: { ok, error, text, markup }. "text" is the rendered
 // text of <body> with a space between elements; "markup" is a serialization
 // of the rendered DOM (attributes included) for structural assertions.
@@ -62,7 +63,23 @@ Object.defineProperty(Node.prototype, "textContent", {
 function makeText(s) { var n = new Node(); n.nodeType = 3; n.data = s; n.childNodes = []; n.parentNode = null; return n; }
 function makeFragment() { var n = new Node(); n.nodeType = 11; n.childNodes = []; n.parentNode = null; return n; }
 
-function Style() { this._props = {}; }
+// A style set directly (`style.width = "40%"`) is recorded under its CSS name,
+// like one set through setProperty(), so --styles shows every way a style is set.
+function cssName(k) { return k.replace(/[A-Z]/g, function (c) { return "-" + c.toLowerCase(); }); }
+function Style() {
+  this._props = {};
+  return new Proxy(this, {
+    set: function (target, k, v) {
+      if (typeof k === "string" && k.charAt(0) !== "_") target._props[cssName(k)] = String(v);
+      else target[k] = v;
+      return true;
+    },
+    get: function (target, k) {
+      if (k in target || typeof k !== "string") return target[k];
+      return target._props[cssName(k)] || "";
+    }
+  });
+}
 Style.prototype.setProperty = function (k, v) { this._props[k] = String(v); };
 Style.prototype.getPropertyValue = function (k) { return this._props[k] || ""; };
 
@@ -272,7 +289,7 @@ function buildDocument(html) {
   return { doc: doc, dataScript: dataScript };
 }
 
-// With --styles, properties set through style.setProperty() are serialized as a style attribute.
+// With --styles, properties set through style.setProperty() or directly are serialized as a style attribute.
 var WITH_STYLES = process.argv.indexOf("--styles") > 3;
 
 function serialize(n) {
@@ -290,9 +307,7 @@ function spacedText(n) {
   return n.childNodes.map(spacedText).join(n.nodeType === 1 ? " " : "");
 }
 
-function main() {
-  var html = fs.readFileSync(process.argv[2], "utf8");
-  var dataText = fs.readFileSync(process.argv[3], "utf8");
+function renderPage(html, dataText) {
   var dataAt = html.indexOf('id="vibebiz-data"');
   var start = html.indexOf("<script>", dataAt) + "<script>".length;
   var code = html.slice(start, html.lastIndexOf("</script>"));
@@ -317,7 +332,23 @@ function main() {
   result.markup = serialize(built.doc.body);
   // Theme tokens the renderer set on <html> (spec 007), for contrast checks.
   result.rootStyle = built.doc.documentElement ? built.doc.documentElement.style._props : {};
-  process.stdout.write(JSON.stringify(result));
+  return result;
 }
+
+function main() {
+  if (process.argv[2] === "--batch") {
+    // jobs.json: [{"page": <template path>, "data": <data.json path>}, ...]; prints one result per job, in order.
+    var jobs = JSON.parse(fs.readFileSync(process.argv[3], "utf8"));
+    var pages = {};
+    var out = jobs.map(function (job) {
+      if (!hasOwnProp(pages, job.page)) pages[job.page] = fs.readFileSync(job.page, "utf8");
+      return renderPage(pages[job.page], fs.readFileSync(job.data, "utf8"));
+    });
+    process.stdout.write(JSON.stringify(out));
+    return;
+  }
+  process.stdout.write(JSON.stringify(renderPage(fs.readFileSync(process.argv[2], "utf8"), fs.readFileSync(process.argv[3], "utf8"))));
+}
+function hasOwnProp(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
 
 main();
