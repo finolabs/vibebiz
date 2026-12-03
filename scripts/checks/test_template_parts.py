@@ -91,6 +91,13 @@ RETIRED_RULES = {
         (("@media print",), ".opt"),
         (("@media print",), ".opt-line"),
     },
+    ("board-deck", "slide, print", "T026: narrower margins on paper, so a slide a little taller than the paper "
+                                   "does not print an empty sheet after it"): {
+        (("@media print",), ".frame > .slide"),
+    },
+    ("board-deck", "appendix cards, print", "T026: a card is not split across two sheets"): {
+        (("@media print",), ".layout-appendix .card"),
+    },
 }
 # (view, block, reason): markup the change added, as (in the page, as in a48ee14).
 RETIRED_MARKUP = {
