@@ -63,7 +63,8 @@ Pages assembled from parts against the a48ee14 pages with the same data, on the 
 | after the table and print fixes | 59 of 60 with no difference. The example's tech page in print differs in 14 values of one property, `break-inside` on the option cards: the print rule changed on purpose (see above). No pixel differs. None of the six sets holds the corrected slope, scatter and range tables in the tech view; the unit checks cover those |
 
 - The first run reported differences in print mode on both sides at random. The cause was the script: the emulated print mode was sometimes lost when the tab moved to the file. It now waits until the page reports the mode, and the whole set was run again at the end of the split, print alone after the fixes.
-- Captures are not committed: one pair per view and mode is 22 MB of PNG, and each pair is the same picture twice.
+- Captures (FR-003): `captures/`, the first data set (sample) in light, dark, print and phone width, reduced to JPEG. Each is the page made from parts; the baseline's picture is the same one, since no pixel differed.
+- The script now takes as candidate only pages assembled for each set, as in the recorded runs; before, it fell back to the full page when one was missing.
 - Size of the shipped example's pages: board 546 KB to 328 KB (40.0% smaller), tech 483 KB to 292 KB (39.6%). The smallest saving of all measured pages is 39.6%, against the 25% asked.
 
 ## Printing by the agent itself (M7, Claude Code on macOS), 04/12/2026
