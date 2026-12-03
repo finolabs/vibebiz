@@ -16,7 +16,7 @@ Only the plugin's own files. The working page's files and the `view` field belon
 
 ## Variant key
 
-`type`, or `type/form` (`type/kind` for charts) for the five types whose forms are separate parts: chart, matrix, flow, cause, canvas. Other types have one part for all their forms. A chart with no kind is `chart/bar`. A type or form the product does not know has no key and is drawn by the fallback in core.
+`type`, or `type/form` (`type/kind` for charts) for the five types whose forms are separate parts: chart, matrix, flow, cause, canvas. Other types have one part for all their forms. The exact rule, with missing and odd values, is in the contract, "Assembling one page" step 1.
 
 ## Manifest (generated)
 
@@ -24,12 +24,13 @@ Only the plugin's own files. The working page's files and the `view` field belon
 |---|---|
 | order | every part id in page order |
 | core | ids on every page |
-| views | per view: its view part, its shell file |
+| views | per view: every part the view itself needs beyond core, its view part included, in page order; its shell file |
+| variants | per type with separate forms: the field that tells them apart (`kind` or `form`) |
 | blocks | per variant key: every part it needs beyond core, its own part included, in page order |
 | defaults | type to variant key, for a block with no form or kind |
 | parts | per id: its files with byte size and SHA-256 |
 
-**Rules**: `blocks` is the finished closure of `needs`. The parts of a page are `core`, the union of its blocks' lists and the view's part, sorted by `order`, each once.
+**Rules**: `blocks` is the finished closure of `needs`. The parts of a page are `core`, the union of its blocks' lists and the view's list, sorted by `order`, each once.
 
 ## Baseline (test fixture)
 

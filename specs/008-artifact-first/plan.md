@@ -2,7 +2,7 @@
 
 **Branch**: `008-artifact-first` | **Date**: 2026-12-03 | **Spec**: [spec.md](spec.md)
 
-**Scope**: FR-001 to FR-006, and from the shared requirements FR-033 to FR-036 where they touch the split. Increments 2 and 3 get their own plans and are not designed here.
+**Scope**: FR-001 to FR-006, and from the shared requirements FR-033 to FR-036 where they touch the split. Increments 2 and 3 get their own plans and are not designed here. Every page stays one file in this increment, so FR-005's clause on pages in several files belongs to increment 2.
 
 ## Summary
 
@@ -23,7 +23,7 @@ Four decisions shape the work (reasons and rejected options in [research.md](res
 
 **Storage**: files in the repository; `exports/data.json` unchanged
 
-**Testing**: `unittest` modules in `scripts/checks/`; the node render harness; a hand-run browser comparison on the shared Chromium (M6); existing `evals/package` cases
+**Testing**: `unittest` modules in `scripts/checks/`; the node render harness; a hand-run browser comparison on the shared Chromium (M6); one new `evals/package` case, `views-from-parts`
 
 **Target Platform**: pages open from disk and as a private Artifact in one file, with today's content policy
 
@@ -58,6 +58,7 @@ Repository rules: `.plugin-skills/` is regenerated and never edited by hand; ins
 src/templates/exports/
 ├── board-deck.tpl.html, tech-prd.tpl.html     # shells, as today
 ├── sample-data.json                           # as today
+├── shared.css                                 # core's shared styles and the palette tokens, at today's address
 └── parts/
     ├── core/                                  # always on every page: labels, icons, figures, theme, text,
     │                                          #   tables, captions, SVG safety, fallback, registry, render
@@ -81,7 +82,7 @@ scripts/checks/fixtures/templates/baseline-a48ee14/   # two .html.gz and SOURCE.
 specs/008-artifact-first/evidence/             # M6 script, result and captures; size record
 ```
 
-`shared-core.js`, the `blocks-*.js` files, `shared.css`, the `wave*.css` files, and the views' `.css` and `.js` files disappear once their content has moved. The exact shape of `part.json` and the manifest is in [contracts/template-parts.md](contracts/template-parts.md) and [data-model.md](data-model.md).
+`shared-core.js`, the `blocks-*.js` files, the `wave*.css` files, and the views' `.css` and `.js` files disappear once their content has moved. The exact shape of `part.json` and the manifest is in [contracts/template-parts.md](contracts/template-parts.md) and [data-model.md](data-model.md).
 
 ### Order of the split
 
@@ -92,16 +93,18 @@ Each step leaves the full pages rendering like the baseline, and is committed al
 3. Styles into parts, in the order that keeps the cascade.
 4. The plugin ships parts; `package` assembles from them.
 
+Every step that changes `templates/` or `core/` regenerates `.plugin-skills/` in the same commit, because a check compares them byte for byte. Until step 4 the build leaves `parts/` and `shell/` out of the skills and ships the full pages as today; step 4 turns that around. Checks that describe a later step are committed as expected failures, and the step that makes one pass removes the mark (an unexpected pass fails the run).
+
 Step 1 carries the behavioural risk and is small. Steps 2 and 3 are large moves of text that the checks judge.
 
 ### Why a page with fewer styles looks the same
 
-A part's rules may be left out of a page only if none of them can match anything on it. The check proves this without a browser: after rendering, every selector that was left out must need a class, id or attribute that the page does not have. Conditions inside `:not(...)` do not count as needing one. Rules that stay keep the order they have in the full page. Moving a rule between files can change its order against the baseline; M6 is the proof for that.
+A part's rules may be left out of a page only if none of them can match anything on it. The check proves this without a browser: after rendering, every selector that was left out must need a class, id or attribute that the page does not have. The contract says how `:is()`, comma lists and `:not()` are judged. Rules that stay keep the order they have in the full page. Moving a rule between files can change its order against the baseline; M6 is the proof for that.
 
 ### Keeping the a48ee14 baseline
 
 - T002 stores `git show a48ee14:templates/exports/board-deck.html` and `tech-prd.html`, gzip-compressed (about 120 KB and 106 KB), because CI checks out one commit and cannot read history. `SOURCE.md` names the commit, the command and both SHA-256 values; the test checks the hashes of the unpacked files before using them.
-- A check puts the same data into the baseline page and the page from parts and compares the rendered markup, inline styles included.
+- A check puts the same data into the baseline page and the page from parts and compares the rendered markup, inline styles included. Today's harness records only styles set through `setProperty()`, and misses widths, heights and grid places the charts set directly; T003 makes it record both.
 - **When `main` changes a template before the split lands**: the change is brought into the parts, the baseline is cut again at that `main` commit in a commit that does nothing else, and `SOURCE.md` and the folder name record the new commit. The baseline is never regenerated from the branch's own build.
 - **Retirement**: as FR-003 says, when a later change alters a block's look on purpose. That change records it and removes the fixture or replaces the affected comparison.
 

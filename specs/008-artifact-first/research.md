@@ -108,6 +108,8 @@ See [contracts/office-companions.md](contracts/office-companions.md). Names and 
 
 ## 5. Plan decisions for increment 1 (03/12/2026)
 
+A second reader checked the plan against the code on 03/12/2026 and found twelve points, all settled in the plan, the contract and the tasks. The ones that changed the design: one named field tells a type's forms apart; a view has its own finished part list; a shared style rule may be divided by selector; the harness must record directly set styles.
+
 | Decision | Rationale | Alternatives considered |
 |---|---|---|
 | One part per block type; one per form for chart, matrix, flow, cause and canvas | those five hold most of the weight: matrix/scatter alone is 18 KB, chart/bullet 13 KB, while all forms of timeline or meter together are 9 KB each | one part per type (a bar chart would bring all 84 KB of charts); one per function (hundreds of files) |

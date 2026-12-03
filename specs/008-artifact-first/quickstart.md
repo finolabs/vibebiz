@@ -42,4 +42,4 @@ Run from the repository root. Check `uptime` first; run no tests while a review 
 
 6. **Looks the same** (M6): run the script in `evidence/` as its header says, on the shared Chromium. Expected: every page and mode has 0 differing styles, boxes and pixels.
 
-7. **A real agent packages with parts**: the `views-no-artifact` and `repackage-moves-previous-set-to-history` cases in `evals/package/`, as `evals/README.md` describes. Paid runs: start them only with Fio's yes to that step.
+7. **A real agent packages with parts**: build the plugin first (`python3 scripts/build_plugin.py`), then run `evals/package/views-from-parts/` through `claude -p` with Bash, as `evals/README.md` "Permission and shell cases" describes, and check the two pages with `python3 scripts/build_templates.py --verify-page`. Then `views-no-artifact`, for its closing message. Paid runs: start them only with Fio's yes to that step.
