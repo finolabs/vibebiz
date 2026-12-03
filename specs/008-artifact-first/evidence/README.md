@@ -21,7 +21,7 @@ These looks were changed on purpose after parity was proved, so the a48ee14 comp
 |---|---|
 | slope table, tech | when only some rows have their own source, the rows that leave it to the note now keep a blank cell under the source heading on a wide page, so the row background has no gap (T017) |
 | scatter and range tables, tech | an estimate label now sits on its own line under its value, as in the cost bridge table, so the numbers no longer break over several lines; the tech range table gains the class `vb-range-doc` for that rule (T018) |
-| option cards, tech print | a card is no longer split across pages, and a line keeps its estimate label with its text (T026). The second print of the example is not done yet |
+| option cards, tech print | a card is no longer split across pages, and a line keeps its estimate label with its text (T026). Printed again on 03/12/2026: 10 pages, the four cards stay whole on page 2 and no label overlaps |
 
 ## PowerPoint and Word (M8, in part), 03/12/2026
 
