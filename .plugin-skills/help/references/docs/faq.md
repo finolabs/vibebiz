@@ -231,7 +231,7 @@ vibebiz chỉ cài đúng phần bạn đồng ý, chỉ từ nguồn chính th�
 | Codex | `codex plugin marketplace add cathrynlavery/diagram-design` rồi `codex plugin add diagram-design@diagram-design` |
 | Antigravity | `agy plugin install https://github.com/cathrynlavery/diagram-design` |
 
-Với PowerPoint và Word, bạn mở cài đặt của ứng dụng Claude, tìm phần kỹ năng (Skills) rồi bật PowerPoint (pptx) hoặc Word (docx). Nếu tổ chức tắt phần này, hãy nhờ quản trị viên.
+Để bật PowerPoint và Word, bạn mở cài đặt của ứng dụng Claude, tìm phần kỹ năng (Skills) rồi bật PowerPoint (pptx) hoặc Word (docx). Nếu tổ chức tắt phần này, hãy nhờ quản trị viên.
 
 Cách nối Google ở từng ứng dụng nằm ở câu hỏi 14. Ở Codex và Antigravity, vibebiz có thể cài giúp plugin Google, còn bước đăng nhập là của bạn.
 
@@ -273,7 +273,7 @@ Muốn dùng màu công ty, bạn gõ `/vibebiz:constitution` (hoặc nói "đ�
 
 - **Ai xem được**: chỉ bạn. Trong Cowork và ứng dụng Claude, trang là một Artifact riêng tư. Ở ứng dụng không có Artifact, trang là một tệp trong thư mục của ý tưởng, bạn mở bằng trình duyệt và tải lại để thấy phần mới. Nếu cả hai cách đều không có, vibebiz tóm tắt trong khung chat.
 - **Có phải bản để trình không**: không. Đó là trang đang làm. Bản cho ban lãnh đạo và đội kỹ thuật được làm khi bạn đóng gói.
-- **Muốn dừng**: bạn nói "đừng cập nhật trang nữa". vibebiz ngừng gửi; trang đã có vẫn còn đó cho tới khi bạn tự xóa trong tài khoản Claude. Đổi ý thì nói "cập nhật lại trang ý tưởng".
+- **Muốn dừng**: bạn nói "đừng cập nhật trang nữa". vibebiz ngừng cập nhật; trang đã có vẫn còn đó cho tới khi bạn tự xóa trong tài khoản Claude. Đổi ý thì nói "cập nhật lại trang ý tưởng".
 - **Bạn chia sẻ trang cho người khác**: vibebiz tạm ngừng cập nhật để họ không thấy các câu trả lời mới của bạn, và chỉ làm tiếp khi bạn đồng ý.
 - **Trang không cập nhật được**: câu trả lời của bạn vẫn được lưu đủ. vibebiz báo một dòng rồi hỏi tiếp.
 

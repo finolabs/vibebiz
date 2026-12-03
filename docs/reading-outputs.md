@@ -91,7 +91,7 @@ Nguyên tắc bất di bất dịch của vibebiz là **một nguồn dữ liệ
 
 Trong lúc hỏi, vibebiz giữ cho mỗi ý tưởng một **trang ý tưởng** và cập nhật sau mỗi vòng. Trang này giúp bạn theo dõi: điều gì đã chốt, các con số tới lúc này, chỗ nào còn "chưa làm rõ" và ai sẽ trả lời, bước tiếp theo là gì. Đầu trang luôn ghi rõ đây là trang đang làm.
 
-Đừng dùng trang này để trình. Bản trình bày và tài liệu kỹ thuật chỉ có sau khi đóng gói, vì lúc đó vibebiz mới lập kế hoạch, rà mâu thuẫn và hỏi vòng chốt.
+Đừng dùng trang này để trình. Bản trình bày và tài liệu kỹ thuật chỉ có sau khi đóng gói, vì lúc đó vibebiz mới lập kế hoạch, rà soát chỗ mâu thuẫn và hỏi vòng chốt.
 
 ---
 
