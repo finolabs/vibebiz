@@ -170,7 +170,7 @@ Nếu danh mục chưa có vibebiz, lệnh cài sẽ báo không tìm thấy. Kh
 
 Nếu chưa mở thư mục nào và cũng chưa nối Drive, vibebiz không ghi gì và chỉ bạn hai cách: mở một thư mục làm việc trong ứng dụng, hoặc nối Google Drive theo bảng trên.
 
-**Xem bản trình bày và PRD ở đâu**: trong Cowork, chúng là Artifact riêng tư (trang chỉ bạn mở được trong Claude). Claude Code cũng vậy nếu ứng dụng Claude có Artifact. Ở Codex, Antigravity, hoặc khi không có Artifact, hai bản này là trang web trong thư mục của ý tưởng, mở bằng trình duyệt. Nếu ứng dụng đã nối Google, bạn còn có thể chọn Google Slides và Google Docs trong Drive của mình. PDF, PowerPoint và Word: xem câu hỏi 22.
+**Xem bản trình bày và PRD ở đâu**: trong Cowork, chúng là Artifact riêng tư (trang chỉ bạn mở được trong Claude). Claude Code cũng vậy nếu ứng dụng Claude có Artifact. Ở Codex, Antigravity, hoặc khi không có Artifact, hai bản này là trang web trong thư mục của ý tưởng trên máy, mở bằng trình duyệt. Nếu ứng dụng đã nối Google Slides và Google Docs, bạn còn có thể chọn nhận hai bản này trong Drive của mình. Khi ý tưởng chỉ nằm trong Google Drive mà ứng dụng không có Artifact, Google Slides và Google Docs đứng đầu; nếu cả hai cũng chưa nối và ứng dụng không in được PDF, vibebiz chỉ lưu dữ liệu và tệp yêu cầu, chưa có bản nào để xem, rồi chỉ bạn mở ý tưởng trong ứng dụng Claude để lấy. PDF, PowerPoint và Word: xem câu hỏi 22.
 
 **Câu hỏi hiện ra thế nào**: mỗi vòng vẫn tối đa bốn câu, mỗi câu hai đến bốn phương án. Ứng dụng có nút chọn thì câu hỏi hiện bằng nút chọn; nếu nút chọn của ứng dụng nhận ít câu hơn (Codex nhận tối đa ba câu, mỗi câu ba phương án), vibebiz chia vòng thành vài lượt và không bỏ câu nào. Cách vibebiz dùng plugin Google Drive và nút chọn câu hỏi trên Codex dựa theo mô tả của OpenAI; vibebiz chưa được chạy thử ở đó với tài khoản Google thật. Không có nút chọn thì vibebiz hỏi bằng tin nhắn thường, các phương án được đánh số; bạn trả lời bằng số hoặc bằng lời của mình.
 
@@ -281,11 +281,11 @@ Muốn dùng màu công ty, bạn gõ `/vibebiz:constitution` (hoặc nói "đ�
 
 ### 22. Tôi muốn nhận PDF, PowerPoint hoặc Word được không?
 
-Được, tùy ứng dụng bạn đang dùng. Bạn chọn lúc đóng gói, hoặc nói thẳng, ví dụ "đóng gói và cho tôi bản PDF". Trang web luôn được làm kèm, dù bạn chọn gì, trừ khi ý tưởng chỉ nằm trong Google Drive và ứng dụng không có Artifact: khi đó bạn xem bằng Google Slides và Google Docs.
+Được, tùy ứng dụng bạn đang dùng. Bạn chọn lúc đóng gói, hoặc nói thẳng, ví dụ "đóng gói và cho tôi bản PDF". Trang web luôn được làm kèm, dù bạn chọn gì, trừ khi ý tưởng chỉ nằm trong Google Drive và ứng dụng không có Artifact: khi đó bạn xem bằng Google Slides và Google Docs nếu đã nối, hoặc bằng PDF nếu ứng dụng in được; không có cách nào trong số này thì vibebiz chỉ lưu dữ liệu và tệp yêu cầu.
 
 | Định dạng | Có ở đâu | Ai làm ra tệp |
 |---|---|---|
-| PDF | Ý tưởng nằm trong thư mục trên máy: mọi ứng dụng. Nơi nào vibebiz không in được, bạn tự in từ trang web trong thư mục: mở trang, nhấn Ctrl+P (Mac: Command+P), chọn "Lưu dưới dạng PDF", bật in hình nền và tắt đầu trang, chân trang. Ý tưởng chỉ nằm trong Google Drive: khi vibebiz in được thì tệp được lưu vào Drive hoặc đưa ngay trong phiên; nếu không, bạn tải bản Google Slides hoặc Google Docs xuống dạng PDF | vibebiz in từ trang web rồi xem lại từng trang |
+| PDF | Ý tưởng nằm trong thư mục trên máy: mọi ứng dụng. Nơi nào vibebiz không in được, bạn tự in từ trang web trong thư mục: mở trang, nhấn Ctrl+P (Mac: Command+P), chọn "Lưu dưới dạng PDF", bật in hình nền và tắt đầu trang, chân trang. Ý tưởng chỉ nằm trong Google Drive: khi vibebiz in được thì tệp được lưu vào Drive hoặc đưa ngay trong phiên; nếu không, vibebiz đưa trang web để bạn tự in khi ứng dụng gửi được tệp, hoặc bạn tải bản Google Slides, Google Docs xuống dạng PDF khi có bản đó | vibebiz in từ trang web rồi xem lại từng trang |
 | PowerPoint, Word | Claude Code trong ứng dụng Claude trên máy tính, khi ý tưởng nằm trong thư mục trên máy và công cụ PowerPoint, Word của Claude đang bật | Công cụ của Claude dàn trang từ nội dung vibebiz đưa; vibebiz kiểm tra đủ trang, đủ số liệu và nhãn |
 | Google Slides, Google Docs | Ứng dụng đã nối Google (câu hỏi 14) | vibebiz, trong Drive của bạn |
 

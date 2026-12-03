@@ -11,7 +11,7 @@
 
 <p align="center">Have a business or operations idea but not sure you can write it up as a professional document? vibebiz is for you.</p>
 
-<p align="center">A plugin that interviews founders and business leaders until an idea is clear, challenged and measurable, then packages it for the board and the tech team, in Claude Cowork (its main app), Claude Code, Codex and Antigravity. It is a set of instructions the app follows and runs no program of its own; what it writes goes only to your folder, your own Google Drive or private pages in your own Claude account, apart from the plugin files and settings your app writes when it installs a companion you said yes to.</p>
+<p align="center">A plugin that interviews founders and business leaders until an idea is clear, challenged and measurable, then packages it for the board and the tech team, in Claude Cowork (its main app), Claude Code, Codex and Antigravity. It is a set of instructions the app follows and runs no program of its own; what it writes goes only to your folder, your own Google Drive or private pages in your own Claude account, apart from temporary working copies in the session's scratch folder and the plugin files and settings your app writes when it installs a companion you said yes to.</p>
 
 <p align="center">
   <a href="https://github.com/finolabs/vibebiz/releases/latest"><img src="https://img.shields.io/github/v/release/finolabs/vibebiz" alt="Latest release"></a>
@@ -30,7 +30,7 @@ vibebiz ships six skills. Each command is a skill of the same name; you can also
 
 - `/vibebiz:idea`: start a new idea. Sets up the workspace in your folder if needed, asks about a real recent case, drafts a first requirement with every gap marked, then interviews you in short rounds (at most four multiple-choice questions, recommended answer first) and saves every answer.
 - `/vibebiz:continue`: pick an idea back up. Re-reads its files (your own edits win), summarizes in three lines what is settled, where it stopped and the next question, then continues the rounds. Also records board outcomes (approved, rejected, needs changes) and tech team reviews of estimates.
-- `/vibebiz:package`: package a clarified idea for the board and the tech team. Checks readiness (or offers a labelled draft), asks a short closing round on what is still open, builds the plan, checks for gaps and contradictions, then makes a board deck and a requirements document as private Claude Artifacts (web pages in the idea folder in apps without Artifacts), plus a Spec Kit-compatible requirement file. You can also have them as PDF, as your own Google Slides and Docs, or as PowerPoint and Word in Claude Code in the Claude desktop app. The same figures appear in every view with their source; earlier versions are kept. Nothing is shared or made public.
+- `/vibebiz:package`: package a clarified idea for the board and the tech team. Checks readiness (or offers a labelled draft), asks a short closing round on what is still open, builds the plan, checks for gaps and contradictions, then makes a board deck and a requirements document as private Claude Artifacts (in apps without Artifacts, web pages in the idea folder on your computer), plus a Spec Kit-compatible requirement file. You can also have them as PDF, as your own Google Slides and Docs, or as PowerPoint and Word in Claude Code in the Claude desktop app. The same figures appear in every view with their source; earlier versions are kept. Nothing is shared or made public.
 - `/vibebiz:status`: list every idea with its status, how many of the 15 points are clear and the next step. Asks nothing.
 - `/vibebiz:constitution`: record or update your organization's ground rules in one round of at most four questions: this year's priorities, the budget you approve alone, your business, and the steps that always need a person to approve; optionally your strategy objectives and OKRs. Skip it and the rules stay "later". Challenge and planning check every idea against them, and the plan and the board deck show any conflict. Changing a recorded rule shows the change and asks before saving.
 - `/vibebiz:help`: guide you to the right command for your situation and answer questions from the shipped documentation, citing the section. Describes a command only as the shipped docs describe it, points to a fictional example idea (`examples/`) on request, and writes nothing to the workspace.
@@ -178,9 +178,9 @@ vibebiz checks what the app in front of you can do (open a folder, reach Google 
 | Ideas kept in a folder on your computer | the folder you open (desktop app) | your project folder | your workspace folder | your workspace folder |
 | Ideas kept in Google Drive | Cowork's Google Drive connector | the Claude app's Google Drive connector | OpenAI's Google Drive plugin | Antigravity's official Google Drive plugin |
 | Board deck in Google Slides, PRD in Google Docs | Cowork's Slides and Docs connectors | when the Claude app has them connected | OpenAI's Google Drive plugin | Antigravity's official Google Slides and Google Docs plugins |
-| Where you see the board deck and the PRD | a private Artifact (a page only you can open in Claude) | a private Artifact where the Claude app offers one; otherwise web pages in the idea folder | web pages in the idea folder, opened in your browser | web pages in the idea folder, opened in your browser |
+| Where you see the board deck and the PRD | a private Artifact (a page only you can open in Claude) | a private Artifact where the Claude app offers one; otherwise, with a folder on your computer, web pages in the idea folder | with a folder on your computer, web pages in the idea folder, opened in your browser; with Google Drive only, Google Slides and Docs where they are connected | the same as Codex |
 | The idea page during the interview (a short summary in the chat where the session can neither publish a page nor build one in a folder) | a private Artifact | a private Artifact where the Claude app offers one; otherwise a page in the idea folder | a page in the idea folder, opened in your browser | a page in the idea folder, opened in your browser |
-| PDF | printed from the web page where the app can print; otherwise, with a folder on your computer, you print it in two or three steps, and with Google Drive only, you download the Google Slides or Docs version as PDF | the same | the same | the same |
+| PDF | printed from the web page where the app can print; otherwise, with a folder on your computer, you print it in two or three steps, and with Google Drive only, you download the Google Slides or Docs version as PDF if you have one | the same | the same | the same |
 | PowerPoint and Word | not offered yet; download from Google Slides and Docs | Claude's own PowerPoint and Word skills in the Claude desktop app, with a local folder; not in a terminal | not offered; download from Google Slides and Docs | not offered; download from Google Slides and Docs |
 | How questions arrive | answer buttons, up to four questions with up to four choices | the same | Codex's answer buttons where Codex offers them (at most three at a time, so one round may come in two parts); otherwise numbered choices in text | Antigravity's answer buttons |
 
@@ -190,6 +190,8 @@ On Codex, vibebiz follows OpenAI's descriptions of its Google Drive plugin and i
 
 Without a question tool, vibebiz asks the same round in plain text with numbered choices, and you answer by number or in your own words. With neither a folder open nor Google Drive connected, vibebiz saves nothing and tells you the two ways forward: open a working folder in the app, or connect Google Drive.
 
+When an idea is kept only in Google Drive and the session has no Artifacts, no Google Slides or Docs connected and no way to print a PDF, vibebiz still saves the data and the requirement file, but there is no board deck or PRD to look at yet; it says so and tells you where to open the idea to get them.
+
 ### Connect Google
 
 - **Cowork**: open Connectors and connect Google Drive (and Google Slides and Docs for the board deck and the PRD).
@@ -197,7 +199,7 @@ Without a question tool, vibebiz asks the same round in plain text with numbered
 - **Codex**: install the Google Drive plugin in Codex and sign in with your Google account; the same plugin covers Docs and Slides.
 - **Antigravity**: install Antigravity's official Google Drive plugin (and its Google Slides and Google Docs plugins for packaging) and sign in with your Google account. These plugins need internet access and download their own small helper program the first time; vibebiz itself runs no program.
 
-In every app the files go only into your folder or your own Google Drive, with the access that folder already has; in apps with Artifacts, the idea page and the finished pages are also private pages in your Claude account. vibebiz never shares a file or makes one public. The one exception is a companion install you said yes to, where the app writes its own plugin files and settings (`PRIVACY.md`).
+In every app the files go only into your folder or your own Google Drive, with the access that folder already has; in apps with Artifacts, the idea page and the finished pages are also private pages in your Claude account. vibebiz never shares a file or makes one public. Two exceptions: temporary working copies in the session's own scratch folder while a page or file is being made, and a companion install you said yes to, where the app writes its own plugin files and settings (`PRIVACY.md`).
 
 ## Install
 
