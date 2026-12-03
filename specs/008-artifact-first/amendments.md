@@ -2,7 +2,7 @@
 
 **Feature**: `008-artifact-first` | **Date**: 2026-12-03 | **Spec**: [spec.md](spec.md)
 
-**Approved by Fio on 03/12/2026 as edited here; nothing is applied yet.** One correction came after the approval, also from Fio and also on 03/12/2026: the agent makes the PDF itself. It replaces the PDF sentences in C3 second part and L1, and adds the PDF line in W3 and H4. The rule is Fio's; Fio has not read this new wording, so it is confirmed before increment 3 applies it. Each change is made in the increment named, before or with the code that needs it (FR-036). "Now" quotes the file as it is at commit a48ee14; "Proposed" replaces exactly that text.
+**Approved by Fio on 03/12/2026 as edited here; nothing is applied yet.** One correction came after the approval, also from Fio and also on 03/12/2026: the agent makes the PDF itself. It replaces the PDF sentences in C3 second part and L1, and adds the PDF line in W3 and H4. Fio approved this new wording on 03/12/2026 from a summary (the agent prints with what the session has; no PDF library, script or layout engine ships), not line by line. Each change is made in the increment named, before or with the code that needs it (FR-036). "Now" quotes the file as it is at commit a48ee14; "Proposed" replaces exactly that text.
 
 | Increment | Changes |
 |---|---|
