@@ -35,6 +35,9 @@ TPL_FIX = tt.HERE / "fixtures" / "templates"
 BASELINE = TPL_FIX / "baseline-a48ee14"
 GAP_TABLE = TPL_FIX / "blocks_gap_table.json"
 VIEWS = ("board-deck", "tech-prd")
+WORKING_VIEWS = ("working-page", "working-page-files")
+WORKING = TPL_FIX / "working-page"
+FILES_CSP = tt.EXPECTED_CSP + "; connect-src 'self'"
 PLACEHOLDERS = ("SHARED_CSS", "VIEW_CSS", "SAMPLE_DATA", "SHARED_JS", "VIEW_JS")
 PART_COMMENT_RE = re.compile(r"vibebiz part: ([a-z0-9-]+)")
 
@@ -134,8 +137,12 @@ def block_key(obj, m):
 
 
 def page_keys(view, data, m):
-    root = data.get("board") if view == "board-deck" else data.get("tech")
-    own = root.get("slides" if view == "board-deck" else "sections") if isinstance(root, dict) else None
+    if view in WORKING_VIEWS:
+        # The working page's blocks are the block files it joined (core/package.md §7 step 4).
+        own = data.get("blocks") if isinstance(data, dict) else None
+    else:
+        root = data.get("board") if view == "board-deck" else data.get("tech")
+        own = root.get("slides" if view == "board-deck" else "sections") if isinstance(root, dict) else None
     keys = set()
 
     def walk(node):
@@ -202,13 +209,15 @@ def assemble(view, data_text, out=OUT, full=False):
                 texts.append(text.rstrip("\n"))
                 placed.append(pid)
         content[name] = "\n".join(texts)
-    content["SAMPLE_DATA"] = data_text.rstrip("\n").replace("<", "\\u003c")
+    # The several-file working page holds null; its loader reads the data from the page's folder.
+    shown = "null" if view == "working-page-files" else data_text
+    content["SAMPLE_DATA"] = shown.rstrip("\n").replace("<", "\\u003c")
     shell = (out / m["views"][view]["shell"]).read_text(encoding="utf-8")
     for name in PLACEHOLDERS:
         if shell.count("{{%s}}" % name) != 1:
             raise AssertionError("%s: placeholder {{%s}} occurs %d times" % (view, name, shell.count("{{%s}}" % name)))
     page = re.sub(r"\{\{(%s)\}\}" % "|".join(PLACEHOLDERS), lambda mt: content[mt.group(1)], shell)
-    problems = read_back(page, data_text, placed, shell)
+    problems = read_back(page, shown, placed, shell)
     if problems:
         raise AssertionError("%s read-back: %s" % (view, "; ".join(problems)))
     return page
@@ -919,15 +928,18 @@ OUTSIDE_RE = re.compile(r"""\b(?:src|href|action|poster|srcset|data)\s*=\s*["']?
 CSP_RE = re.compile(r"<meta\s+http-equiv=[\"']Content-Security-Policy[\"']\s+content=\"([^\"]*)\"", re.I)
 
 
-def safety_problems(text, label, page=True):
+def safety_problems(text, label, page=True, files=False):
     """Unsafe sinks, eval, an outside address loaded, and (for a page) a content policy other than today's.
-    The data block is left out: it is the user's text, which the renderer only ever writes as text."""
+    The data block is left out: it is the user's text, which the renderer only ever writes as text.
+    `files`: the several-file working page, whose policy adds connect-src 'self' and whose loader reads
+    files by relative name from its own folder (the policy allows nothing else)."""
     code = tt.DATA_SCRIPT_RE.sub("", text)
     problems = ["%s: %s" % (label, m.group()) for m in UNSAFE_CODE_RE.finditer(code)]
-    problems += ["%s loads an outside address: %s" % (label, m.group()) for m in OUTSIDE_RE.finditer(code)]
+    problems += ["%s loads an outside address: %s" % (label, m.group()) for m in OUTSIDE_RE.finditer(code)
+                 if not (files and re.fullmatch(r"fetch\s*\(", m.group()))]
     policies = CSP_RE.findall(code)
-    if page and policies != [tt.EXPECTED_CSP]:
-        problems.append("%s: content policies %s, expected today's one" % (label, policies))
+    if page and policies != [FILES_CSP if files else tt.EXPECTED_CSP]:
+        problems.append("%s: content policies %s, expected %s" % (label, policies, "the files page's" if files else "today's one"))
     elif not page and policies:
         problems.append("%s: a part carries a content policy" % label)
     return problems
@@ -973,11 +985,16 @@ def reference_commands(text):
 
 
 def run_reference(command, view, data_path, workdir):
-    """Run the reference command on a copy of templates/ and the data, with a synthetic environment."""
+    """Run the reference command on a copy of templates/ and the data (a data.json, or the working page's
+    folder), with a synthetic environment."""
     workdir = Path(workdir)
     shutil.copytree(ROOT / "templates", workdir / "templates")
-    data = workdir / "data.json"
-    shutil.copyfile(data_path, data)
+    if Path(data_path).is_dir():
+        data = workdir / "view"
+        shutil.copytree(data_path, data)
+    else:
+        data = workdir / "data.json"
+        shutil.copyfile(data_path, data)
     out = workdir / "out" / (view + ".html")
     out.parent.mkdir()
     env = {"PATH": os.pathsep.join([str(Path(sys.executable).parent), "/usr/bin", "/bin"]), "PYTHONUTF8": "1",
@@ -1308,7 +1325,8 @@ class Safety(unittest.TestCase):
             for entry in files.values():
                 bad += safety_problems((OUT / "parts" / entry["file"]).read_text(encoding="utf-8"), entry["file"], page=False)
         for view, spec in sorted(m["views"].items()):
-            bad += safety_problems((OUT / spec["shell"]).read_text(encoding="utf-8"), spec["shell"])
+            bad += safety_problems((OUT / spec["shell"]).read_text(encoding="utf-8"), spec["shell"],
+                                   files=view == "working-page-files")
         for label, view, _, page, _ in parts_pages():
             bad += safety_problems(page, "%s %s" % (label, view))
         self.assertEqual(bad[:30], [])
@@ -1347,6 +1365,241 @@ class Drift(unittest.TestCase):
 
     def test_parts_and_shell_hold_only_the_manifests_files(self):
         self.assertEqual(generated_file_problems(), [])
+
+
+# ---- The working page (plan-2-working-page.md, "Checks and evals") ----
+
+STAGES = ("after-intake", "after-round")
+NOT_LOADED_VI = "Không tải được phần này của trang."
+FIGURES_LOST_VI = "Không tải được bảng số liệu"
+BADGE_EST = 'class="badge-est"'
+
+
+def working_text(folder):
+    """The page data of a view folder, joined as core/package.md §7 step 4 joins it."""
+    page = _json(folder / "page.json")
+    ids = [b for topic in page["topics"] for b in topic["blocks"]]
+    return json.dumps({"page": page, "figures": _json(folder / "figures.json"),
+                       "blocks": {b: _json(folder / "blocks" / (b + ".json")) for b in ids}}, ensure_ascii=False)
+
+
+_copies = []
+
+
+def working_copy(stage, change):
+    """A copy of a fixture folder in TMP after `change(folder)`, which edits its files in place."""
+    folder = TMP / ("working-%d-%s" % (len(_copies), stage))
+    _copies.append(folder)
+    shutil.copytree(WORKING / stage, folder)
+    change(folder)
+    return folder
+
+
+def edit_json(path, fn):
+    """Load a JSON file, let `fn` change the value in place, and write it back."""
+    value = _json(path)
+    fn(value)
+    path.write_text(json.dumps(value, ensure_ascii=False), encoding="utf-8")
+
+
+_jobs_made = []
+
+
+def render_working(jobs):
+    """jobs: (page text, data text, folder or None), the folder for the several-file page's loader.
+    One node process; results with styles, and the files the loader asked for."""
+    listing = []
+    for page, data_text, folder in jobs:
+        _jobs_made.append(1)
+        dpath = TMP / ("working-data-%d.json" % len(_jobs_made))
+        dpath.write_text(data_text, encoding="utf-8")
+        job = {"page": str(_page_path(page)), "data": str(dpath)}
+        if folder:
+            job["folder"] = str(folder)
+        listing.append(job)
+    jpath = TMP / "working-jobs.json"
+    jpath.write_text(json.dumps(listing), encoding="utf-8")
+    out = subprocess.run([tt.NODE, str(tt.HARNESS), "--batch", str(jpath), "--styles"],
+                         capture_output=True, text=True, timeout=300)
+    if out.returncode:
+        raise RuntimeError("render harness failed: %s" % out.stderr[-2000:])
+    return json.loads(out.stdout)
+
+
+def both_pages(folder, data_folder=None):
+    """The one-file page (data block) and the several-file page (loader on `folder`), rendered.
+    `data_folder` is where the pages' parts come from; by default `folder` itself."""
+    data = working_text(data_folder or folder)
+    return render_working([(assemble("working-page", data), data, None),
+                           (assemble("working-page-files", data), "null", folder)])
+
+
+def section_of(markup, heading):
+    """The markup of the topic section headed `heading`, without its heading."""
+    m = re.search(r'<section class="doc-section"><h2>%s</h2>(.*?)</section>' % re.escape(heading), markup, re.S)
+    return m.group(1) if m else None
+
+
+@unittest.skipUnless(tt.NODE, "node is required to run the renderers")
+class WorkingPage(unittest.TestCase):
+    """Each check shows it catches one wrong input next to the right one."""
+
+    def test_both_shells_draw_the_same_markup(self):
+        for stage in STAGES:
+            one, files = both_pages(WORKING / stage)
+            self.assertTrue(one["ok"] and files["ok"], (stage, one["error"], files["error"]))
+            self.assertEqual(files["markup"], one["markup"], stage)
+            self.assertEqual(files["fetched"][0]["url"], "page.json")
+            self.assertEqual({r["cache"] for r in files["fetched"]}, {"no-store"})
+            topics = _json(WORKING / stage / "page.json")["topics"]
+            want = {"page.json", "figures.json"} | {"blocks/%s.json" % b for t in topics for b in t["blocks"]}
+            self.assertEqual({r["url"] for r in files["fetched"]}, want)
+        # Wrong input: figures.json missing. The loader's page differs, says so, and the rest still stands.
+        lost = working_copy("after-round", lambda f: (f / "figures.json").unlink())
+        one, files = both_pages(lost, WORKING / "after-round")
+        self.assertTrue(files["ok"], files["error"])
+        self.assertNotEqual(files["markup"], one["markup"])
+        self.assertIn(FIGURES_LOST_VI, files["text"])
+        self.assertIn("Kết quả mong muốn và cách đo", files["text"])
+
+    def test_policy_of_each_shell(self):
+        m = load_manifest()
+        one = (OUT / m["views"]["working-page"]["shell"]).read_text(encoding="utf-8")
+        files = (OUT / m["views"]["working-page-files"]["shell"]).read_text(encoding="utf-8")
+        self.assertEqual(CSP_RE.findall(one), [tt.EXPECTED_CSP])
+        self.assertEqual(CSP_RE.findall(files), [FILES_CSP])
+        self.assertEqual(safety_problems(one, "one file"), [])
+        self.assertEqual(safety_problems(files, "several files", files=True), [])
+        # Wrong input: the several-file shell judged by today's policy fails on its policy and its loader.
+        self.assertEqual(len(safety_problems(files, "several files")), 2)
+        # The two shells differ only in the policy and the loader.
+        back = files.replace(FILES_CSP, tt.EXPECTED_CSP, 1)
+        back = re.sub(r"  // Several files:.*?\n  \}\)\(\);\n", "  drawWorking(data, false);\n", back, count=1, flags=re.S)
+        self.assertEqual(back, one)
+        self.assertNotEqual(files.replace(FILES_CSP, tt.EXPECTED_CSP, 1), one)
+        # The several-file page holds null in its data block; the one-file page holds the data.
+        data = working_text(WORKING / "after-round")
+        self.assertEqual(tt.DATA_SCRIPT_RE.findall(assemble("working-page-files", data)), ["\nnull\n"])
+        self.assertEqual(json.loads(tt.DATA_SCRIPT_RE.findall(assemble("working-page", data))[0]), json.loads(data))
+
+    def test_gap_estimate_label_and_missing_figure(self):
+        def add_risk(folder):
+            edit_json(folder / "page.json", lambda p: p["topics"].append(
+                {"id": "risk", "heading": "Rủi ro", "state": "open", "blocks": ["risk-1"]}))
+            (folder / "blocks" / "risk-1.json").write_text(json.dumps(
+                {"id": "risk-1", "topic": "risk",
+                 "block": {"type": "figures", "items": [{"ref": "N-99", "caption": "Tỷ lệ khách hủy nhận tin"}]},
+                 "from": [{"field": "spec.md: Rủi ro", "text": "Khách hủy nhận tin"}]}, ensure_ascii=False), encoding="utf-8")
+            edit_json(folder / "page.json", lambda p: p.update(next=""))
+        folder = working_copy("after-round", add_risk)
+        one, files = both_pages(folder)
+        self.assertTrue(one["ok"] and files["ok"], (one["error"], files["error"]))
+        self.assertEqual(files["markup"], one["markup"])
+        risk = section_of(one["markup"], "Rủi ro")
+        self.assertIn("chưa làm rõ", risk)
+        self.assertNotIn("N-99", one["text"])
+        for bad in tt.BAD_TEXT + ("thiếu số liệu",):
+            self.assertNotIn(bad, one["text"])
+        # Gaps: each open point and an empty next step show the gap badge.
+        self.assertGreaterEqual(one["text"].count(tt.GAP_VI), len(_json(folder / "page.json")["open"]) + 1)
+        # Estimate label on the estimate (N-03) and kinds of figures.
+        self.assertIn(BADGE_EST, section_of(one["markup"], "Chi phí và lợi ích"))
+        self.assertIn("đo thực tế", one["text"])
+        self.assertIn("giả định", one["text"])
+        # Wrong input: the tech review on file takes every estimate label away.
+        edit_json(folder / "page.json", lambda p: p["idea"].update(estimate_status="tech-reviewed"))
+        reviewed, = render_working([(assemble("working-page", working_text(folder)), working_text(folder), None)])
+        self.assertTrue(reviewed["ok"], reviewed["error"])
+        self.assertNotIn(BADGE_EST, reviewed["markup"])
+
+    def test_text_from_the_idea_stays_text_and_the_theme_applies(self):
+        def odd(folder):
+            edit_json(folder / "page.json", lambda p: (p["idea"].update(title="<img src=x onerror=alert(1)></script>"),
+                                                       p.update(theme={"light": {"accent": "#1f5f8b"}})))
+        folder = working_copy("after-intake", odd)
+        page = assemble("working-page", working_text(folder))
+        self.assertNotIn("<", tt.DATA_SCRIPT_RE.findall(page)[0])
+        r, = render_working([(page, working_text(folder), None)])
+        self.assertTrue(r["ok"], r["error"])
+        self.assertNotIn("<img", r["markup"])
+        # The harness writes a text node's "<" as "&lt;" and leaves ">" as it is.
+        self.assertIn("&lt;img src=x onerror=alert(1)>&lt;/script>", r["markup"])
+        self.assertIn("--brand-accent-light", r["rootStyle"])
+        # Wrong input: the fixture without a theme sets no brand token.
+        plain, = render_working([(assemble("working-page", working_text(WORKING / "after-intake")),
+                                  working_text(WORKING / "after-intake"), None)])
+        self.assertNotIn("--brand-accent-light", plain["rootStyle"])
+
+    def test_english_texts_follow_the_idea_language(self):
+        folder = working_copy("after-round", lambda f: edit_json(f / "page.json", lambda p: p["idea"].update(language="en")))
+        r, = render_working([(assemble("working-page", working_text(folder)), working_text(folder), None)])
+        self.assertTrue(r["ok"], r["error"])
+        for text in ("Work in progress, not the version to present", "Figures so far", "What comes next", "Not yet clarified"):
+            self.assertIn(text, r["text"])
+        self.assertNotIn("Bản đang làm", r["text"])
+
+    def test_closure_every_block_drawn_with_only_its_parts(self):
+        jobs, labels = [], []
+        for stage in STAGES:
+            data = json.loads(working_text(WORKING / stage))
+            for topic in data["page"]["topics"]:
+                for bid in topic["blocks"]:
+                    alone = {"page": dict(data["page"], topics=[{"id": "x", "heading": "H", "state": "open", "blocks": [bid]}]),
+                             "figures": data["figures"], "blocks": {bid: data["blocks"][bid]}}
+                    text = json.dumps(alone, ensure_ascii=False)
+                    jobs.append((assemble("working-page", text), text, None))
+                    labels.append("%s %s" % (stage, bid))
+            jobs.append((assemble("working-page", json.dumps(data, ensure_ascii=False)), json.dumps(data, ensure_ascii=False), None))
+            labels.append(stage)
+        # Wrong input: a page without its view part throws.
+        data = working_text(WORKING / "after-intake")
+        page = assemble("working-page", data)
+        own = (OUT / "parts" / load_manifest()["parts"]["view-working"]["js"]["file"]).read_text(encoding="utf-8").rstrip("\n")
+        jobs.append((page.replace(own, ""), data, None))
+        results = render_working(jobs)
+        self.assertFalse(results.pop()["ok"])
+        for label, r in zip(labels, results):
+            self.assertTrue(r["ok"], "%s: %s" % (label, r["error"]))
+            self.assertNotIn(NOT_LOADED_VI, r["text"], label)
+            if label not in STAGES:
+                drawn = section_of(r["markup"], "H")
+                self.assertIsNotNone(drawn, label)
+                self.assertTrue(re.sub(r'^<p class="wp-state">[^<]*</p>', "", drawn).strip(), label)
+
+    def test_reference_command_makes_the_builds_page(self):
+        commands = reference_commands(PACKAGE_MD.read_text(encoding="utf-8"))
+        self.assertEqual(len(commands), 1)
+        for stage in STAGES:
+            folder = WORKING / stage
+            for view in WORKING_VIEWS:
+                with tempfile.TemporaryDirectory(dir=TMP) as work:
+                    got = run_reference(commands[0], view, folder, work)
+                self.assertEqual(got, build_templates.assemble(view, build_templates.working_data(folder)), (stage, view))
+                self.assertEqual(got, assemble(view, working_text(folder)), (stage, view))
+        # Wrong input: the command's page for one stage is not the build's page for the other.
+        with tempfile.TemporaryDirectory(dir=TMP) as work:
+            got = run_reference(commands[0], "working-page", WORKING / "after-intake", work)
+        self.assertNotEqual(got, build_templates.assemble("working-page", build_templates.working_data(WORKING / "after-round")))
+
+    def test_loader_refuses_a_bad_block_id(self):
+        def bad_ids(folder):
+            edit_json(folder / "page.json", lambda p: p["topics"][0].update(blocks=["problem-1", "../../x-1", "Bad-1"]))
+            (folder / "blocks" / "Bad-1.json").write_text((folder / "blocks" / "problem-1.json").read_text(encoding="utf-8"),
+                                                          encoding="utf-8")
+        folder = working_copy("after-round", bad_ids)
+        data = working_text(WORKING / "after-round")
+        r, = render_working([(assemble("working-page-files", data), "null", folder)])
+        self.assertTrue(r["ok"], r["error"])
+        urls = [q["url"] for q in r["fetched"]]
+        self.assertIn("blocks/problem-1.json", urls)
+        self.assertFalse([u for u in urls if ".." in u or "Bad" in u], urls)
+        self.assertEqual(r["text"].count(NOT_LOADED_VI), 2)
+        self.assertIn("Cửa hàng chưa có cách nhắc khách cũ", r["text"])
+        # The build and the module's command refuse to join such a folder.
+        with self.assertRaises(build_templates.PartError):
+            build_templates.working_data(folder)
+        with tempfile.TemporaryDirectory(dir=TMP) as work, self.assertRaises(AssertionError):
+            run_reference(reference_commands(PACKAGE_MD.read_text(encoding="utf-8"))[0], "working-page", folder, work)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,69 @@
+{
+  "idea": {
+    "id": "000",
+    "title": "Nhắc khách quay lại cửa hàng qua ứng dụng chat",
+    "language": "vi",
+    "estimate_status": "not-tech-reviewed",
+    "sentence": "Nhắn tin qua ứng dụng chat nhắc khách đã mua quay lại cửa hàng, để nhiều khách mua lần hai hơn.",
+    "updated": "2026-11-07"
+  },
+  "topics": [
+    {
+      "id": "problem",
+      "heading": "Vấn đề và lý do",
+      "state": "settled",
+      "blocks": [
+        "problem-1"
+      ]
+    },
+    {
+      "id": "people",
+      "heading": "Ai dùng và ai được lợi",
+      "state": "open",
+      "blocks": [
+        "people-1"
+      ]
+    },
+    {
+      "id": "outcome",
+      "heading": "Kết quả mong muốn và cách đo",
+      "state": "settled",
+      "blocks": [
+        "outcome-1"
+      ]
+    },
+    {
+      "id": "cost",
+      "heading": "Chi phí và lợi ích",
+      "state": "open",
+      "blocks": [
+        "cost-1"
+      ]
+    }
+  ],
+  "open": [
+    {
+      "text": "Dữ liệu khách đang lưu ở đâu",
+      "owner": "đội kỹ thuật"
+    },
+    {
+      "text": "Lợi nhuận tăng thêm sau thí điểm",
+      "owner": null
+    },
+    {
+      "text": "Rủi ro khi nhắn tin cho khách",
+      "owner": null
+    }
+  ],
+  "next": "Trả lời 2 câu hỏi về chi phí và lợi ích",
+  "build": "0fa59505a0cf8d6c6913738a43c7bec3485e4bcbc513ea81bbb369f7880ad92a",
+  "parts": [
+    "core",
+    "figures",
+    "lib-w3",
+    "chart-bullet",
+    "list",
+    "text",
+    "view-working"
+  ]
+}

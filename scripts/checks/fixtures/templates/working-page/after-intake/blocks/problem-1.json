@@ -1,0 +1,14 @@
+{
+  "id": "problem-1",
+  "topic": "problem",
+  "block": {
+    "type": "text",
+    "text": "Tỷ lệ khách quay lại trong 90 ngày chỉ khoảng {{N-01}}; phần lớn khách mua một lần rồi không quay lại."
+  },
+  "from": [
+    {
+      "field": "spec.md: Vấn đề và lý do",
+      "text": "Khách mua một lần rồi thôi, tỷ lệ quay lại 18% trong nửa đầu năm."
+    }
+  ]
+}
