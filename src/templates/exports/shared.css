@@ -10,7 +10,7 @@
      accent_2, ink, quiet, canvas, surface, rule, mark}, "dark": {same keys},
      "fonts": {display, text} }; every key optional. The renderer accepts only
      #hex colours and plain font names, derives a missing accent_soft and
-     accent_2 from accent, moves a brand colour darker (light) or lighter (dark)
+     accent_2 and the series tones from accent, moves a brand colour darker (light) or lighter (dark)
      until it meets WCAG AA, and sets --brand-<key>-light / -dark and
      --brand-font-<key> on the page, which the defaults below read first.
      Status colours (gaps, estimates, errors, risks) are never branded, so
@@ -35,6 +35,18 @@
     --rule: var(--brand-rule-light, #DCDCE8);
     --mark: var(--brand-mark-light, #BCBCD0);
     --mark-2: #8B8BA6;                 /* ink-400: chart fills at 3:1 */
+    /* Series tones: one ramp of the accent, lightest first, for a chart's series (stacked, radar).
+       Violet only: the tech document draws those charts as tables. A brand accent brings its own ramp. */
+    --tone-1: var(--brand-tone-1-light, #AB72D3);  /* violet-500 */
+    --on-tone-1: var(--brand-on-tone-1-light, #0A090F);
+    --tone-2: var(--brand-tone-2-light, #9750C4);  /* violet-600 */
+    --on-tone-2: var(--brand-on-tone-2-light, #FFFFFF);
+    --tone-3: var(--brand-tone-3-light, #793CA5);  /* violet-700 */
+    --on-tone-3: var(--brand-on-tone-3-light, #FFFFFF);
+    --tone-4: var(--brand-tone-4-light, #602B8B);  /* violet-800 */
+    --on-tone-4: var(--brand-on-tone-4-light, #FFFFFF);
+    --tone-5: var(--brand-tone-5-light, #340B55);  /* violet-950 */
+    --on-tone-5: var(--brand-on-tone-5-light, #FFFFFF);
     /* Brand: type */
     --font-display: var(--brand-font-display, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
     --font-text: var(--brand-font-text, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
@@ -97,6 +109,16 @@
       --risk-ink: #F17A90;
       --risk-soft: #3A1E28;
       --risk-line: #71152E;
+      --tone-1: var(--brand-tone-1-dark, #E1CAF5);  /* violet-200 */
+      --on-tone-1: var(--brand-on-tone-1-dark, #0A090F);
+      --tone-2: var(--brand-tone-2-dark, #C9A8E5);  /* violet-300 */
+      --on-tone-2: var(--brand-on-tone-2-dark, #0A090F);
+      --tone-3: var(--brand-tone-3-dark, #BA8EDD);  /* violet-400 */
+      --on-tone-3: var(--brand-on-tone-3-dark, #0A090F);
+      --tone-4: var(--brand-tone-4-dark, #AB72D3);  /* violet-500 */
+      --on-tone-4: var(--brand-on-tone-4-dark, #0A090F);
+      --tone-5: var(--brand-tone-5-dark, #9750C4);  /* violet-600 */
+      --on-tone-5: var(--brand-on-tone-5-dark, #FFFFFF);
       --target-ink: #FFC6D1;           /* destructive-200: 3:1 on the dark fair band */
       --tint: #1F1E24;
       --ink-2: #DCDCE8;
@@ -122,6 +144,16 @@
       --risk-ink: #8B1E3B;
       --risk-soft: #FFF3F6;
       --risk-line: #FFC6D1;
+      --tone-1: var(--brand-tone-1-light, #AB72D3);
+      --on-tone-1: var(--brand-on-tone-1-light, #0A090F);
+      --tone-2: var(--brand-tone-2-light, #9750C4);
+      --on-tone-2: var(--brand-on-tone-2-light, #FFFFFF);
+      --tone-3: var(--brand-tone-3-light, #793CA5);
+      --on-tone-3: var(--brand-on-tone-3-light, #FFFFFF);
+      --tone-4: var(--brand-tone-4-light, #602B8B);
+      --on-tone-4: var(--brand-on-tone-4-light, #FFFFFF);
+      --tone-5: var(--brand-tone-5-light, #340B55);
+      --on-tone-5: var(--brand-on-tone-5-light, #FFFFFF);
       --target-ink: var(--risk-ink);   /* reset the dark target under a dark preference */
       --tint: #F7F7FB;
       --ink-2: #3D3D55;

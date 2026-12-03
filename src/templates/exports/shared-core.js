@@ -252,6 +252,13 @@
     return node;
   }
 
+  // The ramp step (1 lightest to 5 darkest) of series i of n, spaced as far apart as n allows; 0 is the
+  // accent itself, for a lone series.
+  function seriesTone(i, n) {
+    var steps = [[0], [0], [1, 5], [1, 3, 5], [1, 2, 4, 5]][n] || [1, 2, 3, 4, 5];
+    return steps[i % steps.length];
+  }
+
   // Wrap Vietnamese/English SVG labels to at most 2 lines with clean ellipsis fallback.
   function svgWrapText(parent, text, x, y, maxChars, lineHeight, attrs) {
     var s = str(text).trim();
@@ -520,6 +527,23 @@
     for (var i = 0; i < 50 && !ok(c); i++) c = fromHsl(hsl[0], hsl[1], hsl[2] + step * (i + 1));
     return ok(c) ? c : (mode === "dark" ? "#ffffff" : "#000000");
   }
+  // Five tones of a brand accent, lightest first: its hue and saturation at the contrast the default
+  // ramp in shared.css has on its surface, each with the label colour that reaches AA on it.
+  var TONE_STEPS = { light: [3.5, 4.9, 7, 9.5, 15.5], dark: [12.2, 8.9, 7, 5.3, 3.7] };
+  function seriesTones(accent, surface, mode) {
+    var hsl = toHsl(accent), out = {};
+    TONE_STEPS[mode].forEach(function (want, i) {
+      var near = mode === "dark" ? 0 : 1, far = 1 - near, l, c;
+      for (var n = 0; n < 24; n++) {
+        l = (near + far) / 2;
+        if (ratio(fromHsl(hsl[0], hsl[1], l), surface) >= want) far = l; else near = l;
+      }
+      c = fromHsl(hsl[0], hsl[1], far);
+      out["tone_" + (i + 1)] = c;
+      out["on_tone_" + (i + 1)] = ratio("#ffffff", c) >= ratio("#0a090f", c) ? "#ffffff" : "#0a090f";
+    });
+    return out;
+  }
   function themeMode(set, mode, view) {
     var base = THEME_BASE[mode], text = THEME_TEXT[mode], out = {};
     THEME_COLORS.forEach(function (key) {
@@ -566,6 +590,8 @@
       }
       if (!pick) return {};
       out.on_accent = pick;
+      var tones = seriesTones(out.accent, surface, mode);
+      Object.keys(tones).forEach(function (k) { out[k] = tones[k]; });
     }
     // Final check on the values as applied: any pair below AA drops the whole mode to the default.
     var fgs = ["accent", "accent_2", "ink", "quiet"].filter(function (k) { return out[k]; });

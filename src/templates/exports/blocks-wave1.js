@@ -1064,13 +1064,20 @@
       return chartDocTable(b, cols, rows, figs, ctx);
     }
 
+    // Each series' classes: its place, then a tone of the one colour, or the status its author gave it.
+    var isStatus = function (s) { return s.tone === "warning" || s.tone === "risk"; };
+    var plain = series.filter(function (s) { return !isStatus(s); });
+    var serCls = series.map(function (s, si) {
+      return "is-s" + (si % 5) + " vb-tone " + (isStatus(s) ? "is-tone-" + s.tone : "vb-t" + seriesTone(plain.indexOf(s), plain.length));
+    });
+
     var fig = el("figure", "chart vb-stacked-wrap");
     addNote(fig, blockTitle(b));
 
     var legend = el("div", "vb-chart-legend");
     series.forEach(function (s, si) {
       var item = el("span", "vb-legend-item");
-      var sw = el("span", "vb-legend-swatch is-s" + (si % 5) + (s.tone ? " is-tone-" + w1ToneClass(s.tone, ["positive", "warning", "risk", "neutral", "accent"], "accent") : ""));
+      var sw = el("span", "vb-legend-swatch " + serCls[si]);
       item.appendChild(sw);
       item.appendChild(document.createTextNode(str(s.label)));
       legend.appendChild(item);
@@ -1116,14 +1123,13 @@
         var sh = Math.abs(yA - yB);
         if (segVal >= 0) posAcc += segVal; else negAcc += segVal;
         if (sh <= 0) return;
-        var sTone = series[si].tone ? " is-tone-" + w1ToneClass(series[si].tone, ["positive", "warning", "risk", "neutral", "accent"], "accent") : "";
         // A segment of half a unit or more gives up up to a quarter unit at each end (never more
         // than a quarter of its height), so a strip of the surface separates it from its
         // neighbours and at least half its fill stays; a thinner one keeps all of its fill.
         var gap = sh >= 0.5 ? Math.min(0.25, sh / 4) : 0;
         svg.appendChild(svgEl("rect", {
           x: bx.toFixed(1), y: (yTop + gap).toFixed(2), width: barW.toFixed(1), height: (sh - 2 * gap).toFixed(2),
-          "class": "vb-stacked-seg is-s" + (si % 5) + sTone
+          "class": "vb-stacked-seg " + serCls[si]
         }));
         if (sh >= 18) {
           var lbl = isPct ? w1ShareText(segVal) : (entry.f ? figText(entry.f, true) : "");
@@ -1131,7 +1137,7 @@
             var txt = svgEl("text", {
               x: cx.toFixed(1), y: (yTop + sh / 2 + 4).toFixed(1),
               "text-anchor": "middle", "font-size": 11,
-              "class": "vb-stacked-seglab is-s" + (si % 5) + sTone
+              "class": "vb-stacked-seglab " + serCls[si]
             });
             txt.textContent = lbl;
             svg.appendChild(txt);

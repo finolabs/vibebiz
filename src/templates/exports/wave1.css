@@ -364,31 +364,23 @@
     border-radius: 3px;
     flex: none;
   }
-  /* Series fills reach 3:1 on the surface; the renderer leaves a half-unit strip of
-     the surface between segments of 2 units or more (never over a thinner one). Neutral fills
-     and their labels never take a brand value (spec 007). */
-  .vb-stacked-seg.is-s0, .vb-legend-swatch.is-s0 { fill: var(--accent); background: var(--accent); }
-  .vb-stacked-seg.is-s1, .vb-legend-swatch.is-s1 { fill: var(--ink-2); background: var(--ink-2); }
-  .vb-stacked-seg.is-s2, .vb-legend-swatch.is-s2 { fill: var(--mark-2); background: var(--mark-2); }
-  .vb-stacked-seg.is-s3, .vb-legend-swatch.is-s3 { fill: var(--ink); background: var(--ink); }
-  .vb-stacked-seg.is-s4, .vb-legend-swatch.is-s4 { fill: var(--accent-2); background: var(--accent-2); }
-  .vb-stacked-seg.is-tone-positive, .vb-legend-swatch.is-tone-positive { fill: var(--accent); background: var(--accent); }
-  .vb-stacked-seg.is-tone-warning, .vb-legend-swatch.is-tone-warning { fill: var(--gap-ink); background: var(--gap-ink); }
-  .vb-stacked-seg.is-tone-risk, .vb-legend-swatch.is-tone-risk { fill: var(--risk-ink); background: var(--risk-ink); }
-  .vb-stacked-seg.is-tone-neutral, .vb-legend-swatch.is-tone-neutral { fill: var(--mark-2); background: var(--mark-2); }
-  /* Labels take the colour that reads on their own fill. The series index decides
-     only for a segment with no colour tone (the accent tone keeps its index colour,
-     as on main), so a tone always wins. */
+  /* Series of one chart are tones of the view's one colour (Fio, 03/12/2026), lightest first in legend
+     order: vb-t0 is the accent of a lone series, vb-t1 to vb-t5 the ramp of shared.css. Each fill reaches
+     3:1 on the surface and carries its own label colour. A warning or risk series keeps its status. */
+  .vb-t0 { --tone: var(--accent); --on-tone: var(--on-accent); }
+  .vb-t1 { --tone: var(--tone-1); --on-tone: var(--on-tone-1); }
+  .vb-t2 { --tone: var(--tone-2); --on-tone: var(--on-tone-2); }
+  .vb-t3 { --tone: var(--tone-3); --on-tone: var(--on-tone-3); }
+  .vb-t4 { --tone: var(--tone-4); --on-tone: var(--on-tone-4); }
+  .vb-t5 { --tone: var(--tone-5); --on-tone: var(--on-tone-5); }
+  .vb-tone.is-tone-warning { --tone: var(--gap-ink); --on-tone: var(--surface); }
+  .vb-tone.is-tone-risk { --tone: var(--risk-ink); --on-tone: var(--surface); }
+  .vb-stacked-seg { fill: var(--tone); }
+  .vb-legend-swatch.vb-tone { background: var(--tone); }
   .vb-stacked-seglab {
-    fill: var(--surface);
+    fill: var(--on-tone);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-  }
-  .vb-stacked-seglab.is-s0:not(.is-tone-positive):not(.is-tone-warning):not(.is-tone-risk):not(.is-tone-neutral), .vb-stacked-seglab.is-s4:not(.is-tone-positive):not(.is-tone-warning):not(.is-tone-risk):not(.is-tone-neutral),
-  .vb-stacked-seglab.is-tone-positive { fill: var(--on-accent); }
-  .vb-stacked-seglab.is-s2:not(.is-tone-positive):not(.is-tone-warning):not(.is-tone-risk):not(.is-tone-neutral), .vb-stacked-seglab.is-tone-neutral { fill: var(--ink); }
-  @media screen and (prefers-color-scheme: dark) {
-    .vb-stacked-seglab.is-s2:not(.is-tone-positive):not(.is-tone-warning):not(.is-tone-risk):not(.is-tone-neutral), .vb-stacked-seglab.is-tone-neutral { fill: var(--surface); }
   }
   .vb-range-track {
     stroke: var(--rule);

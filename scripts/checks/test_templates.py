@@ -1303,6 +1303,42 @@ class RenderBehaviour(unittest.TestCase):
         for (_, bottom), (top, _) in zip(ends, ends[1:]):
             self.assertGreater(top - bottom, 0.4)
 
+    # Fio 03/12/2026: every series is a tone of the view's one colour, lightest first and in legend order;
+    # only an author's warning or risk keeps its status colour.
+    def test_stacked_series_take_tones_of_one_colour_in_legend_order(self):
+        data = _load("valid_wave1_blocks.json")
+        block = data["board"]["slides"][7]["blocks"][1]
+        base = _fig(data, "N-w1-sp-1a")
+        for tones, expected in (((None,), ["0"]), ((None, None), ["1", "5"]), ((None,) * 3, ["1", "3", "5"]),
+                                ((None,) * 4, ["1", "2", "4", "5"]), ((None,) * 5, ["1", "2", "3", "4", "5"]),
+                                (("accent", "neutral"), ["1", "5"]), ((None, "risk", None), ["1", "risk", "5"])):
+            d = copy.deepcopy(data)
+            blk = d["board"]["slides"][7]["blocks"][1]
+            blk["series"] = [dict({"label": "S%d" % i}, **({"tone": tone} if tone else {})) for i, tone in enumerate(tones)]
+            refs = ["N-tone-%d" % i for i in range(len(tones))]
+            d["numbers"] += [dict(base, id=r, value=20) for r in refs]
+            blk["categories"] = [{"label": "Tháng 8", "refs": refs}]
+            board = slide_markup(render("board-deck", d), 8)
+            with self.subTest(tones=tones):
+                for cls in ("vb-legend-swatch", "vb-stacked-seg", "vb-stacked-seglab"):
+                    got = re.findall(r'class="%s is-s\d vb-tone (?:vb-t(\d)|is-tone-(\w+))"' % cls, board)
+                    self.assertEqual([a or b for a, b in got], expected, cls)
+
+    def test_radar_series_differ_by_tone_line_and_marker(self):
+        data = _load("valid_wave2_blocks.json")
+        radar = _slide(data, 4)["blocks"][0]
+        refs = radar["series"][0]["refs"]
+        radar["series"] = [{"label": "S%d" % i, "refs": refs} for i in range(3)]
+        board = slide_markup(render("board-deck", data), 4)
+        self.assertEqual(re.findall(r'class="vb-radar-poly is-s(\d) vb-t(\d) ', board), [("0", "1"), ("1", "3"), ("2", "5")])
+        marks = [set(re.findall(r'<(\w+)[^>]*class="vb-radar-dot is-s%d ' % i, board)) for i in range(3)]
+        self.assertEqual(marks, [{"circle"}, {"rect"}, {"path"}])
+        legend = re.search(r'class="vb-chart-legend vb-radar-legend".*?</div>', board, re.S).group(0)
+        self.assertEqual(re.findall(r'class="vb-radar-key is-s(\d) vb-t(\d)"', legend), [("0", "1"), ("1", "3"), ("2", "5")])
+        css = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        for i in (1, 2):
+            self.assertRegex(css, r"\.vb-radar-line\.is-s%d[^{]*\{[^}]*stroke-dasharray" % i)
+
     # Fio 02/12/2026: a share that rounds to 0% or 100% keeps one decimal; category names use the
     # width of their column and the full name stays in a title.
     def test_stacked_shares_and_category_names_read_true(self):

@@ -171,6 +171,16 @@
     return fig;
   }
 
+  // A series' line style and marker (is-s) and its tone of the one colour (vb-t).
+  function radarCls(sd, all) { return "is-s" + sd.si + " vb-t" + seriesTone(sd.si, all.length); }
+  // Markers by series: circle, square, triangle; the angular ones a little larger, as the surface edge takes their corners.
+  function radarMark(si, x, y, r, cls) {
+    var p = function (v) { return v.toFixed(1); };
+    if (si === 1) return svgEl("rect", { x: p(x - r), y: p(y - r), width: p(r * 2), height: p(r * 2), "class": cls });
+    if (si === 2) return svgEl("path", { d: "M" + p(x) + " " + p(y - r * 1.7) + "l" + p(r * 1.6) + " " + p(r * 2.7) + "h" + p(-r * 3.2) + "z", "class": cls });
+    return svgEl("circle", { cx: p(x), cy: p(y), r: r, "class": cls });
+  }
+
   function radarBoard(b, ctx, parsed) {
     var axes = parsed.axes;
     var seriesData = parsed.seriesData;
@@ -183,7 +193,10 @@
     var legend = el("div", "vb-chart-legend vb-radar-legend");
     seriesData.forEach(function (sd) {
       var item = el("span", "vb-legend-item" + (sd.s.highlight === true ? " is-hl" : ""));
-      item.appendChild(el("span", "vb-legend-swatch vb-radar-swatch is-s" + (sd.si % 3)));
+      var key = svgEl("svg", { viewBox: "0 0 34 13", "class": "vb-radar-key " + radarCls(sd, seriesData), "aria-hidden": "true", focusable: "false" });
+      key.appendChild(svgEl("line", { x1: 1, x2: 33, y1: 6.5, y2: 6.5, "class": "vb-radar-line is-s" + sd.si }));
+      key.appendChild(radarMark(sd.si, 17, 6.5, 4, "vb-radar-dot is-s" + sd.si));
+      item.appendChild(key);
       item.appendChild(document.createTextNode(str(sd.s.label)));
       legend.appendChild(item);
     });
@@ -269,7 +282,7 @@
 
     ordered.forEach(function (sd) {
       var hl = sd.s.highlight === true;
-      var clsS = "is-s" + (sd.si % 3) + (hl ? " is-hl" : "");
+      var clsS = radarCls(sd, seriesData) + (hl ? " is-hl" : "");
       var coords = sd.pts.map(function (pt, ai) {
         if (pt.v === null) return null;
         var norm = maxVal > 0 ? clamp(pt.v / maxVal, 0, 1) : 0;
@@ -288,7 +301,7 @@
       var known = coords.filter(Boolean);
       var ptStr = function (c) { return c.x.toFixed(1) + "," + c.y.toFixed(1); };
       if (known.length === coords.length && known.length >= 2) {
-        svg.appendChild(svgEl("polygon", { points: known.map(ptStr).join(" "), "class": "vb-radar-poly " + clsS }));
+        svg.appendChild(svgEl("polygon", { points: known.map(ptStr).join(" "), "class": "vb-radar-poly " + clsS + " vb-radar-line" }));
       } else if (known.length >= 2) {
         // A missing vertex breaks the line: segments join only adjacent known
         // vertices (wrapping last to first), never a chord across the gap.
@@ -298,7 +311,7 @@
           var c = coords[(start + k) % coords.length];
           if (c) run.push(c);
           if (!c || k === coords.length) {
-            if (run.length >= 2) svg.appendChild(svgEl("polyline", { points: run.map(ptStr).join(" "), "class": "vb-radar-poly " + clsS + " is-open" }));
+            if (run.length >= 2) svg.appendChild(svgEl("polyline", { points: run.map(ptStr).join(" "), "class": "vb-radar-poly " + clsS + " vb-radar-line is-open" }));
             run = [];
           }
         }
@@ -318,10 +331,7 @@
         var titleNode = svgEl("title", {});
         titleNode.textContent = str(sd.s.label) + " · " + str(c.ax.label) + ": " + (c.pt.f ? formatValue(c.pt.f) : "?");
         g.appendChild(titleNode);
-        g.appendChild(svgEl("circle", {
-          cx: c.x.toFixed(1), cy: c.y.toFixed(1), r: hl ? 4.5 : 3.5,
-          "class": "vb-radar-dot " + clsS
-        }));
+        g.appendChild(radarMark(sd.si, c.x, c.y, hl ? 4.5 : 3.5, "vb-radar-dot " + clsS));
         if (singleSeries && c.pt.f) {
           var vRad = c.rad > R * 0.72 ? c.rad - 15 : c.rad + 14;
           var vx = cx + vRad * Math.cos(c.ang);

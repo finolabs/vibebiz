@@ -8,6 +8,7 @@ value that is not a #hex colour or a plain font name.
 Run:
     python3 -m unittest discover -s scripts/checks -p 'test_theme.py' -v
 """
+import colorsys
 import copy
 import json
 import os
@@ -152,27 +153,16 @@ class DefaultPalette(unittest.TestCase):
 
     def test_chart_labels_and_fills_meet_aa(self):
         wave1 = (ROOT / "src" / "templates" / "exports" / "wave1.css").read_text(encoding="utf-8")
-        for decl in (".vb-stacked-seg.is-s1, .vb-legend-swatch.is-s1 { fill: var(--ink-2)",
-                     ".vb-stacked-seg.is-s2, .vb-legend-swatch.is-s2 { fill: var(--mark-2)",
-                     ".vb-stacked-seg.is-s3, .vb-legend-swatch.is-s3 { fill: var(--ink)",
-                     ".vb-stacked-seg.is-s4, .vb-legend-swatch.is-s4 { fill: var(--accent-2)",
-                     ".vb-stacked-seg.is-tone-neutral, .vb-legend-swatch.is-tone-neutral { fill: var(--mark-2)",
-                     "stroke: var(--accent);\n    stroke-width: 1.5;",
+        for decl in ("stroke: var(--accent);\n    stroke-width: 1.5;",
                      ".vb-funnel-stage.is-step-1 { fill-opacity: 0.85; }", ".vb-funnel-stage.is-step-2 { fill-opacity: 0.44; }",
                      ".vb-funnel-stage.is-step-3 { fill-opacity: 0.34; }", ".vb-funnel-stage.is-step-4 { fill-opacity: 0.26; }"):
             self.assertIn(decl, wave1)
-        # A series index never outranks a tone on a label: every index label selector excludes toned labels.
-        for m in re.finditer(r"\.vb-stacked-seglab\.is-s\d([^,{\s]*)", wave1):
-            self.assertEqual(m.group(1), ':not(.is-tone-positive):not(.is-tone-warning):not(.is-tone-risk):not(.is-tone-neutral)', m.group(0))
-        # (fill token, label token) per stacked series and tone, as wave1.css maps them.
-        light = [("accent", "on-accent"), ("ink-2", "surface"), ("mark-2", "ink"), ("ink", "surface"),
-                 ("accent-2", "on-accent"), ("gap-ink", "surface"), ("risk-ink", "surface"), ("mark-2", "ink")]
-        dark = [("accent", "on-accent"), ("ink-2", "surface"), ("mark-2", "surface"), ("ink", "surface"),
-                ("accent-2", "on-accent"), ("gap-ink", "surface"), ("risk-ink", "surface"), ("mark-2", "surface")]
+        # Stacked series whose author gave a status: label on fill.
+        status = [("gap-ink", "surface"), ("risk-ink", "surface")]
         for view in ("board", "tech"):
             for mode in ("light", "dark", "print"):
                 pal = palette(view, mode)
-                for fill, label in (dark if mode == "dark" else light):
+                for fill, label in status:
                     with self.subTest(view=view, mode=mode, stacked=fill):
                         self.assertGreaterEqual(contrast(pal[label], pal[fill]), AA)
                         self.assertGreaterEqual(contrast(pal[fill], pal["surface"]), 3)
@@ -187,6 +177,34 @@ class DefaultPalette(unittest.TestCase):
                 for name, fill in (("mark-2", pal["mark-2"]), ("above", _mix(pal["surface"], pal["accent"], 0.7))):
                     with self.subTest(view=view, mode=mode, bar=name):
                         self.assertGreaterEqual(contrast(fill, pal["surface"]), 3)
+
+    def test_series_tones_are_one_steady_ramp_of_the_accent(self):
+        # Fio 03/12/2026: series of one chart are tones of one colour, so no categorical (hue) check applies.
+        # Lightest first, every fill 3:1 on the surface, neighbours a clear step apart, AA labels.
+        css = "".join((ROOT / "src" / "templates" / "exports" / n).read_text(encoding="utf-8") for n in ("wave1.css", "wave2.css"))
+        for i in range(1, 6):
+            self.assertIn(".vb-t%d { --tone: var(--tone-%d); --on-tone: var(--on-tone-%d); }" % (i, i, i), css)
+        for rule in re.findall(r"\.vb-(?:stacked-seg|radar-(?:poly|dot|val|swatch))[^{}]*\{([^}]*)\}", _strip_comments(css)):
+            self.assertNotRegex(rule, r"--(?:ink-2|mark-2|ink|accent-2)\)")
+        for mode in ("light", "dark", "print"):
+            pal = palette("board", mode)
+            tones = [pal["tone-%d" % i] for i in range(1, 6)]
+            accent_hue = colorsys.rgb_to_hls(*(c / 255 for c in _rgb(pal["accent"])))[0] * 360
+            for i, tone in enumerate(tones, 1):
+                with self.subTest(mode=mode, tone=i):
+                    self.assertGreaterEqual(contrast(tone, pal["surface"]), 3)
+                    self.assertGreaterEqual(contrast(pal["on-tone-%d" % i], tone), AA)
+                    self.assertLess(abs(colorsys.rgb_to_hls(*(c / 255 for c in _rgb(tone)))[0] * 360 - accent_hue), 10)
+            for a, b in zip(tones, tones[1:]):
+                with self.subTest(mode=mode, pair=(a, b)):
+                    self.assertGreater(_lum(a), _lum(b))
+                    self.assertGreaterEqual(contrast(a, b), 1.25)
+            # A radar line also crosses the one highlighted fill (tones 1, 3 and 5 at most).
+            self.assertRegex(css, r"\.vb-radar-poly\.is-hl \{[^}]*fill-opacity: 0\.06;")
+            for line in (tones[0], tones[2], tones[4]):
+                for fill in (tones[0], tones[2], tones[4]):
+                    with self.subTest(mode=mode, radar=(line, fill)):
+                        self.assertGreaterEqual(contrast(line, _mix(pal["surface"], fill, 0.06)), 3)
 
     def test_bar_target_line_stays_visible_on_every_fill_it_crosses(self):
         # A single colour cannot reach 3:1 against the dark surface and both above-target fills, so the
@@ -276,6 +294,20 @@ class BrandTheme(unittest.TestCase):
                 props = render_props({"source": "constitution", "light": {"accent": seed}, "dark": {"accent": seed}})
                 self.assert_readable(props, "light")
                 self.assert_readable(props, "dark")
+
+    def test_a_brand_colour_gives_its_own_series_tones(self):
+        surface = {"light": "#FFFFFF", "dark": "#15141A"}
+        for seed in ("#FFF59D", "#FAFAFA", "#050505", "#1F3A93", "#7FE2CE", "#FF0000"):
+            props = render_props({"light": {"accent": seed}, "dark": {"accent": seed}}, view="board")
+            for mode in ("light", "dark"):
+                tones = [props["--brand-tone-%d-%s" % (i, mode)] for i in range(1, 6)]
+                with self.subTest(seed=seed, mode=mode, tones=tones):
+                    for i, tone in enumerate(tones, 1):
+                        self.assertGreaterEqual(contrast(tone, surface[mode]), 3)
+                        self.assertGreaterEqual(contrast(props["--brand-on-tone-%d-%s" % (i, mode)], tone), AA)
+                    for a, b in zip(tones, tones[1:]):
+                        self.assertGreater(_lum(a), _lum(b))
+                        self.assertGreaterEqual(contrast(a, b), 1.2)
 
     def test_a_readable_seed_is_kept_as_given(self):
         props = render_props({"light": {"accent": "#1F3A93"}, "dark": {"accent": "#9DB4FF"}})

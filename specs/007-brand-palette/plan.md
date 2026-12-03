@@ -62,19 +62,19 @@ The view picks its accent through `data-view="board"` or `data-view="tech"` on `
 
 | Class | Before | After |
 |---|---|---|
-| quad `positive` / heatmap `strong` / pill `strong` / bucket `must` / stacked `positive`, `accent` | accent | accent (unchanged) |
+| quad `positive` / heatmap `strong` / pill `strong` / bucket `must` | accent | accent (unchanged) |
 | heatmap `medium` | tint | accent-soft mixed half with surface |
 | bucket `should` | ink-2 | accent-2 |
 | bucket `could` | gap-line (amber) | accent 40% on surface |
 | bucket `wont` | risk-line, risk-soft, risk-ink label | mark, tint, quiet label |
-| stacked series `s1`–`s4` | ink-2, mark, gap-ink, risk-ink | ink-2, mark-2 (ink-400), ink, accent-2; each fill 3:1 on the surface; segments of 0.5 units or more leave a gap of 0.25 units (at most a quarter of their height) at each end, smaller ones keep their whole fill |
+| stacked and radar series (untoned, `neutral`, `accent`, `positive`) | ink-2, mark, gap-ink, risk-ink; radar third series amber | `--tone-1..5`, violet-500 to violet-950 in light and print (3.5 to 15.8:1 on the surface), violet-200 to violet-600 in dark (12.2 to 3.7:1); a lone series is the accent, 2 take steps 1 and 5, 3 take 1, 3, 5, 4 take 1, 2, 4, 5; radar adds a solid, dashed or dotted line and a circle, square or triangle; stacked segments of 0.5 units or more leave a gap of 0.25 units (at most a quarter of their height) at each end, smaller ones keep their whole fill |
 | `warning`, `risk` tones | gap / risk | unchanged (status) |
 
 ### Brand path
 
 1. `constitution` asks one optional question after its round (not counted in the four): the company's main colour. Name, `#hex` or logo; a proposal is confirmed before writing `brand: {color, said, font?}`.
 2. `package` §6 writes `theme`: a diagram-design profile's colours and fonts with `source: diagram-design`; otherwise the ground-rules brand as `{light: {accent}, dark: {accent}, fonts?, source: constitution}`; otherwise no `theme`.
-3. The renderer (`shared-core.js` `applyTheme`) validates each value, derives `accent_soft` and `accent_2` for a mode whose `accent` is given without them, and nudges each brand text colour in HSL lightness (darker in light mode, lighter in dark mode, 2% steps, at most 50 steps, then black or white) until it meets 4.5:1 against the mode's surface, tint and accent soft; it picks `--on-accent` (white or the dark canvas) that reaches 4.5:1 on both accent shades, nudging the accent further if neither does.
+3. The renderer (`shared-core.js` `applyTheme`) validates each value, derives `accent_soft` and `accent_2` for a mode whose `accent` is given without them, and the five series tones for every given `accent`, and nudges each brand text colour in HSL lightness (darker in light mode, lighter in dark mode, 2% steps, at most 50 steps, then black or white) until it meets 4.5:1 against the mode's surface, tint and accent soft; it picks `--on-accent` (white or the dark canvas) that reaches 4.5:1 on both accent shades, nudging the accent further if neither does.
 
 ### Implementation path
 
