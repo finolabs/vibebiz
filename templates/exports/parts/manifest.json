@@ -959,8 +959,8 @@
       },
       "board": {
         "file": "view-board.board.css",
-        "bytes": 24408,
-        "sha256": "574eb35bc5f96e26cc784187cb3b171f35842a7efeaa4ba797864b76c6b2e8e6"
+        "bytes": 24659,
+        "sha256": "32e72831a1b599e8f19b8382fb5dda406ac0142bcb510630e8555068f9f94065"
       }
     },
     "view-tech": {
@@ -988,5 +988,5 @@
       }
     }
   },
-  "build": "7259ad408487febf9d4393a600740ffe27a47634057a5248413cb8f5bb330544"
+  "build": "08c9bc759e234521c2a497a4b1c2d5f0d445aba24306df296a5014c6dc44ca69"
 }

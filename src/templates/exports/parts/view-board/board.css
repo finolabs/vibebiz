@@ -366,5 +366,8 @@
     .frame { width: 338.67mm; max-width: none; break-after: page; page-break-after: always; break-inside: avoid; page-break-inside: avoid; }
     .frame:last-child { break-after: auto; page-break-after: auto; }
     .slide { min-height: 190.5mm; border: 0; border-radius: 0; }
+    /* A slide a little taller than the paper would print an empty sheet after it: use narrower margins on paper. */
+    .frame > .slide { gap: 1.2cqw; padding-top: 2.4cqw; padding-bottom: 1.6cqw; }
     .frame:has(.layout-trace), .frame:has(.layout-appendix) { break-inside: auto; page-break-inside: auto; }
+    .layout-appendix .card { break-inside: avoid; }
   }

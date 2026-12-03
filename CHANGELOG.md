@@ -24,6 +24,7 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 
 - In the tech document, a before-and-after table has no gaps in its rows when only some rows have their own source, and the "not tech-reviewed" label no longer squeezes the figures in range and scatter tables.
 - A printed tech document no longer splits an option card across two pages.
+- A printed board deck no longer has an empty sheet after a slide that is a little too full, and an appendix card stays on one sheet.
 
 ### Known gaps
 
