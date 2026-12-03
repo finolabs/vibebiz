@@ -1,0 +1,1372 @@
+{
+  "idea": {
+    "id": "bo-sung-dung-co-dung-mau",
+    "title": "Bổ sung đúng cỡ, đúng màu cho từng cửa hàng giày và quần áo",
+    "language": "vi",
+    "version": "2026-11-29",
+    "draft": false,
+    "estimate_status": "not-tech-reviewed"
+  },
+  "board": {
+    "slides": [
+      {
+        "n": 1,
+        "title": "Quý 1 tập trung hai việc: khách tìm được đúng cỡ và hàng về đúng cửa hàng",
+        "message": "Bốn chỉ số được theo dõi hằng tuần, mỗi chỉ số có một người chịu trách nhiệm.",
+        "source_fields": [
+          "Plan",
+          "Outcome"
+        ],
+        "frameworks": [
+          "Mục tiêu và kết quả then chốt (OKR)"
+        ],
+        "blocks": [
+          {
+            "type": "canvas",
+            "form": "scorecard",
+            "id": "s1-scorecard",
+            "title": "Mục tiêu thí điểm và chỉ số theo dõi",
+            "source": "Kế hoạch điều hành Q1",
+            "objectives": [
+              {
+                "perspective": "Khách hàng",
+                "title": "Khách tìm được đúng cỡ, đúng màu",
+                "owner": "Giám đốc kinh doanh chuỗi",
+                "key_results": [
+                  {
+                    "text": "Khách quay lại mua trong 60 ngày",
+                    "actual_ref": "N-w3-sc-r1a",
+                    "target_ref": "N-w3-sc-r1t",
+                    "highlight": true
+                  },
+                  {
+                    "text": "Điểm hài lòng sau khi mua",
+                    "actual_ref": "N-w3-sc-r2a",
+                    "target_ref": "N-w3-sc-r2t"
+                  }
+                ]
+              },
+              {
+                "perspective": "Vận hành",
+                "title": "Hàng về đúng cửa hàng, đúng cỡ",
+                "owner": "Trưởng phòng cung ứng",
+                "key_results": [
+                  {
+                    "text": "Mẫu bán chạy đủ cỡ trên kệ",
+                    "actual_ref": "N-w3-sc-r3a",
+                    "target_ref": "N-w3-sc-r3t",
+                    "highlight": true
+                  },
+                  {
+                    "text": "Sai lệch tồn kho cửa hàng",
+                    "target_ref": "N-w3-sc-r4t"
+                  }
+                ]
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "title": "Bổ sung cỡ từ kho mỗi ngày và chuyển cỡ giữa cửa hàng là hai cách tăng số bán",
+        "message": "Doanh thu tách thành số lượng bán và giá bán; đơn sỉ cho đại lý nằm ngoài phạm vi.",
+        "source_fields": [
+          "Problem & Why",
+          "Scope"
+        ],
+        "frameworks": [
+          "Cây chỉ số"
+        ],
+        "blocks": [
+          {
+            "type": "tree",
+            "id": "s2-tree",
+            "title": "Doanh thu mẫu bán chạy tách theo từng yếu tố",
+            "root": "Doanh thu mẫu bán chạy",
+            "operator": "×",
+            "children": [
+              {
+                "label": "Số đôi, số chiếc bán được",
+                "text": "Tăng nhờ hai cách bên dưới",
+                "highlight": true,
+                "children": [
+                  {
+                    "label": "Bổ sung cỡ từ kho mỗi ngày",
+                    "ref": "N-w3-tr-rem",
+                    "highlight": true
+                  },
+                  {
+                    "label": "Chuyển cỡ giữa các cửa hàng",
+                    "ref": "N-w3-tr-loy"
+                  }
+                ]
+              },
+              {
+                "label": "Giá bán trung bình",
+                "ref": "N-w3-tr-aov"
+              },
+              {
+                "label": "Đơn bán sỉ cho đại lý",
+                "excluded": true,
+                "text": "Ngoài phạm vi bản đầu"
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ]
+      },
+      {
+        "n": 3,
+        "title": "Tỷ lệ mẫu bán chạy đủ cỡ dự kiến tăng 18 điểm phần trăm sau 12 tuần",
+        "message": "Ba chỉ số chính dự kiến cải thiện rõ sau 12 tuần thí điểm.",
+        "source_fields": [
+          "Outcome",
+          "SC-001"
+        ],
+        "frameworks": [
+          "So sánh trước và sau"
+        ],
+        "blocks": [
+          {
+            "type": "chart",
+            "kind": "slope",
+            "id": "s3-slope",
+            "title": "Chỉ số trước và sau thí điểm",
+            "source": "Báo cáo vận hành chuỗi",
+            "period": "2026-Q4",
+            "left_label": "Trước thí điểm",
+            "right_label": "Dự kiến sau 12 tuần",
+            "items": [
+              {
+                "label": "Mẫu bán chạy đủ cỡ",
+                "from_ref": "N-w3-sl-1a",
+                "to_ref": "N-w3-sl-1b",
+                "highlight": true
+              },
+              {
+                "label": "Khách quay lại mua",
+                "from_ref": "N-w3-sl-2a",
+                "to_ref": "N-w3-sl-2b",
+                "highlight": true
+              },
+              {
+                "label": "Phiếu bổ sung tự động",
+                "from_ref": "N-w3-sl-3a",
+                "to_ref": "N-w3-sl-3b"
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ]
+      },
+      {
+        "n": 4,
+        "title": "Tra cỡ ở cửa hàng khác và bổ sung hằng ngày xử lý hai phiền toái lớn nhất của khách",
+        "message": "Hai cách làm xử lý hai phiền toái đã đo được; việc báo khách khi hàng về mới là kỳ vọng, chưa đo.",
+        "source_fields": [
+          "Alternatives",
+          "Problem & Why"
+        ],
+        "frameworks": [
+          "Khớp giá trị với nhu cầu khách"
+        ],
+        "blocks": [
+          {
+            "type": "canvas",
+            "form": "fit",
+            "id": "s4-fit",
+            "title": "Điều khách cần và cách đáp ứng",
+            "source": "Phỏng vấn khách hàng Q3",
+            "value_side": {
+              "label": "Cách đáp ứng",
+              "items": [
+                {
+                  "group": "Tạo lợi ích",
+                  "text": "Tra cỡ còn ở cửa hàng khác",
+                  "ref": "N-w3-fit-v1",
+                  "highlight": true
+                },
+                {
+                  "group": "Bớt phiền",
+                  "text": "Bổ sung cỡ bán chạy mỗi ngày"
+                },
+                {
+                  "group": "Dịch vụ",
+                  "text": "Báo khách khi cỡ về hàng"
+                }
+              ]
+            },
+            "customer_side": {
+              "label": "Điều khách cần",
+              "items": [
+                {
+                  "group": "Phiền toái",
+                  "text": "Chờ nhân viên gọi hỏi kho",
+                  "ref": "N-w3-fit-c1",
+                  "highlight": true
+                },
+                {
+                  "group": "Phiền toái",
+                  "text": "Mẫu ưng nhưng hết cỡ",
+                  "ref": "N-w3-fit-c2"
+                },
+                {
+                  "group": "Kỳ vọng",
+                  "text": "Biết khi nào cỡ về lại"
+                }
+              ]
+            },
+            "matches": [
+              {
+                "value_index": 0,
+                "customer_index": 0,
+                "note": "Tra ngay, không phải gọi hỏi"
+              },
+              {
+                "value_index": 1,
+                "customer_index": 1,
+                "note": "Giữ đủ cỡ bán chạy trên kệ"
+              },
+              {
+                "value_index": 2,
+                "customer_index": 2,
+                "note": "Khách được báo khi hàng về"
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ]
+      },
+      {
+        "n": 5,
+        "title": "Chia hàng đúng cỡ và bán tại quầy cùng góp thêm vào biên lợi nhuận",
+        "message": "Hai khâu tô đậm đã tính được phần đóng góp bằng tiền.",
+        "source_fields": [
+          "Solution sketch"
+        ],
+        "frameworks": [
+          "Chuỗi giá trị (Porter)"
+        ],
+        "blocks": [
+          {
+            "type": "flow",
+            "form": "value-chain",
+            "id": "s5-value-chain",
+            "title": "Các khâu đưa hàng từ kho đến tay khách",
+            "source": "Phân tích nội bộ của phòng cung ứng",
+            "support": [
+              {
+                "label": "Dữ liệu tồn theo cỡ, màu",
+                "note": "Kho và quầy dùng chung một số liệu",
+                "highlight": true
+              },
+              {
+                "label": "Đào tạo nhân viên cửa hàng",
+                "note": "Nhận và trả hàng trong ngày"
+              }
+            ],
+            "primary": [
+              {
+                "label": "Mua hàng theo cỡ",
+                "note": "Cơ cấu cỡ theo từng vùng",
+                "measure": "Đúng cơ cấu cỡ",
+                "ref": "N-w3-vc-p1"
+              },
+              {
+                "label": "Chia hàng về cửa hàng",
+                "note": "Chia theo sức bán từng cỡ",
+                "measure": "Đóng góp biên",
+                "ref": "N-w3-vc-p2",
+                "highlight": true
+              },
+              {
+                "label": "Chuyển hàng giữa cửa hàng",
+                "note": "Gom cỡ lẻ về nơi bán được",
+                "measure": "Thời gian chuyển",
+                "ref": "N-w3-vc-p3"
+              },
+              {
+                "label": "Bán tại cửa hàng",
+                "note": "Báo khách khi cỡ về",
+                "measure": "Đóng góp biên",
+                "ref": "N-w3-vc-p4",
+                "highlight": true
+              }
+            ],
+            "margin": {
+              "label": "Biên lợi nhuận góp",
+              "ref": "N-w3-vc-margin"
+            },
+            "estimate_label": "not tech-reviewed"
+          }
+        ]
+      },
+      {
+        "n": 6,
+        "title": "Bản đầu chỉ làm ba việc bắt buộc; các việc còn lại để sau thí điểm",
+        "message": "Những việc chưa cần ngay được để sau để giữ tiến độ thí điểm.",
+        "source_fields": [
+          "Scope",
+          "FR-001"
+        ],
+        "frameworks": [
+          "Phân loại ưu tiên phạm vi (MoSCoW)"
+        ],
+        "blocks": [
+          {
+            "type": "canvas",
+            "form": "buckets",
+            "id": "s6-buckets",
+            "title": "Phạm vi bản đầu",
+            "source": "Hồ sơ phạm vi sản phẩm",
+            "columns": [
+              {
+                "label": "Bắt buộc",
+                "tone": "must",
+                "ref": "N-w3-bk-must",
+                "items": [
+                  {
+                    "text": "Tồn từng cỡ ở mỗi cửa hàng",
+                    "highlight": true
+                  },
+                  {
+                    "text": "Đề xuất bổ sung mỗi ngày"
+                  },
+                  "Phiếu chuyển hàng nội bộ"
+                ]
+              },
+              {
+                "label": "Nên có",
+                "tone": "should",
+                "items": [
+                  {
+                    "text": "Tra cỡ ở cửa hàng khác",
+                    "ref": "N-w3-bk-should"
+                  },
+                  "Báo khách khi cỡ về hàng"
+                ]
+              },
+              {
+                "label": "Có thể làm",
+                "tone": "could",
+                "items": [
+                  "Dự báo bán theo mùa"
+                ]
+              },
+              {
+                "label": "Chưa làm ở bản đầu",
+                "tone": "wont",
+                "items": [
+                  "Chia hàng cho đại lý sỉ",
+                  {
+                    "text": "Nối kho của nhà gia công",
+                    "gap": "Dữ liệu kho của nhà gia công chưa có"
+                  }
+                ]
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ]
+      },
+      {
+        "n": 7,
+        "title": "Cả ba chỉ số đã vào dải tốt nhưng chưa chạm mục tiêu quý I/2027",
+        "message": "Tồn kho khớp thực tế đã vào dải tốt nhưng còn cách mục tiêu 6 điểm phần trăm.",
+        "source_fields": [
+          "Cost & Risk",
+          "SC-001"
+        ],
+        "frameworks": [
+          "Theo dõi chỉ số so với mục tiêu"
+        ],
+        "blocks": [
+          {
+            "type": "chart",
+            "kind": "bullet",
+            "id": "s7-bullet",
+            "title": "Chỉ số hiện tại so với mục tiêu và các dải ngưỡng",
+            "source": "Báo cáo cung ứng hằng tuần",
+            "period": "2026-Q4",
+            "items": [
+              {
+                "label": "Mẫu bán chạy đủ cỡ",
+                "actual_ref": "N-w3-bl-1a",
+                "target_ref": "N-w3-bl-1t",
+                "band_refs": [
+                  "N-w3-bl-1p",
+                  "N-w3-bl-1o",
+                  "N-w3-bl-1g"
+                ],
+                "max_ref": "N-w3-bl-1m",
+                "highlight": true
+              },
+              {
+                "label": "Tồn kho khớp thực tế",
+                "actual_ref": "N-w3-bl-2a",
+                "target_ref": "N-w3-bl-2t",
+                "band_refs": [
+                  "N-w3-bl-2p",
+                  "N-w3-bl-2o",
+                  "N-w3-bl-2g"
+                ],
+                "max_ref": "N-w3-bl-2m"
+              },
+              {
+                "label": "Điểm hài lòng của khách",
+                "actual_ref": "N-w3-bl-3a",
+                "target_ref": "N-w3-bl-3t",
+                "band_refs": [
+                  "N-w3-bl-3p",
+                  "N-w3-bl-3o",
+                  "N-w3-bl-3g"
+                ],
+                "max_ref": "N-w3-bl-3m",
+                "highlight": true
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ]
+      },
+      {
+        "n": 8,
+        "title": "Số bán tại quầy phải về hệ thống trong 15 phút thì đề xuất bổ sung mới đúng",
+        "message": "Mỗi khâu ghi rõ ai cấp dữ liệu, ai nhận kết quả và yêu cầu phải đạt.",
+        "source_fields": [
+          "Challenge",
+          "Cost & Risk"
+        ],
+        "frameworks": [
+          "Sơ đồ quy trình (SIPOC)"
+        ],
+        "blocks": [
+          {
+            "type": "flow",
+            "form": "sipoc",
+            "id": "s8-sipoc",
+            "title": "Đầu vào và đầu ra của hai quy trình bổ sung hàng",
+            "source": "Quy trình bổ sung hàng",
+            "rows": [
+              {
+                "supplier": "Máy bán hàng tại quầy",
+                "input": "Số bán từng cỡ, màu",
+                "process": "Tính đề xuất bổ sung",
+                "output": "Phiếu bổ sung theo cỡ",
+                "customer": "Kho tổng",
+                "requirement": "Cập nhật trong {{N-w3-sp-lat}}",
+                "highlight": true
+              },
+              {
+                "supplier": "Cửa hàng thừa cỡ",
+                "input": "Danh sách cỡ bán chậm",
+                "process": "Chuyển hàng giữa cửa hàng",
+                "output": "Phiếu chuyển đã duyệt",
+                "customer": "Cửa hàng thiếu cỡ",
+                "requirement": "Đúng cỡ, màu đạt {{N-w3-sp-acc}}"
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ]
+      },
+      {
+        "n": 9,
+        "title": "Cần chốt mốc kiểm tra trước khi chạy thí điểm 12 tuần",
+        "message": "Lộ trình chưa có mốc kiểm tra cho từng chặng; thí điểm chỉ hoàn thành khi đạt cả hai điều kiện dưới đây.",
+        "source_fields": [
+          "Plan"
+        ],
+        "frameworks": [
+          "Kế hoạch thí điểm"
+        ],
+        "blocks": [
+          {
+            "type": "figures",
+            "form": "all",
+            "items": [
+              {
+                "ref": "N-w3-bl-1t",
+                "caption": "Điều kiện 1: mẫu bán chạy đủ cỡ đạt mục tiêu"
+              },
+              {
+                "ref": "N-w3-bk-must",
+                "caption": "Điều kiện 2: chi trong ngân sách thí điểm"
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ],
+        "estimate_label": "not tech-reviewed"
+      },
+      {
+        "n": "appendix",
+        "title": "Còn hai điểm chưa rõ trước khi chạy thí điểm",
+        "message": "Dữ liệu kho của nhà gia công được đánh dấu rõ để xử lý ở giai đoạn sau.",
+        "source_fields": [
+          "Assumptions",
+          "Open questions"
+        ],
+        "frameworks": [],
+        "blocks": []
+      }
+    ]
+  },
+  "tech": {
+    "sections": [
+      {
+        "id": "business-context",
+        "heading": "Bối cảnh kinh doanh",
+        "source_fields": [
+          "Problem & Why"
+        ],
+        "content": [
+          {
+            "type": "flow",
+            "form": "value-chain",
+            "mirror_of": "s5-value-chain",
+            "title": "Các khâu đưa hàng từ kho đến tay khách",
+            "source": "Phân tích nội bộ của phòng cung ứng",
+            "support": [
+              {
+                "label": "Dữ liệu tồn theo cỡ, màu",
+                "note": "Kho và quầy dùng chung một số liệu",
+                "highlight": true
+              },
+              {
+                "label": "Đào tạo nhân viên cửa hàng",
+                "note": "Nhận và trả hàng trong ngày"
+              }
+            ],
+            "primary": [
+              {
+                "label": "Mua hàng theo cỡ",
+                "note": "Cơ cấu cỡ theo từng vùng",
+                "measure": "Đúng cơ cấu cỡ",
+                "ref": "N-w3-vc-p1"
+              },
+              {
+                "label": "Chia hàng về cửa hàng",
+                "note": "Chia theo sức bán từng cỡ",
+                "measure": "Đóng góp biên",
+                "ref": "N-w3-vc-p2",
+                "highlight": true
+              },
+              {
+                "label": "Chuyển hàng giữa cửa hàng",
+                "note": "Gom cỡ lẻ về nơi bán được",
+                "measure": "Thời gian chuyển",
+                "ref": "N-w3-vc-p3"
+              },
+              {
+                "label": "Bán tại cửa hàng",
+                "note": "Báo khách khi cỡ về",
+                "measure": "Đóng góp biên",
+                "ref": "N-w3-vc-p4",
+                "highlight": true
+              }
+            ],
+            "margin": {
+              "label": "Biên lợi nhuận góp",
+              "ref": "N-w3-vc-margin"
+            },
+            "estimate_label": "not tech-reviewed"
+          }
+        ],
+        "estimate_label": "not tech-reviewed"
+      },
+      {
+        "id": "user-stories",
+        "heading": "Câu chuyện người dùng",
+        "source_fields": [
+          "User Story 1"
+        ],
+        "content": [
+          {
+            "type": "canvas",
+            "form": "fit",
+            "mirror_of": "s4-fit",
+            "title": "Điều khách cần và cách đáp ứng",
+            "source": "Phỏng vấn khách hàng Q3",
+            "value_side": {
+              "label": "Cách đáp ứng",
+              "items": [
+                {
+                  "group": "Tạo lợi ích",
+                  "text": "Tra cỡ còn ở cửa hàng khác",
+                  "ref": "N-w3-fit-v1",
+                  "highlight": true
+                },
+                {
+                  "group": "Bớt phiền",
+                  "text": "Bổ sung cỡ bán chạy mỗi ngày"
+                },
+                {
+                  "group": "Dịch vụ",
+                  "text": "Báo khách khi cỡ về hàng"
+                }
+              ]
+            },
+            "customer_side": {
+              "label": "Điều khách cần",
+              "items": [
+                {
+                  "group": "Phiền toái",
+                  "text": "Chờ nhân viên gọi hỏi kho",
+                  "ref": "N-w3-fit-c1",
+                  "highlight": true
+                },
+                {
+                  "group": "Phiền toái",
+                  "text": "Mẫu ưng nhưng hết cỡ",
+                  "ref": "N-w3-fit-c2"
+                },
+                {
+                  "group": "Kỳ vọng",
+                  "text": "Biết khi nào cỡ về lại"
+                }
+              ]
+            },
+            "matches": [
+              {
+                "value_index": 0,
+                "customer_index": 0,
+                "note": "Tra ngay, không phải gọi hỏi"
+              },
+              {
+                "value_index": 1,
+                "customer_index": 1,
+                "note": "Giữ đủ cỡ bán chạy trên kệ"
+              },
+              {
+                "value_index": 2,
+                "customer_index": 2,
+                "note": "Khách được báo khi hàng về"
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ],
+        "estimate_label": "not tech-reviewed"
+      },
+      {
+        "id": "requirements",
+        "heading": "Yêu cầu",
+        "source_fields": [
+          "FR-001"
+        ],
+        "content": [
+          {
+            "type": "canvas",
+            "form": "buckets",
+            "mirror_of": "s6-buckets",
+            "title": "Phạm vi bản đầu",
+            "source": "Hồ sơ phạm vi sản phẩm",
+            "columns": [
+              {
+                "label": "Bắt buộc",
+                "tone": "must",
+                "ref": "N-w3-bk-must",
+                "items": [
+                  {
+                    "text": "Tồn từng cỡ ở mỗi cửa hàng",
+                    "highlight": true
+                  },
+                  {
+                    "text": "Đề xuất bổ sung mỗi ngày"
+                  },
+                  "Phiếu chuyển hàng nội bộ"
+                ]
+              },
+              {
+                "label": "Nên có",
+                "tone": "should",
+                "items": [
+                  {
+                    "text": "Tra cỡ ở cửa hàng khác",
+                    "ref": "N-w3-bk-should"
+                  },
+                  "Báo khách khi cỡ về hàng"
+                ]
+              },
+              {
+                "label": "Có thể làm",
+                "tone": "could",
+                "items": [
+                  "Dự báo bán theo mùa"
+                ]
+              },
+              {
+                "label": "Chưa làm ở bản đầu",
+                "tone": "wont",
+                "items": [
+                  "Chia hàng cho đại lý sỉ",
+                  {
+                    "text": "Nối kho của nhà gia công",
+                    "gap": "Dữ liệu kho của nhà gia công chưa có"
+                  }
+                ]
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ]
+      },
+      {
+        "id": "key-entities",
+        "heading": "Dữ liệu chính",
+        "source_fields": [
+          "Key Entities"
+        ],
+        "content": [
+          {
+            "type": "flow",
+            "form": "sipoc",
+            "mirror_of": "s8-sipoc",
+            "title": "Đầu vào và đầu ra của hai quy trình bổ sung hàng",
+            "source": "Quy trình bổ sung hàng",
+            "rows": [
+              {
+                "supplier": "Máy bán hàng tại quầy",
+                "input": "Số bán từng cỡ, màu",
+                "process": "Tính đề xuất bổ sung",
+                "output": "Phiếu bổ sung theo cỡ",
+                "customer": "Kho tổng",
+                "requirement": "Cập nhật trong {{N-w3-sp-lat}}",
+                "highlight": true
+              },
+              {
+                "supplier": "Cửa hàng thừa cỡ",
+                "input": "Danh sách cỡ bán chậm",
+                "process": "Chuyển hàng giữa cửa hàng",
+                "output": "Phiếu chuyển đã duyệt",
+                "customer": "Cửa hàng thiếu cỡ",
+                "requirement": "Đúng cỡ, màu đạt {{N-w3-sp-acc}}"
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ],
+        "estimate_label": "not tech-reviewed"
+      },
+      {
+        "id": "success-criteria",
+        "heading": "Tiêu chí thành công",
+        "source_fields": [
+          "SC-001"
+        ],
+        "content": [
+          {
+            "type": "chart",
+            "kind": "bullet",
+            "mirror_of": "s7-bullet",
+            "title": "Chỉ số hiện tại so với mục tiêu và các dải ngưỡng",
+            "source": "Báo cáo cung ứng hằng tuần",
+            "period": "2026-Q4",
+            "items": [
+              {
+                "label": "Mẫu bán chạy đủ cỡ",
+                "actual_ref": "N-w3-bl-1a",
+                "target_ref": "N-w3-bl-1t",
+                "band_refs": [
+                  "N-w3-bl-1p",
+                  "N-w3-bl-1o",
+                  "N-w3-bl-1g"
+                ],
+                "max_ref": "N-w3-bl-1m",
+                "highlight": true
+              },
+              {
+                "label": "Tồn kho khớp thực tế",
+                "actual_ref": "N-w3-bl-2a",
+                "target_ref": "N-w3-bl-2t",
+                "band_refs": [
+                  "N-w3-bl-2p",
+                  "N-w3-bl-2o",
+                  "N-w3-bl-2g"
+                ],
+                "max_ref": "N-w3-bl-2m"
+              },
+              {
+                "label": "Điểm hài lòng của khách",
+                "actual_ref": "N-w3-bl-3a",
+                "target_ref": "N-w3-bl-3t",
+                "band_refs": [
+                  "N-w3-bl-3p",
+                  "N-w3-bl-3o",
+                  "N-w3-bl-3g"
+                ],
+                "max_ref": "N-w3-bl-3m",
+                "highlight": true
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          },
+          {
+            "type": "canvas",
+            "form": "scorecard",
+            "mirror_of": "s1-scorecard",
+            "title": "Mục tiêu thí điểm và chỉ số theo dõi",
+            "source": "Kế hoạch điều hành Q1",
+            "objectives": [
+              {
+                "perspective": "Khách hàng",
+                "title": "Khách tìm được đúng cỡ, đúng màu",
+                "owner": "Giám đốc kinh doanh chuỗi",
+                "key_results": [
+                  {
+                    "text": "Khách quay lại mua trong 60 ngày",
+                    "actual_ref": "N-w3-sc-r1a",
+                    "target_ref": "N-w3-sc-r1t",
+                    "highlight": true
+                  },
+                  {
+                    "text": "Điểm hài lòng sau khi mua",
+                    "actual_ref": "N-w3-sc-r2a",
+                    "target_ref": "N-w3-sc-r2t"
+                  }
+                ]
+              },
+              {
+                "perspective": "Vận hành",
+                "title": "Hàng về đúng cửa hàng, đúng cỡ",
+                "owner": "Trưởng phòng cung ứng",
+                "key_results": [
+                  {
+                    "text": "Mẫu bán chạy đủ cỡ trên kệ",
+                    "actual_ref": "N-w3-sc-r3a",
+                    "target_ref": "N-w3-sc-r3t",
+                    "highlight": true
+                  },
+                  {
+                    "text": "Sai lệch tồn kho cửa hàng",
+                    "target_ref": "N-w3-sc-r4t"
+                  }
+                ]
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ],
+        "estimate_label": "not tech-reviewed"
+      },
+      {
+        "id": "ai-fit",
+        "heading": "Mức phù hợp của AI",
+        "source_fields": [
+          "AI-fit"
+        ],
+        "content": [
+          {
+            "type": "text",
+            "text": "Mức phù hợp của AI xét trên hai cách tăng số bán: bổ sung cỡ từ kho mỗi ngày và chuyển cỡ giữa các cửa hàng; kết luận cho từng cách chưa làm rõ."
+          },
+          {
+            "type": "tree",
+            "mirror_of": "s2-tree",
+            "title": "Doanh thu mẫu bán chạy tách theo từng yếu tố",
+            "root": "Doanh thu mẫu bán chạy",
+            "operator": "×",
+            "children": [
+              {
+                "label": "Số đôi, số chiếc bán được",
+                "text": "Tăng nhờ hai cách bên dưới",
+                "highlight": true,
+                "children": [
+                  {
+                    "label": "Bổ sung cỡ từ kho mỗi ngày",
+                    "ref": "N-w3-tr-rem",
+                    "highlight": true
+                  },
+                  {
+                    "label": "Chuyển cỡ giữa các cửa hàng",
+                    "ref": "N-w3-tr-loy"
+                  }
+                ]
+              },
+              {
+                "label": "Giá bán trung bình",
+                "ref": "N-w3-tr-aov"
+              },
+              {
+                "label": "Đơn bán sỉ cho đại lý",
+                "excluded": true,
+                "text": "Ngoài phạm vi bản đầu"
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ],
+        "estimate_label": "not tech-reviewed"
+      },
+      {
+        "id": "non-functional",
+        "heading": "Yêu cầu vận hành",
+        "source_fields": [
+          "Cost & Risk"
+        ],
+        "content": [
+          {
+            "type": "chart",
+            "kind": "slope",
+            "mirror_of": "s3-slope",
+            "title": "Chỉ số trước và sau thí điểm",
+            "source": "Báo cáo vận hành chuỗi",
+            "period": "2026-Q4",
+            "left_label": "Trước thí điểm",
+            "right_label": "Dự kiến sau 12 tuần",
+            "items": [
+              {
+                "label": "Mẫu bán chạy đủ cỡ",
+                "from_ref": "N-w3-sl-1a",
+                "to_ref": "N-w3-sl-1b",
+                "highlight": true
+              },
+              {
+                "label": "Khách quay lại mua",
+                "from_ref": "N-w3-sl-2a",
+                "to_ref": "N-w3-sl-2b",
+                "highlight": true
+              },
+              {
+                "label": "Phiếu bổ sung tự động",
+                "from_ref": "N-w3-sl-3a",
+                "to_ref": "N-w3-sl-3b"
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ],
+        "estimate_label": "not tech-reviewed"
+      },
+      {
+        "id": "glossary",
+        "heading": "Thuật ngữ",
+        "source_fields": [
+          "Glossary"
+        ],
+        "content": "Cỡ lẻ: cỡ còn ít ở một cửa hàng, khó bán hết tại chỗ. Tồn tối thiểu: số đôi hoặc số chiếc ít nhất phải có trên kệ cho mỗi cỡ, mỗi màu. Phiếu bổ sung: lệnh kho tổng gửi hàng về cửa hàng theo từng cỡ. Phiếu chuyển hàng nội bộ: lệnh chuyển hàng từ cửa hàng thừa cỡ sang cửa hàng thiếu cỡ."
+      },
+      {
+        "id": "open-questions",
+        "heading": "Câu hỏi mở",
+        "source_fields": [
+          "Open questions"
+        ],
+        "content": "Chốt cách lấy dữ liệu tồn kho của nhà gia công trước giai đoạn 2."
+      }
+    ]
+  },
+  "numbers": [
+    {
+      "id": "N-w3-sc-r1a",
+      "value": 24,
+      "unit": "%",
+      "source": "Báo cáo khách hàng thành viên",
+      "period": "2026-Q3",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-sc-r1t",
+      "value": 36,
+      "unit": "%",
+      "source": "Kế hoạch điều hành Q1",
+      "period": "2027-Q1",
+      "label": "assumed",
+      "estimate": true
+    },
+    {
+      "id": "N-w3-sc-r2a",
+      "value": 4.1,
+      "unit": "điểm",
+      "source": "Khảo sát hài lòng sau mua",
+      "period": "2026-Q3",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-sc-r2t",
+      "value": 4.6,
+      "unit": "điểm",
+      "source": "Kế hoạch điều hành Q1",
+      "period": "2027-Q1",
+      "label": "assumed",
+      "estimate": true
+    },
+    {
+      "id": "N-w3-sc-r3a",
+      "value": 76,
+      "unit": "%",
+      "source": "Báo cáo cung ứng",
+      "period": "2026-Q3",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-sc-r3t",
+      "value": 94,
+      "unit": "%",
+      "source": "Kế hoạch điều hành Q1",
+      "period": "2027-Q1",
+      "label": "assumed",
+      "estimate": true
+    },
+    {
+      "id": "N-w3-sc-r4t",
+      "value": 1.5,
+      "unit": "%",
+      "source": "Kế hoạch điều hành Q1",
+      "period": "2027-Q1",
+      "label": "assumed",
+      "estimate": true
+    },
+    {
+      "id": "N-w3-tr-rem",
+      "value": 14,
+      "unit": "%",
+      "source": "Chạy thử tại 4 cửa hàng",
+      "period": "2026-Q3",
+      "label": "assumed",
+      "estimate": true
+    },
+    {
+      "id": "N-w3-tr-loy",
+      "value": 9,
+      "unit": "%",
+      "source": "Chạy thử tại 4 cửa hàng",
+      "period": "2026-Q3",
+      "label": "assumed",
+      "estimate": true
+    },
+    {
+      "id": "N-w3-tr-aov",
+      "value": 680,
+      "unit": "nghìn đ",
+      "source": "Báo cáo bán hàng",
+      "period": "2026-Q3",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-sl-1a",
+      "value": 76,
+      "unit": "%",
+      "source": "Báo cáo vận hành chuỗi",
+      "period": "2026-Q3",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-sl-1b",
+      "value": 94,
+      "unit": "%",
+      "source": "Báo cáo vận hành chuỗi",
+      "period": "2026-Q4",
+      "label": "assumed",
+      "estimate": true
+    },
+    {
+      "id": "N-w3-sl-2a",
+      "value": 24,
+      "unit": "%",
+      "source": "Báo cáo vận hành chuỗi",
+      "period": "2026-Q3",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-sl-2b",
+      "value": 36,
+      "unit": "%",
+      "source": "Báo cáo vận hành chuỗi",
+      "period": "2026-Q4",
+      "label": "assumed",
+      "estimate": true
+    },
+    {
+      "id": "N-w3-sl-3a",
+      "value": 42,
+      "unit": "%",
+      "source": "Báo cáo vận hành chuỗi",
+      "period": "2026-Q3",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-sl-3b",
+      "value": 78,
+      "unit": "%",
+      "source": "Báo cáo vận hành chuỗi",
+      "period": "2026-Q4",
+      "label": "assumed",
+      "estimate": true
+    },
+    {
+      "id": "N-w3-fit-v1",
+      "value": 18,
+      "unit": "giây",
+      "source": "Đo thử trên máy bán hàng",
+      "period": "2026-Q4",
+      "label": "assumed",
+      "estimate": true
+    },
+    {
+      "id": "N-w3-fit-c1",
+      "value": 4.5,
+      "unit": "phút",
+      "source": "Phỏng vấn khách hàng Q3",
+      "period": "2026-Q3",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-fit-c2",
+      "value": 12,
+      "unit": "%",
+      "source": "Ghi nhận khách hỏi mà hết cỡ",
+      "period": "2026-Q3",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-vc-p1",
+      "value": 98,
+      "unit": "%",
+      "source": "Phân tích nội bộ của phòng cung ứng",
+      "period": "2026-Q4",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-vc-p2",
+      "value": 140,
+      "unit": "triệu đ",
+      "source": "Phân tích nội bộ của phòng cung ứng",
+      "period": "2026-Q4",
+      "label": "assumed",
+      "estimate": true
+    },
+    {
+      "id": "N-w3-vc-p3",
+      "value": 2.4,
+      "unit": "giờ",
+      "source": "Phân tích nội bộ của phòng cung ứng",
+      "period": "2026-Q4",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-vc-p4",
+      "value": 190,
+      "unit": "triệu đ",
+      "source": "Phân tích nội bộ của phòng cung ứng",
+      "period": "2026-Q4",
+      "label": "assumed",
+      "estimate": true
+    },
+    {
+      "id": "N-w3-vc-margin",
+      "value": 28,
+      "unit": "%",
+      "source": "Ước tính của phòng tài chính",
+      "period": "2027",
+      "label": "assumed",
+      "estimate": true
+    },
+    {
+      "id": "N-w3-bk-must",
+      "value": 250,
+      "unit": "triệu đ",
+      "source": "Hồ sơ phạm vi sản phẩm",
+      "period": "2026-Q4",
+      "label": "assumed",
+      "estimate": true
+    },
+    {
+      "id": "N-w3-bk-should",
+      "value": 65,
+      "unit": "triệu đ",
+      "source": "Hồ sơ phạm vi sản phẩm",
+      "period": "2027-Q1",
+      "label": "assumed",
+      "estimate": true
+    },
+    {
+      "id": "N-w3-bl-1a",
+      "value": 89,
+      "unit": "%",
+      "source": "Báo cáo cung ứng hằng tuần",
+      "period": "2026-Q4",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-bl-1t",
+      "value": 94,
+      "unit": "%",
+      "source": "Kế hoạch điều hành Q1",
+      "period": "2027-Q1",
+      "label": "assumed",
+      "estimate": true
+    },
+    {
+      "id": "N-w3-bl-1p",
+      "value": 70,
+      "unit": "%",
+      "source": "Chuẩn vận hành",
+      "period": "2026",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-bl-1o",
+      "value": 85,
+      "unit": "%",
+      "source": "Chuẩn vận hành",
+      "period": "2026",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-bl-1g",
+      "value": 98,
+      "unit": "%",
+      "source": "Chuẩn vận hành",
+      "period": "2026",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-bl-1m",
+      "value": 100,
+      "unit": "%",
+      "source": "Chuẩn vận hành",
+      "period": "2026",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-bl-2a",
+      "value": 91,
+      "unit": "%",
+      "source": "Báo cáo cung ứng hằng tuần",
+      "period": "2026-Q4",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-bl-2t",
+      "value": 97,
+      "unit": "%",
+      "source": "Kế hoạch điều hành Q1",
+      "period": "2027-Q1",
+      "label": "assumed",
+      "estimate": true
+    },
+    {
+      "id": "N-w3-bl-2p",
+      "value": 75,
+      "unit": "%",
+      "source": "Chuẩn vận hành",
+      "period": "2026",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-bl-2o",
+      "value": 90,
+      "unit": "%",
+      "source": "Chuẩn vận hành",
+      "period": "2026",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-bl-2g",
+      "value": 99,
+      "unit": "%",
+      "source": "Chuẩn vận hành",
+      "period": "2026",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-bl-2m",
+      "value": 100,
+      "unit": "%",
+      "source": "Chuẩn vận hành",
+      "period": "2026",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-bl-3a",
+      "value": 4.4,
+      "unit": "điểm",
+      "source": "Khảo sát hài lòng sau mua",
+      "period": "2026-Q4",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-bl-3t",
+      "value": 4.6,
+      "unit": "điểm",
+      "source": "Kế hoạch điều hành Q1",
+      "period": "2027-Q1",
+      "label": "assumed",
+      "estimate": true
+    },
+    {
+      "id": "N-w3-bl-3p",
+      "value": 3.2,
+      "unit": "điểm",
+      "source": "Chuẩn vận hành",
+      "period": "2026",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-bl-3o",
+      "value": 4.0,
+      "unit": "điểm",
+      "source": "Chuẩn vận hành",
+      "period": "2026",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-bl-3g",
+      "value": 4.8,
+      "unit": "điểm",
+      "source": "Chuẩn vận hành",
+      "period": "2026",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-bl-3m",
+      "value": 5.0,
+      "unit": "điểm",
+      "source": "Chuẩn vận hành",
+      "period": "2026",
+      "label": "measured"
+    },
+    {
+      "id": "N-w3-sp-lat",
+      "value": 15,
+      "unit": "phút",
+      "source": "Quy trình bổ sung hàng",
+      "period": "2026-Q4",
+      "label": "assumed",
+      "estimate": true
+    },
+    {
+      "id": "N-w3-sp-acc",
+      "value": 95,
+      "unit": "%",
+      "source": "Quy trình bổ sung hàng",
+      "period": "2026-Q4",
+      "label": "assumed",
+      "estimate": true
+    }
+  ],
+  "gaps": [
+    {
+      "field": "Dữ liệu kho của nhà gia công chưa có",
+      "slide": 6
+    },
+    {
+      "field": "Dữ liệu kho của nhà gia công chưa có",
+      "section": "requirements"
+    },
+    {
+      "field": "Mốc kiểm tra từng chặng của thí điểm 12 tuần",
+      "slide": 9
+    }
+  ],
+  "links": {
+    "board_artifact": "https://example.com/artifact/board",
+    "tech_artifact": "https://example.com/artifact/tech",
+    "slides": null,
+    "docs": null
+  }
+}

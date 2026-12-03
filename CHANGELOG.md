@@ -4,6 +4,10 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- The README pair has a layout gallery: a screenshot of every slide arrangement and picture block the board deck and the requirements document draw since 0.1.11, each with a short caption.
+
 ## [0.1.11] - 2026-12-02
 
 ### Changed

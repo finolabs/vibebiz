@@ -1,0 +1,604 @@
+{
+  "idea": {
+    "id": "giam-don-huy-lech-ton-kho",
+    "title": "Giảm đơn hủy và đổi trả do lệch tồn kho giữa cửa hàng, kho và kênh online",
+    "language": "vi",
+    "version": "2026-11-29",
+    "draft": false,
+    "estimate_status": "tech-reviewed"
+  },
+  "board": {
+    "slides": [
+      {
+        "n": 1,
+        "title": "Mã hàng đã được làm sạch; đồng bộ tồn kho đang chạy thử ở 5 cửa hàng",
+        "message": "Kết quả chạy thử quyết định có mở rộng ra toàn chuỗi hay không.",
+        "source_fields": ["Plan", "Cost & Risk"],
+        "frameworks": ["Triển khai theo chặng (Stage-gate)"],
+        "blocks": [
+          {
+            "type": "flow",
+            "form": "chevron",
+            "title": "Tiến độ ba chặng và chi phí từng chặng",
+            "source": "Kế hoạch dự án đồng bộ tồn kho",
+            "stages": [
+              {
+                "label": "Làm sạch mã hàng",
+                "summary": "Gộp mã trùng màu và cỡ",
+                "ref": "N-w1-cost-s1",
+                "status": "done"
+              },
+              {
+                "label": "Thí điểm 5 cửa hàng",
+                "summary": "Đo đơn hủy vì hết hàng",
+                "ref": "N-w1-cost-s2",
+                "status": "active",
+                "highlight": true
+              },
+              {
+                "label": "Mở rộng toàn chuỗi",
+                "summary": "Chờ kết quả thí điểm",
+                "status": "next",
+                "gap": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "title": "Thiệt hại vì lệch tồn kho giảm từ 920 xuống 540 triệu đồng mỗi năm",
+        "message": "Phần lớn khoản giảm đến từ việc bớt đơn online bị hủy vì cửa hàng báo hết hàng.",
+        "source_fields": ["Problem & Why", "FR-001"],
+        "frameworks": ["Cầu nối chi phí"],
+        "blocks": [
+          {
+            "type": "chart",
+            "kind": "waterfall",
+            "better": "lower",
+            "id": "s2-waterfall",
+            "title": "Thiệt hại mỗi năm do đơn hủy và đổi trả vì lệch tồn",
+            "source": "Báo cáo tài chính nội bộ",
+            "period": "2026-Q3",
+            "target": {
+              "ref": "N-w1-wf-target",
+              "label": "Mức trần cho phép"
+            },
+            "items": [
+              { "label": "Thiệt hại hiện nay", "ref": "N-w1-wf-start", "role": "start" },
+              { "label": "Phí đồng bộ tồn kho", "ref": "N-w1-wf-add", "role": "delta", "sign": 1 },
+              { "label": "Bớt đơn bị hủy", "ref": "N-w1-wf-save1", "role": "delta", "sign": -1, "highlight": true },
+              { "label": "Bớt đơn đổi trả", "ref": "N-w1-wf-save2", "role": "delta", "sign": -1 },
+              { "label": "Thiệt hại sau dự án", "ref": "N-w1-wf-total", "role": "total", "highlight": true }
+            ]
+          }
+        ]
+      },
+      {
+        "n": 3,
+        "title": "Sáu trên mười đơn giao từ cửa hàng bị hủy vì cửa hàng báo hết hàng",
+        "message": "Chỉ {{N-w1-fn-r3}} đơn giao từ cửa hàng được xác nhận còn hàng; số còn lại hủy vì tồn trên web sai.",
+        "source_fields": ["Outcome", "SC-001"],
+        "frameworks": ["Phễu chuyển đổi"],
+        "blocks": [
+          {
+            "type": "flow",
+            "form": "funnel",
+            "title": "Đơn online từ lúc đặt đến lúc giao xong",
+            "source": "Báo cáo đơn hàng online",
+            "stages": [
+              { "label": "Khách đặt đơn online", "ref": "N-w1-fn-1" },
+              { "label": "Giao từ cửa hàng gần", "ref": "N-w1-fn-2", "rate_ref": "N-w1-fn-r2" },
+              {
+                "label": "Cửa hàng xác nhận còn hàng",
+                "ref": "N-w1-fn-3",
+                "rate_ref": "N-w1-fn-r3",
+                "bottleneck": true,
+                "note": "Tồn trên web cập nhật chậm"
+              },
+              { "label": "Giao thành công", "ref": "N-w1-fn-4", "rate_ref": "N-w1-fn-r4" }
+            ]
+          }
+        ]
+      },
+      {
+        "n": 4,
+        "title": "Đồng bộ tồn kho liên tục là việc nên làm ngay: tác động lớn, công sức vừa",
+        "message": "Hai việc dễ làm mà tác động cao được đưa vào bản đầu.",
+        "source_fields": ["Alternatives"],
+        "frameworks": ["Ưu tiên theo giá trị và công sức"],
+        "blocks": [
+          {
+            "type": "matrix",
+            "form": "quadrant",
+            "title": "Tác động và công sức của từng việc",
+            "source": "Đánh giá của phòng vận hành",
+            "x_axis": { "low": "Ít công sức", "high": "Nhiều công sức" },
+            "y_axis": { "low": "Tác động thấp", "high": "Tác động cao" },
+            "quadrants": [
+              {
+                "label": "Làm ngay",
+                "tone": "positive",
+                "highlight": true,
+                "items": [
+                  { "text": "Đồng bộ tồn kho liên tục", "ref": "N-w1-q-impact", "icon": "check", "highlight": true },
+                  "Báo hết hàng ngay ở giỏ"
+                ]
+              },
+              {
+                "label": "Dự án lớn",
+                "tone": "warning",
+                "items": [
+                  "Kho tổng tự điều phối đơn"
+                ]
+              },
+              {
+                "label": "Bổ sung nhanh",
+                "tone": "neutral",
+                "items": [
+                  "Nhắn tin xác nhận đơn"
+                ]
+              },
+              {
+                "label": "Hoãn lại",
+                "tone": "risk",
+                "gap": true,
+                "items": [
+                  { "text": "Nối kho đối tác giao vận", "gap": true }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "n": 5,
+        "title": "Đồng bộ tự động tốn hơn nhưng tiết kiệm gấp hơn hai lần kiểm kho tay",
+        "message": "Mỗi cách làm đặt theo chi phí và mức tiết kiệm mỗi năm; cỡ bóng là số tuần triển khai.",
+        "source_fields": ["Solution sketch", "User Story 1"],
+        "frameworks": ["So sánh phương án theo chi phí và lợi ích"],
+        "blocks": [
+          {
+            "type": "matrix",
+            "form": "scatter",
+            "title": "Chi phí và lợi ích của hai cách làm",
+            "source": "Đánh giá phương án của phòng vận hành",
+            "x_axis": { "label": "Chi phí (tr đ)", "min_ref": "N-w1-sc-xmin", "max_ref": "N-w1-sc-xmax" },
+            "y_axis": { "label": "Lợi ích/năm (tr đ)", "min_ref": "N-w1-sc-ymin", "max_ref": "N-w1-sc-ymax" },
+            "split": {
+              "x_ref": "N-w1-sc-sx",
+              "y_ref": "N-w1-sc-sy",
+              "quadrant_labels": ["Ưu tiên", "Cân nhắc", "Làm khi rảnh", "Tránh"]
+            },
+            "items": [
+              {
+                "label": "Kiểm kho bằng tay",
+                "x_ref": "N-w1-sc-ax",
+                "y_ref": "N-w1-sc-ay",
+                "size_ref": "N-w1-sc-as",
+                "note": "Tốn giờ công"
+              },
+              {
+                "label": "Đồng bộ tự động",
+                "x_ref": "N-w1-sc-bx",
+                "y_ref": "N-w1-sc-by",
+                "size_ref": "N-w1-sc-bs",
+                "highlight": true,
+                "note": "Chọn làm"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "n": 6,
+        "title": "Cần một người ở phòng Tài chính chịu trách nhiệm cuối về hoàn tiền",
+        "message": "Việc đồng bộ tồn kho đã có người chịu trách nhiệm; việc duyệt hoàn tiền thì chưa.",
+        "source_fields": ["Scope"],
+        "frameworks": ["Phân công trách nhiệm (RACI)"],
+        "blocks": [
+          {
+            "type": "matrix",
+            "form": "heatmap",
+            "id": "s6-heatmap",
+            "title": "Ai làm, ai chịu trách nhiệm ở bản đầu",
+            "source": "Quy chế dự án",
+            "columns": ["Vận hành", "Kỹ thuật", "Tài chính"],
+            "rows": [
+              {
+                "label": "Đồng bộ tồn kho",
+                "cells": [
+                  { "code": "C", "tone": "medium", "text": "Góp ý quy trình" },
+                  { "code": "R/A", "tone": "strong", "ref": "N-w1-hm-hours" },
+                  { "code": "I", "tone": "low" }
+                ]
+              },
+              {
+                "label": "Duyệt hoàn tiền đơn hủy",
+                "cells": [
+                  { "code": "R", "tone": "strong" },
+                  { "code": "C", "tone": "medium" },
+                  { "code": "A", "tone": "risk", "gap": true }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "n": 7,
+        "title": "Kể cả khi kết quả kém hơn dự tính, dự án vẫn hoàn vốn dưới 11 tháng",
+        "message": "Thời gian hoàn vốn phụ thuộc nhiều nhất vào mức giảm đơn hủy.",
+        "source_fields": ["Cost & Risk"],
+        "frameworks": ["Phân tích độ nhạy"],
+        "blocks": [
+          {
+            "type": "chart",
+            "kind": "range",
+            "title": "Thời gian hoàn vốn (tháng)",
+            "source": "Ước tính của phòng tài chính",
+            "period": "2027",
+            "target": { "ref": "N-w1-rg-target", "label": "Trần hoàn vốn" },
+            "items": [
+              {
+                "label": "Mức giảm đơn hủy",
+                "low_ref": "N-w1-rg-1l",
+                "base_ref": "N-w1-rg-1b",
+                "high_ref": "N-w1-rg-1h",
+                "highlight": true
+              },
+              {
+                "label": "Phí duy trì đồng bộ",
+                "low_ref": "N-w1-rg-2l",
+                "high_ref": "N-w1-rg-2h"
+              }
+            ]
+          },
+          {
+            "type": "chart",
+            "kind": "stacked",
+            "mode": "absolute",
+            "title": "Chi phí dự án theo chặng",
+            "source": "Dự toán dự án",
+            "period": "2026-Q4",
+            "series": [
+              { "label": "Phần mềm" },
+              { "label": "Nhân sự" }
+            ],
+            "categories": [
+              { "label": "Làm sạch mã hàng", "refs": ["N-w1-st-1a", "N-w1-st-1b"] },
+              { "label": "Thí điểm", "refs": ["N-w1-st-2a", "N-w1-st-2b"] }
+            ]
+          }
+        ]
+      },
+      {
+        "n": 8,
+        "title": "Tồn kho trên web cập nhật chậm gây hơn một nửa số đơn hủy",
+        "message": "Riêng nguyên nhân này đã vượt gấp đôi ngưỡng chấp nhận.",
+        "source_fields": ["Challenge"],
+        "frameworks": ["Xếp hạng nguyên nhân (Pareto)"],
+        "blocks": [
+          {
+            "type": "chart",
+            "kind": "hbar",
+            "sort": "desc",
+            "title": "Đơn hủy theo nguyên nhân (đơn/tháng)",
+            "source": "Báo cáo vận hành cửa hàng",
+            "period": "2026-Q3",
+            "target": { "ref": "N-w1-hb-target", "label": "Ngưỡng chấp nhận" },
+            "items": [
+              { "label": "Tồn trên web cập nhật chậm", "ref": "N-w1-hb-1", "highlight": true },
+              { "label": "Bán nhầm màu, cỡ ở quầy", "ref": "N-w1-hb-2" },
+              { "label": "Hàng trưng bày tính vào tồn", "ref": "N-w1-hb-3" }
+            ]
+          },
+          {
+            "type": "chart",
+            "kind": "stacked",
+            "mode": "percent",
+            "title": "Đơn hủy theo kênh đặt hàng",
+            "source": "Báo cáo vận hành cửa hàng",
+            "period": "2026-Q3",
+            "series": [
+              { "label": "Web" },
+              { "label": "App" }
+            ],
+            "categories": [
+              { "label": "Tháng 8", "refs": ["N-w1-sp-1a", "N-w1-sp-1b"] },
+              { "label": "Tháng 9", "refs": ["N-w1-sp-2a", "N-w1-sp-2b"] }
+            ]
+          }
+        ]
+      },
+      {
+        "n": 9,
+        "title": "Chỉ mở cho khách thật khi tồn kho trên hệ thống khớp với hàng trên kệ",
+        "message": "Dừng ngay nếu sai lệch tồn kho vượt ngưỡng ở cuối tuần thứ tư.",
+        "source_fields": ["Plan"],
+        "frameworks": ["Triển khai theo chặng (Stage-gate)"],
+        "blocks": [
+          {
+            "type": "flow",
+            "form": "stage-gate",
+            "id": "s9-stage-gate",
+            "title": "Điều kiện để mở thí điểm cho khách thật",
+            "source": "Kế hoạch kiểm soát rủi ro",
+            "stages": [
+              {
+                "label": "Chạy thử với nhân viên",
+                "span": "Tuần 1–4",
+                "summary": "Nhân viên đặt đơn thử",
+                "ref": "N-w1-sg-m1",
+                "gate": {
+                  "label": "Duyệt cuối tuần 4",
+                  "condition": "Tồn kho khớp với hàng trên kệ",
+                  "threshold_ref": "N-w1-sg-t1",
+                  "kill_rule": "Dừng nếu sai lệch > 5%"
+                }
+              },
+              {
+                "label": "Mở cho khách thật",
+                "span": "Tuần 5–12",
+                "summary": "Mở dần cho đơn online",
+                "ref": "N-w1-sg-m2"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "n": "appendix",
+        "title": "Còn ba điểm phải chốt trước khi mở cho khách thật",
+        "message": "Mỗi điểm chưa rõ đã được đánh dấu ngay tại trang liên quan.",
+        "source_fields": ["Assumptions", "Open questions"],
+        "frameworks": [],
+        "blocks": []
+      }
+    ]
+  },
+  "tech": {
+    "sections": [
+      {
+        "id": "business-context",
+        "heading": "Bối cảnh kinh doanh",
+        "source_fields": ["Problem & Why"],
+        "content": [
+          {
+            "type": "chart",
+            "kind": "waterfall",
+            "better": "lower",
+            "mirror_of": "s2-waterfall",
+            "title": "Thiệt hại mỗi năm do đơn hủy và đổi trả vì lệch tồn",
+            "source": "Báo cáo tài chính nội bộ",
+            "period": "2026-Q3",
+            "target": {
+              "ref": "N-w1-wf-target",
+              "label": "Mức trần cho phép"
+            },
+            "items": [
+              {
+                "label": "Thiệt hại hiện nay",
+                "ref": "N-w1-wf-start",
+                "role": "start"
+              },
+              {
+                "label": "Phí đồng bộ tồn kho",
+                "ref": "N-w1-wf-add",
+                "role": "delta",
+                "sign": 1
+              },
+              {
+                "label": "Bớt đơn bị hủy",
+                "ref": "N-w1-wf-save1",
+                "role": "delta",
+                "sign": -1,
+                "highlight": true
+              },
+              {
+                "label": "Bớt đơn đổi trả",
+                "ref": "N-w1-wf-save2",
+                "role": "delta",
+                "sign": -1
+              },
+              {
+                "label": "Thiệt hại sau dự án",
+                "ref": "N-w1-wf-total",
+                "role": "total",
+                "highlight": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "user-stories",
+        "heading": "Câu chuyện người dùng",
+        "source_fields": ["User Story 1"],
+        "content": "Khách đặt online chỉ thấy số tồn đã khớp với hàng trên kệ của cửa hàng sẽ giao."
+      },
+      {
+        "id": "requirements",
+        "heading": "Yêu cầu",
+        "source_fields": ["FR-001"],
+        "content": [
+          {
+            "type": "matrix",
+            "form": "heatmap",
+            "mirror_of": "s6-heatmap",
+            "title": "Ai làm, ai chịu trách nhiệm ở bản đầu",
+            "source": "Quy chế dự án",
+            "columns": ["Vận hành", "Kỹ thuật", "Tài chính"],
+            "rows": [
+              {
+                "label": "Đồng bộ tồn kho",
+                "cells": [
+                  {
+                    "code": "C",
+                    "tone": "medium",
+                    "text": "Góp ý quy trình"
+                  },
+                  {
+                    "code": "R/A",
+                    "tone": "strong",
+                    "ref": "N-w1-hm-hours"
+                  },
+                  {
+                    "code": "I",
+                    "tone": "low"
+                  }
+                ]
+              },
+              {
+                "label": "Duyệt hoàn tiền đơn hủy",
+                "cells": [
+                  {
+                    "code": "R",
+                    "tone": "strong"
+                  },
+                  {
+                    "code": "C",
+                    "tone": "medium"
+                  },
+                  {
+                    "code": "A",
+                    "tone": "risk",
+                    "gap": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "key-entities",
+        "heading": "Dữ liệu chính",
+        "source_fields": ["Key Entities"],
+        "content": "Đơn hàng, Tồn kho theo cửa hàng, Lịch sử đồng bộ, Phiếu hoàn tiền."
+      },
+      {
+        "id": "success-criteria",
+        "heading": "Tiêu chí thành công",
+        "source_fields": ["SC-001"],
+        "content": "Đơn online bị hủy vì hết hàng giảm rõ so với trước; tồn kho trên hệ thống khớp với hàng trên kệ ở mức {{N-w1-sg-t1}}."
+      },
+      {
+        "id": "ai-fit",
+        "heading": "Mức phù hợp của AI",
+        "source_fields": ["AI-fit"],
+        "content": "Bản đầu không cần AI; đồng bộ tồn kho theo quy tắc rõ ràng là đủ."
+      },
+      {
+        "id": "non-functional",
+        "heading": "Yêu cầu vận hành",
+        "source_fields": ["Cost & Risk"],
+        "content": [
+          {
+            "type": "flow",
+            "form": "stage-gate",
+            "mirror_of": "s9-stage-gate",
+            "title": "Điều kiện để mở thí điểm cho khách thật",
+            "source": "Kế hoạch kiểm soát rủi ro",
+            "stages": [
+              {
+                "label": "Chạy thử với nhân viên",
+                "span": "Tuần 1–4",
+                "summary": "Nhân viên đặt đơn thử",
+                "ref": "N-w1-sg-m1",
+                "gate": {
+                  "label": "Duyệt cuối tuần 4",
+                  "condition": "Tồn kho khớp với hàng trên kệ",
+                  "threshold_ref": "N-w1-sg-t1",
+                  "kill_rule": "Dừng nếu sai lệch > 5%"
+                }
+              },
+              {
+                "label": "Mở cho khách thật",
+                "span": "Tuần 5–12",
+                "summary": "Mở dần cho đơn online",
+                "ref": "N-w1-sg-m2"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "glossary",
+        "heading": "Thuật ngữ",
+        "source_fields": ["Glossary"],
+        "content": "Tồn khả dụng: số hàng thực có trên kệ trừ hàng đã giữ cho đơn khác. Điểm duyệt: lúc dừng lại để quyết định đi tiếp hay dừng hẳn."
+      },
+      {
+        "id": "open-questions",
+        "heading": "Câu hỏi mở",
+        "source_fields": ["Open questions"],
+        "content": "Cần chốt cách nhận dữ liệu tồn kho từ đối tác giao vận."
+      }
+    ]
+  },
+  "numbers": [
+    { "id": "N-w1-cost-s1", "value": 80, "unit": "triệu đ", "source": "Dự toán dự án", "period": "2026-Q4", "label": "measured" },
+    { "id": "N-w1-cost-s2", "value": 170, "unit": "triệu đ", "source": "Dự toán dự án", "period": "2026-Q4", "label": "assumed", "estimate": true },
+    { "id": "N-w1-wf-start", "value": 920, "unit": "triệu đ", "source": "Báo cáo tài chính nội bộ", "period": "2026-Q3", "label": "measured" },
+    { "id": "N-w1-wf-add", "value": 90, "unit": "triệu đ", "source": "Báo cáo tài chính nội bộ", "period": "2026-Q3", "label": "assumed", "estimate": true },
+    { "id": "N-w1-wf-save1", "value": 340, "unit": "triệu đ", "source": "Ước tính của phòng vận hành", "period": "2027", "label": "assumed", "estimate": true },
+    { "id": "N-w1-wf-save2", "value": 130, "unit": "triệu đ", "source": "Ước tính của phòng vận hành", "period": "2027", "label": "assumed", "estimate": true },
+    { "id": "N-w1-wf-total", "value": 540, "unit": "triệu đ", "source": "Ước tính của phòng vận hành", "period": "2027", "label": "assumed", "estimate": true },
+    { "id": "N-w1-wf-target", "value": 600, "unit": "triệu đ", "source": "Mức trần do ban giám đốc đặt", "period": "2027", "label": "assumed" },
+    { "id": "N-w1-fn-1", "value": 10000, "unit": "đơn", "source": "Báo cáo đơn hàng online", "period": "2026-Q3", "label": "measured" },
+    { "id": "N-w1-fn-2", "value": 6800, "unit": "đơn", "source": "Báo cáo đơn hàng online", "period": "2026-Q3", "label": "measured" },
+    { "id": "N-w1-fn-r2", "value": 68, "unit": "%", "source": "Báo cáo đơn hàng online", "period": "2026-Q3", "label": "measured" },
+    { "id": "N-w1-fn-3", "value": 2600, "unit": "đơn", "source": "Báo cáo đơn hàng online", "period": "2026-Q3", "label": "measured" },
+    { "id": "N-w1-fn-r3", "value": 38, "unit": "%", "source": "Báo cáo đơn hàng online", "period": "2026-Q3", "label": "measured" },
+    { "id": "N-w1-fn-4", "value": 2100, "unit": "đơn", "source": "Mục tiêu thí điểm", "period": "2027-Q1", "label": "assumed", "estimate": true },
+    { "id": "N-w1-fn-r4", "value": 81, "unit": "%", "source": "Mục tiêu thí điểm", "period": "2027-Q1", "label": "assumed", "estimate": true },
+    { "id": "N-w1-q-impact", "value": 45, "unit": "%", "source": "Đánh giá của phòng vận hành", "period": "2026-Q4", "label": "assumed", "estimate": true },
+    { "id": "N-w1-sc-xmin", "value": 0, "unit": "triệu đ", "source": "Đánh giá phương án của phòng vận hành", "period": "2026-Q4", "label": "measured" },
+    { "id": "N-w1-sc-xmax", "value": 400, "unit": "triệu đ", "source": "Đánh giá phương án của phòng vận hành", "period": "2026-Q4", "label": "measured" },
+    { "id": "N-w1-sc-ymin", "value": 0, "unit": "triệu đ", "source": "Đánh giá phương án của phòng vận hành", "period": "2026-Q4", "label": "measured" },
+    { "id": "N-w1-sc-ymax", "value": 600, "unit": "triệu đ", "source": "Đánh giá phương án của phòng vận hành", "period": "2026-Q4", "label": "measured" },
+    { "id": "N-w1-sc-sx", "value": 300, "unit": "triệu đ", "source": "Đánh giá phương án của phòng vận hành", "period": "2026-Q4", "label": "assumed" },
+    { "id": "N-w1-sc-sy", "value": 300, "unit": "triệu đ", "source": "Đánh giá phương án của phòng vận hành", "period": "2026-Q4", "label": "assumed" },
+    { "id": "N-w1-sc-ax", "value": 180, "unit": "triệu đ", "source": "Đánh giá phương án của phòng vận hành", "period": "2026-Q4", "label": "measured" },
+    { "id": "N-w1-sc-ay", "value": 180, "unit": "triệu đ", "source": "Đánh giá phương án của phòng vận hành", "period": "2026-Q4", "label": "assumed" },
+    { "id": "N-w1-sc-as", "value": 4, "unit": "tuần", "source": "Đánh giá phương án của phòng vận hành", "period": "2026-Q4", "label": "assumed" },
+    { "id": "N-w1-sc-bx", "value": 250, "unit": "triệu đ", "source": "Đánh giá phương án của phòng vận hành", "period": "2026-Q4", "label": "assumed", "estimate": true },
+    { "id": "N-w1-sc-by", "value": 470, "unit": "triệu đ", "source": "Đánh giá phương án của phòng vận hành", "period": "2026-Q4", "label": "assumed", "estimate": true },
+    { "id": "N-w1-sc-bs", "value": 8, "unit": "tuần", "source": "Đánh giá phương án của phòng vận hành", "period": "2026-Q4", "label": "assumed", "estimate": true },
+    { "id": "N-w1-hm-hours", "value": 120, "unit": "giờ", "source": "Ước lượng của đội kỹ thuật", "period": "2026-Q4", "label": "assumed", "estimate": true },
+    { "id": "N-w1-rg-target", "value": 12, "unit": "tháng", "source": "Mức trần do ban giám đốc đặt", "period": "2027", "label": "assumed" },
+    { "id": "N-w1-rg-1l", "value": 5, "unit": "tháng", "source": "Ước tính của phòng tài chính", "period": "2027", "label": "assumed", "estimate": true },
+    { "id": "N-w1-rg-1b", "value": 7, "unit": "tháng", "source": "Ước tính của phòng tài chính", "period": "2027", "label": "assumed", "estimate": true },
+    { "id": "N-w1-rg-1h", "value": 10.5, "unit": "tháng", "source": "Ước tính của phòng tài chính", "period": "2027", "label": "assumed", "estimate": true },
+    { "id": "N-w1-rg-2l", "value": 6, "unit": "tháng", "source": "Ước tính của phòng tài chính", "period": "2027", "label": "assumed" },
+    { "id": "N-w1-rg-2h", "value": 9, "unit": "tháng", "source": "Ước tính của phòng tài chính", "period": "2027", "label": "assumed" },
+    { "id": "N-w1-st-1a", "value": 30, "unit": "triệu đ", "source": "Dự toán dự án", "period": "2026-Q4", "label": "measured" },
+    { "id": "N-w1-st-1b", "value": 50, "unit": "triệu đ", "source": "Dự toán dự án", "period": "2026-Q4", "label": "assumed", "estimate": true },
+    { "id": "N-w1-st-2a", "value": 70, "unit": "triệu đ", "source": "Dự toán dự án", "period": "2026-Q4", "label": "assumed" },
+    { "id": "N-w1-st-2b", "value": 100, "unit": "triệu đ", "source": "Dự toán dự án", "period": "2026-Q4", "label": "assumed", "estimate": true },
+    { "id": "N-w1-hb-target", "value": 350, "unit": "đơn", "source": "Ngưỡng do phòng vận hành đặt", "period": "2026-Q3", "label": "assumed" },
+    { "id": "N-w1-hb-1", "value": 750, "unit": "đơn", "source": "Báo cáo vận hành cửa hàng", "period": "2026-Q3", "label": "measured" },
+    { "id": "N-w1-hb-2", "value": 430, "unit": "đơn", "source": "Báo cáo vận hành cửa hàng", "period": "2026-Q3", "label": "measured" },
+    { "id": "N-w1-hb-3", "value": 220, "unit": "đơn", "source": "Báo cáo vận hành cửa hàng", "period": "2026-Q3", "label": "measured" },
+    { "id": "N-w1-sp-1a", "value": 780, "unit": "đơn", "source": "Báo cáo vận hành cửa hàng", "period": "2026-Q3", "label": "measured" },
+    { "id": "N-w1-sp-1b", "value": 570, "unit": "đơn", "source": "Báo cáo vận hành cửa hàng", "period": "2026-Q3", "label": "measured" },
+    { "id": "N-w1-sp-2a", "value": 840, "unit": "đơn", "source": "Báo cáo vận hành cửa hàng", "period": "2026-Q3", "label": "measured" },
+    { "id": "N-w1-sp-2b", "value": 560, "unit": "đơn", "source": "Báo cáo vận hành cửa hàng", "period": "2026-Q3", "label": "measured" },
+    { "id": "N-w1-sg-m1", "value": 30, "unit": "nhân viên", "source": "Kế hoạch kiểm soát rủi ro", "period": "2027-Q1", "label": "assumed" },
+    { "id": "N-w1-sg-t1", "value": 95, "unit": "%", "source": "Kế hoạch kiểm soát rủi ro", "period": "2027-Q1", "label": "assumed", "estimate": true },
+    { "id": "N-w1-sg-m2", "value": 20, "unit": "%", "source": "Kế hoạch kiểm soát rủi ro", "period": "2027-Q1", "label": "assumed" }
+  ],
+  "gaps": [
+    { "field": "Điều kiện mở rộng ra toàn chuỗi", "slide": 1 },
+    { "field": "Cách nhận dữ liệu tồn kho từ đối tác giao vận", "slide": 4 },
+    { "field": "Người duyệt hoàn tiền ở phòng Tài chính", "slide": 6 },
+    { "field": "Người duyệt hoàn tiền ở phòng Tài chính", "section": "requirements" }
+  ],
+  "links": {
+    "board_artifact": "https://example.com/artifact/board",
+    "tech_artifact": "https://example.com/artifact/tech",
+    "slides": null,
+    "docs": null
+  }
+}
