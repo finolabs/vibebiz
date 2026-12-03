@@ -52,7 +52,7 @@ The assembling and publishing targets in FR-014 fit these numbers. The waiting t
 
 ### Printing to PDF
 
-Both example views were printed from their HTML in a Chromium browser: the board deck to 11 landscape pages, the tech document to 10 portrait pages. One board page was looked at and reads well. The tool forced Letter paper, while the styles ask for 338.67 × 190.5 mm (board) and A4 (tech), so paper size, page breaks and all pages still need a look.
+Both example views were printed from their HTML in a Chromium browser: the board deck to 11 landscape pages, the tech document to 10 portrait pages. One board page was looked at and reads well. The tool forced Letter paper, while the styles ask for 338.67 × 190.5 mm (board) and A4 (tech), so paper size, page breaks and all pages still need a look (M7), including why the deck of ten slides came to 11 pages. This shows that a browser on this Mac can print the views, not that each host's agent can.
 
 ## 2. Read, not run
 
@@ -80,10 +80,11 @@ See [contracts/office-companions.md](contracts/office-companions.md). Names and 
 | M4 | Claude Artifacts: will a several-file page run under a content policy that allows only its own files? | increment 2 | plan |
 | M5 | Delay per host, at least five updates: the wait before the next question, the total with each part apart, and the first page's added wait | increment 2 | during the increment |
 | M6 | Pixel comparison of pages with split styles | increment 1 | during the increment |
-| M7 | Printing from a Claude Artifact, and the downloaded page's print result | increment 3 | before PDF is offered |
+| M7 | Can the agent print a view to PDF with what the session already has? On Cowork (its VM may have no browser), Claude Code (terminal and desktop app), ChatGPT/Codex (app and CLI) and Antigravity (app and CLI): which browser or tool, whether the sandbox or an approval stops it, whether the paper size of the view is kept, the page count, anything cut off, and how the agent checks the file. For the sessions that cannot: the steps a user needs from a Claude Artifact or a downloaded page | increment 3 | before PDF is offered; installs nothing |
 | M8 | Each Office companion: install when missing, a real local file, fidelity to the data | increment 3 | needs Fio's yes to install |
 | M9 | OpenAI's `presentations`: does it make a local PPTX when told to, without its hosted Spaces? | increment 3 | before PowerPoint is offered on Codex |
 | M10 | Codex Site: deploy one static page, access, stable link, removal | later | needs Fio's yes |
+| M11 | PDF when the idea is in Google Drive, per host with Drive tools: can the view be printed from a temporary copy, and can the Drive tools upload the PDF from disk into the idea's folder without changing who can see it? | increment 3 | before PDF is offered in Drive mode |
 
 **Protocol for M1 to M3**, with the fictional example only:
 
@@ -104,7 +105,7 @@ See [contracts/office-companions.md](contracts/office-companions.md). Names and 
 | The page is derived and never read as fact | the idea's files stay the only truth; a lost page costs nothing | keeping facts in the page and exporting them later |
 | A `view/` folder in the idea | it survives sessions on hosts with no hosted page; Fio chose it | scratch space only: rebuilt on every session and nowhere to open it |
 | Separate link from the board deck | sharing the deck never reveals later work in progress | one link that changes role at packaging |
-| Printing for PDF | the print styles exist and the page prints; Fio chose it | a PDF plugin, or a generator |
+| The agent prints the web view to PDF | the print styles exist and a Chromium browser printed both views; the PDF cannot differ from the page; Fio decided it (corrected 03/12/2026) | the user printing it, which this spec first recorded by mistake; a PDF plugin; a PDF library or layout engine shipped with vibebiz |
 
 ## 5. Plan decisions for increment 1 (03/12/2026)
 

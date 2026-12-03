@@ -2,13 +2,13 @@
 
 **Feature**: `008-artifact-first` | **Date**: 2026-12-03 | **Spec**: [spec.md](spec.md)
 
-**Approved by Fio on 03/12/2026 as edited here; nothing is applied yet.** Each change is made in the increment named, before or with the code that needs it (FR-036). "Now" quotes the file as it is at commit a48ee14; "Proposed" replaces exactly that text.
+**Approved by Fio on 03/12/2026 as edited here; nothing is applied yet.** One correction came after the approval, also from Fio and also on 03/12/2026: the agent makes the PDF itself. It replaces the PDF sentences in C3 second part and L1, and adds the PDF line in W3 and H4. The rule is Fio's; Fio has not read this new wording, so it is confirmed before increment 3 applies it. Each change is made in the increment named, before or with the code that needs it (FR-036). "Now" quotes the file as it is at commit a48ee14; "Proposed" replaces exactly that text.
 
 | Increment | Changes |
 |---|---|
 | 1. Split | E1 to E5, L5 first part, W6 |
 | 2. Working page (constitution 1.7.0) | C1, C3 first part, C4, C5, L2 to L4, L5 second part, L6, V1, V2, W1, W2, W3 first line, W4 (`view`), W5 (working page), D1, D2, H1, H3 |
-| 3. Formats (constitution 1.8.0) | C2, C3 second part, L1, V3, V4, W3 second line, W4 (`companions`), W5 (companions), W7, H2 |
+| 3. Formats (constitution 1.8.0) | C2, C3 second part, L1, V3, V4, W3 second and third lines, W4 (`companions`), W5 (companions), W7, H2, H4 |
 | Codex Site, later (its own constitution version) | the sentences about a Site in C5, L6, V1, V2 and H1 |
 
 The sentence "the output format is asked only at packaging" goes in with increment 2: the format round already runs only there today.
@@ -47,7 +47,7 @@ Proposed:
 
 Second part, added at its end in increment 3:
 
-> Through a companion, the board view also exports to PowerPoint and the tech view to Word. PDF is printed by the user from the web page.
+> Through a companion, the board view also exports to PowerPoint and the tech view to Word. For PDF, the agent prints the finished web view with what the session already has and checks the file; the plugin ships no PDF library, script or layout engine.
 
 ### C4. Runtime and Distribution Constraints, workspace layout
 
@@ -83,7 +83,7 @@ Now:
 
 Proposed:
 
-> Without diagram-design, exports show a table with a "no diagram" note; do not draw a substitute. PowerPoint and Word come only from the companion plugin or skill named per host in `specs/008-artifact-first/contracts/office-companions.md` (Fio, 03/12/2026): vibebiz checks for it, offers once to set it up, checks the file it makes, and without it makes no such file. No generator code or library for them enters this repository. PDF is printed from the web page.
+> Without diagram-design, exports show a table with a "no diagram" note; do not draw a substitute. PowerPoint and Word come only from the companion plugin or skill named per host in `specs/008-artifact-first/contracts/office-companions.md` (Fio, 03/12/2026): vibebiz checks for it, offers once to set it up, checks the file it makes, and without it makes no such file. No generator code or library for them enters this repository. PDF needs no plugin: the agent prints the finished web view with what the session already has, checks the file and gives it to the user (Fio, 03/12/2026); no PDF library, script or layout engine enters this repository.
 
 ### L2. Workspace and outputs, the workspace
 
@@ -217,6 +217,10 @@ Second line, added in increment 3 to the files in `exports/`:
 
 > board-deck.pptx  tech-prd.docx   optional, made by a companion when the user chose them
 
+Third line, added in increment 3 beside it:
+
+> board-deck.pdf  tech-prd.pdf     optional, printed from the views by the agent when the user chose PDF
+
 ### W4. specs/001-idea-to-prd/data-model.md
 
 - "Idea" table: add the row `view`, "optional map `{artifact, state, updated}`; `state` `on`, `stopped` or `paused`; written only by the working-page module (spec 008)".
@@ -299,6 +303,12 @@ Now:
 Proposed:
 
 > 4. **Views and working page**: a private Artifact if the session has tools that publish one, whatever their names; else the local file in the host's in-app browser or panel where that was measured; else the local file, named in plain words; for the working page with no file either, a recap in the chat (spec 008, FR-018).
+
+### H4. Capability map, a new row for PDF
+
+Added in increment 3, with the cells filled in from M7 and M11:
+
+> | PDF of a view | printed by the agent from the finished web view (result of M7 per host); where the session cannot print, as spec 008 FR-026 says |
 
 ## Spec 005
 

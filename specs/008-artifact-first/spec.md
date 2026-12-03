@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-03
 
-**Status**: Approved by Fio on 2026-12-03, with P1 to P5 and two edits (waiting time, version numbers)
+**Status**: Approved by Fio on 2026-12-03, with P1 to P5 and two edits (waiting time, version numbers). PDF rule corrected by Fio the same day (decision 9); P6 and P7 wait for Fio and concern increment 3 only
 
 **Input**: Brief from the coordinating session, relaying Fio's decisions of 03/12/2026:
 - "trong quá trình làm thì nên bắt đầu bằng artifacts và luôn render ra artifacts là ưu tiên, khi nào user yêu cầu pack thì mới hỏi là pack về dạng nào"
@@ -33,7 +33,7 @@ All by Fio on 03/12/2026. Items 1 to 5 came through the coordinator's brief; ite
 6. **One page that grows** ("Một trang lớn dần"). It shows what is settled, the figures so far, what is "chưa làm rõ" and what comes next. At packaging the board and tech views use the same blocks and stay two separate pages, so they can be shared separately.
 7. **Updated after every round** ("Sau mỗi vòng"): first right after intake, then after each round. Only blocks whose facts changed are rewritten. A failed update is one line and the interview goes on.
 8. **Codex shows the local page in the app** ("Trên máy, trong app"). A Codex Site only when the user asks for a link, because OpenAI hosts it and workspace admins can open it.
-9. **PDF is printed from the web page** ("In trực tiếp"), with no plugin. This is the final answer; Fio first leaned to a PDF plugin and changed the answer after learning the page already prints.
+9. **The agent makes the PDF itself** ("agent tự xuất PDF"), directly from the finished web view and with no plugin. Corrected by Fio on 03/12/2026, relayed by the coordinating session: this spec had read the earlier answer "In trực tiếp" as the user printing the page, and the approval given that day covered the wrong reading. It replaces that wording on this point only.
 10. **The working page lives in the idea's folder** ("Trong ý tưởng, MINOR"): a `view/` folder that can be deleted and rebuilt, with no existing file changed, and a constitution amendment saying how such an optional addition is versioned. "MINOR" is the level from 1.0 on. vibebiz is still in `0.y.z`, where by Fio's versioning rule a compatible addition bumps the last digit and an incompatible change bumps MINOR; so this addition is a PATCH now (0.1.x).
 11. **The split ships first** ("Tách trước"), as its own increment, proven to render the same pages as today.
 12. **Measurements.** A private Claude Artifact test was allowed and done. ChatGPT and Antigravity are measured on the evening of 03/12/2026, when their quota returns; until then this spec treats both as unmeasured.
@@ -48,6 +48,11 @@ These filled gaps the decisions above left. Fio approved all five, with the wait
 - **P4. No shell and no tool that publishes files means no working page in that session**, only a short recap in the chat. The agent never retypes a large page by hand for it.
 - **P5. The Codex Site stays off** until one static page has been deployed with Fio's yes and its access and update behaviour recorded.
 
+### Proposed with the PDF correction, waiting for Fio
+
+- **P6. A session that cannot print**: vibebiz says so in one line and gives the web page with two or three plain steps to print it, so the user always has a way to a PDF. PDF stays among the choices there, described as printed by the user. The same applies when the user declines the print command or the file fails its check twice. Which hosts this concerns is unmeasured (M7); Cowork is the likely one.
+- **P7. PDF when the idea is in Google Drive**: the agent prints from a temporary copy of the view and saves the PDF in the idea's `exports/` folder in Drive, with that folder's access unchanged. Where the Drive tools cannot upload a file from disk, the user gets the file from the session, or P6. Unmeasured (M11).
+
 ## Clarifications
 
 ### Session 2026-12-03
@@ -57,7 +62,7 @@ Asked through the question tool while the spec was being prepared; the answers a
 - Q: What does the working page show before the idea is ready? → A: One page that grows, with two separate pages at packaging (FR-008, FR-025)
 - Q: How often does it update? → A: After intake and after each round (FR-007)
 - Q: What does Codex use by default? → A: The local page in the app; a Site only when the user asks for a link (FR-018, FR-032)
-- Q: How is a PDF made? → A: The user prints the web page; no plugin (FR-026)
+- Q: How is a PDF made? → A: The agent prints the finished web view to a PDF and gives the user the file; no plugin (FR-026; corrected by Fio the same day)
 - Q: Where does the working page live, and which kind of version change is that? → A: In the idea's folder, as an optional part, MINOR from 1.0 and PATCH before it (FR-016, amendment C4)
 - Q: What ships first? → A: The split, as its own increment (Order of delivery)
 - Q: Which measurements may run now? → A: A private Claude Artifact now; ChatGPT and Antigravity this evening, when quota returns (research M1, M2)
@@ -114,8 +119,10 @@ The founder says "đóng gói đi". Only now does vibebiz ask how they want the 
 
 1. **Given** an interview in progress, **When** rounds run, **Then** no question or offer names an output format unless the user raised it.
 2. **Given** the user asks to package and the floor round is done, **When** the format round runs, **Then** it asks about the board deck (web page, PDF, PowerPoint, Google Slides) and the tech document (web page, PDF, Word, Google Docs), the web page recommended, showing only formats this host can deliver or set up.
-3. **Given** the user chose PDF, **When** packaging closes, **Then** they have the web page and two or three plain steps to print it to PDF, with the right paper setting, and vibebiz has made no PDF file itself.
+3. **Given** the user chose PDF and the session can print, **When** packaging closes, **Then** they have the web page and a finished PDF of it, checked by the agent, and did nothing themselves to make it.
 4. **Given** an idea packaged today and unchanged since, **When** the user asks for one more format, **Then** it is made from the same version's data, with no new version and no new questions about the idea.
+5. **Given** the user chose PDF and the session cannot print, **When** packaging closes, **Then** one line says so and they have the web page with the print steps (P6, waiting for Fio).
+6. **Given** a printed PDF with a slide cut off or a figure missing, **When** the check finds it, **Then** it is printed once more; a file that still fails is not delivered.
 
 ---
 
@@ -235,19 +242,22 @@ A founder using Codex asks for a link to open on another computer. vibebiz says 
 - **FR-023**: vibebiz MUST NOT ask about or offer an output format before the user asks to package, or accepts vibebiz's offer to package.
 - **FR-024**: The format round MUST ask, after the floor round, one question for the board deck and one for the tech document, with the formats of User Story 3, the web page first and recommended. A re-package recommends the formats of the previous version. Where a host's question tool takes fewer options, the existing rule for that host applies.
 - **FR-025**: The web views MUST always be made, whatever the format, as two separate pages, from the working page's blocks where those still match the idea's files. Every packaging rule on figures, gaps, labels, sources, history and final checks MUST still hold.
-- **FR-026**: For PDF, vibebiz MUST give the web page and the steps to print it, and MUST NOT make the PDF or ask for a plugin. Both views MUST print with nothing cut off and one slide per page in the board deck. Where the host blocks printing inside its own viewer, the steps MUST say how to open the page in a browser first.
+- **FR-026**: For PDF, the agent MUST make the file itself from the finished web view, with what the session already has, for example a browser on the machine that prints to PDF from one throwaway command.
+  - **Plugin-free**: it MUST NOT ask for a plugin, install anything or send the page to a conversion service. vibebiz MUST ship no PDF library, script or layout engine: the PDF is the web view printed, with the view's own paper size and no browser header or footer. It MUST NOT use the user's signed-in browser profile for this.
+  - **Checked before it is named to the user**: it opens; the paper size is the view's; the board deck has one page per slide, in order, and the appendix starts on its own page; the tech document has every section; nothing is cut off, judged by looking at the pages; every figure the view shows is there with its label, and so are the gaps and the draft mark. One more print is allowed. A file that still fails, or cannot be checked, is not delivered.
+  - **No way to print** (P6, waiting for Fio): one line says so, and the user gets the web page with the print steps. Where the host blocks printing inside its own viewer, the steps say how to open the page in a browser first.
 - **FR-027**: PowerPoint and Word MUST be made only by the companion named for that host and type in [contracts/office-companions.md](contracts/office-companions.md), with detection, one question, a remembered answer and pinned sources as `core/companions.md` already does. Without the companion there MUST be no such file. vibebiz MUST ship no generator code, library or substitute for them.
 - **FR-028**: The handoff MUST give the companion the same content as the views, under the rules listed in the contract: identical figures with source, period and label; gaps and estimate labels shown; draft mark; no added facts, images or logos; local file only; nothing hosted or shared.
 - **FR-029**: vibebiz MUST read the file back and check it against the version's data before naming it to the user. One repair is allowed; a file that still fails is not delivered. Layout quality is the companion's job and is not judged.
 - **FR-030**: Adding a format to an unchanged packaged version MUST use that version's data and make no new version. The idea counts as changed when a figure, answer, decision, assumption or open question on file is missing from that data or differs from it; dates alone do not decide, because packaging and an edit can fall on one day. When it changed, or this cannot be told, the user is offered a new packaging first.
-- **FR-031**: PowerPoint and Word files MUST be kept in `exports/` beside the views and move to history with them.
+- **FR-031**: PDF, PowerPoint and Word files MUST be kept in `exports/` beside the views and move to history with them. The PDF files are `board-deck.pdf` and `tech-prd.pdf`. In Drive mode, P7 applies to the PDF once Fio has decided it.
 - **FR-032**: A Codex Site MUST be created only when the user asks for a link and confirms after one line saying that OpenAI hosts it and workspace admins can open it. vibebiz MUST NOT widen its access. The option MUST stay off until User Story 6's test is recorded.
 
 **Across all increments**
 
-- **FR-033**: No skill may require a shell, a script or a network address beyond what the host already offers. Where a shell exists, assembling a page MAY use one throwaway command, with no text from the idea on its command line.
+- **FR-033**: No skill may require a shell, a script or a network address beyond what the host already offers. Where a shell exists, assembling a page or printing it to PDF MAY each use one throwaway command, with no text from the idea on its command line.
 - **FR-034**: Each increment MUST update, in the same change, every description it affects: docs, `help`, the README pair, `PRIVACY.md`, the changelog and the fictional example.
-- **FR-035**: Each behaviour change MUST start from an eval case or fixture that fails without it. At least: page after intake, update after a round, no write to `exports/`, failed update, stopped page, shared page, figure corrected everywhere, no format question before packaging, missing Office plugin, and a defective Office file caught by the check.
+- **FR-035**: Each behaviour change MUST start from an eval case or fixture that fails without it. At least: page after intake, update after a round, no write to `exports/`, failed update, stopped page, shared page, figure corrected everywhere, no format question before packaging, missing Office plugin, a defective Office file caught by the check, a PDF made and checked, a defective PDF caught, and a session that cannot print.
 - **FR-036**: The wording in [amendments.md](amendments.md) MUST be approved by Fio and applied before, or in the same change as, the code that depends on it.
 
 ### Key Entities
@@ -265,7 +275,7 @@ A founder using Codex asks for a link to open on another computer. vibebiz says 
 |---|---|---|
 | **1. Split** | FR-001 to FR-006 | pages from parts match today's pages on every fixture, the sample and the example; no change the user can see; can be released alone |
 | **2. Working page** | FR-007 to FR-022, FR-037 | User Stories 2 and 5 pass on every host offered; delays recorded per host; its amendments are applied |
-| **3. Formats** | FR-023 to FR-031 | User Stories 3 and 4 pass; an Office type is offered only on a host where a real file was made and checked |
+| **3. Formats** | FR-023 to FR-031 | User Stories 3 and 4 pass; an Office type is offered only on a host where a real file was made and checked; PDF printing is recorded per host (M7, M11) |
 | **Later** | FR-032 (Codex Site) | Fio says yes to a test Site and its result is recorded |
 
 Each increment has its own plan check, reviews and release decision. All three are compatible, so each is a PATCH release while vibebiz is in `0.y.z` (0.1.x); from 1.0 they would be MINOR.
@@ -284,6 +294,7 @@ Each increment has its own plan check, reviews and release decision. All three a
 - **SC-008**: Every PowerPoint or Word file delivered in tests holds all slides or sections, and 100% of its figures match the packaged data with their labels.
 - **SC-009**: Zero pages are public or shared by vibebiz, and zero files are written to Drive for the working page.
 - **SC-010**: In a hand test with at least three people who are not technical, each can say from the page alone what is settled and what is still missing about their idea.
+- **SC-011**: On every host where printing was measured to work, 100% of the PDF files delivered in tests pass the check of FR-026, and the user took no step to make them.
 
 ## Assumptions
 
@@ -300,5 +311,5 @@ Each increment has its own plan check, reviews and release decision. All three a
 - A new look, a new block kind or a new framework.
 - A page for several ideas beyond today's table of contents.
 - Excel, images of slides, e-mail or any sharing by vibebiz.
-- A PDF, PowerPoint or Word generator of any kind inside vibebiz.
+- A PowerPoint or Word generator of any kind inside vibebiz, and any PDF library, script or layout engine shipped with it. Printing the web view to PDF is in scope (FR-026).
 - `README.md`, `README.vi.md`, `assets/demos/layouts/` and `scripts/readme_gallery*` in this spec's branch: pull request 65 owns them now. Increments update the README pair after it lands.

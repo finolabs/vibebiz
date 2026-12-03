@@ -33,6 +33,7 @@
 
 - [x] Fio approves the spec and proposals P1 to P5
 - [x] Fio approves the wording in [amendments.md](../amendments.md)
+- [ ] Fio has decided P6 and P7 (PDF where the session cannot print, and in Google Drive) and read the corrected PDF wording in [amendments.md](../amendments.md); needed by increment 3 only
 - [ ] ChatGPT desktop and Antigravity are measured (M1, M2 in [research.md](../research.md))
 
 ## Notes
