@@ -8,8 +8,8 @@ Development tool; never shipped. Three steps, run from the repository root:
   python3 scripts/readme_gallery.py collect <work>   # copy the catalogued PNGs to assets/demos/layouts/
   python3 scripts/readme_gallery.py readme           # rewrite the gallery section in README.md and README.vi.md
 
-Data comes only from the fictional fixtures listed in FIXTURES. The wave 1 fixture shows seven blocks on the
-board only; `sources` adds copies of them to three tech sections so every block has a tech view.
+Data comes only from the fictional files listed in DATA: three demo ideas of the gallery's own and the worked
+example. The first demo idea (w1) shows seven blocks on the board only; `sources` adds copies of them to three tech sections so every block has a tech view.
 """
 import copy
 import json
@@ -22,13 +22,13 @@ OUT = ROOT / "assets" / "demos" / "layouts"
 RAW = "https://raw.githubusercontent.com/finolabs/vibebiz/main/assets/demos/layouts/"
 BLOB = "https://github.com/finolabs/vibebiz/blob/main/assets/demos/layouts/"
 
-FIXTURES = {
+DATA = {
     "example": "scripts/checks/fixtures/templates/example_005_data.json",
-    "w1": "scripts/checks/fixtures/package/valid_wave1_blocks.json",
-    "w2": "scripts/checks/fixtures/package/valid_wave2_blocks.json",
-    "w3": "scripts/checks/fixtures/package/valid_wave3_blocks.json",
+    "w1": "scripts/readme_gallery_data/w1.json",
+    "w2": "scripts/readme_gallery_data/w2.json",
+    "w3": "scripts/readme_gallery_data/w3.json",
 }
-# Tech section id -> board-only wave 1 blocks (by form or kind) copied into it.
+# Tech section id -> board-only w1 blocks (by form or kind) copied into it.
 W1_TECH_COPIES = {"key-entities": ["quadrant", "scatter"], "success-criteria": ["range", "stacked", "hbar"],
                   "ai-fit": ["chevron", "funnel"]}
 
@@ -36,17 +36,17 @@ W1_TECH_COPIES = {"key-entities": ["quadrant", "scatter"], "success-criteria": [
 # A board shot is "<doc>-board-<slide index>"; a tech shot is "<doc>-tech-<section index>-<block index>".
 ARRANGEMENTS = [
     ("compose-hero-side", "w2-board-01", "Picture beside text", "`hero-side`: the main picture with the takeaway beside it. The default.",
-     "Hình bên cạnh chữ", "`hero-side`: hình chính, kết luận đặt bên cạnh. Kiểu mặc định."),
+     "Hình đặt cạnh chữ", "`hero-side`: hình chính, kết luận đặt bên cạnh. Đây là kiểu mặc định."),
     ("compose-hero-full", "w2-board-07", "Full width", "`hero-full`: one wide picture across the slide, for journeys, Gantt charts, flows and fishbones.",
-     "Toàn chiều ngang", "`hero-full`: một hình rộng hết slide, cho hành trình, Gantt, luồng và xương cá."),
+     "Toàn chiều ngang", "`hero-full`: một hình rộng hết slide, dùng cho hành trình khách hàng, lịch trình Gantt, quy trình và sơ đồ xương cá."),
     ("compose-split-50", "w2-board-05", "Two halves", "`split-50`: two equal sides, for forces and fit canvases.",
-     "Hai nửa", "`split-50`: hai nửa bằng nhau, cho bốn lực và khung khớp giá trị."),
+     "Hai nửa", "`split-50`: hai nửa bằng nhau, dùng cho sơ đồ các lực và khung khớp giá trị."),
     ("compose-top-kpi-strip", "w2-board-02", "Key figures on top", "`top-kpi-strip`: the slide's key figures in a row above the main picture.",
-     "Số chính ở trên", "`top-kpi-strip`: các số chính xếp một hàng phía trên hình chính."),
+     "Số chính ở trên", "`top-kpi-strip`: các con số chính xếp thành một hàng phía trên hình chính."),
     ("compose-bento", "w2-board-03", "Tile grid", "`bento`: the picture and its table as tiles.",
-     "Lưới ô", "`bento`: hình và bảng số đặt thành các ô."),
+     "Lưới ô", "`bento`: hình và bảng số liệu đặt trong các ô."),
     ("compose-focus-banner", "w2-board-00", "Highlight", "`focus-banner`: one large figure for the decision, with two supporting figures.",
-     "Tô điểm", "`focus-banner`: một con số lớn cho quyết định, kèm hai số phụ."),
+     "Điểm nhấn", "`focus-banner`: một con số lớn cho quyết định, kèm hai con số phụ."),
 ]
 
 # Picture blocks: (file stem, board shot, tech shot or None, en name, en caption, vi name, vi caption).
@@ -61,16 +61,16 @@ BLOCKS = [
      "Thác nước / cầu nối", "Từ con số hôm nay đến mục tiêu, từng bước cộng trừ."),
     ("chart-hbar", "w1-board-07", "w1-tech-04-2", "Ranked bars",
      "Items sorted by size against a warning line; here a stacked bar shares the slide.",
-     "Thanh xếp hạng", "Các mục xếp theo độ lớn, có vạch cảnh báo; slide này đặt thêm thanh chồng bên cạnh."),
+     "Biểu đồ thanh xếp hạng", "Các mục xếp theo độ lớn, có vạch cảnh báo; slide này đặt thêm biểu đồ thanh chồng bên cạnh."),
     ("chart-range", "w1-board-06", "w1-tech-04-0", "Range", "Low, base and high estimate for each item.",
-     "Khoảng", "Ước tính thấp, cơ sở và cao cho từng mục."),
+     "Khoảng ước tính", "Ước tính thấp, cơ sở và cao cho từng mục."),
     ("chart-stacked", "w1-board-06", "w1-tech-04-1", "Stacked bars",
      "Parts of a whole per category; on the board it shares the range slide.",
-     "Thanh chồng", "Các phần của tổng theo từng nhóm; trên bản trình bày nằm chung slide với biểu đồ khoảng."),
+     "Biểu đồ thanh chồng", "Các phần tạo nên tổng của từng nhóm; trên bản trình bày, khối này nằm chung slide với khoảng ước tính."),
     ("chart-slope", "w3-board-02", "w3-tech-06-0", "Before–after", "Each metric from its start to its end value.",
      "Trước–sau", "Từng chỉ số từ giá trị đầu đến giá trị cuối."),
     ("chart-bullet", "w3-board-06", "w3-tech-04-0", "Target", "Actual against target over bands.",
-     "Mục tiêu", "Thực tế so với mục tiêu trên các dải mức."),
+     "So với mục tiêu", "Thực tế so với mục tiêu trên các dải mức."),
     ("flow-chevron", "w1-board-00", "w1-tech-05-0", "Process steps", "Stages in order, with the current one marked.",
      "Các bước quy trình", "Các giai đoạn theo thứ tự, đánh dấu bước đang làm."),
     ("flow-funnel", "w1-board-02", "w1-tech-05-1", "Funnel", "Conversion from stage to stage, with the bottleneck flagged.",
@@ -84,11 +84,11 @@ BLOCKS = [
     ("pillars", "w2-board-06", "w2-tech-04-0", "Pillars", "Three to six pillars, each with its figure.",
      "Trụ cột", "Ba đến sáu trụ cột, mỗi trụ có con số riêng."),
     ("hub", "w2-board-04", "w2-tech-02-0", "Hub", "One core with the parts around it.",
-     "Trục tâm", "Một lõi ở giữa và các phần xoay quanh."),
-    ("cause-whys", "w2-board-01", "w2-tech-00-0", "Root-cause chain", "Five Whys from the symptom to the root cause.",
-     "Chuỗi nguyên nhân gốc", "Năm lần hỏi tại sao, từ triệu chứng đến nguyên nhân gốc."),
+     "Trung tâm và các nhánh", "Một phần cốt lõi ở giữa, các phần khác nối vào xung quanh."),
+    ("cause-whys", "w2-board-01", "w2-tech-00-0", "Root-cause chain", "Repeated whys (5 Whys) from the symptom to the root cause.",
+     "Chuỗi nguyên nhân gốc", "Hỏi “tại sao” nhiều lần (5 Whys), từ triệu chứng đến nguyên nhân gốc."),
     ("cause-fishbone", "w2-board-07", "w2-tech-06-1", "Fishbone", "Causes grouped by category.",
-     "Xương cá", "Các nguyên nhân gom theo nhóm."),
+     "Sơ đồ xương cá", "Các nguyên nhân gom theo nhóm."),
     ("cause-forces", "w2-board-05", "w2-tech-01-0", "Forces", "What pushes the change and what holds it back.",
      "Các lực", "Lực đẩy thay đổi và lực giữ hiện trạng."),
     ("canvas-fit", "w3-board-03", "w3-tech-01-0", "Fit canvas", "Customer needs matched to what the offer gives.",
@@ -116,8 +116,8 @@ TEXT = {
         file="README.md", next="## Install at a glance", h="## Layout gallery",
         intro="Every slide arrangement and picture block the board deck and the requirements document can draw since "
               "0.1.11. Each one is drawn from `exports/data.json` in a fixed template, with every value from the data. "
-              "The screens come from fictional test data in Vietnamese (`scripts/checks/fixtures/` and the example in "
-              "`examples/`); every company and figure is made up. In the requirements document the same block is drawn "
+              "The screens come from fictional retail data in Vietnamese (`scripts/readme_gallery_data/` and the worked "
+              "example); every company and figure is made up. In the requirements document the same block is drawn "
               "as a table or a simpler diagram. Click an image to open it at full size.",
         h1="### Slide arrangements", h2="### Picture blocks", th1="| Arrangement | Board deck |",
         th2="| Block | Board deck | Requirements document |",
@@ -126,7 +126,7 @@ TEXT = {
         file="README.vi.md", next="## Cài nhanh", h="## Bộ sưu tập bố cục",
         intro="Mọi kiểu sắp xếp slide và khối hình mà bản trình bày và tài liệu yêu cầu vẽ được từ bản 0.1.11. Mỗi khối "
               "được vẽ từ `exports/data.json` trong một mẫu cố định, mọi giá trị đều lấy từ dữ liệu. Ảnh chụp từ dữ liệu "
-              "thử nghiệm bằng tiếng Việt (`scripts/checks/fixtures/` và ví dụ trong `examples/`); mọi công ty và con số "
+              "bán lẻ giả định bằng tiếng Việt (`scripts/readme_gallery_data/` và ví dụ mẫu); mọi công ty và con số "
               "trong đó đều hư cấu. Trong tài liệu yêu cầu, cùng khối đó được vẽ thành bảng hoặc hình đơn giản hơn. "
               "Bấm vào ảnh để xem cỡ đầy đủ.",
         h1="### Các kiểu sắp xếp slide", h2="### Các khối hình", th1="| Kiểu sắp xếp | Bản trình bày |",
@@ -154,7 +154,7 @@ def file_for(shot):
 def sources(work):
     work = Path(work) / "src"
     work.mkdir(parents=True, exist_ok=True)
-    for doc, rel in FIXTURES.items():
+    for doc, rel in DATA.items():
         data = json.loads((ROOT / rel).read_text(encoding="utf-8"))
         if doc == "w1":
             board = {b.get("form") or b.get("kind"): b for s in data["board"]["slides"] for b in s.get("blocks", [])}

@@ -1,0 +1,749 @@
+{
+  "idea": {
+    "id": "tu-van-va-cham-soc-sau-ban",
+    "title": "Tư vấn đúng nhu cầu và chăm sóc sau bán cho khách mua điện máy",
+    "language": "vi",
+    "version": "2026-11-29",
+    "draft": false,
+    "estimate_status": "not-tech-reviewed"
+  },
+  "board": {
+    "slides": [
+      {
+        "n": 1,
+        "title": "Duyệt 420 triệu đồng thí điểm tư vấn theo nhu cầu và chăm sóc sau bán trong Q1",
+        "message": "Giảm tỷ lệ khách phàn nàn sau mua từ 18% xuống 5% và hoàn vốn trong 8 tháng.",
+        "composition": "focus-banner",
+        "source_fields": ["Plan", "Cost & Risk"],
+        "frameworks": ["Triển khai theo chặng (Stage-gate)"],
+        "blocks": [
+          {
+            "type": "figures",
+            "items": [
+              { "ref": "N-w2-capex", "caption": "Ngân sách thí điểm", "icon": "coin", "highlight": true },
+              { "ref": "N-w2-late-target", "caption": "Mục tiêu phàn nàn sau mua", "icon": "clock" },
+              { "ref": "N-w2-payback", "caption": "Thời gian hoàn vốn", "icon": "trend" }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "title": "Gốc của phàn nàn sau mua: thông tin nhà khách không đi theo đơn hàng",
+        "message": "{{N-w2-why-1}} lời phàn nàn là do máy không hợp nhà khách hoặc lắp đặt trễ hẹn.",
+        "composition": "hero-side",
+        "layout": "cause",
+        "source_fields": ["Problem & Why"],
+        "frameworks": ["Phân tích nguyên nhân gốc (5 Whys)"],
+        "blocks": [
+          {
+            "type": "cause",
+            "form": "whys",
+            "id": "s2-whys",
+            "title": "Vì sao khách phàn nàn trong tháng đầu sau mua",
+            "source": "Báo cáo chăm sóc khách hàng Q3",
+            "symptom": "Tỷ lệ khách phàn nàn trong 30 ngày sau mua lên {{N-w2-late-now}}",
+            "steps": [
+              { "level": 1, "text": "Máy không hợp với nhà khách hoặc lắp trễ hẹn", "ref": "N-w2-why-1" },
+              { "level": 2, "text": "Ít lượt tư vấn hỏi diện tích phòng, nguồn điện, số người dùng", "ref": "N-w2-why-2" },
+              { "level": 3, "text": "Mỗi nhân viên tư vấn một kiểu, không có phiếu ghi nhu cầu" },
+              { "level": 4, "text": "Thông tin nhà khách không chuyển sang đội lắp đặt và bảo hành", "ref": "N-w2-why-4", "root": true }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ]
+      },
+      {
+        "n": 3,
+        "title": "Bốn việc giúp khách mua đúng máy, được lắp đúng hẹn và bảo hành nhanh",
+        "message": "Tư vấn theo nhu cầu và lắp đặt đúng hẹn tạo phần lớn mức cải thiện.",
+        "composition": "top-kpi-strip",
+        "layout": "pillars",
+        "source_fields": ["Outcome", "SC-001"],
+        "frameworks": ["Trụ cột mục tiêu"],
+        "blocks": [
+          {
+            "type": "figures",
+            "items": [
+              { "ref": "N-w2-sla-target", "caption": "Đơn lắp đúng giờ hẹn", "icon": "check", "highlight": true },
+              { "ref": "N-w2-cost-save", "caption": "Lợi ích mỗi năm", "icon": "coin" }
+            ],
+            "estimate_label": "not tech-reviewed"
+          },
+          {
+            "type": "pillars",
+            "id": "s3-pillars",
+            "title": "Bốn việc trong bản đầu",
+            "source": "Thiết kế dịch vụ 2027",
+            "items": [
+              {
+                "label": "Tư vấn theo nhu cầu",
+                "icon": "store",
+                "ref": "N-w2-pil-1",
+                "summary": "Chỉ số: lượt tư vấn có phiếu nhu cầu. Hỏi đủ trước khi chốt.",
+                "points": [
+                  "Hỏi diện tích, số người dùng",
+                  "Gợi ý hai mẫu vừa ngân sách"
+                ],
+                "highlight": true
+              },
+              {
+                "label": "Lắp đặt đúng hẹn",
+                "icon": "target",
+                "ref": "N-w2-pil-2",
+                "summary": "Chỉ số: đơn lắp đúng giờ hẹn. Hẹn giờ ngay tại quầy.",
+                "points": [
+                  "Thợ nhận sẵn thông tin nhà khách",
+                  "Mang đủ vật tư theo phiếu"
+                ]
+              },
+              {
+                "label": "Bảo hành nhanh",
+                "icon": "box",
+                "ref": "N-w2-pil-3",
+                "summary": "Tiếp nhận bảo hành bằng số điện thoại, không cần hóa đơn giấy.",
+                "points": [
+                  "Tra máy đã mua trong một bước",
+                  "Báo khách tiến độ sửa máy"
+                ]
+              },
+              {
+                "label": "Nhắc bảo dưỡng định kỳ",
+                "icon": "clock",
+                "summary": "Nhắc vệ sinh máy lạnh, thay lõi lọc theo ngày lắp.",
+                "points": [
+                  "Chưa chốt đơn vị bảo dưỡng"
+                ],
+                "gap": true
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ]
+      },
+      {
+        "n": 4,
+        "title": "Cách làm mới cải thiện rõ nhất ở khâu hỏi nhu cầu và gợi ý đúng mẫu máy",
+        "message": "Điểm từng khâu chăm sóc khách hiện nay và dự kiến sau thí điểm.",
+        "composition": "bento",
+        "layout": "radar",
+        "source_fields": ["Alternatives"],
+        "frameworks": ["So sánh năng lực theo khâu"],
+        "blocks": [
+          {
+            "type": "radar",
+            "id": "s4-radar",
+            "title": "Điểm năm khâu chăm sóc khách (thang 5)",
+            "source": "Đánh giá của phòng chăm sóc khách hàng",
+            "period": "2026-Q4",
+            "max_ref": "N-w2-rad-max",
+            "axes": [
+              { "id": "sync", "label": "Hỏi đúng nhu cầu" },
+              { "id": "accuracy", "label": "Gợi ý đúng mẫu" },
+              { "id": "routing", "label": "Hẹn lắp đặt" },
+              { "id": "resilience", "label": "Xử lý bảo hành" },
+              { "id": "cost", "label": "Chăm sóc sau mua" }
+            ],
+            "series": [
+              {
+                "label": "Hiện nay",
+                "refs": ["N-w2-rad-c1", "N-w2-rad-c2", "N-w2-rad-c3", "N-w2-rad-c4", "N-w2-rad-c5"]
+              },
+              {
+                "label": "Sau thí điểm",
+                "refs": ["N-w2-rad-t1", "N-w2-rad-t2", "N-w2-rad-t3", "N-w2-rad-t4", "N-w2-rad-t5"],
+                "highlight": true
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ]
+      },
+      {
+        "n": 5,
+        "title": "Một hồ sơ khách chung nối quầy tư vấn, đội lắp đặt và bảo hành",
+        "message": "Thông tin nhà khách ghi một lần tại quầy, các khâu sau dùng lại.",
+        "composition": "hero-side",
+        "layout": "hub",
+        "source_fields": ["Solution sketch", "FR-001"],
+        "frameworks": ["Năng lực cứng và mềm (McKinsey 7S)"],
+        "blocks": [
+          {
+            "type": "hub",
+            "id": "s5-hub",
+            "title": "Hồ sơ khách ở giữa, các khâu dùng chung",
+            "source": "Hồ sơ giải pháp",
+            "core": {
+              "label": "Hồ sơ khách và máy đã mua",
+              "summary": "Mở ra trong {{N-w2-hub-core}}",
+              "ref": "N-w2-hub-core"
+            },
+            "nodes": [
+              {
+                "label": "Phiếu nhu cầu tại quầy",
+                "group": "hard",
+                "summary": "Ghi đủ trước khi chốt",
+                "ref": "N-w2-hub-n1",
+                "highlight": true
+              },
+              {
+                "label": "Lịch thợ lắp đặt",
+                "group": "hard",
+                "summary": "Nhận lịch ngay khi chốt đơn",
+                "ref": "N-w2-hub-n2"
+              },
+              {
+                "label": "Cảnh báo lắp trễ",
+                "group": "hard",
+                "summary": "Báo quản lý trước giờ hẹn"
+              },
+              {
+                "label": "Đào tạo nhân viên tư vấn",
+                "group": "soft",
+                "summary": "Hỏi theo phiếu từng ngành hàng",
+                "ref": "N-w2-hub-n4"
+              },
+              {
+                "label": "Thưởng theo hài lòng",
+                "group": "soft",
+                "summary": "Tính theo đánh giá tháng đầu"
+              },
+              {
+                "label": "Đổi máy lỗi khi mới mua",
+                "group": "soft",
+                "gap": true
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ]
+      },
+      {
+        "n": 6,
+        "title": "Nhân viên sợ hỏi lâu làm mất khách, nên phiếu nhu cầu phải thật ngắn",
+        "message": "Điều thúc đẩy và điều cản trở khi nhân viên đổi sang tư vấn theo phiếu.",
+        "composition": "split-50",
+        "layout": "cause",
+        "source_fields": ["Scope", "User Story 1"],
+        "frameworks": ["Bốn lực khi đổi thói quen (Four Forces)"],
+        "blocks": [
+          {
+            "type": "cause",
+            "form": "forces",
+            "id": "s6-forces",
+            "title": "Điều đẩy và điều cản khi đổi cách tư vấn",
+            "source": "Phỏng vấn 12 trưởng siêu thị",
+            "change": "Dùng phiếu nhu cầu và lịch chăm sóc sau bán tại 15 siêu thị thí điểm",
+            "push": [
+              { "text": "Nhân viên mất thời gian gọi lại hỏi thông tin", "ref": "N-w2-frc-push", "highlight": true },
+              "Khách trả máy vì mua sai công suất"
+            ],
+            "pull": [
+              { "text": "Khách tin lời tư vấn, chốt nhanh hơn", "highlight": true },
+              "Bớt cuộc gọi phàn nàn sau mua"
+            ],
+            "anxiety": [
+              { "text": "Sợ khách bỏ đi nếu hỏi quá lâu", "ref": "N-w2-frc-anx" },
+              "Lo bị trừ thưởng khi khách chê"
+            ],
+            "habit": [
+              "Quen tư vấn theo hàng đang khuyến mãi",
+              { "text": "Chưa chốt cách tính thưởng mới", "gap": true }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ]
+      },
+      {
+        "n": 7,
+        "title": "Bớt trả hàng và đổi máy mang lại gần 60% lợi ích năm đầu",
+        "message": "Ba nguồn lợi ích tài chính trong năm đầu sau thí điểm.",
+        "composition": "bento",
+        "layout": "pillars",
+        "source_fields": ["Cost & Risk"],
+        "frameworks": ["Nguồn tạo giá trị"],
+        "blocks": [
+          {
+            "type": "pillars",
+            "title": "Ba nguồn lợi ích trong năm đầu",
+            "source": "Ước tính của phòng tài chính",
+            "items": [
+              {
+                "label": "Bớt trả hàng, đổi máy",
+                "icon": "coin",
+                "ref": "N-w2-ben-1",
+                "summary": "Khách mua đúng máy ngay lần đầu.",
+                "points": ["Giảm phí chở máy hai chiều"],
+                "highlight": true
+              },
+              {
+                "label": "Bán thêm khi chăm sóc",
+                "icon": "bagcheck",
+                "ref": "N-w2-ben-2",
+                "summary": "Khách quay lại mua phụ kiện, bảo dưỡng.",
+                "points": ["Bán gói bảo hành mở rộng"]
+              },
+              {
+                "label": "Bớt giờ gọi lại khách",
+                "icon": "clock",
+                "ref": "N-w2-ben-3",
+                "summary": "Thợ có sẵn thông tin nhà khách.",
+                "points": ["Giảm cuộc gọi hỏi lại"]
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ]
+      },
+      {
+        "n": 8,
+        "title": "Phải sửa trước hai nhóm nguyên nhân: cách tư vấn và lịch lắp đặt",
+        "message": "Bốn nhóm nguyên nhân khiến khách phàn nàn sau mua.",
+        "composition": "hero-full",
+        "layout": "cause",
+        "source_fields": ["Challenge", "Cost & Risk"],
+        "frameworks": ["Sơ đồ xương cá (Ishikawa)"],
+        "blocks": [
+          {
+            "type": "cause",
+            "form": "fishbone",
+            "id": "s8-fishbone",
+            "title": "Các nhóm nguyên nhân khiến khách phàn nàn",
+            "source": "Rà soát phàn nàn của khách Q3",
+            "problem": "Khách phàn nàn sau mua",
+            "branches": [
+              {
+                "category": "Tư vấn tại quầy",
+                "highlight": true,
+                "causes": [
+                  { "text": "Không hỏi diện tích phòng", "ref": "N-w2-fb-1", "highlight": true },
+                  "Tư vấn theo hàng khuyến mãi"
+                ]
+              },
+              {
+                "category": "Lắp đặt",
+                "highlight": true,
+                "causes": [
+                  { "text": "Thợ đến trễ giờ hẹn", "ref": "N-w2-fb-2" },
+                  "Thiếu vật tư khi đi lắp"
+                ]
+              },
+              {
+                "category": "Bảo hành",
+                "causes": [
+                  "Khách phải mang hóa đơn giấy",
+                  "Không biết máy sửa tới đâu"
+                ]
+              },
+              {
+                "category": "Thông tin khách",
+                "causes": [
+                  "Một khách nhiều hồ sơ",
+                  "Không lưu ngày lắp đặt"
+                ]
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ]
+      },
+      {
+        "n": 9,
+        "title": "Lên 15 siêu thị chỉ khi tuần 8 đạt cả tỷ lệ lắp đúng hẹn và ngưỡng phàn nàn",
+        "message": "Thí điểm 12 tuần qua ba chặng: tuần 8 cần lắp đúng hẹn {{N-w2-rm-sla}} và phàn nàn không quá {{N-w2-rm-var}}; mở toàn chuỗi là quyết định riêng sau thí điểm.",
+        "composition": "hero-side",
+        "source_fields": ["Plan"],
+        "frameworks": ["Lộ trình thí điểm"],
+        "blocks": [
+          {
+            "type": "timeline",
+            "title": "Các mốc thí điểm 12 tuần",
+            "source": "Kế hoạch thí điểm Q1",
+            "items": [
+              { "when": "Tuần 1–4", "what": "Dùng phiếu nhu cầu ở 5 siêu thị" },
+              { "when": "Tuần 5–8", "what": "Nối lịch lắp đặt và bảo hành", "decision": "Tuần 8 lắp đúng hẹn ≥ {{N-w2-rm-sla}}\nvà phàn nàn ≤ {{N-w2-rm-var}}" },
+              { "when": "Tuần 9–12", "what": "Mở rộng lên 15 siêu thị" }
+            ]
+          }
+        ]
+      },
+      {
+        "n": "appendix",
+        "title": "Còn hai điểm phải chốt trước khi ký với đối tác bảo dưỡng",
+        "message": "Đơn vị bảo dưỡng định kỳ và quy trình đổi máy lỗi phải chốt trước khi ký hợp đồng.",
+        "source_fields": ["Assumptions", "Open questions"],
+        "frameworks": [],
+        "blocks": [
+          {
+            "type": "list",
+            "title": "Cần chốt trước khi ký",
+            "items": [
+              { "text": "Đơn vị bảo dưỡng định kỳ cho máy lạnh, máy lọc nước" },
+              { "text": "Quy trình đổi máy lỗi khi khách mới mua" }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tech": {
+    "sections": [
+      {
+        "id": "business-context",
+        "heading": "Bối cảnh kinh doanh",
+        "source_fields": ["Problem & Why"],
+        "content": [
+          {
+            "type": "cause",
+            "form": "whys",
+            "mirror_of": "s2-whys",
+            "title": "Vì sao khách phàn nàn trong tháng đầu sau mua",
+            "source": "Báo cáo chăm sóc khách hàng Q3",
+            "symptom": "Tỷ lệ khách phàn nàn trong 30 ngày sau mua lên {{N-w2-late-now}}",
+            "steps": [
+              {
+                "level": 1,
+                "text": "Máy không hợp với nhà khách hoặc lắp trễ hẹn",
+                "ref": "N-w2-why-1"
+              },
+              {
+                "level": 2,
+                "text": "Ít lượt tư vấn hỏi diện tích phòng, nguồn điện, số người dùng",
+                "ref": "N-w2-why-2"
+              },
+              {
+                "level": 3,
+                "text": "Mỗi nhân viên tư vấn một kiểu, không có phiếu ghi nhu cầu"
+              },
+              {
+                "level": 4,
+                "text": "Thông tin nhà khách không chuyển sang đội lắp đặt và bảo hành",
+                "ref": "N-w2-why-4",
+                "root": true
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ],
+        "estimate_label": "not tech-reviewed"
+      },
+      {
+        "id": "user-stories",
+        "heading": "Câu chuyện người dùng",
+        "source_fields": ["User Story 1"],
+        "content": [
+          {
+            "type": "cause",
+            "form": "forces",
+            "mirror_of": "s6-forces",
+            "title": "Điều đẩy và điều cản khi đổi cách tư vấn",
+            "source": "Phỏng vấn 12 trưởng siêu thị",
+            "change": "Dùng phiếu nhu cầu và lịch chăm sóc sau bán tại 15 siêu thị thí điểm",
+            "push": [
+              {
+                "text": "Nhân viên mất thời gian gọi lại hỏi thông tin",
+                "ref": "N-w2-frc-push",
+                "highlight": true
+              },
+              "Khách trả máy vì mua sai công suất"
+            ],
+            "pull": [
+              {
+                "text": "Khách tin lời tư vấn, chốt nhanh hơn",
+                "highlight": true
+              },
+              "Bớt cuộc gọi phàn nàn sau mua"
+            ],
+            "anxiety": [
+              {
+                "text": "Sợ khách bỏ đi nếu hỏi quá lâu",
+                "ref": "N-w2-frc-anx"
+              },
+              "Lo bị trừ thưởng khi khách chê"
+            ],
+            "habit": [
+              "Quen tư vấn theo hàng đang khuyến mãi",
+              {
+                "text": "Chưa chốt cách tính thưởng mới",
+                "gap": true
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ],
+        "estimate_label": "not tech-reviewed"
+      },
+      {
+        "id": "requirements",
+        "heading": "Yêu cầu",
+        "source_fields": ["FR-001"],
+        "content": [
+          {
+            "type": "hub",
+            "mirror_of": "s5-hub",
+            "title": "Hồ sơ khách ở giữa, các khâu dùng chung",
+            "source": "Hồ sơ giải pháp",
+            "core": {
+              "label": "Hồ sơ khách và máy đã mua",
+              "summary": "Mở ra trong {{N-w2-hub-core}}",
+              "ref": "N-w2-hub-core"
+            },
+            "nodes": [
+              {
+                "label": "Phiếu nhu cầu tại quầy",
+                "group": "hard",
+                "summary": "Ghi đủ trước khi chốt",
+                "ref": "N-w2-hub-n1",
+                "highlight": true
+              },
+              {
+                "label": "Lịch thợ lắp đặt",
+                "group": "hard",
+                "summary": "Nhận lịch ngay khi chốt đơn",
+                "ref": "N-w2-hub-n2"
+              },
+              {
+                "label": "Cảnh báo lắp trễ",
+                "group": "hard",
+                "summary": "Báo quản lý trước giờ hẹn"
+              },
+              {
+                "label": "Đào tạo nhân viên tư vấn",
+                "group": "soft",
+                "summary": "Hỏi theo phiếu từng ngành hàng",
+                "ref": "N-w2-hub-n4"
+              },
+              {
+                "label": "Thưởng theo hài lòng",
+                "group": "soft",
+                "summary": "Tính theo đánh giá tháng đầu"
+              },
+              {
+                "label": "Đổi máy lỗi khi mới mua",
+                "group": "soft",
+                "gap": true
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ],
+        "estimate_label": "not tech-reviewed"
+      },
+      {
+        "id": "key-entities",
+        "heading": "Dữ liệu chính",
+        "source_fields": ["Key Entities"],
+        "content": "Khách hàng, Phiếu nhu cầu, Đơn hàng, Lịch lắp đặt, Phiếu bảo hành."
+      },
+      {
+        "id": "success-criteria",
+        "heading": "Tiêu chí thành công",
+        "source_fields": ["SC-001"],
+        "content": [
+          {
+            "type": "pillars",
+            "mirror_of": "s3-pillars",
+            "title": "Bốn việc trong bản đầu",
+            "source": "Thiết kế dịch vụ 2027",
+            "items": [
+              {
+                "label": "Tư vấn theo nhu cầu",
+                "icon": "store",
+                "ref": "N-w2-pil-1",
+                "summary": "Chỉ số: lượt tư vấn có phiếu nhu cầu. Hỏi đủ trước khi chốt.",
+                "points": ["Hỏi diện tích, số người dùng", "Gợi ý hai mẫu vừa ngân sách"],
+                "highlight": true
+              },
+              {
+                "label": "Lắp đặt đúng hẹn",
+                "icon": "target",
+                "ref": "N-w2-pil-2",
+                "summary": "Chỉ số: đơn lắp đúng giờ hẹn. Hẹn giờ ngay tại quầy.",
+                "points": ["Thợ nhận sẵn thông tin nhà khách", "Mang đủ vật tư theo phiếu"]
+              },
+              {
+                "label": "Bảo hành nhanh",
+                "icon": "box",
+                "ref": "N-w2-pil-3",
+                "summary": "Tiếp nhận bảo hành bằng số điện thoại, không cần hóa đơn giấy.",
+                "points": ["Tra máy đã mua trong một bước", "Báo khách tiến độ sửa máy"]
+              },
+              {
+                "label": "Nhắc bảo dưỡng định kỳ",
+                "icon": "clock",
+                "summary": "Nhắc vệ sinh máy lạnh, thay lõi lọc theo ngày lắp.",
+                "points": ["Chưa chốt đơn vị bảo dưỡng"],
+                "gap": true
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ],
+        "estimate_label": "not tech-reviewed"
+      },
+      {
+        "id": "ai-fit",
+        "heading": "Mức phù hợp của AI",
+        "source_fields": ["AI-fit"],
+        "content": "Bản đầu dùng bộ câu hỏi cố định theo từng ngành hàng; chưa dùng AI để gợi ý mẫu máy."
+      },
+      {
+        "id": "non-functional",
+        "heading": "Yêu cầu vận hành",
+        "source_fields": ["Cost & Risk"],
+        "content": [
+          {
+            "type": "radar",
+            "mirror_of": "s4-radar",
+            "title": "Điểm năm khâu chăm sóc khách (thang 5)",
+            "source": "Đánh giá của phòng chăm sóc khách hàng",
+            "period": "2026-Q4",
+            "max_ref": "N-w2-rad-max",
+            "axes": [
+              {
+                "id": "sync",
+                "label": "Hỏi đúng nhu cầu"
+              },
+              {
+                "id": "accuracy",
+                "label": "Gợi ý đúng mẫu"
+              },
+              {
+                "id": "routing",
+                "label": "Hẹn lắp đặt"
+              },
+              {
+                "id": "resilience",
+                "label": "Xử lý bảo hành"
+              },
+              {
+                "id": "cost",
+                "label": "Chăm sóc sau mua"
+              }
+            ],
+            "series": [
+              {
+                "label": "Hiện nay",
+                "refs": ["N-w2-rad-c1", "N-w2-rad-c2", "N-w2-rad-c3", "N-w2-rad-c4", "N-w2-rad-c5"]
+              },
+              {
+                "label": "Sau thí điểm",
+                "refs": ["N-w2-rad-t1", "N-w2-rad-t2", "N-w2-rad-t3", "N-w2-rad-t4", "N-w2-rad-t5"],
+                "highlight": true
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          },
+          {
+            "type": "cause",
+            "form": "fishbone",
+            "mirror_of": "s8-fishbone",
+            "title": "Các nhóm nguyên nhân khiến khách phàn nàn",
+            "source": "Rà soát phàn nàn của khách Q3",
+            "problem": "Khách phàn nàn sau mua",
+            "branches": [
+              {
+                "category": "Tư vấn tại quầy",
+                "highlight": true,
+                "causes": [
+                  {
+                    "text": "Không hỏi diện tích phòng",
+                    "ref": "N-w2-fb-1",
+                    "highlight": true
+                  },
+                  "Tư vấn theo hàng khuyến mãi"
+                ]
+              },
+              {
+                "category": "Lắp đặt",
+                "highlight": true,
+                "causes": [
+                  {
+                    "text": "Thợ đến trễ giờ hẹn",
+                    "ref": "N-w2-fb-2"
+                  },
+                  "Thiếu vật tư khi đi lắp"
+                ]
+              },
+              {
+                "category": "Bảo hành",
+                "causes": ["Khách phải mang hóa đơn giấy", "Không biết máy sửa tới đâu"]
+              },
+              {
+                "category": "Thông tin khách",
+                "causes": ["Một khách nhiều hồ sơ", "Không lưu ngày lắp đặt"]
+              }
+            ],
+            "estimate_label": "not tech-reviewed"
+          }
+        ],
+        "estimate_label": "not tech-reviewed"
+      },
+      {
+        "id": "glossary",
+        "heading": "Thuật ngữ",
+        "source_fields": ["Glossary"],
+        "content": "Phiếu nhu cầu: vài câu hỏi ngắn về nhà và cách dùng của khách, ghi trước khi chốt đơn. Lắp đúng hẹn: thợ có mặt trong khung giờ đã hẹn với khách. Bảo hành mở rộng: gói bảo hành khách mua thêm, nối tiếp thời hạn bảo hành của hãng."
+      },
+      {
+        "id": "open-questions",
+        "heading": "Câu hỏi mở",
+        "source_fields": ["Open questions"],
+        "content": "Cần chốt đơn vị bảo dưỡng định kỳ và cách tính thưởng theo mức hài lòng của khách."
+      }
+    ]
+  },
+  "numbers": [
+    { "id": "N-w2-capex", "value": 420, "unit": "triệu đ", "source": "Dự toán thí điểm Q1", "period": "2027-Q1", "label": "assumed", "estimate": true },
+    { "id": "N-w2-late-target", "value": 5, "unit": "%", "source": "Mục tiêu do giám đốc dịch vụ đặt", "period": "2027-Q2", "label": "assumed", "estimate": true },
+    { "id": "N-w2-payback", "value": 8, "unit": "tháng", "source": "Ước tính của phòng tài chính", "period": "2027", "label": "assumed", "estimate": true },
+    { "id": "N-w2-late-now", "value": 18, "unit": "%", "source": "Báo cáo chăm sóc khách hàng Q3", "period": "2026-Q3", "label": "measured" },
+    { "id": "N-w2-why-1", "value": 42, "unit": "%", "source": "Báo cáo chăm sóc khách hàng Q3", "period": "2026-Q3", "label": "measured" },
+    { "id": "N-w2-why-2", "value": 27, "unit": "%", "source": "Báo cáo chăm sóc khách hàng Q3", "period": "2026-Q3", "label": "measured" },
+    { "id": "N-w2-why-4", "value": 30, "unit": "phút/đơn", "source": "Nhật ký đội lắp đặt", "period": "2026-Q3", "label": "measured" },
+    { "id": "N-w2-sla-target", "value": 95, "unit": "%", "source": "Thiết kế dịch vụ 2027", "period": "2027-Q2", "label": "assumed", "estimate": true },
+    { "id": "N-w2-cost-save", "value": 640, "unit": "triệu đ", "source": "Ước tính của phòng tài chính", "period": "2027", "label": "assumed", "estimate": true },
+    { "id": "N-w2-pil-1", "value": 90, "unit": "%", "source": "Thiết kế dịch vụ 2027", "period": "2027-Q2", "label": "assumed", "estimate": true },
+    { "id": "N-w2-pil-2", "value": 95, "unit": "%", "source": "Thiết kế dịch vụ 2027", "period": "2027-Q2", "label": "assumed", "estimate": true },
+    { "id": "N-w2-pil-3", "value": 12, "unit": "phút", "source": "Đo thử tại quầy bảo hành", "period": "2026-Q4", "label": "measured" },
+    { "id": "N-w2-rm-sla", "value": 95, "unit": "%", "source": "Kế hoạch thí điểm Q1", "period": "2027-Q1", "label": "assumed" },
+    { "id": "N-w2-rm-var", "value": 10, "unit": "%", "source": "Kế hoạch thí điểm Q1", "period": "2027-Q1", "label": "assumed" },
+    { "id": "N-w2-rad-max", "value": 5, "unit": "điểm", "source": "Thang chấm dịch vụ nội bộ", "period": "2026-Q4", "label": "measured" },
+    { "id": "N-w2-rad-c1", "value": 2.0, "unit": "điểm", "source": "Đánh giá của phòng chăm sóc khách hàng", "period": "2026-Q4", "label": "measured" },
+    { "id": "N-w2-rad-c2", "value": 2.5, "unit": "điểm", "source": "Đánh giá của phòng chăm sóc khách hàng", "period": "2026-Q4", "label": "measured" },
+    { "id": "N-w2-rad-c3", "value": 2.0, "unit": "điểm", "source": "Đánh giá của phòng chăm sóc khách hàng", "period": "2026-Q4", "label": "measured" },
+    { "id": "N-w2-rad-c4", "value": 3.0, "unit": "điểm", "source": "Đánh giá của phòng chăm sóc khách hàng", "period": "2026-Q4", "label": "measured" },
+    { "id": "N-w2-rad-c5", "value": 2.2, "unit": "điểm", "source": "Đánh giá của phòng chăm sóc khách hàng", "period": "2026-Q4", "label": "measured" },
+    { "id": "N-w2-rad-t1", "value": 4.6, "unit": "điểm", "source": "Đánh giá của phòng chăm sóc khách hàng", "period": "2027-Q1", "label": "assumed", "estimate": true },
+    { "id": "N-w2-rad-t2", "value": 4.5, "unit": "điểm", "source": "Đánh giá của phòng chăm sóc khách hàng", "period": "2027-Q1", "label": "assumed", "estimate": true },
+    { "id": "N-w2-rad-t3", "value": 4.3, "unit": "điểm", "source": "Đánh giá của phòng chăm sóc khách hàng", "period": "2027-Q1", "label": "assumed", "estimate": true },
+    { "id": "N-w2-rad-t4", "value": 4.4, "unit": "điểm", "source": "Đánh giá của phòng chăm sóc khách hàng", "period": "2027-Q1", "label": "assumed", "estimate": true },
+    { "id": "N-w2-rad-t5", "value": 4.0, "unit": "điểm", "source": "Đánh giá của phòng chăm sóc khách hàng", "period": "2027-Q1", "label": "assumed", "estimate": true },
+    { "id": "N-w2-hub-core", "value": 2, "unit": "giây", "source": "Hồ sơ giải pháp", "period": "2027-Q1", "label": "assumed", "estimate": true },
+    { "id": "N-w2-hub-n1", "value": 15, "unit": "siêu thị", "source": "Kế hoạch thí điểm Q1", "period": "2027-Q1", "label": "assumed" },
+    { "id": "N-w2-hub-n2", "value": 3, "unit": "đội lắp đặt", "source": "Hồ sơ giải pháp", "period": "2026-Q4", "label": "measured" },
+    { "id": "N-w2-hub-n4", "value": 45, "unit": "nhân viên", "source": "Kế hoạch đào tạo", "period": "2027-Q1", "label": "assumed", "estimate": true },
+    { "id": "N-w2-frc-push", "value": 35, "unit": "phút/ngày", "source": "Phỏng vấn 12 trưởng siêu thị", "period": "2026-Q4", "label": "measured" },
+    { "id": "N-w2-frc-anx", "value": 40, "unit": "giây", "source": "Phỏng vấn 12 trưởng siêu thị", "period": "2026-Q4", "label": "assumed", "estimate": true },
+    { "id": "N-w2-ben-1", "value": 380, "unit": "triệu đ", "source": "Ước tính của phòng tài chính", "period": "2027", "label": "assumed", "estimate": true },
+    { "id": "N-w2-ben-2", "value": 170, "unit": "triệu đ", "source": "Ước tính của phòng tài chính", "period": "2027", "label": "assumed", "estimate": true },
+    { "id": "N-w2-ben-3", "value": 90, "unit": "triệu đ", "source": "Ước tính của phòng tài chính", "period": "2027", "label": "assumed", "estimate": true },
+    { "id": "N-w2-fb-1", "value": 30, "unit": "%", "source": "Rà soát phàn nàn của khách Q3", "period": "2026-Q3", "label": "measured" },
+    { "id": "N-w2-fb-2", "value": 4.5, "unit": "giờ", "source": "Rà soát phàn nàn của khách Q3", "period": "2026-Q3", "label": "measured" }
+  ],
+  "gaps": [
+    { "field": "Đơn vị bảo dưỡng định kỳ cho máy lạnh, máy lọc nước", "slide": 3 },
+    { "field": "Đơn vị bảo dưỡng định kỳ cho máy lạnh, máy lọc nước", "section": "success-criteria" },
+    { "field": "Quy trình đổi máy lỗi khi khách mới mua", "slide": 5 },
+    { "field": "Quy trình đổi máy lỗi khi khách mới mua", "section": "requirements" },
+    { "field": "Cách tính thưởng theo mức hài lòng của khách", "slide": 6 },
+    { "field": "Cách tính thưởng theo mức hài lòng của khách", "section": "user-stories" }
+  ],
+  "links": {
+    "board_artifact": "https://example.com/artifact/board",
+    "tech_artifact": "https://example.com/artifact/tech",
+    "slides": null,
+    "docs": null
+  }
+}
