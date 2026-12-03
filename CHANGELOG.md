@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to vibebiz are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/). A change to the user workspace layout or file names is a breaking change and bumps the MAJOR version.
+All notable changes to vibebiz are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/). A change to a name, place or required field of the user workspace is a breaking change: it bumps MAJOR from 1.0 on and MINOR before that (`0.y.z`). Adding an optional part that older versions can ignore is compatible: MINOR from 1.0 on, PATCH before that.
 
 ## [Unreleased]
 

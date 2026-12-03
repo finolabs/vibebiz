@@ -14,7 +14,7 @@ The mode is decided once, at the start of each entry skill, and never changes du
 
 ## Drive workspace
 
-Holds the same files as the local workspace ([contracts/drive-workspace.md](contracts/drive-workspace.md)), with three differences:
+Holds the same files as the local workspace ([contracts/drive-workspace.md](contracts/drive-workspace.md)), with three differences (the optional `view/` folder of local mode does not exist in Drive; the working page is published as a private Artifact or replaced by a recap in the chat):
 
 | Local file | Drive mode |
 |---|---|
