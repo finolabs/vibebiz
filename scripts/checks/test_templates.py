@@ -1332,6 +1332,23 @@ class RenderBehaviour(unittest.TestCase):
         self.assertRegex(css, r"\.chips \{[^}]*display: flex;[^}]*gap:")
         self.assertRegex(css, r"\.chip-dot \{[^}]*background: var\(--mark-2\)")
 
+    # Chart review 02/12/2026: a {{figure}} token in a bullet or slope item label is resolved like
+    # every other label, never shown raw (the example's bullet read "trong {{N-26}}").
+    def test_bullet_and_slope_labels_resolve_figure_tokens(self):
+        data = _load("valid_wave3_blocks.json")
+        bullet = _slide(data, 7)["blocks"][0]
+        slope = next(b for s in data["board"]["slides"] for b in s.get("blocks", []) if b.get("kind") == "slope")
+        ref = bullet["items"][0]["target_ref"]
+        bullet["items"][0]["label"] = "Tỷ lệ giao đúng hẹn (mục tiêu {{%s}})" % ref
+        slope["items"][0]["label"] = "Tỷ lệ giao đúng hẹn ({{%s}})" % ref
+        _section(data, "business-context")["content"] = [copy.deepcopy(bullet), copy.deepcopy(slope)]
+        for view in ("board-deck", "tech-prd"):
+            with self.subTest(view=view):
+                text = _text(render(view, data)["markup"])
+                self.assertNotIn("{{", text)
+                if view == "board-deck":
+                    self.assertIn("(mục tiêu 94%)", text)
+
     # B04: reversed range bounds are flagged, not silently swapped.
     def test_range_with_low_above_high_is_flagged(self):
         data = _load("valid_wave1_blocks.json")
