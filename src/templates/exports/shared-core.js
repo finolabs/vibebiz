@@ -112,6 +112,10 @@
       colGroup: "Nhóm",
       colWork: "Việc",
       colWhen: "Thời gian",
+      hmStrong: "Mạnh",
+      hmMedium: "Vừa",
+      hmLow: "Yếu",
+      hmRisk: "Rủi ro",
       traceHeadlineCount: "{n} con số, mỗi số truy được về một nguồn",
       traceCorner: "Nguồn \\ Trang",
       appendixShort: "PL",
@@ -220,6 +224,10 @@
       colGroup: "Group",
       colWork: "Work",
       colWhen: "When",
+      hmStrong: "Strong",
+      hmMedium: "Medium",
+      hmLow: "Low",
+      hmRisk: "Risk",
       traceHeadlineCount: "{n} figures, each traced to a source",
       traceCorner: "Source \\ Slide",
       appendixShort: "App.",
@@ -242,6 +250,13 @@
     var node = document.createElementNS(SVG_NS, tag);
     for (var k in attrs) if (hasOwn.call(attrs, k)) node.setAttribute(k, String(attrs[k]));
     return node;
+  }
+
+  // The ramp step (1 lightest to 5 darkest) of series i of n, spaced as far apart as n allows; 0 is the
+  // accent itself, for a lone series.
+  function seriesTone(i, n) {
+    var steps = [[0], [0], [1, 5], [1, 3, 5], [1, 2, 4, 5]][n] || [1, 2, 3, 4, 5];
+    return steps[i % steps.length];
   }
 
   // Wrap Vietnamese/English SVG labels to at most 2 lines with clean ellipsis fallback.
@@ -432,25 +447,187 @@
   }
 
   // ---- Theme: brand tokens from data.json "theme" (see the token comment) ----
-  var THEME_COLORS = ["accent", "accent_soft", "ink", "quiet", "canvas", "surface", "rule", "mark"];
+  // Accepts only #hex colours and plain font names. Derives a missing
+  // accent_soft and accent_2 from accent, then moves each brand text colour
+  // darker (light) or lighter (dark) until it reaches WCAG AA (4.5:1) on the
+  // surface, the tint and the accent soft (spec 007, contracts/theme.md).
+  var THEME_COLORS = ["accent", "accent_soft", "accent_2", "ink", "quiet", "canvas", "surface", "rule", "mark"];
+  var THEME_BASE = {
+    light: { surface: "#ffffff", tint: "#f7f7fb", onDark: "#0a090f" },
+    dark: { surface: "#15141a", tint: "#1f1e24", onDark: "#0a090f" }
+  };
+  // Default text tokens of shared.css per mode: a profile background is kept
+  // only when these stay readable on it, so a readable foreground always exists.
+  var THEME_TEXT = {
+    light: { body: ["#0b0b17", "#3d3d55", "#5b5b79"], status: ["#835d16", "#8b1e3b", "#a92c4b"] },
+    dark: { body: ["#f7f7fb", "#dcdce8", "#bcbcd0"], status: ["#f0c57c", "#fda3b4", "#f17a90"] }
+  };
+  // The view's default accent soft, which a partial profile keeps (shared.css).
+  var THEME_SOFT = {
+    board: { light: "#f0e1fd", dark: "#2a1e3a" },
+    tech: { light: "#d9f6ee", dark: "#263537" }
+  };
+  var FONT_STACK = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+  var HEX_RE = /^#(?:[0-9A-Fa-f]{3,4}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$/;
+  function hexRgb(h) {
+    h = h.slice(1);
+    if (h.length < 6) h = h.charAt(0) + h.charAt(0) + h.charAt(1) + h.charAt(1) + h.charAt(2) + h.charAt(2);
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  }
+  function rgbHex(c) {
+    return "#" + c.map(function (v) {
+      var x = Math.max(0, Math.min(255, Math.round(v))).toString(16);
+      return x.length < 2 ? "0" + x : x;
+    }).join("");
+  }
+  function lum(h) {
+    var c = hexRgb(h).map(function (v) {
+      v = v / 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  function ratio(a, b) {
+    var x = lum(a), y = lum(b);
+    return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+  }
+  function toHsl(h) {
+    var c = hexRgb(h).map(function (v) { return v / 255; });
+    var max = Math.max(c[0], c[1], c[2]), min = Math.min(c[0], c[1], c[2]);
+    var l = (max + min) / 2, d = max - min, hue = 0, sat = 0;
+    if (d) {
+      sat = d / (1 - Math.abs(2 * l - 1));
+      if (max === c[0]) hue = ((c[1] - c[2]) / d) % 6;
+      else if (max === c[1]) hue = (c[2] - c[0]) / d + 2;
+      else hue = (c[0] - c[1]) / d + 4;
+      hue = hue * 60;
+      if (hue < 0) hue += 360;
+    }
+    return [hue, Math.min(1, sat), l];
+  }
+  function fromHsl(hue, sat, l) {
+    l = Math.max(0, Math.min(1, l));
+    var k = (1 - Math.abs(2 * l - 1)) * sat, x = k * (1 - Math.abs((hue / 60) % 2 - 1)), m = l - k / 2, c;
+    if (hue < 60) c = [k, x, 0];
+    else if (hue < 120) c = [x, k, 0];
+    else if (hue < 180) c = [0, k, x];
+    else if (hue < 240) c = [0, x, k];
+    else if (hue < 300) c = [x, 0, k];
+    else c = [k, 0, x];
+    return rgbHex(c.map(function (v) { return (v + m) * 255; }));
+  }
+  function mixHex(a, b, t) {
+    var x = hexRgb(a), y = hexRgb(b);
+    return rgbHex([0, 1, 2].map(function (i) { return x[i] + (y[i] - x[i]) * t; }));
+  }
+  // Move `fg` darker (light mode) or lighter (dark mode) until it reaches AA on every background.
+  function readable(fg, bgs, mode) {
+    var hsl = toHsl(fg), step = mode === "dark" ? 0.02 : -0.02, c = fg;
+    function ok(v) { return bgs.every(function (b) { return ratio(v, b) >= 4.5; }); }
+    for (var i = 0; i < 50 && !ok(c); i++) c = fromHsl(hsl[0], hsl[1], hsl[2] + step * (i + 1));
+    return ok(c) ? c : (mode === "dark" ? "#ffffff" : "#000000");
+  }
+  // Five tones of a brand accent, lightest first: its hue and saturation at the contrast the default
+  // ramp in shared.css has on its surface, each with the label colour that reaches AA on it.
+  var TONE_STEPS = { light: [3.5, 4.9, 7, 9.5, 15.5], dark: [12.2, 8.9, 7, 5.3, 3.7] };
+  function seriesTones(accent, surface, mode) {
+    var hsl = toHsl(accent), out = {};
+    TONE_STEPS[mode].forEach(function (want, i) {
+      var near = mode === "dark" ? 0 : 1, far = 1 - near, l, c;
+      for (var n = 0; n < 24; n++) {
+        l = (near + far) / 2;
+        if (ratio(fromHsl(hsl[0], hsl[1], l), surface) >= want) far = l; else near = l;
+      }
+      c = fromHsl(hsl[0], hsl[1], far);
+      out["tone_" + (i + 1)] = c;
+      var on = ratio("#ffffff", c) >= ratio("#0a090f", c) ? "#ffffff" : "#0a090f";
+      // On a mid tone both can miss AA by a little; pure black reaches it wherever white does not.
+      out["on_tone_" + (i + 1)] = ratio(on, c) >= 4.5 ? on : "#000000";
+    });
+    return out;
+  }
+  function themeMode(set, mode, view) {
+    var base = THEME_BASE[mode], text = THEME_TEXT[mode], out = {};
+    THEME_COLORS.forEach(function (key) {
+      var v = set[key];
+      if (typeof v === "string" && HEX_RE.test(v)) out[key] = rgbHex(hexRgb(v));
+    });
+    function holds(bg, fgs) { return fgs.every(function (f) { return ratio(f, bg) >= 4.5; }); }
+    // Drop a background the mode's default text cannot be read on (a dark surface in light mode).
+    if (out.surface && !holds(out.surface, text.body.concat(text.status))) delete out.surface;
+    if (out.canvas && !holds(out.canvas, text.body)) delete out.canvas;
+    if (out.accent_soft && !holds(out.accent_soft, text.body)) delete out.accent_soft;
+    var surface = out.surface || base.surface, tint = base.tint;
+    if (out.accent && !out.accent_soft) {
+      var hsl = toHsl(out.accent);
+      out.accent_soft = fromHsl(hsl[0], Math.min(hsl[1], 0.55), mode === "dark" ? 0.17 : 0.94);
+    }
+    var soft = out.accent_soft || (THEME_SOFT[view] || THEME_SOFT.board)[mode];
+    var bgs = [surface, tint, soft].concat(out.canvas ? [out.canvas] : []);
+    ["accent", "ink", "quiet"].forEach(function (key) {
+      if (out[key]) out[key] = readable(out[key], bgs, mode);
+    });
+    if (out.accent && !out.accent_2) {
+      // The second shade sits a clear step away from the readable accent.
+      var ah = toHsl(out.accent);
+      if (mode === "dark") out.accent_2 = ratio(out.accent, surface) >= 9 ? mixHex(out.accent, surface, 0.35) : mixHex(out.accent, "#ffffff", 0.45);
+      else out.accent_2 = ah[2] > 0.18 ? fromHsl(ah[0], ah[1], ah[2] * 0.62) : fromHsl(ah[0], ah[1], ah[2] + 0.3);
+    }
+    if (out.accent_2) out.accent_2 = readable(out.accent_2, bgs, mode);
+    if (out.accent) {
+      // Text on the accent shades: white or the dark canvas, whichever reaches AA on both.
+      var on = ["#ffffff", base.onDark], pick = null;
+      for (var n = 0; n < 60 && !pick; n++) {
+        for (var j = 0; j < on.length && !pick; j++) {
+          // Also the accent at 85% on the surface (the second funnel stage).
+          if (ratio(on[j], out.accent) >= 4.5 && ratio(on[j], out.accent_2) >= 4.5 &&
+              ratio(on[j], mixHex(out.accent, surface, 0.15)) >= 4.5) pick = on[j];
+        }
+        if (!pick) {
+          // Neither reaches AA: push both shades one step further from the surface.
+          var a = toHsl(out.accent), b = toHsl(out.accent_2), st = mode === "dark" ? 0.02 : -0.02;
+          out.accent = fromHsl(a[0], a[1], a[2] + st);
+          out.accent_2 = fromHsl(b[0], b[1], b[2] + st);
+        }
+      }
+      if (!pick) return {};
+      out.on_accent = pick;
+      var tones = seriesTones(out.accent, surface, mode);
+      Object.keys(tones).forEach(function (k) { out[k] = tones[k]; });
+    }
+    // Final check on the values as applied: any pair below AA drops the whole mode to the default.
+    var fgs = ["accent", "accent_2", "ink", "quiet"].filter(function (k) { return out[k]; });
+    var bad = bgs.some(function (bg) { return !holds(bg, fgs.map(function (k) { return out[k]; })); });
+    return bad ? {} : out;
+  }
   (function applyTheme(theme) {
     if (!isObj(theme)) return;
     var root = document.documentElement.style;
     ["light", "dark"].forEach(function (mode) {
       var set = theme[mode];
       if (!isObj(set)) return;
-      THEME_COLORS.forEach(function (key) {
-        var v = set[key];
-        if (typeof v === "string" && /^#(?:[0-9A-Fa-f]{3,4}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$/.test(v)) {
-          root.setProperty("--brand-" + key.replace(/_/g, "-") + "-" + mode, v);
-        }
+      var out = themeMode(set, mode, document.documentElement.getAttribute("data-view"));
+      Object.keys(out).forEach(function (key) {
+        root.setProperty("--brand-" + key.replace(/_/g, "-") + "-" + mode, out[key]);
       });
     });
     var fonts = theme.fonts;
     if (isObj(fonts)) {
       ["display", "text"].forEach(function (key) {
         var v = fonts[key];
-        if (typeof v === "string" && /^[A-Za-z0-9 ,"'-]{1,200}$/.test(v)) root.setProperty("--brand-font-" + key, v);
+        if (typeof v !== "string" || !/^[A-Za-z0-9 ,"'-]{1,200}$/.test(v)) return;
+        // A family list of plain names; the system stack follows for a viewer without the font.
+        // Commas separate families only outside quotes; a quoted name may hold one.
+        var names = [], cur = "", q = "";
+        for (var i = 0; i < v.length; i++) {
+          var ch = v.charAt(i);
+          if (q) { if (ch === q) q = ""; } else if (ch === '"' || ch === "'") q = ch; else if (ch === ",") { names.push(cur); cur = ""; continue; }
+          cur += ch;
+        }
+        names.push(cur);
+        names = names.map(function (n) { n = n.trim(); return /^["']/.test(n) ? n : n.replace(/ {2,}/g, " "); });
+        if (names.some(function (n) { return !/^(?:"[A-Za-z0-9 ,'-]+"|'[A-Za-z0-9 ,"-]+'|[A-Za-z0-9-]+(?: [A-Za-z0-9-]+)*)$/.test(n); })) return;
+        root.setProperty("--brand-font-" + key, names.join(", ") + ", " + FONT_STACK);
       });
     }
   })(data.theme);
@@ -1259,7 +1436,7 @@
     var anyHl = items.some(function (it) { return it.highlight === true; });
     var box = el("div", "bars" + (tg ? " has-target" : ""));
     var figs = [];
-    var above = 0;
+    var above = { hl: 0, rest: 0 };  // the two fills of an above-target bar; the legend shows each one used
     var below = 0;
     items.forEach(function (it, i) {
       var f = useFig(ctx, str(it.ref));
@@ -1268,7 +1445,7 @@
       var cls = "";
       if (!anyHl || it.highlight === true) cls += " bar-row-hl";
       if (tv !== null && v !== null) {
-        if (v >= tv) { cls += " bar-row-above"; above++; } else { cls += " bar-row-below"; below++; }
+        if (v >= tv) { cls += " bar-row-above"; above[!anyHl || it.highlight === true ? "hl" : "rest"]++; } else { cls += " bar-row-below"; below++; }
       }
       var label = el("div", "bar-label" + cls, str(it.caption || it.ref));
       label.style.gridRow = String(i + 1);
@@ -1311,14 +1488,15 @@
       box.appendChild(zone);
     }
     fig.appendChild(box);
-    if (tg && tv !== null && (above || below)) {
+    if (tg && tv !== null && (above.hl || above.rest || below)) {
       var legend = el("div", "chips");
       var name = lowerFirst(tg.label) || lowerFirst(t("target"));
-      [[above, "is-above", "aboveTarget"], [below, "", "belowTarget"]].forEach(function (k) {
-        if (!k[0]) return;
+      [[(above.hl ? ["is-above is-hl"] : []).concat(above.rest ? ["is-above"] : []), "aboveTarget"],
+        [below ? [""] : [], "belowTarget"]].forEach(function (k) {
+        if (!k[0].length) return;
         var chip = el("span", "chip");
-        chip.appendChild(el("span", "chip-dot" + (k[1] ? " " + k[1] : "")));
-        chip.appendChild(document.createTextNode(t(k[2], { label: name })));
+        k[0].forEach(function (c) { chip.appendChild(el("span", "chip-dot" + (c ? " " + c : ""))); });
+        chip.appendChild(document.createTextNode(t(k[1], { label: name })));
         legend.appendChild(chip);
       });
       fig.appendChild(legend);
@@ -1838,7 +2016,9 @@
       var p = clamp(tv / max, 0, 1);
       var s = pt(0, r), m = pt(p, r), e = pt(1, r);
       svg.appendChild(svgEl("path", { d: "M" + s[0] + " " + s[1] + " A" + r + " " + r + " 0 0 1 " + m[0] + " " + m[1], "class": "gauge-ok" }));
-      svg.appendChild(svgEl("path", { d: "M" + m[0] + " " + m[1] + " A" + r + " " + r + " 0 0 1 " + e[0] + " " + e[1], "class": "gauge-stop" }));
+      ["gauge-stop-edge", "gauge-stop"].forEach(function (cls) {
+        svg.appendChild(svgEl("path", { d: "M" + m[0] + " " + m[1] + " A" + r + " " + r + " 0 0 1 " + e[0] + " " + e[1], "class": cls }));
+      });
       var t1 = pt(p, r - 34), t2 = pt(p, r + 30);
       svg.appendChild(svgEl("line", { x1: t1[0], y1: t1[1], x2: t2[0], y2: t2[1], "class": "gauge-tick" }));
       var thText = figText(th, true);
@@ -1866,11 +2046,13 @@
         svg.appendChild(end);
       }
       if (isNum(cur)) {
-        var nd = pt(clamp(cur.value / max, 0, 1), r - 48);
-        svg.appendChild(svgEl("line", { x1: cx, y1: cy, x2: nd[0], y2: nd[1], "class": "gauge-needle" }));
+        // A pointer at the dial's inner edge, so it never crosses the big number or the note.
+        var now = clamp(cur.value / max, 0, 1), n1 = pt(now, r - 42), n2 = pt(now, r - 20);
+        svg.appendChild(svgEl("line", { x1: n1[0], y1: n1[1], x2: n2[0], y2: n2[1], "class": "gauge-needle" }));
       }
-      var big = svgEl("text", { x: cx, y: cy - 50, "text-anchor": "middle", "font-size": 56, "class": "gauge-big" });
-      big.textContent = "> " + figText(th, true);
+      var bigText = "> " + figText(th, true);
+      var big = svgEl("text", { x: cx, y: cy - 50, "text-anchor": "middle", "font-size": Math.min(56, Math.floor(380 / bigText.length)), "class": "gauge-big" });
+      big.textContent = bigText;
       svg.appendChild(big);
       if (b.note) {
         var note = svgEl("text", { x: cx, y: cy - 16, "text-anchor": "middle", "font-size": 16, "class": "gauge-note" });
@@ -1919,7 +2101,7 @@
     }
     var v = svgEl("text", { x: 110, y: 118, "text-anchor": "middle", "font-size": text.length > 6 ? 34 : 44, "class": "donut-value" });
     v.textContent = text;
-    svg.appendChild(v);
+    if (f) svg.appendChild(v);
     var short = str(b.label).length <= 18;
     if (b.label && short) {
       var lab = svgEl("text", { x: 110, y: 146, "text-anchor": "middle", "font-size": 14, "class": "donut-label" });
@@ -1929,6 +2111,7 @@
     svg.setAttribute("aria-label", text + (b.label ? " " + str(b.label) : ""));
     fig.appendChild(svg);
     if (b.label && !short) fig.appendChild(el("figcaption", "gauge-label", str(b.label)));
+    if (!f) fig.appendChild(el("p", "missing", text));
     if (b.max_ref && !m) fig.appendChild(el("p", "missing", t("missingFigure", { id: str(b.max_ref) })));
     if (isEstimate(f) || isEstimate(m)) fig.appendChild(estimateBadge());
     addNote(fig, sourceNote(b.source, [f, m], ctx));

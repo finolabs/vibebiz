@@ -19,6 +19,12 @@ mandatory_approvals: []     # steps that always need a person, e.g. ["{{refunds 
 # okrs:
 #   - objective: "{{objective}}"
 #     key_results: ["{{key result}}"]
+# Optional, not a ground rule. The company's main colour for the board and tech
+# views (spec 007); a diagram-design brand profile still wins over it:
+# brand:
+#   color: "{{#1F3A93}}"   # confirmed #RRGGBB
+#   said: "{{xanh navy}}"  # the user's own words for it
+#   font: "{{Be Vietnam Pro}}"  # only when the user named one
 # Optional. Written by /vibebiz:package, not a ground rule: the user's answer to
 # the companion setup question (core/companions.md §2). Keep it as it is.
 # companions:

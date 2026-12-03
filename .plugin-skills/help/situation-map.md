@@ -18,6 +18,7 @@ Help uses this map to route a situation the user describes to one entry skill, t
 | Muốn xem tất cả ý tưởng đang đến đâu ("các ý tưởng của tôi đến đâu rồi") | /vibebiz:status |
 | Muốn ghi luật chung cho mọi ý tưởng của công ty ("ghi luật chung", "ưu tiên năm nay của công ty là…") | /vibebiz:constitution |
 | Muốn sửa luật chung đã ghi, thêm mục tiêu chiến lược hoặc OKR ("đổi mức chi tôi tự duyệt", "thêm OKR năm nay") | /vibebiz:constitution |
+| Muốn slide và tài liệu dùng màu của công ty, hoặc đổi màu đó ("dùng màu công ty cho slide", "đổi màu công ty", "slide màu tím là sao") | /vibebiz:constitution |
 | Muốn dùng vibebiz trên web hoặc điện thoại, hoặc vibebiz báo chưa mở được thư mục nào ("dùng trên điện thoại được không", "chưa có thư mục thì làm sao") | /vibebiz:help |
 | Muốn biết dùng vibebiz trong ứng dụng nào được, hoặc cách cài và gõ lệnh trong ứng dụng đang dùng ("dùng trong Codex được không", "Antigravity có chạy không", "lệnh trong Codex gõ thế nào") | /vibebiz:help |
 | Muốn nối Google Drive, Google Slides hoặc Google Docs trong ứng dụng đang dùng ("nối Google ở đây thế nào", "sao không lưu được lên Drive") | /vibebiz:help |

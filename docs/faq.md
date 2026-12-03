@@ -100,7 +100,7 @@ vibebiz sẽ:
 
 Phần lớn hình trong bản trình bày do chính vibebiz vẽ từ số liệu của bạn, như ma trận 2×2, bảng phân công, biểu đồ cầu chi phí, dải kịch bản, biểu đồ radar, lộ trình cần duyệt sau từng đợt, sơ đồ xương cá và cây chỉ số nhiều tầng. vibebiz tự chọn hình theo phương pháp đã dùng cho ý tưởng của bạn. Bạn không cần chọn hình hay cài thêm gì.
 
-Với những sơ đồ không có bố cục sẵn, vibebiz viết bản mô tả để plugin đi kèm miễn phí **`diagram-design`** vẽ thành hình theo màu và logo của công ty bạn. Nếu chưa cài plugin này, chỗ sơ đồ đó hiện một bảng đủ thông tin kèm ghi chú "chưa có sơ đồ". Lần đầu đóng gói, vibebiz hỏi bạn có muốn cài không. Cách cài ở từng ứng dụng nằm ở câu hỏi 17.
+Với những sơ đồ không có bố cục sẵn, vibebiz viết bản mô tả để plugin đi kèm miễn phí **`diagram-design`** vẽ thành hình theo màu trong hồ sơ thương hiệu của plugin đó (không kèm logo). Nếu chưa cài plugin này, chỗ sơ đồ đó hiện một bảng đủ thông tin kèm ghi chú "chưa có sơ đồ". Lần đầu đóng gói, vibebiz hỏi bạn có muốn cài không. Cách cài ở từng ứng dụng nằm ở câu hỏi 17.
 
 ---
 
@@ -208,7 +208,7 @@ Nếu sau này bản cũ quay lại, bạn gỡ và cài lại theo đúng cách
 
 vibebiz dùng được ngay, nhưng có hai phần đi kèm giúp tài liệu tốt hơn:
 
-- **Phần vẽ sơ đồ** (plugin `diagram-design`): các sơ đồ hiện thành hình theo màu và logo của công ty, thay cho bảng "chưa có sơ đồ".
+- **Phần vẽ sơ đồ** (plugin `diagram-design`): các sơ đồ hiện thành hình theo màu của công ty, thay cho bảng "chưa có sơ đồ".
 - **Kết nối Google Slides và Google Docs**: bản trình bày và tài liệu kỹ thuật được tạo thành tệp Google trong Drive của bạn.
 
 Lần đầu đóng gói mà thiếu một phần, vibebiz hỏi bạn một lần, với ba lựa chọn:
@@ -253,3 +253,11 @@ Câu nào cũng có phương án đề xuất đứng đầu, nên bạn chỉ c
 Phía sau nhiều vòng hỏi là một phương pháp phân tích (framework) quen thuộc với giới quản lý, ví dụ hỏi "vì sao" nhiều lần để tìm ra gốc của vấn đề. Bạn không cần biết các phương pháp này. vibebiz tự chọn phương pháp hợp với chỗ còn trống của ý tưởng và biến nó thành những câu hỏi đời thường về trường hợp, con số và lựa chọn của chính bạn.
 
 Dòng "Bước n/m" cho bạn biết mình đang ở đâu trong phương pháp đó: m là số câu vibebiz định hỏi theo phương pháp này, n là câu đang hỏi, còn phần sau dấu hai chấm nói bước này nhằm tìm ra điều gì. Ví dụ, "Bước 2/3: tìm gốc vấn đề" là câu thứ hai trong ba câu, để tìm nguyên nhân gốc. Tên phương pháp có thể nằm trong ngoặc ở cuối dòng, chỉ để bạn tham khảo; vibebiz không bao giờ bắt bạn chọn hay học một phương pháp nào. Một phương pháp chỉ được tính là đã dùng khi bạn đã trả lời ít nhất một câu hỏi của nó.
+
+---
+
+### 20. Vì sao slide màu tím, tài liệu kỹ thuật màu xanh bạc hà? Tôi muốn dùng màu công ty.
+
+Khi chưa có màu của công ty, vibebiz dùng bộ màu mặc định: bản trình bày cho ban lãnh đạo màu tím, tài liệu cho đội kỹ thuật màu xanh bạc hà, để hai tài liệu không bị lẫn khi mở cạnh nhau. Các nhãn "chưa làm rõ", "chưa qua kỹ thuật thẩm định" và rủi ro luôn giữ màu riêng (vàng đất và hồng đỏ) để bạn nhận ra ngay.
+
+Muốn dùng màu công ty, bạn gõ `/vibebiz:constitution` (hoặc nói "đổi màu công ty") rồi nói tên màu, gõ mã màu hoặc gửi ảnh logo. vibebiz đọc màu chính, hỏi lại cho chắc rồi mới lưu. Từ lần đóng gói sau, cả hai tài liệu dùng màu đó; vibebiz tự chỉnh màu đậm hơn hoặc nhạt hơn một chút nếu cần, để chữ luôn đủ rõ trên nền sáng, nền tối và khi in. Nếu bạn dùng plugin diagram-design có hồ sơ thương hiệu, màu và font trong hồ sơ đó được ưu tiên. vibebiz không đưa logo vào tài liệu.

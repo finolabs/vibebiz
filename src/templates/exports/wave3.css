@@ -165,14 +165,15 @@
     background: var(--accent-soft);
   }
   .vb-bucket-col.is-tone-should {
-    border-top-color: var(--ink-2);
+    border-top-color: var(--accent-2);
   }
   .vb-bucket-col.is-tone-could {
-    border-top-color: var(--gap-line);
+    border-top-color: var(--mark);
+    border-top-color: color-mix(in srgb, var(--accent) 40%, var(--surface));
   }
   .vb-bucket-col.is-tone-wont {
-    border-top-color: var(--risk-line);
-    background: var(--risk-soft);
+    border-top-color: var(--mark);
+    background: var(--tint);
   }
   .vb-bucket-head {
     display: flex;
@@ -186,7 +187,7 @@
     line-height: 1.25;
   }
   .vb-bucket-col.is-tone-must .vb-bucket-label { color: var(--accent); }
-  .vb-bucket-col.is-tone-wont .vb-bucket-label { color: var(--risk-ink); }
+  .vb-bucket-col.is-tone-wont .vb-bucket-label { color: var(--quiet); }
   .vb-bucket-count {
     font-family: var(--font-display);
     font-size: var(--fs-small);
@@ -766,12 +767,15 @@
     fill: var(--accent);
     fill-opacity: 0.7;
   }
+  /* A surface-coloured edge keeps the highlighted actual's end visible on any band (WCAG 1.4.11). */
   .vb-bullet-actual.is-hl {
     fill: var(--accent);
     fill-opacity: 1;
+    stroke: var(--surface);
+    stroke-width: 1.5;
   }
   .vb-bullet-target {
-    stroke: var(--risk-ink);
+    stroke: var(--target-ink);
     stroke-width: 3;
     stroke-linecap: round;
   }
@@ -789,7 +793,7 @@
     font-variant-numeric: tabular-nums;
   }
   .vb-bullet-sw.is-actual { background: var(--accent); }
-  .vb-bullet-sw.is-target { background: var(--risk-ink); width: 0.35em; }
+  .vb-bullet-sw.is-target { background: var(--target-ink); width: 0.35em; }
   .vb-bullet-sw.is-poor { background: color-mix(in srgb, var(--quiet) 55%, var(--surface)); border: 1px solid var(--rule); }
   .vb-bullet-sw.is-ok { background: color-mix(in srgb, var(--quiet) 25%, var(--surface)); border: 1px solid var(--rule); }
   .vb-bullet-sw.is-good { background: var(--accent-soft); border: 1px solid var(--accent); }
