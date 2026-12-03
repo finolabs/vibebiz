@@ -1,0 +1,27 @@
+[
+  {
+    "id": "N-01",
+    "value": 18,
+    "unit": "%",
+    "source": "Báo cáo khách thân thiết (hư cấu)",
+    "period": "01–06/2026",
+    "label": "measured"
+  },
+  {
+    "id": "N-02",
+    "value": 24,
+    "unit": "%",
+    "source": "Giám đốc bán hàng",
+    "period": "12 tuần thí điểm",
+    "label": "assumed"
+  },
+  {
+    "id": "N-03",
+    "value": 180000000,
+    "unit": "đ",
+    "source": "Ước tính trong kế hoạch",
+    "period": "12 tuần thí điểm",
+    "label": "assumed",
+    "estimate": true
+  }
+]

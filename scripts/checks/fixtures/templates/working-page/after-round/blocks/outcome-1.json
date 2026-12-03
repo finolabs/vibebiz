@@ -1,0 +1,25 @@
+{
+  "id": "outcome-1",
+  "topic": "outcome",
+  "block": {
+    "type": "chart",
+    "kind": "bullet",
+    "title": "Mục tiêu khách quay lại",
+    "source": "Báo cáo khách thân thiết và mục tiêu bán hàng",
+    "period": "01–06/2026 so với kỳ thí điểm",
+    "items": [
+      {
+        "label": "Tỷ lệ mua lại trong 90 ngày",
+        "actual_ref": "N-01",
+        "target_ref": "N-02",
+        "highlight": true
+      }
+    ]
+  },
+  "from": [
+    {
+      "field": "spec.md: Kết quả mong muốn",
+      "text": "Tăng tỷ lệ quay lại từ 18% lên 24% sau 12 tuần thí điểm."
+    }
+  ]
+}
