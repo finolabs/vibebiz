@@ -76,11 +76,33 @@ RETIRED_RULES = {
         (_WIDE, ".vb-slope-doc table:has(th.vb-prov-col:nth-child(5):not(.vb-shared-prov)) td.vb-shared-prov:nth-child(5)"),
         (_WIDE, ".vb-slope-doc table:has(th.vb-prov-col:nth-child(6):not(.vb-shared-prov)) td.vb-shared-prov:nth-child(6)"),
     },
+    ("tech-prd", "matrix/scatter", "T018: an estimate label sits under its value, so it no longer squeezes the "
+                                   "value columns"): {
+        ((), ".vb-scatter-doc td.num-cell .badge-est"),
+    },
+    ("tech-prd", "chart/range", "T018: as the scatter table"): {
+        ((), ".vb-range-doc td.num-cell .badge-est"),
+    },
+}
+# (view, block, reason): markup the change added, as (in the page, as in a48ee14).
+RETIRED_MARKUP = {
+    ("tech-prd", "chart/range", "T018: the tech range table carries a class of its own for the rule above"): [
+        (' class="chart vb-chart-doc vb-range-doc"', ' class="chart vb-chart-doc"'),
+    ],
 }
 
 
 def retired_rules(view):
     return {rule for (v, _, _), rules in RETIRED_RULES.items() if v == view for rule in rules}
+
+
+def retired_markup(view, markup):
+    """`markup` with the retired changes of `view` put back as a48ee14 had them."""
+    for (v, _, _), pairs in RETIRED_MARKUP.items():
+        if v == view:
+            for now, then in pairs:
+                markup = markup.replace(now, then)
+    return markup
 
 
 # ---- The independent assembler (contract, "Assembling one page") ----
@@ -1020,11 +1042,12 @@ class Parity(unittest.TestCase):
         for name, data in docs:
             for view in VIEWS:
                 jobs += [(baseline_page(view), data), (make_page(view, data), data)]
-                labels.append("%s %s" % (name, view))
+                labels.append(("%s %s" % (name, view), view))
         results = render_all(jobs)
         bad = []
-        for i, label in enumerate(labels):
+        for i, (label, view) in enumerate(labels):
             base, got = results[2 * i], results[2 * i + 1]
+            got = dict(got, markup=retired_markup(view, got["markup"]))
             if not got["ok"]:
                 bad.append("%s: threw %s" % (label, got["error"][:300]))
             elif got["markup"] != base["markup"] or got["rootStyle"] != base["rootStyle"]:
@@ -1056,6 +1079,7 @@ class Fallback(unittest.TestCase):
         for i, (label, _) in enumerate(cases):
             for j, view in enumerate(VIEWS):
                 base, got = results[4 * i + 2 * j], results[4 * i + 2 * j + 1]
+                got = dict(got, markup=retired_markup(view, got["markup"]))
                 if not base["ok"]:
                     bad.append("%s %s: the baseline threw" % (label, view))
                 elif not got["ok"] or got["markup"] != base["markup"]:
@@ -1081,6 +1105,7 @@ class Closure(unittest.TestCase):
         bad = []
         for i, (label, view, data, page, src) in enumerate(pages):
             base, got = results[2 * i], results[2 * i + 1]
+            got = dict(got, markup=retired_markup(view, got["markup"]))
             if not got["ok"]:
                 bad.append("%s %s: threw %s" % (label, view, got["error"][:300]))
                 continue

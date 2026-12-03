@@ -20,6 +20,7 @@ These looks were changed on purpose after parity was proved, so the a48ee14 comp
 | Block, view | Why |
 |---|---|
 | slope table, tech | when only some rows have their own source, the rows that leave it to the note now keep a blank cell under the source heading on a wide page, so the row background has no gap (T017) |
+| scatter and range tables, tech | an estimate label now sits on its own line under its value, as in the cost bridge table, so the numbers no longer break over several lines; the tech range table gains the class `vb-range-doc` for that rule (T018) |
 
 ## PowerPoint and Word (M8, in part), 03/12/2026
 

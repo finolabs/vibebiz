@@ -452,13 +452,18 @@
     "chart-range": {
       "js": {
         "file": "chart-range.js",
-        "bytes": 8087,
-        "sha256": "1d79f642ac57d63b84d039115ad2c320779850d5ee9a4040cbc18ac529972b7d"
+        "bytes": 8234,
+        "sha256": "9418b0e060c9754bb6d8d2b9b17b5719194386cd8d95d41941cbf8a1ffc7740d"
       },
       "shared": {
         "file": "chart-range.shared.css",
         "bytes": 665,
         "sha256": "4c26ff7072c7aff4985037281343f42e6f592c6d9079cc133ff13ecff6618e55"
+      },
+      "tech": {
+        "file": "chart-range.tech.css",
+        "bytes": 255,
+        "sha256": "4b01c52f280f847694a70b779e2add4461204608a4b3547ca9bb92e0d0cac7ea"
       }
     },
     "chart-slope": {
@@ -754,6 +759,11 @@
         "file": "matrix-scatter.shared.css",
         "bytes": 1914,
         "sha256": "83be509ef154afc0f607d382f3dde562ed45bb11f370f4260d1bd9d2d75189b3"
+      },
+      "tech": {
+        "file": "matrix-scatter.tech.css",
+        "bytes": 260,
+        "sha256": "6d7da3533020c94836a56f2429d85db24af6de03c97911ab481bde38bf036005"
       }
     },
     "meter": {
