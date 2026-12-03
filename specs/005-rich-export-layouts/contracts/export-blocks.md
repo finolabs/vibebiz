@@ -2,7 +2,7 @@
 
 **Feature**: `005-rich-export-layouts` | **Date**: 2026-11-29 | **Spec**: [spec.md](spec.md) | **Data Model**: [data-model.md](../data-model.md)
 
-This contract extends `specs/001-idea-to-prd/contracts/exports.md` and governs `core/export-guidelines.md`, `core/package.md`, `templates/exports/board-deck.html`, `templates/exports/tech-prd.html`, and `scripts/checks/package_check.py`.
+This contract extends `specs/001-idea-to-prd/contracts/exports.md` and governs `core/export-guidelines.md`, `core/package.md`, the template parts and their manifest (spec 008), the pages made from them, and `scripts/checks/package_check.py`.
 
 ---
 

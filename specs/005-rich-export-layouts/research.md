@@ -12,7 +12,7 @@ This phase resolves all technical design, rendering, validation, and security de
   - `src/templates/exports/` and `scripts/build_templates.py` remain purely development-time tools. `scripts/build_plugin.py` continues copying the compiled self-contained `templates/exports/*.html` into `.plugin-skills/*/references/templates/exports/` and `dist/vibebiz.plugin`, preserving Constitution Principle IV (zero runtime scripts or build steps on the user's machine).
 - **Alternatives considered**:
   - *Edit both HTML files manually in parallel*: Rejected; high risk of CSS token drift, XSS sanitizer divergence, or missing block handlers in one view.
-  - *Load external CSS/JS files at runtime*: Rejected; violates strict CSP (`default-src 'none'`), breaks single-file Claude Artifacts, and breaks local double-click opening in `exports/`.
+  - *Load external CSS/JS files at runtime*: Rejected; violates strict CSP (`default-src 'none'`), breaks single-file Claude Artifacts, and breaks local double-click opening in `exports/`. (Partly replaced by spec 008. On 03/12/2026 a private Claude Artifact made of several files was published, rendered and updated in part, so pages hosted that way may load their own files. Pages opened from disk stay one file, for the reason given here.)
 
 ## R2. Pure DOM & SVG Rendering Under Strict CSP
 
