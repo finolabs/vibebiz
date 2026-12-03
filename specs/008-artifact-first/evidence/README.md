@@ -50,3 +50,16 @@ The fictional idea page of the fixtures (`scripts/checks/fixtures/templates/work
 - The page reads its data files by relative address under its own content policy (`connect-src 'self'`) on the host's address, so M4 holds there.
 - The address stayed the same through the three versions, and the host reported it as visible to its owner only.
 - Not measured: M5 as planned, which asks for at least five updates and the wait before the next question in a real interview (this is two updates only); also other hosts' publishing tools, and Cowork.
+
+## Same look as a48ee14 (M6) and size, 03–04/12/2026
+
+Pages assembled from parts against the a48ee14 pages with the same data, on the shared Chromium (HeadlessChrome 156): six data sets, two views, five modes (light, dark, print, phone light, phone dark), so 60 comparisons. Results: `m6-result.json`; sizes: `size.json`.
+
+| State | Result |
+|---|---|
+| end of the split ("Rebuild the example pages from parts") | 60 of 60 with no difference in markup, computed styles, boxes or pixels |
+| after the table and print fixes | 59 of 60 with no difference. The example's tech page in print differs in 14 values of one property, `break-inside` on the option cards: the print rule changed on purpose (see above). No pixel differs. None of the six sets holds the corrected slope, scatter and range tables in the tech view; the unit checks cover those |
+
+- The first run reported differences in print mode on both sides at random. The cause was the script: the emulated print mode was sometimes lost when the tab moved to the file. It now waits until the page reports the mode, and the whole set was run again at the end of the split, print alone after the fixes.
+- Captures are not committed: one pair per view and mode is 22 MB of PNG, and each pair is the same picture twice.
+- Size of the shipped example's pages: board 546 KB to 328 KB (40.0% smaller), tech 483 KB to 292 KB (39.6%). The smallest saving of all measured pages is 39.6%, against the 25% asked.
