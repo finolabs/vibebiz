@@ -382,6 +382,8 @@
     font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
+  /* Values whose label is wider than their bar, one line per category, where the chart's labels would be. */
+  .vb-stacked-vals { margin: var(--sp-1) 0 0; font-variant-numeric: tabular-nums; }
   .vb-range-track {
     stroke: var(--rule);
     stroke-width: 2;

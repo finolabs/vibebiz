@@ -309,6 +309,14 @@ class BrandTheme(unittest.TestCase):
                         self.assertGreater(_lum(a), _lum(b))
                         self.assertGreaterEqual(contrast(a, b), 1.2)
 
+    def test_tone_labels_reach_aa_on_a_dark_profile_surface(self):
+        # Round 7: on this surface one tone read 4.43:1 in white and 4.48:1 in the dark canvas colour.
+        props = render_props({"dark": {"accent": "#9DB4FF", "surface": "#201E24"}}, view="board")
+        self.assertEqual(props["--brand-surface-dark"].upper(), "#201E24")
+        for i in range(1, 6):
+            with self.subTest(tone=i):
+                self.assertGreaterEqual(contrast(props["--brand-on-tone-%d-dark" % i], props["--brand-tone-%d-dark" % i]), AA)
+
     def test_a_readable_seed_is_kept_as_given(self):
         props = render_props({"light": {"accent": "#1F3A93"}, "dark": {"accent": "#9DB4FF"}})
         self.assertEqual(props["--brand-accent-light"].upper(), "#1F3A93")

@@ -540,7 +540,9 @@
       }
       c = fromHsl(hsl[0], hsl[1], far);
       out["tone_" + (i + 1)] = c;
-      out["on_tone_" + (i + 1)] = ratio("#ffffff", c) >= ratio("#0a090f", c) ? "#ffffff" : "#0a090f";
+      var on = ratio("#ffffff", c) >= ratio("#0a090f", c) ? "#ffffff" : "#0a090f";
+      // On a mid tone both can miss AA by a little; pure black reaches it wherever white does not.
+      out["on_tone_" + (i + 1)] = ratio(on, c) >= 4.5 ? on : "#000000";
     });
     return out;
   }
@@ -1434,7 +1436,7 @@
     var anyHl = items.some(function (it) { return it.highlight === true; });
     var box = el("div", "bars" + (tg ? " has-target" : ""));
     var figs = [];
-    var above = 0;
+    var above = { hl: 0, rest: 0 };  // the two fills of an above-target bar; the legend shows each one used
     var below = 0;
     items.forEach(function (it, i) {
       var f = useFig(ctx, str(it.ref));
@@ -1443,7 +1445,7 @@
       var cls = "";
       if (!anyHl || it.highlight === true) cls += " bar-row-hl";
       if (tv !== null && v !== null) {
-        if (v >= tv) { cls += " bar-row-above"; above++; } else { cls += " bar-row-below"; below++; }
+        if (v >= tv) { cls += " bar-row-above"; above[!anyHl || it.highlight === true ? "hl" : "rest"]++; } else { cls += " bar-row-below"; below++; }
       }
       var label = el("div", "bar-label" + cls, str(it.caption || it.ref));
       label.style.gridRow = String(i + 1);
@@ -1486,14 +1488,15 @@
       box.appendChild(zone);
     }
     fig.appendChild(box);
-    if (tg && tv !== null && (above || below)) {
+    if (tg && tv !== null && (above.hl || above.rest || below)) {
       var legend = el("div", "chips");
       var name = lowerFirst(tg.label) || lowerFirst(t("target"));
-      [[above, "is-above", "aboveTarget"], [below, "", "belowTarget"]].forEach(function (k) {
-        if (!k[0]) return;
+      [[(above.hl ? ["is-above is-hl"] : []).concat(above.rest ? ["is-above"] : []), "aboveTarget"],
+        [below ? [""] : [], "belowTarget"]].forEach(function (k) {
+        if (!k[0].length) return;
         var chip = el("span", "chip");
-        chip.appendChild(el("span", "chip-dot" + (k[1] ? " " + k[1] : "")));
-        chip.appendChild(document.createTextNode(t(k[2], { label: name })));
+        k[0].forEach(function (c) { chip.appendChild(el("span", "chip-dot" + (c ? " " + c : ""))); });
+        chip.appendChild(document.createTextNode(t(k[1], { label: name })));
         legend.appendChild(chip);
       });
       fig.appendChild(legend);

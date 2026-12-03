@@ -27,6 +27,7 @@
        the scores, and the bullet rows keep their labels at 14 px or more at 1280 px. */
     .vb-hub-svg, .vb-radar-svg { max-height: 23cqw; }
     .vb-bullet-svg { max-height: 22cqw; }
+    .vb-stacked-svg:has(+ .vb-stacked-vals) { max-height: 24cqw; }  /* the values listed under it keep the slide at 16:9 */
     .hero > .vb-phone-pair:has(> .vb-radar-wrap) { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: max(2.4cqw, 16px); align-items: center; }
     .hero > .vb-phone-pair > .vb-phone-only.vb-radar-doc { display: block; margin: 0; }
     .hero > .vb-phone-pair > .vb-radar-doc .vb-radar-scale, .hero > .vb-phone-pair > .vb-radar-doc .vb-shared-prov { display: none; }

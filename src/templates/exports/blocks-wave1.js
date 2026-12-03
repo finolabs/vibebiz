@@ -998,6 +998,20 @@
     return fig;
   }
 
+  // The one-colour ramp has five tones; a stack with more series is drawn as its table in both views.
+  var W1_STACK_SERIES = 5;
+  function stackedAsTable(b) { return str(b.kind) === "stacked" && arr(b.series).filter(isObj).length > W1_STACK_SERIES; }
+
+  // An upper bound of a bold label's width, in ems, over the system faces the exports use.
+  function w1BoldEms(text) {
+    var w = 0;
+    for (var i = 0; i < text.length; i++) {
+      var c = text.charAt(i);
+      w += /[\s.,:;'|]/.test(c) ? 0.34 : /[iljtrfI()\-]/.test(c) ? 0.47 : /[mwMW%@]/.test(c) ? 1.1 : /[0-9a-z\u00df-\u00ff\u0111]/.test(c) || c !== c.toUpperCase() ? 0.67 : 0.8;
+    }
+    return w;
+  }
+
   function chartStacked(b, ctx) {
     var series = arr(b.series).filter(isObj);
     var cats = arr(b.categories).filter(isObj);
@@ -1029,7 +1043,8 @@
       return { label: str(c.label), vals: vals, sum: sum, pos: pos, neg: neg, base: whole ? sum : 0 };  // base: what a share is of; a missing part leaves it unknown
     });
 
-    if (ctx.role === "doc") {
+    if (ctx.role === "doc" || stackedAsTable(b)) {
+      var cellText = function (f) { return ctx.role === "doc" ? formatValue(f) : figText(f, true); };
       var cols = [w1t("Nhóm", "Category")].concat(series.map(function (s) { return str(s.label); }));
       if (!isPct) cols.push(w1t("Tổng", "Total"));
       var rows = catRows.map(function (cr) {
@@ -1037,7 +1052,7 @@
         cr.vals.forEach(function (entry) {
           var frag = document.createDocumentFragment();
           if (entry.f) {
-            var txt = formatValue(entry.f);
+            var txt = cellText(entry.f);
             if (isPct && cr.base > 0) txt += " (" + w1ShareText((entry.v / cr.base) * 100) + ")";
             frag.appendChild(document.createTextNode(txt));
             if (isEstimate(entry.f)) frag.appendChild(estimateBadge());
@@ -1055,7 +1070,7 @@
       });
       if (tg) {
         var tgNode = document.createDocumentFragment();
-        tgNode.appendChild(document.createTextNode(tg.f ? formatValue(tg.f) : t("missingFigure", { id: tg.id })));
+        tgNode.appendChild(document.createTextNode(tg.f ? cellText(tg.f) : t("missingFigure", { id: tg.id })));
         if (isEstimate(tg.f)) tgNode.appendChild(estimateBadge());
         var tgCells = [tg.label || t("target"), { cls: "num-cell", node: tgNode }];
         while (tgCells.length < cols.length) tgCells.push("—");
@@ -1111,7 +1126,9 @@
       svg.appendChild(tLab);
     }
 
+    var unfit = [];  // a category with a label wider than its bar: every value not written in the bar is listed below
     catRows.forEach(function (cr, ci) {
+      var left = [], wide = false;
       var cx = LEFT + (ci + 0.5) * slotW;
       var bx = cx - barW / 2;
       var posAcc = 0, negAcc = 0;
@@ -1131,19 +1148,30 @@
           x: bx.toFixed(1), y: (yTop + gap).toFixed(2), width: barW.toFixed(1), height: (sh - 2 * gap).toFixed(2),
           "class": "vb-stacked-seg " + serCls[si]
         }));
-        if (sh >= 18) {
-          var lbl = isPct ? w1ShareText(segVal) : (entry.f ? figText(entry.f, true) : "");
-          if (lbl) {
-            var txt = svgEl("text", {
-              x: cx.toFixed(1), y: (yTop + sh / 2 + 4).toFixed(1),
-              "text-anchor": "middle", "font-size": 11,
-              "class": "vb-stacked-seglab " + serCls[si]
-            });
-            txt.textContent = lbl;
-            svg.appendChild(txt);
-          }
+        var lbl = isPct ? w1ShareText(segVal) : (entry.f ? figText(entry.f, true) : "");
+        if (!lbl) return;
+        var fits = w1BoldEms(lbl) * 11 <= barW - 2;
+        if (sh < 18 || !fits) {
+          var parts = isPct ? { num: lbl, rest: "" } : figParts(entry.f, true);
+          left.push({ name: str(series[si].label), num: parts.num, rest: parts.rest });
+          if (!fits && sh >= 18) wide = true;
+          return;
         }
+        var txt = svgEl("text", {
+          x: cx.toFixed(1), y: (yTop + sh / 2 + 4).toFixed(1),
+          "text-anchor": "middle", "font-size": 11,
+          "class": "vb-stacked-seglab " + serCls[si]
+        });
+        txt.textContent = lbl;
+        svg.appendChild(txt);
       });
+      if (wide) {
+        // A unit every value shares is written once, after the last one.
+        var same = left.every(function (v) { return v.rest === left[0].rest; });
+        unfit.push(cr.label + ": " + left.map(function (v, vi) {
+          return v.name + " " + v.num + (v.rest && (!same || vi === left.length - 1) ? " " + v.rest : "");
+        }).join(" · "));
+      }
       if (!isPct) {
         var firstF = cr.vals.find(function (e) { return !!e.f; });
         var totText = formatPlain({ value: cr.sum }) + (firstF && firstF.f.unit ? (firstF.f.unit === "%" ? "%" : " " + str(firstF.f.unit)) : "");
@@ -1161,6 +1189,11 @@
     });
 
     fig.appendChild(svg);
+    if (unfit.length) {
+      var vals = el("div", "vb-chart-legend vb-stacked-vals");
+      unfit.forEach(function (line) { vals.appendChild(el("span", null, line)); });
+      fig.appendChild(vals);
+    }
     if (figs.some(isEstimate)) {
       var est = el("p", "chart-est");
       est.appendChild(estimateBadge());
@@ -1338,7 +1371,7 @@
     var fn = isObj(b) && hasOwn.call(W1_CHARTS, str(b.kind)) ? W1_CHARTS[str(b.kind)] : null;
     if (!fn) return _baseChart(b, ctx);
     // On a phone the chart keeps its shape and its values follow as readable rows.
-    return ctx.role === "doc" ? fn(b, ctx) : withPhoneList(fn(b, ctx), b, ctx, fn, false);
+    return ctx.role === "doc" ? fn(b, ctx) : withPhoneList(fn(b, ctx), b, ctx, fn, stackedAsTable(b));
   };
 
   // ---- 3. Flow block (chevron, stage-gate, funnel) ----

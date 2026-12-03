@@ -88,7 +88,7 @@ All `chart` blocks continue to require non-empty `source` and non-empty `period`
   - `sort` (`"desc" | "asc" | "none"`, default `"none"`).
 - **`kind: "stacked"`**:
   - `mode` (`"absolute" | "percent"`, default `"absolute"`).
-  - `series` (required, non-empty array of `{ label: string, tone?: string }`).
+  - `series` (required, non-empty array of `{ label: string, tone?: string }`). The chart draws up to 5 series, one per tone of the view's colour; with more, the board shows the tech view's table instead (spec 007, FR-002).
   - `categories` (required, non-empty array): `{ label: string, refs: [string] }` where `len(refs) == len(series)`.
 - **`kind: "range"`** (Low–Base–High interval / sensitivity):
   - `items` (required, non-empty): `{ label: string, low_ref: string, base_ref?: string, high_ref: string, highlight?: boolean }`.

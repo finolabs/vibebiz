@@ -1324,6 +1324,53 @@ class RenderBehaviour(unittest.TestCase):
                     got = re.findall(r'class="%s is-s\d vb-tone (?:vb-t(\d)|is-tone-(\w+))"' % cls, board)
                     self.assertEqual([a or b for a, b in got], expected, cls)
 
+    # Round 7: the ramp has five tones, so a sixth series would repeat the first; the slide shows the table.
+    def test_stacked_with_more_than_five_series_is_a_table(self):
+        for count, table in ((5, False), (6, True)):
+            data = _load("valid_wave1_blocks.json")
+            block = data["board"]["slides"][7]["blocks"][1]
+            base = _fig(data, "N-w1-sp-1a")
+            block["series"] = [{"label": "Kênh %d" % i} for i in range(count)]
+            refs = ["N-six-%d" % i for i in range(count)]
+            data["numbers"] += [dict(base, id=r, value=11 + i) for i, r in enumerate(refs)]
+            block["categories"] = [{"label": "Tháng 8", "refs": refs}]
+            data["board"]["slides"][7]["blocks"] = [block]
+            board = slide_markup(render("board-deck", data), 8)
+            with self.subTest(series=count):
+                self.assertEqual("vb-stacked-seg" in board, not table)
+                self.assertEqual("vb-wide-only" in board, table)  # a phone shows the cards once, not after a table
+                if table:
+                    wide = board[board.index("vb-wide-only"):board.index("vb-phone-only")]
+                    for i in range(count):
+                        self.assertIn("Kênh %d" % i, wide)
+                        self.assertIn(">%d ca (" % (11 + i), wide)
+
+    # Round 7: a label wider than its bar left white text on the white slide. It is listed under the chart
+    # instead, with every other value of its category that is not written in the bar.
+    def test_stacked_labels_wider_than_the_bar_are_listed_below(self):
+        data = _load("valid_wave1_blocks.json")
+        block = data["board"]["slides"][7]["blocks"][1]
+        base = _fig(data, "N-w1-sp-1a")
+        block["mode"] = "absolute"
+        block["series"] = [{"label": "Mới"}, {"label": "Cũ"}, {"label": "Giữ lại"}]
+        cats = []
+        for ci, (label, unit, vals) in enumerate((("Cửa hàng", "tài khoản", (20000, 410000, 950000)),
+                                                  ("Website", "đ", (500000, 400000, 300000)))):
+            refs = ["N-wide-%d-%d" % (ci, i) for i in range(3)]
+            data["numbers"] += [dict(base, id=r, value=v, unit=unit) for r, v in zip(refs, vals)]
+            cats.append({"label": label, "refs": refs})
+        block["categories"] = cats
+        board = slide_markup(render("board-deck", data), 8)
+        labels = re.findall(r'class="vb-stacked-seglab [^"]*">([^<]*)<', board)
+        self.assertEqual(labels, ["500.000 đ", "400.000 đ", "300.000 đ"])
+        listed = re.search(r'class="vb-chart-legend vb-stacked-vals">(.*?)</div>', board, re.S).group(1)
+        self.assertEqual(re.findall(r"<span>(.*?)</span>", listed),
+                         ["Cửa hàng: Mới 20.000 · Cũ 410.000 · Giữ lại 950.000 tài khoản"])
+        # No label left in a bar is wider than it, at the width of the widest system face (SF, 0.66 em a digit).
+        bar = float(re.search(r'width="([\d.]+)"[^>]*class="vb-stacked-seg', board).group(1))
+        for text in labels:
+            self.assertLessEqual(sum(0.3 if c in " .," else 0.66 for c in text) * 11, bar)
+
     def test_radar_series_differ_by_tone_line_and_marker(self):
         data = _load("valid_wave2_blocks.json")
         radar = _slide(data, 4)["blocks"][0]
@@ -1338,6 +1385,15 @@ class RenderBehaviour(unittest.TestCase):
         for view in ("board-deck", "tech-prd"):  # on a phone the third value stays under the third heading
             css = (build_templates.OUT_DIR / f"{view}.html").read_text(encoding="utf-8")
             self.assertIn(".vb-radar-doc tr:has(> td.num-cell:nth-child(4)) > td.num-cell { width: 33.3%; }", css)
+            self.assertIn(".vb-radar-doc thead th:last-child", css)  # only the source heading is hidden
+        self.assertNotIn(".vb-radar-doc thead th:nth-child(n+4)", css)
+        self.assertIn(".vb-radar-doc thead tr:has(> th:nth-child(5)) > th { width: 33.3%; }", css)
+        tech = _load("valid_wave2_blocks.json")
+        _section(tech, "business-context")["content"] = [dict(radar)]
+        heads = re.findall(r"<th[^>]*>(.*?)</th>", re.search(
+            r"vb-radar-doc.*?</thead>", section_markup(render("tech-prd", tech), "sec-business-context"), re.S).group(0))
+        self.assertEqual(len(heads), 5)  # dimension, three series, source: the rules above count on this order
+        self.assertEqual(_text(heads[-1]).strip(), "Nguồn")
         css = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
         for i in (1, 2):
             self.assertRegex(css, r"\.vb-radar-line\.is-s%d[^{]*\{[^}]*stroke-dasharray" % i)
@@ -1371,6 +1427,28 @@ class RenderBehaviour(unittest.TestCase):
         self.assertRegex(css, r"\.chips \{[^}]*display: flex;[^}]*gap:")
         self.assertRegex(css, r"\.chip-dot \{[^}]*background: var\(--mark-2\)")
 
+    # Round 7: an above-target bar has two fills (highlighted, others); the legend shows each one that is drawn,
+    # and takes it from the bar's own rule in both views.
+    def test_target_legend_shows_the_fills_the_bars_use(self):
+        for view in ("board-deck", "tech-prd"):
+            css = (build_templates.OUT_DIR / f"{view}.html").read_text(encoding="utf-8")
+            self.assertIn(".bar-row-above .bar-fill, .chip-dot.is-above {", css)
+            self.assertIn(".bar-row-hl .bar-fill, .chip-dot.is-above.is-hl {", css)
+            self.assertEqual(len(re.findall(r"\.chip-dot\.is-above[ .{]", css)), 2)
+        values = (110, 105, 95)
+        for highlight, dots in ((0, ["is-above is-hl", "is-above", ""]), (2, ["is-above", ""]), (None, ["is-above is-hl", ""])):
+            data = _load("valid_wave1_blocks.json")
+            base = _fig(data, "N-w1-sp-1a")
+            data["numbers"] += [dict(base, id="N-tl-%d" % i, value=v, unit="đơn") for i, v in enumerate(values + (100,))]
+            items = [dict({"ref": "N-tl-%d" % i, "caption": "Kho %d" % i}, **({"highlight": True} if i == highlight else {})) for i in range(3)]
+            block = {"type": "chart", "kind": "bar", "source": "Nhật ký", "period": "2026-Q3", "items": items,
+                     "target": {"ref": "N-tl-3", "label": "Mục tiêu"}}
+            data["board"]["slides"][7]["blocks"] = [block]
+            board = slide_markup(render("board-deck", data), 8)
+            with self.subTest(highlight=highlight):
+                self.assertEqual([d.strip() for d in re.findall(r'class="chip-dot([^"]*)"', board)], dots)
+                self.assertEqual(len(re.findall(r'class="chip"', board)), 2)
+
     # Chart review 02/12/2026: a {{figure}} token in a bullet or slope item label is resolved like
     # every other label, never shown raw (the example's bullet read "trong {{N-26}}").
     def test_bullet_and_slope_labels_resolve_figure_tokens(self):
@@ -1387,6 +1465,26 @@ class RenderBehaviour(unittest.TestCase):
                 self.assertNotIn("{{", text)
                 if view == "board-deck":
                     self.assertIn("(mục tiêu 94%)", text)
+
+    # Round 7: an unreviewed estimate named in an item's label marks the slide: the phone list's
+    # badge is lifted to the kicker, so the slide shows it at every width.
+    def test_estimate_in_a_bullet_or_slope_label_carries_the_badge(self):
+        for kind in ("bullet", "slope"):
+            for estimate in (False, True):
+                data = _load("valid_wave3_blocks.json")
+                n, slide = next((i + 1, s) for i, s in enumerate(data["board"]["slides"])
+                                if any(b.get("kind") == kind for b in s.get("blocks", [])))
+                block = next(b for b in slide["blocks"] if b.get("kind") == kind)
+                for f in data["numbers"]:
+                    f["estimate"] = False
+                data["numbers"].append(dict(data["numbers"][0], id="N-in-label", value=77, unit="%", estimate=estimate))
+                block["items"][0]["label"] = "Giao đúng hẹn {{N-in-label}}"
+                slide["blocks"] = [block]
+                board = slide_markup(render("board-deck", data), n)
+                with self.subTest(kind=kind, estimate=estimate):
+                    self.assertIn("77%", _text(board))
+                    self.assertEqual("badge-est" in board, estimate)
+                    self.assertEqual(bool(re.search(r'class="kicker">(?:(?!</div>|</p>).)*badge-est', board, re.S)), estimate)
 
     # B04: reversed range bounds are flagged, not silently swapped.
     def test_range_with_low_above_high_is_flagged(self):

@@ -252,8 +252,8 @@
   .bar-track { display: flex; align-items: center; gap: 0.6em; min-width: 0; }
   /* Bar fills reach 3:1 on the surface (WCAG 1.4.11). */
   .bar-fill { display: block; flex: none; height: 1.6em; background: var(--mark-2); border-radius: 0 4px 4px 0; }
-  .bar-row-above .bar-fill { background: var(--accent-2); background: color-mix(in srgb, var(--accent) 70%, var(--surface)); }
-  .bar-row-hl .bar-fill { background: var(--accent); }
+  .bar-row-above .bar-fill, .chip-dot.is-above { background: var(--accent-2); background: color-mix(in srgb, var(--accent) 70%, var(--surface)); }
+  .bar-row-hl .bar-fill, .chip-dot.is-above.is-hl { background: var(--accent); }
   .bar-row-below .bar-fill { background: var(--mark-2); }
   .bar-label.bar-row-hl { color: var(--ink); font-weight: 600; }
   .bar-value { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
