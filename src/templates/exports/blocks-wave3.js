@@ -644,13 +644,15 @@
     return fig;
   }
 
-  BLOCKS.canvas = function (b, ctx) {
-    if (!isObj(b)) return fallbackBlock(b, ctx);
-    if (b.form === "fit") return ctx.role === "doc" ? canvasFitDoc(b, ctx) : withPhoneList(canvasFitBoard(b, ctx), b, ctx, canvasFitDoc, true);
-    if (b.form === "buckets") return ctx.role === "doc" ? canvasBucketsDoc(b, ctx) : canvasBucketsBoard(b, ctx);
-    if (b.form === "scorecard") return ctx.role === "doc" ? canvasScorecardDoc(b, ctx) : canvasScorecardBoard(b, ctx);
-    return fallbackBlock(b, ctx);
-  };
+  register("canvas/fit", function (b, ctx) {
+    return ctx.role === "doc" ? canvasFitDoc(b, ctx) : withPhoneList(canvasFitBoard(b, ctx), b, ctx, canvasFitDoc, true);
+  });
+  register("canvas/buckets", function (b, ctx) {
+    return ctx.role === "doc" ? canvasBucketsDoc(b, ctx) : canvasBucketsBoard(b, ctx);
+  });
+  register("canvas/scorecard", function (b, ctx) {
+    return ctx.role === "doc" ? canvasScorecardDoc(b, ctx) : canvasScorecardBoard(b, ctx);
+  });
 
   // ---- 2. Flow Wave 3 extensions (sipoc, value-chain) ----
 
@@ -854,15 +856,12 @@
     return fig;
   }
 
-  var _prevFlowW3 = BLOCKS.flow;
-  BLOCKS.flow = function (b, ctx) {
-    if (!isObj(b)) return fallbackBlock(b, ctx);
-    if (b.form === "sipoc") return flowSipoc(b, ctx);
-    if (b.form === "value-chain") return ctx.role === "doc" ? flowValueChainDoc(b, ctx) : flowValueChainBoard(b, ctx);
-    return _prevFlowW3 ? _prevFlowW3(b, ctx) : fallbackBlock(b, ctx);
-  };
+  register("flow/sipoc", flowSipoc);
+  register("flow/value-chain", function (b, ctx) {
+    return ctx.role === "doc" ? flowValueChainDoc(b, ctx) : flowValueChainBoard(b, ctx);
+  });
 
-  // ---- 3. Upgrade BLOCKS.tree (recursive 1-3 levels, operator, excluded) ----
+  // ---- 3. Tree block (recursive 1-3 levels, operator, excluded) ----
 
   function w3TreeHasMulti(kids) {
     return kids.some(function (k) {
@@ -876,7 +875,7 @@
     return el("span", cls || "vb-tree-op", s);
   }
 
-  BLOCKS.tree = function (b, ctx) {
+  register("tree", function (b, ctx) {
     if (!isObj(b)) return fallbackBlock(b, ctx);
     var kids = arr(b.children).filter(isObj);
 
@@ -1043,7 +1042,7 @@
     if (outRow) mFig.appendChild(outRow);
     if (b.source) addNote(mFig, sourceNote(b.source, [], ctx));
     return mFig;
-  };
+  });
 
   // ---- 4. Chart Wave 3 extensions (slope, bullet) ----
 
@@ -1543,9 +1542,9 @@
     return fig;
   }
 
-  var _prevChartW3 = BLOCKS.chart;
-  BLOCKS.chart = function (b, ctx) {
-    var fn = isObj(b) ? (b.kind === "slope" ? chartSlope : (b.kind === "bullet" ? chartBullet : null)) : null;
-    if (!fn) return _prevChartW3(b, ctx);
-    return ctx.role === "doc" ? fn(b, ctx) : withPhoneList(fn(b, ctx), b, ctx, fn, false);
-  };
+  register("chart/slope", function (b, ctx) {
+    return ctx.role === "doc" ? chartSlope(b, ctx) : withPhoneList(chartSlope(b, ctx), b, ctx, chartSlope, false);
+  });
+  register("chart/bullet", function (b, ctx) {
+    return ctx.role === "doc" ? chartBullet(b, ctx) : withPhoneList(chartBullet(b, ctx), b, ctx, chartBullet, false);
+  });

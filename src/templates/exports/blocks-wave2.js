@@ -388,13 +388,13 @@
     return fig;
   }
 
-  BLOCKS.radar = function (b, ctx) {
+  register("radar", function (b, ctx) {
     if (!isObj(b)) return fallbackBlock(b, ctx);
     var parsed = radarParse(b, ctx);
     if (!parsed) return fallbackBlock(b, ctx);
     if (ctx.role === "doc") return radarDoc(b, ctx, parsed);
     return withPhoneList(radarBoard(b, ctx, parsed), b, ctx, function (bb, dc) { return radarDoc(bb, dc, radarParse(bb, dc)); }, false);
-  };
+  });
 
   // ---- 2. Pillars block ----
 
@@ -544,12 +544,12 @@
     return fig;
   }
 
-  BLOCKS.pillars = function (b, ctx) {
+  register("pillars", function (b, ctx) {
     if (!isObj(b)) return fallbackBlock(b, ctx);
     var items = arr(b.items).filter(isObj);
     if (!items.length) return fallbackBlock(b, ctx);
     return ctx.role === "doc" ? pillarsDoc(b, ctx, items) : pillarsBoard(b, ctx, items);
-  };
+  });
 
   // ---- 3. Hub block ----
 
@@ -849,14 +849,14 @@
     return fig;
   }
 
-  BLOCKS.hub = function (b, ctx) {
+  register("hub", function (b, ctx) {
     if (!isObj(b)) return fallbackBlock(b, ctx);
     var core = isObj(b.core) ? b.core : null;
     var nodes = arr(b.nodes).filter(isObj);
     if (!core || !str(core.label) || !nodes.length) return fallbackBlock(b, ctx);
     if (ctx.role === "doc") return hubDoc(b, ctx, core, nodes);
     return withPhoneList(hubBoard(b, ctx, core, nodes), b, ctx, function (bb, dc) { return hubDoc(bb, dc, core, nodes); }, true);
-  };
+  });
 
   // ---- 4. Cause block (whys, fishbone, forces) ----
 
@@ -1299,10 +1299,12 @@
     return fig;
   }
 
-  BLOCKS.cause = function (b, ctx) {
-    if (!isObj(b)) return fallbackBlock(b, ctx);
-    if (b.form === "whys") return ctx.role === "doc" ? causeWhysDoc(b, ctx) : causeWhysBoard(b, ctx);
-    if (b.form === "fishbone") return ctx.role === "doc" ? causeFishboneDoc(b, ctx) : withPhoneList(causeFishboneBoard(b, ctx), b, ctx, causeFishboneDoc, true);
-    if (b.form === "forces") return ctx.role === "doc" ? causeForcesDoc(b, ctx) : causeForcesBoard(b, ctx);
-    return fallbackBlock(b, ctx);
-  };
+  register("cause/whys", function (b, ctx) {
+    return ctx.role === "doc" ? causeWhysDoc(b, ctx) : causeWhysBoard(b, ctx);
+  });
+  register("cause/fishbone", function (b, ctx) {
+    return ctx.role === "doc" ? causeFishboneDoc(b, ctx) : withPhoneList(causeFishboneBoard(b, ctx), b, ctx, causeFishboneDoc, true);
+  });
+  register("cause/forces", function (b, ctx) {
+    return ctx.role === "doc" ? causeForcesDoc(b, ctx) : causeForcesBoard(b, ctx);
+  });

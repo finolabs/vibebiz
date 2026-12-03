@@ -634,13 +634,13 @@
     return fig;
   }
 
-  BLOCKS.matrix = function (b, ctx) {
-    if (!isObj(b)) return fallbackBlock(b, ctx);
-    if (b.form === "quadrant") return ctx.role === "doc" ? matrixQuadrantDoc(b, ctx) : matrixQuadrantBoard(b, ctx);
-    if (b.form === "scatter") return ctx.role === "doc" ? matrixScatterDoc(b, ctx) : withPhoneList(matrixScatterBoard(b, ctx), b, ctx, matrixScatterDoc, false);
-    if (b.form === "heatmap") return matrixHeatmap(b, ctx);
-    return fallbackBlock(b, ctx);
-  };
+  register("matrix/quadrant", function (b, ctx) {
+    return ctx.role === "doc" ? matrixQuadrantDoc(b, ctx) : matrixQuadrantBoard(b, ctx);
+  });
+  register("matrix/scatter", function (b, ctx) {
+    return ctx.role === "doc" ? matrixScatterDoc(b, ctx) : withPhoneList(matrixScatterBoard(b, ctx), b, ctx, matrixScatterDoc, false);
+  });
+  register("matrix/heatmap", matrixHeatmap);
 
   // ---- 2. Chart extensions (waterfall, hbar, stacked, range) ----
 
@@ -1384,14 +1384,19 @@
     return fig;
   }
 
-  var _baseChart = BLOCKS.chart;
-  var W1_CHARTS = { waterfall: chartWaterfall, hbar: chartHbar, stacked: chartStacked, range: chartRange };
-  BLOCKS.chart = function (b, ctx) {
-    var fn = isObj(b) && hasOwn.call(W1_CHARTS, str(b.kind)) ? W1_CHARTS[str(b.kind)] : null;
-    if (!fn) return _baseChart(b, ctx);
-    // On a phone the chart keeps its shape and its values follow as readable rows.
-    return ctx.role === "doc" ? fn(b, ctx) : withPhoneList(fn(b, ctx), b, ctx, fn, stackedAsTable(b));
-  };
+  // On a phone the chart keeps its shape and its values follow as readable rows.
+  register("chart/waterfall", function (b, ctx) {
+    return ctx.role === "doc" ? chartWaterfall(b, ctx) : withPhoneList(chartWaterfall(b, ctx), b, ctx, chartWaterfall, false);
+  });
+  register("chart/hbar", function (b, ctx) {
+    return ctx.role === "doc" ? chartHbar(b, ctx) : withPhoneList(chartHbar(b, ctx), b, ctx, chartHbar, false);
+  });
+  register("chart/stacked", function (b, ctx) {
+    return ctx.role === "doc" ? chartStacked(b, ctx) : withPhoneList(chartStacked(b, ctx), b, ctx, chartStacked, stackedAsTable(b));
+  });
+  register("chart/range", function (b, ctx) {
+    return ctx.role === "doc" ? chartRange(b, ctx) : withPhoneList(chartRange(b, ctx), b, ctx, chartRange, false);
+  });
 
   // ---- 3. Flow block (chevron, stage-gate, funnel) ----
 
@@ -1783,10 +1788,12 @@
     return fig;
   }
 
-  BLOCKS.flow = function (b, ctx) {
-    if (!isObj(b)) return fallbackBlock(b, ctx);
-    if (b.form === "chevron") return ctx.role === "doc" ? flowChevronDoc(b, ctx) : flowChevronBoard(b, ctx);
-    if (b.form === "stage-gate") return ctx.role === "doc" ? flowStageGateDoc(b, ctx) : flowStageGateBoard(b, ctx);
-    if (b.form === "funnel") return ctx.role === "doc" ? flowFunnelDoc(b, ctx) : withPhoneList(flowFunnelBoard(b, ctx), b, ctx, flowFunnelDoc, false);
-    return fallbackBlock(b, ctx);
-  };
+  register("flow/chevron", function (b, ctx) {
+    return ctx.role === "doc" ? flowChevronDoc(b, ctx) : flowChevronBoard(b, ctx);
+  });
+  register("flow/stage-gate", function (b, ctx) {
+    return ctx.role === "doc" ? flowStageGateDoc(b, ctx) : flowStageGateBoard(b, ctx);
+  });
+  register("flow/funnel", function (b, ctx) {
+    return ctx.role === "doc" ? flowFunnelDoc(b, ctx) : withPhoneList(flowFunnelBoard(b, ctx), b, ctx, flowFunnelDoc, false);
+  });

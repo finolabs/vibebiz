@@ -122,18 +122,25 @@ class TemplateBuildTest(unittest.TestCase):
     def test_board_and_tech_dispatch_include_wave1_and_fallback(self):
         bd = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
         tp = (build_templates.OUT_DIR / "tech-prd.html").read_text(encoding="utf-8")
+        # Blocks are looked up by the contract's key rule: a variant type by "type/value", any other type by itself.
+        blocks = (
+            {"type": "matrix", "form": "quadrant"}, {"type": "flow", "form": "chevron"},
+            {"type": "radar"}, {"type": "pillars"}, {"type": "hub"},
+            {"type": "cause", "form": "whys"}, {"type": "canvas", "form": "fit"}, {"type": "tree"},
+        )
+        for page in (bd, tp):
+            keys = re.findall(r'\bregister\("([^"]+)", ', page)
+            self.assertEqual(len(keys), len(set(keys)), "a block key is registered twice")
+            for b in blocks:
+                variant = {"matrix": "form", "flow": "form", "cause": "form", "canvas": "form"}.get(b["type"])
+                key = b["type"] + "/" + b[variant] if variant else b["type"]
+                self.assertIn(key, keys)
+            self.assertIn("fallbackBlock", page)
         for needle in (
-            "BLOCKS.matrix", "BLOCKS.flow", "BLOCKS.radar", "BLOCKS.pillars",
-            "BLOCKS.hub", "BLOCKS.cause", "BLOCKS.canvas", "BLOCKS.tree",
-            "fallbackBlock", "VALID_COMPS", "inferComposition",
+            "VALID_COMPS", "inferComposition",
             "comp-hero-full", "comp-split-50", "comp-top-kpi-strip", "comp-bento", "comp-focus-banner",
         ):
             self.assertIn(needle, bd)
-        for needle in (
-            "BLOCKS.matrix", "BLOCKS.flow", "BLOCKS.radar", "BLOCKS.pillars",
-            "BLOCKS.hub", "BLOCKS.cause", "BLOCKS.canvas", "BLOCKS.tree", "fallbackBlock",
-        ):
-            self.assertIn(needle, tp)
 
     def test_review_fixes_present_in_compiled_templates(self):
         bd = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
