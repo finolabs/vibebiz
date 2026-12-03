@@ -302,8 +302,8 @@
   .bar-track { display: flex; align-items: center; gap: 0.6em; min-width: 0; }
   /* Bar fills reach 3:1 on the surface (WCAG 1.4.11). */
   .bar-fill { display: block; flex: none; height: 1.6em; background: var(--mark-2); border-radius: 0 4px 4px 0; }
-  .bar-row-above .bar-fill { background: var(--accent-2); background: color-mix(in srgb, var(--accent) 70%, var(--surface)); }
-  .bar-row-hl .bar-fill { background: var(--accent); }
+  .bar-row-above .bar-fill, .chip-dot.is-above { background: var(--accent-2); background: color-mix(in srgb, var(--accent) 70%, var(--surface)); }
+  .bar-row-hl .bar-fill, .chip-dot.is-above.is-hl { background: var(--accent); }
   .bar-row-below .bar-fill { background: var(--mark-2); }
   .bar-label.bar-row-hl { color: var(--ink); font-weight: 600; }
   .bar-value { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -840,6 +840,8 @@
     font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
+  /* Values whose label is wider than their bar, one line per category, where the chart's labels would be. */
+  .vb-stacked-vals { margin: var(--sp-1) 0 0; font-variant-numeric: tabular-nums; }
   .vb-range-track {
     stroke: var(--rule);
     stroke-width: 2;
@@ -1211,6 +1213,7 @@
        the scores, and the bullet rows keep their labels at 14 px or more at 1280 px. */
     .vb-hub-svg, .vb-radar-svg { max-height: 23cqw; }
     .vb-bullet-svg { max-height: 22cqw; }
+    .vb-stacked-svg:has(+ .vb-stacked-vals) { max-height: 24cqw; }  /* the values listed under it keep the slide at 16:9 */
     .hero > .vb-phone-pair:has(> .vb-radar-wrap) { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: max(2.4cqw, 16px); align-items: center; }
     .hero > .vb-phone-pair > .vb-phone-only.vb-radar-doc { display: block; margin: 0; }
     .hero > .vb-phone-pair > .vb-radar-doc .vb-radar-scale, .hero > .vb-phone-pair > .vb-radar-doc .vb-shared-prov { display: none; }
@@ -2768,7 +2771,6 @@
   .chips { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); margin: var(--sp-1) 0 0; padding: 0; list-style: none; }
   .chip { display: inline-flex; align-items: center; gap: 0.5em; font-size: var(--fs-small); color: var(--ink-2); }
   .chip-dot { width: 0.75em; height: 0.75em; border-radius: 50%; background: var(--mark-2); flex: none; }
-  .chip-dot.is-above { background: var(--accent); }
   .section-meta { display: grid; gap: 0.25em; font-size: var(--fs-small); color: var(--quiet); padding-top: var(--sp-2); border-top: 1px dashed var(--rule); }
   .doc .chart, .doc .compare-wrap, .doc .timeline-wrap, .doc .meter { max-width: 36rem; }
   /* A chart drawn as a table uses the whole section width, so names and sources keep room. */
@@ -2857,6 +2859,7 @@
        value starts the next line, and a review badge sits under its value. */
     .vb-radar-doc td.num-cell, .vb-slope-doc td.num-cell, .vb-scorecard-doc td.num-cell { display: inline-block; box-sizing: border-box; width: 50%; margin-right: 0; padding-right: 0.75em; vertical-align: top; }
     .vb-radar-doc tr:has(> td.num-cell:nth-child(4)) > td.num-cell { width: 33.3%; }  /* three series: each value under its own heading */
+    .vb-radar-doc thead tr:has(> th:nth-child(5)) > th { width: 33.3%; }
     .vb-radar-doc td.num-cell .badge-est, .vb-slope-doc td.num-cell .badge-est, .vb-scorecard-doc td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }
     .vb-scorecard-doc td[data-label]::before { display: inline; margin-right: 0.4em; }
     /* Shared column headings (UI round 8, as the board phone view): the series names head their columns once,
@@ -2869,7 +2872,7 @@
       text-align: left; font-size: var(--fs-small); font-weight: 600; color: var(--quiet); white-space: normal;
     }
     :is(.vb-radar-doc, .vb-slope-doc) thead th:first-child,
-    .vb-radar-doc thead th:nth-child(n+4),
+    .vb-radar-doc thead th:last-child,
     .vb-slope-doc thead th:nth-child(n+5) { display: none; }
     .vb-slope-doc thead th, .vb-slope-doc td.num-cell { width: 33.333%; }
     :is(.vb-radar-doc, .vb-slope-doc) td.num-cell::before { display: none; }
@@ -5154,7 +5157,9 @@
       }
       c = fromHsl(hsl[0], hsl[1], far);
       out["tone_" + (i + 1)] = c;
-      out["on_tone_" + (i + 1)] = ratio("#ffffff", c) >= ratio("#0a090f", c) ? "#ffffff" : "#0a090f";
+      var on = ratio("#ffffff", c) >= ratio("#0a090f", c) ? "#ffffff" : "#0a090f";
+      // On a mid tone both can miss AA by a little; pure black reaches it wherever white does not.
+      out["on_tone_" + (i + 1)] = ratio(on, c) >= 4.5 ? on : "#000000";
     });
     return out;
   }
@@ -6048,7 +6053,7 @@
     var anyHl = items.some(function (it) { return it.highlight === true; });
     var box = el("div", "bars" + (tg ? " has-target" : ""));
     var figs = [];
-    var above = 0;
+    var above = { hl: 0, rest: 0 };  // the two fills of an above-target bar; the legend shows each one used
     var below = 0;
     items.forEach(function (it, i) {
       var f = useFig(ctx, str(it.ref));
@@ -6057,7 +6062,7 @@
       var cls = "";
       if (!anyHl || it.highlight === true) cls += " bar-row-hl";
       if (tv !== null && v !== null) {
-        if (v >= tv) { cls += " bar-row-above"; above++; } else { cls += " bar-row-below"; below++; }
+        if (v >= tv) { cls += " bar-row-above"; above[!anyHl || it.highlight === true ? "hl" : "rest"]++; } else { cls += " bar-row-below"; below++; }
       }
       var label = el("div", "bar-label" + cls, str(it.caption || it.ref));
       label.style.gridRow = String(i + 1);
@@ -6100,14 +6105,15 @@
       box.appendChild(zone);
     }
     fig.appendChild(box);
-    if (tg && tv !== null && (above || below)) {
+    if (tg && tv !== null && (above.hl || above.rest || below)) {
       var legend = el("div", "chips");
       var name = lowerFirst(tg.label) || lowerFirst(t("target"));
-      [[above, "is-above", "aboveTarget"], [below, "", "belowTarget"]].forEach(function (k) {
-        if (!k[0]) return;
+      [[(above.hl ? ["is-above is-hl"] : []).concat(above.rest ? ["is-above"] : []), "aboveTarget"],
+        [below ? [""] : [], "belowTarget"]].forEach(function (k) {
+        if (!k[0].length) return;
         var chip = el("span", "chip");
-        chip.appendChild(el("span", "chip-dot" + (k[1] ? " " + k[1] : "")));
-        chip.appendChild(document.createTextNode(t(k[2], { label: name })));
+        k[0].forEach(function (c) { chip.appendChild(el("span", "chip-dot" + (c ? " " + c : ""))); });
+        chip.appendChild(document.createTextNode(t(k[1], { label: name })));
         legend.appendChild(chip);
       });
       fig.appendChild(legend);
@@ -8331,6 +8337,20 @@
     return fig;
   }
 
+  // The one-colour ramp has five tones; a stack with more series is drawn as its table in both views.
+  var W1_STACK_SERIES = 5;
+  function stackedAsTable(b) { return str(b.kind) === "stacked" && arr(b.series).filter(isObj).length > W1_STACK_SERIES; }
+
+  // An upper bound of a bold label's width, in ems, over the system faces the exports use.
+  function w1BoldEms(text) {
+    var w = 0;
+    for (var i = 0; i < text.length; i++) {
+      var c = text.charAt(i);
+      w += /[\s.,:;'|]/.test(c) ? 0.34 : /[iljtrfI()\-]/.test(c) ? 0.47 : /[mwMW%@]/.test(c) ? 1.1 : /[0-9a-z\u00df-\u00ff\u0111]/.test(c) || c !== c.toUpperCase() ? 0.67 : 0.8;
+    }
+    return w;
+  }
+
   function chartStacked(b, ctx) {
     var series = arr(b.series).filter(isObj);
     var cats = arr(b.categories).filter(isObj);
@@ -8362,7 +8382,8 @@
       return { label: str(c.label), vals: vals, sum: sum, pos: pos, neg: neg, base: whole ? sum : 0 };  // base: what a share is of; a missing part leaves it unknown
     });
 
-    if (ctx.role === "doc") {
+    if (ctx.role === "doc" || stackedAsTable(b)) {
+      var cellText = function (f) { return ctx.role === "doc" ? formatValue(f) : figText(f, true); };
       var cols = [w1t("Nhóm", "Category")].concat(series.map(function (s) { return str(s.label); }));
       if (!isPct) cols.push(w1t("Tổng", "Total"));
       var rows = catRows.map(function (cr) {
@@ -8370,7 +8391,7 @@
         cr.vals.forEach(function (entry) {
           var frag = document.createDocumentFragment();
           if (entry.f) {
-            var txt = formatValue(entry.f);
+            var txt = cellText(entry.f);
             if (isPct && cr.base > 0) txt += " (" + w1ShareText((entry.v / cr.base) * 100) + ")";
             frag.appendChild(document.createTextNode(txt));
             if (isEstimate(entry.f)) frag.appendChild(estimateBadge());
@@ -8388,7 +8409,7 @@
       });
       if (tg) {
         var tgNode = document.createDocumentFragment();
-        tgNode.appendChild(document.createTextNode(tg.f ? formatValue(tg.f) : t("missingFigure", { id: tg.id })));
+        tgNode.appendChild(document.createTextNode(tg.f ? cellText(tg.f) : t("missingFigure", { id: tg.id })));
         if (isEstimate(tg.f)) tgNode.appendChild(estimateBadge());
         var tgCells = [tg.label || t("target"), { cls: "num-cell", node: tgNode }];
         while (tgCells.length < cols.length) tgCells.push("—");
@@ -8444,7 +8465,9 @@
       svg.appendChild(tLab);
     }
 
+    var unfit = [];  // a category with a label wider than its bar: every value not written in the bar is listed below
     catRows.forEach(function (cr, ci) {
+      var left = [], wide = false;
       var cx = LEFT + (ci + 0.5) * slotW;
       var bx = cx - barW / 2;
       var posAcc = 0, negAcc = 0;
@@ -8464,19 +8487,30 @@
           x: bx.toFixed(1), y: (yTop + gap).toFixed(2), width: barW.toFixed(1), height: (sh - 2 * gap).toFixed(2),
           "class": "vb-stacked-seg " + serCls[si]
         }));
-        if (sh >= 18) {
-          var lbl = isPct ? w1ShareText(segVal) : (entry.f ? figText(entry.f, true) : "");
-          if (lbl) {
-            var txt = svgEl("text", {
-              x: cx.toFixed(1), y: (yTop + sh / 2 + 4).toFixed(1),
-              "text-anchor": "middle", "font-size": 11,
-              "class": "vb-stacked-seglab " + serCls[si]
-            });
-            txt.textContent = lbl;
-            svg.appendChild(txt);
-          }
+        var lbl = isPct ? w1ShareText(segVal) : (entry.f ? figText(entry.f, true) : "");
+        if (!lbl) return;
+        var fits = w1BoldEms(lbl) * 11 <= barW - 2;
+        if (sh < 18 || !fits) {
+          var parts = isPct ? { num: lbl, rest: "" } : figParts(entry.f, true);
+          left.push({ name: str(series[si].label), num: parts.num, rest: parts.rest });
+          if (!fits && sh >= 18) wide = true;
+          return;
         }
+        var txt = svgEl("text", {
+          x: cx.toFixed(1), y: (yTop + sh / 2 + 4).toFixed(1),
+          "text-anchor": "middle", "font-size": 11,
+          "class": "vb-stacked-seglab " + serCls[si]
+        });
+        txt.textContent = lbl;
+        svg.appendChild(txt);
       });
+      if (wide) {
+        // A unit every value shares is written once, after the last one.
+        var same = left.every(function (v) { return v.rest === left[0].rest; });
+        unfit.push(cr.label + ": " + left.map(function (v, vi) {
+          return v.name + " " + v.num + (v.rest && (!same || vi === left.length - 1) ? " " + v.rest : "");
+        }).join(" · "));
+      }
       if (!isPct) {
         var firstF = cr.vals.find(function (e) { return !!e.f; });
         var totText = formatPlain({ value: cr.sum }) + (firstF && firstF.f.unit ? (firstF.f.unit === "%" ? "%" : " " + str(firstF.f.unit)) : "");
@@ -8494,6 +8528,11 @@
     });
 
     fig.appendChild(svg);
+    if (unfit.length) {
+      var vals = el("div", "vb-chart-legend vb-stacked-vals");
+      unfit.forEach(function (line) { vals.appendChild(el("span", null, line)); });
+      fig.appendChild(vals);
+    }
     if (figs.some(isEstimate)) {
       var est = el("p", "chart-est");
       est.appendChild(estimateBadge());
@@ -8671,7 +8710,7 @@
     var fn = isObj(b) && hasOwn.call(W1_CHARTS, str(b.kind)) ? W1_CHARTS[str(b.kind)] : null;
     if (!fn) return _baseChart(b, ctx);
     // On a phone the chart keeps its shape and its values follow as readable rows.
-    return ctx.role === "doc" ? fn(b, ctx) : withPhoneList(fn(b, ctx), b, ctx, fn, false);
+    return ctx.role === "doc" ? fn(b, ctx) : withPhoneList(fn(b, ctx), b, ctx, fn, stackedAsTable(b));
   };
 
   // ---- 3. Flow block (chevron, stage-gate, funnel) ----

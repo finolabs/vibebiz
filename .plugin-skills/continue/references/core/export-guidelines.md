@@ -194,7 +194,7 @@ Use the section ids that the tech requirements template defines for these sectio
    |---|---|---|
    | `waterfall` | Cumulative bridges: TCO build-up, NPV cashflow, Cost of Inaction, Build/Buy/Partner ROI | `items[]` (≥ 2): `{label, ref, role?: "start" \| "delta" \| "total", sign?: 1 \| -1, highlight?}`. `start` and `total` anchor to zero. |
    | `hbar` | Ranked priorities, Pareto causes, or long Vietnamese item labels (RICE/ICE, top losses) | `items[]`: `{label \| caption, ref, highlight?}`, optional `sort: "desc" \| "asc" \| "none"`. |
-   | `stacked` | Part-to-whole or 100% composition across categories (STP segments, TCO/budget breakdown) | `mode: "absolute" \| "percent"`, `series[]`, `categories[]` (`refs[]` matching `series.length`). |
+   | `stacked` | Part-to-whole or 100% composition across categories (STP segments, TCO/budget breakdown) | `mode: "absolute" \| "percent"`, `series[]` (up to 5; the slide shows more than 5 as a table, so group the smallest first when a chart is wanted), `categories[]` (`refs[]` matching `series.length`). |
    | `range` | Low–Base–High interval spans and sensitivity ranges (3 scenarios on Slide 7) | `items[]`: `{label, low_ref, base_ref?, high_ref, highlight?}`. |
    | `slope` | Multi-metric Before → After or Pilot vs Control comparisons (`test-and-control-pilot`, Outcome) | `left_label`, `right_label`, `items[]` (≥ 2): `{label, from_ref, to_ref, highlight?}`. |
    | `bullet` | Actual vs target over 3 qualitative bands (OKR, SMART, Leading/Lagging KPIs) | `items[]`: `{label, actual_ref, target_ref, band_refs?: [poor_ref, ok_ref, good_ref], max_ref?, highlight?}`. |
