@@ -22,6 +22,8 @@ These looks were changed on purpose after parity was proved, so the a48ee14 comp
 | slope table, tech | when only some rows have their own source, the rows that leave it to the note now keep a blank cell under the source heading on a wide page, so the row background has no gap (T017) |
 | scatter and range tables, tech | an estimate label now sits on its own line under its value, as in the cost bridge table, so the numbers no longer break over several lines; the tech range table gains the class `vb-range-doc` for that rule (T018) |
 | option cards, tech print | a card is no longer split across pages, and a line keeps its estimate label with its text (T026). Printed again on 03/12/2026: 10 pages, the four cards stay whole on page 2 and no label overlaps |
+| every slide, board print | narrower margins on paper, so a slide a little taller than the paper no longer prints an empty sheet after it (T026, 04/12/2026) |
+| appendix cards, board print | a card is not split across two sheets (T026, 04/12/2026) |
 
 ## PowerPoint and Word (M8, in part), 03/12/2026
 
@@ -63,3 +65,11 @@ Pages assembled from parts against the a48ee14 pages with the same data, on the 
 - The first run reported differences in print mode on both sides at random. The cause was the script: the emulated print mode was sometimes lost when the tab moved to the file. It now waits until the page reports the mode, and the whole set was run again at the end of the split, print alone after the fixes.
 - Captures are not committed: one pair per view and mode is 22 MB of PNG, and each pair is the same picture twice.
 - Size of the shipped example's pages: board 546 KB to 328 KB (40.0% smaller), tech 483 KB to 292 KB (39.6%). The smallest saving of all measured pages is 39.6%, against the 25% asked.
+
+## Printing by the agent itself (M7, Claude Code on macOS), 04/12/2026
+
+In both valid runs of `package/views-from-parts` the agent found Google Chrome on this Mac and printed the pages with the command of `core/package.md` §9a. So that route works in Claude Code in a terminal on macOS with Chrome installed; other systems, Cowork, Codex and Antigravity stay unmeasured.
+
+The two decks, made from one idea by two runs, printed on 14 and 15 sheets, with empty sheets after slides 8 to 35 px taller than the paper (the first had 15 before the agent shortened two slides). With the corrected print margins, the same two `data.json` files print on 12 sheets each, measured on the shared Chromium: nine slides, an appendix on two sheets, and the sources; every sheet was looked at. The shipped example still prints on 11. A slide more than about 40 px too tall would still spill over; the PDF check of §9a catches that.
+
+The M6 comparison was not repeated after this change. It touches only rules inside `@media print` of the board view, named in `RETIRED_RULES`.
