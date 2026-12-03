@@ -572,6 +572,20 @@ class ReviewRound1(unittest.TestCase):
         block["target"] = {"ref": block["categories"][0]["refs"][0], "label": "Mục tiêu"}
         self.assertProblem(d, "percent stacked chart cannot draw a target")
 
+    def test_waterfall_better_is_higher_or_lower(self):  # Fio 03/12/2026
+        def problems(better):
+            d = _wave(1)
+            for block in (_board_block(d, 2), _tech_block(d, "business-context")):
+                block["better"] = better  # the tech copy carries it too, so only the field is judged
+            return package_check.check_data(d)
+        for better in ("higher", "lower"):
+            self.assertEqual(problems(better), [], better)
+        for better in ("Lower", "", None, ["lower"], True, 1, {"lower": True}):
+            with self.subTest(better=better):
+                self.assertEqual(sorted(problems(better)), [
+                    'bad-block: section business-context block 1 waterfall chart better must be "higher" or "lower"',
+                    'bad-block: slide 2 block 1 waterfall chart better must be "higher" or "lower"'])
+
     def test_percent_stacked_rejects_a_negative_share(self):  # B02
         d = _wave(1)
         block = _board_block(d, 7, 1)

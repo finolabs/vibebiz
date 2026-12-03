@@ -83,6 +83,7 @@ All `chart` blocks continue to require non-empty `source` and non-empty `period`
 - **`kind: "waterfall"`**:
   - `items` (required, ≥ 2 items): `{ label: string, ref: string, role?: "start" | "delta" | "total", sign?: 1 | -1, highlight?: boolean }`.
   - Rule: `start` and `total` anchor to zero baseline; `delta` stacks from running cumulative total (`sign: -1` or negative figure value steps downward).
+  - `better` (`"higher" | "lower"`, optional): which direction of a delta is good. With `"lower"` a decrease or a zero step is drawn good (`is-pos`) and an increase bad (`is-neg`); `"higher"` or omitted keeps an increase good. Only the delta colours change; positions, signs, values and the tech table do not (`core/export-guidelines.md` §5).
 - **`kind: "hbar"`** (sorted horizontal bar / Pareto):
   - `items` (required, non-empty): `{ label?: string, caption?: string, ref: string, highlight?: boolean }`.
   - `sort` (`"desc" | "asc" | "none"`, default `"none"`).
@@ -94,7 +95,7 @@ All `chart` blocks continue to require non-empty `source` and non-empty `period`
   - `items` (required, non-empty): `{ label: string, low_ref: string, base_ref?: string, high_ref: string, highlight?: boolean }`.
 
 **Validation (`package_check.py`)**:
-- `waterfall`: non-empty `items` (≥ 2), each with `ref` and non-blank `label`.
+- `waterfall`: non-empty `items` (≥ 2), each with `ref` and non-blank `label`; `better`, when present, is `"higher"` or `"lower"`.
 - `hbar`: non-empty `items`, each with `ref`.
 - `stacked`: non-empty `series`, non-empty `categories`, each with `label` and `len(refs) == len(series)`.
 - `range`: non-empty `items`, each with `label`, `low_ref`, `high_ref`.

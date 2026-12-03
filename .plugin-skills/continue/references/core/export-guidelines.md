@@ -192,7 +192,7 @@ Use the section ids that the tech requirements template defines for these sectio
 
    | Chart `kind` | Use when | Key fields (all figures via `numbers[]`) |
    |---|---|---|
-   | `waterfall` | Cumulative bridges: TCO build-up, NPV cashflow, Cost of Inaction, Build/Buy/Partner ROI | `items[]` (≥ 2): `{label, ref, role?: "start" \| "delta" \| "total", sign?: 1 \| -1, highlight?}`. `start` and `total` anchor to zero. |
+   | `waterfall` | Cumulative bridges: TCO build-up, NPV cashflow, Cost of Inaction, Build/Buy/Partner ROI | `items[]` (≥ 2): `{label, ref, role?: "start" \| "delta" \| "total", sign?: 1 \| -1, highlight?}`, optional `better: "higher" \| "lower"` (rule 6). `start` and `total` anchor to zero. |
    | `hbar` | Ranked priorities, Pareto causes, or long Vietnamese item labels (RICE/ICE, top losses) | `items[]`: `{label \| caption, ref, highlight?}`, optional `sort: "desc" \| "asc" \| "none"`. |
    | `stacked` | Part-to-whole or 100% composition across categories (STP segments, TCO/budget breakdown) | `mode: "absolute" \| "percent"`, `series[]` (up to 5; the slide shows more than 5 as a table, so group the smallest first when a chart is wanted), `categories[]` (`refs[]` matching `series.length`). |
    | `range` | Low–Base–High interval spans and sensitivity ranges (3 scenarios on Slide 7) | `items[]`: `{label, low_ref, base_ref?, high_ref, highlight?}`. |
@@ -202,6 +202,7 @@ Use the section ids that the tech requirements template defines for these sectio
 3. **No 3D, no decoration**: no shadows, gradients or dual axes; bars start at zero; label values directly instead of relying on a legend where possible.
 4. **Estimates look like estimates**: a chart of estimates carries the "not tech-reviewed" label like any other block, and assumed figures are marked as assumed.
 5. **The chart's title is its takeaway**, as for slides.
+6. **A waterfall's `better` says which way is good.** A step that moves the bridge the good way gets the accent colour, the other way the risk colour; omitted, an increase is good. Set it from what the idea's own files say about the figure: a cost, loss or delay the idea wants lower is `"lower"`; revenue, profit or customers it wants higher is `"higher"`. When the files do not say, omit it; the sign and the label are no evidence. Losses written as negative figures that rise towards zero already read right as `"higher"`.
 
 ## 6. Word limits
 

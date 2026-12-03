@@ -30,5 +30,5 @@
 - [x] T012 Update `docs/`, `src/skills/help/situation-map.md` and the README pair where they describe ground rules or the look.
 - [x] T013 `python3 scripts/build_templates.py`, re-render the example views (data block only, `<` as `<`), `python3 scripts/build_plugin.py --skills`.
 - [x] T014 Run `test_theme.py` and `test_templates.py` (one command, through `heavy_run.py`), then `test_build.py` and `test_docs_map.py`.
-- [ ] T015 `ui-review-gate` with before/after captures, both views, light and dark; code review and security review.
+- [x] T015 `ui-review-gate` with before/after captures, both views, light and dark; code review and security review.
 - [x] T016 Open the PR (no merge).

@@ -1257,6 +1257,40 @@ class RenderBehaviour(unittest.TestCase):
         self.assertIn("Phí tích hợp Biến động -90 triệu đ", tech)
         self.assertIn("830 triệu đ", tech)
 
+    # Fio 03/12/2026: `better: "lower"` paints a falling cost good and a rising one bad; nothing else moves.
+    def test_waterfall_better_lower_swaps_only_the_step_colours(self):
+        def views(better):
+            data = _load("valid_wave1_blocks.json")
+            if better is not None:
+                _slide(data, 2)["blocks"][0]["better"] = better
+            _to_tech(data, 2, 0)
+            return (slide_markup(render("board-deck", data), 2),
+                    section_markup(render("tech-prd", data), "sec-business-context"))
+
+        def tones(board):
+            return (re.findall(r'class="vb-wf-bar is-(\w+)', board),
+                    re.findall(r'class="vb-chart-val is-(\w+)"', board))
+
+        def neutral(board):
+            return re.sub(r"\bis-(pos|neg)\b", "is-step", board)
+
+        board, tech = views(None)
+        steps = ["start", "pos", "neg", "neg", "total"]  # +90, -340, -130
+        self.assertEqual(tones(board), (steps, steps))
+        self.assertEqual(views("higher"), (board, tech))
+        low_board, low_tech = views("lower")
+        steps = ["start", "neg", "pos", "pos", "total"]
+        self.assertEqual(tones(low_board), (steps, steps))
+        self.assertEqual(neutral(low_board), neutral(board))  # positions, signs and values as before
+        self.assertIn("-340 triệu đ", _text(low_board))
+        self.assertEqual(low_tech, tech)
+        data = _load("valid_wave1_blocks.json")  # a step of zero is never a risk, whichever way is good
+        _fig(data, "N-w1-wf-save1")["value"] = 0
+        for better in ("higher", "lower"):
+            _slide(data, 2)["blocks"][0]["better"] = better
+            bars, values = tones(slide_markup(render("board-deck", data), 2))
+            self.assertEqual((bars[2], values[2]), ("pos", "pos"), better)
+
     # B03: an unknown step leaves the running balance unknown until a known total.
     def test_waterfall_missing_step_keeps_balance_unknown(self):
         data = _load("valid_wave1_blocks.json")

@@ -373,6 +373,8 @@ def _wave1_chart_problems(block):
             not isinstance(it, dict) or _blank(it.get("label")) or _blank(it.get("ref")) for it in items
         ):
             out.append("waterfall chart needs at least 2 items with label and ref")
+        if "better" in block and block.get("better") not in ("higher", "lower"):
+            out.append('waterfall chart better must be "higher" or "lower"')
     elif kind == "hbar":
         items = block.get("items")
         if not isinstance(items, list) or not items or any(
