@@ -4,14 +4,14 @@
   "block": {
     "type": "list",
     "items": [
-      "Nhân viên bán hàng tại 6 cửa hàng gửi lời nhắc",
+      "Nhân viên bán hàng tại cửa hàng gửi lời nhắc",
       "Khách đã mua ít nhất một lần nhận lời nhắc"
     ]
   },
   "from": [
     {
       "field": "spec.md: Người dùng",
-      "text": "Nhân viên 6 cửa hàng; khách đã mua một lần."
+      "text": "Nhân viên bán hàng tại cửa hàng; khách đã mua một lần."
     }
   ]
 }

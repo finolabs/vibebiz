@@ -24,6 +24,7 @@
       wpFiguresNotLoaded: "Không tải được bảng số liệu, nên các số liệu tạm hiện là chưa làm rõ.",
       wpFooter: "Trang do vibebiz dựng từ hồ sơ ý tưởng và cập nhật sau mỗi vòng hỏi.",
       readError: "Không tải được dữ liệu của trang này. Tải lại trang sau ít phút.",
+      notTechReviewed: "Chưa qua kỹ thuật thẩm định",
       missingFigure: "chưa làm rõ"
     },
     en: {
@@ -50,6 +51,7 @@
   function figureTable(ids) {
     var wrap = el("div", "table-wrap");
     var tbl = el("table", "figures-table");
+    tbl.setAttribute("aria-labelledby", "figures-title");
     var head = el("tr");
     [t("wpFigure"), t("colValue"), t("source"), t("period"), t("colKind")].forEach(function (c) { head.appendChild(el("th", null, c)); });
     var thead = el("thead");
@@ -172,6 +174,7 @@
       if (isObj(f) && typeof f.id === "string" && !hasOwn.call(FIG, f.id)) { FIG[f.id] = f; FIG_ORDER.push(f.id); }
     });
     GAPS = [];
+    FIG_DIGITS = 12; // every stored decimal shows, so a small correction is visible
 
     var head = document.getElementById("doc-head");
     document.getElementById("idea-title").textContent = str(idea.title);
@@ -212,7 +215,9 @@
     });
 
     var figSec = document.getElementById("sec-figures");
-    figSec.appendChild(el("h2", null, t("wpFigures")));
+    var figTitle = el("h2", null, t("wpFigures"));
+    figTitle.id = "figures-title";
+    figSec.appendChild(figTitle);
     if (figuresLost) figSec.appendChild(el("p", "notice bad", t("wpFiguresNotLoaded")));
     if (FIG_ORDER.length) figSec.appendChild(figureTable(FIG_ORDER));
     else if (!figuresLost) figSec.appendChild(el("p", "muted", t("wpNoFigures")));

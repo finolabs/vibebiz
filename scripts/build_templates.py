@@ -54,15 +54,16 @@ SHELL_FILL = {
            "[[LOADER]]": """\
   // Several files: page.json first, then figures.json and the block files it names, all from this page's own
   // folder and never from the cache. A block id is checked before its file is asked for; a file that cannot
-  // be loaded leaves the rest of the page standing and says so where it belongs.
+  // be loaded, or is not of its file's shape, leaves the rest of the page standing and says so where it belongs.
   (function () {
     var get = function (name, keep, fail) {
       fetch(name, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (v) { if (v === null) fail(); else keep(v); }, function () { fail(); });
+        .then(function (v) { if (v === null || keep(v) === false) fail(); }, function () { fail(); });
     };
     get("page.json", function (page) {
+      if (!isObj(page) || !Array.isArray(page.topics)) return false;
       var input = { page: page, figures: [], blocks: {} }, lost = false, left = 1, ids = [];
-      (isObj(page) ? arr(page.topics) : []).forEach(function (topic) {
+      page.topics.forEach(function (topic) {
         arr(isObj(topic) ? topic.blocks : null).forEach(function (id) {
           if (typeof id === "string" && /^[a-z]+-[0-9]+$/.test(id) && ids.indexOf(id) < 0) ids.push(id);
         });
@@ -70,11 +71,14 @@ SHELL_FILL = {
       var done = function () { left -= 1; if (!left) drawWorking(input, lost); };
       var load = function (name, keep, fail) {
         left += 1;
-        get(name, function (v) { keep(v); done(); }, function () { fail(); done(); });
+        get(name, function (v) { if (keep(v) === false) return false; done(); }, function () { fail(); done(); });
       };
-      load("figures.json", function (v) { input.figures = v; }, function () { lost = true; });
+      load("figures.json", function (v) { if (!Array.isArray(v)) return false; input.figures = v; }, function () { lost = true; });
       ids.forEach(function (id) {
-        load("blocks/" + id + ".json", function (v) { input.blocks[id] = v; }, function () {});
+        load("blocks/" + id + ".json", function (v) {
+          if (!isObj(v) || !isObj(v.block) || typeof v.block.type !== "string") return false;
+          input.blocks[id] = v;
+        }, function () {});
       });
       done();
     }, function () { drawWorking(null, false); });
@@ -85,6 +89,7 @@ LAYERS = ("core", "lib", "block", "view")
 KINDS = ("js", "shared", "board", "tech")
 PLACEHOLDERS = ("SHARED_CSS", "VIEW_CSS", "SAMPLE_DATA", "SHARED_JS", "VIEW_JS")
 PART_ID_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+PART_FILE_RE = re.compile(r"[a-z0-9-]+(?:\.[a-z]+)?\.(?:js|css)")
 PART_COMMENT_RE = re.compile(r"vibebiz part: ([a-z0-9-]+)")
 DATA_SCRIPT_RE = re.compile(r'<script\s+type="application/json"\s+id="vibebiz-data">(.*?)</script>', re.DOTALL)
 
@@ -538,6 +543,10 @@ def _shown(view: str, data_text: str) -> str:
     return "null" if VIEW_BY_NAME[view].get("files") else data_text
 
 
+def _canonical(text: str) -> str:
+    return json.dumps(json.loads(text), ensure_ascii=False, sort_keys=True)
+
+
 def working_data(folder: Path) -> str:
     """The working page's data from its folder, joined as core/package.md §7 step 4 joins it:
     {"page", "figures", "blocks"} with the block files page.json names, in topic order."""
@@ -587,16 +596,17 @@ def verify_page(page: str, data_text: str, view: str, out_dir: Path = OUT_DIR, f
         if "<" in blocks[0]:
             problems.append("a '<' in the data block")
         try:
-            if json.loads(blocks[0]) != json.loads(_shown(view, data_text)):
+            # Compared as text: in Python true == 1, but the pages tell them apart.
+            if _canonical(blocks[0]) != _canonical(_shown(view, data_text)):
                 problems.append("the data block differs from the page's data")
         except ValueError as err:
             problems.append(f"the data block is not JSON: {err}")
     placed = _placed(view, page_parts(view, json.loads(data_text), m, full), m)
-    comments = PART_COMMENT_RE.findall(page)
+    rest = DATA_SCRIPT_RE.sub("", page, count=1)
+    comments = PART_COMMENT_RE.findall(rest)
     expected = [pid for _, pid, _ in placed]
     if comments != expected:
         problems.append(f"part comments {comments}, expected {expected}")
-    rest = DATA_SCRIPT_RE.sub("", page, count=1)
     for _, pid, file in placed:
         text = read(f"{PARTS}/{file}").rstrip("\n")
         if text not in rest:
@@ -645,13 +655,14 @@ def template_drift(src_dir: Path = SRC_DIR, out_dir: Path = OUT_DIR) -> list:
 
 
 def _previous_files(out_dir: Path) -> set:
-    """Files the previous build listed in its manifest, the only ones it may remove."""
+    """Files the previous build listed in its manifest, the only ones it may remove: plain part file names only."""
     path = out_dir / PARTS / MANIFEST
     if not path.is_file() or path.is_symlink():
         return set()
     try:
         m = json.loads(path.read_text(encoding="utf-8"))
-        return {f"{PARTS}/{e['file']}" for entry in m.get("parts", {}).values() for e in entry.values()}
+        return {f"{PARTS}/{e['file']}" for entry in m.get("parts", {}).values() for e in entry.values()
+                if PART_FILE_RE.fullmatch(e["file"])}
     except (ValueError, AttributeError, KeyError, TypeError):
         return set()
 

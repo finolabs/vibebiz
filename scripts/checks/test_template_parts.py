@@ -998,12 +998,12 @@ def run_reference(command, view, data_path, workdir):
     shutil.copytree(ROOT / "templates", workdir / "templates")
     if Path(data_path).is_dir():
         data = workdir / "view"
-        shutil.copytree(data_path, data)
+        shutil.copytree(data_path, data, symlinks=True)
     else:
         data = workdir / "data.json"
         shutil.copyfile(data_path, data)
     out = workdir / "out" / (view + ".html")
-    out.parent.mkdir()
+    out.parent.mkdir(exist_ok=True)
     env = {"PATH": os.pathsep.join([str(Path(sys.executable).parent), "/usr/bin", "/bin"]), "PYTHONUTF8": "1",
            "VB_TEMPLATES": str(workdir / "templates"), "VB_DATA": str(data), "VB_VIEW": view, "VB_OUT": str(out)}
     run = subprocess.run(["/bin/sh", "-c", command], cwd=workdir, env=env, capture_output=True, text=True, timeout=60)
@@ -1587,6 +1587,78 @@ class WorkingPage(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=TMP) as work:
             got = run_reference(commands[0], "working-page", WORKING / "after-intake", work)
         self.assertNotEqual(got, build_templates.assemble("working-page", build_templates.working_data(WORKING / "after-round")))
+
+    def test_loader_reports_files_of_the_wrong_shape(self):
+        data = working_text(WORKING / "after-round")
+        page = assemble("working-page-files", data)
+        cases = [(lambda f: (f / "figures.json").write_text("{}", encoding="utf-8"), FIGURES_LOST_VI),
+                 (lambda f: (f / "blocks" / "cost-1.json").write_text('{"block": {}}', encoding="utf-8"), NOT_LOADED_VI),
+                 (lambda f: (f / "page.json").write_text("{}", encoding="utf-8"), "Không tải được dữ liệu của trang này.")]
+        jobs = [(page, "null", working_copy("after-round", change)) for change, _ in cases]
+        for r, (_, notice) in zip(render_working(jobs), cases):
+            self.assertTrue(r["ok"], r["error"])
+            self.assertIn(notice, r["text"])
+        good, = render_working([(page, "null", WORKING / "after-round")])
+        for _, notice in cases:
+            self.assertNotIn(notice, good["text"])
+
+    def test_every_stored_decimal_shows(self):
+        def small(value):
+            return lambda f: edit_json(f / "figures.json", lambda fs: fs[0].update(value=value))
+        texts = []
+        for value in (0.0004, 0.0005):
+            text = working_text(working_copy("after-round", small(value)))
+            r, = render_working([(assemble("working-page", text), text, None)])
+            texts.append(r["text"])
+        self.assertIn("0,0004%", texts[0])
+        self.assertIn("0,0005%", texts[1])
+        self.assertNotIn("0,0004%", texts[1])
+
+    def test_idea_text_that_names_a_part(self):
+        folder = working_copy("after-intake", lambda f: edit_json(
+            f / "page.json", lambda p: p["idea"].update(title="vibebiz part: text")))
+        data = build_templates.working_data(folder)
+        page = build_templates.assemble("working-page", data)
+        with tempfile.TemporaryDirectory(dir=TMP) as work:
+            got = run_reference(reference_commands(PACKAGE_MD.read_text(encoding="utf-8"))[0], "working-page", folder, work)
+        self.assertEqual(got, page)
+
+    def test_reference_command_refuses_a_link_in_the_folder(self):
+        command = reference_commands(PACKAGE_MD.read_text(encoding="utf-8"))[0]
+        with tempfile.TemporaryDirectory(dir=TMP) as work:
+            outside = Path(work) / "outside.html"
+            outside.write_text("keep", encoding="utf-8")
+            (Path(work) / "out").mkdir()
+            (Path(work) / "out" / "working-page.html").symlink_to(outside)
+            with self.assertRaisesRegex(AssertionError, "a link in the idea's folder"):
+                run_reference(command, "working-page", WORKING / "after-intake", work)
+            self.assertEqual(outside.read_text(encoding="utf-8"), "keep")
+        with tempfile.TemporaryDirectory(dir=TMP) as work:
+            outside = Path(work) / "figures.json"
+            shutil.copyfile(WORKING / "after-intake" / "figures.json", outside)
+
+            def link(folder):
+                (folder / "figures.json").unlink()
+                (folder / "figures.json").symlink_to(outside)
+            with self.assertRaisesRegex(AssertionError, "a link in the idea's folder"):
+                run_reference(command, "working-page", working_copy("after-intake", link), work)
+
+    def test_cleanup_removes_only_plain_part_names(self):
+        with tempfile.TemporaryDirectory(dir=TMP) as work:
+            (Path(work) / "parts").mkdir()
+            names = ["old-block.js", "old-block.tech.css", "../../keep.js", "sub/x.js", "/keep.js"]
+            (Path(work) / "parts" / "manifest.json").write_text(json.dumps(
+                {"parts": {"p%d" % i: {"js": {"file": name}} for i, name in enumerate(names)}}), encoding="utf-8")
+            self.assertEqual(build_templates._previous_files(Path(work)), {"parts/old-block.js", "parts/old-block.tech.css"})
+
+    def test_verify_page_tells_true_from_one(self):
+        data = build_templates.working_data(WORKING / "after-round")
+        page = build_templates.assemble("working-page", data)
+        self.assertEqual(build_templates.verify_page(page, data, "working-page"), [])
+        changed = page.replace('"estimate": true', '"estimate": 1', 1)
+        self.assertNotEqual(changed, page)
+        self.assertIn("the data block differs from the page's data",
+                      build_templates.verify_page(changed, data, "working-page"))
 
     def test_loader_refuses_a_bad_block_id(self):
         def bad_ids(folder):

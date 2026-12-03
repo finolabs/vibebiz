@@ -5682,10 +5682,11 @@
   }
 
   // ---- Figures: always looked up by id in numbers[] ----
+  var FIG_DIGITS = 3; // the working page raises it
   function formatPlain(f) {
     var v = f.value;
     if (typeof v === "number" && isFinite(v)) {
-      try { return v.toLocaleString(isVi ? "vi-VN" : lang); } catch (e) { return String(v); }
+      try { return v.toLocaleString(isVi ? "vi-VN" : lang, { maximumFractionDigits: FIG_DIGITS }); } catch (e) { return String(v); }
     }
     return str(v);
   }
