@@ -107,7 +107,7 @@ Done when the page shows every changed fact, or the one attempt failed and the u
 
 ## 6. The recap
 
-At most five lines in the chat after a round that changed something: what is settled, the figures so far with their labels, what is still "chưa làm rõ" and who supplies it, what comes next. It replaces the page only; the write-back's own sentence is part of it, not added to it.
+With this row, §4 is this recap after intake, and §5 ends after its comparison with what the round wrote: nothing is written in `view/`, and the `view` map only records a stop. At most five lines in the chat after a round that changed something: what is settled, the figures so far with their labels, what is still "chưa làm rõ" and who supplies it, what comes next. It replaces the page only; the write-back's own sentence is part of it, not added to it.
 
 ## 7. When the user asks about the page
 
@@ -115,6 +115,7 @@ At most five lines in the chat after a round that changed something: what is set
 |---|---|
 | to stop it | `state: stopped`; say that nothing more is sent and that a page already online stays until they delete it in their Claude account |
 | it back, or updates to go on after sharing | `state: on`, then §5 comparing every block |
+| to say they have shared it | `state: paused`, and the pause line of §5 step 3 |
 | to share it | say that they share it themselves from the page, that it is a page in progress, that updates pause once it is shared, and that packaging makes the version for the board |
 | a deck, a document or another format | router "Requests for outputs" |
 | something on it changed | it is an answer about the idea: record it by the ask protocol, then §5 |

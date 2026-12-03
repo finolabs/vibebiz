@@ -87,13 +87,13 @@ The web views are always made, whatever the answer: the other formats are made f
 **A format this session cannot give.** Say so once, in one sentence, and only for a format the user asked for. Then:
 
 - **Google**: `references/core/companions.md` §3 for `google` decides whether vibebiz also says how to turn it on, offers to set it up or says nothing more. Offer, in one question, the other format for that view (the web page, recommended) or stopping so the user can connect Google first. When §3 has nobody to answer, its one sentence is how to turn it on in this app (the host's step from `references/core/workspace.md` §1, "Connecting Google on this host", naming Slides or Docs; in Cowork, its Connectors). Check for the tool before writing, whatever the user asked for, and treat a Google tool that fails the same way.
-- **PowerPoint or Word**: `references/core/companions.md` §3 for that id. Where the app has no companion for it, say that the PDF is ready to send, and that a Google Slides or Docs file downloads as PowerPoint or Word from Google's own menu, when this session has Google.
+- **PowerPoint or Word**: `references/core/companions.md` §3 for that id. Where the app has no companion for it, offer the PDF in its place (section 9a; the user prints it where this session cannot), and say that a Google Slides or Docs file downloads as PowerPoint or Word from Google's own menu, when this session has Google.
 - With nobody to answer, take the web page. Never call a tool the session does not have.
 
 **One more format for a version already packaged.** When the user asks for another format and the idea was packaged before, compare first: every figure, answer, decision, assumption and open question on file against `exports/data.json`. Dates alone decide nothing.
 
 - **Nothing missing or different**: make only that format from the current set (sections 9 to 9b), add its address to `links` (section 10) when it has one, and close by section 12 step 3. No new version, no history, no question about the idea.
-- **Something changed, or you cannot tell**: say what changed in one line and offer, in one question, packaging again with that format (recommended) or the format from the packaged version as it is.
+- **Something changed, or you cannot tell**: say what changed in one line and offer, in one question, packaging again with that format (recommended) or the format from the packaged version as it is. With nobody to answer, make it from the packaged version and name what changed since.
 
 ## 5. Diagram briefs
 
