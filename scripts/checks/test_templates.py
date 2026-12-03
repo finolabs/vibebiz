@@ -3291,6 +3291,24 @@ class TechLayoutDefects(unittest.TestCase):
         self.assertIn(".vb-slope-doc table:has(th.vb-prov-col:nth-child(5):not(.vb-shared-prov))", rule)
         self.assertIn("display: table-cell;", rule)
 
+    # T018: in the scatter and range tables an estimate label sits on its own line under its value, as in the
+    # cost bridge table, so it no longer squeezes the value columns; the board is unchanged.
+    def test_scatter_and_range_labels_sit_under_their_values(self):
+        data = _load("valid_wave1_blocks.json")
+        _section(data, "business-context")["content"] = [copy.deepcopy(_slide(data, 5)["blocks"][0]),
+                                                         copy.deepcopy(_slide(data, 7)["blocks"][0])]
+        tech = section_markup(render("tech-prd", data), "sec-business-context")
+        for cls in ('class="vb-scatter-doc"', 'class="chart vb-chart-doc vb-range-doc"'):
+            table = tech[tech.index(cls):]
+            table = table[:table.index("</table>")]
+            self.assertRegex(table, r'<td class="num-cell"[^>]*><span class="fig-inline"[^>]*>[^<]*</span>'
+                                    r'<span class="badge-est">')
+        css = self._tech_html()
+        for rule in (".vb-scatter-doc td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }",
+                     ".vb-range-doc td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }"):
+            self.assertIn(rule, css)
+        self.assertNotIn("vb-range-doc", slide_markup(render("board-deck", data), 7))
+
 
 if __name__ == "__main__":
     unittest.main()

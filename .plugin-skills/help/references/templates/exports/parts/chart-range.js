@@ -58,7 +58,8 @@
         tgCells.push(w1CollectSources([tg.f], b.source), w1CollectPeriods([tg.f], b.period));
         rows.push({ _hl: false, cells: tgCells });
       }
-      var docFig = chartDocTable(b, cols, rows, figs, ctx);
+      // The tech table carries its own class for its tech styles (T018); the board's phone list stays as it was.
+      var docFig = chartDocTable(b, cols, rows, figs, ctx, ctx.phone ? "" : "vb-range-doc");
       badNotes(docFig);
       return docFig;
     }
