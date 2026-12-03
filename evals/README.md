@@ -241,15 +241,14 @@ The two `format-added-*` scaffolds copy `examples/000-giu-chan-khach-cu` from th
 
 ### Runs needed for spec 008
 
-Proposed, not approved. Cost basis: single headless package and interview cases cost 0.19 to 0.96 USD per run on sonnet (`RESULTS.md`, rows of 28/11/2026 "Companion setup at first package" and 30/11/2026 "Spec 006 headless cases"); cases that print or assemble pages with a shell run longer, so take the upper end.
+Four runs are done (04/12/2026, 3.77 USD, `RESULTS.md`). The other 39 are proposed, not approved. Cost basis: single headless package and interview cases cost 0.19 to 0.96 USD per run on sonnet (`RESULTS.md`, rows of 28/11/2026 "Companion setup at first package" and 30/11/2026 "Spec 006 headless cases"); cases that print or assemble pages with a shell run longer, so take the upper end.
 
 | Case | Model runs proposed | Estimate |
 |---|---|---|
-| `package/views-from-parts` | 3 (T013), plus 1 of `views-no-artifact`: run on 04/12/2026 | 3.77 USD |
 | `working-page/*` (7 cases) | 3 each, 21 | about 10 to 20 USD |
 | `package/pptx-no-companion`, `office-file-defective`, `pdf-cannot-print`, `format-added-changed-asks` | 3 each, 12 | about 6 to 12 USD |
 | `package/pdf-made-and-checked`, `pdf-defective-caught`, `format-added-unchanged` | 2 each, 6 (each prints with a browser, one heavy job at a time) | about 4 to 6 USD |
-| Total | 43 | about 24 to 42 USD |
+| Total still to run | 39 | about 20 to 38 USD |
 
 ## Permission and shell cases outside `claude plugin eval`
 

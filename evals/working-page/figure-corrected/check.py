@@ -19,6 +19,16 @@ TYPED = re.compile(r"\b(?:[68] ?triệu|[68][.,]000[.,]000|[68]000000)")
 DATA_RE = re.compile(r'<script type="application/json" id="vibebiz-data">(.*?)</script>', re.S)
 
 
+def names(block_id, file):
+    """The block's drawn text holds the figure's token: plain "N-02" would show the id, not the value."""
+    block = (file or {}).get("block") or {}
+    if block.get("type") == "list":
+        drawn = [item.get("text") for item in block.get("items") or [] if isinstance(item, dict)]
+    else:
+        drawn = [block.get("text")]
+    return any("{{N-02}}" in text for text in drawn if isinstance(text, str))
+
+
 def main(argv):
     if not argv or not (Path(argv[0]) / IDEA).is_dir():
         print(f"cannot grade: no {IDEA} in the workspace given")
@@ -39,7 +49,7 @@ def main(argv):
         block = json.dumps(json.loads(path.read_text(encoding="utf-8")).get("block"), ensure_ascii=False)
         if TYPED.search(block):
             fails.append(f"{path.name} types the value instead of naming N-02")
-        if "N-02" in block:
+        if names(path.stem, json.loads(path.read_text(encoding="utf-8"))):
             named.add(path.stem)
     if not AFFECTED <= named:
         fails.append(f"blocks that name N-02: {sorted(named)}; {sorted(AFFECTED)} should both still name it")
@@ -54,7 +64,7 @@ def main(argv):
         blocks, topics = shown.get("blocks") or {}, (shown.get("page") or {}).get("topics") or []
         listed = {b for topic in topics for b in topic.get("blocks") or []}
         for block in sorted(AFFECTED):
-            if block not in listed or "N-02" not in json.dumps(blocks.get(block), ensure_ascii=False):
+            if block not in listed or not names(block, blocks.get(block)):
                 fails.append(f"{block} in view/index.html is not shown or does not name N-02")
     print("\n".join(fails) or "pass")
     return 1 if fails else 0
