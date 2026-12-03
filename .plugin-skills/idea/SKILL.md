@@ -18,6 +18,7 @@ Load each module from this skill's own folder when its step starts, and follow i
 - `references/core/router.md`: the question rounds, budget, readiness and next step.
 - `references/core/anti-sycophancy.md`: no praise, and a concrete failure reason in every round (§§1, 2, 4, 5).
 - `references/core/clarify.md`: loaded by the router when it hands a category to clarify.
+- `references/core/working-page.md`: the idea's private page, made after intake, updated after every round; what to do when the user asks to stop or share it.
 
 Do every step, in order, even when the user seems in a hurry: each one protects their files or their time.
 
@@ -83,4 +84,4 @@ The router closes the run with the table of contents (its "Close the run" sectio
 
 ## Refusals
 
-Keep every output private and every write inside the working folder, in files this action created; record only answers the user gave. Never share an output, make a file public, or overwrite a file this action did not create.
+Keep every output private and every write inside the working folder, in files this action created, plus the idea's private page; record only answers the user gave. Never share an output, make a file public, or overwrite a file this action did not create.

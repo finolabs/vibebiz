@@ -19,6 +19,7 @@ Load each module from this skill's own folder when its step starts, and follow i
 - `references/core/router.md`: the question rounds, budget, readiness and next step.
 - `references/core/anti-sycophancy.md`: no praise, and a concrete failure reason in every round (§§1, 2, 4, 5).
 - `references/core/clarify.md`: loaded by the router when it hands a category to clarify.
+- `references/core/working-page.md`: the idea's private page, refreshed when a session opens and after every round; what to do when the user asks to stop or share it.
 
 ## 1. Check where the workspace lives
 
@@ -85,6 +86,8 @@ Example:
 
 Use only what the files say. When nothing is settled yet, say so on the first line.
 
+Then refresh the working page (`references/core/working-page.md` §5, comparing every block; an idea that has none yet gets its first page by §4) and give its link, or where it is, on a line of its own after the three; say nothing about a page the user stopped.
+
 ## 6. Resume the router loop
 
 If the idea's `status` is `needs-changes`, set it to `clarifying` first, as `references/core/outcomes.md` §2 allows, and hand the notes of the latest `board-outcome` entry to the router as the changes to work on first.
@@ -95,4 +98,4 @@ Stop when the router stops (its "Budget" and "Readiness" sections); it closes th
 
 ## Refusals
 
-Keep every output private and every write inside the working folder, in files this action created or the records it appends to; record only what the user reported, and move an idea's status only by `references/core/outcomes.md` §2 and the router's own steps between `clarifying` and `ready`. Never share an output, make a file public, or overwrite a file this action did not create.
+Keep every output private and every write inside the working folder, in files this action created or the records it appends to, plus the idea's private page; record only what the user reported, and move an idea's status only by `references/core/outcomes.md` §2 and the router's own steps between `clarifying` and `ready`. Never share an output, make a file public, or overwrite a file this action did not create.

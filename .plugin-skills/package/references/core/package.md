@@ -2,10 +2,10 @@
 
 Turn one ready idea into what the board decides on and what the tech team builds from: a board view, a tech view and a copy of the requirement, all rendered from one data file, published private, with the previous version kept. Used by the `package` entry skill.
 
-- **Reads**: the idea's `coverage.md`, `spec.md`, `plan.md`, `decisions.md`, `assumptions.md`, `open-questions.md`, `glossary.md`, `checklists/`, `diagrams/`, `exports/` (the previous set, when there is one); the workspace `constitution.md`; the page shells, template parts and their manifest in `references/templates/exports/`; the framework cards in `references/packs/frameworks/`.
+- **Reads**: the idea's `coverage.md`, `spec.md`, `plan.md`, `decisions.md`, `assumptions.md`, `open-questions.md`, `glossary.md`, `checklists/`, `diagrams/`, `exports/` (the previous set, when there is one); `view/` (its blocks and figure ids, when there is one); the workspace `constitution.md`; the page shells, template parts and their manifest in `references/templates/exports/`; the framework cards in `references/packs/frameworks/`.
 - **Writes**: diagram briefs and rendered diagrams in `diagrams/`; `exports/data.json`, `exports/board-deck.html`, `exports/tech-prd.html`, `exports/spec.md`, `exports/links.md`; `exports/history/<date>/`; `coverage.md` (`status`, `latest_export`, `next_step`, `updated`, and the `framework_reasons` lines of the planning cards chosen in section 3 step 1); the table of contents; `companions` in the workspace `constitution.md` (`references/core/companions.md`), nothing else there. In Drive mode, no HTML file in Drive (section 13). Outside the workspace: private Artifacts, and the Google Slides and Docs files the user chose, in the user's own Drive.
 - **Asks through**: `references/core/ask-protocol.md`. The floor round (section 2, step 7) and the format round (section 4) are not counted against the question budget.
-- **Loads, in order**: `references/core/plan.md`, `references/core/checklist.md`, `references/core/analyze.md`, `references/core/export-guidelines.md`; `references/core/router.md` when findings go back to the interview; `references/core/companions.md` when a companion is missing (sections 4 and 5); `references/core/workspace.md` for the table of contents.
+- **Loads, in order**: `references/core/plan.md`, `references/core/checklist.md`, `references/core/analyze.md`, `references/core/export-guidelines.md`; `references/core/router.md` when findings go back to the interview; `references/core/companions.md` when a companion is missing (sections 4 and 5); `references/core/workspace.md` for the table of contents; `references/core/working-page.md` at the close.
 
 Follow `references/core/writing-rules.md` for everything the user reads, `references/core/anti-sycophancy.md` §§1, 2, 4 and 5 for the floor round and every summary, and `references/core/export-guidelines.md` for everything in the outputs. Speak and write in the idea's `language` from `coverage.md` (Vietnamese by default). The outputs use the same language; only the requirement copy keeps its Spec Kit headings in English, because the tech team's tools find sections by those headings.
 
@@ -13,7 +13,7 @@ In Drive mode (`references/core/workspace.md` §1a) every read and write in the 
 
 ## 1. Rules that hold in every step
 
-1. **Private only.** Publish every Artifact as private. Never share an output with anyone, never change who can see a file, never create a public or "anyone with the link" address, and never make an image or file public to place it in Slides or Docs. When an image cannot be placed privately, put a table and the link to the diagram in the Artifact instead. Sharing is the user's own action; when they ask vibebiz to share or publish, say plainly that vibebiz does not do that and tell them how to share from Claude or Google Drive themselves.
+1. **Private only.** Publish every Artifact as private. The Artifact tool is any tool of this session that publishes or updates a page only its owner can open, whatever its name. Never share an output with anyone, never change who can see a file, never create a public or "anyone with the link" address, and never make an image or file public to place it in Slides or Docs. When an image cannot be placed privately, put a table and the link to the diagram in the Artifact instead. Sharing is the user's own action; when they ask vibebiz to share or publish, say plainly that vibebiz does not do that and tell them how to share from Claude or Google Drive themselves.
 2. **No new facts.** Packaging rephrases and shortens what the idea's files hold; it adds no number, claim, name, date or benefit. An empty field shows as "not yet clarified" (in Vietnamese "chưa làm rõ") and is never dropped.
 3. **Ask only through the ask protocol, and never invent an answer.** With nobody to answer (only the case `references/core/ask-protocol.md` §10 defines, wherever this module says it), choose the recommended option where a step says so, ask nothing else, and record nothing as decided. Packaging then never pauses for a question, a thin idea or a missing Google tool: it goes on as a labelled draft to section 12, with the web pages in the idea folder when there is no Artifact tool.
 4. **Leave the address form out.** The "Cách xưng hô" decision in `decisions.md` is a working note about how vibebiz talks to the user, not a business decision (the writing rules say so): it appears in neither view, in no slide, section, appendix or decision list.
@@ -124,7 +124,7 @@ When a brief's message or source content changed since it was last rendered, set
 
 ## 6. Build `exports/data.json`
 
-Build the data in memory first; it is written in section 7, after the previous set is moved. Follow `references/core/export-guidelines.md` for the content of every slide and section, and the data shape documented in the comment at the top of `references/templates/exports/shell/board-deck.html`.
+Build the data in memory first; it is written in section 7, after the previous set is moved. When the idea has a `view/` folder, start from its blocks: take one over as it is when every `from` text still matches the idea's file, and write it afresh otherwise. Only its `block` goes into the data, never its notes, and it still passes every rule below. Nothing else in `view/` is read as a fact. Follow `references/core/export-guidelines.md` for the content of every slide and section, and the data shape documented in the comment at the top of `references/templates/exports/shell/board-deck.html`.
 
 Top level, in this order:
 
@@ -132,7 +132,7 @@ Top level, in this order:
 - `idea`: `id`, `title`, `language` from `coverage.md`; `version` today's date (`YYYY-MM-DD`); `draft` (`true` on the draft path, otherwise `false`); `estimate_status` from `coverage.md`.
 - `board.slides[]`: the nine slides and the appendix of the export guidelines' slide map, in order, `n` 1 to 9 then `"appendix"`, each `{n, title, message, layout, composition, source_fields, blocks, diagram, frameworks}` (`layout` and `composition` optional/inferred per `export-guidelines.md`).
 - `tech.sections[]`: the tech view's sections, in order, with the section ids the tech template lists (`business-context`, `user-stories`, `requirements`, `key-entities`, `success-criteria`, `assumptions` when the requirement has any, `ai-fit`, `non-functional`, `glossary`, `open-questions`), each `{id, heading, source_fields, content}`. Open questions are one section, with blocking and non-blocking questions marked by `blocking`.
-- `numbers[]`: every figure used anywhere, once, `{id, value, unit, source, period, label}` with `label` `measured` or `assumed`, and `estimate: true` on a cost, effort, resource or return estimate. Number them `N-01`, `N-02` in order of first use.
+- `numbers[]`: every figure used anywhere, once, `{id, value, unit, source, period, label}` with `label` `measured` or `assumed`, and `estimate: true` on a cost, effort, resource or return estimate. Number them `N-01`, `N-02` and so on. A figure that already has an id in `view/`, in the previous `data.json` or in a diagram brief keeps it, and no id is given to another figure.
 - `diagrams[]`: one entry per brief placed in the outputs, `{id, message, svg, fallback}`: `id` the brief's `NN-<name>`, `svg` the rendered SVG text or `null`, `fallback` the brief's content as `{columns, rows}`.
 - `gaps[]`: one entry per field shown as "not yet clarified": `{field, slide}` for the board or `{field, section}` for the tech view. A whole slide or section with nothing on file is listed with its slide number or section id.
 - `links`: `{board_artifact, tech_artifact, slides, docs}`, each an `https://` address or `null`. Start from the previous version's links, keeping only addresses on `claude.ai`, `docs.google.com` or `drive.google.com` (anyone who can write the folder can edit them); section 9 fills the rest.
@@ -166,16 +166,26 @@ Rules for the content:
    2. **Parts.** Join the `core` list, the lists `blocks` gives for those keys, and the view's own list under `views`, each part once, in the order of `order`.
    3. **Fill the shell**, each placeholder once: `SHARED_CSS` with the parts' `shared` files, `VIEW_CSS` with their `board` files (deck) or `tech` files (document), `SHARED_JS` with their `js` files except the view's last part, `VIEW_JS` with that last part's `js`, and `SAMPLE_DATA` with the text of `data.json` in which every `<` is written as the six characters backslash, `u`, `0`, `0`, `3`, `c`. This stops text such as `</script>` in a title or a diagram from closing the block and breaking or hijacking the page.
 
-   With a shell in the session (Cowork's VM has Bash and Python), run this reference command once per view from scratch space, as it stands but without the list's indentation. It holds steps 1 to 3 and the read-back of step 5. Set the four values to the `templates` folder this skill carries, the `data.json` just written, the view's name and the page to write:
+   With a shell in the session (Cowork's VM has Bash and Python), run this reference command once per view from scratch space, as it stands but without the list's indentation. It holds steps 1 to 3 and the read-back of step 5, and it also makes the working page (`references/core/working-page.md` §5). Set the four values to the `templates` folder this skill carries, the `data.json` just written, the view's name and the page to write:
 
    ```bash
    VB_TEMPLATES='…/references/templates' VB_DATA='…/exports/data.json' VB_VIEW='board-deck' VB_OUT='…/exports/board-deck.html' python3 - <<'PY'
    import json, os, re
    root, view = os.environ["VB_TEMPLATES"] + "/exports/", os.environ["VB_VIEW"]
    read = lambda path: open(path, encoding="utf-8").read()
-   m, raw = json.loads(read(root + "parts/manifest.json")), read(os.environ["VB_DATA"])
+   m, src = json.loads(read(root + "parts/manifest.json")), os.environ["VB_DATA"]
+   if view.startswith("working-page"):
+       state = json.loads(read(src + "/page.json"))
+       ids = [b for topic in state["topics"] for b in topic["blocks"]]
+       assert all(re.fullmatch(r"[a-z]+-[0-9]+", b) for b in ids), "block ids"
+       raw = json.dumps({"page": state, "figures": json.loads(read(src + "/figures.json")),
+                         "blocks": {b: json.loads(read(src + "/blocks/" + b + ".json")) for b in ids}}, ensure_ascii=False)
+   else:
+       raw = read(src)
    data = json.loads(raw)
-   top, items, look = {"board-deck": ("board", "slides", "board"), "tech-prd": ("tech", "sections", "tech")}[view]
+   shown = None if view == "working-page-files" else data
+   look = "board" if view == "board-deck" else "tech"
+   own = {"board-deck": ("board", "slides"), "tech-prd": ("tech", "sections")}.get(view)
    keys = set()
    def walk(node):
        if isinstance(node, dict):
@@ -189,7 +199,7 @@ Rules for the content:
                    keys.add(key)
        for child in node.values() if isinstance(node, dict) else node if isinstance(node, list) else ():
            walk(child)
-   walk((data.get(top) or {}).get(items))
+   walk((data.get(own[0]) or {}).get(own[1]) if own else data["blocks"])
    need = set(m["core"]) | set(m["views"][view]["parts"]).union(*(m["blocks"][k] for k in keys))
    parts, last, used = [p for p in m["order"] if p in need], m["views"][view]["parts"][-1], []
    def join(ids, kind):
@@ -197,14 +207,14 @@ Rules for the content:
        used.extend(ids)
        return "\n".join(read(root + "parts/" + m["parts"][p][kind]["file"]).rstrip("\n") for p in ids)
    fill = {"SHARED_CSS": join(parts, "shared"), "VIEW_CSS": join(parts, look),
-           "SAMPLE_DATA": raw.rstrip("\n").replace("<", "\\u003c"),
+           "SAMPLE_DATA": "null" if shown is None else raw.rstrip("\n").replace("<", "\\u003c"),
            "SHARED_JS": join([p for p in parts if p != last], "js"), "VIEW_JS": join([last], "js")}
    shell = read(root + m["views"][view]["shell"])
    assert all(shell.count("{{" + name + "}}") == 1 for name in fill), "shell placeholders"
    page = re.sub(r"\{\{(" + "|".join(fill) + r")\}\}", lambda hit: fill[hit.group(1)], shell)
    open(os.environ["VB_OUT"], "w", encoding="utf-8", newline="\n").write(page)
    back = re.findall(r'<script type="application/json" id="vibebiz-data">(.*?)</script>', read(os.environ["VB_OUT"]), re.S)
-   assert len(back) == 1 and "<" not in back[0] and json.loads(back[0]) == data, "data block"
+   assert len(back) == 1 and "<" not in back[0] and json.loads(back[0]) == shown, "data block"
    assert re.findall(r"vibebiz part: ([a-z0-9-]+)", page) == used, "parts"
    print(view, len(page.encode("utf-8")), "bytes,", len(parts), "parts")
    PY
@@ -288,7 +298,7 @@ A failure you can fix from the files (a missing id, a stray value in text, a mis
 ## 12. Close
 
 1. In `coverage.md`: set `latest_export` to `idea.version`; when this is not a draft and `status` is `ready`, set `status` to `packaged` (a draft and any other status stay as they are); write `next_step` in plain words (for example "Gửi bản trình bày cho ban lãnh đạo và báo lại kết quả", or for a draft "Trả lời các điểm còn thiếu rồi đóng gói lại"); set `updated` to today.
-2. Rebuild the table of contents by `references/core/workspace.md`.
+2. Rebuild the table of contents by `references/core/workspace.md`, then update the working page (`references/core/working-page.md` §5). It stays at its own address, apart from the views.
 3. Tell the user, in a few lines in the idea's language, describing any method used by what it did (`references/core/writing-rules.md` §2, "Methods by what they did"):
    - the links, board view first, by their plain names;
    - whether this is a draft, and how many points show "chưa làm rõ";
