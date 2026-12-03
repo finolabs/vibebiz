@@ -1,0 +1,4 @@
+  @media print {
+    /* An option card is never split across pages, and a line keeps its estimate label with its text (T026). */
+    .opt, .opt-line { break-inside: avoid; page-break-inside: avoid; }
+  }

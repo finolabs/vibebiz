@@ -3309,6 +3309,15 @@ class TechLayoutDefects(unittest.TestCase):
             self.assertIn(rule, css)
         self.assertNotIn("vb-range-doc", slide_markup(render("board-deck", data), 7))
 
+    # T026 (evidence/README.md, M7): in print an option card is not split across pages, and the line that
+    # holds an estimate label keeps it with its text (example 000, first section).
+    def test_print_keeps_option_cards_and_their_labels_whole(self):
+        tech = section_markup(render("tech-prd", json.loads(SHIPPED_EXAMPLE.read_text(encoding="utf-8"))),
+                              "sec-business-context")
+        self.assertRegex(tech, r'<div class="opt-line">(?:(?!</div>).)*class="badge-est"')
+        rule = css_rules_with(at_rule_css(self._tech_html(), "@media print"), ".opt-line")
+        self.assertIn(".opt, .opt-line { break-inside: avoid; page-break-inside: avoid; }", rule)
+
 
 if __name__ == "__main__":
     unittest.main()

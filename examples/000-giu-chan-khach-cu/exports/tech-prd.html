@@ -1430,6 +1430,11 @@
     .defs { grid-template-columns: minmax(0, 1fr); }
     .defs dd { margin-bottom: 0.4em; }
   }
+/* vibebiz part: options */
+  @media print {
+    /* An option card is never split across pages, and a line keeps its estimate label with its text (T026). */
+    .opt, .opt-line { break-inside: avoid; page-break-inside: avoid; }
+  }
 /* vibebiz part: timeline */
   @container section (max-width: 560px) {
     .tl { grid-auto-flow: row; gap: 14px; }

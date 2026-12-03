@@ -83,6 +83,11 @@ RETIRED_RULES = {
     ("tech-prd", "chart/range", "T018: as the scatter table"): {
         ((), ".vb-range-doc td.num-cell .badge-est"),
     },
+    ("tech-prd", "options, print", "T026: in print an option card is not split across pages, and a line keeps "
+                                   "its estimate label with its text"): {
+        (("@media print",), ".opt"),
+        (("@media print",), ".opt-line"),
+    },
 }
 # (view, block, reason): markup the change added, as (in the page, as in a48ee14).
 RETIRED_MARKUP = {
