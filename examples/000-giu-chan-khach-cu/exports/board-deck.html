@@ -12067,7 +12067,8 @@
       figs.push(ff, tf);
       if (!ff) missing.push(str(it.from_ref));
       if (!tf) missing.push(str(it.to_ref));
-      return { item: it, ff: ff, tf: tf };
+      // Chart text resolves {{figure}} tokens in the name; the table cell resolves its own (review 02/12/2026).
+      return { item: it, lab: resolveTokens(it.label, ctx), ff: ff, tf: tf };
     });
 
     if (ctx.role === "doc") {
@@ -12146,7 +12147,7 @@
 
     var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vb-chart-svg vb-slope-svg", role: "img" });
     svg.setAttribute("aria-label", (b.title ? str(b.title) + ": " : "") + rowsData.map(function (rd) {
-      return str(rd.item.label) + " " + (rd.ff ? formatValue(rd.ff) : "?") + " → " + (rd.tf ? formatValue(rd.tf) : "?");
+      return rd.lab + " " + (rd.ff ? formatValue(rd.ff) : "?") + " → " + (rd.tf ? formatValue(rd.tf) : "?");
     }).join(", "));
 
     svg.appendChild(svgEl("line", { x1: LEFT_X, x2: LEFT_X, y1: TOP - 8, y2: BOTTOM + 6, "class": "vb-slope-guide" }));
@@ -12217,7 +12218,7 @@
 
       // The start label wraps "name · value" as at 13c830b; a fixed 24-character name cut made two similar
       // names read the same (S21-1), so it was reverted under the owner's stop rule (02/12/2026).
-      var leftText = str(p.rd.item.label) + " · " + figText(p.rd.ff, true);
+      var leftText = p.rd.lab + " · " + figText(p.rd.ff, true);
       svgWrapText(svg, leftText, LEFT_X - 10, p.ly1 + 4, 24, 13, {
         "text-anchor": "end", "font-size": 12,
         "class": "vb-slope-label-l" + hlCls
@@ -12254,7 +12255,7 @@
       if (column[0] || !rowsData.some(function (rd) { return rd[column[2]] && rd[column[2]].period; })) return;
       var periods = rowsData.map(function (rd) {
         var f = rd[column[2]];
-        return str(rd.item.label) + ": " + (f && str(f.period) || t("noPeriod"));
+        return rd.lab + ": " + (f && str(f.period) || t("noPeriod"));
       });
       cap.appendChild(document.createTextNode("; " + column[1] + " — " + periods.join(" · ")));
     });
@@ -12330,7 +12331,7 @@
         if (!bf) missing.push(idStr);
         return bf;
       });
-      return { item: it, af: af, tf: tf, mf: mf, bandFs: bandFs, bandIds: bandIds };
+      return { item: it, lab: resolveTokens(it.label, ctx), af: af, tf: tf, mf: mf, bandFs: bandFs, bandIds: bandIds };
     });
 
     if (ctx.role === "doc") {
@@ -12453,7 +12454,7 @@
 
     var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vb-chart-svg vb-bullet-svg", role: "img" });
     svg.setAttribute("aria-label", (b.title ? str(b.title) + ": " : "") + rowsData.map(function (rd) {
-      return str(rd.item.label) + " " + (rd.af ? formatValue(rd.af) : "?") + " / " + (rd.tf ? formatValue(rd.tf) : "?");
+      return rd.lab + " " + (rd.af ? formatValue(rd.af) : "?") + " / " + (rd.tf ? formatValue(rd.tf) : "?");
     }).join(", "));
 
     var anyHl = rowsData.some(function (rd) { return rd.item.highlight === true; });
@@ -12464,7 +12465,7 @@
       if (rMax <= 0) rMax = 1;
       var px = function (v) { return LEFT + clamp(v / rMax, 0, 1) * plotW; };
 
-      svgWrapText(svg, str(rd.item.label), LEFT - 10, cy + 4, 22, 14, {
+      svgWrapText(svg, rd.lab, LEFT - 10, cy + 4, 22, 14, {
         "text-anchor": "end", "font-size": 12,
         "class": "vb-bullet-label" + (hl ? " is-hl" : "")
       });
