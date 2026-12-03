@@ -111,7 +111,7 @@ Khi ý tưởng đã sẵn sàng (rõ bài toán, mục tiêu định lượng, 
 vibebiz sẽ:
 1. Hỏi một **vòng chốt** ngắn trước khi xuất bất kỳ tài liệu nào, kể cả bản nháp: tối đa ba câu, chỉ hỏi điểm nào còn chưa rõ về cách đo kết quả, lý do dễ khiến ý tưởng thất bại nhất, và cách rẻ hơn (không làm gì, sửa quy trình, mua phần mềm có sẵn). Nếu bạn bỏ qua cả vòng, vibebiz tạm dừng và nói rõ còn thiếu gì, chứ không xuất tài liệu rỗng.
 2. Rà soát lại toàn bộ thông tin để đảm bảo không mâu thuẫn hay hổng logic.
-3. Hỏi bạn muốn nhận tài liệu dưới dạng nào. **Trang web** luôn đứng đầu: Artifact trên Claude (xem trực tiếp, riêng tư), hoặc trang web trong thư mục ý tưởng, mở bằng trình duyệt, ở ứng dụng không có Artifact. Bạn cũng có thể chọn **PDF**; **Google Slides / Google Docs** khi ứng dụng đã nối Google; **PowerPoint / Word** trong ứng dụng Claude trên máy tính (xem [câu hỏi 22](faq.md#22-tôi-muốn-nhận-pdf-powerpoint-hoặc-word-được-không)).
+3. Hỏi bạn muốn nhận tài liệu dưới dạng nào. **Trang web** luôn đứng đầu: Artifact trên Claude (xem trực tiếp, riêng tư), hoặc trang web trong thư mục ý tưởng, mở bằng trình duyệt, ở ứng dụng không có Artifact. Bạn cũng có thể chọn **PDF**; **Google Slides / Google Docs** khi ứng dụng đã nối Google; **PowerPoint / Word** trong Claude Code của ứng dụng Claude trên máy tính (xem [câu hỏi 22](faq.md#22-tôi-muốn-nhận-pdf-powerpoint-hoặc-word-được-không)).
 4. Tự vẽ biểu đồ, ma trận và lộ trình từ số liệu của bạn. Sơ đồ vẽ tự do cần cài thêm plugin `diagram-design`.
 5. Xuất hai bộ tài liệu:
    - **Bản trình bày cho ban lãnh đạo**: Thiết kế dạng infographic trực quan, mỗi trang một thông điệp rõ ràng kèm hình ảnh lớn, không rườm rà chữ; nêu bật bài toán kinh doanh, kết quả kỳ vọng, chi phí, rủi ro và lộ trình thử nghiệm.

@@ -210,7 +210,7 @@ vibebiz dùng được ngay, nhưng có ba phần đi kèm giúp tài liệu t�
 
 - **Phần vẽ sơ đồ** (plugin `diagram-design`): các sơ đồ hiện thành hình theo màu của công ty, thay cho bảng "chưa có sơ đồ".
 - **Kết nối Google Slides và Google Docs**: bản trình bày và tài liệu kỹ thuật được tạo thành tệp Google trong Drive của bạn.
-- **Công cụ PowerPoint và Word của Claude**: có sẵn trong ứng dụng Claude trên máy tính, bạn chỉ cần bật (câu hỏi 22).
+- **Công cụ PowerPoint và Word của Claude**: có sẵn trong ứng dụng Claude trên máy tính, bạn chỉ cần bật; vibebiz dùng được khi bạn mở Claude Code trong ứng dụng đó (câu hỏi 22).
 
 Lần đầu đóng gói mà thiếu một phần, vibebiz hỏi bạn một lần, với ba lựa chọn:
 
@@ -286,9 +286,9 @@ Muốn dùng màu công ty, bạn gõ `/vibebiz:constitution` (hoặc nói "đ�
 | Định dạng | Có ở đâu | Ai làm ra tệp |
 |---|---|---|
 | PDF | Mọi ứng dụng. Nơi nào vibebiz không in được, bạn tự in từ trang web: mở trang, nhấn Ctrl+P (Mac: Command+P), chọn "Lưu dưới dạng PDF", bật in hình nền và tắt đầu trang, chân trang | vibebiz in từ trang web rồi xem lại từng trang |
-| PowerPoint, Word | Ứng dụng Claude trên máy tính (kể cả Cowork), khi ý tưởng nằm trong thư mục trên máy và công cụ PowerPoint, Word của Claude đang bật | Công cụ của Claude dàn trang từ nội dung vibebiz đưa; vibebiz kiểm tra đủ trang, đủ số liệu và nhãn |
+| PowerPoint, Word | Claude Code trong ứng dụng Claude trên máy tính, khi ý tưởng nằm trong thư mục trên máy và công cụ PowerPoint, Word của Claude đang bật | Công cụ của Claude dàn trang từ nội dung vibebiz đưa; vibebiz kiểm tra đủ trang, đủ số liệu và nhãn |
 | Google Slides, Google Docs | Ứng dụng đã nối Google (câu hỏi 14) | vibebiz, trong Drive của bạn |
 
-Ở ứng dụng khác, vibebiz chưa làm tệp PowerPoint hay Word. Nếu cần, bạn chọn Google Slides hoặc Google Docs rồi dùng mục tải xuống của Google để lấy tệp PowerPoint hoặc Word.
+Ở Cowork và các ứng dụng khác, vibebiz chưa làm tệp PowerPoint hay Word, vì chưa có tệp nào được làm thử và kiểm tra ở đó. Nếu cần, bạn chọn Google Slides hoặc Google Docs rồi dùng mục tải xuống của Google để lấy tệp PowerPoint hoặc Word.
 
 Tệp nào không qua được bước kiểm tra thì vibebiz không đưa cho bạn. vibebiz nói rõ lý do, và bạn vẫn có trang web.
