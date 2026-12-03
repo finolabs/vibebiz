@@ -836,6 +836,8 @@
   /* A stack drawn as its table keeps the status in the series' heading and its phone card label. */
   .vb-chart-doc th.vb-status-warning, .vb-phone-only td.vb-status-warning[data-label]::before { color: var(--gap-ink); }
   .vb-chart-doc th.vb-status-risk, .vb-phone-only td.vb-status-risk[data-label]::before { color: var(--risk-ink); }
+  /* Its target belongs to no series: the tint shows the value spans them all, and it is not under the first heading. */
+  .vb-wide-only td.vb-span-all { text-align: center; background: var(--accent-soft); }
   .vb-stacked-seg { fill: var(--tone); }
   .vb-legend-swatch.vb-tone { background: var(--tone); }
   .vb-stacked-seglab {
@@ -8427,8 +8429,11 @@
         var tgNode = document.createDocumentFragment();
         tgNode.appendChild(document.createTextNode(tg.f ? cellText(tg.f) : t("missingFigure", { id: tg.id })));
         if (isEstimate(tg.f)) tgNode.appendChild(estimateBadge());
-        var tgCells = [tg.label || t("target"), { cls: "num-cell", node: tgNode }];
-        while (tgCells.length < cols.length) tgCells.push("—");
+        var tgCell = { cls: "num-cell", node: tgNode };
+        // On the slide the target is the whole chart's: one value across the series, named for itself on a phone card.
+        if (marked) { tgCell.cls += " vb-span-all"; tgCell.span = cols.length - 1; tgCell.label = w1t("Giá trị", "Value"); }
+        var tgCells = [tg.label || t("target"), tgCell];
+        while (!marked && tgCells.length < cols.length) tgCells.push("—");
         rows.push({ _hl: false, cells: tgCells });
       }
       return chartDocTable(b, cols, rows, figs, ctx);
