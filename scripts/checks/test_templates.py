@@ -1288,7 +1288,8 @@ class RenderBehaviour(unittest.TestCase):
         _fig(data, "N-w1-wf-save1")["value"] = 0
         for better in ("higher", "lower"):
             _slide(data, 2)["blocks"][0]["better"] = better
-            self.assertEqual(tones(slide_markup(render("board-deck", data), 2))[0][2], "pos", better)
+            bars, values = tones(slide_markup(render("board-deck", data), 2))
+            self.assertEqual((bars[2], values[2]), ("pos", "pos"), better)
 
     # B03: an unknown step leaves the running balance unknown until a known total.
     def test_waterfall_missing_step_keeps_balance_unknown(self):
