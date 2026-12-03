@@ -1,6 +1,6 @@
 # Module: companions
 
-Offer, once per workspace, to set up a companion that makes the outputs better, and set it up on the user's yes where this host lets the agent do it. A companion is a plugin or connector vibebiz uses but does not ship: diagram-design for diagrams and brand, the Google tools for Slides and Docs. Used by `package` (its sections 4 and 5) and, read only, by `help`.
+Offer, once per workspace, to set up a companion that makes the outputs better, and set it up on the user's yes where this host lets the agent do it. A companion is a plugin, skill or connector vibebiz uses but does not ship: diagram-design for diagrams and brand, the Google tools for Slides and Docs, the app's own PowerPoint and Word skills for those files. Used by `package` (its sections 4, 5 and 9b) and, read only, by `help`.
 
 - **Reads**: the session's own tool and skill list; `companions` in the workspace `constitution.md` frontmatter.
 - **Writes** (package only): `companions` in `constitution.md`, nothing else in that file; on a yes, the host's own plugin install for the named companion.
@@ -14,8 +14,10 @@ Everything the user reads follows `references/core/writing-rules.md`, in the ide
 |---|---|---|
 | `diagram-design` | the diagrams are drawn as pictures instead of tables, in the brand colors of its brand profile | the session lists a skill named `diagram-design` (with or without a `plugin:` prefix) |
 | `google` | the board view goes to Google Slides and the tech view to Google Docs, in the user's own Drive | the session has a tool or skill that creates the Google file the user asked for (`references/core/package.md` section 4) |
+| `pptx` | the board view also comes as a PowerPoint file | the app is Cowork or the Claude desktop app, and the session lists Anthropic's own `pptx` skill (`anthropic-skills:pptx`) |
+| `docx` | the tech view also comes as a Word file | the same, with Anthropic's own `docx` skill (`anthropic-skills:docx`) |
 
-Present means present in this session's list. An installed plugin that this session has not loaded is not present.
+Present means present in this session's list. An installed plugin that this session has not loaded is not present. A skill of the same name from another publisher is not the companion: when neither the session's list nor the host's own plugin list shows where it comes from, count it as missing.
 
 ## 2. The record
 
@@ -45,7 +47,11 @@ Re-read `constitution.md` just before writing and change only this key; the rest
 
 ## 3. When to ask
 
-Check each companion the run needs: diagram-design when at least one brief is to be rendered; google when the user asked for Slides or Docs (in the format round, or in their own words) and this session has no tool for it. Follow the first matching row:
+Check each companion the run needs: diagram-design when at least one brief is to be rendered; google, `pptx` and `docx` when the user asked for that file (in the format round, or in their own words) and this session has no tool for it.
+
+**PowerPoint and Word by app.** Package offers them only in Cowork and the Claude desktop app with a local folder: as a choice of the format round when the companion is present, or when it is missing and neither `answer: never` nor a `reminded` date is on file. No other app has a companion whose file was made and checked, so there they are not a choice, §4's question is not asked, nothing is recorded, and `references/core/package.md` section 4 says what to tell a user who asks.
+
+Follow the first matching row:
 
 | Situation | Do |
 |---|---|
@@ -59,7 +65,7 @@ Check each companion the run needs: diagram-design when at least one brief is to
 | `install`, `setup: steps-given` | one line: the steps were given last time and this session does not see it yet; if they are done, open a new session (in Cowork, a new task); then the steps of §5 once more, short; set `reminded` |
 | `install`, `setup` `failed` or `null` | one line: the setup last time did not finish, with the reason in plain words (declined, the registered source was not the official one, the command failed), and that the user can say "cài giúp tôi" to try again; set `reminded` |
 
-Without the companion the run goes on as before: tables with "chưa có sơ đồ" and the templates' neutral look, or the other format for that view. The run never waits on a setup. The plain statement that a format is not available in this session is the package module's and is always made; this module decides only whether the setup is offered or mentioned.
+Without the companion the run goes on as before: tables with "chưa có sơ đồ" and the templates' neutral look, or the web page for that view. The run never waits on a setup. The plain statement that a format is not available in this session is the package module's and is always made; this module decides only whether the setup is offered or mentioned.
 
 ## 4. The question
 
@@ -69,7 +75,7 @@ The question says what the companion adds (§1) in one plain sentence, and that 
 
 1. **"Cài giúp tôi (Đề xuất)"** where §5 gives this host a command the agent runs: "Em cài ngay trong phiên này; ứng dụng có thể hỏi anh/chị cho phép." Where §5 gives only steps for the user, the label is **"Hướng dẫn tôi cài (Đề xuất)"**: "Em chỉ từng bước ngắn, anh/chị tự bấm." For google, add: "Anh/chị tự đăng nhập tài khoản Google."
 2. **"Để sau"**: "Lần đóng gói sau em nhắc một dòng, không hỏi lại."
-3. **"Không cần"**: "Em không hỏi lại; tài liệu vẫn dùng bảng." (for google: "vẫn dùng bản trên Claude hoặc trang web").
+3. **"Không cần"**: "Em không hỏi lại; tài liệu vẫn dùng bảng." (for google, PowerPoint and Word: "vẫn dùng bản trên Claude hoặc trang web").
 
 Example, diagram-design on Claude Code: "Bản trình bày đang dùng bảng ở chỗ sơ đồ. Nếu cài thêm phần vẽ sơ đồ (diagram-design), các sơ đồ sẽ hiện thành hình theo màu của công ty. Lần này em vẫn đóng gói bằng bảng. Anh/chị muốn thế nào?"
 
@@ -100,6 +106,8 @@ When a command is declined, not found or fails, stop the setup there: record `se
 | Codex | the official catalog is OpenAI's `openai-curated-remote`. `codex plugin marketplace list --json` must list no configured marketplace of that name (a configured one is not OpenAI's: a mismatch). Then `codex plugin add google-drive@openai-curated-remote`, and the user signs in to Google in Codex; the plugin covers Drive, Slides and Docs | `codex plugin list` shows `google-drive@openai-curated-remote` installed |
 | Antigravity | the official catalog is `antigravity-plugins-official`. `agy plugin list --json`: a `gslides` or `gdocs` already listed with another `source` is a mismatch. Then `agy plugin install gslides@antigravity-plugins-official` for Slides and `agy plugin install gdocs@antigravity-plugins-official` for Docs, only the ones the user asked for; the user signs in as each plugin's first run asks | `agy plugin list --json` shows each one enabled with `source` `antigravity-plugins-official`; another source is a failed check |
 
-**After the check**, record `setup: installed` when it passed, or `failed` with `reason: check-failed` when it did not. Then tell the user in one or two plain sentences what is true: installed and starting in a new session (Claude Code, Codex and Antigravity load a new plugin there), where packaging again draws the diagrams or writes the Google file; or the steps given, to finish themselves, then a new session (in Cowork, a new task); or that it did not finish, and why. Show no command, path or field name.
+**pptx** and **docx**: in Cowork and the Claude desktop app, the skills come with the app and the user turns them on: open the app's settings, then the part for skills ("Skills", under Capabilities or Customize), and turn on PowerPoint (pptx) or Word (docx). When the organization has turned skills off, its administrator decides. Check: none in this run; record `setup: steps-given`. This run goes on with the web page.
+
+**After the check**, record `setup: installed` when it passed, or `failed` with `reason: check-failed` when it did not. Then tell the user in one or two plain sentences what is true: installed and starting in a new session (Claude Code, Codex and Antigravity load a new plugin there), where packaging again draws the diagrams or makes the file; or the steps given, to finish themselves, then a new session (in Cowork, a new task); or that it did not finish, and why. Show no command, path or field name.
 
 Done when the answer is recorded (or nothing was, on a skip or with nobody to answer), and on a yes `setup` holds what the check showed and the user was told exactly that.
