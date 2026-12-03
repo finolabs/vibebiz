@@ -36,3 +36,17 @@ One real file of each, made in the Claude desktop app (Code tab, macOS) with the
 - The skills expect the libraries `pptxgenjs` and `docx` to be there already, as they are in Cowork by the skills' own text. Here both had to be fetched from npm into a temporary folder first. Another user's app may ask before that, or refuse.
 - Looks are plain: tables and charts, no icons. They are the companion's work and not part of the check.
 - Not measured: Cowork itself, which plans and organizations have the skills, Claude Code in a terminal, Codex and Antigravity.
+
+## The idea page online (M4, and publishing time of M5), 03/12/2026
+
+The fictional idea page of the fixtures (`scripts/checks/fixtures/templates/working-page/`) was published as a private Artifact from files on disk in the Claude desktop app (Code tab, macOS), with the page open in Chrome the whole time. Each time is from just before the call to the publish time the host reports, in whole seconds, so it includes the agent's own delay in starting the call.
+
+| What was sent | Time | What the open tab showed |
+|---|---|---|
+| the page after intake: the page (113 KB) and four data files | about 4 s | every section, with its figures from the data files |
+| one corrected figure: `figures.json` alone | about 1 s | the new value in the sentence and in the table within 10 s, with no reload |
+| one round: the page (141 KB, new parts needed) and five data files | about 5 s | the new sections and figures within 10 s, with no reload |
+
+- The page reads its data files by relative address under its own content policy (`connect-src 'self'`) on the host's address, so M4 holds there.
+- The address stayed the same through the three versions, and the host reported it as visible to its owner only.
+- Not measured: M5 as planned, which asks for at least five updates and the wait before the next question in a real interview (this is two updates only); also other hosts' publishing tools, and Cowork.
