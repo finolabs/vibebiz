@@ -181,7 +181,7 @@ Use the section ids that the tech requirements template defines for these sectio
 
 ## 4. Look and layout
 
-- **One brand source.** Colors, fonts and logo come only from the brand profile of the companion diagram-design plugin. Without it, keep the templates' neutral look. Never invent a palette or apply an organization's brand from memory.
+- **Brand order.** Colors and fonts come from the first of: the brand profile of the companion diagram-design plugin; the company colour (and font) recorded in the workspace's ground rules; otherwise the templates' default, the Finolabs palette, violet in the board view and mint in the tech view. `references/core/package.md` §6 writes the chosen values to `theme`; the template derives the missing shades and keeps every colour readable. No logo appears in the views, diagrams included: diagram-design is asked to draw without the logo or wordmark. Never invent a palette or apply an organization's brand from memory.
 - **Diagrams** come from the diagram briefs, rendered by diagram-design as SVG and embedded. Without diagram-design, the slot shows a table with a "no diagram" note (in Vietnamese "chưa có sơ đồ"), and `references/core/companions.md` decides whether the user is offered the setup; never draw a substitute.
 - **Calm and readable**: generous white space, one idea per slide, a consistent order of title, message, evidence, source line. No decorative images, clip art or stock photos. Both templates support light and dark mode; do not override it.
 - **Natural wording.** Edit Vietnamese for natural reading before delivery (the writing rules' style section): no word-for-word translation, no stacked nouns, no English where a common Vietnamese word exists.
@@ -194,7 +194,7 @@ Use the section ids that the tech requirements template defines for these sectio
    |---|---|---|
    | `waterfall` | Cumulative bridges: TCO build-up, NPV cashflow, Cost of Inaction, Build/Buy/Partner ROI | `items[]` (≥ 2): `{label, ref, role?: "start" \| "delta" \| "total", sign?: 1 \| -1, highlight?}`. `start` and `total` anchor to zero. |
    | `hbar` | Ranked priorities, Pareto causes, or long Vietnamese item labels (RICE/ICE, top losses) | `items[]`: `{label \| caption, ref, highlight?}`, optional `sort: "desc" \| "asc" \| "none"`. |
-   | `stacked` | Part-to-whole or 100% composition across categories (STP segments, TCO/budget breakdown) | `mode: "absolute" \| "percent"`, `series[]`, `categories[]` (`refs[]` matching `series.length`). |
+   | `stacked` | Part-to-whole or 100% composition across categories (STP segments, TCO/budget breakdown) | `mode: "absolute" \| "percent"`, `series[]` (up to 5; the slide shows more than 5 as a table, so group the smallest first when a chart is wanted), `categories[]` (`refs[]` matching `series.length`). |
    | `range` | Low–Base–High interval spans and sensitivity ranges (3 scenarios on Slide 7) | `items[]`: `{label, low_ref, base_ref?, high_ref, highlight?}`. |
    | `slope` | Multi-metric Before → After or Pilot vs Control comparisons (`test-and-control-pilot`, Outcome) | `left_label`, `right_label`, `items[]` (≥ 2): `{label, from_ref, to_ref, highlight?}`. |
    | `bullet` | Actual vs target over 3 qualitative bands (OKR, SMART, Leading/Lagging KPIs) | `items[]`: `{label, actual_ref, target_ref, band_refs?: [poor_ref, ok_ref, good_ref], max_ref?, highlight?}`. |

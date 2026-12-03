@@ -1,6 +1,17 @@
 <!--
 Sync Impact Report
-Version change: 1.4.1 → 1.5.0 (MINOR)
+Version change: 1.5.0 → 1.6.0 (MINOR)
+Modified sections: Principle VII: the export templates may carry the Finolabs palette as vibebiz's
+own default identity, with a source line; a user's brand comes from their workspace or a companion
+at run time and never enters the repository.
+Added sections: none
+Removed sections: none
+Version level: MINOR, because the exception widens what the repository may contain (materially
+expanded guidance), not a clarification. Direction approved by Fio on 02/12/2026 (spec 007
+Settled Decisions); the wording is reviewed in the spec 007 pull request.
+Follow-up: CLAUDE.md "Independence" and "Licensing and content hygiene", core/export-guidelines.md
+§4 (brand order: diagram-design profile, then the ground-rules brand, then the Finolabs default).
+Earlier on 01/12/2026, 1.4.1 → 1.5.0 (MINOR):
 Added sections: Principle I, Guided Interview, Not Theory: the core value, with outcome,
 critical and design thinking as its three expressions. Principles I to VII become II to VIII.
 Modified sections: Principle II (was I): the draft clause; a session that reaches its budget
@@ -154,7 +165,10 @@ Rationale: prompt behavior drifts silently; only a failing case proves a fix and
 
 - The repository MUST NOT contain internal data: no real people, companies, customers or figures,
   and no organization's constitution or brand. Examples, vertical packs and eval fixtures MUST be
-  fictional or built from public knowledge.
+  fictional or built from public knowledge. The one exception is vibebiz's own default identity:
+  the export templates MAY carry the Finolabs palette as their default colours, with a line naming
+  its source. A user's brand comes from their own workspace or companion at run time and never
+  enters the repository.
 - vibebiz is source-available under PolyForm Noncommercial 1.0.0 with a separate commercial
   license; it MUST NOT be called open source. Contributions MUST be covered by the CLA.
   Third-party MIT notices (Spec Kit, `grilling`) MUST be kept in `THIRD_PARTY_LICENSES.md`.
@@ -221,4 +235,4 @@ Rationale: users learn vibebiz from its docs and `help`; stale docs teach the wr
 - Reviews and plans check compliance; a justified exception is recorded in the plan's Complexity
   Tracking with its reason.
 
-**Version**: 1.5.0 | **Ratified**: 2026-11-12 | **Last Amended**: 2026-11-30
+**Version**: 1.6.0 | **Ratified**: 2026-11-12 | **Last Amended**: 2026-12-02

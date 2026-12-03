@@ -19,7 +19,7 @@ These rules record the design decisions Fio settled on 12/11/2026. A rule here c
 ## Independence
 
 - vibebiz depends on nothing from `finolabs-vibecode`. vibecode is for development teams. Do not reference, import or reuse its skills (for example `shape`, `fnl-ask`) inside the plugin. The only link to a tech team is the Spec Kit-compatible file format.
-- `diagram-design` (cathrynlavery/diagram-design, MIT) is a companion plugin. Never copy it into this repository. vibebiz writes diagram briefs; diagram-design renders them. Its brand profile is the single brand source. Without it, exports show a table with a "no diagram" note; do not draw a substitute. Template blocks are a separate thing (Fio, 13/11/2026): the export templates may draw fixed-layout infographic blocks (charts, metric tiles, KPI tree, customer journey, Gantt, gauge, source matrix) from `exports/data.json`, because their layout is fixed and every value comes from the data. A free-form diagram is never drawn by vibebiz itself.
+- `diagram-design` (cathrynlavery/diagram-design, MIT) is a companion plugin. Never copy it into this repository. vibebiz writes diagram briefs; diagram-design renders them. Brand order (Fio, 02/12/2026): a diagram-design brand profile first, then the company colour recorded in the workspace's ground rules (`constitution`), then vibebiz's default, the Finolabs palette (board view violet, tech view mint; spec 007). No logo. Without diagram-design, exports show a table with a "no diagram" note; do not draw a substitute. Template blocks are a separate thing (Fio, 13/11/2026): the export templates may draw fixed-layout infographic blocks (charts, metric tiles, KPI tree, customer journey, Gantt, gauge, source matrix) from `exports/data.json`, because their layout is fixed and every value comes from the data. A free-form diagram is never drawn by vibebiz itself.
 
 ## Plugin shape
 
@@ -55,7 +55,7 @@ These rules record the design decisions Fio settled on 12/11/2026. A rule here c
 - Keep the MIT notices of Spec Kit and `grilling` in `THIRD_PARTY_LICENSES.md`.
 - Framework cards and packs describe third-party frameworks (for example Strategyzer's canvases, which are CC BY-SA) in vibebiz's own words and credit their origin; never copy their text, layout or artwork verbatim.
 - The repository goes public with v0.1.0; Fio decided on 13/11/2026 that the license, the commercial terms and the CLA ship without a lawyer's review.
-- No internal data in the repository: no real people, companies, customers or figures, and no organization's constitution or brand. Examples, packs and eval fixtures are fictional or built from public knowledge.
+- No internal data in the repository: no real people, companies, customers or figures, and no organization's constitution or brand, except vibebiz's own default palette from the Finolabs design system in `src/templates/exports/shared.css`, with its source line (constitution Principle VII). A user's brand stays in their workspace. Examples, packs and eval fixtures are fictional or built from public knowledge.
 - `PRIVACY.md` states that business data stays in the user's workspace and Google Drive and that the plugin sends it nowhere else. TypeSafe/Jev is used only in developer evals, never at runtime.
 
 ## Release review

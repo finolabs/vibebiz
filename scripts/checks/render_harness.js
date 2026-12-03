@@ -230,6 +230,8 @@ function makeDocument() {
 function buildDocument(html) {
   var doc = makeDocument();
   var root = makeElement(HTML_NS, "html");
+  var view = /<html[^>]*\sdata-view="([a-z]+)"/.exec(html);
+  if (view) root.setAttribute("data-view", view[1]);
   doc.appendChild(root);
   var body = makeElement(HTML_NS, "body");
   root.appendChild(body);
@@ -313,6 +315,8 @@ function main() {
   built.dataScript.textContent = "";
   result.text = spacedText(built.doc.body).replace(/\s+/g, " ");
   result.markup = serialize(built.doc.body);
+  // Theme tokens the renderer set on <html> (spec 007), for contrast checks.
+  result.rootStyle = built.doc.documentElement ? built.doc.documentElement.style._props : {};
   process.stdout.write(JSON.stringify(result));
 }
 
