@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-03
 
-**Status**: Draft, waiting for Fio's approval
+**Status**: Approved by Fio on 2026-12-03, with P1 to P5 and two edits (waiting time, version numbers)
 
 **Input**: Brief from the coordinating session, relaying Fio's decisions of 03/12/2026:
 - "trong quá trình làm thì nên bắt đầu bằng artifacts và luôn render ra artifacts là ưu tiên, khi nào user yêu cầu pack thì mới hỏi là pack về dạng nào"
@@ -34,15 +34,15 @@ All by Fio on 03/12/2026. Items 1 to 5 came through the coordinator's brief; ite
 7. **Updated after every round** ("Sau mỗi vòng"): first right after intake, then after each round. Only blocks whose facts changed are rewritten. A failed update is one line and the interview goes on.
 8. **Codex shows the local page in the app** ("Trên máy, trong app"). A Codex Site only when the user asks for a link, because OpenAI hosts it and workspace admins can open it.
 9. **PDF is printed from the web page** ("In trực tiếp"), with no plugin. This is the final answer; Fio first leaned to a PDF plugin and changed the answer after learning the page already prints.
-10. **The working page lives in the idea's folder** ("Trong ý tưởng, MINOR"): a `view/` folder that can be deleted and rebuilt, with no existing file changed, and a constitution amendment making an optional addition like this a MINOR change.
+10. **The working page lives in the idea's folder** ("Trong ý tưởng, MINOR"): a `view/` folder that can be deleted and rebuilt, with no existing file changed, and a constitution amendment saying how such an optional addition is versioned. "MINOR" is the level from 1.0 on. vibebiz is still in `0.y.z`, where by Fio's versioning rule a compatible addition bumps the last digit and an incompatible change bumps MINOR; so this addition is a PATCH now (0.1.x).
 11. **The split ships first** ("Tách trước"), as its own increment, proven to render the same pages as today.
 12. **Measurements.** A private Claude Artifact test was allowed and done. ChatGPT and Antigravity are measured on the evening of 03/12/2026, when their quota returns; until then this spec treats both as unmeasured.
 
-### Proposed by this spec, for Fio's approval
+### Proposed by this spec, approved by Fio on 03/12/2026
 
-These fill gaps the decisions above leave. Approving the spec approves them.
+These filled gaps the decisions above left. Fio approved all five, with the waiting-time edit in P1 ("Duyệt, sửa luôn", relayed by the coordinating session). They are Fio's decisions from that date.
 
-- **P1. Delay target**: an update adds at most 20 seconds (median) to a round. The single measurements made so far sit above that when the agent works cold (FR-014, research "Delay").
+- **P1. Delay targets**: because of an update, the next question appears at most 10 seconds later (median), and the whole update takes at most 20 seconds (median). The first is what the user waits for; the second is how soon the page is right. The single measurements made so far sit above both when the agent works cold (FR-014, research "Delay").
 - **P2. PowerPoint and Word are not offered on Antigravity or in Drive mode** in the first release. No suitable plugin exists in Antigravity's official catalogs, and in Drive mode Google Slides and Docs already download as PowerPoint and Word.
 - **P3. A shared working page stops updating until the user says go on.** Otherwise someone the user shared the page with once would keep seeing every later answer live.
 - **P4. No shell and no tool that publishes files means no working page in that session**, only a short recap in the chat. The agent never retypes a large page by hand for it.
@@ -58,7 +58,7 @@ Asked through the question tool while the spec was being prepared; the answers a
 - Q: How often does it update? → A: After intake and after each round (FR-007)
 - Q: What does Codex use by default? → A: The local page in the app; a Site only when the user asks for a link (FR-018, FR-032)
 - Q: How is a PDF made? → A: The user prints the web page; no plugin (FR-026)
-- Q: Where does the working page live, and which kind of version change is that? → A: In the idea's folder, as an optional part, MINOR (FR-016, amendment C4)
+- Q: Where does the working page live, and which kind of version change is that? → A: In the idea's folder, as an optional part, MINOR from 1.0 and PATCH before it (FR-016, amendment C4)
 - Q: What ships first? → A: The split, as its own increment (Order of delivery)
 - Q: Which measurements may run now? → A: A private Claude Artifact now; ChatGPT and Antigravity this evening, when quota returns (research M1, M2)
 
@@ -205,8 +205,13 @@ A founder using Codex asks for a link to open on another computer. vibebiz says 
 - **FR-010**: Every value MUST come from the idea's files as written after the round. The page MUST add no fact, MUST show each gap as "chưa làm rõ", MUST label each estimate "chưa qua kỹ thuật thẩm định" until the tech review is recorded, and MUST leave out the address-form decision. A framework MUST be named only when the user answered its question.
 - **FR-011**: Every figure MUST be recorded once, with value, unit, source, period and measured or assumed label, before any block mentions it, and blocks MUST refer to it instead of repeating it. A number in an answer that cannot be recorded this way MUST appear as a gap naming what is missing and MUST NOT disappear.
 - **FR-012**: An update MUST rewrite only the blocks whose facts changed, the figures when one changed, and the page's own state. The plugin's shared parts MUST be sent again only when the page first uses a new block kind or the plugin's version changed.
-- **FR-013**: An update MUST NOT hold back the next question beyond its one attempt: no retry before the question, and where the host runs calls side by side, the update goes out together with the question. The first publication goes before the question, because its link comes with it. A failure is one plain line in the first message sent after it is known; the next update MUST bring the page fully up to date. A declined prompt stops the page and not the interview.
-- **FR-014**: The time an update adds to a round MUST be measured in three parts (writing, assembling, publishing) on every host that shows the page. Target: median at most 20 seconds, of which writing at most 10, assembling at most 1 and publishing at most 9, over at least five updates per host. A host above the target is reported to Fio with its numbers before release.
+- **FR-013**: An update MUST NOT hold back the next question beyond its one attempt: no retry before the question, and where the host runs calls side by side, publishing goes out together with the question. The next question MUST appear at most 10 seconds later (median) because of an update. The first publication goes before the question, because its link comes with it. A failure is one plain line in the first message sent after it is known; the next update MUST bring the page fully up to date. A declined prompt stops the page and not the interview.
+- **FR-014**: Two times MUST be measured separately on every host that shows the page, over the same five or more updates:
+  - **Waiting**: how much later the next question appears because of the update. Median at most 10 seconds.
+  - **Total**: from the start of the update until the page shows it, in three parts (writing, assembling, publishing). Median at most 20 seconds, of which writing at most 10, assembling at most 1 and publishing at most 9.
+
+  A host above either target is reported to Fio with its numbers before release. A host that cannot run publishing beside the question waits for the total, so it is likely to be reported.
+- **FR-037**: The first page is outside both medians, because it is published before the question that follows intake, so the user waits for all of it. From the single runs so far that is about 12 seconds of publishing plus the writing of the intake's blocks, which has not been measured on its own; with the cold writing run's 21 seconds it would be about 33 seconds. The user MUST be told in one line that the page is being made, and this time MUST be measured on every host and reported to Fio with the others.
 - **FR-015**: The page is a view, not an export. Making or updating it MUST NOT write to `exports/`, change `status` or `latest_export`, need the floor round or count against the question budget. The floor round MUST still come before any export.
 - **FR-016**: The page's files MUST live in `view/` inside the idea's folder, MUST be rebuildable from the idea's files alone, and MUST never be read as a source of facts. In Drive mode nothing of the page is written to Drive except its address in the idea's state (FR-017).
 - **FR-017**: The page's address MUST be kept in an optional field of the idea's state, written by one module only and only when the address or the page's state changes, under the rules for stored addresses. The page MUST keep the same link for the life of the idea where the host allows it, and the link MUST be separate from the links of the board and tech views.
@@ -259,11 +264,11 @@ A founder using Codex asks for a link to open on another computer. vibebiz says 
 | Increment | Contains | Done when |
 |---|---|---|
 | **1. Split** | FR-001 to FR-006 | pages from parts match today's pages on every fixture, the sample and the example; no change the user can see; can be released alone |
-| **2. Working page** | FR-007 to FR-022 | User Stories 2 and 5 pass on every host offered; delays recorded per host; its amendments are applied |
+| **2. Working page** | FR-007 to FR-022, FR-037 | User Stories 2 and 5 pass on every host offered; delays recorded per host; its amendments are applied |
 | **3. Formats** | FR-023 to FR-031 | User Stories 3 and 4 pass; an Office type is offered only on a host where a real file was made and checked |
 | **Later** | FR-032 (Codex Site) | Fio says yes to a test Site and its result is recorded |
 
-Each increment has its own plan check, reviews and release decision. All three are MINOR under the proposed amendment.
+Each increment has its own plan check, reviews and release decision. All three are compatible, so each is a PATCH release while vibebiz is in `0.y.z` (0.1.x); from 1.0 they would be MINOR.
 
 ## Success Criteria *(mandatory)*
 
@@ -272,7 +277,7 @@ Each increment has its own plan check, reviews and release decision. All three a
 - **SC-001**: For 100% of fixtures, the sample and the example, pages made from parts show the same content as today's pages.
 - **SC-002**: For the example idea, each view is at least 25% smaller than today's. The trial measured 31% and 32% before styles were split.
 - **SC-003**: In every test session on a host that can show a page, the user has their page before the second question round starts.
-- **SC-004**: Over at least five updates per host, the median time added to a round is at most 20 seconds.
+- **SC-004**: Over at least five updates per host, the next question appears at most 10 seconds later (median) because of an update, and the page shows the update within 20 seconds (median). The first page's added wait is recorded beside them.
 - **SC-005**: In every test session with a forced update failure, the next question is not held back, and the user reads exactly one line about the failure.
 - **SC-006**: After a figure is corrected, 100% of its appearances on the page show the new value by the end of that update.
 - **SC-007**: In every interview test where the user does not mention a format, zero format questions or offers appear before packaging.

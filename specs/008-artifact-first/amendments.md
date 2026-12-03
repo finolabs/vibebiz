@@ -1,8 +1,8 @@
-# Proposed wording changes
+# Approved wording changes
 
 **Feature**: `008-artifact-first` | **Date**: 2026-12-03 | **Spec**: [spec.md](spec.md)
 
-**Nothing here is applied.** Each change waits for Fio's yes and is made in the increment named, before or with the code that needs it (FR-036). "Now" quotes the file as it is at commit a48ee14; "Proposed" replaces exactly that text.
+**Approved by Fio on 03/12/2026 as edited here; nothing is applied yet.** Each change is made in the increment named, before or with the code that needs it (FR-036). "Now" quotes the file as it is at commit a48ee14; "Proposed" replaces exactly that text.
 
 | Increment | Changes |
 |---|---|
@@ -57,9 +57,9 @@ Now:
 
 Proposed:
 
-> A change to a name, a place or a required field of the local layout is a breaking change for existing users and MUST bump the plugin's MAJOR version. Adding an optional file, folder or field that existing workspaces do without and older versions can ignore is a MINOR change.
+> A change to a name, a place or a required field of the local layout is a breaking change for existing users and MUST bump the plugin's MAJOR version from 1.0 on, and its MINOR version before that (`0.y.z`). Adding an optional file, folder or field that existing workspaces do without and older versions can ignore is compatible: MINOR from 1.0 on, PATCH before that.
 
-This also settles a difference that exists today: `specs/001-idea-to-prd/contracts/workspace-files.md` already calls only a changed name or required field MAJOR, while the constitution and the changelog say any layout change.
+The constitution's own version numbers follow its Governance section and are not affected. This also settles a difference that exists today: `specs/001-idea-to-prd/contracts/workspace-files.md` already calls only a changed name or required field MAJOR, and only after 1.0, while the constitution and the changelog say any layout change.
 
 ### C5. Runtime and Distribution Constraints, data
 
@@ -93,7 +93,7 @@ Now:
 
 Proposed:
 
-> The user workspace is a public contract (`contracts/workspace-files.md`): fixed English names, slug from the idea title without diacritics, `idea` never overwrites and repairs only missing pieces, the table of contents is rebuilt after every write. An idea's `view/` folder is optional, derived from the idea's files and never read as facts; adding an optional part like it is a MINOR change (Fio, 03/12/2026).
+> The user workspace is a public contract (`contracts/workspace-files.md`): fixed English names, slug from the idea title without diacritics, `idea` never overwrites and repairs only missing pieces, the table of contents is rebuilt after every write. An idea's `view/` folder is optional, derived from the idea's files and never read as facts; adding an optional part like it is compatible: PATCH in `0.y.z`, MINOR from 1.0 (Fio, 03/12/2026).
 
 ### L3. Workspace and outputs, Drive mode
 
@@ -191,7 +191,7 @@ Now:
 
 Proposed:
 
-> A change to a name, place or required field of the user workspace is a breaking change and bumps the MAJOR version; adding an optional part that older versions can ignore is MINOR.
+> A change to a name, place or required field of the user workspace is a breaking change: it bumps MAJOR from 1.0 on and MINOR before that (`0.y.z`). Adding an optional part that older versions can ignore is compatible: MINOR from 1.0 on, PATCH before that.
 
 ### W2. specs/001-idea-to-prd/contracts/workspace-files.md, rule
 
@@ -201,7 +201,7 @@ Now:
 
 Proposed:
 
-> changing a name, a place or a required field is a MAJOR version change; adding an optional part that older versions can ignore is MINOR (constitution 1.7.0).
+> changing a name, a place or a required field after 1.0 is a MAJOR version change, and before 1.0 a MINOR one; adding an optional part that older versions can ignore is MINOR after 1.0 and PATCH before it (constitution 1.7.0).
 
 ### W3. The same file, layout
 

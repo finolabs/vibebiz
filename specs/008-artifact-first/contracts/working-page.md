@@ -45,7 +45,7 @@ After the round's answers are written back (`core/ask-protocol.md` §7) and the 
 4. One attempt. On failure, one plain line in the first message sent after it is known (after the answer, when update and question left together), and the next update sends everything that differs from what is shown.
 5. **A decline** of a `view/` write, the assembling command or the publication sets the page to `stopped`, is not tried by another route, and leaves the interview running. This is an exception to "A declined write is final" in `core/workspace.md`, for the page only; a declined write of the idea's files keeps that rule.
 
-The first publication always finishes before the question, because its link comes with it. Later, the update and the next question leave together where the host runs calls side by side; otherwise the update goes first, within FR-014's time.
+The first publication always finishes before the question, because its link comes with it. Later, the update and the next question leave together where the host runs calls side by side; otherwise the update goes first and the user waits for all of it, which is measured as the waiting time of FR-014.
 
 **Before publishing over an address from `coverage.md`**: it must pass the stored-address rule (`core/drive-workspace.md`), and the host must report the page as this user's own and private. Someone else's page: make a new private one. Shared by the user: set `paused`, say so in one line, and send nothing until the user says to go on. Owner or sharing not reported by the host: send nothing to that address; a session that did not create the page makes a new private one.
 

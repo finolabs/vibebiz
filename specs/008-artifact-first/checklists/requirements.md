@@ -31,10 +31,10 @@
 
 ## Waiting
 
-- [ ] Fio approves the spec and proposals P1 to P5
-- [ ] Fio approves the wording in [amendments.md](../amendments.md)
+- [x] Fio approves the spec and proposals P1 to P5
+- [x] Fio approves the wording in [amendments.md](../amendments.md)
 - [ ] ChatGPT desktop and Antigravity are measured (M1, M2 in [research.md](../research.md))
 
 ## Notes
 
-- The waiting items hold implementation, not planning of increment 1: the split depends on none of them, except the spec 005 notes E1 to E5 in amendments.md.
+- The open measurements hold increment 2, not increment 1.

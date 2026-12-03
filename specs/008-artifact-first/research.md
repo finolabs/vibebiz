@@ -39,7 +39,7 @@ Each number is a single run (n=1) and shows the order of size only.
 | Changing text in one published file, no shell | 7.6 s | time of the tool call |
 | An open page shows the change by itself | visible at the first look, 3 s after publishing | Chrome, private Artifact |
 
-The assembling and publishing targets in FR-014 fit these numbers. The writing target (10 s) does not yet: the cold run took 20.8 s. A likely gain is that the interviewing agent already holds the facts; increment 2 must show it. The same run also dropped one number the user gave because it had no figure record, which is why FR-011 records figures first.
+The assembling and publishing targets in FR-014 fit these numbers. The waiting target (the next question at most 10 s later) was not measured: no run had a question following the update. It depends on writing alone where publishing runs beside the question. The writing target (10 s) does not yet: the cold run took 20.8 s. A likely gain is that the interviewing agent already holds the facts; increment 2 must show it. The same run also dropped one number the user gave because it had no figure record, which is why FR-011 records figures first.
 
 ### Claude Artifacts (Claude desktop app, Code tab)
 
@@ -78,7 +78,7 @@ See [contracts/office-companions.md](contracts/office-companions.md). Names and 
 | M2 | Antigravity app: does a file made by a shell show in its browser or panel, can an existing file be registered, does overwriting refresh it? | increment 2 | evening of 03/12/2026 (Fio) |
 | M3 | Cowork: the same Artifact tools? Can parts be published straight from the plugin's folder (the tool's guide says a client may refuse paths outside the working folder; the same question for the Claude desktop app with an installed plugin)? Do the tools report the owner and the sharing state (FR-021)? Desktop, web and phone | increment 2 | Cowork smoke test |
 | M4 | Claude Artifacts: will a several-file page run under a content policy that allows only its own files? | increment 2 | plan |
-| M5 | Delay per host, at least five updates, each part apart | increment 2 | during the increment |
+| M5 | Delay per host, at least five updates: the wait before the next question, the total with each part apart, and the first page's added wait | increment 2 | during the increment |
 | M6 | Pixel comparison of pages with split styles | increment 1 | during the increment |
 | M7 | Printing from a Claude Artifact, and the downloaded page's print result | increment 3 | before PDF is offered |
 | M8 | Each Office companion: install when missing, a real local file, fidelity to the data | increment 3 | needs Fio's yes to install |
