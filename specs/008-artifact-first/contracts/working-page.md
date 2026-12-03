@@ -9,7 +9,8 @@ The behaviour here is the contract. File names inside the plugin are the plan's 
 - **Part**: one block variant (for example a waterfall chart), one shared piece (figures, labels, theme, source trace) or the styles of either.
 - **Manifest**: for each block variant, the full ordered list of parts it needs. Order is fixed across the manifest, so the parts of a page are the union of its blocks' lists, in manifest order, each once.
 - Blocks register themselves by variant. No part holds a table naming every variant, and no part replaces another's block.
-- Each part carries its version with the plugin's. A page never mixes parts from two plugin versions.
+- The manifest holds each part file's hash. A page never mixes parts from two plugin versions: when the hashes of its parts differ from the plugin's, the parts are sent again.
+- Increment 1 fixes the parts, the manifest and the one-file page in [template-parts.md](template-parts.md); the several-file shell comes with increment 2.
 - Two shells use the same parts: one file with everything inside (today's content policy unchanged), and several files that load only from their own folder.
 
 ## 2. Files in the idea's folder (local mode)

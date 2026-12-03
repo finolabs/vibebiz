@@ -105,3 +105,19 @@ See [contracts/office-companions.md](contracts/office-companions.md). Names and 
 | A `view/` folder in the idea | it survives sessions on hosts with no hosted page; Fio chose it | scratch space only: rebuilt on every session and nowhere to open it |
 | Separate link from the board deck | sharing the deck never reveals later work in progress | one link that changes role at packaging |
 | Printing for PDF | the print styles exist and the page prints; Fio chose it | a PDF plugin, or a generator |
+
+## 5. Plan decisions for increment 1 (03/12/2026)
+
+| Decision | Rationale | Alternatives considered |
+|---|---|---|
+| One part per block type; one per form for chart, matrix, flow, cause and canvas | those five hold most of the weight: matrix/scatter alone is 18 KB, chart/bullet 13 KB, while all forms of timeline or meter together are 9 KB each | one part per type (a bar chart would bring all 84 KB of charts); one per function (hundreds of files) |
+| Core of about 57 KB on every page, with the views' helpers | the trial's base; every page needs labels, icons, figures, theme, SVG safety, tables and the fallback | splitting core further: each piece is used by nearly every page |
+| Shared helpers in a few `lib-` parts | 2 to 3 KB helpers such as wrapped SVG text and the phone list serve 12 to 24 variants each | copying them into every part |
+| A part's styles in up to three files: shared, board, tech | the full page puts all shared styles before the view's styles, and that order decides which rule wins | one style file per part: it would mix the two layers |
+| Ship parts and no full page in the skills | templates are copied into all six skills. Full pages are about 1 MB per skill; shells and parts are about half that. One way to make a page means one thing to test | shipping both (about 3 MB more in `.plugin-skills/`, and a second path that could drift); keeping only full pages (no saving) |
+| Full pages stay tracked at their present address | `test_templates.py`, `test_theme.py`, `test_package_check.py` and pull request 65's gallery script read them there | moving them breaks another session's work |
+| Baseline as compressed fixtures with hashes | CI checks out one commit, so `git show a48ee14` fails there; 226 KB | full history in CI; storing rendered output, which is larger and hides the cause |
+| The style check reasons on selectors; the browser run proves the look | the first runs on every pull request with Node only; the second needs a browser and is run by hand three times | a browser in CI: a new dependency and slow |
+| File hashes in the manifest, no plugin version in each part | a version there would change every generated file at each release | a version stamp per part |
+
+**Facts read for the plan**: 26 block types and 43 variants. The fixtures hold 41 of them. `gap` and `table` appear in no data file as blocks, so the closure check needs a small fixture for each. Eleven have board data only (callout, chart hbar, range and stacked, deadline, figures, flow chevron and funnel, matrix quadrant and scatter, ratio); the check places their board block in a tech section. An unknown chart kind, flow form or type goes to the fallback today, and a chart with no kind is a bar chart.
