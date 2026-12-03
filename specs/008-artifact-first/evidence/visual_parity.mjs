@@ -4,12 +4,12 @@
 //
 // Usage (from the repository root, plain Node 22+, no packages):
 //   node specs/008-artifact-first/evidence/visual_parity.mjs \
-//     [--baseline DIR] [--candidate DIR] [--sets a,b] [--views board-deck,tech-prd] \
+//     --candidate DIR [--baseline DIR] [--sets a,b] [--views board-deck,tech-prd] \
 //     [--modes light,dark,print,phone-light,phone-dark] [--out FILE] [--captures DIR]
 //
 // --baseline   default scripts/checks/fixtures/templates/baseline-a48ee14
-// --candidate  default templates/exports
-// A side's page for set S and view V is, in this order:
+// --candidate  required: holds the page assembled for each set, S--V.html(.gz)
+// The baseline's page for set S and view V is, in this order:
 //   DIR/S--V.html(.gz)  a ready page, used as it is;
 //   DIR/V.html(.gz)     the full page, whose vibebiz-data block the script fills with S's data.
 // Sets: sample, example-000, example-005, wave1, wave2, wave3 (paths below).
@@ -59,7 +59,7 @@ const TILE = 4096; // CSS px per capture tile
 const SHOW = 5; // differences named per kind
 
 function args() {
-  const a = { baseline: "scripts/checks/fixtures/templates/baseline-a48ee14", candidate: "templates/exports",
+  const a = { baseline: "scripts/checks/fixtures/templates/baseline-a48ee14", candidate: null,
     sets: Object.keys(SETS), views: VIEWS, modes: Object.keys(MODES), out: null, captures: null };
   const v = process.argv.slice(2);
   for (let i = 0; i < v.length; i += 2) {
@@ -67,6 +67,7 @@ function args() {
     if (!(k in a) || val === undefined) die(`unknown or incomplete option ${v[i]}; see the header of this script`);
     a[k] = ["sets", "views", "modes"].includes(k) ? val.split(",") : val;
   }
+  if (!a.candidate) die("--candidate is required; see the header of this script");
   for (const s of a.sets) if (!SETS[s]) die(`unknown set ${s}`);
   for (const m of a.modes) if (!MODES[m]) die(`unknown mode ${m}`);
   for (const w of a.views) if (!VIEWS.includes(w)) die(`unknown view ${w}`);
@@ -87,10 +88,12 @@ function findFile(dir, name) {
 
 const DATA_BLOCK = /(<script type="application\/json" id="vibebiz-data">)[\s\S]*?(<\/script>)/;
 
-function pageFor(dir, set, view) {
+function pageFor(dir, set, view, assembled) {
   dir = resolve(ROOT, dir);
   const ready = findFile(dir, `${set}--${view}`);
   if (ready) return readPage(ready);
+  // The candidate must be the page assembled for this set: a full page would hide a missing part.
+  if (assembled) die(`no page ${set}--${view} in ${dir}; assemble it with scripts/build_templates.py --assemble`);
   const full = findFile(dir, view);
   if (!full) die(`no page for ${set}--${view} or ${view} in ${dir}`);
   const html = readPage(full);
@@ -309,7 +312,7 @@ async function main() {
       const files = { a: join(tmp, "a", `${set}--${view}.html`), b: join(tmp, "b", `${set}--${view}.html`) };
       for (const [side, dir] of [["a", a.baseline], ["b", a.candidate]]) {
         mkdirSync(dirname(files[side]), { recursive: true });
-        writeFileSync(files[side], pageFor(dir, set, view));
+        writeFileSync(files[side], pageFor(dir, set, view, side === "b"));
       }
       for (const mode of a.modes) {
         const t = Date.now();
