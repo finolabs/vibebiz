@@ -1,6 +1,7 @@
 [
   {
     "id": "N-01",
+    "name": "Tỷ lệ khách quay lại trong 90 ngày",
     "value": 18,
     "unit": "%",
     "source": "Báo cáo khách thân thiết (hư cấu)",
@@ -9,6 +10,7 @@
   },
   {
     "id": "N-02",
+    "name": "Mục tiêu tỷ lệ khách quay lại",
     "value": 24,
     "unit": "%",
     "source": "Giám đốc bán hàng",
@@ -17,6 +19,7 @@
   },
   {
     "id": "N-03",
+    "name": "Chi phí thí điểm",
     "value": 180000000,
     "unit": "đ",
     "source": "Ước tính trong kế hoạch",

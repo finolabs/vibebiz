@@ -14,6 +14,7 @@
       wpOpen: "Đang làm rõ",
       wpNoTopics: "Chưa có chủ đề nào có thông tin.",
       wpFigures: "Số liệu đến giờ",
+      wpFigure: "Số liệu",
       wpNoFigures: "Chưa có số liệu nào.",
       wpOpenTitle: "Những điều chưa làm rõ",
       wpOwner: "Người bổ sung: {owner}",
@@ -32,6 +33,7 @@
       wpOpen: "Being clarified",
       wpNoTopics: "No topic has any information yet.",
       wpFigures: "Figures so far",
+      wpFigure: "Figure",
       wpNoFigures: "No figures yet.",
       wpOpenTitle: "Not yet clarified",
       wpOwner: "To be supplied by: {owner}",
@@ -49,7 +51,7 @@
     var wrap = el("div", "table-wrap");
     var tbl = el("table", "figures-table");
     var head = el("tr");
-    [t("colId"), t("colValue"), t("source"), t("period"), t("colKind")].forEach(function (c) { head.appendChild(el("th", null, c)); });
+    [t("wpFigure"), t("colValue"), t("source"), t("period"), t("colKind")].forEach(function (c) { head.appendChild(el("th", null, c)); });
     var thead = el("thead");
     thead.appendChild(head);
     tbl.appendChild(thead);
@@ -92,7 +94,8 @@
       run.ids.forEach(function (id) {
         var f = FIG[id];
         var tr = el("tr");
-        tr.appendChild(el("td", "item-id", id));
+        // The figure's plain name, never its id: the page shows no code.
+        tr.appendChild(el("td", "wp-fig-name", str(f.name) || "—"));
         var v = el("td", "num-cell", formatValue(f));
         if (isEstimate(f)) v.appendChild(estimateBadge());
         tr.appendChild(v);

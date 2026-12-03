@@ -1,6 +1,7 @@
 [
   {
     "id": "N-01",
+    "name": "Tỷ lệ khách quay lại trong 90 ngày",
     "value": 18,
     "unit": "%",
     "source": "Báo cáo khách thân thiết (hư cấu)",
