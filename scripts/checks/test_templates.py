@@ -3264,5 +3264,33 @@ class ReviewRound19(unittest.TestCase):
         self.assertEqual(len(re.findall(r'<p class="muted vb-radar-scale">', lst)), 1)
 
 
+@unittest.skipUnless(NODE, "node is not installed; the behavioural render tests need it")
+class TechLayoutDefects(unittest.TestCase):
+    """Spec 008 T017, T018 and T026: tech table and print defects found in pull request 65."""
+
+    @staticmethod
+    def _tech_html():
+        return (build_templates.OUT_DIR / "tech-prd.html").read_text(encoding="utf-8")
+
+    # T017: when only some rows have their own source, the rows that leave it to the note keep a blank cell
+    # under the source heading on a wide page, so the row background has no gap.
+    def test_slope_rows_keep_every_cell_when_some_sources_differ(self):
+        data = _load("valid_wave3_blocks.json")
+        for fid in ("N-w3-sl-3a", "N-w3-sl-3b"):
+            _fig(data, fid)["source"] = "Khảo sát riêng"
+        tech = section_markup(render("tech-prd", data), "sec-non-functional")
+        table = tech[tech.index("vb-slope-doc"):]
+        table = table[:table.index("</table>")]
+        heads = re.findall(r"<th[ >]", table)
+        self.assertIn('<th class="vb-prov-col">Nguồn</th>', table)
+        rows = re.findall(r"<tr[^>]*>(.*?)</tr>", table.split("<tbody>")[1], re.S)
+        self.assertEqual({r.count("<td") for r in rows}, {len(heads)})
+        self.assertEqual(sum('class="vb-shared-prov"' in r for r in rows), 2)
+        wide = at_rule_css(self._tech_html(), "@container section (width > 560px)")
+        rule = css_rules_with(wide, "td.vb-shared-prov:nth-child(5)")
+        self.assertIn(".vb-slope-doc table:has(th.vb-prov-col:nth-child(5):not(.vb-shared-prov))", rule)
+        self.assertIn("display: table-cell;", rule)
+
+
 if __name__ == "__main__":
     unittest.main()

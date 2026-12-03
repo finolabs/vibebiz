@@ -471,6 +471,11 @@
         "file": "chart-slope.shared.css",
         "bytes": 1468,
         "sha256": "d49436b338987f3b6450fa57a90ebdd615994c479b72e7abb6ab71f86b524749"
+      },
+      "tech": {
+        "file": "chart-slope.tech.css",
+        "bytes": 527,
+        "sha256": "29ebf7ee667b6a20b46e197d972544c6cfd84ace8fca7033a24e46d8966db2e3"
       }
     },
     "chart-stacked": {

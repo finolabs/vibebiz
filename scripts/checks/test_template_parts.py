@@ -65,6 +65,24 @@ def baseline_page(view):
     return path
 
 
+# ---- Retired from the a48ee14 comparison (plan, "Retirement") ----
+# Looks changed on purpose after parity was proved. Only what is named here leaves the comparison; everything
+# else, these blocks in the board view included, is still compared with a48ee14.
+# (view, block, reason): the rules added for it, each as (at-rules, selector).
+_WIDE = ("@container section (width > 560px)",)
+RETIRED_RULES = {
+    ("tech-prd", "chart/slope", "T017: a provenance cell the note says stays a blank cell while its column "
+                                "keeps its heading, so the row background has no gap"): {
+        (_WIDE, ".vb-slope-doc table:has(th.vb-prov-col:nth-child(5):not(.vb-shared-prov)) td.vb-shared-prov:nth-child(5)"),
+        (_WIDE, ".vb-slope-doc table:has(th.vb-prov-col:nth-child(6):not(.vb-shared-prov)) td.vb-shared-prov:nth-child(6)"),
+    },
+}
+
+
+def retired_rules(view):
+    return {rule for (v, _, _), rules in RETIRED_RULES.items() if v == view for rule in rules}
+
+
 # ---- The independent assembler (contract, "Assembling one page") ----
 
 def load_manifest(out=OUT):
@@ -1206,7 +1224,8 @@ class SameRules(unittest.TestCase):
             base = same_rule_keys(page_css(baseline_page(view).read_text(encoding="utf-8")))
             got = same_rule_keys(page_css(page_of(view)))
             self.assertEqual(sorted(map(repr, base - got))[:20], [], "%s: rules missing" % view)
-            self.assertEqual(sorted(map(repr, got - base))[:20], [], "%s: rules added" % view)
+            added = {key for key in got - base if key[:2] not in retired_rules(view)}
+            self.assertEqual(sorted(map(repr, added))[:20], [], "%s: rules added" % view)
 
     def test_full_page_has_the_baseline_rules(self):
         self._compare(lambda view: (OUT / (view + ".html")).read_text(encoding="utf-8"))
