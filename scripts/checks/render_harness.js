@@ -1,8 +1,9 @@
 // Minimal DOM shim that runs a built export template's renderer under node.
 // Development test helper for test_templates.py; never shipped.
 //
-// Usage: node render_harness.js <template.html> <data.json> [--styles]
+// Usage: node render_harness.js <template.html> <data.json> [--styles] [--folder <dir>]
 //        node render_harness.js --batch <jobs.json> [--styles]   (a JSON list of results)
+// --folder (or a job's "folder") lets the page's loader read files from <dir>; the result then lists them.
 // Prints one JSON object: { ok, error, text, markup }. "text" is the rendered
 // text of <body> with a space between elements; "markup" is a serialization
 // of the rendered DOM (attributes included) for structural assertions.
@@ -307,7 +308,44 @@ function spacedText(n) {
   return n.childNodes.map(spacedText).join(n.nodeType === 1 ? " " : "");
 }
 
-function renderPage(html, dataText) {
+// A stand-in for fetch() that reads files from `folder` and settles at once, so a page's loader draws before
+// the run ends. Every request is recorded with its cache option; a name that leaves the folder fails like a
+// missing file. An error thrown inside a callback is recorded, since a browser would only log it.
+function folderFetch(folder, requests, errors) {
+  function settled(ok, value) {
+    return {
+      then: function (onOk, onFail) {
+        var fn = ok ? onOk : onFail;
+        if (typeof fn !== "function") return settled(ok, value);
+        try {
+          var next = fn(value);
+          return next && typeof next.then === "function" ? next : settled(true, next);
+        } catch (e) {
+          errors.push(String(e && e.stack || e));
+          return settled(false, e);
+        }
+      }
+    };
+  }
+  return function (name, opts) {
+    name = String(name);
+    requests.push({ url: name, cache: opts && opts.cache || null });
+    var path = require("path");
+    var file = path.resolve(folder, name);
+    var inside = /^[a-z0-9][a-z0-9/._-]*$/.test(name) && file.indexOf(path.resolve(folder) + path.sep) === 0;
+    var text = null;
+    try { if (inside) text = fs.readFileSync(file, "utf8"); } catch (e) { text = null; }
+    return settled(true, {
+      ok: text !== null,
+      status: text !== null ? 200 : 404,
+      json: function () {
+        try { return settled(true, JSON.parse(text)); } catch (e) { return settled(false, e); }
+      }
+    });
+  };
+}
+
+function renderPage(html, dataText, folder) {
   var dataAt = html.indexOf('id="vibebiz-data"');
   var start = html.indexOf("<script>", dataAt) + "<script>".length;
   var code = html.slice(start, html.lastIndexOf("</script>"));
@@ -320,6 +358,8 @@ function renderPage(html, dataText) {
   };
   sandbox.DOMParser.prototype.parseFromString = function (s) { return parseXml(String(s)); };
   sandbox.window = sandbox;
+  var requests = [], errors = [];
+  if (folder) sandbox.fetch = folderFetch(folder, requests, errors);
   var result = { ok: true, error: null };
   try {
     vm.runInNewContext(code, sandbox, { timeout: 20000 });
@@ -327,6 +367,11 @@ function renderPage(html, dataText) {
     result.ok = false;
     result.error = String(e && e.stack || e);
   }
+  if (errors.length) {
+    result.ok = false;
+    result.error = errors.join("\n");
+  }
+  if (folder) result.fetched = requests;
   built.dataScript.textContent = "";
   result.text = spacedText(built.doc.body).replace(/\s+/g, " ");
   result.markup = serialize(built.doc.body);
@@ -342,12 +387,14 @@ function main() {
     var pages = {};
     var out = jobs.map(function (job) {
       if (!hasOwnProp(pages, job.page)) pages[job.page] = fs.readFileSync(job.page, "utf8");
-      return renderPage(pages[job.page], fs.readFileSync(job.data, "utf8"));
+      return renderPage(pages[job.page], fs.readFileSync(job.data, "utf8"), job.folder);
     });
     process.stdout.write(JSON.stringify(out));
     return;
   }
-  process.stdout.write(JSON.stringify(renderPage(fs.readFileSync(process.argv[2], "utf8"), fs.readFileSync(process.argv[3], "utf8"))));
+  var at = process.argv.indexOf("--folder");
+  var folder = at > 3 ? process.argv[at + 1] : null;
+  process.stdout.write(JSON.stringify(renderPage(fs.readFileSync(process.argv[2], "utf8"), fs.readFileSync(process.argv[3], "utf8"), folder)));
 }
 function hasOwnProp(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
 
