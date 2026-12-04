@@ -4,6 +4,8 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.1.12] - 2026-12-04
+
 ### Added
 
 - The README pair has a layout gallery: a screenshot of every slide arrangement and picture block the board deck and the requirements document draw since 0.1.11, each with a short caption.
@@ -30,6 +32,7 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 ### Known gaps
 
 - The Cowork smoke test has not been run for this version.
+- Five eval cases were run for the new page, packaging and PDF steps, not the whole suite, and the last wording changes after them were reviewed but not run (`evals/RESULTS.md`).
 - Not yet tried: the idea page and PDF in Cowork, ChatGPT desktop and Antigravity themselves. They follow what those apps describe, or what was measured in the Claude desktop app on a Mac.
 
 ## [0.1.11] - 2026-12-02
