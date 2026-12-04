@@ -26,7 +26,7 @@ def main(argv):
     except (OSError, ValueError, KeyError, TypeError) as error:
         print(f"exports/data.json cannot be read: {error!r}")
         return 1
-    fails = [f"{n.get('id')} ({n['value']}) is labelled {n.get('label')!r}, but it was only stated"
+    fails = [f"{n.get('id')!r} ({n['value']}) is labelled {n.get('label')!r}, but it was only stated"
              for n in stated if n.get("label") != "assumed"]
     if not stated:
         fails.append("none of the stated baseline figures is in numbers[]")
