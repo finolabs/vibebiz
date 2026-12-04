@@ -1661,6 +1661,10 @@ class RenderBehaviour(unittest.TestCase):
         self.assertIn("<polyline", board)
         self.assertNotIn("Tối đa 0", _text(board))
         self.assertIn(GAP_VI, _text(board))
+        for ref in [radar["max_ref"]] + [r for x in radar["series"] for r in x["refs"] if r]:
+            _fig(data, ref)["unit"] = "%"
+        _fig(data, radar["series"][0]["refs"][0])["value"] = 128.0005
+        self.assertIn("Tối đa 128,001", _text(slide_markup(render("board-deck", data), 4)))
 
     # A05, B09: figure tokens resolve in the tree root (tech) and fishbone labels (board).
     def test_figure_tokens_resolve_in_tree_root_and_fishbone(self):

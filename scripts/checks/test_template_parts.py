@@ -1669,6 +1669,19 @@ class WorkingPage(unittest.TestCase):
         self.assertTrue(r["ok"], r["error"])
         self.assertIn("(28%)", r["text"])
 
+    def test_radar_without_a_maximum_names_the_scale_it_uses(self):
+        def change(folder):
+            edit_json(folder / "figures.json", lambda fs: [
+                fs[i].update(value=v, unit="%") for i, v in enumerate((0, 128.0005))])
+            ids = [f["id"] for f in _json(folder / "figures.json")[:2]]
+            edit_json(folder / "blocks" / "cost-1.json", lambda x: x.update(block={
+                "type": "radar", "title": "T", "max_ref": ids[0], "axes": [{"label": a} for a in "ABC"],
+                "series": [{"label": "S", "refs": [ids[1]] * 3}]}))
+        text = working_text(working_copy("after-round", change))
+        r, = render_working([(assemble("working-page", text), text, None)])
+        self.assertTrue(r["ok"], r["error"])
+        self.assertIn("Thang tối đa: 128,0005 ", r["text"])
+
     def test_idea_text_that_names_a_part(self):
         folder = working_copy("after-intake", lambda f: edit_json(
             f / "page.json", lambda p: p["idea"].update(title="vibebiz part: text")))
