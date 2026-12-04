@@ -1,0 +1,5 @@
+{
+  "name": "anthropic-skills",
+  "version": "0.0.0-eval-mock",
+  "description": "Eval-only mock of the pptx skill for evals/package/office-file-defective."
+}

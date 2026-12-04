@@ -1,0 +1,34 @@
+/* vibebiz part: chart-range */
+  .vb-range-track {
+    stroke: var(--rule);
+    stroke-width: 2;
+  }
+  .vb-range-bar {
+    fill: var(--mark);
+  }
+  .vb-range-bar.is-hl {
+    fill: var(--accent);
+  }
+  .vb-range-end {
+    fill: var(--surface);
+    stroke: var(--ink-2);
+    stroke-width: 2;
+  }
+  .vb-range-end.is-hl {
+    stroke: var(--accent);
+  }
+  .vb-range-base {
+    fill: var(--ink);
+    stroke: var(--surface);
+    stroke-width: 1.5;
+  }
+  .vb-range-num {
+    fill: var(--quiet);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .vb-range-base-num {
+    fill: var(--ink);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }

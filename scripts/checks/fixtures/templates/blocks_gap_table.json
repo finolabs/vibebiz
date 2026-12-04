@@ -1,0 +1,47 @@
+{
+  "idea": {
+    "id": "fixture-gap-table",
+    "title": "Bảng và ô chưa làm rõ",
+    "language": "vi",
+    "version": "2026-12-03",
+    "draft": false,
+    "estimate_status": "not-tech-reviewed"
+  },
+  "board": {
+    "slides": [
+      {
+        "n": 4,
+        "title": "Ba cửa hàng thí điểm",
+        "message": "Mỗi cửa hàng một nhóm khách.",
+        "blocks": [
+          {
+            "type": "table",
+            "columns": ["Cửa hàng", "Nhóm khách", "Số khách"],
+            "rows": [["Cửa hàng A", "Khách mới", "120"], ["Cửa hàng B", "Khách cũ", "340"], ["Cửa hàng C", "Cả hai", ""]],
+            "source": "Số liệu giả lập"
+          },
+          {"type": "gap", "field": "plan.Budget"}
+        ]
+      }
+    ]
+  },
+  "tech": {
+    "sections": [
+      {
+        "id": "business-context",
+        "heading": "Bối cảnh kinh doanh",
+        "content": [
+          {
+            "type": "table",
+            "columns": ["Hệ thống", "Vai trò"],
+            "rows": [["Bán hàng", "Nguồn đơn"], ["Nhắn tin", "Gửi lời nhắc"]]
+          },
+          {"type": "gap", "field": "spec.Data"}
+        ]
+      }
+    ]
+  },
+  "numbers": [],
+  "gaps": [{"field": "plan.Budget", "slide": 4}, {"field": "spec.Data", "section": "business-context"}],
+  "links": {}
+}

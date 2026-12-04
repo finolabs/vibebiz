@@ -1,0 +1,10 @@
+/* vibebiz part: options */
+  .opt { border-top: 3px solid var(--rule); padding-top: 0.7em; display: grid; gap: 0.4em; align-content: start; }
+  .opt.is-chosen { border-top-color: var(--accent); }
+  .opt-name { font-weight: 700; font-size: 1.12em; line-height: 1.25; }
+  .opt.is-chosen .opt-name { color: var(--accent); }
+  .opt-chosen { display: inline-flex; align-items: center; gap: 0.3em; color: var(--accent); font-size: var(--fs-small); font-weight: 600; }
+  .opt-summary { color: var(--quiet); }
+  .opt-line { display: grid; grid-template-columns: auto 1fr; gap: 0.45em; align-items: start; }
+  .opt-line .ico { margin-top: 0.15em; color: var(--quiet); }
+  .opt-pro .ico { color: var(--accent); }

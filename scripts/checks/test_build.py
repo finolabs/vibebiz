@@ -36,9 +36,26 @@ class BuildTest(unittest.TestCase):
             refs = self.plugin / "skills" / skill / "references"
             for sub in ("core", "templates", "packs"):
                 src = {q.relative_to(build_plugin.ROOT / sub).as_posix() for q in (build_plugin.ROOT / sub).rglob("*")
-                       if q.is_file() and q.name not in JUNK}
+                       if q.is_file() and q.name not in JUNK
+                       and not any(q.is_relative_to(build_plugin.ROOT / p) for p in build_plugin.LEFT_OUT)}
                 dst = {q.relative_to(refs / sub).as_posix() for q in (refs / sub).rglob("*") if q.is_file()}
                 self.assertEqual(src, dst, f"{skill}: references/{sub} differs from {sub}/")
+
+    def test_each_skill_ships_the_parts_and_no_full_page(self):
+        # The archive also holds its own templates/ at the plugin root.
+        for templates in [self.plugin / "templates",
+                          *(self.plugin / "skills" / s / "references" / "templates" for s in sorted(SKILLS))]:
+            exports = templates / "exports"
+            where = exports.relative_to(self.plugin).as_posix()
+            for page in ("board-deck.html", "tech-prd.html"):
+                self.assertFalse((exports / page).exists(), f"{where}: ships the full page {page}")
+            manifest = json.loads((exports / "parts" / "manifest.json").read_text(encoding="utf-8"))
+            for view in manifest["views"].values():
+                self.assertTrue((exports / view["shell"]).is_file(), f"{where}: lacks {view['shell']}")
+            listed = {f["file"] for part in manifest["parts"].values() for f in part.values()
+                      if isinstance(f, dict) and "file" in f}
+            shipped = {p.name for p in (exports / "parts").iterdir()} - {"manifest.json"}
+            self.assertEqual(listed, shipped, f"{where}: parts differ from the manifest")
 
     def test_exactly_six_skills(self):
         names = {p.name for p in (self.plugin / "skills").iterdir() if p.is_dir()}

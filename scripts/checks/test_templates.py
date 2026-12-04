@@ -62,11 +62,14 @@ class TemplateBuildTest(unittest.TestCase):
                 self.assertNotIn("outerHTML", chunk, f"{view['name']} script[{idx}] contains outerHTML")
                 self.assertNotIn("insertAdjacentHTML", chunk, f"{view['name']} script[{idx}] contains insertAdjacentHTML")
 
-        for js_file in sorted((build_templates.SRC_DIR).glob("*.js")):
+        js_files = sorted((build_templates.SRC_DIR / "parts").glob("*/*.js"))
+        self.assertTrue(js_files, "no part code found under src/templates/exports/parts/")
+        for js_file in js_files:
             src = js_file.read_text(encoding="utf-8")
-            self.assertNotIn("innerHTML", src, f"{js_file.name} contains innerHTML")
-            self.assertNotIn("outerHTML", src, f"{js_file.name} contains outerHTML")
-            self.assertNotIn("insertAdjacentHTML", src, f"{js_file.name} contains insertAdjacentHTML")
+            name = js_file.relative_to(build_templates.SRC_DIR).as_posix()
+            self.assertNotIn("innerHTML", src, f"{name} contains innerHTML")
+            self.assertNotIn("outerHTML", src, f"{name} contains outerHTML")
+            self.assertNotIn("insertAdjacentHTML", src, f"{name} contains insertAdjacentHTML")
 
     def test_embedded_json_escaping_and_validity(self):
         for view in build_templates.VIEWS:
@@ -122,18 +125,25 @@ class TemplateBuildTest(unittest.TestCase):
     def test_board_and_tech_dispatch_include_wave1_and_fallback(self):
         bd = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
         tp = (build_templates.OUT_DIR / "tech-prd.html").read_text(encoding="utf-8")
+        # Blocks are looked up by the contract's key rule: a variant type by "type/value", any other type by itself.
+        blocks = (
+            {"type": "matrix", "form": "quadrant"}, {"type": "flow", "form": "chevron"},
+            {"type": "radar"}, {"type": "pillars"}, {"type": "hub"},
+            {"type": "cause", "form": "whys"}, {"type": "canvas", "form": "fit"}, {"type": "tree"},
+        )
+        for page in (bd, tp):
+            keys = re.findall(r'\bregister\("([^"]+)", ', page)
+            self.assertEqual(len(keys), len(set(keys)), "a block key is registered twice")
+            for b in blocks:
+                variant = {"matrix": "form", "flow": "form", "cause": "form", "canvas": "form"}.get(b["type"])
+                key = b["type"] + "/" + b[variant] if variant else b["type"]
+                self.assertIn(key, keys)
+            self.assertIn("fallbackBlock", page)
         for needle in (
-            "BLOCKS.matrix", "BLOCKS.flow", "BLOCKS.radar", "BLOCKS.pillars",
-            "BLOCKS.hub", "BLOCKS.cause", "BLOCKS.canvas", "BLOCKS.tree",
-            "fallbackBlock", "VALID_COMPS", "inferComposition",
+            "VALID_COMPS", "inferComposition",
             "comp-hero-full", "comp-split-50", "comp-top-kpi-strip", "comp-bento", "comp-focus-banner",
         ):
             self.assertIn(needle, bd)
-        for needle in (
-            "BLOCKS.matrix", "BLOCKS.flow", "BLOCKS.radar", "BLOCKS.pillars",
-            "BLOCKS.hub", "BLOCKS.cause", "BLOCKS.canvas", "BLOCKS.tree", "fallbackBlock",
-        ):
-            self.assertIn(needle, tp)
 
     def test_review_fixes_present_in_compiled_templates(self):
         bd = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
@@ -195,6 +205,29 @@ def slide_markup(result, n):
 def section_markup(result, sid):
     m = re.search(r'<section class="doc-section" id="%s">(.*?)</section>' % re.escape(sid), result["markup"], re.S)
     return m.group(1) if m else ""
+
+
+def at_rule_css(html, prelude):
+    """The rules inside every block of the at-rule `prelude` on a page, in page order: each part of the
+    templates puts its own rules under the same at-rule (spec 008), so one at-rule has several blocks."""
+    out, start = [], 0
+    while True:
+        i = html.find(prelude + " {", start)
+        if i < 0:
+            return "\n".join(out)
+        j, depth = i + len(prelude) + 1, 0
+        while True:
+            depth += {"{": 1, "}": -1}.get(html[j], 0)
+            j += 1
+            if not depth:
+                break
+        out.append(html[i + len(prelude) + 2:j - 1])
+        start = j
+
+
+def css_rules_with(css, needle):
+    """The rules of `css` (no nested blocks) whose selector holds `needle`, joined."""
+    return "\n".join(m.group(0) for m in re.finditer(r"[^{}]*\{[^{}]*\}", css) if needle in m.group(0).split("{")[0])
 
 
 # ---- Board/tech parity (UI review round 1) ----
@@ -690,7 +723,7 @@ class UiReviewRound3(unittest.TestCase):
     # High: a split slide (ratio, line, compare, meter, tree) stacks on a phone, and its chart labels grow.
     def test_split_layouts_stack_on_phones_with_readable_labels(self):
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
-        phone = html[html.index("/* Phone and narrow windows: one column, the slide grows taller */"):]
+        phone = at_rule_css(html, "@container slide (max-width: 680px)")
         rule = phone[phone.index(".slide-body.split, .layout-appendix .slide-body,"):]
         self.assertTrue(rule[rule.index("{"):].startswith("{ grid-template-columns: minmax(0, 1fr); }"))
         rule = rule[:rule.index("{")]
@@ -833,8 +866,7 @@ class UiReviewRound4(unittest.TestCase):
     # 16:9 (seven slides over 720 px at 1280): the rules and structure each slide's fit relies on.
     def test_sixteen_nine_budget_rules(self):
         html = self._board_html()
-        wide = html[html.index("@container slide (min-width: 681px) {\n    .vb-radar-svg"):]
-        wide = wide[:wide.index("\n  }\n")]
+        wide = at_rule_css(html, "@container slide (min-width: 681px)")
         for rule in (".vb-hub-svg, .vb-radar-svg { max-height: 23cqw; }", ".vb-bullet-svg { max-height: 22cqw; }",
                      ".hero > .vb-phone-pair:has(> .vb-radar-wrap) { display: grid;",
                      ".hero > .vb-phone-pair > .vb-phone-only.vb-radar-doc { display: block; margin: 0; }"):
@@ -1629,6 +1661,10 @@ class RenderBehaviour(unittest.TestCase):
         self.assertIn("<polyline", board)
         self.assertNotIn("Tối đa 0", _text(board))
         self.assertIn(GAP_VI, _text(board))
+        for ref in [radar["max_ref"]] + [r for x in radar["series"] for r in x["refs"] if r]:
+            _fig(data, ref)["unit"] = "%"
+        _fig(data, radar["series"][0]["refs"][0])["value"] = 128.0005
+        self.assertIn("Tối đa 128,001", _text(slide_markup(render("board-deck", data), 4)))
 
     # A05, B09: figure tokens resolve in the tree root (tech) and fishbone labels (board).
     def test_figure_tokens_resolve_in_tree_root_and_fishbone(self):
@@ -2290,8 +2326,7 @@ class ReviewRound12(unittest.TestCase):
 
     def test_filled_visuals_flex_inside_the_body_and_enlarge_decision_values(self):
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
-        block = html[html.index("@container slide (min-width: 681px) {\n    .slide-body.is-fill"):]
-        block = block[:block.index("\n  }\n")]
+        block = css_rules_with(at_rule_css(html, "@container slide (min-width: 681px)"), ".slide-body.is-fill")
         for rule in (
             ".slide-body.is-fill { grid-template-rows: minmax(0, 1fr); align-content: stretch; align-items: stretch; }",
             ".slide-body.is-fill > .hero { display: flex; flex-direction: column; justify-content: center; "
@@ -2362,11 +2397,10 @@ class ReviewRound13(unittest.TestCase):
     # UI round 7: a filled SIPOC centres its stretched rows and draws no closing rule above the footer's rule.
     def test_filled_sipoc_centres_rows_without_a_closing_rule(self):
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
-        block = html[html.index("@container slide (min-width: 681px) {\n    .slide-body.is-fill"):]
-        block = block[:block.index("\n  }\n")]
+        block = css_rules_with(at_rule_css(html, "@container slide (min-width: 681px)"), ".slide-body.is-fill")
         self.assertIn(".slide-body.is-fill .vb-sipoc-table tbody td { vertical-align: middle; }", block)
         self.assertIn(".slide-body.is-fill .vb-sipoc-table tbody tr:last-child td { border-bottom: 0; }", block)
-        # The rule came from the last row's cells (wave3.css), not from an element after the table: nothing
+        # The rule came from the last row's cells (the SIPOC part), not from an element after the table: nothing
         # follows the table inside the figure, so no real element is hidden.
         self.assertIn("border-bottom: 1px solid var(--rule);", html[html.index(".vb-sipoc-table tbody td {"):][:120])
         sipoc = slide_markup(render("board-deck", _load("valid_wave3_blocks.json")), 8)
@@ -2415,8 +2449,7 @@ class UiReviewRound7(unittest.TestCase):
     # height on a filled slide; the w1 gate card outranks the stages' own figures.
     def test_filled_cards_are_content_sized_and_the_gate_leads(self):
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
-        block = html[html.index("@container slide (min-width: 681px) {\n    .slide-body.is-fill"):]
-        block = block[:block.index("\n  }\n")]
+        block = css_rules_with(at_rule_css(html, "@container slide (min-width: 681px)"), ".slide-body.is-fill")
         self.assertNotRegex(block, r"(?:vb-flow-chevron|vb-flow-stagegate|vb-pillars)[^{}]*\{\s*flex: 1 1 auto")
         self.assertIn(".slide-body.is-fill .vb-sg-val { font-size: max(2.6cqw, 22px); line-height: 1.1; color: var(--ink); }", block)
         self.assertIn(".slide-body.is-fill .vb-sg-gate { background: var(--accent-soft); border: 2px solid var(--accent); }", block)
@@ -2486,8 +2519,7 @@ class UiReviewRound8(unittest.TestCase):
     # centred vertically in the filled body instead of leaving the empty band below it.
     def test_filled_card_groups_centre_in_the_body(self):
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
-        block = html[html.index("@container slide (min-width: 681px) {\n    .slide-body.is-fill"):]
-        block = block[:block.index("\n  }\n")]
+        block = css_rules_with(at_rule_css(html, "@container slide (min-width: 681px)"), ".slide-body.is-fill")
         self.assertIn(".slide-body.is-fill > .hero > *:has(> :is(.vb-flow-chevron, .vb-flow-stagegate, .vb-pillars)) "
                       "{ justify-content: center; }", block)
         # The group the rule targets is the filled hero's direct child on every flagged slide.
@@ -2588,8 +2620,7 @@ class UiReviewRound8(unittest.TestCase):
     # timeline rail use the quiet ink in the dark theme; a highlighted branch keeps its accent.
     def test_dark_connectors_use_the_quiet_ink(self):
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
-        dark = html[html.index("@media screen and (prefers-color-scheme: dark) {\n    .j-arrow"):]
-        dark = dark[:dark.index("\n  }\n")]
+        dark = at_rule_css(html, "@media screen and (prefers-color-scheme: dark)")
         for rule in (".tree-root::after, .tree-node::before { border-left-color: var(--quiet); }",
                      ".tree-node::after { border-top-color: var(--quiet); }",
                      ".slide .tl::before { background: var(--quiet); }"):
@@ -2754,11 +2785,14 @@ class UiReviewRound9(unittest.TestCase):
     # Medium (w1-board-phone-light-08): on a phone the gate keeps its filled card and large threshold.
     def test_phone_gate_keeps_its_fill_and_large_threshold(self):
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
-        # The board view's own phone block, which follows the shared wave CSS (so its rule wins over `.vb-sg-gate`).
-        phone = html[html.rindex("@container slide (max-width: 680px) {"):]
-        phone = phone[:phone.index("@media print")]
-        self.assertIn(".slide .vb-sg-gate { background: var(--accent-soft); border: 2px solid var(--accent); }", phone)
-        self.assertIn(".slide .vb-sg-gate .vb-gate-th .fig-inline { font-family: var(--font-display); font-size: 36px;", phone)
+        # The gate's board phone rules, which follow its shared rules (so they win over `.vb-sg-gate`).
+        phone = at_rule_css(html, "@container slide (max-width: 680px)")
+        fill = ".slide .vb-sg-gate { background: var(--accent-soft); border: 2px solid var(--accent); }"
+        threshold = ".slide .vb-sg-gate .vb-gate-th .fig-inline { font-family: var(--font-display); font-size: 36px;"
+        self.assertIn(fill, phone)
+        self.assertIn(threshold, phone)
+        self.assertGreater(html.index(fill), html.index("\n  .vb-sg-gate {"))
+        self.assertGreater(html.index(threshold), html.index(".slide .vb-sg-gate .fig-inline {"))
         self.assertIn('class="vb-gate-th"', slide_markup(render("board-deck", _load("valid_wave1_blocks.json")), 9))
 
     # Medium (w1 06/07, w2 03/05/06/08, w3 01/02): the title states the slide's result; the topic moves to the
@@ -2790,8 +2824,8 @@ class UiReviewRound9(unittest.TestCase):
         self.assertIn("lộ trình 12 tuần", road)
         self.assertNotIn("lộ trình 12 tuần", road)
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
-        dark = html[html.index("@media screen and (prefers-color-scheme: dark) {\n    .j-arrow"):]
-        self.assertIn(".vb-tree-sub { border-left-color: var(--quiet); }", dark[:dark.index("\n  }\n")])
+        dark = at_rule_css(html, "@media screen and (prefers-color-scheme: dark)")
+        self.assertIn(".vb-tree-sub { border-left-color: var(--quiet); }", dark)
         tech = (build_templates.OUT_DIR / "tech-prd.html").read_text(encoding="utf-8")
         phone = tech[tech.index("@container section (max-width: 560px)"):]
         for rule in (".vb-forces-doc tbody { gap: 0; }",
@@ -2984,7 +3018,7 @@ class ReviewRound16(unittest.TestCase):
     # S-FINAL-1, N16-4: the phone scatter drops an axis name's "(...)" only when it names the unit the values
     # carry, in one bounded pass (no unanchored whitespace regex); any other parenthetical stays on cards and key.
     def test_phone_scatter_keeps_a_non_unit_parenthetical(self):
-        src = (build_templates.SRC_DIR / "blocks-wave1.js").read_text(encoding="utf-8")
+        src = (build_templates.SRC_DIR / "parts" / "matrix-scatter" / "part.js").read_text(encoding="utf-8")
         body = src[src.index("var shortAxis"):src.index("hr.appendChild(el(\"th\", null, shortAxis")]
         self.assertNotIn("\\s*\\(", body)
         data = _load("valid_wave1_blocks.json")
@@ -3232,6 +3266,61 @@ class ReviewRound19(unittest.TestCase):
         self.assertNotIn("vb-radar-max-chip", radar)
         self.assertNotIn("is-chip-dup", lst)
         self.assertEqual(len(re.findall(r'<p class="muted vb-radar-scale">', lst)), 1)
+
+
+@unittest.skipUnless(NODE, "node is not installed; the behavioural render tests need it")
+class TechLayoutDefects(unittest.TestCase):
+    """Spec 008 T017, T018 and T026: tech table and print defects found in pull request 65."""
+
+    @staticmethod
+    def _tech_html():
+        return (build_templates.OUT_DIR / "tech-prd.html").read_text(encoding="utf-8")
+
+    # T017: when only some rows have their own source, the rows that leave it to the note keep a blank cell
+    # under the source heading on a wide page, so the row background has no gap.
+    def test_slope_rows_keep_every_cell_when_some_sources_differ(self):
+        data = _load("valid_wave3_blocks.json")
+        for fid in ("N-w3-sl-3a", "N-w3-sl-3b"):
+            _fig(data, fid)["source"] = "Khảo sát riêng"
+        tech = section_markup(render("tech-prd", data), "sec-non-functional")
+        table = tech[tech.index("vb-slope-doc"):]
+        table = table[:table.index("</table>")]
+        heads = re.findall(r"<th[ >]", table)
+        self.assertIn('<th class="vb-prov-col">Nguồn</th>', table)
+        rows = re.findall(r"<tr[^>]*>(.*?)</tr>", table.split("<tbody>")[1], re.S)
+        self.assertEqual({r.count("<td") for r in rows}, {len(heads)})
+        self.assertEqual(sum('class="vb-shared-prov"' in r for r in rows), 2)
+        wide = at_rule_css(self._tech_html(), "@container section (width > 560px)")
+        rule = css_rules_with(wide, "td.vb-shared-prov:nth-child(5)")
+        self.assertIn(".vb-slope-doc table:has(th.vb-prov-col:nth-child(5):not(.vb-shared-prov))", rule)
+        self.assertIn("display: table-cell;", rule)
+
+    # T018: in the scatter and range tables an estimate label sits on its own line under its value, as in the
+    # cost bridge table, so it no longer squeezes the value columns; the board is unchanged.
+    def test_scatter_and_range_labels_sit_under_their_values(self):
+        data = _load("valid_wave1_blocks.json")
+        _section(data, "business-context")["content"] = [copy.deepcopy(_slide(data, 5)["blocks"][0]),
+                                                         copy.deepcopy(_slide(data, 7)["blocks"][0])]
+        tech = section_markup(render("tech-prd", data), "sec-business-context")
+        for cls in ('class="vb-scatter-doc"', 'class="chart vb-chart-doc vb-range-doc"'):
+            table = tech[tech.index(cls):]
+            table = table[:table.index("</table>")]
+            self.assertRegex(table, r'<td class="num-cell"[^>]*><span class="fig-inline"[^>]*>[^<]*</span>'
+                                    r'<span class="badge-est">')
+        css = self._tech_html()
+        for rule in (".vb-scatter-doc td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }",
+                     ".vb-range-doc td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }"):
+            self.assertIn(rule, css)
+        self.assertNotIn("vb-range-doc", slide_markup(render("board-deck", data), 7))
+
+    # T026 (evidence/README.md, M7): in print an option card is not split across pages, and the line that
+    # holds an estimate label keeps it with its text (example 000, first section).
+    def test_print_keeps_option_cards_and_their_labels_whole(self):
+        tech = section_markup(render("tech-prd", json.loads(SHIPPED_EXAMPLE.read_text(encoding="utf-8"))),
+                              "sec-business-context")
+        self.assertRegex(tech, r'<div class="opt-line">(?:(?!</div>).)*class="badge-est"')
+        rule = css_rules_with(at_rule_css(self._tech_html(), "@media print"), ".opt-line")
+        self.assertIn(".opt, .opt-line { break-inside: avoid; page-break-inside: avoid; }", rule)
 
 
 if __name__ == "__main__":

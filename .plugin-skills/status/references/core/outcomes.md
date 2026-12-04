@@ -5,7 +5,7 @@ Record what happened to an idea outside vibebiz: the board's decision on a prese
 - **Reads**: the idea's `coverage.md`, `spec.md`, `plan.md`, `decisions.md`, `exports/` and `exports/history/`.
 - **Writes**: `decisions.md` (appended), the requirement's Clarifications, `coverage.md` (`status`, `estimate_status`, `next_step`, `updated`), the requirement's cost section and the plan's matching figure and `estimate_status` (tech review only), the table of contents.
 - **Asks through**: `references/core/ask-protocol.md`. Every question here is outside the question budget.
-- **Loads**: `references/core/package.md` §7 step 1, only to name export sets as packaging names their history folders; `references/core/workspace.md` for the table of contents.
+- **Loads**: `references/core/package.md` §7 step 1, only to name export sets as packaging names their history folders; `references/core/workspace.md` for the table of contents; `references/core/working-page.md` for the idea's page.
 
 ## 1. Rules for every event
 
@@ -13,7 +13,7 @@ The board's decision and the tech team's review happen in meetings vibebiz does 
 
 With nobody to answer (`references/core/ask-protocol.md` §10), record what the message holds and leave the rest open: without a version or a date, change no `status` or `estimate_status`, record nothing in `decisions.md`, and add an open question owned by the user saying what is needed to record the event.
 
-Every write re-reads the file just before writing and appends rather than rewrites. Record the reported event in the requirement's Clarifications under today's session as one `- Q: … → A: …` line, as the ask protocol's write-back does. After the writes, set `updated` to today in `coverage.md`, write `next_step`, and rebuild the table of contents by the workspace module's rules.
+Every write re-reads the file just before writing and appends rather than rewrites. Record the reported event in the requirement's Clarifications under today's session as one `- Q: … → A: …` line, as the ask protocol's write-back does. After the writes, set `updated` to today in `coverage.md`, write `next_step`, rebuild the table of contents by the workspace module's rules, and update the working page once per event (`references/core/working-page.md` §5).
 
 ## 2. Status changes allowed here
 

@@ -102,4 +102,5 @@ Status words: `clear` → "Đã rõ", `partial` → "Rõ một phần", `missing
 
 1. Write `next_step` in the idea's language: one short action naming the first topic the router will ask about, for example "Trả lời vòng câu hỏi đầu tiên về vấn đề và người bị ảnh hưởng". The router overwrites it after every round.
 2. Set `updated` to today and rebuild the table of contents by the workspace module's rules.
-3. Hand over to the router to start the first round. If the intake already shows two independent problems, the router proposes the split before its first round.
+3. Make the idea's working page (`references/core/working-page.md` §4). Its link goes out with the first question.
+4. Hand over to the router to start the first round. If the intake already shows two independent problems, the router proposes the split before its first round.

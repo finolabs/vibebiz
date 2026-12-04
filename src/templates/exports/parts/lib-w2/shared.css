@@ -1,0 +1,4 @@
+  .vb-cause-doc tr.is-hl td,
+  .vb-cause-doc li.is-hl {
+    background: var(--accent-soft);
+  }

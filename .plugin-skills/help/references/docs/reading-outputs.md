@@ -5,7 +5,7 @@ Khi bạn hoàn thành việc làm rõ một ý tưởng và thực hiện đón
 1. **Bản trình bày cho ban lãnh đạo**: phục vụ việc ra quyết định phê duyệt chủ trương, ngân sách và phương án triển khai.
 2. **Tài liệu cho đội kỹ thuật (PRD)**: phục vụ việc thiết kế giải pháp chi tiết và lập kế hoạch xây dựng hệ thống.
 
-Một nguồn dữ liệu duy nhất từ các tệp của ý tưởng được kết xuất thành hai tài liệu riêng biệt: bản trình bày cho ban lãnh đạo và tài liệu yêu cầu cho đội kỹ thuật, qua các định dạng Artifact trên Claude hoặc Google Slides/Docs.
+Một nguồn dữ liệu duy nhất từ các tệp của ý tưởng được kết xuất thành hai tài liệu riêng biệt: bản trình bày cho ban lãnh đạo và tài liệu yêu cầu cho đội kỹ thuật, dưới dạng trang web, PDF, PowerPoint/Word hoặc Google Slides/Docs tùy bạn chọn.
 
 Hai tài liệu này phản ánh trung thực những gì bạn đã trao đổi với vibebiz, không tự ý bịa đặt thêm dữ liệu. Những điểm chưa được bạn xác nhận sẽ được giữ nguyên kèm nhãn cảnh báo rõ ràng thay vì bị bỏ sót.
 
@@ -87,19 +87,29 @@ Nguyên tắc bất di bất dịch của vibebiz là **một nguồn dữ liệ
 
 ---
 
+## Trang ý tưởng khác hai tài liệu này thế nào?
+
+Trong lúc hỏi, vibebiz giữ cho mỗi ý tưởng một **trang ý tưởng** và cập nhật sau mỗi vòng. Trang này giúp bạn theo dõi: điều gì đã chốt, các con số tới lúc này, chỗ nào còn "chưa làm rõ" và ai sẽ trả lời, bước tiếp theo là gì. Đầu trang luôn ghi rõ đây là trang đang làm.
+
+Đừng dùng trang này để trình. Bản trình bày và tài liệu kỹ thuật chỉ có sau khi đóng gói, vì lúc đó vibebiz mới lập kế hoạch, rà soát chỗ mâu thuẫn và hỏi vòng chốt.
+
+---
+
 ## Định dạng xuất bản và quyền riêng tư
 
 ### Các định dạng hỗ trợ
 
-- **Claude Artifact (Khuyên dùng)**: Bản trình bày và tài liệu kỹ thuật được tạo dưới dạng trang web tương tác riêng tư ngay trong Claude. Khi bạn cập nhật hoặc đóng gói lại, Artifact được cập nhật trực tiếp tại đúng liên kết cũ.
+- **Claude Artifact (Khuyên dùng)**: Bản trình bày và tài liệu kỹ thuật được tạo dưới dạng trang web tương tác riêng tư ngay trong Claude. Khi bạn cập nhật hoặc đóng gói lại, Artifact được cập nhật tại đúng liên kết cũ. Nếu ứng dụng không cập nhật được trang cũ, vibebiz gửi liên kết mới và nói rõ liên kết cũ vẫn hiện phiên bản trước.
 - **Google Slides và Google Docs**: Được tạo trực tiếp trong Google Drive cá nhân của bạn nếu bạn chọn liên kết tài khoản. Mỗi lần đóng gói lại sẽ tạo một tệp phiên bản mới trong Drive của bạn.
+- **PDF**: Là chính trang web được in ra, giữ nguyên bố cục: bản trình bày mỗi trang một slide, tài liệu kỹ thuật khổ A4. vibebiz xem lại từng trang trước khi đưa cho bạn. Nếu ứng dụng không in được mà ý tưởng nằm trong thư mục trên máy, vibebiz gửi trang web kèm cách tự in trong hai, ba bước. Nếu ý tưởng chỉ nằm trong Google Drive, bạn tải bản Google Slides hoặc Google Docs, khi có bản đó, xuống dạng PDF.
+- **PowerPoint và Word**: Chỉ có trong Claude Code của ứng dụng Claude trên máy tính, do công cụ làm PowerPoint và Word có sẵn của Claude dàn trang. vibebiz kiểm tra đủ trang, đủ số liệu và nhãn, còn phần trình bày bạn nên lướt qua trước khi trình.
 - **Tệp liên kết `links.md`**: Lưu toàn bộ đường dẫn trực tuyến của phiên bản mới nhất ngay trong thư mục của ý tưởng để bạn tiện mở lại.
 
 ### Bảo mật và quyền riêng tư
 
-- Toàn bộ dữ liệu kinh doanh của bạn nằm trọn vẹn trong thư mục làm việc trên máy tính và tài khoản Google Drive của bạn.
+- Dữ liệu kinh doanh của bạn nằm trong thư mục làm việc trên máy tính và Google Drive của bạn. Ở ứng dụng có Artifact, trang ý tưởng (từ sau những câu trả lời đầu tiên) và hai bản hoàn chỉnh còn là trang riêng tư trong tài khoản Claude của bạn.
 - vibebiz **không bao giờ tự chia sẻ tài liệu**, không gửi email, không công khai đường dẫn cho bất kỳ ai.
-- Tài liệu xuất ra chỉ có duy nhất bạn truy cập được; khi bạn muốn chia sẻ cho ban lãnh đạo hoặc đội kỹ thuật, bạn tự chủ động bấm nút chia sẻ trong Claude hoặc Google Drive.
+- Artifact chỉ mình bạn mở được. Tệp lưu trong thư mục hay trong Google Drive thì theo quyền sẵn có của thư mục đó: ai mở được thư mục thì mở được tệp. Khi bạn muốn chia sẻ cho ban lãnh đạo hoặc đội kỹ thuật, bạn tự chủ động bấm nút chia sẻ trong Claude hoặc Google Drive.
 
 ---
 

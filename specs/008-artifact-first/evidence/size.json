@@ -1,0 +1,61 @@
+{
+  "unit": "bytes",
+  "baseline": "a48ee14, the full page holding the same data text",
+  "parity": "after_split: the commit that rebuilds the example pages from parts (end of increment 1's parity); head: after the table and print fixes",
+  "pages": [
+    {
+      "set": "sample",
+      "view": "board-deck",
+      "before": 527765,
+      "after_split": 279283,
+      "after_split_saved_pct": 47.1,
+      "head": 279283,
+      "head_saved_pct": 47.1
+    },
+    {
+      "set": "sample",
+      "view": "tech-prd",
+      "before": 464782,
+      "after_split": 161024,
+      "after_split_saved_pct": 65.4,
+      "head": 161024,
+      "head_saved_pct": 65.4
+    },
+    {
+      "set": "example-000",
+      "view": "board-deck",
+      "before": 546226,
+      "after_split": 327934,
+      "after_split_saved_pct": 40.0,
+      "head": 327934,
+      "head_saved_pct": 40.0
+    },
+    {
+      "set": "example-000",
+      "view": "tech-prd",
+      "before": 483243,
+      "after_split": 291820,
+      "after_split_saved_pct": 39.6,
+      "head": 292052,
+      "head_saved_pct": 39.6
+    },
+    {
+      "set": "example-005",
+      "view": "board-deck",
+      "before": 528149,
+      "after_split": 279667,
+      "after_split_saved_pct": 47.0,
+      "head": 279667,
+      "head_saved_pct": 47.0
+    },
+    {
+      "set": "example-005",
+      "view": "tech-prd",
+      "before": 465166,
+      "after_split": 161408,
+      "after_split_saved_pct": 65.3,
+      "head": 161408,
+      "head_saved_pct": 65.3
+    }
+  ]
+}

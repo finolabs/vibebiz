@@ -1,0 +1,34 @@
+/* vibebiz part: options */
+  /* Options as rows */
+  .opt-rows { display: grid; gap: max(0.8cqw, 8px); }
+  .opt-row {
+    display: grid; grid-template-columns: minmax(9em, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: max(1.9cqw, 12px); align-items: center;
+    padding: max(1.4cqw, 12px) max(1.56cqw, 14px);
+    border: 1px solid var(--rule); border-radius: var(--r-card);
+  }
+  .opt-rows.has-measure .opt-row { grid-template-columns: minmax(9em, 1.1fr) minmax(0, 2fr) minmax(0, 1.25fr) minmax(0, 1.25fr); }
+  .opt-row.opt-head {
+    border: 0; padding-top: 0; padding-bottom: 0;
+    font-size: var(--fs-label); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--quiet);
+  }
+  .opt-row.is-chosen { border: 2px solid var(--accent); background: var(--accent-soft); }
+  .opt-namecell { display: grid; gap: 0.2em; justify-items: start; }
+  .opt-row .opt-name { font-size: max(1.48cqw, 15px); font-weight: 700; }
+  .opt-row .opt-summary { font-size: var(--fs-small); }
+  .opt-measure { display: grid; gap: 0.35em; align-items: center; justify-items: start; }
+  .opt-track { position: relative; width: 100%; height: max(1.1cqw, 10px); border-radius: 999px; background: var(--tint); }
+  .opt-row.is-chosen .opt-track { background: var(--surface); }
+  .opt-fill { position: absolute; left: 0; top: 0; bottom: 0; min-width: max(1.1cqw, 10px); border-radius: 999px; background: var(--quiet); }
+  .opt-row.is-chosen .opt-fill { background: var(--accent); }
+  .opt-fill-hi { position: absolute; top: 0; bottom: 0; border-radius: 0 999px 999px 0; background: repeating-linear-gradient(45deg, var(--mark) 0 6px, transparent 6px 12px); }
+  .opt-measure-label { font-weight: 700; font-size: max(1.17cqw, 13px); color: var(--ink-2); }
+  .opt-row.is-chosen .opt-measure-label { color: var(--accent); }
+  .opt-row .opt-line { display: flex; gap: 0.5em; align-items: center; }
+  .opt-row .opt-con { color: var(--ink-2); }
+  .opt-row .opt-con .ico { color: var(--risk-ink); }
+  .opt-row .opt-line .ico { margin-top: 0; }
+  @container slide (max-width: 680px) {
+    .opt-row, .opt-rows.has-measure .opt-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .opt-row.opt-head { display: none; }
+  }

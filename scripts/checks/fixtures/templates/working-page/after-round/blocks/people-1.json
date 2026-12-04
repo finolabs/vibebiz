@@ -1,0 +1,17 @@
+{
+  "id": "people-1",
+  "topic": "people",
+  "block": {
+    "type": "list",
+    "items": [
+      "Nhân viên bán hàng tại cửa hàng gửi lời nhắc",
+      "Khách đã mua ít nhất một lần nhận lời nhắc"
+    ]
+  },
+  "from": [
+    {
+      "field": "spec.md: Người dùng",
+      "text": "Nhân viên bán hàng tại cửa hàng; khách đã mua một lần."
+    }
+  ]
+}

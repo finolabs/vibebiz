@@ -1,0 +1,42 @@
+/* vibebiz part: compare */
+  /* Compare as two bars */
+  .cbars, .cbar-labels { display: flex; gap: max(2.8cqw, 16px); padding: 0 max(1cqw, 8px); }
+  .cbars { align-items: flex-end; height: max(23cqw, 170px); border-bottom: 2px solid var(--rule); }
+  .cbar { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: max(0.8cqw, 6px); height: 100%; width: max(9.4cqw, 72px); }
+  .cbar-value { font-family: var(--font-display); font-weight: 700; font-size: max(3.1cqw, 24px); line-height: 1; color: var(--quiet); letter-spacing: -0.02em; }
+  .cbar.is-emph .cbar-value { font-size: max(4cqw, 30px); color: var(--accent); }
+  .cbar-bar { width: 100%; background: var(--mark); border-radius: 8px 8px 0 0; }
+  .cbar.is-emph .cbar-bar { background: var(--accent); }
+  .cbar-labels { margin-top: 0.7em; color: var(--quiet); }
+  .cbar-labels > div { width: max(9.4cqw, 72px); text-align: center; }
+  .cbar-labels > .is-emph { color: var(--ink); font-weight: 700; }
+
+  /* Compare as card groups */
+  .ccards { display: flex; gap: max(1.6cqw, 14px); align-items: center; }
+  .cgroup { flex: 1 1 0; min-width: 0; display: grid; gap: max(1.25cqw, 10px); }
+  .cgroup-head { display: flex; gap: 0.6em; align-items: baseline; }
+  .cgroup-count { font-family: var(--font-display); font-weight: 700; font-size: max(3.4cqw, 28px); line-height: 1; color: var(--quiet); }
+  .cgroup.is-emph .cgroup-count { color: var(--accent); }
+  .cgroup-label { font-weight: 700; font-size: max(1.4cqw, 15px); color: var(--ink-2); }
+  .cgroup.is-emph .cgroup-label { color: var(--ink); }
+  .ccard-grid { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: max(1.25cqw, 10px); }
+  .ccard {
+    min-height: max(16.4cqw, 120px); border-radius: max(1.25cqw, 10px); padding: max(1.7cqw, 14px);
+    display: flex; flex-direction: column; justify-content: space-between; gap: 1em;
+    border: 2px dashed var(--mark); color: var(--ink-2);
+  }
+  .cgroup.is-emph .ccard { background: var(--accent); border: 0; color: var(--on-accent); }
+  .ccard-ico { width: max(3.1cqw, 28px); height: max(3.1cqw, 28px); color: var(--quiet); }
+  .cgroup.is-emph .ccard-ico { color: var(--on-accent); }
+  .ccard-body { display: grid; gap: 0.3em; }
+  .ccard-value { display: block; font-family: var(--font-display); font-weight: 700; font-size: max(2.65cqw, 22px); line-height: 1; }
+  .ccard-text { font-weight: 700; font-size: max(1.4cqw, 15px); line-height: 1.25; }
+  .cgroup.is-emph .badge-est { color: inherit; border-color: currentColor; }
+  .ccards > .compare-arrow { flex: none; color: var(--mark); width: max(4cqw, 28px); height: max(4cqw, 28px); }
+  @container slide (max-width: 680px) {
+    .compare-arrow { transform: rotate(90deg); }
+    .ccards { flex-direction: column; align-items: stretch; }
+    .ccards > .compare-arrow { align-self: center; }
+    .ccard-grid { grid-auto-flow: row; }
+    .ccard { min-height: 0; }
+  }

@@ -15,6 +15,8 @@ Help uses this map to route a situation the user describes to one entry skill, t
 | Tình hình của ý tưởng đang làm đã thay đổi và muốn vibebiz hỏi lại cho phù hợp ("sự cố đã xử lý xong", "hóa ra chi nhánh khác đã làm việc này rồi") | /vibebiz:continue |
 | Ý tưởng đã rõ và cần tài liệu trình ban lãnh đạo hoặc gửi đội kỹ thuật ("làm slide", "viết PRD", "đóng gói ý tưởng") | /vibebiz:package |
 | Muốn lấy bản nháp của ý tưởng dù còn chỗ chưa rõ ("xuất bản nháp") | /vibebiz:package |
+| Muốn nhận một định dạng cụ thể, hoặc thêm định dạng cho ý tưởng đã đóng gói ("cho tôi bản PDF", "xuất PowerPoint", "có file Word không") | /vibebiz:package |
+| Muốn dừng, mở lại hoặc hỏi về trang ý tưởng của một ý tưởng đang làm ("đừng cập nhật trang nữa", "gửi lại trang ý tưởng") | /vibebiz:continue |
 | Muốn xem tất cả ý tưởng đang đến đâu ("các ý tưởng của tôi đến đâu rồi") | /vibebiz:status |
 | Muốn ghi luật chung cho mọi ý tưởng của công ty ("ghi luật chung", "ưu tiên năm nay của công ty là…") | /vibebiz:constitution |
 | Muốn sửa luật chung đã ghi, thêm mục tiêu chiến lược hoặc OKR ("đổi mức chi tôi tự duyệt", "thêm OKR năm nay") | /vibebiz:constitution |

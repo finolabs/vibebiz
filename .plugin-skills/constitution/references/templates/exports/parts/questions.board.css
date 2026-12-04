@@ -1,0 +1,4 @@
+/* vibebiz part: questions */
+  .pill-block { font-size: var(--fs-badge); font-weight: 700; color: var(--surface); background: var(--bad-ink); border-radius: 999px; padding: 0.2em 0.8em; white-space: nowrap; }
+  .card-owner { display: flex; gap: 0.5em; align-items: center; color: var(--ink-2); font-size: max(1.1cqw, 12px); }
+  .card-owner .ico { color: var(--quiet); }

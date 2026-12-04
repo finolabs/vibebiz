@@ -1,0 +1,3 @@
+  .list-ico { list-style: none; padding-left: 0; gap: 0.7em; }
+  .list-ico li { display: grid; grid-template-columns: auto 1fr; gap: 0.65em; align-items: start; }
+  .list-ico .ico { color: var(--accent); width: 1.35em; height: 1.35em; margin-top: 0.05em; }

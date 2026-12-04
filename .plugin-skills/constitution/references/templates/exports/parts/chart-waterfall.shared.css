@@ -1,0 +1,37 @@
+/* vibebiz part: chart-waterfall */
+  /* Cost bridge table (UI round 4): role and period stay whole, an estimate badge sits under its value. */
+  .vb-wf-doc td:nth-child(2), .vb-wf-doc td:last-child { white-space: nowrap; }
+  .vb-wf-doc td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }
+  .vb-wf-conn {
+    stroke: var(--quiet);
+    stroke-width: 1.25;
+    stroke-dasharray: 3 3;
+  }
+  .vb-wf-bar.is-start,
+  .vb-wf-bar.is-total {
+    fill: var(--ink-2);
+  }
+  .vb-wf-bar.is-pos {
+    fill: var(--accent);
+  }
+  .vb-wf-bar.is-neg {
+    fill: var(--bad-ink);
+  }
+  .vb-wf-bar.is-hl {
+    stroke: var(--ink);
+    stroke-width: 2;
+  }
+  .vb-wf-kind {
+    fill: var(--ink-2);
+    font-weight: 700;
+  }
+  .vb-wf-kind.is-in {
+    fill: var(--surface);
+  }
+  span.vb-wf-kind {
+    display: inline-block;
+    margin-left: 0.4em;
+    font-size: 0.85em;
+    font-weight: 600;
+    color: var(--ink-2);
+  }

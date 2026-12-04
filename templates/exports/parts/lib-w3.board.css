@@ -1,0 +1,5 @@
+/* vibebiz part: lib-w3 */
+  @container slide (max-width: 680px) {
+    /* A value's own period beside it, and a series heading's period on its own unbroken line (UI round 9). */
+    .vb-phone-only .vb-val-period { margin-left: 0.4em; font-size: var(--fs-small); font-weight: 400; color: var(--quiet); white-space: nowrap; }
+  }

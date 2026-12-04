@@ -1,0 +1,14 @@
+{
+  "id": "problem-1",
+  "topic": "problem",
+  "block": {
+    "type": "text",
+    "text": "Tỷ lệ khách quay lại trong 90 ngày là {{N-01}}. Cửa hàng chưa có cách nhắc khách cũ, nên phần lớn khách mua một lần rồi không quay lại."
+  },
+  "from": [
+    {
+      "field": "spec.md: Vấn đề và lý do",
+      "text": "Tỷ lệ quay lại 18%; cửa hàng chưa có cách nhắc khách cũ."
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+  .story { border-left: 3px solid var(--rule); padding-left: var(--sp-3); }
+  .story-title { font-size: 1.05rem; margin: 0 0 0.3em; display: flex; flex-wrap: wrap; gap: 0.5em; align-items: baseline; }
+  .story-prio { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .story-why { margin: 0 0 0.5em; color: var(--quiet); }
+  .scenarios { margin: 0; padding-left: 1.2em; display: grid; gap: 0.4em; }
+  .scenarios strong { font-weight: 650; }

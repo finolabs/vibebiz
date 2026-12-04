@@ -1,0 +1,10 @@
+/* vibebiz part: chart-hbar */
+  .vb-hbar-fill {
+    fill: var(--mark);
+  }
+  .vb-hbar-fill.is-hl {
+    fill: var(--accent);
+  }
+  .vb-hbar-fill.is-neg {
+    fill: var(--bad-ink);
+  }

@@ -1,0 +1,28 @@
+  /* Gauge and donut */
+  .gauge, .donut { margin: 0; display: grid; justify-items: center; gap: max(0.6cqw, 6px); }
+  .gauge-svg { display: block; width: min(100%, 36cqw); height: auto; overflow: visible; }
+  .gauge-svg text, .donut-svg text { font-family: var(--font-text); }
+  .gauge-ok, .gauge-stop, .gauge-stop-edge { fill: none; stroke-width: 34; }
+  .gauge-ok { stroke: var(--accent); }
+  .gauge-stop-edge { stroke: var(--risk-ink); }
+  .gauge-stop { stroke: var(--risk-line); stroke-width: 30; }
+  .gauge-tick { stroke: var(--ink); stroke-width: 4; stroke-linecap: round; }
+  .gauge-needle { stroke: var(--ink); stroke-width: 6; stroke-linecap: round; }
+  .gauge-th { fill: var(--ink); font-weight: 700; }
+  .gauge-end { fill: var(--quiet); }
+  .gauge-zone-ok { fill: var(--accent); font-weight: 700; }
+  .gauge-zone-stop { fill: var(--risk-ink); font-weight: 700; }
+  .gauge-big, .donut-value { fill: var(--ink); font-family: var(--font-display); font-weight: 700; }
+  .gauge-note { fill: var(--ink-2); }
+  .gauge-label { color: var(--quiet); }
+  .donut-svg { display: block; width: min(100%, 17cqw); height: auto; }
+  .donut-track { fill: none; stroke: var(--rule); stroke-width: 26; }
+  .donut-arc { fill: none; stroke: var(--accent); stroke-width: 26; }
+  .donut-label { fill: var(--quiet); }
+  @container slide (max-width: 680px) {
+    /* Charts: full width, values above their bars (never clipped), labels at least the small text size. */
+    .gauge-svg { width: 100%; }
+    .donut-svg { width: min(100%, 220px); }
+    .gauge-svg .gauge-end, .gauge-svg .gauge-th, .gauge-svg .gauge-zone-ok, .gauge-svg .gauge-zone-stop { font-size: 22px; }
+    .gauge-svg .gauge-note { font-size: 20px; }
+  }

@@ -1,0 +1,53 @@
+  /* Flow: Funnel */
+  /* Opacities keep on-accent text at AA on stages 0-1 and ink text on stages 2+, in both modes. */
+  .vb-funnel-stage {
+    fill: var(--accent);
+    fill-opacity: 1;
+    /* A full-accent outline keeps each stage's shape at 3:1 when its fill is pale. */
+    stroke: var(--accent);
+    stroke-width: 1.5;
+  }
+  .vb-funnel-stage.is-step-1 { fill-opacity: 0.85; }
+  .vb-funnel-stage.is-step-2 { fill-opacity: 0.44; }
+  .vb-funnel-stage.is-step-3 { fill-opacity: 0.34; }
+  .vb-funnel-stage.is-step-4 { fill-opacity: 0.26; }
+  .vb-funnel-stage.is-bottleneck {
+    fill: var(--risk-soft);
+    fill-opacity: 1;
+    stroke: var(--risk-ink);
+    stroke-width: 2;
+  }
+  .vb-funnel-inval {
+    fill: var(--on-accent);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .vb-funnel-inval.is-bottleneck {
+    fill: var(--risk-ink);
+  }
+  /* Stages 3+ are pale tints of the accent: dark text keeps the value legible. */
+  .vb-funnel-inval.is-light {
+    fill: var(--ink);
+  }
+  .vb-funnel-leader {
+    stroke: var(--quiet);
+    stroke-width: 1.5;
+  }
+  .vb-funnel-leader.is-bottleneck {
+    stroke: var(--risk-ink);
+    stroke-dasharray: 3 3;
+  }
+  .vb-funnel-label {
+    fill: var(--ink);
+    font-weight: 700;
+  }
+  .vb-funnel-label.is-bottleneck {
+    fill: var(--risk-ink);
+  }
+  .vb-funnel-meta {
+    fill: var(--quiet);
+  }
+  .vb-funnel-meta.is-bottleneck {
+    fill: var(--risk-ink);
+    font-weight: 600;
+  }

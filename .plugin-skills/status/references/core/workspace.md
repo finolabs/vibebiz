@@ -8,7 +8,7 @@ Every entry skill loads this module first. It chooses where the workspace lives 
 
 Messages to the user follow `references/core/writing-rules.md`, including how to address them; the Vietnamese examples below use its default form.
 
-**A declined write is final.** When the host asks the user whether a command that writes files, or a file write, may run and the user declines (or you cannot tell whether the user or the host refused), write none of the files it would have written, by any other tool or step, in this run; that includes the section 7 restore. Stop the run there and tell the user in plain words what was not saved and that running the command again will ask again; in Drive mode, first show this session's answers in the chat as `drive-workspace.md` §3 says, so nothing is lost. A block the host makes on its own, with no question to the user, is not a decline: the refusal names a rule or a protected file, or says the command needs approval in a run where nobody is asked (for example "requires approval" or "sensitive file"); read the template and write the file instead (section 2). A refusal is the user's decline when it says the user declined, rejected it or does not want to proceed.
+**A declined write is final.** When the host asks the user whether a command that writes files, or a file write, may run and the user declines (or you cannot tell whether the user or the host refused), write none of the files it would have written, by any other tool or step, in this run; that includes the section 7 restore. The one exception is the working page: a declined write, command or publication of it ends the page and not the run (`references/core/working-page.md` §5). Otherwise stop the run there and tell the user in plain words what was not saved and that running the command again will ask again; in Drive mode, first show this session's answers in the chat as `drive-workspace.md` §3 says, so nothing is lost. A block the host makes on its own, with no question to the user, is not a decline: the refusal names a rule or a protected file, or says the command needs approval in a run where nobody is asked (for example "requires approval" or "sensitive file"); read the template and write the file instead (section 2). A refusal is the user's decline when it says the user declined, rejected it or does not want to proceed.
 
 ## 1. Choose where the workspace lives (every entry skill, before anything else)
 
@@ -82,7 +82,7 @@ Make the scaffold's writes one call after another, never several in parallel, so
 
 `examples/` is never created here; the example returns only when the user asks for it (`help`).
 
-An idea folder (`specs/NNN-<slug>/`, section 6) is created from `templates/idea/`: `spec.md`, `coverage.md`, `plan.md`, `decisions.md`, `assumptions.md`, `open-questions.md`, `glossary.md`, `checklists/board.md`, `checklists/tech.md`, plus the empty folders `diagrams/` and `exports/`. The files `board-deck.html`, `tech-prd.html`, `spec.md`, `data.json` and `links.md` inside `exports/` are made by `package`, not here.
+An idea folder (`specs/NNN-<slug>/`, section 6) is created from `templates/idea/`: `spec.md`, `coverage.md`, `plan.md`, `decisions.md`, `assumptions.md`, `open-questions.md`, `glossary.md`, `checklists/board.md`, `checklists/tech.md`, plus the empty folders `diagrams/` and `exports/`. The files `board-deck.html`, `tech-prd.html`, `spec.md`, `data.json` and `links.md` inside `exports/` are made by `package`, not here. The optional `view/` folder is made by `references/core/working-page.md`; an idea without it is complete, and section 5 never restores it.
 
 **Placeholders.** A template marks values to fill as `{{...}}` on its live lines (lines inside comments are guidance and stay as they are). Replace every one on a live line:
 
@@ -134,7 +134,9 @@ Only the JSON block inside `index.html` changes; the layout, styles and renderer
     2. `exports/tech-prd.html`: label "Tài liệu cho đội kỹ thuật", href likewise.
     3. every `https://` link recorded in `exports/links.md` (Artifact, Slides, Docs) whose host is `claude.ai`, `docs.google.com` or `drive.google.com`, label taken from the name written beside it. Leave out any other link: `links.md` can be edited by anyone who can edit the workspace.
 
-    Hrefs are relative to the workspace root, or `https://` only. No other scheme, no absolute paths. Use English labels instead when the idea's `language` is `en`. An idea with no exports has `"outputs": []`.
+    4. the working page, unless the `view` map's `state` in `coverage.md` is `stopped`: label "Trang ý tưởng (đang làm)", href its `artifact` address when the host is `claude.ai`, otherwise `specs/NNN-<slug>/view/index.html` when that file exists.
+
+    Hrefs are relative to the workspace root, or `https://` only. No other scheme, no absolute paths. Use English labels instead when the idea's `language` is `en`. An idea with no exports and no working page has `"outputs": []`.
   - `updated`: `updated` from `coverage.md`.
 - `examples[]`: the same entry shape for each folder under `examples/` (`000-<slug>`, numbered `000`), ascending by folder name; `[]` when there is none. Examples appear here and nowhere in `ideas[]`, `status` counts or numbering.
 
@@ -152,5 +154,5 @@ If an idea's `coverage.md` exists but its frontmatter cannot be read, still list
 ## Contract boundaries
 
 - File and folder names are fixed English names from the workspace contract; only `<slug>` varies.
-- No file is written outside the workspace root, except the Google files `package` creates in the user's Drive at the user's request.
+- No file is written outside the workspace root, except the Google files `package` creates in the user's Drive at the user's request, and the private pages published on the user's own host.
 - Nothing is made public or shared.

@@ -1,0 +1,22 @@
+/* vibebiz part: figures */
+  .num-value + .badge-est, .num-body > .badge-est { margin-top: 0.4em; }
+
+  /* Numbers */
+  .nums { display: grid; gap: var(--sp-3); }
+  .nums-row { display: flex; flex-wrap: wrap; gap: var(--sp-3) var(--sp-5); }
+  .num { display: grid; grid-template-columns: auto 1fr; gap: 0.6em; align-items: start; }
+  .num-ico { color: var(--quiet); width: 1.3em; height: 1.3em; margin-top: 0.2em; }
+  .num-body { grid-column: 2; display: grid; justify-items: start; }
+  .num > .num-body:only-child { grid-column: 1 / -1; }
+  .num-value {
+    font-family: var(--font-display); font-weight: 700;
+    font-size: calc(var(--big) * 0.5); line-height: 1.05;
+    letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
+  }
+  .num-caption { color: var(--quiet); }
+  .num-hero .num-value {
+    font-size: var(--big); font-weight: 750; letter-spacing: -0.04em;
+    line-height: 0.95; color: var(--accent);
+  }
+  .num-hero .num-value.is-long { font-size: calc(var(--big) * 0.6); letter-spacing: -0.03em; }
+  .num-hero .num-caption { margin-top: 0.45em; font-size: 1.15em; color: var(--ink); }

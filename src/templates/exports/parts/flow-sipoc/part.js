@@ -1,0 +1,58 @@
+
+  // ---- 2. Flow Wave 3 extensions (sipoc, value-chain) ----
+
+  function flowSipoc(b, ctx) {
+    var rows = arr(b.rows).filter(isObj);
+    if (!rows.length) return fallbackBlock(b, ctx);
+    var hasReq = rows.some(function (r) { return !!str(r.requirement); });
+    var isDoc = ctx.role === "doc";
+    var wrap = el(isDoc ? "div" : "figure", isDoc ? "vb-flow-doc vb-sipoc-doc" : "vb-flow-wrap vb-sipoc-wrap");
+    addNote(wrap, blockTitle(b, isDoc ? "block-title" : "chart-title"));
+
+    var cols = [
+      w3t("Nhà cung cấp (S)", "Supplier (S)"),
+      w3t("Đầu vào (I)", "Input (I)"),
+      w3t("Quy trình (P)", "Process (P)"),
+      w3t("Đầu ra (O)", "Output (O)"),
+      w3t("Khách hàng (C)", "Customer (C)")
+    ];
+    if (hasReq) cols.push(w3t("Yêu cầu", "Requirements"));
+
+    var tblWrap = el("div", "table-wrap");
+    var tbl = el("table", "vb-sipoc-table");
+    var thead = el("thead");
+    var hr = el("tr");
+    cols.forEach(function (c) { hr.appendChild(el("th", null, c)); });
+    thead.appendChild(hr);
+    tbl.appendChild(thead);
+
+    var keys = ["supplier", "input", "process", "output", "customer"];
+    if (hasReq) keys.push("requirement");
+
+    var tbody = el("tbody");
+    rows.forEach(function (r) {
+      var tr = el("tr");
+      if (r.highlight === true) tr.className = "is-hl";
+      keys.forEach(function (k, ki) {
+        var td = el("td", ki === 2 ? "is-process" : (k === "requirement" ? "is-req" : null));
+        var val = r[k];
+        if (val !== undefined && val !== null && str(val) !== "") {
+          td.appendChild(richText(val, ctx));
+        } else if (k === "requirement") {
+          td.textContent = "—";
+        } else {
+          // A blank S, I, P, O or C cell is not yet clarified (the row carries gap).
+          td.appendChild(r.gap ? w3GapMark(r.gap, ctx) : gapBadge());
+        }
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    tbl.appendChild(tbody);
+    tblWrap.appendChild(tbl);
+    wrap.appendChild(tblWrap);
+    if (b.source) addNote(wrap, sourceNote(b.source, [], ctx));
+    return wrap;
+  }
+
+  register("flow/sipoc", flowSipoc);

@@ -1,0 +1,8 @@
+  /* Deadline */
+  .deadline { display: flex; gap: max(1.4cqw, 12px); align-items: center; }
+  .cal { flex: none; width: max(7.2cqw, 64px); border: 2px solid var(--ink); border-radius: var(--r-card); overflow: hidden; text-align: center; }
+  .cal-head { background: var(--ink); color: var(--surface); font-size: max(1cqw, 11px); font-weight: 600; padding: 0.3em 0; }
+  .cal-day { font-family: var(--font-display); font-size: max(3.4cqw, 28px); font-weight: 700; line-height: 1.6; }
+  .deadline-body { display: grid; gap: 0.2em; }
+  .deadline-label { font-size: max(1.56cqw, 16px); font-weight: 700; }
+  .deadline-note { color: var(--quiet); }

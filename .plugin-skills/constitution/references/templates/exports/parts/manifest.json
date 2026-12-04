@@ -1,0 +1,992 @@
+{
+  "order": [
+    "core",
+    "lib-w1",
+    "lib-w2",
+    "lib-w3",
+    "callout",
+    "canvas-buckets",
+    "canvas-fit",
+    "canvas-scorecard",
+    "cause-fishbone",
+    "cause-forces",
+    "cause-whys",
+    "chart-bar",
+    "chart-bullet",
+    "chart-hbar",
+    "chart-line",
+    "chart-range",
+    "chart-slope",
+    "chart-stacked",
+    "chart-waterfall",
+    "compare",
+    "controls",
+    "deadline",
+    "defs",
+    "figures",
+    "flow-chevron",
+    "flow-funnel",
+    "flow-sipoc",
+    "flow-stage-gate",
+    "flow-value-chain",
+    "gap",
+    "hub",
+    "journey",
+    "list",
+    "matrix-heatmap",
+    "matrix-quadrant",
+    "matrix-scatter",
+    "meter",
+    "options",
+    "pillars",
+    "questions",
+    "radar",
+    "ratio",
+    "stories",
+    "table",
+    "text",
+    "timeline",
+    "tree",
+    "view-board",
+    "view-tech",
+    "view-working"
+  ],
+  "core": [
+    "core"
+  ],
+  "views": {
+    "board-deck": {
+      "parts": [
+        "view-board"
+      ],
+      "shell": "shell/board-deck.html"
+    },
+    "tech-prd": {
+      "parts": [
+        "text",
+        "view-tech"
+      ],
+      "shell": "shell/tech-prd.html"
+    },
+    "working-page": {
+      "parts": [
+        "view-working"
+      ],
+      "shell": "shell/working-page.html"
+    },
+    "working-page-files": {
+      "parts": [
+        "view-working"
+      ],
+      "shell": "shell/working-page-files.html"
+    }
+  },
+  "variants": {
+    "chart": "kind",
+    "matrix": "form",
+    "flow": "form",
+    "cause": "form",
+    "canvas": "form"
+  },
+  "blocks": {
+    "callout": [
+      "callout"
+    ],
+    "canvas/buckets": [
+      "lib-w3",
+      "canvas-buckets"
+    ],
+    "canvas/fit": [
+      "lib-w3",
+      "canvas-fit"
+    ],
+    "canvas/scorecard": [
+      "lib-w3",
+      "canvas-scorecard"
+    ],
+    "cause/fishbone": [
+      "lib-w2",
+      "cause-fishbone"
+    ],
+    "cause/forces": [
+      "lib-w2",
+      "cause-forces"
+    ],
+    "cause/whys": [
+      "lib-w2",
+      "cause-whys"
+    ],
+    "chart/bar": [
+      "chart-bar"
+    ],
+    "chart/bullet": [
+      "lib-w3",
+      "chart-bullet"
+    ],
+    "chart/hbar": [
+      "lib-w1",
+      "chart-hbar"
+    ],
+    "chart/line": [
+      "chart-line"
+    ],
+    "chart/range": [
+      "lib-w1",
+      "chart-range"
+    ],
+    "chart/slope": [
+      "lib-w3",
+      "chart-slope"
+    ],
+    "chart/stacked": [
+      "lib-w1",
+      "chart-stacked"
+    ],
+    "chart/waterfall": [
+      "lib-w1",
+      "chart-waterfall"
+    ],
+    "compare": [
+      "compare"
+    ],
+    "controls": [
+      "controls"
+    ],
+    "deadline": [
+      "deadline"
+    ],
+    "defs": [
+      "defs"
+    ],
+    "figures": [
+      "figures"
+    ],
+    "flow/chevron": [
+      "lib-w1",
+      "flow-chevron"
+    ],
+    "flow/funnel": [
+      "lib-w1",
+      "flow-funnel"
+    ],
+    "flow/sipoc": [
+      "lib-w3",
+      "flow-sipoc"
+    ],
+    "flow/stage-gate": [
+      "lib-w1",
+      "flow-stage-gate"
+    ],
+    "flow/value-chain": [
+      "lib-w3",
+      "flow-value-chain"
+    ],
+    "gap": [
+      "gap"
+    ],
+    "hub": [
+      "lib-w2",
+      "hub"
+    ],
+    "journey": [
+      "journey"
+    ],
+    "list": [
+      "list"
+    ],
+    "matrix/heatmap": [
+      "lib-w1",
+      "matrix-heatmap"
+    ],
+    "matrix/quadrant": [
+      "lib-w1",
+      "matrix-quadrant"
+    ],
+    "matrix/scatter": [
+      "lib-w1",
+      "matrix-scatter"
+    ],
+    "meter": [
+      "meter"
+    ],
+    "options": [
+      "options"
+    ],
+    "pillars": [
+      "lib-w2",
+      "pillars"
+    ],
+    "questions": [
+      "questions"
+    ],
+    "radar": [
+      "lib-w2",
+      "radar"
+    ],
+    "ratio": [
+      "ratio"
+    ],
+    "stories": [
+      "stories"
+    ],
+    "table": [
+      "table"
+    ],
+    "text": [
+      "text"
+    ],
+    "timeline": [
+      "timeline"
+    ],
+    "tree": [
+      "lib-w3",
+      "tree"
+    ]
+  },
+  "defaults": {
+    "chart": "chart/bar"
+  },
+  "parts": {
+    "core": {
+      "js": {
+        "file": "core.js",
+        "bytes": 65150,
+        "sha256": "fe913a23fe712412b6746ec4b7e90d9559fa12199bfa78788d92f65ebec2190d"
+      },
+      "shared": {
+        "file": "core.shared.css",
+        "bytes": 21444,
+        "sha256": "64b934146e33f94213706b78199ce0639854da0460d65a95ef59f49a4d28a961"
+      }
+    },
+    "lib-w1": {
+      "js": {
+        "file": "lib-w1.js",
+        "bytes": 3842,
+        "sha256": "4f24ee2fb22ba56ae00938065a44e7e85ea8b7d937198eda751ef0c5e4fd2c14"
+      },
+      "shared": {
+        "file": "lib-w1.shared.css",
+        "bytes": 844,
+        "sha256": "895e03147913675be921417987d12137ae445d24f4fd7cee486e2c5d5b879b6f"
+      }
+    },
+    "lib-w2": {
+      "js": {
+        "file": "lib-w2.js",
+        "bytes": 870,
+        "sha256": "42a007ad2553c3676057630135726fd159c8a62689f913b12967768d39180f5c"
+      },
+      "shared": {
+        "file": "lib-w2.shared.css",
+        "bytes": 123,
+        "sha256": "9ab64c9400c02c5484ed47a6ca664ddebcadb13f176ed2fc8bbce83b50207868"
+      }
+    },
+    "lib-w3": {
+      "js": {
+        "file": "lib-w3.js",
+        "bytes": 4553,
+        "sha256": "ed087ddd39a5080befe48f039c0292793b9771799b0eb3dfe395a18af874e5e7"
+      },
+      "shared": {
+        "file": "lib-w3.shared.css",
+        "bytes": 98,
+        "sha256": "b1b75a68e0b42909a4ea191dac131da455167417869535a809ccac3048148fd5"
+      },
+      "board": {
+        "file": "lib-w3.board.css",
+        "bytes": 328,
+        "sha256": "0ce1a4e61aa061544f224cfd44b3823f16840d4a38ce550ab6d9e2d0a4361f1f"
+      },
+      "tech": {
+        "file": "lib-w3.tech.css",
+        "bytes": 221,
+        "sha256": "bd838f470eb207ef775540441bfe2122eb9283cf438b8329fdc20cedb673f706"
+      }
+    },
+    "callout": {
+      "js": {
+        "file": "callout.js",
+        "bytes": 813,
+        "sha256": "73b277c227b2fc306f6b782ae7054859228dfc9b661703f0a1558c48ca2eae0e"
+      },
+      "board": {
+        "file": "callout.board.css",
+        "bytes": 450,
+        "sha256": "f850a4845e28ad7f1204675c0f9c2d825ee5b2ff99e2207ef4beaa66e8427192"
+      }
+    },
+    "canvas-buckets": {
+      "js": {
+        "file": "canvas-buckets.js",
+        "bytes": 4932,
+        "sha256": "318530be422c5484c4c852f88ef5dc5ebf32a1161276a93d7ba06d8ddce13eaa"
+      },
+      "shared": {
+        "file": "canvas-buckets.shared.css",
+        "bytes": 2975,
+        "sha256": "9f1e395907d81ae871a50f142c7e4bb3f3fe97042cc1ac08d4eddbc5dad15250"
+      }
+    },
+    "canvas-fit": {
+      "js": {
+        "file": "canvas-fit.js",
+        "bytes": 7873,
+        "sha256": "edb56a58955e30032590778baac07624c9ed3a7050ad60cf755a2059c410ada7"
+      },
+      "shared": {
+        "file": "canvas-fit.shared.css",
+        "bytes": 3575,
+        "sha256": "04839101e1b912137740a783a312e54bfef65f388a3db519e167d8234fb71b1c"
+      }
+    },
+    "canvas-scorecard": {
+      "js": {
+        "file": "canvas-scorecard.js",
+        "bytes": 7424,
+        "sha256": "82e4f7c798da6c57cfa09d4a2f4e21defd8da4bacbb3fe88f6e08c401d829b74"
+      },
+      "shared": {
+        "file": "canvas-scorecard.shared.css",
+        "bytes": 2767,
+        "sha256": "e969be2c36827b859686fe8109adb63aebfc0ce578624704b9d8bf279d418af8"
+      },
+      "tech": {
+        "file": "canvas-scorecard.tech.css",
+        "bytes": 170,
+        "sha256": "c1694d53c584aa4cc11c6f61cfa417c99f81dad134123010e994975a064c4e98"
+      }
+    },
+    "cause-fishbone": {
+      "js": {
+        "file": "cause-fishbone.js",
+        "bytes": 8115,
+        "sha256": "30786d86bd25fda444efc439b19c4f082a4c24e22f057bd5e12be1dfb494481a"
+      },
+      "shared": {
+        "file": "cause-fishbone.shared.css",
+        "bytes": 1121,
+        "sha256": "c6c7bc447bc29da210977d3f3d53072cf9c87410ffd9ca87530811f274e88cc2"
+      }
+    },
+    "cause-forces": {
+      "js": {
+        "file": "cause-forces.js",
+        "bytes": 6373,
+        "sha256": "57688deb100781a78fc61973adbb0cd8285b5e572aa6b8e4eb193c4f02ce2fd4"
+      },
+      "shared": {
+        "file": "cause-forces.shared.css",
+        "bytes": 3455,
+        "sha256": "19093b267455f8bc665a294ed7267caadf562f0fc1d529cdd130fab24c8f2a41"
+      },
+      "tech": {
+        "file": "cause-forces.tech.css",
+        "bytes": 1680,
+        "sha256": "89f1227e2fedaaacef52c713fc2358ad0d2ed93d1b6f9b40b00e49e3a8d0c32c"
+      }
+    },
+    "cause-whys": {
+      "js": {
+        "file": "cause-whys.js",
+        "bytes": 3693,
+        "sha256": "4c0757d89e84c943cc32b36bd46ac0b9a474798a769140b1d4e19da0bb07e695"
+      },
+      "shared": {
+        "file": "cause-whys.shared.css",
+        "bytes": 2436,
+        "sha256": "67e15138a28c9e41a786ebb93618ff056e7c7107d154019ce91eac69931f8edc"
+      }
+    },
+    "chart-bar": {
+      "js": {
+        "file": "chart-bar.js",
+        "bytes": 4005,
+        "sha256": "6f0ded75cc370156885a703a9d9b7b4e6c3d69487307574faf3a958e0ea15701"
+      },
+      "shared": {
+        "file": "chart-bar.shared.css",
+        "bytes": 1728,
+        "sha256": "bd2d19ff0d3bfee54382602f3867475f77f8ef1f01e9c4bafffe36aa7885dca2"
+      },
+      "board": {
+        "file": "chart-bar.board.css",
+        "bytes": 541,
+        "sha256": "2bd5608e08420d5c4ef5564691904432f1d6a3f3942cad0fdeb4652b8a4b1da4"
+      },
+      "tech": {
+        "file": "chart-bar.tech.css",
+        "bytes": 136,
+        "sha256": "5451aa115f7e466a6ecaff75d299df79fe4496bc35c5931b118799825380b7a1"
+      }
+    },
+    "chart-bullet": {
+      "js": {
+        "file": "chart-bullet.js",
+        "bytes": 13839,
+        "sha256": "63c46cde4390cacaa04997b7af43929bcbf99e5a84e05e5f440f56fe1f9d580c"
+      },
+      "shared": {
+        "file": "chart-bullet.shared.css",
+        "bytes": 3988,
+        "sha256": "477f6d6cb78631fd29f9c697b299bda9308ccc1b91ca33b0b230e2dd9209f13f"
+      }
+    },
+    "chart-hbar": {
+      "js": {
+        "file": "chart-hbar.js",
+        "bytes": 5362,
+        "sha256": "fc857b34b813947134bc4017b5ae1f81019456fd2c1d717f60734ec67c63470d"
+      },
+      "shared": {
+        "file": "chart-hbar.shared.css",
+        "bytes": 184,
+        "sha256": "bc92d45f3b822c2b5b70ea6e13be18da731e7700c60829f42dacbe7e31b00b13"
+      }
+    },
+    "chart-line": {
+      "js": {
+        "file": "chart-line.js",
+        "bytes": 3640,
+        "sha256": "77abf9ea85876328e25a23987f2f992704bf6f9854a258f46e69aabee3c9e29a"
+      },
+      "shared": {
+        "file": "chart-line.shared.css",
+        "bytes": 731,
+        "sha256": "901ec6b7f8dbd4ca2b495edd8d609e189de635dffcbe68a7e0b3e3430e4c2474"
+      },
+      "board": {
+        "file": "chart-line.board.css",
+        "bytes": 169,
+        "sha256": "d0ff079a6a841ee5b3ff2c0573a7c234b22f263dd7dd72bd96ce4a4710f17b49"
+      }
+    },
+    "chart-range": {
+      "js": {
+        "file": "chart-range.js",
+        "bytes": 8234,
+        "sha256": "9418b0e060c9754bb6d8d2b9b17b5719194386cd8d95d41941cbf8a1ffc7740d"
+      },
+      "shared": {
+        "file": "chart-range.shared.css",
+        "bytes": 665,
+        "sha256": "4c26ff7072c7aff4985037281343f42e6f592c6d9079cc133ff13ecff6618e55"
+      },
+      "tech": {
+        "file": "chart-range.tech.css",
+        "bytes": 255,
+        "sha256": "4b01c52f280f847694a70b779e2add4461204608a4b3547ca9bb92e0d0cac7ea"
+      }
+    },
+    "chart-slope": {
+      "js": {
+        "file": "chart-slope.js",
+        "bytes": 11602,
+        "sha256": "78e65bf9bbb7033e2043f030854e525ecb3b275985c3ac0bb4905170f8373d00"
+      },
+      "shared": {
+        "file": "chart-slope.shared.css",
+        "bytes": 1468,
+        "sha256": "d49436b338987f3b6450fa57a90ebdd615994c479b72e7abb6ab71f86b524749"
+      },
+      "tech": {
+        "file": "chart-slope.tech.css",
+        "bytes": 527,
+        "sha256": "29ebf7ee667b6a20b46e197d972544c6cfd84ace8fca7033a24e46d8966db2e3"
+      }
+    },
+    "chart-stacked": {
+      "js": {
+        "file": "chart-stacked.js",
+        "bytes": 12082,
+        "sha256": "66cec9d1e93c32d9f5e793202b1de108b273752fa4fde4c165f8a6881a863660"
+      },
+      "shared": {
+        "file": "chart-stacked.shared.css",
+        "bytes": 922,
+        "sha256": "a248a0b86cb56e1ffcb8b953511ea4492a8b88b1457f8361d0b3f6c54e696e84"
+      },
+      "board": {
+        "file": "chart-stacked.board.css",
+        "bytes": 164,
+        "sha256": "7d0c8c93407e3266b4daebd35b957daa259422b49eddacc5fdf9541bfa043732"
+      }
+    },
+    "chart-waterfall": {
+      "js": {
+        "file": "chart-waterfall.js",
+        "bytes": 9597,
+        "sha256": "40b77cfc651b0262d1b3af46c45f89f903b8698b28a10fda7605c9c9089298a4"
+      },
+      "shared": {
+        "file": "chart-waterfall.shared.css",
+        "bytes": 907,
+        "sha256": "279fd91de9cb8fc1d7a67ddc9972a9c6b99ddbab979c38aa81ed51f5b46bfb2f"
+      }
+    },
+    "compare": {
+      "js": {
+        "file": "compare.js",
+        "bytes": 5597,
+        "sha256": "6bf7927c76e45759a6f8db6ae679e6aa705d9c97739aa92dd74bad2a6e793376"
+      },
+      "shared": {
+        "file": "compare.shared.css",
+        "bytes": 854,
+        "sha256": "cf0a154709f8097b4a950637a7544475d967a3633533cc0289d50883ba4e65dd"
+      },
+      "board": {
+        "file": "compare.board.css",
+        "bytes": 2936,
+        "sha256": "a06777b1ab7a9b5ed4d21d01e06e4fe7a1fa7eafb57676a58ccf975ecc23380b"
+      },
+      "tech": {
+        "file": "compare.tech.css",
+        "bytes": 148,
+        "sha256": "df6c44fc2fdffffeaa0bb9185915b74b5832c1d13ce0ac551aa581b8a2a379a9"
+      }
+    },
+    "controls": {
+      "js": {
+        "file": "controls.js",
+        "bytes": 1603,
+        "sha256": "fc92650c032bf41c5a8d288ec62fca8a11743b914113273da8e757f857d050ee"
+      },
+      "board": {
+        "file": "controls.board.css",
+        "bytes": 897,
+        "sha256": "e53b1c15f7a0988d1cbc8191dc456bb38016fa025b0e6a002f9bd03950cfa0c4"
+      }
+    },
+    "deadline": {
+      "js": {
+        "file": "deadline.js",
+        "bytes": 1242,
+        "sha256": "a73ddb504c3d066b4106ed3a19b3e37474ba422a4ccecc3a63ba9c65339dcb30"
+      },
+      "board": {
+        "file": "deadline.board.css",
+        "bytes": 672,
+        "sha256": "4d98b2dc86dd7425d4cc6da5a0d208ddc0f0f315a744494f7f87fd5918491e9e"
+      }
+    },
+    "defs": {
+      "js": {
+        "file": "defs.js",
+        "bytes": 401,
+        "sha256": "31df1810dcba4bbce969701b36e978964579fa7bb76c05cec6c7ac8d667e4754"
+      },
+      "shared": {
+        "file": "defs.shared.css",
+        "bytes": 191,
+        "sha256": "740b0d642c49f1d318d44b7175d90ceff68483f968c4870413a55260c6025d20"
+      },
+      "tech": {
+        "file": "defs.tech.css",
+        "bytes": 163,
+        "sha256": "fdbcc5707ae334bd62b6ac232a9a2bc9fda2d77e85b0f54c202c10ef2b75e6c2"
+      }
+    },
+    "figures": {
+      "js": {
+        "file": "figures.js",
+        "bytes": 3548,
+        "sha256": "a39268d7d72e1e0c379071bac0d82428758ca9af3405343935cafbb4914e911e"
+      },
+      "shared": {
+        "file": "figures.shared.css",
+        "bytes": 1104,
+        "sha256": "07d0b1f8c3346cfce2f83339836fcfd2ad51bf7a2be130d2f27a64b8b802c24c"
+      },
+      "board": {
+        "file": "figures.board.css",
+        "bytes": 2954,
+        "sha256": "c67ff64d69b442b35bf0f4e5df25daa77f8bd348a8143a5e227643f6a7fe4718"
+      },
+      "tech": {
+        "file": "figures.tech.css",
+        "bytes": 65,
+        "sha256": "8337556a7bb408c57253458ff568cd75e7f387f5dbac2526dca523446e771aae"
+      }
+    },
+    "flow-chevron": {
+      "js": {
+        "file": "flow-chevron.js",
+        "bytes": 3946,
+        "sha256": "03e4f13d0ff14decff511cdd031d10bc6c4739a3fe339af1a9858f6a08b98d81"
+      },
+      "shared": {
+        "file": "flow-chevron.shared.css",
+        "bytes": 2224,
+        "sha256": "484b2a16729e446d601b09cbdb1c6b0067d87a8bf0a79f17fd3661b5e1d693ba"
+      },
+      "board": {
+        "file": "flow-chevron.board.css",
+        "bytes": 444,
+        "sha256": "790b4aca3f2c884a63765acf0d7444c271b8bcf0b55c19e86711f4e911264ac4"
+      }
+    },
+    "flow-funnel": {
+      "js": {
+        "file": "flow-funnel.js",
+        "bytes": 6198,
+        "sha256": "29bb533447c75d283e431a0e1cb5387809bd5845de94e70a2ed0615e3fec373d"
+      },
+      "shared": {
+        "file": "flow-funnel.shared.css",
+        "bytes": 1472,
+        "sha256": "983b4f4b4632f400427fc0737aae5947240e3662af5602a15de5c414e3a0eb78"
+      }
+    },
+    "flow-sipoc": {
+      "js": {
+        "file": "flow-sipoc.js",
+        "bytes": 2167,
+        "sha256": "3ed331e7164d98f0115fb135f614c066a3008af6c49272c956fc0c8b34cbee35"
+      },
+      "shared": {
+        "file": "flow-sipoc.shared.css",
+        "bytes": 761,
+        "sha256": "69408b933041f870a74d3c5099202febb957ad5cb19524ef39e63c8887047f63"
+      },
+      "board": {
+        "file": "flow-sipoc.board.css",
+        "bytes": 898,
+        "sha256": "c891af6f50a2ce95f38f020095034f540bbe3b8584c5e3b76285c69458b9412f"
+      }
+    },
+    "flow-stage-gate": {
+      "js": {
+        "file": "flow-stage-gate.js",
+        "bytes": 5629,
+        "sha256": "4be8b66f9fa6175cf53c59d18df6e5759f758000a1b10f33c9b26858d0a53ba7"
+      },
+      "shared": {
+        "file": "flow-stage-gate.shared.css",
+        "bytes": 2844,
+        "sha256": "44473d5ccef963a0aa02cf872507aa71ba0309b43e88daadb4920f55569c685a"
+      },
+      "board": {
+        "file": "flow-stage-gate.board.css",
+        "bytes": 1288,
+        "sha256": "b07f2c0fa46bc512225805d42a75136ee6594ec5b5c892ef88f1e989a59d17dd"
+      }
+    },
+    "flow-value-chain": {
+      "js": {
+        "file": "flow-value-chain.js",
+        "bytes": 5857,
+        "sha256": "2674ca851ee3ff7e5490db77851f15294275f2623525b752130a64d5b1594156"
+      },
+      "shared": {
+        "file": "flow-value-chain.shared.css",
+        "bytes": 4230,
+        "sha256": "b25e9eba30769ee5b2e6645aacd507bdf0f0dd713814c3eaa466ba268625a246"
+      }
+    },
+    "gap": {
+      "js": {
+        "file": "gap.js",
+        "bytes": 152,
+        "sha256": "263606185d78f4bc6ce3fa357449130af1ac67a557f0d13acdc0425bd6345dc6"
+      }
+    },
+    "hub": {
+      "js": {
+        "file": "hub.js",
+        "bytes": 13270,
+        "sha256": "ca501490a7b5c1fcab330cec51fcae77df617056454d349c3a89bb794569607b"
+      },
+      "shared": {
+        "file": "hub.shared.css",
+        "bytes": 2915,
+        "sha256": "b431fcb24901c59b867b17f575e38343284f4acafb7966aeec078acb0a7e21f6"
+      }
+    },
+    "journey": {
+      "js": {
+        "file": "journey.js",
+        "bytes": 2879,
+        "sha256": "c711fa177652af93ed62a4ee1c3ee270254d11491ca0014b1f13d6ce2922278c"
+      },
+      "board": {
+        "file": "journey.board.css",
+        "bytes": 2060,
+        "sha256": "03d93c9c2a0665d70ae54e02b054f02167d6bdec3565224aa6b844a5fd56d56d"
+      }
+    },
+    "list": {
+      "js": {
+        "file": "list.js",
+        "bytes": 2710,
+        "sha256": "22a51677173b5fad4373d3b36a1b3cfe952d63063505bc6c20176667a5e9e89d"
+      },
+      "shared": {
+        "file": "list.shared.css",
+        "bytes": 282,
+        "sha256": "40f2b1a12fb025365c386462cfdc3ff211bb13ee25ecb8c57ecbc94a81b42371"
+      },
+      "board": {
+        "file": "list.board.css",
+        "bytes": 98,
+        "sha256": "f2ac5b7f352732ebffc6104f90e77969c380fe2eab91600245caafb21ca1ee3f"
+      }
+    },
+    "matrix-heatmap": {
+      "js": {
+        "file": "matrix-heatmap.js",
+        "bytes": 3648,
+        "sha256": "d8c9d23546baef1766d50ad6f0c087a821ba5a9255140b621485e85cb426a1c6"
+      },
+      "shared": {
+        "file": "matrix-heatmap.shared.css",
+        "bytes": 1356,
+        "sha256": "6c31b6627084fed86e72fd6ecdf46375376250e4c5ae71b243051a02e681c875"
+      },
+      "board": {
+        "file": "matrix-heatmap.board.css",
+        "bytes": 576,
+        "sha256": "fa32b7e2bfbeb0f8df43e967da0687d5e765c263b00161c39b79acc9c98713e9"
+      }
+    },
+    "matrix-quadrant": {
+      "js": {
+        "file": "matrix-quadrant.js",
+        "bytes": 6036,
+        "sha256": "884fa9b5a524217447bce72d5016920741fa83ebd1870c637772309247249224"
+      },
+      "shared": {
+        "file": "matrix-quadrant.shared.css",
+        "bytes": 3471,
+        "sha256": "99825d78b322f1bee7a7a41f60e4dbb54408871d15d3ed27e60193a4f950c248"
+      }
+    },
+    "matrix-scatter": {
+      "js": {
+        "file": "matrix-scatter.js",
+        "bytes": 18044,
+        "sha256": "9c4633b3adcd881f58e0a97edb62344305827e7976381566f7f5bddbfab65509"
+      },
+      "shared": {
+        "file": "matrix-scatter.shared.css",
+        "bytes": 1914,
+        "sha256": "83be509ef154afc0f607d382f3dde562ed45bb11f370f4260d1bd9d2d75189b3"
+      },
+      "tech": {
+        "file": "matrix-scatter.tech.css",
+        "bytes": 260,
+        "sha256": "6d7da3533020c94836a56f2429d85db24af6de03c97911ab481bde38bf036005"
+      }
+    },
+    "meter": {
+      "js": {
+        "file": "meter.js",
+        "bytes": 9174,
+        "sha256": "6dd73208ce70bb61f8fe92357abbc2fafc2e6189ae7dbcce8202a5dad63451c3"
+      },
+      "shared": {
+        "file": "meter.shared.css",
+        "bytes": 464,
+        "sha256": "399c7778e4939c5cef63c63a6337479cca12a99ac575fac5efbd8f43afafcc53"
+      },
+      "board": {
+        "file": "meter.board.css",
+        "bytes": 1732,
+        "sha256": "22d4361efa0e16d0c9d845356728a488df413f240062a5edffa522767a6134f0"
+      }
+    },
+    "options": {
+      "js": {
+        "file": "options.js",
+        "bytes": 5411,
+        "sha256": "45918f5cb442177fae92a199dd9f2edc4fa8d6e35f0b9b27dbd826baffe4b9f2"
+      },
+      "shared": {
+        "file": "options.shared.css",
+        "bytes": 704,
+        "sha256": "a605d54280b29f3e9105be5cf1f8cd752c8c55d99aa110d475caa4829239d859"
+      },
+      "board": {
+        "file": "options.board.css",
+        "bytes": 2217,
+        "sha256": "fa64f98666fe6500ade01bc0a9417dab1387afaada2e632cacf7d1e8355e1c42"
+      },
+      "tech": {
+        "file": "options.tech.css",
+        "bytes": 232,
+        "sha256": "a5395a88803af6554bdad5442f8a8c3c79aa6eb7a49a409f6618ace74b86b459"
+      }
+    },
+    "pillars": {
+      "js": {
+        "file": "pillars.js",
+        "bytes": 5283,
+        "sha256": "632349a9937377c133737f27edfcfe2e33749e4f742319c6e3bbe484bd39038a"
+      },
+      "shared": {
+        "file": "pillars.shared.css",
+        "bytes": 2886,
+        "sha256": "0d735de998c73117ac8de476397200688b8c035f809bd8925d0cdf56667e875e"
+      },
+      "board": {
+        "file": "pillars.board.css",
+        "bytes": 505,
+        "sha256": "ad13a0548fa236e2726f057bab7890964ef5e5110aac15b1c28e489dcb7b4f17"
+      }
+    },
+    "questions": {
+      "js": {
+        "file": "questions.js",
+        "bytes": 2028,
+        "sha256": "57cee0b5038a344def532cd156019fd373749a9ae61b3e2f144a345780ef9597"
+      },
+      "shared": {
+        "file": "questions.shared.css",
+        "bytes": 215,
+        "sha256": "7ca5216d8a00d7c98824e3c11a69c8548ffc275c5d17027925185b5a15484392"
+      },
+      "board": {
+        "file": "questions.board.css",
+        "bytes": 371,
+        "sha256": "e7f1a047ac552a04be481fbbc862f0a6d502f2caedc9f77863261b436b43962e"
+      }
+    },
+    "radar": {
+      "js": {
+        "file": "radar.js",
+        "bytes": 16573,
+        "sha256": "1ca09a03d652950999aac7ef0e5ba0abfed77018e4a7b847fc5884a54d3b647c"
+      },
+      "shared": {
+        "file": "radar.shared.css",
+        "bytes": 2970,
+        "sha256": "88a0195c901de1ef706049bfac563917fb9c56561a8136ae2533f4ecc150ad55"
+      },
+      "board": {
+        "file": "radar.board.css",
+        "bytes": 956,
+        "sha256": "2c280fd52d4dd8184da16c84fa1ada8441319fc4a5c3f6c7092a3bbbf5090340"
+      },
+      "tech": {
+        "file": "radar.tech.css",
+        "bytes": 284,
+        "sha256": "407bddd4c340df87afcd0c8327f1fa01674eddddf666b924dd47011710514d17"
+      }
+    },
+    "ratio": {
+      "js": {
+        "file": "ratio.js",
+        "bytes": 1626,
+        "sha256": "619557e4699efe0b5a408e657400919a017237c71261e718995a45eabd1f1468"
+      },
+      "board": {
+        "file": "ratio.board.css",
+        "bytes": 532,
+        "sha256": "52bce061f77ebf275151f0323a3942f5fc1ef57f9385726434b79f9548ac9455"
+      }
+    },
+    "stories": {
+      "js": {
+        "file": "stories.js",
+        "bytes": 1265,
+        "sha256": "4ee54e98df65ee3f4dd1460edeebec49e0bc880e51057e1e03f0472609296695"
+      },
+      "shared": {
+        "file": "stories.shared.css",
+        "bytes": 498,
+        "sha256": "fdcae14d2c22b093784920e49f05d08f68635b2729a7c5794d12cc8defff37ce"
+      }
+    },
+    "table": {
+      "js": {
+        "file": "table.js",
+        "bytes": 224,
+        "sha256": "7400d35db0b4b075e38efcf149554767b01341126728128bd65905f2312ad9a7"
+      }
+    },
+    "text": {
+      "js": {
+        "file": "text.js",
+        "bytes": 155,
+        "sha256": "9a6225d73837b99438e58da3f60da428abef33ea591f25b28c37c055e51cd122"
+      }
+    },
+    "timeline": {
+      "js": {
+        "file": "timeline.js",
+        "bytes": 9400,
+        "sha256": "5bf9a981d838b4674dbc1631a6318944c77dcd03fb54ee3820c0e1de3b018876"
+      },
+      "shared": {
+        "file": "timeline.shared.css",
+        "bytes": 1034,
+        "sha256": "11b2bc5096192d46293ca128d5465b621b1af4fc0fa3ffe47734da1793db3e90"
+      },
+      "board": {
+        "file": "timeline.board.css",
+        "bytes": 5017,
+        "sha256": "51e42cff7a28fcbdc48711a9a8570c087330a1a25eca6421814d106a69f5fb92"
+      },
+      "tech": {
+        "file": "timeline.tech.css",
+        "bytes": 436,
+        "sha256": "b8bf1e0bd8f42560fc18745bcd78a9f6d73eff220cafc9c259c078c1baa47f9b"
+      }
+    },
+    "tree": {
+      "js": {
+        "file": "tree.js",
+        "bytes": 8622,
+        "sha256": "9b1c64871236d6e51fd88cf693f5c34fec3837a0755aac939b61e77d7d35f3cc"
+      },
+      "shared": {
+        "file": "tree.shared.css",
+        "bytes": 4070,
+        "sha256": "c966585e83608d2bea905b65cf80db32da105ba6646dff69139a2a3cf999b300"
+      },
+      "board": {
+        "file": "tree.board.css",
+        "bytes": 3156,
+        "sha256": "08f263c2d1c3204175a29b53c376111b168565627b1edc532926a36dc0fe5679"
+      }
+    },
+    "view-board": {
+      "js": {
+        "file": "view-board.js",
+        "bytes": 22038,
+        "sha256": "1c753dda4014375b6bf2427f0dc5b9797a96d247e2a8e3d6a9e5f79dd8069bf9"
+      },
+      "board": {
+        "file": "view-board.board.css",
+        "bytes": 24659,
+        "sha256": "32e72831a1b599e8f19b8382fb5dda406ac0142bcb510630e8555068f9f94065"
+      }
+    },
+    "view-tech": {
+      "js": {
+        "file": "view-tech.js",
+        "bytes": 9809,
+        "sha256": "3d9c9366fb53a0268070a802a3d485ea8c0c6eab78f75abf5045352a0310ec8b"
+      },
+      "tech": {
+        "file": "view-tech.tech.css",
+        "bytes": 10347,
+        "sha256": "52e18bf78e01ceb7d616b2c15bdc6ee62f67a146a99680d2ebfc63e130028b92"
+      }
+    },
+    "view-working": {
+      "js": {
+        "file": "view-working.js",
+        "bytes": 11841,
+        "sha256": "3ad83468f6007ddfa0ec9c1850265326843290118bb30c320d0ba6696ac1c5e4"
+      },
+      "tech": {
+        "file": "view-working.tech.css",
+        "bytes": 9398,
+        "sha256": "a9aa4a4d78669f53f16f6d57ac8ed10c75f8e5932895bd60e715d0a33d13a0df"
+      }
+    }
+  },
+  "build": "361472578e1045c88ae344b7295be3f91f148c2da55c84724a31588ce85c8acf"
+}

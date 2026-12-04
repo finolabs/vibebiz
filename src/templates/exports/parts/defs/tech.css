@@ -1,0 +1,4 @@
+  @container section (max-width: 560px) {
+    .defs { grid-template-columns: minmax(0, 1fr); }
+    .defs dd { margin-bottom: 0.4em; }
+  }

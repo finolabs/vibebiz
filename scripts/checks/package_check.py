@@ -63,6 +63,13 @@ conventions" lists them.
   a tech section. An entry names a card by its `id`, its shipped name, or
   a legacy name whose lower-case words start with the id's words
   ("Driver tree (KPI tree)" names `driver-tree`).
+* Export files (spec 008, core/package.md §7 step 1): in an idea folder,
+  `exports/` holds the five files of a set, `history/`, and only these
+  optional files: `board-deck.pdf`, `tech-prd.pdf` (PDF header and end
+  marker), `board-deck.pptx` and `tech-prd.docx` (a zip holding
+  `[Content_Types].xml` and the type's main part). Each must be a regular,
+  non-empty file of its type; any other name is `unexpected-export`. The
+  optional `view/` folder sits beside `exports/` and is never read here.
 """
 
 import argparse
@@ -71,6 +78,7 @@ import json
 import math
 import re
 import sys
+import zipfile
 from functools import lru_cache
 from pathlib import Path
 
@@ -1318,8 +1326,79 @@ def _read_bounded(file_path, root=None):
     return raw
 
 
+EXPORT_FILES = ("board-deck.html", "tech-prd.html", "spec.md", "data.json", "links.md")
+# Optional files of a set: "pdf", or the main part a PowerPoint or Word zip must hold.
+OPTIONAL_EXPORTS = {
+    "board-deck.pdf": "pdf",
+    "tech-prd.pdf": "pdf",
+    "board-deck.pptx": "ppt/presentation.xml",
+    "tech-prd.docx": "word/document.xml",
+}
+
+
+def _export_type_problem(file_path, kind):
+    """None when `file_path` is a non-empty file of its kind, else the reason."""
+    size = file_path.stat().st_size
+    if size == 0:
+        return "is empty"
+    if kind == "pdf":
+        with file_path.open("rb") as handle:
+            head = handle.read(5)
+            handle.seek(max(0, size - 1024))
+            tail = handle.read()
+        if head != b"%PDF-":
+            return "does not start with the PDF header"
+        if b"%%EOF" not in tail:
+            return "has no PDF end marker"
+        return None
+    try:
+        with zipfile.ZipFile(file_path) as archive:
+            names = set(archive.namelist())
+    except zipfile.BadZipFile:
+        return "is not a zip file"
+    for part in ("[Content_Types].xml", kind):
+        if part not in names:
+            return f"lacks {part}"
+    return None
+
+
+def check_export_files(exports_dir, root):
+    """Problems of the file names in `exports/` and of each optional file's type."""
+    problems = []
+    for entry in sorted(exports_dir.iterdir()):
+        name = entry.name
+        if name.startswith(".") or (name == "history" and entry.is_dir() and not entry.is_symlink()):
+            continue
+        if name in EXPORT_FILES:
+            continue
+        if name not in OPTIONAL_EXPORTS:
+            problems.append(f"unexpected-export: exports/{name} is not a file packaging writes")
+            continue
+        real = entry.resolve()
+        if entry.is_symlink() or not real.is_file() or not real.is_relative_to(root):
+            problems.append(f"bad-export-file: exports/{name} is not a regular file inside the idea folder")
+            continue
+        try:
+            reason = _export_type_problem(real, OPTIONAL_EXPORTS[name])
+        except OSError as err:
+            reason = f"could not be read ({err})"
+        if reason:
+            problems.append(f"bad-export-file: exports/{name} {reason}")
+    return problems
+
+
 def check_path(path, *, new_export=False):
     """Check an idea folder or a data.json file; return the problem list."""
+    problems = _check_data_path(path, new_export=new_export)
+    path = Path(path)
+    exports_dir = path / "exports"
+    if (path.is_dir() and exports_dir.is_dir() and not exports_dir.is_symlink()
+            and not any(p.startswith("unreadable:") for p in problems)):
+        problems += check_export_files(exports_dir, path.resolve())
+    return problems
+
+
+def _check_data_path(path, *, new_export=False):
     path = Path(path)
     root = path.resolve() if path.is_dir() else None
     if root is not None:

@@ -65,6 +65,12 @@ def _mix(a, b, t):
 
 # ---- Minimal CSS reader for the token blocks of shared.css ----
 
+def _template_styles():
+    """Every style source of the export templates: core's shared.css and each part's styles (spec 008)."""
+    files = [SHARED_CSS] + sorted((SHARED_CSS.parent / "parts").glob("*/*.css"))
+    return "".join(p.read_text(encoding="utf-8") for p in files)
+
+
 def _strip_comments(css):
     return re.sub(r"/\*.*?\*/", "", css, flags=re.S)
 
@@ -152,11 +158,11 @@ class DefaultPalette(unittest.TestCase):
                             self.assertGreaterEqual(contrast(pal[fg], pal[bg]), AA)
 
     def test_chart_labels_and_fills_meet_aa(self):
-        wave1 = (ROOT / "src" / "templates" / "exports" / "wave1.css").read_text(encoding="utf-8")
+        css = _template_styles()
         for decl in ("stroke: var(--accent);\n    stroke-width: 1.5;",
                      ".vb-funnel-stage.is-step-1 { fill-opacity: 0.85; }", ".vb-funnel-stage.is-step-2 { fill-opacity: 0.44; }",
                      ".vb-funnel-stage.is-step-3 { fill-opacity: 0.34; }", ".vb-funnel-stage.is-step-4 { fill-opacity: 0.26; }"):
-            self.assertIn(decl, wave1)
+            self.assertIn(decl, css)
         # Stacked series whose author gave a status: label on fill.
         status = [("gap-ink", "surface"), ("risk-ink", "surface")]
         for view in ("board", "tech"):
@@ -181,7 +187,7 @@ class DefaultPalette(unittest.TestCase):
     def test_series_tones_are_one_steady_ramp_of_the_accent(self):
         # Fio 03/12/2026: series of one chart are tones of one colour, so no categorical (hue) check applies.
         # Lightest first, every fill 3:1 on the surface, neighbours a clear step apart, AA labels.
-        css = "".join((ROOT / "src" / "templates" / "exports" / n).read_text(encoding="utf-8") for n in ("wave1.css", "wave2.css"))
+        css = _template_styles()
         for i in range(1, 6):
             self.assertIn(".vb-t%d { --tone: var(--tone-%d); --on-tone: var(--on-tone-%d); }" % (i, i, i), css)
         for rule in re.findall(r"\.vb-(?:stacked-seg|radar-(?:poly|dot|val|swatch))[^{}]*\{([^}]*)\}", _strip_comments(css)):
@@ -209,7 +215,7 @@ class DefaultPalette(unittest.TestCase):
     def test_bar_target_line_stays_visible_on_every_fill_it_crosses(self):
         # A single colour cannot reach 3:1 against the dark surface and both above-target fills, so the
         # rose dash carries a surface edge on each side (UI r6, Fio 02/12/2026: keep the 70% fill).
-        css = _strip_comments(SHARED_CSS.read_text(encoding="utf-8"))
+        css = _strip_comments(_template_styles())
         rule = re.search(r"\.bar-target-line \{([^}]*)\}", css).group(1)
         self.assertIn("border-left: 2px dashed var(--risk-ink)", rule)
         self.assertIn("box-shadow: -2px 0 0 var(--surface), 2px 0 0 var(--surface)", rule)

@@ -1,0 +1,7 @@
+  @container slide (min-width: 681px) {
+
+    /* Stages: the cost per stage and the condition that opens the next one. */
+    .slide-body.is-fill .vb-chevron-label { font-size: max(1.56cqw, 16px); }
+    .slide-body.is-fill .vb-chevron-val { font-size: max(3.4cqw, 26px); line-height: 1.1; }
+    .slide-body.is-fill .vb-chevron-sum, .slide-body.is-fill .vb-chevron-step .tag-gap { font-size: var(--fs-sub); }
+  }

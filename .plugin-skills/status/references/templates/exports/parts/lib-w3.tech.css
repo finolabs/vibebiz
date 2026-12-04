@@ -1,0 +1,3 @@
+/* vibebiz part: lib-w3 */
+  /* A series value's own period, read in place (UI round 8). */
+  .vb-val-period { margin-left: 0.4em; font-size: var(--fs-small); font-weight: 400; color: var(--quiet); white-space: nowrap; }

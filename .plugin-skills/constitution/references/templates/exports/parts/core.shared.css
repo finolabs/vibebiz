@@ -1,0 +1,518 @@
+/* vibebiz part: core */
+  /* ---- Shared styles (identical in board-deck.html and tech-prd.html) ---- */
+
+  /* Tokens. Default palette: Finolabs design system, packages/tokens/theme.css
+     (ramps fn-violet, fn-mint, ink, warning, destructive; product dark surfaces),
+     values copied 02/12/2026 (spec 007). The board view is violet and the tech
+     view mint; each template sets data-view on <html>.
+     Brand: data.json "theme" overrides the brand group, in this order: a
+     diagram-design brand profile, then the company colour in the workspace's
+     ground rules. Shape: { "source": ..., "light": {accent, accent_soft,
+     accent_2, ink, quiet, canvas, surface, rule, mark}, "dark": {same keys},
+     "fonts": {display, text} }; every key optional. The renderer accepts only
+     #hex colours and plain font names, derives a missing accent_soft and
+     accent_2 and the series tones from accent, moves a brand colour darker (light) or lighter (dark)
+     until it meets WCAG AA, and sets --brand-<key>-light / -dark and
+     --brand-font-<key> on the page, which the defaults below read first.
+     Status colours (gaps, estimates, errors, risks) are never branded, so
+     labels keep their meaning in any brand. */
+  :root {
+    /* View accents (board: violet) */
+    --view-accent-light: #793CA5;      /* violet-700 */
+    --view-accent-soft-light: #F0E1FD; /* violet-100 */
+    --view-accent-2-light: #4B1E73;    /* violet-900 */
+    --view-accent-dark: #C9A8E5;       /* violet-300 */
+    --view-accent-soft-dark: #2A1E3A;  /* lavender-100, dark */
+    --view-accent-2-dark: #AB72D3;     /* violet-500 */
+    /* Brand: colors (light) */
+    --accent: var(--brand-accent-light, var(--view-accent-light));
+    --accent-soft: var(--brand-accent-soft-light, var(--view-accent-soft-light));
+    --accent-2: var(--brand-accent-2-light, var(--view-accent-2-light));
+    --on-accent: var(--brand-on-accent-light, #FFFFFF);
+    --ink: var(--brand-ink-light, #0B0B17);
+    --quiet: var(--brand-quiet-light, #5B5B79);
+    --canvas: var(--brand-canvas-light, #EEEEF5);
+    --surface: var(--brand-surface-light, #FFFFFF);
+    --rule: var(--brand-rule-light, #DCDCE8);
+    --mark: var(--brand-mark-light, #BCBCD0);
+    --mark-2: #8B8BA6;                 /* ink-400: chart fills at 3:1 */
+    /* Series tones: one ramp of the accent, lightest first, for a chart's series (stacked, radar).
+       Violet only: the tech document draws those charts as tables. A brand accent brings its own ramp. */
+    --tone-1: var(--brand-tone-1-light, #AB72D3);  /* violet-500 */
+    --on-tone-1: var(--brand-on-tone-1-light, #0A090F);
+    --tone-2: var(--brand-tone-2-light, #9750C4);  /* violet-600 */
+    --on-tone-2: var(--brand-on-tone-2-light, #FFFFFF);
+    --tone-3: var(--brand-tone-3-light, #793CA5);  /* violet-700 */
+    --on-tone-3: var(--brand-on-tone-3-light, #FFFFFF);
+    --tone-4: var(--brand-tone-4-light, #602B8B);  /* violet-800 */
+    --on-tone-4: var(--brand-on-tone-4-light, #FFFFFF);
+    --tone-5: var(--brand-tone-5-light, #340B55);  /* violet-950 */
+    --on-tone-5: var(--brand-on-tone-5-light, #FFFFFF);
+    /* Brand: type */
+    --font-display: var(--brand-font-display, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
+    --font-text: var(--brand-font-text, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
+    /* Status (never branded): warning, ink and destructive families */
+    --gap-ink: #835D16;
+    --gap-line: #F0C57C;
+    --est-ink: #5B5B79;
+    --est-line: #BCBCD0;
+    --bad-ink: #8B1E3B;
+    --risk-ink: #A92C4B;
+    --risk-soft: #FFF3F6;
+    --risk-line: #FFC6D1;
+    --target-ink: var(--risk-ink);     /* chart target markers */
+    /* Neutrals: card tint, secondary ink */
+    --tint: #F7F7FB;
+    --ink-2: #3D3D55;
+    /* Type scale, document (rem); slides override with frame-relative sizes */
+    --fs-h1: 2rem;
+    --fs-h2: 1.375rem;
+    --fs-body: 1rem;
+    --fs-small: 0.8125rem;
+    --fs-badge: 0.72rem;
+    --big: 2.25rem;
+    /* Spacing */
+    --sp-1: 4px;
+    --sp-2: 8px;
+    --sp-3: 16px;
+    --sp-4: 24px;
+    --sp-5: 40px;
+    --sp-6: 64px;
+    --radius: 6px;
+    --tl-mark: 18px;
+  }
+  :root[data-view="tech"] {
+    /* View accents (tech: mint) */
+    --view-accent-light: #156B58;      /* mint-700 */
+    --view-accent-soft-light: #D9F6EE; /* mint-100 */
+    --view-accent-2-light: #084639;    /* mint-900 */
+    --view-accent-dark: #7FE2CE;       /* mint */
+    --view-accent-soft-dark: #263537;  /* mint 16% on the dark card */
+    --view-accent-2-dark: #50A995;     /* mint-500 */
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --accent: var(--brand-accent-dark, var(--view-accent-dark));
+      --accent-soft: var(--brand-accent-soft-dark, var(--view-accent-soft-dark));
+      --accent-2: var(--brand-accent-2-dark, var(--view-accent-2-dark));
+      --on-accent: var(--brand-on-accent-dark, #0A090F);
+      --ink: var(--brand-ink-dark, #F7F7FB);
+      --quiet: var(--brand-quiet-dark, #BCBCD0);
+      --canvas: var(--brand-canvas-dark, #0A090F);
+      --surface: var(--brand-surface-dark, #15141A);
+      --rule: var(--brand-rule-dark, #2C2B31);
+      --mark: var(--brand-mark-dark, #5B5B79);
+      --gap-ink: #F0C57C;
+      --gap-line: #694A0F;
+      --est-ink: #BCBCD0;
+      --est-line: #3D3D55;
+      --bad-ink: #FDA3B4;
+      --risk-ink: #F17A90;
+      --risk-soft: #3A1E28;
+      --risk-line: #71152E;
+      --tone-1: var(--brand-tone-1-dark, #E1CAF5);  /* violet-200 */
+      --on-tone-1: var(--brand-on-tone-1-dark, #0A090F);
+      --tone-2: var(--brand-tone-2-dark, #C9A8E5);  /* violet-300 */
+      --on-tone-2: var(--brand-on-tone-2-dark, #0A090F);
+      --tone-3: var(--brand-tone-3-dark, #BA8EDD);  /* violet-400 */
+      --on-tone-3: var(--brand-on-tone-3-dark, #0A090F);
+      --tone-4: var(--brand-tone-4-dark, #AB72D3);  /* violet-500 */
+      --on-tone-4: var(--brand-on-tone-4-dark, #0A090F);
+      --tone-5: var(--brand-tone-5-dark, #9750C4);  /* violet-600 */
+      --on-tone-5: var(--brand-on-tone-5-dark, #FFFFFF);
+      --target-ink: #FFC6D1;           /* destructive-200: 3:1 on the dark fair band */
+      --tint: #1F1E24;
+      --ink-2: #DCDCE8;
+    }
+  }
+  @media print {
+    :root {
+      --accent: var(--brand-accent-light, var(--view-accent-light));
+      --accent-soft: var(--brand-accent-soft-light, var(--view-accent-soft-light));
+      --accent-2: var(--brand-accent-2-light, var(--view-accent-2-light));
+      --on-accent: var(--brand-on-accent-light, #FFFFFF);
+      --ink: var(--brand-ink-light, #0B0B17);
+      --quiet: var(--brand-quiet-light, #5B5B79);
+      --canvas: #FFFFFF;
+      --surface: #FFFFFF;
+      --rule: var(--brand-rule-light, #BCBCD0);
+      --mark: var(--brand-mark-light, #8B8BA6);
+      --gap-ink: #694A0F;
+      --gap-line: #E2A53B;
+      --est-ink: #3D3D55;
+      --est-line: #8B8BA6;
+      --bad-ink: #71152E;
+      --risk-ink: #8B1E3B;
+      --risk-soft: #FFF3F6;
+      --risk-line: #FFC6D1;
+      --tone-1: var(--brand-tone-1-light, #AB72D3);
+      --on-tone-1: var(--brand-on-tone-1-light, #0A090F);
+      --tone-2: var(--brand-tone-2-light, #9750C4);
+      --on-tone-2: var(--brand-on-tone-2-light, #FFFFFF);
+      --tone-3: var(--brand-tone-3-light, #793CA5);
+      --on-tone-3: var(--brand-on-tone-3-light, #FFFFFF);
+      --tone-4: var(--brand-tone-4-light, #602B8B);
+      --on-tone-4: var(--brand-on-tone-4-light, #FFFFFF);
+      --tone-5: var(--brand-tone-5-light, #340B55);
+      --on-tone-5: var(--brand-on-tone-5-light, #FFFFFF);
+      --target-ink: var(--risk-ink);   /* reset the dark target under a dark preference */
+      --tint: #F7F7FB;
+      --ink-2: #3D3D55;
+    }
+    body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    a { color: inherit; }
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-text);
+    font-size: var(--fs-body);
+    line-height: 1.5;
+  }
+  a { color: var(--accent); text-underline-offset: 0.15em; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .missing { color: var(--bad-ink); font-style: italic; }
+  .muted { color: var(--quiet); }
+
+  /* Icons: inline SVG paths drawn by the renderer */
+  .ico {
+    width: 1.15em; height: 1.15em; flex: none;
+    fill: none; stroke: currentColor; stroke-width: 1.75;
+    stroke-linecap: round; stroke-linejoin: round;
+    vertical-align: -0.2em;
+  }
+
+  /* Labels: present but quiet */
+  .tag-gap {
+    display: inline-flex; align-items: center; gap: 0.45em;
+    padding: 0.1em 0.7em;
+    border: 1px dashed var(--gap-line); border-radius: 999px;
+    color: var(--gap-ink); font-size: var(--fs-small); font-weight: 500;
+    line-height: 1.5;
+  }
+  .tag-gap::before {
+    content: ""; width: 0.5em; height: 0.5em; flex: none;
+    border: 1.5px solid currentColor; border-radius: 50%;
+  }
+  .badge-est {
+    display: inline-block; vertical-align: middle;
+    padding: 0 0.5em;
+    border: 1px solid var(--est-line); border-radius: 4px;
+    color: var(--est-ink); font-size: var(--fs-badge); font-weight: 500;
+    letter-spacing: 0; line-height: 1.6; white-space: nowrap;
+  }
+  .fig-inline { font-weight: 650; font-variant-numeric: tabular-nums; }
+  .fig-inline + .badge-est { margin-left: 0.35em; }
+  .item-id { color: var(--quiet); font-weight: 600; font-variant-numeric: tabular-nums; margin-right: 0.4em; }
+
+  /* Text blocks */
+  .text { margin: 0; max-width: 62ch; }
+  .list { margin: 0; padding-left: 1.2em; display: grid; gap: 0.35em; }
+
+  /* Charts */
+  .chart, .compare-wrap, .timeline-wrap, .meter, .diagram { margin: 0; min-width: 0; }
+  .chart-title { font-weight: 650; margin-bottom: 0.7em; }
+  .cap { margin-top: 0.75em; font-size: var(--fs-small); color: var(--quiet); line-height: 1.4; }
+  /* Bars: label column and track column; rows are placed by the renderer so
+     a target line can span them. */
+  .bars {
+    position: relative; display: grid; grid-template-columns: minmax(4.5em, 16%) minmax(0, 1fr);
+    gap: 0.7em 0.9em; align-items: center;
+  }
+  .block-title { font-weight: 650; margin-bottom: 0.6em; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .chart-est { margin: 0.4em 0 0; }
+
+  /* Before and after, now and later */
+  .compare {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: var(--sp-4); align-items: start;
+  }
+  .side { border-top: 3px solid var(--rule); padding-top: 0.7em; display: grid; gap: 0.35em; align-content: start; justify-items: start; }
+  .side.is-emph { border-top-color: var(--accent); }
+
+  /* Options compared */
+  .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5em), 1fr)); gap: var(--sp-4); }
+
+  /* Meter */
+  .meter { display: grid; gap: 0.5em; }
+
+  /* Diagram */
+  .diagram-svg { overflow: hidden; contain: paint; position: relative; }
+  .diagram-svg svg { display: block; width: 100%; height: auto; overflow: hidden !important; }
+  .diagram figcaption { margin-top: 0.6em; font-size: var(--fs-small); color: var(--quiet); }
+  .no-diagram { display: flex; gap: 0.45em; align-items: center; margin: 0 0 0.6em; color: var(--quiet); font-size: var(--fs-small); }
+  @media (prefers-color-scheme: dark) {
+    /* Rendered diagrams carry their own light palette; give them paper. */
+    .diagram-svg { background: #F7F7FB; border-radius: var(--radius); padding: 0.6em; }
+  }
+  @media print { .diagram-svg { background: none; padding: 0; } }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; min-width: 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92em; }
+  th, td { text-align: left; vertical-align: top; padding: 0.45em 0.65em 0.45em 0; border-bottom: 1px solid var(--rule); }
+  th { color: var(--quiet); font-weight: 600; }
+  td.num-cell { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 600; }
+  td.num-cell .badge-est { margin-left: 0.4em; }
+
+  /* Stories, definitions, questions */
+  .stories { display: grid; gap: var(--sp-4); }
+
+  /* Notices and links in the page header */
+  .notice { margin: 0; font-size: var(--fs-small); color: var(--quiet); }
+  .notice.bad { color: var(--bad-ink); font-weight: 600; }
+  .notice.draft { color: var(--gap-ink); }
+  .meta { margin: 0; font-size: var(--fs-small); color: var(--quiet); }
+  .links-box { font-size: var(--fs-small); display: flex; flex-wrap: wrap; gap: 0.2em 1em; }
+  .links-title { color: var(--quiet); }
+  .links { display: contents; }
+  .links li { list-style: none; }
+  .gaps-list h3 { font-size: 1em; margin: 0 0 0.5em; }
+  .gaps-list ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.4em; }
+  .gaps-list li { display: flex; flex-wrap: wrap; gap: 0.5em; align-items: center; }
+  .frameworks, .based-on, .sources, .notes { margin: 0; }
+  .line-label { color: var(--ink); font-weight: 600; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+  .vb-fallback {
+    border: 1px dashed var(--rule);
+    border-radius: var(--radius);
+    padding: var(--sp-3);
+    background: var(--tint);
+  }
+  .card, .cell, .node, td, th, .chart-title, .num-caption { overflow-wrap: anywhere; }
+  /* Headers, ids and periods never break inside a word; a long table scrolls instead. */
+  th, td { overflow-wrap: break-word; }
+  .item-id, .figures-table td:nth-child(4) { white-space: nowrap; }
+  .figures-table td:nth-child(5) { white-space: nowrap; }
+  .vb-matrix-quad-wrap,
+  .vb-scatter-wrap,
+  .vb-heatmap-wrap,
+  .vb-flow-wrap,
+  .vb-funnel-wrap {
+    margin: 0;
+    min-width: 0;
+  }
+
+  /* Matrix: Scatter & SVG shared primitives */
+  .vb-scatter-svg,
+  .vb-chart-svg,
+  .vb-funnel-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .vb-scatter-svg text,
+  .vb-chart-svg text,
+  .vb-funnel-svg text {
+    font-family: var(--font-text);
+  }
+  .vb-scatter-axis,
+  .vb-chart-axis {
+    stroke: var(--ink-2);
+    stroke-width: 1.5;
+  }
+  .vb-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.75em;
+    padding: 0.1em 0.55em;
+    border-radius: 999px;
+    font-size: var(--fs-badge);
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .vb-pill-strong {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .vb-pill-medium {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--rule));
+  }
+  .vb-pill-neutral {
+    background: var(--tint);
+    color: var(--ink-2);
+    border: 1px solid var(--rule);
+  }
+  .vb-chart-val {
+    fill: var(--ink);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .vb-chart-val.is-neg { fill: var(--bad-ink); }
+  .vb-chart-val.is-pos { fill: var(--accent); }
+  .vb-chart-val.is-gap { fill: var(--quiet); font-style: italic; }
+  .vb-chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45em 1.2em;
+    margin-bottom: var(--sp-2);
+    font-size: var(--fs-small);
+    color: var(--ink-2);
+  }
+  .vb-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    font-weight: 600;
+  }
+  .vb-legend-swatch {
+    width: 0.85em;
+    height: 0.85em;
+    border-radius: 3px;
+    flex: none;
+  }
+  /* Series of one chart are tones of the view's one colour (Fio, 03/12/2026), lightest first in legend
+     order: vb-t0 is the accent of a lone series, vb-t1 to vb-t5 the ramp of shared.css. Each fill reaches
+     3:1 on the surface and carries its own label colour. A warning or risk series keeps its status. */
+  .vb-t0 { --tone: var(--accent); --on-tone: var(--on-accent); }
+  .vb-t1 { --tone: var(--tone-1); --on-tone: var(--on-tone-1); }
+  .vb-t2 { --tone: var(--tone-2); --on-tone: var(--on-tone-2); }
+  .vb-t3 { --tone: var(--tone-3); --on-tone: var(--on-tone-3); }
+  .vb-t4 { --tone: var(--tone-4); --on-tone: var(--on-tone-4); }
+  .vb-t5 { --tone: var(--tone-5); --on-tone: var(--on-tone-5); }
+  /* A stack drawn as its table keeps the status in the series' heading and its phone card label. */
+  .vb-chart-doc th.vb-status-warning, .vb-phone-only td.vb-status-warning[data-label]::before { color: var(--gap-ink); }
+  .vb-chart-doc th.vb-status-risk, .vb-phone-only td.vb-status-risk[data-label]::before { color: var(--risk-ink); }
+
+  .vb-chart-doc tr.is-hl td,
+  .vb-flow-doc tr.is-hl td,
+  .vb-scatter-doc tr.is-hl td {
+    background: var(--accent-soft);
+  }
+  .vb-flow-doc tr.is-bottleneck td {
+    background: var(--risk-soft);
+  }
+
+  /* Labels outside the marks carry a halo in the page colour, so guides and strokes pass behind them. */
+  .vb-chart-val, .vb-chart-target-label, .vb-axis-tick, .vb-chart-xlab, .vb-hbar-label, .vb-scatter-label,
+  .vb-scatter-qlabel, .vb-funnel-label, .vb-radar-tick, .vb-radar-axis-label, .vb-slope-label-l, .vb-slope-label-r,
+  .vb-bullet-label {
+    paint-order: stroke fill;
+    stroke: var(--surface);
+    stroke-width: 5px;
+    stroke-linejoin: round;
+  }
+  /* Phone lists: the tech rendering of a dense figure, shown only on a phone-width slide. */
+  .vb-phone-only { display: none; }
+  /* Beside its own figure, the phone list skips the repeated title and source line. */
+  .vb-phone-only.is-extra > .chart-title, .vb-phone-only.is-extra > .block-title, .vb-phone-only.is-extra > figcaption { display: none; }
+
+  /* Responsive stacking in narrow viewports / containers */
+  @container slide (max-width: 680px) {
+    .vb-phone-only { display: block; }
+    .vb-wide-only { display: none; }
+    .vb-phone-only.vb-radar-doc, .vb-phone-pair > .vb-phone-only { margin-top: var(--sp-2); }
+  }
+
+  @media print {
+    .vb-matrix-quad-wrap,
+    .vb-scatter-wrap,
+    .vb-heatmap-wrap,
+    .vb-flow-wrap,
+    .vb-funnel-wrap {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .vb-pill {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
+  .vb-radar-wrap,
+  .vb-pillars-wrap,
+  .vb-hub-wrap,
+  .vb-cause-wrap,
+  .vb-fishbone-wrap,
+  .vb-forces-wrap {
+    margin: 0;
+    min-width: 0;
+  }
+
+  /* Radar */
+  .vb-radar-svg,
+  .vb-hub-svg,
+  .vb-fishbone-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  /* On a wide slide dense figures keep their aspect ratio within the 16:9 page height,
+     after the title and footer; a phone-width slide lets them use the full width. */
+  @container slide (min-width: 681px) {
+    .vb-radar-svg, .vb-hub-svg, .vb-fishbone-svg, .vb-scatter-svg, .vb-funnel-svg, .vb-chart-svg { max-height: 26cqw; }
+    /* 16:9 budget (UI round 4): the hub spreads across the slide width, the radar shares its row with
+       the scores, and the bullet rows keep their labels at 14 px or more at 1280 px. */
+    .vb-hub-svg, .vb-radar-svg { max-height: 23cqw; }  /* the values listed under it keep the slide at 16:9 */
+    .hero > .vb-phone-pair:has(> .vb-radar-wrap) { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: max(2.4cqw, 16px); align-items: center; }
+  }
+  .vb-radar-svg text,
+  .vb-hub-svg text,
+  .vb-fishbone-svg text {
+    font-family: var(--font-text);
+  }
+  .vb-cause-symptom,
+  .vb-cause-problem,
+  .vb-forces-change-doc {
+    margin: 0 0 var(--sp-2);
+  }
+
+  @media print {
+    .vb-radar-wrap,
+    .vb-pillars-wrap,
+    .vb-hub-wrap,
+    .vb-cause-wrap,
+    .vb-fishbone-wrap {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+  }
+  .vb-canvas-wrap,
+  .vb-sipoc-wrap,
+  .vb-vc-wrap,
+  .vb-slope-wrap,
+  .vb-bullet-wrap {
+    margin: 0;
+    min-width: 0;
+  }
+  @container slide (max-width: 680px) {
+    /* One record per objective or activity group: later rows continue it under a dashed rule, without
+       repeating the heading, and the figures share a line (UI round 4). */
+    .vb-scorecard-doc tr.is-cont > td:first-child, .vb-vc-doc tr.is-cont > td:first-child { display: none; }
+    .vb-scorecard-doc tr:has(+ tr.is-cont), .vb-vc-doc tr:has(+ tr.is-cont) { border-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+    .vb-scorecard-doc tr.is-cont, .vb-vc-doc tr.is-cont { margin-top: 0; border-top: 1px dashed var(--rule); border-top-left-radius: 0; border-top-right-radius: 0; }
+    .vb-scorecard-doc td[data-label]::before, .vb-vc-doc td[data-label]::before { display: inline; margin-right: 0.4em; }
+  }
+  @container section (max-width: 560px) {
+    /* One record per objective or activity group: later rows continue it under a dashed rule, without
+       repeating the heading, and the figures share a line (UI round 4). */
+    .vb-scorecard-doc tr.is-cont > td:first-child, .vb-vc-doc tr.is-cont > td:first-child { display: none; }
+    .vb-scorecard-doc tr:has(+ tr.is-cont), .vb-vc-doc tr:has(+ tr.is-cont) { border-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+    .vb-scorecard-doc tr.is-cont, .vb-vc-doc tr.is-cont { margin-top: 0; border-top: 1px dashed var(--rule); border-top-left-radius: 0; border-top-right-radius: 0; }
+    .vb-scorecard-doc td[data-label]::before, .vb-vc-doc td[data-label]::before { display: inline; margin-right: 0.4em; }
+  }
+
+  @media print {
+    .vb-canvas-wrap,
+    .vb-sipoc-wrap,
+    .vb-vc-wrap,
+    .vb-slope-wrap,
+    .vb-bullet-wrap {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+  }

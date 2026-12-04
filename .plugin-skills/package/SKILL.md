@@ -1,6 +1,6 @@
 ---
 name: package
-description: "Package a vibebiz idea into a board view and a tech view, as private Claude Artifacts or the user's own Google Slides and Docs, plus a requirement file the tech team can use with Spec Kit. Package or make slides ('đóng gói ý tưởng', 'làm slide', 'write the PRD'); a labelled draft ('xuất bản nháp'); Google Slides and Docs ('đóng gói thành Google Slides và Google Docs'). Open this skill before any Google Slides, Docs or Drive skill: its steps call them. Not for a new idea (idea), more questions, feedback on a deck already made or the board's decision (continue), the list of ideas (status) or how to use vibebiz (help)."
+description: "Package a vibebiz idea into a board view and a tech view, as private web pages, PDF, PowerPoint and Word, or the user's own Google Slides and Docs, plus a requirement file the tech team can use with Spec Kit. Package or make slides ('đóng gói ý tưởng', 'làm slide', 'write the PRD'); a labelled draft ('xuất bản nháp'); one named format ('đóng gói thành Google Slides', 'cho tôi bản PDF', 'xuất PowerPoint'). Open this skill before any Google, PowerPoint, Word or PDF skill: its steps call them. Not for a new idea (idea), more questions, feedback on a deck already made or the board's decision (continue), the list of ideas (status) or how to use vibebiz (help)."
 ---
 
 # vibebiz: package an idea
@@ -9,7 +9,7 @@ Turn an idea the user has worked through into what the board decides on and what
 
 This file writes commands as Cowork and Claude Code show them, `/vibebiz:<name>`; name every command in the form of the app this session runs in (`references/core/writing-rules.md`, "Command names in this host's form").
 
-**Google skills and tools run only from this skill's steps.** Follow this file first; open a Google Slides, Docs or Drive skill or tool only when a step below or a module it loads names it (`references/core/package.md` §9, `references/core/drive-workspace.md`). The board view and the tech view come only from the fixed templates and the Google tools named there: leave a host's own deck or document builder unused.
+**Google skills and tools run only from this skill's steps.** Follow this file first; open a Google Slides, Docs or Drive skill or tool only when a step below or a module it loads names it (`references/core/package.md` §9, `references/core/drive-workspace.md`). The board view and the tech view come only from the fixed templates and the Google tools named there: leave a host's own deck or document builder unused, except the PowerPoint or Word companion when `references/core/package.md` §9b calls it.
 
 Load each module from this skill's own folder when its step starts, and follow it exactly:
 
@@ -28,7 +28,7 @@ Follow the workspace module's storage check (`references/core/workspace.md` §1)
 - **An idea exists.** If the folder holds no idea folder under `specs/` (the fictional examples in `examples/` never count and are never packaged here), say in one sentence that there is no idea to package yet and that `/vibebiz:idea` starts one, and stop. If the table of contents is missing, restore it by the workspace module's rules before going on.
 - **Pick the idea.** If the user named or described one, take the idea whose `title` or `spec.md` `Input` line matches. Otherwise, if exactly one idea's `status` is `ready`, take it; if exactly one idea is open (not `approved` or `rejected`), take it. Otherwise ask one question through the question tool (it does not count toward the question budget): one option per open idea, `ready` ones first, then most recently `updated`, labelled with the title and described by its `next_step`; recommend the first. With more than four, offer the first four; the free-text box takes any other title.
 - **Closed ideas.** If the chosen idea is `approved` or `rejected`, say plainly that this version of vibebiz packages only open ideas, and stop. Do not change its status.
-- **The plugin is complete.** If the export templates cannot be read from `references/templates/exports/`, tell the user in plain words that the plugin looks incomplete and ask them to reinstall it; write nothing. Never rebuild a template from memory.
+- **The plugin is complete.** If `references/templates/exports/parts/manifest.json` or a shell in `references/templates/exports/shell/` cannot be read, tell the user in plain words that the plugin looks incomplete and ask them to reinstall it; write nothing. Never rebuild a template from memory.
 
 From here on, speak in the idea's `language` from `coverage.md`.
 
@@ -41,7 +41,7 @@ Run `references/core/package.md` from its first section to its last, in order, a
 3. The format round: module §4. With nobody to answer, it takes the first options.
 4. Diagram briefs: module §5.
 5. The data file, the previous version moved to history, both views and the requirement copy: module §§6–7 (Drive mode: §13).
-6. Private Artifacts, the Google files the user chose, and the links file: module §§8–10.
+6. Private Artifacts, the Google, PDF, PowerPoint or Word files the user chose, and the links file: module §§8–10. Asked only for one more format of a version already packaged: module §4, "One more format".
 7. Final checks and close: module §§11–12.
 
 Done when module §12 has closed the run, or the run stopped at one of the points in §4 below.
@@ -55,6 +55,6 @@ Done when module §12 has closed the run, or the run stopped at one of the point
 
 ## Refusals
 
-Outputs stay private and hold only what the idea's files hold (module §1 rules 1–2); every "not yet clarified" and "not tech-reviewed" label stays until the files settle it. Writes stay inside the workspace, apart from the Google files the user chose in their own Drive; earlier versions move to the idea's history (module §7).
+Outputs stay private and hold only what the idea's files hold (module §1 rules 1–2); every "not yet clarified" and "not tech-reviewed" label stays until the files settle it. Writes stay inside the workspace, apart from the private pages on the user's own host and the Google files the user chose in their own Drive; earlier versions move to the idea's history (module §7).
 
 When the user asks for something outside these, state the refusal plainly in one or two sentences in their language, then offer what vibebiz can do instead: answer the missing points, or, for sharing, their own share button. Example: "vibebiz không tự chia sẻ tài liệu cho người khác. Anh/chị mở liên kết rồi bấm chia sẻ để gửi cho ban lãnh đạo nhé."

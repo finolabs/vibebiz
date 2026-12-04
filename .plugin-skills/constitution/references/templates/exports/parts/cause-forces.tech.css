@@ -1,0 +1,22 @@
+/* vibebiz part: cause-forces */
+  @container section (max-width: 560px) {
+    /* Four Forces (UI round 8): the driving forces (Push, Pull) under one heading, then the restraining ones
+       (Anxiety, Habit) under the other, instead of alternating row by row. */
+    .vb-forces-doc tbody { display: grid; gap: 0.6em; }
+    .vb-forces-doc tbody tr { display: contents; }
+    .vb-forces-doc tbody td { order: 2; border: 1px solid var(--rule); border-radius: 8px; padding: 0.5em 0.75em; font-weight: 400; }
+    .vb-forces-doc tbody td:first-child { order: 1; }
+    .vb-forces-doc tbody tr:not(:first-child) td::before { display: none; }
+    .vb-forces-doc tbody tr:first-child td::before { margin: 0.4em 0 0.2em; font-size: var(--fs-body); color: var(--ink); }
+    /* One container per direction (UI round 9): the direction's heading and both its forces sit inside one
+       border, the forces split by a dashed rule; the two directions are spaced apart. A balanced title wraps
+       before its last words touch the edge ("tự động" stays whole). */
+    .vb-forces-doc tbody { gap: 0; }
+    .vb-forces-doc tbody td { border-top: 0; border-bottom: 0; border-radius: 0; }
+    .vb-forces-doc tbody tr:first-child td { border-top: 1px solid var(--rule); border-radius: 8px 8px 0 0; }
+    .vb-forces-doc tbody tr + tr td { border-top: 1px dashed var(--rule); }
+    .vb-forces-doc tbody tr:last-child td { border-bottom: 1px solid var(--rule); border-radius: 0 0 8px 8px; }
+    .vb-forces-doc tbody tr:only-child td { border-radius: 8px; }
+    .vb-forces-doc tbody tr:last-child td:first-child { margin-bottom: 0.6em; }
+    .vb-forces-doc > .block-title { text-wrap: balance; }
+  }

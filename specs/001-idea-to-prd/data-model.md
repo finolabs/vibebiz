@@ -24,7 +24,7 @@ Path: the folder open in Cowork (or its `vibebiz/` subfolder).
 | strategy_map | optional, BSC perspectives with objectives | used by challenge and plan |
 | okrs | optional list `{objective, key_results[]}` | outcome lens maps ideas to them |
 | brand | optional `{color, said, font?}`: `color` a confirmed `#RRGGBB`, `said` the user's words, `font` a plain family name (spec 007) | not a ground rule: written by `constitution` only after the user confirms; leaves `status` unchanged; `package` writes it to `exports/data.json` `theme` after any diagram-design profile |
-| companions | optional map, companion id (`diagram-design`, `google`) → `{answer, asked, setup, reason, reminded}`; `answer` (the user's consent) `install` \| `later` \| `never`; `setup` (what a check showed) `null` \| `installed` \| `steps-given` \| `failed` \| `done`; `reason` with `failed`: `declined` \| `source-mismatch` \| `command-failed` \| `check-failed`; `asked` date; `reminded` date or null | not a ground rule: written only by `package` (`core/companions.md` §2), kept unchanged by `constitution`, ignored by plan and analyze, no line in the body |
+| companions | optional map, companion id (`diagram-design`, `google`, `pptx`, `docx`) → `{answer, asked, setup, reason, reminded}`; `answer` (the user's consent) `install` \| `later` \| `never`; `setup` (what a check showed) `null` \| `installed` \| `steps-given` \| `failed` \| `done`; `reason` with `failed`: `declined` \| `source-mismatch` \| `command-failed` \| `check-failed`; `asked` date; `reminded` date or null | not a ground rule: written only by `package` (`core/companions.md` §2), kept unchanged by `constitution`, ignored by plan and analyze, no line in the body |
 | updated | date | |
 
 ## Idea (`coverage.md` frontmatter)
@@ -40,6 +40,7 @@ Path: the folder open in Cowork (or its `vibebiz/` subfolder).
 | estimate_status | `not-tech-reviewed` \| `tech-reviewed` | flips only on a recorded tech review |
 | budget_rounds_used | integer | per session counter, reset at session start |
 | latest_export | date or null | folder name under `exports/` history |
+| view | optional map `{artifact, state, updated}` | `state` `on`, `stopped`, `paused` or `shared`; written only by the working-page module (spec 008) |
 | next_step | text | short next action in the user's language, written by the router after every round; the table of contents copies it |
 | created, updated | date | |
 | categories | map A–O → category | see below |

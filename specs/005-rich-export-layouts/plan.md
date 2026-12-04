@@ -9,7 +9,7 @@
 Diversify the internal layouts and visual blocks of `templates/exports/board-deck.html` and `templates/exports/tech-prd.html` across **all three rollout waves** so every one of the 41 integrated business frameworks has a native, fixed-layout, data-driven visual representation without needing an external diagram plugin or changing the two-view export structure.
 
 The architecture consists of:
-1. **Shared template build pipeline** (`src/templates/exports/` + `scripts/build_templates.py`, research R1): eliminates CSS/JS duplication between `board-deck.html` and `tech-prd.html` during development while compiling into the exact same self-contained, strict-CSP HTML templates for plugin distribution.
+1. **Shared template build pipeline** (`src/templates/exports/` + `scripts/build_templates.py`, research R1): eliminates CSS/JS duplication between `board-deck.html` and `tech-prd.html` during development while compiling into the exact same self-contained, strict-CSP HTML templates for plugin distribution. (Since spec 008 the plugin also ships the parts and their manifest, and a page carries only the parts its data needs.)
 2. **Eight composable visual primitives across 3 Waves** (R2, R5, R6, R7):
    - **Wave 1**: `matrix` (`quadrant`, `scatter`, `heatmap`), `chart` extensions (`waterfall`, `hbar`, `stacked`, `range`), `flow` (`chevron`, `stage-gate`, `funnel`).
    - **Wave 2**: `radar`, `pillars`, `hub`; `cause` (`whys`, `fishbone`, `forces`); and `slide.composition` (`hero-side`, `hero-full`, `split-50`, `top-kpi-strip`, `bento`, `focus-banner`).
@@ -37,7 +37,7 @@ The architecture consists of:
 
 **Project Type**: Skills-only agent plugin with self-contained HTML/SVG export templates and Python validation suite.
 
-**Performance Goals**: Render all 11 board pages and all 10 tech sections synchronously on page load with zero layout shift; keep compiled template sizes compact enough for single-pass Artifact and shell writes.
+**Performance Goals**: Render all 11 board pages and all 10 tech sections synchronously on page load with zero layout shift; keep compiled template sizes compact enough for single-pass Artifact and shell writes. (Replaced by spec 008: pages are assembled from parts (SC-002), and an update sends only what changed (FR-012).)
 
 **Constraints**:
 - Strict CSP (`default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'`).
@@ -58,7 +58,7 @@ The architecture consists of:
 | I. Non-Technical User First | Automatic framework-to-visual mapping in `core/export-guidelines.md`; zero layout/chart questions asked to user; Vietnamese labels wrapped cleanly | Pass | Pass |
 | II. Spec Kit Compatibility | `exports/spec.md` snapshot headings and Spec Kit sections untouched | Pass | Pass |
 | III. Evidence Over Agreement | All numeric fields use `*_ref` into `numbers[]` (`source`, `period`, `measured`/`assumed`); nested estimates require `estimate_label`; missing fields show `"chưa làm rõ"` | Pass | Pass |
-| IV. Self-Contained Runtime | `src/templates/exports/` and `build_templates.py` are dev-only; runtime ships only static `templates/exports/*.html` with zero external requests or user-side scripts; `diagram-design` remains separate | Pass | Pass |
+| IV. Self-Contained Runtime | `src/templates/exports/` and `build_templates.py` are dev-only; runtime ships only static `templates/exports/*.html` with zero external requests or user-side scripts; (Spec 008 adds static parts and a manifest; still no outside request and no script required.) `diagram-design` remains separate | Pass | Pass |
 | V. Eval-Proven Behavior | Structural rules enforced in `package_check.py` and `test_templates.py`; red fixtures written before each wave's implementation; visual smoke test in `quickstart.md` | Pass | Pass |
 | VI. Clean Source-Available Repository | Original visual geometry for third-party frameworks (e.g., Value Proposition Canvas, CC BY-SA) with origin credit; fictional fixtures only | Pass | Pass |
 | VII. Docs Ship With Behavior | `docs/reading-outputs.md`, `README.md`, `README.vi.md`, and `examples/` updated in sync with shipped waves | Pass | Pass |

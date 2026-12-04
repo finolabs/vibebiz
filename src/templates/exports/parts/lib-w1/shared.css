@@ -1,0 +1,37 @@
+  .vb-pill-risk {
+    background: var(--risk-soft);
+    color: var(--risk-ink);
+    border: 1px solid var(--risk-line);
+  }
+
+  /* Chart extensions: waterfall, hbar, stacked, range */
+  .vb-chart-target {
+    stroke: var(--risk-ink);
+    stroke-width: 1.75;
+    stroke-dasharray: 6 4;
+  }
+  .vb-chart-target-label {
+    fill: var(--risk-ink);
+    font-weight: 700;
+  }
+  .vb-chart-xlab,
+  .vb-hbar-label {
+    fill: var(--ink-2);
+    font-weight: 600;
+  }
+  .vb-hbar-label.is-hl {
+    fill: var(--ink);
+    font-weight: 700;
+  }
+  .vb-chevron-num {
+    display: inline-grid;
+    place-items: center;
+    width: 1.65em;
+    height: 1.65em;
+    border-radius: 50%;
+    background: var(--ink-2);
+    color: var(--on-accent);
+    font-family: var(--font-display);
+    font-size: var(--fs-small);
+    font-weight: 700;
+  }

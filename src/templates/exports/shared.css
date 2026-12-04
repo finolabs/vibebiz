@@ -204,7 +204,6 @@
     color: var(--est-ink); font-size: var(--fs-badge); font-weight: 500;
     letter-spacing: 0; line-height: 1.6; white-space: nowrap;
   }
-  .num-value + .badge-est, .num-body > .badge-est { margin-top: 0.4em; }
   .fig-inline { font-weight: 650; font-variant-numeric: tabular-nums; }
   .fig-inline + .badge-est { margin-left: 0.35em; }
   .item-id { color: var(--quiet); font-weight: 600; font-variant-numeric: tabular-nums; margin-right: 0.4em; }
@@ -212,29 +211,6 @@
   /* Text blocks */
   .text { margin: 0; max-width: 62ch; }
   .list { margin: 0; padding-left: 1.2em; display: grid; gap: 0.35em; }
-  .list-ico { list-style: none; padding-left: 0; gap: 0.7em; }
-  .list-ico li { display: grid; grid-template-columns: auto 1fr; gap: 0.65em; align-items: start; }
-  .list-ico .ico { color: var(--accent); width: 1.35em; height: 1.35em; margin-top: 0.05em; }
-
-  /* Numbers */
-  .nums { display: grid; gap: var(--sp-3); }
-  .nums-row { display: flex; flex-wrap: wrap; gap: var(--sp-3) var(--sp-5); }
-  .num { display: grid; grid-template-columns: auto 1fr; gap: 0.6em; align-items: start; }
-  .num-ico { color: var(--quiet); width: 1.3em; height: 1.3em; margin-top: 0.2em; }
-  .num-body { grid-column: 2; display: grid; justify-items: start; }
-  .num > .num-body:only-child { grid-column: 1 / -1; }
-  .num-value {
-    font-family: var(--font-display); font-weight: 700;
-    font-size: calc(var(--big) * 0.5); line-height: 1.05;
-    letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
-  }
-  .num-caption { color: var(--quiet); }
-  .num-hero .num-value {
-    font-size: var(--big); font-weight: 750; letter-spacing: -0.04em;
-    line-height: 0.95; color: var(--accent);
-  }
-  .num-hero .num-value.is-long { font-size: calc(var(--big) * 0.6); letter-spacing: -0.03em; }
-  .num-hero .num-caption { margin-top: 0.45em; font-size: 1.15em; color: var(--ink); }
 
   /* Charts */
   .chart, .compare-wrap, .timeline-wrap, .meter, .diagram { margin: 0; min-width: 0; }
@@ -246,37 +222,8 @@
     position: relative; display: grid; grid-template-columns: minmax(4.5em, 16%) minmax(0, 1fr);
     gap: 0.7em 0.9em; align-items: center;
   }
-  .bars.has-target { padding-top: 2.2em; grid-template-columns: minmax(4.5em, 16%) minmax(0, 1fr) auto; }
-  .bar-value.bar-lane { justify-self: start; padding: 0; background: none; }
-  .bar-label { color: var(--quiet); }
-  .bar-track { display: flex; align-items: center; gap: 0.6em; min-width: 0; }
-  /* Bar fills reach 3:1 on the surface (WCAG 1.4.11). */
-  .bar-fill { display: block; flex: none; height: 1.6em; background: var(--mark-2); border-radius: 0 4px 4px 0; }
-  .bar-row-above .bar-fill, .chip-dot.is-above { background: var(--accent-2); background: color-mix(in srgb, var(--accent) 70%, var(--surface)); }
-  .bar-row-hl .bar-fill, .chip-dot.is-above.is-hl { background: var(--accent); }
-  .bar-row-below .bar-fill { background: var(--mark-2); }
-  .bar-label.bar-row-hl { color: var(--ink); font-weight: 600; }
-  .bar-value { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  /* The target line passes behind a value, never through it. */
-  .bar-value { position: relative; z-index: 1; background: var(--surface); padding: 0 0.25em; border-radius: 3px; }
-  .bar-value .badge-est { margin-left: 0.4em; }
-  .bar-target { grid-column: 2; position: relative; align-self: stretch; pointer-events: none; }
-  .bar-target-line { position: absolute; top: -2.2em; bottom: 0; border-left: 2px dashed var(--risk-ink); box-shadow: -2px 0 0 var(--surface), 2px 0 0 var(--surface); }  /* the surface edge keeps the dash visible where it crosses a bar */
-  .bar-target-label { position: absolute; top: 0; left: 0.5em; white-space: nowrap; color: var(--risk-ink); font-weight: 700; font-size: var(--fs-small); }
-  .bar-target.is-missing .bar-target-line { border-left: 0; }
-  .line-target { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 6 6; }
-  .line-target-label { fill: var(--accent); font-weight: 700; }
-  .line-path.is-ink { stroke: var(--ink); }
-  .line-dot.is-ink { stroke: var(--ink); }
   .block-title { font-weight: 650; margin-bottom: 0.6em; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .line-svg { display: block; width: 100%; height: auto; overflow: visible; }
-  .line-svg text { font-family: var(--font-text); }
-  .line-base { stroke: var(--rule); stroke-width: 1; }
-  .line-path { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
-  .line-dot { fill: var(--surface); stroke: var(--accent); stroke-width: 2.5; }
-  .line-val { fill: var(--ink); font-weight: 650; }
-  .line-x { fill: var(--quiet); }
   .chart-est { margin: 0.4em 0 0; }
 
   /* Before and after, now and later */
@@ -286,60 +233,12 @@
   }
   .side { border-top: 3px solid var(--rule); padding-top: 0.7em; display: grid; gap: 0.35em; align-content: start; justify-items: start; }
   .side.is-emph { border-top-color: var(--accent); }
-  .side-label { color: var(--quiet); font-weight: 600; }
-  .side.is-emph .side-label { color: var(--ink); }
-  .side-value {
-    font-family: var(--font-display); font-weight: 750;
-    font-size: calc(var(--big) * 0.8); line-height: 1; letter-spacing: -0.035em;
-    font-variant-numeric: tabular-nums; color: var(--quiet);
-  }
-  .side.is-emph .side-value { color: var(--accent); }
-  .side-caption { color: var(--quiet); }
-  .side-list { list-style: none; margin: 0.2em 0 0; padding: 0; display: grid; gap: 0.45em; }
-  .side-list li { display: grid; grid-template-columns: auto 1fr; gap: 0.55em; align-items: start; }
-  .side-list .ico { color: var(--mark); margin-top: 0.1em; }
-  .side.is-emph .side-list .ico { color: var(--accent); }
-  .compare-arrow { align-self: center; color: var(--quiet); width: 1.8em; height: 1.8em; }
 
   /* Options compared */
   .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5em), 1fr)); gap: var(--sp-4); }
-  .opt { border-top: 3px solid var(--rule); padding-top: 0.7em; display: grid; gap: 0.4em; align-content: start; }
-  .opt.is-chosen { border-top-color: var(--accent); }
-  .opt-name { font-weight: 700; font-size: 1.12em; line-height: 1.25; }
-  .opt.is-chosen .opt-name { color: var(--accent); }
-  .opt-chosen { display: inline-flex; align-items: center; gap: 0.3em; color: var(--accent); font-size: var(--fs-small); font-weight: 600; }
-  .opt-summary { color: var(--quiet); }
-  .opt-line { display: grid; grid-template-columns: auto 1fr; gap: 0.45em; align-items: start; }
-  .opt-line .ico { margin-top: 0.15em; color: var(--quiet); }
-  .opt-pro .ico { color: var(--accent); }
-
-  /* Timeline */
-  .tl {
-    list-style: none; margin: 0; padding: 0; position: relative;
-    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--sp-4);
-  }
-  .tl::before {
-    content: ""; position: absolute; left: 0; right: 0;
-    top: calc(var(--tl-mark) / 2 - 1px); height: 2px; background: var(--rule);
-  }
-  .tl-item { position: relative; display: grid; gap: 0.3em; align-content: start; }
-  .tl-mark { display: block; width: var(--tl-mark); height: var(--tl-mark); margin-bottom: 0.5em; }
-  .tl-dot { fill: var(--surface); stroke: var(--mark); stroke-width: 3; }
-  .tl-diamond { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
-  .tl-when { font-weight: 700; font-variant-numeric: tabular-nums; }
-  .tl-what { color: var(--quiet); }
-  .tl-decision { display: grid; grid-template-columns: auto 1fr; gap: 0.4em; align-items: start; color: var(--accent); font-weight: 600; }
-  .tl-decision .ico { margin-top: 0.1em; }
-  .tl-dec-line { display: block; }
 
   /* Meter */
   .meter { display: grid; gap: 0.5em; }
-  .meter-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3em 0.7em; }
-  .meter-value { font-family: var(--font-display); font-weight: 750; font-size: calc(var(--big) * 0.55); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-  .meter-label { color: var(--quiet); }
-  .meter-svg { display: block; width: 100%; height: 0.75em; }
-  .meter-track { fill: var(--rule); }
-  .meter-fill { fill: var(--accent); }
 
   /* Diagram */
   .diagram-svg { overflow: hidden; contain: paint; position: relative; }
@@ -362,19 +261,6 @@
 
   /* Stories, definitions, questions */
   .stories { display: grid; gap: var(--sp-4); }
-  .story { border-left: 3px solid var(--rule); padding-left: var(--sp-3); }
-  .story-title { font-size: 1.05rem; margin: 0 0 0.3em; display: flex; flex-wrap: wrap; gap: 0.5em; align-items: baseline; }
-  .story-prio { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
-  .story-why { margin: 0 0 0.5em; color: var(--quiet); }
-  .scenarios { margin: 0; padding-left: 1.2em; display: grid; gap: 0.4em; }
-  .scenarios strong { font-weight: 650; }
-  .defs { margin: 0; display: grid; grid-template-columns: minmax(8em, 30%) 1fr; gap: 0.5em var(--sp-3); }
-  .defs dt { font-weight: 650; }
-  .defs dd { margin: 0; }
-  .q-group { font-size: 1em; margin: var(--sp-3) 0 0.4em; }
-  .q-group:first-child { margin-top: 0; }
-  .q-group.blocking { color: var(--bad-ink); }
-  .q-owner { color: var(--quiet); }
 
   /* Notices and links in the page header */
   .notice { margin: 0; font-size: var(--fs-small); color: var(--quiet); }
@@ -405,4 +291,227 @@
   th, td { overflow-wrap: break-word; }
   .item-id, .figures-table td:nth-child(4) { white-space: nowrap; }
   .figures-table td:nth-child(5) { white-space: nowrap; }
-  /* ---- End of shared styles ---- */
+  .vb-matrix-quad-wrap,
+  .vb-scatter-wrap,
+  .vb-heatmap-wrap,
+  .vb-flow-wrap,
+  .vb-funnel-wrap {
+    margin: 0;
+    min-width: 0;
+  }
+
+  /* Matrix: Scatter & SVG shared primitives */
+  .vb-scatter-svg,
+  .vb-chart-svg,
+  .vb-funnel-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .vb-scatter-svg text,
+  .vb-chart-svg text,
+  .vb-funnel-svg text {
+    font-family: var(--font-text);
+  }
+  .vb-scatter-axis,
+  .vb-chart-axis {
+    stroke: var(--ink-2);
+    stroke-width: 1.5;
+  }
+  .vb-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.75em;
+    padding: 0.1em 0.55em;
+    border-radius: 999px;
+    font-size: var(--fs-badge);
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .vb-pill-strong {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .vb-pill-medium {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--rule));
+  }
+  .vb-pill-neutral {
+    background: var(--tint);
+    color: var(--ink-2);
+    border: 1px solid var(--rule);
+  }
+  .vb-chart-val {
+    fill: var(--ink);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .vb-chart-val.is-neg { fill: var(--bad-ink); }
+  .vb-chart-val.is-pos { fill: var(--accent); }
+  .vb-chart-val.is-gap { fill: var(--quiet); font-style: italic; }
+  .vb-chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45em 1.2em;
+    margin-bottom: var(--sp-2);
+    font-size: var(--fs-small);
+    color: var(--ink-2);
+  }
+  .vb-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    font-weight: 600;
+  }
+  .vb-legend-swatch {
+    width: 0.85em;
+    height: 0.85em;
+    border-radius: 3px;
+    flex: none;
+  }
+  /* Series of one chart are tones of the view's one colour (Fio, 03/12/2026), lightest first in legend
+     order: vb-t0 is the accent of a lone series, vb-t1 to vb-t5 the ramp of shared.css. Each fill reaches
+     3:1 on the surface and carries its own label colour. A warning or risk series keeps its status. */
+  .vb-t0 { --tone: var(--accent); --on-tone: var(--on-accent); }
+  .vb-t1 { --tone: var(--tone-1); --on-tone: var(--on-tone-1); }
+  .vb-t2 { --tone: var(--tone-2); --on-tone: var(--on-tone-2); }
+  .vb-t3 { --tone: var(--tone-3); --on-tone: var(--on-tone-3); }
+  .vb-t4 { --tone: var(--tone-4); --on-tone: var(--on-tone-4); }
+  .vb-t5 { --tone: var(--tone-5); --on-tone: var(--on-tone-5); }
+  /* A stack drawn as its table keeps the status in the series' heading and its phone card label. */
+  .vb-chart-doc th.vb-status-warning, .vb-phone-only td.vb-status-warning[data-label]::before { color: var(--gap-ink); }
+  .vb-chart-doc th.vb-status-risk, .vb-phone-only td.vb-status-risk[data-label]::before { color: var(--risk-ink); }
+
+  .vb-chart-doc tr.is-hl td,
+  .vb-flow-doc tr.is-hl td,
+  .vb-scatter-doc tr.is-hl td {
+    background: var(--accent-soft);
+  }
+  .vb-flow-doc tr.is-bottleneck td {
+    background: var(--risk-soft);
+  }
+
+  /* Labels outside the marks carry a halo in the page colour, so guides and strokes pass behind them. */
+  .vb-chart-val, .vb-chart-target-label, .vb-axis-tick, .vb-chart-xlab, .vb-hbar-label, .vb-scatter-label,
+  .vb-scatter-qlabel, .vb-funnel-label, .vb-radar-tick, .vb-radar-axis-label, .vb-slope-label-l, .vb-slope-label-r,
+  .vb-bullet-label {
+    paint-order: stroke fill;
+    stroke: var(--surface);
+    stroke-width: 5px;
+    stroke-linejoin: round;
+  }
+  /* Phone lists: the tech rendering of a dense figure, shown only on a phone-width slide. */
+  .vb-phone-only { display: none; }
+  /* Beside its own figure, the phone list skips the repeated title and source line. */
+  .vb-phone-only.is-extra > .chart-title, .vb-phone-only.is-extra > .block-title, .vb-phone-only.is-extra > figcaption { display: none; }
+
+  /* Responsive stacking in narrow viewports / containers */
+  @container slide (max-width: 680px) {
+    .vb-phone-only { display: block; }
+    .vb-wide-only { display: none; }
+    .vb-phone-only.vb-radar-doc, .vb-phone-pair > .vb-phone-only { margin-top: var(--sp-2); }
+  }
+
+  @media print {
+    .vb-matrix-quad-wrap,
+    .vb-scatter-wrap,
+    .vb-heatmap-wrap,
+    .vb-flow-wrap,
+    .vb-funnel-wrap {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .vb-pill {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
+  .vb-radar-wrap,
+  .vb-pillars-wrap,
+  .vb-hub-wrap,
+  .vb-cause-wrap,
+  .vb-fishbone-wrap,
+  .vb-forces-wrap {
+    margin: 0;
+    min-width: 0;
+  }
+
+  /* Radar */
+  .vb-radar-svg,
+  .vb-hub-svg,
+  .vb-fishbone-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  /* On a wide slide dense figures keep their aspect ratio within the 16:9 page height,
+     after the title and footer; a phone-width slide lets them use the full width. */
+  @container slide (min-width: 681px) {
+    .vb-radar-svg, .vb-hub-svg, .vb-fishbone-svg, .vb-scatter-svg, .vb-funnel-svg, .vb-chart-svg { max-height: 26cqw; }
+    /* 16:9 budget (UI round 4): the hub spreads across the slide width, the radar shares its row with
+       the scores, and the bullet rows keep their labels at 14 px or more at 1280 px. */
+    .vb-hub-svg, .vb-radar-svg { max-height: 23cqw; }  /* the values listed under it keep the slide at 16:9 */
+    .hero > .vb-phone-pair:has(> .vb-radar-wrap) { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: max(2.4cqw, 16px); align-items: center; }
+  }
+  .vb-radar-svg text,
+  .vb-hub-svg text,
+  .vb-fishbone-svg text {
+    font-family: var(--font-text);
+  }
+  .vb-cause-symptom,
+  .vb-cause-problem,
+  .vb-forces-change-doc {
+    margin: 0 0 var(--sp-2);
+  }
+
+  @media print {
+    .vb-radar-wrap,
+    .vb-pillars-wrap,
+    .vb-hub-wrap,
+    .vb-cause-wrap,
+    .vb-fishbone-wrap {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+  }
+  .vb-canvas-wrap,
+  .vb-sipoc-wrap,
+  .vb-vc-wrap,
+  .vb-slope-wrap,
+  .vb-bullet-wrap {
+    margin: 0;
+    min-width: 0;
+  }
+  @container slide (max-width: 680px) {
+    /* One record per objective or activity group: later rows continue it under a dashed rule, without
+       repeating the heading, and the figures share a line (UI round 4). */
+    .vb-scorecard-doc tr.is-cont > td:first-child, .vb-vc-doc tr.is-cont > td:first-child { display: none; }
+    .vb-scorecard-doc tr:has(+ tr.is-cont), .vb-vc-doc tr:has(+ tr.is-cont) { border-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+    .vb-scorecard-doc tr.is-cont, .vb-vc-doc tr.is-cont { margin-top: 0; border-top: 1px dashed var(--rule); border-top-left-radius: 0; border-top-right-radius: 0; }
+    .vb-scorecard-doc td[data-label]::before, .vb-vc-doc td[data-label]::before { display: inline; margin-right: 0.4em; }
+  }
+  @container section (max-width: 560px) {
+    /* One record per objective or activity group: later rows continue it under a dashed rule, without
+       repeating the heading, and the figures share a line (UI round 4). */
+    .vb-scorecard-doc tr.is-cont > td:first-child, .vb-vc-doc tr.is-cont > td:first-child { display: none; }
+    .vb-scorecard-doc tr:has(+ tr.is-cont), .vb-vc-doc tr:has(+ tr.is-cont) { border-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+    .vb-scorecard-doc tr.is-cont, .vb-vc-doc tr.is-cont { margin-top: 0; border-top: 1px dashed var(--rule); border-top-left-radius: 0; border-top-right-radius: 0; }
+    .vb-scorecard-doc td[data-label]::before, .vb-vc-doc td[data-label]::before { display: inline; margin-right: 0.4em; }
+  }
+
+  @media print {
+    .vb-canvas-wrap,
+    .vb-sipoc-wrap,
+    .vb-vc-wrap,
+    .vb-slope-wrap,
+    .vb-bullet-wrap {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+  }

@@ -1,0 +1,374 @@
+/* vibebiz part: view-board */
+  /* ---- Board deck ---- */
+  body { background: var(--canvas); }
+  .deck-bar {
+    max-width: 1280px; margin: 0 auto;
+    padding: clamp(16px, 3vw, 32px) clamp(12px, 3vw, 40px) 0;
+    display: grid; gap: 0.35em;
+  }
+  .deck-bar h1 { margin: 0; font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
+  .deck-bar .idea-title { margin: 0; color: var(--quiet); }
+  .deck-meta { display: flex; flex-wrap: wrap; gap: 0.3em 1.2em; align-items: baseline; }
+  .deck {
+    display: grid; justify-items: center;
+    gap: clamp(16px, 3vw, 40px);
+    padding: clamp(16px, 3vw, 32px) clamp(12px, 3vw, 40px) clamp(32px, 5vw, 64px);
+  }
+  html { scroll-snap-type: y proximity; }
+  .frame { container: slide / inline-size; width: 100%; max-width: 1280px; scroll-snap-align: start; scroll-margin-top: 12px; }
+  .slide {
+    /* Frame-relative type scale, set from a 1280 x 720 design (1cqw = 12.8px
+       there), with a floor so a phone stays readable; the slide then grows
+       taller than 16:9 instead of clipping. */
+    --pad-y: max(4cqw, 18px);
+    --pad-x: max(5cqw, 18px);
+    --fs-head: max(3.28cqw, 22px);
+    --fs-sub: max(1.4cqw, 15px);
+    --fs-body: max(1.3cqw, 14px);
+    --fs-label: max(1.02cqw, 11px);
+    --fs-small: max(0.94cqw, 11px);
+    --fs-badge: max(0.94cqw, 10px);
+    --big: max(8.1cqw, 48px);
+    --tl-mark: max(1.45cqw, 14px);
+    --r-card: max(0.94cqw, 8px);
+    min-height: calc(100cqw * 9 / 16);
+    display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: max(2.1cqw, 14px);
+    padding: var(--pad-y) var(--pad-x) max(2.5cqw, 14px);
+    background: var(--surface);
+    border: 1px solid var(--rule); border-radius: var(--radius);
+    font-size: var(--fs-body); line-height: 1.38;
+  }
+  .kicker { display: flex; flex-wrap: wrap; gap: 0.4em 0.8em; align-items: center; font-size: max(1.1cqw, 12px); color: var(--quiet); margin-bottom: max(0.8cqw, 6px); }
+  .kicker .badge-est { margin-left: auto; }
+  .kicker-n { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .slide-title {
+    margin: 0; max-width: 40ch;
+    font-family: var(--font-display); font-size: var(--fs-head); font-weight: 700;
+    line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance;
+  }
+  .slide-message { margin: 0.4em 0 0; max-width: 70ch; font-size: var(--fs-sub); color: var(--quiet); line-height: 1.35; }
+  .slide-gaps { display: flex; flex-wrap: wrap; gap: 0.4em; margin-top: 0.8em; }
+  .slide-body { display: grid; gap: max(4.4cqw, 18px); align-content: center; align-items: center; min-height: 0; }
+  .slide-body.split { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+  .layout-ratio .slide-body.split, .layout-line .slide-body.split { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+  .layout-compare .slide-body.split { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
+  .layout-meter .slide-body.split, .layout-tree .slide-body.split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: max(5cqw, 18px); }
+  /* Two charts side by side (UI round 9): both columns start at the top, so their headings share one baseline,
+     and the pair is centred in the body as one group. */
+  .slide-body.split:has(> .hero figure.chart):has(> .aside figure.chart) { align-items: start; }
+  .slide-body.split:has(> .hero figure.chart):has(> .aside figure.chart) > :is(.hero, .aside) { align-content: start; }
+  .hero { min-width: 0; display: grid; gap: max(2.2cqw, 14px); align-content: center; }
+  .hero-extra { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12em), 1fr)); gap: max(1.1cqw, 10px); align-items: stretch; }
+  .aside { --big: max(4.2cqw, 28px); min-width: 0; display: grid; gap: max(2cqw, 12px); align-content: center; }
+  .layout-number .split > .aside { border-left: 1px solid var(--rule); padding-left: max(3.75cqw, 16px); }
+  .slide-body:not(.split) > .aside { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: start; }
+  /* Slide macro-compositions (Wave 2) */
+  .comp-hero-full .slide-body,
+  .comp-hero-full .slide-body.split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: max(2.2cqw, 14px);
+  }
+  .comp-hero-full .slide-body > .aside {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  .comp-split-50 .slide-body.split,
+  .comp-split-50 .slide-body:has(> .aside) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: max(3.6cqw, 16px);
+    align-items: start;
+  }
+  .comp-top-kpi-strip .slide-body,
+  .comp-top-kpi-strip .slide-body.split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: max(2cqw, 12px);
+  }
+  .comp-top-kpi-strip .slide-body > .kpi-strip {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: max(1.2cqw, 10px);
+    padding-bottom: max(1.2cqw, 10px);
+    border-bottom: 1px solid var(--rule);
+  }
+  .comp-bento .slide-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: max(2cqw, 14px);
+    align-items: stretch;
+  }
+  .comp-bento .slide-body.split,
+  .comp-bento .slide-body:has(> .aside) {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  }
+  .comp-bento .slide-body > .aside {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13em), 1fr));
+    align-content: start;
+    gap: max(1.2cqw, 10px);
+  }
+  .comp-focus-banner .slide-body,
+  .comp-focus-banner .slide-body.split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: max(2.4cqw, 14px);
+    justify-items: stretch;
+  }
+  .comp-focus-banner .slide-body > .hero {
+    background: var(--tint);
+    border-radius: var(--r-card);
+    padding: max(2.4cqw, 16px);
+  }
+  .comp-focus-banner .slide-body > .aside {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+  .layout-text .hero .text { font-size: calc(var(--fs-sub) * 1.25); line-height: 1.3; max-width: 40ch; }
+  .hero-gap { display: flex; align-items: center; min-height: 6em; }
+  .hero-gap .tag-gap { font-size: var(--fs-body); }
+  .slide .chart-title { font-weight: 600; font-size: max(1.25cqw, 14px); }
+  .slide .bars { row-gap: max(1.4cqw, 10px); }
+  .slide .cap { font-size: var(--fs-small); }
+
+  /* Small caps labels */
+  .block-label, .num-label, .callout-label, .j-lane, .g-axis-label {
+    font-size: var(--fs-label); font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--quiet);
+  }
+
+  /* Footer: one line of sources, frameworks and notes, page number right */
+  .slide-foot {
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 0.4em 2em;
+    border-top: 1px solid var(--rule); padding-top: max(0.94cqw, 8px);
+    font-size: var(--fs-small); color: var(--quiet); line-height: 1.4;
+  }
+  .foot-lines { min-width: 0; }
+  .foot-lines > p { display: inline; margin: 0; }
+  .foot-lines > p + p::before { content: " · "; }
+  .slide-foot .line-label { color: inherit; font-weight: 600; }
+  .pageno { flex: none; font-variant-numeric: tabular-nums; }
+  .num-value .unit, .tile-value .unit, .ratio-value .unit, .cbar-value .unit, .ccard-value .unit { font-size: 0.55em; letter-spacing: -0.01em; }
+
+  /* Pictogram ratio */
+  .ratio { margin: 0; display: grid; gap: max(2.2cqw, 14px); justify-items: start; }
+
+  /* Callout */
+  .callout {
+    border-radius: var(--r-card); padding: max(1.25cqw, 12px) max(1.4cqw, 14px);
+    display: flex; gap: max(1.1cqw, 10px); align-items: center; background: var(--tint);
+  }
+  .callout.is-risk { background: var(--risk-soft); }
+
+  /* Chips */
+  .chips { display: flex; flex-wrap: wrap; gap: max(0.8cqw, 8px); list-style: none; margin: 0; padding: 0; }
+  .chip { display: inline-flex; align-items: center; gap: 0.55em; font-size: max(1.1cqw, 12px); color: var(--ink-2); background: var(--tint); border-radius: 999px; padding: 0.4em 1em; }
+  .chip .ico { color: var(--quiet); }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: max(1.7cqw, 12px); position: relative; }
+  .steps::before { content: ""; position: absolute; left: calc(var(--tl-mark) / 2 - 1px); top: 0.6em; bottom: 0.6em; width: 2px; background: var(--rule); }
+
+  /* KPI tree */
+  .tree { --tl-gap: max(1.4cqw, 10px); --tl-len: max(2.8cqw, 18px); margin: 0; display: grid; }
+  .tree .chart-title { margin-bottom: max(2cqw, 12px); }
+
+  /* Journey: lanes across ordered steps */
+  .journey {
+    --j-label: max(9.4cqw, 72px); --j-arrow: max(4.4cqw, 28px);
+    margin: 0; display: grid; grid-template-columns: var(--j-cols, var(--j-label) repeat(3, minmax(0, 1fr)));
+    gap: max(1.25cqw, 12px) max(0.94cqw, 8px); align-items: stretch;
+  }
+  .j-lane { align-self: center; font-size: max(1.17cqw, 12px); }
+  /* Dark theme (UI round 5): muted arrows and connectors use the quiet ink, not the darker mark. */
+  @media screen and (prefers-color-scheme: dark) {
+    .j-arrow:not(.is-emph), .ccards > .compare-arrow, .vb-chevron-sep { color: var(--quiet); }
+  }
+  .gantt {
+    --span: 12;
+    display: grid; grid-template-columns: minmax(7em, 14%) repeat(var(--span), minmax(0, 1fr));
+    row-gap: max(1.4cqw, 10px); align-items: center;
+  }
+  .gantt > * { grid-column: var(--c1) / var(--c2); grid-row: var(--r1) / var(--r2); min-width: 0; }
+  .gauge-key-ok { fill: var(--accent); }
+  .gauge-key-stop { fill: var(--risk-line); stroke: var(--risk-ink); stroke-width: 1.5; }
+
+  /* Control cards */
+  .controls { display: grid; gap: max(1.1cqw, 10px); }
+
+  /* Appendix: status, assumptions, questions */
+  .layout-appendix .slide-body { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1fr); gap: max(2.8cqw, 16px); align-content: center; align-items: center; }
+  .app-col { display: grid; gap: max(1.1cqw, 10px); align-content: start; min-width: 0; }
+  .app-status { justify-items: center; gap: max(1.4cqw, 12px); }
+  .cards { display: grid; gap: max(1.1cqw, 10px); }
+  .card { border-radius: max(1.1cqw, 10px); background: var(--tint); padding: max(1.4cqw, 12px) max(1.56cqw, 14px); display: grid; gap: 0.6em; }
+  .card-head { display: flex; gap: 0.6em; align-items: center; }
+  .card.is-q .card-head { justify-content: space-between; }
+  .card-id { font-size: var(--fs-label); font-weight: 700; color: var(--quiet); font-variant-numeric: tabular-nums; }
+  .card-head .ico { color: var(--accent); }
+  .card-text { font-weight: 600; font-size: max(1.33cqw, 14px); line-height: 1.3; }
+  .card.is-q { background: none; border: 1px solid var(--rule); }
+  .card.is-blocking { border: 2px solid var(--bad-ink); }
+  .gap-chips { display: grid; gap: 0.45em; justify-items: center; text-align: center; }
+  /* Open items as one list (UI round 4): the whole width when the appendix has nothing else, and a badge
+     on each row that must be settled before signing. */
+  .gap-list { list-style: none; margin: 0; padding: 0; display: grid; gap: max(0.8cqw, 8px); justify-self: stretch; justify-items: start; text-align: left; }
+  /* Each open item is one full-width outlined row that holds its signing badge (UI round 5). */
+  .app-col > .gap-chips:has(.gap-list) { justify-self: stretch; }
+  .gap-list { justify-items: stretch; }
+  .gap-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4em 0.8em; padding: 0.45em 0.8em; border: 1px dashed var(--gap-line); border-radius: max(1.1cqw, 10px); }
+  .gap-row > .tag-gap { font-size: max(1.1cqw, 13px); border: 0; padding: 0; border-radius: 0; }
+  .gap-sign { font-size: var(--fs-badge); font-weight: 700; color: var(--bad-ink); border: 1px solid currentColor; border-radius: 999px; padding: 0.15em 0.7em; white-space: nowrap; }
+  .layout-appendix .slide-body:has(> .app-col:only-child) { grid-template-columns: minmax(0, 1fr); }
+  .layout-appendix .app-col:only-child > .gap-chips { justify-items: start; text-align: left; }
+
+  /* Trace page */
+  .layout-trace .slide-body { align-content: start; align-items: stretch; gap: max(1.1cqw, 10px); }
+  .layout-trace .slide-body > * { min-width: 0; }
+  .kind-bar { display: flex; min-height: max(3.1cqw, 30px); border-radius: 8px; overflow: hidden; }
+  .kind-seg { display: flex; flex: none; align-items: center; padding: 0 max(1.1cqw, 10px); font-weight: 700; font-size: max(1.17cqw, 12px); white-space: nowrap; min-width: 0; overflow: hidden; }
+  .kind-seg.is-narrow { padding: 0; }
+  .kind-legend { display: flex; flex-wrap: wrap; gap: 0.3em 1.2em; margin-top: 0.5em; font-weight: 700; font-size: max(1.17cqw, 12px); }
+  .kind-key { display: inline-flex; align-items: center; gap: 0.4em; }
+  .kind-sw { display: inline-block; width: 1em; height: 1em; border-radius: 3px; }
+  .kind-sw.is-measured { background: var(--accent); }
+  .kind-sw.is-assumed { background: var(--mark); }
+  .kind-sw.is-estimate { background: repeating-linear-gradient(45deg, var(--mark) 0 3px, var(--tint) 3px 6px); border: 1px solid var(--mark); }
+  .kind-sw.is-unknown { border: 1px dashed var(--bad-ink); }
+  .kind-seg.is-measured { background: var(--accent); color: var(--on-accent); }
+  .kind-seg.is-assumed { background: var(--mark); color: var(--ink); }
+  .kind-seg.is-estimate { background: repeating-linear-gradient(45deg, var(--mark) 0 6px, var(--tint) 6px 12px); color: var(--ink); }
+  .kind-seg.is-unknown { border: 1px dashed var(--bad-ink); color: var(--bad-ink); }
+  .kind-note { display: flex; justify-content: flex-end; margin-top: 0.6em; }
+  .trace-matrix { font-size: max(1.1cqw, 12px); }
+  /* Dense rows (UI round 4): 15 or more sources fit the 16:9 page with the text at the small size. */
+  .trace-matrix th, .trace-matrix td { border: 0; padding: 0.04em 0.2em; text-align: center; vertical-align: middle; line-height: 1.2; }
+  .trace-matrix thead th { color: var(--quiet); font-weight: 700; }
+  .trace-matrix th[scope="row"], .trace-matrix .corner { text-align: left; padding-right: 1em; width: 30%; }
+  .trace-matrix th[scope="row"] { font-weight: 600; color: var(--ink); }
+  .dot { display: inline-block; width: max(1.25cqw, 14px); height: max(1.25cqw, 14px); border-radius: 50%; vertical-align: middle; }
+  .dot.is-none { width: max(0.8cqw, 8px); height: max(0.8cqw, 8px); background: var(--rule); }
+  .dot.is-measured { background: var(--accent); }
+  .dot.is-assumed { background: var(--quiet); }
+  .dot.is-estimate { border: 3px solid var(--quiet); }
+  .dot.is-unknown { border: 2px dashed var(--bad-ink); }
+  .trace-matrix td .dot + .sr-only + .dot { margin-left: 3px; }
+  .trace-legend { display: flex; flex-wrap: wrap; gap: 0.4em 1.6em; align-items: center; color: var(--quiet); font-size: var(--fs-small); }
+  .trace-legend > span { display: inline-flex; gap: 0.5em; align-items: center; }
+  .trace-legend > .kind-note { margin: 0 0 0 auto; }
+  .trace-based { margin: 0.3em 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.1em 2em; font-size: var(--fs-small); color: var(--quiet); }
+  .trace-based > div { display: flex; gap: 0.5em; }
+  .trace-based dt { font-weight: 700; color: var(--ink); white-space: nowrap; }
+  .trace-based dd { margin: 0; }
+
+  .deck-foot { max-width: 1280px; margin: 0 auto; padding: 0 clamp(12px, 3vw, 40px) 32px; font-size: var(--fs-small); color: var(--quiet); }
+
+  /* A wide slide whose one visual is a short band (stages, gate, RACI, pillars, milestones, SIPOC): the visual
+     stretches into the body's 1fr row instead of sitting in a thin centred band, and its decision values are set
+     larger (UI round 6 hierarchy and whitespace). Every box flexes with min-height 0, so it fills the space the
+     slide already has and adds no height of its own. */
+  @container slide (min-width: 681px) {
+    .slide-body.is-fill { grid-template-rows: minmax(0, 1fr); align-content: stretch; align-items: stretch; }
+    .slide-body.is-fill > .hero { display: flex; flex-direction: column; justify-content: center; gap: max(1.1cqw, 10px); min-height: 0; }
+    .slide-body.is-fill > .hero > * { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: max(1.1cqw, 10px); }
+    .slide-body.is-fill > .hero > * > * { flex: none; margin-top: 0; margin-bottom: 0; }
+    /* Tables stretch; stage, gate and pillar cards keep their content height and centre in the body, so no tall
+       empty card surrounds centred copy (UI round 7). */
+    .slide-body.is-fill > .hero > * > .table-wrap { flex: 1 1 auto; min-height: 0; }
+    .slide-body.is-fill .table-wrap > table { height: 100%; }
+    .slide-body.is-fill :is(.vb-chevron-step, .vb-sg-stage, .vb-pillar) { align-content: center; }
+    /* The compact group (title and its stage, gate or pillar row) sits in the vertical centre of the body, not
+       at its top with the empty band below (UI round 8). */
+    .slide-body.is-fill > .hero > *:has(> :is(.vb-flow-chevron, .vb-flow-stagegate, .vb-pillars)) { justify-content: center; }
+  }
+
+  /* Phone and narrow windows: one column, the slide grows taller */
+  @container slide (max-width: 680px) {
+    .slide-body.split, .layout-appendix .slide-body,
+    .layout-ratio .slide-body.split, .layout-line .slide-body.split, .layout-compare .slide-body.split,
+    .layout-meter .slide-body.split, .layout-tree .slide-body.split,
+    .comp-split-50 .slide-body.split, .comp-split-50 .slide-body:has(> .aside),
+    .comp-bento .slide-body.split, .comp-bento .slide-body:has(> .aside) { grid-template-columns: minmax(0, 1fr); }
+    .layout-number .split > .aside { border-left: 0; padding-left: 0; border-top: 1px solid var(--rule); padding-top: 14px; }
+    .slide-body:not(.split) > .aside,
+    .comp-hero-full .slide-body > .aside,
+    .comp-top-kpi-strip .slide-body > .kpi-strip,
+    .comp-focus-banner .slide-body > .aside { grid-auto-flow: row; }
+    .compare { grid-template-columns: minmax(0, 1fr); }
+    .journey { grid-template-columns: minmax(0, 1fr); }
+    .j-lane { margin-top: 8px; }
+    .gantt { grid-template-columns: minmax(0, 1fr); }
+    .gantt > * { grid-column: 1 / -1; grid-row: auto; }
+    .g-axis-label { display: none; }
+    .layout-trace .table-wrap { overflow-x: auto; }
+    /* Source matrix: one card per source with a chip for each page that uses it. */
+    .trace-matrix, .trace-matrix tbody, .trace-matrix tr { display: block; }
+    .trace-matrix thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .trace-matrix tr { display: flex; flex-wrap: wrap; gap: 0.3em; padding: 0.5em 0; border-bottom: 1px solid var(--rule); }
+    .trace-matrix th[scope="row"] { flex-basis: 100%; width: auto; padding: 0; }
+    .trace-matrix td { display: inline-flex; align-items: center; gap: 0.3em; padding: 0.1em 0.45em; border: 1px solid var(--rule); border-radius: 999px; }
+    .trace-matrix td[data-label]::before { content: attr(data-label); font-weight: 700; }
+    .trace-matrix td:has(> .dot.is-none) { display: none; }
+    /* SIPOC and phone lists: one labelled card per table row. */
+    .vb-sipoc-table, .vb-sipoc-table tbody, .vb-sipoc-table tr, .vb-sipoc-table td,
+    .vb-phone-only table, .vb-phone-only tbody, .vb-phone-only tr, .vb-phone-only td { display: block; width: auto; }
+    .vb-sipoc-table thead, .vb-phone-only thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .vb-sipoc-table tr, .vb-phone-only tr { border: 1px solid var(--rule); border-radius: 8px; padding: 0.5em 0.75em; }
+    .vb-sipoc-table tr + tr, .vb-phone-only tr + tr { margin-top: 0.6em; }
+    .vb-sipoc-table tbody td, .vb-phone-only tbody td { border: 0; padding: 0.2em 0; overflow-wrap: break-word; white-space: normal; }
+    .vb-sipoc-table td[data-label]::before, .vb-phone-only td[data-label]::before { content: attr(data-label); display: block; font-size: var(--fs-small); font-weight: 600; color: var(--quiet); }
+    /* Compact chart fallbacks: label beside its value, the figures of one row side by side (actual and
+       target, before and after), and provenance every row shares only once, in the source note. */
+    .vb-phone-only td[data-label]::before { display: inline; margin-right: 0.5em; }
+    .vb-phone-only td.num-cell { display: inline-block; margin-right: 1.2em; }
+    .vb-phone-only td.vb-shared-prov { display: none; }
+    /* Phone records (UI round 4): the first cell heads the record, the figures of one row share a line,
+       and a highlighted row is one tinted card, a highlighted column a value badge. */
+    .vb-phone-only tbody td:first-child { font-weight: 700; }
+    .vb-phone-only tbody td:first-child::before { display: none; }
+    .vb-phone-only tr.vb-row-prov td { font-weight: 400; }
+    .vb-phone-only td.num-cell { margin-right: 0.9em; }
+    .vb-phone-only tr.is-hl { background: var(--accent-soft); }
+    .vb-phone-only tr.is-hl td, .vb-phone-only td.is-hl { background: none; }
+    .vb-phone-only td.num-cell.is-hl .fig-inline { background: var(--accent-soft); border-radius: 4px; padding: 0 0.3em; }
+    /* Card fills (UI round 6): a highlighted funnel stage or SIPOC row tints the whole rounded card, not its cells. */
+    .vb-phone-only tr.is-bottleneck { background: var(--risk-soft); }
+    .vb-phone-only tr.is-bottleneck td { background: none; }
+    /* One label per mark (UI round 9): a plot drawn for the slide shrinks on a phone until its text falls under
+       12 px, so where the card list follows it the plot keeps only its shapes and threshold lines, and the cards,
+       in the plot's order, carry every name and value (the scatter's bounds and quadrants, the radar's scale
+       once, in the legend chip). */
+    .vb-phone-pair:has(> .vb-phone-only.is-extra) svg text { display: none; }
+    /* Paired comparisons (UI round 6): radar and slope values in two aligned columns, a badge under its value. */
+    .vb-phone-only.vb-radar-doc td.num-cell, .vb-phone-only.vb-slope-doc td.num-cell { box-sizing: border-box; width: 50%; margin-right: 0; padding-right: 0.75em; vertical-align: top; }  /* three series: each value under its own heading */
+    .vb-phone-only.vb-radar-doc td.num-cell .badge-est, .vb-phone-only.vb-slope-doc td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }
+    /* Shared column headings (UI round 7): the series names head their columns once, above the records, so each
+       record shows its name, then its numbers aligned under those headings; a number never leaves its unit. */
+    .vb-phone-only:is(.vb-radar-doc, .vb-slope-doc) thead { position: static; width: auto; height: auto; overflow: visible; clip-path: none; display: block; }
+    .vb-phone-only:is(.vb-radar-doc, .vb-slope-doc) thead tr { display: flex; align-items: end; border: 1px solid transparent; padding: 0 0.75em 0.3em; }
+    .vb-phone-only:is(.vb-radar-doc, .vb-slope-doc) thead th {
+      display: block; box-sizing: border-box; width: 50%; padding: 0 0.75em 0 0; border: 0; background: none;
+      text-align: left; font-size: var(--fs-small); font-weight: 600; color: var(--quiet); white-space: normal;
+    }
+    /* Only the number columns head the records; a row's own source keeps its label in the record. */
+    .vb-phone-only:is(.vb-radar-doc, .vb-slope-doc) thead th:first-child,
+    .vb-phone-only.vb-radar-doc thead th:last-child,
+    .vb-phone-only.vb-slope-doc thead th.vb-prov-col { display: none; }
+    .vb-phone-only.vb-slope-doc thead th, .vb-phone-only.vb-slope-doc td.num-cell { width: 33.333%; }
+    .vb-phone-only:is(.vb-radar-doc, .vb-slope-doc) td.num-cell::before { display: none; }
+    .vb-phone-only:is(.vb-radar-doc, .vb-slope-doc) .fig-inline { white-space: nowrap; }
+    .vb-phone-only:is(.vb-radar-doc, .vb-slope-doc) thead .vb-th-sep { display: none; }
+    .vb-phone-only:is(.vb-radar-doc, .vb-slope-doc) thead .vb-th-period { display: block; white-space: nowrap; font-weight: 400; }
+    .trace-based { grid-template-columns: minmax(0, 1fr); }
+    .slide-foot { flex-direction: column; align-items: flex-start; }
+  }
+  @media print {
+    @page { size: 338.67mm 190.5mm; margin: 0; }
+    html { scroll-snap-type: none; }
+    body { background: #ffffff; }
+    .deck-bar, .deck-foot { display: none; }
+    .deck { display: block; padding: 0; }
+    .frame { width: 338.67mm; max-width: none; break-after: page; page-break-after: always; break-inside: avoid; page-break-inside: avoid; }
+    .frame:last-child { break-after: auto; page-break-after: auto; }
+    .slide { min-height: 190.5mm; border: 0; border-radius: 0; }
+    /* A slide a little taller than the paper would print an empty sheet after it: use narrower margins on paper. */
+    .frame > .slide { gap: 1.2cqw; padding-top: 2.4cqw; padding-bottom: 1.6cqw; }
+    .frame:has(.layout-trace), .frame:has(.layout-appendix) { break-inside: auto; page-break-inside: auto; }
+    .layout-appendix .card { break-inside: avoid; }
+  }

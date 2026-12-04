@@ -1,0 +1,107 @@
+  /* Cause: 5 Whys */
+  .vb-cause-whys {
+    display: grid;
+    gap: var(--sp-2);
+  }
+  .vb-whys-symptom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2);
+    padding: var(--sp-2) var(--sp-3);
+    background: var(--risk-soft);
+    border: 1px solid var(--risk-line);
+    border-radius: var(--radius);
+  }
+  .vb-whys-sym-tag {
+    font-size: var(--fs-badge);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--risk-ink);
+  }
+  .vb-whys-sym-text {
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .vb-whys-chain {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.45em;
+  }
+  .vb-why-step {
+    margin-left: calc(var(--why-step, 0) * 1.1em);
+    background: var(--tint);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--mark);
+    border-radius: var(--radius);
+    padding: 0.55em var(--sp-3);
+    display: grid;
+    gap: 0.25em;
+  }
+  .vb-why-step.is-root {
+    background: var(--accent-soft);
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--rule));
+    border-left: 4px solid var(--accent);
+  }
+  .vb-why-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45em;
+  }
+  .vb-why-lvl {
+    font-size: var(--fs-badge);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--quiet);
+  }
+  .vb-why-step.is-root .vb-why-lvl {
+    color: var(--accent);
+  }
+  .vb-why-root-tag {
+    display: inline-block;
+    padding: 0.05em 0.5em;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: var(--fs-badge);
+    font-weight: 700;
+  }
+  .vb-why-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.45em;
+    color: var(--ink);
+  }
+  .vb-why-step.is-root .vb-why-text {
+    font-weight: 700;
+  }
+  .vb-why-val {
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .vb-whys-doc-list li.is-root {
+    font-weight: 650;
+  }
+  @container slide (max-width: 680px) {
+    .vb-why-step { margin-left: 0; }
+  }
+  @container section (max-width: 560px) {
+    .vb-why-step { margin-left: 0; }
+  }
+  @media print {
+    .vb-why-step {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .vb-why-step,
+    .vb-whys-symptom {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }

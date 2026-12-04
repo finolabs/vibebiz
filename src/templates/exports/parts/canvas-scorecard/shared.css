@@ -1,0 +1,113 @@
+  /* Canvas: Scorecard (OKR / Balanced Scorecard) */
+  .vb-canvas-scorecard {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17em), 1fr));
+    gap: var(--sp-3);
+    align-items: stretch;
+  }
+  .vb-sc-card {
+    background: var(--tint);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: var(--sp-3);
+    display: grid;
+    gap: var(--sp-2);
+    align-content: start;
+  }
+  .vb-sc-head {
+    display: grid;
+    gap: 0.35em;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: var(--sp-2);
+  }
+  .vb-sc-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35em;
+  }
+  .vb-sc-perspective {
+    font-size: var(--fs-badge);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: 999px;
+    padding: 0.1em 0.6em;
+  }
+  .vb-sc-owner {
+    font-size: var(--fs-small);
+    color: var(--quiet);
+    font-weight: 600;
+  }
+  .vb-sc-title {
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+  .vb-sc-krs {
+    display: grid;
+    gap: var(--sp-2);
+  }
+  .vb-sc-kr {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 0.5em 0.65em;
+    display: grid;
+    gap: 0.35em;
+  }
+  .vb-sc-kr.is-hl {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent-soft) 50%, var(--surface));
+  }
+  .vb-sc-kr-text {
+    color: var(--ink-2);
+    line-height: 1.3;
+  }
+  .vb-sc-kr.is-hl .vb-sc-kr-text {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .vb-sc-kr-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25em;
+    font-size: var(--fs-small);
+    color: var(--quiet);
+    font-variant-numeric: tabular-nums;
+  }
+  .vb-sc-bar-svg {
+    display: block;
+    width: 100%;
+    height: 0.4em;
+  }
+  .vb-sc-none { font-style: italic; }
+  .vb-sc-tgt-lbl { color: var(--quiet); }
+  .vb-sc-await {
+    font-size: var(--fs-small);
+    color: var(--quiet);
+    font-style: italic;
+  }
+  .vb-sc-bar-track { fill: var(--rule); }
+  .vb-sc-bar-fill { fill: var(--mark); }
+  .vb-sc-bar-fill.is-hl { fill: var(--accent); }
+  @container slide (max-width: 680px) {
+    .vb-scorecard-doc td:nth-child(n+3) { display: inline-block; margin-right: 1.2em; }
+  }
+  @container section (max-width: 560px) {
+    .vb-scorecard-doc td:nth-child(n+3) { display: inline-block; margin-right: 1.2em; }
+  }
+  @media print {
+    .vb-sc-card {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .vb-sc-card {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="vi" data-view="tech">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>vibebiz · Trang ý tưởng đang làm</title>
+<!--
+  vibebiz working page: one private page per idea, updated after every round
+  while the interview goes on. It is a view of the idea's files, never an
+  export. Fixed template: vibebiz writes only the page data; layout, styles and
+  the renderer never change between runs.
+
+  Data: {"page", "figures", "blocks"}, joined from the idea's view/page.json,
+  view/figures.json and view/blocks/<id>.json
+  (specs/008-artifact-first/plan-2-working-page.md, "Page data"). The one-file
+  page holds them in the data block; the several-file page holds null there and
+  its loader reads the three from the page's own folder.
+
+  Order: the label that this is a page in progress, the title, the idea in one
+  sentence, the topics with their state and blocks (the same block parts and
+  tech styles as the tech document), the figures so far, what is not yet
+  clarified and who supplies it, and what comes next.
+
+  Security: self-contained, strict CSP, data inserted only with textContent,
+  createTextNode and setAttribute. Escape every "<" in the JSON block as <
+  so the block cannot close the script tag early.
+-->
+<style>
+{{SHARED_CSS}}
+
+{{VIEW_CSS}}
+</style>
+</head>
+<body>
+<div class="doc-wrap">
+  <main class="doc">
+    <header class="doc-head" id="doc-head">
+      <p class="wp-label" data-label="wpInProgress">Bản đang làm, chưa phải bản trình</p>
+      <h1 id="idea-title"></h1>
+      <p class="wp-sentence" id="idea-sentence"></p>
+    </header>
+    <div id="topics"></div>
+    <section class="doc-section" id="sec-figures"></section>
+    <section class="doc-section" id="sec-open"></section>
+    <section class="doc-section" id="sec-next"></section>
+    <footer class="doc-foot" data-label="wpFooter">Trang do vibebiz dựng từ hồ sơ ý tưởng và cập nhật sau mỗi vòng hỏi.</footer>
+  </main>
+</div>
+
+<script type="application/json" id="vibebiz-data">
+{{SAMPLE_DATA}}
+</script>
+
+<script>
+(function () {
+  "use strict";
+{{SHARED_JS}}
+{{VIEW_JS}}
+  // Several files: page.json first, then figures.json and the block files it names, all from this page's own
+  // folder and never from the cache. A block id is checked before its file is asked for; a file that cannot
+  // be loaded, or is not of its file's shape, leaves the rest of the page standing and says so where it belongs.
+  (function () {
+    var get = function (name, keep, fail) {
+      fetch(name, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (v) { if (v === null || keep(v) === false) fail(); }, function () { fail(); });
+    };
+    get("page.json", function (page) {
+      if (!isObj(page) || !Array.isArray(page.topics)) return false;
+      var input = { page: page, figures: [], blocks: {} }, lost = false, left = 1, ids = [];
+      page.topics.forEach(function (topic) {
+        arr(isObj(topic) ? topic.blocks : null).forEach(function (id) {
+          if (typeof id === "string" && /^[a-z]+-[0-9]+$/.test(id) && ids.indexOf(id) < 0) ids.push(id);
+        });
+      });
+      var done = function () { left -= 1; if (!left) drawWorking(input, lost); };
+      var load = function (name, keep, fail) {
+        left += 1;
+        get(name, function (v) { if (keep(v) === false) return false; done(); }, function () { fail(); done(); });
+      };
+      load("figures.json", function (v) { if (!Array.isArray(v) || !v.every(function (f) { return isObj(f) && typeof f.id === "string" && f.id && (typeof f.value === "number" || (typeof f.value === "string" && f.value.trim())) && str(f.unit).trim(); })) return false; input.figures = v; }, function () { lost = true; });
+      ids.forEach(function (id) {
+        load("blocks/" + id + ".json", function (v) {
+          if (!isObj(v) || !isObj(v.block) || typeof v.block.type !== "string" || !v.block.type) return false;
+          input.blocks[id] = v;
+        }, function () {});
+      });
+      done();
+    }, function () { drawWorking(null, false); });
+  })();
+})();
+</script>
+</body>
+</html>

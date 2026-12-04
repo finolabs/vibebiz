@@ -1,0 +1,129 @@
+/* vibebiz part: matrix-quadrant */
+  /* Matrix: 2x2 Quadrant */
+  .vb-matrix-quad-frame {
+    display: grid;
+    gap: var(--sp-2);
+  }
+  .vb-matrix-quad-frame.has-yaxis {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: stretch;
+  }
+  .vb-quad-yaxis {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding: var(--sp-2) var(--sp-1) var(--sp-2) 0;
+    border-right: 2px solid var(--rule);
+    font-size: var(--fs-small);
+    font-weight: 600;
+    color: var(--quiet);
+    max-width: 7.5em;
+    text-align: right;
+  }
+  .vb-quad-main {
+    display: grid;
+    gap: var(--sp-2);
+    min-width: 0;
+  }
+  .vb-quad-xaxis {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    padding-top: var(--sp-1);
+    border-top: 2px solid var(--rule);
+    font-size: var(--fs-small);
+    font-weight: 600;
+    color: var(--quiet);
+  }
+  .vb-matrix-quad {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-2);
+  }
+  .vb-quad-card {
+    background: var(--tint);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: var(--sp-3);
+    display: grid;
+    gap: var(--sp-2);
+    align-content: start;
+  }
+  .vb-quad-card.is-tone-positive {
+    background: var(--accent-soft);
+    border-color: color-mix(in srgb, var(--accent) 40%, var(--rule));
+  }
+  .vb-quad-card.is-tone-warning {
+    background: color-mix(in srgb, var(--gap-line) 18%, var(--surface));
+    border-color: var(--gap-line);
+  }
+  .vb-quad-card.is-tone-risk {
+    background: var(--risk-soft);
+    border-color: var(--risk-line);
+  }
+  .vb-quad-card.is-hl {
+    border-width: 2px;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent);
+  }
+  .vb-quad-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-1);
+  }
+  .vb-quad-label {
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+  .vb-quad-card.is-tone-positive .vb-quad-label { color: var(--accent); }
+  .vb-quad-card.is-tone-warning .vb-quad-label { color: var(--gap-ink); }
+  .vb-quad-card.is-tone-risk .vb-quad-label { color: var(--risk-ink); }
+  .vb-quad-items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.4em;
+  }
+  .vb-quad-item {
+    display: flex;
+    align-items: baseline;
+    gap: 0.45em;
+    color: var(--ink-2);
+    line-height: 1.35;
+  }
+  .vb-quad-item.is-hl {
+    font-weight: 650;
+    color: var(--ink);
+  }
+  .vb-quad-ico {
+    color: var(--accent);
+    width: 1em;
+    height: 1em;
+    flex: none;
+  }
+  .vb-quad-coords { display: none; font-size: var(--fs-small); font-weight: 600; color: var(--ink-2); }
+  @container slide (max-width: 680px) {
+    .vb-matrix-quad { grid-template-columns: minmax(0, 1fr); }
+    .vb-matrix-quad-frame.has-yaxis { grid-template-columns: minmax(0, 1fr); }
+    /* Stacked quadrants each name their two axis ends, so the detached axes go. */
+    .vb-quad-yaxis, .vb-quad-xaxis { display: none; }
+    .vb-quad-coords { display: block; }
+  }
+  @container section (max-width: 560px) {
+    .vb-matrix-quad { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media print {
+    .vb-quad-card {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .vb-quad-card {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
