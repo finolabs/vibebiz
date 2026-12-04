@@ -4977,10 +4977,14 @@
   var EVERY_DIGIT = false; // the working page sets it, so a small correction is visible
   function digits(v) { return String(Math.abs(v)).replace(/e.*$/, "").replace(".", "").replace(/^0+/, "").length || 1; }
   function figFormat(v, places) { return EVERY_DIGIT ? { maximumSignificantDigits: digits(v) } : { maximumFractionDigits: places }; } // v: the stored value, also for a scaled number
-  function formatPlain(f) { // calc: a number the page worked out, whose last digits are rounding noise
+  function decimals(v) { var m = /(?:\.(\d+))?(?:e([+-]\d+))?$/.exec(String(v)); return Math.min(100, Math.max(0, (m[1] || "").length - (+m[2] || 0))); }
+  // A sum has the decimals of its parts: where every digit shows, 0.1 + 0.2 must read 0.3.
+  function add(a, b) { return EVERY_DIGIT ? Number((a + b).toFixed(Math.max(decimals(a), decimals(b)))) : a + b; }
+  function change(from, to) { return EVERY_DIGIT ? add(to, -from) : Math.round((to - from) * 100) / 100; }
+  function formatPlain(f) {
     var v = f.value;
     if (typeof v === "number" && isFinite(v)) {
-      try { return v.toLocaleString(isVi ? "vi-VN" : lang, f.calc ? { maximumFractionDigits: 3 } : figFormat(v, 3)); } catch (e) { return String(v); }
+      try { return v.toLocaleString(isVi ? "vi-VN" : lang, figFormat(v, 3)); } catch (e) { return String(v); }
     }
     return str(v);
   }
@@ -7695,7 +7699,7 @@
         if (w3Projected(rd.tf) && !projOnce) rTo.node.appendChild(el("span", "vb-proj-tag", w3t("dự kiến", "projected")));
         var diffStr = "—";
         if (isNum(rd.ff) && isNum(rd.tf) && str(rd.ff.unit) === str(rd.tf.unit)) {
-          diffStr = deltaText(Math.round((rd.tf.value - rd.ff.value) * 100) / 100, rd.tf.unit, false);
+          diffStr = deltaText(change(rd.ff.value, rd.tf.value), rd.tf.unit, false);
         }
         var rowFigs = [rd.ff, rd.tf];
         return {
@@ -7824,7 +7828,7 @@
 
       var rightText = figText(p.rd.tf, true);
       if (str(p.rd.ff.unit) === str(p.rd.tf.unit)) {
-        rightText += " (" + deltaText(Math.round((p.rd.tf.value - p.rd.ff.value) * 100) / 100, p.rd.tf.unit, true) + ")";
+        rightText += " (" + deltaText(change(p.rd.ff.value, p.rd.tf.value), p.rd.tf.unit, true) + ")";
       }
       var rLab = svgEl("text", {
         x: RIGHT_X + 10, y: (p.ly2 + 4).toFixed(1),
@@ -7907,7 +7911,7 @@
         if (id && !f) { missing.push(id); whole = false; }
         var v = isNum(f) ? (isPct ? Math.max(0, f.value) : f.value) : 0;
         vals.push({ id: id, f: f, v: v });
-        sum += v;
+        sum = add(sum, v);
         if (v > 0) pos += v; else neg += v;
       });
       return { label: str(c.label), vals: vals, sum: sum, pos: pos, neg: neg, base: whole ? sum : 0 };  // base: what a share is of; a missing part leaves it unknown
@@ -7945,7 +7949,7 @@
         if (!isPct) {
           var firstF = cr.vals.find(function (e) { return !!e.f; });
           var unit = firstF && firstF.f.unit ? (firstF.f.unit === "%" ? "%" : " " + str(firstF.f.unit)) : "";
-          cells.push({ cls: "num-cell", node: document.createTextNode(formatPlain({ value: cr.sum, calc: true }) + unit) });
+          cells.push({ cls: "num-cell", node: document.createTextNode(formatPlain({ value: cr.sum }) + unit) });
         }
         return { _hl: false, cells: cells };
       });
@@ -8058,7 +8062,7 @@
       }
       if (!isPct) {
         var firstF = cr.vals.find(function (e) { return !!e.f; });
-        var totText = formatPlain({ value: cr.sum, calc: true }) + (firstF && firstF.f.unit ? (firstF.f.unit === "%" ? "%" : " " + str(firstF.f.unit)) : "");
+        var totText = formatPlain({ value: cr.sum }) + (firstF && firstF.f.unit ? (firstF.f.unit === "%" ? "%" : " " + str(firstF.f.unit)) : "");
         var totNode = svgEl("text", { x: cx.toFixed(1), y: (py(posAcc) - 7).toFixed(1), "text-anchor": "middle", "font-size": 12, "class": "vb-chart-val" });
         totNode.textContent = totText;
         svg.appendChild(totNode);
@@ -8134,7 +8138,7 @@
       } else {
         signed = known ? (it.sign === -1 ? -Math.abs(raw) : raw) : null;
         y0 = running;
-        y1 = running !== null && signed !== null ? running + signed : null;
+        y1 = running !== null && signed !== null ? add(running, signed) : null;
         running = y1;
         tone = signed === null ? "gap" : ((lowerIsBetter ? signed <= 0 : signed >= 0) ? "pos" : "neg");
       }
@@ -8174,7 +8178,7 @@
           valNode.appendChild(el("span", "missing", t("missingFigure", { id: str(br.item.ref) })));
         }
         var unit = br.f && br.f.unit ? (br.f.unit === "%" ? "%" : " " + str(br.f.unit)) : "";
-        var cumNode = br.y1 === null ? gapBadge() : document.createTextNode(formatPlain({ value: br.y1, calc: true }) + unit);
+        var cumNode = br.y1 === null ? gapBadge() : document.createTextNode(formatPlain({ value: br.y1 }) + unit);
         return {
           _hl: br.item.highlight === true,
           cells: [
@@ -10802,7 +10806,7 @@
       if (parsed.maxOk) {
         scaleNote.appendChild(w2ValSpan(ctx, str(b.max_ref), false).node);
       } else {
-        scaleNote.appendChild(document.createTextNode(formatPlain({ value: parsed.maxVal, calc: !parsed.maxOk }) + " "));
+        scaleNote.appendChild(document.createTextNode(formatPlain({ value: parsed.maxOk ? parsed.maxVal : Math.round(parsed.maxVal * 1000) / 1000 }) + " "));
         scaleNote.appendChild(gapBadge());
       }
       fig.appendChild(scaleNote);
@@ -10894,7 +10898,7 @@
       legend.appendChild(item);
     });
     if (b.max_ref) {
-      var scaleChip = el("span", "vb-radar-max-chip", w2t("Tối đa ", "Max ") + (parsed.maxOk ? figText(parsed.maxF, true) : formatPlain({ value: parsed.maxVal, calc: !parsed.maxOk })));
+      var scaleChip = el("span", "vb-radar-max-chip", w2t("Tối đa ", "Max ") + (parsed.maxOk ? figText(parsed.maxF, true) : formatPlain({ value: parsed.maxOk ? parsed.maxVal : Math.round(parsed.maxVal * 1000) / 1000 })));
       if (!parsed.maxOk) scaleChip.appendChild(gapBadge());
       legend.appendChild(scaleChip);
     }

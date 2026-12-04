@@ -32,7 +32,7 @@
       } else {
         signed = known ? (it.sign === -1 ? -Math.abs(raw) : raw) : null;
         y0 = running;
-        y1 = running !== null && signed !== null ? running + signed : null;
+        y1 = running !== null && signed !== null ? add(running, signed) : null;
         running = y1;
         tone = signed === null ? "gap" : ((lowerIsBetter ? signed <= 0 : signed >= 0) ? "pos" : "neg");
       }
@@ -72,7 +72,7 @@
           valNode.appendChild(el("span", "missing", t("missingFigure", { id: str(br.item.ref) })));
         }
         var unit = br.f && br.f.unit ? (br.f.unit === "%" ? "%" : " " + str(br.f.unit)) : "";
-        var cumNode = br.y1 === null ? gapBadge() : document.createTextNode(formatPlain({ value: br.y1, calc: true }) + unit);
+        var cumNode = br.y1 === null ? gapBadge() : document.createTextNode(formatPlain({ value: br.y1 }) + unit);
         return {
           _hl: br.item.highlight === true,
           cells: [

@@ -250,8 +250,8 @@
     "core": {
       "js": {
         "file": "core.js",
-        "bytes": 64157,
-        "sha256": "42e67989131a6a61a97ec306c17e6b9f7b097f1121bd4d1f1f11f4e918232b31"
+        "bytes": 64509,
+        "sha256": "b0719f6ba9083708e650ac6eee42034da54c28e5c2e07777f5860bdd12dcc13c"
       },
       "shared": {
         "file": "core.shared.css",
@@ -482,8 +482,8 @@
     "chart-slope": {
       "js": {
         "file": "chart-slope.js",
-        "bytes": 11521,
-        "sha256": "53cdc3d8836249f4b0cd3086a1f2c7edb8fe4aa7cf074bbb50561c06021c36ce"
+        "bytes": 11483,
+        "sha256": "b2399e3f2a7f21261fb8ef841428514ea827c7d563b0d89bb3c4f57065e80e68"
       },
       "shared": {
         "file": "chart-slope.shared.css",
@@ -499,8 +499,8 @@
     "chart-stacked": {
       "js": {
         "file": "chart-stacked.js",
-        "bytes": 11979,
-        "sha256": "3ecaf07d97edd0bede1264fd0f21a8f1c8eed9f89efd9e71d3d82d52e8cf2133"
+        "bytes": 11964,
+        "sha256": "3275681aa4ed35134855c0c7b808b69a6b6d3e766e25a4c5fb8b25a4379ba93c"
       },
       "shared": {
         "file": "chart-stacked.shared.css",
@@ -516,8 +516,8 @@
     "chart-waterfall": {
       "js": {
         "file": "chart-waterfall.js",
-        "bytes": 9447,
-        "sha256": "5adf90c52bb645a30baecb0d73b2ede401185594edcbdcc42366852e8f70ed35"
+        "bytes": 9439,
+        "sha256": "40882d590c2e0e063eb1012522ccde39a8b40505abef68ea20b85ae05dbb7bfd"
       },
       "shared": {
         "file": "chart-waterfall.shared.css",
@@ -855,8 +855,8 @@
     "radar": {
       "js": {
         "file": "radar.js",
-        "bytes": 16565,
-        "sha256": "bae3db5548cc22a55aaf7234f9dbcc34f37582aa0c003a16b80732547bca6860"
+        "bytes": 16637,
+        "sha256": "e2a1354b8da52cdba8f51a73f0b502ba591e495e1d4ae0d8e32ffbbef25d34d0"
       },
       "shared": {
         "file": "radar.shared.css",
@@ -988,5 +988,5 @@
       }
     }
   },
-  "build": "d860f342e02b79ebdacf1c09db9205892c1614dfc0457be32e31ac738bea4b15"
+  "build": "8945ce5c69ce080e55fc16b8500475f5b848613652455ecdb26630fc60b55ae3"
 }

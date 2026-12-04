@@ -41,7 +41,7 @@
         if (id && !f) { missing.push(id); whole = false; }
         var v = isNum(f) ? (isPct ? Math.max(0, f.value) : f.value) : 0;
         vals.push({ id: id, f: f, v: v });
-        sum += v;
+        sum = add(sum, v);
         if (v > 0) pos += v; else neg += v;
       });
       return { label: str(c.label), vals: vals, sum: sum, pos: pos, neg: neg, base: whole ? sum : 0 };  // base: what a share is of; a missing part leaves it unknown
@@ -79,7 +79,7 @@
         if (!isPct) {
           var firstF = cr.vals.find(function (e) { return !!e.f; });
           var unit = firstF && firstF.f.unit ? (firstF.f.unit === "%" ? "%" : " " + str(firstF.f.unit)) : "";
-          cells.push({ cls: "num-cell", node: document.createTextNode(formatPlain({ value: cr.sum, calc: true }) + unit) });
+          cells.push({ cls: "num-cell", node: document.createTextNode(formatPlain({ value: cr.sum }) + unit) });
         }
         return { _hl: false, cells: cells };
       });
@@ -192,7 +192,7 @@
       }
       if (!isPct) {
         var firstF = cr.vals.find(function (e) { return !!e.f; });
-        var totText = formatPlain({ value: cr.sum, calc: true }) + (firstF && firstF.f.unit ? (firstF.f.unit === "%" ? "%" : " " + str(firstF.f.unit)) : "");
+        var totText = formatPlain({ value: cr.sum }) + (firstF && firstF.f.unit ? (firstF.f.unit === "%" ? "%" : " " + str(firstF.f.unit)) : "");
         var totNode = svgEl("text", { x: cx.toFixed(1), y: (py(posAcc) - 7).toFixed(1), "text-anchor": "middle", "font-size": 12, "class": "vb-chart-val" });
         totNode.textContent = totText;
         svg.appendChild(totNode);

@@ -1628,24 +1628,30 @@ class WorkingPage(unittest.TestCase):
             self.assertIn(want, shown(value, unit, bar))
         self.assertNotIn("180,04", shown(180000000, "đ", True))
 
-    def test_calculated_totals_show_no_float_noise(self):
-        blocks = (
-            {"type": "chart", "kind": "waterfall", "title": "T", "items": [
-                {"ref": "{0}", "label": "A", "role": "start"}, {"ref": "{1}", "label": "B", "role": "delta"}]},
-            {"type": "chart", "kind": "stacked", "mode": "absolute", "title": "T",
-             "series": [{"label": "S1"}, {"label": "S2"}], "categories": [{"label": "C", "refs": ["{0}", "{1}"]}]})
-        for block in blocks:
-            def change(folder):
-                edit_json(folder / "figures.json", lambda fs: [
-                    fs[i].update(value=v, unit="USD") for i, v in enumerate((0.1, 0.2))])
-                ids = [f["id"] for f in _json(folder / "figures.json")[:2]]
-                filled = json.loads(json.dumps(block).replace("{0}", ids[0]).replace("{1}", ids[1]))
-                edit_json(folder / "blocks" / "cost-1.json", lambda b: b.update(block=filled))
-            text = working_text(working_copy("after-round", change))
-            r, = render_working([(assemble("working-page", text), text, None)])
-            self.assertTrue(r["ok"], r["error"])
-            self.assertIn("0,3 USD", r["text"], block["kind"])
-            self.assertNotIn("0000000", r["text"], block["kind"])
+    def test_totals_keep_the_digits_of_their_parts(self):
+        waterfall = {"type": "chart", "kind": "waterfall", "title": "T", "items": [
+            {"ref": "{0}", "label": "A", "role": "start"}, {"ref": "{1}", "label": "B", "role": "delta"}]}
+        stacked = {"type": "chart", "kind": "stacked", "mode": "absolute", "title": "T",
+                   "series": [{"label": "S1"}, {"label": "S2"}], "categories": [{"label": "C", "refs": ["{0}", "{1}"]}]}
+        slope = {"type": "chart", "kind": "slope", "title": "T",
+                 "items": [{"label": "A", "from_ref": "{0}", "to_ref": "{1}"}]}
+        for a, b, unit, total, diff in (
+                (0.1, 0.2, "USD", "0,3 USD", "+0,1 USD"), (0.0004, 0.0003, "%", "0,0007%", "-0,0001 "),
+                (4e-13, 1e-13, "%", "0,0000000000005%", "-0,0000000000003 "),
+                (100.1, -100, "USD", "0,1 USD", "-200,1 USD"),
+                (180000000, 180040000.5, "đ", "360.040.000,5 đ", "+40.000,5 đ")):
+            for block, want in ((waterfall, total), (stacked, total), (slope, diff)):
+                def change(folder):
+                    edit_json(folder / "figures.json", lambda fs: [
+                        fs[i].update(value=v, unit=unit) for i, v in enumerate((a, b))])
+                    ids = [f["id"] for f in _json(folder / "figures.json")[:2]]
+                    filled = json.loads(json.dumps(block).replace("{0}", ids[0]).replace("{1}", ids[1]))
+                    edit_json(folder / "blocks" / "cost-1.json", lambda x: x.update(block=filled))
+                text = working_text(working_copy("after-round", change))
+                r, = render_working([(assemble("working-page", text), text, None)])
+                self.assertTrue(r["ok"], r["error"])
+                self.assertIn(" " + want, r["text"], (block["kind"], a, b))
+                self.assertNotIn(" 0%", r["text"], (block["kind"], a, b))
 
     def test_idea_text_that_names_a_part(self):
         folder = working_copy("after-intake", lambda f: edit_json(
