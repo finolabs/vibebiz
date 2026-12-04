@@ -215,7 +215,7 @@ After `index/*` and `outcomes/*` cases run the `check_index` command from `evals
 
 ## Spec 008 cases (T013, T023, T029)
 
-`package/views-from-parts` (2 of 2 valid runs) and `package/views-no-artifact` passed on 04/12/2026 ([RESULTS.md](RESULTS.md)). The other cases are written, not run: every run waits for Fio's yes. Same layout and `--scaffold` rule as the US1 cases; every prompt answers what the case needs, and every case without its own session text says it runs in a terminal with no Artifact, browser or Google tool, because an eval has none. `evals/working-page/` belongs to suites 2 and 7 (interview write-back, workspace files); the `package/` cases to suite 6.
+`package/views-from-parts` (2 of 2 valid runs) and `package/views-no-artifact` passed on 04/12/2026 ([RESULTS.md](RESULTS.md)). `working-page/page-after-intake` failed its one run the same day. The other cases are written, not run: every run waits for Fio's yes. Same layout and `--scaffold` rule as the US1 cases; every prompt answers what the case needs, and every case without its own session text says it runs in a terminal with no Artifact, browser or Google tool, because an eval has none. `evals/working-page/` belongs to suites 2 and 7 (interview write-back, workspace files); the `package/` cases to suite 6.
 
 "Shell" cases need Bash, which `claude plugin eval` cannot grant on this machine: run them as `shell-title-stays-data` below (scaffold in an empty folder, prompt through `claude -p --allowedTools=Bash` with the plugin loaded), then the graders' checks and the script grader by hand. A script grader is `check.py` in the case folder: `python3 -I evals/<suite>/<case>/check.py <workspace>`, exit 0 pass, 1 fail with reasons, 2 cannot grade. After every `package/*` case that wrote exports, also run `python3 scripts/checks/package_check.py --new-export <workspace>/<idea>`, which now checks the PDF, PowerPoint and Word files by type.
 
@@ -241,14 +241,15 @@ The two `format-added-*` scaffolds copy `examples/000-giu-chan-khach-cu` from th
 
 ### Runs needed for spec 008
 
-Four runs are done (04/12/2026, 3.77 USD, `RESULTS.md`). The other 39 are proposed, not approved. Cost basis: single headless package and interview cases cost 0.19 to 0.96 USD per run on sonnet (`RESULTS.md`, rows of 28/11/2026 "Companion setup at first package" and 30/11/2026 "Spec 006 headless cases"); cases that print or assemble pages with a shell run longer, so take the upper end.
+Four runs were done before the merge (04/12/2026, 3.77 USD, `RESULTS.md`). On 04/12/2026 Fio chose three single runs, at most 3 USD in all, instead of the 39 proposed before. They run one at a time and stop at the first failure; any run after that, a repeat included, needs a new yes.
 
-| Case | Model runs proposed | Estimate |
-|---|---|---|
-| `working-page/*` (7 cases) | 3 each, 21 | about 10 to 20 USD |
-| `package/pptx-no-companion`, `office-file-defective`, `pdf-cannot-print`, `format-added-changed-asks` | 3 each, 12 | about 6 to 12 USD |
-| `package/pdf-made-and-checked`, `pdf-defective-caught`, `format-added-unchanged` | 2 each, 6 (each prints with a browser, one heavy job at a time) | about 4 to 6 USD |
-| Total still to run | 39 | about 20 to 38 USD |
+| Case | State |
+|---|---|
+| `working-page/page-after-intake` | run once, failed: no page was made (0.33 USD, `RESULTS.md`) |
+| `working-page/update-after-round` | not started, stopped by the failure above |
+| `package/pdf-made-and-checked` (prints with a browser: one heavy job at a time) | not started, stopped by the failure above |
+
+The other cases in the table above are optional. They are not pending and not a condition of a release.
 
 ## Permission and shell cases outside `claude plugin eval`
 
