@@ -367,7 +367,7 @@ A failure you can fix from the files (a missing id, a stray value in text, a mis
 ## 12. Close
 
 1. In `coverage.md`: set `latest_export` to `idea.version`; when this is not a draft and `status` is `ready`, set `status` to `packaged` (a draft and any other status stay as they are); write `next_step` in plain words (for example "Gửi bản trình bày cho ban lãnh đạo và báo lại kết quả", or for a draft "Trả lời các điểm còn thiếu rồi đóng gói lại"); set `updated` to today.
-2. Rebuild the table of contents by `references/core/workspace.md`, then update the working page (`references/core/working-page.md` §5). It stays at its own address, apart from the views.
+2. Rebuild the table of contents by `references/core/workspace.md`, then update the working page (`references/core/working-page.md` §5; an idea that has none yet gets its first page by §4, with nobody to answer too). It stays at its own address, apart from the views.
 3. Tell the user, in a few lines in the idea's language, describing any method used by what it did (`references/core/writing-rules.md` §2, "Methods by what they did"):
    - the links, board view first, by their plain names, and each PDF, PowerPoint or Word file by its plain name and where it is kept ("bản PDF của bản trình bày, trong thư mục của ý tưởng"); for a PowerPoint or Word file, one line that another tool laid it out and they should look through it before presenting;
    - whether this is a draft, and how many points show "chưa làm rõ";
