@@ -359,8 +359,8 @@ Check the set against these rules, fix what fails, and check again. Never report
 10. Validate every new export and re-export with `python3 scripts/checks/package_check.py --new-export <idea-folder>` when the checker can read the idea folder. Reserve the default mode for archived fixtures. Fix any reported problems and rerun until it passes. Verify `framework_trace` is `true`, the answered-card traces and each `weighed[]` item against section 6 rule 4, including on hosts without the checker. Both views show the same weighed items in the prescribed locations. Every planning card named in the outputs has its `frameworks` and `framework_reasons` entries in `coverage.md`. Check that neither view contains the address-form decision (section 1 rule 4).
 11. Every tech block that copies a board block names it: the board block has an `id` no other board block uses, the tech block has `mirror_of` set to that id, and the copy is whole, with the same title (export guidelines §3). A tech block that shows only some of a board block's figures is a different block with no `mirror_of`.
 12. The rest of the export guidelines' list before handing over.
-13. Every PDF, PowerPoint or Word file in `exports/` passed its check in this run (sections 9a and 9b).
-14. Section 3 is done in this run, except for one more format of an unchanged version (section 4). When it was skipped, run it now and build the set again from its result.
+13. Every PDF, PowerPoint or Word file this run made passed its check in this run (sections 9a and 9b); one left from an earlier version on purpose (section 13 step 2) is not checked again.
+14. Section 3 is done in this run, except for one more format with no new version (section 4), which skips section 3 and the idea's page. When it was skipped, run it now and build the set again from its result.
 
 A failure you can fix from the files (a missing id, a stray value in text, a missing label) is fixed here. A failure that needs a fact the files do not hold becomes a gap in the outputs and in `gaps[]`, and the set is then a draft: set `draft` to `true` and tell the user why (the floor round of section 2 has already run; it is not asked again).
 
@@ -374,6 +374,7 @@ A failure you can fix from the files (a missing id, a stray value in text, a mis
    - that estimates are marked as not yet reviewed by the tech team, when they are;
    - that diagrams are tables until diagram-design is added, when that applies, and in one sentence what the companion setup did in this run (`references/core/companions.md` §5); after "Không cần", only that the diagrams are tables;
    - that the previous version is kept in the idea folder, on a re-package;
+   - when the idea's page was first made in this run, its link or place and the facts of `references/core/working-page.md` §4 step 5;
    - that everything is private and they share it with the board or the tech team themselves.
    - **Without the Artifact tool**, in place of the links: that the two views are web pages saved in the idea's folder, inside the folder they work in, named by their plain titles ("bản trình bày cho ban lãnh đạo", "tài liệu cho đội kỹ thuật"), and that each opens in a web browser by double-clicking the file or dragging it into the browser window. Give no `file://` link and promise no preview pane or other host feature. When a view could not be written (section 7), say which one and that it was not saved, instead of saying where it is.
 

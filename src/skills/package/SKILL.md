@@ -45,7 +45,7 @@ Run `references/core/package.md` from its first section to its last, in order, a
 6. Private Artifacts, the Google, PDF, PowerPoint or Word files the user chose, and the links file: module §§8–10. Asked only for one more format of a version already packaged: module §4, "One more format".
 7. Final checks and close: module §§11–12.
 
-Done when module §3 met its "Done when" in this run (one more format of an unchanged version skips it) and module §12 has closed the run, the idea's page included, or the run stopped at one of the points in §4 below.
+Done when module §3 met its "Done when" in this run and module §12 has closed the run, the idea's page included (one more format with no new version skips module §3 and the page), or the run stopped at one of the points in §4 below.
 
 ## 4. When it stops
 
