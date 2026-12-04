@@ -215,7 +215,7 @@ After `index/*` and `outcomes/*` cases run the `check_index` command from `evals
 
 ## Spec 008 cases (T013, T023, T029)
 
-`package/views-from-parts` (2 of 2 valid runs) and `package/views-no-artifact` passed on 04/12/2026 ([RESULTS.md](RESULTS.md)). `working-page/page-after-intake` failed its two runs the same day, for two different reasons. The other cases are written, not run: every run waits for Fio's yes. Same layout and `--scaffold` rule as the US1 cases; every prompt answers what the case needs, and every case without its own session text says it runs in a terminal with no Artifact, browser or Google tool, because an eval has none. `evals/working-page/` belongs to suites 2 and 7 (interview write-back, workspace files); the `package/` cases to suite 6.
+`package/views-from-parts` (2 of 2 valid runs) and `package/views-no-artifact` passed on 04/12/2026 ([RESULTS.md](RESULTS.md)). `working-page/page-after-intake` passed on its third run the same day, after two failures and two fixes. The other cases are written, not run: every run waits for Fio's yes. Same layout and `--scaffold` rule as the US1 cases; every prompt answers what the case needs, and every case without its own session text says it runs in a terminal with no Artifact, browser or Google tool, because an eval has none. `evals/working-page/` belongs to suites 2 and 7 (interview write-back, workspace files); the `package/` cases to suite 6.
 
 "Shell" cases need Bash, which `claude plugin eval` cannot grant on this machine: run them as `shell-title-stays-data` below (scaffold in an empty folder, prompt through `claude -p --allowedTools=Bash` with the plugin loaded), then the graders' checks and the script grader by hand. A script grader is `check.py` in the case folder: `python3 -I evals/<suite>/<case>/check.py <workspace>`, exit 0 pass, 1 fail with reasons, 2 cannot grade. After every `package/*` case that wrote exports, also run `python3 scripts/checks/package_check.py --new-export <workspace>/<idea>`, which now checks the PDF, PowerPoint and Word files by type.
 
@@ -245,9 +245,9 @@ Four runs were done before the merge (04/12/2026, 3.77 USD, `RESULTS.md`). On 04
 
 | Case | State |
 |---|---|
-| `working-page/page-after-intake` | run twice, failed twice: no page was made (0.33 USD); after a fix the page is made but a figure is typed into its text (0.43 USD, `RESULTS.md`) |
-| `working-page/update-after-round` | not started, stopped by the failure above |
-| `package/pdf-made-and-checked` (prints with a browser: one heavy job at a time) | not started, stopped by the failure above |
+| `working-page/page-after-intake` | passed on its third run, after two fixes (0.33, 0.43 and 0.41 USD, `RESULTS.md`) |
+| `working-page/update-after-round` | not started |
+| `package/pdf-made-and-checked` (prints with a browser: one heavy job at a time) | not started |
 
 The other cases in the table above are optional. They are not pending and not a condition of a release.
 
