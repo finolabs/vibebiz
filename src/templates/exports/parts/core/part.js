@@ -697,10 +697,10 @@
   var EVERY_DIGIT = false; // the working page sets it, so a small correction is visible
   function digits(v) { return String(Math.abs(v)).replace(/e.*$/, "").replace(".", "").replace(/^0+/, "").length || 1; }
   function figFormat(v, places) { return EVERY_DIGIT ? { maximumSignificantDigits: digits(v) } : { maximumFractionDigits: places }; } // v: the stored value, also for a scaled number
-  function formatPlain(f) {
+  function formatPlain(f) { // calc: a number the page worked out, whose last digits are rounding noise
     var v = f.value;
     if (typeof v === "number" && isFinite(v)) {
-      try { return v.toLocaleString(isVi ? "vi-VN" : lang, figFormat(v, 3)); } catch (e) { return String(v); }
+      try { return v.toLocaleString(isVi ? "vi-VN" : lang, f.calc ? { maximumFractionDigits: 3 } : figFormat(v, 3)); } catch (e) { return String(v); }
     }
     return str(v);
   }

@@ -73,7 +73,7 @@
           valNode.appendChild(el("span", "missing", t("missingFigure", { id: str(br.item.ref) })));
         }
         var unit = br.f && br.f.unit ? (br.f.unit === "%" ? "%" : " " + str(br.f.unit)) : "";
-        var cumNode = br.y1 === null ? gapBadge() : document.createTextNode(formatPlain({ value: br.y1 }) + unit);
+        var cumNode = br.y1 === null ? gapBadge() : document.createTextNode(formatPlain({ value: br.y1, calc: true }) + unit);
         return {
           _hl: br.item.highlight === true,
           cells: [

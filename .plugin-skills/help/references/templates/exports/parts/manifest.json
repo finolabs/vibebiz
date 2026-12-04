@@ -250,8 +250,8 @@
     "core": {
       "js": {
         "file": "core.js",
-        "bytes": 64041,
-        "sha256": "469c34c85cae831e9a98673b9afe499af49cfa6b92521a3786706819cf401843"
+        "bytes": 64157,
+        "sha256": "42e67989131a6a61a97ec306c17e6b9f7b097f1121bd4d1f1f11f4e918232b31"
       },
       "shared": {
         "file": "core.shared.css",
@@ -499,8 +499,8 @@
     "chart-stacked": {
       "js": {
         "file": "chart-stacked.js",
-        "bytes": 11955,
-        "sha256": "6fd1e6c0d5694d31a6e73348108ef2f24afb5d8044aa7acc1df63cd46a0884eb"
+        "bytes": 11979,
+        "sha256": "3ecaf07d97edd0bede1264fd0f21a8f1c8eed9f89efd9e71d3d82d52e8cf2133"
       },
       "shared": {
         "file": "chart-stacked.shared.css",
@@ -516,8 +516,8 @@
     "chart-waterfall": {
       "js": {
         "file": "chart-waterfall.js",
-        "bytes": 9435,
-        "sha256": "6416e12cc377753fc5914a2fc53c2f6c6f304961660890e900a9b562d378c92c"
+        "bytes": 9447,
+        "sha256": "5adf90c52bb645a30baecb0d73b2ede401185594edcbdcc42366852e8f70ed35"
       },
       "shared": {
         "file": "chart-waterfall.shared.css",
@@ -855,8 +855,8 @@
     "radar": {
       "js": {
         "file": "radar.js",
-        "bytes": 16523,
-        "sha256": "3157955ea0bcd67468bc4a7be7b7c69a65db3de2bbe32f07ba8171fe73cd1661"
+        "bytes": 16565,
+        "sha256": "bae3db5548cc22a55aaf7234f9dbcc34f37582aa0c003a16b80732547bca6860"
       },
       "shared": {
         "file": "radar.shared.css",
@@ -988,5 +988,5 @@
       }
     }
   },
-  "build": "a3b9bc5501a72516c1b7c9c15395e54858c048adb551ef3e31847e35d93a9908"
+  "build": "d860f342e02b79ebdacf1c09db9205892c1614dfc0457be32e31ac738bea4b15"
 }
