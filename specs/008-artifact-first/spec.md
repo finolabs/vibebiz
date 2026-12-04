@@ -55,6 +55,12 @@ Fio approved both ("Duyệt cả hai", relayed by the coordinating session) from
 - **P6. A session that cannot print**: vibebiz says so in one line and gives the web page with two or three plain steps to print it, so the user always has a way to a PDF. PDF stays among the choices there, described as printed by the user. The same applies when the user declines the print command or the file fails its check twice. Which hosts this concerns is unmeasured (M7); Cowork is the likely one.
 - **P7. PDF when the idea is in Google Drive**: the agent prints from a temporary copy of the view and saves the PDF in the idea's `exports/` folder in Drive, with that folder's access unchanged. Where the Drive tools cannot upload a file from disk, the user gets the file from the session, or P6. Unmeasured (M11).
 
+### Settled during the pull request's review, by Fio on 04/12/2026
+
+Fio agreed to the coordinating session's recommendation ("OK theo lời khuyên của mày đi", relayed by that session).
+
+- **P8. Writing a page without a shell keeps the rule of every other idea file**: the file tool writes the page at its fixed name in the idea's folder or in scratch space, also over the one an earlier session made, and stops where the session shows the name or its folder as a link to somewhere else. **Accepted risk**: a file tool can follow a link in a parent folder, or write over a file that has a second name elsewhere, without the session seeing it, so a page could land outside the idea's folder. `spec.md` and the other idea files, which hold the same answers, have been written this way since before this spec. The reference command, used where there is a shell, still checks both.
+
 ## Clarifications
 
 ### Session 2026-12-03
@@ -315,3 +321,4 @@ Each increment has its own plan check, reviews and release decision. All three a
 - Excel, images of slides, e-mail or any sharing by vibebiz.
 - A PowerPoint or Word generator of any kind inside vibebiz, and any PDF library, script or layout engine shipped with it. Printing the web view to PDF is in scope (FR-026).
 - `README.md`, `README.vi.md`, `assets/demos/layouts/` and `scripts/readme_gallery*` in this spec's branch: pull request 65 owns them now. Increments update the README pair after it lands.
+- Links in the folders above a workspace file, for every file vibebiz writes (P8): a question for the whole workspace, not for the page alone.
