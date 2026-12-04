@@ -7,7 +7,7 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 ### Added
 
 - The README pair has a layout gallery: a screenshot of every slide arrangement and picture block the board deck and the requirements document draw since 0.1.11, each with a short caption.
-- While you answer, vibebiz keeps one page per idea: what is settled, the figures so far with their source, what is still "not yet clarified" and what comes next. It appears after the opening question and is updated after every round. It is marked as a page in progress, and you can ask to stop it. In apps with Artifacts it is a private page only you can open; otherwise it is a page in the idea folder; where the session can do neither, vibebiz sums up in the chat. If you share the page, updates pause until you say to go on.
+- While you answer, vibebiz keeps one page per idea: what is settled, the figures so far with their source, what is still "not yet clarified" and what comes next. It appears after the opening question and is updated after every round; an older idea without a page gets one when you continue or package it. It is marked as a page in progress, and you can ask to stop it. In apps with Artifacts it is a private page only you can open; otherwise it is a page in the idea folder; where the session can do neither, vibebiz sums up in the chat. If you share the page, updates pause until you say to go on.
 - PDF at packaging: vibebiz prints the finished web page, looks at every page and keeps the file in the idea's folder, or, when it cannot be saved in Google Drive, gives it to you in the session if the app can hand you a file. Where the app cannot print, you get the web page and the steps to print it yourself when the idea is in a folder on your computer. With Google Drive only, you get the page to print when the app can hand you a file, or the Google Slides or Docs version, which downloads as PDF, when Google is connected; with neither, vibebiz says there is no PDF in that session.
 - PowerPoint and Word at packaging, in Claude Code in the Claude desktop app with a local folder, made by Claude's own PowerPoint and Word skills. vibebiz checks that every slide or section, figure, source and label is there before it gives you the file, and gives you none that fails. Cowork and other apps do not offer them yet.
 - One more format for an idea already packaged ("cho tôi thêm bản PDF"): when nothing changed since, vibebiz makes only that format from the same version.
@@ -16,6 +16,7 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 
 ### Changed
 
+- A figure someone only stated is labelled "assumed"; "measured" is kept for a figure whose report or count is named.
 - The output format is asked only when you package, with the web page first. Until then vibebiz names no format.
 - The board deck and the tech document carry only the parts their content needs, so the pages are smaller and look the same.
 - A new default look: the board deck is violet and the tech document is mint, in light, dark and print. Series in one chart are shades of one colour, and the colours for gaps, estimates and risks keep their meaning.
@@ -28,6 +29,7 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 
 ### Known gaps
 
+- The Cowork smoke test has not been run for this version.
 - Not yet tried: the idea page and PDF in Cowork, ChatGPT desktop and Antigravity themselves. They follow what those apps describe, or what was measured in the Claude desktop app on a Mac.
 
 ## [0.1.11] - 2026-12-02

@@ -12,7 +12,7 @@ Keep one private page per idea that grows while the user answers, so they see wh
 | router step 10 | the round and `next_step` are on file | §5 update |
 | `references/core/outcomes.md` §1 | a board decision or tech review is on file | §5 update |
 | `continue` §5 | a session opens on an idea | §5 update, comparing every block; give the link |
-| `references/core/package.md` §12 | the packaging run closes | §5 update |
+| `references/core/package.md` §12 | the packaging run closes | §5 update; §4 when there is no page yet |
 
 With nobody to answer (`references/core/ask-protocol.md` §10), skip every call but the last of the run: build the page once, when the run closes, with its assumptions labelled.
 
