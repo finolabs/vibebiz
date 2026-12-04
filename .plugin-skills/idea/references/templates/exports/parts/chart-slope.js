@@ -66,7 +66,8 @@
         if (w3Projected(rd.tf) && !projOnce) rTo.node.appendChild(el("span", "vb-proj-tag", w3t("dự kiến", "projected")));
         var diffStr = "—";
         if (isNum(rd.ff) && isNum(rd.tf) && str(rd.ff.unit) === str(rd.tf.unit)) {
-          diffStr = deltaText(change(rd.ff.value, rd.tf.value), rd.tf.unit, false);
+          var diff = calc([rd.tf.value, -rd.ff.value], Math.round((rd.tf.value - rd.ff.value) * 100) / 100);
+          if (diff !== null) diffStr = deltaText(diff, rd.tf.unit, false);
         }
         var rowFigs = [rd.ff, rd.tf];
         return {
@@ -195,7 +196,7 @@
 
       var rightText = figText(p.rd.tf, true);
       if (str(p.rd.ff.unit) === str(p.rd.tf.unit)) {
-        rightText += " (" + deltaText(change(p.rd.ff.value, p.rd.tf.value), p.rd.tf.unit, true) + ")";
+        rightText += " (" + deltaText(Math.round((p.rd.tf.value - p.rd.ff.value) * 100) / 100, p.rd.tf.unit, true) + ")";
       }
       var rLab = svgEl("text", {
         x: RIGHT_X + 10, y: (p.ly2 + 4).toFixed(1),

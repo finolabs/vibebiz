@@ -1639,7 +1639,10 @@ class WorkingPage(unittest.TestCase):
                 (0.1, 0.2, "USD", "0,3 USD", "+0,1 USD"), (0.0004, 0.0003, "%", "0,0007%", "-0,0001 "),
                 (4e-13, 1e-13, "%", "0,0000000000005%", "-0,0000000000003 "),
                 (100.1, -100, "USD", "0,1 USD", "-200,1 USD"),
-                (180000000, 180040000.5, "đ", "360.040.000,5 đ", "+40.000,5 đ")):
+                (180000000, 180040000.5, "đ", "360.040.000,5 đ", "+40.000,5 đ"),
+                (100000000000000.03, -100000000000000.02, "USD", "0,01 USD", "— "),
+                (1.0000000000000004, 1.0000000000000007, "%", "— ", "+0,0000000000000003 "),
+                (1e21, 1, "USD", "— ", "— ")):
             for block, want in ((waterfall, total), (stacked, total), (slope, diff)):
                 def change(folder):
                     edit_json(folder / "figures.json", lambda fs: [
@@ -1652,6 +1655,19 @@ class WorkingPage(unittest.TestCase):
                 self.assertTrue(r["ok"], r["error"])
                 self.assertIn(" " + want, r["text"], (block["kind"], a, b))
                 self.assertNotIn(" 0%", r["text"], (block["kind"], a, b))
+
+    def test_shares_do_not_follow_the_rounded_total(self):
+        def change(folder):
+            edit_json(folder / "figures.json", lambda fs: [
+                fs[i].update(value=v, unit="USD") for i, v in enumerate((0.11, 0.29))])
+            ids = [f["id"] for f in _json(folder / "figures.json")[:2]]
+            edit_json(folder / "blocks" / "cost-1.json", lambda x: x.update(block={
+                "type": "chart", "kind": "stacked", "mode": "percent", "title": "T",
+                "series": [{"label": "S1"}, {"label": "S2"}], "categories": [{"label": "C", "refs": ids}]}))
+        text = working_text(working_copy("after-round", change))
+        r, = render_working([(assemble("working-page", text), text, None)])
+        self.assertTrue(r["ok"], r["error"])
+        self.assertIn("(28%)", r["text"])
 
     def test_idea_text_that_names_a_part(self):
         folder = working_copy("after-intake", lambda f: edit_json(

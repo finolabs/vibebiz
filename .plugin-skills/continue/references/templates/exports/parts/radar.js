@@ -88,7 +88,7 @@
       if (parsed.maxOk) {
         scaleNote.appendChild(w2ValSpan(ctx, str(b.max_ref), false).node);
       } else {
-        scaleNote.appendChild(document.createTextNode(formatPlain({ value: parsed.maxOk ? parsed.maxVal : Math.round(parsed.maxVal * 1000) / 1000 }) + " "));
+        scaleNote.appendChild(document.createTextNode(formatPlain({ value: parsed.maxVal, inferred: !parsed.maxOk }) + " "));
         scaleNote.appendChild(gapBadge());
       }
       fig.appendChild(scaleNote);
@@ -180,7 +180,7 @@
       legend.appendChild(item);
     });
     if (b.max_ref) {
-      var scaleChip = el("span", "vb-radar-max-chip", w2t("Tối đa ", "Max ") + (parsed.maxOk ? figText(parsed.maxF, true) : formatPlain({ value: parsed.maxOk ? parsed.maxVal : Math.round(parsed.maxVal * 1000) / 1000 })));
+      var scaleChip = el("span", "vb-radar-max-chip", w2t("Tối đa ", "Max ") + (parsed.maxOk ? figText(parsed.maxF, true) : formatPlain({ value: parsed.maxVal, inferred: !parsed.maxOk })));
       if (!parsed.maxOk) scaleChip.appendChild(gapBadge());
       legend.appendChild(scaleChip);
     }

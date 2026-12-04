@@ -40,10 +40,11 @@
         if (id && !f) { missing.push(id); whole = false; }
         var v = isNum(f) ? (isPct ? Math.max(0, f.value) : f.value) : 0;
         vals.push({ id: id, f: f, v: v });
-        sum = add(sum, v);
+        sum += v;
         if (v > 0) pos += v; else neg += v;
       });
-      return { label: str(c.label), vals: vals, sum: sum, pos: pos, neg: neg, base: whole ? sum : 0 };  // base: what a share is of; a missing part leaves it unknown
+      var total = isPct ? sum : calc(vals.map(function (e) { return e.v; }), sum);
+      return { label: str(c.label), vals: vals, total: total, sum: sum, pos: pos, neg: neg, base: whole ? sum : 0 };  // base: what a share is of; a missing part leaves it unknown
     });
 
     if (ctx.role === "doc" || stackedAsTable(b)) {
@@ -78,7 +79,7 @@
         if (!isPct) {
           var firstF = cr.vals.find(function (e) { return !!e.f; });
           var unit = firstF && firstF.f.unit ? (firstF.f.unit === "%" ? "%" : " " + str(firstF.f.unit)) : "";
-          cells.push({ cls: "num-cell", node: document.createTextNode(formatPlain({ value: cr.sum }) + unit) });
+          cells.push({ cls: "num-cell", node: document.createTextNode(cr.total === null ? "—" : formatPlain({ value: cr.total }) + unit) });
         }
         return { _hl: false, cells: cells };
       });

@@ -14,7 +14,7 @@
     // is-pos and is-neg mean good and bad, not up and down: with better "lower"
     // a decrease (or no change) is good and an increase is bad.
     var lowerIsBetter = b.better === "lower";
-    var running = 0;
+    var running = 0, parts = [0];
     var bars = [];
     var missing = [];
     items.forEach(function (it, idx) {
@@ -26,18 +26,19 @@
       var raw = known ? f.value : null;
       var y0 = null, y1 = null, tone = "total", signed = raw;
       if (role === "start") {
-        y0 = 0; y1 = raw; running = raw; tone = "start";
+        y0 = 0; y1 = raw; running = raw; parts = [raw]; tone = "start";
       } else if (role === "total") {
-        y0 = 0; y1 = known ? raw : running; running = y1; tone = "total";
+        y0 = 0; y1 = known ? raw : running; running = y1; if (known) parts = [raw]; tone = "total";
       } else {
         signed = known ? (it.sign === -1 ? -Math.abs(raw) : raw) : null;
         y0 = running;
-        y1 = running !== null && signed !== null ? add(running, signed) : null;
+        y1 = running !== null && signed !== null ? running + signed : null;
         running = y1;
+        parts = parts.concat(signed);
         tone = signed === null ? "gap" : ((lowerIsBetter ? signed <= 0 : signed >= 0) ? "pos" : "neg");
       }
       if (y1 === null) y0 = null;
-      bars.push({ item: it, f: f, role: role, y0: y0, y1: y1, signed: signed, tone: tone });
+      bars.push({ item: it, f: f, role: role, y0: y0, y1: y1, signed: signed, tone: tone, sum: y1 === null ? null : calc(parts, y1) });
     });
     // The shown value of a bar: a signed change for a delta, the figure otherwise.
     var barText = function (br, short) {
@@ -72,7 +73,7 @@
           valNode.appendChild(el("span", "missing", t("missingFigure", { id: str(br.item.ref) })));
         }
         var unit = br.f && br.f.unit ? (br.f.unit === "%" ? "%" : " " + str(br.f.unit)) : "";
-        var cumNode = br.y1 === null ? gapBadge() : document.createTextNode(formatPlain({ value: br.y1 }) + unit);
+        var cumNode = br.y1 === null ? gapBadge() : document.createTextNode(br.sum === null ? "—" : formatPlain({ value: br.sum }) + unit);
         return {
           _hl: br.item.highlight === true,
           cells: [

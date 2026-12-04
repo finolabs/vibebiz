@@ -697,14 +697,28 @@
   var EVERY_DIGIT = false; // the working page sets it, so a small correction is visible
   function digits(v) { return String(Math.abs(v)).replace(/e.*$/, "").replace(".", "").replace(/^0+/, "").length || 1; }
   function figFormat(v, places) { return EVERY_DIGIT ? { maximumSignificantDigits: digits(v) } : { maximumFractionDigits: places }; } // v: the stored value, also for a scaled number
-  function decimals(v) { var m = /(?:\.(\d+))?(?:e([+-]\d+))?$/.exec(String(v)); return Math.min(100, Math.max(0, (m[1] || "").length - (+m[2] || 0))); }
-  // A sum has the decimals of its parts: where every digit shows, 0.1 + 0.2 must read 0.3.
-  function add(a, b) { return EVERY_DIGIT ? Number((a + b).toFixed(Math.max(decimals(a), decimals(b)))) : a + b; }
-  function change(from, to) { return EVERY_DIGIT ? add(to, -from) : Math.round((to - from) * 100) / 100; }
+  // A number the page works out from stored ones. `was` is how the board and tech views do it. Where every digit
+  // shows, the stored decimals are added exactly; null ("—") when no number holds exactly the digits of the sum.
+  function calc(vals, was) {
+    if (!EVERY_DIGIT) return was;
+    if (vals.length === 1) return vals[0];
+    if (typeof BigInt !== "function") return null;
+    var parts = vals.map(decimal);
+    var e = Math.min.apply(null, parts.map(function (p) { return p.e; }));
+    var sum = String(parts.reduce(function (s, p) { return s + BigInt(p.n + "0".repeat(p.e - e)); }, BigInt(0)));
+    var n = Number(sum + "e" + e), back = decimal(n);
+    if (!back) return null;
+    var low = Math.min(e, back.e);
+    return BigInt(sum + "0".repeat(e - low)) === BigInt(back.n + "0".repeat(back.e - low)) ? n : null;
+  }
+  function decimal(v) { // 1.5e-7 as { n: "15", e: -8 }
+    var m = /^(-?\d+)(?:\.(\d+))?(?:e([+-]\d+))?$/.exec(String(v));
+    return m && { n: m[1] + (m[2] || ""), e: (+m[3] || 0) - (m[2] || "").length };
+  }
   function formatPlain(f) {
     var v = f.value;
     if (typeof v === "number" && isFinite(v)) {
-      try { return v.toLocaleString(isVi ? "vi-VN" : lang, figFormat(v, 3)); } catch (e) { return String(v); }
+      try { return v.toLocaleString(isVi ? "vi-VN" : lang, f.inferred && EVERY_DIGIT ? { maximumSignificantDigits: 15 } : figFormat(v, 3)); } catch (e) { return String(v); }
     }
     return str(v);
   }
