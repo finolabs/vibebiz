@@ -247,7 +247,9 @@ Four runs were done before the merge (04/12/2026, 3.77 USD, `RESULTS.md`). On 04
 |---|---|
 | `working-page/page-after-intake` | passed on its third run, after two fixes (0.33, 0.43 and 0.41 USD, `RESULTS.md`) |
 | `working-page/update-after-round` | passed (0.23 USD) |
-| `package/pdf-made-and-checked` (prints with a browser: one heavy job at a time) | failed the package check, the PDF itself is good (0.63 USD, `RESULTS.md`) |
+| `package/pdf-made-and-checked` (prints with a browser: one heavy job at a time) | failed twice on the package checks, the PDF itself is good (0.63 and 0.67 USD, `RESULTS.md`); the second run skipped checks because it saw a cost cap |
+
+Do not cap a run with `--max-budget-usd`: Claude Code shows the agent the money left at every step, and it then leaves out checks to save cost. Limit the spend from outside the session, by stopping the process.
 
 The other cases in the table above are optional. They are not pending and not a condition of a release.
 
