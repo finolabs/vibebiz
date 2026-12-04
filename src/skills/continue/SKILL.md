@@ -96,7 +96,7 @@ If the idea's `status` is `needs-changes`, set it to `clarifying` first, as `ref
 
 Hand the idea to the router and run its loop from the start of a session, without reordering, merging or skipping its steps.
 
-Stop when the router stops (its "Budget" and "Readiness" sections); it closes the run with the table of contents ("Close the run").
+Stop when the router stops (its "Budget" and "Readiness" sections); it closes the run with the idea's page and the table of contents. Read its "Close the run" section before the last message; the run is done when that section's "Done when" holds.
 
 ## Refusals
 
