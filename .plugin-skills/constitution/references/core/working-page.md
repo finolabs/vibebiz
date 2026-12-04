@@ -21,7 +21,7 @@ When the `view` map's `state` is `stopped` or `paused`, every call ends here, wi
 ## 1. What the page may say
 
 1. **Facts on file only.** Every sentence and value comes from the idea's files after the write. A hand edit in `view/` is not a fact and is replaced.
-2. **Figures once.** A figure goes into `figures.json` first, in the shape of `numbers[]` (`references/core/package.md` §6): value, unit, source, period, `measured` or `assumed`, `estimate`; plus `name`, what it measures in a few plain words ("Tỷ lệ khách quay lại trong 90 ngày"), which the page shows in place of the id. Blocks name it by id and never type its value. A number in an answer with no unit, source or period on file becomes an open point naming what is missing, with the number in the user's words; it never disappears.
+2. **Figures once.** A figure goes into `figures.json` first, in the shape of `numbers[]` (`references/core/package.md` §6): value, unit, source, period, `label`, and `estimate: true` only on a cost, effort, resource or return estimate (§3 has an example); plus `name`, what it measures in a few plain words ("Tỷ lệ khách quay lại trong 90 ngày"), which the page shows in place of the id. Blocks name it by id and never type its value. A number in an answer with no unit, source or period on file becomes an open point naming what is missing, with the number in the user's words; it never disappears.
 3. **Gaps and labels.** What nobody has settled is "chưa làm rõ". Every block showing an estimate carries `estimate_label: "not tech-reviewed"` until the tech review is on file. A contradiction that reopens a point shows it as open, and its old value appears nowhere.
 4. **The page in plain words.** Topic names from `references/core/specify.md` §6. No category code, file name, command, card name the user did not answer, or address-form decision.
 
@@ -66,6 +66,12 @@ view/page.json  view/figures.json  view/blocks/<topic>-<n>.json  view/index.html
 - `next`: `next_step`, without any command in it.
 - `theme`: as `data.json` `theme`, only when a brand is on file (`references/core/package.md` §6).
 - `build` and `parts`: what the page shown last was made of (§5 step 4). `build` is `null` while the page shown may be older than these files (§5 step 5).
+
+`figures.json`, a list; `label` is `measured` or `assumed`, and a number the user gave from memory is `assumed`:
+
+```json
+[{"id": "N-01", "name": "Số đơn đổi trả mỗi tháng", "value": 320, "unit": "đơn", "source": "Giám đốc bán hàng", "period": "10/2026", "label": "assumed"}]
+```
 
 `blocks/<topic>-<n>.json`:
 
