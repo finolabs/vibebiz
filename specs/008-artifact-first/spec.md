@@ -61,6 +61,11 @@ Fio agreed to the coordinating session's recommendation ("OK theo lời khuyên 
 
 - **P8. Writing a page without a shell keeps the rule of every other idea file**: the file tool writes the page at its fixed name in the idea's folder or in scratch space, also over the one an earlier session made, and stops where the session shows the name or its folder as a link to somewhere else. **Accepted risk**: a file tool can follow a link in a parent folder, or write over a file that has a second name elsewhere, without the session seeing it, so a page could land outside the idea's folder. `spec.md` and the other idea files, which hold the same answers, have been written this way since before this spec. The reference command, used where there is a shell, still checks both.
 
+Fio agreed to two narrower promises the same day ("Đồng ý cả hai", relayed by that session).
+
+- **P9. What P3 does not notice**: once the user has said to go on updating a page they shared, that yes holds until an update finds the page private. A page made private and shared again between two updates is not noticed and not asked about, and its new viewers see the new answers. Every update still needs the host to report who can see the page (FR-021).
+- **P10. A PDF that fails late in Drive mode**: when printing fails after the format was chosen and the app cannot hand over a file, vibebiz says so and tells the user they can ask for the Google version next, which downloads as PDF. It makes none in that run. This narrows "always has a way to a PDF" in P6 for Drive mode.
+
 ## Clarifications
 
 ### Session 2026-12-03
@@ -242,7 +247,7 @@ A founder using Codex asks for a link to open on another computer. vibebiz says 
 
 - **FR-019**: Artifact tools MUST be recognised by what they do (publish or update a private page), not by the single tool name `Artifact`.
 - **FR-020**: vibebiz MUST publish the page private, MUST tell the user once, at the first publication, that only they can see it and that they can ask to stop it, and MUST remember a request to stop.
-- **FR-021**: Before updating a published page, vibebiz MUST use what the host reports about it. When it belongs to someone else, a new private page is made. When the user has shared it, updates stop until the user says to go on (P3); that yes holds for that one page only and never for a page made later. When the host cannot report who owns or sees the page, no update is sent to it, whoever made it: a session that did not create the page makes a new private one and says so in one line, and the session that created it says so and goes on with the recap.
+- **FR-021**: Before updating a published page, vibebiz MUST use what the host reports about it. When it belongs to someone else, a new private page is made. When the user has shared it, updates stop until the user says to go on (P3); that yes holds for that one page only, until an update finds it private (P9), and never for a page made later. When the host cannot report who owns or sees the page, no update is sent to it, whoever made it: a session that did not create the page makes a new private one and says so in one line, and the session that created it says so and goes on with the recap.
 - **FR-022**: `idea`, `continue`, `status` and `help` MUST know the page: `continue` gives its link and refreshes it, `status` and the table of contents may link to it, `idea` and `continue` tell the user that a page they stop stays online until they delete it themselves, `help` explains what it is and how it differs from the deck. The number of skills stays six.
 
 **Packaging and formats (increment 3)**

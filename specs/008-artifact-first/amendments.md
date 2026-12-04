@@ -359,3 +359,10 @@ Proposed:
 ## Modules that change with the code
 
 Listed so nothing is missed; their wording is written in each increment, with the `writing-for-agents` skill: a new module for the working page, `core/package.md` §§1, 4, 6 to 13, `core/ask-protocol.md` §7, `core/router.md` (the end of its loop, "Requests for outputs" item 3), `core/specify.md` (after intake), `core/outcomes.md` (tech review and board decision), `core/workspace.md` (including "A declined write is final"), `core/drive-workspace.md`, `core/companions.md`, `core/export-guidelines.md`, the entry skills `idea`, `continue`, `status`, `package` and `help`, `templates/idea/coverage.md`, and the docs `commands.md`, `quick-start.md`, `reading-outputs.md` and `faq.md`.
+
+## Narrowed on 04/12/2026
+
+Fio approved both with "Đồng ý cả hai" (04/12/2026, relayed by the coordinating session). Neither changes the wording above; spec P9 and P10 hold the full text.
+
+- **P3, FR-021**: the yes to go on updating a shared page holds until an update finds the page private. Turning sharing off and on again between two updates is not noticed.
+- **P6, Drive mode only**: when printing fails after the format was chosen and the app cannot hand over a file, vibebiz says so and the user asks for the Google version, which downloads as PDF.
