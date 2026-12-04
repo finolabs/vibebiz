@@ -212,7 +212,7 @@ vibebiz dùng được ngay, nhưng có ba phần đi kèm giúp tài liệu t�
 - **Kết nối Google Slides và Google Docs**: bản trình bày và tài liệu kỹ thuật được tạo thành tệp Google trong Drive của bạn.
 - **Công cụ PowerPoint và Word của Claude**: có sẵn trong ứng dụng Claude trên máy tính, bạn chỉ cần bật; vibebiz dùng được khi bạn mở Claude Code trong ứng dụng đó (câu hỏi 22).
 
-Lần đầu đóng gói mà thiếu một phần, vibebiz hỏi bạn một lần, với ba lựa chọn:
+Khi đóng gói mà thiếu phần vẽ cho một sơ đồ cần vẽ, hoặc thiếu công cụ cho định dạng bạn vừa xin (Google; PowerPoint và Word chỉ trong Claude Code của ứng dụng Claude trên máy tính), vibebiz hỏi bạn một lần, với ba lựa chọn:
 
 - **Cài giúp tôi**: ở Claude Code, Codex và Antigravity, vibebiz tự chạy lệnh cài; ứng dụng có thể hỏi bạn cho phép. Ở Cowork, vibebiz chỉ bạn từng bước ngắn để tự bấm (lựa chọn khi đó tên là "Hướng dẫn tôi cài").
 - **Để sau**: lần đóng gói sau vibebiz nhắc một dòng, không hỏi lại.
@@ -269,7 +269,7 @@ Muốn dùng màu công ty, bạn gõ `/vibebiz:constitution` (hoặc nói "đ�
 
 ### 21. Trang ý tưởng vibebiz gửi trong lúc hỏi là gì?
 
-Đó là một trang tóm tắt ý tưởng của bạn, lớn dần theo câu trả lời. Trang có ngay sau câu hỏi mở đầu và được cập nhật sau mỗi vòng, gồm: ý tưởng trong một câu, những điều đã chốt theo từng chủ đề, các con số tới lúc này, những chỗ còn "chưa làm rõ" và bước tiếp theo.
+Đó là một trang tóm tắt ý tưởng của bạn, lớn dần theo câu trả lời. Trang có ngay sau câu hỏi mở đầu (ý tưởng cũ chưa có trang thì có khi bạn làm tiếp hoặc đóng gói) và được cập nhật sau mỗi vòng, gồm: ý tưởng trong một câu, những điều đã chốt theo từng chủ đề, các con số tới lúc này, những chỗ còn "chưa làm rõ" và bước tiếp theo.
 
 - **Trang nằm ở đâu, ai xem được**: trong Cowork và ứng dụng Claude, trang là một Artifact riêng tư, chỉ bạn mở được. Ở ứng dụng không có Artifact, trang là một tệp trong thư mục của ý tưởng, bạn mở bằng trình duyệt và tải lại để thấy phần mới; ai mở được thư mục đó thì mở được trang. Phiên nào không làm được cả hai, chẳng hạn chỉ có Google Drive mà không có Artifact, thì không có trang: vibebiz tóm tắt trong khung chat.
 - **Có phải bản để trình không**: không. Đó là trang đang làm. Bản cho ban lãnh đạo và đội kỹ thuật được làm khi bạn đóng gói.

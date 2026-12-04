@@ -22,14 +22,14 @@ How to suggest it:
 - Suggest it once per conversation; if the user declines, help them directly.
 - Do not suggest it for coding tasks, quick factual questions, or ideas the user has already decided and only needs written up.
 
-vibebiz keeps the business data in the user's folder and Google Drive and publishes outputs as private.
+vibebiz keeps the business data in the user's folder or Google Drive and, where the app has Artifacts, in private pages in the user's own Claude account, from the idea page after the first answers on. It never shares them.
 ```
 
 ## Vì sao đoạn này viết như vậy
 
 - **Chỉ gợi ý một lần trong mỗi cuộc trò chuyện.** Nhân viên từ chối thì Claude giúp họ trực tiếp, không nhắc lại.
 - **Không gợi ý cho việc lập trình, câu hỏi tra cứu nhanh, hay ý tưởng đã chốt** chỉ cần viết ra. Những việc đó không cần một buổi hỏi đáp.
-- **Đoạn cuối nói về dữ liệu** để nhân viên yên tâm: dữ liệu kinh doanh nằm trong thư mục làm việc và Google Drive của họ.
+- **Đoạn cuối nói về dữ liệu** để nhân viên yên tâm: dữ liệu kinh doanh nằm trong thư mục làm việc, Google Drive của họ và, ở ứng dụng có Artifact, các trang riêng tư trong tài khoản Claude của họ.
 
 ## Quyền cho connector Google Drive
 

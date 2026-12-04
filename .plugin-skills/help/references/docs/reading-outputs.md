@@ -71,7 +71,7 @@ vibebiz sử dụng các nhãn chuẩn mực để người đọc nhận biết
 | **chưa làm rõ** | Thông tin này chưa được cung cấp hoặc chưa có dữ liệu trong hồ sơ | Dùng `/vibebiz:continue` trả lời thêm các câu hỏi rồi đóng gói lại |
 | **Bản nháp (Draft)** | Tài liệu được xuất khi ý tưởng chưa đạt đủ điều kiện hoàn thiện | Dùng để trao đổi sơ bộ trong nội bộ nhóm, không dùng để xin ban lãnh đạo phê duyệt chính thức |
 | **chưa qua kỹ thuật thẩm định** | Các con số ước tính về chi phí, nhân lực hoặc thời gian chưa được đội kỹ thuật xác nhận | Nhờ đội kỹ thuật thẩm định số liệu, sau đó báo lại cho vibebiz qua `/vibebiz:continue` để gỡ bỏ nhãn này |
-| **đo được** / **giả định** | Con số dựa trên dữ liệu thực tế đã đo đếm, hoặc là con số ước tính giả định | Thay thế các con số giả định bằng số liệu đo lường thực tế khi có |
+| **đo được** / **giả định** | **Đo được**: con số lấy từ một báo cáo hoặc lần đếm cụ thể. **Giả định**: con số do ai đó nói ra hoặc ước tính, kể cả số bạn nhớ và kể lại | Cho vibebiz biết con số lấy từ báo cáo nào qua `/vibebiz:continue`, rồi đóng gói lại |
 | **giả định, chưa hỏi anh/chị** | Phần kế hoạch vibebiz suy ra từ hồ sơ mà chưa hỏi bạn | Trả lời câu hỏi về phần đó ở lần đóng gói sau |
 | **chưa có sơ đồ** | Sơ đồ vẽ tự do chưa vẽ được vì chưa cài plugin diagram-design. Chỗ đó hiện bảng tóm tắt | Cài plugin diagram-design nếu muốn có hình (câu hỏi 17) |
 
@@ -80,8 +80,8 @@ vibebiz sử dụng các nhãn chuẩn mực để người đọc nhận biết
 ## Tính nhất quán của con số
 
 Nguyên tắc bất di bất dịch của vibebiz là **một nguồn dữ liệu duy nhất (Single Source of Truth)**:
-- Mọi con số trong bản trình bày ban lãnh đạo, tài liệu kỹ thuật và bản sao Spec Kit đều lấy chung từ một tệp dữ liệu `data.json`.
-- Tuyệt đối không có tình trạng số liệu ở bản slide khác với số liệu trong tài liệu kỹ thuật.
+- Mọi con số trong bản trình bày ban lãnh đạo và tài liệu kỹ thuật đều lấy chung từ một tệp dữ liệu `data.json`. Bản sao Spec Kit chép nguyên văn bản yêu cầu của ý tưởng.
+- Hai bản dùng chung một số liệu gốc. Bản trình bày có thể viết gọn cho dễ đọc, ví dụ 1 triệu, còn tài liệu kỹ thuật ghi đủ 1.000.040.
 - Bên cạnh mỗi con số luôn có đủ 3 yếu tố: **nguồn số liệu** (lấy từ đâu), **thời kỳ đo lường** (tháng/quý/năm nào), và **nhãn xác thực** (số đo được hay số giả định).
 - vibebiz không đưa các con số thiếu nguồn vào tài liệu; vị trí đó sẽ được ghi rõ là "chưa làm rõ".
 
@@ -101,7 +101,7 @@ Trong lúc hỏi, vibebiz giữ cho mỗi ý tưởng một **trang ý tưởng*
 
 - **Claude Artifact (Khuyên dùng)**: Bản trình bày và tài liệu kỹ thuật được tạo dưới dạng trang web tương tác riêng tư ngay trong Claude. Khi bạn cập nhật hoặc đóng gói lại, Artifact được cập nhật tại đúng liên kết cũ. Nếu ứng dụng không cập nhật được trang cũ, vibebiz gửi liên kết mới và nói rõ liên kết cũ vẫn hiện phiên bản trước.
 - **Google Slides và Google Docs**: Được tạo trực tiếp trong Google Drive cá nhân của bạn nếu bạn chọn liên kết tài khoản. Mỗi lần đóng gói lại sẽ tạo một tệp phiên bản mới trong Drive của bạn.
-- **PDF**: Là chính trang web được in ra, giữ nguyên bố cục: bản trình bày mỗi trang một slide, tài liệu kỹ thuật khổ A4. vibebiz xem lại từng trang trước khi đưa cho bạn. Nếu ứng dụng không in được mà ý tưởng nằm trong thư mục trên máy, vibebiz gửi trang web kèm cách tự in trong hai, ba bước. Nếu ý tưởng chỉ nằm trong Google Drive, bạn tải bản Google Slides hoặc Google Docs, khi có bản đó, xuống dạng PDF.
+- **PDF**: Là chính trang web được in ra, giữ nguyên bố cục: bản trình bày mỗi trang một slide, tài liệu kỹ thuật khổ A4. vibebiz xem lại từng trang trước khi đưa cho bạn. Nếu ứng dụng không in được mà ý tưởng nằm trong thư mục trên máy, vibebiz gửi trang web kèm cách tự in trong hai, ba bước. Nếu ý tưởng chỉ nằm trong Google Drive, vibebiz đưa trang web để bạn tự in khi ứng dụng gửi được tệp, hoặc bạn tải bản Google Slides, Google Docs xuống dạng PDF khi có bản đó.
 - **PowerPoint và Word**: Chỉ có trong Claude Code của ứng dụng Claude trên máy tính, do công cụ làm PowerPoint và Word có sẵn của Claude dàn trang. vibebiz kiểm tra đủ trang, đủ số liệu và nhãn, còn phần trình bày bạn nên lướt qua trước khi trình.
 - **Tệp liên kết `links.md`**: Lưu toàn bộ đường dẫn trực tuyến của phiên bản mới nhất ngay trong thư mục của ý tưởng để bạn tiện mở lại.
 
@@ -122,7 +122,7 @@ Mỗi khi bạn đóng gói lại một ý tưởng, vibebiz tự động:
 2. Tạo bộ tài liệu mới ở thư mục chính `exports/`.
 3. Không có tệp nào bị xóa bỏ, giúp bạn luôn tra cứu lại được chính xác phiên bản đã từng trình cho ban lãnh đạo vào bất kỳ ngày nào trong quá khứ.
 
-Nếu thư mục làm việc nằm trên Google Drive, vibebiz chép bản cũ vào thư mục lịch sử chứ không chuyển đi. Bản cũ gồm dữ liệu, bản sao yêu cầu và tệp liên kết, vì trên Drive không có tệp trang web nào. Tệp cũ bị thay thế nằm trong thùng rác của Drive 30 ngày, trong thời gian đó bạn vẫn khôi phục được.
+Nếu thư mục làm việc nằm trên Google Drive, vibebiz chép bản cũ vào thư mục lịch sử chứ không chuyển đi. Bản cũ gồm dữ liệu, bản sao yêu cầu, tệp liên kết và bản PDF nếu có; trên Drive không có tệp trang web nào. Tệp cũ bị thay thế nằm trong thùng rác của Drive 30 ngày, trong thời gian đó bạn vẫn khôi phục được.
 
 ---
 
@@ -144,4 +144,3 @@ Nếu thư mục làm việc nằm trên máy tính, thư mục đó luôn có t
 - Nhãn thẩm định chi phí kỹ thuật.
 - Bước hành động tiếp theo kèm nút sao chép lệnh nhanh để dán vào Claude.
 - Liên kết trực tiếp tới các bản slide và tài liệu kỹ thuật đã xuất bản.
-- Khu vực hiển thị các ý tưởng mẫu để tham khảo.
