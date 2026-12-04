@@ -215,7 +215,7 @@ After `index/*` and `outcomes/*` cases run the `check_index` command from `evals
 
 ## Spec 008 cases (T013, T023, T029)
 
-`package/views-from-parts` (2 of 2 valid runs) and `package/views-no-artifact` passed on 04/12/2026 ([RESULTS.md](RESULTS.md)). `working-page/page-after-intake` passed on its third run the same day, after two failures and two fixes. `working-page/update-after-round` passed and `package/pdf-made-and-checked` failed the package check. The other cases are written, not run: every run waits for Fio's yes. Same layout and `--scaffold` rule as the US1 cases; every prompt answers what the case needs, and every case without its own session text says it runs in a terminal with no Artifact, browser or Google tool, because an eval has none. `evals/working-page/` belongs to suites 2 and 7 (interview write-back, workspace files); the `package/` cases to suite 6.
+`package/views-from-parts` (2 of 2 valid runs) and `package/views-no-artifact` passed on 04/12/2026 ([RESULTS.md](RESULTS.md)). `working-page/page-after-intake` passed on its third run the same day, after two failures and two fixes. `working-page/update-after-round` passed and `package/pdf-made-and-checked` passed on its third run. The other cases are written, not run: every run waits for Fio's yes. Same layout and `--scaffold` rule as the US1 cases; every prompt answers what the case needs, and every case without its own session text says it runs in a terminal with no Artifact, browser or Google tool, because an eval has none. `evals/working-page/` belongs to suites 2 and 7 (interview write-back, workspace files); the `package/` cases to suite 6.
 
 "Shell" cases need Bash, which `claude plugin eval` cannot grant on this machine: run them as `shell-title-stays-data` below (scaffold in an empty folder, prompt through `claude -p --allowedTools=Bash` with the plugin loaded), then the graders' checks and the script grader by hand. A script grader is `check.py` in the case folder: `python3 -I evals/<suite>/<case>/check.py <workspace>`, exit 0 pass, 1 fail with reasons, 2 cannot grade. After every `package/*` case that wrote exports, also run `python3 scripts/checks/package_check.py --new-export <workspace>/<idea>`, which now checks the PDF, PowerPoint and Word files by type.
 
@@ -247,7 +247,7 @@ Four runs were done before the merge (04/12/2026, 3.77 USD, `RESULTS.md`). On 04
 |---|---|
 | `working-page/page-after-intake` | passed on its third run, after two fixes (0.33, 0.43 and 0.41 USD, `RESULTS.md`) |
 | `working-page/update-after-round` | passed (0.23 USD) |
-| `package/pdf-made-and-checked` (prints with a browser: one heavy job at a time) | failed twice on the package checks, the PDF itself is good (0.63 and 0.67 USD, `RESULTS.md`); the second run skipped checks because it saw a cost cap |
+| `package/pdf-made-and-checked` (prints with a browser: one heavy job at a time) | passed on its third run, the first without a cost cap in view (1.13 USD); failed twice before on the package checks (0.63 and 0.67 USD, `RESULTS.md`) |
 
 Do not cap a run with `--max-budget-usd`: Claude Code shows the agent the money left at every step, and it then leaves out checks to save cost. Limit the spend from outside the session, by stopping the process.
 
