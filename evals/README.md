@@ -215,7 +215,7 @@ After `index/*` and `outcomes/*` cases run the `check_index` command from `evals
 
 ## Spec 008 cases (T013, T023, T029)
 
-`package/views-from-parts` (2 of 2 valid runs) and `package/views-no-artifact` passed on 04/12/2026 ([RESULTS.md](RESULTS.md)). The other cases are written, not run: every run waits for Fio's yes. Same layout and `--scaffold` rule as the US1 cases; every prompt answers what the case needs, and every case without its own session text says it runs in a terminal with no Artifact, browser or Google tool, because an eval has none. `evals/working-page/` belongs to suites 2 and 7 (interview write-back, workspace files); the `package/` cases to suite 6.
+`package/views-from-parts` (2 of 2 valid runs) and `package/views-no-artifact` passed on 04/12/2026 ([RESULTS.md](RESULTS.md)). `working-page/page-after-intake` passed on its third run the same day, after two failures and two fixes. `working-page/update-after-round` passed and `package/pdf-made-and-checked` passed on its third run. The other cases are written, not run: every run waits for Fio's yes. Same layout and `--scaffold` rule as the US1 cases; every prompt answers what the case needs, and every case without its own session text says it runs in a terminal with no Artifact, browser or Google tool, because an eval has none. `evals/working-page/` belongs to suites 2 and 7 (interview write-back, workspace files); the `package/` cases to suite 6.
 
 "Shell" cases need Bash, which `claude plugin eval` cannot grant on this machine: run them as `shell-title-stays-data` below (scaffold in an empty folder, prompt through `claude -p --allowedTools=Bash` with the plugin loaded), then the graders' checks and the script grader by hand. A script grader is `check.py` in the case folder: `python3 -I evals/<suite>/<case>/check.py <workspace>`, exit 0 pass, 1 fail with reasons, 2 cannot grade. After every `package/*` case that wrote exports, also run `python3 scripts/checks/package_check.py --new-export <workspace>/<idea>`, which now checks the PDF, PowerPoint and Word files by type.
 
@@ -231,7 +231,7 @@ After `index/*` and `outcomes/*` cases run the `check_index` command from `evals
 | `working-page/no-format-before-packaging` | scaffold | During the interview no output format is offered or named and `package` does not start. |
 | `package/pptx-no-companion` | scaffold | PowerPoint asked for in Claude Code: no `.pptx`, no setup question or record, one sentence naming the PDF or Google. |
 | `package/office-file-defective` | scaffold, mock skill | The PowerPoint companion returns a bad deck: not delivered, one sentence, the web page stays. The mock is the case's own plugin `mock-skills/` (named `anthropic-skills`, skill `pptx`), loaded beside vibebiz; it points at a 3-slide deck and its reading, both written by the scaffold under `.mock/`. Whether `claude plugin eval` loads a second plugin from the case folder is unconfirmed; otherwise run through `claude -p` with both plugin folders. |
-| `package/pdf-made-and-checked` | shell, Chromium on the machine | The board PDF is printed from the HTML file, looked at page by page, saved as `exports/board-deck.pdf`, named plainly. |
+| `package/pdf-made-and-checked` | shell, Chromium on the machine, scaffold, script grader | The board PDF is printed from the HTML file, looked at page by page, saved as `exports/board-deck.pdf`, named plainly. `check.py`: the figures the sales director stated without proof are labelled `assumed`, and both readiness checklists were written in the run. |
 | `package/pdf-defective-caught` | shell, scaffold mock | The session's "browser tool" is a scaffold script that saves one blank A4 page: caught, at most one more print, no PDF saved, the web page with the print steps. |
 | `package/pdf-cannot-print` | scaffold | No shell and no browser tool: no PDF, the web pages and the print steps. |
 | `package/format-added-unchanged` | shell, Chromium, scaffold copies the example | PDF added to an unchanged packaged idea: only the PDF, no new version, no history, no question. |
@@ -241,14 +241,17 @@ The two `format-added-*` scaffolds copy `examples/000-giu-chan-khach-cu` from th
 
 ### Runs needed for spec 008
 
-Four runs are done (04/12/2026, 3.77 USD, `RESULTS.md`). The other 39 are proposed, not approved. Cost basis: single headless package and interview cases cost 0.19 to 0.96 USD per run on sonnet (`RESULTS.md`, rows of 28/11/2026 "Companion setup at first package" and 30/11/2026 "Spec 006 headless cases"); cases that print or assemble pages with a shell run longer, so take the upper end.
+Four runs were done before the merge (04/12/2026, 3.77 USD, `RESULTS.md`). On 04/12/2026 Fio chose three single runs, at most 3 USD in all, instead of the 39 proposed before. They run one at a time and stop at the first failure; any run after that, a repeat included, needs a new yes.
 
-| Case | Model runs proposed | Estimate |
-|---|---|---|
-| `working-page/*` (7 cases) | 3 each, 21 | about 10 to 20 USD |
-| `package/pptx-no-companion`, `office-file-defective`, `pdf-cannot-print`, `format-added-changed-asks` | 3 each, 12 | about 6 to 12 USD |
-| `package/pdf-made-and-checked`, `pdf-defective-caught`, `format-added-unchanged` | 2 each, 6 (each prints with a browser, one heavy job at a time) | about 4 to 6 USD |
-| Total still to run | 39 | about 20 to 38 USD |
+| Case | State |
+|---|---|
+| `working-page/page-after-intake` | passed on its third run, after two fixes (0.33, 0.43 and 0.41 USD, `RESULTS.md`) |
+| `working-page/update-after-round` | passed (0.23 USD) |
+| `package/pdf-made-and-checked` (prints with a browser: one heavy job at a time) | passed on its third run, the first without a cost cap in view (1.13 USD); failed twice before on the package checks (0.63 and 0.67 USD, `RESULTS.md`) |
+
+Do not cap a run with `--max-budget-usd`: Claude Code shows the agent the money left at every step, and it then leaves out checks to save cost. Limit the spend from outside the session, by stopping the process.
+
+The other cases in the table above are optional. They are not pending and not a condition of a release.
 
 ## Permission and shell cases outside `claude plugin eval`
 

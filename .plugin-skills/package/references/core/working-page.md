@@ -21,7 +21,7 @@ When the `view` map's `state` is `stopped` or `paused`, every call ends here, wi
 ## 1. What the page may say
 
 1. **Facts on file only.** Every sentence and value comes from the idea's files after the write. A hand edit in `view/` is not a fact and is replaced.
-2. **Figures once.** A figure goes into `figures.json` first, in the shape of `numbers[]` (`references/core/package.md` §6): value, unit, source, period, `measured` or `assumed`, `estimate`; plus `name`, what it measures in a few plain words ("Tỷ lệ khách quay lại trong 90 ngày"), which the page shows in place of the id. Blocks name it by id and never type its value. A number in an answer with no unit, source or period on file becomes an open point naming what is missing, with the number in the user's words; it never disappears.
+2. **Figures once.** A figure goes into `figures.json` first, in the shape of `numbers[]` (`references/core/package.md` §6): value, unit, source, period, `label`, and `estimate: true` only on a cost, effort, resource or return estimate (§3 has an example); plus `name`, what it measures in a few plain words ("Tỷ lệ khách quay lại trong 90 ngày"), which the page shows in place of the id. Blocks name it by id and never type its value. A number in an answer with no unit, source or period on file becomes an open point naming what is missing, with the number in the user's words; it never disappears.
 3. **Gaps and labels.** What nobody has settled is "chưa làm rõ". Every block showing an estimate carries `estimate_label: "not tech-reviewed"` until the tech review is on file. A contradiction that reopens a point shows it as open, and its old value appears nowhere.
 4. **The page in plain words.** Topic names from `references/core/specify.md` §6. No category code, file name, command, card name the user did not answer, or address-form decision.
 
@@ -67,6 +67,12 @@ view/page.json  view/figures.json  view/blocks/<topic>-<n>.json  view/index.html
 - `theme`: as `data.json` `theme`, only when a brand is on file (`references/core/package.md` §6).
 - `build` and `parts`: what the page shown last was made of (§5 step 4). `build` is `null` while the page shown may be older than these files (§5 step 5).
 
+`figures.json`, a list; `label` is `measured` or `assumed`, and a number the user gave from memory is `assumed`:
+
+```json
+[{"id": "N-01", "name": "Số đơn đổi trả mỗi tháng", "value": 320, "unit": "đơn", "source": "Giám đốc bán hàng", "period": "10/2026", "label": "assumed"}]
+```
+
 `blocks/<topic>-<n>.json`:
 
 ```json
@@ -81,12 +87,12 @@ Figure ids are `N-01`, `N-02` and so on. Once used in `view/`, the latest `expor
 ## 4. The first page
 
 1. Say one line, then work: "Em dựng trang ý tưởng của anh/chị, mất chừng nửa phút."
-2. Write `figures.json`, the blocks and `page.json` from the intake's facts (local mode: in `view/`).
+2. Read §1, then write from the intake's facts (local mode: in `view/`), in this order: `figures.json`, with every number the user gave that §1 rule 2 accepts, an assumed one included; the blocks, which name those figures by id; `page.json`, with the other numbers among its open points.
 3. Show it by §2's row, and wait for it: its address comes with the next question.
 4. Write the `view` map into `coverage.md`: `artifact` the page's address or `null`, `state: on`, `updated` today.
 5. With the first question, give the link (or say the page is in the idea's folder and opens in a browser) and, once, these facts in plain words: it is a page in progress and not the version to present; only they can see it; it changes after each round; they can ask to stop it. Example: "Trang ý tưởng đang làm: <link>. Chỉ anh/chị xem được, em cập nhật sau mỗi vòng hỏi; không cần thì anh/chị bảo em dừng."
 
-Done when the page shows the intake facts and the map is on file, or one attempt failed and §5 step 5 was followed.
+Done when the page shows the intake facts, every number the user gave is in `figures.json` or an open point and no block types its value, and the map is on file; or one attempt failed and §5 step 5 was followed.
 
 ## 5. One update
 

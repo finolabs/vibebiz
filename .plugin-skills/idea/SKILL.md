@@ -78,9 +78,11 @@ Stop when the router stops:
 
 - **Budget reached**: the router offers continue, pause or draft; a draft goes to `package`. On pause, the user resumes later with `/vibebiz:continue`.
 - **Readiness met**: the router offers to package.
-- **Nobody to answer**: the router and the ask protocol record assumptions as open and stop at the budget; end with the list of points a person must confirm.
+- **Nobody to answer**: the router and the ask protocol record assumptions as open and stop at the budget; then build the idea's page, which needs no answer (`references/core/working-page.md`), and end with the list of points a person must confirm.
 
-The router closes the run with the table of contents (its "Close the run" section).
+The router closes the run with the idea's page and the table of contents: read its "Close the run" section before the last message.
+
+Done when that section's "Done when" holds: the user has the page's link or place, or its recap, or the one line that the attempt to make it failed, unless they stopped or shared it. A page left for later is an unfinished run.
 
 ## Refusals
 
