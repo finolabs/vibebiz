@@ -30,7 +30,7 @@ English version: [README.md](README.md)
 
 ## Có gì trong bản phát hành
 
-vibebiz có sáu kỹ năng. Mỗi lệnh là một kỹ năng (skill) cùng tên; bạn cũng có thể chỉ cần nói điều mình muốn bằng lời thường. Các lệnh dưới đây được viết như Cowork và Claude Code hiển thị; trong Codex bạn gõ `$idea`, trong Antigravity gõ `/idea`, các lệnh khác cũng vậy.
+vibebiz có sáu kỹ năng; đầu mỗi phiên, phần mô tả của cả sáu chỉ chiếm khoảng 850 token. Mỗi lệnh là một kỹ năng (skill) cùng tên; bạn cũng có thể chỉ cần nói điều mình muốn bằng lời thường. Các lệnh dưới đây được viết như Cowork và Claude Code hiển thị; trong Codex bạn gõ `$idea`, trong Antigravity gõ `/idea`, các lệnh khác cũng vậy.
 
 - `/vibebiz:idea`: bắt đầu một ý tưởng mới. vibebiz chuẩn bị thư mục làm việc nếu cần, hỏi về một tình huống thật gần đây, viết bản nháp yêu cầu đầu tiên với mọi chỗ còn thiếu được đánh dấu, rồi hỏi bạn từng vòng ngắn (tối đa bốn câu trắc nghiệm, phương án nên chọn đứng đầu) và lưu lại mọi câu trả lời.
 - `/vibebiz:continue`: làm tiếp một ý tưởng. vibebiz đọc lại các tệp (phần bạn tự sửa được giữ nguyên), tóm tắt trong ba dòng điều gì đã rõ, lần trước dừng ở đâu và câu hỏi tiếp theo, rồi hỏi tiếp. Lệnh này cũng ghi nhận kết quả phê duyệt của ban lãnh đạo (duyệt, không duyệt, cần sửa) và kết quả thẩm định chi phí của đội kỹ thuật.
