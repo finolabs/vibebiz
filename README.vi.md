@@ -22,6 +22,8 @@
   <a href="#antigravity"><img src="https://img.shields.io/badge/Antigravity-plugin-7FE2CE" alt="Plugin cho Antigravity"></a>
 </p>
 
+<p align="center"><strong><a href="https://finolabs.io/vi/finolabs/vibebiz/">vibebiz trên finolabs.io</a></strong> · các sản phẩm khác của <a href="https://finolabs.io/vi/">FINOLABS</a></p>
+
 English version: [README.md](README.md)
 
 ## Có gì trong bản phát hành
