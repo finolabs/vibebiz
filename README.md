@@ -22,6 +22,8 @@
   <a href="#antigravity"><img src="https://img.shields.io/badge/Antigravity-plugin-7FE2CE" alt="Antigravity plugin"></a>
 </p>
 
+<p align="center">vibebiz by FINOLABS is an AI PRD generator: it turns a business idea into a board deck and a tech PRD (product requirements document).</p>
+
 <p align="center"><strong><a href="https://finolabs.io/finolabs/vibebiz/">vibebiz on finolabs.io</a></strong> · more from <a href="https://finolabs.io/">FINOLABS</a></p>
 
 Vietnamese version: [README.vi.md](README.vi.md)

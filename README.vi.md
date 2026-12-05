@@ -22,6 +22,8 @@
   <a href="#antigravity"><img src="https://img.shields.io/badge/Antigravity-plugin-7FE2CE" alt="Plugin cho Antigravity"></a>
 </p>
 
+<p align="center">vibebiz của FINOLABS dùng AI để biến một ý tưởng kinh doanh thành bộ slide trình ban lãnh đạo và PRD (tài liệu yêu cầu sản phẩm).</p>
+
 <p align="center"><strong><a href="https://finolabs.io/vi/finolabs/vibebiz/">vibebiz trên finolabs.io</a></strong> · các sản phẩm khác của <a href="https://finolabs.io/vi/">FINOLABS</a></p>
 
 English version: [README.md](README.md)
