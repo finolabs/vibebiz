@@ -6,9 +6,14 @@
 # Board: one PNG per slide at 1440 px wide, light theme, "<doc>-board-<slide>.png". The first element
 # screenshot after a page opens is shifted by a few pixels, so each page starts with a throwaway shot, and
 # the first slide is cropped from a viewport screenshot.
-# Tech: one PNG per block of sections 0-8, "<doc>-tech-<section>-<block>.png" (headings, text and meta skipped).
+# Tech: one PNG per block of sections 0-8, "<doc>-tech-<section>-<block>.png" (headings, text and meta skipped). Each block
+# keeps its page width (46rem) inside an 832 x 468 (16:9) frame or taller, padded and centred, so every tech image has
+# the same width and a margin like the board slides.
 # PNGs of an earlier run are removed first, and the script stops with exit 1 at the first step that fails, naming it.
 set -u
+# Close inherited descriptors (a lock held by heavy_run among them) so the agent-browser daemon this script starts,
+# which outlives it, never keeps the heavy-job lock.
+for fd in {3..20}; do { exec {fd}>&- } 2>/dev/null; done
 W=${1:?usage: readme_gallery_shoot.sh <work>}
 W=${W:A}
 [[ -d $W/src ]] || { echo "no $W/src; run readme_gallery.py sources first" >&2; exit 2; }
@@ -47,7 +52,7 @@ for doc in example w1 w2 w3; do
   open_page $doc-tech-prd.html
   run set viewport 1440 2400
   run wait 500
-  run eval "(function(){var out=[];[...document.querySelectorAll('section')].slice(0,9).forEach(function(s,i){var k=0;[...s.children].forEach(function(c){var cl=(c.className&&c.className.baseVal!==undefined?c.className.baseVal:c.className)||'';if(c.tagName==='H2'||/^(text|section-meta|section-gaps)\\b/.test(cl))return;var id=String(i).padStart(2,'0')+'-'+k++;c.setAttribute('data-tb',id);out.push(id)})});return out.join(' ')})()"
+  run eval "(function(){var out=[];[...document.querySelectorAll('section')].slice(0,9).forEach(function(s,i){var k=0;[...s.children].forEach(function(c){var cl=(c.className&&c.className.baseVal!==undefined?c.className.baseVal:c.className)||'';if(c.tagName==='H2'||/^(text|section-meta|section-gaps)\\b/.test(cl))return;var id=String(i).padStart(2,'0')+'-'+k++;var f=document.createElement('div');f.setAttribute('data-tb',id);f.style.cssText='position:relative;z-index:1;box-sizing:border-box;width:832px !important;max-width:none !important;min-height:468px;margin:0 -48px;padding:48px;background:var(--surface);display:flex;flex-direction:column;justify-content:center';c.replaceWith(f);f.appendChild(c);out.push(id)})});return out.join(' ')})()"
   list=(${=OUT//\"/})
   (( $#list )) || die "found no blocks"
   shot "[data-tb=\"$list[1]\"]" "$W/png/.warmup.png"

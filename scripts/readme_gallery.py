@@ -9,7 +9,8 @@ Development tool; never shipped. Three steps, run from the repository root:
   python3 scripts/readme_gallery.py readme           # rewrite the gallery section in README.md and README.vi.md
 
 Data comes only from the fictional files listed in DATA: three demo ideas of the gallery's own and the worked
-example. The first demo idea (w1) shows seven blocks on the board only; `sources` adds copies of them to three tech sections so every block has a tech view.
+example. Some blocks appear on the board only (seven of w1, four of the worked example); `sources` adds copies of them to
+tech sections so every block has a tech view.
 """
 import copy
 import json
@@ -28,9 +29,12 @@ DATA = {
     "w2": "scripts/readme_gallery_data/w2.json",
     "w3": "scripts/readme_gallery_data/w3.json",
 }
-# Tech section id -> board-only w1 blocks (by form or kind) copied into it.
-W1_TECH_COPIES = {"key-entities": ["quadrant", "scatter"], "success-criteria": ["range", "stacked", "hbar"],
-                  "ai-fit": ["chevron", "funnel"]}
+# Demo idea -> tech section id -> board-only blocks (by form, kind or type) copied into it.
+TECH_COPIES = {
+    "w1": {"key-entities": ["quadrant", "scatter"], "success-criteria": ["range", "stacked", "hbar"],
+           "ai-fit": ["chevron", "funnel"]},
+    "example": {"success-criteria": ["tree", "gauge"], "ai-fit": ["journey", "gantt"]},
+}
 
 # Slide arrangements: (file stem used when no block shares the shot, board shot, en name, en caption, vi name, vi caption).
 # A board shot is "<doc>-board-<slide index>"; a tech shot is "<doc>-tech-<section index>-<block index>".
@@ -77,7 +81,7 @@ BLOCKS = [
      "Phễu", "Tỷ lệ chuyển đổi qua từng bước, đánh dấu điểm nghẽn."),
     ("flow-stage-gate", "w1-board-08", "w1-tech-06-0", "Gated rollout", "Stages with the condition to pass each gate.",
      "Triển khai theo cổng", "Các giai đoạn và điều kiện để qua từng cổng."),
-    ("timeline-gantt", "example-board-08", None, "Timeline", "Work on a calendar (Gantt), from the worked example.",
+    ("timeline-gantt", "example-board-08", "example-tech-05-1", "Timeline", "Work on a calendar (Gantt), from the worked example.",
      "Lịch trình", "Công việc trên trục thời gian (Gantt), lấy từ ví dụ mẫu."),
     ("radar", "w2-board-03", "w2-tech-06-0", "Radar", "Several options scored on the same axes.",
      "Radar", "Nhiều phương án chấm điểm trên cùng các trục."),
@@ -103,11 +107,11 @@ BLOCKS = [
      "Chuỗi giá trị", "Hoạt động chính và hoạt động hỗ trợ."),
     ("tree", "w3-board-01", "w3-tech-05-0", "Cost / revenue tree", "A figure broken into its drivers, several levels deep.",
      "Cây chi phí / doanh thu", "Một con số tách thành các yếu tố tạo nên nó, nhiều tầng."),
-    ("kpi-tree", "example-board-02", None, "KPI tree", "The goal with the figures that drive it, from the worked example.",
+    ("kpi-tree", "example-board-02", "example-tech-04-2", "KPI tree", "The goal with the figures that drive it, from the worked example.",
      "Cây chỉ số", "Mục tiêu và các con số dẫn tới nó, lấy từ ví dụ mẫu."),
-    ("meter-gauge", "example-board-07", None, "Gauge", "A stop threshold with its continue and stop zones, from the worked example.",
+    ("meter-gauge", "example-board-07", "example-tech-04-3", "Gauge", "A stop threshold with its continue and stop zones, from the worked example.",
      "Đồng hồ đo", "Một ngưỡng dừng với vùng tiếp tục và vùng dừng, lấy từ ví dụ mẫu."),
-    ("journey", "example-board-04", None, "Customer journey", "Steps the customer takes, from the worked example.",
+    ("journey", "example-board-04", "example-tech-05-0", "Customer journey", "Steps the customer takes, from the worked example.",
      "Hành trình khách hàng", "Các bước khách hàng đi qua, lấy từ ví dụ mẫu."),
 ]
 
@@ -156,16 +160,16 @@ def sources(work):
     work.mkdir(parents=True, exist_ok=True)
     for doc, rel in DATA.items():
         data = json.loads((ROOT / rel).read_text(encoding="utf-8"))
-        if doc == "w1":
+        if doc in TECH_COPIES:
             board = {}
             for slide in data["board"]["slides"]:
                 for block in slide.get("blocks", []):
-                    board.setdefault(block.get("form") or block.get("kind"), block)  # the first, as in BLOCKS
+                    board.setdefault(block.get("form") or block.get("kind") or block.get("type"), block)  # the first, as in BLOCKS
             for sec in data["tech"]["sections"]:
-                if sec["id"] in W1_TECH_COPIES:
+                if sec["id"] in TECH_COPIES[doc]:
                     content = sec["content"]
                     content = [{"type": "text", "text": content}] if isinstance(content, str) and content else list(content or [])
-                    for key in W1_TECH_COPIES[sec["id"]]:
+                    for key in TECH_COPIES[doc][sec["id"]]:
                         block = copy.deepcopy(board[key])
                         block.pop("id", None)
                         block.pop("place", None)
