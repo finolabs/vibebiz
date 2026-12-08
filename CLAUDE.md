@@ -47,7 +47,7 @@ For work on the export templates (`src/templates/exports/`) and their mocks and 
 
 - Direction, composition and type: `frontend-design` before redesigning a part or a composition.
 - Charts, meters, KPI tiles and series colours: `dataviz` before the first line of chart code; run its palette validator on the whole affected palette, not pair by pair.
-- Critique of a rendered part: `design:design-critique`, with `design:accessibility-review` for contrast and reading order.
+- Critique of a rendered part: `design:design-critique`, with `design:accessibility-review` for contrast and reading order, both read-only on local renders: no tickets, tracker or other connector writes unless Fio asks.
 - Template tells: `hallmark`'s `sloplint` on local files only, never with `--render` or `--url` (both launch Chrome), keeping its rules on uppercase tracked labels, colour literals outside tokens, svg without aria, side stripes, tabular figures, balanced wrapping and pills on non-controls. Its themes, photos and hero flow do not apply.
 - Before merge: `ui-review-gate` beside the code and security reviews.
 
