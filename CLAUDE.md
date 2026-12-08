@@ -45,13 +45,13 @@ These rules record the design decisions Fio settled on 12/11/2026. A rule here c
 
 For work on the export templates (`src/templates/exports/`) and their mocks and reviews, load each design skill that is installed at its step, not once at the start (advisory, agent judgment):
 
-- Direction, composition and type: `frontend-design` and `design-taste-frontend` before redesigning a part or a composition. Skip their browser checkers, which launch a browser of their own.
-- Charts, meters, KPI tiles and series colours: `dataviz` before the first line of chart code; run its palette validator on every new colour pair.
+- Direction, composition and type: `frontend-design`, and `design-taste-frontend` as a read-only reference, before redesigning a part or a composition. Never run design-taste-frontend's setup, checker or finish gate: they arm a Stop hook that renders in a browser of their own. Render through the shared browser.
+- Charts, meters, KPI tiles and series colours: `dataviz` before the first line of chart code; run its palette validator on the whole affected palette, not pair by pair.
 - Critique of a rendered part: `design:design-critique`, with `design:accessibility-review` for contrast and reading order.
-- Template tells: `hallmark`'s `sloplint` in static mode only (`--render` launches its own Chrome), keeping its rules on uppercase tracked labels, colour literals outside tokens, svg without aria, side stripes, tabular figures, balanced wrapping and pills on non-controls. Its themes, photos and hero flow do not apply.
+- Template tells: `hallmark`'s `sloplint` on local files only, never with `--render` or `--url` (both launch Chrome), keeping its rules on uppercase tracked labels, colour literals outside tokens, svg without aria, side stripes, tabular figures, balanced wrapping and pills on non-controls. Its themes, photos and hero flow do not apply.
 - Before merge: `ui-review-gate` beside the code and security reviews.
 
-These skills are development tools: none is named, copied or required in `src/` or the built plugin (see Independence). Where a skill's defaults clash with this repository, the repository wins: the Finolabs palette in `shared.css`, fixed layouts filled only from `exports/data.json`, and no logo, outside brand, photo or free-form diagram.
+These skills are development tools: none is named, copied or required in `src/` or the built plugin (see Independence). Where a skill's defaults clash with this repository, the repository wins: the Finolabs palette in `shared.css`, fixed layouts filled only from `exports/data.json`, and no logo, outside brand, photo or free-form diagram in the committed templates and mocks; a user's brand at runtime still follows the brand order under Independence.
 
 ## Language and naming
 
