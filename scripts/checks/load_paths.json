@@ -27,16 +27,15 @@
         ],
         "per_round": [
           "references/packs/framework-index.md",
-          "references/packs/frameworks/fishbone.md",
           "references/packs/frameworks/five-whys.md",
-          "references/packs/frameworks/issue-tree.md",
-          "references/packs/frameworks/jobs-to-be-done.md",
-          "references/packs/frameworks/raci.md",
-          "references/packs/frameworks/stp.md",
-          "references/packs/frameworks/value-chain.md"
+          "references/packs/frameworks/jobs-to-be-done.md"
         ]
       },
-      "drive": {"adds": ["references/core/drive-workspace.md"]}
+      "drive": {
+        "adds": [
+          "references/core/drive-workspace.md"
+        ]
+      }
     },
     "continue": {
       "typical": {
@@ -51,8 +50,16 @@
           "references/core/working-page.md"
         ]
       },
-      "board_outcome": {"adds": ["references/core/outcomes.md"]},
-      "drive": {"adds": ["references/core/drive-workspace.md"]}
+      "board_outcome": {
+        "adds": [
+          "references/core/outcomes.md"
+        ]
+      },
+      "drive": {
+        "adds": [
+          "references/core/drive-workspace.md"
+        ]
+      }
     },
     "status": {
       "typical": {
@@ -63,7 +70,11 @@
           "references/templates/workspace/index.html"
         ]
       },
-      "drive": {"adds": ["references/core/drive-workspace.md"]}
+      "drive": {
+        "adds": [
+          "references/core/drive-workspace.md"
+        ]
+      }
     },
     "package": {
       "typical": {
@@ -80,7 +91,11 @@
           "references/core/package.md#sections=1,2,3,4,5,10,12,13"
         ]
       },
-      "drive": {"adds": ["references/core/drive-workspace.md"]}
+      "drive": {
+        "adds": [
+          "references/core/drive-workspace.md"
+        ]
+      }
     },
     "constitution": {
       "typical": {
@@ -92,7 +107,11 @@
           "references/templates/workspace/constitution.md"
         ]
       },
-      "drive": {"adds": ["references/core/drive-workspace.md"]}
+      "drive": {
+        "adds": [
+          "references/core/drive-workspace.md"
+        ]
+      }
     },
     "help": {
       "typical": {
@@ -102,7 +121,11 @@
           "references/docs/faq.md"
         ]
       },
-      "companion": {"adds": ["references/core/companions.md"]}
+      "companion": {
+        "adds": [
+          "references/core/companions.md"
+        ]
+      }
     }
   }
 }

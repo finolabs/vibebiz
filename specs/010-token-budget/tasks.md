@@ -46,8 +46,8 @@ description: "Tasks for spec 010, token budget"
 
 ### Cards (F1)
 
-- [ ] T008 [US1] Write `scripts/build_indexes.py` generating the "Selection" table of contracts/card-index.md into `packs/framework-index.md` between its markers, from each card's frontmatter and its "When to use" / "When not to use" first sentences; extend `scripts/checks/test_framework_map.py` to fail when the table differs from the generator's output (red first, then generate). **Suites**: 10
-- [ ] T009 [US1] Rewrite router "The loop" step 8 and "Frameworks" rules 1–3 and 8 in `core/router.md` to select from the "Selection" rows of the round's categories and open only the card handed over; a card asked for by name is opened directly; the choice among eligible cards stays the model's (judgement). Depends on T008. **Suites**: 2, 8, 10
+- [x] T008 [US1] Write `scripts/build_indexes.py` generating the "Selection" table of contracts/card-index.md into `packs/framework-index.md` between its markers, from each card's frontmatter and its "When to use" / "When not to use" first sentences; extend `scripts/checks/test_framework_map.py` to fail when the table differs from the generator's output (red first, then generate). **Suites**: 10
+- [x] T009 [US1] Rewrite router "The loop" step 8 and "Frameworks" rules 1–3 and 8 in `core/router.md` to select from the "Selection" rows of the round's categories and open only the card handed over; a card asked for by name is opened directly; the choice among eligible cards stays the model's (judgement). Depends on T008. **Suites**: 2, 8, 10
 
 ### Branch references (F3, contracts/branch-references.md)
 

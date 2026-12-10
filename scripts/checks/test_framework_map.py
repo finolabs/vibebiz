@@ -83,6 +83,15 @@ class Repository(unittest.TestCase):
         self.assertTrue(fm.INDEX.is_file(), "run framework_map.py render")
         self.assertEqual(fm.INDEX.read_text(encoding="utf-8"), fm.render_index(), "stale packs/framework-index.md; run framework_map.py render")
 
+    def test_index_carries_generated_selection(self):
+        """Spec 010 T008: the index's "Selection" table equals build_indexes.py's output."""
+        sys.path.insert(0, str(HERE.parent))
+        import build_indexes as bi
+        text = fm.INDEX.read_text(encoding="utf-8")
+        self.assertIn(bi.SELECTION_BEGIN, text, "no Selection table; run scripts/build_indexes.py")
+        block = text[text.index(bi.SELECTION_BEGIN):text.index(bi.SELECTION_END) + len(bi.SELECTION_END)]
+        self.assertEqual(block.splitlines(), bi.selection_table(), "stale Selection table; run scripts/build_indexes.py")
+
 
 class VisualMap(unittest.TestCase):
     """The framework → block and layout map the pack command reads (spec 009 T024, T025, FR-027)."""
