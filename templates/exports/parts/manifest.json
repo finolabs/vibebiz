@@ -562,13 +562,13 @@
     "deadline": {
       "js": {
         "file": "deadline.js",
-        "bytes": 1085,
-        "sha256": "1c161e274f0cae56cfa9cf5b3dd5381fe921e121d7fa7051701bc09acdfa27cd"
+        "bytes": 4204,
+        "sha256": "f1b107916244950063df4a49dca250811e8f501346d2f8bd27210968f30a4481"
       },
       "board": {
         "file": "deadline.board.css",
-        "bytes": 371,
-        "sha256": "212f944cb6310a7437b93b86e894269afb15f38984c74c150af5c96fa64bbf16"
+        "bytes": 1008,
+        "sha256": "b7c202e4a765dee6e671a882a4c24ce001a11a9dfba1ce32fc969f8d0b6d4337"
       }
     },
     "defs": {
@@ -988,5 +988,5 @@
       }
     }
   },
-  "build": "2393b2c709530adc430fc9d4cc432771e36edf050e7dc1a856a5627085dd85a8"
+  "build": "9e80d9019e0f5163e320456929428b37b78abc1e9812a77f5dc520c10174b572"
 }

@@ -3573,5 +3573,56 @@ class Spec009Stage2bT017(unittest.TestCase):
         self.assertEqual(board.count('class="g-group'), len(block["lanes"]) + 1)
 
 
+@unittest.skipUnless(NODE, "node is required to run the renderers")
+class Spec009Stage2bT018(unittest.TestCase):
+    """Spec 009 stage 2b, T018 (first half): deadline, callout, compare, controls and list from their data only."""
+
+    @staticmethod
+    def _example():
+        return json.loads(EXAMPLE_DATA.read_text(encoding="utf-8"))
+
+    def _deadline(self, date):
+        data = self._example()
+        block = _slide(data, 1)["blocks"][1]
+        self.assertEqual(block["type"], "deadline")
+        block["date"] = date
+        return slide_markup(render("board-deck", data), 1)
+
+    # Deadline v5: a month sheet is drawn only for a full YYYY-MM-DD date; it holds every day of that month,
+    # Monday first, and fills the deadline day.
+    def test_deadline_calendar_only_for_a_full_date(self):
+        for date, days, offset in (("2026-11-30", 30, 6), ("2026-02-14", 28, 6), ("2024-02-29", 29, 3), ("2026-06-01", 30, 0)):
+            with self.subTest(date=date):
+                board = self._deadline(date)
+                sheet = re.search(r'<svg [^>]*class="dl-sheet"[^>]*>(.*?)</svg>', board, re.S)
+                self.assertIsNotNone(sheet)
+                self.assertIn('data-days="%d"' % days, sheet.group(0))
+                self.assertIn('data-offset="%d"' % offset, sheet.group(0))
+                nums = re.findall(r'<text [^>]*class="dl-day[^"]*"[^>]*>(\d+)</text>', sheet.group(1))
+                self.assertEqual(nums, [str(n) for n in range(1, days + 1)])
+                on = re.findall(r'<text [^>]*class="dl-day is-on"[^>]*>(\d+)</text>', sheet.group(1))
+                self.assertEqual(on, [str(int(date[-2:]))])
+                y, m, d = date.split("-")
+                self.assertIn("%s/%s/%s" % (d, m, y), _text(board))
+                self.assertIn('aria-label="Lịch tháng %s/%s, hạn quyết định ngày %s/%s"' % (m, y, d, m), board)
+                # Monday first: day 1 sits in column `offset` (x = 32 + 64 * offset in the sheet's own units).
+                first = re.search(r'<text x="(\d+)"[^>]*class="dl-day[^"]*"[^>]*>1</text>', sheet.group(1))
+                self.assertEqual(int(first.group(1)), 32 + 64 * offset)
+
+    # A month or a quarter with no day is printed as written, with no sheet; anything else is the gap form.
+    def test_deadline_without_a_day_is_printed_verbatim(self):
+        for date in ("2026-11", "Q4/2026", "Quý 4/2026"):
+            with self.subTest(date=date):
+                board = self._deadline(date)
+                self.assertNotIn("dl-sheet", board)
+                self.assertIn('<span class="deadline-date">%s</span>' % date, board)
+        for date in ("2026-02-30", "", "sớm"):
+            with self.subTest(date=date):
+                board = self._deadline(date)
+                self.assertNotIn("dl-sheet", board)
+                line = re.search(r'<p class="deadline-line">(.*?)</p>', board, re.S).group(1)
+                self.assertIn('class="tag-gap"', line)
+
+
 if __name__ == "__main__":
     unittest.main()
