@@ -1317,6 +1317,148 @@
 
   function blockTitle(b, cls) { return b.title ? el("div", cls || "chart-title", str(b.title)) : null; }
 
+  // ---- Part 1 chart kit (spec 009 T020-T022, v4 part 1 mocks) ----
+  // A board plot is one SVG in design px (1 unit = 1 px of the 1280 x 720 slide at --u), as wide as the column
+  // the frame gives the block (ctx.w) and never wider; text in it keeps the mock's roles (value 16/600,
+  // label 16, tick 12, note 14). Above it the block head: its name 18/24 700, then one quiet line with the
+  // unit and period stated once, so marks carry bare numbers ("%" stays on the number).
+  // Plot height budget in design px: the content box (344) less the block head (64), or less again when other
+  // blocks sit under the plot.
+  function vcRoom(ctx) { return ctx.short ? 216 : 280; }
+  function vcWidth(ctx) { return ctx.w || (ctx.wide ? 1152 : (ctx.role === "aside" ? 384 : 704)); }
+  function vcSvg(W, H, label) {
+    var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vc", role: "img", style: "--vc-w: " + W });
+    if (label) svg.setAttribute("aria-label", label);
+    return svg;
+  }
+  function vcT(parent, x, y, cls, text, anchor) {
+    var a = { x: (+x).toFixed(1), y: (+y).toFixed(1), "class": cls };
+    if (anchor && anchor !== "start") a["text-anchor"] = anchor;
+    var n = svgEl("text", a);
+    n.textContent = str(text);
+    parent.appendChild(n);
+    return n;
+  }
+  // Width of a short label at `size`, from its character count (no layout pass in the renderer).
+  function vcTW(text, size, bold) {
+    var s = str(text), w = 0;
+    for (var i = 0; i < s.length; i++) w += /[0-9]/.test(s[i]) ? 0.6 : (s[i] === " " ? 0.28 : (bold ? 0.53 : 0.5));
+    return w * size;
+  }
+  // A white backing under a label that sits on a line.
+  function vcBack(parent, x, y, w, h) { parent.appendChild(svgEl("rect", { x: (+x).toFixed(1), y: (+y).toFixed(1), width: (+w).toFixed(1), height: h, "class": "vc-bk" })); }
+  var vcSeq = 0;
+  function vcHatchId(svg) {
+    if (svg.__hz) return svg.__hz;
+    var id = "vc-hz-" + String(++vcSeq);
+    var pat = svgEl("pattern", { id: id, width: 5, height: 5, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" });
+    pat.appendChild(svgEl("rect", { width: 5, height: 5, "class": "vc-hz-bg" }));
+    pat.appendChild(svgEl("rect", { width: 2, height: 5, "class": "vc-hz-ink" }));
+    svg.insertBefore(pat, svg.firstChild);
+    svg.__hz = id;
+    return id;
+  }
+  // The estimate mark (FR-006) under a value whose baseline is y: a hatched strip 5 px under the number.
+  function vcHz(parent, svg, x, y, w, anchor) {
+    var x0 = anchor === "middle" ? x - w / 2 : (anchor === "end" ? x - w : x);
+    parent.appendChild(svgEl("rect", { x: x0.toFixed(1), y: (y + 4).toFixed(1), width: Math.max(12, w).toFixed(1), height: 5, rx: 1,
+      fill: "url(#" + vcHatchId(svg) + ")", "class": "vc-hz" }));
+  }
+  // An estimate drawn inside a plot still puts the key in the footer: the frame finds this hidden badge.
+  function vcEstFlag(fig) { fig.appendChild(el("span", "badge-est vc-est-flag", t("notTechReviewed"))); }
+  // A value bar from the baseline, fully rounded at its free end and square on the baseline.
+  function vcBar(x, y, w, h, dir, r) {
+    var rr = Math.max(0, Math.min(r === undefined ? 8 : r, w / 2, h / 2));
+    if (dir === "right") return "M" + x + " " + y + "H" + (x + w - rr) + "a" + rr + " " + rr + " 0 0 1 " + rr + " " + rr + "V" + (y + h - rr) + "a" + rr + " " + rr + " 0 0 1 " + (-rr) + " " + rr + "H" + x + "Z";
+    if (dir === "down") return "M" + x + " " + y + "V" + (y + h - rr) + "a" + rr + " " + rr + " 0 0 0 " + rr + " " + rr + "H" + (x + w - rr) + "a" + rr + " " + rr + " 0 0 0 " + rr + " " + (-rr) + "V" + y + "Z";
+    // up: y is the top of the bar, y + h its baseline
+    return "M" + x + " " + (y + h) + "V" + (y + rr) + "a" + rr + " " + rr + " 0 0 1 " + rr + " " + (-rr) + "H" + (x + w - rr) + "a" + rr + " " + rr + " 0 0 1 " + rr + " " + rr + "V" + (y + h) + "Z";
+  }
+  function vcPath(parent, d, cls) { var p = svgEl("path", { d: d, "class": cls }); parent.appendChild(p); return p; }
+  function vcLine(parent, x1, y1, x2, y2, cls) {
+    var l = svgEl("line", { x1: (+x1).toFixed(1), y1: (+y1).toFixed(1), x2: (+x2).toFixed(1), y2: (+y2).toFixed(1), "class": cls });
+    parent.appendChild(l);
+    return l;
+  }
+  // The gap form inside a plot (D5): a dashed ring, then the words in the gap ink.
+  function vcGap(parent, x, y, field, ctx) {
+    var f = typeof field === "string" ? field : "";
+    if (f && ctx && ctx.shownGaps && ctx.shownGaps.indexOf(f) < 0) ctx.shownGaps.push(f);
+    parent.appendChild(svgEl("circle", { cx: (x + 7).toFixed(1), cy: (y - 5).toFixed(1), r: 7, "class": "vc-gapr", "aria-hidden": "true" }));
+    return vcT(parent, x + 22, y, "vc-gt", f ? t("gapField", { field: gapText(f) }) : t("gap"));
+  }
+  // The unit shared by every figure, or null when they differ (then each mark keeps its own unit).
+  function vcUnit(figs) {
+    var u = null, ok = true;
+    figs.forEach(function (f) {
+      if (!isNum(f)) return;
+      var r = figParts(f, true).rest;
+      if (u === null) u = r; else if (u !== r) ok = false;
+    });
+    return ok ? u : null;
+  }
+  function vcNum(f, unit) {
+    if (!isNum(f)) return "";
+    var p = figParts(f, true);
+    return unit !== null && unit !== undefined && p.rest === unit ? p.num : figText(f, true);
+  }
+  function vcPeriods(figs, fallback) {
+    var seen = [];
+    figs.forEach(function (f) { if (f && f.period && seen.indexOf(str(f.period)) < 0) seen.push(str(f.period)); });
+    if (!seen.length && fallback) seen.push(str(fallback));
+    return seen;
+  }
+  // Block head: name, then "Unit; period" (either may be absent; nothing is drawn for an empty line).
+  function vcHead(fig, b, unit, figs, extra) {
+    if (b.title) fig.appendChild(el("p", "vc-h", str(b.title)));
+    var parts = [];
+    if (unit) parts.push(unit.charAt(0).toLocaleUpperCase() + unit.slice(1));
+    var per = vcPeriods(figs || [], b.period);
+    if (per.length) parts.push(per.join(", "));
+    if (extra) parts.push(extra);
+    if (parts.length) fig.appendChild(el("p", "vc-u", parts.join("; ")));
+  }
+  // A legend on the slide (2a carry-over): a plain mark and its words, never a pill.
+  function vcKey(entries) {
+    var row = el("p", "vc-key");
+    entries.forEach(function (e) {
+      var item = el("span", "vc-key-item");
+      var sw = el("i", "vc-sw " + e[0]);
+      sw.setAttribute("aria-hidden", "true");
+      item.appendChild(sw);
+      item.appendChild(document.createTextNode(e[1]));
+      row.appendChild(item);
+    });
+    return row;
+  }
+  // A label wrapped on words to lines of at most `max` characters, never cut; returns the line count.
+  function vcWrap(parent, text, x, y, max, lh, cls, anchor) {
+    var words = str(text).trim().split(/\s+/), lines = [], cur = "";
+    words.forEach(function (w) {
+      if (cur && (cur + " " + w).length > max) { lines.push(cur); cur = w; } else cur = cur ? cur + " " + w : w;
+    });
+    if (cur) lines.push(cur);
+    var a = { x: (+x).toFixed(1), y: (+y).toFixed(1), "class": cls };
+    if (anchor && anchor !== "start") a["text-anchor"] = anchor;
+    var n = svgEl("text", a);
+    lines.forEach(function (ln, i) {
+      var ts = svgEl("tspan", { x: (+x).toFixed(1), dy: i ? lh : 0 });
+      ts.textContent = ln;
+      n.appendChild(ts);
+    });
+    parent.appendChild(n);
+    return lines.length;
+  }
+  // 1-2-5 ticks covering [lo, hi].
+  function vcTicks(lo, hi, want) {
+    var span = hi - lo || 1, raw = span / (want || 4), mag = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10));
+    var step = [1, 2, 5, 10].map(function (k) { return k * mag; }).filter(function (s) { return s >= raw; })[0] || 10 * mag;
+    var a = Math.floor(lo / step) * step, z = Math.ceil(hi / step) * step, out = [];
+    for (var v = a; v <= z + step / 1e6; v += step) out.push(Math.round(v / step) * step);
+    return out;
+  }
+  function vcFmt(v) { try { return Number(v).toLocaleString(isVi ? "vi-VN" : lang, { maximumFractionDigits: 2 }); } catch (e) { return String(v); } }
+
   // target: { ref, label } on a chart: a reference line (a goal, a cost).
   function targetOf(b, ctx) {
     if (!isObj(b.target) || !b.target.ref) return null;

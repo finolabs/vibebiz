@@ -256,6 +256,52 @@
   .hero-gap { display: flex; align-items: center; min-height: 6em; }
   .hero-gap .tag-gap { font-size: var(--fs-body); }
   .slide .chart-title { font-weight: 600; font-size: max(1.25cqw, 14px); }
+  /* Part 1 chart kit (spec 009 T020-T022): block head 18/24 700 and a 14/24 quiet unit-and-period line; one
+     SVG plot in design px, never wider than its column; text roles value 16/600, label 16, tick 12, note 14.
+     Accent only on the item the data marks; others --mark-2; targets dashed --target-ink; tokens only. */
+  .slide .vc-fig { margin: 0; min-width: 0; }
+  .slide .vc-h { margin: 0; font-family: var(--font-display); font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 * var(--u)); font-weight: 700; color: var(--ink); }
+  .slide .vc-u { margin: 0; font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 * var(--u)); font-weight: 400; color: var(--quiet); }
+  .slide .vc-u + .vc, .slide .vc-h + .vc { margin-top: calc(var(--grid) * 2 * var(--u)); }
+  .slide .vc { display: block; width: 100%; max-width: calc(var(--vc-w) * var(--u)); height: auto; overflow: visible; }
+  .vc text { font-family: var(--font-text); }
+  .vc .vc-ac { fill: var(--accent); }
+  .vc .vc-mk { fill: var(--mark-2); }
+  .vc .vc-mk2 { fill: var(--mark); }
+  .vc .vc-ink { fill: var(--ink-2); }
+  .vc .vc-soft { fill: var(--accent-soft); }
+  .vc .vc-b1 { fill: var(--band-1); } .vc .vc-b2 { fill: var(--band-2); } .vc .vc-b3 { fill: var(--band-3); }
+  .vc .vc-bk { fill: var(--surface); }
+  .vc .vc-hz-bg { fill: var(--surface); }
+  .vc .vc-hz-ink { fill: var(--hatch-ink); }
+  .vc .vc-base { stroke: var(--ink-2); stroke-width: 1.5; fill: none; }
+  .vc .vc-grid { stroke: var(--rule); stroke-width: 1; fill: none; }
+  .vc .vc-rl { stroke: var(--mark-2); stroke-width: 1; fill: none; }
+  .vc .vc-tg { stroke: var(--target-ink); stroke-width: 2; stroke-dasharray: 5 3; fill: none; }
+  .vc .vc-tgh { stroke: var(--surface); stroke-width: 6; }
+  .vc .vc-ln { stroke: var(--accent); stroke-width: 2.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .vc .vc-ln2 { stroke: var(--mark-2); stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .vc .vc-gapr { fill: none; stroke: var(--gap-ink); stroke-width: 2; stroke-dasharray: 4 3; }
+  .vc .vc-v { font-size: 16px; font-weight: 600; fill: var(--ink); font-variant-numeric: tabular-nums; }
+  .vc .vc-vk { font-size: 16px; font-weight: 600; fill: var(--acc-ink); font-variant-numeric: tabular-nums; }
+  .vc .vc-l { font-size: 16px; font-weight: 400; fill: var(--ink-2); }
+  .vc .vc-lb { font-size: 16px; font-weight: 600; fill: var(--ink); }
+  .vc .vc-tk { font-size: 12px; fill: var(--quiet); font-variant-numeric: tabular-nums; }
+  .vc .vc-nt { font-size: 14px; fill: var(--quiet); }
+  .vc .vc-tl { font-size: 14px; font-weight: 600; fill: var(--target-ink); }
+  .vc .vc-gt { font-size: 14px; fill: var(--gap-ink); }
+  .slide .badge-est.vc-est-flag { position: absolute; width: 1px; height: 1px; box-shadow: none; clip-path: inset(50%); }
+  /* A legend on the slide is a plain mark and its words (no pill: pills are for controls). */
+  .slide .vc-key { margin: calc(var(--grid) * var(--u)) 0 0; display: flex; flex-wrap: wrap; gap: 0 calc(var(--grid) * 3 * var(--u)); font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 * var(--u)); color: var(--ink-2); }
+  .slide .vc-key-item { display: inline-flex; align-items: center; gap: calc(var(--grid) * var(--u)); }
+  .slide .vc-sw { display: inline-block; flex: none; width: calc(14 * var(--u)); height: calc(8 * var(--u)); border-radius: calc(4 * var(--u)); background: var(--mark-2); }
+  .slide .vc-sw.is-ac { background: var(--accent); }
+  .slide .vc-sw.is-mk2 { background: var(--mark); }
+  .slide .vc-sw.is-ink { background: var(--ink-2); }
+  .slide .vc-sw.is-dot { width: calc(8 * var(--u)); height: calc(8 * var(--u)); border-radius: 50%; background: var(--ink-2); }
+  .slide .vc-sw.is-tg { width: 0; height: calc(14 * var(--u)); border-radius: 0; background: none; border-left: 2px dashed var(--target-ink); }
+  .slide .vc-sw.is-dash { height: 0; border-radius: 0; background: none; border-top: 2px dashed var(--ink-2); }
+  .slide .vc-sw.is-open { width: calc(14 * var(--u)); height: calc(14 * var(--u)); border-radius: calc(3 * var(--u)); background: none; border: 1.5px dashed var(--mark-2); }
   .slide .bars { row-gap: max(1.4cqw, 10px); }
   .slide .cap { font-size: var(--fs-small); }
 
@@ -306,7 +352,7 @@
 
   /* Chips */
   .chips { display: flex; flex-wrap: wrap; gap: max(0.8cqw, 8px); list-style: none; margin: 0; padding: 0; }
-  .chip { display: inline-flex; align-items: center; gap: 0.55em; font-size: max(1.1cqw, 12px); color: var(--ink-2); background: var(--tint); border-radius: 999px; padding: 0.4em 1em; }
+  .chip { display: inline-flex; align-items: center; gap: 0.55em; font-size: max(1.1cqw, 12px); color: var(--ink-2); }
   .chip .ico { color: var(--quiet); }
   .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: max(1.7cqw, 12px); position: relative; }
   .steps::before { content: ""; position: absolute; left: calc(var(--tl-mark) / 2 - 1px); top: 0.6em; bottom: 0.6em; width: 2px; background: var(--rule); }

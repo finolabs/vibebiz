@@ -1619,16 +1619,18 @@ class RenderBehaviour(unittest.TestCase):
         self.assertRegex(css, r"\.chips \{[^}]*display: flex;[^}]*gap:")
         self.assertRegex(css, r"\.chip-dot \{[^}]*background: var\(--mark-2\)")
 
-    # Round 7: an above-target bar has two fills (highlighted, others); the legend shows each one that is drawn,
-    # and takes it from the bar's own rule in both views.
+    # Round 7: an above-target bar has two fills (highlighted, others); the tech legend shows each one that is
+    # drawn, and takes it from the bar's own rule. Part 1 v4 (2c): the board colours by the data's highlight
+    # only, accent on the marked column and --mark-2 on the rest, with no above/below legend or pill.
     def test_target_legend_shows_the_fills_the_bars_use(self):
-        for view in ("board-deck", "tech-prd"):
-            css = (build_templates.OUT_DIR / f"{view}.html").read_text(encoding="utf-8")
-            self.assertIn(".bar-row-above .bar-fill, .chip-dot.is-above {", css)
-            self.assertIn(".bar-row-hl .bar-fill, .chip-dot.is-above.is-hl {", css)
-            self.assertEqual(len(re.findall(r"\.chip-dot\.is-above[ .{]", css)), 2)
+        css = (build_templates.OUT_DIR / "tech-prd.html").read_text(encoding="utf-8")
+        self.assertIn(".bar-row-above .bar-fill, .chip-dot.is-above {", css)
+        self.assertIn(".bar-row-hl .bar-fill, .chip-dot.is-above.is-hl {", css)
+        self.assertEqual(len(re.findall(r"\.chip-dot\.is-above[ .{]", css)), 2)
+        board_css = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        self.assertNotRegex(board_css, r"\.chip \{[^}]*border-radius")
         values = (110, 105, 95)
-        for highlight, dots in ((0, ["is-above is-hl", "is-above", ""]), (2, ["is-above", ""]), (None, ["is-above is-hl", ""])):
+        for highlight, fills in ((0, ["vc-ac", "vc-mk", "vc-mk"]), (2, ["vc-mk", "vc-mk", "vc-ac"]), (None, ["vc-mk"] * 3)):
             data = _load("valid_wave1_blocks.json")
             base = _fig(data, "N-w1-sp-1a")
             data["numbers"] += [dict(base, id="N-tl-%d" % i, value=v, unit="đơn") for i, v in enumerate(values + (100,))]
@@ -1638,8 +1640,10 @@ class RenderBehaviour(unittest.TestCase):
             data["board"]["slides"][7]["blocks"] = [block]
             board = slide_markup(render("board-deck", data), 8)
             with self.subTest(highlight=highlight):
-                self.assertEqual([d.strip() for d in re.findall(r'class="chip-dot([^"]*)"', board)], dots)
-                self.assertEqual(len(re.findall(r'class="chip"', board)), 2)
+                self.assertEqual(re.findall(r'<path d="[^"]*" class="(vc-ac|vc-mk)"', board), fills)
+                self.assertNotIn('class="chip', board)
+                self.assertIn('class="vc-tl">Mục tiêu: 100</text>', board)
+                self.assertIn('<p class="vc-u">Đơn; 2026-Q3</p>', board)
 
     # Chart review 02/12/2026: a {{figure}} token in a bullet or slope item label is resolved like
     # every other label, never shown raw (the example's bullet read "trong {{N-26}}").
@@ -2337,14 +2341,15 @@ class UiReviewRound6(unittest.TestCase):
         data = json.loads(EXAMPLE_DATA.read_text(encoding="utf-8"))
         board = render("board-deck", data)
         bars = slide_markup(board, 7)
-        box = re.search(r'<div class="bars has-target">.*', bars, re.S).group(0)
-        self.assertNotRegex(box, r'<div class="bar-track[^"]*"[^>]*>(?:(?!</div>).)*bar-value', "value inside a track")
-        # Each value follows its track as its own grid item (column 3), one per row.
-        rows = re.findall(r'<div class="bar-track[^"]*"><span class="bar-fill"></span></div><span class="bar-value bar-lane', box)
-        self.assertEqual(len(rows), len(re.findall(r'<div class="bar-label', box)))
-        self.assertGreater(len(rows), 0)
-        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
-        self.assertIn(".bars.has-target { padding-top: 2.2em; grid-template-columns: minmax(4.5em, 16%) minmax(0, 1fr) auto; }", html)
+        # Part 1 v4 (2c): the target label sits in its own right margin past the last column, and every value
+        # above a column has a surface backing, so the dashed line never crosses copy.
+        svg = re.search(r'<svg [^>]*class="vc"[^>]*>(.*?)</svg>', bars, re.S).group(1)
+        tl = re.search(r'<text x="([0-9.]+)"[^>]*class="vc-tl">', svg)
+        self.assertIsNotNone(tl)
+        values = re.findall(r'<rect [^>]*class="vc-bk"></rect><text [^>]*class="vc-vk?">', svg)
+        self.assertEqual(len(values), 3)
+        base = re.search(r'<line [^>]*x2="([0-9.]+)"[^>]*class="vc-base"', svg)
+        self.assertGreaterEqual(float(tl.group(1)), float(base.group(1)) + 16)
         gantt = slide_markup(board, 9)
         # Spec 009 timeline v4: the copy is the task name in the left column, so no decision line crosses it;
         # each bar is empty but for its range, read by screen readers.

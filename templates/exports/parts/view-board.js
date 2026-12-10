@@ -38,6 +38,17 @@
   var DEEP_OK = { figures: 1, text: 1, callout: 1, list: 1, deadline: 1, tree: 1, controls: 1 };
   // Layouts whose hero draws across the whole body.
   var WIDE_COMPS = { "hero-full": 1, annotated: 1, statement: 1 };
+  // The design width (px of the 1280 slide) of a block's column, so a plot draws at the mock's scale there
+  // (part 1 chart kit); a plot never grows past it and shrinks with a narrower column.
+  function colWidth(comp, layout, col, n) {
+    var full = 1152;
+    if (comp === "hero-full" || comp === "annotated" || comp === "statement") return col === "hero" ? full : Math.floor((full - 24 * ((n || 1) - 1)) / (n || 1));
+    if (comp === "split-50") return 544;
+    if (comp === "top-kpi-strip" || layout === "meter" || layout === "tree") return 544;
+    if (comp === "hero-side" || comp === "focus-banner") return col === "hero" ? 704 : 368;
+    if (comp === "title-rail") return 704;
+    return col === "hero" ? 640 : 480;
+  }
 
   function chartLayout(b) {
     var k = str(b.kind);
@@ -294,6 +305,11 @@
         heroCtx.alone = true;
         var alone = !(s && s.diagram) && blocks.every(function (b, i) { return i === pick.hero || b.place === "hero"; });
         if (hasOwn.call(WIDE_COMPS, comp) || alone) heroCtx.wide = true;
+        heroCtx.w = heroCtx.wide ? 1152 : colWidth(comp, layout, "hero");
+        // Blocks drawn under the plot leave it less height: a part 1 plot then takes its short form.
+        heroCtx.short = blocks.some(function (b, i) {
+          return i !== pick.hero && !(comp === "top-kpi-strip" && b.type === "figures") && (b.place === "hero" || hasOwn.call(WIDE_COMPS, comp));
+        });
         hero.appendChild(renderBlock(heroBlock, heroCtx));
       } else {
         var hg = el("div", "hero-gap");
@@ -316,6 +332,7 @@
       });
       placed.forEach(function (p) {
         var bctx = C("aside");
+        bctx.w = p[1] === extra ? colWidth(comp, layout, "hero") : colWidth(comp, layout, "aside", perCol.aside);
         bctx.alone = perCol[p[1] === extra ? "extra" : "aside"] === 1 && !(p[1] === aside && s && s.diagram && layout !== "diagram");
         p[1].appendChild(renderBlock(p[0], bctx));
       });
