@@ -2277,7 +2277,7 @@ class UiReviewRound6(unittest.TestCase):
 
     # Low: appendix rows name the page of a gap that shows in one place; hub centre says its metric once;
     # radar ticks share a lane clear of every series edge; the unresolved hub route uses the gap ink;
-    # the hbar value sits in its own lane right of the target guide; SIPOC is a table.
+    # the hbar value never straddles the target guide; SIPOC is a table.
     def test_round_six_low_findings(self):
         w1 = render("board-deck", _load("valid_wave1_blocks.json"))
         app = slide_markup(w1, "appendix") or w1["markup"][w1["markup"].index('id="slide-appendix"'):]
@@ -2308,11 +2308,13 @@ class UiReviewRound6(unittest.TestCase):
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
         self.assertRegex(html, r"\.vb-hub-line\.is-gap \{\s*stroke: var\(--gap-ink\);")
         hb = slide_markup(w1, 8)
-        guide = float(re.search(r'<line x1="([0-9.]+)" x2="\1" y1="[0-9.]+" y2="[0-9.]+" class="vb-chart-target"', hb).group(1))
-        vals = [float(v) for v in re.findall(r'<text x="([0-9.]+)" y="[0-9.]+" text-anchor="start" font-size="13" class="vb-chart-val vb-val-lane', hb)]
-        self.assertTrue(vals)
-        self.assertEqual(len(set(vals)), 1)
-        self.assertGreater(min(vals), guide + 8)
+        # Part 1 v4 (2c): each value follows its bar by 8 px and never straddles the threshold guide.
+        guide = float(re.search(r'<line x1="([0-9.]+)" y1="[0-9.]+" x2="\1" y2="[0-9.]+" class="vc-tg"', hb).group(1))
+        vals = re.findall(r'<text x="([0-9.]+)" y="[0-9.]+" class="vc-vk?">([^<]+)</text>', hb)
+        self.assertEqual(len(vals), 3)
+        for x, txt in vals:
+            x0, x1 = float(x), float(x) + len(txt) * 10
+            self.assertFalse(x0 - 4 < guide < x1 + 4, (x, txt, guide))
         tech = section_markup(render("tech-prd", _load("valid_wave3_blocks.json")), "sec-key-entities")
         self.assertIn("Bảng SIPOC", tech)
         self.assertNotIn("Sơ đồ SIPOC", tech)

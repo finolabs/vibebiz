@@ -1431,12 +1431,16 @@
     return row;
   }
   // A label wrapped on words to lines of at most `max` characters, never cut; returns the line count.
-  function vcWrap(parent, text, x, y, max, lh, cls, anchor) {
+  function vcLines(text, max) {
     var words = str(text).trim().split(/\s+/), lines = [], cur = "";
     words.forEach(function (w) {
       if (cur && (cur + " " + w).length > max) { lines.push(cur); cur = w; } else cur = cur ? cur + " " + w : w;
     });
     if (cur) lines.push(cur);
+    return lines;
+  }
+  function vcWrap(parent, text, x, y, max, lh, cls, anchor) {
+    var lines = vcLines(text, max);
     var a = { x: (+x).toFixed(1), y: (+y).toFixed(1), "class": cls };
     if (anchor && anchor !== "start") a["text-anchor"] = anchor;
     var n = svgEl("text", a);
