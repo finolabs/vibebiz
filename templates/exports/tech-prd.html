@@ -8372,7 +8372,7 @@
   });
   // vibebiz part: compare
 
-  // Compare, plain: two columns with an arrow (also the tech document form).
+  // Compare, plain: two columns with an arrow (the tech document form).
   function comparePlain(b, ctx, sides, emph) {
     var wrap = el("figure", "compare-wrap");
     addNote(wrap, blockTitle(b));
@@ -8452,41 +8452,53 @@
     return wrap;
   }
 
-  // Compare as two groups of cards under a count (now and later).
-  function compareCards(b, ctx, sides, emph) {
-    var wrap = el("figure", "compare-wrap");
+  // Spec 009 compare v7: two groups of rows. On a wide slot the emphasised group sits in a deep circle,
+  // white text, and the other group stays outside in neutral grey; each item is one 80 px row under a
+  // hairline, with its figure, when the data gives one, at the row's end. A narrow slot keeps the rows
+  // and drops the circle.
+  function compareRows(b, ctx, sides, emph) {
+    var wrap = el("figure", "compare-wrap vb-cmp" + (emph === 1 ? " is-flip" : ""));
     addNote(wrap, blockTitle(b));
-    var box = el("div", "ccards");
+    var grid = el("div", "vb-cmp-grid");
+    var figs = [];
     sides.forEach(function (sd, i) {
-      if (i) box.appendChild(icon("arrow", "compare-arrow"));
-      var col = el("div", "cgroup" + (i === emph ? " is-emph" : ""));
-      var items = isObj(sd) ? arr(sd.items) : [];
-      col.style.flexGrow = String(Math.max(1, items.length));
-      var head = el("div", "cgroup-head");
-      if (items.length) head.appendChild(el("span", "cgroup-count", String(items.length)));
-      if (isObj(sd) && sd.label) head.appendChild(el("span", "cgroup-label", str(sd.label)));
-      col.appendChild(head);
-      if (!items.length) { col.appendChild(gapBadge()); box.appendChild(col); return; }
-      var grid = el("div", "ccard-grid");
-      items.forEach(function (it) {
-        var o = isObj(it) ? it : { text: it };
-        var card = el("div", "ccard");
-        var body = el("div", "ccard-body");
-        if (o.ref) {
-          body.appendChild(figNode(ctx, str(o.ref), "ccard-value", true));
-          if (isEstimate(figOf(str(o.ref)))) body.appendChild(estimateBadge());
+      var col = el("div", "vb-cmp-side " + (i === emph ? "is-in" : "is-out"));
+      if (isObj(sd) && sd.label) col.appendChild(el("div", "vb-cmp-head", str(sd.label)));
+      if (isObj(sd) && (sd.ref || sd.caption)) {
+        var lead = el("div", "vb-cmp-lead");
+        if (sd.ref) {
+          var f = useFig(ctx, str(sd.ref));
+          figs.push(f);
+          lead.appendChild(figNode(ctx, str(sd.ref), "vb-cmp-value", true));
+          if (isEstimate(f)) lead.appendChild(estimateBadge());
         }
-        var tx = el("div", "ccard-text");
-        tx.appendChild(richText(o.text, ctx));
-        body.appendChild(tx);
-        card.appendChild(body);
-        grid.appendChild(card);
-      });
-      col.appendChild(grid);
-      box.appendChild(col);
+        if (sd.caption) { var c = el("div", "vb-cmp-caption"); c.appendChild(richText(sd.caption, ctx)); lead.appendChild(c); }
+        col.appendChild(lead);
+      }
+      var items = isObj(sd) ? arr(sd.items) : [];
+      if (items.length) {
+        var ul = el("ul", "vb-cmp-rows");
+        items.forEach(function (it) {
+          var o = isObj(it) ? it : { text: it };
+          var li = el("li", "vb-cmp-row");
+          var tx = el("span", "vb-cmp-text");
+          if (o.text) tx.appendChild(richText(o.text, ctx)); else tx.appendChild(gapBadge());
+          li.appendChild(tx);
+          if (o.ref) {
+            var num = el("span", "vb-cmp-num");
+            num.appendChild(figNode(ctx, str(o.ref), "fig-inline", true));
+            if (isEstimate(figOf(str(o.ref)))) num.appendChild(estimateBadge());
+            li.appendChild(num);
+          }
+          ul.appendChild(li);
+        });
+        col.appendChild(ul);
+      }
+      if (!isObj(sd) || (!items.length && !sd.ref && !sd.caption)) col.appendChild(gapBadge());
+      grid.appendChild(col);
     });
-    wrap.appendChild(box);
-    if (b.source) addNote(wrap, sourceNote(b.source, [], ctx));
+    wrap.appendChild(grid);
+    if (figs.length || b.source) addNote(wrap, sourceNote(b.source, figs, ctx));
     return wrap;
   }
   register("compare", function (b, ctx) {
@@ -8494,7 +8506,7 @@
     var sides = arr(b.sides).slice(0, 2);
     while (sides.length < 2) sides.push(null);
     if (ctx.role !== "doc" && b.form === "bars") return compareBars(b, ctx, sides, emph);
-    if (ctx.role !== "doc" && b.form === "cards") return compareCards(b, ctx, sides, emph);
+    if (ctx.role !== "doc") return compareRows(b, ctx, sides, emph);
     return comparePlain(b, ctx, sides, emph);
   });
   // vibebiz part: controls

@@ -528,8 +528,8 @@
     "compare": {
       "js": {
         "file": "compare.js",
-        "bytes": 5466,
-        "sha256": "c8741defdff31ab23823d646cc54529278bf6bcc465de15a1e8cee239191b28a"
+        "bytes": 6124,
+        "sha256": "6036120659d57c509a245e605d24a99d8f7e1a6d21f43aab83258e7da9e103f8"
       },
       "shared": {
         "file": "compare.shared.css",
@@ -538,8 +538,8 @@
       },
       "board": {
         "file": "compare.board.css",
-        "bytes": 2936,
-        "sha256": "a06777b1ab7a9b5ed4d21d01e06e4fe7a1fa7eafb57676a58ccf975ecc23380b"
+        "bytes": 4838,
+        "sha256": "28b5c08ab56477922e01d55c96e8b6307e00062a75b763554793a53505093c0c"
       },
       "tech": {
         "file": "compare.tech.css",
@@ -988,5 +988,5 @@
       }
     }
   },
-  "build": "8e56c6dbedf759e7e9f2483f20f3a39a7006360d928e1a054a6f7280ea714109"
+  "build": "9fe3bb5463adadc0ecc3b07595585b7edbe08b31f5a08277f07a6bd6e70c8444"
 }

@@ -3638,6 +3638,31 @@ class Spec009Stage2bT018(unittest.TestCase):
         self.assertIn(".slide .callout, .slide .callout.is-risk {", html)
         self.assertNotIn("callout-ico", html)
 
+    # Compare v7: two groups of rows, the emphasised group marked for the circle, one row per item with its
+    # figure at the row's end only when the item names one; no icon, card or arrow.
+    def test_compare_draws_two_groups_of_rows(self):
+        data = self._example()
+        block = _slide(data, 6)["blocks"][0]
+        self.assertEqual(block["form"], "cards")
+        board = slide_markup(render("board-deck", data), 6)
+        fig = board[board.index('<figure class="compare-wrap vb-cmp'):]
+        fig = fig[:fig.index("</figure>")]
+        self.assertNotIn("<svg", fig)
+        self.assertNotIn("ccard", fig)
+        self.assertNotIn("compare-arrow", fig)
+        sides = re.findall(r'<div class="vb-cmp-side (is-in|is-out)">', fig)
+        self.assertEqual(sides, ["is-in", "is-out"] if block.get("emphasis") == 0 else ["is-out", "is-in"])
+        items = [it for sd in block["sides"] for it in sd["items"]]
+        self.assertEqual(fig.count('<li class="vb-cmp-row">'), len(items))
+        self.assertEqual(fig.count('class="vb-cmp-num"'), sum(1 for it in items if it.get("ref")))
+        for it in items:
+            self.assertIn(it["text"], _text(fig))
+        # A side with no items, figure or caption shows the gap form in its column.
+        block["sides"][1] = {"label": "Làm sau"}
+        board = slide_markup(render("board-deck", data), 6)
+        out = re.search(r'<div class="vb-cmp-side is-out">(.*?)</div></div>', board, re.S).group(1)
+        self.assertIn('class="tag-gap"', out)
+
 
 if __name__ == "__main__":
     unittest.main()
