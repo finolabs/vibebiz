@@ -11,7 +11,7 @@
 
 ## What vibebiz does not do
 
-vibebiz is a set of instructions that the AI agent in your app follows (Claude, Codex, or Gemini in Antigravity); it has no code of its own that runs on your computer or in the cloud. Its instructions never tell the agent to:
+vibebiz is a set of instructions that the AI agent in your app follows (Claude, Codex, or Gemini in Antigravity); it has no code of its own that runs in the cloud. The one piece of code it ships is an optional helper the agent may run on your computer when the app has a command line, to rebuild the table of contents and count progress; it only reads and writes files in your working folder and sends nothing anywhere. Its instructions never tell the agent to:
 
 - send your data to any evaluator, scoring service or third-party API;
 - call a network service beyond the connectors and Google integrations you enabled, with one kind of exception: when you say yes to setting up a companion (the diagram plugin `diagram-design` or the app's official Google plugin), where the app lets it, the agent runs the app's own plugin install from the official source vibebiz names for that companion (only the source address is fixed, not a version: the install takes what that source holds at the time), which you or the app may approve or decline. The install sends none of your business data. PowerPoint and Word need no install: Claude's own skills for them come with the Claude desktop app, and you turn them on in its settings yourself;
