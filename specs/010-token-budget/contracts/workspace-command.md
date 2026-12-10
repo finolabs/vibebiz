@@ -1,0 +1,28 @@
+# Contract: the workspace reference command
+
+`templates/workspace/vibebiz_ws.py`, Python 3.10 standard library, no network, no third-party import. Built into every skill at `references/templates/workspace/vibebiz_ws.py`. Optional (constitution Principle V, 1.8.1 note): every subcommand has a rule the agent follows without a shell.
+
+## Invocation
+
+```text
+python3 -I <skill>/references/templates/workspace/vibebiz_ws.py <subcommand> <workspace-root> [<idea-folder>]
+```
+
+| Subcommand | Reads | Writes | Prints | Rule without a shell |
+|---|---|---|---|---|
+| `toc` | every idea's `coverage.md` frontmatter, `exports/links.md`, the `view` map; `constitution.md` status | `index.html` data block (local mode) | `{"ok": true, "ideas": n}` | `core/workspace/table-of-contents.md` |
+| `status` | the same, read only | nothing | the rows of `status` §4: title, status word, estimate word, clear of 15, next step and its command, kept links, updated date | `status` §2 and §4 |
+| `coverage <idea>` | the idea's `coverage.md` | its body table | `{"ok": true, "clear": n, "of": 15}` | clarify §6 short rule |
+| `frontier <idea>` | the idea's `coverage.md`, the build-time prerequisite table | nothing | askable codes with their status | router "Frontier" |
+
+Drive mode: no subcommand writes; `status` may read a local mirror only if the host supplies one, otherwise the rule runs.
+
+## Output and failure
+
+- One JSON object on stdout, at most a few lines; nothing the user reads.
+- Exit 0 and `"ok": true` on success. Any error: one line on stderr, exit non-zero, no partial write (write to a temporary file, then replace).
+- The agent reads the summary, never echoes paths or field names to the user, and on failure follows the rule silently.
+
+## Parity
+
+For the fixtures in `evals/fixtures/` and `evals/index/`, the files the command writes equal the expected files the table-of-contents suite already checks (SC-005).

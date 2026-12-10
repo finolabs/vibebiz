@@ -1,0 +1,129 @@
+# Baseline: guidance words an agent loads, per entry skill
+
+**Measured**: 2026-12-11, on `main` at `9b6c009` (built tree `.plugin-skills/`, generated from `src/`, `core/`, `templates/`, `packs/`).
+**Method**: whitespace word count (`len(text.split())`) of each file a skill's `SKILL.md` tells the agent to load on its typical path. Every module is loaded whole: each `SKILL.md` says "Load each module from this skill's own folder when its step starts", and no module is split into parts an agent can load alone. No paid evals ran; this counts what the agent must read, not what a session spent.
+**Token estimate**: English instruction prose runs about 1.35 tokens per word on Claude tokenizers; the token column uses that factor and is an estimate. Vietnamese examples inside modules run higher.
+**Out of scope**: `core/export-guidelines.md` (5,068 words), `core/package.md` §7–§9b (3,344 words) and `src/templates/exports/`: spec 009 User Story 9 owns them.
+
+## Why loaded words cost more than once
+
+A module the agent reads stays in the conversation. On hosts with an agent loop (Cowork, Claude Code, Codex, Antigravity) every later model call in that session sends it again: as cached input where the host caches, as full input where it does not. A 28,000-word load in an interview of 8 rounds, each round taking roughly 4–8 model calls (question, answers, file writes, page update), is carried through some 30–60 calls. A word cut from the always-loaded path is saved on every one of those calls; a word cut from a branch is saved only when that branch runs.
+
+## 1. Always loaded, in every session where vibebiz is installed
+
+| Item | Words |
+|---|---:|
+| Six skill descriptions (frontmatter `description`, read by the host to pick a skill) | 607 |
+
+This cost falls on every session of every user who installed the plugin, including sessions that never use vibebiz.
+
+## 2. Per entry skill, typical path (local folder, person present)
+
+| Skill | `SKILL.md` body | Modules loaded on the typical path | Other files | **Total words** | ≈ tokens |
+|---|---:|---|---:|---:|---:|
+| `idea` | 1,119 | workspace 3,286 · writing-rules 2,520 · ask-protocol 4,331 · specify 1,614 · router 8,748 · anti-sycophancy 1,608 · clarify 2,080 · working-page 2,465 | — | **27,771** | 37,500 |
+| `continue` (resume) | 1,622 | workspace 3,286 · writing-rules 2,520 · ask-protocol 4,331 · router 8,748 · anti-sycophancy 1,608 · clarify 2,080 · working-page 2,465 | — | **26,660** | 36,000 |
+| `continue` (board outcome, presented, reopen, tech review) | 1,622 | as resume, plus outcomes 1,757 | — | **28,417** | 38,400 |
+| `status` | 953 | workspace 3,286 · writing-rules 2,520 | `index.html` template 2,214 | **8,973** | 12,100 |
+| `package` (excluding the export path) | 1,052 | workspace 3,286 · writing-rules 2,520 · ask-protocol 4,331 · anti-sycophancy 1,608 · router 8,748 · plan 3,922 · checklist 1,887 · analyze 2,284 | `package.md` §1–§6, §10–§13: 7,628 | **37,266** | 50,300 |
+| `constitution` | 2,719 | workspace 3,286 · writing-rules 2,520 · ask-protocol 4,331 | `constitution.md` template 314 | **13,170** | 17,800 |
+| `help` (one docs page) | 1,827 | writing-rules 2,520 | `docs/faq.md` 5,453 (the largest page; the others are 998–3,404) | **9,800** | 13,200 |
+| **Sum of the six typical paths** | | | | **123,640** | 166,900 |
+
+**Drive mode** adds `drive-workspace` (3,598 words) to every skill above. **Help on connecting a companion** adds `companions` (2,364).
+**Package with the export path** adds, under spec 009: `export-guidelines` 5,068 and `package.md` §7–§9b 3,344, for 45,678 words before any part guide or template.
+
+## 3. Per interview round (`idea`, `continue`)
+
+The table in §2 counts only the modules each `SKILL.md` lists. Three more loads ride on every interview round:
+
+| Item | Words | When |
+|---|---:|---|
+| the lens module for each category in the round (`core/lenses/`: problem-framing 2,243 · outcome 2,837 · challenge 3,863 · solution-sketch 3,525; 12,468 in all) | 2,243–3,863 each | handed a category by the router ("Who fills what"); a round of two categories usually opens two lenses, and by the third round most sessions hold all four |
+| `working-page.md` "Loads": `export-guidelines.md` 5,068 and `package.md` (read whole for its §7 step 4) 10,972 | 16,040 | the first page update, after intake; then in context for the rest of the session. **Owned by spec 009**, but paid on the interview path |
+| `packs/framework-index.md` | 1,305 | every round: router "The loop" step 8 looks each category up |
+| every card listed for the category's lens row, not only the chosen one (router "The loop" step 8: "read the file of every card listed there") | 1,260–3,987 per category (A 2,957 · C 3,762 · D 3,680 · E 3,675 · J 2,435 · K 3,987) | per category in the round; a two-category round reads about 5–11 cards, 6,000–7,500 words |
+| `packs/frameworks/cynefin.md` | 993 | once, to set the depth (router "Depth") |
+| retail packs (`retail-fashion/*` 328–585 per file; `ai-patterns-retail/patterns.md` 1,308) | up to 4,300 | when a lens needs retail facts or an AI pattern |
+| the idea's own files (`coverage.md`, `spec.md`, `decisions.md`, `assumptions.md`, `open-questions.md`, `glossary.md`) | from 2,700 (the empty templates), growing | read at the start of the run; the user's data, not guidance |
+
+Card selection itself needs only a card's frontmatter and its "When to use" and "When not to use" lines, about 150–200 of its 451–993 words.
+
+**A realistic first `idea` session, three rounds of two categories:**
+
+| Load | Words |
+|---|---:|
+| `SKILL.md` and listed modules (§2) | 27,771 |
+| two to four lenses | 6,000–12,468 |
+| working-page's loads (spec 009 files) | 16,040 |
+| framework index and Cynefin | 2,298 |
+| distinct cards read over three rounds (about 12–18 of them) | 8,000–12,000 |
+| **Total guidance** | **≈ 60,000–70,000 words (≈ 81,000–95,000 tokens)** |
+
+Each of these stays in context and is sent again on every later model call of the session (see "Why loaded words cost more than once").
+
+## 4. Module sizes (all of `core/`, words)
+
+| Module | Words | Loaded by |
+|---|---:|---|
+| package (whole) | 10,972 | package (§7–§9b are spec 009's) |
+| router | 8,748 | idea, continue, package |
+| export-guidelines | 5,068 | package (spec 009) |
+| ask-protocol | 4,331 | idea, continue, package, constitution |
+| plan | 3,922 | package |
+| drive-workspace | 3,598 | every skill, Drive mode only |
+| workspace | 3,286 | every skill except help |
+| writing-rules | 2,520 | every skill |
+| working-page | 2,465 | idea, continue |
+| companions | 2,364 | help, package |
+| analyze | 2,284 | package |
+| clarify | 2,080 | idea, continue (through the router) |
+| checklist | 1,887 | package |
+| outcomes | 1,757 | continue (outcome branches) |
+| specify | 1,614 | idea |
+| anti-sycophancy | 1,608 | idea, continue, package |
+| **total `core/`** | **58,504** | |
+
+Largest sections of the always-loaded modules (words): router "Frameworks" 1,240, "Frontier" 1,179, "The loop" 819, "Depth" 744, "Readiness" 639, "Facts before questions" 571; ask-protocol §3 "How to write a tool question" 756, §7 "Write back after every round" 659, §11 "Worked example" 510, §10 "Nobody to answer" 396; writing-rules §4 "Vietnamese style" 879, §3 "Vague terms" 593, §2 "Plain language" 573; workspace §1 "Choose where the workspace lives" 809, §7 "Rebuild the table of contents" 669; working-page §5 "One update" 739.
+
+## 5. Candidate cuts, classed
+
+Fio, 11/12/2026: strategic logic stays; only mechanical cost is cut (spec Settled Decision 4). **Mechanical**: the step needs no judgement; move it to a command or a build-time table, or remove it as a duplicate or no-op. **Judgement**: the step carries strategic logic; keep it as the model's work and only make it cheaper to load (a pointer that fires on its trigger). Details and sources in [findings.md](findings.md).
+
+| # | Candidate cut | Words saved | Kind | What happens |
+|---|---|---:|---|---|
+| F1a | Card eligibility (open gap, fills, needs, instead_of, depth; router "Frameworks" rules 1–3, 8) | ≈ 600 of rule text, plus the reads below | mechanical | build-time index rows; the router reads eligible cards from the index |
+| F1b | Reading every card on the lens row to choose one | 4,000–6,000 per round | mechanical (the reading) | open only the chosen card |
+| F1c | Choosing among eligible cards, and the gap-driven order (spec 004) | — | **judgement** | kept as the model's choice, from the index rows |
+| F2 | `export-guidelines` and `package.md` loaded whole for the working page | 16,040 per session | mechanical (the load) | per-part guides after spec 009; block content stays the model's |
+| F3a | Drive mode, no question tool, every question skipped, nobody to answer, host mapping, first use, other languages, Drive packaging | ≈ 3,300 | mechanical (branch routing) | branch references opened on their trigger |
+| F3b | Router "Readiness", "Contradictions", "Findings from analyze", "Feedback on the outputs", "Changes from the board", "Requests for outputs", "Two ideas in one", "Close the run", revisit and named cards | ≈ 3,800 | **judgement** | kept whole; loaded when the branch is reached |
+| F3c | anti-sycophancy §4 dismissed risk; challenge §4.6 ground rules; outcome §6 OKR link; outcomes §3, §6; `continue` §2–§3 events; `constitution` §5, §5a | ≈ 3,300 | **judgement** | kept whole; loaded on their trigger |
+| F3d | `docs/faq.md` read whole to answer one question | up to 5,000 per `help` turn | mechanical (the lookup) | a question index opens one answer |
+| F4a | Table of contents rebuild after every write | 659 + 318 + 58 of rule text, plus the writing | mechanical | command; short rule without a shell |
+| F4b | `status` rows | ≈ 600 | mechanical | command rows; §4's wording stays the model's |
+| F4c | Coverage count and body table | ≈ 500 | mechanical | command; short rule without a shell |
+| F4d | Frontier prerequisites (which codes are askable) | part of 1,177 | mechanical | build-time prerequisite table |
+| F4e | Frontier waiting and direction rules, ranking the askable codes | — | **judgement** | kept |
+| F4f | Folder number and slug; budget arithmetic | — | mechanical, but short | kept as rules; not worth a command |
+| F5 | Lenses restating five whys, fishbone, pre-mortem, assumption map, cost of inaction, pilot, driver tree | ≈ 1,160 | mechanical (duplicate) | the lens names the card; the card keeps the technique |
+| F6 | Duplicated rules (preambles, storage check, language, nobody to answer, no praise, numbers with source) | ≈ 1,450 | mechanical (duplicate) | one owner each; the rule stays in force |
+| F7 | Worked examples (ask-protocol §11, `constitution` samples, anti-sycophancy extra rows) | ≈ 1,350 | **judgement** (they teach question writing) | moved to an on-demand example file; exact messages stay inline |
+| F8 | No-ops and module **Reads** / **Used by** lines | 360–810 | mechanical (no-op) | removed after checking no check parses them |
+| F9 | Skill descriptions | ≈ 190 | mechanical (wording) | one trigger per branch, held to the routing suite |
+| — | Outcome and measure asked from round 1; challenge and failure reason in every round; open questions with owners; Pyramid/SCQA order | — | **judgement** | never cut (spec FR-015) |
+
+## 6. Reproduce
+
+```bash
+python3 - <<'EOF'
+import re
+R='.plugin-skills'
+w=lambda p: len(open(p).read().split())
+for s in ['idea','continue','status','package','constitution','help']:
+    t=open(f'{R}/{s}/SKILL.md').read().split('---',2)
+    print(s, 'description', len(re.search(r'description: (.*)',t[1]).group(1).split()), 'body', len(t[2].split()))
+EOF
+```
+
+Module counts: `wc -w .plugin-skills/idea/references/core/*.md`. The audit of duplicates, no-ops, scriptable steps and branch-only material is in [findings.md](findings.md).
