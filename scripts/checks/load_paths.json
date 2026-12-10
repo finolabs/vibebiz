@@ -25,7 +25,8 @@
           "references/core/router.md",
           "references/core/anti-sycophancy.md",
           "references/core/clarify.md",
-          "references/core/working-page.md"
+          "references/core/working-page.md",
+          "references/core/export-guidelines.md"
         ],
         "per_round": [
           "references/packs/framework-index.md",
@@ -50,7 +51,8 @@
           "references/core/router.md",
           "references/core/anti-sycophancy.md",
           "references/core/clarify.md",
-          "references/core/working-page.md"
+          "references/core/working-page.md",
+          "references/core/export-guidelines.md"
         ],
         "per_round": [
           "references/packs/framework-index.md"
@@ -102,7 +104,8 @@
           "references/core/analyze.md",
           "references/core/package.md#sections=1,2,3,4,5,10,12,13",
           "references/packs/framework-index.md",
-          "references/core/working-page.md"
+          "references/core/working-page.md",
+          "references/core/export-guidelines.md"
         ]
       },
       "drive": {

@@ -166,3 +166,5 @@ Mean of session 1: 4,582,642 input tokens; mean output per session 1: 34,459. T0
 Measured at c9819d4: idea 20,408 / 14,000; continue 18,873 / 13,500; status 4,535 / 4,000; package 28,043 / 18,000; constitution 9,212 / 6,500; skill_files 7,192 / 6,300 (help, idea_round and descriptions within budget). What is left sits in judgement rules, which FR-032 and SC-008 forbid cutting; Fio decides between raising the budgets and naming cuts.
 
 The `package` budget is gated on spec 009, which owns the export path (`package.md` §6–§9b and §11, and `export-guidelines.md`, about 10,500 words) and halves it: projected `package` after 009's cut is about 22,800 words.
+
+The working page loads `export-guidelines.md` (5,061 words) on every update, so the typical paths of `idea`, `continue` and `package` declare it (33345d2 onwards): idea 25,501, continue 24,163, package 38,085 (status 4,538, constitution 9,224, skill_files 7,197). The gated T024, after spec 009 merges, removes that load from the working page.

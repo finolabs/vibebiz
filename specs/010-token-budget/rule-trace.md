@@ -160,3 +160,5 @@ Every rule-bearing line removed, moved, merged or replaced by spec 010, against 
 | src/skills/package/SKILL.md:21 | package.md loads plan, checklist, analyze, export-guidelines, router | kept | same list; export-guidelines and router on a "When …" line | mechanical | 3 |
 | src/skills/package/SKILL.md:25 | storage check; Drive mode hands file steps to drive-workspace | kept | same rule; "In Drive mode, §1a hands …" on its own line | mechanical | 3; 6 |
 | src/skills/package/SKILL.md:32 | plugin complete: stop when the parts manifest or a shell cannot be read | kept | same rule led by "**If**" instead of the label | judgement | 3 |
+| core/export-guidelines.md:14 | the idea folder is the only source; an empty slide is a gap that names where it would be filled | kept | same rule; the gap sentence opens its own line with "**When**" (unconditional-loads check) | judgement | 3; 4 |
+| core/export-guidelines.md:184 | brand order for colours and fonts; package.md §6 writes theme | kept | same rule; the package.md §6 sentence opens its own line with "**When** packaging" | judgement | 3; 4 |
