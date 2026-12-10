@@ -516,7 +516,7 @@ class UiReviewRound1(unittest.TestCase):
         self.assertIn('<div class="vb-tree-branch"><div class="tree-node vb-tree-node is-excluded">', board[out:])
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
         self.assertNotIn("text-decoration: line-through", html)
-        self.assertIn(".vb-tree-branch > .tree-node::before", html)
+        self.assertIn(".vb-tree-out .tree-node::before", html)
 
     # Code review N1: an excluded branch keeps its children on the board, with no gap badge for a parent.
     def test_tree_excluded_branch_keeps_its_children(self):
@@ -1172,10 +1172,13 @@ class UiReviewRound5(unittest.TestCase):
         self.assertNotRegex(html, r"\.gap-row \{[^}]*border:")
         self.assertIn(".gap-row > .tag-gap { font-size: max(1.1cqw, 13px); }", html)
 
-    # Medium (example-board-*-02): the driver is its own nested card under the count.
+    # Medium (example-board-*-02), spec 009 tree v3: the driver sits under the count on its own lines, its
+    # name and then its from-to figures, inside the highlighted card.
     def test_tree_driver_is_a_nested_card(self):
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
-        self.assertRegex(html, r"\.tree-driver \{[^}]*display: grid;[^}]*border: 1px solid var\(--rule\);")
+        self.assertRegex(html, r"\.tree-driver \{[^}]*display: grid;")
+        board = slide_markup(render("board-deck", json.loads(EXAMPLE_DATA.read_text(encoding="utf-8"))), 3)
+        self.assertRegex(board, r'<div class="tree-node is-hl"><div class="tree-label">[^<]*</div><span class="tree-value tree-driver">')
 
     # Medium (tech phone): paired figures share a line; a highlighted row is one fill; register period+kind.
     def test_tech_phone_records_pair_figures(self):
@@ -3508,6 +3511,20 @@ class Spec009Stage2bT017(unittest.TestCase):
         self.assertNotIn("is-7s", hub)
         self.assertNotIn("is-mesh", hub)
         self.assertEqual(len(re.findall(r'<line [^>]*class="vb-hub-line', hub)), 5)
+
+    # Tree v3: the root's operator sits in a circle between children only when the data names one.
+    def test_tree_draws_operator_only_when_the_data_has_one(self):
+        data = _load("valid_wave3_blocks.json")
+        block = _slide(data, 2)["blocks"][0]
+        inside = [k for k in block["children"] if k.get("excluded") is not True]
+        board = slide_markup(render("board-deck", data), 2)
+        self.assertEqual(board.count('class="vb-tree-op is-between"'), len(inside) - 1)
+        self.assertIn('<span class="vb-tree-op is-between">×</span>', board)
+        del block["operator"]
+        board = slide_markup(render("board-deck", data), 2)
+        self.assertNotIn("is-between", board)
+        sample = slide_markup(render("board-deck", self._example()), 3)
+        self.assertNotIn("vb-tree-op", sample)
 
 
 if __name__ == "__main__":

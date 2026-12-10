@@ -937,18 +937,18 @@
     "tree": {
       "js": {
         "file": "tree.js",
-        "bytes": 8622,
-        "sha256": "9b1c64871236d6e51fd88cf693f5c34fec3837a0755aac939b61e77d7d35f3cc"
+        "bytes": 8832,
+        "sha256": "f11d1becb76ab946404b4088a597b474823a41820630b0d91695b6b97cfe3be3"
       },
       "shared": {
         "file": "tree.shared.css",
-        "bytes": 4070,
-        "sha256": "c966585e83608d2bea905b65cf80db32da105ba6646dff69139a2a3cf999b300"
+        "bytes": 4771,
+        "sha256": "69619fba9bd3a386464739f05a9dc4e3fd96d8639197179a4979da50c96a1677"
       },
       "board": {
         "file": "tree.board.css",
-        "bytes": 3156,
-        "sha256": "08f263c2d1c3204175a29b53c376111b168565627b1edc532926a36dc0fe5679"
+        "bytes": 3619,
+        "sha256": "181e0e80a6310be41385933e4af27d8aaeca9ca666fe0fff50cb88aca9b0c54d"
       }
     },
     "view-board": {
@@ -988,5 +988,5 @@
       }
     }
   },
-  "build": "6ec256f401dcbf648ef0014861d3073da45a970d24c6a3154e3d4d1de26c05d4"
+  "build": "8390aef55872b414811145c0114e3c315b4c8085c9df58bdf4553a90fc27981e"
 }

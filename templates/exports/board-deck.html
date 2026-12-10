@@ -2824,12 +2824,6 @@
   .vb-tree-multi {
     gap: 0;
   }
-  .vb-tree-multi .tree-root {
-    margin-bottom: var(--sp-2);
-  }
-  .vb-tree-multi .tree-root::after {
-    display: none;
-  }
   .vb-tree-op-row {
     display: flex;
     justify-content: center;
@@ -2861,7 +2855,7 @@
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
-    gap: var(--sp-2);
+    gap: var(--tl-gap);
     align-items: start;
   }
   .vb-tree-branch {
@@ -2869,9 +2863,37 @@
     gap: 0.45em;
     min-width: 0;
   }
-  .vb-tree-branch > .tree-node::before,
-  .vb-tree-branch > .tree-node::after {
+  /* The shared bracket runs over the branches of the first row, not over the cards inside a branch. */
+  .vb-tree-level > .vb-tree-branch > .tree-node::after {
+    left: calc(var(--tl-gap) / -2);
+    right: calc(var(--tl-gap) / -2);
+  }
+  .vb-tree-level > .vb-tree-branch:first-child > .tree-node::after { left: 50%; }
+  .vb-tree-level > .vb-tree-branch:last-child > .tree-node::after { right: 50%; }
+  .vb-tree-level > .vb-tree-branch:only-child > .tree-node::after { display: none; }
+  .vb-tree-out .tree-node::before,
+  .vb-tree-out .tree-node::after {
     display: none;
+  }
+  /* The root's operator in a circle, centred in the gap between two children. */
+  .vb-tree-op.is-between {
+    position: absolute;
+    top: 50%;
+    right: calc(var(--tl-gap) / -2);
+    transform: translate(50%, -50%);
+    width: 1.75em;
+    height: 1.75em;
+    color: var(--ink);
+    border-color: var(--mark-2);
+  }
+  .vb-tree-sub .tree-node.is-hl {
+    background: var(--accent-soft);
+    color: var(--ink);
+    border-color: var(--accent);
+  }
+  .vb-tree-sub .tree-node.is-hl .tree-value,
+  .vb-tree-sub .tree-node.is-hl .tree-value.is-fig {
+    color: var(--acc-ink);
   }
   .vb-tree-node-head {
     display: flex;
@@ -2904,13 +2926,8 @@
     color: var(--ink-2);
   }
   .vb-tree-excl-tag {
-    font-size: var(--fs-badge);
-    font-weight: 600;
+    font-size: var(--fs-small);
     color: var(--ink-2);
-    border: 1px dashed var(--ink-2);
-    border-radius: 4px;
-    padding: 0 0.4em;
-    text-decoration: none;
   }
   .vb-tree-sub {
     border-left: 2px solid var(--rule);
@@ -2939,7 +2956,6 @@
      one-line card under its dashed rule, and the root and operator rows are tighter. */
   @container slide (min-width: 681px) {
     .vb-tree-multi .chart-title { margin-bottom: max(1cqw, 8px); }
-    .vb-tree-multi .tree-root { padding-top: max(0.9cqw, 8px); padding-bottom: max(0.9cqw, 8px); }
     .vb-tree-multi .vb-tree-op-row { margin-bottom: var(--sp-1); }
     .vb-tree-sub.is-d2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12em), 1fr)); align-items: stretch; }
     .vb-tree-out { margin-top: var(--sp-1); padding-top: var(--sp-1); }
@@ -3346,38 +3362,44 @@
     .g-diamond { top: 0.75em; left: 8px !important; }
   }
 /* vibebiz part: tree */
+  /* KPI driver tree (spec 009, tree v3): top-down and balanced. The root is an outlined card centred on
+     top; its children are equal cards in one row under a shared bracket; the highlighted metric is filled
+     and its branch drawn in the accent. Text is centred in every card. */
+  figure.tree { --tl-gap: max(3.75cqw, 32px); --tl-len: max(3.2cqw, 24px); }
   .tree-root {
     position: relative; justify-self: center; min-width: 44%;
-    padding: max(1.4cqw, 12px) max(2cqw, 16px); margin-bottom: var(--tl-len);
-    border-radius: var(--r-card); background: var(--ink); color: var(--surface);
+    padding: max(1.1cqw, 10px) max(2cqw, 16px); margin-bottom: var(--tl-len);
+    border-radius: var(--r-card); background: var(--surface); color: var(--ink); border: 1.5px solid var(--ink);
     font-weight: 700; font-size: max(1.33cqw, 14px); text-align: center;
   }
   .tree-root::after { content: ""; position: absolute; left: calc(50% - 1px); top: 100%; height: calc(var(--tl-len) / 2); border-left: 2px solid var(--mark); }
   .tree-kids { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--tl-gap); }
   .tree-node {
     position: relative; border-radius: var(--r-card); border: 1px solid var(--rule); background: var(--tint);
-    padding: max(1.1cqw, 10px) max(1.25cqw, 12px); display: grid; gap: 0.35em; align-content: start;
+    padding: max(1.1cqw, 10px) max(1.25cqw, 12px); display: grid; gap: 0.3em; align-content: center;
+    justify-items: center; text-align: center;
   }
   .tree-node::before { content: ""; position: absolute; left: calc(50% - 1px); top: calc(var(--tl-len) / -2 - 1px); height: calc(var(--tl-len) / 2); border-left: 2px solid var(--mark); }
   .tree-node::after { content: ""; position: absolute; top: calc(var(--tl-len) / -2 - 1px); left: calc(var(--tl-gap) / -2); right: calc(var(--tl-gap) / -2); border-top: 2px solid var(--mark); }
   .tree-node:first-child::after { left: 50%; }
   .tree-node:last-child::after { right: 50%; }
   .tree-node:only-child::after { display: none; }
-  .tree-node.is-hl { border: 2px solid var(--accent); background: var(--accent-soft); }
-  .tree-node.is-hl::before { border-left-color: var(--accent); }
-  .tree-label { font-weight: 600; font-size: max(1.1cqw, 12px); }
-  .tree-value { color: var(--quiet); font-weight: 600; font-size: max(1.33cqw, 14px); }
+  .tree-node.is-hl { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+  .tree-node.is-hl::before { border-left: 2px solid var(--accent); }
+  .tree-label { font-weight: 700; font-size: max(1.25cqw, 13px); }
+  .tree-value { color: var(--quiet); font-size: max(1.1cqw, 12px); }
   .tree-value.is-fig { font-family: var(--font-display); font-weight: 700; font-size: max(2cqw, 18px); color: var(--ink); }
-  .tree-node.is-hl .tree-value.is-fig { color: var(--accent); }
-  /* The driver behind a count is its own nested card under the node, not part of the count (UI round 5). */
-  .tree-driver { color: var(--ink-2); display: grid; justify-items: center; gap: 0.1em; margin-top: 0.55em; padding: 0.4em 0.8em; border-radius: 8px; border: 1px solid var(--rule); background: var(--surface); }
-  .tree-driver-fig { font-family: var(--font-display); font-weight: 700; font-size: max(1.56cqw, 16px); color: var(--ink); white-space: nowrap; }
-  .tree-node.is-hl .tree-driver-fig { color: var(--accent); }
+  .tree-node.is-hl .tree-value, .tree-node.is-hl .tree-value.is-fig { color: var(--on-accent); }
+  /* The driver behind a count: its name small under the label, then its from-to figures large. */
+  .tree-driver { display: grid; justify-items: center; gap: 0.15em; }
+  .tree-driver-fig { font-family: var(--font-display); font-weight: 700; font-size: max(1.75cqw, 16px); color: var(--ink); white-space: nowrap; }
+  .tree-node.is-hl .tree-driver-fig { color: var(--on-accent); }
   @media screen and (prefers-color-scheme: dark) {
-    /* Tree branches and the timeline rail (UI round 8): the quiet ink, so they hold against the dark canvas;
-       a highlighted branch keeps its accent. */
+    /* Tree branches (UI round 8): the quiet ink, so they hold against the dark canvas; a highlighted branch
+       keeps its accent. */
     .tree-root::after, .tree-node::before { border-left-color: var(--quiet); }
     .tree-node::after { border-top-color: var(--quiet); }
+    .tree-node.is-hl::before { border-left-color: var(--accent); }
     /* The driver tree's sub-driver rail too (UI round 9, w3-board-desk-dark-01). */
     .vb-tree-sub { border-left-color: var(--quiet); }
   }
@@ -3386,6 +3408,7 @@
     .tree-root { margin-bottom: 14px; }
     .tree-root::after, .tree-node::before, .tree-node::after { display: none; }
     .tree-kids { border-left: 2px solid var(--rule); padding-left: 12px; }
+    .vb-tree-op.is-between { position: static; transform: none; justify-self: center; }
   }
 /* vibebiz part: view-board */
   /* ---- Board deck ---- */
@@ -12396,19 +12419,12 @@
     if (b.root) mRoot.appendChild(richText(b.root, ctx)); else mRoot.appendChild(gapBadge());
     mFig.appendChild(mRoot);
 
-    var topOp = w3TreeOpBadge(b.operator, "vb-tree-op");
-    if (topOp) {
-      var opRow = el("div", "vb-tree-op-row");
-      opRow.appendChild(topOp);
-      mFig.appendChild(opRow);
-    }
-
     function buildTreeCard(k, hasSub) {
       var isExcl = k.excluded === true;
       var card = el("div", "tree-node vb-tree-node" + (k.highlight === true && !isExcl ? " is-hl" : "") + (isExcl ? " is-excluded" : ""));
       var head = el("div", "vb-tree-node-head");
       head.appendChild(el("div", "tree-label", str(k.label)));
-      if (isExcl) head.appendChild(el("span", "vb-tree-excl-tag", w3t("Loại trừ", "Excluded")));
+      if (isExcl) head.appendChild(el("span", "vb-tree-excl-tag", "(" + w3t("loại trừ", "excluded") + ")"));
       card.appendChild(head);
       if (k.ref || k.text || !hasSub) {
         card.appendChild(treeValue(k, ctx));
@@ -12455,10 +12471,18 @@
       }
       outRow.appendChild(exBranch);
     });
-    kids.filter(function (k) { return k.excluded !== true; }).forEach(function (k) {
+    var inKids = kids.filter(function (k) { return k.excluded !== true; });
+    inKids.forEach(function (k, i) {
       var d2Kids = arr(k.children).filter(isObj);
       var branch = el("div", "vb-tree-branch");
-      branch.appendChild(buildTreeCard(k, d2Kids.length > 0));
+      var card = buildTreeCard(k, d2Kids.length > 0);
+      // The root's operator (contract 005 §5.3) sits in a circle between two children, only when the data
+      // names one: "root = a × b × c" reads across the row.
+      var between = i < inKids.length - 1 ? w3TreeOpBadge(b.operator, "vb-tree-op is-between") : null;
+      if (between) {
+        card.appendChild(between);
+      }
+      branch.appendChild(card);
       if (d2Kids.length) {
         var op = w3TreeOpBadge(k.operator, "vb-tree-op is-sub");
         if (op) {
