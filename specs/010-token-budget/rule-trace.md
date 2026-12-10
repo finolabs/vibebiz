@@ -51,3 +51,8 @@ Every rule-bearing line removed, moved, merged or replaced by spec 010, against 
 | core/lenses/problem-framing.md:10 | follow anti-sycophancy §§1, 2, 4 and 5 | kept | §§1, 2 and 4 | mechanical | 3 |
 | core/lenses/outcome.md:10 | follow anti-sycophancy §§1, 2, 4 and 5 | kept | §§1, 2 and 4 | mechanical | 3 |
 | core/lenses/solution-sketch.md:10 | follow anti-sycophancy §§1, 2, 4 and 5 | kept | §§1, 2 and 4 | mechanical | 3 |
+| core/lenses/problem-framing.md:47-48 | §3 stop rule (changeable cause, user cannot say why, five steps) and the fishbone grouping when several causes feed one symptom | merged | the chain and stopping point owned by packs/frameworks/five-whys.md "Questions", the grouping by packs/frameworks/fishbone.md; the lens keeps "five steps at most", the open question with its owner, and that `fishbone` replaces the chain (F5) | judgement | 3; 10 |
+| core/lenses/outcome.md:42-43 | §3 definitions of lagging and leading indicators | merged | owned by packs/frameworks/leading-lagging.md and driver-tree.md; the lens names both cards (F5) | mechanical | 10 |
+| core/lenses/challenge.md §4.1–§4.4 | pre-mortem, assumption map, cost of inaction, pilot | kept | each carries vibebiz rules not in its card (append-only assumptions, `riskiest`, pilot at `complex`, carried cost with its label); class unclear, so judgement and unchanged (FR-015a) | judgement | 3; 8 |
+| core/lenses/challenge.md §4.6 | ground rules checked against the idea | moved | core/lenses/challenge/ground-rules.md; pointer under §4.6 | judgement | 3; ground-rules cases |
+| core/lenses/outcome.md §6 | link to the organization's objectives (OKRs, strategy map) | moved | core/lenses/outcome/okr-link.md; pointer under §6 | judgement | ground-rules cases |

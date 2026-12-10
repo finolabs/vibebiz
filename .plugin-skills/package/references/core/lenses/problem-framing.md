@@ -44,8 +44,8 @@ Ask about the most recent real occurrence, never a hypothetical. People describe
 Separate the symptom the user sees ("doanh số giảm") from a cause the business can act on ("thiếu cỡ M và L ở 6 cửa hàng sau tuần đầu mỗi đợt hàng").
 
 - **One "why" per round.** Each step depends on the previous answer, so a round holds at most one step of the chain. Build the options from the user's story, the facts on file and, for fashion, the drivers in the pack's `drivers.md` and the diagnostic traps in its `traps.md` (for example missing sizes read as weak demand, a promotion's effect confused with the season or the weather, a shift between channels read as growth). Recommend the cause the evidence on file supports best and say which evidence.
-- Stop when the cause is something the business can change, when the user cannot say why (record an open question with the person who can), or after five steps.
-- When the user names several causes at once that all feed the same symptom (stockouts, slow fitting rooms, many returns), use the fishbone approach instead: group the causes by area (people, process, product, place, data, suppliers) and ask which group drives most of the problem.
+- The chain and its stopping point are the `five-whys` card's; stop after five steps at most, and when the user cannot say why, record an open question with the person who can.
+- When the user names several causes at once that all feed the same symptom, the `fishbone` card replaces the chain (the router hands it over).
 - A cause the user believes but has no data for is an assumption: append it to `assumptions.md` with `source: stated`, `tested: no`, so the challenge lens can test it later. Write it in the spec as the user's judgment, not as a fact.
 
 Example question for one step: "Doanh số áo khoác ở 6 cửa hàng giảm trong tháng 10. Theo anh/chị, lý do trực tiếp nhất là gì?" with options such as "Thiếu cỡ phổ biến (Đề xuất)" (the description cites the stock report on file), "Mẫu không hợp thời tiết", "Giá cao hơn đối thủ gần đó".
