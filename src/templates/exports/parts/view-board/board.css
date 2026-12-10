@@ -255,9 +255,7 @@
   .hero-gap { display: flex; align-items: center; min-height: 6em; }
   .hero-gap .tag-gap { font-size: var(--fs-body); }
   .slide .chart-title { font-weight: 600; font-size: max(1.25cqw, 14px); }
-  /* Part 1 chart kit (spec 009 T020-T022): block head 18/24 700 and a 14/24 quiet unit-and-period line; one
-     SVG plot in design px, never wider than its column; text roles value 16/600, label 16, tick 12, note 14.
-     Accent only on the item the data marks; others --mark-2; targets dashed --target-ink; tokens only. */
+  /* Part 1 chart kit (spec 009): block head, unit-and-period line, one design-px SVG plot (core vc*). */
   .slide .vc-fig { margin: 0; min-width: 0; }
   .slide .vc-h { margin: 0; font-family: var(--font-display); font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 * var(--u)); font-weight: 700; color: var(--ink); }
   .slide .vc-u { margin: 0; font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 * var(--u)); font-weight: 400; color: var(--quiet); }
@@ -280,6 +278,7 @@
   .vc .vc-tgh { stroke: var(--surface); stroke-width: 6; }
   .vc .vc-ln { stroke: var(--accent); stroke-width: 2.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
   .vc .vc-ln2 { stroke: var(--mark-2); stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .vc .vc-dot { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
   .vc .vc-gapr { fill: none; stroke: var(--gap-ink); stroke-width: 2; stroke-dasharray: 4 3; }
   .vc .vc-v { font-size: 16px; font-weight: 600; fill: var(--ink); font-variant-numeric: tabular-nums; }
   .vc .vc-vk { font-size: 16px; font-weight: 600; fill: var(--acc-ink); font-variant-numeric: tabular-nums; }

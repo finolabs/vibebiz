@@ -1323,7 +1323,7 @@
   // unit and period stated once, so marks carry bare numbers ("%" stays on the number).
   // Plot height budget in design px: the content box (344) less the block head (64), or less again when other
   // blocks sit under the plot.
-  function vcRoom(ctx) { return ctx.short ? 216 : 280; }
+  function vcRoom(ctx) { return [280, 216, 168][Math.min(2, ctx.short || 0)]; }
   function vcWidth(ctx) { return ctx.w || (ctx.wide ? 1152 : (ctx.role === "aside" ? 384 : 704)); }
   function vcSvg(W, H, label) {
     var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vc", role: "img", style: "--vc-w: " + W });
@@ -1405,6 +1405,8 @@
     var seen = [];
     figs.forEach(function (f) { if (f && f.period && seen.indexOf(str(f.period)) < 0) seen.push(str(f.period)); });
     if (!seen.length && fallback) seen.push(str(fallback));
+    // A run of more than two periods (monthly points) reads as its first and last.
+    if (seen.length > 2) seen = [seen[0] + (isVi ? " đến " : " to ") + seen[seen.length - 1]];
     return seen;
   }
   // Block head: name, then "Unit; period" (either may be absent; nothing is drawn for an empty line).

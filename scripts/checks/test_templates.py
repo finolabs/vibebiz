@@ -605,8 +605,8 @@ class UiReviewRound1(unittest.TestCase):
     # Line charts: a value label sits below a dot whose neighbours are all higher, off the stroke.
     def test_line_labels_move_below_local_minima(self):
         board = slide_markup(render("board-deck", _load("valid_legacy_compat.json")), 2)
-        ys = [float(y) for y in re.findall(r'<text x="[0-9.]+" y="([0-9.]+)"[^>]*class="line-val"', board)]
-        dots = [float(y) for y in re.findall(r'<circle cx="[0-9.]+" cy="([0-9.]+)"[^>]*class="line-dot', board)]
+        ys = [float(y) for y in re.findall(r'<text x="[0-9.]+" y="([0-9.]+)"[^>]*class="vc-v vc-lv"', board)]
+        dots = [float(y) for y in re.findall(r'<circle cx="[0-9.]+" cy="([0-9.]+)"[^>]*class="vc-dot"', board)]
         data = _load("valid_legacy_compat.json")
         vals = [_fig(data, it["ref"])["value"] for it in _slide(data, 2)["blocks"][3]["items"]]
         self.assertEqual(len(ys), len(vals))
@@ -780,7 +780,6 @@ class UiReviewRound3(unittest.TestCase):
         rule = rule[:rule.index("{")]
         for layout in ("ratio", "line", "compare", "meter", "tree"):
             self.assertIn(f".layout-{layout} .slide-body.split", rule)
-        self.assertIn(".line-svg .line-val, .line-svg .line-x, .line-svg .line-target-label { font-size: 24px; }", phone)
         self.assertIn(".gauge-svg .gauge-note { font-size: 20px; }", phone)
 
     # High and medium: takeaway and label text agree with what the block shows (fixture and example text).
@@ -3879,7 +3878,8 @@ class Spec009Stage2bT019(unittest.TestCase):
                 self.assertEqual(steps.count(28), bands - 1)
                 self.assertEqual(steps.count(20), 9 - (bands - 1))
                 # The complement is drawn, never printed.
-                self.assertNotIn("%d%%" % (100 - on), _text(board).replace("%d%%" % on, ""))
+                # As a whole number: a chart tick such as "20%" elsewhere on the slide is not the complement.
+                self.assertNotRegex(_text(board).replace("%d%%" % on, ""), r"(?<![\d,.])%d%%" % (100 - on))
 
     # Table C: a numeric column is right-aligned with a bar from 0 to its largest value; an empty cell is the gap
     # form with no bar; a column with any word draws no bar; the tech document keeps its own table.

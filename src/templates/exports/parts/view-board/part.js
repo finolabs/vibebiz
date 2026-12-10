@@ -306,9 +306,9 @@
         if (hasOwn.call(WIDE_COMPS, comp) || alone) heroCtx.wide = true;
         heroCtx.w = heroCtx.wide ? 1152 : colWidth(comp, layout, "hero");
         // Blocks drawn under the plot leave it less height: a part 1 plot then takes its short form.
-        heroCtx.short = blocks.some(function (b, i) {
+        heroCtx.short = (blocks.some(function (b, i) {
           return i !== pick.hero && !(comp === "top-kpi-strip" && b.type === "figures") && (b.place === "hero" || hasOwn.call(WIDE_COMPS, comp));
-        });
+        }) ? 1 : 0) + (comp === "top-kpi-strip" ? 1 : 0);
         hero.appendChild(renderBlock(heroBlock, heroCtx));
       } else {
         var hg = el("div", "hero-gap");
@@ -333,6 +333,7 @@
         var bctx = C("aside");
         bctx.w = p[1] === extra ? colWidth(comp, layout, "hero") : colWidth(comp, layout, "aside", perCol.aside);
         bctx.alone = perCol[p[1] === extra ? "extra" : "aside"] === 1 && !(p[1] === aside && s && s.diagram && layout !== "diagram");
+        bctx.short = (bctx.alone ? 0 : 1) + (comp === "top-kpi-strip" ? 1 : 0);
         p[1].appendChild(renderBlock(p[0], bctx));
       });
       // The strip drops a metric the body already shows, by figure id, never by an equal value (FR-012).

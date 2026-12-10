@@ -250,8 +250,8 @@
     "core": {
       "js": {
         "file": "core.js",
-        "bytes": 76528,
-        "sha256": "9c47823629d97a78de612922197790357a789e68db6c6fab28ee9d97a77bb575"
+        "bytes": 76733,
+        "sha256": "58a9c0ff29a5943209d979f204afe0df593bd6d18b6c9e37e0b18e184902da6b"
       },
       "shared": {
         "file": "core.shared.css",
@@ -443,18 +443,13 @@
     "chart-line": {
       "js": {
         "file": "chart-line.js",
-        "bytes": 3640,
-        "sha256": "77abf9ea85876328e25a23987f2f992704bf6f9854a258f46e69aabee3c9e29a"
+        "bytes": 8118,
+        "sha256": "86ddbda7065b53af19beda763f08286c64d1b9f61cbcee97523a62bd4d8bcb0c"
       },
-      "shared": {
-        "file": "chart-line.shared.css",
+      "tech": {
+        "file": "chart-line.tech.css",
         "bytes": 731,
         "sha256": "901ec6b7f8dbd4ca2b495edd8d609e189de635dffcbe68a7e0b3e3430e4c2474"
-      },
-      "board": {
-        "file": "chart-line.board.css",
-        "bytes": 169,
-        "sha256": "d0ff079a6a841ee5b3ff2c0573a7c234b22f263dd7dd72bd96ce4a4710f17b49"
       }
     },
     "chart-range": {
@@ -964,13 +959,13 @@
     "view-board": {
       "js": {
         "file": "view-board.js",
-        "bytes": 33320,
-        "sha256": "0354cc39000655127df112831709f4e987fba8811b24030dbd323c607d9e258c"
+        "bytes": 33447,
+        "sha256": "780b39b57805310b2b66c04a6db282d07654a5b3e1afa9ff8f6fe6c6de3c1c97"
       },
       "board": {
         "file": "view-board.board.css",
-        "bytes": 40328,
-        "sha256": "a79af2789daf8d947180ea8784c1cf41289ad9cf5125e53010bbb0ce6f66d692"
+        "bytes": 40188,
+        "sha256": "1310c1d4d981cbfe9ace89714498283633302e45f8e20d8d2154a5de30b6a5e3"
       }
     },
     "view-tech": {
@@ -998,5 +993,5 @@
       }
     }
   },
-  "build": "4d8bd3502c071e4868c9ba7b7f5ecedcfb178f14e098402020ec25355c841488"
+  "build": "3f49a1d152746dc09f240ca5ffd121b3997d2198090bf20ae0439fa65bd04eb8"
 }

@@ -1492,18 +1492,6 @@
     .vb-bullet-doc tr:has(+ tr.vb-row-prov) { border-bottom: 0; border-radius: 8px 8px 0 0; padding-bottom: 0.2em; }
     .vb-bullet-doc tr.vb-row-prov { margin-top: 0; border-top: 0; border-radius: 0 0 8px 8px; padding-top: 0; }
   }
-/* vibebiz part: chart-line */
-  .line-target { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 6 6; }
-  .line-target-label { fill: var(--accent); font-weight: 700; }
-  .line-path.is-ink { stroke: var(--ink); }
-  .line-dot.is-ink { stroke: var(--ink); }
-  .line-svg { display: block; width: 100%; height: auto; overflow: visible; }
-  .line-svg text { font-family: var(--font-text); }
-  .line-base { stroke: var(--rule); stroke-width: 1; }
-  .line-path { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
-  .line-dot { fill: var(--surface); stroke: var(--accent); stroke-width: 2.5; }
-  .line-val { fill: var(--ink); font-weight: 650; }
-  .line-x { fill: var(--quiet); }
 /* vibebiz part: chart-range */
   .vb-range-track {
     stroke: var(--rule);
@@ -3003,10 +2991,6 @@
     .slide .bar-track { flex-direction: column; align-items: flex-start; gap: 0.2em; }
     .slide .bar-value { order: -1; }
   }
-/* vibebiz part: chart-line */
-  @container slide (max-width: 680px) {
-    .line-svg .line-val, .line-svg .line-x, .line-svg .line-target-label { font-size: 24px; }
-  }
 /* vibebiz part: chart-stacked */
   @container slide (max-width: 680px) {
     .vb-phone-pair:has(> .vb-phone-only.is-extra) .vb-stacked-vals { display: none; }
@@ -3974,9 +3958,7 @@
   .hero-gap { display: flex; align-items: center; min-height: 6em; }
   .hero-gap .tag-gap { font-size: var(--fs-body); }
   .slide .chart-title { font-weight: 600; font-size: max(1.25cqw, 14px); }
-  /* Part 1 chart kit (spec 009 T020-T022): block head 18/24 700 and a 14/24 quiet unit-and-period line; one
-     SVG plot in design px, never wider than its column; text roles value 16/600, label 16, tick 12, note 14.
-     Accent only on the item the data marks; others --mark-2; targets dashed --target-ink; tokens only. */
+  /* Part 1 chart kit (spec 009): block head, unit-and-period line, one design-px SVG plot (core vc*). */
   .slide .vc-fig { margin: 0; min-width: 0; }
   .slide .vc-h { margin: 0; font-family: var(--font-display); font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 * var(--u)); font-weight: 700; color: var(--ink); }
   .slide .vc-u { margin: 0; font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 * var(--u)); font-weight: 400; color: var(--quiet); }
@@ -3999,6 +3981,7 @@
   .vc .vc-tgh { stroke: var(--surface); stroke-width: 6; }
   .vc .vc-ln { stroke: var(--accent); stroke-width: 2.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
   .vc .vc-ln2 { stroke: var(--mark-2); stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .vc .vc-dot { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
   .vc .vc-gapr { fill: none; stroke: var(--gap-ink); stroke-width: 2; stroke-dasharray: 4 3; }
   .vc .vc-v { font-size: 16px; font-weight: 600; fill: var(--ink); font-variant-numeric: tabular-nums; }
   .vc .vc-vk { font-size: 16px; font-weight: 600; fill: var(--acc-ink); font-variant-numeric: tabular-nums; }
@@ -6800,7 +6783,7 @@
   // unit and period stated once, so marks carry bare numbers ("%" stays on the number).
   // Plot height budget in design px: the content box (344) less the block head (64), or less again when other
   // blocks sit under the plot.
-  function vcRoom(ctx) { return ctx.short ? 216 : 280; }
+  function vcRoom(ctx) { return [280, 216, 168][Math.min(2, ctx.short || 0)]; }
   function vcWidth(ctx) { return ctx.w || (ctx.wide ? 1152 : (ctx.role === "aside" ? 384 : 704)); }
   function vcSvg(W, H, label) {
     var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vc", role: "img", style: "--vc-w: " + W });
@@ -6882,6 +6865,8 @@
     var seen = [];
     figs.forEach(function (f) { if (f && f.period && seen.indexOf(str(f.period)) < 0) seen.push(str(f.period)); });
     if (!seen.length && fallback) seen.push(str(fallback));
+    // A run of more than two periods (monthly points) reads as its first and last.
+    if (seen.length > 2) seen = [seen[0] + (isVi ? " đến " : " to ") + seen[seen.length - 1]];
     return seen;
   }
   // Block head: name, then "Unit; period" (either may be absent; nothing is drawn for an empty line).
@@ -8928,7 +8913,9 @@
         svg.appendChild(svgEl("line", { x1: 0, x2: W, y1: y(tv).toFixed(1), y2: y(tv).toFixed(1), "class": "line-target" }));
         // Inset from the right edge so the last glyph and its halo stay inside a narrow section (UI round 4).
         var tl = svgEl("text", { x: W - 6, y: (y(tv) - 8).toFixed(1), "text-anchor": "end", "font-size": 14, "class": "line-target-label" });
-        tl.textContent = targetText(tg);
+        // The target's name is its own element, so the tech record names it as the board does (2c).
+        if (tg.label) { var tn = svgEl("tspan", {}); tn.textContent = tg.label; tl.appendChild(tn); tl.appendChild(document.createTextNode(" ")); }
+        tl.appendChild(document.createTextNode(tg.f ? figText(tg.f, true) : t("missingFigure", { id: tg.id })));
         svg.appendChild(tl);
       }
       var d = pts.map(function (p, i) { return (i ? "L" : "M") + x(i).toFixed(1) + " " + y(p.f.value).toFixed(1); }).join(" ");
@@ -8958,7 +8945,77 @@
     addNote(fig, sourceNote(b.source, figs, ctx));
     return fig;
   }
-  register("chart/line", lineChart);
+  // Board v4 (part 1 mock chart-line): recessive grid on 1-2-5 ticks (a non-zero domain is fine for a line);
+  // one accent line 2.5 px with dots; each value 16/600 above its dot, or below when both neighbours are higher;
+  // categories under the plot; a target is a dashed --target-ink line with "Label: value" in its right margin.
+  function lineV4(b, ctx) {
+    var items = figItems(b);
+    var tg = targetOf(b, ctx);
+    var tv = tg && isNum(tg.f) ? tg.f.value : null;
+    var pts = [], figs = [], missing = [];
+    items.forEach(function (it) {
+      var f = useFig(ctx, str(it.ref));
+      figs.push(f);
+      if (isNum(f)) pts.push({ f: f, label: str(it.caption || it.ref) });
+      else missing.push(str(it.ref));
+    });
+    var all = figs.concat(tg ? [tg.f] : []);
+    var unit = vcUnit(all);
+    var fig = el("figure", "vc-fig vc-line");
+    vcHead(fig, b, unit === "" ? null : unit, figs, tg && tg.f && tg.f.period && vcPeriods(figs).indexOf(str(tg.f.period)) < 0
+      ? (tg.label ? tg.label + ": " : "") + str(tg.f.period) : "");
+    var W = vcWidth(ctx);
+    var tText = tg ? (tg.label ? tg.label + ": " : "") + (tg.f ? vcNum(tg.f, unit) : t("missingFigure", { id: tg.id })) : "";
+    var LEFT = 48, RIGHT = W - (tg && tv !== null ? vcTW(tText, 14, true) + 24 : 16);
+    var TOP = 16, BOT = vcRoom(ctx) - 56, H = BOT + 40;
+    var svg = vcSvg(W, H, (b.title ? str(b.title) + ": " : "") + pts.map(function (p) { return p.label + " " + formatValue(p.f); }).join(", ") + (tg ? "; " + targetText(tg) : ""));
+    var est = false;
+    if (pts.length) {
+      var vals = pts.map(function (p) { return p.f.value; });
+      if (tv !== null) vals.push(tv);
+      var lo = minOf(vals), hi = maxOf(vals);
+      if (hi === lo) { hi += 1; lo -= 1; }
+      var ticks = vcTicks(lo, hi, 3);
+      lo = ticks[0]; hi = ticks[ticks.length - 1];
+      var y = function (v) { return TOP + (1 - (v - lo) / (hi - lo)) * (BOT - TOP); };
+      var inner = 40;
+      var x = function (i) { return pts.length === 1 ? (LEFT + RIGHT) / 2 : LEFT + inner + i * (RIGHT - LEFT - 2 * inner) / (pts.length - 1); };
+      ticks.forEach(function (tk) {
+        vcLine(svg, LEFT, y(tk), RIGHT, y(tk), "vc-grid");
+        vcT(svg, LEFT - 12, y(tk) + 4, "vc-tk", vcFmt(tk) + (unit === "" && str(pts[0].f.unit) === "%" ? "%" : ""), "end");
+      });
+      if (tv !== null) {
+        vcLine(svg, LEFT, y(tv), RIGHT, y(tv), "vc-tg");
+        vcT(svg, RIGHT + 16, y(tv) + 5, "vc-tl", tText);
+        if (isEstimate(tg.f)) est = true;
+      }
+      // A label under a low dot needs the row the categories use: the categories then move down one row.
+      var lowLab = pts.some(function (p, i) {
+        var nb = [pts[i - 1], pts[i + 1]].filter(Boolean);
+        return nb.length > 0 && nb.every(function (q) { return q.f.value > p.f.value; }) && y(p.f.value) + 28 > BOT + 8;
+      });
+      var catY = BOT + (lowLab ? 52 : 28);
+      if (lowLab) svg.setAttribute("viewBox", "0 0 " + W + " " + (H + 24));
+      var d = pts.map(function (p, i) { return (i ? "L" : "M") + x(i).toFixed(1) + " " + y(p.f.value).toFixed(1); }).join(" ");
+      vcPath(svg, d, "vc-ln");
+      pts.forEach(function (p, i) {
+        svg.appendChild(svgEl("circle", { cx: x(i).toFixed(1), cy: y(p.f.value).toFixed(1), r: 4, "class": "vc-dot" }));
+        var nb = [pts[i - 1], pts[i + 1]].filter(Boolean);
+        var below = nb.length > 0 && nb.every(function (q) { return q.f.value > p.f.value; });
+        var vy = y(p.f.value) + (below ? 28 : -14), txt = vcNum(p.f, unit);
+        vcT(svg, x(i), vy, "vc-v vc-lv", txt, "middle");
+        if (isEstimate(p.f)) { vcHz(svg, svg, x(i), vy, vcTW(txt, 16, true), "middle"); est = true; }
+        vcT(svg, x(i), catY, "vc-l", p.label, "middle");
+      });
+    }
+    fig.appendChild(svg);
+    if (est) vcEstFlag(fig);
+    missing.forEach(function (id) { fig.appendChild(el("p", "missing", t("missingFigure", { id: id }))); });
+    if (tg && !tg.f) fig.appendChild(el("p", "missing", t("missingFigure", { id: tg.id })));
+    addNote(fig, sourceNote(b.source, all, ctx));
+    return fig;
+  }
+  register("chart/line", function (b, ctx) { return ctx.role === "doc" ? lineChart(b, ctx) : lineV4(b, ctx); });
   // vibebiz part: chart-range
 
   function chartRange(b, ctx) {
@@ -13853,9 +13910,9 @@
         if (hasOwn.call(WIDE_COMPS, comp) || alone) heroCtx.wide = true;
         heroCtx.w = heroCtx.wide ? 1152 : colWidth(comp, layout, "hero");
         // Blocks drawn under the plot leave it less height: a part 1 plot then takes its short form.
-        heroCtx.short = blocks.some(function (b, i) {
+        heroCtx.short = (blocks.some(function (b, i) {
           return i !== pick.hero && !(comp === "top-kpi-strip" && b.type === "figures") && (b.place === "hero" || hasOwn.call(WIDE_COMPS, comp));
-        });
+        }) ? 1 : 0) + (comp === "top-kpi-strip" ? 1 : 0);
         hero.appendChild(renderBlock(heroBlock, heroCtx));
       } else {
         var hg = el("div", "hero-gap");
@@ -13880,6 +13937,7 @@
         var bctx = C("aside");
         bctx.w = p[1] === extra ? colWidth(comp, layout, "hero") : colWidth(comp, layout, "aside", perCol.aside);
         bctx.alone = perCol[p[1] === extra ? "extra" : "aside"] === 1 && !(p[1] === aside && s && s.diagram && layout !== "diagram");
+        bctx.short = (bctx.alone ? 0 : 1) + (comp === "top-kpi-strip" ? 1 : 0);
         p[1].appendChild(renderBlock(p[0], bctx));
       });
       // The strip drops a metric the body already shows, by figure id, never by an equal value (FR-012).
