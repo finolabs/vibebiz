@@ -232,7 +232,7 @@ class DefaultPalette(unittest.TestCase):
     def test_board_is_violet_and_tech_is_mint(self):
         self.assertEqual(palette("board", "light")["accent"].upper(), "#793CA5")
         self.assertEqual(palette("tech", "light")["accent"].upper(), "#156B58")
-        self.assertEqual(palette("board", "dark")["accent"].upper(), "#C9A8E5")
+        self.assertEqual(palette("board", "dark")["accent"].upper(), "#E1CAF5")  # violet-200: ΔE 15 floor (11/12)
         self.assertEqual(palette("tech", "dark")["accent"].upper(), "#7FE2CE")
 
     def test_source_line_names_the_design_system(self):

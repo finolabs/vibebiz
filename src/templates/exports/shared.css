@@ -20,7 +20,8 @@
     --view-accent-light: #793CA5;      /* violet-700 */
     --view-accent-soft-light: #F0E1FD; /* violet-100 */
     --view-accent-2-light: #4B1E73;    /* violet-900 */
-    --view-accent-dark: #C9A8E5;       /* violet-300 */
+    --view-accent-dark: #E1CAF5;       /* violet-200: one step lighter than violet-300 keeps the dark chart
+                                          palette over the dataviz normal-vision floor (ΔE 15) against --mark-2 */
     --view-accent-soft-dark: #2A1E3A;  /* lavender-100, dark */
     --view-accent-2-dark: #AB72D3;     /* violet-500 */
     /* Brand: colors (light) */
