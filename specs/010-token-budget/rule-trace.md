@@ -75,3 +75,11 @@ Every rule-bearing line removed, moved, merged or replaced by spec 010, against 
 | src/skills/idea/SKILL.md:28 | storage check and its stop message | merged | owned by core/workspace.md §1 and core/workspace/storage-drive-or-none.md; one line here (S5) | mechanical | 7; fake-drive cases |
 | src/skills/idea/SKILL.md:34 | until `language` is recorded, the user's message's language, Vietnamese when unclear | removed | duplicate of core/writing-rules.md §1 rule 2 (S2) | mechanical | 4 |
 | src/skills/idea/SKILL.md §4–§5 | first use: the ground-rules offer and the example mention | moved | core/workspace/first-use.md; pointer as §4 (S17) | judgement | ground-rules cases; 1 |
+| src/skills/continue/SKILL.md:9 | never show file names, paths, field names or codes | merged | owned by core/writing-rules.md §2; the persona clause stays (S2) | mechanical | 1; 4 |
+| src/skills/continue/SKILL.md:11 | command names in this host's form | removed | duplicate of core/writing-rules.md §2 (S3) | mechanical | 1 |
+| src/skills/continue/SKILL.md:13-22 | module list with purposes; ask-protocol §10 alone defines nobody to answer | merged | one load line; steps name their modules; §10 owned by core/ask-protocol.md (S4) | mechanical | 1; 2 |
+| src/skills/continue/SKILL.md:26 | storage check and its stop message | merged | owned by core/workspace.md §1; one line here (S5) | mechanical | 7; fake-drive cases |
+| src/skills/continue/SKILL.md:32 | read every coverage.md frontmatter; open unless approved or rejected | moved | core/workspace/pick-an-idea.md step 1 (S6) | mechanical | 7; outcomes cases |
+| src/skills/continue/SKILL.md:48-53 | pick the idea: by name, the single qualifying idea, one question of four, none qualifies | moved | core/workspace/pick-an-idea.md; the intent filters and the board-outcome sentence stay in §2 (S6) | mechanical | 7; outcomes cases |
+| src/skills/continue/SKILL.md:83-87 | example of the three-line summary | moved | core/examples/continue.md; pointer in §5 (S9) | judgement | 7 |
+| src/skills/continue/SKILL.md:103 | never share an output, make a file public, or overwrite a file this action did not create | removed | duplicate of the same Refusals sentence's positive form (keep outputs private, write only files this action created) (S11) | mechanical | 7 |

@@ -6,30 +6,19 @@ description: "Resume an idea already started with vibebiz, or record what happen
 
 # vibebiz: continue an idea
 
-Bring the user back into an idea started earlier without making them remember anything. The user is a non-technical retail leader: never show them file names, paths, field names or category codes.
+Bring the user back into an idea started earlier without making them remember anything. The user is a non-technical retail leader; everything they read follows `references/core/writing-rules.md`.
 
-This file writes commands as Cowork and Claude Code show them, `/vibebiz:<name>`; name every command in the form of the app this session runs in (`references/core/writing-rules.md`, "Command names in this host's form").
-
-Load each module from this skill's own folder when its step starts, and follow it exactly:
-
-- `references/core/workspace.md`: working folder check and table of contents.
-- `references/core/writing-rules.md`: wording of everything the user reads.
-- `references/core/ask-protocol.md`: how every question is asked, recorded and stopped; its §10 alone defines "nobody to answer".
-- `references/core/outcomes.md`: recording a board outcome, a presentation, a reopen or a tech review (§3).
-- `references/core/router.md`: the question rounds, budget, readiness and next step.
-- `references/core/anti-sycophancy.md`: no praise, and a concrete failure reason in every round (§§1, 2, 4, 5).
-- `references/core/clarify.md`: loaded by the router when it hands a category to clarify.
-- `references/core/working-page.md`: the idea's private page, refreshed when a session opens and after every round; what to do when the user asks to stop or share it.
+Load each module a step names, from this skill's own folder, when that step starts, and follow it exactly.
 
 ## 1. Check where the workspace lives
 
-Follow the workspace module's storage check (`references/core/workspace.md` §1) before anything else: a local folder, or Google Drive when the session has none, where §1a hands every file step to `references/core/drive-workspace.md`. With neither, give §1's stop message for this host word for word, then stop: write nothing, ask nothing, publish nothing.
+Run the storage check (`references/core/workspace.md` §1) first; when it stops, stop.
 
 If the folder holds no idea folder under `specs/` (the fictional examples in `examples/` never count), say in one sentence that there is no idea to continue yet and that `/vibebiz:idea` starts one, and stop. If the table of contents is missing, restore it by the workspace module's rules before going on.
 
-## 2. Pick the idea and what the user wants
+Done when the run has a workspace holding at least one idea, or the user was told in one sentence why it stops.
 
-Read the frontmatter of every `specs/NNN-<slug>/coverage.md`. An idea is open unless its `status` is `approved` or `rejected`.
+## 2. Pick the idea and what the user wants
 
 First decide which of these the user's message asks for, from its meaning, in any language:
 
@@ -45,12 +34,7 @@ First decide which of these the user's message asks for, from its meaning, in an
 
 When one message reports two events (for example a board outcome and a tech review), handle them one after the other, board outcome first.
 
-Then pick the idea:
-
-- If the user named or described an idea, take the one whose `title` or `spec.md` `Input` line matches it, whatever its status.
-- Otherwise take the only idea the intent can apply to: for a board outcome or presented, an idea whose `status` is `packaged` or `presented`; for a tech review, any idea; for change the outputs, an open idea that has an export (`latest_export` set); for the idea page, an idea with a `view` map; for resume, an open idea. If exactly one idea qualifies, take it without asking.
-- Otherwise ask one question through the question tool (ask protocol; it does not count toward the question budget): one option per qualifying idea, most recently `updated` first, labelled with its title and described by its `next_step`. Recommend the most recently updated one. With more than four, offer the four most recent; the free-text box takes any other title.
-- If no idea qualifies, say so in one sentence and stop. For a board outcome with no packaged idea, add that vibebiz records the board's decision only for a version it packaged, and that `/vibebiz:package` makes one.
+Then pick the idea by `references/core/workspace/pick-an-idea.md`, with the intent's filter: for a board outcome or presented, an idea whose `status` is `packaged` or `presented`; for a tech review, any idea; for change the outputs, an open idea that has an export (`latest_export` set); for the idea page, an idea with a `view` map; for resume, an open idea. For a board outcome with no packaged idea, add that vibebiz records the board's decision only for a version it packaged, and that `/vibebiz:package` makes one.
 
 From here on, speak in the idea's `language` from `coverage.md`. A resume of an `approved` or `rejected` idea is a reopen. For a board outcome, presented, tech review, reopen, change the outputs or idea page, run §3 and go on where it says. For resume, go to §4.
 
@@ -72,6 +56,8 @@ Read the idea's current files: `coverage.md`, `spec.md`, `decisions.md`, `assump
 
 If `coverage.md` frontmatter cannot be read, ask through the question tool whether to rebuild the idea's progress record from what the requirement already says (recommended, because nothing the user wrote is lost) or to stop so they can fix it themselves.
 
+Done when every file above is read as it is now, or the user chose how to handle an unreadable progress record.
+
 ## 5. Summarize in three lines
 
 Before asking anything, tell the user, in exactly three lines in the idea's language:
@@ -80,15 +66,13 @@ Before asking anything, tell the user, in exactly three lines in the idea's lang
 2. **Where it stopped**: the date of the last session in the requirement's Clarifications, and what that session was working on; mention points still waiting on someone else (open questions owned by another person). After a board outcome, name it with its date and the changes the board asked for.
 3. **The next question**: the topic the router will ask about first, taken from `next_step`; when the files changed since `next_step` was written, from the router's frontier on the current files instead.
 
-Example:
-
-> **Đã rõ:** vấn đề (khách mua một lần rồi không quay lại) và cách đo (tỷ lệ mua lần hai trong 60 ngày); đã chọn thử ở 3 cửa hàng.
-> **Dừng ở:** buổi ngày 05/11, đang so sánh các phương án; còn chờ bộ phận chăm sóc khách hàng gửi số khách cũ mỗi tháng.
-> **Câu hỏi tiếp theo:** nên tự làm, mua phần mềm có sẵn hay sửa quy trình nhắc khách hiện tại.
+A model of the three lines: `references/core/examples/continue.md`.
 
 Use only what the files say. When nothing is settled yet, say so on the first line.
 
 Then refresh the working page (`references/core/working-page.md` §5, comparing every block; an idea that has none yet gets its first page by §4) and give its link, or where it is, on a line of its own after the three; say nothing about a page the user stopped.
+
+Done when the three lines went out, and the page's link or place followed on its own line unless the user stopped the page.
 
 ## 6. Resume the router loop
 
@@ -100,4 +84,4 @@ Stop when the router stops (its "Budget" and "Readiness" sections); it closes th
 
 ## Refusals
 
-Keep every output private and every write inside the working folder, in files this action created or the records it appends to, plus the idea's private page; record only what the user reported, and move an idea's status only by `references/core/outcomes.md` §2 and the router's own steps between `clarifying` and `ready`. Never share an output, make a file public, or overwrite a file this action did not create.
+Keep every output private and every write inside the working folder, in files this action created or the records it appends to, plus the idea's private page; record only what the user reported, and move an idea's status only by `references/core/outcomes.md` §2 and the router's own steps between `clarifying` and `ready`.
