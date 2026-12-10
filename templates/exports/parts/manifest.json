@@ -332,13 +332,13 @@
     "canvas-fit": {
       "js": {
         "file": "canvas-fit.js",
-        "bytes": 7484,
-        "sha256": "784eff85ad596cb2f1414479be1b3b16eb49b964bb512731a738a0a6b24fe022"
+        "bytes": 8708,
+        "sha256": "f44b25bf4ce514f1ac8a8da001e86611a718400922c0814fee072f43455cc703"
       },
       "shared": {
         "file": "canvas-fit.shared.css",
-        "bytes": 3068,
-        "sha256": "2687804eebefd5d4217a3f12e63287bf9f4dcaf5b978d99cba693694eac33e33"
+        "bytes": 4158,
+        "sha256": "38976e570d1c4c3569cc1c5cbd2993396c1379f13edab51f25bceeff025d1daf"
       }
     },
     "canvas-scorecard": {
@@ -988,5 +988,5 @@
       }
     }
   },
-  "build": "818488ef53361e410f5bdc85a55028bc0a675bec56bd16f04320741c096988f3"
+  "build": "6f49743cdd648e3b303226b8753863ce9ac11b8636650c449fb70dafee441ebb"
 }

@@ -98,6 +98,75 @@
     return box;
   }
 
+  // Value Proposition Canvas zones in vibebiz's own words (spec 009 v2). An item's free-text group is read
+  // into a zone by its words; an item whose group names no zone sits in the first zone of its side.
+  var W3_FIT_ZONES = {
+    value: [
+      { id: "products", vi: "Sản phẩm, dịch vụ", en: "Products and services", re: null },
+      { id: "gains", vi: "Tạo lợi ích", en: "Gain creators", re: /lợi ích|gain|benefit/i },
+      { id: "pains", vi: "Giảm phiền", en: "Pain relievers", re: /phiền|rào cản|nỗi đau|giảm|bớt|pain|reliev/i }
+    ],
+    customer: [
+      { id: "jobs", vi: "Việc cần làm", en: "Customer jobs", re: /việc|nhiệm vụ|job/i },
+      { id: "gains", vi: "Lợi ích mong đợi", en: "Gains", re: /lợi ích|kỳ vọng|mong|gain|expect/i },
+      { id: "pains", vi: "Phiền toái", en: "Pains", re: /phiền|nỗi đau|rào cản|pain/i }
+    ]
+  };
+
+  function w3FitZoneOf(zones, it) {
+    var g = isObj(it) ? str(it.group) : "";
+    // Pains are tested first, so "Bớt phiền" or "Giảm phiền" never reads as a gain.
+    var order = [2, 1, 0];
+    for (var i = 0; i < order.length; i++) {
+      var z = zones[order[i]];
+      if (g && z.re && z.re.test(g)) return z.id;
+    }
+    return zones[0].id;
+  }
+
+  function w3FitItem(it, ctx, figs) {
+    var o = isObj(it) ? it : { text: it };
+    var li = el("li", "vb-fit-item");
+    if (o.text) li.appendChild(richText(o.text, ctx));
+    if (o.ref) {
+      var res = w3ValSpan(ctx, str(o.ref), true);
+      figs.push(res.f);
+      if (o.text) li.appendChild(document.createTextNode(" "));
+      li.appendChild(el("span", "vb-fit-fig")).appendChild(res.node);
+    }
+    if (o.gap) li.appendChild(w3GapMark(o.gap, ctx));
+    if (!o.ref && !o.text && !o.gap) li.appendChild(gapBadge());
+    return li;
+  }
+
+  // One shape: its zones in data order of the zone list, each with its items or the gap mark.
+  function w3FitShape(kind, items, ctx, figs) {
+    var zones = W3_FIT_ZONES[kind];
+    var shape = el("div", "vb-fit-shape is-" + kind);
+    var lines = svgEl("svg", { viewBox: "0 0 100 100", preserveAspectRatio: "none", "aria-hidden": "true", focusable: "false", "class": "vb-fit-lines" });
+    var segs = kind === "value" ?
+      [[0, 0, 55, 50], [0, 100, 55, 50], [55, 50, 100, 50]] :
+      [[0, 50, 50, 50], [50, 50, 85.36, 14.64], [50, 50, 85.36, 85.36]];
+    segs.forEach(function (sg) {
+      lines.appendChild(svgEl("line", { x1: sg[0], y1: sg[1], x2: sg[2], y2: sg[3], "vector-effect": "non-scaling-stroke" }));
+    });
+    shape.appendChild(lines);
+    zones.forEach(function (z) {
+      var zone = el("div", "vb-fit-zone is-" + z.id);
+      zone.appendChild(el("div", "vb-fit-zone-name", w3t(z.vi, z.en)));
+      var mine = items.filter(function (it) { return w3FitZoneOf(zones, it) === z.id; });
+      if (mine.length) {
+        var ul = el("ul", "vb-fit-items");
+        mine.forEach(function (it) { ul.appendChild(w3FitItem(it, ctx, figs)); });
+        zone.appendChild(ul);
+      } else {
+        zone.appendChild(gapBadge());
+      }
+      shape.appendChild(zone);
+    });
+    return shape;
+  }
+
   function canvasFitBoard(b, ctx) {
     var valSide = isObj(b.value_side) ? b.value_side : {};
     var custSide = isObj(b.customer_side) ? b.customer_side : {};
@@ -110,77 +179,28 @@
     addNote(fig, blockTitle(b));
     var figs = [];
 
-    var valMatchIds = {};
-    var custMatchIds = {};
-    // A matched item is marked in its column; the match rows below name both sides in words.
-    matches.forEach(function (m, idx) {
-      var badgeNum = idx + 1;
-      if (typeof m.value_index === "number") {
-        if (!valMatchIds[m.value_index]) valMatchIds[m.value_index] = [];
-        valMatchIds[m.value_index].push(badgeNum);
-      }
-      if (typeof m.customer_index === "number") {
-        if (!custMatchIds[m.customer_index]) custMatchIds[m.customer_index] = [];
-        custMatchIds[m.customer_index].push(badgeNum);
-      }
-    });
+    var canvas = el("div", "vb-fit-canvas");
+    var left = el("div", "vb-fit-side is-value");
+    left.appendChild(el("div", "vb-fit-name", w3t("Giải pháp", "Solution")));
+    left.appendChild(w3FitShape("value", valItems, ctx, figs));
+    canvas.appendChild(left);
 
-    var grid = el("div", "vb-canvas-fit");
-
-    function buildFitCol(side, items, matchMap, sideCls, fallbackLabel) {
-      var col = el("div", "vb-fit-side " + sideCls);
-      var head = el("div", "vb-fit-head");
-      head.appendChild(el("div", "vb-fit-label", str(side.label) || fallbackLabel));
-      head.appendChild(el("span", "vb-fit-count", String(items.length)));
-      col.appendChild(head);
-      if (!items.length) {
-        col.appendChild(gapBadge());
-        return col;
-      }
-      var ul = el("ul", "vb-fit-items");
-      items.forEach(function (it, idx) {
-        var o = isObj(it) ? it : { text: it };
-        var mNums = matchMap[idx] || [];
-        var isHl = o.highlight === true || mNums.length > 0;
-        var li = el("li", "vb-fit-item" + (o.highlight === true ? " is-hl" : (mNums.length ? " is-matched" : "")));
-        var body = el("div", "vb-fit-item-body");
-        body.appendChild(w3CanvasItemNode(o, ctx, figs, true));
-        li.appendChild(body);
-        if (!mNums.length && isHl && o.highlight === true) {
-          li.className += " is-hl";
-        }
-        ul.appendChild(li);
-      });
-      col.appendChild(ul);
-      return col;
-    }
-
-    grid.appendChild(buildFitCol(valSide, valItems, valMatchIds, "is-value", w3t("Giá trị đề xuất", "Value side")));
-    grid.appendChild(buildFitCol(custSide, custItems, custMatchIds, "is-customer", w3t("Phía khách hàng", "Customer side")));
-    fig.appendChild(grid);
-
+    // The two opposite arrows say the sides fit; they are drawn only when the data records a match.
+    var link = el("div", "vb-fit-link");
     if (matches.length) {
-      var mBox = el("div", "vb-fit-matches");
-      matches.forEach(function (m, idx) {
-        var row = el("div", "vb-fit-match-row");
-        var vObj = typeof m.value_index === "number" ? valItems[m.value_index] : null;
-        var cObj = typeof m.customer_index === "number" ? custItems[m.customer_index] : null;
-        var vTxt = isObj(vObj) ? str(vObj.text) : str(vObj);
-        var cTxt = isObj(cObj) ? str(cObj.text) : str(cObj);
-        var summary = el("span", "vb-fit-match-text");
-        if (m.note) {
-          summary.appendChild(richText(m.note, ctx));
-          if (vTxt || cTxt) {
-            summary.appendChild(document.createTextNode(" (" + [vTxt, cTxt].filter(Boolean).join(" ↔ ") + ")"));
-          }
-        } else {
-          summary.appendChild(richText([vTxt, cTxt].filter(Boolean).join(" ↔ "), ctx));
-        }
-        row.appendChild(summary);
-        mBox.appendChild(row);
-      });
-      fig.appendChild(mBox);
+      link.appendChild(el("div", "vb-fit-link-label", w3t("Khớp", "Fit")));
+      var arrows = svgEl("svg", { viewBox: "0 0 160 24", "aria-hidden": "true", focusable: "false", "class": "vb-fit-arrows" });
+      arrows.appendChild(svgEl("path", { d: "M4 6H154M148 1L154 6L148 11" }));
+      arrows.appendChild(svgEl("path", { d: "M156 18H6M12 13L6 18L12 23" }));
+      link.appendChild(arrows);
     }
+    canvas.appendChild(link);
+
+    var right = el("div", "vb-fit-side is-customer");
+    right.appendChild(el("div", "vb-fit-name", w3t("Khách hàng", "Customer")));
+    right.appendChild(w3FitShape("customer", custItems, ctx, figs));
+    canvas.appendChild(right);
+    fig.appendChild(canvas);
 
     if (b.source || figs.length) addNote(fig, sourceNote(b.source, figs, ctx));
     return fig;

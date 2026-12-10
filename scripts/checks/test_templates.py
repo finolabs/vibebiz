@@ -709,6 +709,25 @@ class UiReviewRound2(unittest.TestCase):
         first = board[board.index('class="vb-bucket-col'):board.index("</div></div>", board.index('class="vb-bucket-col'))]
         self.assertNotIn("vb-bucket-name", first)
 
+    # gap mark, and the two "Khớp" arrows are drawn only when the data records a match.
+    def test_canvas_fit_zones_and_arrows_follow_the_data(self):
+        data = _load("valid_wave3_blocks.json")
+        board = slide_markup(render("board-deck", data), 4)
+        self.assertEqual(re.findall(r'class="vb-fit-zone is-(\w+)"', board),
+                         ["products", "gains", "pains", "jobs", "gains", "pains"])
+        zones = re.split(r'<div class="vb-fit-zone ', board)[1:]
+        self.assertIn("Đồng bộ tồn kho tức thời", zones[2])  # group "Giảm rào cản" relieves a pain
+        self.assertIn("Theo dõi đổi trả trực tuyến", zones[0])  # group "Sản phẩm"
+        cust = _slide(data, 4)["blocks"][0]["customer_side"]["items"]
+        if not any(re.search(r"việc|nhiệm vụ|job", str(i.get("group", "")), re.I) for i in cust):
+            self.assertIn("tag-gap", zones[3])
+        self.assertEqual(board.count('class="vb-fit-arrows"'), 1)
+        self.assertIn('<div class="vb-fit-link-label">Khớp</div>', board)
+        _slide(data, 4)["blocks"][0]["matches"] = []
+        board = slide_markup(render("board-deck", data), 4)
+        self.assertNotIn("vb-fit-arrows", board)
+        self.assertNotIn("vb-fit-link-label", board)
+
     # Board: an option without a figure shows its own summary, not a placeholder.
     def test_option_without_figure_shows_its_summary(self):
         board = slide_markup(render("board-deck", json.loads(EXAMPLE_DATA.read_text(encoding="utf-8"))), 4)
