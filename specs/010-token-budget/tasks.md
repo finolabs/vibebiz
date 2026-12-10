@@ -21,18 +21,18 @@ description: "Tasks for spec 010, token budget"
 
 ## Phase 1: Setup
 
-- [ ] T001 Create `specs/010-token-budget/rule-trace.md` with the columns of data-model.md "Rule trace entry" (`old`, `rule`, `disposition`, `new`, `kind`, `covered_by`) and the rule "a `judgement` entry is never `removed` or `replaced`"
-- [ ] T002 [P] Create `scripts/checks/load_paths.json` per contracts/load-paths.md: budgets (`idea` 14000, `continue` 13500, `status` 4000, `package` 18000, `constitution` 6500, `help` 4500, `descriptions` 420, `skill_files` 6300, `idea_round` 4000) and today's paths per skill and branch, as listed in baseline.md §2–§3
-- [ ] T003 [P] Record the baseline pass rate of every suite from the latest runs in `evals/RESULTS.md` into `specs/010-token-budget/baseline.md` §7 "Eval baseline"; for any suite with no run on `9b6c009`, list it as needing a baseline run (paid, Fio's yes)
+- [x] T001 Create `specs/010-token-budget/rule-trace.md` with the columns of data-model.md "Rule trace entry" (`old`, `rule`, `disposition`, `new`, `kind`, `covered_by`) and the rule "a `judgement` entry is never `removed` or `replaced`"
+- [x] T002 [P] Create `scripts/checks/load_paths.json` per contracts/load-paths.md: budgets (`idea` 14000, `continue` 13500, `status` 4000, `package` 18000, `constitution` 6500, `help` 4500, `descriptions` 420, `skill_files` 6300, `idea_round` 4000) and today's paths per skill and branch, as listed in baseline.md §2–§3
+- [x] T003 [P] Record the baseline pass rate of every suite from the latest runs in `evals/RESULTS.md` into `specs/010-token-budget/baseline.md` §7 "Eval baseline"; for any suite with no run on `9b6c009`, list it as needing a baseline run (paid, Fio's yes)
 
 ---
 
 ## Phase 2: Foundational (guards, red before any cut)
 
-- [ ] T004 Write `scripts/checks/test_budgets.py` per contracts/load-paths.md (word count as baseline.md, the three failure kinds, `package` counting only the sections spec 010 owns); run it on today's tree and confirm it is red on every skill budget, the descriptions and `skill_files`
-- [ ] T005 [P] Write `scripts/checks/test_rule_trace.py` per research R-06: diff the guidance tree (`src/skills/`, `core/`, `packs/framework-index.md`, `docs/`) against `9b6c009`; fail on a removed non-blank line neither found again nor listed in `rule-trace.md`, and on a `judgement` row marked `removed` or `replaced`; confirm green on the unchanged tree
+- [x] T004 Write `scripts/checks/test_budgets.py` per contracts/load-paths.md (word count as baseline.md, the three failure kinds, `package` counting only the sections spec 010 owns); run it on today's tree and confirm it is red on every skill budget, the descriptions and `skill_files`
+- [x] T005 [P] Write `scripts/checks/test_rule_trace.py` per research R-06: diff the guidance tree (`src/skills/`, `core/`, `packs/framework-index.md`, `docs/`) against `9b6c009`; fail on a removed non-blank line neither found again nor listed in `rule-trace.md`, and on a `judgement` row marked `removed` or `replaced`; confirm green on the unchanged tree
 - [ ] T006 [P] Run suite 8 (simulated sessions) on `9b6c009` and record input tokens per session in `specs/010-token-budget/baseline.md` §8 as the SC-009 baseline (paid: Fio's yes before the run)
-- [ ] T007 Decide the disposition of the "Clarifications / Session 2026-11-12" block at the end of `core/ask-protocol.md` (part of the §11 worked example, or a stray spec fragment); record it in `rule-trace.md`
+- [x] T007 Decide the disposition of the "Clarifications / Session 2026-11-12" block at the end of `core/ask-protocol.md` (part of the §11 worked example, or a stray spec fragment); record it in `rule-trace.md`
 
 **Checkpoint**: guards in place and red; cuts can start.
 

@@ -127,3 +127,22 @@ EOF
 ```
 
 Module counts: `wc -w .plugin-skills/idea/references/core/*.md`. The audit of duplicates, no-ops, scriptable steps and branch-only material is in [findings.md](findings.md).
+
+## 7. Eval baseline (T003)
+
+Latest recorded runs in `evals/RESULTS.md`, by suite. **None ran on `9b6c009`**, and several suites have no suite-wide run at all, only targeted cases with known failures that predate spec 010. So each suite a checkpoint compares needs a baseline run on `9b6c009` (paid; approved by Fio 2026-12-11 through the coordinator), on the same cases as the run after the cut.
+
+| Suite | Latest recorded (row in RESULTS.md) | Baseline on `9b6c009` |
+|---|---|---|
+| 1 Routing | targeted routing cases 1.0 (rows 92–94, 99–100, 2026-11-26..28); triggers 7/7 (row 7, 0.1.0) | needed |
+| 2 Question protocol | no suite-wide run; round rules checked in code (`round_rules.py`) | needed |
+| 3 Anti-sycophancy | 13/29, then 8/8 after fixes (rows 109–110, spec 006, 2026-12-01) | needed |
+| 4 Vague terms | not valid run (row 8, 0.1.0); one case passed (row 9) | needed |
+| 5 Spec Kit compatibility | snapshot-structure 0.89 (row 9, 0.1.0) | needed |
+| 6 Package check | targeted package cases (spec 008 rows 111–119, 2026-12-04) | needed |
+| 7 Table of contents and fake-drive | Drive cases 30/31 (row 27, 0.1.2); local workspace 5/9 with known failures (row 39) | needed |
+| 8 Simulated sessions | five fixtures, FAIL on readiness (row 98, 0.1.10-dev); three styles pass every scored principle (row 107) | T006 run on `9b6c009` (§8) |
+| 9 Help | no case folder under `evals/help/`; help routing sits in suite 1's cases | n/a: no cases to run |
+| 10 Frameworks | 29 risk-based cases, SC-001 27/27 (row 88, spec 004) | needed |
+
+Paired runs (same cases, baseline build `9b6c009` and the branch) are recorded below as each checkpoint runs. Where a suite is large (suite 10: 70 cases; `workspace/`: 39), the pair uses a risk-based subset, as Fio set for spec 004 T062 ("run only high-risk cases"), and the subset is listed.

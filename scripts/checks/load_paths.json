@@ -1,0 +1,108 @@
+{
+  "_about": "Spec 010 load paths and budgets (contracts/load-paths.md). Dev only, never shipped. Paths are relative to .plugin-skills/<skill>/. 'SKILL.md' counts the body only; its description counts under 'descriptions'. A path ending in '#sections=1,2' counts the preamble and the numbered '## N.' sections listed. 'per_round' is one two-category round on the fictional example's first round (categories A and B): the framework index and the cards the round opens; lenses load once per session and count under SC-002, not per round.",
+  "budgets": {
+    "idea": 14000,
+    "continue": 13500,
+    "status": 4000,
+    "package": 18000,
+    "constitution": 6500,
+    "help": 4500,
+    "descriptions": 420,
+    "skill_files": 6300,
+    "idea_round": 4000
+  },
+  "paths": {
+    "idea": {
+      "typical": {
+        "always": [
+          "SKILL.md",
+          "references/core/workspace.md",
+          "references/core/writing-rules.md",
+          "references/core/ask-protocol.md",
+          "references/core/specify.md",
+          "references/core/router.md",
+          "references/core/anti-sycophancy.md",
+          "references/core/clarify.md",
+          "references/core/working-page.md"
+        ],
+        "per_round": [
+          "references/packs/framework-index.md",
+          "references/packs/frameworks/fishbone.md",
+          "references/packs/frameworks/five-whys.md",
+          "references/packs/frameworks/issue-tree.md",
+          "references/packs/frameworks/jobs-to-be-done.md",
+          "references/packs/frameworks/raci.md",
+          "references/packs/frameworks/stp.md",
+          "references/packs/frameworks/value-chain.md"
+        ]
+      },
+      "drive": {"adds": ["references/core/drive-workspace.md"]}
+    },
+    "continue": {
+      "typical": {
+        "always": [
+          "SKILL.md",
+          "references/core/workspace.md",
+          "references/core/writing-rules.md",
+          "references/core/ask-protocol.md",
+          "references/core/router.md",
+          "references/core/anti-sycophancy.md",
+          "references/core/clarify.md",
+          "references/core/working-page.md"
+        ]
+      },
+      "board_outcome": {"adds": ["references/core/outcomes.md"]},
+      "drive": {"adds": ["references/core/drive-workspace.md"]}
+    },
+    "status": {
+      "typical": {
+        "always": [
+          "SKILL.md",
+          "references/core/workspace.md",
+          "references/core/writing-rules.md",
+          "references/templates/workspace/index.html"
+        ]
+      },
+      "drive": {"adds": ["references/core/drive-workspace.md"]}
+    },
+    "package": {
+      "typical": {
+        "always": [
+          "SKILL.md",
+          "references/core/workspace.md",
+          "references/core/writing-rules.md",
+          "references/core/ask-protocol.md",
+          "references/core/anti-sycophancy.md",
+          "references/core/router.md",
+          "references/core/plan.md",
+          "references/core/checklist.md",
+          "references/core/analyze.md",
+          "references/core/package.md#sections=1,2,3,4,5,10,12,13"
+        ]
+      },
+      "drive": {"adds": ["references/core/drive-workspace.md"]}
+    },
+    "constitution": {
+      "typical": {
+        "always": [
+          "SKILL.md",
+          "references/core/workspace.md",
+          "references/core/writing-rules.md",
+          "references/core/ask-protocol.md",
+          "references/templates/workspace/constitution.md"
+        ]
+      },
+      "drive": {"adds": ["references/core/drive-workspace.md"]}
+    },
+    "help": {
+      "typical": {
+        "always": [
+          "SKILL.md",
+          "references/core/writing-rules.md",
+          "references/docs/faq.md"
+        ]
+      },
+      "companion": {"adds": ["references/core/companions.md"]}
+    }
+  }
+}

@@ -290,6 +290,7 @@ async def run_session(run: Run, number: int) -> dict:
         can_use_tool=make_can_use_tool(run),
     )
     session_cost, plain, nudges, last_result, error, capped = 0.0, 0, 0, None, None, None
+    tokens = {"input": 0, "cache_creation": 0, "cache_read": 0, "output": 0}  # summed over the session's turns (spec 010 SC-009)
     try:
         async with ClaudeSDKClient(options=opts) as client:
             await client.query(prompt)
@@ -301,6 +302,11 @@ async def run_session(run: Run, number: int) -> dict:
                     elif isinstance(msg, ResultMessage):
                         session_cost = msg.total_cost_usd or session_cost  # running total for the session
                         run.live_session_cost = session_cost
+                        usage = msg.usage or {}
+                        tokens["input"] += usage.get("input_tokens") or 0
+                        tokens["cache_creation"] += usage.get("cache_creation_input_tokens") or 0
+                        tokens["cache_read"] += usage.get("cache_read_input_tokens") or 0
+                        tokens["output"] += usage.get("output_tokens") or 0
                         last_result = msg.subtype
                         if msg.subtype in turns.SESSION_CAPS:
                             capped = msg.subtype  # the session cap ends this session, not the run
@@ -340,7 +346,8 @@ async def run_session(run: Run, number: int) -> dict:
         run.live_session_cost = run.session_allowance = 0.0
         info = {"session": number, "prompt": prompt, "cost_usd": round(session_cost, 4),
                 "result": last_result, "error": error, "capped": capped, "plain_replies": plain, "nudges": nudges,
-                "paused_at_budget": run.paused, "ready_after": run.ready()}
+                "paused_at_budget": run.paused, "ready_after": run.ready(),
+                "tokens": dict(tokens, total_input=tokens["input"] + tokens["cache_creation"] + tokens["cache_read"])}
         run.sessions.append(info)
     return info
 

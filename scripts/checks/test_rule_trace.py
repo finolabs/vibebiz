@@ -1,0 +1,163 @@
+"""Rule trace check (spec 010, FR-016, SC-007, research R-06).
+
+Diffs the guidance tree (`src/skills/`, `core/`, `packs/framework-index.md`,
+`docs/`) against the baseline commit and fails when:
+
+1. a non-blank line of a baseline file is found nowhere in the current
+   guidance tree (whitespace-normalised) and no row of
+   `specs/010-token-budget/rule-trace.md` covers it;
+2. a row of kind `judgement` has the disposition `removed` or `replaced`.
+
+A row covers a line through its `old` cell: `file:N`, `file:N-M`, `file §S`
+(the section whose heading starts with `S.` or `§S`) or `file "Heading"` (the
+section under that heading), each naming the file as it was at the baseline.
+Several references may share one cell, separated by `;`.
+"""
+
+import re
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+BASELINE = "9b6c009"
+TRACE = ROOT / "specs" / "010-token-budget" / "rule-trace.md"
+TREE = ("src/skills", "core", "packs/framework-index.md", "docs")
+
+HEADING_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*$")
+REF_RE = re.compile(
+    r"`?(?P<file>[\w./-]+\.md)`?\s*(?::(?P<a>\d+)(?:-(?P<b>\d+))?|\s+§\s*(?P<sec>[\w.]+)|\s+\"(?P<head>[^\"]+)\")?")
+
+
+def norm(line):
+    return " ".join(line.split())
+
+
+def git(*args):
+    return subprocess.run(["git", "-C", str(ROOT), *args], check=True,
+                          capture_output=True, text=True).stdout
+
+
+def baseline_files():
+    out = git("ls-tree", "-r", "--name-only", BASELINE, "--", *TREE)
+    return [p for p in out.splitlines() if p.endswith(".md")]
+
+
+def current_lines():
+    lines = set()
+    for top in TREE:
+        base = ROOT / top
+        paths = [base] if base.is_file() else base.rglob("*.md")
+        for p in paths:
+            lines.update(norm(l) for l in p.read_text(encoding="utf-8").splitlines())
+    return lines
+
+
+def headings(lines):
+    """(index, level, text) of each Markdown heading outside code fences."""
+    fenced = False
+    for i, line in enumerate(lines):
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+            continue
+        h = None if fenced else HEADING_RE.match(line)
+        if h:
+            yield i, len(h.group(1)), h.group(2)
+
+
+def section_span(lines, match):
+    """1-based inclusive span of the section whose heading satisfies match."""
+    heads = list(headings(lines))
+    for k, (i, level, text) in enumerate(heads):
+        if match(text):
+            end = next((j for j, lv, _ in heads[k + 1:] if lv <= level), len(lines))
+            return i + 1, end
+    return None
+
+
+def trace_rows(text):
+    rows = []
+    for line in text.splitlines():
+        if not line.startswith("|") or line.startswith("|---"):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) < 6 or cells[0] == "old":
+            continue
+        rows.append(dict(zip(("old", "rule", "disposition", "new", "kind", "covered_by"), cells)))
+    return rows
+
+
+def covered_spans(rows, baseline_text):
+    """Map baseline file -> list of (start, end) line spans the trace covers."""
+    spans = {}
+    for row in rows:
+        for part in row["old"].split(";"):
+            m = REF_RE.search(part.strip())
+            if not m:
+                continue
+            f = m.group("file")
+            if f not in baseline_text:
+                continue
+            lines = baseline_text[f]
+            if m.group("a"):
+                a = int(m.group("a"))
+                span = (a, int(m.group("b") or a))
+            elif m.group("sec"):
+                sec = m.group("sec").rstrip(".")
+                span = section_span(lines, lambda h, s=sec: re.match(
+                    rf"(§\s*)?{re.escape(s)}[.\s]", h + " ") is not None)
+            elif m.group("head"):
+                head = m.group("head").lower()
+                span = section_span(lines, lambda h, s=head: s in h.lower())
+            else:
+                span = (1, len(lines))
+            if span:
+                spans.setdefault(f, []).append(span)
+    return spans
+
+
+def untraced(rows):
+    baseline_text = {f: git("show", f"{BASELINE}:{f}").splitlines() for f in baseline_files()}
+    spans = covered_spans(rows, baseline_text)
+    now = current_lines()
+    missing = []
+    for f, lines in baseline_text.items():
+        for n, line in enumerate(lines, 1):
+            if not line.strip() or norm(line) in now:
+                continue
+            if any(a <= n <= b for a, b in spans.get(f, [])):
+                continue
+            missing.append(f"{f}:{n}: {line.strip()[:80]}")
+    return missing
+
+
+def judgement_cut(rows):
+    return [r["old"] for r in rows
+            if r["kind"].lower() == "judgement" and r["disposition"].lower() in ("removed", "replaced")]
+
+
+class RuleTraceTests(unittest.TestCase):
+    def setUp(self):
+        self.rows = trace_rows(TRACE.read_text(encoding="utf-8"))
+
+    def test_every_removed_line_traced(self):
+        missing = untraced(self.rows)
+        self.assertEqual(missing, [], f"{len(missing)} untraced removed lines")
+
+    def test_no_judgement_removed_or_replaced(self):
+        self.assertEqual(judgement_cut(self.rows), [], "judgement rows removed or replaced")
+
+    def test_section_reference_resolves(self):
+        text = ["# T", "## 1. One", "a", "```", "## not a heading", "```", "## 2. Two", "b"]
+        self.assertEqual(section_span(text, lambda h: h.startswith("1.")), (2, 6))
+        self.assertEqual(section_span(text, lambda h: h.startswith("2.")), (7, 8))
+
+
+if __name__ == "__main__":
+    if "--list" in sys.argv:
+        for line in untraced(trace_rows(TRACE.read_text(encoding="utf-8"))):
+            print(line)
+        sys.exit(0)
+    unittest.main()
