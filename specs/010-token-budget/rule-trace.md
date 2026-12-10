@@ -38,3 +38,5 @@ Every rule-bearing line removed, moved, merged or replaced by spec 010, against 
 | core/workspace.md:18-35 | §1 steps 2–3: Drive mode check, the no-storage stop messages per host, "Connecting Google on this host" table | moved | core/workspace/storage-drive-or-none.md; pointer as §1 step 2; core/companions.md points to the new file | mechanical | 7; fake-drive cases |
 | core/workspace.md §1a | Drive mode: follow drive-workspace for the whole run | moved | core/workspace/storage-drive-or-none.md "Drive mode"; pointer under §1a | mechanical | fake-drive cases |
 | core/companions.md:105 | Google connect steps as workspace §1 "Connecting Google on this host" | kept | same rule, pointing to core/workspace/storage-drive-or-none.md | mechanical | fake-drive cases |
+| core/working-page.md §4 | the first page | moved | core/working-page/first-page.md; pointer under §4 | mechanical | working-page cases; 2; 7 |
+| core/working-page.md §7 | when the user asks about the page (stop, bring back, shared, go on) | moved | core/working-page/page-questions.md; pointer under §7 | judgement | working-page cases |

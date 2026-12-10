@@ -87,13 +87,7 @@ Figure ids are `N-01`, `N-02` and so on. Once used in `view/`, the latest `expor
 
 ## 4. The first page
 
-1. Say one line, then work: "Em dựng trang ý tưởng của anh/chị, mất chừng nửa phút."
-2. Read §1, then write from the intake's facts (local mode: in `view/`), in this order: `figures.json`, with every number the user gave that §1 rule 2 accepts, an assumed one included; the blocks, which name those figures by id; `page.json`, with the other numbers among its open points.
-3. Show it by §2's row, and wait for it: its address comes with the next question.
-4. Write the `view` map into `coverage.md`: `artifact` the page's address or `null`, `state: on`, `updated` today.
-5. With the first question, give the link (or say the page is in the idea's folder and opens in a browser) and, once, these facts in plain words: it is a page in progress and not the version to present; only they can see it; it changes after each round; they can ask to stop it. Example: "Trang ý tưởng đang làm: <link>. Chỉ anh/chị xem được, em cập nhật sau mỗi vòng hỏi; không cần thì anh/chị bảo em dừng."
-
-Done when the page shows the intake facts, every number the user gave is in `figures.json` or an open point and no block types its value, and the map is on file; or one attempt failed and §5 step 5 was followed.
+**When** the idea has no page yet (after intake, or at a packaging close with no page): follow `references/core/working-page/first-page.md`.
 
 ## 5. One update
 
@@ -121,12 +115,4 @@ With this row, §4 is this recap after intake, and §5 ends after its comparison
 
 ## 7. When the user asks about the page
 
-| The user wants | Do |
-|---|---|
-| to stop it | `state: stopped`; say that nothing more is sent and that a page already online stays until they delete it in their Claude account |
-| it back after a stop | `state: on`, then §5 comparing every block |
-| updates to go on although it is shared | check the page (§5 step 3); when it passes and is shared, `state: shared`, then §5 comparing every block, at the same address; the people they shared it with see each new answer, and you say so in one line |
-| to say they have shared it | `state: paused`, and the pause line of §5 step 3 |
-| to share it | say that they share it themselves from the page, that it is a page in progress, that updates pause once it is shared, and that packaging makes the version for the board |
-| a deck, a document or another format | router "Requests for outputs" |
-| something on it changed | it is an answer about the idea: record it by the ask protocol, then §5 |
+**When** the user asks to stop the page, bring it back, says they shared it, or asks to go on updating it: follow its row in `references/core/working-page/page-questions.md`.
