@@ -344,13 +344,13 @@
     "canvas-scorecard": {
       "js": {
         "file": "canvas-scorecard.js",
-        "bytes": 7420,
-        "sha256": "cf1f183066e82158cd0e89794a10bb8f8c5908780348d4606415db588a6a3bd4"
+        "bytes": 9399,
+        "sha256": "33d33237e3b4b8cb09fe784e166d1846642b0d0fdb917deead9dea212d889413"
       },
       "shared": {
         "file": "canvas-scorecard.shared.css",
-        "bytes": 2708,
-        "sha256": "7beb1636730b8ce6d2d89ac885abc2375e727b78935cedf57c814ff2c00636cd"
+        "bytes": 3087,
+        "sha256": "9d5b7f7f02530f61d3f88e7f8d193e559ec4bdb068ea3ea245b87e5a76dd344f"
       },
       "tech": {
         "file": "canvas-scorecard.tech.css",
@@ -988,5 +988,5 @@
       }
     }
   },
-  "build": "6f49743cdd648e3b303226b8753863ce9ac11b8636650c449fb70dafee441ebb"
+  "build": "568ff70c831513cb0f251914c9c49b2b696c456a0392ebb8fb7ec5755572b88a"
 }

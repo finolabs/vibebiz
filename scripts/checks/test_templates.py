@@ -681,11 +681,11 @@ class UiReviewRound2(unittest.TestCase):
     def test_scorecard_kr_without_actual_matches_on_board_and_tech(self):
         data = _load("valid_wave3_blocks.json")
         board = slide_markup(render("board-deck", data), 1)
-        start = board.index('<div class="vb-sc-kr-text">Giảm sai lệch tồn kho chi nhánh')
-        row = board[start:board.index("</figure>", start)]
-        self.assertIn('<span class="vb-sc-none">Chưa làm rõ</span>', row)
-        self.assertIn('<div class="vb-sc-await">Chờ số hiện tại</div>', row)
-        self.assertNotIn("vb-sc-bar-svg", row)
+        start = board.index('<td class="vb-sc-kr-text">Giảm sai lệch tồn kho chi nhánh')
+        row = board[start:board.index("</tr>", start)]
+        # Spec 009: the "Hiện tại" cell of the OKR table says it in words; the card draws no track at all.
+        self.assertIn('<td class="num-cell vb-sc-actual"><span class="vb-sc-none">Chưa làm rõ</span></td>', row)
+        self.assertNotIn("vb-sc-bar-svg", board)
         self.assertNotIn("tag-gap", row)
         tech = section_markup(render("tech-prd", data), "sec-success-criteria")
         trow = re.search(r"<tr[^>]*>(?:(?!</tr>).)*Giảm sai lệch tồn kho chi nhánh.*?</tr>", tech, re.S).group(0)
@@ -693,6 +693,7 @@ class UiReviewRound2(unittest.TestCase):
         self.assertIn("Chờ số hiện tại", trow)
         self.assertNotIn("tag-gap", trow)
 
+    # Spec 009 canvas-buckets: MoSCoW's own name heads each toned column, the data's label below it; a neutral
     # column has no MoSCoW name, and no column carries a count.
     def test_canvas_buckets_name_moscow_columns_without_counts(self):
         data = _load("valid_wave3_blocks.json")
@@ -709,6 +710,7 @@ class UiReviewRound2(unittest.TestCase):
         first = board[board.index('class="vb-bucket-col'):board.index("</div></div>", board.index('class="vb-bucket-col'))]
         self.assertNotIn("vb-bucket-name", first)
 
+    # Spec 009 canvas-fit: three zones per shape, items placed by their group's words, an empty zone shows the
     # gap mark, and the two "Khớp" arrows are drawn only when the data records a match.
     def test_canvas_fit_zones_and_arrows_follow_the_data(self):
         data = _load("valid_wave3_blocks.json")
@@ -727,6 +729,20 @@ class UiReviewRound2(unittest.TestCase):
         board = slide_markup(render("board-deck", data), 4)
         self.assertNotIn("vb-fit-arrows", board)
         self.assertNotIn("vb-fit-link-label", board)
+
+    # Spec 009 canvas-scorecard: one fluid ground per objective, neighbours in different shapes, and no
+    # progress track, slider or perspective pill.
+    def test_canvas_scorecard_grounds_one_per_objective(self):
+        data = _load("valid_wave3_blocks.json")
+        objs = _slide(data, 1)["blocks"][0]["objectives"]
+        board = slide_markup(render("board-deck", data), 1)
+        grounds = re.findall(r'<svg[^>]*class="vb-sc-ground"[^>]*><path d="([^"]+)"', board)
+        self.assertEqual(len(grounds), len(objs))
+        self.assertNotEqual(grounds[0], grounds[1])
+        for gone in ("vb-sc-bar-svg", "vb-sc-await", "vb-pill"):
+            self.assertNotIn(gone, board)
+        owners = re.findall(r'<div class="vb-sc-owner">(.*?)</div>', board)
+        self.assertEqual(owners, ["Phụ trách: " + o["owner"] for o in objs if o.get("owner")])
 
     # Board: an option without a figure shows its own summary, not a placeholder.
     def test_option_without_figure_shows_its_summary(self):
@@ -2145,10 +2161,14 @@ class UiReviewRound6(unittest.TestCase):
         data = _load("valid_wave3_blocks.json")
         board = render("board-deck", data)
         okr = slide_markup(board, 1)
-        metas = [_text(m).strip() for m in re.findall(r'class="vb-sc-kr-meta">(.*?)</div>', okr, re.S)]
-        # Spec 009: an estimate's label stays in the markup for screen readers, after the underlined figure.
-        self.assertTrue(any(m.startswith("Thực tế: 24% ; Mục tiêu: 36%") for m in metas), metas)
-        self.assertNotIn(" / ", " ".join(metas))
+        # Spec 009: each OKR card is a table whose header names the actual and the target columns; an
+        # estimate's label stays in the markup for screen readers, after the underlined figure.
+        heads = [_text(h).strip() for h in re.findall(r'<th[^>]*>(.*?)</th>', okr, re.S)]
+        self.assertEqual(heads[:3], ["Kết quả then chốt", "Hiện tại", "Đích"])
+        rows = [[_text(c).strip() for c in re.findall(r'<td[^>]*>(.*?)</td>', r, re.S)]
+                for r in re.findall(r'<tr class="vb-sc-kr">(.*?)</tr>', okr, re.S)]
+        self.assertTrue(any(r[1] == "24%" and r[2].startswith("36%") for r in rows), rows)
+        self.assertNotIn(" / ", " ".join(" ".join(r) for r in rows))
         bullet = slide_markup(board, 7)
         vals = [_text(v).strip() for v in re.findall(r'<text[^>]*vb-bullet-val[^>]*>(.*?)</text>', bullet, re.S)]
         self.assertIn("Thực tế 89% ; 2026-Q4 Mục tiêu 94% ; 2027-Q1", vals)
