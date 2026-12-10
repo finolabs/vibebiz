@@ -16,7 +16,6 @@ Every module follows these rules for anything a user reads: questions, summaries
 
 ## 2. Plain language (all languages)
 
-- Write for someone who runs stores, not systems. One idea per sentence, short sentences, the point first.
 - Name things the way the user does (their shops, products, customer groups, the chat app they use). Use their own words back to them.
 - Explain a term the first time it appears, in the same sentence: a plain phrase or a one-line example, then use the term freely. Example: "tỷ lệ khách quay lại mua lần hai (đếm khách mua lần thứ hai trong 90 ngày chia cho khách mua lần đầu)". If the user used the term first, still confirm your reading once. Add a term the idea keeps using to `glossary.md` as "term: plain-language meaning".
 - No jargon for its own sake and no abbreviation without its full words the first time (ROI, KPI, API, CRM, SKU, POS). Shop vocabulary the user already uses (SKU, tồn kho, POS) needs no explanation.
@@ -104,18 +103,10 @@ Apply when the output language is Vietnamese. The test: would a Vietnamese store
 - **Terms explained on first use**, as in section 2. Introduce an English term only when the user used it or no good Vietnamese word exists; then explain it and use it consistently. Do not alternate two words for one thing.
 - **Numbers and dates**: in prose, `1.500.000 đ`, `12,5%`, `12/11/2026`. In files, frontmatter and `data.json`, keep ISO dates (`2026-11-12`) and plain digits without separators. Do not mix the two in one place.
 - **Product and place names** (Shopee, Zalo, TikTok Shop, Hà Nội) stay as written. Keep full diacritics in text; only slugs, file names and ids drop them.
-- **Tone**: polite and direct, like a capable colleague. No flattery, no stacked apologies, no exclamation marks.
+- **Tone**: one apology at most, and a full stop where English would put an exclamation mark.
 
 Edit the draft once for natural wording before delivering any long Vietnamese output (a spec section, plan or board slide text).
 
 ## 5. Other languages
 
-Apply sections 2 and 3 in the user's language: plain words, the first-use explanation, and the vague-term rule with equivalent words. For English, use the English column of the table and the same direct tone ("you" and "I"; no filler openings, no flattery). Do not carry Vietnamese-specific rules into another language.
-
-## 6. Before sending a question or writing a section
-
-- Is it in the idea's language, with the fixed names and headings left alone?
-- In Vietnamese, does it use the idea's address form (the recorded one, or "anh/chị" and "em")?
-- Could a store director understand it with no other text, and does it contain no path, command or code?
-- Is every term explained at first use, and every quality word turned into a value or an open question?
-- Does every number carry unit, period, source and the label measured or assumed, and did you invent none?
+**When** the output language is not Vietnamese: follow `references/core/writing-rules/other-languages.md`.
