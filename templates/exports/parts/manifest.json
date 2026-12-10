@@ -308,13 +308,13 @@
     "callout": {
       "js": {
         "file": "callout.js",
-        "bytes": 746,
-        "sha256": "46167b9d39f650829674347a6c6120f2c3d56f79f673c94fc3f0e928faa89277"
+        "bytes": 870,
+        "sha256": "1cba0b35c6f2c37a4ada254e257fa0e89e759c68d0d4fdde373c463027350c9d"
       },
       "board": {
         "file": "callout.board.css",
-        "bytes": 450,
-        "sha256": "f850a4845e28ad7f1204675c0f9c2d825ee5b2ff99e2207ef4beaa66e8427192"
+        "bytes": 1442,
+        "sha256": "3c374ed97a6a87affe63d170fcb3ec648cf35d73f0189e25de163ec601c9a11f"
       }
     },
     "canvas-buckets": {
@@ -988,5 +988,5 @@
       }
     }
   },
-  "build": "9e80d9019e0f5163e320456929428b37b78abc1e9812a77f5dc520c10174b572"
+  "build": "8e56c6dbedf759e7e9f2483f20f3a39a7006360d928e1a054a6f7280ea714109"
 }

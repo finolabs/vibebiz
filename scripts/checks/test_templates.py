@@ -3623,6 +3623,21 @@ class Spec009Stage2bT018(unittest.TestCase):
                 line = re.search(r'<p class="deadline-line">(.*?)</p>', board, re.S).group(1)
                 self.assertIn('class="tag-gap"', line)
 
+    # Callout v4: one box, its label and one sentence; an icon in the data is not drawn, and a risk tone
+    # changes the label ink only (one soft fill for every tone).
+    def test_callout_is_one_box_without_icon(self):
+        data = self._example()
+        block = _slide(data, 3)["blocks"][2]
+        self.assertEqual((block["type"], block.get("icon")), ("callout", "shield"))
+        board = slide_markup(render("board-deck", data), 3)
+        box = re.search(r'<div class="callout is-risk">(.*?)</div></div></div>', board, re.S).group(1)
+        self.assertNotIn("<svg", box)
+        self.assertNotIn("has-ico", board)
+        self.assertRegex(box, r'^<div class="callout-body"><div class="callout-label">[^<]+</div><div class="callout-text">')
+        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        self.assertIn(".slide .callout, .slide .callout.is-risk {", html)
+        self.assertNotIn("callout-ico", html)
+
 
 if __name__ == "__main__":
     unittest.main()
