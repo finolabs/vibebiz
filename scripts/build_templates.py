@@ -7,6 +7,7 @@ templates/exports/ is tracked in git. The rules are in specs/008-artifact-first/
 Usage:
     python3 scripts/build_templates.py          # write the full pages, templates/exports/parts/ and shell/
     python3 scripts/build_templates.py --check  # exit 1 if a written file is missing, changed or extra
+                                                # (and, once COVERAGE_GATE is on, on a coverage gap)
     python3 scripts/build_templates.py --assemble <page> --data <data.json> --view <board-deck|tech-prd>
     python3 scripts/build_templates.py --verify-page <page> --data <data.json> --view <board-deck|tech-prd>
     python3 scripts/build_templates.py --assemble <page> --data <view folder> --view <working-page|working-page-files>
@@ -686,6 +687,21 @@ def write_templates(src_dir: Path = SRC_DIR, out_dir: Path = OUT_DIR) -> None:
             target.unlink()
 
 
+# The coverage check (scripts/checks/coverage.py, spec 009 FR-027a) runs with --check. It blocks the build only
+# when this is True: stage 2 of spec 009 turns it on once every part has its guide and every layout, page and
+# field its case. Until then --check reports the number of gaps and passes.
+COVERAGE_GATE = False
+
+
+def coverage_gaps() -> list[str]:
+    """The coverage check's gaps (scripts/checks/coverage.py)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("vibebiz_coverage", ROOT / "scripts" / "checks" / "coverage.py")
+    check = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(check)
+    return check.gaps(check.report(ROOT))
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Build the export pages from src/templates/exports/parts/.")
     parser.add_argument("--check", action="store_true", help="Fail if templates/exports/ differs from a fresh build.")
@@ -713,6 +729,14 @@ def main(argv=None) -> int:
             problems = template_drift()
             for p in problems:
                 print(p, file=sys.stderr)
+            cover_gaps = coverage_gaps()
+            if COVERAGE_GATE:
+                for g in cover_gaps:
+                    print(f"coverage: {g}", file=sys.stderr)
+                problems = problems + cover_gaps
+            elif cover_gaps:
+                print(f"coverage: {len(cover_gaps)} gaps, expected until spec 009 stage 2 turns COVERAGE_GATE on "
+                      f"(python3 scripts/checks/coverage.py --gaps lists them)", file=sys.stderr)
             return 1 if problems else 0
         write_templates()
     except (ValueError, OSError) as err:
