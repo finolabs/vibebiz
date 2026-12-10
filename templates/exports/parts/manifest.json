@@ -695,13 +695,13 @@
     "hub": {
       "js": {
         "file": "hub.js",
-        "bytes": 15057,
-        "sha256": "001c6115071e5f4bb5f3e30d0d712c91b9c43a32727124a6903567e0eef96b50"
+        "bytes": 17195,
+        "sha256": "34bdb50e2a86a009ff85d52103b490d8a60be1b7c48c93a681f1637407587ec5"
       },
       "shared": {
         "file": "hub.shared.css",
-        "bytes": 2909,
-        "sha256": "1603cf120303e42a68d16e2f6d43c7a583fed49002046052f6d8eef2c1faa057"
+        "bytes": 3040,
+        "sha256": "d075035c2d036a289d940a8d8512540b488e578e10240f114dbe5c05ca3dd16c"
       }
     },
     "journey": {
@@ -988,5 +988,5 @@
       }
     }
   },
-  "build": "52c2b294820d270315c86e951c4258d0e5aaa05eb1520d6e2d0c88a67bb77f0b"
+  "build": "2393b2c709530adc430fc9d4cc432771e36edf050e7dc1a856a5627085dd85a8"
 }

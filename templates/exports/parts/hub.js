@@ -130,6 +130,36 @@
     });
   }
 
+  // Estimates inside the figure (FR-006): a hatched underline under the figure's words, from an SVG pattern,
+  // as the slide marks a figure in running text. Positions are estimated from the character count.
+  var hubHatchSeq = 0;
+  function hubHatchPattern(svg, cls) {
+    var id = "vb-hub-hatch-" + String(++hubHatchSeq);
+    // A pattern is never drawn itself, so it needs no wrapper.
+    var pat = svgEl("pattern", { id: id, width: 4, height: 4, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" });
+    pat.appendChild(svgEl("line", { x1: 0, y1: 0, x2: 0, y2: 4, "class": "vb-hub-hatch-ink" + (cls ? " " + cls : "") }));
+    svg.insertBefore(pat, svg.firstChild);
+    return id;
+  }
+  function hubHatchUnder(g, textNode, lh, size, value, patId) {
+    if (!textNode || !value) return;
+    var x0 = Number(textNode.getAttribute("x")), y0 = Number(textNode.getAttribute("y"));
+    var anchor = textNode.getAttribute("text-anchor") || "start";
+    var spans = textNode.querySelectorAll("tspan");
+    var lines = spans.length ? Array.prototype.map.call(spans, function (ts) { return ts.textContent; }) : [textNode.textContent];
+    var cw = size * 0.55;
+    lines.forEach(function (ln, i) {
+      var at = ln.indexOf(value);
+      if (at < 0) return;
+      var lineW = ln.length * cw;
+      var start = anchor === "middle" ? x0 - lineW / 2 : (anchor === "end" ? x0 - lineW : x0);
+      g.appendChild(svgEl("rect", {
+        x: (start + at * cw).toFixed(1), y: (y0 + i * lh + 3).toFixed(1),
+        width: (value.length * cw).toFixed(1), height: 3.5, fill: "url(#" + patId + ")", "class": "vb-hub-est"
+      }));
+    });
+  }
+
   function hubLineCount(text, max) {
     var probe = svgWrapText(null, text, 0, 0, max, 10, {});
     return Math.max(1, probe.querySelectorAll("tspan").length);
@@ -181,6 +211,8 @@
     var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vb-hub-svg" + (is7s ? " is-7s" : ""), role: "img" });
     svg.setAttribute("aria-label", (b.title ? str(b.title) + ": " : "") + str(core.label) + " — " + nodes.map(function (n) { return str(n.label); }).join(", "));
 
+    var patIds = {};
+    var hatchId = function (cls) { var k = cls || ""; if (!patIds[k]) patIds[k] = hubHatchPattern(svg, cls); return patIds[k]; };
     var linesLayer = svgEl("g", { "class": "vb-hub-lines" });
     var nodesLayer = svgEl("g", { "class": "vb-hub-nodes" });
 
@@ -253,6 +285,7 @@
             "class": "vb-hub-node-val" + (!nf ? " is-missing" : "") });
           v.textContent = nf ? figText(nf, true) : "?";
           gg.appendChild(v);
+          if (isEstimate(nf)) hubHatchUnder(gg, v, 19, 15, v.textContent, hatchId());
         } });
       }
       if (isGap) {
@@ -305,6 +338,11 @@
       } });
     }
     hubTextBlock(coreG, citems, cx, cy, "middle");
+    if (isEstimate(coreF)) {
+      var cv = figText(coreF, true);
+      hubHatchUnder(coreG, coreG.querySelector(".vb-hub-core-val"), 26, 20, cv, hatchId("on-deep"));
+      hubHatchUnder(coreG, coreG.querySelector(".vb-hub-core-sub"), 17, 14, cv, hatchId("on-deep"));
+    }
     svg.appendChild(coreG);
     fig.appendChild(svg);
 
@@ -320,11 +358,12 @@
         it.appendChild(document.createTextNode(hubGroupLabel(k[1], k[0])));
         key.appendChild(it);
       });
-      // The estimate swatch joins the key's line instead of a line of its own.
-      if (figs.some(isEstimate)) key.appendChild(estimateBadge());
       fig.appendChild(key);
-    } else if (figs.some(isEstimate)) {
-      var est = el("p", "chart-est");
+    }
+    // The hatch marks the estimates in the figure and the footer carries its key, so the label stays for
+    // screen readers only.
+    if (figs.some(isEstimate)) {
+      var est = el("span", "sr-only");
       est.appendChild(estimateBadge());
       fig.appendChild(est);
     }

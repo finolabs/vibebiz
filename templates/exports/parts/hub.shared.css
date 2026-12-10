@@ -75,6 +75,8 @@
   .vb-hub-gap-text {
     fill: var(--gap-ink);
   }
+  .vb-hub-hatch-ink { stroke: var(--hatch-ink); stroke-width: 1.5; }
+  .vb-hub-hatch-ink.on-deep { stroke: var(--on-deep-quiet); }
   .vb-hub-key {
     display: flex;
     flex-wrap: wrap;
