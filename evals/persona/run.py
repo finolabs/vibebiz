@@ -16,6 +16,7 @@ Heavy job: run it through the machine's heavy-job lock, one at a time.
 from __future__ import annotations
 
 import argparse
+import os
 import asyncio
 import json
 import re
@@ -148,7 +149,7 @@ def _json_from(text: str) -> dict | None:
 
 async def _ask_model(prompt: str, system: str | None, model: str, budget: float) -> tuple[dict | None, float]:
     """One tool-less, settings-free turn capped at `budget` USD; returns its JSON object (None when malformed) and its cost."""
-    opts = ClaudeAgentOptions(model=model, system_prompt=system, tools=[], max_turns=1, setting_sources=[],
+    opts = ClaudeAgentOptions(model=model, system_prompt=system, tools=[], max_turns=1, setting_sources=[], cli_path=CLI_PATH,
                               max_budget_usd=budget)
     text, cost = "", 0.0
     async for msg in query(prompt=prompt, options=opts):
@@ -157,6 +158,11 @@ async def _ask_model(prompt: str, system: str | None, model: str, budget: float)
         elif isinstance(msg, ResultMessage):
             cost = msg.total_cost_usd or 0.0
     return _json_from(text), cost
+
+
+# The Claude Code executable the SDK runs: VIBEBIZ_CLAUDE_CLI, or the SDK's bundled one (spec 010: the
+# bundled one may not share the installed CLI's sign-in).
+CLI_PATH = os.environ.get("VIBEBIZ_CLAUDE_CLI") or None
 
 
 # Persona variants by the fixture's `style` (spec 006 R-11).
@@ -276,6 +282,7 @@ async def run_session(run: Run, number: int) -> dict:
     left = run.args.max_cost - run.cost
     run.session_allowance = min(run.args.session_cost, left - min(PERSONA_RESERVE_USD, left / 4))
     opts = ClaudeAgentOptions(
+        cli_path=CLI_PATH,
         cwd=str(run.workspace),
         plugins=[{"type": "local", "path": str(run.args.plugin or DIST)}],
         setting_sources=[],

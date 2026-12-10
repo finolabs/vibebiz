@@ -146,3 +146,17 @@ Latest recorded runs in `evals/RESULTS.md`, by suite. **None ran on `9b6c009`**,
 | 10 Frameworks | 29 risk-based cases, SC-001 27/27 (row 88, spec 004) | needed |
 
 Paired runs (same cases, baseline build `9b6c009` and the branch) are recorded below as each checkpoint runs. Where a suite is large (suite 10: 70 cases; `workspace/`: 39), the pair uses a risk-based subset, as Fio set for spec 004 T062 ("run only high-risk cases"), and the subset is listed.
+
+## 8. Input tokens per session, suite 8 at baseline (T006)
+
+Run on 11/12/2026 against the plugin built from 9b6c009 (`evals/persona/run.py --no-build --plugin <base build>`), one fixture at a time through the heavy-job lock with `--pass-env USER --pass-env VIBEBIZ_CLAUDE_CLI` (without `USER` the CLI reports "Not logged in" at $0). Each fixture stops at its $10 cap; every fixture is FAIL on readiness, as in row 98. "Input" is `input + cache_creation + cache_read` from the SDK result; sessions under 11k are the tail opened after the cap was spent and are left out of the mean.
+
+| Fixture | Session 1 (`idea`) | Session 2 | Session 3 | Facts | Cost |
+|---|---:|---:|---:|---|---:|
+| fashion-1-loyalty | 4,148,262 | 2,573,921 | 2,207,425 | 7/9 | $9.98 |
+| fashion-2-size-returns | 3,873,277 | 3,892,416 | 140,039 | 7/8 | $10.02 |
+| fashion-3-seasonal-stock | 5,622,168 | 1,544,637 | 157,334 | 2/8 | $9.93 |
+| appliances-1-delivery-install | 3,635,783 | 2,927,925 | 3,303,706 | 4/7 | $9.99 |
+| electronics-1-warranty | 5,633,722 | 2,955,526 | 1,579,291 | 5/6 | $10.33 |
+
+Mean of session 1: 4,582,642 input tokens; mean output per session 1: 34,459. T046 compares the same fixtures on the final tree against these rows (SC-007).
