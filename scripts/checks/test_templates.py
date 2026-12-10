@@ -931,13 +931,13 @@ class UiReviewRound4(unittest.TestCase):
         # Text in the capped figures stays at 12 px or more at 1280 px (1cqw = 12.8 px).
         self.assertGreaterEqual(10.5 * (22 * 12.8 / 210), 12)   # bullet bounds: 600 x 210 frame at 22cqw
         self.assertGreaterEqual(13.5 * (23 * 12.8 / 324), 12)   # radar ticks: 560 x 324 frame at 23cqw
-        self.assertGreaterEqual(14 * (23 * 12.8 / 320), 12)     # hub notes: 1000 x 320 frame at 23cqw
+        self.assertGreaterEqual(14 * (24 * 12.8 / 312), 12)     # hub notes: 1152 x 312 7S frame at 24cqw
         w2 = render("board-deck", _load("valid_wave2_blocks.json"))
         trace = slide_markup(w2, "trace")
         legend = trace[trace.index('class="trace-legend"'):]
         self.assertIn('<div class="kind-note"><span class="badge-est">', legend)
         self.assertNotIn('class="kind-note"', trace[:trace.index('class="trace-legend"')])
-        self.assertIn('viewBox="0 0 1000 320" class="vb-hub-svg"', slide_markup(w2, 5))
+        self.assertIn('viewBox="0 0 1152 312" class="vb-hub-svg is-7s"', slide_markup(w2, 5))
         self.assertIn('viewBox="0 0 560 324" class="vb-chart-svg vb-radar-svg"', slide_markup(w2, 4))
         w1 = slide_markup(render("board-deck", _load("valid_wave1_blocks.json")), 5)
         self.assertRegex(w1, r'<div class="vb-scatter-head"><div class="chart-title">[^<]*</div><p class="muted vb-scatter-key">')
@@ -1144,7 +1144,7 @@ class UiReviewRound5(unittest.TestCase):
         hub = slide_markup(render("board-deck", _load("valid_wave2_blocks.json")), 5)
         self.assertIn("Đồng bộ theo sự kiện", re.sub(r"<title>.*?</title>", "", hub, flags=re.S))
         self.assertIn("Tự động chuyển kho dự phòng", re.sub(r"<title>.*?</title>", "", hub, flags=re.S))
-        self.assertIn('width="236" height="94"', hub)
+        self.assertEqual(hub.count('class="vb-hub-node-dot'), 6)
 
     # Medium (w3-board-*-08): the missing checkpoints lead; target and budget are its context.
     def test_roadmap_leads_with_the_missing_checkpoints(self):
@@ -3129,7 +3129,7 @@ class ReviewRound16(unittest.TestCase):
             self.assertIn("…", text)
             self.assertIn(other, text)
             self.assertRegex(core, r'class="vb-hub-core-val"[^>]*>' + re.escape(shown) + "<", lead)
-        core, text, _ = ReviewRound13._hub("Mỗi đơn mất 12 giây, dưới {{N-w2-hub-core}}")
+        core, text, _ = ReviewRound13._hub("Mỗi đơn 12 giây, dưới {{N-w2-hub-core}}")
         self.assertNotIn("vb-hub-core-val", core)
 
 
@@ -3210,8 +3210,8 @@ class ReviewRound19(unittest.TestCase):
             ("Kiểm tra {{N-w2-hub-n1}}; phân bổ tự động cho cửa hàng gần nhất "
              "với khách trong thời gian dưới {{N-w2-hub-core}}", True, "Kiểm tra 2 giây"),
             ("Kiểm tra {{N-w2-hub-n1}}, dưới {{N-w2-hub-core}}", False, "dưới 2 giây"),
-            ("Phản hồi khách trong {{N-w2-hub-core}}, độ chính xác đạt {{N-w2-hub-n2}}",
-             False, "Phản hồi khách trong 2 giây, độ chính xác đạt 95%"),
+            ("Phản hồi trong {{N-w2-hub-core}}, đạt {{N-w2-hub-n2}}",
+             False, "Phản hồi trong 2 giây, đạt 95%"),
             ("Mã \ue000, dưới {{N-w2-hub-core}}", False, "Mã \ue000, dưới 2 giây"),
         )
         for summary, drawn, expected in cases:
@@ -3484,6 +3484,30 @@ class Spec009Stage2a(unittest.TestCase):
         for part in ("cause-whys", "hub", "stories"):
             css = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "src/templates/exports/parts" / part).glob("*.css"))
             self.assertNotRegex(css, r"border-left:\s*[2-9]px", part)
+
+
+@unittest.skipUnless(NODE, "node is required to run the renderers")
+class Spec009Stage2bT017(unittest.TestCase):
+    """Spec 009 stage 2b, T017: hub, tree, pillars, journey and timeline drawn from their data only."""
+
+    @staticmethod
+    def _example():
+        return json.loads(EXAMPLE_DATA.read_text(encoding="utf-8"))
+
+    # Hub v2: one core and six elements draw the 7S figure, every circle joined to every other (21 lines);
+    # any other count is a plain hub joined to the core only.
+    def test_hub_draws_7s_only_for_one_core_and_six_elements(self):
+        data = _load("valid_wave2_blocks.json")
+        hub = slide_markup(render("board-deck", data), 5)
+        self.assertIn('class="vb-hub-svg is-7s"', hub)
+        self.assertEqual(hub.count('class="vb-hub-line is-mesh"'), 21)
+        self.assertEqual(hub.count('class="vb-hub-node-dot'), 6)
+        block = next(b for b in _slide(data, 5)["blocks"] if b.get("type") == "hub")
+        block["nodes"] = block["nodes"][:5]
+        hub = slide_markup(render("board-deck", data), 5)
+        self.assertNotIn("is-7s", hub)
+        self.assertNotIn("is-mesh", hub)
+        self.assertEqual(len(re.findall(r'<line [^>]*class="vb-hub-line', hub)), 5)
 
 
 if __name__ == "__main__":
