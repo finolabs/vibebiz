@@ -292,5 +292,30 @@ class RepositoryContent(unittest.TestCase):
         self.assertEqual(check_docs_map(ROOT), [])
 
 
+class QuestionIndex(unittest.TestCase):
+    """docs/questions.md lists every section heading of every docs page (spec 010, T033)."""
+
+    def test_index_is_current(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import build_indexes
+
+        path = ROOT / "docs" / "questions.md"
+        self.assertTrue(path.is_file(), "run python3 scripts/build_indexes.py")
+        self.assertEqual(path.read_text(encoding="utf-8"), build_indexes.questions(),
+                         "docs/questions.md is stale; run python3 scripts/build_indexes.py")
+
+    def test_every_line_names_a_heading_of_its_page(self):
+        text = (ROOT / "docs" / "questions.md").read_text(encoding="utf-8")
+        page = None
+        for line in text.splitlines():
+            m = re.match(r"^## (\S+\.md): ", line)
+            if m:
+                page = (ROOT / "docs" / m.group(1)).read_text(encoding="utf-8")
+                continue
+            if line.startswith("- "):
+                self.assertIsNotNone(page, line)
+                self.assertRegex(page, r"(?m)^#{2,3}\s+" + re.escape(line[2:]) + r"\s*$")
+
+
 if __name__ == "__main__":
     unittest.main()
