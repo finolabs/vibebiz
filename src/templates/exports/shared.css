@@ -73,6 +73,12 @@
     --view-accent-ink-light: #340B55;  /* violet-950 */
     --view-accent-ink-dark: #E1CAF5;   /* violet-200 */
     --acc-ink: var(--brand-accent-2-light, var(--view-accent-ink-light));
+    /* Deep blocks (cover column, bento evidence, statement and annotated band): the light-mode title ink as
+       a fill in every mode, with its own text, quiet and rule steps */
+    --deep: var(--brand-accent-2-light, var(--view-accent-ink-light));
+    --on-deep: #F7F7FB;                /* ink-50 */
+    --on-deep-quiet: #E1CAF5;          /* violet-200 */
+    --rule-on-deep: #602B8B;           /* violet-800 */
     /* Slide frame (spec 009, core v4 A), in px of the 1280 x 720 design; a slide scales them
        by its own width (board.css --u). Left-aligned text tops sit on the 8 px grid and
        start at x on a 64 px major. */
@@ -389,6 +395,7 @@
   .vb-chart-val.is-neg { fill: var(--bad-ink); }
   .vb-chart-val.is-pos { fill: var(--accent); }
   .vb-chart-val.is-gap { fill: var(--gap-ink); }
+  .vb-gap-ring { fill: none; stroke: var(--gap-ink); stroke-width: 1.5; stroke-dasharray: 2 2; }
   .vb-chart-legend {
     display: flex;
     flex-wrap: wrap;

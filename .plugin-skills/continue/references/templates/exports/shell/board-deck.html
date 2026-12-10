@@ -11,7 +11,7 @@
   id "vibebiz-data" (the idea's exports/data.json, unchanged); layout, styles
   and the renderer never change between runs.
 
-  Layout: one 16:9 slide per board.slides[] entry in a fixed map of nine
+  Layout: a cover, then one 16:9 slide per board.slides[] entry in a fixed map of nine
   slides plus the appendix (n 1-9, then "appendix"), followed by a trace page:
   the figures counted by kind (measured, assumed, estimate), a matrix of which
   slide uses figures from which source, and the fields each slide came from.
@@ -22,8 +22,9 @@
   (slide.section), the title (the takeaway), the one message in the body
   ("not yet clarified" when missing), one hero visual chosen from the
   slide's content, a side column or a row below for the supporting blocks,
-  and a one-line footer with that slide's figure sources (source, period,
-  measured or assumed), the frameworks applied with their result, the key
+  and a one-line footer with that slide's figure sources (each source once;
+  period and kind stay with each figure), the frameworks applied with their
+  result (the name alone when the line is full), the key
   of the estimate mark when the slide shows an estimate, and "n / total" on
   the right. No word limit: fit is measured on the rendered slide. Figures come only from numbers[] by id,
   written in text as {{N-01}} and in blocks as a ref field, so every view
@@ -36,11 +37,18 @@
     (a chart block of that kind), "matrix", "flow", "radar", "pillars", "hub",
     "cause", "canvas", "ratio", "compare", "options", "timeline", "meter",
     "tree", "journey", "table", "list", or "diagram" (the slide's diagram).
-  - slide.composition (optional, not on the appendix): macro-layout
+  - slide.composition (optional, not on the appendix): one of nine layouts,
     "hero-side", "hero-full", "split-50", "top-kpi-strip" (figures blocks
-    in a row above the hero), "bento", or "focus-banner". An unknown value
-    is "hero-side"; without it the renderer infers one from the hero, and a
-    slide with no new block type keeps the layout it always had.
+    in a row above the hero; a figure the body already shows, by id, is left
+    out), "bento", "focus-banner", "annotated", "title-rail" or "statement".
+    An unknown value is "hero-side" and the package check reports it;
+    without it the renderer infers one from the hero, and a slide with no
+    new block type keeps the layout it always had.
+  - board.closing (optional): { decision, actions: [{ what, owner, when }] }.
+    The deck always opens with a cover built from the idea (title, the
+    decision slide 1 asks for, version, draft and estimate state) and ends
+    with a closing page only when board.closing has a decision. Page numbers
+    count every board page.
   - block.place (optional): "hero" puts a supporting block under the hero
     instead of beside it. A list with form "chips" stays with the block
     before it.

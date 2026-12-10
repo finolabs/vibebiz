@@ -593,6 +593,24 @@ class ReviewRound1(unittest.TestCase):
         _figure(d, block["categories"][0]["refs"][0])["value"] = -40
         self.assertProblem(d, "percent stacked chart cannot show a negative figure")
 
+    def test_nine_layouts_pass(self):  # spec 009 FR-011
+        for name in ("hero-side", "hero-full", "split-50", "top-kpi-strip", "bento", "focus-banner",
+                     "annotated", "title-rail", "statement"):
+            d = _wave(1)
+            next(s for s in d["board"]["slides"] if s["n"] == 2)["composition"] = name
+            self.assertFalse([p for p in package_check.check_data(d) if "bad-composition" in p], name)
+
+    def test_closing_needs_a_decision_and_actions_with_what(self):  # spec 009 FR-010
+        d = _wave(1)
+        d["board"]["closing"] = {"decision": "Duyệt", "actions": [{"what": "Chọn cửa hàng", "owner": "", "when": ""}]}
+        self.assertFalse([p for p in package_check.check_data(d) if "bad-closing" in p])
+        d["board"]["closing"] = {"decision": "", "actions": []}
+        self.assertProblem(d, "bad-closing: board.closing needs a decision")
+        d["board"]["closing"] = {"decision": "Duyệt", "actions": "gọi điện"}
+        self.assertProblem(d, "bad-closing: board.closing.actions must be a list")
+        d["board"]["closing"] = {"decision": "Duyệt", "actions": [{"owner": "Ai đó"}]}
+        self.assertProblem(d, "bad-closing: board.closing.actions[0] has no what")
+
     def test_appendix_keeps_its_fixed_layout(self):  # A07
         d = _wave(1)
         next(s for s in d["board"]["slides"] if s["n"] == "appendix")["composition"] = "bento"

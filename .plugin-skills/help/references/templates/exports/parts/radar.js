@@ -303,6 +303,7 @@
           var gy = cy + R * 0.35 * Math.sin(angles[ai]) + 4;
           var gt = svgEl("text", { x: gx.toFixed(1), y: gy.toFixed(1), "text-anchor": "middle", "font-size": 10, "class": "vb-chart-val is-gap" });
           gt.textContent = t("gap");
+          svgGapRing(svg, gx, gy, 10, "middle", t("gap"));
           svg.appendChild(gt);
           return;
         }

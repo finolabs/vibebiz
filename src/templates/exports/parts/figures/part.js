@@ -58,7 +58,9 @@
     return gate;
   }
   register("figures", function (b, ctx) {
-    var items = figItems(b);
+    // A key-figure strip leaves out a figure the slide's body already shows, by figure id (FR-012).
+    var skip = arr(ctx.skipRefs);
+    var items = figItems(b).filter(function (it) { return skip.indexOf(str(it.ref)) < 0; });
     if (ctx.role === "doc") {
       var row = el("div", "nums nums-row");
       items.forEach(function (it) { row.appendChild(numTile(it, ctx, "sub")); });

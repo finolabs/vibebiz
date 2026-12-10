@@ -75,6 +75,15 @@
       traceHeadline: "Mọi trang và mọi con số đều truy được về hồ sơ ý tưởng",
       traceSlide: "Trang",
       deckTitle: "Trình ban lãnh đạo",
+      coverTitle: "Bìa",
+      versionLabel: "Phiên bản",
+      coverEstimates: "Số ước tính trong deck",
+      techReviewed: "Đã qua đội kỹ thuật",
+      closingSection: "Trang kết",
+      closingNoActions: "Quyết định này không cần việc tiếp theo.",
+      colAction: "Việc tiếp theo",
+      colOwner: "Người làm",
+      colDue: "Hạn",
       prdTitle: "Tài liệu yêu cầu cho đội kỹ thuật",
       contents: "Mục lục",
       snapshot: "Bản yêu cầu dùng được với Spec Kit",
@@ -188,6 +197,15 @@
       traceHeadline: "Every slide and every figure traces back to the idea folder",
       traceSlide: "Slide",
       deckTitle: "Board presentation",
+      coverTitle: "Cover",
+      versionLabel: "Version",
+      coverEstimates: "Estimates in this deck",
+      techReviewed: "Reviewed by the tech team",
+      closingSection: "Closing",
+      closingNoActions: "This decision needs no follow-up action.",
+      colAction: "Next action",
+      colOwner: "Owner",
+      colDue: "Due",
       prdTitle: "Requirements for the tech team",
       contents: "Contents",
       snapshot: "Spec Kit-compatible requirement file",
@@ -250,6 +268,16 @@
     var node = document.createElementNS(SVG_NS, tag);
     for (var k in attrs) if (hasOwn.call(attrs, k)) node.setAttribute(k, String(attrs[k]));
     return node;
+  }
+  // A gap inside a chart (D5): the dashed ring of the text form, set before a label of `size` px drawn at
+  // (x, y) with the given anchor; the words stay in the gap ink.
+  function svgGapRing(svg, x, y, size, anchor, text) {
+    var w = String(text).length * size * 0.55;
+    var r = size * 0.42;
+    var start = anchor === "middle" ? x - w / 2 : (anchor === "end" ? x - w : x);
+    var ring = svgEl("circle", { cx: (start - r - size * 0.35).toFixed(1), cy: (y - size * 0.35).toFixed(1), r: r.toFixed(1), "class": "vb-gap-ring" });
+    ring.setAttribute("aria-hidden", "true");
+    svg.appendChild(ring);
   }
 
   // The ramp step (1 lightest to 5 darkest) of series i of n, spaced as far apart as n allows; 0 is the
@@ -883,12 +911,33 @@
     return el("span", "tag-gap", field ? t("gapField", { field: gapText(field) }) : t("gap"));
   }
 
-  // One compact line: every figure used, grouped by source, period and kind.
-  function sourcesLine(ctx) {
+  // One compact line: every figure used, grouped by source, period and kind. With sourcesOnly (a board
+  // slide's footer) each source is named once; period and kind stay with each figure on the slide.
+  function sourcesLine(ctx, sourcesOnly) {
     var extra = arr(ctx.sources).filter(function (src) {
       return !ctx.refs.some(function (id) { var f = figOf(id); return f && str(f.source) === src; });
     });
     if (!ctx.refs.length && !extra.length) return null;
+    if (sourcesOnly) {
+      var names = [];
+      var lost = [];
+      var noSrc = false;
+      ctx.refs.forEach(function (id) {
+        var f = hasOwn.call(FIG, id) ? FIG[id] : null;
+        if (!f) { if (lost.indexOf(id) < 0) lost.push(id); return; }
+        if (!str(f.source).trim()) { noSrc = true; return; }
+        if (names.indexOf(str(f.source)) < 0) names.push(str(f.source));
+      });
+      extra.forEach(function (src) { if (str(src).trim() && names.indexOf(str(src)) < 0) names.push(str(src)); });
+      var q = el("p", "sources");
+      q.appendChild(el("span", "line-label", t("source") + ": "));
+      var n = 0;
+      function sep() { if (n++) q.appendChild(document.createTextNode("; ")); }
+      names.forEach(function (name) { sep(); q.appendChild(document.createTextNode(name)); });
+      if (noSrc) { sep(); q.appendChild(el("span", "missing", t("noSource"))); }
+      lost.forEach(function (id) { sep(); q.appendChild(el("span", "missing", t("missingFigure", { id: id }))); });
+      return q;
+    }
     var groups = [];
     var byKey = {};
     var missing = [];
@@ -1343,9 +1392,12 @@
       if (i) p.appendChild(document.createTextNode("; "));
       p.appendChild(document.createTextNode(str(fw.name || fw.id)));
       if (fw.result) {
-        p.appendChild(document.createTextNode(" ("));
-        p.appendChild(richText(fw.result, ctx));
-        p.appendChild(document.createTextNode(")"));
+        // The result is its own span, so a board footer that does not fit can keep the credit alone.
+        var res = el("span", "fw-result");
+        res.appendChild(document.createTextNode(" ("));
+        res.appendChild(richText(fw.result, ctx));
+        res.appendChild(document.createTextNode(")"));
+        p.appendChild(res);
       }
     });
     return p;

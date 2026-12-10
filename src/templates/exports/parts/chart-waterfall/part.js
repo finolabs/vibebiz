@@ -170,6 +170,7 @@
         "class": "vb-chart-val is-" + (known ? br.tone : "gap")
       });
       valNode.textContent = barText(br, true);
+      if (valNode.textContent === t("gap")) svgGapRing(svg, cx, valY, 12, "middle", t("gap"));
       svg.appendChild(valNode);
       var kindText = known ? endKind(br) : "";
       if (kindText) {

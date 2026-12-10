@@ -1240,7 +1240,9 @@ class RenderBehaviour(unittest.TestCase):
         result = render("board-deck", _load("valid_legacy_compat.json"))
         bodies = re.findall(r'<div class="frame" id="slide-([^"]+)"><section class="([^"]+)"[\s\S]*?<div class="(slide-body[^"]*)">',
                             result["markup"])
+        # Spec 009 FR-009 puts a cover before slide 1 in every deck; the pre-005 slides after it are unchanged.
         self.assertEqual([(n, cls, body) for n, cls, body in bodies], [
+            ("cover", "slide is-cover", "slide-body"),
             ("1", "slide layout-number", "slide-body split"), ("2", "slide layout-ratio", "slide-body split"),
             ("3", "slide layout-compare", "slide-body split"), ("4", "slide layout-options", "slide-body"),
             ("5", "slide layout-journey", "slide-body"), ("6", "slide layout-compare", "slide-body"),
@@ -3327,6 +3329,106 @@ class TechLayoutDefects(unittest.TestCase):
         self.assertRegex(tech, r'<div class="opt-line">(?:(?!</div>).)*class="badge-est"')
         rule = css_rules_with(at_rule_css(self._tech_html(), "@media print"), ".opt-line")
         self.assertIn(".opt, .opt-line { break-inside: avoid; page-break-inside: avoid; }", rule)
+
+
+
+SAMPLE_DATA = ROOT / "src" / "templates" / "exports" / "sample-data.json"
+
+
+@unittest.skipUnless(NODE, "node is required to run the renderer")
+class Spec009Stage2a(unittest.TestCase):
+    """Spec 009 stage 2a: nine layouts, cover and closing pages, strip dedupe, footer sources."""
+
+    LAYOUTS = ("hero-side", "hero-full", "split-50", "top-kpi-strip", "bento", "focus-banner",
+               "annotated", "title-rail", "statement")
+
+    def _sample(self):
+        return json.loads(SAMPLE_DATA.read_text(encoding="utf-8"))
+
+    def _frames(self, result):
+        return re.findall(r'<div class="frame" id="slide-([^"]+)">', result["markup"])
+
+    # FR-011, US2 scenario 1-2: every layout name reaches the slide; an unknown one takes the default.
+    def test_each_layout_names_its_slide(self):
+        data = self._sample()
+        for name in self.LAYOUTS + ("mystery-grid",):
+            _slide(data, 4)["composition"] = name
+            markup = slide_markup(render("board-deck", data), 4)
+            want = name if name in self.LAYOUTS else "hero-side"
+            self.assertRegex(markup, r'<section class="slide [^"]*comp-%s[ "]' % re.escape(want), name)
+            self.assertIn('class="slide-body', markup, name)
+
+    # FR-009, FR-010, D1: the cover is always first; the closing page only with board.closing; numbers count pages.
+    def test_cover_always_and_closing_only_with_its_data(self):
+        data = self._sample()
+        self.assertIn("closing", data["board"])
+        with_closing = render("board-deck", data)
+        frames = self._frames(with_closing)
+        self.assertEqual(frames[0], "cover")
+        self.assertEqual(frames[-1], "closing")
+        total = len(frames)
+        for i, fid in enumerate(frames):
+            self.assertIn('<span class="pageno">%02d / %02d</span>' % (i + 1, total), slide_markup(with_closing, fid), fid)
+        cover = _text(slide_markup(with_closing, "cover"))
+        self.assertIn(data["idea"]["title"], cover)
+        self.assertIn("12/11/2026", cover)
+        self.assertIn("Chưa qua đội kỹ thuật", cover)
+        closing = slide_markup(with_closing, "closing")
+        for act in data["board"]["closing"]["actions"]:
+            self.assertIn(act["what"], _text(closing))
+            self.assertIn(act["owner"], _text(closing))
+        del data["board"]["closing"]
+        without = render("board-deck", data)
+        frames = self._frames(without)
+        self.assertEqual(frames[0], "cover")
+        self.assertNotIn("closing", frames)
+        self.assertIn('<span class="pageno">%02d / %02d</span>' % (len(frames), len(frames)),
+                      slide_markup(without, frames[-1]))
+
+    # A closing action with no owner or date shows the gap form in that cell.
+    def test_closing_gap_cells(self):
+        data = self._sample()
+        data["board"]["closing"] = {"decision": "Duyệt", "actions": [{"what": "Chọn cửa hàng", "owner": "", "when": ""}]}
+        closing = slide_markup(render("board-deck", data), "closing")
+        self.assertEqual(closing.count('class="tag-gap"'), 2)
+
+    # FR-012: the strip drops a figure the body shows by id, and keeps one whose value only equals a shown one.
+    def test_strip_dedupes_by_figure_id_not_value(self):
+        data = self._sample()
+        slide = _slide(data, 2)
+        slide["composition"] = "top-kpi-strip"
+        same_value = dict(_fig(data, "N-01"), id="N-90", source="Báo cáo ngành (hư cấu)")
+        data["numbers"].append(same_value)
+        for b in slide["blocks"]:
+            if b["type"] == "figures":
+                b["items"] = [{"ref": "N-01", "caption": "Đã có trong hình"}, {"ref": "N-90", "caption": "Cùng giá trị"}]
+        markup = slide_markup(render("board-deck", data), 2)
+        strip = markup[markup.index('class="kpi-strip"'):markup.index('class="hero"')]
+        self.assertNotIn('data-figure="N-01"', strip)
+        self.assertIn('data-figure="N-90"', strip)
+
+    # Settled 11/12: a board footer names that slide's sources only; period and kind stay with each figure.
+    def test_footer_names_sources_only(self):
+        data = self._sample()
+        result = render("board-deck", data)
+        foot = slide_markup(result, 2)
+        foot = foot[foot.index("<footer"):]
+        line = _text(re.search(r'<p class="sources">(.*?)</p>', foot, re.S).group(1))
+        self.assertIn("Báo cáo khách hàng thân thiết", line)
+        for word in ("01/2026", "đo thực tế", "giả định"):
+            self.assertNotIn(word, line)
+        self.assertEqual(line.count("Báo cáo khách hàng thân thiết"), 1)
+
+    # Stage 1 leftovers: no "#n" pills, no calendar numeral, no gap-sign pill, chart gaps carry the ring.
+    def test_stage1_leftovers_removed(self):
+        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        self.assertNotIn("vb-fit-match-pill", html)
+        self.assertNotIn("cal-day", html)
+        self.assertNotRegex(html, r"\.gap-sign\s*\{[^}]*border-radius")
+        self.assertNotRegex(html, r"\.vb-chart-target\s*\{[^}]*risk-ink")
+        for part in ("cause-whys", "hub", "stories"):
+            css = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "src/templates/exports/parts" / part).glob("*.css"))
+            self.assertNotRegex(css, r"border-left:\s*[2-9]px", part)
 
 
 if __name__ == "__main__":

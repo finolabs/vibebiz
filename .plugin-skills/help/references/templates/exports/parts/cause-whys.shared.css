@@ -34,7 +34,6 @@
     margin-left: calc(var(--why-step, 0) * 1.1em);
     background: var(--tint);
     border: 1px solid var(--rule);
-    border-left: 3px solid var(--mark);
     border-radius: var(--radius);
     padding: 0.55em var(--sp-3);
     display: grid;
@@ -43,7 +42,6 @@
   .vb-why-step.is-root {
     background: var(--accent-soft);
     border-color: color-mix(in srgb, var(--accent) 45%, var(--rule));
-    border-left: 4px solid var(--accent);
   }
   .vb-why-meta {
     display: flex;

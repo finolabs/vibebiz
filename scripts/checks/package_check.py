@@ -148,7 +148,8 @@ _REF_KEY = re.compile(r"^(?:ref|figure_id|ref_high|[a-z]+(?:_[a-z]+)*_ref)$")
 _REF_LIST_KEYS = ("refs", "figure_ids", "band_refs")
 # Blocks whose `items` may be bare figure ids (the templates read them as {ref: id}).
 _STRING_ITEM_TYPES = ("figures", "chart")
-VALID_COMPOSITIONS = ("hero-side", "hero-full", "split-50", "top-kpi-strip", "bento", "focus-banner")
+VALID_COMPOSITIONS = ("hero-side", "hero-full", "split-50", "top-kpi-strip", "bento", "focus-banner",
+                      "annotated", "title-rail", "statement")
 # Budgets (spec 005 SEC-02/SEC-03): the input size, the nesting depth, and the
 # entries of any one list inside a block. The templates draw at most
 # MAX_BLOCK_ITEMS entries per list and say so in the block.
@@ -966,6 +967,20 @@ def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_expo
         if fig.get("label") not in LABELS:
             add(f"figure-incomplete: {fid} label must be measured or assumed, "
                 f"not {fig.get('label')!r}")
+
+    # Closing page (spec 009 D1): optional; when present, a decision and actions with what, owner and when.
+    if "closing" in board:
+        closing = board.get("closing")
+        if not isinstance(closing, dict) or _blank(closing.get("decision")):
+            add("bad-closing: board.closing needs a decision; drop closing until the board has decided")
+        else:
+            actions = closing.get("actions")
+            if not isinstance(actions, list):
+                add("bad-closing: board.closing.actions must be a list (empty only when the decision needs no action)")
+            else:
+                for i, act in enumerate(actions):
+                    if not isinstance(act, dict) or _blank(act.get("what")):
+                        add(f"bad-closing: board.closing.actions[{i}] has no what")
 
     # Required slides and sections: present or listed in gaps.
     seen_slides = {str(s.get("n")).lower(): s for s in slides}

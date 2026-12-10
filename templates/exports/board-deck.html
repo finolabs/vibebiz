@@ -11,7 +11,7 @@
   id "vibebiz-data" (the idea's exports/data.json, unchanged); layout, styles
   and the renderer never change between runs.
 
-  Layout: one 16:9 slide per board.slides[] entry in a fixed map of nine
+  Layout: a cover, then one 16:9 slide per board.slides[] entry in a fixed map of nine
   slides plus the appendix (n 1-9, then "appendix"), followed by a trace page:
   the figures counted by kind (measured, assumed, estimate), a matrix of which
   slide uses figures from which source, and the fields each slide came from.
@@ -22,8 +22,9 @@
   (slide.section), the title (the takeaway), the one message in the body
   ("not yet clarified" when missing), one hero visual chosen from the
   slide's content, a side column or a row below for the supporting blocks,
-  and a one-line footer with that slide's figure sources (source, period,
-  measured or assumed), the frameworks applied with their result, the key
+  and a one-line footer with that slide's figure sources (each source once;
+  period and kind stay with each figure), the frameworks applied with their
+  result (the name alone when the line is full), the key
   of the estimate mark when the slide shows an estimate, and "n / total" on
   the right. No word limit: fit is measured on the rendered slide. Figures come only from numbers[] by id,
   written in text as {{N-01}} and in blocks as a ref field, so every view
@@ -36,11 +37,18 @@
     (a chart block of that kind), "matrix", "flow", "radar", "pillars", "hub",
     "cause", "canvas", "ratio", "compare", "options", "timeline", "meter",
     "tree", "journey", "table", "list", or "diagram" (the slide's diagram).
-  - slide.composition (optional, not on the appendix): macro-layout
+  - slide.composition (optional, not on the appendix): one of nine layouts,
     "hero-side", "hero-full", "split-50", "top-kpi-strip" (figures blocks
-    in a row above the hero), "bento", or "focus-banner". An unknown value
-    is "hero-side"; without it the renderer infers one from the hero, and a
-    slide with no new block type keeps the layout it always had.
+    in a row above the hero; a figure the body already shows, by id, is left
+    out), "bento", "focus-banner", "annotated", "title-rail" or "statement".
+    An unknown value is "hero-side" and the package check reports it;
+    without it the renderer infers one from the hero, and a slide with no
+    new block type keeps the layout it always had.
+  - board.closing (optional): { decision, actions: [{ what, owner, when }] }.
+    The deck always opens with a cover built from the idea (title, the
+    decision slide 1 asks for, version, draft and estimate state) and ends
+    with a closing page only when board.closing has a decision. Page numbers
+    count every board page.
   - block.place (optional): "hero" puts a supporting block under the hero
     instead of beside it. A list with form "chips" stays with the block
     before it.
@@ -212,7 +220,8 @@
     --view-accent-light: #793CA5;      /* violet-700 */
     --view-accent-soft-light: #F0E1FD; /* violet-100 */
     --view-accent-2-light: #4B1E73;    /* violet-900 */
-    --view-accent-dark: #C9A8E5;       /* violet-300 */
+    --view-accent-dark: #E1CAF5;       /* violet-200: one step lighter than violet-300 keeps the dark chart
+                                          palette over the dataviz normal-vision floor (ΔE 15) against --mark-2 */
     --view-accent-soft-dark: #2A1E3A;  /* lavender-100, dark */
     --view-accent-2-dark: #AB72D3;     /* violet-500 */
     /* Brand: colors (light) */
@@ -264,6 +273,12 @@
     --view-accent-ink-light: #340B55;  /* violet-950 */
     --view-accent-ink-dark: #E1CAF5;   /* violet-200 */
     --acc-ink: var(--brand-accent-2-light, var(--view-accent-ink-light));
+    /* Deep blocks (cover column, bento evidence, statement and annotated band): the light-mode title ink as
+       a fill in every mode, with its own text, quiet and rule steps */
+    --deep: var(--brand-accent-2-light, var(--view-accent-ink-light));
+    --on-deep: #F7F7FB;                /* ink-50 */
+    --on-deep-quiet: #E1CAF5;          /* violet-200 */
+    --rule-on-deep: #602B8B;           /* violet-800 */
     /* Slide frame (spec 009, core v4 A), in px of the 1280 x 720 design; a slide scales them
        by its own width (board.css --u). Left-aligned text tops sit on the 8 px grid and
        start at x on a 64 px major. */
@@ -580,6 +595,7 @@
   .vb-chart-val.is-neg { fill: var(--bad-ink); }
   .vb-chart-val.is-pos { fill: var(--accent); }
   .vb-chart-val.is-gap { fill: var(--gap-ink); }
+  .vb-gap-ring { fill: none; stroke: var(--gap-ink); stroke-width: 1.5; stroke-dasharray: 2 2; }
   .vb-chart-legend {
     display: flex;
     flex-wrap: wrap;
@@ -749,14 +765,15 @@
   }
 
   /* Chart extensions: waterfall, hbar, stacked, range */
+  /* A target is a dashed line in the target ink, never a status colour (FR-007). */
   .vb-chart-target {
-    stroke: var(--risk-ink);
-    stroke-width: 1.75;
+    stroke: var(--target-ink);
+    stroke-width: 1.5;
     stroke-dasharray: 6 4;
   }
   .vb-chart-target-label {
-    fill: var(--risk-ink);
-    font-weight: 700;
+    fill: var(--target-ink);
+    font-weight: 600;
   }
   .vb-chart-xlab,
   .vb-hbar-label {
@@ -993,25 +1010,6 @@
     font-weight: 700;
     vertical-align: baseline;
   }
-  .vb-fit-badges {
-    display: inline-flex;
-    flex-wrap: wrap;
-    gap: 0.25em;
-    flex: none;
-  }
-  .vb-fit-match-pill {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.05em 0.5em;
-    border-radius: 999px;
-    background: var(--accent);
-    color: var(--on-accent);
-    font-size: var(--fs-badge);
-    font-weight: 700;
-    line-height: 1.4;
-    white-space: nowrap;
-  }
   .vb-fit-matches {
     margin-top: var(--sp-2);
     display: flex;
@@ -1043,8 +1041,7 @@
       page-break-inside: avoid;
     }
     .vb-fit-side,
-    .vb-fit-item,
-    .vb-fit-match-pill {
+    .vb-fit-item {
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
@@ -1387,7 +1384,6 @@
     margin-left: calc(var(--why-step, 0) * 1.1em);
     background: var(--tint);
     border: 1px solid var(--rule);
-    border-left: 3px solid var(--mark);
     border-radius: var(--radius);
     padding: 0.55em var(--sp-3);
     display: grid;
@@ -1396,7 +1392,6 @@
   .vb-why-step.is-root {
     background: var(--accent-soft);
     border-color: color-mix(in srgb, var(--accent) 45%, var(--rule));
-    border-left: 4px solid var(--accent);
   }
   .vb-why-meta {
     display: flex;
@@ -2378,7 +2373,6 @@
     gap: 0.5em;
     padding: var(--sp-2) var(--sp-3);
     background: var(--accent-soft);
-    border-left: 3px solid var(--accent);
     border-radius: var(--radius);
     margin-bottom: var(--sp-3);
   }
@@ -2876,7 +2870,7 @@
     background: var(--accent-soft);
   }
 /* vibebiz part: stories */
-  .story { border-left: 3px solid var(--rule); padding-left: var(--sp-3); }
+  .story { border-top: 1px solid var(--rule); padding-top: var(--sp-3); }
   .story-title { font-size: 1.05rem; margin: 0 0 0.3em; display: flex; flex-wrap: wrap; gap: 0.5em; align-items: baseline; }
   .story-prio { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
   .story-why { margin: 0 0 0.5em; color: var(--quiet); }
@@ -3132,11 +3126,9 @@
 /* vibebiz part: deadline */
   /* Deadline */
   .deadline { display: flex; gap: max(1.4cqw, 12px); align-items: center; }
-  .cal { flex: none; width: max(7.2cqw, 64px); border: 2px solid var(--ink); border-radius: var(--r-card); overflow: hidden; text-align: center; }
-  .cal-head { background: var(--ink); color: var(--surface); font-size: max(1cqw, 11px); font-weight: 600; padding: 0.3em 0; }
-  .cal-day { font-family: var(--font-display); font-size: max(3.4cqw, 28px); font-weight: 700; line-height: 1.6; }
   .deadline-body { display: grid; gap: 0.2em; }
-  .deadline-label { font-size: max(1.56cqw, 16px); font-weight: 700; }
+  .deadline-label { font-size: var(--fs-label); font-weight: 600; color: var(--quiet); }
+  .deadline-date { font-size: max(1.56cqw, 16px); font-weight: 600; }
   .deadline-note { color: var(--quiet); }
 /* vibebiz part: figures */
   .hero-extra > .nums, .hero-extra > .nums > .tiles { display: grid; }
@@ -3608,15 +3600,123 @@
     gap: max(2.4cqw, 14px);
     justify-items: stretch;
   }
-  .comp-focus-banner .slide-body > .hero {
-    background: var(--tint);
-    border-radius: var(--r-card);
-    padding: max(2.4cqw, 16px);
-  }
+  /* focus-banner (v4 A): no fill and no colour block; the figure and its row of secondary figures use
+     columns 1 to 8, columns 9 to 12 stay clear. */
+  .comp-focus-banner .slide-body > .hero { max-width: calc(736 * var(--u)); }
+  .comp-focus-banner .slide-body.split { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: calc(var(--grid) * 4 * var(--u)); }
+  .comp-focus-banner .slide-body.split > .aside { grid-auto-flow: row; align-content: start; }
+  /* top-kpi-strip: the strip across the top, then the hero and its supporting column side by side. */
+  .comp-top-kpi-strip .slide-body.split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: calc(var(--grid) * 3 * var(--u)) calc(var(--grid) * 4 * var(--u)); }
+  .comp-top-kpi-strip .slide-body > .kpi-strip { grid-column: 1 / -1; }
   .comp-focus-banner .slide-body > .aside {
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
   }
+  /* hero-side (v4 A): the hero on columns 1 to 8, the supporting column on 9 to 12. */
+  .comp-hero-side .slide-body.split { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: calc(var(--grid) * 4 * var(--u)); }
+  /* split-50 (v4 A): two 512 px halves from x 64 and x 704, a rule at x 640 between them. */
+  .comp-split-50 .slide-body.split,
+  .comp-split-50 .slide-body:has(> .aside) { gap: calc(var(--grid-major) * var(--u)); }
+  .comp-split-50 .slide-body > .aside { border-left: 1px solid var(--rule); padding-left: calc(var(--grid-major) * var(--u)); margin-left: calc(-1px); }
+  /* bento (v4 B): the main block on columns 1 to 8; up to two pieces of evidence stacked in a deep block that
+     runs to the right edge, divided by a rule on the deep colour. */
+  .comp-bento .slide-body > .aside.is-deep {
+    background: var(--deep); color: var(--on-deep);
+    margin-right: calc(-1 * var(--pad-x)); padding: calc(var(--grid) * 4 * var(--u));
+    border-radius: var(--r-card) 0 0 var(--r-card); align-self: stretch;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* A deep block re-points the text, rule, fill and status steps at their on-deep values, so any block drawn
+     inside keeps its contrast; soft fills go clear and leave the outline. */
+  .comp-bento .slide-body > .aside.is-deep, .slide.comp-statement {
+    --ink: var(--on-deep); --ink-2: var(--on-deep); --quiet: var(--on-deep-quiet); --rule: var(--rule-on-deep);
+    --acc-ink: var(--on-deep); --accent: var(--on-deep); --on-accent: var(--deep); --accent-soft: transparent;
+    --tint: transparent; --surface: var(--deep); --mark: var(--rule-on-deep); --mark-2: var(--on-deep-quiet);
+    --risk-ink: var(--on-deep); --bad-ink: var(--on-deep); --risk-soft: transparent; --risk-line: var(--rule-on-deep);
+    --target-ink: var(--on-deep); --hatch-ink: var(--on-deep-quiet);
+    --hatch: repeating-linear-gradient(-45deg, var(--hatch-ink) 0 1.5px, transparent 1.5px 4px);
+  }
+  /* annotated (v3): the title on a deep band across the top, the plot across the whole body. */
+  .comp-annotated .slide-head {
+    --acc-ink: var(--on-deep); --quiet: var(--on-deep-quiet);
+    background: var(--deep); color: var(--on-deep);
+    margin: 0 calc(-1 * var(--pad-x)); padding: 0 var(--pad-x);
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+  .comp-annotated .slide-body,
+  .comp-annotated .slide-body.split { grid-template-columns: minmax(0, 1fr); gap: calc(var(--grid) * 3 * var(--u)); }
+  .comp-annotated .slide-body > .aside { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: start; }
+  /* statement (v3): the whole slide on the deep colour, one figure and one sentence. */
+  .slide.comp-statement { background: var(--deep); color: var(--on-deep); box-shadow: none; }
+  .comp-statement .slide-body,
+  .comp-statement .slide-body.split { grid-template-columns: minmax(0, 1fr); gap: calc(var(--grid) * 3 * var(--u)); }
+  .comp-statement .slide-body > .aside { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: start; }
+  .comp-statement .hero { --big: calc(128 * var(--u)); }
+  /* title-rail (v3): title and message on columns 1 to 4, the body on 5 to 12 from the title's line. */
+  @container slide (min-width: 681px) {
+    .slide.comp-title-rail {
+      grid-template-columns: calc(352 * var(--u)) minmax(0, 1fr);
+      grid-template-rows: minmax(calc(var(--frame-message-top) * var(--u)), auto) auto minmax(0, 1fr) auto;
+      column-gap: calc(var(--grid) * 4 * var(--u));
+    }
+    .comp-title-rail .slide-head, .comp-title-rail .slide-lead { grid-column: 1; }
+    .comp-title-rail .slide-head { grid-row: 1; }
+    .comp-title-rail .slide-lead { grid-row: 2; }
+    .comp-title-rail .slide-body { grid-column: 2; grid-row: 1 / 4; margin-top: calc(var(--frame-title-top) * var(--u)); }
+    .comp-title-rail .slide-foot { grid-column: 1 / -1; grid-row: 4; }
+    .comp-title-rail .slide-body.split { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  /* Cover (D1): the idea's title at 52/60 with the decision asked for, and a deep column on the right with
+     the version and the state of the estimates. Built from data only; the footer carries the page number. */
+  .slide.is-cover {
+    grid-template-columns: minmax(0, 1fr) calc(448 * var(--u)); grid-template-rows: auto auto minmax(0, 1fr) auto;
+    column-gap: var(--pad-x); padding-right: 0;
+  }
+  .is-cover .slide-head, .is-cover .slide-lead, .is-cover .slide-foot { grid-column: 1; }
+  .is-cover .slide-head { grid-row: 1; }
+  .is-cover .slide-lead { grid-row: 2 / 4; align-content: start; padding-top: calc(var(--grid) * 4 * var(--u)); }
+  .is-cover .slide-foot { grid-row: 4; justify-content: flex-end; }
+  .is-cover .slide-body {
+    grid-column: 2; grid-row: 1 / -1; align-self: stretch; align-content: start;
+    margin-bottom: calc(-1 * (var(--frame-h) - var(--frame-footer-top) - var(--lh-frame-footer)) * var(--u));
+    padding: calc(var(--frame-title-top) * var(--u)) var(--pad-x);
+    background: var(--deep); color: var(--on-deep); border-radius: 0 var(--radius) var(--radius) 0;
+  }
+  .cover-title {
+    margin: 0; max-width: calc(640 * var(--u));
+    font-family: var(--font-display); font-size: max(calc(52 * var(--u)), 26px); line-height: calc(60 / 52);
+    font-weight: var(--fw-frame-title); letter-spacing: -0.015em; color: var(--acc-ink); text-wrap: balance;
+  }
+  .cover-ask {
+    max-width: calc(640 * var(--u)); padding: calc(var(--grid) * 3 * var(--u)) calc(var(--grid) * 4 * var(--u));
+    margin-left: calc(-4 * var(--grid) * var(--u));
+    background: var(--accent-soft); border-radius: var(--r-card); display: grid; gap: calc(var(--grid) * var(--u));
+  }
+  .cover-label { margin: 0; font-size: max(calc(14 * var(--u)), 12px); line-height: calc(24 / 14); font-weight: 600; color: var(--quiet); }
+  .cover-ask-text {
+    margin: 0; font-family: var(--font-display); font-size: max(calc(var(--fs-frame-message) * var(--u)), 16px);
+    line-height: calc(var(--lh-frame-message) / var(--fs-frame-message)); font-weight: var(--fw-frame-message); color: var(--acc-ink);
+  }
+  .cover-side { margin: 0; display: grid; gap: calc(var(--grid) * 4 * var(--u)); }
+  .cover-side .cover-label { color: var(--on-deep-quiet); }
+  .cover-row { display: grid; gap: calc(var(--grid) * var(--u)); }
+  .cover-value { margin: 0; font-size: max(calc(24 * var(--u)), 15px); line-height: calc(32 / 24); font-weight: 600; }
+  .cover-est { display: inline-flex; align-items: baseline; gap: calc(var(--grid) * var(--u)); font-size: max(calc(16 * var(--u)), 13px); line-height: 1.5; }
+  .cover-side .est-sw { --hatch-ink: var(--on-deep-quiet); --hatch: repeating-linear-gradient(-45deg, var(--hatch-ink) 0 1.5px, transparent 1.5px 4px); }
+  @container slide (max-width: 680px) {
+    .slide.is-cover { grid-template-columns: minmax(0, 1fr); padding-right: var(--pad-x); }
+    .is-cover .slide-head, .is-cover .slide-lead, .is-cover .slide-body, .is-cover .slide-foot { grid-column: 1; grid-row: auto; }
+    .is-cover .slide-body { margin: calc(var(--grid) * 2 * var(--u)) calc(-1 * var(--pad-x)) 0; border-radius: 0; }
+  }
+
+  /* Closing page (D1): the decision is the title; each action is one ruled row: what, who, by when. */
+  .closing-actions { width: 100%; border-collapse: collapse; font-size: max(calc(16 * var(--u)), 13px); line-height: 1.5; }
+  .closing-actions th, .closing-actions td { text-align: left; vertical-align: baseline; padding: calc(var(--grid) * 2 * var(--u)) calc(var(--grid) * 2 * var(--u)) calc(var(--grid) * 2 * var(--u)) 0; border-bottom: 1px solid var(--rule); }
+  .closing-actions thead th { padding-top: 0; font-size: max(calc(14 * var(--u)), 12px); font-weight: 600; color: var(--quiet); border-bottom: 2px solid var(--ink); }
+  .closing-actions tbody th { width: 50%; font-weight: 600; color: var(--ink); }
+  .closing-none { margin: 0; color: var(--quiet); }
+
   .layout-text .hero .text { font-size: calc(var(--fs-sub) * 1.25); line-height: 1.3; max-width: 40ch; }
   .hero-gap { display: flex; align-items: center; min-height: 6em; }
   .hero-gap .tag-gap { font-size: var(--fs-body); }
@@ -3646,6 +3746,8 @@
      "over"); the render check names the slide. */
   .slide-foot.is-over { outline: 2px dashed var(--gap-ink); outline-offset: 4px; }
   .slide-foot.is-over .foot-lines { overflow: hidden; }
+  .slide-foot.is-tight .fw-result { display: none; }
+  .slide.is-overfull { outline: 2px dashed var(--gap-ink); outline-offset: -2px; }
   /* Estimate mark (FR-006): a hatched underline under a figure in running text, a hatched swatch elsewhere,
      and the key once in the footer. The swatch keeps its words for screen readers. */
   .slide [data-figure].is-est { padding-bottom: 0.2em; background: var(--hatch) left bottom / 100% 0.3em no-repeat; }
@@ -3723,7 +3825,8 @@
   .gap-list { justify-items: stretch; }
   .gap-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.4em 0.8em; padding: max(calc(var(--grid) * var(--u)), 6px) 0; box-shadow: inset 0 -1px 0 var(--rule); }
   .gap-row > .tag-gap { font-size: max(1.1cqw, 13px); }
-  .gap-sign { font-size: var(--fs-badge); font-weight: 700; color: var(--bad-ink); border: 1px solid currentColor; border-radius: 999px; padding: 0.15em 0.7em; white-space: nowrap; }
+  /* The list that names a gap ("Cần chốt trước khi ký") as plain words at the row's end: no pill (FR-004). */
+  .gap-sign { font-size: var(--fs-small); font-weight: 600; color: var(--bad-ink); white-space: nowrap; }
   .layout-appendix .slide-body:has(> .app-col:only-child) { grid-template-columns: minmax(0, 1fr); }
   .layout-appendix .app-col:only-child > .gap-chips { justify-items: start; text-align: left; }
 
@@ -3973,7 +4076,8 @@
             "result": "chọn mua công cụ nhắn tin có sẵn"
           }
         ],
-        "estimate_label": "not tech-reviewed"
+        "estimate_label": "not tech-reviewed",
+        "composition": "focus-banner"
       },
       {
         "n": 2,
@@ -3995,6 +4099,14 @@
             "place": "hero",
             "items": [
               {
+                "ref": "N-01",
+                "caption": "Khách quay lại trong 90 ngày"
+              },
+              {
+                "ref": "N-26",
+                "caption": "Khách mua lần đầu trong 6 tháng"
+              },
+              {
                 "ref": "N-09",
                 "caption": "Mỗi lần khách cũ quay lại mua",
                 "icon": "coin"
@@ -4013,7 +4125,7 @@
             "kind": "line",
             "id": "s2-line",
             "title": "Tỷ lệ quay lại trong 90 ngày, theo tháng",
-            "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu)",
+            "source": "Báo cáo khách hàng thân thiết",
             "period": "01/2026 đến 06/2026",
             "items": [
               {
@@ -4068,7 +4180,8 @@
             "name": "5 Whys",
             "result": "nguyên nhân gốc: cửa hàng không có lịch nhắc khách cũ"
           }
-        ]
+        ],
+        "composition": "top-kpi-strip"
       },
       {
         "n": 3,
@@ -4131,7 +4244,8 @@
             "name": "Cây chỉ số",
             "result": "số khách quay lại là đòn bẩy chính"
           }
-        ]
+        ],
+        "composition": "bento"
       },
       {
         "n": 4,
@@ -4176,7 +4290,8 @@
         ],
         "diagram": null,
         "frameworks": [],
-        "estimate_label": "not tech-reviewed"
+        "estimate_label": "not tech-reviewed",
+        "composition": "hero-full"
       },
       {
         "n": 5,
@@ -4243,7 +4358,8 @@
             "name": "Bản đồ hành trình khách hàng",
             "result": "điểm rơi là ngày thứ 30 sau lần mua đầu"
           }
-        ]
+        ],
+        "composition": "hero-full"
       },
       {
         "n": 6,
@@ -4300,7 +4416,8 @@
             "name": "MoSCoW",
             "result": "ba việc bắt buộc, hai việc để sau"
           }
-        ]
+        ],
+        "composition": "title-rail"
       },
       {
         "n": 7,
@@ -4316,7 +4433,7 @@
             "type": "chart",
             "kind": "bar",
             "title": "Lợi nhuận gộp tăng thêm trong năm đầu, so với chi phí thí điểm",
-            "source": "Ước tính sơ bộ trong kế hoạch",
+            "source": "Ước tính trong kế hoạch",
             "items": [
               {
                 "ref": "N-04",
@@ -4352,7 +4469,8 @@
         ],
         "diagram": null,
         "frameworks": [],
-        "estimate_label": "not tech-reviewed"
+        "estimate_label": "not tech-reviewed",
+        "composition": "annotated"
       },
       {
         "n": 8,
@@ -4372,7 +4490,7 @@
             "below": "Tiếp tục",
             "above": "Dừng",
             "note": "hủy nhận tin, hai tháng liền",
-            "source": "Ngưỡng do giám đốc bán hàng đặt"
+            "source": "Giám đốc bán hàng"
           },
           {
             "type": "controls",
@@ -4402,7 +4520,8 @@
             "name": "Pre-mortem",
             "result": "khách hủy nhận tin là cách thất bại dễ xảy ra nhất"
           }
-        ]
+        ],
+        "composition": "split-50"
       },
       {
         "n": 9,
@@ -4474,7 +4593,8 @@
             "name": "Thí điểm có nhóm đối chứng",
             "result": "6 cửa hàng thí điểm, 6 cửa hàng đối chứng"
           }
-        ]
+        ],
+        "composition": "hero-full"
       },
       {
         "n": "appendix",
@@ -4537,7 +4657,27 @@
           }
         ]
       }
-    ]
+    ],
+    "closing": {
+      "decision": "Ban lãnh đạo duyệt thí điểm {{N-08}} tại {{N-07}}",
+      "actions": [
+        {
+          "what": "Chọn 6 cửa hàng thí điểm và 6 cửa hàng đối chứng",
+          "owner": "Giám đốc bán hàng",
+          "when": "2026-12-05"
+        },
+        {
+          "what": "Ký hợp đồng thuê công cụ nhắn tin",
+          "owner": "Trưởng nhóm kỹ thuật",
+          "when": "2026-12-10"
+        },
+        {
+          "what": "Báo cáo kết quả tuần 6 cho ban lãnh đạo",
+          "owner": "Trưởng phòng marketing",
+          "when": "2027-01-15"
+        }
+      ]
+    }
   },
   "tech": {
     "sections": [
@@ -4559,7 +4699,7 @@
             "kind": "line",
             "mirror_of": "s2-line",
             "title": "Tỷ lệ quay lại trong 90 ngày, theo tháng",
-            "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu)",
+            "source": "Báo cáo khách hàng thân thiết",
             "items": [
               {
                 "ref": "N-11",
@@ -4808,7 +4948,7 @@
       "id": "N-01",
       "value": 18,
       "unit": "%",
-      "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu)",
+      "source": "Báo cáo khách hàng thân thiết",
       "period": "01/2026 đến 06/2026",
       "label": "measured"
     },
@@ -4816,7 +4956,7 @@
       "id": "N-02",
       "value": 24,
       "unit": "%",
-      "source": "Mục tiêu do giám đốc bán hàng đặt",
+      "source": "Giám đốc bán hàng",
       "period": "12 tuần thí điểm",
       "label": "assumed"
     },
@@ -4824,7 +4964,7 @@
       "id": "N-03",
       "value": 180000000,
       "unit": "đ",
-      "source": "Ước tính sơ bộ trong kế hoạch",
+      "source": "Ước tính trong kế hoạch",
       "period": "12 tuần thí điểm",
       "label": "assumed",
       "estimate": true
@@ -4833,7 +4973,7 @@
       "id": "N-04",
       "value": 120000000,
       "unit": "đ",
-      "source": "Ước tính sơ bộ trong kế hoạch",
+      "source": "Ước tính trong kế hoạch",
       "period": "năm đầu sau thí điểm",
       "label": "assumed",
       "estimate": true
@@ -4842,7 +4982,7 @@
       "id": "N-05",
       "value": 350000000,
       "unit": "đ",
-      "source": "Ước tính sơ bộ trong kế hoạch",
+      "source": "Ước tính trong kế hoạch",
       "period": "năm đầu sau thí điểm",
       "label": "assumed",
       "estimate": true
@@ -4851,7 +4991,7 @@
       "id": "N-06",
       "value": 600000000,
       "unit": "đ",
-      "source": "Ước tính sơ bộ trong kế hoạch",
+      "source": "Ước tính trong kế hoạch",
       "period": "năm đầu sau thí điểm",
       "label": "assumed",
       "estimate": true
@@ -4876,7 +5016,7 @@
       "id": "N-09",
       "value": 650000,
       "unit": "đ",
-      "source": "Báo cáo bán hàng nội bộ (dữ liệu hư cấu)",
+      "source": "Báo cáo bán hàng nội bộ",
       "period": "01/2026 đến 06/2026",
       "label": "measured"
     },
@@ -4884,7 +5024,7 @@
       "id": "N-10",
       "value": 2,
       "unit": "%",
-      "source": "Ngưỡng do giám đốc bán hàng đặt",
+      "source": "Giám đốc bán hàng",
       "period": "mỗi tháng",
       "label": "assumed"
     },
@@ -4892,7 +5032,7 @@
       "id": "N-11",
       "value": 17,
       "unit": "%",
-      "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu)",
+      "source": "Báo cáo khách hàng thân thiết",
       "period": "01/2026",
       "label": "measured"
     },
@@ -4900,7 +5040,7 @@
       "id": "N-12",
       "value": 19,
       "unit": "%",
-      "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu)",
+      "source": "Báo cáo khách hàng thân thiết",
       "period": "02/2026",
       "label": "measured"
     },
@@ -4908,7 +5048,7 @@
       "id": "N-13",
       "value": 18,
       "unit": "%",
-      "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu)",
+      "source": "Báo cáo khách hàng thân thiết",
       "period": "03/2026",
       "label": "measured"
     },
@@ -4916,7 +5056,7 @@
       "id": "N-14",
       "value": 17,
       "unit": "%",
-      "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu)",
+      "source": "Báo cáo khách hàng thân thiết",
       "period": "04/2026",
       "label": "measured"
     },
@@ -4924,7 +5064,7 @@
       "id": "N-15",
       "value": 18,
       "unit": "%",
-      "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu)",
+      "source": "Báo cáo khách hàng thân thiết",
       "period": "05/2026",
       "label": "measured"
     },
@@ -4932,7 +5072,7 @@
       "id": "N-16",
       "value": 19,
       "unit": "%",
-      "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu)",
+      "source": "Báo cáo khách hàng thân thiết",
       "period": "06/2026",
       "label": "measured"
     },
@@ -4956,7 +5096,7 @@
       "id": "N-19",
       "value": 4,
       "unit": "tuần",
-      "source": "Ước tính sơ bộ trong kế hoạch",
+      "source": "Ước tính trong kế hoạch",
       "period": "tại ngày đóng gói 12/11/2026",
       "label": "assumed",
       "estimate": true
@@ -4965,7 +5105,7 @@
       "id": "N-20",
       "value": 16,
       "unit": "tuần",
-      "source": "Ước tính sơ bộ trong kế hoạch",
+      "source": "Ước tính trong kế hoạch",
       "period": "tại ngày đóng gói 12/11/2026",
       "label": "assumed",
       "estimate": true
@@ -4974,7 +5114,7 @@
       "id": "N-21",
       "value": 26,
       "unit": "tuần",
-      "source": "Ước tính sơ bộ trong kế hoạch",
+      "source": "Ước tính trong kế hoạch",
       "period": "tại ngày đóng gói 12/11/2026",
       "label": "assumed",
       "estimate": true
@@ -5002,6 +5142,14 @@
       "source": "Giả định A-002 trong hồ sơ ý tưởng",
       "period": "tại ngày đóng gói 12/11/2026",
       "label": "assumed"
+    },
+    {
+      "id": "N-26",
+      "value": 4200,
+      "unit": "khách",
+      "source": "Báo cáo bán hàng nội bộ",
+      "period": "01/2026 đến 06/2026",
+      "label": "measured"
     }
   ],
   "diagrams": [],
@@ -5105,6 +5253,15 @@
       traceHeadline: "Mọi trang và mọi con số đều truy được về hồ sơ ý tưởng",
       traceSlide: "Trang",
       deckTitle: "Trình ban lãnh đạo",
+      coverTitle: "Bìa",
+      versionLabel: "Phiên bản",
+      coverEstimates: "Số ước tính trong deck",
+      techReviewed: "Đã qua đội kỹ thuật",
+      closingSection: "Trang kết",
+      closingNoActions: "Quyết định này không cần việc tiếp theo.",
+      colAction: "Việc tiếp theo",
+      colOwner: "Người làm",
+      colDue: "Hạn",
       prdTitle: "Tài liệu yêu cầu cho đội kỹ thuật",
       contents: "Mục lục",
       snapshot: "Bản yêu cầu dùng được với Spec Kit",
@@ -5218,6 +5375,15 @@
       traceHeadline: "Every slide and every figure traces back to the idea folder",
       traceSlide: "Slide",
       deckTitle: "Board presentation",
+      coverTitle: "Cover",
+      versionLabel: "Version",
+      coverEstimates: "Estimates in this deck",
+      techReviewed: "Reviewed by the tech team",
+      closingSection: "Closing",
+      closingNoActions: "This decision needs no follow-up action.",
+      colAction: "Next action",
+      colOwner: "Owner",
+      colDue: "Due",
       prdTitle: "Requirements for the tech team",
       contents: "Contents",
       snapshot: "Spec Kit-compatible requirement file",
@@ -5280,6 +5446,16 @@
     var node = document.createElementNS(SVG_NS, tag);
     for (var k in attrs) if (hasOwn.call(attrs, k)) node.setAttribute(k, String(attrs[k]));
     return node;
+  }
+  // A gap inside a chart (D5): the dashed ring of the text form, set before a label of `size` px drawn at
+  // (x, y) with the given anchor; the words stay in the gap ink.
+  function svgGapRing(svg, x, y, size, anchor, text) {
+    var w = String(text).length * size * 0.55;
+    var r = size * 0.42;
+    var start = anchor === "middle" ? x - w / 2 : (anchor === "end" ? x - w : x);
+    var ring = svgEl("circle", { cx: (start - r - size * 0.35).toFixed(1), cy: (y - size * 0.35).toFixed(1), r: r.toFixed(1), "class": "vb-gap-ring" });
+    ring.setAttribute("aria-hidden", "true");
+    svg.appendChild(ring);
   }
 
   // The ramp step (1 lightest to 5 darkest) of series i of n, spaced as far apart as n allows; 0 is the
@@ -5913,12 +6089,33 @@
     return el("span", "tag-gap", field ? t("gapField", { field: gapText(field) }) : t("gap"));
   }
 
-  // One compact line: every figure used, grouped by source, period and kind.
-  function sourcesLine(ctx) {
+  // One compact line: every figure used, grouped by source, period and kind. With sourcesOnly (a board
+  // slide's footer) each source is named once; period and kind stay with each figure on the slide.
+  function sourcesLine(ctx, sourcesOnly) {
     var extra = arr(ctx.sources).filter(function (src) {
       return !ctx.refs.some(function (id) { var f = figOf(id); return f && str(f.source) === src; });
     });
     if (!ctx.refs.length && !extra.length) return null;
+    if (sourcesOnly) {
+      var names = [];
+      var lost = [];
+      var noSrc = false;
+      ctx.refs.forEach(function (id) {
+        var f = hasOwn.call(FIG, id) ? FIG[id] : null;
+        if (!f) { if (lost.indexOf(id) < 0) lost.push(id); return; }
+        if (!str(f.source).trim()) { noSrc = true; return; }
+        if (names.indexOf(str(f.source)) < 0) names.push(str(f.source));
+      });
+      extra.forEach(function (src) { if (str(src).trim() && names.indexOf(str(src)) < 0) names.push(str(src)); });
+      var q = el("p", "sources");
+      q.appendChild(el("span", "line-label", t("source") + ": "));
+      var n = 0;
+      function sep() { if (n++) q.appendChild(document.createTextNode("; ")); }
+      names.forEach(function (name) { sep(); q.appendChild(document.createTextNode(name)); });
+      if (noSrc) { sep(); q.appendChild(el("span", "missing", t("noSource"))); }
+      lost.forEach(function (id) { sep(); q.appendChild(el("span", "missing", t("missingFigure", { id: id }))); });
+      return q;
+    }
     var groups = [];
     var byKey = {};
     var missing = [];
@@ -6373,9 +6570,12 @@
       if (i) p.appendChild(document.createTextNode("; "));
       p.appendChild(document.createTextNode(str(fw.name || fw.id)));
       if (fw.result) {
-        p.appendChild(document.createTextNode(" ("));
-        p.appendChild(richText(fw.result, ctx));
-        p.appendChild(document.createTextNode(")"));
+        // The result is its own span, so a board footer that does not fit can keep the credit alone.
+        var res = el("span", "fw-result");
+        res.appendChild(document.createTextNode(" ("));
+        res.appendChild(richText(fw.result, ctx));
+        res.appendChild(document.createTextNode(")"));
+        p.appendChild(res);
       }
     });
     return p;
@@ -6899,11 +7099,7 @@
       tr.appendChild(tdC);
 
       var tdN = el("td");
-      tdN.appendChild(el("span", "vb-pill vb-pill-medium", "#" + String(idx + 1)));
-      if (m.note) {
-        tdN.appendChild(document.createTextNode(" "));
-        tdN.appendChild(richText(m.note, ctx));
-      }
+      if (m.note) tdN.appendChild(richText(m.note, ctx));
       tr.appendChild(tdN);
       tbody.appendChild(tr);
     });
@@ -6948,6 +7144,7 @@
 
     var valMatchIds = {};
     var custMatchIds = {};
+    // A matched item is marked in its column; the match rows below name both sides in words.
     matches.forEach(function (m, idx) {
       var badgeNum = idx + 1;
       if (typeof m.value_index === "number") {
@@ -6981,13 +7178,7 @@
         var body = el("div", "vb-fit-item-body");
         body.appendChild(w3CanvasItemNode(o, ctx, figs, true));
         li.appendChild(body);
-        if (mNums.length) {
-          var badges = el("span", "vb-fit-badges");
-          mNums.forEach(function (num) {
-            badges.appendChild(el("span", "vb-fit-match-pill", "#" + String(num)));
-          });
-          li.appendChild(badges);
-        } else if (isHl && o.highlight === true) {
+        if (!mNums.length && isHl && o.highlight === true) {
           li.className += " is-hl";
         }
         ul.appendChild(li);
@@ -7004,7 +7195,6 @@
       var mBox = el("div", "vb-fit-matches");
       matches.forEach(function (m, idx) {
         var row = el("div", "vb-fit-match-row");
-        row.appendChild(el("span", "vb-fit-match-pill", "#" + String(idx + 1)));
         var vObj = typeof m.value_index === "number" ? valItems[m.value_index] : null;
         var cObj = typeof m.customer_index === "number" ? custItems[m.customer_index] : null;
         var vTxt = isObj(vObj) ? str(vObj.text) : str(vObj);
@@ -9049,6 +9239,7 @@
         "class": "vb-chart-val is-" + (known ? br.tone : "gap")
       });
       valNode.textContent = barText(br, true);
+      if (valNode.textContent === t("gap")) svgGapRing(svg, cx, valY, 12, "middle", t("gap"));
       svg.appendChild(valNode);
       var kindText = known ? endKind(br) : "";
       if (kindText) {
@@ -9255,19 +9446,11 @@
       if (b.note) { p.appendChild(document.createTextNode(" (")); p.appendChild(richText(b.note, ctx)); p.appendChild(document.createTextNode(")")); }
       return p;
     }
+    // The date is said in words, with no calendar numeral (FR-004); a date that is not a day shows the gap form.
     var box = el("div", "deadline");
-    if (m) {
-      var cal = el("div", "cal");
-      cal.setAttribute("role", "img");
-      cal.setAttribute("aria-label", formatDate(str(b.date)));
-      cal.appendChild(el("div", "cal-head", m[2] + "/" + m[1]));
-      cal.appendChild(el("div", "cal-day", String(Number(m[3]))));
-      box.appendChild(cal);
-    } else {
-      box.appendChild(gapBadge());
-    }
     var body = el("div", "deadline-body");
     if (b.label) body.appendChild(el("div", "deadline-label", str(b.label)));
+    body.appendChild(m ? el("div", "deadline-date", formatDate(str(b.date))) : gapBadge());
     if (b.note) { var nt = el("div", "deadline-note"); nt.appendChild(richText(b.note, ctx)); body.appendChild(nt); }
     box.appendChild(body);
     return box;
@@ -9346,7 +9529,9 @@
     return gate;
   }
   register("figures", function (b, ctx) {
-    var items = figItems(b);
+    // A key-figure strip leaves out a figure the slide's body already shows, by figure id (FR-012).
+    var skip = arr(ctx.skipRefs);
+    var items = figItems(b).filter(function (it) { return skip.indexOf(str(it.ref)) < 0; });
     if (ctx.role === "doc") {
       var row = el("div", "nums nums-row");
       items.forEach(function (it) { row.appendChild(numTile(it, ctx, "sub")); });
@@ -11776,6 +11961,7 @@
           var gy = cy + R * 0.35 * Math.sin(angles[ai]) + 4;
           var gt = svgEl("text", { x: gx.toFixed(1), y: gy.toFixed(1), "text-anchor": "middle", "font-size": 10, "class": "vb-chart-val is-gap" });
           gt.textContent = t("gap");
+          svgGapRing(svg, gx, gy, 10, "middle", t("gap"));
           svg.appendChild(gt);
           return;
         }
@@ -12348,7 +12534,15 @@
     number: 1, bars: 1, line: 1, waterfall: 1, hbar: 1, stacked: 1, range: 1, slope: 1, bullet: 1,
     matrix: 1, radar: 1, hub: 1, cause: 1, ratio: 1, compare: 1, meter: 1, tree: 1, diagram: 1, text: 1
   };
-  var VALID_COMPS = { "hero-side": 1, "hero-full": 1, "split-50": 1, "top-kpi-strip": 1, bento: 1, "focus-banner": 1 };
+  // The nine layouts of spec 009 (D2); the package check lists the same names.
+  var VALID_COMPS = {
+    "hero-side": 1, "hero-full": 1, "split-50": 1, "top-kpi-strip": 1, bento: 1, "focus-banner": 1,
+    annotated: 1, "title-rail": 1, statement: 1
+  };
+  // Block types that keep their contrast on the deep block of bento.
+  var DEEP_OK = { figures: 1, text: 1, callout: 1, list: 1, deadline: 1, tree: 1, controls: 1 };
+  // Layouts whose hero draws across the whole body.
+  var WIDE_COMPS = { "hero-full": 1, annotated: 1, statement: 1 };
 
   function chartLayout(b) {
     var k = str(b.kind);
@@ -12421,7 +12615,10 @@
   headerMeta(document.getElementById("deck-meta"));
 
   var deck = document.getElementById("slides");
-  var total = SLIDE_MAP.length + 1;
+  // The closing page shows only when the data records the board's decision (D1).
+  var closing = isObj(board.closing) && str(board.closing.decision).trim() ? board.closing : null;
+  // Page numbers count board pages: the cover, the slides and the appendix, the trace page and the closing page.
+  var total = 1 + SLIDE_MAP.length + 1 + (closing ? 1 : 0);
   var slideRefs = {};
 
   function pad2(n) { return n < 10 ? "0" + n : String(n); }
@@ -12489,7 +12686,58 @@
     return copy;
   }
 
+  // Cover (D1, FR-009): built only from data already in the file: the idea's title, the decision slide 1 asks
+  // for, the version, the draft state and the state of the estimates. No decoration without data.
+  (function () {
+    var shell = slideShell(null, 0);
+    shell.frame.setAttribute("id", "slide-cover");
+    shell.sec.className = "slide is-cover";
+    shell.sec.setAttribute("aria-label", t("coverTitle"));
+    var ctx = { refs: [], role: "title", sources: [], shownGaps: [] };
+    shell.head.firstChild.insertBefore(document.createTextNode(t("deckTitle")), shell.head.firstChild.firstChild);
+    shell.head.firstChild.removeAttribute("aria-hidden");
+    var h = el("h2", "cover-title");
+    if (str(idea.title).trim()) h.appendChild(document.createTextNode(str(idea.title))); else h.appendChild(gapBadge());
+    shell.head.appendChild(h);
+    var s1 = byN["1"];
+    if (s1 && str(s1.title).trim()) {
+      var ask = el("div", "cover-ask");
+      ask.appendChild(el("p", "cover-label", t("slide1")));
+      var askText = el("p", "cover-ask-text");
+      askText.appendChild(richText(s1.title, ctx));
+      ask.appendChild(askText);
+      shell.lead.appendChild(ask);
+    }
+    var side = el("dl", "cover-side");
+    function row(label, value) {
+      var d = el("div", "cover-row");
+      d.appendChild(el("dt", "cover-label", label));
+      var dd = el("dd", "cover-value");
+      dd.appendChild(typeof value === "string" ? document.createTextNode(value) : value);
+      d.appendChild(dd);
+      side.appendChild(d);
+    }
+    if (str(idea.version).trim()) row(t("versionLabel"), formatDate(str(idea.version)));
+    var estimates = FIG_ORDER.filter(function (id) { return FIG[id].estimate === true; }).length;
+    if (estimates) {
+      var est = el("span", "cover-est");
+      if (estimatePending) {
+        var sw = el("i", "est-sw");
+        sw.setAttribute("aria-hidden", "true");
+        est.appendChild(sw);
+      }
+      est.appendChild(document.createTextNode(estimatePending ? t("notTechReviewed") : t("techReviewed")));
+      row(t("coverEstimates"), est);
+    }
+    var body = el("div", "slide-body");
+    body.appendChild(side);
+    shell.sec.appendChild(body);
+    shell.sec.appendChild(shell.foot);
+    deck.appendChild(shell.frame);
+  })();
+
   SLIDE_MAP.forEach(function (slot, index) {
+    index += 1;
     var s = byN[String(slot.n)] || null;
     var isAppendix = slot.n === "appendix";
     var refs = [];
@@ -12532,6 +12780,7 @@
       body = el("div", "slide-body");
       cols.forEach(function (c) { if (c.childNodes.length) body.appendChild(c); });
     } else {
+      var refsAtBody = refs.length;
       var hero = el("div", "hero");
       var extra = el("div", "hero-extra");
       var aside = el("div", "aside");
@@ -12548,7 +12797,7 @@
         // (UI round 9).
         var heroCtx = C("hero");
         var alone = !(s && s.diagram) && blocks.every(function (b, i) { return i === pick.hero || b.place === "hero"; });
-        if (comp === "hero-full" || alone) heroCtx.wide = true;
+        if (hasOwn.call(WIDE_COMPS, comp) || alone) heroCtx.wide = true;
         hero.appendChild(renderBlock(heroBlock, heroCtx));
       } else {
         var hg = el("div", "hero-gap");
@@ -12556,18 +12805,33 @@
         hero.appendChild(hg);
       }
       // Supporting blocks: beside the hero, or under it with place "hero"; a
-      // chips list stays with the block before it.
+      // chips list stays with the block before it. On top-kpi-strip the figures
+      // blocks go last into the strip, so the strip knows what the body shows.
+      var inStrip = function (b) { return comp === "top-kpi-strip" && b.type === "figures"; };
       var last = extra;
       blocks.forEach(function (b, i) {
-        if (i === pick.hero && layout !== "diagram") return;
-        var target = comp === "top-kpi-strip" && b.type === "figures" ? strip :
-          (b.place === "hero" ? extra : (b.type === "list" && b.form === "chips" ? last : aside));
+        if ((i === pick.hero && layout !== "diagram") || inStrip(b)) return;
+        var target = b.place === "hero" ? extra : (b.type === "list" && b.form === "chips" ? last : aside);
         target.appendChild(renderBlock(b, C("aside")));
         last = target;
+      });
+      // The strip drops a metric the body already shows, by figure id, never by an equal value (FR-012).
+      var bodyRefs = refs.slice(refsAtBody);
+      blocks.forEach(function (b, i) {
+        if ((i === pick.hero && layout !== "diagram") || !inStrip(b)) return;
+        var left = figItems(b).filter(function (it) { return bodyRefs.indexOf(str(it.ref)) < 0; });
+        if (!left.length) return;
+        var sctx = C("aside");
+        sctx.skipRefs = bodyRefs;
+        strip.appendChild(renderBlock(b, sctx));
       });
       if (s && s.diagram && layout !== "diagram") aside.appendChild(diagramSlot(s.diagram, C("aside")));
       if (extra.childNodes.length) hero.appendChild(extra);
       var hasAside = aside.childNodes.length > 0;
+      // bento (v4 B): evidence that is figures or words sits in the deep block; a plot keeps the light ground.
+      if (comp === "bento" && hasAside && blocks.every(function (b, i) {
+        return (i === pick.hero && layout !== "diagram") || b.place === "hero" || hasOwn.call(DEEP_OK, b.type);
+      }) && !(s && s.diagram && layout !== "diagram")) aside.className += " is-deep";
       // Legacy slides split only for the layouts that always had a side column.
       body = el("div", "slide-body" + (hasAside && (SPLIT[layout] || comp === "hero-side") ? " split" : ""));
       // A legacy slide (no composition) keeps its layout (FR-014).
@@ -12593,7 +12857,7 @@
 
     // Footer, one line: figure sources and frameworks with their result; fit is measured on the render (FR-014).
     var fw = s ? frameworksLine(s.frameworks, C("aside"), true) : null;
-    var src = sourcesLine({ refs: refs, sources: sources });
+    var src = sourcesLine({ refs: refs, sources: sources }, true);
     if (src) shell.lines.appendChild(src);
     if (fw) shell.lines.appendChild(fw);
     slideRefs[String(slot.n)] = refs;
@@ -12604,7 +12868,7 @@
   // Trace page: the figures by kind, which slide uses which source, and the
   // fields each slide came from. Built from numbers[] and the slides' refs.
   (function () {
-    var shell = slideShell(null, total - 1);
+    var shell = slideShell(null, SLIDE_MAP.length + 1);
     shell.frame.setAttribute("id", "slide-trace");
     shell.sec.className = "slide layout-trace";
     shell.sec.setAttribute("aria-label", t("traceTitle"));
@@ -12717,12 +12981,57 @@
     deck.appendChild(shell.frame);
   })();
 
+  // Closing page (D1, FR-010): only with board.closing; the decision as the title, then each action with
+  // who does it and by when. A missing owner or date shows the gap form in its cell.
+  if (closing) (function () {
+    var shell = slideShell(t("closingSection"), total - 1);
+    shell.frame.setAttribute("id", "slide-closing");
+    shell.sec.className = "slide layout-closing";
+    shell.sec.setAttribute("aria-label", t("closingSection"));
+    var refs = [];
+    var ctx = { refs: refs, role: "title", sources: [], shownGaps: [] };
+    var h2 = el("h2", "slide-title");
+    h2.appendChild(richText(closing.decision, ctx));
+    shell.head.appendChild(h2);
+    var body = el("div", "slide-body");
+    var actions = arr(closing.actions).filter(isObj);
+    if (!actions.length) {
+      body.appendChild(el("p", "closing-none", t("closingNoActions")));
+    } else {
+      var tbl = el("table", "closing-actions");
+      var thead = el("thead");
+      var hr = el("tr");
+      ["colAction", "colOwner", "colDue"].forEach(function (k) {
+        var th = el("th", null, t(k));
+        th.setAttribute("scope", "col");
+        hr.appendChild(th);
+      });
+      thead.appendChild(hr);
+      tbl.appendChild(thead);
+      var tbody = el("tbody");
+      actions.forEach(function (a) {
+        var tr = el("tr");
+        ["what", "owner", "when"].forEach(function (k, i) {
+          var cell = el(i ? "td" : "th");
+          if (!i) cell.setAttribute("scope", "row");
+          var v = k === "when" && /^\d{4}-\d{2}-\d{2}$/.test(str(a[k])) ? formatDate(str(a[k])) : a[k];
+          if (str(v).trim()) cell.appendChild(richText(v, ctx)); else cell.appendChild(gapBadge());
+          tr.appendChild(cell);
+        });
+        tbody.appendChild(tr);
+      });
+      tbl.appendChild(tbody);
+      body.appendChild(tbl);
+    }
+    shell.sec.appendChild(body);
+    var src = sourcesLine({ refs: refs, sources: [] }, true);
+    if (src) shell.lines.appendChild(src);
+    shell.sec.appendChild(shell.foot);
+    deck.appendChild(shell.frame);
+  })();
+
   // A footer that does not fit its one line is marked where it shows, never cut silently (edge case,
-  // "footer does not fit"); the render check reports the same slides.
-  Array.prototype.forEach.call(deck.querySelectorAll(".slide-foot"), function (foot) {
-    var lines = foot.querySelector(".foot-lines");
-    if (lines && lines.scrollWidth > lines.clientWidth + 1) foot.className += " is-over";
-  });
+  // "footer does not fit"): fitSlides below sets it once the page is laid out; the render check reports it.
 
   // On a phone, SIPOC rows, phone lists and the source matrix read as labelled records.
   labelTableCells(deck, ".vb-sipoc-table, .trace-matrix, .vb-phone-only table");
@@ -12745,6 +13054,65 @@
     var lines = frame.querySelector(".foot-lines");
     if (lines) lines.appendChild(estimateKey());
   });
+
+  // Fit (spec 009 frame): at slide width every slide keeps to 720 of the 1280 design, and nothing is cut.
+  // A footer that does not fit keeps each framework's name and leaves its result to the slide and the tech
+  // view. A body that is too tall first lowers its tallest plots (each to no less than 60% of its height,
+  // drawn smaller and centred), then steps its type down in even steps to 80%. A slide or footer that
+  // still does not fit keeps the dashed outline and the render check reports it. A narrow frame (a
+  // phone) grows taller instead and is never scaled.
+  var fitted = [];
+  function fitSlides() {
+    fitted.forEach(function (node) { node.style.removeProperty("max-height"); node.style.removeProperty("zoom"); });
+    fitted = [];
+    Array.prototype.forEach.call(deck.querySelectorAll(".slide"), function (sec) {
+      var body = null, foot = null;
+      for (var i = 0; i < sec.childNodes.length; i++) {
+        var kid = sec.childNodes[i];
+        if (kid.nodeType !== 1) continue;
+        if (/(^| )slide-body( |$)/.test(kid.className)) body = kid;
+        if (/(^| )slide-foot( |$)/.test(kid.className)) foot = kid;
+      }
+      sec.className = sec.className.replace(/ is-overfull/g, "");
+      var w = sec.getBoundingClientRect().width;
+      if (!w || w < 900) return;
+      if (foot) {
+        foot.className = foot.className.replace(/ is-(tight|over)/g, "");
+        var lines = foot.querySelector(".foot-lines");
+        if (lines && lines.scrollWidth > lines.clientWidth + 1 && foot.querySelector(".fw-result")) foot.className += " is-tight";
+        if (lines && lines.scrollWidth > lines.clientWidth + 1) foot.className += " is-over";
+      }
+      if (!body) return;
+      var want = w * 720 / 1280;
+      var over = function () { return sec.getBoundingClientRect().height - want; };
+      if (over() > 0.5) {
+        var plots = Array.prototype.slice.call(body.querySelectorAll("svg")).map(function (svg) {
+          return { svg: svg, h: svg.getBoundingClientRect().height };
+        }).filter(function (p) { return p.h > 120; }).sort(function (a, b) { return b.h - a.h; });
+        // A plot that does not set the slide's height (a shorter column beside it) is left as it was.
+        for (var j = 0; j < plots.length && over() > 0.5; j++) {
+          var before = over();
+          var cut = Math.min(before, plots[j].h * 0.4);
+          plots[j].svg.style.setProperty("max-height", Math.floor(plots[j].h - cut) + "px");
+          if (over() > before - 1) plots[j].svg.style.removeProperty("max-height");
+          else fitted.push(plots[j].svg);
+        }
+      }
+      var z = 1;
+      while (over() > 0.5 && z > 0.805) {
+        z = Math.round((z - 0.04) * 100) / 100;
+        body.style.setProperty("zoom", String(z));
+        if (fitted.indexOf(body) < 0) fitted.push(body);
+      }
+      if (over() > 0.5) sec.className += " is-overfull";
+    });
+  }
+  fitSlides();
+  if (typeof window !== "undefined" && window.addEventListener) {
+    var fitTimer = null;
+    window.addEventListener("resize", function () { clearTimeout(fitTimer); fitTimer = setTimeout(fitSlides, 120); });
+    window.addEventListener("beforeprint", fitSlides);
+  }
 
   // Arrow keys and Page Up / Page Down move one slide.
   document.addEventListener("keydown", function (e) {

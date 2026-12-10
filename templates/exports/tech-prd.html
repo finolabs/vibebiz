@@ -71,7 +71,8 @@
     --view-accent-light: #793CA5;      /* violet-700 */
     --view-accent-soft-light: #F0E1FD; /* violet-100 */
     --view-accent-2-light: #4B1E73;    /* violet-900 */
-    --view-accent-dark: #C9A8E5;       /* violet-300 */
+    --view-accent-dark: #E1CAF5;       /* violet-200: one step lighter than violet-300 keeps the dark chart
+                                          palette over the dataviz normal-vision floor (ΔE 15) against --mark-2 */
     --view-accent-soft-dark: #2A1E3A;  /* lavender-100, dark */
     --view-accent-2-dark: #AB72D3;     /* violet-500 */
     /* Brand: colors (light) */
@@ -123,6 +124,12 @@
     --view-accent-ink-light: #340B55;  /* violet-950 */
     --view-accent-ink-dark: #E1CAF5;   /* violet-200 */
     --acc-ink: var(--brand-accent-2-light, var(--view-accent-ink-light));
+    /* Deep blocks (cover column, bento evidence, statement and annotated band): the light-mode title ink as
+       a fill in every mode, with its own text, quiet and rule steps */
+    --deep: var(--brand-accent-2-light, var(--view-accent-ink-light));
+    --on-deep: #F7F7FB;                /* ink-50 */
+    --on-deep-quiet: #E1CAF5;          /* violet-200 */
+    --rule-on-deep: #602B8B;           /* violet-800 */
     /* Slide frame (spec 009, core v4 A), in px of the 1280 x 720 design; a slide scales them
        by its own width (board.css --u). Left-aligned text tops sit on the 8 px grid and
        start at x on a 64 px major. */
@@ -439,6 +446,7 @@
   .vb-chart-val.is-neg { fill: var(--bad-ink); }
   .vb-chart-val.is-pos { fill: var(--accent); }
   .vb-chart-val.is-gap { fill: var(--gap-ink); }
+  .vb-gap-ring { fill: none; stroke: var(--gap-ink); stroke-width: 1.5; stroke-dasharray: 2 2; }
   .vb-chart-legend {
     display: flex;
     flex-wrap: wrap;
@@ -608,14 +616,15 @@
   }
 
   /* Chart extensions: waterfall, hbar, stacked, range */
+  /* A target is a dashed line in the target ink, never a status colour (FR-007). */
   .vb-chart-target {
-    stroke: var(--risk-ink);
-    stroke-width: 1.75;
+    stroke: var(--target-ink);
+    stroke-width: 1.5;
     stroke-dasharray: 6 4;
   }
   .vb-chart-target-label {
-    fill: var(--risk-ink);
-    font-weight: 700;
+    fill: var(--target-ink);
+    font-weight: 600;
   }
   .vb-chart-xlab,
   .vb-hbar-label {
@@ -852,25 +861,6 @@
     font-weight: 700;
     vertical-align: baseline;
   }
-  .vb-fit-badges {
-    display: inline-flex;
-    flex-wrap: wrap;
-    gap: 0.25em;
-    flex: none;
-  }
-  .vb-fit-match-pill {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.05em 0.5em;
-    border-radius: 999px;
-    background: var(--accent);
-    color: var(--on-accent);
-    font-size: var(--fs-badge);
-    font-weight: 700;
-    line-height: 1.4;
-    white-space: nowrap;
-  }
   .vb-fit-matches {
     margin-top: var(--sp-2);
     display: flex;
@@ -902,8 +892,7 @@
       page-break-inside: avoid;
     }
     .vb-fit-side,
-    .vb-fit-item,
-    .vb-fit-match-pill {
+    .vb-fit-item {
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
@@ -1246,7 +1235,6 @@
     margin-left: calc(var(--why-step, 0) * 1.1em);
     background: var(--tint);
     border: 1px solid var(--rule);
-    border-left: 3px solid var(--mark);
     border-radius: var(--radius);
     padding: 0.55em var(--sp-3);
     display: grid;
@@ -1255,7 +1243,6 @@
   .vb-why-step.is-root {
     background: var(--accent-soft);
     border-color: color-mix(in srgb, var(--accent) 45%, var(--rule));
-    border-left: 4px solid var(--accent);
   }
   .vb-why-meta {
     display: flex;
@@ -2237,7 +2224,6 @@
     gap: 0.5em;
     padding: var(--sp-2) var(--sp-3);
     background: var(--accent-soft);
-    border-left: 3px solid var(--accent);
     border-radius: var(--radius);
     margin-bottom: var(--sp-3);
   }
@@ -2735,7 +2721,7 @@
     background: var(--accent-soft);
   }
 /* vibebiz part: stories */
-  .story { border-left: 3px solid var(--rule); padding-left: var(--sp-3); }
+  .story { border-top: 1px solid var(--rule); padding-top: var(--sp-3); }
   .story-title { font-size: 1.05rem; margin: 0 0 0.3em; display: flex; flex-wrap: wrap; gap: 0.5em; align-items: baseline; }
   .story-prio { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
   .story-why { margin: 0 0 0.5em; color: var(--quiet); }
@@ -3231,7 +3217,8 @@
             "result": "chọn mua công cụ nhắn tin có sẵn"
           }
         ],
-        "estimate_label": "not tech-reviewed"
+        "estimate_label": "not tech-reviewed",
+        "composition": "focus-banner"
       },
       {
         "n": 2,
@@ -3253,6 +3240,14 @@
             "place": "hero",
             "items": [
               {
+                "ref": "N-01",
+                "caption": "Khách quay lại trong 90 ngày"
+              },
+              {
+                "ref": "N-26",
+                "caption": "Khách mua lần đầu trong 6 tháng"
+              },
+              {
                 "ref": "N-09",
                 "caption": "Mỗi lần khách cũ quay lại mua",
                 "icon": "coin"
@@ -3271,7 +3266,7 @@
             "kind": "line",
             "id": "s2-line",
             "title": "Tỷ lệ quay lại trong 90 ngày, theo tháng",
-            "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu)",
+            "source": "Báo cáo khách hàng thân thiết",
             "period": "01/2026 đến 06/2026",
             "items": [
               {
@@ -3326,7 +3321,8 @@
             "name": "5 Whys",
             "result": "nguyên nhân gốc: cửa hàng không có lịch nhắc khách cũ"
           }
-        ]
+        ],
+        "composition": "top-kpi-strip"
       },
       {
         "n": 3,
@@ -3389,7 +3385,8 @@
             "name": "Cây chỉ số",
             "result": "số khách quay lại là đòn bẩy chính"
           }
-        ]
+        ],
+        "composition": "bento"
       },
       {
         "n": 4,
@@ -3434,7 +3431,8 @@
         ],
         "diagram": null,
         "frameworks": [],
-        "estimate_label": "not tech-reviewed"
+        "estimate_label": "not tech-reviewed",
+        "composition": "hero-full"
       },
       {
         "n": 5,
@@ -3501,7 +3499,8 @@
             "name": "Bản đồ hành trình khách hàng",
             "result": "điểm rơi là ngày thứ 30 sau lần mua đầu"
           }
-        ]
+        ],
+        "composition": "hero-full"
       },
       {
         "n": 6,
@@ -3558,7 +3557,8 @@
             "name": "MoSCoW",
             "result": "ba việc bắt buộc, hai việc để sau"
           }
-        ]
+        ],
+        "composition": "title-rail"
       },
       {
         "n": 7,
@@ -3574,7 +3574,7 @@
             "type": "chart",
             "kind": "bar",
             "title": "Lợi nhuận gộp tăng thêm trong năm đầu, so với chi phí thí điểm",
-            "source": "Ước tính sơ bộ trong kế hoạch",
+            "source": "Ước tính trong kế hoạch",
             "items": [
               {
                 "ref": "N-04",
@@ -3610,7 +3610,8 @@
         ],
         "diagram": null,
         "frameworks": [],
-        "estimate_label": "not tech-reviewed"
+        "estimate_label": "not tech-reviewed",
+        "composition": "annotated"
       },
       {
         "n": 8,
@@ -3630,7 +3631,7 @@
             "below": "Tiếp tục",
             "above": "Dừng",
             "note": "hủy nhận tin, hai tháng liền",
-            "source": "Ngưỡng do giám đốc bán hàng đặt"
+            "source": "Giám đốc bán hàng"
           },
           {
             "type": "controls",
@@ -3660,7 +3661,8 @@
             "name": "Pre-mortem",
             "result": "khách hủy nhận tin là cách thất bại dễ xảy ra nhất"
           }
-        ]
+        ],
+        "composition": "split-50"
       },
       {
         "n": 9,
@@ -3732,7 +3734,8 @@
             "name": "Thí điểm có nhóm đối chứng",
             "result": "6 cửa hàng thí điểm, 6 cửa hàng đối chứng"
           }
-        ]
+        ],
+        "composition": "hero-full"
       },
       {
         "n": "appendix",
@@ -3795,7 +3798,27 @@
           }
         ]
       }
-    ]
+    ],
+    "closing": {
+      "decision": "Ban lãnh đạo duyệt thí điểm {{N-08}} tại {{N-07}}",
+      "actions": [
+        {
+          "what": "Chọn 6 cửa hàng thí điểm và 6 cửa hàng đối chứng",
+          "owner": "Giám đốc bán hàng",
+          "when": "2026-12-05"
+        },
+        {
+          "what": "Ký hợp đồng thuê công cụ nhắn tin",
+          "owner": "Trưởng nhóm kỹ thuật",
+          "when": "2026-12-10"
+        },
+        {
+          "what": "Báo cáo kết quả tuần 6 cho ban lãnh đạo",
+          "owner": "Trưởng phòng marketing",
+          "when": "2027-01-15"
+        }
+      ]
+    }
   },
   "tech": {
     "sections": [
@@ -3817,7 +3840,7 @@
             "kind": "line",
             "mirror_of": "s2-line",
             "title": "Tỷ lệ quay lại trong 90 ngày, theo tháng",
-            "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu)",
+            "source": "Báo cáo khách hàng thân thiết",
             "items": [
               {
                 "ref": "N-11",
@@ -4066,7 +4089,7 @@
       "id": "N-01",
       "value": 18,
       "unit": "%",
-      "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu)",
+      "source": "Báo cáo khách hàng thân thiết",
       "period": "01/2026 đến 06/2026",
       "label": "measured"
     },
@@ -4074,7 +4097,7 @@
       "id": "N-02",
       "value": 24,
       "unit": "%",
-      "source": "Mục tiêu do giám đốc bán hàng đặt",
+      "source": "Giám đốc bán hàng",
       "period": "12 tuần thí điểm",
       "label": "assumed"
     },
@@ -4082,7 +4105,7 @@
       "id": "N-03",
       "value": 180000000,
       "unit": "đ",
-      "source": "Ước tính sơ bộ trong kế hoạch",
+      "source": "Ước tính trong kế hoạch",
       "period": "12 tuần thí điểm",
       "label": "assumed",
       "estimate": true
@@ -4091,7 +4114,7 @@
       "id": "N-04",
       "value": 120000000,
       "unit": "đ",
-      "source": "Ước tính sơ bộ trong kế hoạch",
+      "source": "Ước tính trong kế hoạch",
       "period": "năm đầu sau thí điểm",
       "label": "assumed",
       "estimate": true
@@ -4100,7 +4123,7 @@
       "id": "N-05",
       "value": 350000000,
       "unit": "đ",
-      "source": "Ước tính sơ bộ trong kế hoạch",
+      "source": "Ước tính trong kế hoạch",
       "period": "năm đầu sau thí điểm",
       "label": "assumed",
       "estimate": true
@@ -4109,7 +4132,7 @@
       "id": "N-06",
       "value": 600000000,
       "unit": "đ",
-      "source": "Ước tính sơ bộ trong kế hoạch",
+      "source": "Ước tính trong kế hoạch",
       "period": "năm đầu sau thí điểm",
       "label": "assumed",
       "estimate": true
@@ -4134,7 +4157,7 @@
       "id": "N-09",
       "value": 650000,
       "unit": "đ",
-      "source": "Báo cáo bán hàng nội bộ (dữ liệu hư cấu)",
+      "source": "Báo cáo bán hàng nội bộ",
       "period": "01/2026 đến 06/2026",
       "label": "measured"
     },
@@ -4142,7 +4165,7 @@
       "id": "N-10",
       "value": 2,
       "unit": "%",
-      "source": "Ngưỡng do giám đốc bán hàng đặt",
+      "source": "Giám đốc bán hàng",
       "period": "mỗi tháng",
       "label": "assumed"
     },
@@ -4150,7 +4173,7 @@
       "id": "N-11",
       "value": 17,
       "unit": "%",
-      "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu)",
+      "source": "Báo cáo khách hàng thân thiết",
       "period": "01/2026",
       "label": "measured"
     },
@@ -4158,7 +4181,7 @@
       "id": "N-12",
       "value": 19,
       "unit": "%",
-      "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu)",
+      "source": "Báo cáo khách hàng thân thiết",
       "period": "02/2026",
       "label": "measured"
     },
@@ -4166,7 +4189,7 @@
       "id": "N-13",
       "value": 18,
       "unit": "%",
-      "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu)",
+      "source": "Báo cáo khách hàng thân thiết",
       "period": "03/2026",
       "label": "measured"
     },
@@ -4174,7 +4197,7 @@
       "id": "N-14",
       "value": 17,
       "unit": "%",
-      "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu)",
+      "source": "Báo cáo khách hàng thân thiết",
       "period": "04/2026",
       "label": "measured"
     },
@@ -4182,7 +4205,7 @@
       "id": "N-15",
       "value": 18,
       "unit": "%",
-      "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu)",
+      "source": "Báo cáo khách hàng thân thiết",
       "period": "05/2026",
       "label": "measured"
     },
@@ -4190,7 +4213,7 @@
       "id": "N-16",
       "value": 19,
       "unit": "%",
-      "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu)",
+      "source": "Báo cáo khách hàng thân thiết",
       "period": "06/2026",
       "label": "measured"
     },
@@ -4214,7 +4237,7 @@
       "id": "N-19",
       "value": 4,
       "unit": "tuần",
-      "source": "Ước tính sơ bộ trong kế hoạch",
+      "source": "Ước tính trong kế hoạch",
       "period": "tại ngày đóng gói 12/11/2026",
       "label": "assumed",
       "estimate": true
@@ -4223,7 +4246,7 @@
       "id": "N-20",
       "value": 16,
       "unit": "tuần",
-      "source": "Ước tính sơ bộ trong kế hoạch",
+      "source": "Ước tính trong kế hoạch",
       "period": "tại ngày đóng gói 12/11/2026",
       "label": "assumed",
       "estimate": true
@@ -4232,7 +4255,7 @@
       "id": "N-21",
       "value": 26,
       "unit": "tuần",
-      "source": "Ước tính sơ bộ trong kế hoạch",
+      "source": "Ước tính trong kế hoạch",
       "period": "tại ngày đóng gói 12/11/2026",
       "label": "assumed",
       "estimate": true
@@ -4260,6 +4283,14 @@
       "source": "Giả định A-002 trong hồ sơ ý tưởng",
       "period": "tại ngày đóng gói 12/11/2026",
       "label": "assumed"
+    },
+    {
+      "id": "N-26",
+      "value": 4200,
+      "unit": "khách",
+      "source": "Báo cáo bán hàng nội bộ",
+      "period": "01/2026 đến 06/2026",
+      "label": "measured"
     }
   ],
   "diagrams": [],
@@ -4363,6 +4394,15 @@
       traceHeadline: "Mọi trang và mọi con số đều truy được về hồ sơ ý tưởng",
       traceSlide: "Trang",
       deckTitle: "Trình ban lãnh đạo",
+      coverTitle: "Bìa",
+      versionLabel: "Phiên bản",
+      coverEstimates: "Số ước tính trong deck",
+      techReviewed: "Đã qua đội kỹ thuật",
+      closingSection: "Trang kết",
+      closingNoActions: "Quyết định này không cần việc tiếp theo.",
+      colAction: "Việc tiếp theo",
+      colOwner: "Người làm",
+      colDue: "Hạn",
       prdTitle: "Tài liệu yêu cầu cho đội kỹ thuật",
       contents: "Mục lục",
       snapshot: "Bản yêu cầu dùng được với Spec Kit",
@@ -4476,6 +4516,15 @@
       traceHeadline: "Every slide and every figure traces back to the idea folder",
       traceSlide: "Slide",
       deckTitle: "Board presentation",
+      coverTitle: "Cover",
+      versionLabel: "Version",
+      coverEstimates: "Estimates in this deck",
+      techReviewed: "Reviewed by the tech team",
+      closingSection: "Closing",
+      closingNoActions: "This decision needs no follow-up action.",
+      colAction: "Next action",
+      colOwner: "Owner",
+      colDue: "Due",
       prdTitle: "Requirements for the tech team",
       contents: "Contents",
       snapshot: "Spec Kit-compatible requirement file",
@@ -4538,6 +4587,16 @@
     var node = document.createElementNS(SVG_NS, tag);
     for (var k in attrs) if (hasOwn.call(attrs, k)) node.setAttribute(k, String(attrs[k]));
     return node;
+  }
+  // A gap inside a chart (D5): the dashed ring of the text form, set before a label of `size` px drawn at
+  // (x, y) with the given anchor; the words stay in the gap ink.
+  function svgGapRing(svg, x, y, size, anchor, text) {
+    var w = String(text).length * size * 0.55;
+    var r = size * 0.42;
+    var start = anchor === "middle" ? x - w / 2 : (anchor === "end" ? x - w : x);
+    var ring = svgEl("circle", { cx: (start - r - size * 0.35).toFixed(1), cy: (y - size * 0.35).toFixed(1), r: r.toFixed(1), "class": "vb-gap-ring" });
+    ring.setAttribute("aria-hidden", "true");
+    svg.appendChild(ring);
   }
 
   // The ramp step (1 lightest to 5 darkest) of series i of n, spaced as far apart as n allows; 0 is the
@@ -5171,12 +5230,33 @@
     return el("span", "tag-gap", field ? t("gapField", { field: gapText(field) }) : t("gap"));
   }
 
-  // One compact line: every figure used, grouped by source, period and kind.
-  function sourcesLine(ctx) {
+  // One compact line: every figure used, grouped by source, period and kind. With sourcesOnly (a board
+  // slide's footer) each source is named once; period and kind stay with each figure on the slide.
+  function sourcesLine(ctx, sourcesOnly) {
     var extra = arr(ctx.sources).filter(function (src) {
       return !ctx.refs.some(function (id) { var f = figOf(id); return f && str(f.source) === src; });
     });
     if (!ctx.refs.length && !extra.length) return null;
+    if (sourcesOnly) {
+      var names = [];
+      var lost = [];
+      var noSrc = false;
+      ctx.refs.forEach(function (id) {
+        var f = hasOwn.call(FIG, id) ? FIG[id] : null;
+        if (!f) { if (lost.indexOf(id) < 0) lost.push(id); return; }
+        if (!str(f.source).trim()) { noSrc = true; return; }
+        if (names.indexOf(str(f.source)) < 0) names.push(str(f.source));
+      });
+      extra.forEach(function (src) { if (str(src).trim() && names.indexOf(str(src)) < 0) names.push(str(src)); });
+      var q = el("p", "sources");
+      q.appendChild(el("span", "line-label", t("source") + ": "));
+      var n = 0;
+      function sep() { if (n++) q.appendChild(document.createTextNode("; ")); }
+      names.forEach(function (name) { sep(); q.appendChild(document.createTextNode(name)); });
+      if (noSrc) { sep(); q.appendChild(el("span", "missing", t("noSource"))); }
+      lost.forEach(function (id) { sep(); q.appendChild(el("span", "missing", t("missingFigure", { id: id }))); });
+      return q;
+    }
     var groups = [];
     var byKey = {};
     var missing = [];
@@ -5631,9 +5711,12 @@
       if (i) p.appendChild(document.createTextNode("; "));
       p.appendChild(document.createTextNode(str(fw.name || fw.id)));
       if (fw.result) {
-        p.appendChild(document.createTextNode(" ("));
-        p.appendChild(richText(fw.result, ctx));
-        p.appendChild(document.createTextNode(")"));
+        // The result is its own span, so a board footer that does not fit can keep the credit alone.
+        var res = el("span", "fw-result");
+        res.appendChild(document.createTextNode(" ("));
+        res.appendChild(richText(fw.result, ctx));
+        res.appendChild(document.createTextNode(")"));
+        p.appendChild(res);
       }
     });
     return p;
@@ -6157,11 +6240,7 @@
       tr.appendChild(tdC);
 
       var tdN = el("td");
-      tdN.appendChild(el("span", "vb-pill vb-pill-medium", "#" + String(idx + 1)));
-      if (m.note) {
-        tdN.appendChild(document.createTextNode(" "));
-        tdN.appendChild(richText(m.note, ctx));
-      }
+      if (m.note) tdN.appendChild(richText(m.note, ctx));
       tr.appendChild(tdN);
       tbody.appendChild(tr);
     });
@@ -6206,6 +6285,7 @@
 
     var valMatchIds = {};
     var custMatchIds = {};
+    // A matched item is marked in its column; the match rows below name both sides in words.
     matches.forEach(function (m, idx) {
       var badgeNum = idx + 1;
       if (typeof m.value_index === "number") {
@@ -6239,13 +6319,7 @@
         var body = el("div", "vb-fit-item-body");
         body.appendChild(w3CanvasItemNode(o, ctx, figs, true));
         li.appendChild(body);
-        if (mNums.length) {
-          var badges = el("span", "vb-fit-badges");
-          mNums.forEach(function (num) {
-            badges.appendChild(el("span", "vb-fit-match-pill", "#" + String(num)));
-          });
-          li.appendChild(badges);
-        } else if (isHl && o.highlight === true) {
+        if (!mNums.length && isHl && o.highlight === true) {
           li.className += " is-hl";
         }
         ul.appendChild(li);
@@ -6262,7 +6336,6 @@
       var mBox = el("div", "vb-fit-matches");
       matches.forEach(function (m, idx) {
         var row = el("div", "vb-fit-match-row");
-        row.appendChild(el("span", "vb-fit-match-pill", "#" + String(idx + 1)));
         var vObj = typeof m.value_index === "number" ? valItems[m.value_index] : null;
         var cObj = typeof m.customer_index === "number" ? custItems[m.customer_index] : null;
         var vTxt = isObj(vObj) ? str(vObj.text) : str(vObj);
@@ -8307,6 +8380,7 @@
         "class": "vb-chart-val is-" + (known ? br.tone : "gap")
       });
       valNode.textContent = barText(br, true);
+      if (valNode.textContent === t("gap")) svgGapRing(svg, cx, valY, 12, "middle", t("gap"));
       svg.appendChild(valNode);
       var kindText = known ? endKind(br) : "";
       if (kindText) {
@@ -8513,19 +8587,11 @@
       if (b.note) { p.appendChild(document.createTextNode(" (")); p.appendChild(richText(b.note, ctx)); p.appendChild(document.createTextNode(")")); }
       return p;
     }
+    // The date is said in words, with no calendar numeral (FR-004); a date that is not a day shows the gap form.
     var box = el("div", "deadline");
-    if (m) {
-      var cal = el("div", "cal");
-      cal.setAttribute("role", "img");
-      cal.setAttribute("aria-label", formatDate(str(b.date)));
-      cal.appendChild(el("div", "cal-head", m[2] + "/" + m[1]));
-      cal.appendChild(el("div", "cal-day", String(Number(m[3]))));
-      box.appendChild(cal);
-    } else {
-      box.appendChild(gapBadge());
-    }
     var body = el("div", "deadline-body");
     if (b.label) body.appendChild(el("div", "deadline-label", str(b.label)));
+    body.appendChild(m ? el("div", "deadline-date", formatDate(str(b.date))) : gapBadge());
     if (b.note) { var nt = el("div", "deadline-note"); nt.appendChild(richText(b.note, ctx)); body.appendChild(nt); }
     box.appendChild(body);
     return box;
@@ -8604,7 +8670,9 @@
     return gate;
   }
   register("figures", function (b, ctx) {
-    var items = figItems(b);
+    // A key-figure strip leaves out a figure the slide's body already shows, by figure id (FR-012).
+    var skip = arr(ctx.skipRefs);
+    var items = figItems(b).filter(function (it) { return skip.indexOf(str(it.ref)) < 0; });
     if (ctx.role === "doc") {
       var row = el("div", "nums nums-row");
       items.forEach(function (it) { row.appendChild(numTile(it, ctx, "sub")); });
@@ -11034,6 +11102,7 @@
           var gy = cy + R * 0.35 * Math.sin(angles[ai]) + 4;
           var gt = svgEl("text", { x: gx.toFixed(1), y: gy.toFixed(1), "text-anchor": "middle", "font-size": 10, "class": "vb-chart-val is-gap" });
           gt.textContent = t("gap");
+          svgGapRing(svg, gx, gy, 10, "middle", t("gap"));
           svg.appendChild(gt);
           return;
         }

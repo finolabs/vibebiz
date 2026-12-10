@@ -8,19 +8,11 @@
       if (b.note) { p.appendChild(document.createTextNode(" (")); p.appendChild(richText(b.note, ctx)); p.appendChild(document.createTextNode(")")); }
       return p;
     }
+    // The date is said in words, with no calendar numeral (FR-004); a date that is not a day shows the gap form.
     var box = el("div", "deadline");
-    if (m) {
-      var cal = el("div", "cal");
-      cal.setAttribute("role", "img");
-      cal.setAttribute("aria-label", formatDate(str(b.date)));
-      cal.appendChild(el("div", "cal-head", m[2] + "/" + m[1]));
-      cal.appendChild(el("div", "cal-day", String(Number(m[3]))));
-      box.appendChild(cal);
-    } else {
-      box.appendChild(gapBadge());
-    }
     var body = el("div", "deadline-body");
     if (b.label) body.appendChild(el("div", "deadline-label", str(b.label)));
+    body.appendChild(m ? el("div", "deadline-date", formatDate(str(b.date))) : gapBadge());
     if (b.note) { var nt = el("div", "deadline-note"); nt.appendChild(richText(b.note, ctx)); body.appendChild(nt); }
     box.appendChild(body);
     return box;

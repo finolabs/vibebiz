@@ -134,15 +134,123 @@
     gap: max(2.4cqw, 14px);
     justify-items: stretch;
   }
-  .comp-focus-banner .slide-body > .hero {
-    background: var(--tint);
-    border-radius: var(--r-card);
-    padding: max(2.4cqw, 16px);
-  }
+  /* focus-banner (v4 A): no fill and no colour block; the figure and its row of secondary figures use
+     columns 1 to 8, columns 9 to 12 stay clear. */
+  .comp-focus-banner .slide-body > .hero { max-width: calc(736 * var(--u)); }
+  .comp-focus-banner .slide-body.split { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: calc(var(--grid) * 4 * var(--u)); }
+  .comp-focus-banner .slide-body.split > .aside { grid-auto-flow: row; align-content: start; }
+  /* top-kpi-strip: the strip across the top, then the hero and its supporting column side by side. */
+  .comp-top-kpi-strip .slide-body.split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: calc(var(--grid) * 3 * var(--u)) calc(var(--grid) * 4 * var(--u)); }
+  .comp-top-kpi-strip .slide-body > .kpi-strip { grid-column: 1 / -1; }
   .comp-focus-banner .slide-body > .aside {
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
   }
+  /* hero-side (v4 A): the hero on columns 1 to 8, the supporting column on 9 to 12. */
+  .comp-hero-side .slide-body.split { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: calc(var(--grid) * 4 * var(--u)); }
+  /* split-50 (v4 A): two 512 px halves from x 64 and x 704, a rule at x 640 between them. */
+  .comp-split-50 .slide-body.split,
+  .comp-split-50 .slide-body:has(> .aside) { gap: calc(var(--grid-major) * var(--u)); }
+  .comp-split-50 .slide-body > .aside { border-left: 1px solid var(--rule); padding-left: calc(var(--grid-major) * var(--u)); margin-left: calc(-1px); }
+  /* bento (v4 B): the main block on columns 1 to 8; up to two pieces of evidence stacked in a deep block that
+     runs to the right edge, divided by a rule on the deep colour. */
+  .comp-bento .slide-body > .aside.is-deep {
+    background: var(--deep); color: var(--on-deep);
+    margin-right: calc(-1 * var(--pad-x)); padding: calc(var(--grid) * 4 * var(--u));
+    border-radius: var(--r-card) 0 0 var(--r-card); align-self: stretch;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* A deep block re-points the text, rule, fill and status steps at their on-deep values, so any block drawn
+     inside keeps its contrast; soft fills go clear and leave the outline. */
+  .comp-bento .slide-body > .aside.is-deep, .slide.comp-statement {
+    --ink: var(--on-deep); --ink-2: var(--on-deep); --quiet: var(--on-deep-quiet); --rule: var(--rule-on-deep);
+    --acc-ink: var(--on-deep); --accent: var(--on-deep); --on-accent: var(--deep); --accent-soft: transparent;
+    --tint: transparent; --surface: var(--deep); --mark: var(--rule-on-deep); --mark-2: var(--on-deep-quiet);
+    --risk-ink: var(--on-deep); --bad-ink: var(--on-deep); --risk-soft: transparent; --risk-line: var(--rule-on-deep);
+    --target-ink: var(--on-deep); --hatch-ink: var(--on-deep-quiet);
+    --hatch: repeating-linear-gradient(-45deg, var(--hatch-ink) 0 1.5px, transparent 1.5px 4px);
+  }
+  /* annotated (v3): the title on a deep band across the top, the plot across the whole body. */
+  .comp-annotated .slide-head {
+    --acc-ink: var(--on-deep); --quiet: var(--on-deep-quiet);
+    background: var(--deep); color: var(--on-deep);
+    margin: 0 calc(-1 * var(--pad-x)); padding: 0 var(--pad-x);
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+  .comp-annotated .slide-body,
+  .comp-annotated .slide-body.split { grid-template-columns: minmax(0, 1fr); gap: calc(var(--grid) * 3 * var(--u)); }
+  .comp-annotated .slide-body > .aside { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: start; }
+  /* statement (v3): the whole slide on the deep colour, one figure and one sentence. */
+  .slide.comp-statement { background: var(--deep); color: var(--on-deep); box-shadow: none; }
+  .comp-statement .slide-body,
+  .comp-statement .slide-body.split { grid-template-columns: minmax(0, 1fr); gap: calc(var(--grid) * 3 * var(--u)); }
+  .comp-statement .slide-body > .aside { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: start; }
+  .comp-statement .hero { --big: calc(128 * var(--u)); }
+  /* title-rail (v3): title and message on columns 1 to 4, the body on 5 to 12 from the title's line. */
+  @container slide (min-width: 681px) {
+    .slide.comp-title-rail {
+      grid-template-columns: calc(352 * var(--u)) minmax(0, 1fr);
+      grid-template-rows: minmax(calc(var(--frame-message-top) * var(--u)), auto) auto minmax(0, 1fr) auto;
+      column-gap: calc(var(--grid) * 4 * var(--u));
+    }
+    .comp-title-rail .slide-head, .comp-title-rail .slide-lead { grid-column: 1; }
+    .comp-title-rail .slide-head { grid-row: 1; }
+    .comp-title-rail .slide-lead { grid-row: 2; }
+    .comp-title-rail .slide-body { grid-column: 2; grid-row: 1 / 4; margin-top: calc(var(--frame-title-top) * var(--u)); }
+    .comp-title-rail .slide-foot { grid-column: 1 / -1; grid-row: 4; }
+    .comp-title-rail .slide-body.split { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  /* Cover (D1): the idea's title at 52/60 with the decision asked for, and a deep column on the right with
+     the version and the state of the estimates. Built from data only; the footer carries the page number. */
+  .slide.is-cover {
+    grid-template-columns: minmax(0, 1fr) calc(448 * var(--u)); grid-template-rows: auto auto minmax(0, 1fr) auto;
+    column-gap: var(--pad-x); padding-right: 0;
+  }
+  .is-cover .slide-head, .is-cover .slide-lead, .is-cover .slide-foot { grid-column: 1; }
+  .is-cover .slide-head { grid-row: 1; }
+  .is-cover .slide-lead { grid-row: 2 / 4; align-content: start; padding-top: calc(var(--grid) * 4 * var(--u)); }
+  .is-cover .slide-foot { grid-row: 4; justify-content: flex-end; }
+  .is-cover .slide-body {
+    grid-column: 2; grid-row: 1 / -1; align-self: stretch; align-content: start;
+    margin-bottom: calc(-1 * (var(--frame-h) - var(--frame-footer-top) - var(--lh-frame-footer)) * var(--u));
+    padding: calc(var(--frame-title-top) * var(--u)) var(--pad-x);
+    background: var(--deep); color: var(--on-deep); border-radius: 0 var(--radius) var(--radius) 0;
+  }
+  .cover-title {
+    margin: 0; max-width: calc(640 * var(--u));
+    font-family: var(--font-display); font-size: max(calc(52 * var(--u)), 26px); line-height: calc(60 / 52);
+    font-weight: var(--fw-frame-title); letter-spacing: -0.015em; color: var(--acc-ink); text-wrap: balance;
+  }
+  .cover-ask {
+    max-width: calc(640 * var(--u)); padding: calc(var(--grid) * 3 * var(--u)) calc(var(--grid) * 4 * var(--u));
+    margin-left: calc(-4 * var(--grid) * var(--u));
+    background: var(--accent-soft); border-radius: var(--r-card); display: grid; gap: calc(var(--grid) * var(--u));
+  }
+  .cover-label { margin: 0; font-size: max(calc(14 * var(--u)), 12px); line-height: calc(24 / 14); font-weight: 600; color: var(--quiet); }
+  .cover-ask-text {
+    margin: 0; font-family: var(--font-display); font-size: max(calc(var(--fs-frame-message) * var(--u)), 16px);
+    line-height: calc(var(--lh-frame-message) / var(--fs-frame-message)); font-weight: var(--fw-frame-message); color: var(--acc-ink);
+  }
+  .cover-side { margin: 0; display: grid; gap: calc(var(--grid) * 4 * var(--u)); }
+  .cover-side .cover-label { color: var(--on-deep-quiet); }
+  .cover-row { display: grid; gap: calc(var(--grid) * var(--u)); }
+  .cover-value { margin: 0; font-size: max(calc(24 * var(--u)), 15px); line-height: calc(32 / 24); font-weight: 600; }
+  .cover-est { display: inline-flex; align-items: baseline; gap: calc(var(--grid) * var(--u)); font-size: max(calc(16 * var(--u)), 13px); line-height: 1.5; }
+  .cover-side .est-sw { --hatch-ink: var(--on-deep-quiet); --hatch: repeating-linear-gradient(-45deg, var(--hatch-ink) 0 1.5px, transparent 1.5px 4px); }
+  @container slide (max-width: 680px) {
+    .slide.is-cover { grid-template-columns: minmax(0, 1fr); padding-right: var(--pad-x); }
+    .is-cover .slide-head, .is-cover .slide-lead, .is-cover .slide-body, .is-cover .slide-foot { grid-column: 1; grid-row: auto; }
+    .is-cover .slide-body { margin: calc(var(--grid) * 2 * var(--u)) calc(-1 * var(--pad-x)) 0; border-radius: 0; }
+  }
+
+  /* Closing page (D1): the decision is the title; each action is one ruled row: what, who, by when. */
+  .closing-actions { width: 100%; border-collapse: collapse; font-size: max(calc(16 * var(--u)), 13px); line-height: 1.5; }
+  .closing-actions th, .closing-actions td { text-align: left; vertical-align: baseline; padding: calc(var(--grid) * 2 * var(--u)) calc(var(--grid) * 2 * var(--u)) calc(var(--grid) * 2 * var(--u)) 0; border-bottom: 1px solid var(--rule); }
+  .closing-actions thead th { padding-top: 0; font-size: max(calc(14 * var(--u)), 12px); font-weight: 600; color: var(--quiet); border-bottom: 2px solid var(--ink); }
+  .closing-actions tbody th { width: 50%; font-weight: 600; color: var(--ink); }
+  .closing-none { margin: 0; color: var(--quiet); }
+
   .layout-text .hero .text { font-size: calc(var(--fs-sub) * 1.25); line-height: 1.3; max-width: 40ch; }
   .hero-gap { display: flex; align-items: center; min-height: 6em; }
   .hero-gap .tag-gap { font-size: var(--fs-body); }
@@ -172,6 +280,8 @@
      "over"); the render check names the slide. */
   .slide-foot.is-over { outline: 2px dashed var(--gap-ink); outline-offset: 4px; }
   .slide-foot.is-over .foot-lines { overflow: hidden; }
+  .slide-foot.is-tight .fw-result { display: none; }
+  .slide.is-overfull { outline: 2px dashed var(--gap-ink); outline-offset: -2px; }
   /* Estimate mark (FR-006): a hatched underline under a figure in running text, a hatched swatch elsewhere,
      and the key once in the footer. The swatch keeps its words for screen readers. */
   .slide [data-figure].is-est { padding-bottom: 0.2em; background: var(--hatch) left bottom / 100% 0.3em no-repeat; }
@@ -249,7 +359,8 @@
   .gap-list { justify-items: stretch; }
   .gap-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.4em 0.8em; padding: max(calc(var(--grid) * var(--u)), 6px) 0; box-shadow: inset 0 -1px 0 var(--rule); }
   .gap-row > .tag-gap { font-size: max(1.1cqw, 13px); }
-  .gap-sign { font-size: var(--fs-badge); font-weight: 700; color: var(--bad-ink); border: 1px solid currentColor; border-radius: 999px; padding: 0.15em 0.7em; white-space: nowrap; }
+  /* The list that names a gap ("Cần chốt trước khi ký") as plain words at the row's end: no pill (FR-004). */
+  .gap-sign { font-size: var(--fs-small); font-weight: 600; color: var(--bad-ink); white-space: nowrap; }
   .layout-appendix .slide-body:has(> .app-col:only-child) { grid-template-columns: minmax(0, 1fr); }
   .layout-appendix .app-col:only-child > .gap-chips { justify-items: start; text-align: left; }
 

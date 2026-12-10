@@ -5,6 +5,7 @@
 // http://127.0.0.1:9223) at a 1360 px wide window, so each slide is 1280 px wide, and measures every slide:
 //   frame   - section label top 48 (when it has text), title 80, message 224, content 304, footer 672,
 //             each starting at x 64; the slide 720 tall; the footer on one line and nothing in it overflowing.
+//             The cover checks only its size and footer; title-rail's body starts at the title's line, x 448.
 //   content - every left-aligned text block in the body: top on the 8 px grid, x on a 64 px major.
 //             Centred, right-aligned, inline and SVG text is exempt (FR-002).
 // It opens its own browser context and closes it; it never launches a browser.
@@ -24,7 +25,7 @@ var WINDOW = { width: 1360, height: 900 };
 
 // Runs in the page; returns the measurements. Kept as one function so it can be sent with Runtime.evaluate.
 function measure() {
-  var FRAME = { section: 48, title: 80, message: 224, content: 304, footer: 672, x: 64, w: 1280, h: 720 };
+  var FRAME = { section: 48, title: 80, message: 224, content: 304, footer: 672, x: 64, railX: 448, w: 1280, h: 720 };
   var TOL = 0.5;
   function near(a, b) { return Math.abs(a - b) <= TOL; }
   function onStep(v, step) { var r = ((v % step) + step) % step; return r <= TOL || step - r <= TOL; }
@@ -50,20 +51,30 @@ function measure() {
     var k = box.width / FRAME.w;
     function rel(r) { return { top: (r.top - box.top) / k, left: (r.left - box.left) / k, bottom: (r.bottom - box.top) / k, right: (r.right - box.left) / k, height: r.height / k }; }
     var res = { id: frame.id, width: Math.round(box.width * 10) / 10, frame: [], content: [] };
-    function want(name, node, top) {
+    function want(name, node, top, x) {
       if (!node) { res.frame.push({ check: name, error: "missing" }); return null; }
       var r = rel(node.getBoundingClientRect());
+      var wantX = x === undefined ? FRAME.x : x;
       if (!near(r.top, top)) res.frame.push({ check: name, error: "top " + r.top.toFixed(1) + ", want " + top });
-      if (!near(r.left, FRAME.x)) res.frame.push({ check: name, error: "x " + r.left.toFixed(1) + ", want " + FRAME.x });
+      if (!near(r.left, wantX)) res.frame.push({ check: name, error: "x " + r.left.toFixed(1) + ", want " + wantX });
       return r;
     }
     if (!near(box.height / k, FRAME.h)) res.frame.push({ check: "slide", error: "height " + (box.height / k).toFixed(1) + ", want " + FRAME.h });
+    var cls = " " + slide.className + " ";
+    // The cover (D1) has its own composition: only its size and its footer are frame slots.
+    var cover = cls.indexOf(" is-cover ") >= 0;
+    // title-rail keeps title and message on columns 1 to 4; its body starts on the title's line at x 448.
+    var rail = cls.indexOf(" comp-title-rail ") >= 0;
     var section = slide.querySelector(".slide-section");
     if (section && section.textContent.trim()) want("section", section, FRAME.section);
-    want("title", slide.querySelector(".slide-title"), FRAME.title);
-    var msg = slide.querySelector(".slide-message");
-    if (msg) want("message", msg, FRAME.message);
-    want("content", slide.querySelector(".slide-body"), FRAME.content);
+    if (!cover) {
+      var tr = want("title", slide.querySelector(".slide-title"), FRAME.title);
+      var msg = slide.querySelector(".slide-message");
+      // In the rail a title longer than three lines moves the message down: 16 below the title, on the grid.
+      var msgTop = rail && tr ? Math.max(FRAME.message, Math.ceil((tr.bottom + 16 - TOL) / 8) * 8) : FRAME.message;
+      if (msg) want("message", msg, msgTop);
+      want("content", slide.querySelector(".slide-body"), rail ? FRAME.title : FRAME.content, rail ? FRAME.railX : FRAME.x);
+    }
     var foot = slide.querySelector(".slide-foot");
     var fr = want("footer", foot, FRAME.footer);
     if (foot && fr) {
@@ -75,7 +86,7 @@ function measure() {
       }
       if (fr.right > FRAME.w - FRAME.x + TOL) res.frame.push({ check: "footer", error: "right edge " + fr.right.toFixed(1) });
     }
-    var body = slide.querySelector(".slide-body");
+    var body = cover ? null : slide.querySelector(".slide-body");
     if (body) {
       Array.prototype.forEach.call(body.querySelectorAll("*"), function (node) {
         var text = ownText(node);
@@ -85,7 +96,7 @@ function measure() {
         var bad = [];
         if (!onStep(r.top, 8)) bad.push("top " + r.top.toFixed(1) + " off the 8 px grid");
         if (!onStep(r.left, 64)) bad.push("x " + r.left.toFixed(1) + " off a 64 px major");
-        if (r.bottom > FRAME.content + (648 - 304) + TOL) bad.push("bottom " + r.bottom.toFixed(1) + " below the content box");
+        if (r.bottom > 648 + TOL) bad.push("bottom " + r.bottom.toFixed(1) + " below the content box");
         if (bad.length) res.content.push({ node: node.tagName.toLowerCase() + (node.className && typeof node.className === "string" ? "." + node.className.trim().split(/\s+/).join(".") : ""), text: text.slice(0, 60), error: bad.join("; ") });
       });
     }
