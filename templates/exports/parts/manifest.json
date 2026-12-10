@@ -574,13 +574,18 @@
     "defs": {
       "js": {
         "file": "defs.js",
-        "bytes": 401,
-        "sha256": "31df1810dcba4bbce969701b36e978964579fa7bb76c05cec6c7ac8d667e4754"
+        "bytes": 1696,
+        "sha256": "21303e3877938e1c801b48372cd44c54901050ec02f5d6295a712a79e3a557c2"
       },
       "shared": {
         "file": "defs.shared.css",
         "bytes": 191,
         "sha256": "740b0d642c49f1d318d44b7175d90ceff68483f968c4870413a55260c6025d20"
+      },
+      "board": {
+        "file": "defs.board.css",
+        "bytes": 1905,
+        "sha256": "fb73a8032bdf3ce16455b7b15325c9db02889f45a09df96471680efc502fb6fc"
       },
       "tech": {
         "file": "defs.tech.css",
@@ -993,5 +998,5 @@
       }
     }
   },
-  "build": "747d2311aefe0a67e7ac6a483890c452effc94fc4b2e1734ef05f9c0f45aef16"
+  "build": "0533a4d318c82b2012d5a6729e19041a0792496e05a3aab4e1131dd76dd1a2ec"
 }

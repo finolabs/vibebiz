@@ -3114,6 +3114,30 @@
   .dl-day { font-size: 18px; fill: var(--ink-2); text-anchor: middle; font-variant-numeric: tabular-nums; }
   .dl-on { fill: var(--accent); }
   .dl-day.is-on { fill: var(--on-accent); font-weight: 700; }
+/* vibebiz part: defs */
+  /* Definitions (spec 009, Fio 10/12 A): a plain list, no fields, icons or steps */
+  .vb-defs { margin: 0; display: grid; max-width: calc(896 * var(--u)); min-width: 0; }
+  .vb-def {
+    display: grid; grid-template-columns: calc(112 * var(--u)) minmax(0, 1fr); column-gap: calc(var(--grid) * 2 * var(--u));
+    padding-block: calc(var(--grid) * 2 * var(--u)); border-bottom: 1px solid var(--rule); min-width: 0;
+  }
+  .vb-defs.is-wide-term .vb-def { grid-template-columns: calc(176 * var(--u)) minmax(0, 1fr); }
+  .vb-def dt { font-family: var(--font-display); font-weight: 700; color: var(--ink); }
+  .vb-def dd { margin: 0; font-weight: var(--fw-body); color: var(--ink-2); }
+  .vb-def :is(dt, dd) { font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 / 18); min-width: 0; }
+  /* From six pairs: two columns 512 wide at x 64 and 640, filled down first, term above meaning */
+  .vb-defs.is-two {
+    max-width: none; grid-template-columns: repeat(2, calc(512 * var(--u))); column-gap: calc(var(--grid-major) * var(--u));
+    grid-template-rows: repeat(var(--defs-rows, 3), auto); grid-auto-flow: column;
+  }
+  .vb-defs.is-two .vb-def { grid-template-columns: minmax(0, 1fr); row-gap: calc(var(--grid) * var(--u)); align-content: start; }
+  /* A narrow slot or a phone: one column, term above meaning */
+  :is(.aside, .comp-bento, .comp-split-50) .vb-defs.is-two { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-flow: row; }
+  :is(.aside, .comp-bento, .comp-split-50) .vb-def { grid-template-columns: minmax(0, 1fr); row-gap: calc(var(--grid) * var(--u)); }
+  @container slide (max-width: 680px) {
+    .vb-defs.is-two { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-flow: row; }
+    .vb-def, .vb-defs.is-wide-term .vb-def { grid-template-columns: minmax(0, 1fr); row-gap: calc(var(--grid) * var(--u)); }
+  }
 /* vibebiz part: figures */
   .hero-extra > .nums, .hero-extra > .nums > .tiles { display: grid; }
   /* A strip tile puts its icon beside the value, not on a row of its own (16:9 budget, UI round 5). */
@@ -9746,17 +9770,42 @@
     return box;
   });
   // vibebiz part: defs
+  // Board definitions (spec 009, Fio 10/12 A): a plain definition list, a hairline under each pair. The term
+  // track is 112 or 176 px (the smaller one that fits the longest term) so meanings start on a 64 px major.
+  // From six pairs: two columns, term above meaning, rows = ceil(n / 2). A missing term or meaning is the gap.
+  var DEFS_TWO_COLUMNS = 6;
+  var DEFS_SHORT_TERM = 10; // characters that fit the 112 px track at 18 px bold
+
+  function defsBoard(b) {
+    var items = arr(b.items).filter(isObj);
+    var two = items.length >= DEFS_TWO_COLUMNS;
+    var longest = 0;
+    items.forEach(function (it) { longest = Math.max(longest, str(it.term).length); });
+    var dl = el("dl", "vb-defs" + (two ? " is-two" : (longest > DEFS_SHORT_TERM ? " is-wide-term" : "")));
+    if (two) dl.style.setProperty("--defs-rows", String(Math.ceil(items.length / 2)));
+    return { dl: dl, items: items };
+  }
+
   register("defs", function (b, ctx) {
-    var dl = el("dl", "defs");
-    arr(b.items).forEach(function (it) {
-      if (!isObj(it)) return;
-      dl.appendChild(el("dt", null, str(it.term)));
+    var board = ctx.role !== "doc";
+    var made = board ? defsBoard(b) : { dl: el("dl", "defs"), items: arr(b.items).filter(isObj) };
+    made.items.forEach(function (it) {
+      var dt = el("dt");
+      if (str(it.term)) dt.appendChild(document.createTextNode(str(it.term))); else if (board) dt.appendChild(gapBadge());
       var dd = el("dd");
       if (it.meaning) dd.appendChild(richText(it.meaning, ctx));
       else dd.appendChild(gapBadge());
-      dl.appendChild(dd);
+      if (board) {
+        var pair = el("div", "vb-def");
+        pair.appendChild(dt);
+        pair.appendChild(dd);
+        made.dl.appendChild(pair);
+      } else {
+        made.dl.appendChild(dt);
+        made.dl.appendChild(dd);
+      }
     });
-    return dl;
+    return made.dl;
   });
   // vibebiz part: figures
 

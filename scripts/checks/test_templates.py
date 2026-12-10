@@ -3779,5 +3779,25 @@ class Spec009Stage2bT018(unittest.TestCase):
         self.assertIn('<div class="vb-st is-compact">', board)
         self.assertNotIn("is-deep", board)
 
+    # Defs (Fio 10/12 A): a plain list of pairs; the 112 px term track unless the longest term needs 176; from six
+    # pairs two columns with rows = ceil(n / 2) (never a fixed count); a missing term or meaning is the gap form.
+    def test_defs_pairs_tracks_and_columns(self):
+        data = self._example()
+        slide = _slide(data, 4)
+        pairs = lambda n, term: [{"term": term, "meaning": "nghĩa %d" % k} for k in range(n)]
+        cases = ((pairs(2, "Lần mua"), '<dl class="vb-defs">'), (pairs(2, "Cửa hàng đối chứng"), '<dl class="vb-defs is-wide-term">'),
+                 (pairs(7, "Lần mua"), '<dl class="vb-defs is-two" style="--defs-rows: 4">'),
+                 (pairs(9, "Lần mua"), '<dl class="vb-defs is-two" style="--defs-rows: 5">'))
+        for items, head in cases:
+            with self.subTest(n=len(items), term=items[0]["term"]):
+                slide["blocks"] = [{"type": "defs", "items": items}]
+                board = slide_markup(render("board-deck", data, styles=True), 4)
+                self.assertIn(head, board)
+                self.assertEqual(board.count('<div class="vb-def"><dt>'), len(items))
+        slide["blocks"] = [{"type": "defs", "items": [{"term": "", "meaning": "nghĩa"}, {"term": "Lần mua"}]}]
+        board = slide_markup(render("board-deck", data), 4)
+        self.assertIn('<div class="vb-def"><dt><span class="tag-gap">Chưa làm rõ</span></dt><dd>nghĩa</dd></div>', board)
+        self.assertIn('<div class="vb-def"><dt>Lần mua</dt><dd><span class="tag-gap">Chưa làm rõ</span></dd></div>', board)
+
 if __name__ == "__main__":
     unittest.main()
