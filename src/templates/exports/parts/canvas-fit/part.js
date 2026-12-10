@@ -66,11 +66,7 @@
       tr.appendChild(tdC);
 
       var tdN = el("td");
-      tdN.appendChild(el("span", "vb-pill vb-pill-medium", "#" + String(idx + 1)));
-      if (m.note) {
-        tdN.appendChild(document.createTextNode(" "));
-        tdN.appendChild(richText(m.note, ctx));
-      }
+      if (m.note) tdN.appendChild(richText(m.note, ctx));
       tr.appendChild(tdN);
       tbody.appendChild(tr);
     });
@@ -115,6 +111,7 @@
 
     var valMatchIds = {};
     var custMatchIds = {};
+    // A matched item is marked in its column; the match rows below name both sides in words.
     matches.forEach(function (m, idx) {
       var badgeNum = idx + 1;
       if (typeof m.value_index === "number") {
@@ -148,13 +145,7 @@
         var body = el("div", "vb-fit-item-body");
         body.appendChild(w3CanvasItemNode(o, ctx, figs, true));
         li.appendChild(body);
-        if (mNums.length) {
-          var badges = el("span", "vb-fit-badges");
-          mNums.forEach(function (num) {
-            badges.appendChild(el("span", "vb-fit-match-pill", "#" + String(num)));
-          });
-          li.appendChild(badges);
-        } else if (isHl && o.highlight === true) {
+        if (!mNums.length && isHl && o.highlight === true) {
           li.className += " is-hl";
         }
         ul.appendChild(li);
@@ -171,7 +162,6 @@
       var mBox = el("div", "vb-fit-matches");
       matches.forEach(function (m, idx) {
         var row = el("div", "vb-fit-match-row");
-        row.appendChild(el("span", "vb-fit-match-pill", "#" + String(idx + 1)));
         var vObj = typeof m.value_index === "number" ? valItems[m.value_index] : null;
         var cObj = typeof m.customer_index === "number" ? custItems[m.customer_index] : null;
         var vTxt = isObj(vObj) ? str(vObj.text) : str(vObj);

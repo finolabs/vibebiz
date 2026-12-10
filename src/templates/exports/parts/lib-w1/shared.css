@@ -5,14 +5,15 @@
   }
 
   /* Chart extensions: waterfall, hbar, stacked, range */
+  /* A target is a dashed line in the target ink, never a status colour (FR-007). */
   .vb-chart-target {
-    stroke: var(--risk-ink);
-    stroke-width: 1.75;
+    stroke: var(--target-ink);
+    stroke-width: 1.5;
     stroke-dasharray: 6 4;
   }
   .vb-chart-target-label {
-    fill: var(--risk-ink);
-    font-weight: 700;
+    fill: var(--target-ink);
+    font-weight: 600;
   }
   .vb-chart-xlab,
   .vb-hbar-label {

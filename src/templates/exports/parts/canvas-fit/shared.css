@@ -87,25 +87,6 @@
     font-weight: 700;
     vertical-align: baseline;
   }
-  .vb-fit-badges {
-    display: inline-flex;
-    flex-wrap: wrap;
-    gap: 0.25em;
-    flex: none;
-  }
-  .vb-fit-match-pill {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.05em 0.5em;
-    border-radius: 999px;
-    background: var(--accent);
-    color: var(--on-accent);
-    font-size: var(--fs-badge);
-    font-weight: 700;
-    line-height: 1.4;
-    white-space: nowrap;
-  }
   .vb-fit-matches {
     margin-top: var(--sp-2);
     display: flex;
@@ -137,8 +118,7 @@
       page-break-inside: avoid;
     }
     .vb-fit-side,
-    .vb-fit-item,
-    .vb-fit-match-pill {
+    .vb-fit-item {
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
