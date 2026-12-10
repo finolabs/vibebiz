@@ -100,7 +100,7 @@ Give each finding these fields:
   - `look-up`: the answer may already be in the workspace or the user's documents; the router looks it up before asking;
   - `owner`: the answer belongs to someone else (the tech team for an estimate, the warehouse for a volume); the router records or updates an open question;
   - `restate`: the files already hold the answer and only another file is out of step (for example the plan still uses a superseded store count); the router confirms with the user before the owning module rewrites it, because analyze never edits. The one exception is a waiting gap whose section does not name its open question: the owning module adds the "chưa làm rõ, chờ Q-###" line without asking (router "Readiness", "Name the wait before judging"), so give it no `ask` line.
-- `ask`: for `ask` and `restate`, the decision in one plain sentence in the idea's language, with no file name, code or jargon. Example: "Kế hoạch ghi thử ở 24 cửa hàng, nhưng quyết định ngày 05/11 là thử ở 3 cửa hàng. Giữ con số nào?"
+- `ask`: for `ask` and `restate`, the decision in one plain sentence in the idea's language, with no file name, code or jargon. A model sentence: `references/core/examples/analyze.md`.
 
 ## 6. Return to the router
 
