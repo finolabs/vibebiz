@@ -3582,12 +3582,24 @@ class Spec009Stage2bT018(unittest.TestCase):
     def _example():
         return json.loads(EXAMPLE_DATA.read_text(encoding="utf-8"))
 
-    def _deadline(self, date):
+    def _deadline(self, date, alone=True):
         data = self._example()
-        block = _slide(data, 1)["blocks"][1]
+        blocks = _slide(data, 1)["blocks"]
+        block = blocks[1]
         self.assertEqual(block["type"], "deadline")
         block["date"] = date
+        if alone:  # the timeline beside it leaves the deadline its column alone (2c)
+            self.assertEqual(blocks[2]["type"], "timeline")
+            del blocks[2]
         return slide_markup(render("board-deck", data), 1)
+
+    # 2c (afk q20261211-061450-8b39): a deadline that shares its column (the example's slide 1, beside the
+    # timeline) shows its heading line only; the month sheet needs the column to itself.
+    def test_deadline_beside_another_block_shows_the_line_only(self):
+        board = self._deadline("2026-11-30", alone=False)
+        self.assertNotIn("dl-sheet", board)
+        self.assertIn('<span class="deadline-date">30/11/2026</span>', board)
+        self.assertIn('<ol class="steps">', board)
 
     # Deadline v5: a month sheet is drawn only for a full YYYY-MM-DD date; it holds every day of that month,
     # Monday first, and fills the deadline day.

@@ -52,7 +52,7 @@
       if (b.note) { p.appendChild(document.createTextNode(" (")); p.appendChild(richText(b.note, ctx)); p.appendChild(document.createTextNode(")")); }
       return p;
     }
-    // The label line, then the month sheet for a full date; a month or quarter is printed as written, with
+    // The label line, then the month sheet for a full date in a column of its own; a month or quarter is printed as written, with
     // no calendar; any other date shows the gap form.
     var day = dlDay(raw);
     var box = el("div", "deadline");
@@ -62,7 +62,8 @@
     else if (DL_PARTIAL.test(raw)) line.appendChild(el("span", "deadline-date", raw));
     else line.appendChild(gapBadge());
     box.appendChild(line);
-    if (day) box.appendChild(dlSheet(day, b.label));
+    // The month sheet only when the deadline holds its column alone; beside other blocks, the line alone.
+    if (day && ctx.alone) box.appendChild(dlSheet(day, b.label));
     if (b.note) { var nt = el("p", "deadline-note"); nt.appendChild(richText(b.note, ctx)); box.appendChild(nt); }
     return box;
   });

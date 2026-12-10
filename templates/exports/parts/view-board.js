@@ -291,6 +291,7 @@
         // A plot alone across the body (hero-full, or a hero with no side column) draws to the body's width
         // (UI round 9).
         var heroCtx = C("hero");
+        heroCtx.alone = true;
         var alone = !(s && s.diagram) && blocks.every(function (b, i) { return i === pick.hero || b.place === "hero"; });
         if (hasOwn.call(WIDE_COMPS, comp) || alone) heroCtx.wide = true;
         hero.appendChild(renderBlock(heroBlock, heroCtx));
@@ -303,12 +304,20 @@
       // chips list stays with the block before it. On top-kpi-strip the figures
       // blocks go last into the strip, so the strip knows what the body shows.
       var inStrip = function (b) { return comp === "top-kpi-strip" && b.type === "figures"; };
-      var last = extra;
+      // A block that holds its column alone may draw its full form (the deadline's month sheet); one that
+      // shares the column keeps its short form (2c, afk q20261211-061450-8b39).
+      var last = extra, placed = [], perCol = { extra: 0, aside: 0 };
       blocks.forEach(function (b, i) {
         if ((i === pick.hero && layout !== "diagram") || inStrip(b)) return;
         var target = b.place === "hero" ? extra : (b.type === "list" && b.form === "chips" ? last : aside);
-        target.appendChild(renderBlock(b, C("aside")));
+        placed.push([b, target]);
+        perCol[target === extra ? "extra" : "aside"]++;
         last = target;
+      });
+      placed.forEach(function (p) {
+        var bctx = C("aside");
+        bctx.alone = perCol[p[1] === extra ? "extra" : "aside"] === 1 && !(p[1] === aside && s && s.diagram && layout !== "diagram");
+        p[1].appendChild(renderBlock(p[0], bctx));
       });
       // The strip drops a metric the body already shows, by figure id, never by an equal value (FR-012).
       var bodyRefs = refs.slice(refsAtBody);
