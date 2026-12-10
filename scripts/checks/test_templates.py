@@ -3680,6 +3680,31 @@ class Spec009Stage2bT018(unittest.TestCase):
         band = re.search(r'<ol class="vb-ctl-band">(.*?)</ol>', slide_markup(render("board-deck", data), 8), re.S).group(1)
         self.assertIn('<div class="vb-ctl-text"><span class="tag-gap">', band)
 
+    # List: a blocking item comes first in its soft box with the answerer (or the gap form), an item marked
+    # `blocking: false` is grey, an item with no text is the gap form; no icon or leading number. Chips are
+    # plain labels, not pills.
+    def test_list_rows_follow_blocking(self):
+        data = self._example()
+        slide = _slide(data, "appendix")
+        block = slide["blocks"][0]
+        self.assertEqual(block["type"], "list")
+        block["items"] = [{"id": "Q-2", "text": "Ai duyệt nội dung?", "blocking": False, "icon": "chat"},
+                          {"id": "Q-1", "text": "Có nối được phần mềm bán hàng không?", "blocking": True, "owner": "Trưởng nhóm kỹ thuật"},
+                          {"id": "A-9", "text": ""}]
+        board = slide_markup(render("board-deck", data), "appendix")
+        rows = re.search(r'<ul class="vb-list-items">(.*?)</ul>', board, re.S).group(1)
+        self.assertNotIn("<svg", rows)
+        self.assertEqual(re.findall(r'<li class="vb-list-item([^"]*)">', rows), [" is-blocking", " is-later", ""])
+        self.assertEqual(re.findall(r'<div class="vb-list-id">([^<]+)</div>', rows), ["Q-1", "Q-2", "A-9"])
+        self.assertIn('<div class="vb-list-flag">Chặn tiến độ</div><div class="vb-list-owner">Người trả lời: Trưởng nhóm kỹ thuật</div>', rows)
+        self.assertIn('<div class="vb-list-text"><span class="tag-gap">', rows)
+        del block["items"][1]["owner"]
+        rows = re.search(r'<ul class="vb-list-items">(.*?)</ul>', slide_markup(render("board-deck", data), "appendix"), re.S).group(1)
+        self.assertRegex(rows, r'<div class="vb-list-side"><div class="vb-list-flag">[^<]+</div><span class="tag-gap">')
+        chips = slide_markup(render("board-deck", self._example()), 7)
+        self.assertIn('<ul class="vb-list-chips"><li class="vb-list-chip">', chips)
+        self.assertNotIn('class="chip"><span>Quy mô', chips)
+
 
 if __name__ == "__main__":
     unittest.main()

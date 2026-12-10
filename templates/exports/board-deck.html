@@ -3247,7 +3247,27 @@
     .j-cell-step { position: static; width: auto; height: auto; overflow: visible; clip-path: none; text-align: left; grid-column: 1 / -1; font-size: var(--fs-small); font-weight: 700; }
   }
 /* vibebiz part: list */
-  .layout-list .hero .list-ico { font-size: var(--fs-sub); gap: 0.9em; }
+  /* List (spec 009): rows with no icon or leading number; a blocking item in a full-width soft box */
+  .vb-list-items { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(var(--grid) * 2 * var(--u)); min-width: 0; }
+  ol.vb-list-items { list-style: decimal; padding-left: 1.4em; }
+  .vb-list-item { display: grid; gap: calc(var(--grid) * 3 * var(--u)); min-width: 0; }
+  .vb-list-main { display: grid; gap: calc(var(--grid) * 0.5 * var(--u)); min-width: 0; }
+  .vb-list-text { font-size: max(calc(16 * var(--u)), 13px); line-height: 1.5; color: var(--ink); }
+  .vb-list-id, .vb-list-owner { font-size: max(calc(14 * var(--u)), 11px); line-height: 1.4; color: var(--quiet); font-variant-numeric: tabular-nums; }
+  .vb-list-item.is-later .vb-list-text { color: var(--quiet); }
+  .vb-list-item.is-blocking {
+    display: flex; flex-wrap: wrap; align-items: start; gap: calc(var(--grid) * var(--u)) calc(var(--grid) * 4 * var(--u));
+    background: var(--accent-soft); border-radius: calc(16 * var(--u)); padding: calc(var(--grid) * 3 * var(--u)) calc(var(--grid) * 4 * var(--u));
+  }
+  .vb-list-item.is-blocking .vb-list-text {
+    font-family: var(--font-display); font-weight: 700; font-size: max(calc(24 * var(--u)), 16px); line-height: calc(32 / 24); text-wrap: balance;
+  }
+  .vb-list-item.is-blocking > .vb-list-main { flex: 1 1 18em; }
+  .vb-list-side { flex: 0 1 auto; display: grid; gap: calc(var(--grid) * 0.5 * var(--u)); align-content: start; max-width: calc(256 * var(--u)); }
+  .vb-list-flag { font-size: max(calc(16 * var(--u)), 12px); line-height: 1.5; font-weight: 600; color: var(--ink); }
+  /* Short phrases beside a chart: plain labels in one row */
+  .vb-list-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: calc(var(--grid) * var(--u)) calc(var(--grid) * 4 * var(--u)); }
+  .vb-list-chip { font-size: max(calc(16 * var(--u)), 13px); line-height: 1.5; color: var(--ink-2); }
 /* vibebiz part: matrix-heatmap */
   @container slide (min-width: 681px) {
     /* RACI: the roles read at body size; the missing approver is the loudest cell. */
@@ -10731,34 +10751,48 @@
   });
   // vibebiz part: list
 
-  // Lists as cards (appendix assumptions).
-  function listCards(b, ctx) {
-    var box = el("div", "cards");
-    box.appendChild(el("div", "block-label", str(b.title) || t("assumptionsTitle")));
-    arr(b.items).forEach(function (it) {
-      var o = isObj(it) ? it : { text: it };
-      var card = el("div", "card");
-      if (o.id) {
-        var head = el("div", "card-head");
-        head.appendChild(el("span", "card-id", str(o.id)));
-        card.appendChild(head);
+  // Spec 009 list: one row grammar for the board. A blocking item (`blocking: true`) comes first, in a full-width
+  // soft box with "blocking" and its answerer on the right; an item marked `blocking: false` is grey; an item
+  // with no text shows the gap form. No icon and no leading number.
+  function listRows(b, ctx) {
+    var items = arr(b.items).map(function (it) { return isObj(it) ? it : { text: it }; });
+    items = items.filter(function (o) { return o.blocking === true; }).concat(items.filter(function (o) { return o.blocking !== true; }));
+    var ul = el(b.ordered ? "ol" : "ul", "vb-list-items");
+    items.forEach(function (o) {
+      var li = el("li", "vb-list-item" + (o.blocking === true ? " is-blocking" : (o.blocking === false ? " is-later" : "")));
+      var main = el("div", "vb-list-main");
+      var tx = el("div", "vb-list-text");
+      if (o.text !== undefined && o.text !== null && str(o.text) !== "") tx.appendChild(richText(o.text, ctx)); else tx.appendChild(gapBadge());
+      main.appendChild(tx);
+      if (o.id) main.appendChild(el("div", "vb-list-id", str(o.id)));
+      li.appendChild(main);
+      if (o.blocking === true) {
+        var side = el("div", "vb-list-side");
+        side.appendChild(el("div", "vb-list-flag", t("blockingShort")));
+        if (o.owner) side.appendChild(el("div", "vb-list-owner", t("owner") + ": " + str(o.owner)));
+        else side.appendChild(gapBadge());
+        li.appendChild(side);
       }
-      var tx = el("div", "card-text");
-      tx.appendChild(richText(o.text, ctx));
-      card.appendChild(tx);
-      box.appendChild(card);
+      ul.appendChild(li);
     });
+    return ul;
+  }
+
+  // Lists in the appendix: the title, then the rows.
+  function listCards(b, ctx) {
+    var box = el("div", "cards vb-list");
+    box.appendChild(el("div", "block-label", str(b.title) || t("assumptionsTitle")));
+    box.appendChild(listRows(b, ctx));
     return box;
   }
 
+  // Short phrases beside a chart: plain labels in one row, no pill.
   function chips(b, ctx) {
-    var ul = el("ul", "chips");
+    var ul = el("ul", "vb-list-chips");
     arr(b.items).forEach(function (it) {
       var o = isObj(it) ? it : { text: it };
-      var li = el("li", "chip");
-      var span = el("span");
-      span.appendChild(richText(o.text, ctx));
-      li.appendChild(span);
+      var li = el("li", "vb-list-chip");
+      if (o.text !== undefined && o.text !== null && str(o.text) !== "") li.appendChild(richText(o.text, ctx)); else li.appendChild(gapBadge());
       ul.appendChild(li);
     });
     return ul;
@@ -10769,7 +10803,8 @@
     if (b.form === "chips" && ctx.role !== "doc") return chips(b, ctx);
     // In the tech document a list of numbered items (FR-001, SC-001...) reads best as a table.
     var node;
-    if (ctx.role === "doc" && items.length && items.every(function (it) { return isObj(it) && it.id; })) {
+    if (ctx.role !== "doc") node = listRows(b, ctx);
+    else if (items.length && items.every(function (it) { return isObj(it) && it.id; })) {
       var rows = items.map(function (it) { return [str(it.id), str(it.text)]; });
       node = table([t("colId"), t("colText")], rows, ctx);
       var cells = node.querySelectorAll("tbody tr td:first-child");
