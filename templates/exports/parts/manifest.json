@@ -882,13 +882,13 @@
     "ratio": {
       "js": {
         "file": "ratio.js",
-        "bytes": 1626,
-        "sha256": "619557e4699efe0b5a408e657400919a017237c71261e718995a45eabd1f1468"
+        "bytes": 3152,
+        "sha256": "980a810a21e51bc6df1a4e6a08d8e1179612b180f9dc4c6c211d85dbf786b72f"
       },
       "board": {
         "file": "ratio.board.css",
-        "bytes": 532,
-        "sha256": "52bce061f77ebf275151f0323a3942f5fc1ef57f9385726434b79f9548ac9455"
+        "bytes": 1294,
+        "sha256": "634abce1552e8d54e1c0926936390a83c4583a5ecf8cfcd8ae9167469f228148"
       }
     },
     "stories": {
@@ -998,5 +998,5 @@
       }
     }
   },
-  "build": "f058538b2e794305049cb1f3a9afd0709fc141c6bb40722a03459a6661664cca"
+  "build": "5759412d858268b9e42e2fa3403a1d6d7bc2ea8c64c58bc37b8d796b4f985e42"
 }

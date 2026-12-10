@@ -3835,6 +3835,33 @@ class Spec009Stage2bT019(unittest.TestCase):
                 self.assertNotIn("fig-ba", board)
                 self.assertIn('class="tile-value"', board)
 
+    # Ratio A: 100 cells; exactly the rounded value in ink (never rounded to a part); bands of rows follow `total`
+    # only when it splits the ten rows evenly.
+    def test_ratio_waffle_cells_and_bands(self):
+        for value, total, on, bands in ((18, 5, 18, 5), (18.4, 5, 18, 5), (18.6, 2, 19, 2), (0, 10, 0, 10), (100, 5, 100, 5),
+                                        (37, 4, 37, 1), (37, None, 37, 1)):
+            with self.subTest(value=value, total=total):
+                data = self._example()
+                _fig(data, "N-01")["value"] = value
+                block = _slide(data, 2)["blocks"][0]
+                self.assertEqual(block["type"], "ratio")
+                if total is None:
+                    block.pop("total", None)
+                else:
+                    block["total"] = total
+                board = slide_markup(render("board-deck", data), 2)
+                svg = re.search(r'<svg [^>]*class="ratio-svg".*?</svg>', board, re.S).group(0)
+                self.assertIn('data-on="%d"' % on, svg)
+                self.assertIn('data-groups="%d"' % bands, svg)
+                self.assertEqual(svg.count('class="ratio-cell is-on"'), on)
+                self.assertEqual(svg.count('class="ratio-cell'), 100)
+                tops = sorted({int(y) for y in re.findall(r'<rect x="0" y="(\d+)"', svg)})
+                steps = [b - a for a, b in zip(tops, tops[1:])]
+                self.assertEqual(steps.count(28), bands - 1)
+                self.assertEqual(steps.count(20), 9 - (bands - 1))
+                # The complement is drawn, never printed.
+                self.assertNotIn("%d%%" % (100 - on), _text(board).replace("%d%%" % on, ""))
+
 
 if __name__ == "__main__":
     unittest.main()
