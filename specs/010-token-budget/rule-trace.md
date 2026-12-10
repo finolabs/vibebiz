@@ -30,3 +30,8 @@ Every rule-bearing line removed, moved, merged or replaced by spec 010, against 
 | core/router.md "Close the run" | router branch "Close the run", whole | moved | core/router/close-the-run.md, behind a trigger pointer under the kept heading | judgement | 2; 8; 10 |
 | core/router.md:148 | rule 9, revisit a card on a supersede, `board-changes` or `tech-review` | moved | core/router/card-revisit.md "Revisit"; pointer as rule 9 | judgement | 10 |
 | core/router.md:150-155 | a framework asked for by name: fits, does not fit, planning card, no card | moved | core/router/card-revisit.md "Asked by name"; pointer in "Frameworks" | judgement | 10 |
+| core/ask-protocol.md §0 | host mapping of the question tool, limits per call, rules the tool cannot carry, no tool or failed call, a plain-text round ends the turn | moved | core/ask-protocol/question-tool-by-host.md; the tool's definition and the 1–4 questions, 2–4 options limit stay inline in §0 | mechanical | 2; 4 |
+| core/ask-protocol.md §5a | a round in plain text | moved | core/ask-protocol/plain-text-round.md; pointer under §5a keeps "the round ends the turn" | mechanical | 2 |
+| core/ask-protocol.md §9 | a round where everything was skipped | moved | core/ask-protocol/all-skipped.md | judgement | 2 |
+| core/ask-protocol.md §10 | nobody to answer: the no-answer bullets | moved | core/ask-protocol/nobody-to-answer.md; the definition, who is never nobody and the "asks to skip" sentence stay inline in §10 | judgement | 2; 8 |
+| core/ask-protocol.md §11 | worked example of a round and its write-back | moved | core/examples/ask-protocol.md (with the T007 block); pointer under §11 | judgement | 2 |
