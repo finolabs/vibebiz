@@ -747,7 +747,7 @@ class UiReviewRound2(unittest.TestCase):
     # Board: an option without a figure shows its own summary, not a placeholder.
     def test_option_without_figure_shows_its_summary(self):
         board = slide_markup(render("board-deck", json.loads(EXAMPLE_DATA.read_text(encoding="utf-8"))), 4)
-        self.assertIn('<span class="opt-measure-label">Bắt đầu được ngay, chưa ước tính ngày xong</span>', board)
+        self.assertIn('<div class="vb-opt-summary">Bắt đầu được ngay, chưa ước tính ngày xong</div>', board)
         self.assertNotIn("Không có số đo", board)
 
     # Board appendix: each open field once, with its places.
@@ -3705,6 +3705,31 @@ class Spec009Stage2bT018(unittest.TestCase):
         self.assertIn('<ul class="vb-list-chips"><li class="vb-list-chip">', chips)
         self.assertNotIn('class="chip"><span>Quy mô', chips)
 
+
+    # Options v3: the chosen option is the first, deep cell with its figure (estimate badge kept for the hatched
+    # mark); options with a figure follow it. One shared scale only when every option has a numeric figure;
+    # more than five options read as a compact table with no scale.
+    def test_options_cells_and_scale_from_data(self):
+        data = self._example()
+        block = _slide(data, 4)["blocks"][0]
+        self.assertEqual(block["type"], "options")
+        board = slide_markup(render("board-deck", data), 4)
+        self.assertEqual(re.findall(r'<li class="vb-opt-cell([^"]*)">', board), [" is-chosen", " is-wide", "", ""])
+        names = re.findall(r'<div class="vb-opt-name">([^<]+)</div>', board)
+        self.assertEqual(names, ["Mua công cụ có sẵn", "Tự xây", "Giữ nguyên", "Sửa quy trình"])
+        self.assertRegex(board, r'<div class="vb-opt-value"><span class="vb-opt-num is-est" data-figure="N-19">4<span class="unit"> tuần</span></span><span class="sr-only">')
+        self.assertNotIn("vb-opt-scale", board)
+        self.assertNotIn("risk", board)
+        for o, ref in zip(block["items"], ("N-19", "N-20")):
+            o["ref"] = ref
+        board = slide_markup(render("board-deck", data), 4)
+        self.assertEqual(board.count('class="vb-opt-lane'), 4)
+        self.assertEqual(board.count('class="vb-opt-scale"'), 1)
+        block["items"] += [{"name": "Thuê ngoài %d" % k, "ref": "N-20"} for k in range(2)]
+        board = slide_markup(render("board-deck", data), 4)
+        self.assertIn('<div class="vb-opt is-compact">', board)
+        self.assertNotIn("vb-opt-scale", board)
+        self.assertEqual(board.count('<li class="vb-opt-cell'), 6)
 
 if __name__ == "__main__":
     unittest.main()
