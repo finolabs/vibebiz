@@ -160,3 +160,9 @@ Run on 11/12/2026 against the plugin built from 9b6c009 (`evals/persona/run.py -
 | electronics-1-warranty | 5,633,722 | 2,955,526 | 1,579,291 | 5/6 | $10.33 |
 
 Mean of session 1: 4,582,642 input tokens; mean output per session 1: 34,459. T046 compares the same fixtures on the final tree against these rows (SC-007).
+
+## 9. Budgets still open at the end of this branch
+
+Measured at c9819d4: idea 20,408 / 14,000; continue 18,873 / 13,500; status 4,535 / 4,000; package 28,043 / 18,000; constitution 9,212 / 6,500; skill_files 7,192 / 6,300 (help, idea_round and descriptions within budget). What is left sits in judgement rules, which FR-032 and SC-008 forbid cutting; Fio decides between raising the budgets and naming cuts.
+
+The `package` budget is gated on spec 009, which owns the export path (`package.md` §6–§9b and §11, and `export-guidelines.md`, about 10,500 words) and halves it: projected `package` after 009's cut is about 22,800 words.
