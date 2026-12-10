@@ -113,7 +113,7 @@ description: "Tasks for spec 009 template redesign"
 
 ## Phase 10: User Story 5 — Embedded fonts (P2) [stage 3]
 
-- [ ] T042 [US5] Add a maintainer-only subset step to `scripts/build_templates.py` (skipped with a clear message when `pyftsubset` is absent; the built CSS is tracked): Latin + Vietnamese subsets of Be Vietnam Pro 600/700 and IBM Plex Sans 400/600 as WOFF2 `data:` URLs in the built `shared.css`; quote face stays a system font
+- [ ] T042 [US5] Add a maintainer-only subset step to `scripts/build_templates.py` (skipped with a clear message when `pyftsubset` is absent; the built CSS is tracked): Latin + Vietnamese subsets of Be Vietnam Pro 600/700 and IBM Plex Sans 400/600 as WOFF2 `data:` URLs in the built `shared.css`; rename the Plex subset family to `VB Sans` in its name table and CSS (Reserved Font Name "Plex", research R5); quote face stays a system font
 - [ ] T043 [US5] Set CSP `font-src data:` in the three templates; no network font request (SC-005); check view sizes against the T001 baseline and record the budget in `plan.md` (SC-006)
 - [ ] T044 [US5] Credit both fonts with the OFL in `THIRD_PARTY_LICENSES.md` (FR-022)
 

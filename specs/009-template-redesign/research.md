@@ -42,6 +42,7 @@ SC-006 (view size), SC-009 (guidance words) and SC-010 (packaging tokens) are ju
 ## R5. Fonts (FR-021, FR-022)
 
 - **Decision**: Subset at build time with `pyftsubset` (available on the maintainer's machine; never shipped) to Latin + Vietnamese, WOFF2, embedded as `data:` URLs in `shared.css`; CSP `font-src data:`. Font sources are the official OFL releases on GitHub (Be Vietnam Pro, IBM Plex Sans); Fio approved the download on 2026-12-11 ("Cho tải"); the files go under `assets/fonts/` with their licence.
+- **Reserved Font Name**: IBM Plex Sans is licensed with the Reserved Font Name "Plex"; a subset is a Modified Version under the OFL, so the subset's font name table and the CSS `font-family` use another name (`VB Sans`), and the notice credits IBM Plex Sans as its origin. Be Vietnam Pro declares no Reserved Font Name.
 - **Rationale**: Zero network requests (SC-005). Subset size is measured against SC-006 before and after.
 
 ## R6. Stage order and release
