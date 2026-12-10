@@ -64,7 +64,7 @@ description: "Tasks for spec 010, token budget"
 
 ### Skill files (S)
 
-- [ ] T020 [US1] Edit `src/skills/idea/SKILL.md` body: S2 (keep the persona clause), S3, S4 (one load line), S5, S17 (pointer to `core/workspace/first-use.md`), S18, S7 ("Done when" on §1, §4, §5). Depends on T012, T017. **Suites**: 1, 2, 8
+- [x] T020 [US1] Edit `src/skills/idea/SKILL.md` body: S2 (keep the persona clause), S3, S4 (one load line), S5, S17 (pointer to `core/workspace/first-use.md`), S18, S7 ("Done when" on §1, §4, §5). Depends on T012, T017. **Suites**: 1, 2, 8
 - [ ] T021 [US1] Edit `src/skills/continue/SKILL.md` body: S2, S3, S4, S5, S6 (pointer to `core/workspace/pick-an-idea.md` with the intent filters), S9 (the §5 example to `core/examples/continue.md`), S11, S7 ("Done when" on §4, §5). Depends on T012, T017. **Suites**: 1, 2, 7, outcomes cases
 
 ### After spec 009 merges
