@@ -1,6 +1,6 @@
 ---
 name: continue
-description: "Resume an idea already started with vibebiz, or record what happened to it after packaging. Resume ('làm tiếp ý tưởng nhắc khách', 'continue my idea'); feedback on its board view or tech view ('slide khó theo dõi'); the board's decision ('sếp duyệt rồi', 'the board wants changes'); presented, waiting for a decision ('đã trình, đang chờ trả lời'); a tech review of the estimates ('đội kỹ thuật đã thẩm định chi phí'); reopening an approved or rejected idea ('mở lại ý tưởng này'). Not for a new idea (idea), a fresh deck with no feedback (package), the list of ideas (status) or what a status means (help)."
+description: "Resume an idea already started, or record what happened to it after packaging. Resume ('làm tiếp ý tưởng nhắc khách'); feedback on its board or tech view ('slide khó theo dõi'); the board's decision ('sếp duyệt rồi'); presented, awaiting an answer ('đã trình, đang chờ trả lời'); a tech review ('kỹ thuật đã thẩm định chi phí'); reopening it ('mở lại ý tưởng này'). Not for: idea, package, status, help."
 ---
 
 # vibebiz: continue an idea

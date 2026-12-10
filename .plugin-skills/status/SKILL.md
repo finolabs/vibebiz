@@ -1,6 +1,6 @@
 ---
 name: status
-description: "Show where every vibebiz idea in the workspace stands: status, points clear, next step and links. Where the ideas stand ('các ý tưởng của tôi đến đâu rồi', 'where are my ideas'); which ideas were approved ('ý tưởng nào được duyệt rồi'). Not for working on one idea (continue), starting one (idea), or what a status means and how to use vibebiz (help)."
+description: "Where every vibebiz idea stands: status, points clear, next step and links. Where the ideas stand ('các ý tưởng của tôi đến đâu rồi'); which were approved ('ý tưởng nào được duyệt rồi'). Not for: continue, idea, help."
 ---
 
 # vibebiz: status

@@ -1,6 +1,6 @@
 ---
 name: constitution
-description: "Record or update the organization's ground rules that vibebiz checks every idea against: this year's priorities, the budget the user approves alone, the retail business they are in, the steps that always need a person to approve, and optionally the company's strategy objectives and OKRs and its main colour for the slides and documents. First recording ('ghi luật chung cho công ty', 'set our ground rules'); a change ('đổi mức chi tôi tự duyệt'); strategy or OKRs ('thêm OKR năm nay của công ty'); the company colour ('dùng màu của công ty cho slide', 'đổi màu công ty'). Not for a yearly strategy or list of initiatives to turn into an idea (idea), work on one idea (continue) or how to use vibebiz (help)."
+description: "Ground rules every idea is checked against: priorities, the budget the user approves alone, the business, steps that always need a person. Record them ('ghi luật chung cho công ty'); change one ('đổi mức chi tôi tự duyệt'); add OKRs ('thêm OKR năm nay của công ty'); the company colour ('đổi màu công ty'). Not for: idea, continue, help."
 ---
 **Source copy, not for use.** Follow this plugin's `.plugin-skills/constitution/SKILL.md` instead: this file under `src/` lacks the `references/` folder it names.
 

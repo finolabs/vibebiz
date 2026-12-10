@@ -1,6 +1,6 @@
 ---
 name: idea
-description: "Start a new business idea with vibebiz and interview the user until it is clear and measurable. A new idea for a system, an AI use or an automation ('tôi muốn dùng AI để nhắc khách quay lại', 'I have an idea'); a vague wish to brainstorm ('lên ý tưởng'); a yearly strategy or list of initiatives to narrow to one ('kế hoạch năm nay có năm việc, chọn giúp một việc'). Not for an idea already in the workspace (continue), recording the company's priorities, approval limit or OKRs as ground rules (constitution), or how to use vibebiz (help)."
+description: "New business idea: interview the user until a vague idea for a system, an AI use or an automation is clear and measurable. A new idea ('tôi muốn dùng AI để nhắc khách quay lại'); a wish to brainstorm ('lên ý tưởng'); a yearly plan to narrow to one initiative ('chọn một việc trong kế hoạch năm'). Not for: continue, constitution, help."
 ---
 
 # vibebiz: new idea

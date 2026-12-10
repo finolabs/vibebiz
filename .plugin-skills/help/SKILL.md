@@ -1,6 +1,6 @@
 ---
 name: help
-description: "Answer questions about using vibebiz from its shipped docs and point to the one command that fits, then stop. How it works or what a status, label or term means ('trạng thái Cần chỉnh sửa nghĩa là gì'); which command or what to do next ('giờ tôi làm gì tiếp'); what vibebiz can do ('vibebiz làm được gì'); which app it runs in and connecting Google ('nối Google ở đây thế nào'); a finished example ('cho xem ý tưởng mẫu'). Not for describing an idea (idea), resuming one (continue) or seeing where each idea stands (status)."
+description: "Using vibebiz: answers from its docs and the one command that fits. What a status or term means ('trạng thái Cần chỉnh sửa nghĩa là gì'); what to do next ('giờ tôi làm gì tiếp'); what vibebiz can do ('vibebiz làm được gì'); the app and connecting Google ('nối Google ở đây thế nào'); a finished example ('cho xem ý tưởng mẫu'). Not for: idea, continue, status."
 ---
 
 # vibebiz: help
