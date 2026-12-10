@@ -86,59 +86,65 @@
     return box;
   }
 
+  // Pillars (spec 009, pillars v4): equal columns sharing four rows (name, number, metric, key points), so
+  // names and numbers line up across pillars. The priority pillar is filled deep, a pillar with a number
+  // soft, a pillar without one is a thin outline. On a full-width slide each column's text starts on a
+  // 64 px major and its frame hangs 32 px outside the text (board.css, --pillar-w).
   function pillarsBoard(b, ctx, items) {
     var fig = el("figure", "vb-pillars-wrap");
     addNote(fig, blockTitle(b));
     var figs = [];
     var grid = el("div", "vb-pillars");
-    grid.style.setProperty("--pillar-cols", String(Math.min(6, Math.max(1, items.length))));
+    var n = Math.min(6, Math.max(1, items.length));
+    grid.style.setProperty("--pillar-cols", String(n));
+    // Column pitch on 64 px majors: the widest multiple of 64 that fits n columns in 1280 px, less one gap.
+    var pitch = 64 * Math.max(1, Math.floor(1280 / (64 * n)));
+    // As shares of a full-width body (1152 px, hung 32 px each side to 1216): column, gutter, padding.
+    var pct = function (v) { return String(Math.round(v * 100000) / 1000) + "%"; };
+    grid.style.setProperty("--pillar-col", pct((pitch - 64) / 1216));
+    grid.style.setProperty("--pillar-gutter", pct(64 / 1216));
+    grid.style.setProperty("--pillar-pad", pct(32 / (pitch - 64)));
 
     items.forEach(function (it) {
-      var card = el("div", "vb-pillar" + (it.highlight === true ? " is-hl" : "") + (it.gap ? " is-gap" : ""));
-      var head = el("div", "vb-pillar-head");
+      var tone = it.highlight === true ? "is-hl" : (it.ref ? "is-num" : "is-open");
+      var card = el("div", "vb-pillar " + tone + (it.gap ? " is-gap" : ""));
       var lab = el("div", "vb-pillar-label");
       lab.appendChild(richText(it.label, ctx));
-      head.appendChild(lab);
-      card.appendChild(head);
+      card.appendChild(lab);
 
+      var num = el("div", "vb-pillar-num");
       if (it.ref) {
-        var metric = el("div", "vb-pillar-metric");
         var res = w2ValSpan(ctx, str(it.ref), true);
         figs.push(res.f);
-        metric.appendChild(res.node);
-        card.appendChild(metric);
+        num.appendChild(res.node);
+      } else if (it.gap) {
+        num.appendChild(w2GapMark(it.gap, ctx));
       }
-      if (it.summary) {
-        var sum = el("div", "vb-pillar-summary");
-        sum.appendChild(richText(it.summary, ctx));
-        card.appendChild(sum);
-      }
+      card.appendChild(num);
+
+      var sum = el("div", "vb-pillar-summary");
+      if (it.summary) sum.appendChild(richText(it.summary, ctx));
+      card.appendChild(sum);
+
       var pts = arr(it.points);
-      if (pts.length) {
-        var ul = el("ul", "vb-pillar-points");
-        pts.forEach(function (pt) {
-          var o = isObj(pt) ? pt : { text: pt };
-          var li = el("li", o.highlight === true ? "is-hl" : null);
-          if (o.ref) {
-            var pRes = w2ValSpan(ctx, str(o.ref), true);
-            figs.push(pRes.f);
-            li.appendChild(pRes.node);
-            if (o.text) li.appendChild(document.createTextNode("; "));
-          }
-          if (o.text) li.appendChild(richText(o.text, ctx));
-          if (o.gap) {
-            li.appendChild(document.createTextNode(" "));
-            li.appendChild(w2GapMark(o.gap, ctx));
-          }
-          ul.appendChild(li);
-        });
-        card.appendChild(ul);
-      }
-      if (it.gap) {
-        var gw = el("div", "vb-pillar-gap");
-        gw.appendChild(w2GapMark(it.gap, ctx));
-        card.appendChild(gw);
-      }
+      var ul = el("ul", "vb-pillar-points");
+      pts.forEach(function (pt) {
+        var o = isObj(pt) ? pt : { text: pt };
+        var li = el("li", o.highlight === true ? "is-hl" : null);
+        if (o.ref) {
+          var pRes = w2ValSpan(ctx, str(o.ref), true);
+          figs.push(pRes.f);
+          li.appendChild(pRes.node);
+          if (o.text) li.appendChild(document.createTextNode("; "));
+        }
+        if (o.text) li.appendChild(richText(o.text, ctx));
+        if (o.gap) {
+          li.appendChild(document.createTextNode(" "));
+          li.appendChild(w2GapMark(o.gap, ctx));
+        }
+        ul.appendChild(li);
+      });
+      card.appendChild(ul);
       grid.appendChild(card);
     });
 

@@ -1,68 +1,51 @@
 /* vibebiz part: pillars */
-  /* Pillars */
+  /* Pillars (spec 009, pillars v4): equal columns, four shared rows (name, number, metric, key points). */
   .vb-pillars {
     display: grid;
     grid-template-columns: repeat(var(--pillar-cols, 3), minmax(0, 1fr));
-    gap: var(--sp-2);
-    align-items: stretch;
+    grid-template-rows: repeat(4, auto);
+    gap: 0 var(--sp-2);
   }
   .vb-pillar {
-    background: var(--tint);
-    border: 1px solid var(--rule);
-    border-top: 3px solid var(--mark);
-    border-radius: var(--radius);
-    padding: var(--sp-3);
+    grid-row: span 4;
     display: grid;
-    gap: 0.5em;
+    grid-template-rows: subgrid;
+    row-gap: 0.6em;
     align-content: start;
     min-width: 0;
+    padding: var(--sp-3);
+    border-radius: var(--radius);
   }
+  /* The priority pillar: a deep fill that re-points text, rule and hatch at their on-deep values. */
   .vb-pillar.is-hl {
-    background: var(--accent-soft);
-    border-color: color-mix(in srgb, var(--accent) 45%, var(--rule));
-    border-top-color: var(--accent);
+    background: var(--deep);
+    color: var(--on-deep);
+    --ink: var(--on-deep); --ink-2: var(--on-deep); --quiet: var(--on-deep-quiet); --rule: var(--rule-on-deep);
+    --acc-ink: var(--on-deep); --accent: var(--on-deep); --mark: var(--rule-on-deep); --mark-2: var(--on-deep-quiet);
+    --hatch-ink: var(--on-deep-quiet);
+    --hatch: repeating-linear-gradient(-45deg, var(--hatch-ink) 0 1.5px, transparent 1.5px 4px);
   }
-  .vb-pillar-head {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.45em;
-  }
-  .vb-pillar-ico {
-    color: var(--accent);
-    width: 1.25em;
-    height: 1.25em;
-    flex: none;
-    margin-top: 0.1em;
-  }
+  .vb-pillar.is-num { background: var(--accent-soft); }
+  /* The thin outline is drawn inside the frame, so the text keeps its column. */
+  .vb-pillar.is-open { background: var(--surface); box-shadow: inset 0 0 0 1px var(--rule); }
   .vb-pillar-label {
     font-weight: 700;
     color: var(--ink);
     line-height: 1.25;
   }
-  .vb-pillar.is-hl .vb-pillar-label {
-    color: var(--accent);
-  }
-  .vb-pillar-metric {
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.35em;
-    padding: 0.15em 0.55em;
-    border-radius: 999px;
-    background: var(--surface);
-    border: 1px solid var(--rule);
-    justify-self: start;
+  .vb-pillar-num {
     font-family: var(--font-display);
     font-weight: 700;
-    color: var(--accent);
-    font-size: var(--fs-small);
+    color: var(--acc-ink);
+    line-height: 1.1;
+    padding-bottom: 0.15em;
+    font-variant-numeric: tabular-nums;
   }
-  /* On a wide slide the decision figures carry the card (UI round 4: thin bands between large gaps). */
-  @container slide (min-width: 681px) {
-    .slide .vb-pillar { padding: max(1.9cqw, 16px); gap: 0.7em; }
-    .slide .vb-pillar-label { font-size: max(1.48cqw, 16px); }
-    .slide .vb-pillar-metric { font-size: max(2cqw, 20px); padding: 0.1em 0.5em; }
-    .slide .vb-pillar-summary, .slide .vb-pillar-points { font-size: max(1.17cqw, 13px); }
+  .vb-pillar-num .tag-gap {
+    font-family: var(--font-text);
+    font-size: var(--fs-small);
+    font-weight: 400;
+    line-height: 1.35;
   }
   .vb-pillar-summary {
     font-size: var(--fs-small);
@@ -74,16 +57,29 @@
     padding-left: 1.1em;
     display: grid;
     gap: 0.35em;
+    align-content: start;
     font-size: var(--fs-small);
     color: var(--ink-2);
     line-height: 1.35;
   }
+  .vb-pillar-points:empty { display: block; padding: 0; }
   .vb-pillar-points li.is-hl {
     color: var(--ink);
-    font-weight: 650;
+    font-weight: 700;
   }
-  .vb-pillar-gap {
-    margin-top: 0.2em;
+  /* On a wide slide the columns sit on the 64 px majors: each frame is the text column plus 32 px on each
+     side, hanging outside the body, with a 64 px gutter; the figures carry the column. */
+  @container slide (min-width: 681px) {
+    .slide .vb-pillars {
+      grid-template-columns: repeat(var(--pillar-cols, 3), minmax(0, var(--pillar-col, 1fr)));
+      column-gap: var(--pillar-gutter, var(--sp-2));
+      margin-inline: -2.7778%;
+    }
+    .slide .vb-pillar { padding: var(--sp-2) var(--pillar-pad, var(--sp-3)); row-gap: 0.45em; }
+    .slide .vb-pillar-points { gap: 0.2em; padding-left: 0; }  /* the bullet hangs in the frame's padding */
+    .slide .vb-pillar-label { font-size: max(1.48cqw, 16px); }
+    .slide .vb-pillar-num { font-size: max(2.5cqw, 24px); font-variant-numeric: tabular-nums; }
+    .slide .vb-pillar-summary, .slide .vb-pillar-points { font-size: max(1.17cqw, 13px); }
   }
   .vb-pillars-doc tr.is-hl td {
     background: var(--accent-soft);

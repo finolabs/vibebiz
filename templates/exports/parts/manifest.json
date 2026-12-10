@@ -821,18 +821,18 @@
     "pillars": {
       "js": {
         "file": "pillars.js",
-        "bytes": 5205,
-        "sha256": "7fc91566f4e3037d306b926bc4a1f98e351737e0c9c6440c9d11bacee4d7e50f"
+        "bytes": 5979,
+        "sha256": "020679410eabdd1ea3a43b7566255c7eec5bba08a8a7ad357e6a296f7b01ef55"
       },
       "shared": {
         "file": "pillars.shared.css",
-        "bytes": 2799,
-        "sha256": "566e09292b0b806194331e1de7f72f9675e239d8f57be13e22cdfa3bb8165c22"
+        "bytes": 3651,
+        "sha256": "5d40248c7f0cdfba68da18ce8027b81c803dbe7c18ed3d879573d561cf9b23db"
       },
       "board": {
         "file": "pillars.board.css",
-        "bytes": 505,
-        "sha256": "ad13a0548fa236e2726f057bab7890964ef5e5110aac15b1c28e489dcb7b4f17"
+        "bytes": 434,
+        "sha256": "daba1539979affd90b0eee271850d3f297044e60f4898312167a7ae7f2675e59"
       }
     },
     "questions": {
@@ -988,5 +988,5 @@
       }
     }
   },
-  "build": "8390aef55872b414811145c0114e3c315b4c8085c9df58bdf4553a90fc27981e"
+  "build": "e6b0b4abb18687bf709b70cb46d0dd17924efe79c22039cbf90174edc2dcdff6"
 }

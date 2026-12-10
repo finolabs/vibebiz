@@ -1027,7 +1027,7 @@ class UiReviewRound4(unittest.TestCase):
     # Whitespace (w1-08, w2-06): decision figures read larger on a wide slide.
     def test_wide_slides_enlarge_pillar_and_gate_figures(self):
         html = self._board_html()
-        self.assertIn(".slide .vb-pillar-metric { font-size: max(2cqw, 20px);", html)
+        self.assertIn(".slide .vb-pillar-num { font-size: max(2.5cqw, 24px);", html)
         self.assertIn(".slide .vb-sg-val { font-family: var(--font-display); font-size: max(2.2cqw, 22px); }", html)
 
     # Code review round 8 N2: a tech block without mirror_of is never matched to a board block.
@@ -2399,7 +2399,7 @@ class ReviewRound12(unittest.TestCase):
             ".slide-body.is-fill .vb-hm-cell.is-tone-risk .tag-gap { font-size: var(--fs-sub);",
             ".slide-body.is-fill .vb-gate-cond { font-size: var(--fs-sub); }",
             ".slide-body.is-fill .vb-sg-gate .vb-gate-th .fig-inline { font-size: max(5cqw, 36px);",
-            ".slide-body.is-fill .vb-pillar.is-hl .vb-pillar-metric { font-size: max(3.6cqw, 28px); }",
+            ".slide-body.is-fill .vb-pillar-num { font-size: max(3.2cqw, 28px);",
             ".slide-body.is-fill .tl-decision .fig-inline { font-family: var(--font-display); font-size: max(2.8cqw, 24px); }",
             ".slide-body.is-fill .vb-sipoc-table td.is-req .fig-inline {",
         ):
@@ -3525,6 +3525,20 @@ class Spec009Stage2bT017(unittest.TestCase):
         self.assertNotIn("is-between", board)
         sample = slide_markup(render("board-deck", self._example()), 3)
         self.assertNotIn("vb-tree-op", sample)
+
+    # Pillars v4: four shared rows in every pillar; the priority pillar deep, one with a number soft, one
+    # without a number an outline that carries its gap in the number row.
+    def test_pillars_share_four_rows_and_tone_by_data(self):
+        data = _load("valid_wave2_blocks.json")
+        block = next(b for s in data["board"]["slides"] for b in s["blocks"] if b.get("type") == "pillars")
+        n = next(s["n"] for s in data["board"]["slides"] if block in s["blocks"])
+        board = slide_markup(render("board-deck", data), n)
+        tones = re.findall(r'<div class="vb-pillar (is-hl|is-num|is-open)', board)
+        want = ["is-hl" if it.get("highlight") is True else ("is-num" if it.get("ref") else "is-open") for it in block["items"]]
+        self.assertEqual(tones, want)
+        for row in ("vb-pillar-label", "vb-pillar-num", "vb-pillar-summary", "vb-pillar-points"):
+            self.assertEqual(board.count('class="%s"' % row), len(block["items"]), row)
+        self.assertNotIn("vb-pillar-ico", board)
 
 
 if __name__ == "__main__":

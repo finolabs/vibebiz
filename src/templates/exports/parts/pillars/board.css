@@ -1,7 +1,6 @@
   @container slide (min-width: 681px) {
-    /* Pillars: every contribution larger, the highlighted one largest. */
+    /* Pillars on a slide of their own: every figure larger. */
     .slide-body.is-fill .vb-pillar-label { font-size: max(1.72cqw, 17px); }
-    .slide-body.is-fill .vb-pillar-metric { font-size: max(2.6cqw, 22px); }
-    .slide-body.is-fill .vb-pillar.is-hl .vb-pillar-metric { font-size: max(3.6cqw, 28px); }
+    .slide-body.is-fill .vb-pillar-num { font-size: max(3.2cqw, 28px); font-variant-numeric: tabular-nums; }
     .slide-body.is-fill .vb-pillar-summary, .slide-body.is-fill .vb-pillar-points { font-size: var(--fs-body); }
   }
