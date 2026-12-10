@@ -8,6 +8,7 @@
     "estimate_status": "not-tech-reviewed"
   },
   "board": {
+    "closing": {"decision": "Ban lãnh đạo duyệt bản thử trong một quý, sau đó xét lại", "actions": [{"what": "Chọn nhóm khách và cửa hàng chạy thử", "owner": "Giám đốc vận hành", "when": "2027-01-10"}, {"what": "Chốt người duyệt nội dung gửi khách", "owner": "", "when": ""}]},
     "slides": [
       {
         "n": 1,

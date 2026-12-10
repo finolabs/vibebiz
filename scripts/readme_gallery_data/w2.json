@@ -13,7 +13,7 @@
         "n": 1,
         "title": "Duyệt 420 triệu đồng thí điểm tư vấn theo nhu cầu và chăm sóc sau bán trong Q1",
         "message": "Giảm tỷ lệ khách phàn nàn sau mua từ 18% xuống 5% và hoàn vốn trong 8 tháng.",
-        "composition": "focus-banner",
+        "composition": "statement",
         "source_fields": ["Plan", "Cost & Risk"],
         "frameworks": ["Triển khai theo chặng (Stage-gate)"],
         "blocks": [

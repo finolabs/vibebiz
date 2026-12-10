@@ -50,9 +50,9 @@ description: "Tasks for spec 009 template redesign"
 
 **Goal**: slides in the nine layouts, every approved part matching its mock. **Independent test**: render the gallery sets; compare each part with its mock side by side.
 
-- [ ] T013 [US2] Implement the nine `slide.composition` layouts in `src/templates/exports/parts/view-board/`: `hero-side` 8/4, `bento` 8/4 cells, `hero-full` and `top-kpi-strip` full width with message band, `focus-banner` one large figure, `split-50` 6/6 (mock `v2-part2b/index.html#<layout>`), `annotated`, `title-rail`, `statement` (mock `v3-samples/index.html`); unknown value → default layout and a package-check finding
-- [ ] T014 [US2] Add the cover (always, from data present) and the closing page (only with `board.closing`: decision, actions with what, owner, when) in `src/templates/exports/parts/view-board/` and `board-deck.tpl.html`; page numbers count board slides (D1); mock `v2-part2b/index.html#board-deck`
-- [ ] T015 [US2] Dedupe the key-figure strip by metric identity (figure id), never by equal value, in `src/templates/exports/parts/figures/` (FR-012)
+- [x] T013 [US2] Implement the nine `slide.composition` layouts in `src/templates/exports/parts/view-board/`: `hero-side` 8/4, `bento` 8/4 cells, `hero-full` and `top-kpi-strip` full width with message band, `focus-banner` one large figure, `split-50` 6/6 (mock `v2-part2b/index.html#<layout>`), `annotated`, `title-rail`, `statement` (mock `v3-samples/index.html`); unknown value → default layout and a package-check finding
+- [x] T014 [US2] Add the cover (always, from data present) and the closing page (only with `board.closing`: decision, actions with what, owner, when) in `src/templates/exports/parts/view-board/` and `board-deck.tpl.html`; page numbers count board slides (D1); mock `v2-part2b/index.html#board-deck`
+- [x] T015 [US2] Dedupe the key-figure strip by metric identity (figure id), never by equal value, in `src/templates/exports/parts/figures/` (FR-012)
 - [ ] T016 [P] [US2] 2a canvas parts `canvas-buckets`, `canvas-fit`, `canvas-scorecard` in `src/templates/exports/parts/canvas-*/`; mock `v2-part2a/index.html#canvas-*`
 - [ ] T017 [P] [US2] 2a structure parts `hub`, `tree`, `pillars`, `journey`, `timeline` in `src/templates/exports/parts/<id>/`; mock `v2-part2a/index.html#<id>`
 - [ ] T018 [P] [US2] 2a text parts `callout`, `compare`, `controls`, `deadline`, `list`, `options`, `questions`, `stories`, `text`, `defs` in `src/templates/exports/parts/<id>/`; mock `v2-part2a/index.html#<id>`
@@ -60,7 +60,7 @@ description: "Tasks for spec 009 template redesign"
 - [ ] T020 [P] [US2] Part 1 charts `chart-bar`, `chart-hbar`, `chart-line`, `chart-stacked`, `chart-waterfall`, `chart-bullet`, `chart-range`, `chart-slope` in `src/templates/exports/parts/chart-*/`; run the `dataviz` palette validator on the whole palette first; mock `v4-part1/parts/<id>.html`
 - [ ] T021 [P] [US2] Part 1 matrices, radar, meter `matrix-scatter`, `matrix-heatmap`, `matrix-quadrant`, `radar`, `meter` in `src/templates/exports/parts/<id>/`; mock `v4-part1/parts/<id>.html` (meter without lights; quadrant 45% unlabelled; heatmap gap needs a field id — raise the field name with Fio if the data has none)
 - [ ] T022 [P] [US2] Part 1 flows and causes `flow-chevron`, `flow-funnel`, `flow-sipoc`, `flow-stage-gate`, `flow-value-chain`, `cause-fishbone`, `cause-forces`, `cause-whys` in `src/templates/exports/parts/<id>/`; mock `v4-part1/parts/<id>.html` (funnel rate labelled "so với bước trước")
-- [ ] T023 [US2] Update `src/templates/exports/sample-data.json` and `scripts/readme_gallery_data/w1|w2|w3.json` to exercise every layout, the cover, the closing page and every part with realistic example data
+- [x] T023 [US2] Update `src/templates/exports/sample-data.json` and `scripts/readme_gallery_data/w1|w2|w3.json` to exercise every layout, the cover, the closing page and every part with realistic example data
 
 ---
 
