@@ -17,6 +17,8 @@
         "always": [
           "SKILL.md",
           "references/core/workspace.md",
+          "references/core/workspace/new-idea-folder.md",
+          "references/core/workspace/scaffold.md",
           "references/core/writing-rules.md",
           "references/core/ask-protocol.md",
           "references/core/specify.md",
@@ -66,13 +68,19 @@
         "always": [
           "SKILL.md",
           "references/core/workspace.md",
-          "references/core/writing-rules.md",
-          "references/templates/workspace/index.html"
+          "references/core/writing-rules.md"
         ]
       },
       "drive": {
         "adds": [
           "references/core/drive-workspace.md"
+        ]
+      },
+      "no_shell": {
+        "adds": [
+          "read-without-shell.md",
+          "references/core/workspace/table-of-contents.md",
+          "references/templates/workspace/index.html"
         ]
       }
     },
