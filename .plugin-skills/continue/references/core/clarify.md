@@ -1,13 +1,13 @@
 # Clarify
 
-Fill the gaps no thinking lens owns, and tidy what the lenses left half done. This module adapts Spec Kit 1.4.0's `clarify` pass (its coverage scan, its question quality rules and its way of writing answers back into the spec) to vibebiz's rounds and to a reader who is not technical. It is asked to work by the router; it never chooses the frontier itself.
+Fill the gaps no thinking lens owns, and tidy what the lenses left half done. It is asked to work by the router; it never chooses the frontier itself.
 
 - **Used by**: router.
 - **Reads**: `spec.md`, `coverage.md`, `glossary.md`, `decisions.md`, `open-questions.md`, `assumptions.md`, `constitution.md`, the vertical pack when the idea's `vertical` has one.
 - **Writes**: `spec.md` (Clarifications, Key Entities, Requirements, Assumptions, and the section of any leftover category), `glossary.md`, `coverage.md`, plus the records the ask protocol writes (`decisions.md`, `open-questions.md`, `assumptions.md`).
 - **Fills**: G (data and entities), H (integrations), N (terminology), and leftover `partial` categories the router hands over.
 
-Ask every question through `references/core/ask-protocol.md`, write in plain language and address the user by `references/core/writing-rules.md`, and keep to the round the router gives you.
+Keep to the round the router gives you.
 
 ## 1. What each category needs to be clear
 

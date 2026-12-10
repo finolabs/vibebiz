@@ -59,7 +59,7 @@ description: "Tasks for spec 010, token budget"
 - [x] T015 [P] [US1] In `core/lenses/problem-framing.md` §3, `core/lenses/challenge.md` §4.1–§4.4 and `core/lenses/outcome.md` §3: replace the restated techniques with a pointer to the card that owns each (F5); move challenge §4.6 → `core/lenses/challenge/ground-rules.md` and outcome §6 → `core/lenses/outcome/okr-link.md`. **Suites**: 3, 8, 10
 - [x] T016 [P] [US1] Move `core/outcomes.md` §3 → `core/outcomes/board.md` and §6 → `core/outcomes/tech-review.md`. **Suites**: 7, outcomes cases
 - [x] T017 [P] [US1] In `core/writing-rules.md`: make §1–§2 the single owner of language, address, "no file names, paths, field names or codes", "no terminal" and command names in the host's form (F6, S2, S3); move §5 → `core/writing-rules/other-languages.md`; remove §6 (restates §1–§4) and the generic sentences of §2 bullet 1 and §4 tone (F8). **Suites**: 4, 9
-- [ ] T018 [P] [US1] In `core/clarify.md` and `core/specify.md`: remove the "follow writing-rules" header lines, restated "nobody to answer" definitions and the provenance line (`UPSTREAM.md` owns it) (F6, F8). **Suites**: 2, 4
+- [x] T018 [P] [US1] In `core/clarify.md` and `core/specify.md`: remove the "follow writing-rules" header lines, restated "nobody to answer" definitions and the provenance line (`UPSTREAM.md` owns it) (F6, F8). **Suites**: 2, 4
 - [ ] T019 [P] [US1] In `core/plan.md`, `core/checklist.md`, `core/analyze.md`: remove duplicates of the "no new facts", "not yet clarified", "not tech-reviewed" and number-label rules in favour of their owners (F6); move `analyze.md` §5 examples to `core/examples/analyze.md`. **Suites**: 5, 6
 
 ### Skill files (S)

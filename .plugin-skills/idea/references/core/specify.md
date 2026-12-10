@@ -6,7 +6,7 @@ Turn the user's first description of an idea into a new idea folder, a draft req
 - **Writes**: `specs/NNN-<slug>/` created from `templates/idea/`; `spec.md` (draft); `coverage.md` (frontmatter and body table).
 - **Fills**: the initial status of every category A–O. Later rounds belong to the router (`references/core/router.md`).
 
-Follow `references/core/writing-rules.md` for everything the user reads (including the address form; the intake answer is the first place the user's own form can show) and `references/core/ask-protocol.md` for how questions are asked.
+The intake answer is the first place the user's own form of address can show (`references/core/writing-rules.md` §4).
 
 ## 1. Ask one open intake question
 
