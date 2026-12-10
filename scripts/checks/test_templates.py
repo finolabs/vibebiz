@@ -1116,10 +1116,11 @@ class UiReviewRound5(unittest.TestCase):
         hi = re.search(r'<text x="[0-9.]+" y="([0-9.]+)" text-anchor="(?:end|start)" font-size="11" class="vb-range-num">10,5 tháng<', board)
         self.assertGreater(float(hi.group(1)), float(lo.group(1)) + 20)
 
-    # Medium (w2-board-desk-*-02, 799 px): a strip tile keeps its icon beside the value; pillar copy is short.
+    # Medium (w2-board-desk-*-02, 799 px); spec 009 2b figures C: a strip figure is plain type with no icon
+    # and no card; pillar copy is short.
     def test_kpi_strip_tiles_put_the_icon_beside_the_value(self):
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
-        self.assertIn(".kpi-strip .tile > .tile-ico { grid-column: 1; grid-row: 1 / span 2; }", html)
+        self.assertNotIn("tile-ico", html)
         w2 = _text(slide_markup(render("board-deck", _load("valid_wave2_blocks.json")), 3))
         self.assertIn("Bốn trụ cột nhắm 95% đơn giao đúng hẹn trong 24 giờ", w2)
         self.assertNotIn("tại quầy và kho", w2)
@@ -3798,6 +3799,42 @@ class Spec009Stage2bT018(unittest.TestCase):
         board = slide_markup(render("board-deck", data), 4)
         self.assertIn('<div class="vb-def"><dt><span class="tag-gap">Chưa làm rõ</span></dt><dd>nghĩa</dd></div>', board)
         self.assertIn('<div class="vb-def"><dt>Lần mua</dt><dd><span class="tag-gap">Chưa làm rõ</span></dd></div>', board)
+
+
+@unittest.skipUnless(NODE, "node is required to run the renderers")
+class Spec009Stage2bT019(unittest.TestCase):
+    """Spec 009 stage 2b, T019: figures before/after, ratio as a precise waffle, the slide table, from data only."""
+
+    @staticmethod
+    def _example():
+        return json.loads(EXAMPLE_DATA.read_text(encoding="utf-8"))
+
+    # Figures C: a highlighted from→to pair in one unit, in the hero slot, is two columns in proportion to the
+    # larger value; measured is solid, assumed dashed; kind and period come from the figures.
+    def test_figures_before_after_only_for_a_highlighted_pair_in_one_unit(self):
+        data = self._example()
+        board = slide_markup(render("board-deck", data), 1)
+        ba = re.search(r'<div class="fig-ba">.*?</div></div></div>(?=</div>)', board, re.S).group(0)
+        self.assertEqual(re.findall(r'<div class="fig-ba-col (is-\w+)">', ba), ["is-measured", "is-assumed"])
+        self.assertEqual(re.findall(r'style="--ba-v: ([0-9.]+)"', ba), ["0.75", "1"])
+        self.assertEqual(re.findall(r'data-figure="(N-\d+)">([^<]+)<', ba), [("N-01", "18%"), ("N-02", "24%")])
+        self.assertIn("đo thực tế", _text(ba))
+        self.assertIn(_fig(data, "N-01")["period"], _text(ba))
+        self.assertIn(_fig(data, "N-02")["period"], _text(ba))
+        self.assertNotIn("18→24%", board)
+        # No highlight, or two units: the pair stays one tile.
+        for change in ("highlight", "unit"):
+            with self.subTest(change=change):
+                data = self._example()
+                item = _slide(data, 1)["blocks"][0]["items"][3]
+                if change == "highlight":
+                    item.pop("highlight")
+                else:
+                    _fig(data, "N-02")["unit"] = "khách"
+                board = slide_markup(render("board-deck", data), 1)
+                self.assertNotIn("fig-ba", board)
+                self.assertIn('class="tile-value"', board)
+
 
 if __name__ == "__main__":
     unittest.main()

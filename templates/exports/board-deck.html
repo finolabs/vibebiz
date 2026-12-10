@@ -1713,7 +1713,7 @@
     font-size: var(--big); font-weight: 750; letter-spacing: -0.04em;
     line-height: 0.95; color: var(--accent);
   }
-  .num-hero .num-value.is-long { font-size: calc(var(--big) * 0.6); letter-spacing: -0.03em; }
+  .num-hero .num-value.is-long { font-size: calc(var(--big) * 0.6); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
   .num-hero .num-caption { margin-top: 0.45em; font-size: 1.15em; color: var(--ink); }
 /* vibebiz part: flow-chevron */
   /* Flow: Chevron */
@@ -3140,10 +3140,6 @@
   }
 /* vibebiz part: figures */
   .hero-extra > .nums, .hero-extra > .nums > .tiles { display: grid; }
-  /* A strip tile puts its icon beside the value, not on a row of its own (16:9 budget, UI round 5). */
-  .kpi-strip .tile { grid-template-columns: auto minmax(0, 1fr); column-gap: 0.8em; align-items: center; padding: max(0.9cqw, 10px) max(1.56cqw, 14px); }
-  .kpi-strip .tile > * { grid-column: 2; }
-  .kpi-strip .tile > .tile-ico { grid-column: 1; grid-row: 1 / span 2; }
 
   /* Hero number and metric tiles */
   .num-hero { display: grid; gap: max(0.8cqw, 6px); justify-items: start; }
@@ -3154,13 +3150,8 @@
   }
   .slide .nums { gap: max(2.8cqw, 16px); }
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5em), 1fr)); gap: max(1.25cqw, 10px); }
-  .tile {
-    background: var(--tint); border-radius: var(--r-card);
-    padding: max(1.4cqw, 12px) max(1.56cqw, 14px);
-    display: grid; gap: 0.4em; align-content: start; justify-items: start;
-  }
-  .tile.is-hl { background: var(--accent-soft); }
-  .tile-ico { width: max(2cqw, 22px); height: max(2cqw, 22px); color: var(--accent); }
+  /* A secondary figure is plain type on the slide ground: no grey card, no tint (spec 009 2b, figures C). */
+  .tile { display: grid; gap: 0.4em; align-content: start; justify-items: start; }
   .tile-value { font-family: var(--font-display); font-weight: 700; font-size: max(2.8cqw, 24px); line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
   .tile.is-hl .tile-value { color: var(--accent); }
   .tile-caption { color: var(--quiet); font-size: max(1.1cqw, 12px); }
@@ -3178,13 +3169,32 @@
   }
   .nums-cond-value .unit { font-size: 0.55em; letter-spacing: -0.01em; }
   .nums-cond-caption { color: var(--ink-2); font-size: max(1.4cqw, 14px); }
-  .nums-and {
-    justify-self: start; font-weight: 700; font-size: max(1.4cqw, 14px); color: var(--ink);
-    border: 1.5px solid var(--accent); border-radius: 999px; padding: 0.2em 0.9em; background: var(--surface);
-  }
+  .nums-and { justify-self: start; font-weight: 700; font-size: max(1.4cqw, 14px); color: var(--ink); }
   @container slide (min-width: 681px) {
     .nums-all-row { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr) auto; }
     .nums-and { justify-self: center; }
+  }
+  /* Before/after (spec 009 2b, figures C): the highlighted from→to pair as two columns on one baseline,
+     heights in proportion to the values with no scale drawn; the larger column takes the slot's full height.
+     Measured: solid ink. Assumed or target: soft accent with a dashed outline. */
+  .nums.has-ba { grid-template-columns: calc(384 * var(--u)) auto; column-gap: 0; align-items: end; }
+  .nums-main { display: grid; gap: max(2.8cqw, 16px); min-width: 0; align-content: start; align-self: start; }
+  .fig-ba { --ba-h: calc(176 * var(--u)); --ba-w: calc(136 * var(--u)); display: grid; gap: calc(8 * var(--u)); justify-items: start; }
+  .fig-ba-cap { font-size: var(--fs-body); font-weight: 500; color: var(--ink); }
+  .fig-ba-plot, .fig-ba-keys { display: grid; grid-auto-flow: column; grid-auto-columns: var(--ba-w); column-gap: calc(32 * var(--u)); }
+  .fig-ba-plot { align-items: end; border-bottom: 2px solid var(--ink); }
+  .fig-ba-col { display: grid; gap: calc(8 * var(--u)); justify-items: start; }
+  .fig-ba-num {
+    font-family: var(--font-display); font-weight: 700; font-size: max(calc(48 * var(--u)), 28px); line-height: 1;
+    letter-spacing: -0.03em; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink);
+  }
+  .fig-ba-col.is-assumed .fig-ba-num { color: var(--accent); }
+  .fig-ba-bar { width: 100%; height: calc(var(--ba-h) * var(--ba-v)); border-radius: 4px 4px 0 0; }
+  .fig-ba-col.is-measured .fig-ba-bar { background: var(--ink-2); }
+  .fig-ba-col.is-assumed .fig-ba-bar { background: var(--accent-soft); border: 3px dashed var(--accent); border-bottom: 0; }
+  .fig-ba-key { display: grid; font-size: var(--fs-label); color: var(--ink-2); line-height: 1.35; }
+  @container slide (max-width: 680px) {
+    .nums.has-ba { grid-template-columns: minmax(0, 1fr); row-gap: max(2.8cqw, 16px); }
   }
 /* vibebiz part: flow-chevron */
   @container slide (min-width: 681px) {
@@ -9842,12 +9852,52 @@
     return box;
   }
 
-  // Slides: a metric tile with an optional icon.
+  // Slides: a secondary figure, value then caption; an estimate's label follows the value so it is hatched.
   function metricTile(it, ctx) {
     var box = el("div", "tile" + (it.highlight === true ? " is-hl" : ""));
     box.appendChild(itemValue(it, ctx, "tile-value", true));
-    if (it.caption) { var c = el("div", "tile-caption"); c.appendChild(richText(it.caption, ctx)); box.appendChild(c); }
     if (itemEstimate(it)) box.appendChild(estimateBadge());
+    if (it.caption) { var c = el("div", "tile-caption"); c.appendChild(richText(it.caption, ctx)); box.appendChild(c); }
+    return box;
+  }
+
+  // A highlighted from→to pair in one unit, both numbers at zero or more: the before/after form can draw it.
+  function baPair(it) {
+    if (it.highlight !== true || !it.to_ref) return null;
+    var a = figOf(str(it.ref)), b = figOf(str(it.to_ref));
+    if (!isNum(a) || !isNum(b) || str(a.unit) !== str(b.unit) || a.value < 0 || b.value < 0 || Math.max(a.value, b.value) <= 0) return null;
+    return [a, b];
+  }
+
+  // Before/after (Storytelling with Data; a bullet graph's gap to target with no scale drawn): two columns on
+  // one baseline, each as tall as its value against the larger, so the larger fills the slot. A measured
+  // figure is a solid ink column; any other is a soft accent column with a dashed outline. Value above, kind
+  // and period below, all from data; an estimate keeps its label for the hatched underline.
+  function beforeAfter(it, pair, ctx) {
+    var box = el("div", "fig-ba");
+    if (it.caption) { var c = el("div", "fig-ba-cap"); c.appendChild(richText(it.caption, ctx)); box.appendChild(c); }
+    var plot = el("div", "fig-ba-plot");
+    var keys = el("div", "fig-ba-keys");
+    var max = Math.max(pair[0].value, pair[1].value);
+    [str(it.ref), str(it.to_ref)].forEach(function (id, i) {
+      var f = pair[i];
+      var col = el("div", "fig-ba-col" + (f.label === "measured" ? " is-measured" : " is-assumed"));
+      var v = el("div", "fig-ba-value");
+      v.appendChild(figNode(ctx, id, "fig-ba-num", true));
+      if (isEstimate(f)) v.appendChild(estimateBadge());
+      col.appendChild(v);
+      var bar = el("div", "fig-ba-bar");
+      bar.setAttribute("aria-hidden", "true");
+      bar.setAttribute("style", "--ba-v: " + String(Math.round(f.value / max * 1000) / 1000));
+      col.appendChild(bar);
+      plot.appendChild(col);
+      var k = el("div", "fig-ba-key");
+      k.appendChild(kindText(f));
+      if (str(f.period)) k.appendChild(el("span", "fig-ba-period", str(f.period)));
+      keys.appendChild(k);
+    });
+    box.appendChild(plot);
+    box.appendChild(keys);
     return box;
   }
 
@@ -9879,15 +9929,24 @@
     if (b.form === "all" && items.length > 1) return allConditions(items, ctx);
     var box = el("div", "nums");
     var rest = items;
-    if (ctx.role === "hero" && items.length) {
-      box.appendChild(heroNumber(items[0], ctx));
+    // Only the hero slot has the room for the before/after columns; elsewhere the pair stays a tile.
+    var baAt = -1;
+    if (ctx.role === "hero") for (var i = 0; i < items.length && baAt < 0; i++) if (baPair(items[i])) baAt = i;
+    var main = box;
+    if (baAt >= 0) { box.className += " has-ba"; main = el("div", "nums-main"); box.appendChild(main); }
+    if (ctx.role === "hero" && items.length && baAt !== 0) {
+      main.appendChild(heroNumber(items[0], ctx));
       rest = items.slice(1);
     }
+    var ba = baAt >= 0 ? items[baAt] : null;
+    rest = rest.filter(function (it) { return it !== ba; });
     if (rest.length) {
       var tiles = el("div", "tiles");
       rest.forEach(function (it) { tiles.appendChild(metricTile(it, ctx)); });
-      box.appendChild(tiles);
+      main.appendChild(tiles);
     }
+    if (ba) box.appendChild(beforeAfter(ba, baPair(ba), ctx));
+    if (main !== box && !main.childNodes.length) box.removeChild(main);
     return box;
   });
   // vibebiz part: flow-chevron
