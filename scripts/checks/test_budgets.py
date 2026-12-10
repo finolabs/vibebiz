@@ -97,7 +97,7 @@ def unconditional_refs(text):
     """References named in a load step that is not behind a trigger."""
     found = set()
     for line in text.splitlines():
-        stripped = re.sub(r"^\s*(?:[-*>]|\d+\.)?\s*", "", line)
+        stripped = re.sub(r"^\s*(?:[-*>]\s+|\d+\.\s+)?", "", line)
         if not REF_RE.search(line) or stripped.startswith("|"):
             continue
         if CONDITION_RE.match(stripped) or not LOAD_VERB_RE.search(line):
