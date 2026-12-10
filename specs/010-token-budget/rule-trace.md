@@ -35,3 +35,6 @@ Every rule-bearing line removed, moved, merged or replaced by spec 010, against 
 | core/ask-protocol.md §9 | a round where everything was skipped | moved | core/ask-protocol/all-skipped.md | judgement | 2 |
 | core/ask-protocol.md §10 | nobody to answer: the no-answer bullets | moved | core/ask-protocol/nobody-to-answer.md; the definition, who is never nobody and the "asks to skip" sentence stay inline in §10 | judgement | 2; 8 |
 | core/ask-protocol.md §11 | worked example of a round and its write-back | moved | core/examples/ask-protocol.md (with the T007 block); pointer under §11 | judgement | 2 |
+| core/workspace.md:18-35 | §1 steps 2–3: Drive mode check, the no-storage stop messages per host, "Connecting Google on this host" table | moved | core/workspace/storage-drive-or-none.md; pointer as §1 step 2; core/companions.md points to the new file | mechanical | 7; fake-drive cases |
+| core/workspace.md §1a | Drive mode: follow drive-workspace for the whole run | moved | core/workspace/storage-drive-or-none.md "Drive mode"; pointer under §1a | mechanical | fake-drive cases |
+| core/companions.md:105 | Google connect steps as workspace §1 "Connecting Google on this host" | kept | same rule, pointing to core/workspace/storage-drive-or-none.md | mechanical | fake-drive cases |
