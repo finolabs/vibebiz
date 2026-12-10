@@ -56,3 +56,5 @@ Every rule-bearing line removed, moved, merged or replaced by spec 010, against 
 | core/lenses/challenge.md §4.1–§4.4 | pre-mortem, assumption map, cost of inaction, pilot | kept | each carries vibebiz rules not in its card (append-only assumptions, `riskiest`, pilot at `complex`, carried cost with its label); class unclear, so judgement and unchanged (FR-015a) | judgement | 3; 8 |
 | core/lenses/challenge.md §4.6 | ground rules checked against the idea | moved | core/lenses/challenge/ground-rules.md; pointer under §4.6 | judgement | 3; ground-rules cases |
 | core/lenses/outcome.md §6 | link to the organization's objectives (OKRs, strategy map) | moved | core/lenses/outcome/okr-link.md; pointer under §6 | judgement | ground-rules cases |
+| core/outcomes.md §3 | board outcome: which version, approved, rejected, needs changes | moved | core/outcomes/board.md; pointer under §3 | judgement | 7; outcomes cases |
+| core/outcomes.md §6 | tech review of the estimates | moved | core/outcomes/tech-review.md; pointer under §6 | judgement | 7; outcomes cases |
