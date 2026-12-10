@@ -3540,6 +3540,21 @@ class Spec009Stage2bT017(unittest.TestCase):
             self.assertEqual(board.count('class="%s"' % row), len(block["items"]), row)
         self.assertNotIn("vb-pillar-ico", board)
 
+    # Journey v5 B: a node carries a line icon only when its cell names a known one; an empty cell is dashed.
+    def test_journey_node_icon_only_from_the_data(self):
+        data = self._example()
+        block = _slide(data, 5)["blocks"][0]
+        board = slide_markup(render("board-deck", data), 5)
+        cells = [c for ln in block["lanes"] for c in ln["cells"]]
+        self.assertEqual(board.count('<span class="j-node"><svg'), sum(1 for c in cells if c.get("icon")))
+        self.assertEqual(board.count(' is-empty"'), sum(1 for c in cells if c.get("empty") is True))
+        for ln in block["lanes"]:
+            for c in ln["cells"]:
+                c.pop("icon", None)
+        board = slide_markup(render("board-deck", data), 5)
+        self.assertNotIn('<span class="j-node"><svg', board)
+        self.assertEqual(board.count('<span class="j-node"></span>'), len(cells))
+
 
 if __name__ == "__main__":
     unittest.main()
