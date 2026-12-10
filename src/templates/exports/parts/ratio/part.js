@@ -1,5 +1,5 @@
   // Ratio as a precise waffle (Tableau's "precise waffle"; spec 009 2b, ratio A): 100 cells of 1% each, exactly
-  // as many in ink as the rounded value (18 → 18 cells, never rounded to a group), the rest in the accent. When
+  // as many in ink as the rounded value (18 → 18 cells, never rounded to a group), the rest in the soft accent. When
   // the data gives `total` and it splits the ten rows evenly (2, 5 or 10), each part is a band of rows with a
   // wider gap between bands. The complement is drawn, never printed as a number.
   var RATIO_PARTS = {

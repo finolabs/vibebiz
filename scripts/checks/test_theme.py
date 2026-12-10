@@ -229,6 +229,17 @@ class DefaultPalette(unittest.TestCase):
                     with self.subTest(view=view, mode=mode, pair="edge on " + name):
                         self.assertGreaterEqual(contrast(pal["surface"], fill), 3)
 
+    def test_ratio_waffle_cells_part_at_text_contrast(self):
+        # 2c: the measured ink cells sit next to the rest; ink-2 on the full accent was 1.5:1 (1.1:1 dark).
+        css = _strip_comments(_template_styles())
+        self.assertIn(".ratio-cell { fill: var(--accent-soft); }", css)
+        self.assertIn(".ratio-cell.is-on { fill: var(--ink-2); }", css)
+        for view in ("board", "tech"):
+            for mode in ("light", "dark", "print"):
+                pal = palette(view, mode)
+                with self.subTest(view=view, mode=mode):
+                    self.assertGreaterEqual(contrast(pal["ink-2"], pal["accent-soft"]), 4.5)
+
     def test_board_is_violet_and_tech_is_mint(self):
         self.assertEqual(palette("board", "light")["accent"].upper(), "#793CA5")
         self.assertEqual(palette("tech", "light")["accent"].upper(), "#156B58")

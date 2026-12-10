@@ -3498,11 +3498,12 @@
   }
 /* vibebiz part: ratio */
   /* Precise waffle (spec 009 2b, ratio A): the grid, then the value and its label beside it. Ink cells are the
-     measured part; accent cells are the rest. Ink and accent sit close in contrast, so every cell keeps a
-     surface gap and the label carries an ink swatch. */
+     measured part; the rest is the soft accent, which the ink clears at 4.5:1 in light and dark (2c: ink on
+     the full accent was 1.5:1 light and 1.1:1 dark). Every cell keeps a surface gap; the label carries an
+     ink swatch. */
   .slide .ratio { display: flex; flex-wrap: wrap; align-items: flex-start; gap: calc(24 * var(--u)) calc(64 * var(--u)); }
   .ratio-svg { display: block; flex: none; width: max(calc(192 * var(--u)), 136px); height: auto; }
-  .ratio-cell { fill: var(--accent); }
+  .ratio-cell { fill: var(--accent-soft); }
   .ratio-cell.is-on { fill: var(--ink-2); }
   .ratio-read { margin: calc(8 * var(--u)) 0 0; font-size: var(--fs-label); color: var(--ink-2); max-width: 18em; }
   .ratio-head { display: grid; gap: calc(8 * var(--u)); align-content: start; min-width: 0; }
@@ -12652,7 +12653,7 @@
   });
   // vibebiz part: ratio
   // Ratio as a precise waffle (Tableau's "precise waffle"; spec 009 2b, ratio A): 100 cells of 1% each, exactly
-  // as many in ink as the rounded value (18 → 18 cells, never rounded to a group), the rest in the accent. When
+  // as many in ink as the rounded value (18 → 18 cells, never rounded to a group), the rest in the soft accent. When
   // the data gives `total` and it splits the ten rows evenly (2, 5 or 10), each part is a band of rows with a
   // wider gap between bands. The complement is drawn, never printed as a number.
   var RATIO_PARTS = {
