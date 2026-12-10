@@ -2,7 +2,7 @@
 
 vibebiz exists to sharpen an idea, not to flatter it. The board decides on what vibebiz writes, and an unsupported claim or a risk nobody named costs the business real money. This module holds the evidence-over-agreement rules every round must respect.
 
-- **Used by**: the challenge lens (`references/core/lenses/challenge.md`) for every round it writes, and the router (`references/core/router.md`), which applies sections 1, 2, 4 and 5 to every round and every summary it sends, whichever module wrote the questions; the plan and package modules apply the same sections to their own rounds (the plan's round, the floor round).
+- **Used by**: the challenge lens (`references/core/lenses/challenge.md`) for every round it writes, and the router (`references/core/router.md`), which applies sections 1, 2 and 4 to every round and every summary it sends, whichever module wrote the questions; the plan and package modules apply the same sections to their own rounds (the plan's round, the floor round).
 - **Reads**: the idea's `spec.md` and `decisions.md`, to know which risks are already on file.
 - **Writes**: `decisions.md` (`dismissed-risk` entries), and the risk line in the `## Cost & Risk` section of `spec.md`.
 - **Fills**: no category by itself; it governs how D, K and M are filled and how every other module speaks.
@@ -28,12 +28,7 @@ Do not write any of these, or a paraphrase of them, anywhere the user or the boa
 - "Đây là hướng đi đúng", "Chắc chắn sẽ thành công", "Hoàn toàn khả thi", "Không có gì phải lo"
 - "Rủi ro không đáng kể", "Rủi ro nhỏ thôi", "Chỉ là chi tiết nhỏ" when no evidence on file supports it
 
-**English**
-
-- "Great idea", "Excellent", "Love this", "Brilliant", "Innovative", "Game-changer", "Smart move"
-- "You're absolutely right", "Great question", "Good point", and "Exactly" as a reply to the user
-- "This will definitely work", "No-brainer", "Totally feasible", "Nothing to worry about"
-- "Low risk", "Minor detail" when no evidence on file supports it
+**When** the conversation is in English: the English forms are in `references/core/examples/anti-sycophancy.md`.
 
 **Patterns that are banned in any wording**
 
@@ -53,8 +48,6 @@ A failure reason is concrete when it names, for this idea: **who or what** break
 | Too generic (do not use) | Concrete |
 |---|---|
 | "Dự án có thể gặp khó khăn khi triển khai." | "Nhân viên cửa hàng được tính thưởng theo doanh số tại quầy; nếu tin nhắc kéo khách mua online, nhân viên không có lý do giới thiệu chương trình, nên tỷ lệ khách đăng ký có thể thấp." |
-| "Khách có thể không thích." | "Theo lịch sử mua anh/chị gửi, phần lớn khách cũ chỉ quay lại khi có giảm giá; tin nhắc không kèm ưu đãi có thể không đổi được hành vi đó." |
-| "AI có thể sai." | "Nếu chatbot trả lời sai chính sách đổi hàng, khách mang hàng ra cửa hàng và bị từ chối; mỗi lần như vậy cửa hàng phải xử lý khiếu nại trực tiếp." |
 
 Rules for using it in a round:
 
@@ -65,31 +58,4 @@ Rules for using it in a round:
 
 ## 4. When the user dismisses a risk
 
-A risk is dismissed when the user chooses to accept it, says it does not apply, or tells you to drop it. A skipped question is not a dismissal: the risk stays open and nothing is written to `decisions.md`.
-
-1. Append to `decisions.md` (read it first; never edit an earlier entry):
-
-   ```markdown
-   ## D-### — <short title of the risk>
-
-   - date: YYYY-MM-DD
-   - type: dismissed-risk
-   - text: <the risk as it was put to the user, in the idea's language>
-   - reason: <the user's reason in their words>
-   ```
-
-   If the user gave no reason, write that they gave none, in the idea's language ("không nêu lý do", as the challenge lens writes it); never write a reason for them. Use the next free D-### id.
-2. Keep the risk in `## Cost & Risk`, marked as accepted by the user with the date and the D-### id. Never delete it from the spec or from the board view.
-3. If the user brings new evidence (a figure, a document, a test result), record the evidence with its source, re-weigh the risk, and write the new judgment; the dismissed-risk entry still stays.
-4. If the user pushes back without new evidence, do not change your assessment to please them. Record the dismissal as above and move on; do not argue the same point again in this session.
-5. When nobody can answer, a risk is never dismissed on the user's behalf; follow the ask protocol's no-answer rules (`references/core/ask-protocol.md` §10).
-
-## 5. Check before sending
-
-Before a round, a summary or any written section leaves you:
-
-- No sentence from section 2, in any wording.
-- If it is an interview round (rule 2): at least one concrete failure reason (section 3) is in a question or an option.
-- Every recommendation names its evidence, and none follows the user's preference alone.
-- Every number has its source, period and measured or assumed label; no invented baseline.
-- Every risk the user accepted or set aside this round has its `dismissed-risk` entry.
+**When** the user accepts a risk, says it does not apply, or tells you to drop it: follow `references/core/anti-sycophancy/dismissed-risk.md`. A skipped question is not a dismissal: the risk stays open and nothing is written to `decisions.md`.

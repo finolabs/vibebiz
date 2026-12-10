@@ -7,7 +7,7 @@ Turn the chosen alternative into something the board can picture and the tech te
 - **Writes**: `spec.md` (`## User Scenarios & Testing` user stories and `### Edge Cases`, `### Functional Requirements`, `## AI-fit`, `## Cost & Risk` for organizational change, `## Assumptions`, Clarifications through the ask protocol), the journey diagram brief `diagrams/NN-journey.brief.md`, `decisions.md`, `assumptions.md` and `open-questions.md` through the ask protocol, `coverage.md` (statuses of E, F, I, J and L).
 - **Fills**: E (scope and behavior), F (AI fit), I (non-functional needs), J (edge cases and failures), L (organizational change).
 
-Follow `references/core/ask-protocol.md` for every question, `references/core/writing-rules.md` for every word the user reads, and `references/core/anti-sycophancy.md` §§1, 2, 4 and 5 in every round: no praise (say what the answer changes), and a concrete failure reason in a question or option (the router adds one when this lens's questions carry none).
+Follow `references/core/ask-protocol.md` for every question, `references/core/writing-rules.md` for every word the user reads, and `references/core/anti-sycophancy.md` §§1, 2 and 4 in every round: no praise (say what the answer changes), and a concrete failure reason in a question or option (the router adds one when this lens's questions carry none).
 
 ## 1. Start from the chosen alternative
 

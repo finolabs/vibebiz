@@ -40,3 +40,14 @@ Every rule-bearing line removed, moved, merged or replaced by spec 010, against 
 | core/companions.md:105 | Google connect steps as workspace §1 "Connecting Google on this host" | kept | same rule, pointing to core/workspace/storage-drive-or-none.md | mechanical | fake-drive cases |
 | core/working-page.md §4 | the first page | moved | core/working-page/first-page.md; pointer under §4 | mechanical | working-page cases; 2; 7 |
 | core/working-page.md §7 | when the user asks about the page (stop, bring back, shared, go on) | moved | core/working-page/page-questions.md; pointer under §7 | judgement | working-page cases |
+| core/anti-sycophancy.md §4 | when the user dismisses a risk: `dismissed-risk` entry, keep it in Cost & Risk, new evidence re-weighs, no change on push-back, no dismissal with nobody to answer | moved | core/anti-sycophancy/dismissed-risk.md; pointer under §4 keeps "a skipped question is not a dismissal" | judgement | 3 |
+| core/anti-sycophancy.md §5 | check before sending: no §2 sentence, a failure reason per round, recommendations name evidence, numbers with source and label, dismissed risks recorded | removed | duplicate of core/anti-sycophancy.md §1 rules 1, 2, 4, 5 and §2 ("Recommending the user's preferred option"); the check before sending stays in core/router.md loop step 9, now pointing to §1 (F8) | mechanical | 3 |
+| core/anti-sycophancy.md:31-36 | English list of banned praise | moved | core/examples/anti-sycophancy.md; pointer in §2 for English conversations; the patterns banned in any wording stay inline | mechanical | 3 |
+| core/anti-sycophancy.md:56-57 | two more rows of generic vs concrete failure reasons | moved | core/examples/anti-sycophancy.md | judgement | 3 |
+| core/anti-sycophancy.md:5 | Used by: applies sections 1, 2, 4 and 5 | kept | sections 1, 2 and 4 (§5 removed) | mechanical | 3 |
+| core/router.md:9 | follow anti-sycophancy §§1, 2, 4 and 5 | kept | §§1, 2 and 4 | mechanical | 3 |
+| core/router.md:23 | step 9: check the round against anti-sycophancy §5 | kept | check against §1 (same checks: no praise, a concrete failure reason) | judgement | 3 |
+| core/package.md:10 | follow anti-sycophancy §§1, 2, 4 and 5 | kept | §§1, 2 and 4 | mechanical | 3 |
+| core/lenses/problem-framing.md:10 | follow anti-sycophancy §§1, 2, 4 and 5 | kept | §§1, 2 and 4 | mechanical | 3 |
+| core/lenses/outcome.md:10 | follow anti-sycophancy §§1, 2, 4 and 5 | kept | §§1, 2 and 4 | mechanical | 3 |
+| core/lenses/solution-sketch.md:10 | follow anti-sycophancy §§1, 2, 4 and 5 | kept | §§1, 2 and 4 | mechanical | 3 |
