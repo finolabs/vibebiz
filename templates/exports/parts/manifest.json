@@ -567,8 +567,8 @@
       },
       "board": {
         "file": "deadline.board.css",
-        "bytes": 1008,
-        "sha256": "b7c202e4a765dee6e671a882a4c24ce001a11a9dfba1ce32fc969f8d0b6d4337"
+        "bytes": 1010,
+        "sha256": "2b70d3f31c7790abdf049cc5fcc7efda426ea45e9968515c9a721415e5a8916f"
       }
     },
     "defs": {
@@ -988,5 +988,5 @@
       }
     }
   },
-  "build": "f6ff7a48ac1de36524f79c1f2ee19b18540f69300cd234cda518d427671251fb"
+  "build": "0eae07066c4c097d5511e8e4ebe0c1df363b9c13e362dbc95d5c75f1baa6b6b7"
 }
