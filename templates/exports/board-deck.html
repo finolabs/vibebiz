@@ -3469,6 +3469,75 @@
   .ratio-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3em 0.9em; }
   .ratio-value { font-family: var(--font-display); font-size: max(7.5cqw, 44px); font-weight: 700; line-height: 0.9; letter-spacing: -0.04em; color: var(--accent); }
   .ratio-label { font-size: max(1.4cqw, 15px); color: var(--ink-2); max-width: 11em; line-height: 1.35; }
+/* vibebiz part: stories */
+  /* Stories (spec 009 v3): a colour field per story, each scenario a chain Given, When, Then */
+  .vb-st {
+    --st-cols: calc(var(--grid-major) * 4 * var(--u)) minmax(0, 1fr) calc(var(--grid) * 4 * var(--u)) minmax(0, 1fr) calc(var(--grid) * 4 * var(--u)) minmax(0, 1.3fr);
+    display: grid; gap: calc(var(--grid) * 2 * var(--u)); min-width: 0;
+  }
+  .vb-st-cols, .vb-st-story { display: grid; grid-template-columns: var(--st-cols); padding-inline: calc(var(--grid) * 3 * var(--u)); }
+  .vb-st-cols { font-size: max(calc(14 * var(--u)), 11px); line-height: calc(20 / 14); color: var(--quiet); margin-bottom: calc(var(--grid) * -1 * var(--u)); }
+  .vb-st-story {
+    margin: 0; row-gap: calc(var(--grid) * var(--u)); align-items: start;
+    padding-block: calc(var(--grid) * 3 * var(--u)); border-radius: calc(16 * var(--u)); background: var(--tint);
+  }
+  .vb-st-story.is-first { background: var(--accent-soft); }
+  .vb-st-head { grid-column: 1; display: grid; gap: calc(var(--grid) * 0.5 * var(--u)); padding-right: calc(var(--grid) * 3 * var(--u)); min-width: 0; }
+  .vb-st-code {
+    font-family: var(--font-display); font-weight: 700; font-size: max(calc(48 * var(--u)), 28px); line-height: 1;
+    letter-spacing: -0.02em; font-variant-numeric: lining-nums tabular-nums; color: var(--acc-ink);
+  }
+  .vb-st-title { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: max(calc(16 * var(--u)), 12px); line-height: 1.5; color: var(--ink); text-wrap: balance; }
+  .vb-st-why { margin: 0; font-size: max(calc(14 * var(--u)), 11px); line-height: calc(20 / 14); color: var(--ink-2); }
+  .vb-st-scenarios { grid-column: 2 / -1; display: grid; grid-template-columns: subgrid; row-gap: calc(var(--grid) * 2 * var(--u)); list-style: none; margin: 0; padding: 0; min-width: 0; }
+  .vb-st-chain { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: stretch; min-width: 0; }
+  .vb-st-step {
+    display: grid; align-content: center; min-width: 0; padding: calc(var(--grid) * var(--u)) calc(var(--grid) * 2 * var(--u));
+    border-radius: calc(var(--grid) * var(--u)); background: var(--surface); color: var(--ink);
+    font-size: max(calc(16 * var(--u)), 12px); line-height: 1.5;
+  }
+  .vb-st-k { display: none; font-size: max(calc(14 * var(--u)), 11px); line-height: calc(20 / 14); color: var(--quiet); }
+  .vb-st-step.is-then { font-weight: 600; }
+  .vb-st-step.is-deep {
+    --ink: var(--on-deep); --quiet: var(--on-deep-quiet); --hatch-ink: var(--on-deep-quiet);
+    --hatch: repeating-linear-gradient(-45deg, var(--hatch-ink) 0 1.5px, transparent 1.5px 4px);
+    background: var(--deep); color: var(--on-deep);
+  }
+  .vb-st-step.is-gap { background: none; border: 1px dashed var(--gap-line); }
+  .vb-st-step.is-gap .vb-st-v { font-size: max(calc(14 * var(--u)), 14px); }
+  /* The thin line between two steps, ending in a small arrowhead */
+  .vb-st-link { position: relative; align-self: center; height: 1px; margin-inline: calc(var(--grid) * 0.5 * var(--u)); background: var(--quiet); }
+  .vb-st-link::after {
+    content: ""; position: absolute; right: 0; top: 50%; width: calc(6 * var(--u)); height: calc(6 * var(--u));
+    border-top: 1px solid var(--quiet); border-right: 1px solid var(--quiet); transform: translateY(-50%) rotate(45deg);
+  }
+
+  /* Many stories or scenarios: a compact scenario list, plain cells, no boxes or lines */
+  .vb-st.is-compact { gap: 0; }
+  .vb-st.is-compact .vb-st-story { padding-block: calc(var(--grid) * var(--u)); border-radius: 0; background: none; border-bottom: 1px solid var(--rule); }
+  .vb-st.is-compact .vb-st-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 calc(var(--grid) * var(--u)); }
+  .vb-st.is-compact :is(.vb-st-code, .vb-st-title) { font-size: max(calc(14 * var(--u)), 11px); line-height: calc(20 / 14); }
+  .vb-st.is-compact .vb-st-why { display: none; }
+  .vb-st.is-compact .vb-st-scenarios { row-gap: calc(var(--grid) * 0.5 * var(--u)); }
+  .vb-st.is-compact .vb-st-step { padding: 0; background: none; font-size: max(calc(14 * var(--u)), 11px); line-height: calc(20 / 14); }
+  .vb-st.is-compact .vb-st-step.is-gap { border: 0; }
+  .vb-st.is-compact .vb-st-link { visibility: hidden; }
+
+  /* A narrow slot (aside, bento cell, split half, phone): each story stacks, each chain runs down */
+  .aside .vb-st, .comp-bento .vb-st, .comp-split-50 .vb-st { --st-cols: minmax(0, 1fr); }
+  :is(.aside, .comp-bento, .comp-split-50) .vb-st-cols { display: none; }
+  :is(.aside, .comp-bento, .comp-split-50) :is(.vb-st-head, .vb-st-scenarios, .vb-st-chain) { grid-column: 1; grid-template-columns: minmax(0, 1fr); }
+  :is(.aside, .comp-bento, .comp-split-50) .vb-st-k { display: block; }
+  :is(.aside, .comp-bento, .comp-split-50) .vb-st-link { justify-self: start; width: 1px; height: calc(var(--grid) * 2 * var(--u)); margin: 0 0 0 calc(var(--grid) * 3 * var(--u)); }
+  :is(.aside, .comp-bento, .comp-split-50) .vb-st-link::after { display: none; }
+  @container slide (max-width: 680px) {
+    .vb-st { --st-cols: minmax(0, 1fr); }
+    .vb-st-cols { display: none; }
+    .vb-st-head, .vb-st-scenarios, .vb-st-chain { grid-column: 1; grid-template-columns: minmax(0, 1fr); }
+    .vb-st-k { display: block; }
+    .vb-st-link { justify-self: start; width: 1px; height: calc(var(--grid) * 2 * var(--u)); margin: 0 0 0 calc(var(--grid) * 3 * var(--u)); }
+    .vb-st-link::after { display: none; }
+  }
 /* vibebiz part: timeline */
   /* Vertical steps */
   .steps-wrap { margin: 0; }
@@ -12479,7 +12548,62 @@
     return fig;
   });
   // vibebiz part: stories
+  // Board stories (spec 009 v3): each story is a colour field (the first soft accent, the rest soft grey)
+  // opened by its priority code; each scenario is a chain Given, When, Then joined by thin lines, Then being
+  // the emphasis block (deep accent for the first scenario). A missing step is a dashed box with the gap mark.
+  // Many stories or scenarios read as a compact scenario list.
+  var ST_STORIES_MAX = 3;
+  var ST_SCENARIOS_MAX = 5;
+
+  function storyStep(key, text, ctx, cls) {
+    var step = el("div", "vb-st-step is-" + key + (text ? (cls ? " " + cls : "") : " is-gap"));
+    step.appendChild(el("div", "vb-st-k", t(key)));
+    var body = el("div", "vb-st-v");
+    if (text) body.appendChild(richText(text, ctx)); else body.appendChild(gapBadge());
+    step.appendChild(body);
+    return step;
+  }
+
+  function storyFields(b, ctx) {
+    var stories = arr(b.items).filter(isObj);
+    var count = 0;
+    stories.forEach(function (s) { count += arr(s.scenarios).filter(isObj).length; });
+    var compact = stories.length > ST_STORIES_MAX || count > ST_SCENARIOS_MAX;
+    var box = el("div", "vb-st" + (compact ? " is-compact" : ""));
+    var cols = el("div", "vb-st-cols");
+    cols.setAttribute("aria-hidden", "true");
+    ["", "given", "", "when", "", "then"].forEach(function (k) { cols.appendChild(el("span", null, k ? t(k) : "")); });
+    box.appendChild(cols);
+    var first = true; // the first scenario's Then is the deep block
+    stories.forEach(function (s, i) {
+      var field = el("section", "vb-st-story" + (i === 0 ? " is-first" : ""));
+      var head = el("div", "vb-st-head");
+      if (str(s.priority)) head.appendChild(el("div", "vb-st-code", str(s.priority)));
+      var title = el("h3", "vb-st-title");
+      if (str(s.title)) title.appendChild(richText(s.title, ctx)); else title.appendChild(gapBadge());
+      head.appendChild(title);
+      if (s.why) { var why = el("p", "vb-st-why"); why.appendChild(richText(s.why, ctx)); head.appendChild(why); }
+      field.appendChild(head);
+      var list = el("ol", "vb-st-scenarios");
+      arr(s.scenarios).forEach(function (sc) {
+        if (!isObj(sc)) return;
+        var li = el("li", "vb-st-chain");
+        li.appendChild(storyStep("given", sc.given, ctx));
+        li.appendChild(el("span", "vb-st-link"));
+        li.appendChild(storyStep("when", sc.when, ctx));
+        li.appendChild(el("span", "vb-st-link"));
+        li.appendChild(storyStep("then", sc.then, ctx, first && !compact ? "is-deep" : ""));
+        first = false;
+        list.appendChild(li);
+      });
+      if (list.childNodes.length) field.appendChild(list);
+      box.appendChild(field);
+    });
+    return box;
+  }
+
   register("stories", function (b, ctx) {
+    if (ctx.role !== "doc") return storyFields(b, ctx);
     var box = el("div", "stories");
     arr(b.items).forEach(function (s) {
       if (!isObj(s)) return;

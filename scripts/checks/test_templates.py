@@ -3756,5 +3756,28 @@ class Spec009Stage2bT018(unittest.TestCase):
         block["items"].append({"id": "Q-5", "text": "Đo bằng gì?", "owner": "Kế toán"})
         self.assertIn('<div class="vb-q is-compact">', slide_markup(render("board-deck", data), "appendix"))
 
+    # Stories v3: a field per story (the first soft accent), its priority code when the data has one, each
+    # scenario a chain Given, When, Then; only the first scenario's Then is the deep block, a missing step is
+    # the dashed gap box. More than three stories (or five scenarios) read as the compact list.
+    def test_stories_fields_and_chains(self):
+        data = self._example()
+        slide = _slide(data, 4)
+        story = lambda p, n: {"priority": p, "title": "Câu chuyện " + p,
+                              "scenarios": [{"given": "khách mua lần đầu", "when": "đủ 30 ngày", "then": "nhận tin"}] * n}
+        two = [story("P1", 2), {"title": "Nhân viên xem danh sách", "scenarios": [{"given": "mở danh sách", "when": "đầu ca", "then": None}]}]
+        slide["blocks"] = [{"type": "stories", "items": two}]
+        board = slide_markup(render("board-deck", data), 4)
+        self.assertEqual(re.findall(r'<section class="vb-st-story([^"]*)">', board), [" is-first", ""])
+        self.assertEqual(re.findall(r'<div class="vb-st-code">([^<]+)</div>', board), ["P1"])
+        self.assertEqual(board.count('<li class="vb-st-chain">'), 3)
+        self.assertEqual(board.count('<span class="vb-st-link"></span>'), 6)
+        self.assertEqual(re.findall(r'<div class="vb-st-step is-then([^"]*)">', board), [" is-deep", "", " is-gap"])
+        self.assertIn('<div class="vb-st-step is-then is-gap"><div class="vb-st-k">Thì</div><div class="vb-st-v"><span class="tag-gap">', board)
+        self.assertNotIn("<svg", re.search(r'<div class="vb-st">.*', board, re.S).group(0).split("</section></div>")[0])
+        slide["blocks"] = [{"type": "stories", "items": [story("P%d" % k, 1) for k in range(1, 5)]}]
+        board = slide_markup(render("board-deck", data), 4)
+        self.assertIn('<div class="vb-st is-compact">', board)
+        self.assertNotIn("is-deep", board)
+
 if __name__ == "__main__":
     unittest.main()

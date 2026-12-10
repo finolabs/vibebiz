@@ -889,13 +889,18 @@
     "stories": {
       "js": {
         "file": "stories.js",
-        "bytes": 1265,
-        "sha256": "4ee54e98df65ee3f4dd1460edeebec49e0bc880e51057e1e03f0472609296695"
+        "bytes": 3995,
+        "sha256": "387329e4bebca15db8dc43d181e9d839e023ae0b1d0fb2f05410762b59b89c34"
       },
       "shared": {
         "file": "stories.shared.css",
         "bytes": 496,
         "sha256": "385d0807cff24a442f8245834dbbe1ee3132a9d5274780099a1bffcfafb6fb2c"
+      },
+      "board": {
+        "file": "stories.board.css",
+        "bytes": 5441,
+        "sha256": "b09d36c6acbd6c9e7a4da907ad6446d72e211ed42ad83c742299308a1588614a"
       }
     },
     "table": {
@@ -988,5 +993,5 @@
       }
     }
   },
-  "build": "6698c15dcbcf4374278c851449a15e1eb3bf2ccdd2054361b5c72802e87e3096"
+  "build": "747d2311aefe0a67e7ac6a483890c452effc94fc4b2e1734ef05f9c0f45aef16"
 }
