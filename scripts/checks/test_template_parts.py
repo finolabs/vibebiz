@@ -24,8 +24,10 @@ import unittest
 from html import unescape
 from pathlib import Path
 
-import test_templates as tt
-from test_templates import build_templates
+# Run from the repository root by path, the sibling test module is not on sys.path until this folder is.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import test_templates as tt  # noqa: E402
+from test_templates import build_templates  # noqa: E402
 
 ROOT = tt.ROOT
 OUT = ROOT / "templates" / "exports"
