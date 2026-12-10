@@ -626,7 +626,7 @@ class UiReviewRound1(unittest.TestCase):
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
         for rule in (".bar-value { position: relative; z-index: 1; background: var(--surface);",
                      "paint-order: stroke fill;",
-                     ".g-bar .g-text, .g-bar .tag-gap { position: relative; z-index: 2; }",
+                     ".g-gapnote .tag-gap { background: var(--surface);",
                      ".slide .bar-value { order: -1; }",
                      ".vb-quad-yaxis, .vb-quad-xaxis { display: none; }",
                      ".trace-matrix td:has(> .dot.is-none) { display: none; }"):
@@ -2345,11 +2345,12 @@ class UiReviewRound6(unittest.TestCase):
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
         self.assertIn(".bars.has-target { padding-top: 2.2em; grid-template-columns: minmax(4.5em, 16%) minmax(0, 1fr) auto; }", html)
         gantt = slide_markup(board, 9)
-        # Week 6 falls inside the week 5-12 bar (and the control lane's 1-12 bar): their copy starts after it.
-        self.assertIn('<div class="g-bar is-emph in-emph has-ms-left"><span class="g-range">Tuần 5–12</span>', gantt)
-        self.assertIn('<div class="g-bar has-ms-left"><span class="g-range">Tuần 1–12</span>', gantt)
-        self.assertIn('<div class="g-bar in-emph"><span class="g-range">Tuần 1–4</span>', gantt)
-        self.assertIn(".g-bar.has-ms-left { padding-left: calc(var(--ms-l) + max(1.25cqw, 10px)); }", html)
+        # Spec 009 timeline v4: the copy is the task name in the left column, so no decision line crosses it;
+        # each bar is empty but for its range, read by screen readers.
+        self.assertRegex(gantt, r'<div class="g-bar is-emph in-emph" title="Tuần 5–12"[^>]*><span class="g-range">Tuần 5–12</span></div>')
+        self.assertRegex(gantt, r'<div class="g-bar" title="Tuần 1–12"[^>]*><span class="g-range">Tuần 1–12</span></div>')
+        self.assertRegex(gantt, r'<div class="g-bar in-emph" title="Tuần 1–4"[^>]*><span class="g-range">Tuần 1–4</span></div>')
+        self.assertRegex(gantt, r'<div class="g-task is-emph"[^>]*>Nhắc khách ngày 30, đo tỷ lệ quay lại</div>')
 
 
 @unittest.skipUnless(NODE, "node is required to run the renderers")
@@ -3554,6 +3555,22 @@ class Spec009Stage2bT017(unittest.TestCase):
         board = slide_markup(render("board-deck", data), 5)
         self.assertNotIn('<span class="j-node"><svg', board)
         self.assertEqual(board.count('<span class="j-node"></span>'), len(cells))
+
+    # Timeline v4: one row per task with its bar from its start period, a diamond row per decision point
+    # with a dashed line to the scale, and each gap under its bar.
+    def test_gantt_rows_bars_and_milestones_follow_the_data(self):
+        data = self._example()
+        block = _slide(data, 9)["blocks"][0]
+        board = slide_markup(render("board-deck", data), 9)
+        bars = [br for ln in block["lanes"] for br in ln["bars"]]
+        ranges = re.findall(r'<div class="g-bar[^"]*" title="([^"]*)"', board)
+        axis = block["axis_label"]
+        self.assertEqual(ranges, ["%s %d" % (axis, br["from"]) + ("–%d" % br["to"] if br["to"] > br["from"] else "") for br in bars])
+        self.assertEqual(board.count('class="g-task'), len(bars) + len(block["items"]))
+        self.assertEqual(board.count('<span class="g-diamond"></span>'), len([it for it in block["items"] if "at" in it]))
+        self.assertEqual(board.count('class="g-mark"'), len([it for it in block["items"] if "at" in it]))
+        self.assertEqual(board.count('class="g-gapnote"'), sum(1 for br in bars if br.get("gap")))
+        self.assertEqual(board.count('class="g-group'), len(block["lanes"]) + 1)
 
 
 if __name__ == "__main__":

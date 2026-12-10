@@ -915,8 +915,8 @@
     "timeline": {
       "js": {
         "file": "timeline.js",
-        "bytes": 9363,
-        "sha256": "646c59f3c13bbd5c25d66ce5d2d5b1e291c602cd8f7753793db26a0b4af0246e"
+        "bytes": 9649,
+        "sha256": "248aff8f0e59e0b1cb736b92bffa105642b97af7488593245120b22c582a7b98"
       },
       "shared": {
         "file": "timeline.shared.css",
@@ -925,8 +925,8 @@
       },
       "board": {
         "file": "timeline.board.css",
-        "bytes": 4949,
-        "sha256": "b926e3d67060ba11c003685c7c93e161bbd46814972026dada54b75b737b56f0"
+        "bytes": 5761,
+        "sha256": "7d6621ca33f2b03f47ddee3c8f02f03507d843dad8866a506b045b94fe37f45d"
       },
       "tech": {
         "file": "timeline.tech.css",
@@ -988,5 +988,5 @@
       }
     }
   },
-  "build": "95f1965b29881204683a0acb6796caefb953932964ebd1632447c55571df83da"
+  "build": "52c2b294820d270315c86e951c4258d0e5aaa05eb1520d6e2d0c88a67bb77f0b"
 }

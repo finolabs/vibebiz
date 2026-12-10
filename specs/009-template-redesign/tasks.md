@@ -54,7 +54,7 @@ description: "Tasks for spec 009 template redesign"
 - [x] T014 [US2] Add the cover (always, from data present) and the closing page (only with `board.closing`: decision, actions with what, owner, when) in `src/templates/exports/parts/view-board/` and `board-deck.tpl.html`; page numbers count board slides (D1); mock `v2-part2b/index.html#board-deck`
 - [x] T015 [US2] Dedupe the key-figure strip by metric identity (figure id), never by equal value, in `src/templates/exports/parts/figures/` (FR-012)
 - [x] T016 [P] [US2] 2a canvas parts `canvas-buckets`, `canvas-fit`, `canvas-scorecard` in `src/templates/exports/parts/canvas-*/`; mock `v2-part2a/index.html#canvas-*`
-- [ ] T017 [P] [US2] 2a structure parts `hub`, `tree`, `pillars`, `journey`, `timeline` in `src/templates/exports/parts/<id>/`; mock `v2-part2a/index.html#<id>`
+- [x] T017 [P] [US2] 2a structure parts `hub`, `tree`, `pillars`, `journey`, `timeline` in `src/templates/exports/parts/<id>/`; mock `v2-part2a/index.html#<id>`
 - [ ] T018 [P] [US2] 2a text parts `callout`, `compare`, `controls`, `deadline`, `list`, `options`, `questions`, `stories`, `text`, `defs` in `src/templates/exports/parts/<id>/`; mock `v2-part2a/index.html#<id>`
 - [ ] T019 [P] [US2] 2a figure parts `figures`, `ratio`, `table` in `src/templates/exports/parts/<id>/` (table grammar shared with US3); mock `v2-part2a/index.html#<id>`
 - [ ] T020 [P] [US2] Part 1 charts `chart-bar`, `chart-hbar`, `chart-line`, `chart-stacked`, `chart-waterfall`, `chart-bullet`, `chart-range`, `chart-slope` in `src/templates/exports/parts/chart-*/`; run the `dataviz` palette validator on the whole palette first; mock `v4-part1/parts/<id>.html`

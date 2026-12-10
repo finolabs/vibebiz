@@ -11340,78 +11340,90 @@
 
   function rangeLabel(axis, from, to) { return (axis ? axis + " " : "") + from + (to > from ? "–" + to : ""); }
 
-  // Timeline as a Gantt chart: lanes of bars on an axis, decision diamonds.
+  // Timeline as a standard Gantt chart (spec 009, timeline v4): a task-name column on the left, the period
+  // scale on top with a thin rule per period, a bold line per group, one row per task with its bar from its
+  // start period, each gap under its bar, and the decision points as milestone rows: a diamond at the period
+  // with a dashed line up to the scale.
   function timelineGantt(b, ctx) {
     var fig = el("figure", "gantt-wrap");
     addNote(fig, blockTitle(b));
     var lanes = arr(b.lanes).filter(isObj);
     var span = ganttSpan(b, ctx);
     var axis = str(b.axis_label);
-    var grid = el("div", "gantt");
+    var grid = el("div", "gantt is-std");
     grid.style.setProperty("--span", String(span));
     var marks = arr(b.items).filter(function (it) { return isObj(it) && position(it.at) !== null; });
-    var msAt = marks.map(function (it) { return clamp(position(it.at), 1, span); });
+    var rules = el("div", "g-rules");
+    rules.setAttribute("aria-hidden", "true");
+    grid.appendChild(rules);
     grid.appendChild(place(el("div", "g-axis-label", axis), 1, 2, 1));
     for (var i = 1; i <= span; i++) grid.appendChild(place(el("div", "g-tick", String(i)), i + 1, i + 2, 1));
-    lanes.forEach(function (ln, li) {
-      var row = li + 2;
+    var row = 2;
+    lanes.forEach(function (ln) {
       var emph = ln.emphasis === true;
-      var lab = el("div", "g-lane" + (emph ? " is-emph" : ""));
+      var lab = el("div", "g-group" + (emph ? " is-emph" : ""));
       if (ln.ref) {
         var f = useFig(ctx, str(ln.ref));
         var n = f ? el("span", "g-lane-n", formatPlain(f)) : el("span", "g-lane-n missing", t("missingFigure", { id: str(ln.ref) }));
         if (f) n.setAttribute("data-figure", str(ln.ref));
         lab.appendChild(n);
         if (isEstimate(f)) lab.appendChild(estimateBadge());
+        if (ln.label) lab.appendChild(document.createTextNode(" "));
       }
-      if (ln.label) lab.appendChild(el("span", "g-lane-label", str(ln.label)));
-      grid.appendChild(place(lab, 1, 2, row));
+      if (ln.label) lab.appendChild(document.createTextNode(str(ln.label)));
+      grid.appendChild(place(lab, 1, span + 2, row));
+      row++;
       arr(ln.bars).forEach(function (br) {
         if (!isObj(br)) return;
         var from = clamp(position(br.from) || 1, 1, span);
         var to = clamp(position(br.to) || from, from, span);
+        var task = el("div", "g-task" + (br.emphasis === true ? " is-emph" : ""));
+        if (br.text) task.appendChild(richText(br.text, ctx)); else task.appendChild(gapBadge());
+        grid.appendChild(place(task, 1, 2, row));
         var bar = el("div", "g-bar" + (br.emphasis === true ? " is-emph" : "") + (emph ? " in-emph" : ""));
+        bar.setAttribute("title", rangeLabel(axis, from, to));
         bar.appendChild(el("span", "g-range", rangeLabel(axis, from, to)));
-        var tx = el("span", "g-text");
-        if (br.text) tx.appendChild(richText(br.text, ctx)); else tx.appendChild(gapBadge());
-        bar.appendChild(tx);
-        if (br.gap) {
-          bar.appendChild(gapBadge(str(br.gap)));
-          if (ctx.shownGaps) ctx.shownGaps.push(str(br.gap));
-        }
-        // A decision line that falls inside the bar keeps clear of its copy: the copy starts after an early
-        // line or ends before a late one (UI round 6).
-        var cut = { left: 0, right: 0 };
-        msAt.forEach(function (at) {
-          if (at < from || at >= to) return;
-          var frac = (at - from + 1) / (to - from + 1);
-          if (frac <= 0.5) cut.left = Math.max(cut.left, frac);
-          else cut.right = Math.max(cut.right, 1 - frac);
-        });
-        if (cut.left) { bar.className += " has-ms-left"; bar.style.setProperty("--ms-l", (cut.left * 100).toFixed(2) + "%"); }
-        if (cut.right) { bar.className += " has-ms-right"; bar.style.setProperty("--ms-r", (cut.right * 100).toFixed(2) + "%"); }
         grid.appendChild(place(bar, from + 1, to + 2, row));
+        row++;
+        if (br.gap) {
+          var gn = el("div", "g-gapnote");
+          gn.appendChild(gapBadge(str(br.gap)));
+          if (ctx.shownGaps) ctx.shownGaps.push(str(br.gap));
+          grid.appendChild(place(gn, from + 1, span + 2, row));
+          row++;
+        }
       });
     });
-    var decRow = lanes.length + 2;
-    marks.forEach(function (it, k) {
-      var at = clamp(position(it.at), 1, span);
-      var last = k === marks.length - 1;
-      grid.appendChild(place(el("div", "g-mark"), at + 1, at + 2, 2, decRow));
-      var line = at + 2; // the grid line at the end of position "at"
-      var c1 = Math.max(2, line - 3);
-      var c2 = Math.min(span + 2, line + 3);
-      var dec = el("div", "g-dec" + (last ? " is-last" : "") + (c2 === line ? " at-end" : (line - 3 < 2 ? " at-start" : "")));
-      var diamond = el("span", "g-diamond");
-      diamond.style.left = (((line - c1) / (c2 - c1)) * 100).toFixed(2) + "%";
-      dec.appendChild(diamond);
-      var when = el("div", "g-when");
-      if (it.when) when.appendChild(richText(it.when, ctx)); else when.appendChild(document.createTextNode(rangeLabel(axis, at, at)));
-      dec.appendChild(when);
-      if (it.what) { var w = el("div", "g-what"); w.appendChild(richText(it.what, ctx)); dec.appendChild(w); }
-      if (it.decision) { var d = el("div", "g-decision"); d.appendChild(richText(it.decision, ctx)); dec.appendChild(d); }
-      grid.appendChild(place(dec, c1, c2, decRow));
-    });
+    if (marks.length) {
+      grid.appendChild(place(el("div", "g-group", isVi ? "Điểm quyết định" : "Decision points"), 1, span + 2, row));
+      row++;
+      marks.forEach(function (it) {
+        var at = clamp(position(it.at), 1, span);
+        var name = el("div", "g-task");
+        if (it.what) name.appendChild(richText(it.what, ctx)); else name.appendChild(document.createTextNode(rangeLabel(axis, at, at)));
+        grid.appendChild(place(name, 1, 2, row));
+        // The dashed line runs from the scale down to the diamond, at the end of period "at".
+        grid.appendChild(place(el("div", "g-mark"), at + 1, at + 2, 1, row + 1));
+        var late = at > span / 2;
+        var ms = el("div", "g-ms" + (late ? " is-late" : ""));
+        ms.style.setProperty("--at", String(Math.round(at / span * 100000) / 1000) + "%");
+        ms.appendChild(el("span", "g-diamond"));
+        var lbl = el("span", "g-ms-label");
+        var when = el("strong", "g-when");
+        if (it.when) when.appendChild(richText(it.when, ctx)); else when.appendChild(document.createTextNode(rangeLabel(axis, at, at)));
+        lbl.appendChild(when);
+        if (it.decision) {
+          lbl.appendChild(document.createTextNode(": "));
+          var d = el("span", "g-decision");
+          d.appendChild(richText(it.decision, ctx));
+          lbl.appendChild(d);
+        }
+        ms.appendChild(lbl);
+        grid.appendChild(place(ms, 2, span + 2, row));
+        row++;
+      });
+    }
+    place(rules, 2, span + 2, 1, row);
     fig.appendChild(grid);
     addNote(fig, sourceNote(b.source, [], ctx));
     return fig;
