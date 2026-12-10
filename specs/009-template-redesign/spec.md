@@ -254,7 +254,7 @@ Packaging spends the user's tokens only on what needs judgement: writing the sli
 - **SC-006**: Each view file stays under a size the plan measures and records before the fonts are added.
 - **SC-007**: Both READMEs show 100% of approved parts and layouts.
 - **SC-008**: Packaging the example and two demo cases from a fresh session with the built plugin uses the mapped part and layout on 100% of framework slides, and writes the closing page when the decision is recorded.
-- **SC-009**: The guidance packaging always opens shrinks by at least half in words against the count recorded before the split, with no loss of a rule (every rule of the old files traced to its new place).
+- **SC-009**: The export-path guidance (`core/export-guidelines.md` and `core/package.md` §6–§9b and §11, 10,471 words at baseline) shrinks by at least half for what packaging always opens, with no loss of a rule (every rule of the old text traced to its new place). The rest of `package.md` and the `plan`, `checklist` and `analyze` modules belong to spec 010 (Fio, 2026-12-11, Q1 of spec 010).
 - **SC-012**: On the packaging evals, the strategic checks (framework trace, answer-first order, message per slide, open questions with owners) pass at the same rate before and after the token changes.
 - **SC-011**: The coverage check lists 100% of approved parts, variants, layouts, pages and fields with their case in the guidance, and fails on any gap.
 - **SC-010**: With a shell, the model spends zero tokens on mapping, assembly, fit and checks: the session transcript shows only the content it wrote and the command summaries; total packaging tokens fall by at least half against the recorded baseline.

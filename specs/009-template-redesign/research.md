@@ -8,7 +8,8 @@ Measured on 2026-12-11 in the worktree on branch `009-template-redesign` (base `
 
 | Measure | Value | Source |
 | --- | --- | --- |
-| Words packaging always loads | 29,456 | `src/skills/package/SKILL.md` 1,195; `core/package.md` 10,972; `core/export-guidelines.md` 5,068; `core/plan.md` 3,922; `core/writing-rules.md` 2,520; `core/analyze.md` 2,284; `core/checklist.md` 1,887; `core/anti-sycophancy.md` 1,608 |
+| Export-path guidance words (SC-009 scope, spec 010 Q1) | 10,471 | `core/export-guidelines.md` 5,068; `core/package.md` §6–§9b 4,665 and §11 738 |
+| Words packaging always loads (all) | 29,456 | `src/skills/package/SKILL.md` 1,195; `core/package.md` 10,972; `core/export-guidelines.md` 5,068; `core/plan.md` 3,922; `core/writing-rules.md` 2,520; `core/analyze.md` 2,284; `core/checklist.md` 1,887; `core/anti-sycophancy.md` 1,608 |
 | Words in package §7 (write files, reference command) | 1,242 | `core/package.md` lines 175–256; the agent retypes a Python heredoc of about 60 lines each time it assembles |
 | Built board deck | 531,794 bytes | `templates/exports/board-deck.html` |
 | Built tech view | 472,287 bytes | `templates/exports/tech-prd.html` |

@@ -15,7 +15,7 @@ Carry the design Fio approved in the C8 mock review (parts 1, 2a, 2b) into `src/
 **Testing**: `scripts/checks/test_*.py` through `heavy_run.py`; renders in the shared Chromium; eval suites (spec Appendix I) for SC-012
 **Target Platform**: Claude Cowork (primary), Claude Code, Codex and Antigravity; the views open in any modern browser and print to PDF
 **Project Type**: skills-only agent plugin with fixed-layout export templates
-**Performance Goals**: packaging tokens ≤ half of the stage-2 baseline with a shell (SC-010); always-loaded guidance ≤ 14,728 words (half of 29,456, SC-009)
+**Performance Goals**: packaging tokens ≤ half of the stage-2 baseline with a shell (SC-010); export-path guidance ≤ 5,236 words always loaded (half of 10,471, SC-009)
 **Constraints**: Principle V (no required script or shell); no network fonts (CSP `font-src data:`); tokens only; grid-8; no internal data in the repository
 **Scale/Scope**: 43 block parts, 3 views, 9 layouts, 41 framework map entries, 5 optional fields
 

@@ -20,7 +20,7 @@ Tests run only through the repository's heavy-job lock (`heavy_run.py`), at load
 | 2 | Package a workspace written before this feature | zero errors, zero empty slots (SC-004) |
 | 2 | Coverage check | lists every part, variant, layout, page, field with its case; fails on a gap (SC-011) |
 | 2 | Package the example in a fresh Claude Code session with the built plugin, with a shell | mapped part and layout on 100% of framework slides; closing page when the decision is recorded (SC-008); packaging tokens ≤ half the baseline (SC-010) |
-| 2 | Same, no shell (file tools only) | only the guides of used parts opened; always-loaded words ≤ half of 29,456 (SC-009) |
+| 2 | Same, no shell (file tools only) | only the guides of used parts opened; export-path words always loaded ≤ half of 10,471 (SC-009) |
 | 2 | Packaging evals | strategic checks pass at the baseline rate (SC-012) |
 | 3 | Open the three views offline on a machine without the fonts | approved typefaces, zero network requests (SC-005); view sizes within the plan's budget (SC-006) |
 | 4 | README pair | one image per approved part and layout, matching a fresh render (SC-007) |
