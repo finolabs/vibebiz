@@ -147,7 +147,7 @@ Framework cards (`references/packs/frameworks/<id>.md`) give a lens a proven way
    - `needs`: hand a card over only when one card it lists is already applied to this idea, or every category that card `fills` is already `clear`.
    - `instead_of`: never hand a card for a category where a card it lists is already applied.
    - `feeds`: when you hand over a card that an applied card feeds, name in the hand-off the feeding card and its `passes` text, so the lens reads that result from the files (where the feeding card's "Writes to" put it) and asks only what it leaves open. Name the feeding card in the `framework_reasons` line too.
-9. **Revisit**: **when** a fact changes in a category listed in an applied card's `revisit_when` (a `supersede` entry in `decisions.md`), or `continue` records `board-changes` or `tech-review` and an applied card lists it: follow `references/core/router/card-revisit.md` "Revisit".
+9. **When** a fact changes in a category listed in an applied card's `revisit_when` (a `supersede` entry in `decisions.md`), or `continue` records `board-changes` or `tech-review` and an applied card lists it: follow `references/core/router/card-revisit.md` "Revisit".
 
 **When the user asks for a framework by name** (in any language or short form): follow `references/core/router/card-revisit.md` "Asked by name".
 ## Contradictions

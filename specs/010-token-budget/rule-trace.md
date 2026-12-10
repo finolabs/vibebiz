@@ -155,3 +155,8 @@ Every rule-bearing line removed, moved, merged or replaced by spec 010, against 
 | core/working-page.md:5 | **Reads** header line | removed | header metadata no step reads; router and package keep **Reads**, which their step 1 re-reads (F8, T043) | mechanical | 2; 7 |
 | core/workspace.md:5 | **Reads** header line | removed | header metadata no step reads; router and package keep **Reads**, which their step 1 re-reads (F8, T043) | mechanical | 2; 7 |
 | core/writing-rules.md:5 | **Reads** header line | removed | header metadata no step reads; router and package keep **Reads**, which their step 1 re-reads (F8, T043) | mechanical | 2; 7 |
+| core/package.md:8 | **Loads, in order** list with conditional items inline | kept | same list; export-guidelines, router and companions each on its own "**When** …" line (unconditional-loads check) | mechanical | 3; 7 |
+| src/skills/package/SKILL.md:13 | Google skills run only from this skill's steps | kept | same rule; "Only when a step … names it" moved to the front of its own sentence | judgement | 3 |
+| src/skills/package/SKILL.md:21 | package.md loads plan, checklist, analyze, export-guidelines, router | kept | same list; export-guidelines and router on a "When …" line | mechanical | 3 |
+| src/skills/package/SKILL.md:25 | storage check; Drive mode hands file steps to drive-workspace | kept | same rule; "In Drive mode, §1a hands …" on its own line | mechanical | 3; 6 |
+| src/skills/package/SKILL.md:32 | plugin complete: stop when the parts manifest or a shell cannot be read | kept | same rule led by "**If**" instead of the label | judgement | 3 |

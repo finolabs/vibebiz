@@ -112,7 +112,7 @@ def undeclared_loads(skill):
     skill_dir = BUILT / skill
     problems = []
     for entry in m["always"]:
-        path = entry.partition("#")[0]
+        path, _, spec = entry.partition("#")
         if not (path == "SKILL.md" or path.startswith("references/core/")):
             continue
         target = skill_dir / path
@@ -121,6 +121,10 @@ def undeclared_loads(skill):
         text = target.read_text(encoding="utf-8")
         if path == "SKILL.md":
             text = split_skill(text)[1]
+        if spec.startswith("sections="):  # only the sections the typical path counts
+            wanted = set(spec.split("=", 1)[1].split(","))
+            parts = SECTION_RE.split(text)
+            text = parts[0] + "".join(body for num, body in zip(parts[1::2], parts[2::2]) if num in wanted)
         for ref in sorted(unconditional_refs(text)):
             if ref not in declared and ref != path:
                 problems.append(f"{skill}: {path} loads {ref} unconditionally; typical path omits it")

@@ -44,12 +44,16 @@
         "always": [
           "SKILL.md",
           "references/core/workspace.md",
+          "references/core/workspace/pick-an-idea.md",
           "references/core/writing-rules.md",
           "references/core/ask-protocol.md",
           "references/core/router.md",
           "references/core/anti-sycophancy.md",
           "references/core/clarify.md",
           "references/core/working-page.md"
+        ],
+        "per_round": [
+          "references/packs/framework-index.md"
         ]
       },
       "board_outcome": {
@@ -96,7 +100,9 @@
           "references/core/plan.md",
           "references/core/checklist.md",
           "references/core/analyze.md",
-          "references/core/package.md#sections=1,2,3,4,5,10,12,13"
+          "references/core/package.md#sections=1,2,3,4,5,10,12,13",
+          "references/packs/framework-index.md",
+          "references/core/working-page.md"
         ]
       },
       "drive": {

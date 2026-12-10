@@ -3,7 +3,10 @@
 Keep one private page per idea that grows while the user answers, so they see what is settled, the figures so far, what is missing and what comes next. It is a **view** of the idea's files, never an export: it writes nothing to `exports/`, changes no `status` or `latest_export`, needs no floor round and uses no question budget.
 
 - **Writes**: the idea's `view/` folder (local mode), the `view` map in `coverage.md`, and one private page on the user's own host. No other module writes these.
-- **Loads**: `references/core/export-guidelines.md` for the block kinds; `references/core/package.md` §7 step 4 for the pack command, `references/core/package-branches.md` §7a without a shell; in Drive mode `references/core/drive-workspace.md`.
+- **Loads**: `references/core/export-guidelines.md` for the block kinds.
+- **When** the session has a shell, it loads `references/core/package.md` §7 step 4 for the pack command.
+- **Without** a shell, it loads `references/core/package-branches.md` §7a.
+- **In Drive mode**, it loads `references/core/drive-workspace.md`.
 
 | Called by | Moment | Do |
 |---|---|---|
@@ -20,13 +23,15 @@ When the `view` map's `state` is `stopped` or `paused`, every call ends here, wi
 ## 1. What the page may say
 
 1. **Facts on file only.** Every sentence and value comes from the idea's files after the write. A hand edit in `view/` is not a fact and is replaced.
-2. **Figures once.** A figure goes into `figures.json` first, in the shape of `numbers[]` (`references/core/package.md` §6): value, unit, source, period, `label`, and `estimate: true` only on a cost, effort, resource or return estimate (§3 has an example); plus `name`, what it measures in a few plain words ("Tỷ lệ khách quay lại trong 90 ngày"), which the page shows in place of the id. Blocks name it by id and never type its value. A number in an answer with no unit, source or period on file becomes an open point naming what is missing, with the number in the user's words; it never disappears.
+2. **Figures once.** A figure goes into `figures.json` first, in the shape of `numbers[]`: value, unit, source, period, `label`, and `estimate: true` only on a cost, effort, resource or return estimate (§3 has an example); plus `name`, what it measures in a few plain words ("Tỷ lệ khách quay lại trong 90 ngày"), which the page shows in place of the id. Blocks name it by id and never type its value. A number in an answer with no unit, source or period on file becomes an open point naming what is missing, with the number in the user's words; it never disappears.
 3. **Gaps and labels.** What nobody has settled is "chưa làm rõ". Every block showing an estimate carries `estimate_label: "not tech-reviewed"` until the tech review is on file. A contradiction that reopens a point shows it as open, and its old value appears nowhere.
 4. **The page in plain words.** Topic names from `references/core/specify.md` §6. No category code, file name, command, card name the user did not answer, or address-form decision.
 
 ## 2. Where it is shown
 
-The page needs a way to assemble it: the reference command (§5), or, without a shell, file tools that join the plugin's files without the agent retyping them, followed by the same read-back (`references/core/package-branches.md` §7a). With neither, the row is the recap, whatever else the session has. Otherwise take the first row that fits its tools, whatever the app is called:
+The page needs a way to assemble it: the reference command (§5), or, without a shell, file tools that join the plugin's files without the agent retyping them, followed by the same read-back.
+**Without** a shell, those file-tool steps are `references/core/package-branches.md` §7a.
+With neither, the row is the recap, whatever else the session has. Otherwise take the first row that fits its tools, whatever the app is called:
 
 | This session has | The page is | Files |
 |---|---|---|

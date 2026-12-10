@@ -9,7 +9,9 @@ Turn an idea the user has worked through into what the board decides on and what
 
 This file writes commands as Cowork and Claude Code show them, `/vibebiz:<name>`; name every command in the form of the app this session runs in (`references/core/writing-rules.md`, "Command names in this host's form").
 
-**Google skills and tools run only from this skill's steps.** Follow this file first; open a Google Slides, Docs or Drive skill or tool only when a step below or a module it loads names it (`references/core/package.md` §9, `references/core/drive-workspace.md`). The board view and the tech view come only from the fixed templates and the Google tools named there: leave a host's own deck or document builder unused, except the PowerPoint or Word companion when `references/core/package.md` §9b calls it.
+**Google skills and tools run only from this skill's steps.** Follow this file first.
+
+Only when a step below or a module it loads names it (`references/core/package.md` §9, `references/core/drive-workspace.md`), open a Google Slides, Docs or Drive skill or tool. The board view and the tech view come only from the fixed templates and the Google tools named there: leave a host's own deck or document builder unused, except the PowerPoint or Word companion when `references/core/package.md` §9b calls it.
 
 Load each module from this skill's own folder when its step starts, and follow it exactly:
 
@@ -17,18 +19,20 @@ Load each module from this skill's own folder when its step starts, and follow i
 - `references/core/writing-rules.md`: wording of everything the user reads.
 - `references/core/ask-protocol.md`: how every question is asked, recorded and stopped; its §10 alone defines "nobody to answer".
 - `references/core/anti-sycophancy.md`: no praise, and a concrete failure reason in every round (§§1, 2, 4, 5).
-- `references/core/package.md`: the packaging steps; it loads `references/core/plan.md`, `references/core/checklist.md`, `references/core/analyze.md`, `references/core/export-guidelines.md` and, when findings go back to the interview, `references/core/router.md`.
+- `references/core/package.md`: the packaging steps; it loads `references/core/plan.md`, `references/core/checklist.md` and `references/core/analyze.md`.
+  When it writes the exports, it loads `references/core/export-guidelines.md`; when findings go back to the interview, `references/core/router.md`.
 
 ## 1. Check where the workspace lives
 
-Follow the workspace module's storage check (`references/core/workspace.md` §1) before anything else: a local folder, or Google Drive when the session has none, where §1a hands every file step to `references/core/drive-workspace.md`. With neither, give §1's stop message for this host word for word, then stop: write nothing, ask nothing, publish nothing.
+Follow the workspace module's storage check (`references/core/workspace.md` §1) before anything else: a local folder, or Google Drive when the session has none.
+In Drive mode, §1a hands every file step to `references/core/drive-workspace.md`. With neither, give §1's stop message for this host word for word, then stop: write nothing, ask nothing, publish nothing.
 
 ## 2. Preconditions
 
 - **An idea exists.** If the folder holds no idea folder under `specs/` (the fictional examples in `examples/` never count and are never packaged here), say in one sentence that there is no idea to package yet and that `/vibebiz:idea` starts one, and stop. If the table of contents is missing, restore it by the workspace module's rules before going on.
 - **Pick the idea.** If the user named or described one, take the idea whose `title` or `spec.md` `Input` line matches. Otherwise, if exactly one idea's `status` is `ready`, take it; if exactly one idea is open (not `approved` or `rejected`), take it. Otherwise ask one question through the question tool (it does not count toward the question budget): one option per open idea, `ready` ones first, then most recently `updated`, labelled with the title and described by its `next_step`; recommend the first. With more than four, offer the first four; the free-text box takes any other title.
 - **Closed ideas.** If the chosen idea is `approved` or `rejected`, say plainly that this version of vibebiz packages only open ideas, and stop. Do not change its status.
-- **The plugin is complete.** If `references/templates/exports/parts/manifest.json` or a shell in `references/templates/exports/shell/` cannot be read, tell the user in plain words that the plugin looks incomplete and ask them to reinstall it; write nothing. Never rebuild a template from memory.
+- **If** `references/templates/exports/parts/manifest.json` or a shell in `references/templates/exports/shell/` cannot be read, tell the user in plain words that the plugin looks incomplete and ask them to reinstall it; write nothing. Never rebuild a template from memory.
 
 From here on, speak in the idea's `language` from `coverage.md`.
 
