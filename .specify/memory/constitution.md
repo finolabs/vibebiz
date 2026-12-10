@@ -1,6 +1,14 @@
 <!--
 Sync Impact Report
-Version change: 1.7.0 → 1.8.0 (MINOR)
+Version change: 1.8.0 → 1.8.1 (PATCH)
+Modified sections: Principle V: an optional shipped script may run steps that need no judgement,
+with a no-shell path for every step.
+Added sections: none
+Removed sections: none
+Version level: PATCH, a clarification of how "MUST NOT require scripts" applies. Approved by Fio
+on 11/12/2026 ("Ship pack.py"; spec 009 research R2).
+Follow-up: `core/package.md` §7 and spec 009 `pack.py`, in the same pull request.
+Earlier on 03/12/2026, 1.7.0 → 1.8.0 (MINOR):
 Modified sections: Principle V: PowerPoint and Word only through a companion, no generator. Runtime
 and Distribution Constraints: those two formats, and the PDF the agent prints from the web view.
 Added sections: none
@@ -161,6 +169,10 @@ through its own tools.
   hooks or a shell on the user's machine. A host integration that runs its own tools (for
   example Antigravity's Google plugins) is a user connector, used through that host's skills or
   tools, never shipped or scripted by vibebiz.
+- A script shipped inside the plugin MAY run steps that need no judgement (lookups, assembling a
+  page, measuring, checking) when the session has a shell, so the user's tokens go only to
+  judgement. Every such step MUST also have a path with instructions and file operations alone,
+  and the script MUST use only the language's standard library and make no network call.
 - The plugin MUST NOT depend on, import or reference `finolabs-vibecode` or any of its skills.
 - `diagram-design` is a companion plugin and MUST NOT be copied into this repository. When it is
   absent, exports MUST show a table with a "no diagram" note instead of a substitute drawing.
@@ -270,4 +282,4 @@ Rationale: users learn vibebiz from its docs and `help`; stale docs teach the wr
 - Reviews and plans check compliance; a justified exception is recorded in the plan's Complexity
   Tracking with its reason.
 
-**Version**: 1.8.0 | **Ratified**: 2026-11-12 | **Last Amended**: 2026-12-03
+**Version**: 1.8.1 | **Ratified**: 2026-11-12 | **Last Amended**: 2026-12-11
