@@ -3862,6 +3862,36 @@ class Spec009Stage2bT019(unittest.TestCase):
                 # The complement is drawn, never printed.
                 self.assertNotIn("%d%%" % (100 - on), _text(board).replace("%d%%" % on, ""))
 
+    # Table C: a numeric column is right-aligned with a bar from 0 to its largest value; an empty cell is the gap
+    # form with no bar; a column with any word draws no bar; the tech document keeps its own table.
+    def test_table_bars_gaps_and_tech_grammar(self):
+        data = json.loads((HERE / "fixtures" / "templates" / "blocks_gap_table.json").read_text(encoding="utf-8"))
+        board = render("board-deck", data)["markup"]
+        tbl = re.search(r'<div class="table-wrap vb-tbl vb-fit">.*?</table>', board, re.S).group(0)
+        self.assertIn('<th class="is-num" scope="col">Số khách</th>', tbl)
+        self.assertEqual(re.findall(r'<td class="is-num">([^<]+)</td>', tbl), ["120", "340"])
+        widths = re.findall(r'style="width: ([0-9.]+)%"', tbl)
+        self.assertEqual([float(w) for w in widths], [round(120 / 340 * 100, 1), 100.0])
+        self.assertIn('<td class="is-num is-gap"><span class="tag-gap">Chưa làm rõ</span></td><td class="vb-tbl-bar"></td>', tbl)
+        self.assertEqual(tbl.count('<td class="is-first">'), 3)
+        self.assertIn('<p class="vb-tbl-more" hidden=""></p>', board)
+        # On a slide the table's source goes to the footer, not under the table.
+        self.assertIn('<p class="sources"><span class="line-label">Nguồn: </span>Số liệu giả lập</p>', board)
+        self.assertNotIn('<div class="cap">', tbl)
+        data["board"]["slides"][0]["blocks"][0]["rows"][1][2] = "nhiều"
+        tbl = re.search(r'<div class="table-wrap vb-tbl vb-fit">.*?</table>', render("board-deck", data)["markup"], re.S).group(0)
+        self.assertNotIn("vb-tbl-bar", tbl)
+        self.assertNotIn("is-num", tbl)
+        tech = render("tech-prd", json.loads((HERE / "fixtures" / "templates" / "blocks_gap_table.json").read_text(encoding="utf-8")))["markup"]
+        self.assertNotIn("vb-tbl", tech)
+        self.assertIn('<div class="table-wrap"><table>', tech)
+
+    # A long table keeps the rows that fit, measured on the render: the deck's fit calls the part's own fitter.
+    def test_table_rows_fit_from_room(self):
+        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        self.assertIn('sec.querySelectorAll(".vb-fit")', html)
+        self.assertIn('hàng tiếp theo có trong bản kỹ thuật', html)
+        self.assertNotRegex(html, r"rows\.slice\(0, ?7\)")
 
 if __name__ == "__main__":
     unittest.main()
