@@ -320,13 +320,13 @@
     "canvas-buckets": {
       "js": {
         "file": "canvas-buckets.js",
-        "bytes": 4852,
-        "sha256": "bae48fd4d11e60c24a0f0325d70eeaf04928dcc9a1c61ffecda5d0b2bdf03b0b"
+        "bytes": 5014,
+        "sha256": "742f7f89c4d60934b7e51da0fde088d88f058b2a441b53e669e7f7ca4a083f14"
       },
       "shared": {
         "file": "canvas-buckets.shared.css",
-        "bytes": 2975,
-        "sha256": "9f1e395907d81ae871a50f142c7e4bb3f3fe97042cc1ac08d4eddbc5dad15250"
+        "bytes": 3372,
+        "sha256": "b9c8176e15a39fe88e8d51d1a63a1340a900398963537ebf7f6deaa777857b15"
       }
     },
     "canvas-fit": {
@@ -988,5 +988,5 @@
       }
     }
   },
-  "build": "6f403ce65909fe9d0d9f27cfe4f535093ee6645491d3c584effbff03782b7a33"
+  "build": "818488ef53361e410f5bdc85a55028bc0a675bec56bd16f04320741c096988f3"
 }

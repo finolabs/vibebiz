@@ -693,6 +693,22 @@ class UiReviewRound2(unittest.TestCase):
         self.assertIn("Chờ số hiện tại", trow)
         self.assertNotIn("tag-gap", trow)
 
+    # column has no MoSCoW name, and no column carries a count.
+    def test_canvas_buckets_name_moscow_columns_without_counts(self):
+        data = _load("valid_wave3_blocks.json")
+        cols = _slide(data, 6)["blocks"][0]["columns"]
+        moscow = {"must": "Must have", "should": "Should have", "could": "Could have", "wont": "Won\u2019t have"}
+        board = slide_markup(render("board-deck", data), 6)
+        names = re.findall(r'<div class="vb-bucket-name">(.*?)</div>', board)
+        self.assertEqual(names, [moscow[c["tone"]] for c in cols if c.get("tone") in moscow])
+        labels = re.findall(r'<div class="vb-bucket-label">(.*?)</div>', board)
+        self.assertEqual(labels, [c["label"] for c in cols])
+        self.assertNotIn("vb-bucket-count", board)
+        cols[0]["tone"] = "neutral"
+        board = slide_markup(render("board-deck", data), 6)
+        first = board[board.index('class="vb-bucket-col'):board.index("</div></div>", board.index('class="vb-bucket-col'))]
+        self.assertNotIn("vb-bucket-name", first)
+
     # Board: an option without a figure shows its own summary, not a placeholder.
     def test_option_without_figure_shows_its_summary(self):
         board = slide_markup(render("board-deck", json.loads(EXAMPLE_DATA.read_text(encoding="utf-8"))), 4)
