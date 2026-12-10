@@ -20,3 +20,13 @@ Every rule-bearing line removed, moved, merged or replaced by spec 010, against 
 | core/router.md:144 | rule 8: links listed in "Cards" | kept | core/router.md "Frameworks" rule 8, links listed in "Selection" | judgement | 10 |
 | core/plan.md:130 | feeding cards per framework-index "Cards" | kept | core/plan.md, per framework-index "Selection" | judgement | 5; 6 |
 | core/package.md:383 | closing message checked against card ids in "Cards" | kept | core/package.md §12, card ids in "Selection" | mechanical | 6 |
+| core/router.md "Contradictions" | router branch "Contradictions", whole | moved | core/router/contradictions.md, behind a trigger pointer under the kept heading | judgement | 2; 8; 10 |
+| core/router.md "Findings from analyze" | router branch "Findings from analyze", whole | moved | core/router/findings-from-analyze.md, behind a trigger pointer under the kept heading | judgement | 2; 8; 10 |
+| core/router.md "Changes from the board" | router branch "Changes from the board", whole | moved | core/router/changes-from-the-board.md, behind a trigger pointer under the kept heading | judgement | 2; 8; 10 |
+| core/router.md "Feedback on the outputs" | router branch "Feedback on the outputs", whole | moved | core/router/feedback-on-outputs.md, behind a trigger pointer under the kept heading | judgement | 2; 8; 10 |
+| core/router.md "Two ideas in one" | router branch "Two ideas in one", whole | moved | core/router/two-ideas-in-one.md, behind a trigger pointer under the kept heading | judgement | 2; 8; 10 |
+| core/router.md "Readiness" | router branch "Readiness", whole | moved | core/router/readiness.md, behind a trigger pointer under the kept heading | judgement | 2; 8; 10 |
+| core/router.md "Requests for outputs" | router branch "Requests for outputs", whole | moved | core/router/requests-for-outputs.md, behind a trigger pointer under the kept heading | judgement | 2; 8; 10 |
+| core/router.md "Close the run" | router branch "Close the run", whole | moved | core/router/close-the-run.md, behind a trigger pointer under the kept heading | judgement | 2; 8; 10 |
+| core/router.md:148 | rule 9, revisit a card on a supersede, `board-changes` or `tech-review` | moved | core/router/card-revisit.md "Revisit"; pointer as rule 9 | judgement | 10 |
+| core/router.md:150-155 | a framework asked for by name: fits, does not fit, planning card, no card | moved | core/router/card-revisit.md "Asked by name"; pointer in "Frameworks" | judgement | 10 |

@@ -145,101 +145,36 @@ Framework cards (`references/packs/frameworks/<id>.md`) give a lens a proven way
    - `needs`: hand a card over only when one card it lists is already applied to this idea, or every category that card `fills` is already `clear`.
    - `instead_of`: never hand a card for a category where a card it lists is already applied.
    - `feeds`: when you hand over a card that an applied card feeds, name in the hand-off the feeding card and its `passes` text, so the lens reads that result from the files (where the feeding card's "Writes to" put it) and asks only what it leaves open. Name the feeding card in the `framework_reasons` line too.
-9. **Revisit**: when a fact changes in a category listed in an applied card's `revisit_when` (a `supersede` entry in `decisions.md`), or `continue` records the event `board-changes` (the board asked for changes) or `tech-review` (the tech team reviewed the estimates) and an applied card lists it, set the category that card filled back to `partial` with the reason `revisit: <card id>`, and hand that card over again in the next round with the change as its context. That round asks only about the change and what it alters: no other frontier category, open question or missing fact joins it, even when the budget has room. Then do the same, in feed order, for each applied card it `feeds` whose result the change alters. The round budget bounds the chain; what is left waits for the next session.
+9. **Revisit**: **when** a fact changes in a category listed in an applied card's `revisit_when` (a `supersede` entry in `decisions.md`), or `continue` records `board-changes` or `tech-review` and an applied card lists it: follow `references/core/router/card-revisit.md` "Revisit".
 
-**When the user asks for a framework by name** (for example "dùng Balanced Scorecard", "phân tích SWOT giúp tôi"), match the name, in any language or common short form, to a card's `name` or `id`:
-
-- **It fits**: the card's `fills` includes a category that is `missing` or `partial` and the card is not already listed in that category's `frameworks`. Apply it in the next round for that category (or as soon as the category reaches the frontier, and say so), even at `clear` depth.
-- **It does not fit**: every category in its `fills` is already `clear` or `deferred`, or it is already applied there. Say why in one or two plain sentences (what the framework is for, and that this part is already settled or already covered by that method), then name the card that fits the open gap closest to what the user seems to want, and offer it through the question tool: use the fitting card (recommended), or continue without it. Example: "Balanced Scorecard dùng để gắn ý tưởng với mục tiêu chiến lược, mà phần mục tiêu và cách đo của ý tưởng này đã rõ. Phần còn mở là vì sao doanh số giảm; cách hỏi 5 lần “vì sao” hợp với phần đó hơn."
-- **It is a planning card** (`lens: plan`): say its questions are asked when the plan is built at packaging, and note the request in the spec's Clarifications so packaging sees it.
-- **There is no card for it**: say this version does not include that method, name the card that fits the open gap instead, and offer it the same way. Organization OKRs are not a card: when the ground rules record them, the outcome lens maps the idea to them.
-
+**When the user asks for a framework by name** (in any language or short form): follow `references/core/router/card-revisit.md` "Asked by name".
 ## Contradictions
 
-When an answer conflicts with an earlier decision in `decisions.md`, or corrects how a recorded figure is defined (what it counts, its denominator or its period, for example "doanh số mục tiêu tính cả đơn đổi trả, không chỉ đơn đã giao"; the figure on file is then the earlier decision, with the date it was recorded, and when no entry in `decisions.md` holds it, the `supersede` entry names the spec or Clarifications line it replaces in `notes` and leaves `supersedes` empty), record the contradiction before anything else, packaging included:
-
-1. Do not write the new answer as a decision yet, and do not edit the earlier entry.
-2. Set the affected category to `partial` until the user decides.
-3. In the next round, ask first, through the question tool, which one stands. Show the earlier decision with its date in the question so it stands on its own. Options: keep the earlier decision, or replace it with the new answer; recommend the one better supported by the facts on file, and say why in the option's description. Example: "Ngày 05/11 anh/chị chọn thử nghiệm ở 3 cửa hàng. Câu trả lời vừa rồi nói triển khai cả 24 cửa hàng ngay. Anh/chị giữ phương án nào?"
-4. If the new answer stands, append a `supersede` entry naming the old id in `supersedes` (or, when no entry holds it, the replaced spec line in `notes`), with the date and the user's reason, and apply it to the spec. If the earlier one stands, record the answer in Clarifications and change nothing else. Either way, the earlier entry stays in the record with its date.
-5. Restore the category's status from what is now answered.
+**When** an answer conflicts with an earlier decision in `decisions.md`, or corrects how a recorded figure is defined: follow `references/core/router/contradictions.md`.
 
 ## Findings from analyze
 
-At packaging, the package entry skill hands back the findings of the analyze module (`references/core/analyze.md`) when its verdict is `return-to-interview`, together with any failed content or evidence items of the readiness checklists. Treat them as frontier items for this idea:
-
-1. **Reopen**: set each category a finding names to `partial` where it was `clear`, and set `status` back to `clarifying` if it was `ready`. A finding changes no file content by itself; analyze never edits and neither do you, with one exception: a finding or failed item whose only defect is that a waiting gap's section does not name its open question is repaired at once by "Readiness" (the named line), without a question, and the category is not reopened for it.
-2. **Contradictions first**: handle every contradiction finding before any other question, by "Contradictions" above: show the earlier decision with its date and ask which one stands. A finding marked `restate` is asked the same way, as a confirmation, before the owning module rewrites the out-of-step file; the unnamed-wait repair of step 1 is never asked.
-3. **Look up before asking**: for `look-up` findings, search by "Facts before questions" first and ask only what stays open.
-4. **Owners elsewhere**: for `owner` findings, record or update the open question with its owner and what it unblocks; do not ask the user for someone else's answer.
-5. **Ask the rest** in normal rounds: rank the remaining findings on the askable frontier (critical and high before medium and low; a finding whose category waits only on someone else is recorded, not asked), use each finding's `ask` line as the starting wording, and keep to four questions a round and the session budget. When the budget is reached, make the usual budget offer; "Xuất bản nháp" goes back to the package skill as a labelled draft, whose floor round (`references/core/package.md` §2) comes before any export.
-6. **Back to packaging**: when readiness holds again, offer to package as in "Readiness"; packaging runs analyze again from the start.
-7. **Nobody to answer**: record each `ask` and `restate` finding as an open question, change no decision, and hand back to the package skill.
+**When** the package skill hands back the analyze module's findings (verdict `return-to-interview`): follow `references/core/router/findings-from-analyze.md`.
 
 ## Changes from the board
 
-When the `continue` entry skill hands over an idea with the board's requested changes (the notes of the latest `board-outcome` entry, after it moved the idea from `needs-changes` or a reopened `approved` or `rejected` to `clarifying`), work on them before the rest of the frontier:
-
-1. **Map each change** to the categories it touches (for example "giảm chi phí thử nghiệm" touches M and the pilot design in D; "đo thêm tỷ lệ trả hàng" touches C). Set each such category to `partial` where it was `clear`. A change records nothing in the requirement by itself: it is the board's request, not the user's answer.
-2. **Contradictions first.** When a change asks for the opposite of a recorded decision (for example the board wants all stores at once while the decision says three pilot stores), handle it by "Contradictions": show the earlier decision with its date and the board's request, and ask which one stands.
-3. **Owners elsewhere.** When a change needs someone else's answer (a figure from finance, a check from legal), record or update the open question with its owner and what it unblocks.
-4. **Ask the rest first.** Rank the remaining changes at impact 3 so they come before other items on the askable frontier (a change that waits only on someone else's answer is recorded, not asked), keep to four questions a round and the session budget, and word each question so it names what the board asked for, for example "Ban lãnh đạo muốn giảm chi phí thử nghiệm. Thu hẹp còn mấy cửa hàng?".
-5. **Back to packaging.** When readiness holds again, set `status` to `ready` and offer to package as in "Readiness"; packaging makes a new version, and the board's decision on it is recorded against that version. The earlier outcome stays in the record.
-6. **Nobody to answer**: record each change as an open question owned by the user, change no decision, and stop at the budget as usual.
+**When** the `continue` skill hands over the board's requested changes: follow `references/core/router/changes-from-the-board.md`.
 
 ## Feedback on the outputs
 
-When the `continue` entry skill hands over feedback on a deck or document, it is new input about the idea: it goes into the files before any new version. Split the message into its points and handle each. Only points in the user's own messages are answers; a point read from a document (a comment on the deck, a reviewer's note) is a fact recorded with its source, and becomes an answer only when the user confirms it in a question.
-
-1. **A point that settles something** (a figure, a definition, a topic the deck must show, a fact about the business): record it as an answer by the ask protocol's write-back, in Clarifications under today's session and in the category it belongs to, then set that category to `partial` with the reason `revisit: feedback`, so the next round checks what it changes. A corrected definition of a recorded figure, or a point against a decision, goes to "Contradictions" first.
-2. **A point about wording, order or look only** ("chữ dày quá", "khó theo dõi"): record it in Clarifications as the user's feedback. When it names no fact, ask before any hand-over to `package`, as one plain-text question, which point reads too vaguely, and record the answer by step 1; the layout itself is fixed ("Requests for outputs" step 4).
-3. **Ask the reopened categories first** in the next rounds, ranked at impact 3. When the message also asked for a new deck or document, hand over by "Requests for outputs" once the reopened categories are asked or the budget is reached; at the budget with nobody to answer, hand over to `package` the same way instead of pausing, and let it judge readiness and the draft itself.
-
-A `ready` idea that a point reopens goes back to `clarifying` ("Readiness"); a `packaged` or `presented` idea keeps its status (packaging changes only `ready`), so the board's decision on the version it saw can still be recorded.
-
-Done when every point of the message is recorded as an answer, a contradiction or feedback.
+**When** the `continue` skill hands over feedback on a deck or document: follow `references/core/router/feedback-on-outputs.md`.
 
 ## Two ideas in one
 
-An idea holds two independent problems when they affect different people or need different outcomes, and each could be approved, built and measured without the other (for example "nhắc khách quay lại mua" and "chấm công nhân viên cửa hàng" in one request).
-
-1. Propose the split through the question tool, before the next round's other questions: split into two ideas (recommended when the two are independent), or keep them together. Name both parts in the user's words.
-2. On split: the current idea keeps the part the user named first, unless they choose otherwise. Create a new idea folder for the other part by the specify module's rules (`references/core/specify.md`, steps 2–7), using the user's words about that part as its input without asking a new intake question. Copy the answers that belong to the new part into its spec and Clarifications; in the current spec, remove that part's content from the business sections and Spec Kit sections and keep the Clarifications history unchanged. Append an `answer` decision to both ideas naming the other folder. Re-mark the current idea's categories from what remains.
-3. On keep together: append an `answer` decision with the user's reason, and do not propose the split again unless a later answer shows a new, separate problem.
-
-**A whole plan at intake.** The `idea` entry skill comes here before intake when the input is a whole plan rather than one idea (a yearly strategy, a portfolio of many initiatives, or a deck to build in a layout or style the user supplies). Say in one sentence what vibebiz makes: it takes one initiative at a time to a measurable requirement, a board view and a tech view, both in a fixed layout. Then ask through the question tool: start with one initiative (recommended; offer the two or three the user's words make most concrete, by their own names) or split them into separate ideas. On one initiative, it is the intake's input and the rest of the message is context. On split, start with the initiative the user named first; once its folder exists (`references/core/specify.md` §3), create the others by step 2 above. With nobody to answer, take the initiative named first and record the choice as an open question owned by the user. A layout or style the user supplies follows "Requests for outputs" step 4.
+**When** the intake or the latest answers hold two problems that affect different people or need different outcomes: follow `references/core/router/two-ideas-in-one.md`.
 
 ## Readiness
 
-Missing information alone never holds an idea back: what the user can decide is asked, and what only someone else can supply goes into the package as an open question with its owner, to be filled in through `continue` (Fio, 28/11/2026: plan with what you have). A category is **settled** when it is `clear`, `deferred` with a reason, or waiting: its only gaps are open questions owned by someone other than the user ("Waiting on someone else"), or, for D, figures behind the chosen direction ("Direction chosen").
-
-**Name the wait before judging.** A waiting gap counts only when its section names the open question. When it does not (a hand edit, or a workspace written under an older rule), the module that fills the category ("Who fills what") writes, where the gap is, the line "chưa làm rõ, chờ Q-###" (in the idea's language) with the question's short text, and changes nothing else. This is a repair from what the files already hold, not a question: it records no decision, asks nothing and uses no round. The checklist and analyze accept a gap whose section names its open question, so once that line is written neither returns the idea for it.
-
-The idea is ready to package when all of these hold:
-
-- A, C, D and E are settled, and each element the frontier table lists for them is recorded, either answered or as an open question with its owner; a partial A, C, D or E counts only when its remaining gaps are open questions owned by someone other than the user, or, for D, figures behind the chosen direction, each named in its section (the repair above);
-- F is settled when the idea involves AI;
-- M has at least a small, medium or large size recorded;
-- every other category is settled; one with a gap the user can answer (for example K partial with no open question) is asked, not packaged.
-
-A waiting category stays `partial` in `coverage.md`; the package shows its gaps as "not yet clarified" with the open question and its owner, and when that answer arrives `continue` reopens what rests on it ("Waiting on someone else").
-
-When `cynefin` is `chaotic`, do not set `ready` and do not offer to package, even when the conditions hold: the crisis comes first (see "Depth"). Offer pause instead, and write a `next_step` that names returning to the idea once the situation is stable.
-
-When ready and `status` is `clarifying`, set `status` to `ready`. When a later answer reopens a gap in a `ready` idea, set it back to `clarifying`. Do not change any other status; those transitions belong to packaging (`ready` to `packaged`) and to the `continue` entry skill (presented, the board's outcomes, starting on the board's changes and reopening). Do not change `estimate_status` either: only a tech review recorded by `continue` sets it.
-
-**The readiness offer**, through the question tool: package now (recommended), and, only while the askable frontier ("Frontier") still holds a category, keep refining the remaining partial points; when it is empty, the second choice is "Tạm dừng" instead. On package, hand over to the `package` entry skill; if you cannot start it from here, tell the user in one sentence to type `/vibebiz:package`. Once the user chose to keep refining, do not make the offer again until the askable frontier is empty. When it is empty and the user still asks to keep going in their own words, ask nothing: say once, in one sentence, that what is left waits on the people named in the open questions and that the user can type an answer if they have it, write a `next_step` naming who to ask for what, and close the run as a pause. Never make the offer twice in a row with nothing asked between.
+**When** none of A, C, D and E is `missing` in `coverage.md`, or `status` is `ready`: follow `references/core/router/readiness.md`.
 
 ## Requests for outputs
 
-The `idea` and `continue` entry skills point here. When the user, at any point of a run, asks for slides, a deck, a presentation file, a document or a PRD of the idea (Google Slides and Docs included, in any words and any language), `package` makes it. With a person present, hold every request received before Round 1 closes, including one in the opening message or in any intake or Round 1 reply. Finish intake and write back Round 1 before using the steps below. Keep one pending handoff even if the user repeats the request. After Round 1, and with nobody to answer (§10 of the ask protocol), use these steps at once:
-
-1. **Record first.** Write back what the same message settles, as answers by the ask protocol, and handle any contradiction or corrected figure ("Contradictions") before handing over.
-2. **Hand over to the `package` entry skill**, which runs from its first section to its last: below readiness it lists what is missing and asks, through the question tool, whether to keep answering or export a labelled draft; before any export, draft or full, it asks its floor round (`references/core/package.md` §2); its output is both views, the links file and the final checks. The request for slides is not a choice of draft: only the user's answer to that question, or their own words asking for a draft, is. Once `package` has asked that question, the request is used up: after "Hỏi tiếp" the rounds run, and packaging comes back only through "Readiness", the budget offer's "Xuất bản nháp" or a new request in a later message. If you cannot start it from here, tell the user in one sentence to type `/vibebiz:package`, and stop.
-3. **One way to build.** The working page is not a deck and never replaces one. The board deck and the document come only from `package`'s fixed templates and the tools it names. A host's own deck or document builder stays unused unless `package` names it for the format the user chose; write no slide, document or presentation code of your own.
-4. **A layout or style the user supplies** (their own section list, a copy of an existing deck): say in one sentence that vibebiz's deck and document have a fixed layout, and record each topic they want shown as an answer in the category it belongs to, so the views show it in their place.
-
-Done when the request went to `package`, or the user was told to type `/vibebiz:package`, with every point the message settled recorded first.
+**When** the user, at any point of a run, asks for slides, a deck, a presentation file, a document or a PRD of the idea: follow `references/core/router/requests-for-outputs.md`.
 
 ## Budget
 
@@ -253,9 +188,7 @@ Recommend "Hỏi tiếp" when the askable frontier (see "Frontier") still has ca
 
 ## Close the run
 
-This applies to a run that `idea` or `continue` handed here, once the loop has stopped for one of its reasons (readiness, the budget offer, only categories waiting on someone else, the user's pause, or nobody to answer), never after a round while the loop would go on; when `package` sent the idea back, `package` closes. With nobody to answer, first read `references/core/working-page.md` and build the idea's working page from the files as they now are (its top and §4, or §5 when there is one). Its link or place, or its recap, goes before the table of contents, with the facts of §4 step 5 when the page was first made in this run.
-
-The last message ends with the table of contents, after the last round or the note that it was skipped: the Artifact link when one was published, otherwise a short table in the chat with each idea's title, status, points clear and next step (`references/core/workspace.md` §7; in Drive mode `references/core/drive-workspace.md` §5). Ideas and files go by their plain titles ("mục lục", "bản yêu cầu"). Done when the loop stopped for one of those reasons, the working page meets the "Done when" of its §4 or §5 (the recap of its §6 counts as the page; a page not attempted does not; one the user stopped or that is paused stays as it is), and the last message shows the last round and then the table of contents, in the user's language, with every file named by its plain title.
+**When** the loop stops (readiness, the budget, only categories waiting on someone else, the user's pause, or nobody to answer): follow `references/core/router/close-the-run.md`.
 
 ## Next step
 
