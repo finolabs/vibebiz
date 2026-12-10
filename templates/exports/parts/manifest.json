@@ -550,13 +550,13 @@
     "controls": {
       "js": {
         "file": "controls.js",
-        "bytes": 1472,
-        "sha256": "ae5e164e5a4fb4599254f12297a1e23714228026e732925ae126ddac7d74bc89"
+        "bytes": 1760,
+        "sha256": "f57a15097fdbc014486969808f60563e06451b614c480f02076c943010a50625"
       },
       "board": {
         "file": "controls.board.css",
-        "bytes": 897,
-        "sha256": "e53b1c15f7a0988d1cbc8191dc456bb38016fa025b0e6a002f9bd03950cfa0c4"
+        "bytes": 1996,
+        "sha256": "653b64da669c68c0e1bb74e8ca728277aaa26b23af511d4ab7f56c61f0eb4af3"
       }
     },
     "deadline": {
@@ -988,5 +988,5 @@
       }
     }
   },
-  "build": "9fe3bb5463adadc0ecc3b07595585b7edbe08b31f5a08277f07a6bd6e70c8444"
+  "build": "794f4cec397979e0c6f58da08109c9571de73c76c0e7d257e57bee44ba07f8fc"
 }

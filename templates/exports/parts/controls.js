@@ -14,21 +14,22 @@
       wrap.appendChild(ol);
       return wrap;
     }
-    var box = el("div", "controls");
+    // Spec 009 controls v5: the layers left to right on one band, fill deepening layer by layer, white
+    // chevron separators; the stop layer on the deep accent. The numbers are the real order of the layers.
+    var box = el("div", "controls vb-ctl");
     if (b.title) box.appendChild(el("div", "block-label", str(b.title)));
+    var band = el("ol", "vb-ctl-band");
+    var plain = 0;
     items.forEach(function (it, i) {
       var stop = it.stop === true;
-      var card = el("div", "control" + (stop ? " is-stop" : ""));
-      var mark = el("span", "control-mark");
-      if (stop) mark.appendChild(icon("stop"));
-      card.appendChild(mark);
-      var body = el("div", "control-body");
-      var tx = el("div", "control-text");
-      tx.appendChild(richText(it.text, ctx));
-      body.appendChild(tx);
-      if (it.note) { var nt = el("div", "control-note"); nt.appendChild(richText(it.note, ctx)); body.appendChild(nt); }
-      card.appendChild(body);
-      box.appendChild(card);
+      var li = el("li", "vb-ctl-layer " + (stop ? "is-stop" : (plain++ ? "is-2" : "is-1")));
+      li.appendChild(el("span", "vb-ctl-n", String(i + 1)));
+      var tx = el("div", "vb-ctl-text");
+      if (it.text) tx.appendChild(richText(it.text, ctx)); else tx.appendChild(gapBadge());
+      li.appendChild(tx);
+      if (it.note) { var nt = el("div", "vb-ctl-note"); nt.appendChild(richText(it.note, ctx)); li.appendChild(nt); }
+      band.appendChild(li);
     });
+    if (!items.length) box.appendChild(gapBadge()); else box.appendChild(band);
     return box;
   });

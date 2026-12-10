@@ -3081,18 +3081,25 @@
     .vb-cmp:not(.aside *, .comp-bento *, .comp-split-50 *).is-flip .vb-cmp-side.is-in::before { border-radius: 9999px 0 0 9999px; }
   }
 /* vibebiz part: controls */
-  .control { display: flex; gap: max(1.4cqw, 12px); align-items: center; background: var(--tint); border-radius: max(1.1cqw, 10px); padding: max(1.4cqw, 12px) max(1.56cqw, 14px); }
-  .control.is-stop { background: var(--risk-soft); }
-  .control-mark {
-    flex: none; width: max(4.4cqw, 40px); height: max(4.4cqw, 40px); border-radius: 50%;
-    display: grid; place-items: center; background: var(--accent); color: var(--on-accent);
-    font-family: var(--font-display); font-weight: 700; font-size: max(1.9cqw, 18px);
+  /* Controls (spec 009 v5): one band of layers, left to right, each a chevron cut by a white gap */
+  .vb-ctl { display: grid; gap: calc(var(--grid) * 2 * var(--u)); min-width: 0; }
+  .vb-ctl-band { --ctl-tip: calc(var(--grid) * 3 * var(--u)); list-style: none; margin: 0; padding: 0; display: flex; align-items: stretch; }
+  .vb-ctl-layer {
+    flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: calc(var(--grid) * var(--u));
+    padding: calc(var(--grid) * 3 * var(--u)) calc(var(--ctl-tip) + var(--grid) * 2 * var(--u)) calc(var(--grid) * 3 * var(--u)) calc(var(--ctl-tip) + var(--grid) * 2 * var(--u));
+    clip-path: polygon(0 0, calc(100% - var(--ctl-tip)) 0, 100% 50%, calc(100% - var(--ctl-tip)) 100%, 0 100%, var(--ctl-tip) 50%);
+    background: var(--accent-soft); color: var(--ink);
   }
-  .control.is-stop .control-mark { background: var(--risk-ink); color: var(--surface); }
-  .control-mark .ico { width: 50%; height: 50%; }
-  .control-body { display: grid; gap: 0.1em; }
-  .control-text { font-weight: 700; font-size: max(1.56cqw, 16px); line-height: 1.25; }
-  .control-note { color: var(--quiet); font-size: max(1.1cqw, 12px); }
+  .vb-ctl-layer + .vb-ctl-layer { margin-left: calc(var(--grid) * var(--u) - var(--ctl-tip)); }
+  .vb-ctl-layer:first-child { clip-path: polygon(0 0, calc(100% - var(--ctl-tip)) 0, 100% 50%, calc(100% - var(--ctl-tip)) 100%, 0 100%); padding-left: calc(var(--grid) * 4 * var(--u)); }
+  .vb-ctl-layer:last-child { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, var(--ctl-tip) 50%); padding-right: calc(var(--grid) * 3 * var(--u)); }
+  .vb-ctl-layer:only-child { clip-path: none; }
+  .vb-ctl-layer.is-2 { background: var(--tone-1); color: var(--on-tone-1); }
+  .vb-ctl-layer.is-stop { background: var(--deep); color: var(--on-deep); --quiet: var(--on-deep-quiet); }
+  .vb-ctl-n { font-family: var(--font-display); font-weight: 700; font-size: max(calc(40 * var(--u)), 22px); line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
+  .vb-ctl-text { font-family: var(--font-display); font-weight: 700; font-size: max(calc(20 * var(--u)), 14px); line-height: 1.4; }
+  .vb-ctl-note { font-size: max(calc(14 * var(--u)), 11px); line-height: 1.4; color: inherit; opacity: 1; }
+  .vb-ctl-layer:not(.is-2) .vb-ctl-note { color: var(--quiet); }
 /* vibebiz part: deadline */
   /* Deadline (spec 009 v5): the label line, then the month as one calendar sheet that scales to the slot */
   .deadline { display: grid; gap: calc(var(--grid) * var(--u)); min-width: 0; }
@@ -9457,22 +9464,23 @@
       wrap.appendChild(ol);
       return wrap;
     }
-    var box = el("div", "controls");
+    // Spec 009 controls v5: the layers left to right on one band, fill deepening layer by layer, white
+    // chevron separators; the stop layer on the deep accent. The numbers are the real order of the layers.
+    var box = el("div", "controls vb-ctl");
     if (b.title) box.appendChild(el("div", "block-label", str(b.title)));
+    var band = el("ol", "vb-ctl-band");
+    var plain = 0;
     items.forEach(function (it, i) {
       var stop = it.stop === true;
-      var card = el("div", "control" + (stop ? " is-stop" : ""));
-      var mark = el("span", "control-mark");
-      if (stop) mark.appendChild(icon("stop"));
-      card.appendChild(mark);
-      var body = el("div", "control-body");
-      var tx = el("div", "control-text");
-      tx.appendChild(richText(it.text, ctx));
-      body.appendChild(tx);
-      if (it.note) { var nt = el("div", "control-note"); nt.appendChild(richText(it.note, ctx)); body.appendChild(nt); }
-      card.appendChild(body);
-      box.appendChild(card);
+      var li = el("li", "vb-ctl-layer " + (stop ? "is-stop" : (plain++ ? "is-2" : "is-1")));
+      li.appendChild(el("span", "vb-ctl-n", String(i + 1)));
+      var tx = el("div", "vb-ctl-text");
+      if (it.text) tx.appendChild(richText(it.text, ctx)); else tx.appendChild(gapBadge());
+      li.appendChild(tx);
+      if (it.note) { var nt = el("div", "vb-ctl-note"); nt.appendChild(richText(it.note, ctx)); li.appendChild(nt); }
+      band.appendChild(li);
     });
+    if (!items.length) box.appendChild(gapBadge()); else box.appendChild(band);
     return box;
   });
   // vibebiz part: deadline

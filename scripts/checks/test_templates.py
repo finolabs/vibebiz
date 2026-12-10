@@ -3663,6 +3663,23 @@ class Spec009Stage2bT018(unittest.TestCase):
         out = re.search(r'<div class="vb-cmp-side is-out">(.*?)</div></div>', board, re.S).group(1)
         self.assertIn('class="tag-gap"', out)
 
+    # Controls v5: one band of layers in the data's order, numbered 1..n (a real sequence), the stop layer
+    # marked only by `stop: true`; no icon in a circle and no invented threshold dots.
+    def test_controls_band_follows_the_data(self):
+        data = self._example()
+        block = _slide(data, 8)["blocks"][1]
+        self.assertEqual(block["type"], "controls")
+        board = slide_markup(render("board-deck", data), 8)
+        band = re.search(r'<ol class="vb-ctl-band">(.*?)</ol>', board, re.S).group(1)
+        self.assertNotIn("<svg", band)
+        self.assertEqual(re.findall(r'<span class="vb-ctl-n">(\d+)</span>', band),
+                         [str(i + 1) for i in range(len(block["items"]))])
+        kinds = re.findall(r'<li class="vb-ctl-layer ([^"]+)">', band)
+        self.assertEqual([k == "is-stop" for k in kinds], [it.get("stop") is True for it in block["items"]])
+        block["items"][0]["text"] = ""
+        band = re.search(r'<ol class="vb-ctl-band">(.*?)</ol>', slide_markup(render("board-deck", data), 8), re.S).group(1)
+        self.assertIn('<div class="vb-ctl-text"><span class="tag-gap">', band)
+
 
 if __name__ == "__main__":
     unittest.main()
