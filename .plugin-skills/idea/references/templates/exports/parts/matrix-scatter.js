@@ -102,7 +102,7 @@
       if (isObj(b.split)) {
         [[shortAxis(b.x_axis, "x_ref", "X", b.split.x_ref), b.split.x_ref], [shortAxis(b.y_axis, "y_ref", "Y", b.split.y_ref), b.split.y_ref]].forEach(function (pair) {
           if (!str(pair[1])) return;
-          if (scale.childNodes.length) scale.appendChild(document.createTextNode(" · "));
+          if (scale.childNodes.length) scale.appendChild(document.createTextNode("; "));
           scale.appendChild(document.createTextNode(w1t("Ngưỡng ", "Threshold ") + lower(pair[0]) + " "));
           var r = w1ValSpan(ctx, str(pair[1]), false);
           figs.push(r.f);

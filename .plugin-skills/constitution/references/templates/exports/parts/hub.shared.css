@@ -69,10 +69,6 @@
     stroke: var(--accent);
     stroke-width: 2.25;
   }
-  .vb-hub-node-box.is-gap {
-    stroke: var(--gap-line);
-    stroke-dasharray: 4 3;
-  }
   .vb-hub-node-label {
     fill: var(--ink);
     font-weight: 700;
@@ -91,10 +87,10 @@
   .vb-hub-node-sub {
     fill: var(--quiet);
   }
-  .vb-hub-gap-pill {
-    fill: var(--surface);
-    stroke: var(--gap-line);
-    stroke-width: 1;
+  .vb-hub-gap-ring {
+    fill: none;
+    stroke: var(--gap-ink);
+    stroke-width: 2;
     stroke-dasharray: 3 2;
   }
   .vb-hub-gap-text {
@@ -114,8 +110,6 @@
   }
   .vb-hub-doc-group {
     font-size: var(--fs-small);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
     color: var(--quiet);
     margin: var(--sp-3) 0 var(--sp-1);
   }

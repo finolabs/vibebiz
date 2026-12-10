@@ -133,7 +133,7 @@
       if (bn) metaParts.push(w1t("Điểm nghẽn", "Bottleneck"));
       if (r.st.note) metaParts.push(str(r.st.note));
       if (metaParts.length) {
-        svgWrapText(svg, metaParts.join(" · "), 306, midY + (labLines > 1 ? 20 : 14), 30, 12, {
+        svgWrapText(svg, metaParts.join("; "), 306, midY + (labLines > 1 ? 20 : 14), 30, 12, {
           "text-anchor": "start", "font-size": 11,
           "class": "vb-funnel-meta" + (bn ? " is-bottleneck" : "")
         });

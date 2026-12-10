@@ -74,7 +74,7 @@
     });
     var keys = ["R", "A", "C", "I"].filter(function (k) { return used[k]; });
     if (raci && keys.length) {
-      fig.appendChild(el("p", "muted vb-hm-key", keys.map(function (k) { return k + ": " + RACI[k]; }).join(" · ")));
+      fig.appendChild(el("p", "muted vb-hm-key", keys.map(function (k) { return k + ": " + RACI[k]; }).join("; ")));
     }
     if (b.source || figs.length) addNote(fig, sourceNote(b.source, figs, ctx));
     return fig;

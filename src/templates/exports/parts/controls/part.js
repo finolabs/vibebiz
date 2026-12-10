@@ -20,8 +20,6 @@
       var card = el("div", "control" + (stop ? " is-stop" : ""));
       var mark = el("span", "control-mark");
       if (stop) mark.appendChild(icon("stop"));
-      else if (it.icon) mark.appendChild(icon(str(it.icon)));
-      else mark.appendChild(document.createTextNode(String(i + 1)));
       card.appendChild(mark);
       var body = el("div", "control-body");
       var tx = el("div", "control-text");

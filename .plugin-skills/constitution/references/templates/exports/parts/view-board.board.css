@@ -20,9 +20,9 @@
     /* Frame-relative type scale, set from a 1280 x 720 design (1cqw = 12.8px
        there), with a floor so a phone stays readable; the slide then grows
        taller than 16:9 instead of clipping. */
-    --pad-y: max(4cqw, 18px);
-    --pad-x: max(5cqw, 18px);
-    --fs-head: max(3.28cqw, 22px);
+    --u: calc(100cqw / var(--frame-w));
+    --pad-x: max(calc(var(--frame-x) * var(--u)), 18px);
+    --fs-head: max(calc(var(--fs-frame-title) * var(--u)), 22px);
     --fs-sub: max(1.4cqw, 15px);
     --fs-body: max(1.3cqw, 14px);
     --fs-label: max(1.02cqw, 11px);
@@ -31,25 +31,47 @@
     --big: max(8.1cqw, 48px);
     --tl-mark: max(1.45cqw, 14px);
     --r-card: max(0.94cqw, 8px);
-    min-height: calc(100cqw * 9 / 16);
-    display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
-    gap: max(2.1cqw, 14px);
-    padding: var(--pad-y) var(--pad-x) max(2.5cqw, 14px);
+    /* The frame (spec 009, core v4): section label at 48, title at 80, message at 224, content 304 to 648,
+       footer at 672, each row a fixed height of the 720 design that grows only when its text needs more. */
+    min-height: calc(var(--frame-h) * var(--u));
+    display: grid;
+    grid-template-rows:
+      minmax(calc((var(--frame-message-top) - 0) * var(--u)), auto)
+      minmax(calc((var(--frame-content-top) - var(--frame-message-top)) * var(--u)), auto)
+      minmax(calc((var(--frame-content-bottom) - var(--frame-content-top)) * var(--u)), auto)
+      auto;
+    row-gap: 0;
+    padding: 0 var(--pad-x) calc((var(--frame-h) - var(--frame-footer-top) - var(--lh-frame-footer)) * var(--u));
     background: var(--surface);
-    border: 1px solid var(--rule); border-radius: var(--radius);
-    font-size: var(--fs-body); line-height: 1.38;
+    /* The slide edge is drawn inside the box, so it moves no frame position. */
+    border-radius: var(--radius); box-shadow: inset 0 0 0 1px var(--rule);
+    font-size: var(--fs-body); font-weight: var(--fw-body); line-height: 1.38;
   }
-  .kicker { display: flex; flex-wrap: wrap; gap: 0.4em 0.8em; align-items: center; font-size: max(1.1cqw, 12px); color: var(--quiet); margin-bottom: max(0.8cqw, 6px); }
-  .kicker .badge-est { margin-left: auto; }
-  .kicker-n { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .slide > * { min-width: 0; }
+  .slide-head { display: grid; align-content: start; min-width: 0; }
+  .slide-section {
+    margin: calc(var(--frame-section-top) * var(--u)) 0 calc((var(--frame-title-top) - var(--frame-section-top) - var(--lh-frame-section)) * var(--u));
+    min-height: calc(var(--lh-frame-section) * var(--u));
+    display: flex; flex-wrap: wrap; gap: 0 max(calc(var(--grid) * 2 * var(--u)), 8px); align-items: baseline;
+    font-size: max(calc(var(--fs-frame-section) * var(--u)), 11px); line-height: calc(var(--lh-frame-section) / var(--fs-frame-section));
+    font-weight: var(--fw-frame-section); color: var(--quiet);
+  }
   .slide-title {
-    margin: 0; max-width: 40ch;
-    font-family: var(--font-display); font-size: var(--fs-head); font-weight: 700;
-    line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance;
+    margin: 0 0 calc(var(--grid) * 2 * var(--u)); max-width: calc((var(--frame-w) - 2 * var(--frame-x)) * var(--u));
+    font-family: var(--font-display); font-size: var(--fs-head); font-weight: var(--fw-frame-title);
+    line-height: calc(var(--lh-frame-title) / var(--fs-frame-title)); letter-spacing: -0.015em; text-wrap: balance;
+    color: var(--acc-ink);
   }
-  .slide-message { margin: 0.4em 0 0; max-width: 70ch; font-size: var(--fs-sub); color: var(--quiet); line-height: 1.35; }
-  .slide-gaps { display: flex; flex-wrap: wrap; gap: 0.4em; margin-top: 0.8em; }
-  .slide-body { display: grid; gap: max(4.4cqw, 18px); align-content: center; align-items: center; min-height: 0; }
+  .slide-lead { display: grid; align-content: start; gap: max(calc(var(--grid) * var(--u)), 6px); min-width: 0; padding-bottom: calc(var(--grid) * 2 * var(--u)); }
+  .slide-message {
+    margin: 0; max-width: calc((var(--frame-w) - 2 * var(--frame-x)) * var(--u));
+    font-family: var(--font-display); font-size: max(calc(var(--fs-frame-message) * var(--u)), 16px);
+    line-height: calc(var(--lh-frame-message) / var(--fs-frame-message)); font-weight: var(--fw-frame-message);
+    color: var(--ink); text-wrap: pretty;
+  }
+  .slide-message.is-gap { font-weight: var(--fw-body); }
+  .slide-gaps { display: flex; flex-wrap: wrap; gap: 0.4em 1.2em; }
+  .slide-body { display: grid; gap: max(4.4cqw, 18px); align-content: start; align-items: start; min-height: 0; }
   .slide-body.split { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
   .layout-ratio .slide-body.split, .layout-line .slide-body.split { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
   .layout-compare .slide-body.split { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
@@ -129,23 +151,37 @@
   .slide .bars { row-gap: max(1.4cqw, 10px); }
   .slide .cap { font-size: var(--fs-small); }
 
-  /* Small caps labels */
+  /* Block labels: sentence case, quiet (no uppercase tracking, FR-004) */
   .block-label, .num-label, .callout-label, .j-lane, .g-axis-label {
-    font-size: var(--fs-label); font-weight: 700; letter-spacing: 0.08em;
-    text-transform: uppercase; color: var(--quiet);
+    font-size: var(--fs-label); font-weight: 600; color: var(--quiet);
   }
 
-  /* Footer: one line of sources, frameworks and notes, page number right */
+  /* Footer (D4): one 12/16 line at 672, this slide's sources left, "n / total" right. It never wraps or cuts:
+     text that does not fit overflows, and the render check reports it (FR-014). */
   .slide-foot {
-    display: flex; justify-content: space-between; align-items: flex-end; gap: 0.4em 2em;
-    border-top: 1px solid var(--rule); padding-top: max(0.94cqw, 8px);
-    font-size: var(--fs-small); color: var(--quiet); line-height: 1.4;
+    display: flex; justify-content: space-between; align-items: baseline; gap: calc(var(--grid) * 3 * var(--u));
+    margin-top: calc((var(--frame-footer-top) - var(--frame-content-bottom)) * var(--u));
+    font-size: max(calc(var(--fs-frame-footer) * var(--u)), 11px); line-height: calc(var(--lh-frame-footer) / var(--fs-frame-footer));
+    font-weight: var(--fw-body); color: var(--quiet); white-space: nowrap;
   }
   .foot-lines { min-width: 0; }
   .foot-lines > p { display: inline; margin: 0; }
-  .foot-lines > p + p::before { content: " · "; }
-  .slide-foot .line-label { color: inherit; font-weight: 600; }
+  .foot-lines > p + p::before { content: "; "; }
+  .slide-foot .line-label { color: inherit; font-weight: var(--fw-body); }
   .pageno { flex: none; font-variant-numeric: tabular-nums; }
+  /* A line that does not fit stops at the page number, and the dashed outline says so (approved mock, core v4
+     "over"); the render check names the slide. */
+  .slide-foot.is-over { outline: 2px dashed var(--gap-ink); outline-offset: 4px; }
+  .slide-foot.is-over .foot-lines { overflow: hidden; }
+  /* Estimate mark (FR-006): a hatched underline under a figure in running text, a hatched swatch elsewhere,
+     and the key once in the footer. The swatch keeps its words for screen readers. */
+  .slide [data-figure].is-est { padding-bottom: 0.2em; background: var(--hatch) left bottom / 100% 0.3em no-repeat; }
+  .slide .badge-est, .est-sw {
+    display: inline-block; flex: none; width: 1em; height: 1em; padding: 0; vertical-align: -0.125em;
+    border: 0; border-radius: 0.25em; box-shadow: inset 0 0 0 2px var(--hatch-ink); background: var(--hatch);
+    overflow: hidden; font-size: inherit; color: transparent; text-indent: 2em; white-space: nowrap;
+  }
+  .est-key { display: inline-flex; align-items: baseline; gap: calc(var(--grid) * var(--u)); margin-left: calc(var(--grid) * 2 * var(--u)); }
   .num-value .unit, .tile-value .unit, .ratio-value .unit, .cbar-value .unit, .ccard-value .unit { font-size: 0.55em; letter-spacing: -0.01em; }
 
   /* Pictogram ratio */
@@ -212,8 +248,8 @@
   /* Each open item is one full-width outlined row that holds its signing badge (UI round 5). */
   .app-col > .gap-chips:has(.gap-list) { justify-self: stretch; }
   .gap-list { justify-items: stretch; }
-  .gap-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4em 0.8em; padding: 0.45em 0.8em; border: 1px dashed var(--gap-line); border-radius: max(1.1cqw, 10px); }
-  .gap-row > .tag-gap { font-size: max(1.1cqw, 13px); border: 0; padding: 0; border-radius: 0; }
+  .gap-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.4em 0.8em; padding: max(calc(var(--grid) * var(--u)), 6px) 0; box-shadow: inset 0 -1px 0 var(--rule); }
+  .gap-row > .tag-gap { font-size: max(1.1cqw, 13px); }
   .gap-sign { font-size: var(--fs-badge); font-weight: 700; color: var(--bad-ink); border: 1px solid currentColor; border-radius: 999px; padding: 0.15em 0.7em; white-space: nowrap; }
   .layout-appendix .slide-body:has(> .app-col:only-child) { grid-template-columns: minmax(0, 1fr); }
   .layout-appendix .app-col:only-child > .gap-chips { justify-items: start; text-align: left; }
@@ -356,19 +392,17 @@
     .vb-phone-only:is(.vb-radar-doc, .vb-slope-doc) thead .vb-th-sep { display: none; }
     .vb-phone-only:is(.vb-radar-doc, .vb-slope-doc) thead .vb-th-period { display: block; white-space: nowrap; font-weight: 400; }
     .trace-based { grid-template-columns: minmax(0, 1fr); }
-    .slide-foot { flex-direction: column; align-items: flex-start; }
+    .slide-foot { white-space: normal; flex-direction: column; align-items: flex-start; }
   }
   @media print {
     @page { size: 338.67mm 190.5mm; margin: 0; }
     html { scroll-snap-type: none; }
-    body { background: #ffffff; }
+    body { background: var(--surface); }
     .deck-bar, .deck-foot { display: none; }
     .deck { display: block; padding: 0; }
     .frame { width: 338.67mm; max-width: none; break-after: page; page-break-after: always; break-inside: avoid; page-break-inside: avoid; }
     .frame:last-child { break-after: auto; page-break-after: auto; }
-    .slide { min-height: 190.5mm; border: 0; border-radius: 0; }
-    /* A slide a little taller than the paper would print an empty sheet after it: use narrower margins on paper. */
-    .frame > .slide { gap: 1.2cqw; padding-top: 2.4cqw; padding-bottom: 1.6cqw; }
+    .slide { min-height: 190.5mm; box-shadow: none; border-radius: 0; }
     .frame:has(.layout-trace), .frame:has(.layout-appendix) { break-inside: auto; page-break-inside: auto; }
     .layout-appendix .card { break-inside: avoid; }
   }

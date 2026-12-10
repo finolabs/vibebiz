@@ -18,17 +18,17 @@ description: "Tasks for spec 009 template redesign"
 ## Phase 1: Setup
 
 - [ ] T001 Record the baselines before any change in `specs/009-template-redesign/research.md` "Baselines": built view sizes, always-loaded guidance words (29,456), and packaging tokens from one packaging of `examples/` in a fresh Claude Code session with the current built plugin (SC-006, SC-009, SC-010)
-- [ ] T002 [P] Download the OFL releases of Be Vietnam Pro (600, 700) and IBM Plex Sans (400, 600) from their official GitHub repositories into `assets/fonts/` with each `OFL.txt`; record source URL, release tag and SHA-256 in `assets/fonts/SOURCES.md` (R5, approved 2026-12-11)
-- [ ] T003 [P] Amend `.specify/memory/constitution.md` Principle V with a PATCH note: an optional script shipped in the plugin is allowed when every step it does also has a no-shell path; bump the version line and Sync Impact Report (R2, approved 2026-12-11)
-- [ ] T004 [P] Fix `.finolabs/moodboard/style/style.md` lines 51 and 71 to the D5 gap form: dashed ring, `--gap-ink`, no pill, no border (local file, not committed)
+- [x] T002 [P] Download the OFL releases of Be Vietnam Pro (600, 700) and IBM Plex Sans (400, 600) from their official GitHub repositories into `assets/fonts/` with each `OFL.txt`; record source URL, release tag and SHA-256 in `assets/fonts/SOURCES.md` (R5, approved 2026-12-11)
+- [x] T003 [P] Amend `.specify/memory/constitution.md` Principle V with a PATCH note: an optional script shipped in the plugin is allowed when every step it does also has a no-shell path; bump the version line and Sync Impact Report (R2, approved 2026-12-11)
+- [x] T004 [P] Fix `.finolabs/moodboard/style/style.md` lines 51 and 71 to the D5 gap form: dashed ring, `--gap-ink`, no pill, no border (local file, not committed)
 
 ---
 
 ## Phase 2: Foundational (blocks all stories)
 
-- [ ] T005 Add the frame tokens to `src/templates/exports/shared.css`: title top 80, 40/48 700 `--acc-ink`; message top 224, 24/32 600; content 304–648; footer top 672, 12/16; section label top 48, 12/16 600; 8 px grid and 64 px majors; `--target-ink`, band tokens `--mark-2`/`--mark`/`--rule`, `--gap-ink`, hatch pattern (mock `v2-part2b/index.html#shared-css`, `#core`)
-- [ ] T006 Add a grid and footer check `scripts/checks/grid_check.js` run by `scripts/checks/render_harness.js`: every non-exempt left-aligned text top on the 8 px grid and x on a 64 px major; every footer on one line; reports overflow instead of wrapping (SC-002, edge case "footer does not fit")
-- [ ] T007 Add the coverage check `scripts/checks/coverage.py` and `scripts/checks/test_coverage.py`: fail when a registered block key, layout, cover/closing page, optional field or new tech/working element has no case in the guidance (research R4, FR-027a, SC-011); wire it into `scripts/build_templates.py --check`
+- [x] T005 Add the frame tokens to `src/templates/exports/shared.css`: title top 80, 40/48 700 `--acc-ink`; message top 224, 24/32 600; content 304–648; footer top 672, 12/16; section label top 48, 12/16 600; 8 px grid and 64 px majors; `--target-ink`, band tokens `--mark-2`/`--mark`/`--rule`, `--gap-ink`, hatch pattern (mock `v2-part2b/index.html#shared-css`, `#core`)
+- [x] T006 Add a grid and footer check `scripts/checks/grid_check.js` run by `scripts/checks/render_harness.js`: every non-exempt left-aligned text top on the 8 px grid and x on a 64 px major; every footer on one line; reports overflow instead of wrapping (SC-002, edge case "footer does not fit")
+- [x] T007 Add the coverage check `scripts/checks/coverage.py` and `scripts/checks/test_coverage.py`: fail when a registered block key, layout, cover/closing page, optional field or new tech/working element has no case in the guidance (research R4, FR-027a, SC-011); wire it into `scripts/build_templates.py --check`
 
 **Checkpoint**: tokens and both checks exist; the coverage check is expected red until Phase 4.
 
@@ -38,11 +38,11 @@ description: "Tasks for spec 009 template redesign"
 
 **Goal**: every board slide uses the core v4 frame. **Independent test**: render the example and `scripts/readme_gallery_data/w1|w2|w3.json`; T006 passes.
 
-- [ ] T008 [US1] Rebuild the slide frame in `src/templates/exports/parts/view-board/` (part.js, board.css): title, message in the body (D3), content box, footer with that slide's sources left and `n / total` right (D4), optional `slide.section` label; mock `v2-part2b/index.html#view-board`, `#core`
-- [ ] T009 [US1] Implement the shared gap form (dashed ring, `--gap-ink`, no pill, no border, D5) in `src/templates/exports/parts/gap/` and replace every other gap style in `src/templates/exports/parts/*/board.css` and `tech.css`; mock `v2-part2a/index.html#gap`
-- [ ] T010 [US1] Implement the estimate mark (hatched underline or swatch, footer key) in `src/templates/exports/parts/core/` and its users; mock `v4-part1/parts/chart-bar.html` key
-- [ ] T011 [US1] Remove anti-slop decoration across `src/templates/exports/parts/*/`: icon chips, decorative numerals, numbering on non-sequences, middle-dot meta strings; body weight 400 (FR-004); run `hallmark` `sloplint` on the built pages (local files only, no `--render`, no `--url`)
-- [ ] T012 [US1] Remove the fixed slide word limit from `core/export-guidelines.md` §6 and the package check `scripts/checks/package_check.py`; fit is measured by T006 (FR-014)
+- [x] T008 [US1] Rebuild the slide frame in `src/templates/exports/parts/view-board/` (part.js, board.css): title, message in the body (D3), content box, footer with that slide's sources left and `n / total` right (D4), optional `slide.section` label; mock `v2-part2b/index.html#view-board`, `#core`
+- [x] T009 [US1] Implement the shared gap form (dashed ring, `--gap-ink`, no pill, no border, D5) in `src/templates/exports/parts/gap/` and replace every other gap style in `src/templates/exports/parts/*/board.css` and `tech.css`; mock `v2-part2a/index.html#gap`
+- [x] T010 [US1] Implement the estimate mark (hatched underline or swatch, footer key) in `src/templates/exports/parts/core/` and its users; mock `v4-part1/parts/chart-bar.html` key
+- [x] T011 [US1] Remove anti-slop decoration across `src/templates/exports/parts/*/`: icon chips, decorative numerals, numbering on non-sequences, middle-dot meta strings; body weight 400 (FR-004); run `hallmark` `sloplint` on the built pages (local files only, no `--render`, no `--url`)
+- [x] T012 [US1] Remove the fixed slide word limit from `core/export-guidelines.md` §6 and the package check `scripts/checks/package_check.py`; fit is measured by T006 (FR-014)
 
 ---
 

@@ -235,13 +235,14 @@
 
       if (isGap) {
         var gapLabel = w2t("chưa làm rõ", "not clarified");
-        g.appendChild(svgEl("rect", {
-          x: (nx - 52).toFixed(1), y: (ny + 14).toFixed(1),
-          width: 104, height: 20, rx: 10,
-          "class": "vb-hub-gap-pill"
+        // The gap form (D5): a dashed ring before the words, no pill.
+        var half = gapLabel.length * 3.6;
+        g.appendChild(svgEl("circle", {
+          cx: (nx - half - 2).toFixed(1), cy: (ny + 23.5).toFixed(1), r: 6,
+          "class": "vb-hub-gap-ring"
         }));
         var gapTxt = svgEl("text", {
-          x: nx.toFixed(1), y: (ny + 28.5).toFixed(1),
+          x: (nx + 8).toFixed(1), y: (ny + 28.5).toFixed(1),
           "text-anchor": "middle", "font-size": 14,
           "class": "vb-hub-gap-text"
         });

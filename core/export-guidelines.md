@@ -212,12 +212,11 @@ Count words as space-separated units (each Vietnamese syllable counts as one). T
 |---|---|
 | Slide title | 12 words; 20 at most |
 | Slide message | 20 words; 35 at most |
-| Body text on one board slide: the message plus `text`, `list` and `callout` blocks; labels, captions, card and cell text, figure source lines and table cells not counted | about 25 words; the template moves text past 30 words to the footer notes |
 | Text in one card, cell, tile caption or chip | 8 words |
 | A table on a board slide | 5 rows and 4 columns; longer tables go to the appendix |
 | A paragraph in the tech view | 80 words |
 
-When the content does not fit, cut words, never facts: move detail to the appendix or the tech view rather than drop it.
+Board slide body text has no fixed word limit: fit is measured on the rendered slide, which reports text that overflows its slot and a footer that does not fit one line; the template never moves or cuts text. When the content does not fit, cut words, never facts: move detail to the appendix or the tech view rather than drop it.
 
 ## 7. Before handing over
 

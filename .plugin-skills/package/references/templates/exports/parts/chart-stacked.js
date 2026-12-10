@@ -59,7 +59,7 @@
       var cols = [w1t("Nhóm", "Category")].concat(series.map(function (s) {
         var st = statusOf(s);
         if (!st) return str(s.label);
-        return { cls: "vb-status-" + st, text: str(s.label) + " · " + (st === "risk" ? w1t("Rủi ro", "Risk") : w1t("Cảnh báo", "Warning")) };
+        return { cls: "vb-status-" + st, text: str(s.label) + ", " + (st === "risk" ? w1t("Rủi ro", "Risk") : w1t("Cảnh báo", "Warning")) };
       }));
       if (!isPct) cols.push(w1t("Tổng", "Total"));
       var rows = catRows.map(function (cr) {
@@ -189,7 +189,7 @@
         var same = left.every(function (v) { return v.rest === left[0].rest; });
         unfit.push(cr.label + ": " + left.map(function (v, vi) {
           return v.name + " " + v.num + (v.rest && (!same || vi === left.length - 1) ? " " + v.rest : "");
-        }).join(" · "));
+        }).join("; "));
       }
       if (!isPct) {
         var firstF = cr.vals.find(function (e) { return !!e.f; });

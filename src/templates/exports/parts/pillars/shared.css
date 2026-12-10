@@ -21,10 +21,6 @@
     border-color: color-mix(in srgb, var(--accent) 45%, var(--rule));
     border-top-color: var(--accent);
   }
-  .vb-pillar.is-gap {
-    border-style: dashed;
-    border-color: var(--gap-line);
-  }
   .vb-pillar-head {
     display: flex;
     align-items: flex-start;

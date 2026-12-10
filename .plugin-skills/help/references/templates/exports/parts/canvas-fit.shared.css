@@ -86,8 +86,6 @@
     color: var(--quiet);
     font-size: var(--fs-badge);
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
     vertical-align: baseline;
   }
   .vb-fit-badges {

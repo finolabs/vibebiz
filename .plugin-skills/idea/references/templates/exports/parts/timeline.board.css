@@ -27,7 +27,6 @@
   }
   .g-bar.in-emph { background: var(--accent-soft); color: var(--ink); }
   .g-bar.is-emph { background: var(--accent); color: var(--on-accent); }
-  .g-bar .tag-gap { background: var(--surface); font-weight: 500; }
   .g-bar .g-text, .g-bar .tag-gap { position: relative; z-index: 2; }
   .g-bar .g-text { background: inherit; border-radius: 3px; padding: 0 0.2em; margin: 0 -0.2em; }
   .g-range { display: none; font-weight: 700; }

@@ -31,8 +31,6 @@
   .vb-sc-perspective {
     font-size: var(--fs-badge);
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
     color: var(--accent);
     background: var(--accent-soft);
     border-radius: 999px;

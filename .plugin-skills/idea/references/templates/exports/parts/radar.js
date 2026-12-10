@@ -108,7 +108,7 @@
       // The series' own period, beneath its heading, when every score in it shares one (UI round 9).
       var ps = sd.pts.map(function (p) { var f = p && p.id ? figOf(p.id) : null; return f ? str(f.period) : ""; });
       if (ctx.seriesPeriod && ps.length && ps[0] && ps.every(function (p) { return p === ps[0]; })) {
-        th.appendChild(el("span", "vb-th-sep", " · "));
+        th.appendChild(el("span", "vb-th-sep", "; "));
         th.appendChild(el("span", "vb-th-period", ps[0]));
       }
       hr.appendChild(th);
@@ -308,7 +308,7 @@
         }
         var g = svgEl("g", { "class": "vb-radar-pt-group" });
         var titleNode = svgEl("title", {});
-        titleNode.textContent = str(sd.s.label) + " · " + str(c.ax.label) + ": " + (c.pt.f ? formatValue(c.pt.f) : "?");
+        titleNode.textContent = str(sd.s.label) + ", " + str(c.ax.label) + ": " + (c.pt.f ? formatValue(c.pt.f) : "?");
         g.appendChild(titleNode);
         g.appendChild(radarMark(sd.si, c.x, c.y, hl ? 4.5 : 3.5, "vb-radar-dot " + clsS));
         if (singleSeries && c.pt.f) {

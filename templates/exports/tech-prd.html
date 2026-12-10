@@ -110,7 +110,38 @@
     --risk-ink: #A92C4B;
     --risk-soft: #FFF3F6;
     --risk-line: #FFC6D1;
-    --target-ink: var(--risk-ink);     /* chart target markers */
+    /* Chart look (spec 009, shared-css v4 A): a target is a dashed ink line in every mode; the
+       poor / fair / good bands are three greys, darker is worse; accent only on data-marked items. */
+    --target-ink: var(--ink);
+    --band-1: var(--mark-2);
+    --band-2: var(--mark);
+    --band-3: var(--rule);
+    /* Estimate mark: hatched underline or swatch until tech-reviewed (FR-006) */
+    --hatch-ink: var(--mark-2);
+    --hatch: repeating-linear-gradient(-45deg, var(--hatch-ink) 0 1.5px, transparent 1.5px 4px);
+    /* Title ink: the view's deepest accent step (board violet-950, tech mint-900) */
+    --view-accent-ink-light: #340B55;  /* violet-950 */
+    --view-accent-ink-dark: #E1CAF5;   /* violet-200 */
+    --acc-ink: var(--brand-accent-2-light, var(--view-accent-ink-light));
+    /* Slide frame (spec 009, core v4 A), in px of the 1280 x 720 design; a slide scales them
+       by its own width (board.css --u). Left-aligned text tops sit on the 8 px grid and
+       start at x on a 64 px major. */
+    --grid: 8;
+    --grid-major: 64;
+    --frame-w: 1280;
+    --frame-h: 720;
+    --frame-x: 64;
+    --frame-section-top: 48;
+    --frame-title-top: 80;
+    --frame-message-top: 224;
+    --frame-content-top: 304;
+    --frame-content-bottom: 648;
+    --frame-footer-top: 672;
+    --fs-frame-section: 12;  --lh-frame-section: 16;  --fw-frame-section: 600;
+    --fs-frame-title: 40;    --lh-frame-title: 48;    --fw-frame-title: 700;
+    --fs-frame-message: 24;  --lh-frame-message: 32;  --fw-frame-message: 600;
+    --fs-frame-footer: 12;   --lh-frame-footer: 16;
+    --fw-body: 400;
     /* Neutrals: card tint, secondary ink */
     --tint: #F7F7FB;
     --ink-2: #3D3D55;
@@ -139,6 +170,8 @@
     --view-accent-dark: #7FE2CE;       /* mint */
     --view-accent-soft-dark: #263537;  /* mint 16% on the dark card */
     --view-accent-2-dark: #50A995;     /* mint-500 */
+    --view-accent-ink-light: #084639;  /* mint-900 */
+    --view-accent-ink-dark: #7FE2CE;   /* mint */
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -170,7 +203,7 @@
       --on-tone-4: var(--brand-on-tone-4-dark, #0A090F);
       --tone-5: var(--brand-tone-5-dark, #9750C4);  /* violet-600 */
       --on-tone-5: var(--brand-on-tone-5-dark, #FFFFFF);
-      --target-ink: #FFC6D1;           /* destructive-200: 3:1 on the dark fair band */
+      --acc-ink: var(--brand-accent-2-dark, var(--view-accent-ink-dark));
       --tint: #1F1E24;
       --ink-2: #DCDCE8;
     }
@@ -205,7 +238,10 @@
       --on-tone-4: var(--brand-on-tone-4-light, #FFFFFF);
       --tone-5: var(--brand-tone-5-light, #340B55);
       --on-tone-5: var(--brand-on-tone-5-light, #FFFFFF);
-      --target-ink: var(--risk-ink);   /* reset the dark target under a dark preference */
+      --acc-ink: var(--brand-accent-2-light, var(--view-accent-ink-light));
+      /* Paper keeps the screen's three band steps: print moves --mark onto --mark-2's value */
+      --band-2: #BCBCD0;
+      --band-3: #DCDCE8;
       --tint: #F7F7FB;
       --ink-2: #3D3D55;
     }
@@ -237,16 +273,14 @@
   }
 
   /* Labels: present but quiet */
+  /* Gap (D5): a dashed ring and the words in the gap ink; no pill, no border, no fill */
   .tag-gap {
-    display: inline-flex; align-items: center; gap: 0.45em;
-    padding: 0.1em 0.7em;
-    border: 1px dashed var(--gap-line); border-radius: 999px;
-    color: var(--gap-ink); font-size: var(--fs-small); font-weight: 500;
-    line-height: 1.5;
+    display: inline-flex; align-items: baseline; gap: 0.5em;
+    color: var(--gap-ink); font-weight: var(--fw-body);
   }
   .tag-gap::before {
-    content: ""; width: 0.5em; height: 0.5em; flex: none;
-    border: 1.5px solid currentColor; border-radius: 50%;
+    content: ""; flex: none; align-self: center; box-sizing: border-box; width: 1em; height: 1em;
+    border: 2px dashed var(--gap-ink); border-radius: 50%;
   }
   .badge-est {
     display: inline-block; vertical-align: middle;
@@ -404,7 +438,7 @@
   }
   .vb-chart-val.is-neg { fill: var(--bad-ink); }
   .vb-chart-val.is-pos { fill: var(--accent); }
-  .vb-chart-val.is-gap { fill: var(--quiet); font-style: italic; }
+  .vb-chart-val.is-gap { fill: var(--gap-ink); }
   .vb-chart-legend {
     display: flex;
     flex-wrap: wrap;
@@ -816,8 +850,6 @@
     color: var(--quiet);
     font-size: var(--fs-badge);
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
     vertical-align: baseline;
   }
   .vb-fit-badges {
@@ -909,8 +941,6 @@
   .vb-sc-perspective {
     font-size: var(--fs-badge);
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
     color: var(--accent);
     background: var(--accent-soft);
     border-radius: 999px;
@@ -1065,8 +1095,6 @@
   .vb-forces-change-tag {
     font-size: var(--fs-badge);
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
     color: var(--accent);
   }
   .vb-forces-change-text {
@@ -1111,8 +1139,6 @@
   .vb-forces-sub-label {
     font-size: var(--fs-badge);
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
     color: var(--quiet);
   }
   .vb-forces-list {
@@ -1203,8 +1229,6 @@
   .vb-whys-sym-tag {
     font-size: var(--fs-badge);
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
     color: var(--risk-ink);
   }
   .vb-whys-sym-text {
@@ -1242,8 +1266,6 @@
   .vb-why-lvl {
     font-size: var(--fs-badge);
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
     color: var(--quiet);
   }
   .vb-why-step.is-root .vb-why-lvl {
@@ -1687,8 +1709,6 @@
   .vb-chevron-status {
     font-size: var(--fs-badge);
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
     color: var(--quiet);
   }
   .vb-chevron-status.is-active { color: var(--accent); }
@@ -1951,8 +1971,6 @@
   .vb-vc-band-title {
     font-size: var(--fs-badge);
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
     color: var(--quiet);
     margin-bottom: 0.35em;
   }
@@ -2184,10 +2202,6 @@
     stroke: var(--accent);
     stroke-width: 2.25;
   }
-  .vb-hub-node-box.is-gap {
-    stroke: var(--gap-line);
-    stroke-dasharray: 4 3;
-  }
   .vb-hub-node-label {
     fill: var(--ink);
     font-weight: 700;
@@ -2206,10 +2220,10 @@
   .vb-hub-node-sub {
     fill: var(--quiet);
   }
-  .vb-hub-gap-pill {
-    fill: var(--surface);
-    stroke: var(--gap-line);
-    stroke-width: 1;
+  .vb-hub-gap-ring {
+    fill: none;
+    stroke: var(--gap-ink);
+    stroke-width: 2;
     stroke-dasharray: 3 2;
   }
   .vb-hub-gap-text {
@@ -2229,8 +2243,6 @@
   }
   .vb-hub-doc-group {
     font-size: var(--fs-small);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
     color: var(--quiet);
     margin: var(--sp-3) 0 var(--sp-1);
   }
@@ -2532,10 +2544,6 @@
     background: var(--accent-soft);
     border-color: color-mix(in srgb, var(--accent) 45%, var(--rule));
     border-top-color: var(--accent);
-  }
-  .vb-pillar.is-gap {
-    border-style: dashed;
-    border-color: var(--gap-line);
   }
   .vb-pillar-head {
     display: flex;
@@ -3018,7 +3026,7 @@
   .doc .figures-table td, .doc .figures-table th { font-size: 0.9rem; }
   /* A provenance line under a group of figures is for the phone card; the wide table keeps its columns. */
   .figures-table tr.fig-prov { display: none; }
-  .figures-table tr.fig-prov span + span::before { content: " · "; }
+  .figures-table tr.fig-prov span + span::before { content: "; "; }
   .snapshot { margin: 0; }
   .vb-radar-doc .vb-shared-prov, .vb-slope-doc .vb-shared-prov { display: none; }
   .doc-foot { margin-top: var(--sp-5); font-size: var(--fs-small); color: var(--quiet); }
@@ -4298,6 +4306,7 @@
       gap: "Chưa làm rõ",
       gapField: "Chưa làm rõ: {field}",
       notTechReviewed: "Chưa qua đội kỹ thuật",
+      estimateKey: "Gạch chéo: số ước tính, chưa qua đội kỹ thuật",
       measured: "Số đo thực tế",
       assumed: "Giả định",
       kindMeasured: "đo thực tế",
@@ -4338,7 +4347,7 @@
       gapsTitle: "Các mục chưa làm rõ",
       noGaps: "Không còn mục nào chưa làm rõ.",
       page: "Trang {n}",
-      slideOf: "{n}/{total}",
+      slideOf: "{n} / {total}",
       appendix: "Phụ lục",
       slide1: "Quyết định cần duyệt",
       slide2: "Vấn đề và chi phí hiện nay",
@@ -4410,6 +4419,7 @@
       gap: "Not yet clarified",
       gapField: "Not yet clarified: {field}",
       notTechReviewed: "Not tech-reviewed",
+      estimateKey: "Hatched: estimate, not tech-reviewed",
       measured: "Measured",
       assumed: "Assumed",
       kindMeasured: "measured",
@@ -4450,7 +4460,7 @@
       gapsTitle: "Items not yet clarified",
       noGaps: "Nothing is left unclarified.",
       page: "Slide {n}",
-      slideOf: "{n}/{total}",
+      slideOf: "{n} / {total}",
       appendix: "Appendix",
       slide1: "Decision requested",
       slide2: "The problem and what it costs today",
@@ -4597,7 +4607,7 @@
 
   function fbParts(o, ctx, parent, isBlock) {
     var any = false;
-    var sep = function () { if (any) parent.appendChild(document.createTextNode(" · ")); any = true; };
+    var sep = function () { if (any) parent.appendChild(document.createTextNode("; ")); any = true; };
     FB_TEXT.forEach(function (k) {
       if (isBlock && k === "title") return;
       if (str(o[k])) { sep(); parent.appendChild(richText(str(o[k]), ctx)); }
@@ -5089,6 +5099,15 @@
   function addNote(parent, node) { if (node) parent.appendChild(node); }
 
   function estimateBadge() { return el("span", "badge-est", t("notTechReviewed")); }
+  // The footer key for the estimate mark: a hatched swatch and what it means.
+  function estimateKey() {
+    var key = el("span", "est-key");
+    var sw = el("i", "est-sw");
+    sw.setAttribute("aria-hidden", "true");
+    key.appendChild(sw);
+    key.appendChild(document.createTextNode(t("estimateKey")));
+    return key;
+  }
 
   function kindText(f) {
     if (f.label === "measured") return el("span", null, t("kindMeasured"));
@@ -5509,7 +5528,6 @@
     }
     fig.className = "diagram none";
     var note = el("p", "no-diagram");
-    note.appendChild(icon("chart"));
     note.appendChild(document.createTextNode(t("noDiagram")));
     fig.appendChild(note);
     if (d && d.fallback && isObj(d.fallback)) fig.appendChild(table(d.fallback.columns, d.fallback.rows, ctx));
@@ -5882,7 +5900,7 @@
       if (!isObj(c)) { hr.appendChild(el("th", null, c)); return; }
       var th = el("th", str(c.cls) || null, str(c.text));
       if (str(c.period)) {
-        th.appendChild(el("span", "vb-th-sep", " · "));
+        th.appendChild(el("span", "vb-th-sep", "; "));
         th.appendChild(el("span", "vb-th-period", str(c.period)));
       }
       hr.appendChild(th);
@@ -5924,7 +5942,6 @@
       return p;
     }
     var box = el("div", "callout is-" + (b.tone === "risk" ? "risk" : "note") + (b.icon ? " has-ico" : ""));
-    if (b.icon) box.appendChild(icon(str(b.icon), "callout-ico"));
     var body = el("div", "callout-body");
     if (b.label) body.appendChild(el("div", "callout-label", str(b.label)));
     var tx = el("div", "callout-text");
@@ -5970,7 +5987,7 @@
       if (col.ref) {
         var r = w3ValSpan(ctx, str(col.ref), false);
         figs.push(r.f);
-        tdMeta.appendChild(document.createTextNode(" · "));
+        tdMeta.appendChild(document.createTextNode("; "));
         tdMeta.appendChild(r.node);
       }
       tr.appendChild(tdMeta);
@@ -5985,7 +6002,7 @@
             var res = w3ValSpan(ctx, str(o.ref), false);
             figs.push(res.f);
             li.appendChild(res.node);
-            if (o.text) li.appendChild(document.createTextNode(" · "));
+            if (o.text) li.appendChild(document.createTextNode("; "));
           }
           if (o.text) li.appendChild(richText(o.text, ctx));
           if (o.gap) {
@@ -6041,13 +6058,12 @@
         items.forEach(function (it) {
           var o = isObj(it) ? it : { text: it };
           var li = el("li", "vb-bucket-item" + (o.highlight === true ? " is-hl" : ""));
-          if (o.icon) li.appendChild(icon(str(o.icon), "vb-bucket-ico"));
           var body = el("span", "vb-bucket-item-body");
           if (o.ref) {
             var r = w3ValSpan(ctx, str(o.ref), true);
             figs.push(r.f);
             body.appendChild(r.node);
-            if (o.text) body.appendChild(document.createTextNode(" · "));
+            if (o.text) body.appendChild(document.createTextNode("; "));
           }
           if (o.text) body.appendChild(richText(o.text, ctx));
           if (o.gap) {
@@ -6086,7 +6102,7 @@
       var res = w3ValSpan(ctx, str(o.ref), short);
       figs.push(res.f);
       frag.appendChild(res.node);
-      if (o.text) frag.appendChild(document.createTextNode(" · "));
+      if (o.text) frag.appendChild(document.createTextNode("; "));
     }
     if (o.text) frag.appendChild(richText(o.text, ctx));
     if (o.gap) {
@@ -6411,13 +6427,13 @@
             meta.appendChild(el("span", "vb-sc-tgt-lbl", w3t("Thực tế", "Actual") + ": "));
             meta.appendChild(ar.node);
             if (kr.target_ref || kr.gap) {
-              meta.appendChild(el("span", "vb-sc-sep", " · "));
+              meta.appendChild(el("span", "vb-sc-sep", "; "));
               meta.appendChild(el("span", "vb-sc-tgt-lbl", t("target") + ": "));
             }
           } else {
             // No current value yet: say so, as the tech row does (no gap badge unless the data marks a gap).
             meta.appendChild(el("span", "vb-sc-none", t("gap")));
-            meta.appendChild(el("span", "vb-sc-sep", " · "));
+            meta.appendChild(el("span", "vb-sc-sep", "; "));
             meta.appendChild(el("span", "vb-sc-tgt-lbl", t("target") + ": "));
           }
           if (kr.target_ref) {
@@ -6668,13 +6684,12 @@
   function forcesItemNode(it, ctx, figs, iconName) {
     var o = isObj(it) ? it : { text: it };
     var li = el("li", "vb-force-item" + (o.highlight === true ? " is-hl" : ""));
-    if (iconName) li.appendChild(icon(iconName, "vb-force-ico"));
     var span = el("span", "vb-force-text");
     if (o.ref) {
       var res = w2ValSpan(ctx, str(o.ref), ctx.role !== "doc");
       figs.push(res.f);
       span.appendChild(res.node);
-      if (o.text || o.label) span.appendChild(document.createTextNode(" · "));
+      if (o.text || o.label) span.appendChild(document.createTextNode("; "));
     }
     if (o.text || o.label) span.appendChild(richText(o.text || o.label, ctx));
     if (o.gap) {
@@ -7038,12 +7053,12 @@
     var lines = [];
     parts.forEach(function (p) {
       var cur = lines.length ? lines[lines.length - 1] : null;
-      if (cur !== null && (cur + " · " + p).length <= 78) lines[lines.length - 1] = cur + " · " + p;
+      if (cur !== null && (cur + "; " + p).length <= 78) lines[lines.length - 1] = cur + "; " + p;
       else lines.push(p);
     });
     if (lines.length <= 2) return lines;
     var second = lines[1];
-    while (second.length + 2 > 78 && second.lastIndexOf(" · ") > 0) second = second.slice(0, second.lastIndexOf(" · "));
+    while (second.length + 2 > 78 && second.lastIndexOf("; ") > 0) second = second.slice(0, second.lastIndexOf("; "));
     return [lines[0], second + " …"];
   }
 
@@ -7098,13 +7113,13 @@
               line.appendChild(document.createTextNode(" – " + (bi < rd.bandIds.length - 1 ? w3t("dưới ", "under ") : "")));
             }
             line.appendChild(w3ValSpan(ctx, str(bid), false).node);
-            if (!firstBand) bandFrag.appendChild(document.createTextNode(" · "));
+            if (!firstBand) bandFrag.appendChild(document.createTextNode("; "));
             bandFrag.appendChild(line);
             firstBand = false;
           });
           var tail = w3BandTail(rd.bandFs, rd.mf);
           if (tail) {
-            bandFrag.appendChild(document.createTextNode(" · "));
+            bandFrag.appendChild(document.createTextNode("; "));
             bandFrag.appendChild(el("span", "vb-bullet-range", tail));
           }
         } else {
@@ -7131,7 +7146,7 @@
           cells: cells,
           _src: rowSrc,
           // Provenance sits on its own line below the comparison (UI round 4), not in narrow columns.
-          prov: t("source") + ": " + (rowSrc || "—") + (rowPeriod ? " · " + t("period") + ": " + rowPeriod : "")
+          prov: t("source") + ": " + (rowSrc || "—") + (rowPeriod ? "; " + t("period") + ": " + rowPeriod : "")
         };
       });
       // Provenance every row shares is said once, in the block's source note; when the figures' shared
@@ -7272,7 +7287,7 @@
         // The value's own period beside it, from the figure only, as the phone cards show it (UI round 10).
         if (pv[1] && str(pv[1].period)) {
           var per = svgEl("tspan", { "class": "vb-pair-period" });
-          per.textContent = " · " + str(pv[1].period);
+          per.textContent = "; " + str(pv[1].period);
           line.appendChild(per);
         }
         vNode.appendChild(line);
@@ -7833,9 +7848,9 @@
       svg.appendChild(svgEl("circle", { cx: LEFT_X, cy: p.y1.toFixed(1), r: hl ? 4.5 : 3.5, "class": "vb-slope-dot" + hlCls }));
       svg.appendChild(svgEl("circle", { cx: RIGHT_X, cy: p.y2.toFixed(1), r: hl ? 4.5 : 3.5, "class": "vb-slope-dot" + hlCls + projCls }));
 
-      // The start label wraps "name · value" as at 13c830b; a fixed 24-character name cut made two similar
+      // The start label wraps "name: value" as at 13c830b; a fixed 24-character name cut made two similar
       // names read the same (S21-1), so it was reverted under the owner's stop rule (02/12/2026).
-      var leftText = p.rd.lab + " · " + figText(p.rd.ff, true);
+      var leftText = p.rd.lab + ": " + figText(p.rd.ff, true);
       svgWrapText(svg, leftText, LEFT_X - 10, p.ly1 + 4, 24, 13, {
         "text-anchor": "end", "font-size": 12,
         "class": "vb-slope-label-l" + hlCls
@@ -7853,7 +7868,7 @@
       rLab.textContent = rightText;
       if (proj) {
         var tag = svgEl("tspan", { "class": "vb-slope-proj" });
-        tag.textContent = " · " + w3t("dự kiến", "projected");
+        tag.textContent = " (" + w3t("dự kiến", "projected") + ")";
         rLab.appendChild(tag);
       }
       svg.appendChild(rLab);
@@ -7874,7 +7889,7 @@
         var f = rd[column[2]];
         return rd.lab + ": " + (f && str(f.period) || t("noPeriod"));
       });
-      cap.appendChild(document.createTextNode("; " + column[1] + " — " + periods.join(" · ")));
+      cap.appendChild(document.createTextNode("; " + column[1] + " — " + periods.join("; ")));
     });
     addNote(fig, cap);
     return fig;
@@ -7944,7 +7959,7 @@
       var cols = [w1t("Nhóm", "Category")].concat(series.map(function (s) {
         var st = statusOf(s);
         if (!st) return str(s.label);
-        return { cls: "vb-status-" + st, text: str(s.label) + " · " + (st === "risk" ? w1t("Rủi ro", "Risk") : w1t("Cảnh báo", "Warning")) };
+        return { cls: "vb-status-" + st, text: str(s.label) + ", " + (st === "risk" ? w1t("Rủi ro", "Risk") : w1t("Cảnh báo", "Warning")) };
       }));
       if (!isPct) cols.push(w1t("Tổng", "Total"));
       var rows = catRows.map(function (cr) {
@@ -8074,7 +8089,7 @@
         var same = left.every(function (v) { return v.rest === left[0].rest; });
         unfit.push(cr.label + ": " + left.map(function (v, vi) {
           return v.name + " " + v.num + (v.rest && (!same || vi === left.length - 1) ? " " + v.rest : "");
-        }).join(" · "));
+        }).join("; "));
       }
       if (!isPct) {
         var firstF = cr.vals.find(function (e) { return !!e.f; });
@@ -8356,12 +8371,11 @@
         items.forEach(function (it) {
           var o = isObj(it) ? it : { text: it };
           var li = el("li");
-          li.appendChild(icon(i === emph ? "check" : "dot"));
           var span = el("span");
           if (o.ref) {
             span.appendChild(figNode(ctx, str(o.ref), "fig-inline", false));
             if (isEstimate(figOf(str(o.ref)))) span.appendChild(estimateBadge());
-            span.appendChild(document.createTextNode(" · "));
+            span.appendChild(document.createTextNode("; "));
           }
           span.appendChild(richText(o.text, ctx));
           li.appendChild(span);
@@ -8429,7 +8443,6 @@
       items.forEach(function (it) {
         var o = isObj(it) ? it : { text: it };
         var card = el("div", "ccard");
-        card.appendChild(icon(str(o.icon || "dot"), "ccard-ico"));
         var body = el("div", "ccard-body");
         if (o.ref) {
           body.appendChild(figNode(ctx, str(o.ref), "ccard-value", true));
@@ -8479,8 +8492,6 @@
       var card = el("div", "control" + (stop ? " is-stop" : ""));
       var mark = el("span", "control-mark");
       if (stop) mark.appendChild(icon("stop"));
-      else if (it.icon) mark.appendChild(icon(str(it.icon)));
-      else mark.appendChild(document.createTextNode(String(i + 1)));
       card.appendChild(mark);
       var body = el("div", "control-body");
       var tx = el("div", "control-text");
@@ -8538,7 +8549,6 @@
   function numTile(it, ctx, size) {
     var f = useFig(ctx, str(it.ref));
     var tile = el("div", "num num-" + size);
-    if (it.icon && size !== "hero") tile.appendChild(icon(str(it.icon), "num-ico"));
     var body = el("div", "num-body");
     var v = el("div", "num-value");
     if (f) {
@@ -8571,7 +8581,6 @@
   // Slides: a metric tile with an optional icon.
   function metricTile(it, ctx) {
     var box = el("div", "tile" + (it.highlight === true ? " is-hl" : ""));
-    if (it.icon) box.appendChild(icon(str(it.icon), "tile-ico"));
     box.appendChild(itemValue(it, ctx, "tile-value", true));
     if (it.caption) { var c = el("div", "tile-caption"); c.appendChild(richText(it.caption, ctx)); box.appendChild(c); }
     if (itemEstimate(it)) box.appendChild(estimateBadge());
@@ -8853,7 +8862,7 @@
       if (bn) metaParts.push(w1t("Điểm nghẽn", "Bottleneck"));
       if (r.st.note) metaParts.push(str(r.st.note));
       if (metaParts.length) {
-        svgWrapText(svg, metaParts.join(" · "), 306, midY + (labLines > 1 ? 20 : 14), 30, 12, {
+        svgWrapText(svg, metaParts.join("; "), 306, midY + (labLines > 1 ? 20 : 14), 30, 12, {
           "text-anchor": "start", "font-size": 11,
           "class": "vb-funnel-meta" + (bn ? " is-bottleneck" : "")
         });
@@ -9470,13 +9479,14 @@
 
       if (isGap) {
         var gapLabel = w2t("chưa làm rõ", "not clarified");
-        g.appendChild(svgEl("rect", {
-          x: (nx - 52).toFixed(1), y: (ny + 14).toFixed(1),
-          width: 104, height: 20, rx: 10,
-          "class": "vb-hub-gap-pill"
+        // The gap form (D5): a dashed ring before the words, no pill.
+        var half = gapLabel.length * 3.6;
+        g.appendChild(svgEl("circle", {
+          cx: (nx - half - 2).toFixed(1), cy: (ny + 23.5).toFixed(1), r: 6,
+          "class": "vb-hub-gap-ring"
         }));
         var gapTxt = svgEl("text", {
-          x: nx.toFixed(1), y: (ny + 28.5).toFixed(1),
+          x: (nx + 8).toFixed(1), y: (ny + 28.5).toFixed(1),
           "text-anchor": "middle", "font-size": 14,
           "class": "vb-hub-gap-text"
         });
@@ -9599,9 +9609,6 @@
         if (!o || !o.text) {
           cell.appendChild(gapBadge());
         } else {
-          var ic = el("span", "j-ico");
-          ic.appendChild(icon(str(o.icon || "dot")));
-          cell.appendChild(ic);
           var tx = el("span", "j-text");
           tx.appendChild(richText(o.text, ctx));
           cell.appendChild(tx);
@@ -9620,10 +9627,9 @@
     arr(b.items).forEach(function (it) {
       var o = isObj(it) ? it : { text: it };
       var card = el("div", "card");
-      if (o.id || o.icon) {
+      if (o.id) {
         var head = el("div", "card-head");
-        if (o.id) head.appendChild(el("span", "card-id", str(o.id)));
-        if (o.icon) head.appendChild(icon(str(o.icon)));
+        head.appendChild(el("span", "card-id", str(o.id)));
         card.appendChild(head);
       }
       var tx = el("div", "card-text");
@@ -9639,7 +9645,6 @@
     arr(b.items).forEach(function (it) {
       var o = isObj(it) ? it : { text: it };
       var li = el("li", "chip");
-      if (o.icon) li.appendChild(icon(str(o.icon)));
       var span = el("span");
       span.appendChild(richText(o.text, ctx));
       li.appendChild(span);
@@ -9659,17 +9664,14 @@
       var cells = node.querySelectorAll("tbody tr td:first-child");
       for (var i = 0; i < cells.length; i++) cells[i].className = "item-id";
     } else {
-      var withIcons = items.some(function (it) { return isObj(it) && it.icon; });
-      node = el(b.ordered ? "ol" : "ul", "list" + (withIcons ? " list-ico" : ""));
+      node = el(b.ordered ? "ol" : "ul", "list");
       items.forEach(function (it) {
         var li = el("li");
         var span = el("span");
         if (isObj(it)) {
-          if (withIcons) li.appendChild(icon(str(it.icon)));
           if (it.id) span.appendChild(el("span", "item-id", str(it.id)));
           span.appendChild(richText(it.text, ctx));
         } else {
-          if (withIcons) li.appendChild(icon("dot"));
           span.appendChild(richText(it, ctx));
         }
         li.appendChild(span);
@@ -9758,7 +9760,7 @@
     });
     var keys = ["R", "A", "C", "I"].filter(function (k) { return used[k]; });
     if (raci && keys.length) {
-      fig.appendChild(el("p", "muted vb-hm-key", keys.map(function (k) { return k + ": " + RACI[k]; }).join(" · ")));
+      fig.appendChild(el("p", "muted vb-hm-key", keys.map(function (k) { return k + ": " + RACI[k]; }).join("; ")));
     }
     if (b.source || figs.length) addNote(fig, sourceNote(b.source, figs, ctx));
     return fig;
@@ -9780,7 +9782,7 @@
       if (isObj(b.y_axis) && (b.y_axis.low || b.y_axis.high)) {
         parts.push("Y: " + str(b.y_axis.low) + " → " + str(b.y_axis.high));
       }
-      if (parts.length) box.appendChild(el("p", "muted", parts.join(" · ")));
+      if (parts.length) box.appendChild(el("p", "muted", parts.join("; ")));
     }
     var tblWrap = el("div", "table-wrap");
     var tbl = el("table", "vb-matrix-doc-table");
@@ -9815,7 +9817,7 @@
             var res = w1ValSpan(ctx, str(o.ref), false);
             figs.push(res.f);
             li.appendChild(res.node);
-            if (o.text) li.appendChild(document.createTextNode(" · "));
+            if (o.text) li.appendChild(document.createTextNode("; "));
           }
           if (o.text) li.appendChild(richText(o.text, ctx));
           if (o.gap) {
@@ -9865,20 +9867,19 @@
       // The quadrant's two axis ends; shown only when the cards stack on a phone.
       var coords = [hasY && idx < 4 ? str(idx < 2 ? b.y_axis.high : b.y_axis.low) : "",
         hasX && idx < 4 ? str(idx % 2 === 0 ? b.x_axis.low : b.x_axis.high) : ""].filter(Boolean);
-      if (coords.length) card.appendChild(el("div", "vb-quad-coords", coords.join(" · ")));
+      if (coords.length) card.appendChild(el("div", "vb-quad-coords", coords.join("; ")));
       var items = arr(q.items);
       if (items.length) {
         var ul = el("ul", "vb-quad-items");
         items.forEach(function (it) {
           var o = isObj(it) ? it : { text: it };
           var li = el("li", "vb-quad-item" + (o.highlight === true ? " is-hl" : ""));
-          if (o.icon) li.appendChild(icon(str(o.icon), "vb-quad-ico"));
           var body = el("span", "vb-quad-item-body");
           if (o.ref) {
             var res = w1ValSpan(ctx, str(o.ref), true);
             figs.push(res.f);
             body.appendChild(res.node);
-            if (o.text) body.appendChild(document.createTextNode(" · "));
+            if (o.text) body.appendChild(document.createTextNode("; "));
           }
           if (o.text) body.appendChild(richText(o.text, ctx));
           if (o.gap) {
@@ -10015,7 +10016,7 @@
       if (isObj(b.split)) {
         [[shortAxis(b.x_axis, "x_ref", "X", b.split.x_ref), b.split.x_ref], [shortAxis(b.y_axis, "y_ref", "Y", b.split.y_ref), b.split.y_ref]].forEach(function (pair) {
           if (!str(pair[1])) return;
-          if (scale.childNodes.length) scale.appendChild(document.createTextNode(" · "));
+          if (scale.childNodes.length) scale.appendChild(document.createTextNode("; "));
           scale.appendChild(document.createTextNode(w1t("Ngưỡng ", "Threshold ") + lower(pair[0]) + " "));
           var r = w1ValSpan(ctx, str(pair[1]), false);
           figs.push(r.f);
@@ -10437,7 +10438,6 @@
       nameCell.appendChild(name);
       if (chosen) {
         var tag = el("div", "opt-chosen");
-        tag.appendChild(icon("check"));
         tag.appendChild(document.createTextNode(t("chosen")));
         nameCell.appendChild(tag);
       }
@@ -10504,7 +10504,6 @@
       col.appendChild(name);
       if (chosen) {
         var tag = el("div", "opt-chosen");
-        tag.appendChild(icon("check"));
         tag.appendChild(document.createTextNode(t("chosen")));
         col.appendChild(tag);
       }
@@ -10520,7 +10519,6 @@
       });
       if (o.ref) {
         var m = el("div", "opt-line");
-        m.appendChild(icon("clock"));
         var ms = el("span");
         if (b.measure) ms.appendChild(document.createTextNode(str(b.measure) + ": "));
         ms.appendChild(richText("{{" + str(o.ref) + "}}" + (o.ref_high ? " → {{" + str(o.ref_high) + "}}" : ""), ctx));
@@ -10597,7 +10595,7 @@
             var pRes = w2ValSpan(ctx, str(o.ref), false);
             figs.push(pRes.f);
             li.appendChild(pRes.node);
-            if (o.text) li.appendChild(document.createTextNode(" · "));
+            if (o.text) li.appendChild(document.createTextNode("; "));
           }
           if (o.text) li.appendChild(richText(o.text, ctx));
           if (o.gap) {
@@ -10632,7 +10630,6 @@
     items.forEach(function (it) {
       var card = el("div", "vb-pillar" + (it.highlight === true ? " is-hl" : "") + (it.gap ? " is-gap" : ""));
       var head = el("div", "vb-pillar-head");
-      if (it.icon) head.appendChild(icon(str(it.icon), "vb-pillar-ico"));
       var lab = el("div", "vb-pillar-label");
       lab.appendChild(richText(it.label, ctx));
       head.appendChild(lab);
@@ -10660,7 +10657,7 @@
             var pRes = w2ValSpan(ctx, str(o.ref), true);
             figs.push(pRes.f);
             li.appendChild(pRes.node);
-            if (o.text) li.appendChild(document.createTextNode(" · "));
+            if (o.text) li.appendChild(document.createTextNode("; "));
           }
           if (o.text) li.appendChild(richText(o.text, ctx));
           if (o.gap) {
@@ -10706,7 +10703,6 @@
       tx.appendChild(richText(q.text, ctx));
       card.appendChild(tx);
       var owner = el("div", "card-owner");
-      owner.appendChild(icon("people"));
       if (q.owner) owner.appendChild(el("span", null, t("owner") + ": " + str(q.owner)));
       else owner.appendChild(gapBadge());
       card.appendChild(owner);
@@ -10843,7 +10839,7 @@
       // The series' own period, beneath its heading, when every score in it shares one (UI round 9).
       var ps = sd.pts.map(function (p) { var f = p && p.id ? figOf(p.id) : null; return f ? str(f.period) : ""; });
       if (ctx.seriesPeriod && ps.length && ps[0] && ps.every(function (p) { return p === ps[0]; })) {
-        th.appendChild(el("span", "vb-th-sep", " · "));
+        th.appendChild(el("span", "vb-th-sep", "; "));
         th.appendChild(el("span", "vb-th-period", ps[0]));
       }
       hr.appendChild(th);
@@ -11043,7 +11039,7 @@
         }
         var g = svgEl("g", { "class": "vb-radar-pt-group" });
         var titleNode = svgEl("title", {});
-        titleNode.textContent = str(sd.s.label) + " · " + str(c.ax.label) + ": " + (c.pt.f ? formatValue(c.pt.f) : "?");
+        titleNode.textContent = str(sd.s.label) + ", " + str(c.ax.label) + ": " + (c.pt.f ? formatValue(c.pt.f) : "?");
         g.appendChild(titleNode);
         g.appendChild(radarMark(sd.si, c.x, c.y, hl ? 4.5 : 3.5, "vb-radar-dot " + clsS));
         if (singleSeries && c.pt.f) {
@@ -11206,7 +11202,6 @@
       if (it.what) { var w = el("div", "tl-what"); w.appendChild(richText(it.what, ctx)); li.appendChild(w); }
       if (dec) {
         var d = el("div", "tl-decision");
-        d.appendChild(icon("flag"));
         var span = el("span");
         // One line per "\n" (UI round 7): each metric stays with its threshold, and an operator before a
         // figure never wraps away from it.

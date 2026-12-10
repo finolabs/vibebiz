@@ -14,7 +14,7 @@
       if (isObj(b.y_axis) && (b.y_axis.low || b.y_axis.high)) {
         parts.push("Y: " + str(b.y_axis.low) + " → " + str(b.y_axis.high));
       }
-      if (parts.length) box.appendChild(el("p", "muted", parts.join(" · ")));
+      if (parts.length) box.appendChild(el("p", "muted", parts.join("; ")));
     }
     var tblWrap = el("div", "table-wrap");
     var tbl = el("table", "vb-matrix-doc-table");
@@ -49,7 +49,7 @@
             var res = w1ValSpan(ctx, str(o.ref), false);
             figs.push(res.f);
             li.appendChild(res.node);
-            if (o.text) li.appendChild(document.createTextNode(" · "));
+            if (o.text) li.appendChild(document.createTextNode("; "));
           }
           if (o.text) li.appendChild(richText(o.text, ctx));
           if (o.gap) {
@@ -99,20 +99,19 @@
       // The quadrant's two axis ends; shown only when the cards stack on a phone.
       var coords = [hasY && idx < 4 ? str(idx < 2 ? b.y_axis.high : b.y_axis.low) : "",
         hasX && idx < 4 ? str(idx % 2 === 0 ? b.x_axis.low : b.x_axis.high) : ""].filter(Boolean);
-      if (coords.length) card.appendChild(el("div", "vb-quad-coords", coords.join(" · ")));
+      if (coords.length) card.appendChild(el("div", "vb-quad-coords", coords.join("; ")));
       var items = arr(q.items);
       if (items.length) {
         var ul = el("ul", "vb-quad-items");
         items.forEach(function (it) {
           var o = isObj(it) ? it : { text: it };
           var li = el("li", "vb-quad-item" + (o.highlight === true ? " is-hl" : ""));
-          if (o.icon) li.appendChild(icon(str(o.icon), "vb-quad-ico"));
           var body = el("span", "vb-quad-item-body");
           if (o.ref) {
             var res = w1ValSpan(ctx, str(o.ref), true);
             figs.push(res.f);
             body.appendChild(res.node);
-            if (o.text) body.appendChild(document.createTextNode(" · "));
+            if (o.text) body.appendChild(document.createTextNode("; "));
           }
           if (o.text) body.appendChild(richText(o.text, ctx));
           if (o.gap) {

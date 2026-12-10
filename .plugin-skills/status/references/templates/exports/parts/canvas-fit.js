@@ -12,7 +12,7 @@
       var res = w3ValSpan(ctx, str(o.ref), short);
       figs.push(res.f);
       frag.appendChild(res.node);
-      if (o.text) frag.appendChild(document.createTextNode(" · "));
+      if (o.text) frag.appendChild(document.createTextNode("; "));
     }
     if (o.text) frag.appendChild(richText(o.text, ctx));
     if (o.gap) {

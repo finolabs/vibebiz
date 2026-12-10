@@ -60,7 +60,38 @@
     --risk-ink: #A92C4B;
     --risk-soft: #FFF3F6;
     --risk-line: #FFC6D1;
-    --target-ink: var(--risk-ink);     /* chart target markers */
+    /* Chart look (spec 009, shared-css v4 A): a target is a dashed ink line in every mode; the
+       poor / fair / good bands are three greys, darker is worse; accent only on data-marked items. */
+    --target-ink: var(--ink);
+    --band-1: var(--mark-2);
+    --band-2: var(--mark);
+    --band-3: var(--rule);
+    /* Estimate mark: hatched underline or swatch until tech-reviewed (FR-006) */
+    --hatch-ink: var(--mark-2);
+    --hatch: repeating-linear-gradient(-45deg, var(--hatch-ink) 0 1.5px, transparent 1.5px 4px);
+    /* Title ink: the view's deepest accent step (board violet-950, tech mint-900) */
+    --view-accent-ink-light: #340B55;  /* violet-950 */
+    --view-accent-ink-dark: #E1CAF5;   /* violet-200 */
+    --acc-ink: var(--brand-accent-2-light, var(--view-accent-ink-light));
+    /* Slide frame (spec 009, core v4 A), in px of the 1280 x 720 design; a slide scales them
+       by its own width (board.css --u). Left-aligned text tops sit on the 8 px grid and
+       start at x on a 64 px major. */
+    --grid: 8;
+    --grid-major: 64;
+    --frame-w: 1280;
+    --frame-h: 720;
+    --frame-x: 64;
+    --frame-section-top: 48;
+    --frame-title-top: 80;
+    --frame-message-top: 224;
+    --frame-content-top: 304;
+    --frame-content-bottom: 648;
+    --frame-footer-top: 672;
+    --fs-frame-section: 12;  --lh-frame-section: 16;  --fw-frame-section: 600;
+    --fs-frame-title: 40;    --lh-frame-title: 48;    --fw-frame-title: 700;
+    --fs-frame-message: 24;  --lh-frame-message: 32;  --fw-frame-message: 600;
+    --fs-frame-footer: 12;   --lh-frame-footer: 16;
+    --fw-body: 400;
     /* Neutrals: card tint, secondary ink */
     --tint: #F7F7FB;
     --ink-2: #3D3D55;
@@ -89,6 +120,8 @@
     --view-accent-dark: #7FE2CE;       /* mint */
     --view-accent-soft-dark: #263537;  /* mint 16% on the dark card */
     --view-accent-2-dark: #50A995;     /* mint-500 */
+    --view-accent-ink-light: #084639;  /* mint-900 */
+    --view-accent-ink-dark: #7FE2CE;   /* mint */
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -120,7 +153,7 @@
       --on-tone-4: var(--brand-on-tone-4-dark, #0A090F);
       --tone-5: var(--brand-tone-5-dark, #9750C4);  /* violet-600 */
       --on-tone-5: var(--brand-on-tone-5-dark, #FFFFFF);
-      --target-ink: #FFC6D1;           /* destructive-200: 3:1 on the dark fair band */
+      --acc-ink: var(--brand-accent-2-dark, var(--view-accent-ink-dark));
       --tint: #1F1E24;
       --ink-2: #DCDCE8;
     }
@@ -155,7 +188,10 @@
       --on-tone-4: var(--brand-on-tone-4-light, #FFFFFF);
       --tone-5: var(--brand-tone-5-light, #340B55);
       --on-tone-5: var(--brand-on-tone-5-light, #FFFFFF);
-      --target-ink: var(--risk-ink);   /* reset the dark target under a dark preference */
+      --acc-ink: var(--brand-accent-2-light, var(--view-accent-ink-light));
+      /* Paper keeps the screen's three band steps: print moves --mark onto --mark-2's value */
+      --band-2: #BCBCD0;
+      --band-3: #DCDCE8;
       --tint: #F7F7FB;
       --ink-2: #3D3D55;
     }
@@ -187,16 +223,14 @@
   }
 
   /* Labels: present but quiet */
+  /* Gap (D5): a dashed ring and the words in the gap ink; no pill, no border, no fill */
   .tag-gap {
-    display: inline-flex; align-items: center; gap: 0.45em;
-    padding: 0.1em 0.7em;
-    border: 1px dashed var(--gap-line); border-radius: 999px;
-    color: var(--gap-ink); font-size: var(--fs-small); font-weight: 500;
-    line-height: 1.5;
+    display: inline-flex; align-items: baseline; gap: 0.5em;
+    color: var(--gap-ink); font-weight: var(--fw-body);
   }
   .tag-gap::before {
-    content: ""; width: 0.5em; height: 0.5em; flex: none;
-    border: 1.5px solid currentColor; border-radius: 50%;
+    content: ""; flex: none; align-self: center; box-sizing: border-box; width: 1em; height: 1em;
+    border: 2px dashed var(--gap-ink); border-radius: 50%;
   }
   .badge-est {
     display: inline-block; vertical-align: middle;
@@ -354,7 +388,7 @@
   }
   .vb-chart-val.is-neg { fill: var(--bad-ink); }
   .vb-chart-val.is-pos { fill: var(--accent); }
-  .vb-chart-val.is-gap { fill: var(--quiet); font-style: italic; }
+  .vb-chart-val.is-gap { fill: var(--gap-ink); }
   .vb-chart-legend {
     display: flex;
     flex-wrap: wrap;

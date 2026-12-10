@@ -111,8 +111,23 @@ def retired_rules(view):
     return {rule for (v, _, _), rules in RETIRED_RULES.items() if v == view for rule in rules}
 
 
+# Spec 009 (template redesign) changes both views on purpose: the new board frame, the gap form, the estimate
+# mark and the anti-slop cuts. The a48ee14 pages no longer show what the parts must draw, so until the redesign
+# ships the parity checks compare the parts with the built full page instead, and a full page compared with
+# itself is skipped. BaselineIntact still checks the a48ee14 archive; the size check still measures against it.
+REFERENCE_IS_BUILT_PAGE = True
+_REDESIGN = "spec 009 redesign: the reference is the built full page, so this compares the page with itself"
+
+
+def reference_page(view):
+    """The page the parts must render like: a48ee14, or the built full page while spec 009 is in progress."""
+    return OUT / (view + ".html") if REFERENCE_IS_BUILT_PAGE else baseline_page(view)
+
+
 def retired_markup(view, markup):
     """`markup` with the retired changes of `view` put back as a48ee14 had them."""
+    if REFERENCE_IS_BUILT_PAGE:
+        return markup
     for (v, _, _), pairs in RETIRED_MARKUP.items():
         if v == view:
             for now, then in pairs:
@@ -1070,7 +1085,7 @@ class Parity(unittest.TestCase):
         jobs, labels = [], []
         for name, data in docs:
             for view in VIEWS:
-                jobs += [(baseline_page(view), data), (make_page(view, data), data)]
+                jobs += [(reference_page(view), data), (make_page(view, data), data)]
                 labels.append(("%s %s" % (name, view), view))
         results = render_all(jobs)
         bad = []
@@ -1084,6 +1099,7 @@ class Parity(unittest.TestCase):
         self.assertGreater(len(docs), 40)
         self.assertEqual(bad, [])
 
+    @unittest.skipIf(REFERENCE_IS_BUILT_PAGE, _REDESIGN)
     def test_full_page_renders_like_the_baseline(self):
         self._compare(lambda view, data: OUT / (view + ".html"))
 
@@ -1102,7 +1118,7 @@ class Fallback(unittest.TestCase):
         for _, block in cases:
             data = placed(_json(SAMPLE), block)
             for view in VIEWS:
-                jobs += [(baseline_page(view), data), (make_page(view, data), data)]
+                jobs += [(reference_page(view), data), (make_page(view, data), data)]
         results = render_all(jobs)
         bad = []
         for i, (label, _) in enumerate(cases):
@@ -1115,6 +1131,7 @@ class Fallback(unittest.TestCase):
                     bad.append("%s %s: %s" % (label, view, got["error"] or first_difference(base["markup"], got["markup"])))
         self.assertEqual(bad, [])
 
+    @unittest.skipIf(REFERENCE_IS_BUILT_PAGE, _REDESIGN)
     def test_full_page_draws_odd_blocks_like_the_baseline(self):
         self._compare(lambda view, data: OUT / (view + ".html"))
 
@@ -1129,7 +1146,7 @@ class Closure(unittest.TestCase):
         pages = [p for p in parts_pages() if p[0].startswith(("closure ", "no blocks"))]
         jobs = []
         for label, view, data, page, src in pages:
-            jobs += [(baseline_page(view), data), (page, data)]
+            jobs += [(reference_page(view), data), (page, data)]
         results = render_all(jobs)
         bad = []
         for i, (label, view, data, page, src) in enumerate(pages):
@@ -1275,12 +1292,13 @@ class OnlyWhatIsUsedProofs(unittest.TestCase):
 class SameRules(unittest.TestCase):
     def _compare(self, page_of):
         for view in VIEWS:
-            base = same_rule_keys(page_css(baseline_page(view).read_text(encoding="utf-8")))
+            base = same_rule_keys(page_css(reference_page(view).read_text(encoding="utf-8")))
             got = same_rule_keys(page_css(page_of(view)))
             self.assertEqual(sorted(map(repr, base - got))[:20], [], "%s: rules missing" % view)
             added = {key for key in got - base if key[:2] not in retired_rules(view)}
             self.assertEqual(sorted(map(repr, added))[:20], [], "%s: rules added" % view)
 
+    @unittest.skipIf(REFERENCE_IS_BUILT_PAGE, _REDESIGN)
     def test_full_page_has_the_baseline_rules(self):
         self._compare(lambda view: (OUT / (view + ".html")).read_text(encoding="utf-8"))
 

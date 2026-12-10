@@ -185,9 +185,9 @@
       svg.appendChild(svgEl("circle", { cx: LEFT_X, cy: p.y1.toFixed(1), r: hl ? 4.5 : 3.5, "class": "vb-slope-dot" + hlCls }));
       svg.appendChild(svgEl("circle", { cx: RIGHT_X, cy: p.y2.toFixed(1), r: hl ? 4.5 : 3.5, "class": "vb-slope-dot" + hlCls + projCls }));
 
-      // The start label wraps "name · value" as at 13c830b; a fixed 24-character name cut made two similar
+      // The start label wraps "name: value" as at 13c830b; a fixed 24-character name cut made two similar
       // names read the same (S21-1), so it was reverted under the owner's stop rule (02/12/2026).
-      var leftText = p.rd.lab + " · " + figText(p.rd.ff, true);
+      var leftText = p.rd.lab + ": " + figText(p.rd.ff, true);
       svgWrapText(svg, leftText, LEFT_X - 10, p.ly1 + 4, 24, 13, {
         "text-anchor": "end", "font-size": 12,
         "class": "vb-slope-label-l" + hlCls
@@ -205,7 +205,7 @@
       rLab.textContent = rightText;
       if (proj) {
         var tag = svgEl("tspan", { "class": "vb-slope-proj" });
-        tag.textContent = " · " + w3t("dự kiến", "projected");
+        tag.textContent = " (" + w3t("dự kiến", "projected") + ")";
         rLab.appendChild(tag);
       }
       svg.appendChild(rLab);
@@ -226,7 +226,7 @@
         var f = rd[column[2]];
         return rd.lab + ": " + (f && str(f.period) || t("noPeriod"));
       });
-      cap.appendChild(document.createTextNode("; " + column[1] + " — " + periods.join(" · ")));
+      cap.appendChild(document.createTextNode("; " + column[1] + " — " + periods.join("; ")));
     });
     addNote(fig, cap);
     return fig;

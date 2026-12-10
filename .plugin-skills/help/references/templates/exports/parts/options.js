@@ -24,7 +24,6 @@
       nameCell.appendChild(name);
       if (chosen) {
         var tag = el("div", "opt-chosen");
-        tag.appendChild(icon("check"));
         tag.appendChild(document.createTextNode(t("chosen")));
         nameCell.appendChild(tag);
       }
@@ -91,7 +90,6 @@
       col.appendChild(name);
       if (chosen) {
         var tag = el("div", "opt-chosen");
-        tag.appendChild(icon("check"));
         tag.appendChild(document.createTextNode(t("chosen")));
         col.appendChild(tag);
       }
@@ -107,7 +105,6 @@
       });
       if (o.ref) {
         var m = el("div", "opt-line");
-        m.appendChild(icon("clock"));
         var ms = el("span");
         if (b.measure) ms.appendChild(document.createTextNode(str(b.measure) + ": "));
         ms.appendChild(richText("{{" + str(o.ref) + "}}" + (o.ref_high ? " → {{" + str(o.ref_high) + "}}" : ""), ctx));

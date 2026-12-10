@@ -32,12 +32,12 @@
     var lines = [];
     parts.forEach(function (p) {
       var cur = lines.length ? lines[lines.length - 1] : null;
-      if (cur !== null && (cur + " · " + p).length <= 78) lines[lines.length - 1] = cur + " · " + p;
+      if (cur !== null && (cur + "; " + p).length <= 78) lines[lines.length - 1] = cur + "; " + p;
       else lines.push(p);
     });
     if (lines.length <= 2) return lines;
     var second = lines[1];
-    while (second.length + 2 > 78 && second.lastIndexOf(" · ") > 0) second = second.slice(0, second.lastIndexOf(" · "));
+    while (second.length + 2 > 78 && second.lastIndexOf("; ") > 0) second = second.slice(0, second.lastIndexOf("; "));
     return [lines[0], second + " …"];
   }
 
@@ -92,13 +92,13 @@
               line.appendChild(document.createTextNode(" – " + (bi < rd.bandIds.length - 1 ? w3t("dưới ", "under ") : "")));
             }
             line.appendChild(w3ValSpan(ctx, str(bid), false).node);
-            if (!firstBand) bandFrag.appendChild(document.createTextNode(" · "));
+            if (!firstBand) bandFrag.appendChild(document.createTextNode("; "));
             bandFrag.appendChild(line);
             firstBand = false;
           });
           var tail = w3BandTail(rd.bandFs, rd.mf);
           if (tail) {
-            bandFrag.appendChild(document.createTextNode(" · "));
+            bandFrag.appendChild(document.createTextNode("; "));
             bandFrag.appendChild(el("span", "vb-bullet-range", tail));
           }
         } else {
@@ -125,7 +125,7 @@
           cells: cells,
           _src: rowSrc,
           // Provenance sits on its own line below the comparison (UI round 4), not in narrow columns.
-          prov: t("source") + ": " + (rowSrc || "—") + (rowPeriod ? " · " + t("period") + ": " + rowPeriod : "")
+          prov: t("source") + ": " + (rowSrc || "—") + (rowPeriod ? "; " + t("period") + ": " + rowPeriod : "")
         };
       });
       // Provenance every row shares is said once, in the block's source note; when the figures' shared
@@ -266,7 +266,7 @@
         // The value's own period beside it, from the figure only, as the phone cards show it (UI round 10).
         if (pv[1] && str(pv[1].period)) {
           var per = svgEl("tspan", { "class": "vb-pair-period" });
-          per.textContent = " · " + str(pv[1].period);
+          per.textContent = "; " + str(pv[1].period);
           line.appendChild(per);
         }
         vNode.appendChild(line);

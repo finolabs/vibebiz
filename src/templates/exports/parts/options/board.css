@@ -9,7 +9,7 @@
   .opt-rows.has-measure .opt-row { grid-template-columns: minmax(9em, 1.1fr) minmax(0, 2fr) minmax(0, 1.25fr) minmax(0, 1.25fr); }
   .opt-row.opt-head {
     border: 0; padding-top: 0; padding-bottom: 0;
-    font-size: var(--fs-label); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--quiet);
+    font-size: var(--fs-label); font-weight: 600; color: var(--quiet);
   }
   .opt-row.is-chosen { border: 2px solid var(--accent); background: var(--accent-soft); }
   .opt-namecell { display: grid; gap: 0.2em; justify-items: start; }

@@ -4,5 +4,5 @@
     .slide-body.is-fill .vb-heatmap { font-size: var(--fs-sub); }
     .slide-body.is-fill .vb-hm-text, .slide-body.is-fill .vb-hm-key { font-size: var(--fs-body); }
     .slide-body.is-fill .vb-hm-cell .fig-inline { font-family: var(--font-display); font-size: max(1.72cqw, 18px); }
-    .slide-body.is-fill .vb-hm-cell.is-tone-risk .tag-gap { font-size: var(--fs-sub); font-weight: 700; padding: 0.3em 0.8em; }
+    .slide-body.is-fill .vb-hm-cell.is-tone-risk .tag-gap { font-size: var(--fs-sub); }
   }

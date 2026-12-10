@@ -136,13 +136,13 @@
             meta.appendChild(el("span", "vb-sc-tgt-lbl", w3t("Thực tế", "Actual") + ": "));
             meta.appendChild(ar.node);
             if (kr.target_ref || kr.gap) {
-              meta.appendChild(el("span", "vb-sc-sep", " · "));
+              meta.appendChild(el("span", "vb-sc-sep", "; "));
               meta.appendChild(el("span", "vb-sc-tgt-lbl", t("target") + ": "));
             }
           } else {
             // No current value yet: say so, as the tech row does (no gap badge unless the data marks a gap).
             meta.appendChild(el("span", "vb-sc-none", t("gap")));
-            meta.appendChild(el("span", "vb-sc-sep", " · "));
+            meta.appendChild(el("span", "vb-sc-sep", "; "));
             meta.appendChild(el("span", "vb-sc-tgt-lbl", t("target") + ": "));
           }
           if (kr.target_ref) {

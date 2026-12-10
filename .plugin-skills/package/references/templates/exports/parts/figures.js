@@ -4,7 +4,6 @@
   function numTile(it, ctx, size) {
     var f = useFig(ctx, str(it.ref));
     var tile = el("div", "num num-" + size);
-    if (it.icon && size !== "hero") tile.appendChild(icon(str(it.icon), "num-ico"));
     var body = el("div", "num-body");
     var v = el("div", "num-value");
     if (f) {
@@ -37,7 +36,6 @@
   // Slides: a metric tile with an optional icon.
   function metricTile(it, ctx) {
     var box = el("div", "tile" + (it.highlight === true ? " is-hl" : ""));
-    if (it.icon) box.appendChild(icon(str(it.icon), "tile-ico"));
     box.appendChild(itemValue(it, ctx, "tile-value", true));
     if (it.caption) { var c = el("div", "tile-caption"); c.appendChild(richText(it.caption, ctx)); box.appendChild(c); }
     if (itemEstimate(it)) box.appendChild(estimateBadge());

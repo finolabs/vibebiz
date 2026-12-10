@@ -34,7 +34,7 @@
       if (col.ref) {
         var r = w3ValSpan(ctx, str(col.ref), false);
         figs.push(r.f);
-        tdMeta.appendChild(document.createTextNode(" · "));
+        tdMeta.appendChild(document.createTextNode("; "));
         tdMeta.appendChild(r.node);
       }
       tr.appendChild(tdMeta);
@@ -49,7 +49,7 @@
             var res = w3ValSpan(ctx, str(o.ref), false);
             figs.push(res.f);
             li.appendChild(res.node);
-            if (o.text) li.appendChild(document.createTextNode(" · "));
+            if (o.text) li.appendChild(document.createTextNode("; "));
           }
           if (o.text) li.appendChild(richText(o.text, ctx));
           if (o.gap) {
@@ -105,13 +105,12 @@
         items.forEach(function (it) {
           var o = isObj(it) ? it : { text: it };
           var li = el("li", "vb-bucket-item" + (o.highlight === true ? " is-hl" : ""));
-          if (o.icon) li.appendChild(icon(str(o.icon), "vb-bucket-ico"));
           var body = el("span", "vb-bucket-item-body");
           if (o.ref) {
             var r = w3ValSpan(ctx, str(o.ref), true);
             figs.push(r.f);
             body.appendChild(r.node);
-            if (o.text) body.appendChild(document.createTextNode(" · "));
+            if (o.text) body.appendChild(document.createTextNode("; "));
           }
           if (o.text) body.appendChild(richText(o.text, ctx));
           if (o.gap) {

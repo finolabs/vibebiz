@@ -23,7 +23,6 @@
       if (it.what) { var w = el("div", "tl-what"); w.appendChild(richText(it.what, ctx)); li.appendChild(w); }
       if (dec) {
         var d = el("div", "tl-decision");
-        d.appendChild(icon("flag"));
         var span = el("span");
         // One line per "\n" (UI round 7): each metric stays with its threshold, and an operator before a
         // figure never wraps away from it.

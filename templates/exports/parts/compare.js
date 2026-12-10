@@ -27,12 +27,11 @@
         items.forEach(function (it) {
           var o = isObj(it) ? it : { text: it };
           var li = el("li");
-          li.appendChild(icon(i === emph ? "check" : "dot"));
           var span = el("span");
           if (o.ref) {
             span.appendChild(figNode(ctx, str(o.ref), "fig-inline", false));
             if (isEstimate(figOf(str(o.ref)))) span.appendChild(estimateBadge());
-            span.appendChild(document.createTextNode(" · "));
+            span.appendChild(document.createTextNode("; "));
           }
           span.appendChild(richText(o.text, ctx));
           li.appendChild(span);
@@ -100,7 +99,6 @@
       items.forEach(function (it) {
         var o = isObj(it) ? it : { text: it };
         var card = el("div", "ccard");
-        card.appendChild(icon(str(o.icon || "dot"), "ccard-ico"));
         var body = el("div", "ccard-body");
         if (o.ref) {
           body.appendChild(figNode(ctx, str(o.ref), "ccard-value", true));

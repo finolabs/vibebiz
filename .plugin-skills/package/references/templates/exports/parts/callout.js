@@ -7,7 +7,6 @@
       return p;
     }
     var box = el("div", "callout is-" + (b.tone === "risk" ? "risk" : "note") + (b.icon ? " has-ico" : ""));
-    if (b.icon) box.appendChild(icon(str(b.icon), "callout-ico"));
     var body = el("div", "callout-body");
     if (b.label) body.appendChild(el("div", "callout-label", str(b.label)));
     var tx = el("div", "callout-text");

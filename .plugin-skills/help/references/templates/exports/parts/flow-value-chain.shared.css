@@ -16,8 +16,6 @@
   .vb-vc-band-title {
     font-size: var(--fs-badge);
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
     color: var(--quiet);
     margin-bottom: 0.35em;
   }

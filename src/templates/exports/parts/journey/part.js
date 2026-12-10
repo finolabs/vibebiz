@@ -55,9 +55,6 @@
         if (!o || !o.text) {
           cell.appendChild(gapBadge());
         } else {
-          var ic = el("span", "j-ico");
-          ic.appendChild(icon(str(o.icon || "dot")));
-          cell.appendChild(ic);
           var tx = el("span", "j-text");
           tx.appendChild(richText(o.text, ctx));
           cell.appendChild(tx);

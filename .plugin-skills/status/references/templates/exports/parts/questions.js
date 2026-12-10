@@ -14,7 +14,6 @@
       tx.appendChild(richText(q.text, ctx));
       card.appendChild(tx);
       var owner = el("div", "card-owner");
-      owner.appendChild(icon("people"));
       if (q.owner) owner.appendChild(el("span", null, t("owner") + ": " + str(q.owner)));
       else owner.appendChild(gapBadge());
       card.appendChild(owner);

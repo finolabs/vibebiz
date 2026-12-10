@@ -3,13 +3,12 @@
   function forcesItemNode(it, ctx, figs, iconName) {
     var o = isObj(it) ? it : { text: it };
     var li = el("li", "vb-force-item" + (o.highlight === true ? " is-hl" : ""));
-    if (iconName) li.appendChild(icon(iconName, "vb-force-ico"));
     var span = el("span", "vb-force-text");
     if (o.ref) {
       var res = w2ValSpan(ctx, str(o.ref), ctx.role !== "doc");
       figs.push(res.f);
       span.appendChild(res.node);
-      if (o.text || o.label) span.appendChild(document.createTextNode(" · "));
+      if (o.text || o.label) span.appendChild(document.createTextNode("; "));
     }
     if (o.text || o.label) span.appendChild(richText(o.text || o.label, ctx));
     if (o.gap) {

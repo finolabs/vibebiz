@@ -7,10 +7,9 @@
     arr(b.items).forEach(function (it) {
       var o = isObj(it) ? it : { text: it };
       var card = el("div", "card");
-      if (o.id || o.icon) {
+      if (o.id) {
         var head = el("div", "card-head");
-        if (o.id) head.appendChild(el("span", "card-id", str(o.id)));
-        if (o.icon) head.appendChild(icon(str(o.icon)));
+        head.appendChild(el("span", "card-id", str(o.id)));
         card.appendChild(head);
       }
       var tx = el("div", "card-text");
@@ -26,7 +25,6 @@
     arr(b.items).forEach(function (it) {
       var o = isObj(it) ? it : { text: it };
       var li = el("li", "chip");
-      if (o.icon) li.appendChild(icon(str(o.icon)));
       var span = el("span");
       span.appendChild(richText(o.text, ctx));
       li.appendChild(span);
@@ -46,17 +44,14 @@
       var cells = node.querySelectorAll("tbody tr td:first-child");
       for (var i = 0; i < cells.length; i++) cells[i].className = "item-id";
     } else {
-      var withIcons = items.some(function (it) { return isObj(it) && it.icon; });
-      node = el(b.ordered ? "ol" : "ul", "list" + (withIcons ? " list-ico" : ""));
+      node = el(b.ordered ? "ol" : "ul", "list");
       items.forEach(function (it) {
         var li = el("li");
         var span = el("span");
         if (isObj(it)) {
-          if (withIcons) li.appendChild(icon(str(it.icon)));
           if (it.id) span.appendChild(el("span", "item-id", str(it.id)));
           span.appendChild(richText(it.text, ctx));
         } else {
-          if (withIcons) li.appendChild(icon("dot"));
           span.appendChild(richText(it, ctx));
         }
         li.appendChild(span);

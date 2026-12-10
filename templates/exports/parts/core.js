@@ -19,6 +19,7 @@
       gap: "Chưa làm rõ",
       gapField: "Chưa làm rõ: {field}",
       notTechReviewed: "Chưa qua đội kỹ thuật",
+      estimateKey: "Gạch chéo: số ước tính, chưa qua đội kỹ thuật",
       measured: "Số đo thực tế",
       assumed: "Giả định",
       kindMeasured: "đo thực tế",
@@ -59,7 +60,7 @@
       gapsTitle: "Các mục chưa làm rõ",
       noGaps: "Không còn mục nào chưa làm rõ.",
       page: "Trang {n}",
-      slideOf: "{n}/{total}",
+      slideOf: "{n} / {total}",
       appendix: "Phụ lục",
       slide1: "Quyết định cần duyệt",
       slide2: "Vấn đề và chi phí hiện nay",
@@ -131,6 +132,7 @@
       gap: "Not yet clarified",
       gapField: "Not yet clarified: {field}",
       notTechReviewed: "Not tech-reviewed",
+      estimateKey: "Hatched: estimate, not tech-reviewed",
       measured: "Measured",
       assumed: "Assumed",
       kindMeasured: "measured",
@@ -171,7 +173,7 @@
       gapsTitle: "Items not yet clarified",
       noGaps: "Nothing is left unclarified.",
       page: "Slide {n}",
-      slideOf: "{n}/{total}",
+      slideOf: "{n} / {total}",
       appendix: "Appendix",
       slide1: "Decision requested",
       slide2: "The problem and what it costs today",
@@ -318,7 +320,7 @@
 
   function fbParts(o, ctx, parent, isBlock) {
     var any = false;
-    var sep = function () { if (any) parent.appendChild(document.createTextNode(" · ")); any = true; };
+    var sep = function () { if (any) parent.appendChild(document.createTextNode("; ")); any = true; };
     FB_TEXT.forEach(function (k) {
       if (isBlock && k === "title") return;
       if (str(o[k])) { sep(); parent.appendChild(richText(str(o[k]), ctx)); }
@@ -810,6 +812,15 @@
   function addNote(parent, node) { if (node) parent.appendChild(node); }
 
   function estimateBadge() { return el("span", "badge-est", t("notTechReviewed")); }
+  // The footer key for the estimate mark: a hatched swatch and what it means.
+  function estimateKey() {
+    var key = el("span", "est-key");
+    var sw = el("i", "est-sw");
+    sw.setAttribute("aria-hidden", "true");
+    key.appendChild(sw);
+    key.appendChild(document.createTextNode(t("estimateKey")));
+    return key;
+  }
 
   function kindText(f) {
     if (f.label === "measured") return el("span", null, t("kindMeasured"));
@@ -1230,7 +1241,6 @@
     }
     fig.className = "diagram none";
     var note = el("p", "no-diagram");
-    note.appendChild(icon("chart"));
     note.appendChild(document.createTextNode(t("noDiagram")));
     fig.appendChild(note);
     if (d && d.fallback && isObj(d.fallback)) fig.appendChild(table(d.fallback.columns, d.fallback.rows, ctx));

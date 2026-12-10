@@ -34,7 +34,7 @@
   .doc .figures-table td, .doc .figures-table th { font-size: 0.9rem; }
   /* A provenance line under a group of figures is for the phone card; the wide table keeps its columns. */
   .figures-table tr.fig-prov { display: none; }
-  .figures-table tr.fig-prov span + span::before { content: " · "; }
+  .figures-table tr.fig-prov span + span::before { content: "; "; }
   .vb-radar-doc .vb-shared-prov, .vb-slope-doc .vb-shared-prov { display: none; }
   .doc-foot { margin-top: var(--sp-5); font-size: var(--fs-small); color: var(--quiet); }
   .doc-head .wp-label {

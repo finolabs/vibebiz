@@ -16,8 +16,6 @@
   .vb-whys-sym-tag {
     font-size: var(--fs-badge);
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
     color: var(--risk-ink);
   }
   .vb-whys-sym-text {
@@ -55,8 +53,6 @@
   .vb-why-lvl {
     font-size: var(--fs-badge);
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
     color: var(--quiet);
   }
   .vb-why-step.is-root .vb-why-lvl {

@@ -61,7 +61,7 @@
             var pRes = w2ValSpan(ctx, str(o.ref), false);
             figs.push(pRes.f);
             li.appendChild(pRes.node);
-            if (o.text) li.appendChild(document.createTextNode(" · "));
+            if (o.text) li.appendChild(document.createTextNode("; "));
           }
           if (o.text) li.appendChild(richText(o.text, ctx));
           if (o.gap) {
@@ -96,7 +96,6 @@
     items.forEach(function (it) {
       var card = el("div", "vb-pillar" + (it.highlight === true ? " is-hl" : "") + (it.gap ? " is-gap" : ""));
       var head = el("div", "vb-pillar-head");
-      if (it.icon) head.appendChild(icon(str(it.icon), "vb-pillar-ico"));
       var lab = el("div", "vb-pillar-label");
       lab.appendChild(richText(it.label, ctx));
       head.appendChild(lab);
@@ -124,7 +123,7 @@
             var pRes = w2ValSpan(ctx, str(o.ref), true);
             figs.push(pRes.f);
             li.appendChild(pRes.node);
-            if (o.text) li.appendChild(document.createTextNode(" · "));
+            if (o.text) li.appendChild(document.createTextNode("; "));
           }
           if (o.text) li.appendChild(richText(o.text, ctx));
           if (o.gap) {

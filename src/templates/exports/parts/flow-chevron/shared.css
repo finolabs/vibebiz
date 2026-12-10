@@ -50,8 +50,6 @@
   .vb-chevron-status {
     font-size: var(--fs-badge);
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
     color: var(--quiet);
   }
   .vb-chevron-status.is-active { color: var(--accent); }

@@ -18,13 +18,14 @@
   A slide missing from the data, or with no blocks, still shows with a "not
   yet clarified" tag; nothing is dropped.
 
-  Each slide: the title (the takeaway), the one message, one hero visual
-  chosen from the slide's content, a side column or a row below for the
-  supporting blocks, and a one-line footer with figure sources (source,
-  period, measured or assumed), the frameworks applied with their result, and
-  any notes. Text, list and callout blocks that would push the message and
-  body past about 30 words move to the footer notes line; the appendix and
-  the trace page have no limit. Figures come only from numbers[] by id,
+  Each slide uses one frame (1280 x 720 design): an optional section label
+  (slide.section), the title (the takeaway), the one message in the body
+  ("not yet clarified" when missing), one hero visual chosen from the
+  slide's content, a side column or a row below for the supporting blocks,
+  and a one-line footer with that slide's figure sources (source, period,
+  measured or assumed), the frameworks applied with their result, the key
+  of the estimate mark when the slide shows an estimate, and "n / total" on
+  the right. No word limit: fit is measured on the rendered slide. Figures come only from numbers[] by id,
   written in text as {{N-01}} and in blocks as a ref field, so every view
   shows the same value. Large money figures are shown scaled ("180 triệu đ");
   the tech document's figures table shows the full value.

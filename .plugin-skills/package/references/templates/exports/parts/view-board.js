@@ -1,26 +1,5 @@
   // vibebiz part: view-board
 
-  // Visible words, a figure reference counting as one.
-  function words(text) {
-    var s = str(text).replace(/\{\{[^}]*\}\}/g, "x").trim();
-    return s ? s.split(/\s+/).length : 0;
-  }
-
-  function blockWords(b) {
-    if (b.type === "text") return words(b.text);
-    if (b.type === "list") {
-      return arr(b.items).reduce(function (n, it) { return n + words(isObj(it) ? it.text : it); }, 0);
-    }
-    if (b.type === "callout") return words(b.text);
-    return 0;
-  }
-
-  function blockText(b) {
-    if (b.type === "text") return str(b.text);
-    if (b.type === "callout") return (b.label ? str(b.label) + ": " : "") + str(b.text);
-    if (b.type === "list") return arr(b.items).map(function (it) { return str(isObj(it) ? it.text : it); }).join("; ");
-    return "";
-  }
   // ---- Board deck ----
   var PLAIN_GAPS = true;
   var SLIDE_MAP = [
@@ -29,9 +8,6 @@
     { n: 7, label: "slide7" }, { n: 8, label: "slide8" }, { n: 9, label: "slide9" },
     { n: "appendix", label: "slideAppendix" }
   ];
-  // Message plus text, list and callout blocks; beyond this they go to the footer notes.
-  var WORD_LIMIT = 30;
-
   // Layout hint -> the block type that becomes the hero.
   var LAYOUT_BLOCK = {
     number: "figures", bars: "chart", line: "chart",
@@ -54,8 +30,6 @@
     matrix: 1, radar: 1, hub: 1, cause: 1, ratio: 1, compare: 1, meter: 1, tree: 1, diagram: 1, text: 1
   };
   var VALID_COMPS = { "hero-side": 1, "hero-full": 1, "split-50": 1, "top-kpi-strip": 1, bento: 1, "focus-banner": 1 };
-  // Blocks that count toward the word limit.
-  var WORDY = { text: 1, list: 1, callout: 1 };
 
   function chartLayout(b) {
     var k = str(b.kind);
@@ -131,22 +105,29 @@
   var total = SLIDE_MAP.length + 1;
   var slideRefs = {};
 
-  function slideShell(kickerN, kickerLabel, index) {
+  function pad2(n) { return n < 10 ? "0" + n : String(n); }
+
+  // The slide frame (spec 009, core v4): an optional section label, the title, the message row, the body
+  // and a one-line footer with this slide's sources on the left and "n / total" on the right.
+  function slideShell(section, index) {
     var frame = el("div", "frame");
     var sec = el("section", "slide");
     var head = el("header", "slide-head");
-    var kicker = el("div", "kicker");
-    kicker.appendChild(el("span", "kicker-n", kickerN));
-    kicker.appendChild(el("span", null, kickerLabel));
-    if (idea.draft === true) kicker.appendChild(el("span", "tag-gap", t("draftShort")));
-    head.appendChild(kicker);
+    // The label row keeps its height when empty, so every title starts at the same line.
+    var label = el("p", "slide-section");
+    if (typeof section === "string" && section.trim()) label.appendChild(document.createTextNode(section.trim()));
+    if (idea.draft === true) label.appendChild(el("span", "tag-gap", t("draftShort")));
+    if (!label.childNodes.length) label.setAttribute("aria-hidden", "true");
+    head.appendChild(label);
     sec.appendChild(head);
+    var lead = el("div", "slide-lead");
+    sec.appendChild(lead);
     var foot = el("footer", "slide-foot");
     var lines = el("div", "foot-lines");
     foot.appendChild(lines);
-    foot.appendChild(el("span", "pageno", t("slideOf", { n: index + 1, total: total })));
+    foot.appendChild(el("span", "pageno", t("slideOf", { n: pad2(index + 1), total: pad2(total) })));
     frame.appendChild(sec);
-    return { frame: frame, sec: sec, head: head, foot: foot, lines: lines };
+    return { frame: frame, sec: sec, head: head, lead: lead, foot: foot, lines: lines };
   }
 
   // Gap fields as one list (the appendix status column): each field once, with the places it belongs to,
@@ -196,17 +177,20 @@
     var sources = [];
     var shownGaps = [];
     var C = function (role) { return { refs: refs, role: role, sources: sources, shownGaps: shownGaps }; };
-    var shell = slideShell(isAppendix ? t("appendix") : String(slot.n), t(slot.label), index);
+    var shell = slideShell(s ? s.section : null, index);
     shell.frame.setAttribute("id", "slide-" + slot.n);
     shell.sec.setAttribute("aria-label", t(slot.label));
 
     var h2 = el("h2", "slide-title");
     h2.appendChild(s && s.title ? richText(s.title, C("title")) : document.createTextNode(t(slot.label)));
     shell.head.appendChild(h2);
-    if (s && s.message) { var msg = el("p", "slide-message"); msg.appendChild(richText(s.message, C("title"))); shell.head.appendChild(msg); }
+    // The message sits in the body, above the evidence it sums up (D3); a missing one shows the gap form.
+    var msg = el("p", "slide-message");
+    if (s && str(s.message).trim()) msg.appendChild(richText(s.message, C("title")));
+    else { msg.className += " is-gap"; msg.appendChild(gapBadge()); }
+    shell.lead.appendChild(msg);
 
     var blocks = s ? validBlocks(s.blocks) : [];
-    var notes = [];
     var layout;
     var comp = null;
     var heroBlock = null;
@@ -238,7 +222,6 @@
       comp = inferComposition(s, layout, heroBlock, blocks);
       // top-kpi-strip: the figures blocks form a row above the hero; the rest stay beside it.
       var strip = el("div", "kpi-strip");
-      var used = words(s && s.message);
       if (layout === "diagram") {
         hero.appendChild(diagramSlot(s.diagram, C("hero")));
       } else if (pick.hero >= 0) {
@@ -248,7 +231,6 @@
         var alone = !(s && s.diagram) && blocks.every(function (b, i) { return i === pick.hero || b.place === "hero"; });
         if (comp === "hero-full" || alone) heroCtx.wide = true;
         hero.appendChild(renderBlock(heroBlock, heroCtx));
-        used += blockWords(heroBlock);
       } else {
         var hg = el("div", "hero-gap");
         hg.appendChild(gapBadge());
@@ -259,11 +241,6 @@
       var last = extra;
       blocks.forEach(function (b, i) {
         if (i === pick.hero && layout !== "diagram") return;
-        if (WORDY[b.type]) {
-          var w = blockWords(b);
-          if (used + w > WORD_LIMIT) { notes.push(b); return; }
-          used += w;
-        }
         var target = comp === "top-kpi-strip" && b.type === "figures" ? strip :
           (b.place === "hero" ? extra : (b.type === "list" && b.form === "chips" ? last : aside));
         target.appendChild(renderBlock(b, C("aside")));
@@ -292,23 +269,14 @@
       var gbox = el("div", "slide-gaps");
       if (!blocks.length && !gaps.length) gbox.appendChild(gapBadge());
       gaps.forEach(function (g) { gbox.appendChild(gapBadge(str(g.field))); });
-      shell.head.appendChild(gbox);
+      shell.lead.appendChild(gbox);
     }
 
-    // Footer: figure sources, frameworks with their result, then notes that did not fit.
+    // Footer, one line: figure sources and frameworks with their result; fit is measured on the render (FR-014).
     var fw = s ? frameworksLine(s.frameworks, C("aside"), true) : null;
     var src = sourcesLine({ refs: refs, sources: sources });
     if (src) shell.lines.appendChild(src);
     if (fw) shell.lines.appendChild(fw);
-    if (notes.length) {
-      var np = el("p", "notes");
-      np.appendChild(el("span", "line-label", t("notes") + ": "));
-      notes.forEach(function (b, i) {
-        if (i) np.appendChild(document.createTextNode("; "));
-        np.appendChild(richText(blockText(b), C("aside")));
-      });
-      shell.lines.appendChild(np);
-    }
     slideRefs[String(slot.n)] = refs;
     shell.sec.appendChild(shell.foot);
     deck.appendChild(shell.frame);
@@ -317,7 +285,7 @@
   // Trace page: the figures by kind, which slide uses which source, and the
   // fields each slide came from. Built from numbers[] and the slides' refs.
   (function () {
-    var shell = slideShell(t("appendix"), t("traceTitle"), total - 1);
+    var shell = slideShell(null, total - 1);
     shell.frame.setAttribute("id", "slide-trace");
     shell.sec.className = "slide layout-trace";
     shell.sec.setAttribute("aria-label", t("traceTitle"));
@@ -430,17 +398,33 @@
     deck.appendChild(shell.frame);
   })();
 
+  // A footer that does not fit its one line is marked where it shows, never cut silently (edge case,
+  // "footer does not fit"); the render check reports the same slides.
+  Array.prototype.forEach.call(deck.querySelectorAll(".slide-foot"), function (foot) {
+    var lines = foot.querySelector(".foot-lines");
+    if (lines && lines.scrollWidth > lines.clientWidth + 1) foot.className += " is-over";
+  });
+
   // On a phone, SIPOC rows, phone lists and the source matrix read as labelled records.
   labelTableCells(deck, ".vb-sipoc-table, .trace-matrix, .vb-phone-only table");
 
-  // One "not tech-reviewed" badge per slide, in the kicker row, instead of one beside every estimate.
+  // Estimates (FR-006): a figure followed by its label takes a hatched underline, and the label stays for screen
+  // readers only; any other label becomes a hatched swatch (board.css). The footer then carries the key once.
   Array.prototype.forEach.call(deck.querySelectorAll(".frame"), function (frame) {
     if (!/^slide-(\d+|appendix)$/.test(frame.id)) return;
-    var found = frame.querySelectorAll(".slide-head .badge-est, .slide-body .badge-est");
+    var found = frame.querySelectorAll(".slide-head .badge-est, .slide-lead .badge-est, .slide-body .badge-est");
     if (!found.length) return;
-    Array.prototype.forEach.call(found, function (b) { b.parentNode.removeChild(b); });
-    var kicker = frame.querySelector(".kicker");
-    if (kicker) kicker.appendChild(estimateBadge());
+    Array.prototype.forEach.call(found, function (b) {
+      var kids = b.parentNode.childNodes;
+      var prev = kids[Array.prototype.indexOf.call(kids, b) - 1];
+      if (prev && prev.nodeType === 1 && prev.getAttribute("data-figure")) {
+        var cls = prev.getAttribute("class");
+        prev.setAttribute("class", (cls ? cls + " " : "") + "is-est");
+        b.className = "sr-only";
+      }
+    });
+    var lines = frame.querySelector(".foot-lines");
+    if (lines) lines.appendChild(estimateKey());
   });
 
   // Arrow keys and Page Up / Page Down move one slide.

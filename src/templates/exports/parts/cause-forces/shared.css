@@ -16,8 +16,6 @@
   .vb-forces-change-tag {
     font-size: var(--fs-badge);
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
     color: var(--accent);
   }
   .vb-forces-change-text {
@@ -62,8 +60,6 @@
   .vb-forces-sub-label {
     font-size: var(--fs-badge);
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
     color: var(--quiet);
   }
   .vb-forces-list {
