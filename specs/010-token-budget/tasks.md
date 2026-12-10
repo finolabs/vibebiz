@@ -83,14 +83,14 @@ description: "Tasks for spec 010, token budget"
 
 **Independent Test**: `status` on three ideas and one `continue` round, with and without a shell; `test_workspace_command.py` green.
 
-- [ ] T025 [US2] Write `scripts/checks/test_workspace_command.py` per contracts/workspace-command.md: `toc`, `status`, `coverage`, `frontier` against `evals/fixtures/` and `evals/index/` expected files; a broken workspace exits non-zero with no partial write; red first
-- [ ] T026 [US2] Extend `scripts/build_indexes.py` to generate `templates/workspace/prerequisites.json` from router "Frontier"'s prerequisite table, with a sync check in `scripts/checks/test_workspace_command.py`. Depends on T008, T025
-- [ ] T027 [US2] Write `templates/workspace/vibebiz_ws.py` (Python 3.10 standard library, invoked `python3 -I`) with the four subcommands, JSON summary output, temporary-file-then-replace writes; make T025 green. Depends on T025, T026
-- [ ] T028 [US2] In `core/workspace.md` §7: command first ("with a shell, run `vibebiz_ws.py toc`; read its summary"), the rule moved to `core/workspace/table-of-contents.md` for sessions without a shell or a failed command. Depends on T012, T027. **Suites**: 7, fake-drive cases
-- [ ] T029 [US2] Coverage count and table: command first in `core/clarify.md` §6, router "The loop" step 10 and `core/ask-protocol.md` §7, one short rule without a shell. Depends on T010, T011, T018, T027. **Suites**: 2, 7, 8
-- [ ] T030 [US2] Router "Frontier": the prerequisite lookup from the command or `prerequisites.json`; the waiting and direction rules and the ranking stay the model's (judgement). Depends on T026, T029 (same file). **Suites**: 2, 8, 10
-- [ ] T031 [US2] Edit `src/skills/status/SKILL.md`: rows from `vibebiz_ws.py status` with the prose of §2 and §4 kept as the path without a shell (S16); S2–S5; S7 ("Done when" on §1–§3). Depends on T027, T028. **Suites**: 1, 7, fake-drive cases
-- [ ] T032 [US2] In `core/drive-workspace.md` §5: state that no command writes in Drive mode and point to `core/workspace/table-of-contents.md` for the shared rules instead of restating them. Depends on T028. **Suites**: fake-drive cases, 7
+- [x] T025 [US2] Write `scripts/checks/test_workspace_command.py` per contracts/workspace-command.md: `toc`, `status`, `coverage`, `frontier` against `evals/fixtures/` and `evals/index/` expected files; a broken workspace exits non-zero with no partial write; red first
+- [x] T026 [US2] Extend `scripts/build_indexes.py` to generate `templates/workspace/prerequisites.json` from router "Frontier"'s prerequisite table, with a sync check in `scripts/checks/test_workspace_command.py`. Depends on T008, T025
+- [x] T027 [US2] Write `templates/workspace/vibebiz_ws.py` (Python 3.10 standard library, invoked `python3 -I`) with the four subcommands, JSON summary output, temporary-file-then-replace writes; make T025 green. Depends on T025, T026
+- [x] T028 [US2] In `core/workspace.md` §7: command first ("with a shell, run `vibebiz_ws.py toc`; read its summary"), the rule moved to `core/workspace/table-of-contents.md` for sessions without a shell or a failed command. Depends on T012, T027. **Suites**: 7, fake-drive cases
+- [x] T029 [US2] Coverage count and table: command first in `core/clarify.md` §6, router "The loop" step 10 and `core/ask-protocol.md` §7, one short rule without a shell. Depends on T010, T011, T018, T027. **Suites**: 2, 7, 8
+- [x] T030 [US2] Router "Frontier": the prerequisite lookup from the command or `prerequisites.json`; the waiting and direction rules and the ranking stay the model's (judgement). Depends on T026, T029 (same file). **Suites**: 2, 8, 10
+- [x] T031 [US2] Edit `src/skills/status/SKILL.md`: rows from `vibebiz_ws.py status` with the prose of §2 and §4 kept as the path without a shell (S16); S2–S5; S7 ("Done when" on §1–§3). Depends on T027, T028. **Suites**: 1, 7, fake-drive cases
+- [x] T032 [US2] In `core/drive-workspace.md` §5: state that no command writes in Drive mode and point to `core/workspace/table-of-contents.md` for the shared rules instead of restating them. Depends on T028. **Suites**: fake-drive cases, 7
 
 **Checkpoint US2**: `test_workspace_command.py` green; a `status` transcript shows only the command summary; suite 7 and the fake-drive cases at baseline.
 
@@ -102,9 +102,9 @@ description: "Tasks for spec 010, token budget"
 
 **Independent Test**: five help-suite questions and `constitution` with and without its optional steps; `test_budgets.py` for the three skills.
 
-- [ ] T033 [US3] Extend `scripts/build_indexes.py` to generate `docs/questions.md` (one line per docs question or section: question, page, heading) and `scripts/checks/test_docs_map.py` to check it against the docs' headings; red first. Depends on T008
-- [ ] T034 [US3] Edit `src/skills/help/SKILL.md`: answer from `references/docs/questions.md` (S14); move §4's app and setup paragraphs → `src/skills/help/app-and-setup.md` and §5 → `src/skills/help/example.md` (S12, S13); name the tie trigger on the ask-protocol pointer (S15); S2, S3, S11 (§2 positive: "Name the command and stop; the interview judges the idea"), S7. Depends on T033. **Suites**: 1, 9
-- [ ] T035 [US3] Edit `src/skills/constitution/SKILL.md`: §5 OKR recording → `src/skills/constitution/okrs.md`, §5a reading the answer → `src/skills/constitution/colour-answer.md`, keeping the offer sentence and the question inline (S8, judgement, moved whole); §4 example and §8 sample → `core/examples/constitution.md` (S9); rewrite line 51 positively (S10); S2–S5, S11; "Done when" on §1–§8 (S7). Depends on T017. **Suites**: 1, ground-rules cases
+- [x] T033 [US3] Extend `scripts/build_indexes.py` to generate `docs/questions.md` (one line per docs question or section: question, page, heading) and `scripts/checks/test_docs_map.py` to check it against the docs' headings; red first. Depends on T008
+- [x] T034 [US3] Edit `src/skills/help/SKILL.md`: answer from `references/docs/questions.md` (S14); move §4's app and setup paragraphs → `src/skills/help/app-and-setup.md` and §5 → `src/skills/help/example.md` (S12, S13); name the tie trigger on the ask-protocol pointer (S15); S2, S3, S11 (§2 positive: "Name the command and stop; the interview judges the idea"), S7. Depends on T033. **Suites**: 1, 9
+- [x] T035 [US3] Edit `src/skills/constitution/SKILL.md`: §5 OKR recording → `src/skills/constitution/okrs.md`, §5a reading the answer → `src/skills/constitution/colour-answer.md`, keeping the offer sentence and the question inline (S8, judgement, moved whole); §4 example and §8 sample → `core/examples/constitution.md` (S9); rewrite line 51 positively (S10); S2–S5, S11; "Done when" on §1–§8 (S7). Depends on T017. **Suites**: 1, ground-rules cases
 
 **Checkpoint US3**: `test_budgets.py` green for `help`, `constitution`, `status`; suite 9 and the ground-rules cases at baseline.
 
@@ -114,7 +114,7 @@ description: "Tasks for spec 010, token budget"
 
 **Goal**: six descriptions ≤ 420 words (SC-006); routing 100 %.
 
-- [ ] T036 [US4] Rewrite the descriptions of `src/skills/idea/SKILL.md`, `continue`, `status`, `constitution`, `help` (S1): leading word first, one example per branch, "Not for" as bare sibling names. Depends on T020, T021, T031, T034, T035 (same files). **Suites**: 1
+- [x] T036 [US4] Rewrite the descriptions of `src/skills/idea/SKILL.md`, `continue`, `status`, `constitution`, `help` (S1): leading word first, one example per branch, "Not for" as bare sibling names. Depends on T020, T021, T031, T034, T035 (same files). **Suites**: 1
 - [ ] T037 [US4] `[after 009]` Rewrite the description of `src/skills/package/SKILL.md` (S1), keeping "Open this skill before any Google, PowerPoint, Word or PDF skill". Depends on T023. **Suites**: 1
 
 **Checkpoint US4**: suite 1 at 100 %; `descriptions` budget green.
@@ -125,7 +125,7 @@ description: "Tasks for spec 010, token budget"
 
 **Goal**: SC-005, SC-007, SC-008, SC-008a.
 
-- [ ] T038 [US5] Run `scripts/checks/test_rule_trace.py` over the whole tree; resolve every untraced line; list any rule no suite covers as `uncovered` in `rule-trace.md`. Depends on all edit tasks of US1–US4 that are not `[after 009]`; rerun after T022–T024, T037
+- [x] T038 [US5] Run `scripts/checks/test_rule_trace.py` over the whole tree; resolve every untraced line; list any rule no suite covers as `uncovered` in `rule-trace.md`. Depends on all edit tasks of US1–US4 that are not `[after 009]`; rerun after T022–T024, T037
 - [ ] T039 [US5] Add an eval case `evals/index/no-shell-session/` that runs the fictional example from intake to a draft with Bash denied and compares the written files with a session with a shell (SC-005); run it (paid, Fio's yes). Depends on T028–T031
 - [ ] T040 [US5] Check SC-008a on suites 2, 3, 8, 10: framework trace, outcome and measure in round 1, a failure reason every round, open questions with owners; record the rates next to the T003 baseline in `baseline.md` §7
 
@@ -133,14 +133,14 @@ description: "Tasks for spec 010, token budget"
 
 ## Phase 8: User Story 6 - Budgets hold after this spec (P3)
 
-- [ ] T041 [US6] Make `scripts/checks/test_budgets.py` part of the release checks listed in `scripts/checks/test_build.py` (or the repository's release check list), so a skill over budget fails the build; prove it by adding 500 words to a module in a scratch copy and seeing it fail
-- [ ] T042 [US6] Add a "Token budget" paragraph to `CONTRIBUTING.md`: the budgets live in `scripts/checks/load_paths.json`, a new branch goes in a reference behind a trigger pointer, and a raised budget needs Fio's yes
+- [x] T041 [US6] Make `scripts/checks/test_budgets.py` part of the release checks listed in `scripts/checks/test_build.py` (or the repository's release check list), so a skill over budget fails the build; prove it by adding 500 words to a module in a scratch copy and seeing it fail
+- [x] T042 [US6] Add a "Token budget" paragraph to `CONTRIBUTING.md`: the budgets live in `scripts/checks/load_paths.json`, a new branch goes in a reference behind a trigger pointer, and a raised budget needs Fio's yes
 
 ---
 
 ## Phase 9: Polish and cross-cutting
 
-- [ ] T043 Remove the **Reads** and **Used by** header lines of the `core/` modules (F8) after confirming no check parses them (`grep` in `scripts/checks/`); keep **Writes** and **Fills**. Runs after every module task above (it touches every module). **Suites**: 2, 7
+- [x] T043 Remove the **Reads** and **Used by** header lines of the `core/` modules (F8) after confirming no check parses them (`grep` in `scripts/checks/`); keep **Writes** and **Fills**. Runs after every module task above (it touches every module). **Suites**: 2, 7
 - [ ] T044 Regenerate `.plugin-skills/` and `dist/vibebiz.plugin`; run `scripts/checks/test_build.py`, `test_budgets.py`, `test_rule_trace.py` through the heavy-job lock
 - [ ] T045 Run every suite of spec 001 Appendix I once on the final tree (paid, Fio's yes); a suite below its threshold or its T003 baseline reverts the cut that broke it (SC-008)
 - [ ] T046 Run suite 8 on the final tree and compare input tokens per session with T006 (SC-009, ≥ 40 % less; paid, Fio's yes)
