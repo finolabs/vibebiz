@@ -2,8 +2,6 @@
 
 Turn the chosen alternative into something the board can picture and the tech team can build in slices: how the work runs today and how it would run after, three ways to get there, whether a rule, an automation or AI is the right tool, a first journey worth delivering on its own, what can go wrong, and whose work changes. The router hands this lens its categories; the lens never chooses the frontier itself.
 
-- **Used by**: router.
-- **Reads**: `spec.md`, `coverage.md` (category statuses, `cynefin`, `language`, `vertical`), `decisions.md` (above all the decision that chose an alternative), `assumptions.md`, `open-questions.md`, the workspace `constitution.md` (`mandatory_approvals`, priorities); when the idea's `vertical` is `fashion`, the fashion pack's `references/packs/retail-fashion/drivers.md` and `promotions.md` (for journeys and edge cases) and the solution-sketch examples in `questions.md`, used by that pack's README rules, otherwise the general retail questions in this file; the AI pattern catalog `references/packs/ai-patterns-retail/` for the AI-fit check; a framework card from `references/packs/frameworks/` only when the router hands one over (section 8).
 - **Writes**: `spec.md` (`## User Scenarios & Testing` user stories and `### Edge Cases`, `### Functional Requirements`, `## AI-fit`, `## Cost & Risk` for organizational change, `## Assumptions`, Clarifications through the ask protocol), the journey diagram brief `diagrams/NN-journey.brief.md`, `decisions.md`, `assumptions.md` and `open-questions.md` through the ask protocol, `coverage.md` (statuses of E, F, I, J and L).
 - **Fills**: E (scope and behavior), F (AI fit), I (non-functional needs), J (edge cases and failures), L (organizational change).
 

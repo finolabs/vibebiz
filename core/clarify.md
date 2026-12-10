@@ -2,8 +2,6 @@
 
 Fill the gaps no thinking lens owns, and tidy what the lenses left half done. It is asked to work by the router; it never chooses the frontier itself.
 
-- **Used by**: router.
-- **Reads**: `spec.md`, `coverage.md`, `glossary.md`, `decisions.md`, `open-questions.md`, `assumptions.md`, `constitution.md`, the vertical pack when the idea's `vertical` has one.
 - **Writes**: `spec.md` (Clarifications, Key Entities, Requirements, Assumptions, and the section of any leftover category), `glossary.md`, `coverage.md`, plus the records the ask protocol writes (`decisions.md`, `open-questions.md`, `assumptions.md`).
 - **Fills**: G (data and entities), H (integrations), N (terminology), and leftover `partial` categories the router hands over.
 

@@ -2,8 +2,6 @@
 
 Rules for every question vibebiz puts to the user. Every module that asks follows this file; it decides nothing about *which* questions to ask (the router and the modules do that), only *how* a round is asked, recorded and stopped.
 
-- **Used by**: router, clarify, specify, the four lenses, plan, package, constitution.
-- **Reads**: `coverage.md` (category statuses, `budget_rounds_used`, `language`).
 - **Writes**: `spec.md` (Clarifications and the sections the answers belong to), `decisions.md`, `open-questions.md`, `assumptions.md`, `glossary.md` when a term is settled, `coverage.md` (category statuses).
 - **Fills**: nothing by itself.
 

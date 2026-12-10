@@ -2,8 +2,6 @@
 
 Turn a ready idea into the business plan the board decides on: what is asked for, the chosen approach and why the other routes lost, how big it is in low, base and high scenarios, how the pilot leads to rollout, what changes for the people in the stores, and whether it fits the organization's ground rules. The plan adds no facts of its own: it gathers what the interview settled, fills the last gaps in cost (M) and, when needed, organizational change (L), and shows every remaining gap openly.
 
-- **Used by**: package, at readiness, before the checklist and analyze modules.
-- **Reads**: the idea's `spec.md` (`## Problem & Why`, `## Outcome`, `## Alternatives`, `## AI-fit`, `## Cost & Risk`, the user stories, `## Assumptions`, `## Clarifications`), `coverage.md` (category statuses and `frameworks`, `cynefin`, `language`, `estimate_status`), `decisions.md`, `assumptions.md`, `open-questions.md`; the workspace `constitution.md` (`status`, `priorities`, `approval_ceiling`, `mandatory_approvals`, `strategy_map`, `okrs`); the template `references/templates/idea/plan.md`; the planning cards in `references/packs/frameworks/` (`lens: plan`), only under section 6.
 - **Writes**: the idea's `plan.md`; `spec.md` (`## Cost & Risk` for new cost, return, rollout and organizational-change facts, and Clarifications through the ask protocol); `decisions.md` (`answer` entries through the ask protocol, `ground-rule-conflict` and `supersede` entries from section 5); `open-questions.md`; `coverage.md` (status, `frameworks` and `updated` of every category section 6 fills; the body table).
 - **Fills**: M (cost, resources and return) to completion; L when the ADKAR card applies; the ground-rule conflicts.
 

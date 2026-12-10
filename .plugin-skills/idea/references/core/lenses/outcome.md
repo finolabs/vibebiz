@@ -2,9 +2,7 @@
 
 Turn what the user wants to have into the result they want to change, and make that result measurable: a baseline (or a plan to measure it), a target, a time frame, at least one guardrail and a kill criterion. Then turn the outcome and the journeys into checks that prove each part is done. The board approves against these numbers and the tech team tests against them, so nothing here may be guessed. The router hands this lens its categories; the lens never chooses the frontier itself.
 
-- **Used by**: router.
 - **Fills**: C (outcome and measurement) and O (completion signals).
-- **Reads**: the idea's `spec.md`, `coverage.md`, `decisions.md`, `assumptions.md` and `open-questions.md`; the workspace `constitution.md` (its `status`, `priorities`, `strategy_map` and `okrs`); when the idea's `vertical` is `fashion`, the fashion pack's `references/packs/retail-fashion/metrics.md` (metrics with a plain definition and a formula, to propose the outcome metric and check that baseline and target use the same definition) and the outcome examples in `questions.md`; the framework card the router hands over (section 7).
 - **Writes**: the `## Outcome` section, `### Measurable Outcomes` under Success Criteria, and the **Acceptance Scenarios** of each user story in `spec.md`; `coverage.md` (status and `updated` of C and O; the router records `frameworks`); and, through the ask protocol, Clarifications, `decisions.md`, `assumptions.md` and `open-questions.md`.
 
 Ask through `references/core/ask-protocol.md`, write everything the user reads by `references/core/writing-rules.md`, and follow `references/core/anti-sycophancy.md` §§1, 2 and 4 in every round: no praise, and a concrete failure reason in a question or option (the router adds one when this lens's questions carry none). Use the fashion pack by its README's rules: it suggests, the user's answers decide, and no pack figure is ever written as the user's own.

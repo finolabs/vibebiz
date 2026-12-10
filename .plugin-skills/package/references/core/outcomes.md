@@ -2,7 +2,6 @@
 
 Record what happened to an idea outside vibebiz: the board's decision on a presented version, a presentation still waiting for a decision, a reopened idea, and the tech team's review of the estimates. Used by the `continue` entry skill (§3), which has already picked the idea and the intent.
 
-- **Reads**: the idea's `coverage.md`, `spec.md`, `plan.md`, `decisions.md`, `exports/` and `exports/history/`.
 - **Writes**: `decisions.md` (appended), the requirement's Clarifications, `coverage.md` (`status`, `estimate_status`, `next_step`, `updated`), the requirement's cost section and the plan's matching figure and `estimate_status` (tech review only), the table of contents.
 - **Asks through**: `references/core/ask-protocol.md`. Every question here is outside the question budget.
 - **Loads**: `references/core/package.md` §7 step 1, only to name export sets as packaging names their history folders; `references/core/workspace.md` for the table of contents; `references/core/working-page.md` for the idea's page.

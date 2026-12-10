@@ -2,8 +2,6 @@
 
 Read every file of one idea and find where they disagree with each other or leave a gap, before anything is packaged. Return the findings, each with a severity, to the router, which turns the ones that need a decision into questions. This module changes no file and asks the user nothing.
 
-- **Used by**: package, after the plan and checklist modules and before any output is built.
-- **Reads**: the idea's `spec.md`, `plan.md`, `coverage.md`, `decisions.md`, `assumptions.md`, `open-questions.md`, `glossary.md`, `checklists/board.md`, `checklists/tech.md`, the diagram briefs in `diagrams/`; the workspace `constitution.md`.
 - **Writes**: nothing. The findings are returned in the conversation (section 6).
 - **Fills**: the consistency result.
 

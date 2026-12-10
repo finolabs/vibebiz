@@ -2,7 +2,6 @@
 
 Every entry skill loads this module first. It chooses where the workspace lives (a local folder, or Google Drive when there is none, with `references/core/drive-workspace.md`), finds the user's working folder, decides what state the folder is in, creates or repairs the workspace, numbers and names idea folders, and rebuilds the table of contents (`index.html`) after every write. The layout is a public contract: names are fixed and English, and only the idea slug varies.
 
-**Reads**: the working folder, `constitution.md` frontmatter, every idea's `coverage.md` frontmatter, the plugin's `templates/` folder.
 **Writes**: workspace scaffold, idea folders, `index.html`.
 **Fills**: layout and table of contents only; never a coverage category.
 

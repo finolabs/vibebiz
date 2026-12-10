@@ -2,7 +2,6 @@
 
 Keep one private page per idea that grows while the user answers, so they see what is settled, the figures so far, what is missing and what comes next. It is a **view** of the idea's files, never an export: it writes nothing to `exports/`, changes no `status` or `latest_export`, needs no floor round and uses no question budget.
 
-- **Reads**: the idea's files as they are after the write that called this module; its `view/` folder; `brand` in the workspace `constitution.md`; the page shells, parts and manifest in `references/templates/exports/`.
 - **Writes**: the idea's `view/` folder (local mode), the `view` map in `coverage.md`, and one private page on the user's own host. No other module writes these.
 - **Loads**: `references/core/export-guidelines.md` for the block kinds; `references/core/package.md` §7 step 4 for the pack command, `references/core/package-branches.md` §7a without a shell; in Drive mode `references/core/drive-workspace.md`.
 

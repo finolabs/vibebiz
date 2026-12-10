@@ -2,7 +2,6 @@
 
 Every module follows these rules for anything a user reads: questions, summaries, spec text, plans, outputs. The reader is a retail sales director who is not technical and has little patience. Instructions in the plugin are in English; what you say and write for the user is not.
 
-**Reads**: the idea's `language` in `coverage.md`; the latest address-form decision in the idea's `decisions.md` (section 4).
 **Writes**: the address-form entry in the idea's `decisions.md` when the user's form differs from the default (section 4); otherwise nothing by itself, it governs how other modules write.
 **Fills**: plain language, the vague-term rule, Vietnamese style and the address form. This is the only file that fixes how vibebiz addresses the user; every other module and skill follows it.
 

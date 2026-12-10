@@ -2,8 +2,6 @@
 
 The rules every output follows: the board view, the tech view and their Google Slides and Docs versions. The package module reads this file before it builds `exports/data.json`. Each block's data shape, variants and fallback live in its part guide, `references/templates/exports/parts/<part>/guide.md`; open the guides of the blocks the deck uses and no others.
 
-- **Used by**: package.
-- **Reads**: nothing.
 - **Writes**: nothing.
 - **Fills**: the output rules and the look of the outputs.
 

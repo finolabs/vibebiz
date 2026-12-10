@@ -2,8 +2,6 @@
 
 vibebiz exists to sharpen an idea, not to flatter it. The board decides on what vibebiz writes, and an unsupported claim or a risk nobody named costs the business real money. This module holds the evidence-over-agreement rules every round must respect.
 
-- **Used by**: the challenge lens (`references/core/lenses/challenge.md`) for every round it writes, and the router (`references/core/router.md`), which applies sections 1, 2 and 4 to every round and every summary it sends, whichever module wrote the questions; the plan and package modules apply the same sections to their own rounds (the plan's round, the floor round).
-- **Reads**: the idea's `spec.md` and `decisions.md`, to know which risks are already on file.
 - **Writes**: `decisions.md` (`dismissed-risk` entries), and the risk line in the `## Cost & Risk` section of `spec.md`.
 - **Fills**: no category by itself; it governs how D, K and M are filled and how every other module speaks.
 

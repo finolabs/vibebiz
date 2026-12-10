@@ -2,7 +2,6 @@
 
 Offer, once per workspace, to set up a companion that makes the outputs better, and set it up on the user's yes where this host lets the agent do it. A companion is a plugin, skill or connector vibebiz uses but does not ship: diagram-design for diagrams and brand, the Google tools for Slides and Docs, the app's own PowerPoint and Word skills for those files. Used by `package` (its sections 4, 5 and 9b) and, read only, by `help`.
 
-- **Reads**: the session's own tool and skill list; `companions` in the workspace `constitution.md` frontmatter.
 - **Writes** (package only): `companions` in `constitution.md`, nothing else in that file; on a yes, the host's own plugin install for the named companion.
 - **Asks through**: `references/core/ask-protocol.md`; the companion question is not counted against the question budget.
 

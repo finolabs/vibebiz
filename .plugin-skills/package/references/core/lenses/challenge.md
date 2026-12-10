@@ -2,8 +2,6 @@
 
 Test the idea before anyone spends money on it: find how it could fail, weigh doing nothing, fixing the process and buying before building is accepted, put a price on waiting, and find the riskiest belief the idea rests on. The router hands this lens its categories; the lens never chooses the frontier itself.
 
-- **Used by**: router.
-- **Reads**: `spec.md`, `coverage.md` (category statuses, `cynefin`, `language`, `vertical`), `decisions.md`, `assumptions.md`, `open-questions.md`, the workspace `constitution.md` (priorities, `approval_ceiling`, `mandatory_approvals`, `strategy_map`, `okrs`); when the idea's `vertical` is `fashion`, the fashion pack's `references/packs/retail-fashion/traps.md` and `promotions.md` (to test whether a claimed result survives seasonality, weather, channel shift or discount effects) and the challenge examples in `questions.md`, used by that pack's README rules; a framework card from `references/packs/frameworks/` only when the router hands one over (section 7).
 - **Writes**: `spec.md` (`## Alternatives`, `## Cost & Risk`, `## Assumptions`, Clarifications through the ask protocol), `decisions.md` (`answer`, `dismissed-risk` and `ground-rule-conflict` entries), `assumptions.md` (new A-### entries from the assumption map), `open-questions.md`, `coverage.md` (statuses of D, K and M).
 - **Fills**: D (alternatives), K (risk and compliance), and part of M (cost, resources and return): the size, the risks and the low, base and high scenarios. The plan module completes M at packaging.
 

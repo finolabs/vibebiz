@@ -2,7 +2,6 @@
 
 Used only in Drive mode: the session has no local folder and has Google Drive tools or skills (`references/core/workspace.md` §1; §0 below). It finds or creates the workspace in the user's own Google Drive, checks who can see it, and writes every file there. Everything `workspace.md` says about layout, markers, numbering, slugs and the table-of-contents data still holds; this module replaces only how files are found, read and written, with the three Drive differences: `index.json` instead of `index.html`, and no `board-deck.html` or `tech-prd.html` in Drive. The optional `view/` folder of local mode does not exist in Drive; the working page is published as a private Artifact or replaced by a recap in the chat.
 
-**Reads**: the workspace folder and the folders above it, the `index.json` search, and documents the router looks facts up in (`references/core/router.md` "Facts before questions"), read only.
 **Writes**: files inside the workspace folder, by replacement.
 **Fills**: layout and table of contents only; never a coverage category.
 
