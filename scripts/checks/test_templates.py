@@ -3731,5 +3731,30 @@ class Spec009Stage2bT018(unittest.TestCase):
         self.assertNotIn("vb-opt-scale", board)
         self.assertEqual(board.count('<li class="vb-opt-cell'), 6)
 
+    # Questions v3: one lane per answerer, the lane with a blocking question first; each lane has its count and
+    # the answer-by line in the gap form (the data has no due date); labels are plain text, never pills. A
+    # question without an answerer keeps its row under the gap form. Many questions: the compact register.
+    def test_questions_lanes_by_answerer(self):
+        data = self._example()
+        slide = _slide(data, "appendix")
+        block = [b for b in slide["blocks"] if b["type"] == "questions"][0]
+        block["items"] = [{"id": "Q-2", "text": "Ai duyệt nội dung?", "owner": "Trưởng phòng marketing", "blocking": False},
+                          {"id": "Q-1", "text": "Có nối được phần mềm bán hàng không?", "owner": "Trưởng nhóm kỹ thuật", "blocking": True},
+                          {"id": "Q-3", "text": "Gửi lúc mấy giờ?", "owner": "Trưởng phòng marketing"},
+                          {"id": "Q-4", "text": "Ai trả phí?"}]
+        board = slide_markup(render("board-deck", data), "appendix")
+        lanes = re.search(r'<ul class="vb-q-lanes">(.*)</ul></div>', board, re.S).group(1)
+        self.assertEqual(re.findall(r'<li class="vb-q-lane([^"]*)">', lanes), [" is-blocking", "", ""])
+        self.assertEqual(re.findall(r'<div class="vb-q-owner">([^<]+)</div>', lanes), ["Trưởng nhóm kỹ thuật", "Trưởng phòng marketing"])
+        self.assertEqual(re.findall(r'<span class="vb-q-count">([^<]+)</span>', lanes), ["1 câu hỏi", "2 câu hỏi", "1 câu hỏi"])
+        self.assertEqual(lanes.count('<span class="vb-q-due"><span class="tag-gap">Chưa làm rõ: hạn trả lời</span></span>'), 3)
+        self.assertIn('<div class="vb-q-owner"><span class="tag-gap">Chưa làm rõ: người trả lời</span></div>', lanes)
+        self.assertEqual(re.findall(r'<span class="vb-q-id">([^<]+)</span>', lanes), ["Q-1", "Q-2", "Q-3", "Q-4"])
+        self.assertEqual(re.findall(r'<span class="vb-q-flag">([^<]+)</span>', lanes), ["Chặn tiến độ"] + ["Không chặn tiến độ"] * 3)
+        self.assertNotIn("pill", lanes)
+        self.assertIn('<div class="vb-q">', board)
+        block["items"].append({"id": "Q-5", "text": "Đo bằng gì?", "owner": "Kế toán"})
+        self.assertIn('<div class="vb-q is-compact">', slide_markup(render("board-deck", data), "appendix"))
+
 if __name__ == "__main__":
     unittest.main()

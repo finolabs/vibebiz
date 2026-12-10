@@ -3411,9 +3411,44 @@
     .slide-body.is-fill .vb-pillar-summary, .slide-body.is-fill .vb-pillar-points { font-size: var(--fs-body); }
   }
 /* vibebiz part: questions */
-  .pill-block { font-size: var(--fs-badge); font-weight: 700; color: var(--surface); background: var(--bad-ink); border-radius: 999px; padding: 0.2em 0.8em; white-space: nowrap; }
-  .card-owner { display: flex; gap: 0.5em; align-items: center; color: var(--ink-2); font-size: max(1.1cqw, 12px); }
-  .card-owner .ico { color: var(--quiet); }
+  /* Questions (spec 009 v3): lanes by answerer; a lane with a blocking question in the soft accent box */
+  .vb-q { display: grid; gap: calc(var(--grid) * 2 * var(--u)); min-width: 0; }
+  .vb-q-lanes, .vb-q-items { list-style: none; margin: 0; padding: 0; display: grid; min-width: 0; }
+  .vb-q-lanes { gap: calc(var(--grid) * 2 * var(--u)); }
+  .vb-q-lane {
+    display: grid; gap: calc(var(--grid) * var(--u)); min-width: 0;
+    padding: calc(var(--grid) * 2 * var(--u)) calc(var(--grid) * 3 * var(--u)); border-radius: calc(16 * var(--u)); background: var(--tint);
+  }
+  .vb-q-lane.is-blocking { background: var(--accent-soft); }
+  .vb-q-who { display: grid; gap: 0; align-content: start; min-width: 0; }
+  .vb-q-owner { font-family: var(--font-display); font-weight: 700; font-size: max(calc(16 * var(--u)), 12px); line-height: 1.5; color: var(--ink); }
+  .vb-q-line { display: flex; flex-wrap: wrap; gap: 0 calc(var(--grid) * 2 * var(--u)); }
+  .vb-q-line, .vb-q-count, .vb-q-due { font-size: max(calc(14 * var(--u)), 11px); line-height: calc(20 / 14); color: var(--quiet); }
+  .vb-q-items { gap: calc(var(--grid) * var(--u)); }
+  .vb-q-item { display: grid; gap: calc(var(--grid) * 0.5 * var(--u)); min-width: 0; }
+  .vb-q-text { font-family: var(--font-display); font-weight: 600; font-size: max(calc(16 * var(--u)), 12px); line-height: 1.5; color: var(--ink); text-wrap: pretty; }
+  .vb-q-item:not(.is-blocking) .vb-q-text { font-weight: var(--fw-body); }
+  .vb-q-meta { display: flex; flex-wrap: wrap; gap: 0 calc(var(--grid) * 2 * var(--u)); font-size: max(calc(14 * var(--u)), 11px); line-height: calc(20 / 14); color: var(--quiet); }
+  .vb-q-id { font-variant-numeric: tabular-nums; }
+  .vb-q-item.is-blocking .vb-q-flag { color: var(--acc-ink); font-weight: 700; }
+  /* A wide slot (not an appendix column, aside, bento cell or split half): the answerer in a 176 px column
+     beside the questions */
+  @container slide (min-width: 681px) {
+    .vb-q:not(.app-col *, .aside *, .comp-bento *, .comp-split-50 *) .vb-q-lane { grid-template-columns: calc(176 * var(--u)) minmax(0, 1fr); column-gap: calc(var(--grid) * 3 * var(--u)); }
+    .vb-q:not(.app-col *, .aside *, .comp-bento *, .comp-split-50 *) .vb-q-text { font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 / 18); }
+  }
+  /* Many questions or answerers: a compact register, one row per question, no lane boxes */
+  .vb-q.is-compact .vb-q-lanes { gap: 0; }
+  .vb-q.is-compact .vb-q-lane { padding: calc(var(--grid) * var(--u)) 0; border-radius: 0; background: none; border-bottom: 1px solid var(--rule); gap: calc(var(--grid) * 0.5 * var(--u)); }
+  .vb-q.is-compact .vb-q-who { display: flex; flex-wrap: wrap; gap: 0 calc(var(--grid) * 2 * var(--u)); align-items: baseline; }
+  .vb-q.is-compact .vb-q-text, .vb-q.is-compact .vb-q-owner { font-size: max(calc(14 * var(--u)), 11px); line-height: calc(20 / 14); }
+  .vb-q.is-compact .vb-q-items { gap: calc(var(--grid) * 0.5 * var(--u)); }
+  .vb-q.is-compact .vb-q-item { grid-template-columns: minmax(0, 1fr) auto; column-gap: calc(var(--grid) * 2 * var(--u)); align-items: baseline; }
+  .vb-q.is-compact .vb-q-meta { flex-wrap: nowrap; white-space: nowrap; }
+  .vb-q.is-compact .vb-q-item:not(.is-blocking) .vb-q-flag { display: none; }
+  @container slide (min-width: 681px) {
+    .vb-q.is-compact:not(.app-col *, .aside *, .comp-bento *, .comp-split-50 *) .vb-q-who { display: grid; }
+  }
 /* vibebiz part: radar */
   @container slide (max-width: 680px) {
     .vb-phone-pair > .vb-phone-only.is-extra.vb-radar-doc .vb-radar-scale.is-chip-dup { display: none; }
@@ -5397,6 +5432,9 @@
       assumptionsTitle: "Giả định cần kiểm chứng",
       openQuestions: "Câu hỏi còn mở",
       blockingShort: "Chặn tiến độ",
+      nonBlockingShort: "Không chặn tiến độ",
+      qCount: "{n} câu hỏi",
+      answerBy: "hạn trả lời",
       colGroup: "Nhóm",
       colWork: "Việc",
       colWhen: "Thời gian",
@@ -5519,6 +5557,9 @@
       assumptionsTitle: "Assumptions to test",
       openQuestions: "Open questions",
       blockingShort: "Blocking",
+      nonBlockingShort: "Not blocking",
+      qCount: "Questions: {n}",
+      answerBy: "answer-by date",
       colGroup: "Group",
       colWork: "Work",
       colWhen: "When",
@@ -11957,29 +11998,64 @@
   });
   // vibebiz part: questions
 
-  function questionCards(b, ctx) {
-    var box = el("div", "cards");
-    box.appendChild(el("div", "block-label", str(b.title) || t("openQuestions")));
+  // Board question register (spec 009 v3): one lane per answerer, lanes holding a blocking question first.
+  // Each lane names its answerer (or the gap form), its count and the answer-by line; the data has no
+  // due date, so that line is the gap form. Each question carries a plain "blocking" or "not blocking"
+  // label. Many questions or answerers read as a compact register, one row per question.
+  var Q_LANES_MAX = 3;
+  var Q_ITEMS_MAX = 4;
+
+  function questionLanes(b, ctx) {
     var items = arr(b.items).filter(isObj);
-    items.filter(function (q) { return q.blocking === true; }).concat(items.filter(function (q) { return q.blocking !== true; })).forEach(function (q) {
-      var card = el("div", "card is-q" + (q.blocking === true ? " is-blocking" : ""));
-      var head = el("div", "card-head");
-      head.appendChild(el("span", "card-id", str(q.id)));
-      if (q.blocking === true) head.appendChild(el("span", "pill-block", t("blockingShort")));
-      card.appendChild(head);
-      var tx = el("div", "card-text");
-      tx.appendChild(richText(q.text, ctx));
-      card.appendChild(tx);
-      var owner = el("div", "card-owner");
-      if (q.owner) owner.appendChild(el("span", null, t("owner") + ": " + str(q.owner)));
-      else owner.appendChild(gapBadge());
-      card.appendChild(owner);
-      box.appendChild(card);
+    var lanes = [];
+    var byOwner = {};
+    items.forEach(function (q) {
+      var key = str(q.owner) ? "o:" + str(q.owner) : "gap";
+      if (!hasOwn.call(byOwner, key)) { byOwner[key] = { owner: str(q.owner), items: [] }; lanes.push(byOwner[key]); }
+      byOwner[key].items.push(q);
     });
+    lanes.forEach(function (l) {
+      l.blocking = l.items.some(function (q) { return q.blocking === true; });
+      l.items = l.items.filter(function (q) { return q.blocking === true; }).concat(l.items.filter(function (q) { return q.blocking !== true; }));
+    });
+    lanes = lanes.filter(function (l) { return l.blocking; }).concat(lanes.filter(function (l) { return !l.blocking; }));
+    var compact = lanes.length > Q_LANES_MAX || items.length > Q_ITEMS_MAX;
+    var box = el("div", "vb-q" + (compact ? " is-compact" : ""));
+    if (ctx.role === "cards") box.appendChild(el("div", "block-label", str(b.title) || t("openQuestions")));
+    var list = el("ul", "vb-q-lanes");
+    lanes.forEach(function (l) {
+      var lane = el("li", "vb-q-lane" + (l.blocking ? " is-blocking" : ""));
+      var who = el("div", "vb-q-who");
+      var owner = el("div", "vb-q-owner");
+      if (l.owner) owner.appendChild(document.createTextNode(l.owner)); else owner.appendChild(gapBadge(t("owner").toLowerCase()));
+      who.appendChild(owner);
+      var line = el("div", "vb-q-line");
+      line.appendChild(el("span", "vb-q-count", t("qCount", { n: l.items.length })));
+      var due = el("span", "vb-q-due");
+      due.appendChild(gapBadge(t("answerBy")));
+      line.appendChild(due);
+      who.appendChild(line);
+      lane.appendChild(who);
+      var qs = el("ul", "vb-q-items");
+      l.items.forEach(function (q) {
+        var li = el("li", "vb-q-item" + (q.blocking === true ? " is-blocking" : ""));
+        var tx = el("div", "vb-q-text");
+        if (str(q.text)) tx.appendChild(richText(q.text, ctx)); else tx.appendChild(gapBadge());
+        li.appendChild(tx);
+        var meta = el("div", "vb-q-meta");
+        if (q.id) meta.appendChild(el("span", "vb-q-id", str(q.id)));
+        meta.appendChild(el("span", "vb-q-flag", t(q.blocking === true ? "blockingShort" : "nonBlockingShort")));
+        li.appendChild(meta);
+        qs.appendChild(li);
+      });
+      lane.appendChild(qs);
+      list.appendChild(lane);
+    });
+    box.appendChild(list);
     return box;
   }
   register("questions", function (b, ctx) {
-    if (ctx.role === "cards") return questionCards(b, ctx);
+    if (ctx.role !== "doc") return questionLanes(b, ctx);
     var box = el("div", "questions");
     [[true, "blocking"], [false, "nonBlocking"]].forEach(function (group) {
       var items = arr(b.items).filter(function (q) { return isObj(q) && (q.blocking === true) === group[0]; });

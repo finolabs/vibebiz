@@ -250,8 +250,8 @@
     "core": {
       "js": {
         "file": "core.js",
-        "bytes": 68257,
-        "sha256": "36646d5d03e5f374c47718eaf456cae7a480152a1bfa2e0901ea253e03bb87be"
+        "bytes": 68486,
+        "sha256": "c85b0dcb82f7486dbb81cea93eddb6a068a8219238063086a3ec2f7adb96b478"
       },
       "shared": {
         "file": "core.shared.css",
@@ -838,8 +838,8 @@
     "questions": {
       "js": {
         "file": "questions.js",
-        "bytes": 1987,
-        "sha256": "56664bcb8edd00b1715d11b8166c85d9a09c4cb3c3286974e43367671737ceda"
+        "bytes": 3848,
+        "sha256": "50f101b809cc24ac69de82e82f87ffd27c054166681244835c4f5e56d6eb1b5a"
       },
       "shared": {
         "file": "questions.shared.css",
@@ -848,8 +848,8 @@
       },
       "board": {
         "file": "questions.board.css",
-        "bytes": 371,
-        "sha256": "e7f1a047ac552a04be481fbbc862f0a6d502f2caedc9f77863261b436b43962e"
+        "bytes": 3453,
+        "sha256": "f089a780faaa52924bd3c12ab0ed4aeb9b328d614a66ba36060dfa413d5b5722"
       }
     },
     "radar": {
@@ -988,5 +988,5 @@
       }
     }
   },
-  "build": "2008e04b12e511ba8eaffcc662bf9046bd98aa9b7fba116fa6a969b254c57b22"
+  "build": "6698c15dcbcf4374278c851449a15e1eb3bf2ccdd2054361b5c72802e87e3096"
 }
