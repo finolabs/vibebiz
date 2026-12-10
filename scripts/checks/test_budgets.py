@@ -58,6 +58,15 @@ def file_words(skill_dir, entry):
             if num in wanted:
                 words += len(body.split()) + 2
         return words
+    if spec.startswith("heading="):
+        title = spec.split("=", 1)[1]
+        lines = text.splitlines()
+        start = next(i for i, l in enumerate(lines) if re.match(r"^#{1,6}\s+" + re.escape(title) + r"\s*$", l))
+        level = len(lines[start]) - len(lines[start].lstrip("#"))
+        end = next((i for i in range(start + 1, len(lines))
+                    if re.match(r"^(#{1,6})\s", lines[i]) and len(re.match(r"^(#+)", lines[i]).group(1)) <= level),
+                   len(lines))
+        return len(" ".join(lines[start:end]).split())
     return len(text.split())
 
 

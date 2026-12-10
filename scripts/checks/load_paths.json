@@ -1,5 +1,5 @@
 {
-  "_about": "Spec 010 load paths and budgets (contracts/load-paths.md). Dev only, never shipped. Paths are relative to .plugin-skills/<skill>/. 'SKILL.md' counts the body only; its description counts under 'descriptions'. A path ending in '#sections=1,2' counts the preamble and the numbered '## N.' sections listed. 'per_round' is one two-category round on the fictional example's first round (categories A and B): the framework index and the cards the round opens; lenses load once per session and count under SC-002, not per round.",
+  "_about": "Spec 010 load paths and budgets (contracts/load-paths.md). Dev only, never shipped. Paths are relative to .plugin-skills/<skill>/. 'SKILL.md' counts the body only; its description counts under 'descriptions'. A path ending in '#sections=1,2' counts the preamble and the numbered '## N.' sections listed; '#heading=<text>' counts that one section. 'per_round' is one two-category round on the fictional example's first round (categories A and B): the framework index and the cards the round opens; lenses load once per session and count under SC-002, not per round.",
   "budgets": {
     "idea": 14000,
     "continue": 13500,
@@ -126,12 +126,35 @@
         "always": [
           "SKILL.md",
           "references/core/writing-rules.md",
-          "references/docs/faq.md"
+          "references/docs/questions.md",
+          "references/docs/commands.md#heading=Trạng thái của một ý tưởng"
         ]
       },
       "companion": {
         "adds": [
           "references/core/companions.md"
+        ]
+      },
+      "app_or_setup": {
+        "adds": [
+          "app-and-setup.md",
+          "references/docs/faq.md#heading=14. Tôi dùng vibebiz trong Claude Code, Codex hoặc Antigravity được không?"
+        ]
+      },
+      "example": {
+        "adds": [
+          "example.md"
+        ]
+      },
+      "tie": {
+        "adds": [
+          "references/core/ask-protocol.md"
+        ]
+      },
+      "overview": {
+        "adds": [
+          "overview.md",
+          "references/docs/quick-start.md"
         ]
       }
     }
