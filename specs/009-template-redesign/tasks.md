@@ -106,8 +106,8 @@ description: "Tasks for spec 009 template redesign"
 
 ## Phase 9: User Story 4 — Working page (P2) [stage 3]
 
-- [ ] T040 [US4] In `src/templates/exports/parts/view-working/` and `working-page.tpl.html`: section list from six sections counting open points and figures; next-step link in the metadata line plus the block at the end (D6); "Chưa rõ trạng thái" for an unknown status; one sentence when there is no topic; mock `v2-part2b/index.html#view-working`, `#working-page`
-- [ ] T041 [US4] Update `core/working-page.md` where it describes the changed page; cases in `scripts/checks/test_templates.py`
+- [x] T040 [US4] In `src/templates/exports/parts/view-working/` and `working-page.tpl.html`: section list from six sections counting open points and figures; next-step link in the metadata line plus the block at the end (D6); "Chưa rõ trạng thái" for an unknown status; one sentence when there is no topic; mock `v2-part2b/index.html#view-working`, `#working-page`
+- [x] T041 [US4] Update `core/working-page.md` where it describes the changed page; cases in `scripts/checks/test_templates.py`
 
 ---
 

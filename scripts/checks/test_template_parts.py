@@ -1467,7 +1467,7 @@ def both_pages(folder, data_folder=None):
 
 def section_of(markup, heading):
     """The markup of the topic section headed `heading`, without its heading."""
-    m = re.search(r'<section class="doc-section"><h2>%s</h2>(.*?)</section>' % re.escape(heading), markup, re.S)
+    m = re.search(r'<section class="doc-section"(?: id="[^"]*")?><h2>%s</h2>(.*?)</section>' % re.escape(heading), markup, re.S)
     return m.group(1) if m else None
 
 
@@ -1492,6 +1492,33 @@ class WorkingPage(unittest.TestCase):
         self.assertNotEqual(files["markup"], one["markup"])
         self.assertIn(FIGURES_LOST_VI, files["text"])
         self.assertIn("Kết quả mong muốn và cách đo", files["text"])
+
+    def test_section_list_next_step_link_and_unknown_state(self):  # spec 009 T040, FR-018 to FR-020
+        one, _ = both_pages(WORKING / "after-round")
+        markup = one["markup"]
+        # Four topics plus what is not yet clarified and the figures make six sections: the list shows them.
+        nav = re.search(r'<nav class="doc-nav" id="doc-nav" aria-label="Các mục trên trang">(.*?)</nav>', markup, re.S)
+        self.assertIsNotNone(nav)
+        links = re.findall(r'<a href="#([^"]+)">', nav.group(1))
+        self.assertEqual(links, ["wp-topic-1", "wp-topic-2", "wp-topic-3", "wp-topic-4", "sec-open", "sec-figures"])
+        # The metadata line links to the next step, which stays the last section (D6).
+        meta = re.search(r'<p class="wp-meta" id="wp-meta">(.*?)</p>', markup, re.S).group(1)
+        self.assertIn('<a class="wp-next-link" href="#sec-next">Bước tiếp theo</a>', meta)
+        self.assertLess(markup.index('id="wp-meta"'), markup.index("<h1"))
+        ids = re.findall(r'<section class="doc-section" id="([^"]+)"', markup)
+        self.assertEqual(ids[-3:], ["sec-open", "sec-figures", "sec-next"])
+        # Fewer than six sections: no list.
+        three = working_copy("after-round", lambda f: edit_json(f / "page.json", lambda p: p.update(topics=p["topics"][:3])))
+        small, _ = both_pages(three)
+        self.assertRegex(small["markup"], r'<nav class="doc-nav" id="doc-nav" aria-label="[^"]*" hidden="[^"]*"><ol id="toc"></ol></nav>')
+        # A state the page does not know shows as unknown.
+        odd = working_copy("after-round", lambda f: edit_json(f / "page.json", lambda p: p["topics"][0].update(state="later")))
+        page, _ = both_pages(odd)
+        self.assertIn('<p class="wp-state is-unknown">Chưa rõ trạng thái</p>', page["markup"])
+        # No topic: one sentence.
+        none = working_copy("after-round", lambda f: edit_json(f / "page.json", lambda p: p.update(topics=[])))
+        empty, _ = both_pages(none)
+        self.assertIn("Chưa có chủ đề nào có thông tin.", empty["text"])
 
     def test_policy_of_each_shell(self):
         m = load_manifest()
