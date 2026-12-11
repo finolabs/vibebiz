@@ -272,6 +272,7 @@
   .vc .vc-bk { fill: var(--surface); }
   .vc .vc-hz-bg { fill: var(--surface); }
   .vc .vc-hz-ink { fill: var(--hatch-ink); }
+  .vc .vc-hz-on { fill: var(--surface); }
   .vc .vc-base { stroke: var(--ink-2); stroke-width: 1.5; fill: none; }
   .vc .vc-grid { stroke: var(--rule); stroke-width: 1; fill: none; }
   .vc .vc-rl { stroke: var(--mark-2); stroke-width: 1; fill: none; }

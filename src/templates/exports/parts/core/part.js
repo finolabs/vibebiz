@@ -1347,21 +1347,23 @@
   // A white backing under a label that sits on a line.
   function vcBack(parent, x, y, w, h) { parent.appendChild(svgEl("rect", { x: (+x).toFixed(1), y: (+y).toFixed(1), width: (+w).toFixed(1), height: h, "class": "vc-bk" })); }
   var vcSeq = 0;
-  function vcHatchId(svg) {
-    if (svg.__hz) return svg.__hz;
+  // `on`: the mark on a dark fill (a value written inside a column), surface stripes on no ground.
+  function vcHatchId(svg, on) {
+    var key = on ? "__hzOn" : "__hz";
+    if (svg[key]) return svg[key];
     var id = "vc-hz-" + String(++vcSeq);
     var pat = svgEl("pattern", { id: id, width: 5, height: 5, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" });
-    pat.appendChild(svgEl("rect", { width: 5, height: 5, "class": "vc-hz-bg" }));
-    pat.appendChild(svgEl("rect", { width: 2, height: 5, "class": "vc-hz-ink" }));
+    if (!on) pat.appendChild(svgEl("rect", { width: 5, height: 5, "class": "vc-hz-bg" }));
+    pat.appendChild(svgEl("rect", { width: 2, height: 5, "class": on ? "vc-hz-on" : "vc-hz-ink" }));
     svg.insertBefore(pat, svg.firstChild);
-    svg.__hz = id;
+    svg[key] = id;
     return id;
   }
   // The estimate mark (FR-006) under a value whose baseline is y: a hatched strip 5 px under the number.
-  function vcHz(parent, svg, x, y, w, anchor) {
+  function vcHz(parent, svg, x, y, w, anchor, on) {
     var x0 = anchor === "middle" ? x - w / 2 : (anchor === "end" ? x - w : x);
     parent.appendChild(svgEl("rect", { x: x0.toFixed(1), y: (y + 4).toFixed(1), width: Math.max(12, w).toFixed(1), height: 5, rx: 1,
-      fill: "url(#" + vcHatchId(svg) + ")", "class": "vc-hz" }));
+      fill: "url(#" + vcHatchId(svg, on) + ")", "class": "vc-hz" }));
   }
   // An estimate drawn inside a plot still puts the key in the footer: the frame finds this hidden badge.
   function vcEstFlag(fig) { fig.appendChild(el("span", "badge-est vc-est-flag", t("notTechReviewed"))); }

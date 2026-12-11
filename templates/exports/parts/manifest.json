@@ -250,8 +250,8 @@
     "core": {
       "js": {
         "file": "core.js",
-        "bytes": 76733,
-        "sha256": "58a9c0ff29a5943209d979f204afe0df593bd6d18b6c9e37e0b18e184902da6b"
+        "bytes": 76910,
+        "sha256": "7127b22706c5d89eb164fd40f586684386ed314449d6ee41e22a70676027a28e"
       },
       "shared": {
         "file": "core.shared.css",
@@ -410,11 +410,6 @@
         "bytes": 1728,
         "sha256": "bd2d19ff0d3bfee54382602f3867475f77f8ef1f01e9c4bafffe36aa7885dca2"
       },
-      "board": {
-        "file": "chart-bar.board.css",
-        "bytes": 541,
-        "sha256": "2bd5608e08420d5c4ef5564691904432f1d6a3f3942cad0fdeb4652b8a4b1da4"
-      },
       "tech": {
         "file": "chart-bar.tech.css",
         "bytes": 136,
@@ -506,13 +501,13 @@
     "chart-waterfall": {
       "js": {
         "file": "chart-waterfall.js",
-        "bytes": 9692,
-        "sha256": "9693b23473eda81aae8d1bbe6a7a46cada26cd53a0cf21fde095a9aca59e1399"
+        "bytes": 10622,
+        "sha256": "189eb8eec7b9d5927c4eabb7765df94db1fbc27667b18afa5d3e0ba99b46b033"
       },
       "shared": {
         "file": "chart-waterfall.shared.css",
-        "bytes": 907,
-        "sha256": "279fd91de9cb8fc1d7a67ddc9972a9c6b99ddbab979c38aa81ed51f5b46bfb2f"
+        "bytes": 1336,
+        "sha256": "10a3b8d33c261bfb7435f00d0afc43a6b886c04061039d4caa2f5435d97bb0e0"
       }
     },
     "compare": {
@@ -964,8 +959,8 @@
       },
       "board": {
         "file": "view-board.board.css",
-        "bytes": 40188,
-        "sha256": "1310c1d4d981cbfe9ace89714498283633302e45f8e20d8d2154a5de30b6a5e3"
+        "bytes": 40230,
+        "sha256": "4237db8ffdb6800cfc2fa19d77f8ccf274b4213b82bbca77eb8d360f288df2dc"
       }
     },
     "view-tech": {
@@ -993,5 +988,5 @@
       }
     }
   },
-  "build": "c2922c2c3f8df6325fb14094c7d30abc6f983f30bdd2ff5f10e66d82dacc5982"
+  "build": "f1d5d545176ccf486dbafb6e2c129b1ace41cc122734c37a99644e3ad150ff44"
 }

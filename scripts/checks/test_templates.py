@@ -627,7 +627,6 @@ class UiReviewRound1(unittest.TestCase):
         for rule in (".bar-value { position: relative; z-index: 1; background: var(--surface);",
                      "paint-order: stroke fill;",
                      ".g-gapnote .tag-gap { background: var(--surface);",
-                     ".slide .bar-value { order: -1; }",
                      ".vb-quad-yaxis, .vb-quad-xaxis { display: none; }",
                      ".trace-matrix td:has(> .dot.is-none) { display: none; }"):
             self.assertIn(rule, html)
@@ -1344,7 +1343,8 @@ class RenderBehaviour(unittest.TestCase):
         _to_tech(data, 2, 0)
         board = slide_markup(render("board-deck", data), 2)
         tech = _text(section_markup(render("tech-prd", data), "sec-business-context"))
-        self.assertIn('class="vb-chart-val is-neg">-90 triệu đ<', board)
+        self.assertIn('class="vb-chart-val is-neg">-90<', board)  # v4: the unit sits once in the block head
+        self.assertIn('<p class="vc-u">Triệu đ', board)
         self.assertIn("Phí tích hợp Biến động -90 triệu đ", tech)
         self.assertIn("830 triệu đ", tech)
 
@@ -2855,15 +2855,16 @@ class UiReviewRound9(unittest.TestCase):
     # scatter fill the 16:9 body and their labels render larger; a plot beside a side column keeps its frame.
     def test_lone_hero_plots_span_the_body(self):
         board = render("board-deck", _load("valid_wave1_blocks.json"))
-        self.assertIn('viewBox="0 0 1000 300" class="vb-chart-svg vb-wf-svg"', slide_markup(board, 2))
+        # Part 1 v4 (2c): the plot is drawn in design px at the body's width (1152 of the 1280 slide).
+        self.assertRegex(slide_markup(board, 2), r'viewBox="0 0 1152 [0-9]+" class="vc vb-wf-svg"')
         self.assertIn('viewBox="0 0 1000 320" class="vb-scatter-svg"', slide_markup(board, 5))
-        bars = re.findall(r'<rect[^>]*width="([0-9.]+)"[^>]*class="vb-wf-bar', slide_markup(board, 2))
-        self.assertTrue(bars and all(float(w) > 54 for w in bars), bars)
+        bars = re.findall(r'<(?:rect|path)[^>]*?width="([0-9.]+)"[^>]*class="vb-wf-bar|class="vb-wf-bar[^"]*" width="([0-9.]+)"', slide_markup(board, 2))
+        self.assertTrue(bars and all(float(a or c) > 54 for a, c in bars), bars)
         # At the 26cqw height cap (333 px at 1280), the frame is about as wide as the 1,150 px body.
         self.assertGreater(333 * 1000 / 320, 1000)
         data = _load("valid_wave1_blocks.json")
         _slide(data, 2)["blocks"].append({"type": "callout", "text": "Ghi chú bên cạnh"})
-        self.assertIn('viewBox="0 0 604 300"', slide_markup(render("board-deck", data), 2))
+        self.assertRegex(slide_markup(render("board-deck", data), 2), r'viewBox="0 0 704 [0-9]+" class="vc vb-wf-svg"')
 
     # Medium (w1-board-phone-light-08): on a phone the gate keeps its filled card and large threshold.
     def test_phone_gate_keeps_its_fill_and_large_threshold(self):
