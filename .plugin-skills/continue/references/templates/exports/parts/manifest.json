@@ -982,8 +982,8 @@
       },
       "tech": {
         "file": "view-tech.tech.css",
-        "bytes": 9835,
-        "sha256": "71455b0abea4674a9a9700f2eb03d869f3ed7d29d9f9b5f59de0a0d9a51a0b66"
+        "bytes": 9847,
+        "sha256": "e8e2dff152d1285032d0176a5656c85c0b1017839b788662fb1640518a05e269"
       }
     },
     "view-working": {
@@ -999,5 +999,5 @@
       }
     }
   },
-  "build": "71decb50ecdbfeaa6e9787996b476789e3feededb34d5593eeef806d669c4267"
+  "build": "ba5d329c345e7d68e87a43d60815b9f4ec030ce23e980016d2cc38e0adc36ba6"
 }

@@ -2647,10 +2647,13 @@ class UiReviewRound8(unittest.TestCase):
             "clip-path: none; display: block; }",
             ".vb-slope-doc thead th, .vb-slope-doc td.num-cell { width: 33.333%; }",
             ":is(.vb-radar-doc, .vb-slope-doc) td.num-cell::before { display: none; }",
-            ":is(.vb-radar-doc, .vb-slope-doc) .fig-inline, .vb-slope-doc td.num-cell { white-space: nowrap; }",
+            # 008 follow-ups: a long slope value wraps in its column instead of running into the next one.
+            ".vb-radar-doc .fig-inline { white-space: nowrap; }",
+            ".vb-slope-doc td.num-cell { overflow-wrap: anywhere; }",
             ":is(.vb-radar-doc, .vb-slope-doc) td.num-cell .badge-est { max-width: 100%; white-space: normal; }",
         ):
             self.assertIn(rule, block)
+        self.assertNotIn(".vb-slope-doc td.num-cell { white-space: nowrap; }", block)
         # The headings the CSS shows are the number columns, in order.
         slope = section_markup(render("tech-prd", _load("valid_wave3_blocks.json")), "sec-non-functional")
         # Read the heading text as written: `_text` would pad each tag with a space and fold the no-break space.

@@ -48,7 +48,7 @@
     }
   ],
   "next": "Trả lời 3 câu hỏi về kết quả mong muốn và cách đo",
-  "build": "71decb50ecdbfeaa6e9787996b476789e3feededb34d5593eeef806d669c4267",
+  "build": "ba5d329c345e7d68e87a43d60815b9f4ec030ce23e980016d2cc38e0adc36ba6",
   "parts": [
     "core",
     "list",
