@@ -93,6 +93,7 @@
         "always": [
           "SKILL.md",
           "references/core/workspace.md",
+          "references/core/workspace/pick-an-idea.md",
           "references/core/writing-rules.md",
           "references/core/ask-protocol.md",
           "references/core/anti-sycophancy.md",

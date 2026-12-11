@@ -3,7 +3,8 @@
 Spec 006's first eval run (30/11/2026, routing/slides-request-to-package) wrote the floor
 round as tagged skips and then paused, reading "skips every floor question" as a stop. The
 package entry skill's summary named only the person-present pause; these checks keep the
-no-answer branch next to it, where a run reads it first.
+no-answer branch in its package step and stop list, where a run reads it first (spec 010
+replaced the step's section map with one paragraph).
 
 Spec 008: no module or skill outside `package`, `companions` and `help` offers an output
 format (`NoFormatOfferBeforePackaging`).
@@ -27,14 +28,10 @@ def section(text, heading):
 
 
 class PackageSkillNoAnswerTests(unittest.TestCase):
-    def test_readiness_summary_names_the_no_answer_draft(self):
-        step1 = section(SKILL, "3. Package").split("\n2. ")[0]
-        self.assertIn("nobody to answer", step1)
-        self.assertIn("labelled draft", step1)
-
-    def test_format_summary_names_the_no_answer_choice(self):
-        step3 = section(SKILL, "3. Package").split("\n3. ")[1].split("\n4. ")[0]
-        self.assertIn("nobody to answer", step3)
+    def test_package_step_names_the_no_answer_draft(self):
+        step = section(SKILL, "3. Package")
+        self.assertIn("nobody to answer", step.lower())
+        self.assertIn("labelled draft", step)
 
     def test_stop_list_says_a_no_answer_run_does_not_stop_there(self):
         stops = section(SKILL, "4. When it stops")

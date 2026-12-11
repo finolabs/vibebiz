@@ -70,7 +70,7 @@ description: "Tasks for spec 010, token budget"
 ### After spec 009 merges
 
 - [x] T022 [US1] `[after 009]` Edit `core/package.md` §1–§5, §10, §12: remove duplicates (F6) and the nobody-to-answer restatements; move §13 → `core/package/drive-mode.md`. **Suites**: 5, 6, fake-drive cases
-- [ ] T023 [US1] `[after 009]` Edit `src/skills/package/SKILL.md` body: S19 (section map → "run `package.md` in order"), S20 (stop states), S2–S5, S6 (pick-an-idea with the `ready`-first filter), S11, S7 ("Done when" on §2). Depends on T012, T022. **Suites**: 1, 5, 6
+- [x] T023 [US1] `[after 009]` Edit `src/skills/package/SKILL.md` body: S19 (section map → "run `package.md` in order"), S20 (stop states), S2–S5, S6 (pick-an-idea with the `ready`-first filter), S11, S7 ("Done when" on §2). Depends on T012, T022. **Suites**: 1, 5, 6
 - [x] T024 [US1] `[after 009]` FR-010: change `core/working-page.md` "Loads" to 009's per-part guides of the blocks the page uses and the reference command summary; never `export-guidelines.md` or `package.md` whole. Depends on T013. **Suites**: working-page cases, 2, 7
 
 **Checkpoint US1**: `test_budgets.py` green for `idea`, `continue`, `idea_round` (and `package` after T022–T023); suites 2, 3, 4, 7, 8, 10 at baseline (paid batch, Fio's yes); SC-002 recorded without 009's guides (≤ 46,000), and with them after T024 (≤ 30,000).
