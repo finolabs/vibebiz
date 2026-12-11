@@ -378,8 +378,8 @@
     row-gap: max(1.4cqw, 10px); align-items: center;
   }
   .gantt > * { grid-column: var(--c1) / var(--c2); grid-row: var(--r1) / var(--r2); min-width: 0; }
-  .gauge-key-ok { fill: var(--accent); }
-  .gauge-key-stop { fill: var(--risk-line); stroke: var(--risk-ink); stroke-width: 1.5; }
+  .gauge-key-ok { fill: var(--mark-2); }
+  .gauge-key-stop { fill: var(--band-3); stroke: var(--band-2); stroke-width: 1.5; }
 
   /* Control cards */
   .controls { display: grid; gap: max(1.1cqw, 10px); }

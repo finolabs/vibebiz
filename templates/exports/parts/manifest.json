@@ -207,6 +207,7 @@
       "matrix-scatter"
     ],
     "meter": [
+      "lib-w1",
       "meter"
     ],
     "options": [
@@ -777,8 +778,8 @@
     "meter": {
       "js": {
         "file": "meter.js",
-        "bytes": 9174,
-        "sha256": "6dd73208ce70bb61f8fe92357abbc2fafc2e6189ae7dbcce8202a5dad63451c3"
+        "bytes": 11142,
+        "sha256": "7a24daa5d09080442792925eeb98e6e38a347657f35296445e1901992fe1090e"
       },
       "shared": {
         "file": "meter.shared.css",
@@ -787,8 +788,8 @@
       },
       "board": {
         "file": "meter.board.css",
-        "bytes": 1732,
-        "sha256": "22d4361efa0e16d0c9d845356728a488df413f240062a5edffa522767a6134f0"
+        "bytes": 2852,
+        "sha256": "6f8a90311a7e9990667af4e3a8e6e7c32aad9490eaaa668273829eba2d0733a8"
       }
     },
     "options": {
@@ -964,8 +965,8 @@
       },
       "board": {
         "file": "view-board.board.css",
-        "bytes": 40230,
-        "sha256": "4237db8ffdb6800cfc2fa19d77f8ccf274b4213b82bbca77eb8d360f288df2dc"
+        "bytes": 40225,
+        "sha256": "5121af8b852849f103087aad3b5752754ef4e9d364f930284fe28495c6312bed"
       }
     },
     "view-tech": {
@@ -993,5 +994,5 @@
       }
     }
   },
-  "build": "808dd836618485df0716fffb8ce767e1e978240d2607ca4334b91399df950df9"
+  "build": "53771ad7574cb5f5c3147789916d4fa0e74436c37304a02d521609cf5c89b0fe"
 }

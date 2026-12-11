@@ -2024,17 +2024,23 @@ class ReviewRound10(unittest.TestCase):
 
     # N2: a name too long for two lines of its half ends with "…" inside its cell.
     def test_gauge_long_zone_name_truncates_in_its_cell(self):
-        svg = self._gauge_svg(below="Tiếp tục triển khai mở rộng ra toàn bộ chuỗi cửa hàng")
+        svg = self._gauge_svg(max_value=4, below="Tiếp tục triển khai mở rộng ra toàn bộ chuỗi cửa hàng")
         self._check_legend(svg, 0.5, "long")
         self.assertIn("…</tspan>", svg.group(0))
 
-    # The example's 2% gauge only moves its zone names into the one-line legend row.
-    def test_example_gauge_keeps_a_one_line_legend(self):
-        svg = self._gauge_svg()
-        self.assertEqual(svg.group(1), "326")
-        self._check_legend(svg, 0.5, "example")
-        self.assertIn('class="gauge-zone-ok">Tiếp tục</text>', svg.group(0))
-        self.assertIn('class="gauge-zone-stop">Dừng</text>', svg.group(0))
+    # Part 1 v4 (2c, mock meter): the example has a threshold but no scale maximum, so the slide states the rule:
+    # the threshold as a number, then both outcomes in neutral columns; no dial, no invented scale, no lights.
+    def test_example_gauge_without_a_scale_states_the_rule(self):
+        self.assertIsNone(self._gauge_svg())
+        board = slide_markup(render("board-deck", json.loads(EXAMPLE_DATA.read_text(encoding="utf-8"))), 8)
+        rule = re.search(r'<figure class="vc-fig mt-rule">.*?</figure>', board, re.S).group(0)
+        self.assertIn('<p class="mt-lb">Ngưỡng dừng</p>', rule)
+        self.assertIn("<b>2%</b>", rule)
+        self.assertEqual(re.findall(r'<p class="zn">([^<]*)</p>', rule), ["Tiếp tục", "Dừng"])
+        self.assertIn("Vượt 2%: hủy nhận tin, hai tháng liền", _text(rule))
+        self.assertNotIn("&gt; 2%", rule)
+        html = self._board_html() if hasattr(self, "_board_html") else (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        self.assertNotRegex(html, r"\.gauge-[a-z-]+ \{[^}]*var\(--risk")
 
     # The current value is a pointer at the dial, and the big threshold text fits between its ends.
     def test_gauge_text_and_pointer_stay_apart(self):
@@ -2056,8 +2062,9 @@ class ReviewRound10(unittest.TestCase):
         # The stop arc and its key keep a strong outline on any surface, like the funnel's blocked step.
         self.assertRegex(board, r'class="gauge-stop-edge"[^>]*></path><path [^>]*class="gauge-stop"')
         css = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
-        self.assertRegex(css, r"\.gauge-stop-edge \{ stroke: var\(--risk-ink\); \}")
-        self.assertRegex(css, r"\.gauge-key-stop \{[^}]*stroke: var\(--risk-ink\)")
+        # Part 1 v4 (2c): no traffic-light colours; the edge and key outline use the darker neutral band.
+        self.assertRegex(css, r"\.gauge-stop-edge \{ stroke: var\(--band-2\); \}")
+        self.assertRegex(css, r"\.gauge-key-stop \{[^}]*stroke: var\(--band-2\)")
 
     def test_donut_names_a_missing_figure_below_the_ring(self):
         data = json.loads(EXAMPLE_DATA.read_text(encoding="utf-8"))
@@ -2269,7 +2276,7 @@ class UiReviewRound6(unittest.TestCase):
     def test_long_first_word_is_truncated(self):
         r10 = ReviewRound10()
         for below in ("Omnichannel-rollout phase 2", "Tiếp-tục-mở-rộng-toàn-chuỗi ngay"):
-            svg = r10._gauge_svg(below=below)
+            svg = r10._gauge_svg(max_value=4, below=below)
             r10._check_legend(svg, 0.5, below)
             zone = re.search(r'class="gauge-zone-ok">(.*?)</text>', svg.group(0), re.S).group(1)
             lines = re.findall(r"<tspan[^>]*>([^<]*)</tspan>", zone) or [zone]
