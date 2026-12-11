@@ -11,7 +11,8 @@
   2. writes data.json back when step 1 changed it, then runs the package check on the idea folder;
   3. when the check passes, writes exports/board-deck.html and exports/tech-prd.html from the parts and reads
      each back (core/package.md section 7);
-  4. estimates fit: word limits of titles, messages and board tables, and a footer that may not fit its line.
+  4. estimates fit: word limits of titles, messages and board tables, a footer that may not fit its line, and a
+     slide body likely to run below the content area (slide_fit).
 It never writes content: a field the data leaves empty stays empty and shows as a gap.
 
 --view makes one page, also the working page (core/working-page.md section 5), with the same link checks.
@@ -178,6 +179,152 @@ def card_of(entry, pc, fmap):
     return card if card in fmap else None
 
 
+# ---- Slide shapes (parts/view-board: the nine layouts and how a slide's blocks fill them) ----
+
+# The hero: the block the slide's `layout` names, else the first block of this order (view-board LAYOUT_BLOCK, AUTO_ORDER).
+HINT_TYPE = {"number": "figures", "bars": "chart", "line": "chart", "waterfall": "chart", "hbar": "chart",
+             "stacked": "chart", "range": "chart", "slope": "chart", "bullet": "chart"}
+HERO_ORDER = ["journey", "matrix", "flow", "radar", "pillars", "hub", "cause", "canvas", "compare", "options", "timeline",
+              "chart", "ratio", "figures", "meter", "tree", "table", "controls", "list"]
+# Body height at the 1280 design: 344 px (y 304 to 648), 568 beside the title rail; the template lowers plots and
+# steps type down to 80% before a slide overflows, so a body is likely to fit up to its height / 0.8, and measured
+# bodies up to about 40 px more fit once their plots are lowered.
+BODY_PX, RAIL_PX, FIT_ZOOM, FIT_SLACK, GAP_PX = 344, 568, 0.8, 40, 28
+# Column widths of the 1152 px body per layout: (hero, side); a slide with nothing beside the hero uses 1152.
+COLUMNS = {"hero-side": (747, 373), "focus-banner": (736, 373), "bento": (647, 543), "split-50": (544, 544),
+           "top-kpi-strip": (560, 560), "title-rail": (768, 768)}
+STACKED = ("hero-full", "annotated", "statement")
+
+
+def _hero(slide, blocks):
+    hint = str(slide.get("layout") or "")
+    want = HINT_TYPE.get(hint, hint)
+    for i, b in enumerate(blocks):
+        if b.get("type") == want and (want != "chart" or hint not in HINT_TYPE or _chart_kind(b) == hint):
+            return i
+    for kind in HERO_ORDER:
+        for i, b in enumerate(blocks):
+            if b.get("type") == kind:
+                return i
+    return 0 if blocks else -1
+
+
+def _chart_kind(b):
+    k = str(b.get("kind") or "")
+    return k if k in HINT_TYPE and k not in ("number", "bars") else "bars"
+
+
+def shape_fits(card, blocks):
+    """Whether a card's layout has a slot for each of the slide's blocks (FR-031: pack chooses among shapes only).
+
+    The card's own block must be on the slide, since its layout is drawn for that block; split-50 and bento need a
+    block beside the hero, and title-rail, one column beside the title, holds the hero and one more block."""
+    typ, _, form = card["block"].partition("/")
+    if not any(b.get("type") == typ and (not form or form in (b.get("form"), b.get("kind"))) for b in blocks):
+        return False
+    comp = card["composition"]
+    beside = [b for b in blocks if b.get("place") != "hero" and not (b.get("type") == "list" and b.get("form") == "chips")]
+    if comp in ("split-50", "bento") and len(beside) < 2:
+        return False
+    return not (comp == "title-rail" and len(blocks) > 2)
+
+
+def _lines(text, width, px=13):
+    return max(1, -(-len(str(text)) * px // max(width, 1)))
+
+
+def block_px(b, width, short=False, alone=False):
+    """(height, plot share that may be lowered) of one block at a column width, in design px. A coarse estimate
+    measured on the shipped parts; the render is the exact measure."""
+    typ, form = b.get("type"), str(b.get("form") or b.get("kind") or "")
+    narrow, items = width < 520, len(b.get("items") or b.get("rows") or b.get("steps") or ())
+    if typ == "chart":
+        h = 48 + 112 * max(items, 1) if form == "bullet" else (264 if short else 328)
+        return h, 0.4 * (h - 48)
+    if typ in ("flow", "matrix", "radar", "hub"):
+        h = {"heatmap": 216, "quadrant": 288, "scatter": 288}.get(form, 344 if typ == "flow" else 300)
+        return h, 0.4 * (h - 48)
+    if typ == "figures":
+        return (62 * max(items, 1) if width < 1000 else 136), 0
+    if typ == "callout":
+        return 48 + 44 * _lines(b.get("text") or "", width - 64, 12) + (24 if b.get("label") else 0), 0
+    if typ == "tree":
+        deep = any(isinstance(c, dict) and c.get("children") for c in b.get("children") or ())
+        return ((469 if narrow else 447 if width < 1000 else 320) if deep else (305 if narrow else 274)), 0
+    if typ == "cause":
+        if form == "whys":
+            return 56 + 48 * (1 + items), 0
+        return (336 if form == "fishbone" else 330 if narrow else 264), 0
+    if typ == "options":
+        return (380 if width >= 1000 else 40 + 110 * items), 0
+    if typ == "timeline":
+        return (340 if form == "gantt" else 24 + 45 * items), 0
+    if typ == "deadline":
+        return (240 if alone else 24), 0
+    if typ == "list":
+        return (24 if not narrow else 24 + 32 * -(-items // 2)) if form == "chips" else 32 + 32 * items, 0
+    if typ in ("table", "controls", "questions", "defs"):
+        return 60 + 48 * items, 0
+    if typ == "text":
+        return 32 * _lines(b.get("text") or "", width, 10), 0
+    return {"journey": 216, "canvas": 330, "compare": 360, "ratio": 223, "meter": 262}.get(typ, 240), 0
+
+
+def body_px(slide, comp):
+    """(estimated body height, the height that body may take) for one slide in one layout."""
+    blocks = [b for b in slide.get("blocks") or () if isinstance(b, dict)] if isinstance(slide.get("blocks"), list) else []
+    hero = _hero(slide, blocks)
+    if hero < 0:
+        return 0, BODY_PX / FIT_ZOOM + FIT_SLACK
+    strip = [b for i, b in enumerate(blocks) if i != hero and comp == "top-kpi-strip" and b.get("type") == "figures"]
+    under = [b for i, b in enumerate(blocks) if i != hero and b not in strip and b.get("place") == "hero"]
+    side = [b for i, b in enumerate(blocks) if i != hero and b not in strip and b not in under]
+    room = (RAIL_PX if comp == "title-rail" else BODY_PX) / FIT_ZOOM + FIT_SLACK
+
+    def stack(items, width, short=False, alone=False):
+        sizes = [block_px(b, width, short, alone) for b in items]
+        return sum(h for h, _ in sizes) + GAP_PX * max(len(sizes) - 1, 0), sum(cut for _, cut in sizes)
+    two = bool(side) and comp in COLUMNS and comp != "title-rail"
+    hero_w, side_w = COLUMNS[comp] if two or comp == "title-rail" else (736 if comp == "focus-banner" else 1152, 1152)
+    shorter = bool(under) or (comp in STACKED and len(blocks) > 1) or comp == "title-rail"
+    first, cut1 = stack([blocks[hero]] + under, hero_w, short=shorter)
+    if two:
+        second, cut2 = stack(side, side_w, short=len(side) > 1, alone=len(side) == 1)
+        height, cut = (first, cut1) if first - cut1 >= second - cut2 else (second, cut2)
+    elif comp == "title-rail":
+        second, cut2 = stack(side, hero_w, short=True)
+        height, cut = first + (GAP_PX + second if side else 0), cut1 + cut2
+    else:
+        # A row of the supporting blocks under the hero, each in an equal share of the body's width.
+        share = (1152 - 24 * (len(side) - 1)) / len(side) if side else 1152
+        row = [block_px(b, share, short=True) for b in side]
+        height = first + (GAP_PX + max(h for h, _ in row) if row else 0)
+        cut = cut1 + (max(c for _, c in row) if row else 0)
+    for b in strip:
+        height += 62 + GAP_PX
+    return height - cut, room
+
+
+def slide_fit(slide):
+    """The finding for a slide whose body is likely to run below the content area, or None."""
+    comp = slide.get("composition")
+    if comp not in COLUMNS and comp not in STACKED:
+        # The template's own choice: a side column beside most heroes, the supporting row under a wide one.
+        blocks = [b for b in slide.get("blocks") or () if isinstance(b, dict)] \
+            if isinstance(slide.get("blocks"), list) else []
+        hero = _hero(slide, blocks)
+        wide = hero >= 0 and blocks[hero].get("type") in ("journey", "canvas", "pillars", "options", "timeline", "flow")
+        comp = "hero-full" if wide else "hero-side"
+    height, room = body_px(slide, comp)
+    if comp in ("hero-side", "focus-banner"):
+        # The template gives a side column too narrow for its evidence the even halves when they fit.
+        height = min(height, body_px(slide, "split-50")[0])
+    if height <= room:
+        return None
+    return ("fit: slide %s body may run below the content area (y 304 to 648), about %d px too tall at 80%% type; "
+            "move a block to the appendix or another slide" % (slide.get("n"), round((height - room) * FIT_ZOOM)))
+
+
 def fill_from_map(data, pc, fmap, variants):
     """Fill left-out type, form or kind, and composition, from the map. Returns (changed, findings)."""
     changed, found = False, []
@@ -213,11 +360,15 @@ def fill_from_map(data, pc, fmap, variants):
                              if isinstance(slide.get("frameworks"), list)) if c]
         named = [e for e in slide.get("frameworks") or () if card_of(e, pc, fmap) is None] \
             if isinstance(slide.get("frameworks"), list) else []
-        here = [c for c in cards if slide.get("n") in fmap[c]["slides"]] or cards
-        if here:
-            slide["composition"] = fmap[here[0]]["composition"]
+        here = [c for c in cards if slide.get("n") in fmap[c]["slides"]]
+        blocks = [b for b in slide.get("blocks") or () if isinstance(b, dict)] \
+            if isinstance(slide.get("blocks"), list) else []
+        fits = [c for c in here + [c for c in cards if c not in here] if shape_fits(fmap[c], blocks)]
+        # When no card's layout fits the slide's blocks, the template lays the slide out from its hero.
+        if fits:
+            slide["composition"] = fmap[fits[0]]["composition"]
             changed = True
-        elif named:
+        elif named and not cards:
             found.append("map: %s %r has no framework-map entry; the layout follows the hero" % (where, _name(named[0])))
     for section in tech if isinstance(tech, list) else ():
         if isinstance(section, dict) and isinstance(section.get("content"), list):
@@ -275,6 +426,9 @@ def fit(data, pc):
                     if len(rows) > TABLE_ROWS or len(cols) > TABLE_COLS:
                         found.append("fit: %s table is %d rows by %d columns, at most %d by %d; move it to the appendix"
                                      % (where, len(rows), len(cols), TABLE_ROWS, TABLE_COLS))
+            tall = slide_fit(slide)
+            if tall:
+                found.append(tall)
         refs = _refs(slide, pc)
         # The footer names a publication once with its locators after it, as the board template does.
         sources, locators, raw = [], {}, set()

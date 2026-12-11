@@ -142,7 +142,8 @@ class PackIdea(unittest.TestCase):
             r = run("--idea", idea.path)
             data = idea.data()
             s = slide(data, 2)
-            self.assertEqual(s["composition"], "title-rail")
+            # 5 Whys' title-rail holds two blocks and this slide has three: the next card, Jobs to be done, fits.
+            self.assertEqual(s["composition"], "split-50")
             whys = next(b for b in s["blocks"] if b.get("framework") == "5 Whys")
             self.assertEqual((whys["type"], whys["form"]), ("cause", "whys"))
             self.assertEqual([b for b in s["blocks"] if b.get("type") == "chart"][0].get("kind"), "line",
@@ -150,6 +151,37 @@ class PackIdea(unittest.TestCase):
             self.assertNotIn("stop:", r.stdout)
             self.assertIn("ok board-deck", r.stdout)
             self.assertEqual(slide(data, 3)["composition"], "hero-side", "a composition the model wrote stays")
+
+    def test_composition_comes_only_from_a_card_whose_layout_fits_the_blocks(self):  # SC-004
+        def leave_out(data):
+            for n in (1, 2, 4):
+                del slide(data, n)["composition"]
+            # Slide 2 with the trend chart moved off it: two blocks, which 5 Whys' title-rail holds.
+            two = slide(data, 2)
+            two["blocks"] = [b for b in two["blocks"] if b.get("type") != "chart"]
+        with Idea(leave_out) as idea:
+            run("--idea", idea.path)
+            data = idea.data()
+            self.assertEqual(slide(data, 2)["composition"], "title-rail")
+            # Slide 1 has no slope chart, the block Test and control pilot's annotated layout is drawn for; slide 4
+            # has only the options block, with nothing for bento's side column: both follow their hero.
+            self.assertNotIn("composition", slide(data, 1))
+            self.assertNotIn("composition", slide(data, 4))
+
+    def test_slide_likely_to_overflow_is_in_the_summary(self):
+        def crowd(data):
+            two = slide(data, 2)
+            two["composition"] = "hero-side"
+            for b in two["blocks"]:
+                b.pop("place", None)
+                if b.get("type") == "cause" and b.get("form") == "forces":
+                    b["place"] = "hero"  # both causes stacked in the hero column, 492 px before fitting
+        with Idea(crowd) as idea:
+            r = run("--idea", idea.path)
+            self.assertRegex(r.stdout, r"(?m)^fit: slide 2 body may run below the content area \(y 304 to 648\), "
+                                       r"about \d+ px too tall at 80% type")
+            self.assertNotRegex(r.stdout, r"(?m)^fit: slide [013-9] body")
+            self.assertIn("ok board-deck", r.stdout, "a fit finding still writes the pages")
 
     def test_unknown_card_on_an_untyped_block_is_a_map_finding(self):
         def unknown(data):
@@ -195,6 +227,45 @@ class PackIdea(unittest.TestCase):
     def test_runs_from_the_built_package_skill(self):
         shipped = ROOT / ".plugin-skills" / "package" / "references" / "templates" / "exports" / "pack.py"
         self.assertEqual(shipped.read_text(encoding="utf-8"), PACK.read_text(encoding="utf-8"))
+
+
+NODE = shutil.which("node")
+CDP = os.environ.get("FNL_CHROMIUM_CDP", "http://127.0.0.1:9223")
+
+
+def _chromium():
+    """Whether the shared Chromium answers; the grid check never launches a browser of its own."""
+    import urllib.request
+    try:
+        with urllib.request.urlopen(CDP + "/json/version", timeout=3) as res:
+            return res.status == 200
+    except OSError:
+        return False
+
+
+@unittest.skipUnless(NODE and _chromium(), "the grid check needs node and the shared Chromium (FNL_CHROMIUM_CDP)")
+class PackedBoardFitsItsFrame(unittest.TestCase):
+    """The board deck pack writes renders every slide in its 720 px frame (SC-004; grid_check.js frame checks)."""
+
+    def _frame_errors(self, idea):
+        page = idea.path / "exports" / "board-deck.html"
+        r = subprocess.run([NODE, str(HERE / "grid_check.js"), str(page), str(idea.data_path), "--tmp", idea.tmp.name],
+                           capture_output=True, text=True, timeout=180)
+        result = json.loads(r.stdout)
+        self.assertNotIn("error", result)
+        return [(s["id"], f["check"], f["error"]) for s in result["slides"] for f in s["frame"]]
+
+    def test_workspace_written_before_spec_009_packs_to_a_board_with_no_frame_error(self):  # SC-004, T036
+        with Idea(source=PRE_009) as idea:
+            r = run("--idea", idea.path)
+            self.assertEqual(r.returncode, 0, r.stdout)
+            self.assertEqual(self._frame_errors(idea), [])
+
+    def test_shipped_example_board_has_no_frame_error(self):
+        with Idea() as idea:
+            r = run("--idea", idea.path)
+            self.assertEqual(r.returncode, 0, r.stdout)
+            self.assertEqual(self._frame_errors(idea), [])
 
 
 if __name__ == "__main__":
