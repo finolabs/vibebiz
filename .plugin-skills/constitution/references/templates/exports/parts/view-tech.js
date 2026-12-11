@@ -181,16 +181,16 @@
   }
 
   // Spec Kit names of the idea's files and headings, said in Vietnamese on a Vietnamese page (decision D9);
-  // the English names stay in spec.md. A name not listed here shows as written.
+  // the English names stay in spec.md. A name not listed here shows as written. Keys join words with "_".
   var FIELD_VI = {
-    "problem & why": "Vấn đề và lý do", "outcome": "Kết quả", "clarifications": "Phần làm rõ",
-    "alternatives": "Các phương án", "size and scenarios": "Quy mô và kịch bản", "cost & risk": "Chi phí và rủi ro",
-    "user scenarios & testing": "Câu chuyện người dùng", "requirements": "Yêu cầu", "key entities": "Dữ liệu chính",
-    "success criteria": "Tiêu chí thành công", "ai-fit": "Mức phù hợp của AI", "ai fit": "Mức phù hợp của AI",
+    "problem_&_why": "Vấn đề và lý do", "outcome": "Kết quả", "clarifications": "Phần làm rõ",
+    "alternatives": "Các phương án", "size_and_scenarios": "Quy mô và kịch bản", "cost_&_risk": "Chi phí và rủi ro",
+    "user_scenarios_&_testing": "Câu chuyện người dùng", "requirements": "Yêu cầu", "key_entities": "Dữ liệu chính",
+    "success_criteria": "Tiêu chí thành công", "ai-fit": "Mức phù hợp của AI", "ai_fit": "Mức phù hợp của AI",
     "assumptions": "Giả định", "glossary": "Thuật ngữ", "glossary.md": "Thuật ngữ",
-    "open questions": "Câu hỏi mở", "open-questions.md": "Câu hỏi mở", "decisions.md": "Quyết định",
+    "open_questions": "Câu hỏi mở", "open-questions.md": "Câu hỏi mở", "decisions.md": "Quyết định",
     "assumptions.md": "Giả định", "coverage.md": "Bảng độ phủ", "plan.md": "Kế hoạch", "spec.md": "Bản yêu cầu",
-    "pilot roadmap and decision points": "Lộ trình thí điểm và các mốc quyết định"
+    "pilot_roadmap_and_decision_points": "Lộ trình thí điểm và các mốc quyết định"
   };
   function fieldName(name) {
     var n = str(name).trim();
@@ -198,7 +198,7 @@
     if (!isVi) return bare;
     var story = /^user story (\d+)$/i.exec(bare);
     if (story) return "Câu chuyện " + story[1];
-    var key = bare.toLowerCase();
+    var key = bare.toLowerCase().replace(/\s+/g, "_");
     return hasOwn.call(FIELD_VI, key) ? FIELD_VI[key] : bare;
   }
 

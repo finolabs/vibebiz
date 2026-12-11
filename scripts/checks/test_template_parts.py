@@ -1548,7 +1548,10 @@ class WorkingPage(unittest.TestCase):
         # Fewer than six sections: no list.
         three = working_copy("after-round", lambda f: edit_json(f / "page.json", lambda p: p.update(topics=p["topics"][:3])))
         small, _ = both_pages(three)
-        self.assertRegex(small["markup"], r'<nav class="doc-nav" id="doc-nav" aria-label="[^"]*" hidden="[^"]*"><ol id="toc"></ol></nav>')
+        # (the harness drops a bare boolean attribute, so the hidden list is proved on the template and the empty list here)
+        self.assertRegex(small["markup"], r'<nav class="doc-nav" id="doc-nav"[^>]*><ol id="toc"></ol></nav>')
+        tpl = (build_templates.OUT_DIR / "shell" / "working-page.html").read_text(encoding="utf-8")
+        self.assertRegex(tpl, r'<nav class="doc-nav" id="doc-nav" aria-label="[^"]*" hidden>')
         # A state the page does not know shows as unknown.
         odd = working_copy("after-round", lambda f: edit_json(f / "page.json", lambda p: p["topics"][0].update(state="later")))
         page, _ = both_pages(odd)

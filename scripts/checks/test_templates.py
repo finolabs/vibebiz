@@ -2206,7 +2206,7 @@ class UiReviewRound6(unittest.TestCase):
             {"id": "N-03", "value": 55, "unit": "%", "name": "Phần chi tiêu", "source": "Báo cáo quý", "period": "Q4 FY22", "label": "measured"},
         ]
         sec = section_markup(render("tech-prd", data), "sec-figures")
-        grps = [_text(g) for g in re.findall(r'<tr class="fig-grp">(.*?)</tr>', sec, re.S)]
+        grps = [_text(g).strip() for g in re.findall(r'<tr class="fig-grp">(.*?)</tr>', sec, re.S)]
         self.assertEqual(grps, ["Thành viên (triệu người)", "Phần chi tiêu (%)"])
         self.assertNotIn("triệu người</td>", sec)
         note = _text(re.search(r'<p class="fig-ledger-note">(.*?)</p>', sec, re.S).group(1))
@@ -2691,7 +2691,7 @@ class UiReviewRound8(unittest.TestCase):
         self.assertGreater(len({figs[i]["period"] for i in ids}), 1)  # the case round 7 left split
         self.assertIn('<tbody class="fig-group">' + body, sec)
         for i in ids:  # each row keeps its own period, unhidden, before its value and code
-            row = re.search(r'<tr><td[^>]*>([^<]*)</td><td class="num-cell"[^>]*>.*?<td class="item-id"[^>]*>%s</td>' % re.escape(i), body, re.S)
+            row = re.search(r'<tr><td[^>]*>([^<]*)</td><td class="num-cell"[^>]*>(?:(?!</tr>).)*?<td class="item-id"[^>]*>%s</td>' % re.escape(i), body, re.S)
             self.assertIsNotNone(row, i)
             self.assertEqual(row.group(1), figs[i]["period"])
         grp = _text(re.search(r'<tr class="fig-grp">(.*?)</tr>', body, re.S).group(1))
@@ -2885,8 +2885,8 @@ class UiReviewRound9(unittest.TestCase):
         tech = (build_templates.OUT_DIR / "tech-prd.html").read_text(encoding="utf-8")
         self.assertIn(".vb-slope-doc td.num-cell .badge-est { max-width: none; white-space: nowrap; }", tech)
 
-    # Medium (*-tech-phone-*-09): a register group names its shared source, period and kind above its figures,
-    # so a reader meets the provenance before the rows it covers; a differing period stays on its row.
+    # Medium (*-tech-phone-*-09), carried into the stage 3 ledger: each group opens with one row naming what its
+    # figures share, so a reader meets the provenance before the rows it covers.
     def test_figures_register_names_group_provenance_first(self):
         for name in ("valid_wave1_blocks.json", "valid_wave3_blocks.json"):
             sec = section_markup(render("tech-prd", _load(name)), "sec-figures")
@@ -2894,8 +2894,8 @@ class UiReviewRound9(unittest.TestCase):
             self.assertTrue(groups, name)
             for body in groups:
                 rows = re.findall(r"<tr[^>]*>", body)
-                self.assertEqual(rows[0], '<tr class="fig-prov">', (name, body[:120]))
-                self.assertEqual(rows.count('<tr class="fig-prov">'), 1)
+                self.assertEqual(rows[0], '<tr class="fig-grp">', (name, body[:120]))
+                self.assertEqual(rows.count('<tr class="fig-grp">'), 1)
 
     # Medium (w1-board-desk-*-{01,04}): a plot alone across the body draws to its width, so the waterfall and
     # scatter fill the 16:9 body and their labels render larger; a plot beside a side column keeps its frame.
@@ -4164,7 +4164,7 @@ class Spec009Stage2eOptionalData(unittest.TestCase):
         _fig(data, "N-01")["name"] = "Tỷ lệ khách quay lại"
         markup = render("tech-prd", data)["markup"]
         table = re.search(r'<table class="figures-table">.*?</table>', markup, re.S).group(0)
-        grps = [_text(g) for g in re.findall(r'<tr class="fig-grp">(.*?)</tr>', table, re.S)]
+        grps = [_text(g).strip() for g in re.findall(r'<tr class="fig-grp">(.*?)</tr>', table, re.S)]
         self.assertEqual(grps[0].split("  ")[0].strip().startswith("Tỷ lệ khách quay lại (%)"), True, grps[0])
         self.assertRegex(table, r'<td class="item-id"[^>]*>N-01</td>')
         self.assertRegex(table, r'<td class="item-id"[^>]*>N-02</td>')
@@ -4208,7 +4208,9 @@ class TechViewStage3(unittest.TestCase):
         self.assertNotIn("Problem & Why", based)
 
     def test_last_page_lists_questions_then_decisions_then_the_handover(self):  # T039, FR-017
-        markup = render("tech-prd", self._data())["markup"]
+        # The shipped example: its open questions carry a blocking question and the weighed-for-you list.
+        shipped = Path(__file__).resolve().parent.parent.parent / "examples" / "000-giu-chan-khach-cu" / "exports" / "data.json"
+        markup = render("tech-prd", json.loads(shipped.read_text(encoding="utf-8")))["markup"]
         sec = section_markup({"markup": markup}, "sec-open-questions")
         heads = re.findall(r"<th[^>]*>([^<]*)</th>", re.search(r'<table class="doc-questions">.*?</thead>', sec, re.S).group(0))
         self.assertEqual(heads, ["Mã", "Câu hỏi", "Người trả lời", "Tiến độ"])

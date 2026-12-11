@@ -977,8 +977,8 @@
     "view-tech": {
       "js": {
         "file": "view-tech.js",
-        "bytes": 17049,
-        "sha256": "b8c1064d87e3dc89042e8fe7891ebf325b6ddf7e3bac97faf77bfa68b6706831"
+        "bytes": 17096,
+        "sha256": "32acd429bfd7771adfc86f2167771580b81dc68f5f948f85be688081ab154eb9"
       },
       "tech": {
         "file": "view-tech.tech.css",
@@ -999,5 +999,5 @@
       }
     }
   },
-  "build": "cc144382c330c7600fa38693dc3da7e7a3ee79da1b37a803c8577fa0aaf68bfe"
+  "build": "c68858708292a3588f02ab50be13dd849c72c3d1299a72a274488306078f833d"
 }
