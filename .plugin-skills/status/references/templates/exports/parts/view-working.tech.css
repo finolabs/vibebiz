@@ -28,6 +28,7 @@
   .doc-section > *, .doc-section figure { max-width: 100%; min-width: 0; }
   .doc .text { max-width: min(62ch, 100%); }
   .doc .figures-table td, .doc .figures-table th { font-size: 0.9rem; }
+  :where(.figures-table) th[scope="row"] { color: inherit; font-weight: inherit; }
   .figures-table tr.fig-prov { display: none; }
   .figures-table tr.fig-prov span + span::before { content: "; "; }
   .vb-radar-doc .vb-shared-prov, .vb-slope-doc .vb-shared-prov { display: none; }
@@ -55,10 +56,10 @@
     td[data-label]::before { content: attr(data-label); display: block; font-size: var(--fs-small); font-weight: 600; color: var(--quiet); }
     td:empty { display: none; }
     .figures-table tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 0.75em; }
-    .figures-table td.wp-fig-name { white-space: normal; }
+    .figures-table .wp-fig-name { white-space: normal; }
     .figures-table td.num-cell { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3em 0.5em; min-width: 0; }
     .figures-table td.num-cell .badge-est { margin: 0; max-width: 100%; white-space: normal; }
-    .figures-table td.wp-fig-name::before, .figures-table td.num-cell::before { display: none; }
+    .figures-table .wp-fig-name::before, .figures-table td.num-cell::before { display: none; }
     .figures-table td:nth-child(n+3) { grid-column: 1 / -1; white-space: normal; }
     .figures-table td:nth-child(n+3)::before { display: inline; margin-right: 0.4em; }
     .figures-table td:nth-child(n+4) { grid-column: auto; }

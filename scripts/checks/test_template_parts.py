@@ -1761,6 +1761,17 @@ class WorkingPage(unittest.TestCase):
         self.assertTrue(r["ok"], r["error"])
         self.assertIn("(28%)", r["text"])
 
+    def test_figure_names_head_their_rows(self):  # follow-up 9: a screen reader names each figure's row
+        text = working_text(working_copy("after-round", lambda folder: None))
+        r, = render_working([(assemble("working-page", text), text, None)])
+        self.assertTrue(r["ok"], r["error"])
+        table = re.search(r'<table class="figures-table">.*?</table>', r["markup"], re.S).group(0)
+        heads = re.findall(r'<th[^>]*class="wp-fig-name"[^>]*>', table)
+        self.assertTrue(heads)
+        for head in heads:
+            self.assertIn('scope="row"', head)
+        self.assertNotIn('<td class="wp-fig-name"', table)
+
     def test_a_share_too_small_to_round_reads_as_a_bound(self):  # follow-up 7, P11
         def change(folder):
             edit_json(folder / "figures.json", lambda fs: [

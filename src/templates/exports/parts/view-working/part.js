@@ -99,8 +99,10 @@
       run.ids.forEach(function (id) {
         var f = FIG[id];
         var tr = el("tr");
-        // The figure's plain name, never its id: the page shows no code.
-        tr.appendChild(el("td", "wp-fig-name", str(f.name) || "—"));
+        // The figure's plain name, never its id: the page shows no code. It heads its row for a screen reader.
+        var nm = el("th", "wp-fig-name", str(f.name) || "—");
+        nm.setAttribute("scope", "row");
+        tr.appendChild(nm);
         var v = el("td", "num-cell", formatValue(f));
         if (isEstimate(f)) v.appendChild(estimateBadge());
         tr.appendChild(v);
