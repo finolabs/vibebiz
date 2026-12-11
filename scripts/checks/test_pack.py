@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -260,6 +261,35 @@ class PackIdea(unittest.TestCase):
     def test_runs_from_the_built_package_skill(self):
         shipped = ROOT / ".plugin-skills" / "package" / "references" / "templates" / "exports" / "pack.py"
         self.assertEqual(shipped.read_text(encoding="utf-8"), PACK.read_text(encoding="utf-8"))
+
+
+class DrivePath(unittest.TestCase):
+    """core/package.md section 13 step 3: the Drive path runs the same preparation and checks (code review B1)."""
+
+    def test_documented_drive_command_fills_the_map_and_checks_before_the_drive_write(self):
+        text = (ROOT / "core" / "package.md").read_text(encoding="utf-8")
+        step = re.search(r"^3\. \*\*No HTML in Drive\*\*.*$", re.search(r"^## 13\..*", text, re.S | re.M).group(), re.M).group()
+        command = re.search(r"`(python3 '…/references/templates/exports/pack\.py' [^`]+)`", step).group(1)
+
+        def untyped(data):
+            whys = next(b for b in slide(data, 2)["blocks"] if b.get("type") == "cause" and b.get("form") == "whys")
+            for block in [whys] + [b for sec in data["tech"]["sections"] if isinstance(sec.get("content"), list)
+                                   for b in sec["content"] if b.get("mirror_of") and b.get("title") == whys.get("title")]:
+                del block["type"], block["form"]
+                block["framework"] = "5 Whys"
+        with Idea(untyped) as idea:
+            # The scratch copy: the idea's files as the step lists them, the new data.json in its exports folder.
+            (idea.path / "exports" / "board-deck.html").unlink()
+            fill = {"<scratch idea folder>": idea.path, "<data.json>": idea.data_path,
+                    "<page>": idea.path / "exports" / "board-deck.html", "<view>": "board-deck"}
+            args = shlex.split(command)[2:]
+            args = [str(fill.get(a, a)) for a in args]
+            r = run(*args)
+            manifest = json.loads((ROOT / "templates" / "exports" / "parts" / "manifest.json").read_text(encoding="utf-8"))
+            page = (idea.path / "exports" / "board-deck.html").read_text(encoding="utf-8")
+            self.assertIn("vibebiz part: %s" % manifest["blocks"]["cause/whys"][-1], page, r.stdout)
+            whys = next(b for b in slide(idea.data(), 2)["blocks"] if b.get("framework") == "5 Whys")
+            self.assertEqual((whys.get("type"), whys.get("form")), ("cause", "whys"), "the Drive copy is the filled data")
 
 
 def built_pack():
