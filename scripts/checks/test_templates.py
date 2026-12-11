@@ -2445,7 +2445,6 @@ class ReviewRound12(unittest.TestCase):
             ".slide-body.is-fill .vb-sg-gate .vb-gate-th .fig-inline { font-size: max(5cqw, 36px);",
             ".slide-body.is-fill .vb-pillar-num { font-size: max(3.2cqw, 28px);",
             ".slide-body.is-fill .tl-decision .fig-inline { font-family: var(--font-display); font-size: max(2.8cqw, 24px); }",
-            ".slide-body.is-fill .vb-sipoc-table td.is-req .fig-inline {",
         ):
             self.assertIn(rule, block)
         # No fixed or viewport heights: the visual can only take the space the slide row already has.
@@ -2502,15 +2501,14 @@ class ReviewRound13(unittest.TestCase):
             self.assertRegex(core, r'class="vb-hub-core-val"[^>]*>' + re.escape(shown) + "<", summary)
             self.assertIn('data-figure="N-w2-hub-core">', phone, summary)
 
-    # UI round 7: a filled SIPOC centres its stretched rows and draws no closing rule above the footer's rule.
+    # UI round 7, redrawn in part 1 v4 (2c): a filled SIPOC no longer stretches its rows; each row takes its
+    # text's height, top-aligned, and the table keeps its own height inside the filled body.
     def test_filled_sipoc_centres_rows_without_a_closing_rule(self):
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
         block = css_rules_with(at_rule_css(html, "@container slide (min-width: 681px)"), ".slide-body.is-fill")
-        self.assertIn(".slide-body.is-fill .vb-sipoc-table tbody td { vertical-align: middle; }", block)
-        self.assertIn(".slide-body.is-fill .vb-sipoc-table tbody tr:last-child td { border-bottom: 0; }", block)
-        # The rule came from the last row's cells (the SIPOC part), not from an element after the table: nothing
-        # follows the table inside the figure, so no real element is hidden.
-        self.assertIn("border-bottom: 1px solid var(--rule);", html[html.index(".vb-sipoc-table tbody td {"):][:120])
+        self.assertIn(".slide-body.is-fill > .hero > .vb-sipoc-wrap > .table-wrap { flex: none; }", html)
+        self.assertIn(".slide-body.is-fill .vb-sipoc-wrap .table-wrap > table { height: auto; }", html)
+        self.assertIn("vertical-align: top;", html[html.index(".slide .vb-sipoc-table tbody td {"):][:120])
         sipoc = slide_markup(render("board-deck", _load("valid_wave3_blocks.json")), 8)
         self.assertIn('<div class="slide-body is-fill">', sipoc)
         self.assertRegex(sipoc, r"</table></div></figure></div></div><footer")

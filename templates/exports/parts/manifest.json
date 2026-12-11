@@ -638,8 +638,8 @@
     "flow-sipoc": {
       "js": {
         "file": "flow-sipoc.js",
-        "bytes": 2167,
-        "sha256": "3ed331e7164d98f0115fb135f614c066a3008af6c49272c956fc0c8b34cbee35"
+        "bytes": 2619,
+        "sha256": "121bfa6641971213f07b3d0b0679e961262ca1f4cc0e11831296eb0c0a10d2f7"
       },
       "shared": {
         "file": "flow-sipoc.shared.css",
@@ -648,8 +648,8 @@
       },
       "board": {
         "file": "flow-sipoc.board.css",
-        "bytes": 898,
-        "sha256": "c891af6f50a2ce95f38f020095034f540bbe3b8584c5e3b76285c69458b9412f"
+        "bytes": 2435,
+        "sha256": "f178a6cca3fa079299cfa100704a7a38aee1a0a23053d3551197556eb61749f3"
       }
     },
     "flow-stage-gate": {
@@ -999,5 +999,5 @@
       }
     }
   },
-  "build": "debbde61353deba0a7fb379339d61b13e0ad34e34d9283deb44456c6f7c902d7"
+  "build": "e347c77e942cfcc9241d4a0ae46c92d2e800a51f87e60437b94c2252dfc9354f"
 }

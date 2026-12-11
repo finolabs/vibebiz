@@ -8586,8 +8586,14 @@
     if (!rows.length) return fallbackBlock(b, ctx);
     var hasReq = rows.some(function (r) { return !!str(r.requirement); });
     var isDoc = ctx.role === "doc";
-    var wrap = el(isDoc ? "div" : "figure", isDoc ? "vb-flow-doc vb-sipoc-doc" : "vb-flow-wrap vb-sipoc-wrap");
-    addNote(wrap, blockTitle(b, isDoc ? "block-title" : "chart-title"));
+    var wrap = el(isDoc ? "div" : "figure", isDoc ? "vb-flow-doc vb-sipoc-doc" : "vc-fig vb-flow-wrap vb-sipoc-wrap");
+    if (isDoc) addNote(wrap, blockTitle(b, "block-title"));
+    else {
+      // Board v4 (part 1 mock flow-sipoc): the block head names the period of the figures in the cells once.
+      var ids = [];
+      JSON.stringify(rows).replace(/\{\{([A-Za-z0-9._-]+)\}\}/g, function (_, id) { ids.push(id); return _; });
+      vcHead(wrap, b, null, ids.map(figOf).filter(Boolean));
+    }
 
     var cols = [
       w3t("Nhà cung cấp (S)", "Supplier (S)"),
@@ -8602,7 +8608,8 @@
     var tbl = el("table", "vb-sipoc-table");
     var thead = el("thead");
     var hr = el("tr");
-    cols.forEach(function (c) { hr.appendChild(el("th", null, c)); });
+    // Board: S, I, P, O and C read as one band of chevrons; the requirement column stands outside it.
+    cols.forEach(function (c, ci) { hr.appendChild(el("th", !isDoc && ci < 5 ? "is-step" : null, c)); });
     thead.appendChild(hr);
     tbl.appendChild(thead);
 

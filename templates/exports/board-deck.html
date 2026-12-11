@@ -2609,14 +2609,25 @@
   .vc .vb-funnel-lab.is-bn, .vc .vb-funnel-rate.is-bn, .vc .vb-funnel-note.is-bn { fill: var(--acc-ink); }
   .vc .vc-tk.vb-funnel-ratehead { font-size: 14px; }
 /* vibebiz part: flow-sipoc */
+  /* SIPOC v4: six 192 px columns; S, I, P, O, C named in one band of chevrons, the requirement outside it.
+     Rows take their text's height, top-aligned; the marked row has a thin accent rule above and accent figures. */
   @container slide (min-width: 681px) {
-    /* SIPOC: the requirement figures stand out of the table. A stretched row centres its text as the RACI
-       cells do, and the last row drops the bottom rule that would sit just above the footer's rule (UI round 7). */
-    .slide-body.is-fill .vb-sipoc-table { font-size: max(1.33cqw, 14px); }
-    .slide-body.is-fill .vb-sipoc-table tbody td { vertical-align: middle; }
-    .slide-body.is-fill .vb-sipoc-table tbody tr:last-child td { border-bottom: 0; }
-    .slide-body.is-fill .vb-sipoc-table td.is-req .fig-inline { font-family: var(--font-display); font-size: max(2.3cqw, 20px); color: var(--accent); white-space: nowrap; }
+    .slide .vb-sipoc-wrap .vc-u + .table-wrap { margin-top: calc(24 * var(--u)); }
+    .slide .vb-sipoc-table { table-layout: fixed; width: calc(1152 * var(--u)); max-width: 100%; border-collapse: separate; border-spacing: 0; font-size: max(calc(16 * var(--u)), 12px); line-height: calc(24 * var(--u)); }
+    .slide .vb-sipoc-table thead th { background: none; border: 0; padding: calc(8 * var(--u)) 0; font-weight: 700; color: var(--ink); text-align: left; }
+    .slide .vb-sipoc-table thead th.is-step { background: var(--rule); text-align: center; padding: calc(8 * var(--u)) calc(24 * var(--u));
+      clip-path: polygon(0 0, calc(100% - 16 * var(--u)) 0, 100% 50%, calc(100% - 16 * var(--u)) 100%, 0 100%, calc(16 * var(--u)) 50%); }
+    .slide .vb-sipoc-table thead th.is-step:first-child { clip-path: polygon(0 0, calc(100% - 16 * var(--u)) 0, 100% 50%, calc(100% - 16 * var(--u)) 100%, 0 100%); }
+    .slide .vb-sipoc-table thead th:last-child { padding-left: 0; }
+    .slide .vb-sipoc-table tbody td { vertical-align: top; padding: calc(14 * var(--u)) calc(24 * var(--u)) calc(15 * var(--u)) 0; border-top: 2px solid transparent; border-bottom: 1px solid var(--rule); background: none; color: var(--ink-2); }
+    .slide .vb-sipoc-table tbody tr.is-hl td { background: none; color: var(--ink-2); border-top: 2px solid var(--accent); }
+    .slide .vb-sipoc-table tbody tr td.is-process { color: var(--ink); font-weight: 700; }
+    .slide .vb-sipoc-table td.is-req .fig-inline { font-family: var(--font-display); font-size: max(calc(18 * var(--u)), 13px); font-weight: 700; color: var(--ink); white-space: nowrap; }
+    .slide .vb-sipoc-table tr.is-hl td.is-req .fig-inline { color: var(--acc-ink); }
   }
+  .slide-body.is-fill > .hero > .vb-sipoc-wrap { justify-content: flex-start; gap: 0; }
+  .slide-body.is-fill > .hero > .vb-sipoc-wrap > .table-wrap { flex: none; }
+  .slide-body.is-fill .vb-sipoc-wrap .table-wrap > table { height: auto; }
   @container slide (max-width: 680px) {
     .slide .vb-sipoc-table tbody tr.is-hl { background: var(--accent-soft); }
     .slide .vb-sipoc-table tbody tr.is-hl td { background: none; }
@@ -9915,8 +9926,14 @@
     if (!rows.length) return fallbackBlock(b, ctx);
     var hasReq = rows.some(function (r) { return !!str(r.requirement); });
     var isDoc = ctx.role === "doc";
-    var wrap = el(isDoc ? "div" : "figure", isDoc ? "vb-flow-doc vb-sipoc-doc" : "vb-flow-wrap vb-sipoc-wrap");
-    addNote(wrap, blockTitle(b, isDoc ? "block-title" : "chart-title"));
+    var wrap = el(isDoc ? "div" : "figure", isDoc ? "vb-flow-doc vb-sipoc-doc" : "vc-fig vb-flow-wrap vb-sipoc-wrap");
+    if (isDoc) addNote(wrap, blockTitle(b, "block-title"));
+    else {
+      // Board v4 (part 1 mock flow-sipoc): the block head names the period of the figures in the cells once.
+      var ids = [];
+      JSON.stringify(rows).replace(/\{\{([A-Za-z0-9._-]+)\}\}/g, function (_, id) { ids.push(id); return _; });
+      vcHead(wrap, b, null, ids.map(figOf).filter(Boolean));
+    }
 
     var cols = [
       w3t("Nhà cung cấp (S)", "Supplier (S)"),
@@ -9931,7 +9948,8 @@
     var tbl = el("table", "vb-sipoc-table");
     var thead = el("thead");
     var hr = el("tr");
-    cols.forEach(function (c) { hr.appendChild(el("th", null, c)); });
+    // Board: S, I, P, O and C read as one band of chevrons; the requirement column stands outside it.
+    cols.forEach(function (c, ci) { hr.appendChild(el("th", !isDoc && ci < 5 ? "is-step" : null, c)); });
     thead.appendChild(hr);
     tbl.appendChild(thead);
 
