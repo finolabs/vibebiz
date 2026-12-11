@@ -484,7 +484,15 @@
         "id": "key-entities",
         "heading": "Dữ liệu chính",
         "source_fields": ["Key Entities"],
-        "content": "Đơn hàng, Tồn kho theo cửa hàng, Lịch sử đồng bộ, Phiếu hoàn tiền."
+        "content": [
+          {"type": "text", "text": "Đơn hàng, Tồn kho theo cửa hàng, Lịch sử đồng bộ, Phiếu hoàn tiền."},
+          {"type": "table", "columns": ["Dữ liệu", "Nằm ở đâu", "Ai cập nhật"],
+           "rows": [["Đơn hàng", "Phần mềm bán hàng", "Thu ngân và kênh online"],
+                    ["Tồn kho theo cửa hàng", "Phần mềm kho", "Quản lý kho"],
+                    ["Lịch sử đồng bộ", "Chưa có, cần ghi mới", "Hệ thống đồng bộ"],
+                    ["Phiếu hoàn tiền", "Phần mềm bán hàng", "Chăm sóc khách hàng"]],
+           "source": "Phỏng vấn trưởng cửa hàng (hư cấu)"}
+        ]
       },
       {
         "id": "success-criteria",
