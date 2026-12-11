@@ -185,16 +185,19 @@
               "items": [
                 {
                   "group": "Tạo lợi ích",
+                  "zone": "gains",
                   "text": "Tra cỡ còn ở cửa hàng khác",
                   "ref": "N-w3-fit-v1",
                   "highlight": true
                 },
                 {
                   "group": "Bớt phiền",
+                  "zone": "pains",
                   "text": "Bổ sung cỡ bán chạy mỗi ngày"
                 },
                 {
                   "group": "Dịch vụ",
+                  "zone": "products",
                   "text": "Báo khách khi cỡ về hàng"
                 }
               ]
@@ -204,17 +207,20 @@
               "items": [
                 {
                   "group": "Phiền toái",
+                  "zone": "pains",
                   "text": "Chờ nhân viên gọi hỏi kho",
                   "ref": "N-w3-fit-c1",
                   "highlight": true
                 },
                 {
                   "group": "Phiền toái",
+                  "zone": "pains",
                   "text": "Mẫu ưng nhưng hết cỡ",
                   "ref": "N-w3-fit-c2"
                 },
                 {
                   "group": "Kỳ vọng",
+                  "zone": "gains",
                   "text": "Biết khi nào cỡ về lại"
                 }
               ]
@@ -596,16 +602,19 @@
               "items": [
                 {
                   "group": "Tạo lợi ích",
+                  "zone": "gains",
                   "text": "Tra cỡ còn ở cửa hàng khác",
                   "ref": "N-w3-fit-v1",
                   "highlight": true
                 },
                 {
                   "group": "Bớt phiền",
+                  "zone": "pains",
                   "text": "Bổ sung cỡ bán chạy mỗi ngày"
                 },
                 {
                   "group": "Dịch vụ",
+                  "zone": "products",
                   "text": "Báo khách khi cỡ về hàng"
                 }
               ]
@@ -615,17 +624,20 @@
               "items": [
                 {
                   "group": "Phiền toái",
+                  "zone": "pains",
                   "text": "Chờ nhân viên gọi hỏi kho",
                   "ref": "N-w3-fit-c1",
                   "highlight": true
                 },
                 {
                   "group": "Phiền toái",
+                  "zone": "pains",
                   "text": "Mẫu ưng nhưng hết cỡ",
                   "ref": "N-w3-fit-c2"
                 },
                 {
                   "group": "Kỳ vọng",
+                  "zone": "gains",
                   "text": "Biết khi nào cỡ về lại"
                 }
               ]

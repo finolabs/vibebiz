@@ -293,7 +293,72 @@ def _block_problems(block):
         out.extend(_wave2_cause_problems(block))
     elif btype == "canvas":
         out.extend(_wave3_canvas_problems(block))
+    out.extend(_optional_block_problems(block))
     out.extend(_list_budget_problems(block))
+    return out
+
+
+_FIT_ZONES = {"value_side": ("products", "gains", "pains"), "customer_side": ("jobs", "gains", "pains")}
+_SEVEN_S = {"strategy": "hard", "structure": "hard", "systems": "hard",
+            "shared-values": "soft", "style": "soft", "staff": "soft", "skills": "soft"}
+
+
+def _optional_block_problems(block):
+    """The optional block fields spec 009 stage 2 added (core/package.md §6 rule 9): wrong values are reported."""
+    btype, form = block.get("type"), block.get("form")
+    out = []
+    if btype == "canvas" and form == "fit":
+        for side, zones in _FIT_ZONES.items():
+            items = block.get(side, {}).get("items") if isinstance(block.get(side), dict) else None
+            for i, it in enumerate(items if isinstance(items, list) else []):
+                if isinstance(it, dict) and "zone" in it and it["zone"] not in zones:
+                    out.append(f"fit {side} item {i + 1} zone must be one of {', '.join(zones)}")
+    elif btype == "hub":
+        seen = []
+        nodes = block.get("nodes") if isinstance(block.get("nodes"), list) else []
+        for name, node in [("core", block.get("core"))] + [(f"node {i + 1}", n) for i, n in enumerate(nodes)]:
+            if not isinstance(node, dict) or "seven_s" not in node:
+                continue
+            s = node["seven_s"]
+            if s not in _SEVEN_S:
+                out.append(f"hub {name} seven_s must be one of {', '.join(_SEVEN_S)}")
+                continue
+            if s in seen:
+                out.append(f"hub {name} repeats seven_s {s!r}")
+            seen.append(s)
+            group = str(node.get("group") or "").lower()
+            if group in ("hard", "soft") and group != _SEVEN_S[s]:
+                out.append(f"hub {name} seven_s {s!r} is a {_SEVEN_S[s]} element, not {group}")
+    elif btype == "pillars":
+        label = block.get("total_label")
+        if label is not None and (_blank(label) or len(label) > 40):
+            out.append("pillars total_label must be a string of at most 40 characters")
+        if label is not None and _blank(block.get("total_ref")):
+            out.append("pillars total_label needs total_ref")
+    elif btype == "compare":
+        if "relation" in block and block["relation"] not in ("sequence", "contrast"):
+            out.append('compare relation must be "sequence" or "contrast"')
+    elif btype == "controls":
+        for i, it in enumerate(block.get("items") if isinstance(block.get("items"), list) else []):
+            if not isinstance(it, dict):
+                continue
+            if ("threshold_ref" in it or "months" in it) and it.get("stop") is not True:
+                out.append(f"controls item {i + 1} threshold_ref and months belong to the stop item")
+            months = it.get("months")
+            if "months" in it and not (_pos(months) and months <= 12):
+                out.append(f"controls item {i + 1} months must be a whole number from 1 to 12")
+    elif btype == "questions":
+        for i, q in enumerate(block.get("items") if isinstance(block.get("items"), list) else []):
+            if isinstance(q, dict) and "due" in q and not _valid_date(q["due"]):
+                out.append(f"question {i + 1} due must be YYYY-MM-DD")
+    elif btype == "list":
+        for i, it in enumerate(block.get("items") if isinstance(block.get("items"), list) else []):
+            if not isinstance(it, dict):
+                continue
+            if "blocking" in it and not isinstance(it["blocking"], bool):
+                out.append(f"list item {i + 1} blocking must be true or false")
+            if "owner" in it and (not isinstance(it["owner"], str) or _blank(it["owner"])):
+                out.append(f"list item {i + 1} owner must be a non-empty string")
     return out
 
 
@@ -645,6 +710,12 @@ def _figure_problems(block, figures):
         if fid in figures and num(fid) is None:
             out.append(f"figure {fid} positions a mark, so its value must be a number")
     btype, kind = block.get("type"), block.get("kind")
+    if btype == "controls":
+        for it in _dicts(block.get("items")):
+            fid = it.get("threshold_ref")
+            if isinstance(fid, str) and fid in figures and (num(fid) is None or figures[fid].get("unit") != "%"
+                                   or not 0 <= num(fid) <= 100):
+                out.append(f"controls threshold {fid} must be a % figure from 0 to 100 (drawn per 100)")
     if btype == "chart" and kind == "range":
         for it in _dicts(block.get("items")):
             low, high = num(it.get("low_ref")), num(it.get("high_ref"))

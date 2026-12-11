@@ -17,3 +17,9 @@
   .vb-ctl-text { font-family: var(--font-display); font-weight: 700; font-size: max(calc(20 * var(--u)), 14px); line-height: 1.4; }
   .vb-ctl-note { font-size: max(calc(14 * var(--u)), 11px); line-height: 1.4; color: inherit; opacity: 1; }
   .vb-ctl-layer:not(.is-2) .vb-ctl-note { color: var(--quiet); }
+  .vb-ctl-marks { display: grid; gap: calc(var(--grid) * 2 * var(--u)); font-size: max(calc(14 * var(--u)), 11px); white-space: nowrap; }
+  .vb-ctl-row { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--grid) * var(--u)); }
+  .vb-ctl-dots { width: calc(56 * var(--u)); stroke-width: 5; stroke-linecap: round; }
+  .vb-ctl-dots .is-off { stroke: var(--on-deep-quiet); }
+  .vb-ctl-dots .is-on { stroke: var(--on-deep); }
+  .vb-ctl-month { padding: 0 calc(var(--grid) * var(--u)); border: 1.5px solid var(--on-deep-quiet); border-radius: calc(4 * var(--u)); }

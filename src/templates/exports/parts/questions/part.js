@@ -1,10 +1,11 @@
 
   // Board question register (spec 009 v3): one lane per answerer, lanes holding a blocking question first.
-  // Each lane names its answerer (or the gap form), its count and the answer-by line; the data has no
-  // due date, so that line is the gap form. Each question carries a plain "blocking" or "not blocking"
+  // Each lane names its answerer (or the gap form), its count and the answer-by line: the earliest `due` of its
+  // questions, or the gap form when none has one. Each question carries a plain "blocking" or "not blocking"
   // label. Many questions or answerers read as a compact register, one row per question.
   var Q_LANES_MAX = 3;
   var Q_ITEMS_MAX = 4;
+  function qDue(q) { return /^\d{4}-\d{2}-\d{2}$/.test(str(q.due)) ? str(q.due) : ""; }
 
   function questionLanes(b, ctx) {
     var items = arr(b.items).filter(isObj);
@@ -33,7 +34,9 @@
       var line = el("div", "vb-q-line");
       line.appendChild(el("span", "vb-q-count", t("qCount", { n: l.items.length })));
       var due = el("span", "vb-q-due");
-      due.appendChild(gapBadge(t("answerBy")));
+      var dates = l.items.map(qDue).filter(Boolean).sort();
+      if (dates.length) due.appendChild(document.createTextNode(t("answerByDate", { date: formatDate(dates[0]) })));
+      else due.appendChild(gapBadge(t("answerBy")));
       line.appendChild(due);
       who.appendChild(line);
       lane.appendChild(who);
@@ -67,7 +70,10 @@
         var li = el("li");
         if (q.id) li.appendChild(el("span", "item-id", str(q.id)));
         li.appendChild(richText(q.text, ctx));
-        if (q.owner) li.appendChild(el("span", "q-owner", " (" + t("owner") + ": " + str(q.owner) + ")"));
+        var meta = [];
+        if (q.owner) meta.push(t("owner") + ": " + str(q.owner));
+        if (qDue(q)) meta.push(t("answerByDate", { date: formatDate(qDue(q)) }));
+        if (meta.length) li.appendChild(el("span", "q-owner", " (" + meta.join("; ") + ")"));
         ul.appendChild(li);
       });
       box.appendChild(ul);

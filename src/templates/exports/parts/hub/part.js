@@ -26,6 +26,17 @@
     return w2t("Thành phần liên kết", "Connected nodes");
   }
 
+  // The 7S element a node or the core stands for (optional `seven_s`), named in vibebiz's own words.
+  var HUB_SEVEN_S = {
+    strategy: ["Chiến lược", "Strategy"], structure: ["Cơ cấu", "Structure"], systems: ["Hệ thống", "Systems"],
+    "shared-values": ["Giá trị chung", "Shared values"], style: ["Phong cách", "Style"], staff: ["Nhân sự", "Staff"],
+    skills: ["Kỹ năng", "Skills"]
+  };
+  function hubSName(nd) {
+    var s = isObj(nd) ? str(nd.seven_s) : "";
+    return hasOwn.call(HUB_SEVEN_S, s) ? w2t(HUB_SEVEN_S[s][0], HUB_SEVEN_S[s][1]) : "";
+  }
+
   // True when the centre's summary names the centre's own figure as {{ref}}: the summary then says the value.
   function hubCoreInSummary(core) {
     return !!core.ref && str(core.summary).indexOf("{{" + str(core.ref) + "}}") >= 0;
@@ -38,6 +49,7 @@
 
     var coreCard = el("div", "vb-hub-doc-core");
     coreCard.appendChild(el("span", "vb-pill vb-pill-strong", w2t("Trung tâm", "Core")));
+    if (hubSName(core)) coreCard.appendChild(el("span", "muted", hubSName(core)));
     var coreLab = el("strong", "vb-hub-doc-core-label");
     coreLab.appendChild(richText(core.label, ctx));
     coreCard.appendChild(coreLab);
@@ -68,6 +80,7 @@
       var ul = el("ul", "list vb-hub-doc-list");
       bk.list.forEach(function (nd) {
         var li = el("li", nd.highlight === true ? "is-hl" : null);
+        if (hubSName(nd)) li.appendChild(el("span", "muted", hubSName(nd) + ": "));
         var lab = el("strong");
         lab.appendChild(richText(nd.label, ctx));
         li.appendChild(lab);
@@ -273,6 +286,14 @@
       var tx = right ? p.x + nr + 12 : p.x - nr - 12;
       var anchor = right ? "start" : "end";
       var items = [];
+      var sName = hubSName(nd);
+      if (sName) {
+        items.push({ lines: 1, lh: 18, draw: function (gg, x, y, a) {
+          var st = svgEl("text", { x: x.toFixed(1), y: y.toFixed(1), "text-anchor": a, "font-size": 14, "class": "vb-hub-node-s" });
+          st.textContent = sName;
+          gg.appendChild(st);
+        } });
+      }
       items.push({ lines: hubLineCount(nd.label, 24), lh: 19, draw: function (gg, x, y, a) {
         svgWrapText(gg, str(nd.label), x.toFixed(1), y.toFixed(1), 24, 19, {
           "text-anchor": a, "font-size": 16, "class": "vb-hub-node-label" + stateCls
@@ -317,6 +338,13 @@
     coreG.appendChild(coreTitle);
     coreG.appendChild(svgEl("circle", { cx: cx, cy: cy, r: coreR, "class": "vb-hub-core-box" }));
     var citems = [];
+    if (hubSName(core)) {
+      citems.push({ lines: 1, lh: 17, draw: function (gg, x, y) {
+        var cs = svgEl("text", { x: x, y: y.toFixed(1), "text-anchor": "middle", "font-size": 13, "class": "vb-hub-core-s" });
+        cs.textContent = hubSName(core);
+        gg.appendChild(cs);
+      } });
+    }
     citems.push({ lines: hubLineCount(core.label, CORE_MAX), lh: 18, draw: function (gg, x, y) {
       svgWrapText(gg, str(core.label), x, y.toFixed(1), CORE_MAX, 18, {
         "text-anchor": "middle", "font-size": 15, "class": "vb-hub-core-label"
@@ -345,20 +373,15 @@
     svg.appendChild(coreG);
     fig.appendChild(svg);
 
-    // The hard and soft key (the 7S fills); a plain swatch and words, no pill.
+    // The hard and soft key (the 7S fills) goes to the footer: a plain swatch and words, no pill.
     var hardN = nodes.filter(function (n) { return hubGroupKind(n.group) === "primary"; });
     var softN = nodes.filter(function (n) { return hubGroupKind(n.group) === "secondary"; });
-    if (hardN.length || softN.length) {
-      var key = el("p", "vb-hub-key");
-      [["primary", hardN], ["secondary", softN]].forEach(function (k) {
-        if (!k[1].length) return;
-        var it = el("span", "vb-hub-key-item");
-        it.appendChild(el("span", "vb-hub-key-sw is-" + k[0]));
-        it.appendChild(document.createTextNode(hubGroupLabel(k[1], k[0])));
-        key.appendChild(it);
-      });
-      fig.appendChild(key);
-    }
+    var hubKeys = [];
+    // The footer says each group in the mock's short words; the headings of the tech list keep the long form.
+    var short = function (label) { return label.replace(/ \((Hard|Soft|Primary|Secondary)\)$/, ""); };
+    if (hardN.length) hubKeys.push(["is-hard", short(hubGroupLabel(hardN, "primary"))]);
+    if (softN.length) hubKeys.push(["is-soft", short(hubGroupLabel(softN, "secondary"))]);
+    footKey(fig, hubKeys);
     // The hatch marks the estimates in the figure and the footer carries its key, so the label stays for
     // screen readers only.
     if (figs.some(isEstimate)) {

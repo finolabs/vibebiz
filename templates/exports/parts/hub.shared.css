@@ -33,7 +33,7 @@
     font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
-  .vb-hub-core-sub {
+  .vb-hub-core-sub, .vb-hub-core-s {
     fill: var(--on-deep-quiet);
   }
   /* Hard: soft fill; soft: white with the accent outline; the highlighted element filled; a gap dashed. */
@@ -69,7 +69,7 @@
   .vb-hub-node-val.is-missing {
     fill: var(--bad-ink);
   }
-  .vb-hub-node-sub {
+  .vb-hub-node-sub, .vb-hub-node-s {
     fill: var(--quiet);
   }
   .vb-hub-gap-text {
@@ -77,29 +77,6 @@
   }
   .vb-hub-hatch-ink { stroke: var(--hatch-ink); stroke-width: 1.5; }
   .vb-hub-hatch-ink.on-deep { stroke: var(--on-deep-quiet); }
-  .vb-hub-key {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--sp-4);
-    margin: var(--sp-1) 0 0;
-    font-size: var(--fs-small);
-    color: var(--quiet);
-  }
-  .vb-hub-key-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5em;
-  }
-  .vb-hub-key-sw {
-    width: 0.9em;
-    height: 0.9em;
-    border-radius: 50%;
-    border: 1.5px solid var(--accent);
-    background: var(--surface);
-  }
-  .vb-hub-key-sw.is-primary {
-    background: var(--accent-soft);
-  }
   .vb-hub-doc-core {
     display: flex;
     flex-wrap: wrap;

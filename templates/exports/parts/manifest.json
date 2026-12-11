@@ -251,8 +251,8 @@
     "core": {
       "js": {
         "file": "core.js",
-        "bytes": 76910,
-        "sha256": "7127b22706c5d89eb164fd40f586684386ed314449d6ee41e22a70676027a28e"
+        "bytes": 77612,
+        "sha256": "bad276a737d47cf40c209308ef020bddc1122d2dd55ecead70cefdebfc523e48"
       },
       "shared": {
         "file": "core.shared.css",
@@ -333,8 +333,8 @@
     "canvas-fit": {
       "js": {
         "file": "canvas-fit.js",
-        "bytes": 8708,
-        "sha256": "f44b25bf4ce514f1ac8a8da001e86611a718400922c0814fee072f43455cc703"
+        "bytes": 8965,
+        "sha256": "805587ae46b798ab365f578f57aafcd14781524c1de4ffade8787a7bb1745cf2"
       },
       "shared": {
         "file": "canvas-fit.shared.css",
@@ -430,8 +430,8 @@
     "chart-bullet": {
       "js": {
         "file": "chart-bullet.js",
-        "bytes": 14407,
-        "sha256": "14d75a3df116daf1c6e450cca5b8ef2c2050dac5ccca6daefd56698111819906"
+        "bytes": 14423,
+        "sha256": "6757899219b5ace083f25b16e404b2efc23eb7e8be775fe0695b632d9ab71450"
       },
       "shared": {
         "file": "chart-bullet.shared.css",
@@ -466,8 +466,8 @@
     "chart-range": {
       "js": {
         "file": "chart-range.js",
-        "bytes": 8159,
-        "sha256": "b7034322dafd7445a071d424fee8957721d67c20103e769158bc76a07d180e3f"
+        "bytes": 8129,
+        "sha256": "cef0f98440980d0facb3c7ffcfa7255abf7f46cee9f01bef1669abe62a132339"
       },
       "board": {
         "file": "chart-range.board.css",
@@ -483,13 +483,13 @@
     "chart-slope": {
       "js": {
         "file": "chart-slope.js",
-        "bytes": 11497,
-        "sha256": "3352244c7bdbbfe4bd797545745f47bd5e994f59eb2458c3395b4e70ee4adca2"
+        "bytes": 11416,
+        "sha256": "82955a6de81b17df31aeacdbf9902a934d7b401bd37cba2497864d048102a85c"
       },
       "board": {
         "file": "chart-slope.board.css",
-        "bytes": 494,
-        "sha256": "023483eaa0f806fd343becc2606a21b5d437fe25af80edd11218f3f8f7e56c35"
+        "bytes": 431,
+        "sha256": "08446daa540095a82545438e3ee719f1881b6c47fae8409decc4be02a6f9c9f7"
       },
       "tech": {
         "file": "chart-slope.tech.css",
@@ -529,8 +529,8 @@
     "compare": {
       "js": {
         "file": "compare.js",
-        "bytes": 6124,
-        "sha256": "6036120659d57c509a245e605d24a99d8f7e1a6d21f43aab83258e7da9e103f8"
+        "bytes": 6576,
+        "sha256": "476d706ed0fc46cbbe609e00a3c682aa42dd6c9193c72b3a2c3fa2425985425f"
       },
       "shared": {
         "file": "compare.shared.css",
@@ -539,8 +539,8 @@
       },
       "board": {
         "file": "compare.board.css",
-        "bytes": 4838,
-        "sha256": "28b5c08ab56477922e01d55c96e8b6307e00062a75b763554793a53505093c0c"
+        "bytes": 4967,
+        "sha256": "7b18e9bf511839b8680ff63962f2404b7a1f5afe541123bd7a70ea14fc290f13"
       },
       "tech": {
         "file": "compare.tech.css",
@@ -551,13 +551,13 @@
     "controls": {
       "js": {
         "file": "controls.js",
-        "bytes": 1760,
-        "sha256": "f57a15097fdbc014486969808f60563e06451b614c480f02076c943010a50625"
+        "bytes": 3542,
+        "sha256": "c0415166bf0471447b865718195d7189225993e36a7d113e0f2754a1fab53d23"
       },
       "board": {
         "file": "controls.board.css",
-        "bytes": 1996,
-        "sha256": "653b64da669c68c0e1bb74e8ca728277aaa26b23af511d4ab7f56c61f0eb4af3"
+        "bytes": 2572,
+        "sha256": "1db6cc1a53d495ed0faac9867f4a5ecff2c9544ddbb7600dac064a71c7ae552e"
       }
     },
     "deadline": {
@@ -691,13 +691,13 @@
     "hub": {
       "js": {
         "file": "hub.js",
-        "bytes": 17195,
-        "sha256": "34bdb50e2a86a009ff85d52103b490d8a60be1b7c48c93a681f1637407587ec5"
+        "bytes": 18605,
+        "sha256": "94aad957079a376307b4129def99e833eb75248c1dd03a92fcdf9897372bce95"
       },
       "shared": {
         "file": "hub.shared.css",
-        "bytes": 3040,
-        "sha256": "d075035c2d036a289d940a8d8512540b488e578e10240f114dbe5c05ca3dd16c"
+        "bytes": 2585,
+        "sha256": "bf2db1bcff4f098c5b19f866e280753b6968993f57e651d6ed24cd5b888ec505"
       }
     },
     "journey": {
@@ -822,25 +822,25 @@
     "pillars": {
       "js": {
         "file": "pillars.js",
-        "bytes": 5979,
-        "sha256": "020679410eabdd1ea3a43b7566255c7eec5bba08a8a7ad357e6a296f7b01ef55"
+        "bytes": 6647,
+        "sha256": "e85e421ef59d9be88209a8d6dc0669d3bc7982b68c64f7b8dfacdadeba21e041"
       },
       "shared": {
         "file": "pillars.shared.css",
-        "bytes": 3651,
-        "sha256": "5d40248c7f0cdfba68da18ce8027b81c803dbe7c18ed3d879573d561cf9b23db"
+        "bytes": 3964,
+        "sha256": "2fafbb8989fabb1166a9ff9a0ea825f62f20429dac9d96fb363f279443db04a5"
       },
       "board": {
         "file": "pillars.board.css",
-        "bytes": 434,
-        "sha256": "daba1539979affd90b0eee271850d3f297044e60f4898312167a7ae7f2675e59"
+        "bytes": 650,
+        "sha256": "d70293f1be34aeb70e5a666204b626048edec7267e8729661d5b05a02cb7e9a5"
       }
     },
     "questions": {
       "js": {
         "file": "questions.js",
-        "bytes": 3848,
-        "sha256": "50f101b809cc24ac69de82e82f87ffd27c054166681244835c4f5e56d6eb1b5a"
+        "bytes": 4292,
+        "sha256": "b68d80eef81323941abf1fecb0e1b0716cbb4bc3279473ae693299f5e81780bf"
       },
       "shared": {
         "file": "questions.shared.css",
@@ -926,8 +926,8 @@
     "timeline": {
       "js": {
         "file": "timeline.js",
-        "bytes": 9649,
-        "sha256": "248aff8f0e59e0b1cb736b92bffa105642b97af7488593245120b22c582a7b98"
+        "bytes": 9777,
+        "sha256": "ff8d62dad56bf7ce5c27419561671524163a2ded836ef7e9d462303c713c6afa"
       },
       "shared": {
         "file": "timeline.shared.css",
@@ -965,13 +965,13 @@
     "view-board": {
       "js": {
         "file": "view-board.js",
-        "bytes": 33447,
-        "sha256": "780b39b57805310b2b66c04a6db282d07654a5b3e1afa9ff8f6fe6c6de3c1c97"
+        "bytes": 34315,
+        "sha256": "61630be905a92413215a17174175732ec1df6218593315a079479c2f236a9a15"
       },
       "board": {
         "file": "view-board.board.css",
-        "bytes": 40225,
-        "sha256": "5121af8b852849f103087aad3b5752754ef4e9d364f930284fe28495c6312bed"
+        "bytes": 40673,
+        "sha256": "2b2b8a1a96176152002f5871083399e68f410e20cf3fb55e5c12c2a5f8e38f5d"
       }
     },
     "view-tech": {
@@ -999,5 +999,5 @@
       }
     }
   },
-  "build": "6577c4c906e148be9dffe1e83e31cd94eb1ddc3d458f551e3d505a8ba47f923b"
+  "build": "260be8473002e6269c62ff2ccaaf12a523979316bb64116772dad3d3bf5a7a7f"
 }

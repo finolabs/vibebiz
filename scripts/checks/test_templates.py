@@ -673,7 +673,7 @@ class UiReviewRound2(unittest.TestCase):
         self.assertEqual(ticks[:5], ["0", "70", "85", "98", "100%"])
         self.assertEqual(ticks[-5:], ["0", "3,2", "4", "4,8", "5 điểm"])
         self.assertEqual(len(re.findall(r'class="vb-bullet-tail"', svg)), 3)
-        self.assertIn("chưa xếp dải", _text(board))
+        self.assertIn("Chưa xếp dải", _text(board))
         tech = _text(section_markup(render("tech-prd", data), "sec-success-criteria"))
         self.assertIn("Kém < 3,2 điểm ; Đạt 3,2 điểm – dưới 4 điểm ; Tốt 4 điểm – 4,8 điểm", tech)
 
@@ -3955,6 +3955,91 @@ class Spec009Stage2bT019(unittest.TestCase):
         self.assertIn('sec.querySelectorAll(".vb-fit")', html)
         self.assertIn('hàng tiếp theo có trong bản kỹ thuật', html)
         self.assertNotRegex(html, r"rows\.slice\(0, ?7\)")
+
+
+class Spec009Stage2dCarryOvers(unittest.TestCase):
+    """Spec 009 stage 2d: the footer key slot and the optional block fields 2b found missing."""
+
+    @staticmethod
+    def _data(name):
+        root = Path(__file__).resolve().parent.parent.parent
+        path = root / "src" / "templates" / "exports" / "sample-data.json" if name == "sample" else \
+            root / "scripts" / "readme_gallery_data" / f"{name}.json"
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    @staticmethod
+    def _foot(slide):
+        m = re.search(r'<div class="foot-lines">(.*?)</div>', slide, re.S)
+        return m.group(1) if m else ""
+
+    def test_part_keys_move_to_the_footer_once(self):
+        cases = [("w2", 5, ["Yếu tố cứng", "Yếu tố mềm"]), ("w3", 3, ["Nét đứt: dự kiến"]),
+                 ("w3", 7, ["Chưa xếp dải"]), ("sample", 9, ["Hình thoi: điểm quyết định"])]
+        for name, n, words in cases:
+            with self.subTest(data=name, slide=n):
+                slide = slide_markup(render("board-deck", self._data(name)), n)
+                foot = self._foot(slide)
+                self.assertEqual(foot.count('class="foot-key"'), 1)
+                for w in words:
+                    self.assertEqual(_text(foot).count(w), 1, w)
+                self.assertNotIn("vb-foot-key", slide)
+        # A part outside a slide keeps its key under the figure.
+        tech = render("tech-prd", self._data("w2"))["markup"]
+        self.assertNotIn('class="foot-key"', tech)
+
+    def test_range_names_its_base_dot_in_the_footer(self):
+        data = _load("valid_wave1_blocks.json")
+        for n, slide in ((s["n"], s) for s in data["board"]["slides"]):
+            if any(b.get("type") == "chart" and b.get("kind") == "range" and any(i.get("base_ref") for i in b.get("items", []))
+                   for b in slide.get("blocks", [])):
+                markup = slide_markup(render("board-deck", data), n)
+                self.assertIn("Chấm: mức cơ sở", _text(self._foot(markup)))
+                self.assertNotIn("cơ sở là chấm", markup)
+                return
+        self.skipTest("no range with a base in the fixture")
+
+    def test_fit_zone_places_an_item(self):
+        data = self._data("w3")
+        fit = _slide(data, 4)["blocks"][0]
+        fit["value_side"]["items"][2]["zone"] = "gains"  # "Dịch vụ" reads as products by its words
+        slide = slide_markup(render("board-deck", data), 4)
+        gains = re.search(r'vb-fit-zone is-gains">(.*?)</div></div>', slide, re.S).group(1)
+        self.assertIn("Báo khách khi cỡ về hàng", gains)
+
+    def test_hub_names_each_seven_s_element(self):
+        board = slide_markup(render("board-deck", self._data("w2")), 5)
+        self.assertEqual(re.findall(r'class="vb-hub-node-s"[^>]*>([^<]+)<', board), ["Hệ thống", "Cơ cấu", "Kỹ năng", "Nhân sự"])
+        self.assertEqual(re.findall(r'class="vb-hub-core-s"[^>]*>([^<]+)<', board), ["Giá trị chung"])
+
+    def test_pillars_total_line(self):
+        board = slide_markup(render("board-deck", self._data("w2")), 7)
+        line = re.search(r'<p class="vb-pillars-total">(.*?)</p>', board, re.S).group(1)
+        self.assertIn('data-figure="N-w2-cost-save"', line)
+        self.assertIn("lợi ích mỗi năm", _text(line))
+
+    def test_compare_sequence_arrow(self):
+        data = self._data("sample")
+        board = slide_markup(render("board-deck", data), 6)
+        self.assertEqual(board.count("vb-cmp-rel"), 1)
+        next(b for b in _slide(data, 6)["blocks"] if b["type"] == "compare")["relation"] = "contrast"
+        self.assertNotIn("vb-cmp-rel", slide_markup(render("board-deck", data), 6))
+
+    def test_controls_threshold_dots_and_months(self):
+        board = slide_markup(render("board-deck", self._data("sample")), 8)
+        dots = re.search(r'<svg[^>]*class="vb-ctl-dots".*?</svg>', board, re.S).group(0)
+        lit = re.search(r'<path d="([^"]*)" class="is-on"', dots).group(1)
+        unlit = re.search(r'<path d="([^"]*)" class="is-off"', dots).group(1)
+        self.assertEqual((lit.count("M"), unlit.count("M")), (2, 98))
+        self.assertIn('aria-label="2 trên 100"', dots)
+        self.assertEqual(re.findall(r'class="vb-ctl-month">([^<]+)<', board), ["Tháng 1", "Tháng 2"])
+        self.assertIn("2 tháng liền", _text(board))
+
+    def test_question_due_date_fills_the_answer_by_line(self):
+        board = slide_markup(render("board-deck", self._data("sample")), "appendix")
+        dues = re.findall(r'<span class="vb-q-due">(.*?)</span>(?=</div>)', board, re.S)
+        self.assertIn("trả lời trước 27/11/2026", dues)
+        self.assertTrue(any("tag-gap" in d for d in dues))
+
 
 if __name__ == "__main__":
     unittest.main()

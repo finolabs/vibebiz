@@ -158,12 +158,7 @@
       var lv = vcT(svg, LX, p.ly1 + 5, "vc-v vb-slope-v" + hlCls, vcNum(p.rd.ff, unit), "end");
       if (isEstimate(p.rd.ff)) { vcHz(svg, svg, LX, p.ly1 + 5, 40, "end"); est = true; }
       var rv = vcNum(p.rd.tf, unit), rw = vcTW(rv, 16, true);
-      var r = vcT(svg, BX + 16, p.ly2 + 5, "vc-v vb-slope-v" + hlCls, rv);
-      if (proj && !(allProj && headProj) && r) {
-        var tag = svgEl("tspan", { "class": "vb-slope-proj" });
-        tag.textContent = " (" + w3t("dự kiến", "projected") + ")";
-        r.appendChild(tag);
-      }
+      vcT(svg, BX + 16, p.ly2 + 5, "vc-v vb-slope-v" + hlCls, rv);
       if (isEstimate(p.rd.tf)) { vcHz(svg, svg, BX + 16, p.ly2 + 5, Math.min(rw, 32)); est = true; }
       if (str(p.rd.ff.unit) === str(p.rd.tf.unit)) {
         vcT(svg, BX + 16 + Math.max(64, rw + 32), p.ly2 + 5, "vc-l vb-slope-delta",
@@ -171,6 +166,7 @@
       }
     });
     fig.appendChild(svg);
+    if (pts.some(function (p) { return w3Projected(p.rd.tf); })) footKey(fig, [["is-dash", w3t("Nét đứt: dự kiến", "Dashed: projected")]]);
     if (est || figs.some(isEstimate)) vcEstFlag(fig);
     missing.forEach(function (id) { fig.appendChild(el("p", "missing", t("missingFigure", { id: id }))); });
     // A mixed-period column maps periods to full metric names under the chart.

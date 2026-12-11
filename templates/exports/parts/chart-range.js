@@ -69,7 +69,7 @@
     // marked item; the ceiling dashed --target-ink with its label beside it; the unit once in the head.
     var unit = vcUnit(figs);
     var fig = el("figure", "vc-fig vb-range-wrap");
-    vcHead(fig, b, unit, figs, hasBase ? w1t("thấp và cao ở hai đầu, cơ sở là chấm", "low and high at the ends, base as the dot") : "");
+    vcHead(fig, b, unit, figs);
     var vals = [];
     rowsData.forEach(function (rd) {
       [rd.lf, rd.bf, rd.hf].forEach(function (f) { if (isNum(f)) vals.push(f.value); });
@@ -142,6 +142,7 @@
       }
     });
     fig.appendChild(svg);
+    if (hasBase) footKey(fig, [["is-dot", w1t("Chấm: mức cơ sở", "Dot: base")]]);
     if (est || figs.some(isEstimate)) vcEstFlag(fig);
     missing.forEach(function (id) { fig.appendChild(el("p", "missing", t("missingFigure", { id: id }))); });
     if (tg && !tg.f) fig.appendChild(el("p", "missing", t("missingFigure", { id: tg.id })));

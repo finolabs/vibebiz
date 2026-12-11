@@ -249,9 +249,9 @@
       });
       fig.appendChild(list);
     }
-    var key = [["is-actual", w3t("thực tế", "actual")], ["is-tg", w3t("mục tiêu", "target")]];
-    if (tail) key.push(["is-open", w3t("chưa xếp dải", "no band")]);
-    fig.appendChild(vcKey(key));
+    // The target is named on its line and the actual by its figure, so the footer key names only the dashed
+    // box of the unbanded stretch.
+    if (tail) footKey(fig, [["is-open", w3t("Chưa xếp dải", "No band")]]);
     if (est || figs.some(isEstimate)) vcEstFlag(fig);
     missing.forEach(function (id) { fig.appendChild(el("p", "missing", t("missingFigure", { id: id }))); });
     addNote(fig, sourceNote(b.source, figs, ctx));

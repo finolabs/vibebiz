@@ -1,12 +1,12 @@
 
-  // Compare, plain: two columns with an arrow (the tech document form).
+  // Compare, plain: two columns with an arrow (the tech document form); `relation: "contrast"` drops the arrow.
   function comparePlain(b, ctx, sides, emph) {
     var wrap = el("figure", "compare-wrap");
     addNote(wrap, blockTitle(b));
     var box = el("div", "compare");
     var figs = [];
     sides.forEach(function (sd, i) {
-      if (i) box.appendChild(icon("arrow", "compare-arrow"));
+      if (i && b.relation !== "contrast") box.appendChild(icon("arrow", "compare-arrow"));
       var col = el("div", "side" + (i === emph ? " is-emph" : ""));
       if (!isObj(sd)) { col.appendChild(gapBadge()); box.appendChild(col); return; }
       if (sd.label) col.appendChild(el("div", "side-label", str(sd.label)));
@@ -90,7 +90,16 @@
     var figs = [];
     sides.forEach(function (sd, i) {
       var col = el("div", "vb-cmp-side " + (i === emph ? "is-in" : "is-out"));
-      if (isObj(sd) && sd.label) col.appendChild(el("div", "vb-cmp-head", str(sd.label)));
+      // `relation: "sequence"`: the second group follows the first, so its head opens on an arrow.
+      if (isObj(sd) && sd.label) {
+        var head = el("div", "vb-cmp-head");
+        if (i === 1 && b.relation === "sequence") {
+          head.appendChild(icon("arrow", "vb-cmp-rel"));
+          head.appendChild(el("span", "sr-only", t("sequenceNext")));
+        }
+        head.appendChild(document.createTextNode(str(sd.label)));
+        col.appendChild(head);
+      }
       if (isObj(sd) && (sd.ref || sd.caption)) {
         var lead = el("div", "vb-cmp-lead");
         if (sd.ref) {

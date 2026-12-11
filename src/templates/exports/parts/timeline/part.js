@@ -171,6 +171,7 @@
     }
     place(rules, 2, span + 2, 1, row);
     fig.appendChild(grid);
+    if (marks.length) footKey(fig, [["is-diamond", isVi ? "Hình thoi: điểm quyết định" : "Diamond: decision point"]]);
     addNote(fig, sourceNote(b.source, [], ctx));
     return fig;
   }

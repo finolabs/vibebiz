@@ -97,8 +97,9 @@
     return box;
   }
 
-  // Value Proposition Canvas zones in vibebiz's own words (spec 009 v2). An item's free-text group is read
-  // into a zone by its words; an item whose group names no zone sits in the first zone of its side.
+  // Value Proposition Canvas zones in vibebiz's own words (spec 009 v2). An item's `zone` places it; without one
+  // its free-text group is read into a zone by its words, and an item whose group names no zone sits in the
+  // first zone of its side.
   var W3_FIT_ZONES = {
     value: [
       { id: "products", vi: "Sản phẩm, dịch vụ", en: "Products and services", re: null },
@@ -113,6 +114,9 @@
   };
 
   function w3FitZoneOf(zones, it) {
+    // A recorded zone (spec 009 optional field) wins over reading the group's words.
+    var zone = isObj(it) ? str(it.zone) : "";
+    for (var k = 0; k < zones.length; k++) if (zones[k].id === zone) return zone;
     var g = isObj(it) ? str(it.group) : "";
     // Pains are tested first, so "Bớt phiền" or "Giảm phiền" never reads as a gain.
     var order = [2, 1, 0];

@@ -2,6 +2,19 @@
 
   // ---- 2. Pillars block ----
 
+  // The pillars' total (optional `total_ref` and `total_label`): one line under the pillars, never summed here.
+  function pillarsTotal(b, ctx, figs, cls, short) {
+    if (!b.total_ref) return null;
+    var line = el("p", cls);
+    var res = w2ValSpan(ctx, str(b.total_ref), short);
+    figs.push(res.f);
+    var num = el("span", cls + "-num");
+    num.appendChild(res.node);
+    line.appendChild(num);
+    if (str(b.total_label)) line.appendChild(document.createTextNode(" " + str(b.total_label)));
+    return line;
+  }
+
   function pillarsDoc(b, ctx, items) {
     var box = el("div", "vb-pillars-doc");
     addNote(box, blockTitle(b, "block-title"));
@@ -82,6 +95,7 @@
     tbl.appendChild(tbody);
     tblWrap.appendChild(tbl);
     box.appendChild(tblWrap);
+    addNote(box, pillarsTotal(b, ctx, figs, "vb-pillars-total", false));
     if (b.source || figs.length) addNote(box, sourceNote(b.source, figs, ctx));
     return box;
   }
@@ -149,6 +163,7 @@
     });
 
     fig.appendChild(grid);
+    addNote(fig, pillarsTotal(b, ctx, figs, "vb-pillars-total", true));
     if (b.source || figs.length) addNote(fig, sourceNote(b.source, figs, ctx));
     return fig;
   }

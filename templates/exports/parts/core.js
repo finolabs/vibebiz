@@ -121,6 +121,11 @@
       nonBlockingShort: "Không chặn tiến độ",
       qCount: "{n} câu hỏi",
       answerBy: "hạn trả lời",
+      answerByDate: "trả lời trước {date}",
+      sequenceNext: "Sau đó: ",
+      perHundred: "{n} trên 100",
+      monthN: "Tháng {n}",
+      monthsInRow: "{n} tháng liền",
       colGroup: "Nhóm",
       colWork: "Việc",
       colWhen: "Thời gian",
@@ -246,6 +251,11 @@
       nonBlockingShort: "Not blocking",
       qCount: "Questions: {n}",
       answerBy: "answer-by date",
+      answerByDate: "answer by {date}",
+      sequenceNext: "Then: ",
+      perHundred: "{n} in 100",
+      monthN: "Month {n}",
+      monthsInRow: "{n} months in a row",
       colGroup: "Group",
       colWork: "Work",
       colWhen: "When",
@@ -1434,6 +1444,14 @@
       row.appendChild(item);
     });
     return row;
+  }
+  // A key for the slide's footer (spec 009 frame): the board moves it into the one-line footer after the
+  // sources, once per slide; any other view keeps it under the figure.
+  function footKey(fig, entries) {
+    if (!entries.length) return;
+    var row = vcKey(entries);
+    row.className += " vb-foot-key";
+    fig.appendChild(row);
   }
   // A label wrapped on words to lines of at most `max` characters, never cut; returns the line count.
   function vcLines(text, max) {

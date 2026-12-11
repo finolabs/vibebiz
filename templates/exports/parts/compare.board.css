@@ -16,6 +16,7 @@
   .vb-cmp-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--grid) * 3 * var(--u)); align-items: start; }
   .vb-cmp-side { display: grid; min-width: 0; }
   .vb-cmp-head { font-size: max(calc(16 * var(--u)), 12px); line-height: 1.5; color: var(--quiet); padding-bottom: calc(var(--grid) * var(--u)); }
+  .vb-cmp-rel { width: 1em; height: 1em; vertical-align: -0.125em; margin-right: calc(var(--grid) * var(--u)); color: inherit; }
   .vb-cmp-lead { display: grid; gap: calc(var(--grid) * var(--u)); padding-bottom: calc(var(--grid) * 2 * var(--u)); }
   .vb-cmp-value { font-family: var(--font-display); font-weight: 700; font-size: calc(var(--big) * 0.8); line-height: 1; font-variant-numeric: tabular-nums; }
   .vb-cmp-caption { color: var(--quiet); }

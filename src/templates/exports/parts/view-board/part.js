@@ -557,6 +557,23 @@
   // On a phone, SIPOC rows, phone lists and the source matrix read as labelled records.
   labelTableCells(deck, ".vb-sipoc-table, .trace-matrix, .vb-phone-only table");
 
+  // Footer key slot (spec 009 frame): each part's key (hub hard/soft, Gantt diamond, chart marks) leaves the body
+  // for the one-line footer, after the sources and before the estimate key; an entry two blocks share shows once.
+  Array.prototype.forEach.call(deck.querySelectorAll(".frame"), function (frame) {
+    var keys = frame.querySelectorAll(".slide-body .vb-foot-key");
+    var lines = frame.querySelector(".foot-lines");
+    if (!keys.length || !lines) return;
+    var slot = el("span", "foot-key"), seen = {};
+    Array.prototype.forEach.call(keys, function (row) {
+      Array.prototype.slice.call(row.childNodes).forEach(function (item) {
+        var said = item.textContent;
+        if (!hasOwn.call(seen, said)) { seen[said] = true; slot.appendChild(item); }
+      });
+      row.parentNode.removeChild(row);
+    });
+    lines.appendChild(slot);
+  });
+
   // Estimates (FR-006): a figure followed by its label takes a hatched underline, and the label stays for screen
   // readers only; any other label becomes a hatched swatch (board.css). The footer then carries the key once.
   Array.prototype.forEach.call(deck.querySelectorAll(".frame"), function (frame) {

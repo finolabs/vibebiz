@@ -290,8 +290,6 @@
   .vc .vc-tl { font-size: 14px; font-weight: 600; fill: var(--target-ink); }
   .vc .vc-gt { font-size: 14px; fill: var(--gap-ink); }
   .slide .badge-est.vc-est-flag { position: absolute; width: 1px; height: 1px; box-shadow: none; clip-path: inset(50%); }
-  /* A legend on the slide is a plain mark and its words (no pill: pills are for controls). */
-  .slide .vc-key { margin: calc(var(--grid) * var(--u)) 0 0; display: flex; flex-wrap: wrap; gap: 0 calc(var(--grid) * 3 * var(--u)); font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 * var(--u)); color: var(--ink-2); }
   .slide .vc-key-item { display: inline-flex; align-items: center; gap: calc(var(--grid) * var(--u)); }
   .slide .vc-sw { display: inline-block; flex: none; width: calc(14 * var(--u)); height: calc(8 * var(--u)); border-radius: calc(4 * var(--u)); background: var(--mark-2); }
   .slide .vc-sw.is-ac { background: var(--accent); }
@@ -336,6 +334,13 @@
     border: 0; border-radius: 0.25em; box-shadow: inset 0 0 0 2px var(--hatch-ink); background: var(--hatch);
     overflow: hidden; font-size: inherit; color: transparent; text-indent: 2em; white-space: nowrap;
   }
+  /* Footer key slot: each part's key, a plain mark and its words, after the sources. */
+  .foot-key { display: inline-flex; gap: calc(var(--grid) * 2 * var(--u)); margin-left: calc(var(--grid) * 2 * var(--u)); }
+  .foot-key, .slide-foot .vc-key-item { align-items: baseline; }
+  .slide-foot .vc-sw.is-open { width: calc(10 * var(--u)); height: calc(10 * var(--u)); }
+  .slide .vc-sw.is-diamond { width: calc(8 * var(--u)); height: calc(8 * var(--u)); border-radius: 0; transform: rotate(45deg); background: var(--acc-ink); }
+  .slide .vc-sw.is-hard, .slide .vc-sw.is-soft { height: calc(10 * var(--u)); width: calc(10 * var(--u)); border-radius: 50%; border: 1.5px solid var(--accent); background: var(--surface); }
+  .slide .vc-sw.is-hard { background: var(--accent-soft); }
   .est-key { display: inline-flex; align-items: baseline; gap: calc(var(--grid) * var(--u)); margin-left: calc(var(--grid) * 2 * var(--u)); }
   .num-value .unit, .tile-value .unit, .ratio-value .unit, .cbar-value .unit, .ccard-value .unit { font-size: 0.55em; letter-spacing: -0.01em; }
 

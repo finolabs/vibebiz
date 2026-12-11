@@ -1270,7 +1270,7 @@
     font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
-  .vb-hub-core-sub {
+  .vb-hub-core-sub, .vb-hub-core-s {
     fill: var(--on-deep-quiet);
   }
   /* Hard: soft fill; soft: white with the accent outline; the highlighted element filled; a gap dashed. */
@@ -1306,7 +1306,7 @@
   .vb-hub-node-val.is-missing {
     fill: var(--bad-ink);
   }
-  .vb-hub-node-sub {
+  .vb-hub-node-sub, .vb-hub-node-s {
     fill: var(--quiet);
   }
   .vb-hub-gap-text {
@@ -1314,29 +1314,6 @@
   }
   .vb-hub-hatch-ink { stroke: var(--hatch-ink); stroke-width: 1.5; }
   .vb-hub-hatch-ink.on-deep { stroke: var(--on-deep-quiet); }
-  .vb-hub-key {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--sp-4);
-    margin: var(--sp-1) 0 0;
-    font-size: var(--fs-small);
-    color: var(--quiet);
-  }
-  .vb-hub-key-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5em;
-  }
-  .vb-hub-key-sw {
-    width: 0.9em;
-    height: 0.9em;
-    border-radius: 50%;
-    border: 1.5px solid var(--accent);
-    background: var(--surface);
-  }
-  .vb-hub-key-sw.is-primary {
-    background: var(--accent-soft);
-  }
   .vb-hub-doc-core {
     display: flex;
     flex-wrap: wrap;
@@ -1603,6 +1580,9 @@
     padding-bottom: 0.15em;
     font-variant-numeric: tabular-nums;
   }
+  /* The pillars' total: one line under the pillars, its figure in the display face. */
+  .vb-pillars-total { margin: var(--sp-3) 0 0; font-weight: 600; color: var(--ink); }
+  .vb-pillars-total-num { font-family: var(--font-display); font-weight: 700; color: var(--acc-ink); font-variant-numeric: tabular-nums; }
   .vb-pillar-num .tag-gap {
     font-family: var(--font-text);
     font-size: var(--fs-small);
@@ -1963,7 +1943,6 @@
   .vc .vb-slope-line.is-proj { stroke-dasharray: 6 4; }
   .vc .vb-slope-dot.is-dim { fill: var(--mark-2); }
   .vc .vb-slope-v.is-hl { fill: var(--acc-ink); }
-  .vc .vb-slope-proj { font-weight: 400; fill: var(--ink-2); }
 /* vibebiz part: chart-stacked */
   @container slide (max-width: 680px) {
     .vb-phone-pair:has(> .vb-phone-only.is-extra) .vb-stacked-vals { display: none; }
@@ -1986,6 +1965,7 @@
   .vb-cmp-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--grid) * 3 * var(--u)); align-items: start; }
   .vb-cmp-side { display: grid; min-width: 0; }
   .vb-cmp-head { font-size: max(calc(16 * var(--u)), 12px); line-height: 1.5; color: var(--quiet); padding-bottom: calc(var(--grid) * var(--u)); }
+  .vb-cmp-rel { width: 1em; height: 1em; vertical-align: -0.125em; margin-right: calc(var(--grid) * var(--u)); color: inherit; }
   .vb-cmp-lead { display: grid; gap: calc(var(--grid) * var(--u)); padding-bottom: calc(var(--grid) * 2 * var(--u)); }
   .vb-cmp-value { font-family: var(--font-display); font-weight: 700; font-size: calc(var(--big) * 0.8); line-height: 1; font-variant-numeric: tabular-nums; }
   .vb-cmp-caption { color: var(--quiet); }
@@ -2047,6 +2027,12 @@
   .vb-ctl-text { font-family: var(--font-display); font-weight: 700; font-size: max(calc(20 * var(--u)), 14px); line-height: 1.4; }
   .vb-ctl-note { font-size: max(calc(14 * var(--u)), 11px); line-height: 1.4; color: inherit; opacity: 1; }
   .vb-ctl-layer:not(.is-2) .vb-ctl-note { color: var(--quiet); }
+  .vb-ctl-marks { display: grid; gap: calc(var(--grid) * 2 * var(--u)); font-size: max(calc(14 * var(--u)), 11px); white-space: nowrap; }
+  .vb-ctl-row { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--grid) * var(--u)); }
+  .vb-ctl-dots { width: calc(56 * var(--u)); stroke-width: 5; stroke-linecap: round; }
+  .vb-ctl-dots .is-off { stroke: var(--on-deep-quiet); }
+  .vb-ctl-dots .is-on { stroke: var(--on-deep); }
+  .vb-ctl-month { padding: 0 calc(var(--grid) * var(--u)); border: 1.5px solid var(--on-deep-quiet); border-radius: calc(4 * var(--u)); }
 /* vibebiz part: deadline */
   /* Deadline (spec 009 v5): the label line, then the month as one calendar sheet that scales to the slot */
   .deadline { display: grid; gap: calc(var(--grid) * var(--u)); min-width: 0; }
@@ -2504,6 +2490,8 @@
     .slide-body.is-fill .vb-pillar-num { font-size: max(3.2cqw, 28px); font-variant-numeric: tabular-nums; }
     .slide-body.is-fill .vb-pillar-summary, .slide-body.is-fill .vb-pillar-points { font-size: var(--fs-body); }
   }
+  .slide .vb-pillars-total { margin: calc(var(--grid) * 3 * var(--u)) 0 0; font-size: var(--fs-body); line-height: calc(32 * var(--u)); }
+  .slide .vb-pillars-total-num { font-size: max(calc(24 * var(--u)), 18px); }
 /* vibebiz part: questions */
   /* Questions (spec 009 v3): lanes by answerer; a lane with a blocking question in the soft accent box */
   .vb-q { display: grid; gap: calc(var(--grid) * 2 * var(--u)); min-width: 0; }
@@ -3103,8 +3091,6 @@
   .vc .vc-tl { font-size: 14px; font-weight: 600; fill: var(--target-ink); }
   .vc .vc-gt { font-size: 14px; fill: var(--gap-ink); }
   .slide .badge-est.vc-est-flag { position: absolute; width: 1px; height: 1px; box-shadow: none; clip-path: inset(50%); }
-  /* A legend on the slide is a plain mark and its words (no pill: pills are for controls). */
-  .slide .vc-key { margin: calc(var(--grid) * var(--u)) 0 0; display: flex; flex-wrap: wrap; gap: 0 calc(var(--grid) * 3 * var(--u)); font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 * var(--u)); color: var(--ink-2); }
   .slide .vc-key-item { display: inline-flex; align-items: center; gap: calc(var(--grid) * var(--u)); }
   .slide .vc-sw { display: inline-block; flex: none; width: calc(14 * var(--u)); height: calc(8 * var(--u)); border-radius: calc(4 * var(--u)); background: var(--mark-2); }
   .slide .vc-sw.is-ac { background: var(--accent); }
@@ -3149,6 +3135,13 @@
     border: 0; border-radius: 0.25em; box-shadow: inset 0 0 0 2px var(--hatch-ink); background: var(--hatch);
     overflow: hidden; font-size: inherit; color: transparent; text-indent: 2em; white-space: nowrap;
   }
+  /* Footer key slot: each part's key, a plain mark and its words, after the sources. */
+  .foot-key { display: inline-flex; gap: calc(var(--grid) * 2 * var(--u)); margin-left: calc(var(--grid) * 2 * var(--u)); }
+  .foot-key, .slide-foot .vc-key-item { align-items: baseline; }
+  .slide-foot .vc-sw.is-open { width: calc(10 * var(--u)); height: calc(10 * var(--u)); }
+  .slide .vc-sw.is-diamond { width: calc(8 * var(--u)); height: calc(8 * var(--u)); border-radius: 0; transform: rotate(45deg); background: var(--acc-ink); }
+  .slide .vc-sw.is-hard, .slide .vc-sw.is-soft { height: calc(10 * var(--u)); width: calc(10 * var(--u)); border-radius: 50%; border: 1.5px solid var(--accent); background: var(--surface); }
+  .slide .vc-sw.is-hard { background: var(--accent-soft); }
   .est-key { display: inline-flex; align-items: baseline; gap: calc(var(--grid) * var(--u)); margin-left: calc(var(--grid) * 2 * var(--u)); }
   .num-value .unit, .tile-value .unit, .ratio-value .unit, .cbar-value .unit, .ccard-value .unit { font-size: 0.55em; letter-spacing: -0.01em; }
 
@@ -3767,6 +3760,7 @@
             "type": "compare",
             "form": "cards",
             "emphasis": 0,
+            "relation": "sequence",
             "sides": [
               {
                 "label": "Có trong bản đầu",
@@ -3900,8 +3894,9 @@
               },
               {
                 "text": "Dừng nếu vượt {{N-10}}",
-                "note": "Hai tháng liền",
-                "stop": true
+                "stop": true,
+                "threshold_ref": "N-10",
+                "months": 2
               }
             ]
           }
@@ -4011,7 +4006,9 @@
               {
                 "id": "A-002",
                 "text": "Ít nhất {{N-25}} khách có số điện thoại đúng trong hệ thống.",
-                "icon": "phone"
+                "icon": "phone",
+                "blocking": true,
+                "owner": "Trưởng nhóm kỹ thuật"
               }
             ]
           },
@@ -4022,7 +4019,8 @@
                 "id": "Q-001",
                 "text": "Công cụ nhắn tin có nối được với phần mềm bán hàng hiện tại không?",
                 "owner": "Trưởng nhóm kỹ thuật",
-                "blocking": true
+                "blocking": true,
+                "due": "2026-11-27"
               },
               {
                 "id": "Q-002",
@@ -4322,7 +4320,8 @@
                 "id": "Q-001",
                 "text": "Công cụ nhắn tin có nối được với phần mềm bán hàng hiện tại không?",
                 "owner": "Trưởng nhóm kỹ thuật",
-                "blocking": true
+                "blocking": true,
+                "due": "2026-11-27"
               },
               {
                 "id": "Q-002",
@@ -4691,6 +4690,11 @@
       nonBlockingShort: "Không chặn tiến độ",
       qCount: "{n} câu hỏi",
       answerBy: "hạn trả lời",
+      answerByDate: "trả lời trước {date}",
+      sequenceNext: "Sau đó: ",
+      perHundred: "{n} trên 100",
+      monthN: "Tháng {n}",
+      monthsInRow: "{n} tháng liền",
       colGroup: "Nhóm",
       colWork: "Việc",
       colWhen: "Thời gian",
@@ -4816,6 +4820,11 @@
       nonBlockingShort: "Not blocking",
       qCount: "Questions: {n}",
       answerBy: "answer-by date",
+      answerByDate: "answer by {date}",
+      sequenceNext: "Then: ",
+      perHundred: "{n} in 100",
+      monthN: "Month {n}",
+      monthsInRow: "{n} months in a row",
       colGroup: "Group",
       colWork: "Work",
       colWhen: "When",
@@ -6005,6 +6014,14 @@
     });
     return row;
   }
+  // A key for the slide's footer (spec 009 frame): the board moves it into the one-line footer after the
+  // sources, once per slide; any other view keeps it under the figure.
+  function footKey(fig, entries) {
+    if (!entries.length) return;
+    var row = vcKey(entries);
+    row.className += " vb-foot-key";
+    fig.appendChild(row);
+  }
   // A label wrapped on words to lines of at most `max` characters, never cut; returns the line count.
   function vcLines(text, max) {
     var words = str(text).trim().split(/\s+/), lines = [], cur = "";
@@ -6679,8 +6696,9 @@
     return box;
   }
 
-  // Value Proposition Canvas zones in vibebiz's own words (spec 009 v2). An item's free-text group is read
-  // into a zone by its words; an item whose group names no zone sits in the first zone of its side.
+  // Value Proposition Canvas zones in vibebiz's own words (spec 009 v2). An item's `zone` places it; without one
+  // its free-text group is read into a zone by its words, and an item whose group names no zone sits in the
+  // first zone of its side.
   var W3_FIT_ZONES = {
     value: [
       { id: "products", vi: "Sản phẩm, dịch vụ", en: "Products and services", re: null },
@@ -6695,6 +6713,9 @@
   };
 
   function w3FitZoneOf(zones, it) {
+    // A recorded zone (spec 009 optional field) wins over reading the group's words.
+    var zone = isObj(it) ? str(it.zone) : "";
+    for (var k = 0; k < zones.length; k++) if (zones[k].id === zone) return zone;
     var g = isObj(it) ? str(it.group) : "";
     // Pains are tested first, so "Bớt phiền" or "Giảm phiền" never reads as a gain.
     var order = [2, 1, 0];
@@ -7745,9 +7766,9 @@
       });
       fig.appendChild(list);
     }
-    var key = [["is-actual", w3t("thực tế", "actual")], ["is-tg", w3t("mục tiêu", "target")]];
-    if (tail) key.push(["is-open", w3t("chưa xếp dải", "no band")]);
-    fig.appendChild(vcKey(key));
+    // The target is named on its line and the actual by its figure, so the footer key names only the dashed
+    // box of the unbanded stretch.
+    if (tail) footKey(fig, [["is-open", w3t("Chưa xếp dải", "No band")]]);
     if (est || figs.some(isEstimate)) vcEstFlag(fig);
     missing.forEach(function (id) { fig.appendChild(el("p", "missing", t("missingFigure", { id: id }))); });
     addNote(fig, sourceNote(b.source, figs, ctx));
@@ -8081,7 +8102,7 @@
     // marked item; the ceiling dashed --target-ink with its label beside it; the unit once in the head.
     var unit = vcUnit(figs);
     var fig = el("figure", "vc-fig vb-range-wrap");
-    vcHead(fig, b, unit, figs, hasBase ? w1t("thấp và cao ở hai đầu, cơ sở là chấm", "low and high at the ends, base as the dot") : "");
+    vcHead(fig, b, unit, figs);
     var vals = [];
     rowsData.forEach(function (rd) {
       [rd.lf, rd.bf, rd.hf].forEach(function (f) { if (isNum(f)) vals.push(f.value); });
@@ -8154,6 +8175,7 @@
       }
     });
     fig.appendChild(svg);
+    if (hasBase) footKey(fig, [["is-dot", w1t("Chấm: mức cơ sở", "Dot: base")]]);
     if (est || figs.some(isEstimate)) vcEstFlag(fig);
     missing.forEach(function (id) { fig.appendChild(el("p", "missing", t("missingFigure", { id: id }))); });
     if (tg && !tg.f) fig.appendChild(el("p", "missing", t("missingFigure", { id: tg.id })));
@@ -8325,12 +8347,7 @@
       var lv = vcT(svg, LX, p.ly1 + 5, "vc-v vb-slope-v" + hlCls, vcNum(p.rd.ff, unit), "end");
       if (isEstimate(p.rd.ff)) { vcHz(svg, svg, LX, p.ly1 + 5, 40, "end"); est = true; }
       var rv = vcNum(p.rd.tf, unit), rw = vcTW(rv, 16, true);
-      var r = vcT(svg, BX + 16, p.ly2 + 5, "vc-v vb-slope-v" + hlCls, rv);
-      if (proj && !(allProj && headProj) && r) {
-        var tag = svgEl("tspan", { "class": "vb-slope-proj" });
-        tag.textContent = " (" + w3t("dự kiến", "projected") + ")";
-        r.appendChild(tag);
-      }
+      vcT(svg, BX + 16, p.ly2 + 5, "vc-v vb-slope-v" + hlCls, rv);
       if (isEstimate(p.rd.tf)) { vcHz(svg, svg, BX + 16, p.ly2 + 5, Math.min(rw, 32)); est = true; }
       if (str(p.rd.ff.unit) === str(p.rd.tf.unit)) {
         vcT(svg, BX + 16 + Math.max(64, rw + 32), p.ly2 + 5, "vc-l vb-slope-delta",
@@ -8338,6 +8355,7 @@
       }
     });
     fig.appendChild(svg);
+    if (pts.some(function (p) { return w3Projected(p.rd.tf); })) footKey(fig, [["is-dash", w3t("Nét đứt: dự kiến", "Dashed: projected")]]);
     if (est || figs.some(isEstimate)) vcEstFlag(fig);
     missing.forEach(function (id) { fig.appendChild(el("p", "missing", t("missingFigure", { id: id }))); });
     // A mixed-period column maps periods to full metric names under the chart.
@@ -8799,14 +8817,14 @@
   });
   // vibebiz part: compare
 
-  // Compare, plain: two columns with an arrow (the tech document form).
+  // Compare, plain: two columns with an arrow (the tech document form); `relation: "contrast"` drops the arrow.
   function comparePlain(b, ctx, sides, emph) {
     var wrap = el("figure", "compare-wrap");
     addNote(wrap, blockTitle(b));
     var box = el("div", "compare");
     var figs = [];
     sides.forEach(function (sd, i) {
-      if (i) box.appendChild(icon("arrow", "compare-arrow"));
+      if (i && b.relation !== "contrast") box.appendChild(icon("arrow", "compare-arrow"));
       var col = el("div", "side" + (i === emph ? " is-emph" : ""));
       if (!isObj(sd)) { col.appendChild(gapBadge()); box.appendChild(col); return; }
       if (sd.label) col.appendChild(el("div", "side-label", str(sd.label)));
@@ -8890,7 +8908,16 @@
     var figs = [];
     sides.forEach(function (sd, i) {
       var col = el("div", "vb-cmp-side " + (i === emph ? "is-in" : "is-out"));
-      if (isObj(sd) && sd.label) col.appendChild(el("div", "vb-cmp-head", str(sd.label)));
+      // `relation: "sequence"`: the second group follows the first, so its head opens on an arrow.
+      if (isObj(sd) && sd.label) {
+        var head = el("div", "vb-cmp-head");
+        if (i === 1 && b.relation === "sequence") {
+          head.appendChild(icon("arrow", "vb-cmp-rel"));
+          head.appendChild(el("span", "sr-only", t("sequenceNext")));
+        }
+        head.appendChild(document.createTextNode(str(sd.label)));
+        col.appendChild(head);
+      }
       if (isObj(sd) && (sd.ref || sd.caption)) {
         var lead = el("div", "vb-cmp-lead");
         if (sd.ref) {
@@ -8937,6 +8964,29 @@
     return comparePlain(b, ctx, sides, emph);
   });
   // vibebiz part: controls
+  // A stop item's `threshold_ref` (a % figure) as 100 dots with that many lit, and its `months` one sheet each.
+  function ctlMonths(it) { var n = it.months; return typeof n == "number" && n % 1 === 0 && n >= 1 && n <= 12 ? n : 0; }
+  function ctlStopMarks(it, ctx) {
+    var box = el("div", "vb-ctl-marks"), f = it.threshold_ref ? useFig(ctx, str(it.threshold_ref)) : null, m = ctlMonths(it), row;
+    if (isNum(f) && str(f.unit) === "%") {
+      var n = clamp(Math.round(f.value), 0, 100), said = t("perHundred", { n: n }), d = ["", ""], k;
+      for (k = 0; k < 100; k++) d[k < n ? 0 : 1] += "M" + (4 + k % 10 * 8) + " " + (4 + (k - k % 10) * 0.8) + "h0";
+      var svg = svgEl("svg", { viewBox: "0 0 80 80", role: "img", "aria-label": said, "class": "vb-ctl-dots" });
+      d.forEach(function (path, i) { if (path) svg.appendChild(svgEl("path", { d: path, "class": i ? "is-off" : "is-on" })); });
+      row = el("div", "vb-ctl-row");
+      row.appendChild(svg);
+      row.appendChild(el("span", null, said));
+      box.appendChild(row);
+    }
+    if (m) {
+      row = el("div", "vb-ctl-row");
+      for (k = 1; k <= m; k++) row.appendChild(el("span", "vb-ctl-month", t("monthN", { n: k })));
+      row.appendChild(el("span", null, t("monthsInRow", { n: m })));
+      box.appendChild(row);
+    }
+    return box.firstChild ? box : null;
+  }
+
   register("controls", function (b, ctx) {
     var items = arr(b.items).map(function (it) { return isObj(it) ? it : (typeof it === "string" ? { text: it } : null); }).filter(Boolean);
     if (ctx.role === "doc") {
@@ -8947,6 +8997,11 @@
         var li = el("li");
         li.appendChild(richText(it.text, ctx));
         if (it.note) { li.appendChild(document.createTextNode(" (")); li.appendChild(richText(it.note, ctx)); li.appendChild(document.createTextNode(")")); }
+        var said = [];
+        var tf = it.threshold_ref ? useFig(ctx, str(it.threshold_ref)) : null;
+        if (it.threshold_ref) said.push(tf ? formatValue(tf) : t("missingFigure", { id: str(it.threshold_ref) }));
+        if (ctlMonths(it)) said.push(t("monthsInRow", { n: ctlMonths(it) }));
+        if (said.length) li.appendChild(document.createTextNode(": " + said.join("; ")));
         ol.appendChild(li);
       });
       wrap.appendChild(ol);
@@ -8966,6 +9021,7 @@
       if (it.text) tx.appendChild(richText(it.text, ctx)); else tx.appendChild(gapBadge());
       li.appendChild(tx);
       if (it.note) { var nt = el("div", "vb-ctl-note"); nt.appendChild(richText(it.note, ctx)); li.appendChild(nt); }
+      if (stop) addNote(li, ctlStopMarks(it, ctx));
       band.appendChild(li);
     });
     if (!items.length) box.appendChild(gapBadge()); else box.appendChild(band);
@@ -9828,6 +9884,17 @@
     return w2t("Thành phần liên kết", "Connected nodes");
   }
 
+  // The 7S element a node or the core stands for (optional `seven_s`), named in vibebiz's own words.
+  var HUB_SEVEN_S = {
+    strategy: ["Chiến lược", "Strategy"], structure: ["Cơ cấu", "Structure"], systems: ["Hệ thống", "Systems"],
+    "shared-values": ["Giá trị chung", "Shared values"], style: ["Phong cách", "Style"], staff: ["Nhân sự", "Staff"],
+    skills: ["Kỹ năng", "Skills"]
+  };
+  function hubSName(nd) {
+    var s = isObj(nd) ? str(nd.seven_s) : "";
+    return hasOwn.call(HUB_SEVEN_S, s) ? w2t(HUB_SEVEN_S[s][0], HUB_SEVEN_S[s][1]) : "";
+  }
+
   // True when the centre's summary names the centre's own figure as {{ref}}: the summary then says the value.
   function hubCoreInSummary(core) {
     return !!core.ref && str(core.summary).indexOf("{{" + str(core.ref) + "}}") >= 0;
@@ -9840,6 +9907,7 @@
 
     var coreCard = el("div", "vb-hub-doc-core");
     coreCard.appendChild(el("span", "vb-pill vb-pill-strong", w2t("Trung tâm", "Core")));
+    if (hubSName(core)) coreCard.appendChild(el("span", "muted", hubSName(core)));
     var coreLab = el("strong", "vb-hub-doc-core-label");
     coreLab.appendChild(richText(core.label, ctx));
     coreCard.appendChild(coreLab);
@@ -9870,6 +9938,7 @@
       var ul = el("ul", "list vb-hub-doc-list");
       bk.list.forEach(function (nd) {
         var li = el("li", nd.highlight === true ? "is-hl" : null);
+        if (hubSName(nd)) li.appendChild(el("span", "muted", hubSName(nd) + ": "));
         var lab = el("strong");
         lab.appendChild(richText(nd.label, ctx));
         li.appendChild(lab);
@@ -10075,6 +10144,14 @@
       var tx = right ? p.x + nr + 12 : p.x - nr - 12;
       var anchor = right ? "start" : "end";
       var items = [];
+      var sName = hubSName(nd);
+      if (sName) {
+        items.push({ lines: 1, lh: 18, draw: function (gg, x, y, a) {
+          var st = svgEl("text", { x: x.toFixed(1), y: y.toFixed(1), "text-anchor": a, "font-size": 14, "class": "vb-hub-node-s" });
+          st.textContent = sName;
+          gg.appendChild(st);
+        } });
+      }
       items.push({ lines: hubLineCount(nd.label, 24), lh: 19, draw: function (gg, x, y, a) {
         svgWrapText(gg, str(nd.label), x.toFixed(1), y.toFixed(1), 24, 19, {
           "text-anchor": a, "font-size": 16, "class": "vb-hub-node-label" + stateCls
@@ -10119,6 +10196,13 @@
     coreG.appendChild(coreTitle);
     coreG.appendChild(svgEl("circle", { cx: cx, cy: cy, r: coreR, "class": "vb-hub-core-box" }));
     var citems = [];
+    if (hubSName(core)) {
+      citems.push({ lines: 1, lh: 17, draw: function (gg, x, y) {
+        var cs = svgEl("text", { x: x, y: y.toFixed(1), "text-anchor": "middle", "font-size": 13, "class": "vb-hub-core-s" });
+        cs.textContent = hubSName(core);
+        gg.appendChild(cs);
+      } });
+    }
     citems.push({ lines: hubLineCount(core.label, CORE_MAX), lh: 18, draw: function (gg, x, y) {
       svgWrapText(gg, str(core.label), x, y.toFixed(1), CORE_MAX, 18, {
         "text-anchor": "middle", "font-size": 15, "class": "vb-hub-core-label"
@@ -10147,20 +10231,15 @@
     svg.appendChild(coreG);
     fig.appendChild(svg);
 
-    // The hard and soft key (the 7S fills); a plain swatch and words, no pill.
+    // The hard and soft key (the 7S fills) goes to the footer: a plain swatch and words, no pill.
     var hardN = nodes.filter(function (n) { return hubGroupKind(n.group) === "primary"; });
     var softN = nodes.filter(function (n) { return hubGroupKind(n.group) === "secondary"; });
-    if (hardN.length || softN.length) {
-      var key = el("p", "vb-hub-key");
-      [["primary", hardN], ["secondary", softN]].forEach(function (k) {
-        if (!k[1].length) return;
-        var it = el("span", "vb-hub-key-item");
-        it.appendChild(el("span", "vb-hub-key-sw is-" + k[0]));
-        it.appendChild(document.createTextNode(hubGroupLabel(k[1], k[0])));
-        key.appendChild(it);
-      });
-      fig.appendChild(key);
-    }
+    var hubKeys = [];
+    // The footer says each group in the mock's short words; the headings of the tech list keep the long form.
+    var short = function (label) { return label.replace(/ \((Hard|Soft|Primary|Secondary)\)$/, ""); };
+    if (hardN.length) hubKeys.push(["is-hard", short(hubGroupLabel(hardN, "primary"))]);
+    if (softN.length) hubKeys.push(["is-soft", short(hubGroupLabel(softN, "secondary"))]);
+    footKey(fig, hubKeys);
     // The hatch marks the estimates in the figure and the footer carries its key, so the label stays for
     // screen readers only.
     if (figs.some(isEstimate)) {
@@ -11312,6 +11391,19 @@
 
   // ---- 2. Pillars block ----
 
+  // The pillars' total (optional `total_ref` and `total_label`): one line under the pillars, never summed here.
+  function pillarsTotal(b, ctx, figs, cls, short) {
+    if (!b.total_ref) return null;
+    var line = el("p", cls);
+    var res = w2ValSpan(ctx, str(b.total_ref), short);
+    figs.push(res.f);
+    var num = el("span", cls + "-num");
+    num.appendChild(res.node);
+    line.appendChild(num);
+    if (str(b.total_label)) line.appendChild(document.createTextNode(" " + str(b.total_label)));
+    return line;
+  }
+
   function pillarsDoc(b, ctx, items) {
     var box = el("div", "vb-pillars-doc");
     addNote(box, blockTitle(b, "block-title"));
@@ -11392,6 +11484,7 @@
     tbl.appendChild(tbody);
     tblWrap.appendChild(tbl);
     box.appendChild(tblWrap);
+    addNote(box, pillarsTotal(b, ctx, figs, "vb-pillars-total", false));
     if (b.source || figs.length) addNote(box, sourceNote(b.source, figs, ctx));
     return box;
   }
@@ -11459,6 +11552,7 @@
     });
 
     fig.appendChild(grid);
+    addNote(fig, pillarsTotal(b, ctx, figs, "vb-pillars-total", true));
     if (b.source || figs.length) addNote(fig, sourceNote(b.source, figs, ctx));
     return fig;
   }
@@ -11472,11 +11566,12 @@
   // vibebiz part: questions
 
   // Board question register (spec 009 v3): one lane per answerer, lanes holding a blocking question first.
-  // Each lane names its answerer (or the gap form), its count and the answer-by line; the data has no
-  // due date, so that line is the gap form. Each question carries a plain "blocking" or "not blocking"
+  // Each lane names its answerer (or the gap form), its count and the answer-by line: the earliest `due` of its
+  // questions, or the gap form when none has one. Each question carries a plain "blocking" or "not blocking"
   // label. Many questions or answerers read as a compact register, one row per question.
   var Q_LANES_MAX = 3;
   var Q_ITEMS_MAX = 4;
+  function qDue(q) { return /^\d{4}-\d{2}-\d{2}$/.test(str(q.due)) ? str(q.due) : ""; }
 
   function questionLanes(b, ctx) {
     var items = arr(b.items).filter(isObj);
@@ -11505,7 +11600,9 @@
       var line = el("div", "vb-q-line");
       line.appendChild(el("span", "vb-q-count", t("qCount", { n: l.items.length })));
       var due = el("span", "vb-q-due");
-      due.appendChild(gapBadge(t("answerBy")));
+      var dates = l.items.map(qDue).filter(Boolean).sort();
+      if (dates.length) due.appendChild(document.createTextNode(t("answerByDate", { date: formatDate(dates[0]) })));
+      else due.appendChild(gapBadge(t("answerBy")));
       line.appendChild(due);
       who.appendChild(line);
       lane.appendChild(who);
@@ -11539,7 +11636,10 @@
         var li = el("li");
         if (q.id) li.appendChild(el("span", "item-id", str(q.id)));
         li.appendChild(richText(q.text, ctx));
-        if (q.owner) li.appendChild(el("span", "q-owner", " (" + t("owner") + ": " + str(q.owner) + ")"));
+        var meta = [];
+        if (q.owner) meta.push(t("owner") + ": " + str(q.owner));
+        if (qDue(q)) meta.push(t("answerByDate", { date: formatDate(qDue(q)) }));
+        if (meta.length) li.appendChild(el("span", "q-owner", " (" + meta.join("; ") + ")"));
         ul.appendChild(li);
       });
       box.appendChild(ul);
@@ -12277,6 +12377,7 @@
     }
     place(rules, 2, span + 2, 1, row);
     fig.appendChild(grid);
+    if (marks.length) footKey(fig, [["is-diamond", isVi ? "Hình thoi: điểm quyết định" : "Diamond: decision point"]]);
     addNote(fig, sourceNote(b.source, [], ctx));
     return fig;
   }
@@ -13073,6 +13174,23 @@
 
   // On a phone, SIPOC rows, phone lists and the source matrix read as labelled records.
   labelTableCells(deck, ".vb-sipoc-table, .trace-matrix, .vb-phone-only table");
+
+  // Footer key slot (spec 009 frame): each part's key (hub hard/soft, Gantt diamond, chart marks) leaves the body
+  // for the one-line footer, after the sources and before the estimate key; an entry two blocks share shows once.
+  Array.prototype.forEach.call(deck.querySelectorAll(".frame"), function (frame) {
+    var keys = frame.querySelectorAll(".slide-body .vb-foot-key");
+    var lines = frame.querySelector(".foot-lines");
+    if (!keys.length || !lines) return;
+    var slot = el("span", "foot-key"), seen = {};
+    Array.prototype.forEach.call(keys, function (row) {
+      Array.prototype.slice.call(row.childNodes).forEach(function (item) {
+        var said = item.textContent;
+        if (!hasOwn.call(seen, said)) { seen[said] = true; slot.appendChild(item); }
+      });
+      row.parentNode.removeChild(row);
+    });
+    lines.appendChild(slot);
+  });
 
   // Estimates (FR-006): a figure followed by its label takes a hatched underline, and the label stays for screen
   // readers only; any other label becomes a hatched swatch (board.css). The footer then carries the key once.

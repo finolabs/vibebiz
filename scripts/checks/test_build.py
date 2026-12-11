@@ -54,8 +54,10 @@ class BuildTest(unittest.TestCase):
                 self.assertTrue((exports / view["shell"]).is_file(), f"{where}: lacks {view['shell']}")
             listed = {f["file"] for part in manifest["parts"].values() for f in part.values()
                       if isinstance(f, dict) and "file" in f}
-            shipped = {p.name for p in (exports / "parts").iterdir()} - {"manifest.json"}
+            shipped = {p.name for p in (exports / "parts").iterdir()} - {"manifest.json", "framework-map.json"}
             self.assertEqual(listed, shipped, f"{where}: parts differ from the manifest")
+            # The pack command reads the framework map beside the parts (spec 009 T025).
+            self.assertTrue((exports / "parts" / "framework-map.json").is_file(), f"{where}: lacks the framework map")
 
     def test_exactly_six_skills(self):
         names = {p.name for p in (self.plugin / "skills").iterdir() if p.is_dir()}

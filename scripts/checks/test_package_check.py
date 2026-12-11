@@ -639,6 +639,44 @@ class ReviewRound1(unittest.TestCase):
         fig["publication"] = 3
         self.assertProblem(d, f"bad-field: {fig['id']} publication must be a non-empty string")
 
+    def test_optional_block_fields(self):  # spec 009 2d carry-overs, core/package.md §6 rule 9
+        gallery = HERE.parent / "readme_gallery_data"
+        for name in ("w2.json", "w3.json"):
+            self.assertEqual(package_check.check_data(json.loads((gallery / name).read_text(encoding="utf-8"))), [], name)
+
+        def blocks(data, btype):
+            return [b for s in data["board"]["slides"] for b in s.get("blocks", []) if b.get("type") == btype]
+
+        def problems_after(data, change):
+            change(data)
+            return [p for p in package_check.check_data(data) if p.startswith("bad-block")]
+
+        w2 = lambda: json.loads((gallery / "w2.json").read_text(encoding="utf-8"))
+        w3 = lambda: json.loads((gallery / "w3.json").read_text(encoding="utf-8"))
+        sample = lambda: _template_data("board-deck.html")
+        cases = [
+            (w3, lambda d: blocks(d, "canvas")[1]["value_side"]["items"][0].update(zone="jobs"),
+             "fit value_side item 1 zone must be one of products, gains, pains"),
+            (w2, lambda d: blocks(d, "hub")[0]["nodes"][1].update(seven_s="systems"), "hub node 2 repeats seven_s 'systems'"),
+            (w2, lambda d: blocks(d, "hub")[0]["nodes"][1].update(seven_s="skills"),
+             "hub node 2 seven_s 'skills' is a soft element, not hard"),
+            (w2, lambda d: blocks(d, "hub")[0]["core"].update(seven_s="vision"), "hub core seven_s must be one of"),
+            (w2, lambda d: blocks(d, "pillars")[1].pop("total_ref"), "pillars total_label needs total_ref"),
+            (w2, lambda d: blocks(d, "pillars")[1].update(total_label="x" * 41), "pillars total_label must be a string of at most 40"),
+            (w2, lambda d: blocks(d, "list")[-1]["items"][0].update(blocking="có"), "list item 1 blocking must be true or false"),
+            (w2, lambda d: blocks(d, "list")[-1]["items"][0].update(owner=""), "list item 1 owner must be a non-empty string"),
+            (sample, lambda d: [b for b in blocks(d, "compare") if b.get("form") == "cards"][0].update(relation="then"),
+             'compare relation must be "sequence" or "contrast"'),
+            (sample, lambda d: blocks(d, "controls")[0]["items"][-1].update(months=0), "months must be a whole number from 1 to 12"),
+            (sample, lambda d: blocks(d, "controls")[0]["items"][0].update(months=2), "controls item 1 threshold_ref and months belong to the stop item"),
+            (sample, lambda d: blocks(d, "controls")[0]["items"][-1].update(threshold_ref="N-24"), "must be a % figure from 0 to 100"),
+            (sample, lambda d: blocks(d, "questions")[0]["items"][0].update(due="27/11/2026"), "question 1 due must be YYYY-MM-DD"),
+        ]
+        for load, change, needle in cases:
+            with self.subTest(needle=needle):
+                found = problems_after(load(), change)
+                self.assertTrue(any(needle in p for p in found), f"no problem containing {needle!r}; got {found}")
+
     def test_appendix_keeps_its_fixed_layout(self):  # A07
         d = _wave(1)
         next(s for s in d["board"]["slides"] if s["n"] == "appendix")["composition"] = "bento"

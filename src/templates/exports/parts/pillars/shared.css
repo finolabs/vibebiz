@@ -40,6 +40,9 @@
     padding-bottom: 0.15em;
     font-variant-numeric: tabular-nums;
   }
+  /* The pillars' total: one line under the pillars, its figure in the display face. */
+  .vb-pillars-total { margin: var(--sp-3) 0 0; font-weight: 600; color: var(--ink); }
+  .vb-pillars-total-num { font-family: var(--font-display); font-weight: 700; color: var(--acc-ink); font-variant-numeric: tabular-nums; }
   .vb-pillar-num .tag-gap {
     font-family: var(--font-text);
     font-size: var(--fs-small);

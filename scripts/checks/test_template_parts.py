@@ -1036,9 +1036,11 @@ def _lines(page):
 
 
 def generated_file_problems(out=OUT):
-    """Files in parts/ and shell/ that the manifest does not list, or listed files that differ from it."""
+    """Files in parts/ and shell/ that the manifest (or the framework map) does not account for, or listed files that
+    differ from it."""
     m = load_manifest(out)
-    want = {Path("parts") / "manifest.json"} | {Path(v["shell"]) for v in m["views"].values()}
+    # The framework map (spec 009 T025) is a build file beside the manifest, not a part.
+    want = {Path("parts") / "manifest.json", Path("parts") / "framework-map.json"} | {Path(v["shell"]) for v in m["views"].values()}
     problems = []
     for pid, files in sorted(m["parts"].items()):
         for kind, entry in sorted(files.items()):

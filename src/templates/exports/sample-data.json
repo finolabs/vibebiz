@@ -378,6 +378,7 @@
             "type": "compare",
             "form": "cards",
             "emphasis": 0,
+            "relation": "sequence",
             "sides": [
               {
                 "label": "Có trong bản đầu",
@@ -511,8 +512,9 @@
               },
               {
                 "text": "Dừng nếu vượt {{N-10}}",
-                "note": "Hai tháng liền",
-                "stop": true
+                "stop": true,
+                "threshold_ref": "N-10",
+                "months": 2
               }
             ]
           }
@@ -622,7 +624,9 @@
               {
                 "id": "A-002",
                 "text": "Ít nhất {{N-25}} khách có số điện thoại đúng trong hệ thống.",
-                "icon": "phone"
+                "icon": "phone",
+                "blocking": true,
+                "owner": "Trưởng nhóm kỹ thuật"
               }
             ]
           },
@@ -633,7 +637,8 @@
                 "id": "Q-001",
                 "text": "Công cụ nhắn tin có nối được với phần mềm bán hàng hiện tại không?",
                 "owner": "Trưởng nhóm kỹ thuật",
-                "blocking": true
+                "blocking": true,
+                "due": "2026-11-27"
               },
               {
                 "id": "Q-002",
@@ -933,7 +938,8 @@
                 "id": "Q-001",
                 "text": "Công cụ nhắn tin có nối được với phần mềm bán hàng hiện tại không?",
                 "owner": "Trưởng nhóm kỹ thuật",
-                "blocking": true
+                "blocking": true,
+                "due": "2026-11-27"
               },
               {
                 "id": "Q-002",
