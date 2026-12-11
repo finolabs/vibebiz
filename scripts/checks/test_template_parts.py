@@ -1475,16 +1475,18 @@ _jobs_made = []
 
 
 def render_working(jobs):
-    """jobs: (page text, data text, folder or None), the folder for the several-file page's loader.
-    One node process; results with styles, and the files the loader asked for."""
+    """jobs: (page text, data text, folder or None[, names that never answer]), the folder for the several-file
+    page's loader. One node process; results with styles, and the files the loader asked for."""
     listing = []
-    for page, data_text, folder in jobs:
+    for page, data_text, folder, *hang in jobs:
         _jobs_made.append(1)
         dpath = TMP / ("working-data-%d.json" % len(_jobs_made))
         dpath.write_text(data_text, encoding="utf-8")
         job = {"page": str(_page_path(page)), "data": str(dpath)}
         if folder:
             job["folder"] = str(folder)
+        if hang:
+            job["hang"] = hang[0]
         listing.append(job)
     jpath = TMP / "working-jobs.json"
     jpath.write_text(json.dumps(listing), encoding="utf-8")
@@ -1772,6 +1774,17 @@ class WorkingPage(unittest.TestCase):
         self.assertIn("Không tải được bảng số liệu", files["text"])
         self.assertIn("Không tải được phần này của trang", files["text"])
         self.assertEqual(one["markup"], files["markup"])
+
+    def test_a_read_that_never_answers_gives_up_and_names_what_it_lost(self):  # follow-up 10
+        folder = WORKING / "after-round"
+        data = working_text(folder)
+        block = _json(folder / "page.json")["topics"][0]["blocks"][0]
+        r, = render_working([(assemble("working-page-files", data), "null", folder,
+                              ["figures.json", "blocks/%s.json" % block])])
+        self.assertTrue(r["ok"], r["error"])
+        self.assertIn("Không tải được bảng số liệu", r["text"])
+        self.assertIn("Không tải được phần này của trang", r["text"])
+        self.assertIn(_json(folder / "page.json")["topics"][-1]["heading"], r["text"])
 
     def test_figure_names_head_their_rows(self):  # follow-up 9: a screen reader names each figure's row
         text = working_text(working_copy("after-round", lambda folder: None))

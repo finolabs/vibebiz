@@ -6,6 +6,8 @@
 //        node render_harness.js --grid <board-deck.html> <data.json> [--png <dir>] [--strict]
 //          (measures the frame and the 8 px grid in the shared Chromium: grid_check.js)
 // --folder (or a job's "folder") lets the page's loader read files from <dir>; the result then lists them.
+// A job's "hang" lists file names whose request never answers; timers the page set but did not clear then
+// fire once the page's script has run, in the order of their delays, as if that time had passed.
 // Prints one JSON object: { ok, error, text, markup }. "text" is the rendered
 // text of <body> with a space between elements; "markup" is a serialization
 // of the rendered DOM (attributes included) for structural assertions.
@@ -313,7 +315,7 @@ function spacedText(n) {
 // A stand-in for fetch() that reads files from `folder` and settles at once, so a page's loader draws before
 // the run ends. Every request is recorded with its cache option; a name that leaves the folder fails like a
 // missing file. An error thrown inside a callback is recorded, since a browser would only log it.
-function folderFetch(folder, requests, errors) {
+function folderFetch(folder, requests, errors, hang) {
   function settled(ok, value) {
     return {
       then: function (onOk, onFail) {
@@ -332,6 +334,7 @@ function folderFetch(folder, requests, errors) {
   return function (name, opts) {
     name = String(name);
     requests.push({ url: name, cache: opts && opts.cache || null });
+    if (hang && hang.indexOf(name) >= 0) return { then: function () { return this; } };
     var path = require("path");
     var file = path.resolve(folder, name);
     var inside = /^[a-z0-9][a-z0-9/._-]*$/.test(name) && file.indexOf(path.resolve(folder) + path.sep) === 0;
@@ -347,7 +350,7 @@ function folderFetch(folder, requests, errors) {
   };
 }
 
-function renderPage(html, dataText, folder) {
+function renderPage(html, dataText, folder, hang) {
   var dataAt = html.indexOf('id="vibebiz-data"');
   var start = html.indexOf("<script>", dataAt) + "<script>".length;
   var code = html.slice(start, html.lastIndexOf("</script>"));
@@ -361,10 +364,18 @@ function renderPage(html, dataText, folder) {
   sandbox.DOMParser.prototype.parseFromString = function (s) { return parseXml(String(s)); };
   sandbox.window = sandbox;
   var requests = [], errors = [];
-  if (folder) sandbox.fetch = folderFetch(folder, requests, errors);
+  if (folder) sandbox.fetch = folderFetch(folder, requests, errors, hang);
+  var timers = [];
+  sandbox.setTimeout = function (fn, ms) { timers.push({ fn: fn, ms: +ms || 0, id: timers.length + 1 }); return timers.length; };
+  sandbox.clearTimeout = function (id) { timers.forEach(function (t) { if (t.id === id) t.fn = null; }); };
   var result = { ok: true, error: null };
   try {
     vm.runInNewContext(code, sandbox, { timeout: 20000 });
+    for (var due; (due = timers.filter(function (t) { return t.fn; }).sort(function (a, b) { return a.ms - b.ms; })[0]);) {
+      var fn = due.fn;
+      due.fn = null;
+      fn();
+    }
   } catch (e) {
     result.ok = false;
     result.error = String(e && e.stack || e);
@@ -393,7 +404,7 @@ function main() {
     var pages = {};
     var out = jobs.map(function (job) {
       if (!hasOwnProp(pages, job.page)) pages[job.page] = fs.readFileSync(job.page, "utf8");
-      return renderPage(pages[job.page], fs.readFileSync(job.data, "utf8"), job.folder);
+      return renderPage(pages[job.page], fs.readFileSync(job.data, "utf8"), job.folder, job.hang);
     });
     process.stdout.write(JSON.stringify(out));
     return;
