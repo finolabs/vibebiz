@@ -631,7 +631,7 @@ class UiReviewRound1(unittest.TestCase):
                      ".vb-quad-yaxis, .vb-quad-xaxis { display: none; }",
                      ".trace-matrix td:has(> .dot.is-none) { display: none; }"):
             self.assertIn(rule, html)
-        for cls in ("vb-fishbone-rib", "vb-fishbone-twig", "vb-funnel-leader"):
+        for cls in ("vb-fishbone-rib", "vb-fishbone-twig"):
             self.assertRegex(html, r"\.%s \{\s*stroke: var\(--quiet\);" % cls)
         self.assertIn(".vc .vb-slope-line { stroke: var(--mark-2); stroke-width: 2; }", html)  # part 1 v4 (2c)
 
@@ -1786,8 +1786,11 @@ class RenderBehaviour(unittest.TestCase):
 
     # B12: values on the pale funnel stages use dark text.
     def test_funnel_values_on_pale_stages_use_dark_text(self):
+        # Part 1 v4 (2c): values sit after their bars on the surface, in ink; the rate is "so với bước trước".
         board = slide_markup(render("board-deck", _load("valid_wave1_blocks.json")), 3)
-        self.assertIn('class="vb-funnel-inval is-light"', board)
+        self.assertEqual(re.findall(r'class="vc-v vb-funnel-v">([^<]*)<', board), ["10.000", "6.800", "2.600", "2.100"])
+        self.assertIn(">So với bước trước<", board)
+        self.assertEqual(re.findall(r'class="vc-v vb-funnel-rate[^"]*">([^<]*)<', board), ["68%", "38%", "81%"])
 
     # B13: labels of points at the same coordinates do not overlap.
     def test_scatter_labels_at_same_point_are_separated(self):
@@ -2696,7 +2699,7 @@ class UiReviewRound8(unittest.TestCase):
         self.assertIn(".vb-phone-pair:has(> .vb-phone-only.is-extra) svg text { display: none; }", html)
         # Every value the rule hides on the plot is in the card list that follows it.
         board = render("board-deck", _load("valid_wave1_blocks.json"))
-        for n, plot_cls in ((2, "vb-chart-val"), (3, "vb-funnel-inval"), (7, "vc-v vb-range-num")):
+        for n, plot_cls in ((2, "vb-chart-val"), (3, "vc-v vb-funnel-v"), (7, "vc-v vb-range-num")):
             slide = slide_markup(board, n)
             pair = slide[slide.index('<div class="vb-phone-pair">'):]
             cards = _text(pair[pair.index("vb-phone-only is-extra"):])

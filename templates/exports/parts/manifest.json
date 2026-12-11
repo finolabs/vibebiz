@@ -626,13 +626,13 @@
     "flow-funnel": {
       "js": {
         "file": "flow-funnel.js",
-        "bytes": 6196,
-        "sha256": "34a91d6fc70e9c2c3d719dc3be67c7f097d8dc493b81fe8561da71d8bce0f927"
+        "bytes": 5841,
+        "sha256": "4f2252a03959beba2b2affb4fe6c8838c5e939d1896b2b8b87ed3bf1165ac25e"
       },
-      "shared": {
-        "file": "flow-funnel.shared.css",
-        "bytes": 1472,
-        "sha256": "983b4f4b4632f400427fc0737aae5947240e3662af5602a15de5c414e3a0eb78"
+      "board": {
+        "file": "flow-funnel.board.css",
+        "bytes": 403,
+        "sha256": "f1117f3838563661435a454e79789fa5545aa328d0b27c2c3d1f252b78b7aa16"
       }
     },
     "flow-sipoc": {
@@ -994,5 +994,5 @@
       }
     }
   },
-  "build": "14138833c32ea3faeadcfa72a23cd294bf3854c841b7cb8a2f044cf399320791"
+  "build": "737667bde23e47f7c147dc9c09c89a17bcd5a22f467eb04328f6082681ef68ef"
 }
