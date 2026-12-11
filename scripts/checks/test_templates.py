@@ -4042,5 +4042,80 @@ class Spec009Stage2dCarryOvers(unittest.TestCase):
         self.assertTrue(any("tag-gap" in d for d in dues))
 
 
+PRE_009 = HERE / "fixtures" / "workspace" / "pre-009-idea"
+# Text-holding elements that must never render empty and visible.
+_TEXT_TAGS = {"p", "li", "td", "h1", "h2", "h3", "h4", "figcaption", "dt", "dd"}
+_VOID = {"br", "img", "input", "meta", "link", "hr", "col", "source", "wbr"}
+
+
+class _EmptyText(HTMLParser):
+    """Visible text elements (_TEXT_TAGS) that end with no text and no child element."""
+
+    def __init__(self):
+        super().__init__()
+        self.stack, self.empty = [], []
+
+    def handle_starttag(self, tag, attrs):
+        if self.stack:
+            self.stack[-1]["kids"] = True
+        if tag not in _VOID:
+            self.stack.append({"tag": tag, "attrs": dict(attrs), "kids": False, "text": ""})
+
+    def handle_startendtag(self, tag, attrs):
+        if self.stack:
+            self.stack[-1]["kids"] = True
+
+    def handle_data(self, data):
+        if self.stack:
+            self.stack[-1]["text"] += data
+
+    def handle_endtag(self, tag):
+        if tag in _VOID:
+            return
+        while self.stack:
+            e = self.stack.pop()
+            if self.stack:
+                self.stack[-1]["text"] += e["text"]
+            if e["tag"] in _TEXT_TAGS and not e["text"].strip() and not e["kids"] \
+                    and e["attrs"].get("aria-hidden") != "true":
+                self.empty.append((e["tag"], e["attrs"].get("class")))
+            if e["tag"] == tag:
+                break
+
+
+class Spec009Stage2eOptionalData(unittest.TestCase):
+    """Spec 009 US7: a workspace written before the feature (no section, composition, closing, name,
+    publication, locator or 2d block fields) renders and packs as before."""
+
+    @staticmethod
+    def _pre():
+        return json.loads((PRE_009 / "exports" / "data.json").read_text(encoding="utf-8"))
+
+    def test_pre_009_workspace_renders_with_no_error_and_no_empty_slot(self):  # SC-004, T036
+        data = self._pre()
+        gap_fields = {str(g.get("field")) for g in data["gaps"]}
+        for view in ("board-deck", "tech-prd"):
+            with self.subTest(view=view):
+                result = render(view, data)
+                markup, text = result["markup"], result["text"]
+                for bad in BAD_TEXT:
+                    self.assertNotIn(bad, text)
+                self.assertNotIn('class="missing"', markup)
+                # Every named gap is one the data records; none stands for a field the workspace could not hold.
+                for field in re.findall(r'class="tag-gap">%s: ([^<]+)<' % GAP_VI, markup):
+                    self.assertIn(unescape(field), gap_fields)
+                parser = _EmptyText()
+                parser.feed(markup)
+                self.assertEqual(parser.empty, [])
+                for slot in ("fig-name", "fig-code", "vb-q-due", "vb-cmp-rel", "vb-ctl-month", "layout-closing"):
+                    self.assertNotIn(slot, markup)
+        board = render("board-deck", data)
+        # The section row keeps its height but is empty and hidden from readers when the slide names no section.
+        for slide in data["board"]["slides"]:
+            with self.subTest(slide=slide["n"]):
+                labels = re.findall(r'<p class="slide-section"([^>]*)>(.*?)</p>', slide_markup(board, slide["n"]))
+                self.assertEqual(labels, [(' aria-hidden="true"', "")])
+
+
 if __name__ == "__main__":
     unittest.main()

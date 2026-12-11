@@ -24,6 +24,7 @@ import package_check  # noqa: E402
 
 PACK = ROOT / "templates" / "exports" / "pack.py"
 EXAMPLE = ROOT / "examples" / "000-giu-chan-khach-cu"
+PRE_009 = HERE / "fixtures" / "workspace" / "pre-009-idea"
 PARTS = ROOT / "src" / "templates" / "exports" / "parts"
 SUMMARY_RE = re.compile(r"^(?:ok (?:board-deck|tech-prd) \d+|[a-z-]+: .+)$")
 
@@ -37,10 +38,10 @@ def run(*args, cwd=None):
 class Idea:
     """A copy of the shipped example idea in a temporary folder, its data editable."""
 
-    def __init__(self, edit=None):
+    def __init__(self, edit=None, source=EXAMPLE):
         self.tmp = tempfile.TemporaryDirectory()
         self.path = Path(self.tmp.name) / "idea"
-        shutil.copytree(EXAMPLE, self.path)
+        shutil.copytree(source, self.path)
         self.data_path = self.path / "exports" / "data.json"
         if edit:
             data = json.loads(self.data_path.read_text(encoding="utf-8"))
@@ -108,6 +109,12 @@ class PackIdea(unittest.TestCase):
             r = run("--idea", idea.path)
             self.assertRegex(r.stdout, r"(?m)^fit: slide 4 footer may run past its one line, about \d+ px over")
             self.assertIn("ok board-deck", r.stdout, "a fit finding still writes the pages")
+
+    def test_workspace_written_before_spec_009_packs_without_findings(self):  # SC-004, T036
+        with Idea(source=PRE_009) as idea:
+            r = run("--idea", idea.path)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertEqual([line.split()[1] for line in r.stdout.splitlines()], ["board-deck", "tech-prd"])
 
     def test_left_out_type_form_and_composition_come_from_the_map(self):
         def leave_out(data):
