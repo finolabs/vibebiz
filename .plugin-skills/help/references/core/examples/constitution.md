@@ -1,6 +1,6 @@
 # Examples: ground rules
 
-Worked examples for `constitution` (`SKILL.md` §4 and §8). They teach the wording; the rules stay in the skill.
+Worked examples for `constitution` (`SKILL.md` §4, §5, §6 and §8). They teach the wording; the rules stay in the skill.
 
 ## The round, first recording
 
@@ -18,3 +18,11 @@ Worked examples for `constitution` (`SKILL.md` §4 and §8). They teach the word
 ## Telling the user
 
 > "Đã ghi luật chung: ngành thời trang, mức chi anh/chị tự duyệt 50 triệu đồng, ba việc luôn cần người duyệt và hai ưu tiên năm nay. Từ giờ, khi phản biện và lập kế hoạch cho từng ý tưởng, em sẽ đối chiếu với các luật này và ghi rõ chỗ nào vượt."
+
+## Offering the strategy map and OKRs (§5)
+
+> "Nếu công ty đã có mục tiêu chiến lược theo bốn góc nhìn (tài chính, khách hàng, quy trình nội bộ, học hỏi và phát triển) hoặc OKR năm nay, anh/chị dán vào đây hoặc chỉ em tài liệu, em ghi lại để đối chiếu với từng ý tưởng."
+
+## Before → after, on an update (§6)
+
+> "Mức chi anh/chị tự duyệt: 50 triệu đồng → 300 triệu đồng. Việc luôn cần người duyệt: thêm 'Hoàn tiền cho khách'."
