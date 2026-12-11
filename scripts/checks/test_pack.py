@@ -298,7 +298,12 @@ def built_pack():
     saved = {name: sys.modules.get(name) for name in ("frontmatter", "package_check")}
     spec = importlib.util.spec_from_file_location("built_pack", PACK)
     mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
+    # No __pycache__ beside the shipped command: templates/ must stay the build's exact output.
+    write, sys.dont_write_bytecode = sys.dont_write_bytecode, True
+    try:
+        spec.loader.exec_module(mod)
+    finally:
+        sys.dont_write_bytecode = write
     pc = mod.checks()
     for name, old in saved.items():
         if old is None:
