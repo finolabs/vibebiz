@@ -1374,95 +1374,6 @@
   }
   .num-hero .num-value.is-long { font-size: calc(var(--big) * 0.6); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
   .num-hero .num-caption { margin-top: 0.45em; font-size: 1.15em; color: var(--ink); }
-/* vibebiz part: flow-chevron */
-  /* Flow: Chevron */
-  .vb-flow-chevron {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    align-items: stretch;
-    gap: var(--sp-2);
-  }
-  .vb-chevron-sep {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--mark);
-    flex: none;
-  }
-  .vb-chevron-step {
-    flex: 1 1 0;
-    min-width: 0;
-    background: var(--tint);
-    border: 1px solid var(--rule);
-    border-top: 3px solid var(--mark);
-    border-radius: var(--radius);
-    padding: var(--sp-3);
-    display: grid;
-    gap: 0.45em;
-    align-content: start;
-  }
-  .vb-chevron-step.is-done {
-    border-top-color: var(--ink-2);
-  }
-  .vb-chevron-step.is-active,
-  .vb-chevron-step.is-hl {
-    background: var(--accent-soft);
-    border-color: color-mix(in srgb, var(--accent) 45%, var(--rule));
-    border-top: 3px solid var(--accent);
-  }
-  .vb-chevron-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.4em;
-  }
-  .vb-chevron-step.is-active .vb-chevron-num,
-  .vb-chevron-step.is-hl .vb-chevron-num {
-    background: var(--accent);
-    color: var(--on-accent);
-  }
-  .vb-chevron-status {
-    font-size: var(--fs-badge);
-    font-weight: 700;
-    color: var(--quiet);
-  }
-  .vb-chevron-status.is-active { color: var(--accent); }
-  .vb-chevron-label {
-    font-weight: 700;
-    color: var(--ink);
-    line-height: 1.25;
-  }
-  .vb-chevron-val {
-    font-family: var(--font-display);
-    font-weight: 700;
-    color: var(--accent);
-  }
-  .vb-chevron-sum {
-    font-size: var(--fs-small);
-    color: var(--ink-2);
-    line-height: 1.35;
-  }
-  @container slide (max-width: 680px) {
-    .vb-flow-chevron { flex-direction: column; }
-    .vb-chevron-sep { transform: rotate(90deg); }
-  }
-  @container section (max-width: 560px) {
-    .vb-flow-chevron { flex-direction: column; }
-    .vb-chevron-sep { transform: rotate(90deg); }
-  }
-  @media print {
-    .vb-chevron-step {
-      break-inside: avoid;
-      page-break-inside: avoid;
-    }
-    .vb-chevron-step {
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
-    }
-  }
 /* vibebiz part: flow-sipoc */
   /* Flow: SIPOC */
   .vb-sipoc-table {
@@ -2818,13 +2729,27 @@
     .nums.has-ba { grid-template-columns: minmax(0, 1fr); row-gap: max(2.8cqw, 16px); }
   }
 /* vibebiz part: flow-chevron */
-  @container slide (min-width: 681px) {
-
-    /* Stages: the cost per stage and the condition that opens the next one. */
-    .slide-body.is-fill .vb-chevron-label { font-size: max(1.56cqw, 16px); }
-    .slide-body.is-fill .vb-chevron-val { font-size: max(3.4cqw, 26px); line-height: 1.1; }
-    .slide-body.is-fill .vb-chevron-sum, .slide-body.is-fill .vb-chevron-step .tag-gap { font-size: var(--fs-sub); }
+  /* Chevron v4: a band of stage chevrons (accent on the active or marked stage, --band-3 otherwise), then
+     status, value, gap and summary under each; stacked bars on a phone. */
+  .slide .vb-flow-chevron { list-style: none; margin: calc(16 * var(--u)) 0 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 0 calc(4 * var(--u)); }
+  .slide .vb-chevron-step { min-width: 0; }
+  .slide .vb-chevron-label { display: flex; align-items: center; justify-content: center; text-align: center; min-height: calc(56 * var(--u)); padding: calc(4 * var(--u)) calc(24 * var(--u)); background: var(--band-3); color: var(--ink); font-weight: 700; font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 * var(--u));
+    clip-path: polygon(0 0, calc(100% - 12 * var(--u)) 0, 100% 50%, calc(100% - 12 * var(--u)) 100%, 0 100%, calc(12 * var(--u)) 50%); }
+  .slide .vb-chevron-step:first-child .vb-chevron-label { clip-path: polygon(0 0, calc(100% - 12 * var(--u)) 0, 100% 50%, calc(100% - 12 * var(--u)) 100%, 0 100%); }
+  .slide .vb-chevron-step.is-on .vb-chevron-label { background: var(--accent); color: var(--on-accent); }
+  .slide .vb-chevron-status { margin: calc(16 * var(--u)) 0 0; min-height: calc(24 * var(--u)); font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 * var(--u)); color: var(--ink-2); }
+  .slide .vb-chevron-step.is-on .vb-chevron-status { font-weight: 700; color: var(--acc-ink); }
+  .slide .vb-chevron-val { margin: calc(8 * var(--u)) 0 0; font-family: var(--font-display); font-size: max(calc(28 * var(--u)), 18px); line-height: calc(40 * var(--u)); font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .slide .vb-chevron-step.is-on .vb-chevron-val { color: var(--acc-ink); }
+  .slide .vb-chevron-step > .tag-gap { margin-top: calc(8 * var(--u)); }
+  .slide .vb-chevron-sum { margin: calc(8 * var(--u)) 0 0; font-size: max(calc(16 * var(--u)), 12px); line-height: calc(24 * var(--u)); color: var(--ink-2); }
+  @container slide (max-width: 680px) {
+    .slide .vb-flow-chevron { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .slide .vb-chevron-label, .slide .vb-chevron-step:first-child .vb-chevron-label { clip-path: none; border-radius: 8px; }
   }
+  /* The band reads top-down from the head: no centring inside a filled body. */
+  .slide-body.is-fill .vb-flow-chevron > .vb-chevron-step { align-content: start; }
+  .slide-body.is-fill > .hero > .vb-flow-wrap:has(> .vb-flow-chevron) { justify-content: flex-start; gap: 0; }
 /* vibebiz part: flow-funnel */
   /* Funnel v4: --mark-2 bars, the bottleneck alone in the accent with its name, rate and note in accent ink. */
   .vc .vb-funnel-bar { fill: var(--mark-2); }
@@ -9913,43 +9838,46 @@
     return box;
   }
 
+  // Board v4 (part 1 mock flow-chevron): a band of chevrons naming the stages (the active one, or the one the
+  // data marks, in the accent), then under each its status, its value (unit once in the head), its summary and
+  // any gap. No cards, numbers or arrows.
   function flowChevronBoard(b, ctx) {
     var stages = arr(b.stages).filter(isObj);
     if (!stages.length) return fallbackBlock(b, ctx);
-    var fig = el("figure", "vb-flow-wrap");
-    addNote(fig, blockTitle(b));
+    var fig = el("figure", "vc-fig vb-flow-wrap");
     var figs = [];
+    stages.forEach(function (st) { if (st.ref) figs.push(useFig(ctx, str(st.ref))); });
+    var unit = vcUnit(figs.filter(Boolean));
+    vcHead(fig, b, unit, figs.filter(Boolean));
+    var anyHl = stages.some(function (st) { return st.highlight === true; });
     var row = el("ol", "vb-flow-chevron");
-    stages.forEach(function (st, idx) {
-      if (idx) {
-        var sep = el("li", "vb-chevron-sep");
-        sep.setAttribute("aria-hidden", "true");
-        sep.appendChild(icon("arrow"));
-        row.appendChild(sep);
-      }
+    row.style.setProperty("--n", String(stages.length));
+    stages.forEach(function (st) {
       var statusCls = w1ToneClass(st.status, ["done", "active", "next"], "next");
-      var card = el("li", "vb-chevron-step is-" + statusCls + (st.highlight === true ? " is-hl" : ""));
-      var head = el("div", "vb-chevron-head");
-      head.appendChild(el("span", "vb-chevron-num", String(idx + 1)));
-      if (st.status) head.appendChild(el("span", "vb-chevron-status is-" + statusCls, flowStatusLabel(statusCls)));
-      card.appendChild(head);
-      var lab = el("div", "vb-chevron-label");
-      lab.appendChild(richText(st.label, ctx));
-      card.appendChild(lab);
+      var on = anyHl ? st.highlight === true : statusCls === "active";
+      var li = el("li", "vb-chevron-step is-" + statusCls + (on ? " is-on" : ""));
+      var shape = el("div", "vb-chevron-label");
+      shape.appendChild(richText(st.label, ctx));
+      li.appendChild(shape);
+      li.appendChild(el("p", "vb-chevron-status", st.status ? flowStatusLabel(statusCls) : ""));
       if (st.ref) {
-        var valWrap = el("div", "vb-chevron-val");
         var res = w1ValSpan(ctx, str(st.ref), true);
-        figs.push(res.f);
-        valWrap.appendChild(res.node);
-        card.appendChild(valWrap);
+        var f = res.f;
+        var v = el("p", "vb-chevron-val");
+        if (f && unit !== null && isNum(f)) {
+          v.appendChild(el("span", "fig-inline", vcNum(f, unit)));
+          v.firstChild.setAttribute("data-figure", str(st.ref));
+          if (isEstimate(f)) v.appendChild(estimateBadge());
+        } else v.appendChild(res.node);
+        li.appendChild(v);
       }
+      if (st.gap) li.appendChild(w1GapMark(st.gap, ctx));
       if (st.summary) {
-        var sum = el("div", "vb-chevron-sum");
+        var sum = el("p", "vb-chevron-sum");
         sum.appendChild(richText(st.summary, ctx));
-        card.appendChild(sum);
+        li.appendChild(sum);
       }
-      if (st.gap) card.appendChild(w1GapMark(st.gap, ctx));
-      row.appendChild(card);
+      row.appendChild(li);
     });
     fig.appendChild(row);
     if (b.source || figs.length) addNote(fig, sourceNote(b.source, figs, ctx));

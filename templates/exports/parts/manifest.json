@@ -614,18 +614,13 @@
     "flow-chevron": {
       "js": {
         "file": "flow-chevron.js",
-        "bytes": 3946,
-        "sha256": "03e4f13d0ff14decff511cdd031d10bc6c4739a3fe339af1a9858f6a08b98d81"
-      },
-      "shared": {
-        "file": "flow-chevron.shared.css",
-        "bytes": 2165,
-        "sha256": "d13db004a0d3e6fa861fed1d09af35782ce09727259e56fa4f06663d3152cae5"
+        "bytes": 4407,
+        "sha256": "15e3d16b6274b6729467de8f1d7d7606682bbf11e67644eab6d2d04e6c5e5fad"
       },
       "board": {
         "file": "flow-chevron.board.css",
-        "bytes": 444,
-        "sha256": "790b4aca3f2c884a63765acf0d7444c271b8bcf0b55c19e86711f4e911264ac4"
+        "bytes": 2565,
+        "sha256": "b946c251f6454f57d5caf1ea620ce0c7266100b100693d0b6e1ba8f9ed9e430f"
       }
     },
     "flow-funnel": {
@@ -999,5 +994,5 @@
       }
     }
   },
-  "build": "d075ba1e198a2d9d2a0eb99b7cfceb97edfa5288767c8f85a8e4e9d7c7c9b9f6"
+  "build": "5194cbbbc69be30407fa63f1a87eafb85b3958d88e917228affad04872548959"
 }

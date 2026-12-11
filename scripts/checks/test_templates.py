@@ -2629,8 +2629,11 @@ class UiReviewRound8(unittest.TestCase):
         self.assertIn(".slide-body.is-fill > .hero > *:has(> :is(.vb-flow-chevron, .vb-flow-stagegate, .vb-pillars)) "
                       "{ justify-content: center; }", block)
         # The group the rule targets is the filled hero's direct child on every flagged slide.
-        for name, n, group in (("valid_wave1_blocks.json", 1, "vb-flow-chevron"),
-                               ("valid_wave1_blocks.json", 9, "vb-flow-stagegate"),
+        # Part 1 v4 (2c): the chevron band reads from its block head instead (vc-h, vc-u), not centred.
+        chevron = slide_markup(render("board-deck", _load("valid_wave1_blocks.json")), 1)
+        self.assertRegex(chevron, r'<div class="hero"><figure class="vc-fig vb-flow-wrap"><p class="vc-h">[^<]*</p>'
+                                  r'<p class="vc-u">[^<]*</p><ol class="vb-flow-chevron"')
+        for name, n, group in (("valid_wave1_blocks.json", 9, "vb-flow-stagegate"),
                                ("valid_wave2_blocks.json", 7, "vb-pillars")):
             slide = slide_markup(render("board-deck", _load(name)), n)
             self.assertRegex(slide, r'<div class="slide-body is-fill"><div class="hero"><figure class="[^"]+">'
