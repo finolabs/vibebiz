@@ -87,6 +87,11 @@ function measure() {
       if (fr.right > FRAME.w - FRAME.x + TOL) res.frame.push({ check: "footer", error: "right edge " + fr.right.toFixed(1) });
     }
     var body = cover ? null : slide.querySelector(".slide-body");
+    // Nothing on a slide is left out to make it fit (FR-032): a hidden table row is a frame error, and a body the
+    // fit could not bring inside its box is reported as the deck marks it.
+    var hiddenRows = slide.querySelectorAll("tr[hidden]").length;
+    if (hiddenRows) res.frame.push({ check: "body", error: hiddenRows + " table rows hidden" });
+    if (cls.indexOf(" is-overfull ") >= 0) res.frame.push({ check: "body", error: "overfull: the body runs below the content box" });
     if (body) {
       Array.prototype.forEach.call(body.querySelectorAll("*"), function (node) {
         var text = ownText(node);

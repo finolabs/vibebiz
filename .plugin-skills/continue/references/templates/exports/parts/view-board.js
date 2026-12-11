@@ -619,10 +619,6 @@
       }
       sec.className = sec.className.replace(/ is-overfull/g, "");
       var w = sec.getBoundingClientRect().width;
-      // A part that can leave out its tail (a long table) fits itself first; on a narrow frame it shows all.
-      Array.prototype.forEach.call(sec.querySelectorAll(".vb-fit"), function (n) {
-        if (typeof n.vbFit === "function") n.vbFit(w >= 900 ? function () { return sec.getBoundingClientRect().height - w * 720 / 1280; } : null);
-      });
       if (!w || w < 900) return;
       if (foot) {
         foot.className = foot.className.replace(/ is-(tight|over)/g, "");

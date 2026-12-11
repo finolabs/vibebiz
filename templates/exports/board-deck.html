@@ -2349,7 +2349,6 @@
   .slide .vb-tbl .is-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .slide .vb-tbl .vb-tbl-bar, .slide .vb-tbl .vb-tbl-barh { width: 32%; padding-right: 0; }
   .slide .vb-tbl-fill { display: block; height: calc(16 * var(--u)); min-width: 2px; background: var(--accent); border-radius: 0 4px 4px 0; }
-  .slide .vb-tbl-more { margin: calc(8 * var(--u)) 0 0; font-size: var(--fs-label); color: var(--ink-2); }
 /* vibebiz part: timeline */
   .steps-wrap { margin: 0; }
   .step { position: relative; display: grid; grid-template-columns: var(--tl-mark) minmax(0, 1fr); column-gap: max(1.1cqw, 10px); align-items: start; }
@@ -11771,7 +11770,7 @@
       });
       scale.push(ok && any && maxOf(vals) > 0 ? maxOf(vals) : 0);
     }
-    var wrap = el("div", "table-wrap vb-tbl vb-fit");
+    var wrap = el("div", "table-wrap vb-tbl");
     var tbl = el("table");
     if (cols.length) {
       var thead = el("thead");
@@ -11810,25 +11809,8 @@
     });
     tbl.appendChild(tbody);
     wrap.appendChild(tbl);
-    var more = el("p", "vb-tbl-more");
-    more.setAttribute("hidden", "");
-    wrap.appendChild(more);
-    var trs = tbody.childNodes;
-    // Called by the deck's fit with a function giving how far the slide runs over its 16:9 height, or null on
-    // a narrow frame that grows instead: every row shows again, then rows leave from the end until it fits.
-    wrap.vbFit = function (over) {
-      for (var k = 0; k < trs.length; k++) trs[k].removeAttribute("hidden");
-      more.setAttribute("hidden", "");
-      if (!over || over() <= 0.5 || trs.length < 2) return;
-      more.removeAttribute("hidden");
-      var shown = trs.length;
-      while (shown > 1 && over() > 0.5) {
-        trs[--shown].setAttribute("hidden", "");
-        var n = trs.length - shown;
-        more.textContent = isVi ? n + " hàng tiếp theo có trong bản kỹ thuật" : n + (n === 1 ? " more row is" : " more rows are") + " in the tech document";
-      }
-      if (shown === trs.length) more.setAttribute("hidden", "");
-    };
+    // Every row shows: a table the slide cannot hold is the deck's overflow to report, never rows left out
+    // (FR-032: what a slide shows is the model's to choose).
     sourceNote(b.source, [], ctx);
     return wrap;
   }
@@ -12879,10 +12861,6 @@
       }
       sec.className = sec.className.replace(/ is-overfull/g, "");
       var w = sec.getBoundingClientRect().width;
-      // A part that can leave out its tail (a long table) fits itself first; on a narrow frame it shows all.
-      Array.prototype.forEach.call(sec.querySelectorAll(".vb-fit"), function (n) {
-        if (typeof n.vbFit === "function") n.vbFit(w >= 900 ? function () { return sec.getBoundingClientRect().height - w * 720 / 1280; } : null);
-      });
       if (!w || w < 900) return;
       if (foot) {
         foot.className = foot.className.replace(/ is-(tight|over)/g, "");

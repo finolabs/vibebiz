@@ -29,7 +29,7 @@
       });
       scale.push(ok && any && maxOf(vals) > 0 ? maxOf(vals) : 0);
     }
-    var wrap = el("div", "table-wrap vb-tbl vb-fit");
+    var wrap = el("div", "table-wrap vb-tbl");
     var tbl = el("table");
     if (cols.length) {
       var thead = el("thead");
@@ -68,25 +68,8 @@
     });
     tbl.appendChild(tbody);
     wrap.appendChild(tbl);
-    var more = el("p", "vb-tbl-more");
-    more.setAttribute("hidden", "");
-    wrap.appendChild(more);
-    var trs = tbody.childNodes;
-    // Called by the deck's fit with a function giving how far the slide runs over its 16:9 height, or null on
-    // a narrow frame that grows instead: every row shows again, then rows leave from the end until it fits.
-    wrap.vbFit = function (over) {
-      for (var k = 0; k < trs.length; k++) trs[k].removeAttribute("hidden");
-      more.setAttribute("hidden", "");
-      if (!over || over() <= 0.5 || trs.length < 2) return;
-      more.removeAttribute("hidden");
-      var shown = trs.length;
-      while (shown > 1 && over() > 0.5) {
-        trs[--shown].setAttribute("hidden", "");
-        var n = trs.length - shown;
-        more.textContent = isVi ? n + " hàng tiếp theo có trong bản kỹ thuật" : n + (n === 1 ? " more row is" : " more rows are") + " in the tech document";
-      }
-      if (shown === trs.length) more.setAttribute("hidden", "");
-    };
+    // Every row shows: a table the slide cannot hold is the deck's overflow to report, never rows left out
+    // (FR-032: what a slide shows is the model's to choose).
     sourceNote(b.source, [], ctx);
     return wrap;
   }

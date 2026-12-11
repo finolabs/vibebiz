@@ -12,4 +12,3 @@
   .slide .vb-tbl .is-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .slide .vb-tbl .vb-tbl-bar, .slide .vb-tbl .vb-tbl-barh { width: 32%; padding-right: 0; }
   .slide .vb-tbl-fill { display: block; height: calc(16 * var(--u)); min-width: 2px; background: var(--accent); border-radius: 0 4px 4px 0; }
-  .slide .vb-tbl-more { margin: calc(8 * var(--u)) 0 0; font-size: var(--fs-label); color: var(--ink-2); }

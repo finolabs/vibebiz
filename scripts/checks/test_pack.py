@@ -443,6 +443,20 @@ class PackedBoardFitsItsFrame(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stdout)
             self.assertEqual(self._frame_errors(idea), [])
 
+    def test_a_board_only_table_that_overflows_keeps_every_row_and_is_reported(self):  # code review B2
+        long = "Cửa hàng ở khu dân cư đông, khách quen mua lại sau ba mươi ngày, nhân viên nhắc qua ứng dụng chat"
+
+        def crowd(data):
+            s = slide(data, 4)
+            s["blocks"].append({"type": "table", "title": "So sánh chi tiết", "columns": ["Phương án", "Chi phí",
+                                "Thời gian", "Ghi chú"],
+                                "rows": [["Phương án %d" % i, long, long, long] for i in range(1, 6)]})
+        with Idea(crowd) as idea:
+            run("--idea", idea.path)
+            errors = [(s, c, e) for s, c, e in self._frame_errors(idea) if s == "slide-4"]
+            self.assertFalse([e for _, c, e in errors if "rows hidden" in e], "no row of a board table is left out")
+            self.assertIn(("slide-4", "body", "overfull: the body runs below the content box"), errors)
+
     def test_shipped_example_board_has_no_frame_error(self):
         with Idea() as idea:
             r = run("--idea", idea.path)

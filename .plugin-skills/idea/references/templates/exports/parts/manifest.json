@@ -907,13 +907,13 @@
     "table": {
       "js": {
         "file": "table.js",
-        "bytes": 4603,
-        "sha256": "0e5db6e9c37358e8583f72ffc030d978935e2b23dbaab12594a17a71ea402fb4"
+        "bytes": 3757,
+        "sha256": "a037d1e91b79eef7c35279d3628298cd1ef5ae17823cf774d8c4ff8f5e0424f2"
       },
       "board": {
         "file": "table.board.css",
-        "bytes": 1080,
-        "sha256": "eb1c9d0fe6ebc0516d27576b757d1abb94e0afa4e37aae5310a271addd967ce8"
+        "bytes": 973,
+        "sha256": "1a74112eeb1c49ce44659947ad92ecb137633b0026b40b6f5fcc3f88c115488d"
       }
     },
     "text": {
@@ -965,8 +965,8 @@
     "view-board": {
       "js": {
         "file": "view-board.js",
-        "bytes": 35835,
-        "sha256": "465bdd7d049b9c87b2f51e318f48db879fd2046a487c3195750f96d95feb9043"
+        "bytes": 35485,
+        "sha256": "f90e6d75da58cf86d0472fabdb73d0a43cbf27abc8259f21395c598e5d9bcf64"
       },
       "board": {
         "file": "view-board.board.css",
@@ -999,5 +999,5 @@
       }
     }
   },
-  "build": "0633326f3ea43afa2f833abca7151d801f1565c802b327c2ae50be617a59b0ce"
+  "build": "7cf12a054795cefc5b274ae161a8ec1be0f9a5c63a11905b2df4fad3df61980a"
 }
