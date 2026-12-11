@@ -1,0 +1,8 @@
+/* vibebiz part: chart-slope */
+  /* Slope v4: highlighted slopes 3 px accent, the others 2 px --mark-2; a projected slope is dashed. */
+  .vc .vb-slope-line { stroke: var(--mark-2); stroke-width: 2; }
+  .vc .vb-slope-line.is-hl { stroke: var(--accent); stroke-width: 3; }
+  .vc .vb-slope-line.is-proj { stroke-dasharray: 6 4; }
+  .vc .vb-slope-dot.is-dim { fill: var(--mark-2); }
+  .vc .vb-slope-v.is-hl { fill: var(--acc-ink); }
+  .vc .vb-slope-proj { font-weight: 400; fill: var(--ink-2); }

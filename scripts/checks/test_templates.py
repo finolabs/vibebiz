@@ -630,8 +630,9 @@ class UiReviewRound1(unittest.TestCase):
                      ".vb-quad-yaxis, .vb-quad-xaxis { display: none; }",
                      ".trace-matrix td:has(> .dot.is-none) { display: none; }"):
             self.assertIn(rule, html)
-        for cls in ("vb-fishbone-rib", "vb-fishbone-twig", "vb-funnel-leader", "vb-slope-line"):
+        for cls in ("vb-fishbone-rib", "vb-fishbone-twig", "vb-funnel-leader"):
             self.assertRegex(html, r"\.%s \{\s*stroke: var\(--quiet\);" % cls)
+        self.assertIn(".vc .vb-slope-line { stroke: var(--mark-2); stroke-width: 2; }", html)  # part 1 v4 (2c)
 
 
 @unittest.skipUnless(NODE, "node is not installed; the behavioural render tests need it")
@@ -1057,7 +1058,8 @@ class UiReviewRound5(unittest.TestCase):
         board = slide_markup(render("board-deck", data), 3)
         self.assertIn("dự kiến cải thiện rõ rệt sau 12 tuần", _text(board))
         self.assertIn(">Dự kiến sau 12 tuần<", board)
-        self.assertEqual(board.count('<tspan class="vb-slope-proj"> (dự kiến)</tspan>'), 3)
+        # Part 1 v4 (2c): the column head says "Dự kiến" once; each projected slope is dashed, its value hatched.
+        self.assertEqual(board.count('class="vb-slope-proj"'), 0)
         self.assertEqual(len(re.findall(r'class="vb-slope-line[^"]* is-proj"', board)), 3)
         tech = section_markup(render("tech-prd", data), "sec-non-functional")
         # Number and word kept together (UI round 7); the tech heading names the series period (UI round 8).
@@ -1070,7 +1072,8 @@ class UiReviewRound5(unittest.TestCase):
             if f["id"] == "N-w3-sl-1b":
                 f["label"] = "measured"
         board = slide_markup(render("board-deck", data), 3)
-        self.assertEqual(board.count('class="vb-slope-proj"'), 2)
+        self.assertEqual(len(re.findall(r'class="vb-slope-line[^"]* is-proj"', board)), 2)
+        self.assertNotIn("dự kiến 2026-Q4", board)  # the head no longer says the whole column is projected
 
     # Spec 009 FR-006 (replaces the kicker badge of UI round 6): an estimate keeps its hatched mark at every
     # width, and a slide that shows one carries the key once, in its footer. No rule hides the mark or the key.
@@ -1761,8 +1764,8 @@ class RenderBehaviour(unittest.TestCase):
     def test_slope_change_between_percentages_is_in_points(self):
         data = _load("valid_wave3_blocks.json")
         board = _text(slide_markup(render("board-deck", data), 3))
-        self.assertIn("(+18 điểm %)", board)
-        self.assertNotIn("(+18%)", board)
+        self.assertIn("+18 điểm %", board)
+        self.assertNotIn("+18%", board)
         self.assertIn("+18 điểm %", _text(section_markup(render("tech-prd", data), "sec-non-functional")))
 
     # A04, SEC-06, B10: explicit gaps show in place in both views.
@@ -2832,7 +2835,7 @@ class UiReviewRound9(unittest.TestCase):
         board = render("board-deck", _load("valid_wave3_blocks.json"))
         slope = slide_markup(board, 3)
         svg = re.search(r'<svg[^>]*vb-slope-svg.*?</svg>', slope, re.S).group(0)
-        self.assertEqual(re.findall(r'class="vb-slope-colperiod">([^<]+)<', svg), ["2026-Q3", "2026-Q4"])
+        self.assertIn('<p class="vc-u">Phần trăm; trước triển khai 2026-Q3, dự kiến 2026-Q4; ', slope)
         bullet = slide_markup(board, 7)
         lst = bullet[bullet.index("vb-phone-only is-extra"):]
         self.assertIn('data-figure="N-w3-bl-1a">89%</span><span class="vb-val-period">2026-Q4</span>', lst)
@@ -3297,24 +3300,24 @@ class ReviewRound19(unittest.TestCase):
                     _fig(data, second["from_ref"])["period"] = "2026-Q2"
                 chart = desktop()
                 svg = chart.find("svg")
-                caption = chart.find("figcaption")
-                headings = [t.text for t in svg.findall("text") if t.get("class") == "vb-slope-colperiod"]
-                self.assertEqual(headings, ["2026-Q4"] if mixed else ["2026-Q3", "2026-Q4"])
-                note = "".join(caption.itertext())
+                # Part 1 v4 (2c): a shared period is said once in the head line; a mixed column is mapped to
+                # each metric under the chart.
+                head = "".join(chart.find("p[@class='vc-u']").itertext())
+                self.assertIn("2026-Q4", head)
+                self.assertEqual("2026-Q3" in head, not mixed)
+                nt = chart.find("p[@class='vc-nt']")
+                note = "".join(nt.itertext()) if nt is not None else ""
                 if mixed:
                     for item, period in ((first, "2026-Q3"), (second, "2026-Q2"), (third, "2026-Q3")):
                         self.assertIn(item["label"] + ": " + period, note)
                 else:
                     self.assertNotIn("2026-Q3", note)
                 self.assertNotIn("2026-Q4", note)
-                labels = [t for t in svg.findall("text") if "vb-slope-label-l" in t.get("class", "").split()]
-                # The start label wraps "name: value" as at 13c830b (S21-1 revert).
-                self.assertCountEqual(
-                    [" ".join(" ".join(t.itertext()).split()) for t in labels],
-                    [first["label"] + ": 50%", second["label"] + ": 35,178%", third["label"] + ": 0%"],
-                )
+                values = [t.text for t in svg.findall("text") if "vb-slope-v" in t.get("class", "").split()]
+                self.assertTrue({"50%", "35,178%", "0%"} <= set(values), values)
+                labels = [t for t in svg.findall("text") if "vb-slope-v" in t.get("class", "").split()][::2]
                 positions = sorted(float(t.get("y")) for t in labels)
-                self.assertTrue(all(b - a >= 19.9 for a, b in zip(positions, positions[1:])))
+                self.assertTrue(all(b - a >= 23.9 for a, b in zip(positions, positions[1:])), positions)
 
     # S21-1: two start names that share their first 23 characters stay distinct on the desktop slope, as at
     # 13c830b; the label wraps "name: value" instead of cutting the name at 24 characters.
@@ -3325,10 +3328,11 @@ class ReviewRound19(unittest.TestCase):
         block["items"][1]["label"] = "Revenue per store in Northwest"
         slide = slide_markup(render("board-deck", data), 3)
         svg = re.search(r'<svg[^>]*vb-slope-svg.*?</svg>', slide, re.S).group(0)
+        # Part 1 v4 (2c): the name wraps on words in its own column, never cut.
         texts = [" ".join(re.sub(r"<[^>]+>", " ", m).split())
-                 for m in re.findall(r'<text[^>]*vb-slope-label-l[^>]*>(.*?)</text>', svg, re.S)]
-        self.assertTrue(any(t.startswith("Revenue per store in North:") for t in texts), texts)
-        self.assertTrue(any(t.startswith("Revenue per store in Northwest:") for t in texts), texts)
+                 for m in re.findall(r'<text[^>]*class="vc-l[b]?"[^>]*>(.*?)</text>', svg, re.S)]
+        self.assertIn("Revenue per store in North", texts)
+        self.assertIn("Revenue per store in Northwest", texts)
         self.assertFalse(any("…" in t for t in texts), texts)
 
     # N19-2, S19-1: the phone hides the radar cards' scale note only when the legend chip already gives the

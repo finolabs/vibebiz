@@ -472,13 +472,13 @@
     "chart-slope": {
       "js": {
         "file": "chart-slope.js",
-        "bytes": 11600,
-        "sha256": "8e1d3a0c89273aa19439dd90f1ecd860db3961366b092d2418106918ab6d269b"
+        "bytes": 11497,
+        "sha256": "3352244c7bdbbfe4bd797545745f47bd5e994f59eb2458c3395b4e70ee4adca2"
       },
-      "shared": {
-        "file": "chart-slope.shared.css",
-        "bytes": 1468,
-        "sha256": "d49436b338987f3b6450fa57a90ebdd615994c479b72e7abb6ab71f86b524749"
+      "board": {
+        "file": "chart-slope.board.css",
+        "bytes": 494,
+        "sha256": "023483eaa0f806fd343becc2606a21b5d437fe25af80edd11218f3f8f7e56c35"
       },
       "tech": {
         "file": "chart-slope.tech.css",
@@ -993,5 +993,5 @@
       }
     }
   },
-  "build": "cca610b9b5325d6e01d7250c0cba8bfc5694c46e62d3c28d413b52934f9df024"
+  "build": "808dd836618485df0716fffb8ce767e1e978240d2607ca4334b91399df950df9"
 }
