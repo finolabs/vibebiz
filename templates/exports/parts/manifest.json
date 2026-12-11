@@ -749,13 +749,13 @@
     "matrix-quadrant": {
       "js": {
         "file": "matrix-quadrant.js",
-        "bytes": 5956,
-        "sha256": "740d7bc9fdf6d6967fa89424d756670b1d673a49c235019fd2655fa4567a9f6f"
+        "bytes": 6844,
+        "sha256": "911035a276a8dc6058aaf334b34455d9b57314bfa86a2263d42e26d90920cccb"
       },
       "shared": {
         "file": "matrix-quadrant.shared.css",
-        "bytes": 3471,
-        "sha256": "99825d78b322f1bee7a7a41f60e4dbb54408871d15d3ed27e60193a4f950c248"
+        "bytes": 3060,
+        "sha256": "eadbbaf0b6724db8551647059ab39988c1b0d38754e4a98867cb9bd88175678d"
       }
     },
     "matrix-scatter": {
@@ -994,5 +994,5 @@
       }
     }
   },
-  "build": "53771ad7574cb5f5c3147789916d4fa0e74436c37304a02d521609cf5c89b0fe"
+  "build": "b8331a02192abaa09534842e2e67a6f624914c4967635a272d9862a219f4341e"
 }
