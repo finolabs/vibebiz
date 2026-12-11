@@ -1761,6 +1761,18 @@ class WorkingPage(unittest.TestCase):
         self.assertTrue(r["ok"], r["error"])
         self.assertIn("(28%)", r["text"])
 
+    def test_one_file_page_names_malformed_figures_and_an_empty_block_type(self):  # follow-up 8
+        def change(folder):
+            edit_json(folder / "figures.json", lambda fs: fs[0].pop("unit"))
+            first = _json(folder / "page.json")["topics"][0]["blocks"][0]
+            edit_json(folder / "blocks" / (first + ".json"), lambda x: x["block"].update(type=""))
+        folder = working_copy("after-round", change)
+        one, files = both_pages(folder)
+        self.assertTrue(one["ok"] and files["ok"], (one["error"], files["error"]))
+        self.assertIn("Không tải được bảng số liệu", files["text"])
+        self.assertIn("Không tải được phần này của trang", files["text"])
+        self.assertEqual(one["markup"], files["markup"])
+
     def test_figure_names_head_their_rows(self):  # follow-up 9: a screen reader names each figure's row
         text = working_text(working_copy("after-round", lambda folder: None))
         r, = render_working([(assemble("working-page", text), text, None)])

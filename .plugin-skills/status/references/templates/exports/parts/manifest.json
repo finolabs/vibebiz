@@ -989,8 +989,8 @@
     "view-working": {
       "js": {
         "file": "view-working.js",
-        "bytes": 13893,
-        "sha256": "515ee0e71eb76c1d8b94b22ea6355dae64fcfab6c82d26e9eb941ee7c5d17695"
+        "bytes": 14543,
+        "sha256": "699087ceab71e41290ba49ed7e341257b866ff3e1f9996cb00e3633a8d18bdc5"
       },
       "tech": {
         "file": "view-working.tech.css",
@@ -999,5 +999,5 @@
       }
     }
   },
-  "build": "279671e39f15566f1c0a914f607cd9f233760b63b4586fa9be74fce46e42b10a"
+  "build": "48d2cf33f129bf1b8270da625a10eb38cfce10d81ddec3cb9d5addf47c4e70c7"
 }
