@@ -49,6 +49,12 @@ class TemplateBuildTest(unittest.TestCase):
         problems = build_templates.template_drift()
         self.assertEqual(problems, [], "Run `python3 scripts/build_templates.py` to sync templates/exports/")
 
+    def test_working_page_fixtures_carry_the_current_build(self):  # 008 follow-ups: a stale `build`
+        build = json.loads((ROOT / "templates/exports/parts/manifest.json").read_text(encoding="utf-8"))["build"]
+        for page in sorted((HERE / "fixtures/templates/working-page").glob("*/page.json")):
+            with self.subTest(page=page.parent.name):
+                self.assertEqual(json.loads(page.read_text(encoding="utf-8"))["build"], build)
+
     def test_strict_csp_and_no_unsafe_dom_sinks(self):
         for view in build_templates.VIEWS:
             path = build_templates.OUT_DIR / view["name"]
