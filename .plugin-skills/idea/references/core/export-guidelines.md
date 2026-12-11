@@ -37,7 +37,7 @@ Nine slides plus an appendix, in this order, `n` 1 to 9 then `"appendix"`. The c
 | 1 | Decision requested: what, how much, by when | `plan.md` Decision requested, Cost & Risk | M | `figures` (`number`), the amount to approve first, then two to four tiles; a `deadline` with the decision date; `timeline` `steps` for the next decision points |
 | 2 | The problem and what it costs today | Problem & Why | A, B | `ratio`; a `figures` tile and a `callout` (`tone: "risk"`) for the root cause, both `place: "hero"`; a line `chart` with `target` the goal; `list` `chips` for the causes |
 | 3 | The outcome: drivers, baseline to target, guardrails | Outcome, Success Criteria | C, O | `compare` `bars`; a `tree` (the driver the idea moves `highlight`ed); a `callout` for the guardrail |
-| 4 | Alternatives: do nothing, fix the process, buy, build | Alternatives | D | `options`, one row per alternative |
+| 4 | Alternatives: do nothing, fix the process, buy, build | Alternatives | D | `options`, one row per alternative; its guide sets `measure` |
 | 5 | Proposed solution: the journey before and after | Alternatives (chosen), User Story 1, AI-fit | E, F | `journey` |
 | 6 | First release and what comes later | User Scenarios & Testing, Requirements (out of scope) | E | `compare` `cards`, `emphasis: 0` |
 | 7 | Cost, resources and return in low, base and high scenarios | `plan.md` Size and scenarios, Cost & Risk | M | bar `chart` (`bars`), base `highlight`ed, `target` the cost; `list` `chips` for the project size |

@@ -84,6 +84,14 @@ class Shipped(unittest.TestCase):
                 built = ROOT / "templates" / "exports" / "parts" / folder.name / "guide.md"
                 self.assertEqual(built.read_text(encoding="utf-8"), guide)
 
+    def test_alternatives_carry_their_recorded_cost_or_time(self):  # code review B5, rule from 5e80f3f slide 4
+        guide = (PARTS / "options" / "guide.md").read_text(encoding="utf-8")
+        use = re.search(r"^## Use when\n(.*?)^## ", guide, re.M | re.S).group(1)
+        self.assertRegex(use, r"time or cost figure .*for (?:each|every) alternative.*`measure`.*`ref`.*`ref_high`")
+        row = next(line for line in (ROOT / "core" / "export-guidelines.md").read_text(encoding="utf-8").splitlines()
+                   if line.startswith("| 4 |"))
+        self.assertIn("`measure`", row, "slide 4's row points to the measure rule in the options guide")
+
 
 class PackIdea(unittest.TestCase):
     def test_example_packs_with_a_summary_and_the_builds_pages(self):
