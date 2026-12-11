@@ -141,7 +141,7 @@ description: "Tasks for spec 010, token budget"
 ## Phase 9: Polish and cross-cutting
 
 - [x] T043 Remove the **Reads** and **Used by** header lines of the `core/` modules (F8) after confirming no check parses them (`grep` in `scripts/checks/`); keep **Writes** and **Fills**. Runs after every module task above (it touches every module). **Suites**: 2, 7
-- [x] T044 Regenerate `.plugin-skills/` and `dist/vibebiz.plugin`; run `scripts/checks/test_build.py`, `test_budgets.py`, `test_rule_trace.py` through the heavy-job lock. *12/12/2026: build and rule trace green; `test_budgets` red on the open budgets (`baseline.md` §9).*
+- [x] T044 Regenerate `.plugin-skills/` and `dist/vibebiz.plugin`; run `scripts/checks/test_build.py`, `test_budgets.py`, `test_rule_trace.py` through the heavy-job lock. *12/12/2026: build and rule trace green; `test_budgets` red on the open budgets (`baseline.md` §9). Second cut pass, same day: status, constitution and skill files within budget; idea, continue and package still over (`baseline.md` §9, last paragraph).*
 - [ ] T045 Run every suite of spec 001 Appendix I once on the final tree (paid, Fio's yes); a suite below its threshold or its T003 baseline reverts the cut that broke it (SC-008)
 - [ ] T046 Run suite 8 on the final tree and compare input tokens per session with T006 (SC-009, ≥ 40 % less; paid, Fio's yes)
 - [ ] T047 Release review per `CLAUDE.md` "Release review": README pair, `docs/` and its diagrams, `help`'s situation map, the fictional example against what ships; update `specs/001-idea-to-prd/contracts/modules.md` for the new branch references
