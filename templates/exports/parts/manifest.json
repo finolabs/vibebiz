@@ -256,8 +256,8 @@
       },
       "shared": {
         "file": "core.shared.css",
-        "bytes": 23939,
-        "sha256": "e454a50488629abd2e287887f0deb7966cdb24a3184d5201bb80389e7c867121"
+        "bytes": 23649,
+        "sha256": "e5138df5b0e630eccf2de036b438f8abe495181e47316a6bfee91d634b43d75c"
       }
     },
     "lib-w1": {
@@ -856,18 +856,18 @@
     "radar": {
       "js": {
         "file": "radar.js",
-        "bytes": 16628,
-        "sha256": "6161107000cf5cbd03d595f22dfcda515438b9e5237b04942a38bf3c7ab2bb5b"
+        "bytes": 16404,
+        "sha256": "87160f37b63d297f9e958166fca4a266864918228c497f138526631dfc6e5abf"
       },
       "shared": {
         "file": "radar.shared.css",
-        "bytes": 2970,
-        "sha256": "88a0195c901de1ef706049bfac563917fb9c56561a8136ae2533f4ecc150ad55"
+        "bytes": 229,
+        "sha256": "5b7898d14e6f217e57b89522442db18bceb5a99b93dda444ce2c44618d2972d4"
       },
       "board": {
         "file": "radar.board.css",
-        "bytes": 956,
-        "sha256": "2c280fd52d4dd8184da16c84fa1ada8441319fc4a5c3f6c7092a3bbbf5090340"
+        "bytes": 3165,
+        "sha256": "dcefb63f54fd605f84e6a7e20cf6be6c113b1bb1e5eed3a0725689c3b9513331"
       },
       "tech": {
         "file": "radar.tech.css",
@@ -999,5 +999,5 @@
       }
     }
   },
-  "build": "fe45b9b34b1ec0e0b6575a3a5e8909d5effffe5f55ae2139e8c454f27177668b"
+  "build": "debbde61353deba0a7fb379339d61b13e0ad34e34d9283deb44456c6f7c902d7"
 }

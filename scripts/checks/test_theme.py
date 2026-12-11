@@ -198,7 +198,9 @@ class DefaultPalette(unittest.TestCase):
         css = _template_styles()
         for i in range(1, 6):
             self.assertIn(".vb-t%d { --tone: var(--tone-%d); --on-tone: var(--on-tone-%d); }" % (i, i, i), css)
-        for rule in re.findall(r"\.vb-(?:stacked-seg|radar-(?:poly|dot|val|swatch))[^{}]*\{([^}]*)\}", _strip_comments(css)):
+        # Spec 009 FR-013a (part 1 v4 radar mock): the radar marks one series in the accent and draws the others
+        # in --mark-2, so only the stacked segments stay tones of the accent.
+        for rule in re.findall(r"\.vb-stacked-seg[^{}]*\{([^}]*)\}", _strip_comments(css)):
             self.assertNotRegex(rule, r"--(?:ink-2|mark-2|ink|accent-2)\)")
         for mode in ("light", "dark", "print"):
             pal = palette("board", mode)
@@ -213,12 +215,11 @@ class DefaultPalette(unittest.TestCase):
                 with self.subTest(mode=mode, pair=(a, b)):
                     self.assertGreater(_lum(a), _lum(b))
                     self.assertGreaterEqual(contrast(a, b), 1.25)
-            # A radar line also crosses the one highlighted fill (tones 1, 3 and 5 at most).
+            # A radar line, marked (accent) or not (--mark-2), crosses the one highlighted fill at 3:1 or more.
             self.assertRegex(css, r"\.vb-radar-poly\.is-hl \{[^}]*fill-opacity: 0\.06;")
-            for line in (tones[0], tones[2], tones[4]):
-                for fill in (tones[0], tones[2], tones[4]):
-                    with self.subTest(mode=mode, radar=(line, fill)):
-                        self.assertGreaterEqual(contrast(line, _mix(pal["surface"], fill, 0.06)), 3)
+            for line in (pal["accent"], pal["mark-2"]):
+                with self.subTest(mode=mode, radar=line):
+                    self.assertGreaterEqual(contrast(line, _mix(pal["surface"], pal["accent"], 0.06)), 3)
 
     def test_bar_target_line_stays_visible_on_every_fill_it_crosses(self):
         # A single colour cannot reach 3:1 against the dark surface and both above-target fills, so the

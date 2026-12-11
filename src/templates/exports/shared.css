@@ -496,11 +496,10 @@
   /* On a wide slide dense figures keep their aspect ratio within the 16:9 page height,
      after the title and footer; a phone-width slide lets them use the full width. */
   @container slide (min-width: 681px) {
-    .vb-radar-svg, .vb-hub-svg, .vb-fishbone-svg, .vb-scatter-svg, .vb-funnel-svg, .vb-chart-svg { max-height: 26cqw; }
-    /* 16:9 budget (UI round 4): the hub spreads across the slide width, the radar shares its row with
-       the scores, and the bullet rows keep their labels at 14 px or more at 1280 px. */
-    .vb-hub-svg, .vb-radar-svg { max-height: 23cqw; }  /* the values listed under it keep the slide at 16:9 */
-    .hero > .vb-phone-pair:has(> .vb-radar-wrap) { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: max(2.4cqw, 16px); align-items: center; }
+    .vb-hub-svg, .vb-fishbone-svg, .vb-scatter-svg, .vb-funnel-svg, .vb-chart-svg { max-height: 26cqw; }
+    /* 16:9 budget (UI round 4): the hub spreads across the slide width. The v4 radar (2c) draws at its own
+       size, 704 x 336, with its key beside it. */
+    .vb-hub-svg { max-height: 23cqw; }
   }
   .vb-radar-svg text,
   .vb-hub-svg text,

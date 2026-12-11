@@ -770,7 +770,8 @@ class UiReviewRound2(unittest.TestCase):
     # Board low: radar ticks sit left of the axis; small scatter markers keep an outline; wide slides cap SVG height.
     def test_radar_ticks_scatter_outline_and_svg_cap(self):
         board = slide_markup(render("board-deck", _load("valid_wave2_blocks.json")), 4)
-        self.assertRegex(board, r'<text x="[0-9.]+" y="[0-9.]+" text-anchor="end" font-size="13.5" class="vb-radar-tick">')
+        # Part 1 v4 (2c): ring values end just left of the 12 o'clock spoke.
+        self.assertRegex(board, r'<text x="[0-9.]+" y="[0-9.]+" class="vc-tk vb-radar-tick" text-anchor="end">')
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
         # Part 1 v4 (2c): an unmarked bubble keeps an outline in --mark-2 over its low fill.
         self.assertRegex(html, r"\.vc \.vb-scatter-dot \{[^}]*stroke: var\(--mark-2\);")
@@ -870,9 +871,9 @@ class UiReviewRound3(unittest.TestCase):
     # Low: radar ticks sit above the series with a backing halo.
     def test_radar_ticks_draw_over_the_series(self):
         board = slide_markup(render("board-deck", _load("valid_wave2_blocks.json")), 4)
-        self.assertGreater(board.rindex('class="vb-radar-tick"'), board.rindex('class="vb-radar-poly'))
-        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
-        self.assertRegex(html, r"\.vb-radar-tick \{[^}]*paint-order: stroke;[^}]*stroke: var\(--surface\);")
+        # Part 1 v4 (2c): each ring value draws after the series on a surface backing of its own.
+        self.assertGreater(board.rindex('vb-radar-tick"'), board.rindex('class="vb-radar-poly'))
+        self.assertEqual(len(re.findall(r'<rect [^>]*class="vc-bk"(?:/>|></rect>)<text [^>]*class="vc-tk vb-radar-tick"', board)), 5)
 
 
 @unittest.skipUnless(NODE, "node is not installed; the behavioural render tests need it")
@@ -928,17 +929,15 @@ class UiReviewRound4(unittest.TestCase):
     def test_sixteen_nine_budget_rules(self):
         html = self._board_html()
         wide = at_rule_css(html, "@container slide (min-width: 681px)")
-        for rule in (".vb-hub-svg, .vb-radar-svg { max-height: 23cqw; }",
-                     ".hero > .vb-phone-pair:has(> .vb-radar-wrap) { display: grid;",
-                     ".hero > .vb-phone-pair > .vb-phone-only.vb-radar-doc { display: block; margin: 0; }"):
-            self.assertIn(rule, wide)
+        # Part 1 v4 (2c): the radar draws at its own size with its key beside it; only the hub keeps the cap.
+        self.assertIn(".vb-hub-svg { max-height: 23cqw; }", wide)
+        self.assertNotIn("vb-radar", wide)
         for rule in (".trace-matrix th, .trace-matrix td { border: 0; padding: 0.04em 0.2em; text-align: center; vertical-align: middle; line-height: 1.2; }",
                      ".trace-legend > .kind-note { margin: 0 0 0 auto; }",
                      ".vb-tree-sub.is-d2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12em), 1fr)); align-items: stretch; }",
                      ".vb-tree-out .vb-tree-node { display: flex; flex-wrap: wrap;"):
             self.assertIn(rule, html)
         # Text in the capped figures stays at 12 px or more at 1280 px (1cqw = 12.8 px).
-        self.assertGreaterEqual(13.5 * (23 * 12.8 / 324), 12)   # radar ticks: 560 x 324 frame at 23cqw
         self.assertGreaterEqual(14 * (24 * 12.8 / 312), 12)     # hub notes: 1152 x 312 7S frame at 24cqw
         w2 = render("board-deck", _load("valid_wave2_blocks.json"))
         trace = slide_markup(w2, "trace")
@@ -946,7 +945,7 @@ class UiReviewRound4(unittest.TestCase):
         self.assertIn('<div class="kind-note"><span class="badge-est">', legend)
         self.assertNotIn('class="kind-note"', trace[:trace.index('class="trace-legend"')])
         self.assertIn('viewBox="0 0 1152 312" class="vb-hub-svg is-7s"', slide_markup(w2, 5))
-        self.assertIn('viewBox="0 0 560 324" class="vb-chart-svg vb-radar-svg"', slide_markup(w2, 4))
+        self.assertIn('viewBox="0 0 704 336" class="vc vb-radar-svg"', slide_markup(w2, 4))
         w1 = slide_markup(render("board-deck", _load("valid_wave1_blocks.json")), 5)
         # Part 1 v4 (2c): the block head (name, then unit and period) leads the plot; the key sits beside it.
         self.assertRegex(w1, r'<div class="vb-scatter-main"><p class="vc-h">[^<]*</p><p class="vc-u">[^<]*</p><svg ')
@@ -1209,8 +1208,10 @@ class UiReviewRound5(unittest.TestCase):
     def test_radar_tick_offset_and_dark_connectors(self):
         board = slide_markup(render("board-deck", _load("valid_wave2_blocks.json")), 4)
         cx = float(re.search(r'<line x1="([0-9.]+)" y1="[0-9.]+" x2="[0-9.]+" y2="[0-9.]+" class="vb-radar-spoke"', board).group(1))
-        for x in re.findall(r'<text x="([0-9.]+)" y="[0-9.]+" text-anchor="end" font-size="13.5" class="vb-radar-tick">', board):
-            self.assertLessEqual(float(x), cx - 12)
+        xs = re.findall(r'<text x="([0-9.]+)" y="[0-9.]+" class="vc-tk vb-radar-tick" text-anchor="end">', board)
+        self.assertTrue(xs)
+        for x in xs:  # part 1 v4 (2c): the values end just left of the 12 o'clock spoke
+            self.assertLessEqual(float(x), cx - 4)
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
         self.assertIn(".j-arrow:not(.is-emph), .ccards > .compare-arrow, .vb-chevron-sep { color: var(--quiet); }", html)
 
@@ -1592,11 +1593,12 @@ class RenderBehaviour(unittest.TestCase):
         refs = radar["series"][0]["refs"]
         radar["series"] = [{"label": "S%d" % i, "refs": refs} for i in range(3)]
         board = slide_markup(render("board-deck", data), 4)
-        self.assertEqual(re.findall(r'class="vb-radar-poly is-s(\d) vb-t(\d) ', board), [("0", "1"), ("1", "3"), ("2", "5")])
-        marks = [set(re.findall(r'<(\w+)[^>]*class="vb-radar-dot is-s%d ' % i, board)) for i in range(3)]
+        # Part 1 v4 (2c): each series keeps its class, marker and dash in the plot and in the key beside it.
+        self.assertEqual(re.findall(r'class="vb-radar-poly vb-radar-line is-s(\d) vb-t(\d)[ "]', board), [("0", "1"), ("1", "3"), ("2", "5")])
+        marks = [set(re.findall(r'<g class="vb-radar-pt-group is-s%d [^"]*"><title>[^<]*</title><(\w+)[^>]*class="vb-radar-dot"' % i, board)) for i in range(3)]
         self.assertEqual(marks, [{"circle"}, {"rect"}, {"path"}])
-        legend = re.search(r'class="vb-chart-legend vb-radar-legend".*?</div>', board, re.S).group(0)
-        self.assertEqual(re.findall(r'class="vb-radar-key is-s(\d) vb-t(\d)"', legend), [("0", "1"), ("1", "3"), ("2", "5")])
+        legend = re.search(r'<ul class="vb-radar-key">.*?</ul>', board, re.S).group(0)
+        self.assertEqual(re.findall(r'class="vb-radar-line is-s(\d) vb-t(\d)"', legend), [("0", "1"), ("1", "3"), ("2", "5")])
         for view in ("board-deck", "tech-prd"):  # on a phone the third value stays under the third heading
             css = (build_templates.OUT_DIR / f"{view}.html").read_text(encoding="utf-8")
             self.assertIn(".vb-radar-doc tr:has(> td.num-cell:nth-child(4)) > td.num-cell { width: 33.3%; }", css)
@@ -1610,7 +1612,7 @@ class RenderBehaviour(unittest.TestCase):
         self.assertEqual(len(heads), 5)  # dimension, three series, source: the rules above count on this order
         self.assertEqual(_text(heads[-1]).strip(), "Nguồn")
         css = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
-        for i in (1, 2):
+        for i in (0, 1, 2):  # any two unmarked series differ by their dash
             self.assertRegex(css, r"\.vb-radar-line\.is-s%d[^{]*\{[^}]*stroke-dasharray" % i)
 
     # Fio 02/12/2026: a share that rounds to 0% or 100% keeps one decimal; category names use the
@@ -1753,7 +1755,7 @@ class RenderBehaviour(unittest.TestCase):
         for ref in [radar["max_ref"]] + [r for x in radar["series"] for r in x["refs"] if r]:
             _fig(data, ref)["unit"] = "%"
         _fig(data, radar["series"][0]["refs"][0])["value"] = 128.0005
-        self.assertIn("Tối đa 128,001", _text(slide_markup(render("board-deck", data), 4)))
+        self.assertIn("Thang 128,001", _text(slide_markup(render("board-deck", data), 4)))  # part 1 v4: the block's unit line
 
     # A05, B09: figure tokens resolve in the tree root (tech) and fishbone labels (board).
     def test_figure_tokens_resolve_in_tree_root_and_fishbone(self):
@@ -1945,18 +1947,17 @@ class RenderBehaviour(unittest.TestCase):
         refs = radar["series"][0]["refs"]
         refs[1] = refs[3] = ""
         board = slide_markup(render("board-deck", data), 4)
-        lines = re.findall(r'<polyline points="([^"]*)" class="vb-radar-poly is-s0', board)
+        lines = re.findall(r'<polyline points="([^"]*)" class="vb-radar-poly vb-radar-line is-s0', board)
         # Known vertices 0, 2, 4: only 4 and 0 are adjacent (wrap-around).
         self.assertEqual([len(p.split()) for p in lines], [2])
         # Round 3 R3-1: an open run has no fill, so no shading closes across the gap.
-        self.assertRegex(board, r'<polyline points="[^"]*" class="vb-radar-poly is-s0[^"]* is-open[" ]')
-        for view in ("board-deck", "tech-prd"):
-            html = (build_templates.OUT_DIR / f"{view}.html").read_text(encoding="utf-8")
-            self.assertRegex(html, r"\.vb-radar-poly\.is-open\s*\{\s*fill:\s*none")
+        self.assertRegex(board, r'<polyline points="[^"]*" class="vb-radar-poly vb-radar-line is-s0[^"]* is-open[" ]')
+        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")  # the tech page draws no plot
+        self.assertRegex(html, r"\.vb-radar-poly\.is-open\s*\{\s*fill:\s*none")
         refs[3] = refs[2]
         refs[1] = ""
         board = slide_markup(render("board-deck", data), 4)
-        lines = re.findall(r'<polyline points="([^"]*)" class="vb-radar-poly is-s0', board)
+        lines = re.findall(r'<polyline points="([^"]*)" class="vb-radar-poly vb-radar-line is-s0', board)
         self.assertEqual([len(p.split()) for p in lines], [4])
 
 
@@ -2329,20 +2330,17 @@ class UiReviewRound6(unittest.TestCase):
         core = _text(re.sub(r"<title>.*?</title>", "", core, flags=re.S))
         self.assertEqual(core.count("2 giây"), 1)
         self.assertIn("Phân bổ đơn dưới 2 giây", core)
+        # Part 1 v4 (2c): the ring values share one column on the 12 o'clock spoke, drawn over the series,
+        # each on a surface backing, so a series edge passing under a value never cuts it.
         radar = slide_markup(w2, 4)
-        polys = [[tuple(map(float, p.split(","))) for p in pts.split()]
-                 for pts in re.findall(r'points="([^"]*)" class="vb-radar-poly', radar)]
-        ticks = re.findall(r'<text x="([0-9.]+)" y="([0-9.]+)" text-anchor="end" font-size="13.5" class="vb-radar-tick">', radar)
-        self.assertEqual(len({x for x, _ in ticks}), 1)  # one lane
-        for x, y in ticks:
-            for yy in (float(y) - 11, float(y) - 4, float(y) + 3):
-                for poly in polys:
-                    for a, c in zip(poly, poly[1:] + poly[:1]):
-                        if a[1] == c[1] or (a[1] - yy) * (c[1] - yy) > 0:
-                            continue
-                        ex = a[0] + (c[0] - a[0]) * (yy - a[1]) / (c[1] - a[1])
-                        if ex <= 281:
-                            self.assertLessEqual(float(x), ex - 6, (x, y, ex))
+        ticks = re.findall(r'<rect x="([0-9.]+)" y="([0-9.]+)" width="([0-9.]+)" height="([0-9.]+)" class="vc-bk"(?:/>|></rect>)'
+                           r'<text x="([0-9.]+)" y="([0-9.]+)" class="vc-tk vb-radar-tick" text-anchor="end">', radar)
+        self.assertEqual(len(ticks), 5)
+        self.assertEqual(len({t[4] for t in ticks}), 1)  # one column
+        for bx, by, bw, bh, x, y in ticks:
+            self.assertGreaterEqual(float(bx) + float(bw), float(x) - 0.1)  # the backing reaches the value's end
+            self.assertLessEqual(float(by), float(y) - 9 + 0.1)
+        self.assertGreater(radar.rindex('vb-radar-tick"'), radar.rindex('class="vb-radar-poly'))
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
         self.assertRegex(html, r"\.vb-hub-line\.is-gap \{\s*stroke: var\(--gap-ink\);")
         hb = slide_markup(w1, 8)
@@ -2761,37 +2759,20 @@ class UiReviewRound8(unittest.TestCase):
         self.assertTrue(subs[0][1].endswith("(Anxiety)") and subs[1][1].endswith("(Habit)"))
 
 
-    # LOW (w2-board-{desk,phone}-*-03): radar ticks sit in a lane outside the outer ring, each level with its
-    # ring's vertex on the first axis and joined to it by a guide drawn under the series; tick 2 clears the ring.
+    # LOW (w2-board-{desk,phone}-*-03), reworked for part 1 v4 (2c): the scale reads on the 12 o'clock spoke, one
+    # value per ring, each level with its ring's vertex on that spoke and just left of it; no lane, no guides.
     def test_radar_ticks_sit_in_a_lane_outside_the_plot(self):
         board = slide_markup(render("board-deck", _load("valid_wave2_blocks.json")), 4)
         cx = float(re.search(r'<line x1="([0-9.]+)" y1="[0-9.]+" x2="[0-9.]+" y2="[0-9.]+" class="vb-radar-spoke"', board).group(1))
-        outer = re.search(r'<polygon points="([^"]+)" class="vb-radar-ring is-outer"', board).group(1)
-        pts = [tuple(map(float, q.split(","))) for q in outer.split()]
-        ticks = re.findall(r'<text x="([0-9.]+)" y="([0-9.]+)" text-anchor="end" font-size="13.5" class="vb-radar-tick">([^<]+)</text>', board)
-        guides = re.findall(r'<line x1="([0-9.]+)" y1="([0-9.]+)" x2="([0-9.]+)" y2="([0-9.]+)" class="vb-radar-tick-guide"', board)
-        self.assertEqual([t[2] for t in ticks], ["2", "4", "5"])
-        self.assertEqual(len(guides), 3)
-        lanes = {t[0] for t in ticks}
-        self.assertEqual(len(lanes), 1)  # one lane
-        lane = float(lanes.pop())
-        for (x, y, _), (gx1, gy1, gx2, gy2) in zip(ticks, guides):
-            ry = float(gy1)
-            self.assertEqual(gy1, gy2)
-            self.assertAlmostEqual(float(y), ry + 4.5, places=1)  # level with its guide
-            self.assertAlmostEqual(float(gx2), cx, places=1)       # the guide reaches the ring's vertex
-            # The glyph box (about 8 px wide) is left of the outer ring at every height it spans.
-            for yy in (ry - 6, ry, ry + 5):
-                for a, c in zip(pts, pts[1:] + pts[:1]):
-                    if a[1] != c[1] and (a[1] - yy) * (c[1] - yy) <= 0:
-                        ex = a[0] + (c[0] - a[0]) * (yy - a[1]) / (c[1] - a[1])
-                        if ex <= cx + 1:
-                            self.assertLessEqual(lane, ex - 10 + 0.1)
-        # Guides draw before (under) the series; ticks after (over) it.
-        self.assertLess(board.index("vb-radar-tick-guide"), board.index('class="vb-radar-poly'))
-        self.assertGreater(board.rindex('class="vb-radar-tick"'), board.rindex('class="vb-radar-poly'))
-        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
-        self.assertRegex(html, r"\.vb-radar-tick-guide \{[^}]*stroke-dasharray: 1 3;")
+        rings = re.findall(r'<polygon points="([^"]+)" class="vb-radar-ring', board)
+        tops = sorted(float(r.split()[0].split(",")[1]) for r in rings)
+        ticks = re.findall(r'<text x="([0-9.]+)" y="([0-9.]+)" class="vc-tk vb-radar-tick" text-anchor="end">([^<]+)</text>', board)
+        self.assertEqual([t[2] for t in ticks], ["1", "2", "3", "4", "5"])
+        for (x, y, _), top in zip(ticks, sorted(tops, reverse=True)):
+            self.assertAlmostEqual(float(y), top + 4, places=1)
+            self.assertLess(float(x), cx)
+        self.assertNotIn("vb-radar-tick-guide", board)
+        self.assertGreater(board.rindex('vb-radar-tick"'), board.rindex('class="vb-radar-poly'))
 
 
 @unittest.skipUnless(NODE, "node is not installed; the behavioural render tests need it")
@@ -2828,12 +2809,12 @@ class UiReviewRound9(unittest.TestCase):
                     self.assertGreaterEqual(min(sizes) * width / float(sv.group(1)), 12, (name, fig))
         self.assertGreaterEqual(seen, 10)
         # With the plot's text gone on a phone, the cards name what it named: scatter bounds and quadrants show,
-        # and the radar's scale is said once, in the legend chip.
+        # and the radar's scale is said once, in the block's unit line (part 1 v4, 2c).
         self.assertNotIn(".vb-scatter-scale { display: none; }", html)
         self.assertNotIn(".vb-scatter-quads { display: none; }", html)
         self.assertIn(".vb-phone-pair > .vb-phone-only.is-extra.vb-radar-doc .vb-radar-scale.is-chip-dup { display: none; }", phone)
         radar = slide_markup(render("board-deck", _load("valid_wave2_blocks.json")), 4)
-        self.assertIn('<span class="vb-radar-max-chip">', radar)
+        self.assertIn('<p class="vc-u">Thang 5 điểm</p>', radar)
 
     # Medium (w3-board-phone-light-02): the slope cards read in the plot's order (highest start value first).
     def test_phone_slope_cards_follow_the_plot_order(self):
@@ -3033,17 +3014,14 @@ class ReviewRound15(unittest.TestCase):
         slope = slope[slope.index("vb-slope-doc"):slope.index("</table>", slope.index("vb-slope-doc"))]
         self.assertIn('data-label="Kỳ"', slope)
 
-    # Round-16 leftover: the radar's scale lane names itself above its top tick, in the ticks' column, so tick 2
-    # beside an axis label reads as the scale; the ring guides stay.
+    # Round-16 leftover, reworked for part 1 v4 (2c): the scale is named once, in the block's unit line beside
+    # the plot ("Thang 5 điểm"), so the numbers on the spoke read as the scale; the block's name drops the
+    # bracketed scale it would repeat.
     def test_radar_scale_lane_has_a_heading(self):
         board = slide_markup(render("board-deck", _load("valid_wave2_blocks.json")), 4)
-        ticks = re.findall(r'<text x="([0-9.]+)" y="([0-9.]+)" text-anchor="end" font-size="13.5" class="vb-radar-tick">', board)
-        head = re.search(r'<text x="([0-9.]+)" y="([0-9.]+)" text-anchor="end" font-size="12" class="vb-radar-tick-head">([^<]+)</text>', board)
-        self.assertTrue(ticks and head)
-        self.assertEqual(head.group(3), "Thang điểm")
-        self.assertEqual(head.group(1), ticks[0][0])
-        self.assertLess(float(head.group(2)), min(float(y) for _, y in ticks))
-        self.assertIn("vb-radar-tick-guide", board)
+        info = re.search(r'<div class="vb-radar-info">(.*?)<ul', board, re.S).group(1)
+        self.assertEqual(re.findall(r'<p class="vc-u">([^<]+)</p>', info), ["Thang 5 điểm"])
+        self.assertTrue(re.findall(r'class="vc-tk vb-radar-tick"', board))
 
 
 @unittest.skipUnless(NODE, "node is not installed; the behavioural render tests need it")
@@ -3056,7 +3034,7 @@ class UiReviewRound10(unittest.TestCase):
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
         phone = html[html.index("@container slide (max-width: 680px) {"):]
         self.assertIn(".vb-phone-pair:has(> .vb-phone-only.is-extra) svg text.vb-radar-vnum { display: inline; }", phone)
-        self.assertIn(".vb-phone-pair:has(> .vb-phone-only.is-extra) .vb-radar-tick-guide { display: none; }", phone)
+        self.assertNotIn("vb-radar-tick-guide", html)  # part 1 v4 (2c): the scale has no guides to hide
         self.assertIn(".vb-phone-pair > .vb-phone-only.is-extra.vb-radar-doc .vb-axis-num {", phone)
         # The hiding rules sit at the top level (two-space indent), outside every container query.
         self.assertRegex(html, r"\n  \.vb-radar-vnum \{\s*display: none;")
@@ -3214,8 +3192,8 @@ class ReviewRound16(unittest.TestCase):
         scales = re.findall(r'<p class="muted vb-radar-scale">(.*?)</p>', lst, re.S)
         self.assertEqual(len(scales), 1, scales)
         self.assertEqual(_text(scales[0]), "Thang tối đa: 5")
-        self.assertNotIn("vb-radar-max-chip", radar)
-        self.assertIn('class="vb-radar-tick"', radar[:radar.index("vb-phone-only is-extra")])
+        self.assertNotIn('class="vc-u"', radar[:radar.index("vb-phone-only is-extra")])  # part 1 v4: no unit line
+        self.assertIn('class="vc-tk vb-radar-tick"', radar[:radar.index("vb-phone-only is-extra")])
 
 
     # UI Medium (w3-board-*-06): the bullet headline names the target the data holds; every target figure is
@@ -3372,13 +3350,13 @@ class ReviewRound19(unittest.TestCase):
         data = _load("valid_wave2_blocks.json")
         radar = slide_markup(render("board-deck", data), 4)
         lst = radar[radar.index("vb-phone-only is-extra"):]
-        self.assertIn('<span class="vb-radar-max-chip">', radar)
+        self.assertIn('<p class="vc-u">Thang 5 điểm</p>', radar)  # part 1 v4 (2c): the unit line, not a chip
         self.assertRegex(lst, r'<p class="muted vb-radar-scale is-chip-dup">')
         block = next(b for b in _slide(data, 4)["blocks"] if b.get("type") == "radar")
         del block["max_ref"]
         radar = slide_markup(render("board-deck", data), 4)
         lst = radar[radar.index("vb-phone-only is-extra"):]
-        self.assertNotIn("vb-radar-max-chip", radar)
+        self.assertNotIn('class="vc-u"', radar[:radar.index("vb-phone-only is-extra")])
         self.assertNotIn("is-chip-dup", lst)
         self.assertEqual(len(re.findall(r'<p class="muted vb-radar-scale">', lst)), 1)
 
