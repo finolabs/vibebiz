@@ -85,7 +85,7 @@
         "title": "Chỉ {{N-01}} khách mua lại trong {{N-26}}",
         "message": "Cửa hàng chưa có lịch nhắc khách sau lần mua đầu.",
         "layout": "cause",
-        "composition": "hero-side",
+        "composition": "split-50",
         "source_fields": [
           "spec.Problem & Why",
           "Clarifications"
@@ -121,13 +121,13 @@
             "habit": [
               "Gửi khuyến mãi đồng loạt"
             ],
-            "id": "s2-forces",
-            "place": "hero"
+            "id": "s2-forces"
           },
           {
             "type": "chart",
             "kind": "line",
             "id": "s2-line",
+            "place": "hero",
             "title": "Tỷ lệ quay lại trong 90 ngày, theo tháng",
             "source": "Báo cáo khách thân thiết (hư cấu)",
             "period": "01/2026 đến 06/2026",
@@ -192,7 +192,7 @@
             "type": "chart",
             "kind": "bullet",
             "title": "Mục tiêu khách quay lại",
-            "source": "Báo cáo khách thân thiết và mục tiêu bán hàng",
+            "source": "Báo cáo khách thân thiết (hư cấu)",
             "period": "01/2026 đến 06/2026 so với kỳ thí điểm",
             "items": [
               {
@@ -1142,7 +1142,7 @@
             "type": "chart",
             "kind": "bullet",
             "title": "Mục tiêu khách quay lại",
-            "source": "Báo cáo khách thân thiết và mục tiêu bán hàng",
+            "source": "Báo cáo khách thân thiết (hư cấu)",
             "period": "01/2026 đến 06/2026 so với kỳ thí điểm",
             "items": [
               {
@@ -1605,7 +1605,7 @@
       "id": "N-24",
       "value": 30,
       "unit": "ngày",
-      "source": "Yêu cầu của bản đầu tiên",
+      "source": "Đặc tả ý tưởng",
       "period": "bản đầu tiên",
       "label": "assumed"
     },
@@ -1621,7 +1621,7 @@
       "id": "N-26",
       "value": 90,
       "unit": "ngày",
-      "source": "spec.md: Problem & Why, FR-004 và SC-001",
+      "source": "Đặc tả ý tưởng",
       "period": "sau lần mua trước",
       "label": "assumed"
     }

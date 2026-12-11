@@ -119,13 +119,13 @@
             "habit": [
               "Gửi khuyến mãi đồng loạt"
             ],
-            "id": "s2-forces",
-            "place": "hero"
+            "id": "s2-forces"
           },
           {
             "type": "chart",
             "kind": "line",
             "id": "s2-line",
+            "place": "hero",
             "title": "Tỷ lệ quay lại trong 90 ngày, theo tháng",
             "source": "Báo cáo khách thân thiết (hư cấu)",
             "period": "01/2026 đến 06/2026",
