@@ -10,7 +10,7 @@ and reports the ones without a case:
 - a layout: a framework-map entry or a rule in the guidance naming it;
 - the cover or closing page: a rule in the guidance naming it;
 - an optional field: a line in core/package.md §6 naming it;
-- a new tech or working element: a rule in the guidance naming it.
+- a new tech or working element: its rule in the module NEW_ELEMENTS names.
 
 Python 3.10+ standard library only. Development-only; never shipped.
 
@@ -32,9 +32,20 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 LAYOUTS = ["hero-side", "bento", "hero-full", "top-kpi-strip", "focus-banner", "split-50",
            "annotated", "title-rail", "statement"]
 PAGES = {"cover": r"\bcover (page|slide)\b|\btrang bìa\b", "closing": r"`board\.closing`"}
-FIELDS = ["board.slides[].section", "board.closing", "numbers[].name", "numbers[].publication", "numbers[].locator"]
-# New tech-view and working-page elements (User Stories 3 and 4); stage 3 of spec 009 adds their names here.
-NEW_ELEMENTS: list[str] = []
+FIELDS = ["board.slides[].section", "board.slides[].composition", "board.closing", "numbers[].name",
+          "numbers[].publication", "numbers[].locator"]
+# New tech-view and working-page elements (User Stories 3 and 4, FR-017 to FR-020): the module whose rule makes the
+# agent write what each one draws from, and that rule's words.
+NEW_ELEMENTS: dict[str, tuple[str, str]] = {
+    "tech last page: open questions with owner and blocking":
+        ("core/export-guidelines.md", r"\*\*Open questions\*\*, blocking and non-blocking, each with its owner"),
+    "tech last page: question due": ("core/package.md", r"a question's `due`"),
+    "tech last page: Spec Kit file": ("core/export-guidelines.md", r"requirement snapshot \(`exports/spec\.md`\)"),
+    "working page: next-step link": ("core/working-page.md", r"its first line links to the next step"),
+    "working page: section list": ("core/working-page.md", r"from six sections"),
+    "working page: unknown status": ("core/working-page.md", r"shows as \"Chưa rõ trạng thái\""),
+    "working page: no topic": ("core/working-page.md", r"with no topic it says so"),
+}
 
 GUIDANCE = ["core/export-guidelines.md", "core/package.md"]
 MAP_FILE = "src/templates/exports/parts/framework-map.json"
@@ -125,8 +136,8 @@ def report(root: Path = ROOT) -> dict:
     for field in FIELDS:
         out["fields"][field] = "package §6" if f"`{field}`" in fields_text else None
 
-    for name in NEW_ELEMENTS:
-        out["elements"][name] = "rule" if f"`{name}`" in guidance else None
+    for name, (rel, rule) in NEW_ELEMENTS.items():
+        out["elements"][name] = rel if re.search(rule, _read(root, rel)) else None
     return out
 
 

@@ -88,6 +88,9 @@ class Report(unittest.TestCase):
     def test_every_gap_is_listed(self):
         found = cov.gaps(cov.report(workspace({})))
         self.assertIn("block chart/bar: no case in the guidance", found)
+        self.assertIn("field board.slides[].composition: no case in the guidance", found)  # code review B4
+        for name in cov.NEW_ELEMENTS:
+            self.assertIn(f"element {name}: no case in the guidance", found)
         self.assertIn("layout title-rail: no case in the guidance", found)
         self.assertIn("field board.slides[].section: no case in the guidance", found)
 
@@ -99,7 +102,15 @@ class Repository(unittest.TestCase):
         self.assertEqual(sorted(rep["blocks"]), sorted(manifest["blocks"]))
         self.assertEqual(len(rep["layouts"]), 9)
         self.assertEqual(sorted(rep["pages"]), ["closing", "cover"])
-        self.assertEqual(len(rep["fields"]), 5)
+        self.assertEqual(len(rep["fields"]), 6)
+        self.assertIn("board.slides[].composition", rep["fields"])
+
+    def test_the_new_tech_and_working_page_elements_are_listed(self):  # code review B4, FR-017 to FR-020
+        names = set(cov.report(ROOT)["elements"])
+        for want in ("tech last page: open questions with owner and blocking", "tech last page: question due",
+                     "tech last page: Spec Kit file", "working page: next-step link", "working page: section list",
+                     "working page: unknown status", "working page: no topic"):
+            self.assertIn(want, names)
 
     def test_the_repository_has_no_gaps(self):
         self.assertEqual(cov.gaps(cov.report(ROOT)), [])
@@ -113,6 +124,15 @@ class Repository(unittest.TestCase):
         run = subprocess.run([sys.executable, str(ROOT / "scripts/build_templates.py"), "--check"],
                              capture_output=True, text=True)
         self.assertEqual(run.returncode, 0, run.stderr)
+        # A guidance without these cases fails the same check (code review B4).
+        import contextlib
+        import io
+        import unittest.mock
+        gap_root = workspace({})
+        with unittest.mock.patch.object(bt, "coverage_gaps", lambda: cov.gaps(cov.report(gap_root))), \
+                contextlib.redirect_stderr(io.StringIO()) as err:
+            self.assertEqual(bt.main(["--check"]), 1)
+        self.assertIn("coverage: element working page: section list: no case in the guidance", err.getvalue())
 
 
 if __name__ == "__main__":
