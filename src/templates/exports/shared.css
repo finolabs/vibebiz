@@ -1,6 +1,6 @@
   /* ---- Shared styles (identical in board-deck.html and tech-prd.html) ---- */
 
-  /* Tokens. Default palette: Finolabs design system, packages/tokens/theme.css
+  /*! Tokens. Default palette: Finolabs design system, packages/tokens/theme.css
      (ramps fn-violet, fn-mint, ink, warning, destructive; product dark surfaces),
      values copied 02/12/2026 (spec 007). The board view is violet and the tech
      view mint; each template sets data-view on <html>.

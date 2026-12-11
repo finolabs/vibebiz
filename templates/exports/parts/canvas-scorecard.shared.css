@@ -1,6 +1,4 @@
 /* vibebiz part: canvas-scorecard */
-  /* Canvas: Scorecard as OKR cards (spec 009 v2): each objective on its own soft fluid ground drawn behind its
-     words, then its perspective, the objective, a key-result table (result, actual, target) and the owner. */
   .vb-canvas-scorecard {
     --sc-u: var(--u, 1px);
     display: grid;
@@ -9,8 +7,6 @@
     align-items: stretch;
   }
   .vb-canvas-scorecard.is-many { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17em), 1fr)); }
-  /* The ground's waves turn inward only, so it stays inside the card; the padding keeps every word at least
-     16 px inside it, and the text starts on the slide's 64 px columns. */
   .vb-sc-card {
     position: relative;
     isolation: isolate;

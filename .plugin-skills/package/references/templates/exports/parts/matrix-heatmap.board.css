@@ -1,6 +1,4 @@
 /* vibebiz part: matrix-heatmap */
-  /* RACI v4 (part 1 mock matrix-heatmap): 8 px tiles, content top-aligned 16 px in; the main role on the soft
-     accent, every other tone on the page tint (no lights); codes 16/700 ink. */
   .slide .vb-heatmap { table-layout: fixed; border-collapse: separate; border-spacing: calc(8 * var(--u)); margin: 0 calc(-8 * var(--u)); width: calc(100% + 16 * var(--u)); font-size: max(calc(16 * var(--u)), 12px); }
   .slide .vb-heatmap th, .slide .vb-heatmap td { border: 0; }
   .slide .vb-heatmap thead th { color: var(--ink-2); font-weight: 600; padding: 0 0 calc(4 * var(--u)); }

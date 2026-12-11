@@ -1,6 +1,4 @@
 /* vibebiz part: cause-forces */
-  /* Four forces v4: present above, new way below; left pushes to the new way, right holds the old; a dashed
-     balance line with two equal opposed arrows between. */
   .slide .vb-forces-wrap p, .slide .vb-forces-wrap ul { margin: 0; }
   .slide .vb-forces-change { margin-top: calc(16 * var(--u)) !important; font-size: max(calc(16 * var(--u)), 12px); line-height: calc(24 * var(--u)); color: var(--quiet); }
   .slide .vb-forces-change b { color: var(--ink); }

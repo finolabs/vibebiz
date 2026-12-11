@@ -1,5 +1,4 @@
 /* vibebiz part: view-working */
-  /* ---- Working page: the tech view's document rules, without its section nav ---- */
   body { background: var(--surface); }
   .doc-wrap {
     max-width: 1160px; margin: 0 auto;
@@ -20,19 +19,15 @@
   .doc-section > * + * { margin-top: var(--sp-3); }
   .doc-section > h2 + * { margin-top: 0; }
   .section-gaps { display: flex; flex-wrap: wrap; gap: 0.4em; }
-  /* Target legend under a bar chart: the same chips as the board, sized for the document. */
   .chips { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); margin: var(--sp-1) 0 0; padding: 0; list-style: none; }
   .chip { display: inline-flex; align-items: center; gap: 0.5em; font-size: var(--fs-small); color: var(--ink-2); }
   .section-meta { display: grid; gap: 0.25em; font-size: var(--fs-small); color: var(--quiet); padding-top: var(--sp-2); border-top: 1px dashed var(--rule); }
   .doc .chart, .doc .compare-wrap, .doc .timeline-wrap, .doc .meter { max-width: 36rem; }
-  /* A chart drawn as a table uses the whole section width, so names and sources keep room. */
   .doc .chart.vb-chart-doc, .doc .chart.vb-radar-doc { max-width: none; }
-  /* Nothing in a section may push it wider than the screen; long text wraps inside it. */
   .doc-section { overflow-wrap: break-word; }
   .doc-section > *, .doc-section figure { max-width: 100%; min-width: 0; }
   .doc .text { max-width: min(62ch, 100%); }
   .doc .figures-table td, .doc .figures-table th { font-size: 0.9rem; }
-  /* A provenance line under a group of figures is for the phone card; the wide table keeps its columns. */
   .figures-table tr.fig-prov { display: none; }
   .figures-table tr.fig-prov span + span::before { content: "; "; }
   .vb-radar-doc .vb-shared-prov, .vb-slope-doc .vb-shared-prov { display: none; }
@@ -46,10 +41,8 @@
   .doc-section > .wp-state.is-settled { color: var(--quiet); }
   .wp-next { margin: 0; max-width: min(62ch, 100%); }
   @container section (max-width: 560px) {
-    /* Two figures stay side by side with the arrow between them; only lists stack. */
     .compare { gap: var(--sp-2); }
     .compare:has(.side-list) { grid-template-columns: minmax(0, 1fr); }
-    /* Every table row becomes one stacked record; each value sits under its column name. */
     table, tbody, tr, td, tbody th { display: block; width: auto; }
     thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     tr { border: 1px solid var(--rule); border-radius: 8px; padding: 0.5em 0.75em; }
@@ -59,8 +52,6 @@
     td.num-cell { white-space: normal; }
     td[data-label]::before { content: attr(data-label); display: block; font-size: var(--fs-small); font-weight: 600; color: var(--quiet); }
     td:empty { display: none; }
-    /* Figures register: name and value share the first line, the value at the same inset in every card (two
-       equal columns); source, period and kind follow. A badge that does not fit wraps under the value (UI round 6). */
     .figures-table tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 0.75em; }
     .figures-table td.wp-fig-name { white-space: normal; }
     .figures-table td.num-cell { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3em 0.5em; min-width: 0; }
@@ -68,9 +59,7 @@
     .figures-table td.wp-fig-name::before, .figures-table td.num-cell::before { display: none; }
     .figures-table td:nth-child(n+3) { grid-column: 1 / -1; white-space: normal; }
     .figures-table td:nth-child(n+3)::before { display: inline; margin-right: 0.4em; }
-    /* Period and kind share one line (UI round 5). */
     .figures-table td:nth-child(n+4) { grid-column: auto; }
-    /* A run of figures with one provenance is one card: rows split by a rule, provenance said once below. */
     .figures-table tbody { display: block; }
     .figures-table tbody + tbody { margin-top: 0.6em; }
     .figures-table tbody.fig-group { border: 1px solid var(--rule); border-radius: 8px; padding: 0.25em 0.75em; }
@@ -80,19 +69,12 @@
     .figures-table tr.fig-prov { display: block; }
     .figures-table tr.fig-prov td { grid-column: 1 / -1; font-size: var(--fs-small); color: var(--quiet); font-weight: 400; }
     .figures-table tr.fig-prov td::before { display: none; }
-    /* Chart records (UI round 5): the paired figures of one row (change and cumulative, actual and target,
-       before and after) share a line with their labels, and a highlighted row is one continuous fill. */
     .vb-chart-doc td[data-label]::before, .vb-radar-doc td[data-label]::before { display: inline; margin-right: 0.4em; }
     .vb-chart-doc td.num-cell, .vb-radar-doc td.num-cell { display: inline-block; margin-right: 1.2em; vertical-align: top; }
     .doc-section table tr.is-hl { background: var(--accent-soft); }
     .doc-section table tr.is-hl > td { background: none; }
-    /* Paired comparisons (UI round 6): radar, OKR and slope values sit in two aligned columns, a third
-       value starts the next line, and a review badge sits under its value. */
     .vb-radar-doc td.num-cell, .vb-slope-doc td.num-cell, .vb-scorecard-doc td.num-cell { display: inline-block; box-sizing: border-box; width: 50%; margin-right: 0; padding-right: 0.75em; vertical-align: top; }
     .vb-radar-doc td.num-cell .badge-est, .vb-slope-doc td.num-cell .badge-est, .vb-scorecard-doc td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }
-    /* Shared column headings (UI round 8, as the board phone view): the series names head their columns once,
-       above the records; each record's numbers align under them, a number keeps its unit, and a review badge
-       sits under its value at the same spacing in every record. */
     :is(.vb-radar-doc, .vb-slope-doc) thead { position: static; width: auto; height: auto; overflow: visible; clip-path: none; display: block; }
     :is(.vb-radar-doc, .vb-slope-doc) thead tr { display: flex; align-items: end; border: 1px solid transparent; padding: 0 0.75em 0.3em; }
     :is(.vb-radar-doc, .vb-slope-doc) thead th {
@@ -107,8 +89,6 @@
     .vb-radar-doc .fig-inline { white-space: nowrap; }
     .vb-slope-doc td.num-cell { overflow-wrap: anywhere; }
     :is(.vb-radar-doc, .vb-slope-doc) td.num-cell .badge-est { max-width: 100%; white-space: normal; }
-    /* UI round 9: a series heading's period is a line of its own that never breaks inside "2026-Q4", and a slope
-       badge runs on one line under the aligned values, across the change column the values leave free. */
     :is(.vb-radar-doc, .vb-slope-doc) thead .vb-th-sep { display: none; }
     :is(.vb-radar-doc, .vb-slope-doc) thead .vb-th-period { display: block; white-space: nowrap; font-weight: 400; }
   }

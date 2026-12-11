@@ -1,5 +1,4 @@
 /* vibebiz part: timeline */
-  /* Vertical steps */
   .steps-wrap { margin: 0; }
   .step { position: relative; display: grid; grid-template-columns: var(--tl-mark) minmax(0, 1fr); column-gap: max(1.1cqw, 10px); align-items: start; }
   .step > .tl-mark { grid-row: 1 / span 3; margin: 0.15em 0 0; }
@@ -10,12 +9,9 @@
   @media screen and (prefers-color-scheme: dark) {
     .tl-dot:not(.is-first) { stroke: var(--quiet); }
     .slide .tl::before { background: var(--quiet); }
-    /* The dark ramp starts light, so the lane's other bars step down to accent-2 (dataviz validator). */
     .g-bar.in-emph { background: var(--accent-2); }
   }
 
-  /* Gantt (spec 009, timeline v4): task names on the left, the period scale on top with a thin rule per
-     period, bars from their start period, decision diamonds on milestone rows. Rows keep to the 8 px grid. */
   .gantt-wrap { margin: 0; }
   .gantt.is-std {
     grid-template-columns: 25% repeat(var(--span), minmax(0, 1fr));
@@ -51,13 +47,9 @@
   .g-decision { color: var(--ink-2); }
   @container slide (min-width: 681px) {
     .slide-body.is-fill > .hero > .timeline-wrap { justify-content: center; }
-    /* Milestones: the week and its decision threshold. */
     .slide-body.is-fill .tl-when, .slide-body.is-fill .tl-what { font-size: var(--fs-sub); }
     .slide-body.is-fill .tl-decision { font-size: max(1.88cqw, 18px); line-height: 1.25; }
     .slide-body.is-fill .tl-decision .fig-inline { font-family: var(--font-display); font-size: max(2.8cqw, 24px); }
-    /* The decision is a callout card on the rail, one line per condition, and the milestones take the slide's
-       height instead of a thin band (UI round 7). A long line wraps inside the card; only a figure stays whole
-       (N15-2). */
     .slide-body.is-fill .tl-item { gap: max(0.8cqw, 8px); }
     .slide-body.is-fill .tl { --tl-mark: max(1.9cqw, 18px); }
     .slide-body.is-fill .tl-item.is-decision .tl-decision {

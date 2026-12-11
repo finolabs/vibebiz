@@ -1,5 +1,4 @@
 /* vibebiz part: options */
-  /* Options (spec 009 v3): side-by-side cells on the same criteria; the chosen option is the deep cell */
   .vb-opt { display: grid; gap: calc(var(--grid) * 3 * var(--u)); min-width: 0; }
   .vb-opt-cells {
     list-style: none; margin: 0; padding: 0; display: grid; min-width: 0;
@@ -31,7 +30,6 @@
   .vb-opt-line { display: grid; grid-template-columns: auto 1fr; gap: 0.5em; align-items: start; font-size: max(calc(16 * var(--u)), 12px); line-height: 1.5; color: var(--ink-2); }
   .vb-opt-line .ico { width: 1em; height: 1em; margin-top: 0.25em; color: var(--quiet); }
 
-  /* The chosen cell: deep accent, its figure large; the estimate mark keeps a thin hatched band */
   .vb-opt:not(.is-compact) .vb-opt-cell.is-chosen {
     --ink: var(--on-deep); --ink-2: var(--on-deep); --quiet: var(--on-deep-quiet); --rule: var(--rule-on-deep);
     --hatch-ink: var(--on-deep-quiet);
@@ -43,7 +41,6 @@
   .vb-opt:not(.is-compact) .vb-opt-cell.is-chosen .vb-opt-num .unit { font-size: 0.32em; }
   .vb-opt:not(.is-compact) .vb-opt-cell.is-chosen .vb-opt-num.is-est { padding-bottom: calc(12 * var(--u)); background-size: 100% calc(8 * var(--u)); }
 
-  /* One shared scale, only when every option has a figure */
   .vb-opt-scale { display: grid; padding-top: calc(var(--grid) * 2 * var(--u)); }
   .vb-opt-lane, .vb-opt-ticks { display: grid; grid-template-columns: calc(var(--grid) * 16 * var(--u)) auto minmax(0, 1fr); align-items: center; column-gap: calc(var(--grid) * var(--u)); }
   .vb-opt-lane > .vb-opt-track { grid-column: 2 / span 2; }
@@ -65,7 +62,6 @@
   .vb-opt-ticks > :last-child { justify-self: end; }
   .vb-opt-ticks { font-size: max(calc(14 * var(--u)), 11px); line-height: 1.4; color: var(--quiet); font-variant-numeric: tabular-nums; }
 
-  /* More than five options: a compact table, one row each, no scale */
   .vb-opt.is-compact .vb-opt-cells { gap: 0; grid-template-columns: minmax(0, 1fr); }
   .vb-opt-cols, .vb-opt.is-compact .vb-opt-cell {
     display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) minmax(0, 3fr) minmax(0, 3fr); gap: calc(var(--grid) * 2 * var(--u));
@@ -85,7 +81,6 @@
   .vb-opt.is-compact .vb-opt-num .unit { font-size: 1em; }
   .vb-opt.is-compact .vb-opt-line { font-size: max(calc(14 * var(--u)), 11px); line-height: 1.4; }
 
-  /* A narrow slot (aside, bento cell, split half, phone): the cells stack */
   .aside .vb-opt:not(.is-compact) .vb-opt-cells, .comp-bento .vb-opt:not(.is-compact) .vb-opt-cells,
   .comp-split-50 .vb-opt:not(.is-compact) .vb-opt-cells { grid-template-columns: minmax(0, 1fr); }
   .aside .vb-opt .vb-opt-cell, .comp-bento .vb-opt .vb-opt-cell, .comp-split-50 .vb-opt .vb-opt-cell { grid-row: auto; grid-column: auto; }

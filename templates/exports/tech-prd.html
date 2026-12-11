@@ -49,9 +49,8 @@
 -->
 <style>
 /* vibebiz part: core */
-  /* ---- Shared styles (identical in board-deck.html and tech-prd.html) ---- */
 
-  /* Tokens. Default palette: Finolabs design system, packages/tokens/theme.css
+  /*! Tokens. Default palette: Finolabs design system, packages/tokens/theme.css
      (ramps fn-violet, fn-mint, ink, warning, destructive; product dark surfaces),
      values copied 02/12/2026 (spec 007). The board view is violet and the tech
      view mint; each template sets data-view on <html>.
@@ -67,16 +66,7 @@
      Status colours (gaps, estimates, errors, risks) are never branded, so
      labels keep their meaning in any brand. */
   :root {
-    /* View accents (board: violet) */
-    --view-accent-light: #793CA5;      /* violet-700 */
-    --view-accent-soft-light: #F0E1FD; /* violet-100 */
-    --view-accent-2-light: #4B1E73;    /* violet-900 */
-    --view-accent-dark: #E1CAF5;       /* violet-200: one step lighter than violet-300 keeps the dark chart
-                                          palette over the dataviz normal-vision floor (ΔE 15) against --mark-2 */
-    --view-accent-soft-dark: #2A1E3A;  /* lavender-100, dark */
-    --view-accent-2-dark: #AB72D3;     /* violet-500 */
-    /* Brand: colors (light) */
-    --accent: var(--brand-accent-light, var(--view-accent-light));
+    --view-accent-light: #793CA5;    --view-accent-soft-light: #F0E1FD;    --view-accent-2-light: #4B1E73;    --view-accent-dark: #E1CAF5;    --view-accent-soft-dark: #2A1E3A;    --view-accent-2-dark: #AB72D3;    --accent: var(--brand-accent-light, var(--view-accent-light));
     --accent-soft: var(--brand-accent-soft-light, var(--view-accent-soft-light));
     --accent-2: var(--brand-accent-2-light, var(--view-accent-2-light));
     --on-accent: var(--brand-on-accent-light, #FFFFFF);
@@ -86,23 +76,13 @@
     --surface: var(--brand-surface-light, #FFFFFF);
     --rule: var(--brand-rule-light, #DCDCE8);
     --mark: var(--brand-mark-light, #BCBCD0);
-    --mark-2: #8B8BA6;                 /* ink-400: chart fills at 3:1 */
-    /* Series tones: one ramp of the accent, lightest first, for a chart's series (stacked, radar).
-       Violet only: the tech document draws those charts as tables. A brand accent brings its own ramp. */
-    --tone-1: var(--brand-tone-1-light, #AB72D3);  /* violet-500 */
-    --on-tone-1: var(--brand-on-tone-1-light, #0A090F);
-    --tone-2: var(--brand-tone-2-light, #9750C4);  /* violet-600 */
-    --on-tone-2: var(--brand-on-tone-2-light, #FFFFFF);
-    --tone-3: var(--brand-tone-3-light, #793CA5);  /* violet-700 */
-    --on-tone-3: var(--brand-on-tone-3-light, #FFFFFF);
-    --tone-4: var(--brand-tone-4-light, #602B8B);  /* violet-800 */
-    --on-tone-4: var(--brand-on-tone-4-light, #FFFFFF);
-    --tone-5: var(--brand-tone-5-light, #340B55);  /* violet-950 */
-    --on-tone-5: var(--brand-on-tone-5-light, #FFFFFF);
-    /* Brand: type */
+    --mark-2: #8B8BA6;    --tone-1: var(--brand-tone-1-light, #AB72D3);    --on-tone-1: var(--brand-on-tone-1-light, #0A090F);
+    --tone-2: var(--brand-tone-2-light, #9750C4);    --on-tone-2: var(--brand-on-tone-2-light, #FFFFFF);
+    --tone-3: var(--brand-tone-3-light, #793CA5);    --on-tone-3: var(--brand-on-tone-3-light, #FFFFFF);
+    --tone-4: var(--brand-tone-4-light, #602B8B);    --on-tone-4: var(--brand-on-tone-4-light, #FFFFFF);
+    --tone-5: var(--brand-tone-5-light, #340B55);    --on-tone-5: var(--brand-on-tone-5-light, #FFFFFF);
     --font-display: var(--brand-font-display, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
     --font-text: var(--brand-font-text, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
-    /* Status (never branded): warning, ink and destructive families */
     --gap-ink: #835D16;
     --gap-line: #F0C57C;
     --est-ink: #5B5B79;
@@ -111,29 +91,14 @@
     --risk-ink: #A92C4B;
     --risk-soft: #FFF3F6;
     --risk-line: #FFC6D1;
-    /* Chart look (spec 009, shared-css v4 A): a target is a dashed ink line in every mode; the
-       poor / fair / good bands are three greys, darker is worse; accent only on data-marked items. */
     --target-ink: var(--ink);
     --band-1: var(--mark-2);
     --band-2: var(--mark);
-    --band-3: #EEEEF5;                 /* ink-100: ΔE 15 to band-2 */
-    /* Estimate mark: hatched underline or swatch until tech-reviewed (FR-006) */
-    --hatch-ink: var(--mark-2);
+    --band-3: #EEEEF5;    --hatch-ink: var(--mark-2);
     --hatch: repeating-linear-gradient(-45deg, var(--hatch-ink) 0 1.5px, transparent 1.5px 4px);
-    /* Title ink: the view's deepest accent step (board violet-950, tech mint-900) */
-    --view-accent-ink-light: #340B55;  /* violet-950 */
-    --view-accent-ink-dark: #E1CAF5;   /* violet-200 */
-    --acc-ink: var(--brand-accent-2-light, var(--view-accent-ink-light));
-    /* Deep blocks (cover column, bento evidence, statement and annotated band): the light-mode title ink as
-       a fill in every mode, with its own text, quiet and rule steps */
+    --view-accent-ink-light: #340B55;    --view-accent-ink-dark: #E1CAF5;    --acc-ink: var(--brand-accent-2-light, var(--view-accent-ink-light));
     --deep: var(--brand-accent-2-light, var(--view-accent-ink-light));
-    --on-deep: #F7F7FB;                /* ink-50 */
-    --on-deep-quiet: #E1CAF5;          /* violet-200 */
-    --rule-on-deep: #602B8B;           /* violet-800 */
-    /* Slide frame (spec 009, core v4 A), in px of the 1280 x 720 design; a slide scales them
-       by its own width (board.css --u). Left-aligned text tops sit on the 8 px grid and
-       start at x on a 64 px major. */
-    --grid: 8;
+    --on-deep: #F7F7FB;    --on-deep-quiet: #E1CAF5;    --rule-on-deep: #602B8B;    --grid: 8;
     --grid-major: 64;
     --frame-w: 1280;
     --frame-h: 720;
@@ -149,17 +114,14 @@
     --fs-frame-message: 24;  --lh-frame-message: 32;  --fw-frame-message: 600;
     --fs-frame-footer: 12;   --lh-frame-footer: 16;
     --fw-body: 400;
-    /* Neutrals: card tint, secondary ink */
     --tint: #F7F7FB;
     --ink-2: #3D3D55;
-    /* Type scale, document (rem); slides override with frame-relative sizes */
     --fs-h1: 2rem;
     --fs-h2: 1.375rem;
     --fs-body: 1rem;
     --fs-small: 0.8125rem;
     --fs-badge: 0.72rem;
     --big: 2.25rem;
-    /* Spacing */
     --sp-1: 4px;
     --sp-2: 8px;
     --sp-3: 16px;
@@ -170,16 +132,7 @@
     --tl-mark: 18px;
   }
   :root[data-view="tech"] {
-    /* View accents (tech: mint) */
-    --view-accent-light: #156B58;      /* mint-700 */
-    --view-accent-soft-light: #D9F6EE; /* mint-100 */
-    --view-accent-2-light: #084639;    /* mint-900 */
-    --view-accent-dark: #7FE2CE;       /* mint */
-    --view-accent-soft-dark: #263537;  /* mint 16% on the dark card */
-    --view-accent-2-dark: #50A995;     /* mint-500 */
-    --view-accent-ink-light: #084639;  /* mint-900 */
-    --view-accent-ink-dark: #7FE2CE;   /* mint */
-  }
+    --view-accent-light: #156B58;    --view-accent-soft-light: #D9F6EE;    --view-accent-2-light: #084639;    --view-accent-dark: #7FE2CE;    --view-accent-soft-dark: #263537;    --view-accent-2-dark: #50A995;    --view-accent-ink-light: #084639;    --view-accent-ink-dark: #7FE2CE;  }
   @media (prefers-color-scheme: dark) {
     :root {
       --accent: var(--brand-accent-dark, var(--view-accent-dark));
@@ -201,16 +154,11 @@
       --risk-ink: #F17A90;
       --risk-soft: #3A1E28;
       --risk-line: #71152E;
-      --tone-1: var(--brand-tone-1-dark, #E1CAF5);  /* violet-200 */
-      --on-tone-1: var(--brand-on-tone-1-dark, #0A090F);
-      --tone-2: var(--brand-tone-2-dark, #C9A8E5);  /* violet-300 */
-      --on-tone-2: var(--brand-on-tone-2-dark, #0A090F);
-      --tone-3: var(--brand-tone-3-dark, #BA8EDD);  /* violet-400 */
-      --on-tone-3: var(--brand-on-tone-3-dark, #0A090F);
-      --tone-4: var(--brand-tone-4-dark, #AB72D3);  /* violet-500 */
-      --on-tone-4: var(--brand-on-tone-4-dark, #0A090F);
-      --tone-5: var(--brand-tone-5-dark, #9750C4);  /* violet-600 */
-      --on-tone-5: var(--brand-on-tone-5-dark, #FFFFFF);
+      --tone-1: var(--brand-tone-1-dark, #E1CAF5);      --on-tone-1: var(--brand-on-tone-1-dark, #0A090F);
+      --tone-2: var(--brand-tone-2-dark, #C9A8E5);      --on-tone-2: var(--brand-on-tone-2-dark, #0A090F);
+      --tone-3: var(--brand-tone-3-dark, #BA8EDD);      --on-tone-3: var(--brand-on-tone-3-dark, #0A090F);
+      --tone-4: var(--brand-tone-4-dark, #AB72D3);      --on-tone-4: var(--brand-on-tone-4-dark, #0A090F);
+      --tone-5: var(--brand-tone-5-dark, #9750C4);      --on-tone-5: var(--brand-on-tone-5-dark, #FFFFFF);
       --acc-ink: var(--brand-accent-2-dark, var(--view-accent-ink-dark));
       --tint: #1F1E24;
       --ink-2: #DCDCE8;
@@ -247,7 +195,6 @@
       --tone-5: var(--brand-tone-5-light, #340B55);
       --on-tone-5: var(--brand-on-tone-5-light, #FFFFFF);
       --acc-ink: var(--brand-accent-2-light, var(--view-accent-ink-light));
-      /* Paper keeps the screen's three band steps: print moves --mark onto --mark-2's value */
       --band-2: #BCBCD0;
       --band-3: #EEEEF5;
       --tint: #F7F7FB;
@@ -272,7 +219,6 @@
   .missing { color: var(--bad-ink); font-style: italic; }
   .muted { color: var(--quiet); }
 
-  /* Icons: inline SVG paths drawn by the renderer */
   .ico {
     width: 1.15em; height: 1.15em; flex: none;
     fill: none; stroke: currentColor; stroke-width: 1.75;
@@ -280,8 +226,6 @@
     vertical-align: -0.2em;
   }
 
-  /* Labels: present but quiet */
-  /* Gap (D5): a dashed ring and the words in the gap ink; no pill, no border, no fill */
   .tag-gap {
     display: inline-flex; align-items: baseline; gap: 0.5em;
     color: var(--gap-ink); font-weight: var(--fw-body);
@@ -301,16 +245,12 @@
   .fig-inline + .badge-est { margin-left: 0.35em; }
   .item-id { color: var(--quiet); font-weight: 600; font-variant-numeric: tabular-nums; margin-right: 0.4em; }
 
-  /* Text blocks */
   .text { margin: 0; max-width: 62ch; }
   .list { margin: 0; padding-left: 1.2em; display: grid; gap: 0.35em; }
 
-  /* Charts */
   .chart, .compare-wrap, .timeline-wrap, .meter, .diagram { margin: 0; min-width: 0; }
   .chart-title { font-weight: 650; margin-bottom: 0.7em; }
   .cap { margin-top: 0.75em; font-size: var(--fs-small); color: var(--quiet); line-height: 1.4; }
-  /* Bars: label column and track column; rows are placed by the renderer so
-     a target line can span them. */
   .bars {
     position: relative; display: grid; grid-template-columns: minmax(4.5em, 16%) minmax(0, 1fr);
     gap: 0.7em 0.9em; align-items: center;
@@ -319,7 +259,6 @@
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .chart-est { margin: 0.4em 0 0; }
 
-  /* Before and after, now and later */
   .compare {
     display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     gap: var(--sp-4); align-items: start;
@@ -327,24 +266,19 @@
   .side { border-top: 3px solid var(--rule); padding-top: 0.7em; display: grid; gap: 0.35em; align-content: start; justify-items: start; }
   .side.is-emph { border-top-color: var(--accent); }
 
-  /* Options compared */
   .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5em), 1fr)); gap: var(--sp-4); }
 
-  /* Meter */
   .meter { display: grid; gap: 0.5em; }
 
-  /* Diagram */
   .diagram-svg { overflow: hidden; contain: paint; position: relative; }
   .diagram-svg svg { display: block; width: 100%; height: auto; overflow: hidden !important; }
   .diagram figcaption { margin-top: 0.6em; font-size: var(--fs-small); color: var(--quiet); }
   .no-diagram { display: flex; gap: 0.45em; align-items: center; margin: 0 0 0.6em; color: var(--quiet); font-size: var(--fs-small); }
   @media (prefers-color-scheme: dark) {
-    /* Rendered diagrams carry their own light palette; give them paper. */
     .diagram-svg { background: #F7F7FB; border-radius: var(--radius); padding: 0.6em; }
   }
   @media print { .diagram-svg { background: none; padding: 0; } }
 
-  /* Tables */
   .table-wrap { overflow-x: auto; min-width: 0; }
   table { border-collapse: collapse; width: 100%; font-size: 0.92em; }
   th, td { text-align: left; vertical-align: top; padding: 0.45em 0.65em 0.45em 0; border-bottom: 1px solid var(--rule); }
@@ -352,10 +286,8 @@
   td.num-cell { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 600; }
   td.num-cell .badge-est { margin-left: 0.4em; }
 
-  /* Stories, definitions, questions */
   .stories { display: grid; gap: var(--sp-4); }
 
-  /* Notices and links in the page header */
   .notice { margin: 0; font-size: var(--fs-small); color: var(--quiet); }
   .notice.bad { color: var(--bad-ink); font-weight: 600; }
   .notice.draft { color: var(--gap-ink); }
@@ -380,7 +312,6 @@
     background: var(--tint);
   }
   .card, .cell, .node, td, th, .chart-title, .num-caption { overflow-wrap: anywhere; }
-  /* Headers, ids and periods never break inside a word; a long table scrolls instead. */
   th, td { overflow-wrap: break-word; }
   .item-id, .figures-table td:nth-child(4) { white-space: nowrap; }
   .figures-table td:nth-child(5) { white-space: nowrap; }
@@ -393,7 +324,6 @@
     min-width: 0;
   }
 
-  /* Matrix: Scatter & SVG shared primitives */
   .vb-scatter-svg,
   .vb-chart-svg,
   .vb-funnel-svg {
@@ -468,16 +398,12 @@
     border-radius: 3px;
     flex: none;
   }
-  /* Series of one chart are tones of the view's one colour (Fio, 03/12/2026), lightest first in legend
-     order: vb-t0 is the accent of a lone series, vb-t1 to vb-t5 the ramp of shared.css. Each fill reaches
-     3:1 on the surface and carries its own label colour. A warning or risk series keeps its status. */
   .vb-t0 { --tone: var(--accent); --on-tone: var(--on-accent); }
   .vb-t1 { --tone: var(--tone-1); --on-tone: var(--on-tone-1); }
   .vb-t2 { --tone: var(--tone-2); --on-tone: var(--on-tone-2); }
   .vb-t3 { --tone: var(--tone-3); --on-tone: var(--on-tone-3); }
   .vb-t4 { --tone: var(--tone-4); --on-tone: var(--on-tone-4); }
   .vb-t5 { --tone: var(--tone-5); --on-tone: var(--on-tone-5); }
-  /* A stack drawn as its table keeps the status in the series' heading and its phone card label. */
   .vb-chart-doc th.vb-status-warning, .vb-phone-only td.vb-status-warning[data-label]::before { color: var(--gap-ink); }
   .vb-chart-doc th.vb-status-risk, .vb-phone-only td.vb-status-risk[data-label]::before { color: var(--risk-ink); }
 
@@ -490,7 +416,6 @@
     background: var(--risk-soft);
   }
 
-  /* Labels outside the marks carry a halo in the page colour, so guides and strokes pass behind them. */
   .vb-chart-val, .vb-chart-target-label, .vb-axis-tick, .vb-chart-xlab, .vb-hbar-label, .vb-scatter-label,
   .vb-scatter-qlabel, .vb-funnel-label, .vb-radar-tick, .vb-radar-axis-label, .vb-slope-label-l, .vb-slope-label-r,
   .vb-bullet-label {
@@ -499,12 +424,9 @@
     stroke-width: 5px;
     stroke-linejoin: round;
   }
-  /* Phone lists: the tech rendering of a dense figure, shown only on a phone-width slide. */
   .vb-phone-only { display: none; }
-  /* Beside its own figure, the phone list skips the repeated title and source line. */
   .vb-phone-only.is-extra > .chart-title, .vb-phone-only.is-extra > .block-title, .vb-phone-only.is-extra > figcaption { display: none; }
 
-  /* Responsive stacking in narrow viewports / containers */
   @container slide (max-width: 680px) {
     .vb-phone-only { display: block; }
     .vb-wide-only { display: none; }
@@ -535,7 +457,6 @@
     min-width: 0;
   }
 
-  /* Radar */
   .vb-radar-svg,
   .vb-hub-svg,
   .vb-fishbone-svg {
@@ -544,12 +465,8 @@
     height: auto;
     overflow: visible;
   }
-  /* On a wide slide dense figures keep their aspect ratio within the 16:9 page height,
-     after the title and footer; a phone-width slide lets them use the full width. */
   @container slide (min-width: 681px) {
     .vb-hub-svg, .vb-fishbone-svg, .vb-scatter-svg, .vb-funnel-svg, .vb-chart-svg { max-height: 26cqw; }
-    /* 16:9 budget (UI round 4): the hub spreads across the slide width. The v4 radar (2c) draws at its own
-       size, 704 x 336, with its key beside it. */
     .vb-hub-svg { max-height: 23cqw; }
   }
   .vb-radar-svg text,
@@ -582,16 +499,12 @@
     min-width: 0;
   }
   @container slide (max-width: 680px) {
-    /* One record per objective or activity group: later rows continue it under a dashed rule, without
-       repeating the heading, and the figures share a line (UI round 4). */
     .vb-scorecard-doc tr.is-cont > td:first-child, .vb-vc-doc tr.is-cont > td:first-child { display: none; }
     .vb-scorecard-doc tr:has(+ tr.is-cont), .vb-vc-doc tr:has(+ tr.is-cont) { border-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
     .vb-scorecard-doc tr.is-cont, .vb-vc-doc tr.is-cont { margin-top: 0; border-top: 1px dashed var(--rule); border-top-left-radius: 0; border-top-right-radius: 0; }
     .vb-scorecard-doc td[data-label]::before, .vb-vc-doc td[data-label]::before { display: inline; margin-right: 0.4em; }
   }
   @container section (max-width: 560px) {
-    /* One record per objective or activity group: later rows continue it under a dashed rule, without
-       repeating the heading, and the figures share a line (UI round 4). */
     .vb-scorecard-doc tr.is-cont > td:first-child, .vb-vc-doc tr.is-cont > td:first-child { display: none; }
     .vb-scorecard-doc tr:has(+ tr.is-cont), .vb-vc-doc tr:has(+ tr.is-cont) { border-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
     .vb-scorecard-doc tr.is-cont, .vb-vc-doc tr.is-cont { margin-top: 0; border-top: 1px dashed var(--rule); border-top-left-radius: 0; border-top-right-radius: 0; }
@@ -637,8 +550,6 @@
     background: var(--accent-soft);
   }
 /* vibebiz part: canvas-buckets */
-  /* Canvas: Buckets (MoSCoW, spec 009 v5): equal columns from deep to light, Must filled deep, Should a soft
-     fill, Could an accent outline, Won't a dashed outline. No counts, icons or swatches. */
   .vb-canvas-buckets {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 11em), 1fr));
@@ -661,7 +572,6 @@
     flex-direction: column;
     gap: calc(var(--grid) * 2 * var(--u, 1px));
   }
-  /* Must: the deep fill re-points text, rule and hatch at their on-deep values, as a deep block does. */
   .vb-bucket-col.is-tone-must {
     background: var(--deep);
     color: var(--on-deep);
@@ -729,9 +639,6 @@
     }
   }
 /* vibebiz part: canvas-fit */
-  /* Canvas: Fit (Value Proposition Canvas, spec 009 v2): a square for the solution with three zones, a circle
-     for the customer with three zones, and two opposite arrows when the data records a match. Drawn by vibebiz,
-     not Strategyzer's artwork. The phone shows the doc list instead. */
   .vb-fit-canvas {
     --fit-u: var(--u, 1px);
     display: grid;
@@ -746,11 +653,9 @@
     color: var(--ink);
     line-height: 1.25;
   }
-  /* The circle's name sits in the empty corner of its box, so the circle can take the body's full height. */
   .vb-fit-side.is-customer .vb-fit-name { position: absolute; top: 0; left: 0; }
   .vb-fit-shape {
     position: relative;
-    /* An inset outline, not a border, so zone offsets are measured from the shape's own edge. */
     box-shadow: inset 0 0 0 1.5px var(--accent);
     font-size: var(--fs-small);
     line-height: 1.3;
@@ -774,7 +679,6 @@
   }
   .vb-fit-lines line { stroke: var(--accent); stroke-width: 1.5; }
   .vb-fit-zone { position: absolute; display: grid; gap: calc(var(--grid) * 0.5 * var(--fit-u)); justify-items: start; }
-  /* Zone text starts on the slide's 64 px columns: the square's box and the circle's box both start on one. */
   .vb-fit-shape.is-value .vb-fit-zone.is-products { left: calc(var(--grid) * 8 * var(--fit-u)); width: calc(var(--grid) * 18 * var(--fit-u)); top: 50%; transform: translateY(-50%); }
   .vb-fit-shape.is-value .vb-fit-zone.is-gains { left: calc(var(--grid) * 40 * var(--fit-u)); right: calc(var(--grid) * 2 * var(--fit-u)); top: 7%; }
   .vb-fit-shape.is-value .vb-fit-zone.is-pains { left: calc(var(--grid) * 40 * var(--fit-u)); right: calc(var(--grid) * 2 * var(--fit-u)); top: calc(50% + var(--grid) * 1.5 * var(--fit-u)); }
@@ -800,7 +704,6 @@
   .vb-fit-link-label { font-size: var(--fs-small); color: var(--acc-ink); }
   .vb-fit-arrows { width: 100%; height: auto; }
   .vb-fit-arrows path { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-  /* The doc table's group word beside each item. */
   .vb-fit-group {
     display: inline-block;
     margin-right: 0.45em;
@@ -820,8 +723,6 @@
     }
   }
 /* vibebiz part: canvas-scorecard */
-  /* Canvas: Scorecard as OKR cards (spec 009 v2): each objective on its own soft fluid ground drawn behind its
-     words, then its perspective, the objective, a key-result table (result, actual, target) and the owner. */
   .vb-canvas-scorecard {
     --sc-u: var(--u, 1px);
     display: grid;
@@ -830,8 +731,6 @@
     align-items: stretch;
   }
   .vb-canvas-scorecard.is-many { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17em), 1fr)); }
-  /* The ground's waves turn inward only, so it stays inside the card; the padding keeps every word at least
-     16 px inside it, and the text starts on the slide's 64 px columns. */
   .vb-sc-card {
     position: relative;
     isolation: isolate;
@@ -940,23 +839,18 @@
   .bar-value.bar-lane { justify-self: start; padding: 0; background: none; }
   .bar-label { color: var(--quiet); }
   .bar-track { display: flex; align-items: center; gap: 0.6em; min-width: 0; }
-  /* Bar fills reach 3:1 on the surface (WCAG 1.4.11). */
   .bar-fill { display: block; flex: none; height: 1.6em; background: var(--mark-2); border-radius: 0 4px 4px 0; }
   .bar-row-above .bar-fill, .chip-dot.is-above { background: var(--accent-2); background: color-mix(in srgb, var(--accent) 70%, var(--surface)); }
   .bar-row-hl .bar-fill, .chip-dot.is-above.is-hl { background: var(--accent); }
   .bar-row-below .bar-fill { background: var(--mark-2); }
   .bar-label.bar-row-hl { color: var(--ink); font-weight: 600; }
   .bar-value { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  /* The target line passes behind a value, never through it. */
   .bar-value { position: relative; z-index: 1; background: var(--surface); padding: 0 0.25em; border-radius: 3px; }
   .bar-value .badge-est { margin-left: 0.4em; }
   .bar-target { grid-column: 2; position: relative; align-self: stretch; pointer-events: none; }
-  .bar-target-line { position: absolute; top: -2.2em; bottom: 0; border-left: 2px dashed var(--target-ink); box-shadow: -2px 0 0 var(--surface), 2px 0 0 var(--surface); }  /* the surface edge keeps the dash visible where it crosses a bar */
-  .bar-target-label { position: absolute; top: 0; left: 0.5em; white-space: nowrap; color: var(--target-ink); font-weight: 700; font-size: var(--fs-small); }
+  .bar-target-line { position: absolute; top: -2.2em; bottom: 0; border-left: 2px dashed var(--target-ink); box-shadow: -2px 0 0 var(--surface), 2px 0 0 var(--surface); }  .bar-target-label { position: absolute; top: 0; left: 0.5em; white-space: nowrap; color: var(--target-ink); font-weight: 700; font-size: var(--fs-small); }
   .bar-target.is-missing .bar-target-line { border-left: 0; }
 /* vibebiz part: chart-bullet */
-  /* KPI thresholds table: the metric name keeps room, an estimate badge sits under its value, and
-     provenance runs on its own line below each comparison (UI round 4). */
   .vb-bullet-doc th:first-child, .vb-bullet-doc td:first-child { min-width: 9em; }
   .vb-bullet-doc td.num-cell { white-space: nowrap; }
   .vb-bullet-doc td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }
@@ -974,7 +868,6 @@
 /* vibebiz part: chart-stacked */
   .vb-tone.is-tone-warning { --tone: var(--gap-ink); --on-tone: var(--surface); }
   .vb-tone.is-tone-risk { --tone: var(--risk-ink); --on-tone: var(--surface); }
-  /* Its target belongs to no series: the tint shows the value spans them all, and it is not under the first heading. */
   .vb-wide-only td.vb-span-all { text-align: center; background: var(--accent-soft); }
   .vb-stacked-seg { fill: var(--tone); }
   .vb-stacked-seglab {
@@ -983,14 +876,11 @@
     font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
-  /* Values whose label is wider than their bar, one line per category, where the chart's labels would be. */
   .vb-stacked-vals { margin: var(--sp-1) 0 0; font-variant-numeric: tabular-nums; }
 /* vibebiz part: chart-waterfall */
-  /* Cost bridge table (UI round 4): role and period stay whole, an estimate badge sits under its value. */
   .vb-wf-doc td:nth-child(2), .vb-wf-doc td:last-child { white-space: nowrap; }
   .vb-wf-doc td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }
   .vb-wf-conn { stroke: var(--mark); stroke-width: 1.5; stroke-dasharray: 3 3; }
-  /* v4: colour by role, accent only on the item the data marks; good or bad stays in the words and sign. */
   .vb-wf-bar.is-start, .vb-wf-bar.is-total { fill: var(--ink-2); }
   .vb-wf-bar.is-pos, .vb-wf-bar.is-neg, .vb-wf-bar.is-gap { fill: var(--mark-2); }
   .vb-wf-bar.is-hl { fill: var(--accent); }
@@ -1035,7 +925,6 @@
 /* vibebiz part: figures */
   .num-value + .badge-est, .num-body > .badge-est { margin-top: 0.4em; }
 
-  /* Numbers */
   .nums { display: grid; gap: var(--sp-3); }
   .nums-row { display: flex; flex-wrap: wrap; gap: var(--sp-3) var(--sp-5); }
   .num { display: grid; grid-template-columns: auto 1fr; gap: 0.6em; align-items: start; }
@@ -1055,7 +944,6 @@
   .num-hero .num-value.is-long { font-size: calc(var(--big) * 0.6); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
   .num-hero .num-caption { margin-top: 0.45em; font-size: 1.15em; color: var(--ink); }
 /* vibebiz part: flow-sipoc */
-  /* Flow: SIPOC */
   .vb-sipoc-table {
     width: 100%;
     border-collapse: collapse;
@@ -1087,7 +975,6 @@
     }
   }
 /* vibebiz part: hub */
-  /* Hub (spec 009, hub v2): circles, words beside them; the 7S figure joins every circle to every other. */
   @container slide (min-width: 681px) {
     .vb-hub-svg.is-7s { max-height: 24cqw; }
   }
@@ -1103,7 +990,6 @@
     stroke: var(--accent);
     stroke-width: 2;
   }
-  /* The unresolved route uses the gap ink, which stays bright in the dark theme (UI round 6). */
   .vb-hub-line.is-gap {
     stroke: var(--gap-ink);
     stroke-width: 1.5;
@@ -1124,7 +1010,6 @@
   .vb-hub-core-sub, .vb-hub-core-s {
     fill: var(--on-deep-quiet);
   }
-  /* Hard: soft fill; soft: white with the accent outline; the highlighted element filled; a gap dashed. */
   .vb-hub-node-dot {
     fill: var(--surface);
     stroke: var(--accent);
@@ -1193,7 +1078,6 @@
   .list-ico li { display: grid; grid-template-columns: auto 1fr; gap: 0.65em; align-items: start; }
   .list-ico .ico { color: var(--accent); width: 1.35em; height: 1.35em; margin-top: 0.05em; }
 /* vibebiz part: matrix-heatmap */
-  /* Matrix: Heatmap & Pills */
   .vb-heatmap {
     border-collapse: collapse;
     width: 100%;
@@ -1248,7 +1132,6 @@
     }
   }
 /* vibebiz part: matrix-quadrant */
-  /* Matrix: 2x2 Quadrant */
   .vb-matrix-quad-frame {
     display: grid;
     gap: var(--sp-2);
@@ -1299,7 +1182,6 @@
     gap: var(--sp-2);
     align-content: start;
   }
-  /* Part 1 v4: tone is never a colour (no lights); only the quadrant the data marks takes the accent. */
   .vb-quad-card.is-hl {
     background: var(--accent-soft);
     border: 2px solid var(--accent);
@@ -1346,7 +1228,6 @@
   @container slide (max-width: 680px) {
     .vb-matrix-quad { grid-template-columns: minmax(0, 1fr); }
     .vb-matrix-quad-frame.has-yaxis { grid-template-columns: minmax(0, 1fr); }
-    /* Stacked quadrants each name their two axis ends, so the detached axes go. */
     .vb-quad-yaxis, .vb-quad-xaxis { display: none; }
     .vb-quad-coords { display: block; }
   }
@@ -1365,8 +1246,6 @@
   }
 /* vibebiz part: matrix-scatter */
   @container slide (max-width: 680px) {
-    /* The phone scatter key (UI round 10): the two dividers on one brief line, the quadrant names in a 2x2
-       grid laid out as on the plot. */
     .vb-scatter-quads.is-key .vb-scatter-qhead { margin: 0 0 0.3em; font-weight: 600; }
     .vb-scatter-qgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px; }
     .vb-scatter-qcell { padding: 0.3em 0.6em; border: 1px solid var(--rule); border-radius: 6px; color: var(--ink-2); }
@@ -1389,7 +1268,6 @@
   .opt-line .ico { margin-top: 0.15em; color: var(--quiet); }
   .opt-pro .ico { color: var(--accent); }
 /* vibebiz part: pillars */
-  /* Pillars (spec 009, pillars v4): equal columns, four shared rows (name, number, metric, key points). */
   .vb-pillars {
     display: grid;
     grid-template-columns: repeat(var(--pillar-cols, 3), minmax(0, 1fr));
@@ -1406,7 +1284,6 @@
     padding: var(--sp-3);
     border-radius: var(--radius);
   }
-  /* The priority pillar: a deep fill that re-points text, rule and hatch at their on-deep values. */
   .vb-pillar.is-hl {
     background: var(--deep);
     color: var(--on-deep);
@@ -1416,7 +1293,6 @@
     --hatch: repeating-linear-gradient(-45deg, var(--hatch-ink) 0 1.5px, transparent 1.5px 4px);
   }
   .vb-pillar.is-num { background: var(--accent-soft); }
-  /* The thin outline is drawn inside the frame, so the text keeps its column. */
   .vb-pillar.is-open { background: var(--surface); box-shadow: inset 0 0 0 1px var(--rule); }
   .vb-pillar-label {
     font-weight: 700;
@@ -1431,7 +1307,6 @@
     padding-bottom: 0.15em;
     font-variant-numeric: tabular-nums;
   }
-  /* The pillars' total: one line under the pillars, its figure in the display face. */
   .vb-pillars-total { margin: var(--sp-3) 0 0; font-weight: 600; color: var(--ink); }
   .vb-pillars-total-num { font-family: var(--font-display); font-weight: 700; color: var(--acc-ink); font-variant-numeric: tabular-nums; }
   .vb-pillar-num .tag-gap {
@@ -1460,8 +1335,6 @@
     color: var(--ink);
     font-weight: 700;
   }
-  /* On a wide slide the columns sit on the 64 px majors: each frame is the text column plus 32 px on each
-     side, hanging outside the body, with a 64 px gutter; the figures carry the column. */
   @container slide (min-width: 681px) {
     .slide .vb-pillars {
       grid-template-columns: repeat(var(--pillar-cols, 3), minmax(0, var(--pillar-col, 1fr)));
@@ -1469,8 +1342,7 @@
       margin-inline: -2.7778%;
     }
     .slide .vb-pillar { padding: var(--sp-2) var(--pillar-pad, var(--sp-3)); row-gap: 0.45em; }
-    .slide .vb-pillar-points { gap: 0.2em; padding-left: 0; }  /* the bullet hangs in the frame's padding */
-    .slide .vb-pillar-label { font-size: max(1.48cqw, 16px); }
+    .slide .vb-pillar-points { gap: 0.2em; padding-left: 0; }    .slide .vb-pillar-label { font-size: max(1.48cqw, 16px); }
     .slide .vb-pillar-num { font-size: max(2.5cqw, 24px); font-variant-numeric: tabular-nums; }
     .slide .vb-pillar-summary, .slide .vb-pillar-points { font-size: max(1.17cqw, 13px); }
   }
@@ -1478,7 +1350,6 @@
     background: var(--accent-soft);
   }
 
-  /* Responsive stacking in narrow viewports / containers */
   @container slide (max-width: 680px) {
     .vb-pillars { grid-template-columns: minmax(0, 1fr); }
   }
@@ -1501,8 +1372,7 @@
   .q-group.blocking { color: var(--bad-ink); }
   .q-owner { color: var(--quiet); }
 /* vibebiz part: radar */
-  .vb-axis-num { display: none; }  /* shown only in the phone cards beside the numbered plot (UI round 10) */
-  .vb-radar-doc th.is-hl,
+  .vb-axis-num { display: none; }  .vb-radar-doc th.is-hl,
   .vb-radar-doc td.is-hl {
     background: var(--accent-soft);
   }
@@ -1514,7 +1384,6 @@
   .scenarios { margin: 0; padding-left: 1.2em; display: grid; gap: 0.4em; }
   .scenarios strong { font-weight: 650; }
 /* vibebiz part: timeline */
-  /* Timeline */
   .tl {
     list-style: none; margin: 0; padding: 0; position: relative;
     display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--sp-4);
@@ -1533,7 +1402,6 @@
   .tl-decision .ico { margin-top: 0.1em; }
   .tl-dec-line { display: block; }
 /* vibebiz part: tree */
-  /* Multi-level Tree (depth 1-3, operators, excluded branches) */
   .vb-tree-multi {
     gap: 0;
   }
@@ -1576,7 +1444,6 @@
     gap: 0.45em;
     min-width: 0;
   }
-  /* The shared bracket runs over the branches of the first row, not over the cards inside a branch. */
   .vb-tree-level > .vb-tree-branch > .tree-node::after {
     left: calc(var(--tl-gap) / -2);
     right: calc(var(--tl-gap) / -2);
@@ -1588,7 +1455,6 @@
   .vb-tree-out .tree-node::after {
     display: none;
   }
-  /* The root's operator in a circle, centred in the gap between two children. */
   .vb-tree-op.is-between {
     position: absolute;
     top: 50%;
@@ -1615,7 +1481,6 @@
     justify-content: space-between;
     gap: 0.35em;
   }
-  /* Excluded: dashed card and an "excluded" tag; the text stays fully readable. */
   .vb-tree-node.is-excluded {
     border-style: dashed;
     background: var(--surface);
@@ -1665,8 +1530,6 @@
     font-size: var(--fs-small);
     font-style: italic;
   }
-  /* 16:9 budget on a wide slide (UI round 4): sibling leaves sit side by side, the excluded branch is a
-     one-line card under its dashed rule, and the root and operator rows are tighter. */
   @container slide (min-width: 681px) {
     .vb-tree-multi .chart-title { margin-bottom: max(1cqw, 8px); }
     .vb-tree-multi .vb-tree-op-row { margin-bottom: var(--sp-1); }
@@ -1694,7 +1557,6 @@
   }
 
 /* vibebiz part: lib-w3 */
-  /* A series value's own period, read in place (UI round 8). */
   .vb-val-period { margin-left: 0.4em; font-size: var(--fs-small); font-weight: 400; color: var(--quiet); white-space: nowrap; }
 /* vibebiz part: canvas-scorecard */
   @container section (max-width: 560px) {
@@ -1702,17 +1564,12 @@
   }
 /* vibebiz part: cause-forces */
   @container section (max-width: 560px) {
-    /* Four Forces (UI round 8): the driving forces (Push, Pull) under one heading, then the restraining ones
-       (Anxiety, Habit) under the other, instead of alternating row by row. */
     .vb-forces-doc tbody { display: grid; gap: 0.6em; }
     .vb-forces-doc tbody tr { display: contents; }
     .vb-forces-doc tbody td { order: 2; border: 1px solid var(--rule); border-radius: 8px; padding: 0.5em 0.75em; font-weight: 400; }
     .vb-forces-doc tbody td:first-child { order: 1; }
     .vb-forces-doc tbody tr:not(:first-child) td::before { display: none; }
     .vb-forces-doc tbody tr:first-child td::before { margin: 0.4em 0 0.2em; font-size: var(--fs-body); color: var(--ink); }
-    /* One container per direction (UI round 9): the direction's heading and both its forces sit inside one
-       border, the forces split by a dashed rule; the two directions are spaced apart. A balanced title wraps
-       before its last words touch the edge ("tự động" stays whole). */
     .vb-forces-doc tbody { gap: 0; }
     .vb-forces-doc tbody td { border-top: 0; border-bottom: 0; border-radius: 0; }
     .vb-forces-doc tbody tr:first-child td { border-top: 1px solid var(--rule); border-radius: 8px 8px 0 0; }
@@ -1737,13 +1594,9 @@
   .line-val { fill: var(--ink); font-weight: 650; }
   .line-x { fill: var(--quiet); }
 /* vibebiz part: chart-range */
-  /* An estimate label sits on its own line under its value, as in the cost bridge table, so it never squeezes
-     the value columns (T018). */
   .vb-range-doc td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }
 /* vibebiz part: chart-slope */
   @container section (width > 560px) {
-    /* A provenance column that only some rows leave to the note keeps its heading, so those rows keep a blank
-       cell under it and the row's rule and highlight run without a gap (T017). */
     .vb-slope-doc table:has(th.vb-prov-col:nth-child(5):not(.vb-shared-prov)) td.vb-shared-prov:nth-child(5),
     .vb-slope-doc table:has(th.vb-prov-col:nth-child(6):not(.vb-shared-prov)) td.vb-shared-prov:nth-child(6) { display: table-cell; font-size: 0; }
   }
@@ -1759,18 +1612,14 @@
 /* vibebiz part: figures */
   .doc .nums-row { --big: 2.75rem; }
 /* vibebiz part: matrix-scatter */
-  /* An estimate label sits on its own line under its value, as in the cost bridge table, so it never squeezes
-     the value columns (T018). */
   .vb-scatter-doc td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }
 /* vibebiz part: options */
   @media print {
-    /* An option card is never split across pages, and a line keeps its estimate label with its text (T026). */
     .opt, .opt-line { break-inside: avoid; page-break-inside: avoid; }
   }
 /* vibebiz part: radar */
   @container section (max-width: 560px) {
-    .vb-radar-doc tr:has(> td.num-cell:nth-child(4)) > td.num-cell { width: 33.3%; }  /* three series: each value under its own heading */
-    .vb-radar-doc thead tr:has(> th:nth-child(5)) > th { width: 33.3%; }
+    .vb-radar-doc tr:has(> td.num-cell:nth-child(4)) > td.num-cell { width: 33.3%; }    .vb-radar-doc thead tr:has(> th:nth-child(5)) > th { width: 33.3%; }
   }
 /* vibebiz part: timeline */
   @container section (max-width: 560px) {
@@ -1781,7 +1630,6 @@
     .tl-item > :not(.tl-mark) { grid-column: 2; }
   }
 /* vibebiz part: view-tech */
-  /* ---- Tech document ---- */
   body { background: var(--surface); }
   .doc-wrap {
     max-width: 1160px; margin: 0 auto;
@@ -1812,19 +1660,15 @@
   .doc-section > * + * { margin-top: var(--sp-3); }
   .doc-section > h2 + * { margin-top: 0; }
   .section-gaps { display: flex; flex-wrap: wrap; gap: 0.4em; }
-  /* Target legend under a bar chart: the same chips as the board, sized for the document. */
   .chips { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); margin: var(--sp-1) 0 0; padding: 0; list-style: none; }
   .chip { display: inline-flex; align-items: center; gap: 0.5em; font-size: var(--fs-small); color: var(--ink-2); }
   .section-meta { display: grid; gap: 0.25em; font-size: var(--fs-small); color: var(--quiet); padding-top: var(--sp-2); border-top: 1px dashed var(--rule); }
   .doc .chart, .doc .compare-wrap, .doc .timeline-wrap, .doc .meter { max-width: 36rem; }
-  /* A chart drawn as a table uses the whole section width, so names and sources keep room. */
   .doc .chart.vb-chart-doc, .doc .chart.vb-radar-doc { max-width: none; }
-  /* Nothing in a section may push it wider than the screen; long text wraps inside it. */
   .doc-section { overflow-wrap: break-word; }
   .doc-section > *, .doc-section figure { max-width: 100%; min-width: 0; }
   .doc .text { max-width: min(62ch, 100%); }
   .doc .figures-table td, .doc .figures-table th { font-size: 0.9rem; }
-  /* A provenance line under a group of figures is for the phone card; the wide table keeps its columns. */
   .figures-table tr.fig-prov { display: none; }
   .figures-table tr.fig-prov span + span::before { content: "; "; }
   .snapshot { margin: 0; }
@@ -1848,10 +1692,8 @@
     .doc-nav a[aria-current="true"] { border-bottom-color: var(--accent); }
   }
   @container section (max-width: 560px) {
-    /* Two figures stay side by side with the arrow between them; only lists stack. */
     .compare { gap: var(--sp-2); }
     .compare:has(.side-list) { grid-template-columns: minmax(0, 1fr); }
-    /* Every table row becomes one stacked record; each value sits under its column name. */
     table, tbody, tr, td, tbody th { display: block; width: auto; }
     thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     tr { border: 1px solid var(--rule); border-radius: 8px; padding: 0.5em 0.75em; }
@@ -1861,8 +1703,6 @@
     td.num-cell { white-space: normal; }
     td[data-label]::before { content: attr(data-label); display: block; font-size: var(--fs-small); font-weight: 600; color: var(--quiet); }
     td:empty { display: none; }
-    /* Figures register: ID and value share the first line, the value at the same inset in every card (a fixed
-       ID column); source, period and kind follow. A badge that does not fit wraps under the value (UI round 6). */
     .figures-table tr { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); column-gap: 0.75em; }
     .figures-table td.item-id { white-space: normal; overflow-wrap: anywhere; }
     .figures-table td.num-cell { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3em 0.5em; min-width: 0; }
@@ -1870,9 +1710,7 @@
     .figures-table td.item-id::before, .figures-table td.num-cell::before { display: none; }
     .figures-table td:nth-child(n+3) { grid-column: 1 / -1; white-space: normal; }
     .figures-table td:nth-child(n+3)::before { display: inline; margin-right: 0.4em; }
-    /* Period and kind share one line (UI round 5). */
     .figures-table td:nth-child(n+4) { grid-column: auto; }
-    /* A run of figures with one provenance is one card: rows split by a rule, provenance said once below. */
     .figures-table tbody { display: block; }
     .figures-table tbody + tbody { margin-top: 0.6em; }
     .figures-table tbody.fig-group { border: 1px solid var(--rule); border-radius: 8px; padding: 0.25em 0.75em; }
@@ -1882,19 +1720,12 @@
     .figures-table tr.fig-prov { display: block; }
     .figures-table tr.fig-prov td { grid-column: 1 / -1; font-size: var(--fs-small); color: var(--quiet); font-weight: 400; }
     .figures-table tr.fig-prov td::before { display: none; }
-    /* Chart records (UI round 5): the paired figures of one row (change and cumulative, actual and target,
-       before and after) share a line with their labels, and a highlighted row is one continuous fill. */
     .vb-chart-doc td[data-label]::before, .vb-radar-doc td[data-label]::before { display: inline; margin-right: 0.4em; }
     .vb-chart-doc td.num-cell, .vb-radar-doc td.num-cell { display: inline-block; margin-right: 1.2em; vertical-align: top; }
     .doc-section table tr.is-hl { background: var(--accent-soft); }
     .doc-section table tr.is-hl > td { background: none; }
-    /* Paired comparisons (UI round 6): radar, OKR and slope values sit in two aligned columns, a third
-       value starts the next line, and a review badge sits under its value. */
     .vb-radar-doc td.num-cell, .vb-slope-doc td.num-cell, .vb-scorecard-doc td.num-cell { display: inline-block; box-sizing: border-box; width: 50%; margin-right: 0; padding-right: 0.75em; vertical-align: top; }
     .vb-radar-doc td.num-cell .badge-est, .vb-slope-doc td.num-cell .badge-est, .vb-scorecard-doc td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }
-    /* Shared column headings (UI round 8, as the board phone view): the series names head their columns once,
-       above the records; each record's numbers align under them, a number keeps its unit, and a review badge
-       sits under its value at the same spacing in every record. */
     :is(.vb-radar-doc, .vb-slope-doc) thead { position: static; width: auto; height: auto; overflow: visible; clip-path: none; display: block; }
     :is(.vb-radar-doc, .vb-slope-doc) thead tr { display: flex; align-items: end; border: 1px solid transparent; padding: 0 0.75em 0.3em; }
     :is(.vb-radar-doc, .vb-slope-doc) thead th {
@@ -1908,8 +1739,6 @@
     :is(.vb-radar-doc, .vb-slope-doc) td.num-cell::before { display: none; }
     :is(.vb-radar-doc, .vb-slope-doc) .fig-inline, .vb-slope-doc td.num-cell { white-space: nowrap; }
     :is(.vb-radar-doc, .vb-slope-doc) td.num-cell .badge-est { max-width: 100%; white-space: normal; }
-    /* UI round 9: a series heading's period is a line of its own that never breaks inside "2026-Q4", and a slope
-       badge runs on one line under the aligned values, across the change column the values leave free. */
     :is(.vb-radar-doc, .vb-slope-doc) thead .vb-th-sep { display: none; }
     :is(.vb-radar-doc, .vb-slope-doc) thead .vb-th-period { display: block; white-space: nowrap; font-weight: 400; }
     .vb-slope-doc td.num-cell .badge-est { max-width: none; white-space: nowrap; }

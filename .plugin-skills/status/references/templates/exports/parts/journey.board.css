@@ -1,5 +1,4 @@
 /* vibebiz part: journey */
-  /* Journey lanes (spec 009, journey v5 B): phase columns on 64 px majors, no gutters between them. */
   figure.journey.is-lanes { column-gap: 0; row-gap: max(1.875cqw, 24px); align-items: start; --j-node: max(2.5cqw, 32px); --j-lh: max(1.25cqw, 16px); }
   .j-axis { position: relative; align-self: end; height: 0; border-top: 1.5px solid var(--mark-2); margin-right: 0; z-index: 0; }
   .j-axis::after {
@@ -15,7 +14,6 @@
   .j-step.is-hl::after { background: var(--accent); }
   figure.journey .j-lane { align-self: start; line-height: var(--j-node); font-size: max(1.25cqw, 14px); font-weight: 700; color: var(--ink); }
   figure.journey .j-lane.is-emph { color: var(--acc-ink); }
-  /* The lane's line, through the nodes' centres. */
   .j-track {
     align-self: start; margin-top: calc(var(--j-node) / 2 - 1px); height: 0;
     margin-left: calc(var(--j-node) / 2); margin-right: calc(var(--j-last) - var(--j-node) / 2);

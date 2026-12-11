@@ -1,5 +1,4 @@
 /* vibebiz part: compare */
-  /* Compare as two bars */
   .cbars, .cbar-labels { display: flex; gap: max(2.8cqw, 16px); padding: 0 max(1cqw, 8px); }
   .cbars { align-items: flex-end; height: max(23cqw, 170px); border-bottom: 2px solid var(--rule); }
   .cbar { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: max(0.8cqw, 6px); height: 100%; width: max(9.4cqw, 72px); }
@@ -11,7 +10,6 @@
   .cbar-labels > div { width: max(9.4cqw, 72px); text-align: center; }
   .cbar-labels > .is-emph { color: var(--ink); font-weight: 700; }
 
-  /* Compare as two groups of rows (spec 009 v7) */
   .vb-cmp { margin: 0; overflow: hidden; }
   .vb-cmp-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--grid) * 3 * var(--u)); align-items: start; }
   .vb-cmp-side { display: grid; min-width: 0; }
@@ -35,8 +33,6 @@
     font-size: max(calc(20 * var(--u)), 15px); line-height: 1.4; font-variant-numeric: lining-nums tabular-nums; color: var(--ink);
   }
   .vb-cmp-num > [data-figure] { font-weight: inherit; }
-  /* A wide slot (not an aside, a bento cell or a split-50 half): the emphasised group in a deep circle that
-     stays inside the part's box, the other beside it. A phone keeps the rows. */
   @container slide (min-width: 681px) {
     .vb-cmp:not(.aside *, .comp-bento *, .comp-split-50 *) .vb-cmp-grid { grid-template-columns: calc(var(--grid-major) * 7 * var(--u)) minmax(0, 1fr); column-gap: calc(var(--grid-major) * var(--u)); }
     .vb-cmp:not(.aside *, .comp-bento *, .comp-split-50 *).is-flip .vb-cmp-grid { grid-template-columns: minmax(0, 1fr) calc(var(--grid-major) * 7 * var(--u)); }

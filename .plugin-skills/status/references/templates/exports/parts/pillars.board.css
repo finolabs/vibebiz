@@ -1,6 +1,5 @@
 /* vibebiz part: pillars */
   @container slide (min-width: 681px) {
-    /* Pillars on a slide of their own: every figure larger. */
     .slide-body.is-fill .vb-pillar-label { font-size: max(1.72cqw, 17px); }
     .slide-body.is-fill .vb-pillar-num { font-size: max(3.2cqw, 28px); font-variant-numeric: tabular-nums; }
     .slide-body.is-fill .vb-pillar-summary, .slide-body.is-fill .vb-pillar-points { font-size: var(--fs-body); }

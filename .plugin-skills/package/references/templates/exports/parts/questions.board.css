@@ -1,5 +1,4 @@
 /* vibebiz part: questions */
-  /* Questions (spec 009 v3): lanes by answerer; a lane with a blocking question in the soft accent box */
   .vb-q { display: grid; gap: calc(var(--grid) * 2 * var(--u)); min-width: 0; }
   .vb-q-lanes, .vb-q-items { list-style: none; margin: 0; padding: 0; display: grid; min-width: 0; }
   .vb-q-lanes { gap: calc(var(--grid) * 2 * var(--u)); }
@@ -19,13 +18,10 @@
   .vb-q-meta { display: flex; flex-wrap: wrap; gap: 0 calc(var(--grid) * 2 * var(--u)); font-size: max(calc(14 * var(--u)), 11px); line-height: calc(20 / 14); color: var(--quiet); }
   .vb-q-id { font-variant-numeric: tabular-nums; }
   .vb-q-item.is-blocking .vb-q-flag { color: var(--acc-ink); font-weight: 700; }
-  /* A wide slot (not an appendix column, aside, bento cell or split half): the answerer in a 176 px column
-     beside the questions */
   @container slide (min-width: 681px) {
     .vb-q:not(.app-col *, .aside *, .comp-bento *, .comp-split-50 *) .vb-q-lane { grid-template-columns: calc(176 * var(--u)) minmax(0, 1fr); column-gap: calc(var(--grid) * 3 * var(--u)); }
     .vb-q:not(.app-col *, .aside *, .comp-bento *, .comp-split-50 *) .vb-q-text { font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 / 18); }
   }
-  /* Many questions or answerers: a compact register, one row per question, no lane boxes */
   .vb-q.is-compact .vb-q-lanes { gap: 0; }
   .vb-q.is-compact .vb-q-lane { padding: calc(var(--grid) * var(--u)) 0; border-radius: 0; background: none; border-bottom: 1px solid var(--rule); gap: calc(var(--grid) * 0.5 * var(--u)); }
   .vb-q.is-compact .vb-q-who { display: flex; flex-wrap: wrap; gap: 0 calc(var(--grid) * 2 * var(--u)); align-items: baseline; }

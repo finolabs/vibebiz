@@ -1,5 +1,4 @@
 /* vibebiz part: radar */
   @container section (max-width: 560px) {
-    .vb-radar-doc tr:has(> td.num-cell:nth-child(4)) > td.num-cell { width: 33.3%; }  /* three series: each value under its own heading */
-    .vb-radar-doc thead tr:has(> th:nth-child(5)) > th { width: 33.3%; }
+    .vb-radar-doc tr:has(> td.num-cell:nth-child(4)) > td.num-cell { width: 33.3%; }    .vb-radar-doc thead tr:has(> th:nth-child(5)) > th { width: 33.3%; }
   }

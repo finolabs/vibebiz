@@ -1,5 +1,4 @@
 /* vibebiz part: hub */
-  /* Hub (spec 009, hub v2): circles, words beside them; the 7S figure joins every circle to every other. */
   @container slide (min-width: 681px) {
     .vb-hub-svg.is-7s { max-height: 24cqw; }
   }
@@ -15,7 +14,6 @@
     stroke: var(--accent);
     stroke-width: 2;
   }
-  /* The unresolved route uses the gap ink, which stays bright in the dark theme (UI round 6). */
   .vb-hub-line.is-gap {
     stroke: var(--gap-ink);
     stroke-width: 1.5;
@@ -36,7 +34,6 @@
   .vb-hub-core-sub, .vb-hub-core-s {
     fill: var(--on-deep-quiet);
   }
-  /* Hard: soft fill; soft: white with the accent outline; the highlighted element filled; a gap dashed. */
   .vb-hub-node-dot {
     fill: var(--surface);
     stroke: var(--accent);

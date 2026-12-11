@@ -1,5 +1,4 @@
 /* vibebiz part: tree */
-  /* Multi-level Tree (depth 1-3, operators, excluded branches) */
   .vb-tree-multi {
     gap: 0;
   }
@@ -42,7 +41,6 @@
     gap: 0.45em;
     min-width: 0;
   }
-  /* The shared bracket runs over the branches of the first row, not over the cards inside a branch. */
   .vb-tree-level > .vb-tree-branch > .tree-node::after {
     left: calc(var(--tl-gap) / -2);
     right: calc(var(--tl-gap) / -2);
@@ -54,7 +52,6 @@
   .vb-tree-out .tree-node::after {
     display: none;
   }
-  /* The root's operator in a circle, centred in the gap between two children. */
   .vb-tree-op.is-between {
     position: absolute;
     top: 50%;
@@ -81,7 +78,6 @@
     justify-content: space-between;
     gap: 0.35em;
   }
-  /* Excluded: dashed card and an "excluded" tag; the text stays fully readable. */
   .vb-tree-node.is-excluded {
     border-style: dashed;
     background: var(--surface);
@@ -131,8 +127,6 @@
     font-size: var(--fs-small);
     font-style: italic;
   }
-  /* 16:9 budget on a wide slide (UI round 4): sibling leaves sit side by side, the excluded branch is a
-     one-line card under its dashed rule, and the root and operator rows are tighter. */
   @container slide (min-width: 681px) {
     .vb-tree-multi .chart-title { margin-bottom: max(1cqw, 8px); }
     .vb-tree-multi .vb-tree-op-row { margin-bottom: var(--sp-1); }

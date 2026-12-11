@@ -1,7 +1,4 @@
 /* vibebiz part: tree */
-  /* KPI driver tree (spec 009, tree v3): top-down and balanced. The root is an outlined card centred on
-     top; its children are equal cards in one row under a shared bracket; the highlighted metric is filled
-     and its branch drawn in the accent. Text is centred in every card. */
   figure.tree { --tl-gap: max(3.75cqw, 32px); --tl-len: max(3.2cqw, 24px); }
   .tree-root {
     position: relative; justify-self: center; min-width: 44%;
@@ -27,17 +24,13 @@
   .tree-value { color: var(--quiet); font-size: max(1.1cqw, 12px); }
   .tree-value.is-fig { font-family: var(--font-display); font-weight: 700; font-size: max(2cqw, 18px); color: var(--ink); }
   .tree-node.is-hl .tree-value, .tree-node.is-hl .tree-value.is-fig { color: var(--on-accent); }
-  /* The driver behind a count: its name small under the label, then its from-to figures large. */
   .tree-driver { display: grid; justify-items: center; gap: 0.15em; }
   .tree-driver-fig { font-family: var(--font-display); font-weight: 700; font-size: max(1.75cqw, 16px); color: var(--ink); white-space: nowrap; }
   .tree-node.is-hl .tree-driver-fig { color: var(--on-accent); }
   @media screen and (prefers-color-scheme: dark) {
-    /* Tree branches (UI round 8): the quiet ink, so they hold against the dark canvas; a highlighted branch
-       keeps its accent. */
     .tree-root::after, .tree-node::before { border-left-color: var(--quiet); }
     .tree-node::after { border-top-color: var(--quiet); }
     .tree-node.is-hl::before { border-left-color: var(--accent); }
-    /* The driver tree's sub-driver rail too (UI round 9, w3-board-desk-dark-01). */
     .vb-tree-sub { border-left-color: var(--quiet); }
   }
   @container slide (max-width: 680px) {

@@ -1,7 +1,6 @@
 /* vibebiz part: figures */
   .num-value + .badge-est, .num-body > .badge-est { margin-top: 0.4em; }
 
-  /* Numbers */
   .nums { display: grid; gap: var(--sp-3); }
   .nums-row { display: flex; flex-wrap: wrap; gap: var(--sp-3) var(--sp-5); }
   .num { display: grid; grid-template-columns: auto 1fr; gap: 0.6em; align-items: start; }

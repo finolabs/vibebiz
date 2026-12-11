@@ -1,6 +1,4 @@
 /* vibebiz part: canvas-buckets */
-  /* Canvas: Buckets (MoSCoW, spec 009 v5): equal columns from deep to light, Must filled deep, Should a soft
-     fill, Could an accent outline, Won't a dashed outline. No counts, icons or swatches. */
   .vb-canvas-buckets {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 11em), 1fr));
@@ -23,7 +21,6 @@
     flex-direction: column;
     gap: calc(var(--grid) * 2 * var(--u, 1px));
   }
-  /* Must: the deep fill re-points text, rule and hatch at their on-deep values, as a deep block does. */
   .vb-bucket-col.is-tone-must {
     background: var(--deep);
     color: var(--on-deep);

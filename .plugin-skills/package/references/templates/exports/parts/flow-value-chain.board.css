@@ -1,6 +1,4 @@
 /* vibebiz part: flow-value-chain */
-  /* Value chain v4 (Porter): support bands on top, primary columns beneath, the margin an arrow as tall as
-     both; neutral fills, marked items on the soft accent; group names in a 48 px gutter. */
   .slide .vb-vc-wrap .vc-u + .vb-value-chain, .slide .vb-vc-wrap .vc-h + .vb-value-chain { margin-top: calc(16 * var(--u)); }
   .slide .vb-value-chain { display: grid; grid-template-columns: calc(48 * var(--u)) repeat(var(--p), minmax(0, 1fr)); align-items: stretch; }
   .slide .vb-value-chain.has-margin { grid-template-columns: calc(48 * var(--u)) repeat(var(--p), minmax(0, 1fr)) calc(336 * var(--u)); }

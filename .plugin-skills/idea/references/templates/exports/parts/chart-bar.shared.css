@@ -3,17 +3,14 @@
   .bar-value.bar-lane { justify-self: start; padding: 0; background: none; }
   .bar-label { color: var(--quiet); }
   .bar-track { display: flex; align-items: center; gap: 0.6em; min-width: 0; }
-  /* Bar fills reach 3:1 on the surface (WCAG 1.4.11). */
   .bar-fill { display: block; flex: none; height: 1.6em; background: var(--mark-2); border-radius: 0 4px 4px 0; }
   .bar-row-above .bar-fill, .chip-dot.is-above { background: var(--accent-2); background: color-mix(in srgb, var(--accent) 70%, var(--surface)); }
   .bar-row-hl .bar-fill, .chip-dot.is-above.is-hl { background: var(--accent); }
   .bar-row-below .bar-fill { background: var(--mark-2); }
   .bar-label.bar-row-hl { color: var(--ink); font-weight: 600; }
   .bar-value { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  /* The target line passes behind a value, never through it. */
   .bar-value { position: relative; z-index: 1; background: var(--surface); padding: 0 0.25em; border-radius: 3px; }
   .bar-value .badge-est { margin-left: 0.4em; }
   .bar-target { grid-column: 2; position: relative; align-self: stretch; pointer-events: none; }
-  .bar-target-line { position: absolute; top: -2.2em; bottom: 0; border-left: 2px dashed var(--target-ink); box-shadow: -2px 0 0 var(--surface), 2px 0 0 var(--surface); }  /* the surface edge keeps the dash visible where it crosses a bar */
-  .bar-target-label { position: absolute; top: 0; left: 0.5em; white-space: nowrap; color: var(--target-ink); font-weight: 700; font-size: var(--fs-small); }
+  .bar-target-line { position: absolute; top: -2.2em; bottom: 0; border-left: 2px dashed var(--target-ink); box-shadow: -2px 0 0 var(--surface), 2px 0 0 var(--surface); }  .bar-target-label { position: absolute; top: 0; left: 0.5em; white-space: nowrap; color: var(--target-ink); font-weight: 700; font-size: var(--fs-small); }
   .bar-target.is-missing .bar-target-line { border-left: 0; }

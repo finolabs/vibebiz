@@ -198,9 +198,8 @@
 -->
 <style>
 /* vibebiz part: core */
-  /* ---- Shared styles (identical in board-deck.html and tech-prd.html) ---- */
 
-  /* Tokens. Default palette: Finolabs design system, packages/tokens/theme.css
+  /*! Tokens. Default palette: Finolabs design system, packages/tokens/theme.css
      (ramps fn-violet, fn-mint, ink, warning, destructive; product dark surfaces),
      values copied 02/12/2026 (spec 007). The board view is violet and the tech
      view mint; each template sets data-view on <html>.
@@ -216,16 +215,7 @@
      Status colours (gaps, estimates, errors, risks) are never branded, so
      labels keep their meaning in any brand. */
   :root {
-    /* View accents (board: violet) */
-    --view-accent-light: #793CA5;      /* violet-700 */
-    --view-accent-soft-light: #F0E1FD; /* violet-100 */
-    --view-accent-2-light: #4B1E73;    /* violet-900 */
-    --view-accent-dark: #E1CAF5;       /* violet-200: one step lighter than violet-300 keeps the dark chart
-                                          palette over the dataviz normal-vision floor (ΔE 15) against --mark-2 */
-    --view-accent-soft-dark: #2A1E3A;  /* lavender-100, dark */
-    --view-accent-2-dark: #AB72D3;     /* violet-500 */
-    /* Brand: colors (light) */
-    --accent: var(--brand-accent-light, var(--view-accent-light));
+    --view-accent-light: #793CA5;    --view-accent-soft-light: #F0E1FD;    --view-accent-2-light: #4B1E73;    --view-accent-dark: #E1CAF5;    --view-accent-soft-dark: #2A1E3A;    --view-accent-2-dark: #AB72D3;    --accent: var(--brand-accent-light, var(--view-accent-light));
     --accent-soft: var(--brand-accent-soft-light, var(--view-accent-soft-light));
     --accent-2: var(--brand-accent-2-light, var(--view-accent-2-light));
     --on-accent: var(--brand-on-accent-light, #FFFFFF);
@@ -235,23 +225,13 @@
     --surface: var(--brand-surface-light, #FFFFFF);
     --rule: var(--brand-rule-light, #DCDCE8);
     --mark: var(--brand-mark-light, #BCBCD0);
-    --mark-2: #8B8BA6;                 /* ink-400: chart fills at 3:1 */
-    /* Series tones: one ramp of the accent, lightest first, for a chart's series (stacked, radar).
-       Violet only: the tech document draws those charts as tables. A brand accent brings its own ramp. */
-    --tone-1: var(--brand-tone-1-light, #AB72D3);  /* violet-500 */
-    --on-tone-1: var(--brand-on-tone-1-light, #0A090F);
-    --tone-2: var(--brand-tone-2-light, #9750C4);  /* violet-600 */
-    --on-tone-2: var(--brand-on-tone-2-light, #FFFFFF);
-    --tone-3: var(--brand-tone-3-light, #793CA5);  /* violet-700 */
-    --on-tone-3: var(--brand-on-tone-3-light, #FFFFFF);
-    --tone-4: var(--brand-tone-4-light, #602B8B);  /* violet-800 */
-    --on-tone-4: var(--brand-on-tone-4-light, #FFFFFF);
-    --tone-5: var(--brand-tone-5-light, #340B55);  /* violet-950 */
-    --on-tone-5: var(--brand-on-tone-5-light, #FFFFFF);
-    /* Brand: type */
+    --mark-2: #8B8BA6;    --tone-1: var(--brand-tone-1-light, #AB72D3);    --on-tone-1: var(--brand-on-tone-1-light, #0A090F);
+    --tone-2: var(--brand-tone-2-light, #9750C4);    --on-tone-2: var(--brand-on-tone-2-light, #FFFFFF);
+    --tone-3: var(--brand-tone-3-light, #793CA5);    --on-tone-3: var(--brand-on-tone-3-light, #FFFFFF);
+    --tone-4: var(--brand-tone-4-light, #602B8B);    --on-tone-4: var(--brand-on-tone-4-light, #FFFFFF);
+    --tone-5: var(--brand-tone-5-light, #340B55);    --on-tone-5: var(--brand-on-tone-5-light, #FFFFFF);
     --font-display: var(--brand-font-display, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
     --font-text: var(--brand-font-text, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
-    /* Status (never branded): warning, ink and destructive families */
     --gap-ink: #835D16;
     --gap-line: #F0C57C;
     --est-ink: #5B5B79;
@@ -260,29 +240,14 @@
     --risk-ink: #A92C4B;
     --risk-soft: #FFF3F6;
     --risk-line: #FFC6D1;
-    /* Chart look (spec 009, shared-css v4 A): a target is a dashed ink line in every mode; the
-       poor / fair / good bands are three greys, darker is worse; accent only on data-marked items. */
     --target-ink: var(--ink);
     --band-1: var(--mark-2);
     --band-2: var(--mark);
-    --band-3: #EEEEF5;                 /* ink-100: ΔE 15 to band-2 */
-    /* Estimate mark: hatched underline or swatch until tech-reviewed (FR-006) */
-    --hatch-ink: var(--mark-2);
+    --band-3: #EEEEF5;    --hatch-ink: var(--mark-2);
     --hatch: repeating-linear-gradient(-45deg, var(--hatch-ink) 0 1.5px, transparent 1.5px 4px);
-    /* Title ink: the view's deepest accent step (board violet-950, tech mint-900) */
-    --view-accent-ink-light: #340B55;  /* violet-950 */
-    --view-accent-ink-dark: #E1CAF5;   /* violet-200 */
-    --acc-ink: var(--brand-accent-2-light, var(--view-accent-ink-light));
-    /* Deep blocks (cover column, bento evidence, statement and annotated band): the light-mode title ink as
-       a fill in every mode, with its own text, quiet and rule steps */
+    --view-accent-ink-light: #340B55;    --view-accent-ink-dark: #E1CAF5;    --acc-ink: var(--brand-accent-2-light, var(--view-accent-ink-light));
     --deep: var(--brand-accent-2-light, var(--view-accent-ink-light));
-    --on-deep: #F7F7FB;                /* ink-50 */
-    --on-deep-quiet: #E1CAF5;          /* violet-200 */
-    --rule-on-deep: #602B8B;           /* violet-800 */
-    /* Slide frame (spec 009, core v4 A), in px of the 1280 x 720 design; a slide scales them
-       by its own width (board.css --u). Left-aligned text tops sit on the 8 px grid and
-       start at x on a 64 px major. */
-    --grid: 8;
+    --on-deep: #F7F7FB;    --on-deep-quiet: #E1CAF5;    --rule-on-deep: #602B8B;    --grid: 8;
     --grid-major: 64;
     --frame-w: 1280;
     --frame-h: 720;
@@ -298,17 +263,14 @@
     --fs-frame-message: 24;  --lh-frame-message: 32;  --fw-frame-message: 600;
     --fs-frame-footer: 12;   --lh-frame-footer: 16;
     --fw-body: 400;
-    /* Neutrals: card tint, secondary ink */
     --tint: #F7F7FB;
     --ink-2: #3D3D55;
-    /* Type scale, document (rem); slides override with frame-relative sizes */
     --fs-h1: 2rem;
     --fs-h2: 1.375rem;
     --fs-body: 1rem;
     --fs-small: 0.8125rem;
     --fs-badge: 0.72rem;
     --big: 2.25rem;
-    /* Spacing */
     --sp-1: 4px;
     --sp-2: 8px;
     --sp-3: 16px;
@@ -319,16 +281,7 @@
     --tl-mark: 18px;
   }
   :root[data-view="tech"] {
-    /* View accents (tech: mint) */
-    --view-accent-light: #156B58;      /* mint-700 */
-    --view-accent-soft-light: #D9F6EE; /* mint-100 */
-    --view-accent-2-light: #084639;    /* mint-900 */
-    --view-accent-dark: #7FE2CE;       /* mint */
-    --view-accent-soft-dark: #263537;  /* mint 16% on the dark card */
-    --view-accent-2-dark: #50A995;     /* mint-500 */
-    --view-accent-ink-light: #084639;  /* mint-900 */
-    --view-accent-ink-dark: #7FE2CE;   /* mint */
-  }
+    --view-accent-light: #156B58;    --view-accent-soft-light: #D9F6EE;    --view-accent-2-light: #084639;    --view-accent-dark: #7FE2CE;    --view-accent-soft-dark: #263537;    --view-accent-2-dark: #50A995;    --view-accent-ink-light: #084639;    --view-accent-ink-dark: #7FE2CE;  }
   @media (prefers-color-scheme: dark) {
     :root {
       --accent: var(--brand-accent-dark, var(--view-accent-dark));
@@ -350,16 +303,11 @@
       --risk-ink: #F17A90;
       --risk-soft: #3A1E28;
       --risk-line: #71152E;
-      --tone-1: var(--brand-tone-1-dark, #E1CAF5);  /* violet-200 */
-      --on-tone-1: var(--brand-on-tone-1-dark, #0A090F);
-      --tone-2: var(--brand-tone-2-dark, #C9A8E5);  /* violet-300 */
-      --on-tone-2: var(--brand-on-tone-2-dark, #0A090F);
-      --tone-3: var(--brand-tone-3-dark, #BA8EDD);  /* violet-400 */
-      --on-tone-3: var(--brand-on-tone-3-dark, #0A090F);
-      --tone-4: var(--brand-tone-4-dark, #AB72D3);  /* violet-500 */
-      --on-tone-4: var(--brand-on-tone-4-dark, #0A090F);
-      --tone-5: var(--brand-tone-5-dark, #9750C4);  /* violet-600 */
-      --on-tone-5: var(--brand-on-tone-5-dark, #FFFFFF);
+      --tone-1: var(--brand-tone-1-dark, #E1CAF5);      --on-tone-1: var(--brand-on-tone-1-dark, #0A090F);
+      --tone-2: var(--brand-tone-2-dark, #C9A8E5);      --on-tone-2: var(--brand-on-tone-2-dark, #0A090F);
+      --tone-3: var(--brand-tone-3-dark, #BA8EDD);      --on-tone-3: var(--brand-on-tone-3-dark, #0A090F);
+      --tone-4: var(--brand-tone-4-dark, #AB72D3);      --on-tone-4: var(--brand-on-tone-4-dark, #0A090F);
+      --tone-5: var(--brand-tone-5-dark, #9750C4);      --on-tone-5: var(--brand-on-tone-5-dark, #FFFFFF);
       --acc-ink: var(--brand-accent-2-dark, var(--view-accent-ink-dark));
       --tint: #1F1E24;
       --ink-2: #DCDCE8;
@@ -396,7 +344,6 @@
       --tone-5: var(--brand-tone-5-light, #340B55);
       --on-tone-5: var(--brand-on-tone-5-light, #FFFFFF);
       --acc-ink: var(--brand-accent-2-light, var(--view-accent-ink-light));
-      /* Paper keeps the screen's three band steps: print moves --mark onto --mark-2's value */
       --band-2: #BCBCD0;
       --band-3: #EEEEF5;
       --tint: #F7F7FB;
@@ -421,7 +368,6 @@
   .missing { color: var(--bad-ink); font-style: italic; }
   .muted { color: var(--quiet); }
 
-  /* Icons: inline SVG paths drawn by the renderer */
   .ico {
     width: 1.15em; height: 1.15em; flex: none;
     fill: none; stroke: currentColor; stroke-width: 1.75;
@@ -429,8 +375,6 @@
     vertical-align: -0.2em;
   }
 
-  /* Labels: present but quiet */
-  /* Gap (D5): a dashed ring and the words in the gap ink; no pill, no border, no fill */
   .tag-gap {
     display: inline-flex; align-items: baseline; gap: 0.5em;
     color: var(--gap-ink); font-weight: var(--fw-body);
@@ -450,16 +394,12 @@
   .fig-inline + .badge-est { margin-left: 0.35em; }
   .item-id { color: var(--quiet); font-weight: 600; font-variant-numeric: tabular-nums; margin-right: 0.4em; }
 
-  /* Text blocks */
   .text { margin: 0; max-width: 62ch; }
   .list { margin: 0; padding-left: 1.2em; display: grid; gap: 0.35em; }
 
-  /* Charts */
   .chart, .compare-wrap, .timeline-wrap, .meter, .diagram { margin: 0; min-width: 0; }
   .chart-title { font-weight: 650; margin-bottom: 0.7em; }
   .cap { margin-top: 0.75em; font-size: var(--fs-small); color: var(--quiet); line-height: 1.4; }
-  /* Bars: label column and track column; rows are placed by the renderer so
-     a target line can span them. */
   .bars {
     position: relative; display: grid; grid-template-columns: minmax(4.5em, 16%) minmax(0, 1fr);
     gap: 0.7em 0.9em; align-items: center;
@@ -468,7 +408,6 @@
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .chart-est { margin: 0.4em 0 0; }
 
-  /* Before and after, now and later */
   .compare {
     display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     gap: var(--sp-4); align-items: start;
@@ -476,24 +415,19 @@
   .side { border-top: 3px solid var(--rule); padding-top: 0.7em; display: grid; gap: 0.35em; align-content: start; justify-items: start; }
   .side.is-emph { border-top-color: var(--accent); }
 
-  /* Options compared */
   .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5em), 1fr)); gap: var(--sp-4); }
 
-  /* Meter */
   .meter { display: grid; gap: 0.5em; }
 
-  /* Diagram */
   .diagram-svg { overflow: hidden; contain: paint; position: relative; }
   .diagram-svg svg { display: block; width: 100%; height: auto; overflow: hidden !important; }
   .diagram figcaption { margin-top: 0.6em; font-size: var(--fs-small); color: var(--quiet); }
   .no-diagram { display: flex; gap: 0.45em; align-items: center; margin: 0 0 0.6em; color: var(--quiet); font-size: var(--fs-small); }
   @media (prefers-color-scheme: dark) {
-    /* Rendered diagrams carry their own light palette; give them paper. */
     .diagram-svg { background: #F7F7FB; border-radius: var(--radius); padding: 0.6em; }
   }
   @media print { .diagram-svg { background: none; padding: 0; } }
 
-  /* Tables */
   .table-wrap { overflow-x: auto; min-width: 0; }
   table { border-collapse: collapse; width: 100%; font-size: 0.92em; }
   th, td { text-align: left; vertical-align: top; padding: 0.45em 0.65em 0.45em 0; border-bottom: 1px solid var(--rule); }
@@ -501,10 +435,8 @@
   td.num-cell { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 600; }
   td.num-cell .badge-est { margin-left: 0.4em; }
 
-  /* Stories, definitions, questions */
   .stories { display: grid; gap: var(--sp-4); }
 
-  /* Notices and links in the page header */
   .notice { margin: 0; font-size: var(--fs-small); color: var(--quiet); }
   .notice.bad { color: var(--bad-ink); font-weight: 600; }
   .notice.draft { color: var(--gap-ink); }
@@ -529,7 +461,6 @@
     background: var(--tint);
   }
   .card, .cell, .node, td, th, .chart-title, .num-caption { overflow-wrap: anywhere; }
-  /* Headers, ids and periods never break inside a word; a long table scrolls instead. */
   th, td { overflow-wrap: break-word; }
   .item-id, .figures-table td:nth-child(4) { white-space: nowrap; }
   .figures-table td:nth-child(5) { white-space: nowrap; }
@@ -542,7 +473,6 @@
     min-width: 0;
   }
 
-  /* Matrix: Scatter & SVG shared primitives */
   .vb-scatter-svg,
   .vb-chart-svg,
   .vb-funnel-svg {
@@ -617,16 +547,12 @@
     border-radius: 3px;
     flex: none;
   }
-  /* Series of one chart are tones of the view's one colour (Fio, 03/12/2026), lightest first in legend
-     order: vb-t0 is the accent of a lone series, vb-t1 to vb-t5 the ramp of shared.css. Each fill reaches
-     3:1 on the surface and carries its own label colour. A warning or risk series keeps its status. */
   .vb-t0 { --tone: var(--accent); --on-tone: var(--on-accent); }
   .vb-t1 { --tone: var(--tone-1); --on-tone: var(--on-tone-1); }
   .vb-t2 { --tone: var(--tone-2); --on-tone: var(--on-tone-2); }
   .vb-t3 { --tone: var(--tone-3); --on-tone: var(--on-tone-3); }
   .vb-t4 { --tone: var(--tone-4); --on-tone: var(--on-tone-4); }
   .vb-t5 { --tone: var(--tone-5); --on-tone: var(--on-tone-5); }
-  /* A stack drawn as its table keeps the status in the series' heading and its phone card label. */
   .vb-chart-doc th.vb-status-warning, .vb-phone-only td.vb-status-warning[data-label]::before { color: var(--gap-ink); }
   .vb-chart-doc th.vb-status-risk, .vb-phone-only td.vb-status-risk[data-label]::before { color: var(--risk-ink); }
 
@@ -639,7 +565,6 @@
     background: var(--risk-soft);
   }
 
-  /* Labels outside the marks carry a halo in the page colour, so guides and strokes pass behind them. */
   .vb-chart-val, .vb-chart-target-label, .vb-axis-tick, .vb-chart-xlab, .vb-hbar-label, .vb-scatter-label,
   .vb-scatter-qlabel, .vb-funnel-label, .vb-radar-tick, .vb-radar-axis-label, .vb-slope-label-l, .vb-slope-label-r,
   .vb-bullet-label {
@@ -648,12 +573,9 @@
     stroke-width: 5px;
     stroke-linejoin: round;
   }
-  /* Phone lists: the tech rendering of a dense figure, shown only on a phone-width slide. */
   .vb-phone-only { display: none; }
-  /* Beside its own figure, the phone list skips the repeated title and source line. */
   .vb-phone-only.is-extra > .chart-title, .vb-phone-only.is-extra > .block-title, .vb-phone-only.is-extra > figcaption { display: none; }
 
-  /* Responsive stacking in narrow viewports / containers */
   @container slide (max-width: 680px) {
     .vb-phone-only { display: block; }
     .vb-wide-only { display: none; }
@@ -684,7 +606,6 @@
     min-width: 0;
   }
 
-  /* Radar */
   .vb-radar-svg,
   .vb-hub-svg,
   .vb-fishbone-svg {
@@ -693,12 +614,8 @@
     height: auto;
     overflow: visible;
   }
-  /* On a wide slide dense figures keep their aspect ratio within the 16:9 page height,
-     after the title and footer; a phone-width slide lets them use the full width. */
   @container slide (min-width: 681px) {
     .vb-hub-svg, .vb-fishbone-svg, .vb-scatter-svg, .vb-funnel-svg, .vb-chart-svg { max-height: 26cqw; }
-    /* 16:9 budget (UI round 4): the hub spreads across the slide width. The v4 radar (2c) draws at its own
-       size, 704 x 336, with its key beside it. */
     .vb-hub-svg { max-height: 23cqw; }
   }
   .vb-radar-svg text,
@@ -731,16 +648,12 @@
     min-width: 0;
   }
   @container slide (max-width: 680px) {
-    /* One record per objective or activity group: later rows continue it under a dashed rule, without
-       repeating the heading, and the figures share a line (UI round 4). */
     .vb-scorecard-doc tr.is-cont > td:first-child, .vb-vc-doc tr.is-cont > td:first-child { display: none; }
     .vb-scorecard-doc tr:has(+ tr.is-cont), .vb-vc-doc tr:has(+ tr.is-cont) { border-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
     .vb-scorecard-doc tr.is-cont, .vb-vc-doc tr.is-cont { margin-top: 0; border-top: 1px dashed var(--rule); border-top-left-radius: 0; border-top-right-radius: 0; }
     .vb-scorecard-doc td[data-label]::before, .vb-vc-doc td[data-label]::before { display: inline; margin-right: 0.4em; }
   }
   @container section (max-width: 560px) {
-    /* One record per objective or activity group: later rows continue it under a dashed rule, without
-       repeating the heading, and the figures share a line (UI round 4). */
     .vb-scorecard-doc tr.is-cont > td:first-child, .vb-vc-doc tr.is-cont > td:first-child { display: none; }
     .vb-scorecard-doc tr:has(+ tr.is-cont), .vb-vc-doc tr:has(+ tr.is-cont) { border-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
     .vb-scorecard-doc tr.is-cont, .vb-vc-doc tr.is-cont { margin-top: 0; border-top: 1px dashed var(--rule); border-top-left-radius: 0; border-top-right-radius: 0; }
@@ -786,8 +699,6 @@
     background: var(--accent-soft);
   }
 /* vibebiz part: canvas-buckets */
-  /* Canvas: Buckets (MoSCoW, spec 009 v5): equal columns from deep to light, Must filled deep, Should a soft
-     fill, Could an accent outline, Won't a dashed outline. No counts, icons or swatches. */
   .vb-canvas-buckets {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 11em), 1fr));
@@ -810,7 +721,6 @@
     flex-direction: column;
     gap: calc(var(--grid) * 2 * var(--u, 1px));
   }
-  /* Must: the deep fill re-points text, rule and hatch at their on-deep values, as a deep block does. */
   .vb-bucket-col.is-tone-must {
     background: var(--deep);
     color: var(--on-deep);
@@ -878,9 +788,6 @@
     }
   }
 /* vibebiz part: canvas-fit */
-  /* Canvas: Fit (Value Proposition Canvas, spec 009 v2): a square for the solution with three zones, a circle
-     for the customer with three zones, and two opposite arrows when the data records a match. Drawn by vibebiz,
-     not Strategyzer's artwork. The phone shows the doc list instead. */
   .vb-fit-canvas {
     --fit-u: var(--u, 1px);
     display: grid;
@@ -895,11 +802,9 @@
     color: var(--ink);
     line-height: 1.25;
   }
-  /* The circle's name sits in the empty corner of its box, so the circle can take the body's full height. */
   .vb-fit-side.is-customer .vb-fit-name { position: absolute; top: 0; left: 0; }
   .vb-fit-shape {
     position: relative;
-    /* An inset outline, not a border, so zone offsets are measured from the shape's own edge. */
     box-shadow: inset 0 0 0 1.5px var(--accent);
     font-size: var(--fs-small);
     line-height: 1.3;
@@ -923,7 +828,6 @@
   }
   .vb-fit-lines line { stroke: var(--accent); stroke-width: 1.5; }
   .vb-fit-zone { position: absolute; display: grid; gap: calc(var(--grid) * 0.5 * var(--fit-u)); justify-items: start; }
-  /* Zone text starts on the slide's 64 px columns: the square's box and the circle's box both start on one. */
   .vb-fit-shape.is-value .vb-fit-zone.is-products { left: calc(var(--grid) * 8 * var(--fit-u)); width: calc(var(--grid) * 18 * var(--fit-u)); top: 50%; transform: translateY(-50%); }
   .vb-fit-shape.is-value .vb-fit-zone.is-gains { left: calc(var(--grid) * 40 * var(--fit-u)); right: calc(var(--grid) * 2 * var(--fit-u)); top: 7%; }
   .vb-fit-shape.is-value .vb-fit-zone.is-pains { left: calc(var(--grid) * 40 * var(--fit-u)); right: calc(var(--grid) * 2 * var(--fit-u)); top: calc(50% + var(--grid) * 1.5 * var(--fit-u)); }
@@ -949,7 +853,6 @@
   .vb-fit-link-label { font-size: var(--fs-small); color: var(--acc-ink); }
   .vb-fit-arrows { width: 100%; height: auto; }
   .vb-fit-arrows path { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-  /* The doc table's group word beside each item. */
   .vb-fit-group {
     display: inline-block;
     margin-right: 0.45em;
@@ -969,8 +872,6 @@
     }
   }
 /* vibebiz part: canvas-scorecard */
-  /* Canvas: Scorecard as OKR cards (spec 009 v2): each objective on its own soft fluid ground drawn behind its
-     words, then its perspective, the objective, a key-result table (result, actual, target) and the owner. */
   .vb-canvas-scorecard {
     --sc-u: var(--u, 1px);
     display: grid;
@@ -979,8 +880,6 @@
     align-items: stretch;
   }
   .vb-canvas-scorecard.is-many { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17em), 1fr)); }
-  /* The ground's waves turn inward only, so it stays inside the card; the padding keeps every word at least
-     16 px inside it, and the text starts on the slide's 64 px columns. */
   .vb-sc-card {
     position: relative;
     isolation: isolate;
@@ -1089,23 +988,18 @@
   .bar-value.bar-lane { justify-self: start; padding: 0; background: none; }
   .bar-label { color: var(--quiet); }
   .bar-track { display: flex; align-items: center; gap: 0.6em; min-width: 0; }
-  /* Bar fills reach 3:1 on the surface (WCAG 1.4.11). */
   .bar-fill { display: block; flex: none; height: 1.6em; background: var(--mark-2); border-radius: 0 4px 4px 0; }
   .bar-row-above .bar-fill, .chip-dot.is-above { background: var(--accent-2); background: color-mix(in srgb, var(--accent) 70%, var(--surface)); }
   .bar-row-hl .bar-fill, .chip-dot.is-above.is-hl { background: var(--accent); }
   .bar-row-below .bar-fill { background: var(--mark-2); }
   .bar-label.bar-row-hl { color: var(--ink); font-weight: 600; }
   .bar-value { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  /* The target line passes behind a value, never through it. */
   .bar-value { position: relative; z-index: 1; background: var(--surface); padding: 0 0.25em; border-radius: 3px; }
   .bar-value .badge-est { margin-left: 0.4em; }
   .bar-target { grid-column: 2; position: relative; align-self: stretch; pointer-events: none; }
-  .bar-target-line { position: absolute; top: -2.2em; bottom: 0; border-left: 2px dashed var(--target-ink); box-shadow: -2px 0 0 var(--surface), 2px 0 0 var(--surface); }  /* the surface edge keeps the dash visible where it crosses a bar */
-  .bar-target-label { position: absolute; top: 0; left: 0.5em; white-space: nowrap; color: var(--target-ink); font-weight: 700; font-size: var(--fs-small); }
+  .bar-target-line { position: absolute; top: -2.2em; bottom: 0; border-left: 2px dashed var(--target-ink); box-shadow: -2px 0 0 var(--surface), 2px 0 0 var(--surface); }  .bar-target-label { position: absolute; top: 0; left: 0.5em; white-space: nowrap; color: var(--target-ink); font-weight: 700; font-size: var(--fs-small); }
   .bar-target.is-missing .bar-target-line { border-left: 0; }
 /* vibebiz part: chart-bullet */
-  /* KPI thresholds table: the metric name keeps room, an estimate badge sits under its value, and
-     provenance runs on its own line below each comparison (UI round 4). */
   .vb-bullet-doc th:first-child, .vb-bullet-doc td:first-child { min-width: 9em; }
   .vb-bullet-doc td.num-cell { white-space: nowrap; }
   .vb-bullet-doc td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }
@@ -1123,7 +1017,6 @@
 /* vibebiz part: chart-stacked */
   .vb-tone.is-tone-warning { --tone: var(--gap-ink); --on-tone: var(--surface); }
   .vb-tone.is-tone-risk { --tone: var(--risk-ink); --on-tone: var(--surface); }
-  /* Its target belongs to no series: the tint shows the value spans them all, and it is not under the first heading. */
   .vb-wide-only td.vb-span-all { text-align: center; background: var(--accent-soft); }
   .vb-stacked-seg { fill: var(--tone); }
   .vb-stacked-seglab {
@@ -1132,14 +1025,11 @@
     font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
-  /* Values whose label is wider than their bar, one line per category, where the chart's labels would be. */
   .vb-stacked-vals { margin: var(--sp-1) 0 0; font-variant-numeric: tabular-nums; }
 /* vibebiz part: chart-waterfall */
-  /* Cost bridge table (UI round 4): role and period stay whole, an estimate badge sits under its value. */
   .vb-wf-doc td:nth-child(2), .vb-wf-doc td:last-child { white-space: nowrap; }
   .vb-wf-doc td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }
   .vb-wf-conn { stroke: var(--mark); stroke-width: 1.5; stroke-dasharray: 3 3; }
-  /* v4: colour by role, accent only on the item the data marks; good or bad stays in the words and sign. */
   .vb-wf-bar.is-start, .vb-wf-bar.is-total { fill: var(--ink-2); }
   .vb-wf-bar.is-pos, .vb-wf-bar.is-neg, .vb-wf-bar.is-gap { fill: var(--mark-2); }
   .vb-wf-bar.is-hl { fill: var(--accent); }
@@ -1184,7 +1074,6 @@
 /* vibebiz part: figures */
   .num-value + .badge-est, .num-body > .badge-est { margin-top: 0.4em; }
 
-  /* Numbers */
   .nums { display: grid; gap: var(--sp-3); }
   .nums-row { display: flex; flex-wrap: wrap; gap: var(--sp-3) var(--sp-5); }
   .num { display: grid; grid-template-columns: auto 1fr; gap: 0.6em; align-items: start; }
@@ -1204,7 +1093,6 @@
   .num-hero .num-value.is-long { font-size: calc(var(--big) * 0.6); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
   .num-hero .num-caption { margin-top: 0.45em; font-size: 1.15em; color: var(--ink); }
 /* vibebiz part: flow-sipoc */
-  /* Flow: SIPOC */
   .vb-sipoc-table {
     width: 100%;
     border-collapse: collapse;
@@ -1236,7 +1124,6 @@
     }
   }
 /* vibebiz part: hub */
-  /* Hub (spec 009, hub v2): circles, words beside them; the 7S figure joins every circle to every other. */
   @container slide (min-width: 681px) {
     .vb-hub-svg.is-7s { max-height: 24cqw; }
   }
@@ -1252,7 +1139,6 @@
     stroke: var(--accent);
     stroke-width: 2;
   }
-  /* The unresolved route uses the gap ink, which stays bright in the dark theme (UI round 6). */
   .vb-hub-line.is-gap {
     stroke: var(--gap-ink);
     stroke-width: 1.5;
@@ -1273,7 +1159,6 @@
   .vb-hub-core-sub, .vb-hub-core-s {
     fill: var(--on-deep-quiet);
   }
-  /* Hard: soft fill; soft: white with the accent outline; the highlighted element filled; a gap dashed. */
   .vb-hub-node-dot {
     fill: var(--surface);
     stroke: var(--accent);
@@ -1342,7 +1227,6 @@
   .list-ico li { display: grid; grid-template-columns: auto 1fr; gap: 0.65em; align-items: start; }
   .list-ico .ico { color: var(--accent); width: 1.35em; height: 1.35em; margin-top: 0.05em; }
 /* vibebiz part: matrix-heatmap */
-  /* Matrix: Heatmap & Pills */
   .vb-heatmap {
     border-collapse: collapse;
     width: 100%;
@@ -1397,7 +1281,6 @@
     }
   }
 /* vibebiz part: matrix-quadrant */
-  /* Matrix: 2x2 Quadrant */
   .vb-matrix-quad-frame {
     display: grid;
     gap: var(--sp-2);
@@ -1448,7 +1331,6 @@
     gap: var(--sp-2);
     align-content: start;
   }
-  /* Part 1 v4: tone is never a colour (no lights); only the quadrant the data marks takes the accent. */
   .vb-quad-card.is-hl {
     background: var(--accent-soft);
     border: 2px solid var(--accent);
@@ -1495,7 +1377,6 @@
   @container slide (max-width: 680px) {
     .vb-matrix-quad { grid-template-columns: minmax(0, 1fr); }
     .vb-matrix-quad-frame.has-yaxis { grid-template-columns: minmax(0, 1fr); }
-    /* Stacked quadrants each name their two axis ends, so the detached axes go. */
     .vb-quad-yaxis, .vb-quad-xaxis { display: none; }
     .vb-quad-coords { display: block; }
   }
@@ -1514,8 +1395,6 @@
   }
 /* vibebiz part: matrix-scatter */
   @container slide (max-width: 680px) {
-    /* The phone scatter key (UI round 10): the two dividers on one brief line, the quadrant names in a 2x2
-       grid laid out as on the plot. */
     .vb-scatter-quads.is-key .vb-scatter-qhead { margin: 0 0 0.3em; font-weight: 600; }
     .vb-scatter-qgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px; }
     .vb-scatter-qcell { padding: 0.3em 0.6em; border: 1px solid var(--rule); border-radius: 6px; color: var(--ink-2); }
@@ -1538,7 +1417,6 @@
   .opt-line .ico { margin-top: 0.15em; color: var(--quiet); }
   .opt-pro .ico { color: var(--accent); }
 /* vibebiz part: pillars */
-  /* Pillars (spec 009, pillars v4): equal columns, four shared rows (name, number, metric, key points). */
   .vb-pillars {
     display: grid;
     grid-template-columns: repeat(var(--pillar-cols, 3), minmax(0, 1fr));
@@ -1555,7 +1433,6 @@
     padding: var(--sp-3);
     border-radius: var(--radius);
   }
-  /* The priority pillar: a deep fill that re-points text, rule and hatch at their on-deep values. */
   .vb-pillar.is-hl {
     background: var(--deep);
     color: var(--on-deep);
@@ -1565,7 +1442,6 @@
     --hatch: repeating-linear-gradient(-45deg, var(--hatch-ink) 0 1.5px, transparent 1.5px 4px);
   }
   .vb-pillar.is-num { background: var(--accent-soft); }
-  /* The thin outline is drawn inside the frame, so the text keeps its column. */
   .vb-pillar.is-open { background: var(--surface); box-shadow: inset 0 0 0 1px var(--rule); }
   .vb-pillar-label {
     font-weight: 700;
@@ -1580,7 +1456,6 @@
     padding-bottom: 0.15em;
     font-variant-numeric: tabular-nums;
   }
-  /* The pillars' total: one line under the pillars, its figure in the display face. */
   .vb-pillars-total { margin: var(--sp-3) 0 0; font-weight: 600; color: var(--ink); }
   .vb-pillars-total-num { font-family: var(--font-display); font-weight: 700; color: var(--acc-ink); font-variant-numeric: tabular-nums; }
   .vb-pillar-num .tag-gap {
@@ -1609,8 +1484,6 @@
     color: var(--ink);
     font-weight: 700;
   }
-  /* On a wide slide the columns sit on the 64 px majors: each frame is the text column plus 32 px on each
-     side, hanging outside the body, with a 64 px gutter; the figures carry the column. */
   @container slide (min-width: 681px) {
     .slide .vb-pillars {
       grid-template-columns: repeat(var(--pillar-cols, 3), minmax(0, var(--pillar-col, 1fr)));
@@ -1618,8 +1491,7 @@
       margin-inline: -2.7778%;
     }
     .slide .vb-pillar { padding: var(--sp-2) var(--pillar-pad, var(--sp-3)); row-gap: 0.45em; }
-    .slide .vb-pillar-points { gap: 0.2em; padding-left: 0; }  /* the bullet hangs in the frame's padding */
-    .slide .vb-pillar-label { font-size: max(1.48cqw, 16px); }
+    .slide .vb-pillar-points { gap: 0.2em; padding-left: 0; }    .slide .vb-pillar-label { font-size: max(1.48cqw, 16px); }
     .slide .vb-pillar-num { font-size: max(2.5cqw, 24px); font-variant-numeric: tabular-nums; }
     .slide .vb-pillar-summary, .slide .vb-pillar-points { font-size: max(1.17cqw, 13px); }
   }
@@ -1627,7 +1499,6 @@
     background: var(--accent-soft);
   }
 
-  /* Responsive stacking in narrow viewports / containers */
   @container slide (max-width: 680px) {
     .vb-pillars { grid-template-columns: minmax(0, 1fr); }
   }
@@ -1650,8 +1521,7 @@
   .q-group.blocking { color: var(--bad-ink); }
   .q-owner { color: var(--quiet); }
 /* vibebiz part: radar */
-  .vb-axis-num { display: none; }  /* shown only in the phone cards beside the numbered plot (UI round 10) */
-  .vb-radar-doc th.is-hl,
+  .vb-axis-num { display: none; }  .vb-radar-doc th.is-hl,
   .vb-radar-doc td.is-hl {
     background: var(--accent-soft);
   }
@@ -1663,7 +1533,6 @@
   .scenarios { margin: 0; padding-left: 1.2em; display: grid; gap: 0.4em; }
   .scenarios strong { font-weight: 650; }
 /* vibebiz part: timeline */
-  /* Timeline */
   .tl {
     list-style: none; margin: 0; padding: 0; position: relative;
     display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--sp-4);
@@ -1682,7 +1551,6 @@
   .tl-decision .ico { margin-top: 0.1em; }
   .tl-dec-line { display: block; }
 /* vibebiz part: tree */
-  /* Multi-level Tree (depth 1-3, operators, excluded branches) */
   .vb-tree-multi {
     gap: 0;
   }
@@ -1725,7 +1593,6 @@
     gap: 0.45em;
     min-width: 0;
   }
-  /* The shared bracket runs over the branches of the first row, not over the cards inside a branch. */
   .vb-tree-level > .vb-tree-branch > .tree-node::after {
     left: calc(var(--tl-gap) / -2);
     right: calc(var(--tl-gap) / -2);
@@ -1737,7 +1604,6 @@
   .vb-tree-out .tree-node::after {
     display: none;
   }
-  /* The root's operator in a circle, centred in the gap between two children. */
   .vb-tree-op.is-between {
     position: absolute;
     top: 50%;
@@ -1764,7 +1630,6 @@
     justify-content: space-between;
     gap: 0.35em;
   }
-  /* Excluded: dashed card and an "excluded" tag; the text stays fully readable. */
   .vb-tree-node.is-excluded {
     border-style: dashed;
     background: var(--surface);
@@ -1814,8 +1679,6 @@
     font-size: var(--fs-small);
     font-style: italic;
   }
-  /* 16:9 budget on a wide slide (UI round 4): sibling leaves sit side by side, the excluded branch is a
-     one-line card under its dashed rule, and the root and operator rows are tighter. */
   @container slide (min-width: 681px) {
     .vb-tree-multi .chart-title { margin-bottom: max(1cqw, 8px); }
     .vb-tree-multi .vb-tree-op-row { margin-bottom: var(--sp-1); }
@@ -1844,12 +1707,9 @@
 
 /* vibebiz part: lib-w3 */
   @container slide (max-width: 680px) {
-    /* A value's own period beside it, and a series heading's period on its own unbroken line (UI round 9). */
     .vb-phone-only .vb-val-period { margin-left: 0.4em; font-size: var(--fs-small); font-weight: 400; color: var(--quiet); white-space: nowrap; }
   }
 /* vibebiz part: callout */
-  /* Callout (spec 009 v4): the box hangs its 32 px padding outside the text column, so label and sentence
-     keep the column's x; one soft fill for every tone. */
   .slide .callout, .slide .callout.is-risk {
     display: block; background: var(--accent-soft); border-radius: calc(16 * var(--u));
     padding: calc(var(--grid) * 4 * var(--u)); margin: 0 calc(var(--grid) * -4 * var(--u));
@@ -1861,15 +1721,11 @@
     font-family: var(--font-display); font-weight: 700; color: var(--ink);
     font-size: max(calc(28 * var(--u)), 16px); line-height: calc(40 / 28); text-wrap: balance;
   }
-  /* On a deep block the soft fill goes clear (view-board), so the box drops its padding and keeps the column. */
   .slide .is-deep .callout { padding: 0; margin: 0; }
-  /* Under the top-kpi strip the body has 264 px for the hero's blocks: the box keeps its hang and drops to
-     8 px top and bottom, the sentence to 20/28. */
   .slide.comp-top-kpi-strip .callout { padding-block: calc(var(--grid) * var(--u)); }
   .comp-top-kpi-strip .callout-body { gap: 0; }
   .comp-top-kpi-strip .callout-text { font-size: max(calc(20 * var(--u)), 15px); line-height: 1.4; }
 /* vibebiz part: cause-fishbone */
-  /* Fishbone v4: ink spine into an ink-ruled head; bones and twigs --mark-2, the marked ones in the accent. */
   .vc .vb-fishbone-spine { stroke: var(--ink-2); stroke-width: 2; }
   .vc .vb-fishbone-arrow { fill: var(--ink-2); }
   .vc .vb-fishbone-head { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
@@ -1880,8 +1736,6 @@
   .vc .is-hl > .vb-fishbone-cat { fill: var(--acc-ink); }
   .vc .vb-fishbone-num { font-weight: 700; fill: var(--ink); }
 /* vibebiz part: cause-forces */
-  /* Four forces v4: present above, new way below; left pushes to the new way, right holds the old; a dashed
-     balance line with two equal opposed arrows between. */
   .slide .vb-forces-wrap p, .slide .vb-forces-wrap ul { margin: 0; }
   .slide .vb-forces-change { margin-top: calc(16 * var(--u)) !important; font-size: max(calc(16 * var(--u)), 12px); line-height: calc(24 * var(--u)); color: var(--quiet); }
   .slide .vb-forces-change b { color: var(--ink); }
@@ -1903,7 +1757,6 @@
     .slide .vb-forces-mid { display: none; }
   }
 /* vibebiz part: cause-whys */
-  /* Whys v4: a dot chain on a 2 px --mark-2 line; symptom dot ink, why dots hollow, the root a filled accent dot. */
   .slide .vw-list { list-style: none; margin: calc(8 * var(--u)) 0 0; padding: 0; display: grid; }
   .slide .vw-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(24 * var(--u)); padding: 0 0 calc(8 * var(--u)) calc(64 * var(--u)); }
   .slide .vw-list.has-val .vw-row { grid-template-columns: minmax(0, 1fr) calc(160 * var(--u)); }
@@ -1919,8 +1772,6 @@
   .slide .vw-row.is-root .vw-v { color: var(--acc-ink); }
   .slide .vw-v.vw-vh { align-self: start; font-size: max(calc(14 * var(--u)), 11px); font-weight: 400; color: var(--ink-2); }
 /* vibebiz part: chart-bullet */
-  /* Bullet v4 (part 1 mock chart-bullet): bands darker for worse, one actual colour on a surface ring, the
-     unbanded tail a dashed box, band names 14/600 on their band. */
   .vc .vb-bullet-fig { font-size: 40px; font-weight: 700; fill: var(--ink); font-variant-numeric: tabular-nums; }
   .vc .vc-tk.vb-bullet-unit { font-size: 16px; }
   .vc .vb-bullet-actual { fill: var(--acc-ink); stroke: var(--surface); stroke-width: 2; }
@@ -1928,16 +1779,13 @@
   .vc .vb-bullet-bname { font-size: 14px; font-weight: 600; fill: var(--ink); }
   .slide .vc-sw.is-actual { background: var(--acc-ink); }
   .slide .vb-bullet-vals { display: grid; gap: 0; font-size: max(calc(14 * var(--u)), 11px); color: var(--ink-2); }
-  /* Dark: --band-1 is the light end of the ramp, so its name takes the surface ink (5.5:1, ink is 3.1:1). */
   @media screen and (prefers-color-scheme: dark) { .vc .vb-bullet-bname.is-b1 { fill: var(--surface); } }
 /* vibebiz part: chart-range */
-  /* Range v4: a 3 px line with 9 px caps, --mark-2 unless the data marks the item; the base a dot. */
   .vc .vb-range-line { stroke: var(--mark-2); stroke-width: 3; stroke-linecap: round; }
   .vc .vb-range-line.is-hl { stroke: var(--accent); }
   .vc .vb-range-base.is-off { fill: var(--ink-2); }
   .vc .vb-range-lab.is-hl .vc-v { fill: var(--acc-ink); }
 /* vibebiz part: chart-slope */
-  /* Slope v4: highlighted slopes 3 px accent, the others 2 px --mark-2; a projected slope is dashed. */
   .vc .vb-slope-line { stroke: var(--mark-2); stroke-width: 2; }
   .vc .vb-slope-line.is-hl { stroke: var(--accent); stroke-width: 3; }
   .vc .vb-slope-line.is-proj { stroke-dasharray: 6 4; }
@@ -1948,7 +1796,6 @@
     .vb-phone-pair:has(> .vb-phone-only.is-extra) .vb-stacked-vals { display: none; }
   }
 /* vibebiz part: compare */
-  /* Compare as two bars */
   .cbars, .cbar-labels { display: flex; gap: max(2.8cqw, 16px); padding: 0 max(1cqw, 8px); }
   .cbars { align-items: flex-end; height: max(23cqw, 170px); border-bottom: 2px solid var(--rule); }
   .cbar { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: max(0.8cqw, 6px); height: 100%; width: max(9.4cqw, 72px); }
@@ -1960,7 +1807,6 @@
   .cbar-labels > div { width: max(9.4cqw, 72px); text-align: center; }
   .cbar-labels > .is-emph { color: var(--ink); font-weight: 700; }
 
-  /* Compare as two groups of rows (spec 009 v7) */
   .vb-cmp { margin: 0; overflow: hidden; }
   .vb-cmp-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--grid) * 3 * var(--u)); align-items: start; }
   .vb-cmp-side { display: grid; min-width: 0; }
@@ -1984,8 +1830,6 @@
     font-size: max(calc(20 * var(--u)), 15px); line-height: 1.4; font-variant-numeric: lining-nums tabular-nums; color: var(--ink);
   }
   .vb-cmp-num > [data-figure] { font-weight: inherit; }
-  /* A wide slot (not an aside, a bento cell or a split-50 half): the emphasised group in a deep circle that
-     stays inside the part's box, the other beside it. A phone keeps the rows. */
   @container slide (min-width: 681px) {
     .vb-cmp:not(.aside *, .comp-bento *, .comp-split-50 *) .vb-cmp-grid { grid-template-columns: calc(var(--grid-major) * 7 * var(--u)) minmax(0, 1fr); column-gap: calc(var(--grid-major) * var(--u)); }
     .vb-cmp:not(.aside *, .comp-bento *, .comp-split-50 *).is-flip .vb-cmp-grid { grid-template-columns: minmax(0, 1fr) calc(var(--grid-major) * 7 * var(--u)); }
@@ -2008,7 +1852,6 @@
     .vb-cmp:not(.aside *, .comp-bento *, .comp-split-50 *).is-flip .vb-cmp-side.is-in::before { border-radius: 9999px 0 0 9999px; }
   }
 /* vibebiz part: controls */
-  /* Controls (spec 009 v5): one band of layers, left to right, each a chevron cut by a white gap */
   .vb-ctl { display: grid; gap: calc(var(--grid) * 2 * var(--u)); min-width: 0; }
   .vb-ctl-band { --ctl-tip: calc(var(--grid) * 3 * var(--u)); list-style: none; margin: 0; padding: 0; display: flex; align-items: stretch; }
   .vb-ctl-layer {
@@ -2034,7 +1877,6 @@
   .vb-ctl-dots .is-on { stroke: var(--on-deep); }
   .vb-ctl-month { padding: 0 calc(var(--grid) * var(--u)); border: 1.5px solid var(--on-deep-quiet); border-radius: calc(4 * var(--u)); }
 /* vibebiz part: deadline */
-  /* Deadline (spec 009 v5): the label line, then the month as one calendar sheet that scales to the slot */
   .deadline { display: grid; gap: calc(var(--grid) * var(--u)); min-width: 0; }
   .deadline-line { margin: 0; font-size: max(calc(16 * var(--u)), 13px); line-height: 1.5; font-weight: 600; color: var(--ink); }
   .deadline-note { margin: 0; color: var(--quiet); }
@@ -2048,7 +1890,6 @@
   .dl-on { fill: var(--accent); }
   .dl-day.is-on { fill: var(--on-accent); font-weight: 700; }
 /* vibebiz part: defs */
-  /* Definitions (spec 009, Fio 10/12 A): a plain list, no fields, icons or steps */
   .vb-defs { margin: 0; display: grid; max-width: calc(896 * var(--u)); min-width: 0; }
   .vb-def {
     display: grid; grid-template-columns: calc(112 * var(--u)) minmax(0, 1fr); column-gap: calc(var(--grid) * 2 * var(--u));
@@ -2058,13 +1899,11 @@
   .vb-def dt { font-family: var(--font-display); font-weight: 700; color: var(--ink); }
   .vb-def dd { margin: 0; font-weight: var(--fw-body); color: var(--ink-2); }
   .vb-def :is(dt, dd) { font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 / 18); min-width: 0; }
-  /* From six pairs: two columns 512 wide at x 64 and 640, filled down first, term above meaning */
   .vb-defs.is-two {
     max-width: none; grid-template-columns: repeat(2, calc(512 * var(--u))); column-gap: calc(var(--grid-major) * var(--u));
     grid-template-rows: repeat(var(--defs-rows, 3), auto); grid-auto-flow: column;
   }
   .vb-defs.is-two .vb-def { grid-template-columns: minmax(0, 1fr); row-gap: calc(var(--grid) * var(--u)); align-content: start; }
-  /* A narrow slot or a phone: one column, term above meaning */
   :is(.aside, .comp-bento, .comp-split-50) .vb-defs.is-two { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-flow: row; }
   :is(.aside, .comp-bento, .comp-split-50) .vb-def { grid-template-columns: minmax(0, 1fr); row-gap: calc(var(--grid) * var(--u)); }
   @container slide (max-width: 680px) {
@@ -2074,7 +1913,6 @@
 /* vibebiz part: figures */
   .hero-extra > .nums, .hero-extra > .nums > .tiles { display: grid; }
 
-  /* Hero number and metric tiles */
   .num-hero { display: grid; gap: max(0.8cqw, 6px); justify-items: start; }
   .num-hero .num-label { font-size: max(1.17cqw, 12px); }
   .num-hero .num-value {
@@ -2083,13 +1921,11 @@
   }
   .slide .nums { gap: max(2.8cqw, 16px); }
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5em), 1fr)); gap: max(1.25cqw, 10px); }
-  /* A secondary figure is plain type on the slide ground: no grey card, no tint (spec 009 2b, figures C). */
   .tile { display: grid; gap: 0.4em; align-content: start; justify-items: start; }
   .tile-value { font-family: var(--font-display); font-weight: 700; font-size: max(2.8cqw, 24px); line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
   .tile.is-hl .tile-value { color: var(--accent); }
   .tile-caption { color: var(--quiet); font-size: max(1.1cqw, 12px); }
   .tile.is-hl .tile-caption { color: var(--ink-2); }
-  /* All-of gate: equal conditions joined by "và" in one panel, one estimate badge (UI round 7). */
   .nums-all {
     display: grid; gap: max(1.25cqw, 10px); justify-items: start;
     background: var(--accent-soft); border-radius: var(--r-card); padding: max(2cqw, 16px) max(2.4cqw, 18px);
@@ -2107,9 +1943,6 @@
     .nums-all-row { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr) auto; }
     .nums-and { justify-self: center; }
   }
-  /* Before/after (spec 009 2b, figures C): the highlighted from→to pair as two columns on one baseline,
-     heights in proportion to the values with no scale drawn; the larger column takes the slot's full height.
-     Measured: solid ink. Assumed or target: soft accent with a dashed outline. */
   .nums.has-ba { grid-template-columns: calc(384 * var(--u)) auto; column-gap: 0; align-items: end; }
   .nums-main { display: grid; gap: max(2.8cqw, 16px); min-width: 0; align-content: start; align-self: start; }
   .fig-ba { --ba-h: calc(176 * var(--u)); --ba-w: calc(136 * var(--u)); display: grid; gap: calc(8 * var(--u)); justify-items: start; }
@@ -2130,8 +1963,6 @@
     .nums.has-ba { grid-template-columns: minmax(0, 1fr); row-gap: max(2.8cqw, 16px); }
   }
 /* vibebiz part: flow-chevron */
-  /* Chevron v4: a band of stage chevrons (accent on the active or marked stage, --band-3 otherwise), then
-     status, value, gap and summary under each; stacked bars on a phone. */
   .slide .vb-flow-chevron { list-style: none; margin: calc(16 * var(--u)) 0 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 0 calc(4 * var(--u)); }
   .slide .vb-chevron-step { min-width: 0; }
   .slide .vb-chevron-label { display: flex; align-items: center; justify-content: center; text-align: center; min-height: calc(56 * var(--u)); padding: calc(4 * var(--u)) calc(24 * var(--u)); background: var(--band-3); color: var(--ink); font-weight: 700; font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 * var(--u));
@@ -2148,18 +1979,14 @@
     .slide .vb-flow-chevron { grid-template-columns: minmax(0, 1fr); gap: 16px; }
     .slide .vb-chevron-label, .slide .vb-chevron-step:first-child .vb-chevron-label { clip-path: none; border-radius: 8px; }
   }
-  /* The band reads top-down from the head: no centring inside a filled body. */
   .slide-body.is-fill .vb-flow-chevron > .vb-chevron-step { align-content: start; }
   .slide-body.is-fill > .hero > .vb-flow-wrap:has(> .vb-flow-chevron) { justify-content: flex-start; gap: 0; }
 /* vibebiz part: flow-funnel */
-  /* Funnel v4: --mark-2 bars, the bottleneck alone in the accent with its name, rate and note in accent ink. */
   .vc .vb-funnel-bar { fill: var(--mark-2); }
   .vc .vb-funnel-bar.is-bn { fill: var(--accent); }
   .vc .vb-funnel-lab.is-bn, .vc .vb-funnel-rate.is-bn, .vc .vb-funnel-note.is-bn { fill: var(--acc-ink); }
   .vc .vc-tk.vb-funnel-ratehead { font-size: 14px; }
 /* vibebiz part: flow-sipoc */
-  /* SIPOC v4: six 192 px columns; S, I, P, O, C named in one band of chevrons, the requirement outside it.
-     Rows take their text's height, top-aligned; the marked row has a thin accent rule above and accent figures. */
   @container slide (min-width: 681px) {
     .slide .vb-sipoc-wrap .vc-u + .table-wrap { margin-top: calc(24 * var(--u)); }
     .slide .vb-sipoc-table { table-layout: fixed; width: calc(1152 * var(--u)); max-width: 100%; border-collapse: separate; border-spacing: 0; font-size: max(calc(16 * var(--u)), 12px); line-height: calc(24 * var(--u)); }
@@ -2182,8 +2009,6 @@
     .slide .vb-sipoc-table tbody tr.is-hl td { background: none; }
   }
 /* vibebiz part: flow-stage-gate */
-  /* Stage-gate v4: stage heads, then one rail of bars as long as their weeks with an ink diamond on each gate's
-     boundary, then each gate's block under the stage it opens; stacked on a phone. */
   .slide .vb-sg-wrap .vc-u + .vb-flow-stagegate, .slide .vb-sg-wrap .vc-h + .vb-flow-stagegate { margin-top: calc(24 * var(--u)); }
   .slide .vb-flow-stagegate { display: grid; align-items: start; }
   .slide .vb-sg-stage { min-width: 0; padding-right: calc(24 * var(--u)); }
@@ -2216,8 +2041,6 @@
     .slide .vb-sg-bar + .vb-sg-stage { margin-top: 24px; }
   }
 /* vibebiz part: flow-value-chain */
-  /* Value chain v4 (Porter): support bands on top, primary columns beneath, the margin an arrow as tall as
-     both; neutral fills, marked items on the soft accent; group names in a 48 px gutter. */
   .slide .vb-vc-wrap .vc-u + .vb-value-chain, .slide .vb-vc-wrap .vc-h + .vb-value-chain { margin-top: calc(16 * var(--u)); }
   .slide .vb-value-chain { display: grid; grid-template-columns: calc(48 * var(--u)) repeat(var(--p), minmax(0, 1fr)); align-items: stretch; }
   .slide .vb-value-chain.has-margin { grid-template-columns: calc(48 * var(--u)) repeat(var(--p), minmax(0, 1fr)) calc(336 * var(--u)); }
@@ -2243,7 +2066,6 @@
     .slide .vb-vc-margin { margin: 8px 0 0; padding: 16px 64px 16px 16px; }
   }
 /* vibebiz part: journey */
-  /* Journey lanes (spec 009, journey v5 B): phase columns on 64 px majors, no gutters between them. */
   figure.journey.is-lanes { column-gap: 0; row-gap: max(1.875cqw, 24px); align-items: start; --j-node: max(2.5cqw, 32px); --j-lh: max(1.25cqw, 16px); }
   .j-axis { position: relative; align-self: end; height: 0; border-top: 1.5px solid var(--mark-2); margin-right: 0; z-index: 0; }
   .j-axis::after {
@@ -2259,7 +2081,6 @@
   .j-step.is-hl::after { background: var(--accent); }
   figure.journey .j-lane { align-self: start; line-height: var(--j-node); font-size: max(1.25cqw, 14px); font-weight: 700; color: var(--ink); }
   figure.journey .j-lane.is-emph { color: var(--acc-ink); }
-  /* The lane's line, through the nodes' centres. */
   .j-track {
     align-self: start; margin-top: calc(var(--j-node) / 2 - 1px); height: 0;
     margin-left: calc(var(--j-node) / 2); margin-right: calc(var(--j-last) - var(--j-node) / 2);
@@ -2289,7 +2110,6 @@
     .j-cell-step { position: static; width: auto; height: auto; overflow: visible; clip-path: none; text-align: left; grid-column: 1 / -1; font-size: var(--fs-small); font-weight: 700; }
   }
 /* vibebiz part: list */
-  /* List (spec 009): rows with no icon or leading number; a blocking item in a full-width soft box */
   .vb-list-items { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(var(--grid) * 2 * var(--u)); min-width: 0; }
   ol.vb-list-items { list-style: decimal; padding-left: 1.4em; }
   .vb-list-item { display: grid; gap: calc(var(--grid) * 3 * var(--u)); min-width: 0; }
@@ -2307,12 +2127,9 @@
   .vb-list-item.is-blocking > .vb-list-main { flex: 1 1 18em; }
   .vb-list-side { flex: 0 1 auto; display: grid; gap: calc(var(--grid) * 0.5 * var(--u)); align-content: start; max-width: calc(256 * var(--u)); }
   .vb-list-flag { font-size: max(calc(16 * var(--u)), 12px); line-height: 1.5; font-weight: 600; color: var(--ink); }
-  /* Short phrases beside a chart: plain labels in one row */
   .vb-list-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: calc(var(--grid) * var(--u)) calc(var(--grid) * 4 * var(--u)); }
   .vb-list-chip { font-size: max(calc(16 * var(--u)), 13px); line-height: 1.5; color: var(--ink-2); }
 /* vibebiz part: matrix-heatmap */
-  /* RACI v4 (part 1 mock matrix-heatmap): 8 px tiles, content top-aligned 16 px in; the main role on the soft
-     accent, every other tone on the page tint (no lights); codes 16/700 ink. */
   .slide .vb-heatmap { table-layout: fixed; border-collapse: separate; border-spacing: calc(8 * var(--u)); margin: 0 calc(-8 * var(--u)); width: calc(100% + 16 * var(--u)); font-size: max(calc(16 * var(--u)), 12px); }
   .slide .vb-heatmap th, .slide .vb-heatmap td { border: 0; }
   .slide .vb-heatmap thead th { color: var(--ink-2); font-weight: 600; padding: 0 0 calc(4 * var(--u)); }
@@ -2326,8 +2143,6 @@
   .slide .vb-hm-key { margin: calc(8 * var(--u)) 0 0; font-size: max(calc(14 * var(--u)), 11px); color: var(--ink-2); }
   .slide .vb-hm-key b { color: var(--ink); }
 /* vibebiz part: matrix-scatter */
-  /* Scatter v4: L axes, numbered 1-2-5 grid, ink dividers, bubbles by area; values beside the plot (columns
-     9-12) when a wide block has at most three items. */
   .slide .vb-scatter-wrap.has-side { display: grid; grid-template-columns: minmax(0, calc(704 * var(--u))) minmax(0, calc(384 * var(--u))); column-gap: calc(64 * var(--u)); align-items: start; }
   .slide .vb-scatter-wrap.has-side > .note, .slide .vb-scatter-wrap.has-side > .missing { grid-column: 1 / -1; }
   .slide .vb-scatter-main { min-width: 0; }
@@ -2349,7 +2164,6 @@
   .slide .vb-scatter-ring { width: calc(var(--d) * var(--u)); height: calc(var(--d) * var(--u)); }
   .vb-scatter-kc { fill: none; stroke: var(--mark-2); stroke-width: 1.5; }
 /* vibebiz part: meter */
-  /* Gauge and donut */
   .gauge, .donut { margin: 0; display: grid; justify-items: center; gap: max(0.6cqw, 6px); }
   .gauge-svg { display: block; width: min(100%, 36cqw); height: auto; overflow: visible; }
   .gauge-svg text, .donut-svg text { font-family: var(--font-text); }
@@ -2371,13 +2185,11 @@
   .donut-arc { fill: none; stroke: var(--accent); stroke-width: 26; }
   .donut-label { fill: var(--quiet); }
   @container slide (max-width: 680px) {
-    /* Charts: full width, values above their bars (never clipped), labels at least the small text size. */
     .gauge-svg { width: 100%; }
     .donut-svg { width: min(100%, 220px); }
     .gauge-svg .gauge-end, .gauge-svg .gauge-th, .gauge-svg .gauge-zone-ok, .gauge-svg .gauge-zone-stop { font-size: 22px; }
     .gauge-svg .gauge-note { font-size: 20px; }
   }
-  /* Meter v4 rule (no scale): the threshold in ink, two neutral outcome columns; no traffic-light colours. */
   .slide .mt-lb { margin: calc(var(--grid) * 2 * var(--u)) 0 0; font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 * var(--u)); color: var(--ink-2); }
   .slide .mt-n { margin: 0; display: flex; align-items: baseline; gap: calc(16 * var(--u)); font-size: max(calc(16 * var(--u)), 12px); color: var(--ink-2); }
   .slide .mt-n > b { font-family: var(--font-display); font-size: calc(48 * var(--u)); line-height: calc(56 * var(--u)); font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
@@ -2386,7 +2198,6 @@
   .slide .mt-z .zn { margin: 0; font-size: calc(18 * var(--u)); line-height: calc(24 * var(--u)); font-weight: 700; color: var(--ink); }
   .slide .mt-z .zc { margin: calc(8 * var(--u)) 0 0; font-size: max(calc(16 * var(--u)), 12px); line-height: calc(24 * var(--u)); color: var(--ink-2); }
 /* vibebiz part: options */
-  /* Options (spec 009 v3): side-by-side cells on the same criteria; the chosen option is the deep cell */
   .vb-opt { display: grid; gap: calc(var(--grid) * 3 * var(--u)); min-width: 0; }
   .vb-opt-cells {
     list-style: none; margin: 0; padding: 0; display: grid; min-width: 0;
@@ -2418,7 +2229,6 @@
   .vb-opt-line { display: grid; grid-template-columns: auto 1fr; gap: 0.5em; align-items: start; font-size: max(calc(16 * var(--u)), 12px); line-height: 1.5; color: var(--ink-2); }
   .vb-opt-line .ico { width: 1em; height: 1em; margin-top: 0.25em; color: var(--quiet); }
 
-  /* The chosen cell: deep accent, its figure large; the estimate mark keeps a thin hatched band */
   .vb-opt:not(.is-compact) .vb-opt-cell.is-chosen {
     --ink: var(--on-deep); --ink-2: var(--on-deep); --quiet: var(--on-deep-quiet); --rule: var(--rule-on-deep);
     --hatch-ink: var(--on-deep-quiet);
@@ -2430,7 +2240,6 @@
   .vb-opt:not(.is-compact) .vb-opt-cell.is-chosen .vb-opt-num .unit { font-size: 0.32em; }
   .vb-opt:not(.is-compact) .vb-opt-cell.is-chosen .vb-opt-num.is-est { padding-bottom: calc(12 * var(--u)); background-size: 100% calc(8 * var(--u)); }
 
-  /* One shared scale, only when every option has a figure */
   .vb-opt-scale { display: grid; padding-top: calc(var(--grid) * 2 * var(--u)); }
   .vb-opt-lane, .vb-opt-ticks { display: grid; grid-template-columns: calc(var(--grid) * 16 * var(--u)) auto minmax(0, 1fr); align-items: center; column-gap: calc(var(--grid) * var(--u)); }
   .vb-opt-lane > .vb-opt-track { grid-column: 2 / span 2; }
@@ -2452,7 +2261,6 @@
   .vb-opt-ticks > :last-child { justify-self: end; }
   .vb-opt-ticks { font-size: max(calc(14 * var(--u)), 11px); line-height: 1.4; color: var(--quiet); font-variant-numeric: tabular-nums; }
 
-  /* More than five options: a compact table, one row each, no scale */
   .vb-opt.is-compact .vb-opt-cells { gap: 0; grid-template-columns: minmax(0, 1fr); }
   .vb-opt-cols, .vb-opt.is-compact .vb-opt-cell {
     display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) minmax(0, 3fr) minmax(0, 3fr); gap: calc(var(--grid) * 2 * var(--u));
@@ -2472,7 +2280,6 @@
   .vb-opt.is-compact .vb-opt-num .unit { font-size: 1em; }
   .vb-opt.is-compact .vb-opt-line { font-size: max(calc(14 * var(--u)), 11px); line-height: 1.4; }
 
-  /* A narrow slot (aside, bento cell, split half, phone): the cells stack */
   .aside .vb-opt:not(.is-compact) .vb-opt-cells, .comp-bento .vb-opt:not(.is-compact) .vb-opt-cells,
   .comp-split-50 .vb-opt:not(.is-compact) .vb-opt-cells { grid-template-columns: minmax(0, 1fr); }
   .aside .vb-opt .vb-opt-cell, .comp-bento .vb-opt .vb-opt-cell, .comp-split-50 .vb-opt .vb-opt-cell { grid-row: auto; grid-column: auto; }
@@ -2485,7 +2292,6 @@
   }
 /* vibebiz part: pillars */
   @container slide (min-width: 681px) {
-    /* Pillars on a slide of their own: every figure larger. */
     .slide-body.is-fill .vb-pillar-label { font-size: max(1.72cqw, 17px); }
     .slide-body.is-fill .vb-pillar-num { font-size: max(3.2cqw, 28px); font-variant-numeric: tabular-nums; }
     .slide-body.is-fill .vb-pillar-summary, .slide-body.is-fill .vb-pillar-points { font-size: var(--fs-body); }
@@ -2493,7 +2299,6 @@
   .slide .vb-pillars-total { margin: calc(var(--grid) * 3 * var(--u)) 0 0; font-size: var(--fs-body); line-height: calc(32 * var(--u)); }
   .slide .vb-pillars-total-num { font-size: max(calc(24 * var(--u)), 18px); }
 /* vibebiz part: questions */
-  /* Questions (spec 009 v3): lanes by answerer; a lane with a blocking question in the soft accent box */
   .vb-q { display: grid; gap: calc(var(--grid) * 2 * var(--u)); min-width: 0; }
   .vb-q-lanes, .vb-q-items { list-style: none; margin: 0; padding: 0; display: grid; min-width: 0; }
   .vb-q-lanes { gap: calc(var(--grid) * 2 * var(--u)); }
@@ -2513,13 +2318,10 @@
   .vb-q-meta { display: flex; flex-wrap: wrap; gap: 0 calc(var(--grid) * 2 * var(--u)); font-size: max(calc(14 * var(--u)), 11px); line-height: calc(20 / 14); color: var(--quiet); }
   .vb-q-id { font-variant-numeric: tabular-nums; }
   .vb-q-item.is-blocking .vb-q-flag { color: var(--acc-ink); font-weight: 700; }
-  /* A wide slot (not an appendix column, aside, bento cell or split half): the answerer in a 176 px column
-     beside the questions */
   @container slide (min-width: 681px) {
     .vb-q:not(.app-col *, .aside *, .comp-bento *, .comp-split-50 *) .vb-q-lane { grid-template-columns: calc(176 * var(--u)) minmax(0, 1fr); column-gap: calc(var(--grid) * 3 * var(--u)); }
     .vb-q:not(.app-col *, .aside *, .comp-bento *, .comp-split-50 *) .vb-q-text { font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 / 18); }
   }
-  /* Many questions or answerers: a compact register, one row per question, no lane boxes */
   .vb-q.is-compact .vb-q-lanes { gap: 0; }
   .vb-q.is-compact .vb-q-lane { padding: calc(var(--grid) * var(--u)) 0; border-radius: 0; background: none; border-bottom: 1px solid var(--rule); gap: calc(var(--grid) * 0.5 * var(--u)); }
   .vb-q.is-compact .vb-q-who { display: flex; flex-wrap: wrap; gap: 0 calc(var(--grid) * 2 * var(--u)); align-items: baseline; }
@@ -2532,8 +2334,6 @@
     .vb-q.is-compact:not(.app-col *, .aside *, .comp-bento *, .comp-split-50 *) .vb-q-who { display: grid; }
   }
 /* vibebiz part: radar */
-  /* Radar v4: rings numbered on the 12 o'clock spoke, names and values at the axis ends; the marked series in
-     the accent over a 6% fill, the others --mark-2, unfilled, hollow marks, a dash per series. */
   .slide .vb-radar-wrap.has-side { display: grid; grid-template-columns: calc(704 * var(--u)) calc(384 * var(--u)); column-gap: calc(64 * var(--u)); align-items: start; }
   .slide .vb-radar-wrap.has-side > .note, .slide .vb-radar-wrap.has-side > .missing { grid-column: 1 / -1; }
   .slide .vb-radar-main { min-width: 0; }
@@ -2546,8 +2346,7 @@
   .vb-radar-line.is-s1 { stroke-dasharray: 4 3; }
   .vb-radar-line.is-s2 { stroke-dasharray: 1.5 3; }
   .vb-radar-line.is-hl { stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: none; }
-  .vc .vb-radar-poly.is-hl { fill: var(--accent); fill-opacity: 0.06; }  /* 0.12 in the mock: an unmarked --mark-2 line crossing it falls to 2.8:1 */
-  .vc .vb-radar-poly.is-open { fill: none; }
+  .vc .vb-radar-poly.is-hl { fill: var(--accent); fill-opacity: 0.06; }  .vc .vb-radar-poly.is-open { fill: none; }
   .vb-radar-pt-group .vb-radar-dot, .vb-radar-sw .vb-radar-dot { fill: var(--surface); stroke: var(--mark-2); stroke-width: 1.5; }
   .vb-radar-pt-group.is-hl .vb-radar-dot, .vb-radar-sw .is-hl .vb-radar-dot { fill: var(--accent); stroke: var(--surface); }
   .vc .vb-radar-vk { font-weight: 700; fill: var(--acc-ink); }
@@ -2559,8 +2358,6 @@
   .slide .vb-radar-how { margin: calc(16 * var(--u)) 0 0; font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 * var(--u)); color: var(--quiet); }
   @container slide (max-width: 680px) {
     .vb-phone-pair > .vb-phone-only.is-extra.vb-radar-doc .vb-radar-scale.is-chip-dup { display: none; }
-    /* The radar numbers its vertices 1-N at 12 px or more, each card leads with the same number, and the dotted
-       scale guides go with the scale numbers they led to (UI round 10). */
     .vb-phone-pair:has(> .vb-phone-only.is-extra) svg text.vb-radar-vnum { display: inline; }
     .vb-phone-pair > .vb-phone-only.is-extra.vb-radar-doc .vb-axis-num {
       display: inline-block; min-width: 1.6em; margin-right: 0.5em; padding: 0.05em 0; border-radius: 999px;
@@ -2569,10 +2366,6 @@
     .vb-phone-only.vb-radar-doc tr:has(> td.num-cell:nth-child(4)) > td.num-cell { width: 33.3%; }
   }
 /* vibebiz part: ratio */
-  /* Precise waffle (spec 009 2b, ratio A): the grid, then the value and its label beside it. Ink cells are the
-     measured part; the rest is the soft accent, which the ink clears at 4.5:1 in light and dark (2c: ink on
-     the full accent was 1.5:1 light and 1.1:1 dark). Every cell keeps a surface gap; the label carries an
-     ink swatch. */
   .slide .ratio { display: flex; flex-wrap: wrap; align-items: flex-start; gap: calc(24 * var(--u)) calc(64 * var(--u)); }
   .ratio-svg { display: block; flex: none; width: max(calc(192 * var(--u)), 136px); height: auto; }
   .ratio-cell { fill: var(--accent-soft); }
@@ -2583,7 +2376,6 @@
   .ratio-label { font-size: var(--fs-body); color: var(--ink-2); max-width: 14em; line-height: 1.35; }
   .ratio-sw { display: inline-block; width: 0.75em; height: 0.75em; margin-right: 0.45em; border-radius: 2px; background: var(--ink-2); vertical-align: -0.05em; }
 /* vibebiz part: stories */
-  /* Stories (spec 009 v3): a colour field per story, each scenario a chain Given, When, Then */
   .vb-st {
     --st-cols: calc(var(--grid-major) * 4 * var(--u)) minmax(0, 1fr) calc(var(--grid) * 4 * var(--u)) minmax(0, 1fr) calc(var(--grid) * 4 * var(--u)) minmax(0, 1.3fr);
     display: grid; gap: calc(var(--grid) * 2 * var(--u)); min-width: 0;
@@ -2618,14 +2410,12 @@
   }
   .vb-st-step.is-gap { background: none; border: 1px dashed var(--gap-line); }
   .vb-st-step.is-gap .vb-st-v { font-size: max(calc(14 * var(--u)), 14px); }
-  /* The thin line between two steps, ending in a small arrowhead */
   .vb-st-link { position: relative; align-self: center; height: 1px; margin-inline: calc(var(--grid) * 0.5 * var(--u)); background: var(--quiet); }
   .vb-st-link::after {
     content: ""; position: absolute; right: 0; top: 50%; width: calc(6 * var(--u)); height: calc(6 * var(--u));
     border-top: 1px solid var(--quiet); border-right: 1px solid var(--quiet); transform: translateY(-50%) rotate(45deg);
   }
 
-  /* Many stories or scenarios: a compact scenario list, plain cells, no boxes or lines */
   .vb-st.is-compact { gap: 0; }
   .vb-st.is-compact .vb-st-story { padding-block: calc(var(--grid) * var(--u)); border-radius: 0; background: none; border-bottom: 1px solid var(--rule); }
   .vb-st.is-compact .vb-st-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 calc(var(--grid) * var(--u)); }
@@ -2636,7 +2426,6 @@
   .vb-st.is-compact .vb-st-step.is-gap { border: 0; }
   .vb-st.is-compact .vb-st-link { visibility: hidden; }
 
-  /* A narrow slot (aside, bento cell, split half, phone): each story stacks, each chain runs down */
   .aside .vb-st, .comp-bento .vb-st, .comp-split-50 .vb-st { --st-cols: minmax(0, 1fr); }
   :is(.aside, .comp-bento, .comp-split-50) .vb-st-cols { display: none; }
   :is(.aside, .comp-bento, .comp-split-50) :is(.vb-st-head, .vb-st-scenarios, .vb-st-chain) { grid-column: 1; grid-template-columns: minmax(0, 1fr); }
@@ -2652,9 +2441,6 @@
     .vb-st-link::after { display: none; }
   }
 /* vibebiz part: table */
-  /* Slide table (spec 009 2b, table C): full width, horizontal rules only (2 px top and bottom, hairlines
-     between rows), height by content from the top. Numbers right-aligned in even-width figures, header too;
-     a bar from 0 beside a numeric column (Datawrapper's bar column). */
   .slide .vb-tbl { align-self: start; width: 100%; }
   .slide .vb-tbl > table { width: 100%; border-collapse: collapse; border-top: 2px solid var(--ink-2); border-bottom: 2px solid var(--ink-2); }
   .slide .vb-tbl th, .slide .vb-tbl td {
@@ -2668,7 +2454,6 @@
   .slide .vb-tbl-fill { display: block; height: calc(16 * var(--u)); min-width: 2px; background: var(--accent); border-radius: 0 4px 4px 0; }
   .slide .vb-tbl-more { margin: calc(8 * var(--u)) 0 0; font-size: var(--fs-label); color: var(--ink-2); }
 /* vibebiz part: timeline */
-  /* Vertical steps */
   .steps-wrap { margin: 0; }
   .step { position: relative; display: grid; grid-template-columns: var(--tl-mark) minmax(0, 1fr); column-gap: max(1.1cqw, 10px); align-items: start; }
   .step > .tl-mark { grid-row: 1 / span 3; margin: 0.15em 0 0; }
@@ -2679,12 +2464,9 @@
   @media screen and (prefers-color-scheme: dark) {
     .tl-dot:not(.is-first) { stroke: var(--quiet); }
     .slide .tl::before { background: var(--quiet); }
-    /* The dark ramp starts light, so the lane's other bars step down to accent-2 (dataviz validator). */
     .g-bar.in-emph { background: var(--accent-2); }
   }
 
-  /* Gantt (spec 009, timeline v4): task names on the left, the period scale on top with a thin rule per
-     period, bars from their start period, decision diamonds on milestone rows. Rows keep to the 8 px grid. */
   .gantt-wrap { margin: 0; }
   .gantt.is-std {
     grid-template-columns: 25% repeat(var(--span), minmax(0, 1fr));
@@ -2720,13 +2502,9 @@
   .g-decision { color: var(--ink-2); }
   @container slide (min-width: 681px) {
     .slide-body.is-fill > .hero > .timeline-wrap { justify-content: center; }
-    /* Milestones: the week and its decision threshold. */
     .slide-body.is-fill .tl-when, .slide-body.is-fill .tl-what { font-size: var(--fs-sub); }
     .slide-body.is-fill .tl-decision { font-size: max(1.88cqw, 18px); line-height: 1.25; }
     .slide-body.is-fill .tl-decision .fig-inline { font-family: var(--font-display); font-size: max(2.8cqw, 24px); }
-    /* The decision is a callout card on the rail, one line per condition, and the milestones take the slide's
-       height instead of a thin band (UI round 7). A long line wraps inside the card; only a figure stays whole
-       (N15-2). */
     .slide-body.is-fill .tl-item { gap: max(0.8cqw, 8px); }
     .slide-body.is-fill .tl { --tl-mark: max(1.9cqw, 18px); }
     .slide-body.is-fill .tl-item.is-decision .tl-decision {
@@ -2750,9 +2528,6 @@
     .g-ms-label, .g-ms.is-late .g-ms-label { position: static; white-space: normal; padding: 0; }
   }
 /* vibebiz part: tree */
-  /* KPI driver tree (spec 009, tree v3): top-down and balanced. The root is an outlined card centred on
-     top; its children are equal cards in one row under a shared bracket; the highlighted metric is filled
-     and its branch drawn in the accent. Text is centred in every card. */
   figure.tree { --tl-gap: max(3.75cqw, 32px); --tl-len: max(3.2cqw, 24px); }
   .tree-root {
     position: relative; justify-self: center; min-width: 44%;
@@ -2778,17 +2553,13 @@
   .tree-value { color: var(--quiet); font-size: max(1.1cqw, 12px); }
   .tree-value.is-fig { font-family: var(--font-display); font-weight: 700; font-size: max(2cqw, 18px); color: var(--ink); }
   .tree-node.is-hl .tree-value, .tree-node.is-hl .tree-value.is-fig { color: var(--on-accent); }
-  /* The driver behind a count: its name small under the label, then its from-to figures large. */
   .tree-driver { display: grid; justify-items: center; gap: 0.15em; }
   .tree-driver-fig { font-family: var(--font-display); font-weight: 700; font-size: max(1.75cqw, 16px); color: var(--ink); white-space: nowrap; }
   .tree-node.is-hl .tree-driver-fig { color: var(--on-accent); }
   @media screen and (prefers-color-scheme: dark) {
-    /* Tree branches (UI round 8): the quiet ink, so they hold against the dark canvas; a highlighted branch
-       keeps its accent. */
     .tree-root::after, .tree-node::before { border-left-color: var(--quiet); }
     .tree-node::after { border-top-color: var(--quiet); }
     .tree-node.is-hl::before { border-left-color: var(--accent); }
-    /* The driver tree's sub-driver rail too (UI round 9, w3-board-desk-dark-01). */
     .vb-tree-sub { border-left-color: var(--quiet); }
   }
   @container slide (max-width: 680px) {
@@ -2799,7 +2570,6 @@
     .vb-tree-op.is-between { position: static; transform: none; justify-self: center; }
   }
 /* vibebiz part: view-board */
-  /* ---- Board deck ---- */
   body { background: var(--canvas); }
   .deck-bar {
     max-width: 1280px; margin: 0 auto;
@@ -2817,9 +2587,6 @@
   html { scroll-snap-type: y proximity; }
   .frame { container: slide / inline-size; width: 100%; max-width: 1280px; scroll-snap-align: start; scroll-margin-top: 12px; }
   .slide {
-    /* Frame-relative type scale, set from a 1280 x 720 design (1cqw = 12.8px
-       there), with a floor so a phone stays readable; the slide then grows
-       taller than 16:9 instead of clipping. */
     --u: calc(100cqw / var(--frame-w));
     --pad-x: max(calc(var(--frame-x) * var(--u)), 18px);
     --fs-head: max(calc(var(--fs-frame-title) * var(--u)), 22px);
@@ -2831,8 +2598,6 @@
     --big: max(8.1cqw, 48px);
     --tl-mark: max(1.45cqw, 14px);
     --r-card: max(0.94cqw, 8px);
-    /* The frame (spec 009, core v4): section label at 48, title at 80, message at 224, content 304 to 648,
-       footer at 672, each row a fixed height of the 720 design that grows only when its text needs more. */
     min-height: calc(var(--frame-h) * var(--u));
     display: grid;
     grid-template-rows:
@@ -2843,7 +2608,6 @@
     row-gap: 0;
     padding: 0 var(--pad-x) calc((var(--frame-h) - var(--frame-footer-top) - var(--lh-frame-footer)) * var(--u));
     background: var(--surface);
-    /* The slide edge is drawn inside the box, so it moves no frame position. */
     border-radius: var(--radius); box-shadow: inset 0 0 0 1px var(--rule);
     font-size: var(--fs-body); font-weight: var(--fw-body); line-height: 1.38;
   }
@@ -2876,8 +2640,6 @@
   .layout-ratio .slide-body.split, .layout-line .slide-body.split { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
   .layout-compare .slide-body.split { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
   .layout-meter .slide-body.split, .layout-tree .slide-body.split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: max(5cqw, 18px); }
-  /* Two charts side by side (UI round 9): both columns start at the top, so their headings share one baseline,
-     and the pair is centred in the body as one group. */
   .slide-body.split:has(> .hero figure.chart):has(> .aside figure.chart) { align-items: start; }
   .slide-body.split:has(> .hero figure.chart):has(> .aside figure.chart) > :is(.hero, .aside) { align-content: start; }
   .hero { min-width: 0; display: grid; gap: max(2.2cqw, 14px); align-content: center; }
@@ -2885,7 +2647,6 @@
   .aside { --big: max(4.2cqw, 28px); min-width: 0; display: grid; gap: max(2cqw, 12px); align-content: center; }
   .layout-number .split > .aside { border-left: 1px solid var(--rule); padding-left: max(3.75cqw, 16px); }
   .slide-body:not(.split) > .aside { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: start; }
-  /* Slide macro-compositions (Wave 2) */
   .comp-hero-full .slide-body,
   .comp-hero-full .slide-body.split {
     grid-template-columns: minmax(0, 1fr);
@@ -2935,34 +2696,25 @@
     gap: max(2.4cqw, 14px);
     justify-items: stretch;
   }
-  /* focus-banner (v4 A): no fill and no colour block; the figure and its row of secondary figures use
-     columns 1 to 8, columns 9 to 12 stay clear. */
   .comp-focus-banner .slide-body > .hero { max-width: calc(736 * var(--u)); }
   .comp-focus-banner .slide-body.split { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: calc(var(--grid) * 4 * var(--u)); }
   .comp-focus-banner .slide-body.split > .aside { grid-auto-flow: row; align-content: start; }
-  /* top-kpi-strip: the strip across the top, then the hero and its supporting column side by side. */
   .comp-top-kpi-strip .slide-body.split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: calc(var(--grid) * 3 * var(--u)) calc(var(--grid) * 4 * var(--u)); }
   .comp-top-kpi-strip .slide-body > .kpi-strip { grid-column: 1 / -1; }
   .comp-focus-banner .slide-body > .aside {
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
   }
-  /* hero-side (v4 A): the hero on columns 1 to 8, the supporting column on 9 to 12. */
   .comp-hero-side .slide-body.split { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: calc(var(--grid) * 4 * var(--u)); }
-  /* split-50 (v4 A): two 512 px halves from x 64 and x 704, a rule at x 640 between them. */
   .comp-split-50 .slide-body.split,
   .comp-split-50 .slide-body:has(> .aside) { gap: calc(var(--grid-major) * var(--u)); }
   .comp-split-50 .slide-body > .aside { border-left: 1px solid var(--rule); padding-left: calc(var(--grid-major) * var(--u)); margin-left: calc(-1px); }
-  /* bento (v4 B): the main block on columns 1 to 8; up to two pieces of evidence stacked in a deep block that
-     runs to the right edge, divided by a rule on the deep colour. */
   .comp-bento .slide-body > .aside.is-deep {
     background: var(--deep); color: var(--on-deep);
     margin-right: calc(-1 * var(--pad-x)); padding: calc(var(--grid) * 4 * var(--u));
     border-radius: var(--r-card) 0 0 var(--r-card); align-self: stretch;
     grid-template-columns: minmax(0, 1fr);
   }
-  /* A deep block re-points the text, rule, fill and status steps at their on-deep values, so any block drawn
-     inside keeps its contrast; soft fills go clear and leave the outline. */
   .comp-bento .slide-body > .aside.is-deep, .slide.comp-statement {
     --ink: var(--on-deep); --ink-2: var(--on-deep); --quiet: var(--on-deep-quiet); --rule: var(--rule-on-deep);
     --acc-ink: var(--on-deep); --accent: var(--on-deep); --on-accent: var(--deep); --accent-soft: transparent;
@@ -2971,7 +2723,6 @@
     --target-ink: var(--on-deep); --hatch-ink: var(--on-deep-quiet);
     --hatch: repeating-linear-gradient(-45deg, var(--hatch-ink) 0 1.5px, transparent 1.5px 4px);
   }
-  /* annotated (v3): the title on a deep band across the top, the plot across the whole body. */
   .comp-annotated .slide-head {
     --acc-ink: var(--on-deep); --quiet: var(--on-deep-quiet);
     background: var(--deep); color: var(--on-deep);
@@ -2981,13 +2732,11 @@
   .comp-annotated .slide-body,
   .comp-annotated .slide-body.split { grid-template-columns: minmax(0, 1fr); gap: calc(var(--grid) * 3 * var(--u)); }
   .comp-annotated .slide-body > .aside { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: start; }
-  /* statement (v3): the whole slide on the deep colour, one figure and one sentence. */
   .slide.comp-statement { background: var(--deep); color: var(--on-deep); box-shadow: none; }
   .comp-statement .slide-body,
   .comp-statement .slide-body.split { grid-template-columns: minmax(0, 1fr); gap: calc(var(--grid) * 3 * var(--u)); }
   .comp-statement .slide-body > .aside { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: start; }
   .comp-statement .hero { --big: calc(128 * var(--u)); }
-  /* title-rail (v3): title and message on columns 1 to 4, the body on 5 to 12 from the title's line. */
   @container slide (min-width: 681px) {
     .slide.comp-title-rail {
       grid-template-columns: calc(352 * var(--u)) minmax(0, 1fr);
@@ -3002,8 +2751,6 @@
     .comp-title-rail .slide-body.split { grid-template-columns: minmax(0, 1fr); }
   }
 
-  /* Cover (D1): the idea's title at 52/60 with the decision asked for, and a deep column on the right with
-     the version and the state of the estimates. Built from data only; the footer carries the page number. */
   .slide.is-cover {
     grid-template-columns: minmax(0, 1fr) calc(448 * var(--u)); grid-template-rows: auto auto minmax(0, 1fr) auto;
     column-gap: var(--pad-x); padding-right: 0;
@@ -3045,7 +2792,6 @@
     .is-cover .slide-body { margin: calc(var(--grid) * 2 * var(--u)) calc(-1 * var(--pad-x)) 0; border-radius: 0; }
   }
 
-  /* Closing page (D1): the decision is the title; each action is one ruled row: what, who, by when. */
   .closing-actions { width: 100%; border-collapse: collapse; font-size: max(calc(16 * var(--u)), 13px); line-height: 1.5; }
   .closing-actions th, .closing-actions td { text-align: left; vertical-align: baseline; padding: calc(var(--grid) * 2 * var(--u)) calc(var(--grid) * 2 * var(--u)) calc(var(--grid) * 2 * var(--u)) 0; border-bottom: 1px solid var(--rule); }
   .closing-actions thead th { padding-top: 0; font-size: max(calc(14 * var(--u)), 12px); font-weight: 600; color: var(--quiet); border-bottom: 2px solid var(--ink); }
@@ -3056,7 +2802,6 @@
   .hero-gap { display: flex; align-items: center; min-height: 6em; }
   .hero-gap .tag-gap { font-size: var(--fs-body); }
   .slide .chart-title { font-weight: 600; font-size: max(1.25cqw, 14px); }
-  /* Part 1 chart kit (spec 009): block head, unit-and-period line, one design-px SVG plot (core vc*). */
   .slide .vc-fig { margin: 0; min-width: 0; }
   .slide .vc-h { margin: 0; font-family: var(--font-display); font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 * var(--u)); font-weight: 700; color: var(--ink); }
   .slide .vc-u { margin: 0; font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 * var(--u)); font-weight: 400; color: var(--quiet); }
@@ -3103,13 +2848,10 @@
   .slide .bars { row-gap: max(1.4cqw, 10px); }
   .slide .cap { font-size: var(--fs-small); }
 
-  /* Block labels: sentence case, quiet (no uppercase tracking, FR-004) */
   .block-label, .num-label, .callout-label, .j-lane, .g-axis-label {
     font-size: var(--fs-label); font-weight: 600; color: var(--quiet);
   }
 
-  /* Footer (D4): one 12/16 line at 672, this slide's sources left, "n / total" right. It never wraps or cuts:
-     text that does not fit overflows, and the render check reports it (FR-014). */
   .slide-foot {
     display: flex; justify-content: space-between; align-items: baseline; gap: calc(var(--grid) * 3 * var(--u));
     margin-top: calc((var(--frame-footer-top) - var(--frame-content-bottom)) * var(--u));
@@ -3121,21 +2863,16 @@
   .foot-lines > p + p::before { content: "; "; }
   .slide-foot .line-label { color: inherit; font-weight: var(--fw-body); }
   .pageno { flex: none; font-variant-numeric: tabular-nums; }
-  /* A line that does not fit stops at the page number, and the dashed outline says so (approved mock, core v4
-     "over"); the render check names the slide. */
   .slide-foot.is-over { outline: 2px dashed var(--gap-ink); outline-offset: 4px; }
   .slide-foot.is-over .foot-lines { overflow: hidden; }
   .slide-foot.is-tight .fw-result { display: none; }
   .slide.is-overfull { outline: 2px dashed var(--gap-ink); outline-offset: -2px; }
-  /* Estimate mark (FR-006): a hatched underline under a figure in running text, a hatched swatch elsewhere,
-     and the key once in the footer. The swatch keeps its words for screen readers. */
   .slide [data-figure].is-est { padding-bottom: 0.2em; background: var(--hatch) left bottom / 100% 0.3em no-repeat; }
   .slide .badge-est, .est-sw {
     display: inline-block; flex: none; width: 1em; height: 1em; padding: 0; vertical-align: -0.125em;
     border: 0; border-radius: 0.25em; box-shadow: inset 0 0 0 2px var(--hatch-ink); background: var(--hatch);
     overflow: hidden; font-size: inherit; color: transparent; text-indent: 2em; white-space: nowrap;
   }
-  /* Footer key slot: each part's key, a plain mark and its words, after the sources. */
   .foot-key { display: inline-flex; gap: calc(var(--grid) * 2 * var(--u)); margin-left: calc(var(--grid) * 2 * var(--u)); }
   .foot-key, .slide-foot .vc-key-item { align-items: baseline; }
   .slide-foot .vc-sw.is-open { width: calc(10 * var(--u)); height: calc(10 * var(--u)); }
@@ -3145,35 +2882,29 @@
   .est-key { display: inline-flex; align-items: baseline; gap: calc(var(--grid) * var(--u)); margin-left: calc(var(--grid) * 2 * var(--u)); }
   .num-value .unit, .tile-value .unit, .ratio-value .unit, .cbar-value .unit, .ccard-value .unit { font-size: 0.55em; letter-spacing: -0.01em; }
 
-  /* Pictogram ratio */
   .ratio { margin: 0; display: grid; gap: max(2.2cqw, 14px); justify-items: start; }
 
-  /* Callout */
   .callout {
     border-radius: var(--r-card); padding: max(1.25cqw, 12px) max(1.4cqw, 14px);
     display: flex; gap: max(1.1cqw, 10px); align-items: center; background: var(--tint);
   }
   .callout.is-risk { background: var(--risk-soft); }
 
-  /* Chips */
   .chips { display: flex; flex-wrap: wrap; gap: max(0.8cqw, 8px); list-style: none; margin: 0; padding: 0; }
   .chip { display: inline-flex; align-items: center; gap: 0.55em; font-size: max(1.1cqw, 12px); color: var(--ink-2); }
   .chip .ico { color: var(--quiet); }
   .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: max(1.7cqw, 12px); position: relative; }
   .steps::before { content: ""; position: absolute; left: calc(var(--tl-mark) / 2 - 1px); top: 0.6em; bottom: 0.6em; width: 2px; background: var(--rule); }
 
-  /* KPI tree */
   .tree { --tl-gap: max(1.4cqw, 10px); --tl-len: max(2.8cqw, 18px); margin: 0; display: grid; }
   .tree .chart-title { margin-bottom: max(2cqw, 12px); }
 
-  /* Journey: lanes across ordered steps */
   .journey {
     --j-label: max(9.4cqw, 72px); --j-arrow: max(4.4cqw, 28px);
     margin: 0; display: grid; grid-template-columns: var(--j-cols, var(--j-label) repeat(3, minmax(0, 1fr)));
     gap: max(1.25cqw, 12px) max(0.94cqw, 8px); align-items: stretch;
   }
   .j-lane { align-self: center; font-size: max(1.17cqw, 12px); }
-  /* Dark theme (UI round 5): muted arrows and connectors use the quiet ink, not the darker mark. */
   @media screen and (prefers-color-scheme: dark) {
     .j-arrow:not(.is-emph), .ccards > .compare-arrow, .vb-chevron-sep { color: var(--quiet); }
   }
@@ -3186,10 +2917,8 @@
   .gauge-key-ok { fill: var(--mark-2); }
   .gauge-key-stop { fill: var(--band-3); stroke: var(--band-2); stroke-width: 1.5; }
 
-  /* Control cards */
   .controls { display: grid; gap: max(1.1cqw, 10px); }
 
-  /* Appendix: status, assumptions, questions */
   .layout-appendix .slide-body { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1fr); gap: max(2.8cqw, 16px); align-content: center; align-items: center; }
   .app-col { display: grid; gap: max(1.1cqw, 10px); align-content: start; min-width: 0; }
   .app-status { justify-items: center; gap: max(1.4cqw, 12px); }
@@ -3203,20 +2932,15 @@
   .card.is-q { background: none; border: 1px solid var(--rule); }
   .card.is-blocking { border: 2px solid var(--bad-ink); }
   .gap-chips { display: grid; gap: 0.45em; justify-items: center; text-align: center; }
-  /* Open items as one list (UI round 4): the whole width when the appendix has nothing else, and a badge
-     on each row that must be settled before signing. */
   .gap-list { list-style: none; margin: 0; padding: 0; display: grid; gap: max(0.8cqw, 8px); justify-self: stretch; justify-items: start; text-align: left; }
-  /* Each open item is one full-width outlined row that holds its signing badge (UI round 5). */
   .app-col > .gap-chips:has(.gap-list) { justify-self: stretch; }
   .gap-list { justify-items: stretch; }
   .gap-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.4em 0.8em; padding: max(calc(var(--grid) * var(--u)), 6px) 0; box-shadow: inset 0 -1px 0 var(--rule); }
   .gap-row > .tag-gap { font-size: max(1.1cqw, 13px); }
-  /* The list that names a gap ("Cần chốt trước khi ký") as plain words at the row's end: no pill (FR-004). */
   .gap-sign { font-size: var(--fs-small); font-weight: 600; color: var(--bad-ink); white-space: nowrap; }
   .layout-appendix .slide-body:has(> .app-col:only-child) { grid-template-columns: minmax(0, 1fr); }
   .layout-appendix .app-col:only-child > .gap-chips { justify-items: start; text-align: left; }
 
-  /* Trace page */
   .layout-trace .slide-body { align-content: start; align-items: stretch; gap: max(1.1cqw, 10px); }
   .layout-trace .slide-body > * { min-width: 0; }
   .kind-bar { display: flex; min-height: max(3.1cqw, 30px); border-radius: 8px; overflow: hidden; }
@@ -3235,7 +2959,6 @@
   .kind-seg.is-unknown { border: 1px dashed var(--bad-ink); color: var(--bad-ink); }
   .kind-note { display: flex; justify-content: flex-end; margin-top: 0.6em; }
   .trace-matrix { font-size: max(1.1cqw, 12px); }
-  /* Dense rows (UI round 4): 15 or more sources fit the 16:9 page with the text at the small size. */
   .trace-matrix th, .trace-matrix td { border: 0; padding: 0.04em 0.2em; text-align: center; vertical-align: middle; line-height: 1.2; }
   .trace-matrix thead th { color: var(--quiet); font-weight: 700; }
   .trace-matrix th[scope="row"], .trace-matrix .corner { text-align: left; padding-right: 1em; width: 30%; }
@@ -3257,26 +2980,17 @@
 
   .deck-foot { max-width: 1280px; margin: 0 auto; padding: 0 clamp(12px, 3vw, 40px) 32px; font-size: var(--fs-small); color: var(--quiet); }
 
-  /* A wide slide whose one visual is a short band (stages, gate, RACI, pillars, milestones, SIPOC): the visual
-     stretches into the body's 1fr row instead of sitting in a thin centred band, and its decision values are set
-     larger (UI round 6 hierarchy and whitespace). Every box flexes with min-height 0, so it fills the space the
-     slide already has and adds no height of its own. */
   @container slide (min-width: 681px) {
     .slide-body.is-fill { grid-template-rows: minmax(0, 1fr); align-content: stretch; align-items: stretch; }
     .slide-body.is-fill > .hero { display: flex; flex-direction: column; justify-content: center; gap: max(1.1cqw, 10px); min-height: 0; }
     .slide-body.is-fill > .hero > * { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: max(1.1cqw, 10px); }
     .slide-body.is-fill > .hero > * > * { flex: none; margin-top: 0; margin-bottom: 0; }
-    /* Tables stretch; stage, gate and pillar cards keep their content height and centre in the body, so no tall
-       empty card surrounds centred copy (UI round 7). */
     .slide-body.is-fill > .hero > * > .table-wrap { flex: 1 1 auto; min-height: 0; }
     .slide-body.is-fill .table-wrap > table { height: 100%; }
     .slide-body.is-fill :is(.vb-chevron-step, .vb-sg-stage, .vb-pillar) { align-content: center; }
-    /* The compact group (title and its stage, gate or pillar row) sits in the vertical centre of the body, not
-       at its top with the empty band below (UI round 8). */
     .slide-body.is-fill > .hero > *:has(> :is(.vb-flow-chevron, .vb-flow-stagegate, .vb-pillars)) { justify-content: center; }
   }
 
-  /* Phone and narrow windows: one column, the slide grows taller */
   @container slide (max-width: 680px) {
     .slide-body.split, .layout-appendix .slide-body,
     .layout-ratio .slide-body.split, .layout-line .slide-body.split, .layout-compare .slide-body.split,
@@ -3295,7 +3009,6 @@
     .gantt > * { grid-column: 1 / -1; grid-row: auto; }
     .g-axis-label { display: none; }
     .layout-trace .table-wrap { overflow-x: auto; }
-    /* Source matrix: one card per source with a chip for each page that uses it. */
     .trace-matrix, .trace-matrix tbody, .trace-matrix tr { display: block; }
     .trace-matrix thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .trace-matrix tr { display: flex; flex-wrap: wrap; gap: 0.3em; padding: 0.5em 0; border-bottom: 1px solid var(--rule); }
@@ -3303,7 +3016,6 @@
     .trace-matrix td { display: inline-flex; align-items: center; gap: 0.3em; padding: 0.1em 0.45em; border: 1px solid var(--rule); border-radius: 999px; }
     .trace-matrix td[data-label]::before { content: attr(data-label); font-weight: 700; }
     .trace-matrix td:has(> .dot.is-none) { display: none; }
-    /* SIPOC and phone lists: one labelled card per table row. */
     .vb-sipoc-table, .vb-sipoc-table tbody, .vb-sipoc-table tr, .vb-sipoc-table td,
     .vb-phone-only table, .vb-phone-only tbody, .vb-phone-only tr, .vb-phone-only td { display: block; width: auto; }
     .vb-sipoc-table thead, .vb-phone-only thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -3311,13 +3023,9 @@
     .vb-sipoc-table tr + tr, .vb-phone-only tr + tr { margin-top: 0.6em; }
     .vb-sipoc-table tbody td, .vb-phone-only tbody td { border: 0; padding: 0.2em 0; overflow-wrap: break-word; white-space: normal; }
     .vb-sipoc-table td[data-label]::before, .vb-phone-only td[data-label]::before { content: attr(data-label); display: block; font-size: var(--fs-small); font-weight: 600; color: var(--quiet); }
-    /* Compact chart fallbacks: label beside its value, the figures of one row side by side (actual and
-       target, before and after), and provenance every row shares only once, in the source note. */
     .vb-phone-only td[data-label]::before { display: inline; margin-right: 0.5em; }
     .vb-phone-only td.num-cell { display: inline-block; margin-right: 1.2em; }
     .vb-phone-only td.vb-shared-prov { display: none; }
-    /* Phone records (UI round 4): the first cell heads the record, the figures of one row share a line,
-       and a highlighted row is one tinted card, a highlighted column a value badge. */
     .vb-phone-only tbody td:first-child { font-weight: 700; }
     .vb-phone-only tbody td:first-child::before { display: none; }
     .vb-phone-only tr.vb-row-prov td { font-weight: 400; }
@@ -3325,26 +3033,16 @@
     .vb-phone-only tr.is-hl { background: var(--accent-soft); }
     .vb-phone-only tr.is-hl td, .vb-phone-only td.is-hl { background: none; }
     .vb-phone-only td.num-cell.is-hl .fig-inline { background: var(--accent-soft); border-radius: 4px; padding: 0 0.3em; }
-    /* Card fills (UI round 6): a highlighted funnel stage or SIPOC row tints the whole rounded card, not its cells. */
     .vb-phone-only tr.is-bottleneck { background: var(--risk-soft); }
     .vb-phone-only tr.is-bottleneck td { background: none; }
-    /* One label per mark (UI round 9): a plot drawn for the slide shrinks on a phone until its text falls under
-       12 px, so where the card list follows it the plot keeps only its shapes and threshold lines, and the cards,
-       in the plot's order, carry every name and value (the scatter's bounds and quadrants, the radar's scale
-       once, in the legend chip). */
     .vb-phone-pair:has(> .vb-phone-only.is-extra) svg text { display: none; }
-    /* Paired comparisons (UI round 6): radar and slope values in two aligned columns, a badge under its value. */
-    .vb-phone-only.vb-radar-doc td.num-cell, .vb-phone-only.vb-slope-doc td.num-cell { box-sizing: border-box; width: 50%; margin-right: 0; padding-right: 0.75em; vertical-align: top; }  /* three series: each value under its own heading */
-    .vb-phone-only.vb-radar-doc td.num-cell .badge-est, .vb-phone-only.vb-slope-doc td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }
-    /* Shared column headings (UI round 7): the series names head their columns once, above the records, so each
-       record shows its name, then its numbers aligned under those headings; a number never leaves its unit. */
+    .vb-phone-only.vb-radar-doc td.num-cell, .vb-phone-only.vb-slope-doc td.num-cell { box-sizing: border-box; width: 50%; margin-right: 0; padding-right: 0.75em; vertical-align: top; }    .vb-phone-only.vb-radar-doc td.num-cell .badge-est, .vb-phone-only.vb-slope-doc td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }
     .vb-phone-only:is(.vb-radar-doc, .vb-slope-doc) thead { position: static; width: auto; height: auto; overflow: visible; clip-path: none; display: block; }
     .vb-phone-only:is(.vb-radar-doc, .vb-slope-doc) thead tr { display: flex; align-items: end; border: 1px solid transparent; padding: 0 0.75em 0.3em; }
     .vb-phone-only:is(.vb-radar-doc, .vb-slope-doc) thead th {
       display: block; box-sizing: border-box; width: 50%; padding: 0 0.75em 0 0; border: 0; background: none;
       text-align: left; font-size: var(--fs-small); font-weight: 600; color: var(--quiet); white-space: normal;
     }
-    /* Only the number columns head the records; a row's own source keeps its label in the record. */
     .vb-phone-only:is(.vb-radar-doc, .vb-slope-doc) thead th:first-child,
     .vb-phone-only.vb-radar-doc thead th:last-child,
     .vb-phone-only.vb-slope-doc thead th.vb-prov-col { display: none; }

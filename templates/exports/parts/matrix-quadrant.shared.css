@@ -1,5 +1,4 @@
 /* vibebiz part: matrix-quadrant */
-  /* Matrix: 2x2 Quadrant */
   .vb-matrix-quad-frame {
     display: grid;
     gap: var(--sp-2);
@@ -50,7 +49,6 @@
     gap: var(--sp-2);
     align-content: start;
   }
-  /* Part 1 v4: tone is never a colour (no lights); only the quadrant the data marks takes the accent. */
   .vb-quad-card.is-hl {
     background: var(--accent-soft);
     border: 2px solid var(--accent);
@@ -97,7 +95,6 @@
   @container slide (max-width: 680px) {
     .vb-matrix-quad { grid-template-columns: minmax(0, 1fr); }
     .vb-matrix-quad-frame.has-yaxis { grid-template-columns: minmax(0, 1fr); }
-    /* Stacked quadrants each name their two axis ends, so the detached axes go. */
     .vb-quad-yaxis, .vb-quad-xaxis { display: none; }
     .vb-quad-coords { display: block; }
   }

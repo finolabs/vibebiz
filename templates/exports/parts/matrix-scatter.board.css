@@ -1,6 +1,4 @@
 /* vibebiz part: matrix-scatter */
-  /* Scatter v4: L axes, numbered 1-2-5 grid, ink dividers, bubbles by area; values beside the plot (columns
-     9-12) when a wide block has at most three items. */
   .slide .vb-scatter-wrap.has-side { display: grid; grid-template-columns: minmax(0, calc(704 * var(--u))) minmax(0, calc(384 * var(--u))); column-gap: calc(64 * var(--u)); align-items: start; }
   .slide .vb-scatter-wrap.has-side > .note, .slide .vb-scatter-wrap.has-side > .missing { grid-column: 1 / -1; }
   .slide .vb-scatter-main { min-width: 0; }

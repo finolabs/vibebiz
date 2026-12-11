@@ -1,6 +1,4 @@
 /* vibebiz part: flow-chevron */
-  /* Chevron v4: a band of stage chevrons (accent on the active or marked stage, --band-3 otherwise), then
-     status, value, gap and summary under each; stacked bars on a phone. */
   .slide .vb-flow-chevron { list-style: none; margin: calc(16 * var(--u)) 0 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 0 calc(4 * var(--u)); }
   .slide .vb-chevron-step { min-width: 0; }
   .slide .vb-chevron-label { display: flex; align-items: center; justify-content: center; text-align: center; min-height: calc(56 * var(--u)); padding: calc(4 * var(--u)) calc(24 * var(--u)); background: var(--band-3); color: var(--ink); font-weight: 700; font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 * var(--u));
@@ -17,6 +15,5 @@
     .slide .vb-flow-chevron { grid-template-columns: minmax(0, 1fr); gap: 16px; }
     .slide .vb-chevron-label, .slide .vb-chevron-step:first-child .vb-chevron-label { clip-path: none; border-radius: 8px; }
   }
-  /* The band reads top-down from the head: no centring inside a filled body. */
   .slide-body.is-fill .vb-flow-chevron > .vb-chevron-step { align-content: start; }
   .slide-body.is-fill > .hero > .vb-flow-wrap:has(> .vb-flow-chevron) { justify-content: flex-start; gap: 0; }

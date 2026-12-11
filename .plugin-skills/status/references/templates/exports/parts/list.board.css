@@ -1,5 +1,4 @@
 /* vibebiz part: list */
-  /* List (spec 009): rows with no icon or leading number; a blocking item in a full-width soft box */
   .vb-list-items { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(var(--grid) * 2 * var(--u)); min-width: 0; }
   ol.vb-list-items { list-style: decimal; padding-left: 1.4em; }
   .vb-list-item { display: grid; gap: calc(var(--grid) * 3 * var(--u)); min-width: 0; }
@@ -17,6 +16,5 @@
   .vb-list-item.is-blocking > .vb-list-main { flex: 1 1 18em; }
   .vb-list-side { flex: 0 1 auto; display: grid; gap: calc(var(--grid) * 0.5 * var(--u)); align-content: start; max-width: calc(256 * var(--u)); }
   .vb-list-flag { font-size: max(calc(16 * var(--u)), 12px); line-height: 1.5; font-weight: 600; color: var(--ink); }
-  /* Short phrases beside a chart: plain labels in one row */
   .vb-list-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: calc(var(--grid) * var(--u)) calc(var(--grid) * 4 * var(--u)); }
   .vb-list-chip { font-size: max(calc(16 * var(--u)), 13px); line-height: 1.5; color: var(--ink-2); }

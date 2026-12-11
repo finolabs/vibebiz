@@ -1,7 +1,6 @@
 /* vibebiz part: figures */
   .hero-extra > .nums, .hero-extra > .nums > .tiles { display: grid; }
 
-  /* Hero number and metric tiles */
   .num-hero { display: grid; gap: max(0.8cqw, 6px); justify-items: start; }
   .num-hero .num-label { font-size: max(1.17cqw, 12px); }
   .num-hero .num-value {
@@ -10,13 +9,11 @@
   }
   .slide .nums { gap: max(2.8cqw, 16px); }
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5em), 1fr)); gap: max(1.25cqw, 10px); }
-  /* A secondary figure is plain type on the slide ground: no grey card, no tint (spec 009 2b, figures C). */
   .tile { display: grid; gap: 0.4em; align-content: start; justify-items: start; }
   .tile-value { font-family: var(--font-display); font-weight: 700; font-size: max(2.8cqw, 24px); line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
   .tile.is-hl .tile-value { color: var(--accent); }
   .tile-caption { color: var(--quiet); font-size: max(1.1cqw, 12px); }
   .tile.is-hl .tile-caption { color: var(--ink-2); }
-  /* All-of gate: equal conditions joined by "và" in one panel, one estimate badge (UI round 7). */
   .nums-all {
     display: grid; gap: max(1.25cqw, 10px); justify-items: start;
     background: var(--accent-soft); border-radius: var(--r-card); padding: max(2cqw, 16px) max(2.4cqw, 18px);
@@ -34,9 +31,6 @@
     .nums-all-row { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr) auto; }
     .nums-and { justify-self: center; }
   }
-  /* Before/after (spec 009 2b, figures C): the highlighted from→to pair as two columns on one baseline,
-     heights in proportion to the values with no scale drawn; the larger column takes the slot's full height.
-     Measured: solid ink. Assumed or target: soft accent with a dashed outline. */
   .nums.has-ba { grid-template-columns: calc(384 * var(--u)) auto; column-gap: 0; align-items: end; }
   .nums-main { display: grid; gap: max(2.8cqw, 16px); min-width: 0; align-content: start; align-self: start; }
   .fig-ba { --ba-h: calc(176 * var(--u)); --ba-w: calc(136 * var(--u)); display: grid; gap: calc(8 * var(--u)); justify-items: start; }

@@ -1,5 +1,4 @@
 /* vibebiz part: cause-whys */
-  /* Whys v4: a dot chain on a 2 px --mark-2 line; symptom dot ink, why dots hollow, the root a filled accent dot. */
   .slide .vw-list { list-style: none; margin: calc(8 * var(--u)) 0 0; padding: 0; display: grid; }
   .slide .vw-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(24 * var(--u)); padding: 0 0 calc(8 * var(--u)) calc(64 * var(--u)); }
   .slide .vw-list.has-val .vw-row { grid-template-columns: minmax(0, 1fr) calc(160 * var(--u)); }

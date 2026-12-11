@@ -997,7 +997,7 @@ class UiReviewRound4(unittest.TestCase):
     # Medium (phone chart records): one tinted card per highlighted row, a badge for a highlighted column.
     def test_phone_records_highlight_the_card_and_name_the_row(self):
         html = self._board_html()
-        phone = html[html.index("/* Phone and narrow windows: one column, the slide grows taller */"):]
+        phone = html[html.rindex("@container slide (max-width: 680px)"):]
         for rule in (".vb-phone-only tbody td:first-child::before { display: none; }",
                      ".vb-phone-only tr.is-hl { background: var(--accent-soft); }",
                      ".vb-phone-only tr.is-hl td, .vb-phone-only td.is-hl { background: none; }",

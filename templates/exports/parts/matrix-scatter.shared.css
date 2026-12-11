@@ -1,7 +1,5 @@
 /* vibebiz part: matrix-scatter */
   @container slide (max-width: 680px) {
-    /* The phone scatter key (UI round 10): the two dividers on one brief line, the quadrant names in a 2x2
-       grid laid out as on the plot. */
     .vb-scatter-quads.is-key .vb-scatter-qhead { margin: 0 0 0.3em; font-weight: 600; }
     .vb-scatter-qgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px; }
     .vb-scatter-qcell { padding: 0.3em 0.6em; border: 1px solid var(--rule); border-radius: 6px; color: var(--ink-2); }

@@ -1,7 +1,6 @@
 /* vibebiz part: core */
-  /* ---- Shared styles (identical in board-deck.html and tech-prd.html) ---- */
 
-  /* Tokens. Default palette: Finolabs design system, packages/tokens/theme.css
+  /*! Tokens. Default palette: Finolabs design system, packages/tokens/theme.css
      (ramps fn-violet, fn-mint, ink, warning, destructive; product dark surfaces),
      values copied 02/12/2026 (spec 007). The board view is violet and the tech
      view mint; each template sets data-view on <html>.
@@ -17,16 +16,7 @@
      Status colours (gaps, estimates, errors, risks) are never branded, so
      labels keep their meaning in any brand. */
   :root {
-    /* View accents (board: violet) */
-    --view-accent-light: #793CA5;      /* violet-700 */
-    --view-accent-soft-light: #F0E1FD; /* violet-100 */
-    --view-accent-2-light: #4B1E73;    /* violet-900 */
-    --view-accent-dark: #E1CAF5;       /* violet-200: one step lighter than violet-300 keeps the dark chart
-                                          palette over the dataviz normal-vision floor (ΔE 15) against --mark-2 */
-    --view-accent-soft-dark: #2A1E3A;  /* lavender-100, dark */
-    --view-accent-2-dark: #AB72D3;     /* violet-500 */
-    /* Brand: colors (light) */
-    --accent: var(--brand-accent-light, var(--view-accent-light));
+    --view-accent-light: #793CA5;    --view-accent-soft-light: #F0E1FD;    --view-accent-2-light: #4B1E73;    --view-accent-dark: #E1CAF5;    --view-accent-soft-dark: #2A1E3A;    --view-accent-2-dark: #AB72D3;    --accent: var(--brand-accent-light, var(--view-accent-light));
     --accent-soft: var(--brand-accent-soft-light, var(--view-accent-soft-light));
     --accent-2: var(--brand-accent-2-light, var(--view-accent-2-light));
     --on-accent: var(--brand-on-accent-light, #FFFFFF);
@@ -36,23 +26,13 @@
     --surface: var(--brand-surface-light, #FFFFFF);
     --rule: var(--brand-rule-light, #DCDCE8);
     --mark: var(--brand-mark-light, #BCBCD0);
-    --mark-2: #8B8BA6;                 /* ink-400: chart fills at 3:1 */
-    /* Series tones: one ramp of the accent, lightest first, for a chart's series (stacked, radar).
-       Violet only: the tech document draws those charts as tables. A brand accent brings its own ramp. */
-    --tone-1: var(--brand-tone-1-light, #AB72D3);  /* violet-500 */
-    --on-tone-1: var(--brand-on-tone-1-light, #0A090F);
-    --tone-2: var(--brand-tone-2-light, #9750C4);  /* violet-600 */
-    --on-tone-2: var(--brand-on-tone-2-light, #FFFFFF);
-    --tone-3: var(--brand-tone-3-light, #793CA5);  /* violet-700 */
-    --on-tone-3: var(--brand-on-tone-3-light, #FFFFFF);
-    --tone-4: var(--brand-tone-4-light, #602B8B);  /* violet-800 */
-    --on-tone-4: var(--brand-on-tone-4-light, #FFFFFF);
-    --tone-5: var(--brand-tone-5-light, #340B55);  /* violet-950 */
-    --on-tone-5: var(--brand-on-tone-5-light, #FFFFFF);
-    /* Brand: type */
+    --mark-2: #8B8BA6;    --tone-1: var(--brand-tone-1-light, #AB72D3);    --on-tone-1: var(--brand-on-tone-1-light, #0A090F);
+    --tone-2: var(--brand-tone-2-light, #9750C4);    --on-tone-2: var(--brand-on-tone-2-light, #FFFFFF);
+    --tone-3: var(--brand-tone-3-light, #793CA5);    --on-tone-3: var(--brand-on-tone-3-light, #FFFFFF);
+    --tone-4: var(--brand-tone-4-light, #602B8B);    --on-tone-4: var(--brand-on-tone-4-light, #FFFFFF);
+    --tone-5: var(--brand-tone-5-light, #340B55);    --on-tone-5: var(--brand-on-tone-5-light, #FFFFFF);
     --font-display: var(--brand-font-display, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
     --font-text: var(--brand-font-text, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
-    /* Status (never branded): warning, ink and destructive families */
     --gap-ink: #835D16;
     --gap-line: #F0C57C;
     --est-ink: #5B5B79;
@@ -61,29 +41,14 @@
     --risk-ink: #A92C4B;
     --risk-soft: #FFF3F6;
     --risk-line: #FFC6D1;
-    /* Chart look (spec 009, shared-css v4 A): a target is a dashed ink line in every mode; the
-       poor / fair / good bands are three greys, darker is worse; accent only on data-marked items. */
     --target-ink: var(--ink);
     --band-1: var(--mark-2);
     --band-2: var(--mark);
-    --band-3: #EEEEF5;                 /* ink-100: ΔE 15 to band-2 */
-    /* Estimate mark: hatched underline or swatch until tech-reviewed (FR-006) */
-    --hatch-ink: var(--mark-2);
+    --band-3: #EEEEF5;    --hatch-ink: var(--mark-2);
     --hatch: repeating-linear-gradient(-45deg, var(--hatch-ink) 0 1.5px, transparent 1.5px 4px);
-    /* Title ink: the view's deepest accent step (board violet-950, tech mint-900) */
-    --view-accent-ink-light: #340B55;  /* violet-950 */
-    --view-accent-ink-dark: #E1CAF5;   /* violet-200 */
-    --acc-ink: var(--brand-accent-2-light, var(--view-accent-ink-light));
-    /* Deep blocks (cover column, bento evidence, statement and annotated band): the light-mode title ink as
-       a fill in every mode, with its own text, quiet and rule steps */
+    --view-accent-ink-light: #340B55;    --view-accent-ink-dark: #E1CAF5;    --acc-ink: var(--brand-accent-2-light, var(--view-accent-ink-light));
     --deep: var(--brand-accent-2-light, var(--view-accent-ink-light));
-    --on-deep: #F7F7FB;                /* ink-50 */
-    --on-deep-quiet: #E1CAF5;          /* violet-200 */
-    --rule-on-deep: #602B8B;           /* violet-800 */
-    /* Slide frame (spec 009, core v4 A), in px of the 1280 x 720 design; a slide scales them
-       by its own width (board.css --u). Left-aligned text tops sit on the 8 px grid and
-       start at x on a 64 px major. */
-    --grid: 8;
+    --on-deep: #F7F7FB;    --on-deep-quiet: #E1CAF5;    --rule-on-deep: #602B8B;    --grid: 8;
     --grid-major: 64;
     --frame-w: 1280;
     --frame-h: 720;
@@ -99,17 +64,14 @@
     --fs-frame-message: 24;  --lh-frame-message: 32;  --fw-frame-message: 600;
     --fs-frame-footer: 12;   --lh-frame-footer: 16;
     --fw-body: 400;
-    /* Neutrals: card tint, secondary ink */
     --tint: #F7F7FB;
     --ink-2: #3D3D55;
-    /* Type scale, document (rem); slides override with frame-relative sizes */
     --fs-h1: 2rem;
     --fs-h2: 1.375rem;
     --fs-body: 1rem;
     --fs-small: 0.8125rem;
     --fs-badge: 0.72rem;
     --big: 2.25rem;
-    /* Spacing */
     --sp-1: 4px;
     --sp-2: 8px;
     --sp-3: 16px;
@@ -120,16 +82,7 @@
     --tl-mark: 18px;
   }
   :root[data-view="tech"] {
-    /* View accents (tech: mint) */
-    --view-accent-light: #156B58;      /* mint-700 */
-    --view-accent-soft-light: #D9F6EE; /* mint-100 */
-    --view-accent-2-light: #084639;    /* mint-900 */
-    --view-accent-dark: #7FE2CE;       /* mint */
-    --view-accent-soft-dark: #263537;  /* mint 16% on the dark card */
-    --view-accent-2-dark: #50A995;     /* mint-500 */
-    --view-accent-ink-light: #084639;  /* mint-900 */
-    --view-accent-ink-dark: #7FE2CE;   /* mint */
-  }
+    --view-accent-light: #156B58;    --view-accent-soft-light: #D9F6EE;    --view-accent-2-light: #084639;    --view-accent-dark: #7FE2CE;    --view-accent-soft-dark: #263537;    --view-accent-2-dark: #50A995;    --view-accent-ink-light: #084639;    --view-accent-ink-dark: #7FE2CE;  }
   @media (prefers-color-scheme: dark) {
     :root {
       --accent: var(--brand-accent-dark, var(--view-accent-dark));
@@ -151,16 +104,11 @@
       --risk-ink: #F17A90;
       --risk-soft: #3A1E28;
       --risk-line: #71152E;
-      --tone-1: var(--brand-tone-1-dark, #E1CAF5);  /* violet-200 */
-      --on-tone-1: var(--brand-on-tone-1-dark, #0A090F);
-      --tone-2: var(--brand-tone-2-dark, #C9A8E5);  /* violet-300 */
-      --on-tone-2: var(--brand-on-tone-2-dark, #0A090F);
-      --tone-3: var(--brand-tone-3-dark, #BA8EDD);  /* violet-400 */
-      --on-tone-3: var(--brand-on-tone-3-dark, #0A090F);
-      --tone-4: var(--brand-tone-4-dark, #AB72D3);  /* violet-500 */
-      --on-tone-4: var(--brand-on-tone-4-dark, #0A090F);
-      --tone-5: var(--brand-tone-5-dark, #9750C4);  /* violet-600 */
-      --on-tone-5: var(--brand-on-tone-5-dark, #FFFFFF);
+      --tone-1: var(--brand-tone-1-dark, #E1CAF5);      --on-tone-1: var(--brand-on-tone-1-dark, #0A090F);
+      --tone-2: var(--brand-tone-2-dark, #C9A8E5);      --on-tone-2: var(--brand-on-tone-2-dark, #0A090F);
+      --tone-3: var(--brand-tone-3-dark, #BA8EDD);      --on-tone-3: var(--brand-on-tone-3-dark, #0A090F);
+      --tone-4: var(--brand-tone-4-dark, #AB72D3);      --on-tone-4: var(--brand-on-tone-4-dark, #0A090F);
+      --tone-5: var(--brand-tone-5-dark, #9750C4);      --on-tone-5: var(--brand-on-tone-5-dark, #FFFFFF);
       --acc-ink: var(--brand-accent-2-dark, var(--view-accent-ink-dark));
       --tint: #1F1E24;
       --ink-2: #DCDCE8;
@@ -197,7 +145,6 @@
       --tone-5: var(--brand-tone-5-light, #340B55);
       --on-tone-5: var(--brand-on-tone-5-light, #FFFFFF);
       --acc-ink: var(--brand-accent-2-light, var(--view-accent-ink-light));
-      /* Paper keeps the screen's three band steps: print moves --mark onto --mark-2's value */
       --band-2: #BCBCD0;
       --band-3: #EEEEF5;
       --tint: #F7F7FB;
@@ -222,7 +169,6 @@
   .missing { color: var(--bad-ink); font-style: italic; }
   .muted { color: var(--quiet); }
 
-  /* Icons: inline SVG paths drawn by the renderer */
   .ico {
     width: 1.15em; height: 1.15em; flex: none;
     fill: none; stroke: currentColor; stroke-width: 1.75;
@@ -230,8 +176,6 @@
     vertical-align: -0.2em;
   }
 
-  /* Labels: present but quiet */
-  /* Gap (D5): a dashed ring and the words in the gap ink; no pill, no border, no fill */
   .tag-gap {
     display: inline-flex; align-items: baseline; gap: 0.5em;
     color: var(--gap-ink); font-weight: var(--fw-body);
@@ -251,16 +195,12 @@
   .fig-inline + .badge-est { margin-left: 0.35em; }
   .item-id { color: var(--quiet); font-weight: 600; font-variant-numeric: tabular-nums; margin-right: 0.4em; }
 
-  /* Text blocks */
   .text { margin: 0; max-width: 62ch; }
   .list { margin: 0; padding-left: 1.2em; display: grid; gap: 0.35em; }
 
-  /* Charts */
   .chart, .compare-wrap, .timeline-wrap, .meter, .diagram { margin: 0; min-width: 0; }
   .chart-title { font-weight: 650; margin-bottom: 0.7em; }
   .cap { margin-top: 0.75em; font-size: var(--fs-small); color: var(--quiet); line-height: 1.4; }
-  /* Bars: label column and track column; rows are placed by the renderer so
-     a target line can span them. */
   .bars {
     position: relative; display: grid; grid-template-columns: minmax(4.5em, 16%) minmax(0, 1fr);
     gap: 0.7em 0.9em; align-items: center;
@@ -269,7 +209,6 @@
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .chart-est { margin: 0.4em 0 0; }
 
-  /* Before and after, now and later */
   .compare {
     display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     gap: var(--sp-4); align-items: start;
@@ -277,24 +216,19 @@
   .side { border-top: 3px solid var(--rule); padding-top: 0.7em; display: grid; gap: 0.35em; align-content: start; justify-items: start; }
   .side.is-emph { border-top-color: var(--accent); }
 
-  /* Options compared */
   .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5em), 1fr)); gap: var(--sp-4); }
 
-  /* Meter */
   .meter { display: grid; gap: 0.5em; }
 
-  /* Diagram */
   .diagram-svg { overflow: hidden; contain: paint; position: relative; }
   .diagram-svg svg { display: block; width: 100%; height: auto; overflow: hidden !important; }
   .diagram figcaption { margin-top: 0.6em; font-size: var(--fs-small); color: var(--quiet); }
   .no-diagram { display: flex; gap: 0.45em; align-items: center; margin: 0 0 0.6em; color: var(--quiet); font-size: var(--fs-small); }
   @media (prefers-color-scheme: dark) {
-    /* Rendered diagrams carry their own light palette; give them paper. */
     .diagram-svg { background: #F7F7FB; border-radius: var(--radius); padding: 0.6em; }
   }
   @media print { .diagram-svg { background: none; padding: 0; } }
 
-  /* Tables */
   .table-wrap { overflow-x: auto; min-width: 0; }
   table { border-collapse: collapse; width: 100%; font-size: 0.92em; }
   th, td { text-align: left; vertical-align: top; padding: 0.45em 0.65em 0.45em 0; border-bottom: 1px solid var(--rule); }
@@ -302,10 +236,8 @@
   td.num-cell { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 600; }
   td.num-cell .badge-est { margin-left: 0.4em; }
 
-  /* Stories, definitions, questions */
   .stories { display: grid; gap: var(--sp-4); }
 
-  /* Notices and links in the page header */
   .notice { margin: 0; font-size: var(--fs-small); color: var(--quiet); }
   .notice.bad { color: var(--bad-ink); font-weight: 600; }
   .notice.draft { color: var(--gap-ink); }
@@ -330,7 +262,6 @@
     background: var(--tint);
   }
   .card, .cell, .node, td, th, .chart-title, .num-caption { overflow-wrap: anywhere; }
-  /* Headers, ids and periods never break inside a word; a long table scrolls instead. */
   th, td { overflow-wrap: break-word; }
   .item-id, .figures-table td:nth-child(4) { white-space: nowrap; }
   .figures-table td:nth-child(5) { white-space: nowrap; }
@@ -343,7 +274,6 @@
     min-width: 0;
   }
 
-  /* Matrix: Scatter & SVG shared primitives */
   .vb-scatter-svg,
   .vb-chart-svg,
   .vb-funnel-svg {
@@ -418,16 +348,12 @@
     border-radius: 3px;
     flex: none;
   }
-  /* Series of one chart are tones of the view's one colour (Fio, 03/12/2026), lightest first in legend
-     order: vb-t0 is the accent of a lone series, vb-t1 to vb-t5 the ramp of shared.css. Each fill reaches
-     3:1 on the surface and carries its own label colour. A warning or risk series keeps its status. */
   .vb-t0 { --tone: var(--accent); --on-tone: var(--on-accent); }
   .vb-t1 { --tone: var(--tone-1); --on-tone: var(--on-tone-1); }
   .vb-t2 { --tone: var(--tone-2); --on-tone: var(--on-tone-2); }
   .vb-t3 { --tone: var(--tone-3); --on-tone: var(--on-tone-3); }
   .vb-t4 { --tone: var(--tone-4); --on-tone: var(--on-tone-4); }
   .vb-t5 { --tone: var(--tone-5); --on-tone: var(--on-tone-5); }
-  /* A stack drawn as its table keeps the status in the series' heading and its phone card label. */
   .vb-chart-doc th.vb-status-warning, .vb-phone-only td.vb-status-warning[data-label]::before { color: var(--gap-ink); }
   .vb-chart-doc th.vb-status-risk, .vb-phone-only td.vb-status-risk[data-label]::before { color: var(--risk-ink); }
 
@@ -440,7 +366,6 @@
     background: var(--risk-soft);
   }
 
-  /* Labels outside the marks carry a halo in the page colour, so guides and strokes pass behind them. */
   .vb-chart-val, .vb-chart-target-label, .vb-axis-tick, .vb-chart-xlab, .vb-hbar-label, .vb-scatter-label,
   .vb-scatter-qlabel, .vb-funnel-label, .vb-radar-tick, .vb-radar-axis-label, .vb-slope-label-l, .vb-slope-label-r,
   .vb-bullet-label {
@@ -449,12 +374,9 @@
     stroke-width: 5px;
     stroke-linejoin: round;
   }
-  /* Phone lists: the tech rendering of a dense figure, shown only on a phone-width slide. */
   .vb-phone-only { display: none; }
-  /* Beside its own figure, the phone list skips the repeated title and source line. */
   .vb-phone-only.is-extra > .chart-title, .vb-phone-only.is-extra > .block-title, .vb-phone-only.is-extra > figcaption { display: none; }
 
-  /* Responsive stacking in narrow viewports / containers */
   @container slide (max-width: 680px) {
     .vb-phone-only { display: block; }
     .vb-wide-only { display: none; }
@@ -485,7 +407,6 @@
     min-width: 0;
   }
 
-  /* Radar */
   .vb-radar-svg,
   .vb-hub-svg,
   .vb-fishbone-svg {
@@ -494,12 +415,8 @@
     height: auto;
     overflow: visible;
   }
-  /* On a wide slide dense figures keep their aspect ratio within the 16:9 page height,
-     after the title and footer; a phone-width slide lets them use the full width. */
   @container slide (min-width: 681px) {
     .vb-hub-svg, .vb-fishbone-svg, .vb-scatter-svg, .vb-funnel-svg, .vb-chart-svg { max-height: 26cqw; }
-    /* 16:9 budget (UI round 4): the hub spreads across the slide width. The v4 radar (2c) draws at its own
-       size, 704 x 336, with its key beside it. */
     .vb-hub-svg { max-height: 23cqw; }
   }
   .vb-radar-svg text,
@@ -532,16 +449,12 @@
     min-width: 0;
   }
   @container slide (max-width: 680px) {
-    /* One record per objective or activity group: later rows continue it under a dashed rule, without
-       repeating the heading, and the figures share a line (UI round 4). */
     .vb-scorecard-doc tr.is-cont > td:first-child, .vb-vc-doc tr.is-cont > td:first-child { display: none; }
     .vb-scorecard-doc tr:has(+ tr.is-cont), .vb-vc-doc tr:has(+ tr.is-cont) { border-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
     .vb-scorecard-doc tr.is-cont, .vb-vc-doc tr.is-cont { margin-top: 0; border-top: 1px dashed var(--rule); border-top-left-radius: 0; border-top-right-radius: 0; }
     .vb-scorecard-doc td[data-label]::before, .vb-vc-doc td[data-label]::before { display: inline; margin-right: 0.4em; }
   }
   @container section (max-width: 560px) {
-    /* One record per objective or activity group: later rows continue it under a dashed rule, without
-       repeating the heading, and the figures share a line (UI round 4). */
     .vb-scorecard-doc tr.is-cont > td:first-child, .vb-vc-doc tr.is-cont > td:first-child { display: none; }
     .vb-scorecard-doc tr:has(+ tr.is-cont), .vb-vc-doc tr:has(+ tr.is-cont) { border-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
     .vb-scorecard-doc tr.is-cont, .vb-vc-doc tr.is-cont { margin-top: 0; border-top: 1px dashed var(--rule); border-top-left-radius: 0; border-top-right-radius: 0; }

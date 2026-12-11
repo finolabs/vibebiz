@@ -1,6 +1,4 @@
 /* vibebiz part: flow-stage-gate */
-  /* Stage-gate v4: stage heads, then one rail of bars as long as their weeks with an ink diamond on each gate's
-     boundary, then each gate's block under the stage it opens; stacked on a phone. */
   .slide .vb-sg-wrap .vc-u + .vb-flow-stagegate, .slide .vb-sg-wrap .vc-h + .vb-flow-stagegate { margin-top: calc(24 * var(--u)); }
   .slide .vb-flow-stagegate { display: grid; align-items: start; }
   .slide .vb-sg-stage { min-width: 0; padding-right: calc(24 * var(--u)); }

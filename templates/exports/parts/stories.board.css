@@ -1,5 +1,4 @@
 /* vibebiz part: stories */
-  /* Stories (spec 009 v3): a colour field per story, each scenario a chain Given, When, Then */
   .vb-st {
     --st-cols: calc(var(--grid-major) * 4 * var(--u)) minmax(0, 1fr) calc(var(--grid) * 4 * var(--u)) minmax(0, 1fr) calc(var(--grid) * 4 * var(--u)) minmax(0, 1.3fr);
     display: grid; gap: calc(var(--grid) * 2 * var(--u)); min-width: 0;
@@ -34,14 +33,12 @@
   }
   .vb-st-step.is-gap { background: none; border: 1px dashed var(--gap-line); }
   .vb-st-step.is-gap .vb-st-v { font-size: max(calc(14 * var(--u)), 14px); }
-  /* The thin line between two steps, ending in a small arrowhead */
   .vb-st-link { position: relative; align-self: center; height: 1px; margin-inline: calc(var(--grid) * 0.5 * var(--u)); background: var(--quiet); }
   .vb-st-link::after {
     content: ""; position: absolute; right: 0; top: 50%; width: calc(6 * var(--u)); height: calc(6 * var(--u));
     border-top: 1px solid var(--quiet); border-right: 1px solid var(--quiet); transform: translateY(-50%) rotate(45deg);
   }
 
-  /* Many stories or scenarios: a compact scenario list, plain cells, no boxes or lines */
   .vb-st.is-compact { gap: 0; }
   .vb-st.is-compact .vb-st-story { padding-block: calc(var(--grid) * var(--u)); border-radius: 0; background: none; border-bottom: 1px solid var(--rule); }
   .vb-st.is-compact .vb-st-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 calc(var(--grid) * var(--u)); }
@@ -52,7 +49,6 @@
   .vb-st.is-compact .vb-st-step.is-gap { border: 0; }
   .vb-st.is-compact .vb-st-link { visibility: hidden; }
 
-  /* A narrow slot (aside, bento cell, split half, phone): each story stacks, each chain runs down */
   .aside .vb-st, .comp-bento .vb-st, .comp-split-50 .vb-st { --st-cols: minmax(0, 1fr); }
   :is(.aside, .comp-bento, .comp-split-50) .vb-st-cols { display: none; }
   :is(.aside, .comp-bento, .comp-split-50) :is(.vb-st-head, .vb-st-scenarios, .vb-st-chain) { grid-column: 1; grid-template-columns: minmax(0, 1fr); }

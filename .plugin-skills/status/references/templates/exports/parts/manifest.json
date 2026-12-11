@@ -256,8 +256,8 @@
       },
       "shared": {
         "file": "core.shared.css",
-        "bytes": 23649,
-        "sha256": "e5138df5b0e630eccf2de036b438f8abe495181e47316a6bfee91d634b43d75c"
+        "bytes": 19071,
+        "sha256": "46e0a601e201027ca5288d68cf57e86df8640649b4717770551343cd8d2dad6c"
       }
     },
     "lib-w1": {
@@ -297,13 +297,13 @@
       },
       "board": {
         "file": "lib-w3.board.css",
-        "bytes": 328,
-        "sha256": "0ce1a4e61aa061544f224cfd44b3823f16840d4a38ce550ab6d9e2d0a4361f1f"
+        "bytes": 217,
+        "sha256": "d032a01872a11967d738d120e700726a8fa669764084c937ea9b97d879f6ca42"
       },
       "tech": {
         "file": "lib-w3.tech.css",
-        "bytes": 221,
-        "sha256": "bd838f470eb207ef775540441bfe2122eb9283cf438b8329fdc20cedb673f706"
+        "bytes": 156,
+        "sha256": "200368a4db9949da36a737f59d3bb3a763428f93203484d3dae2ba4e13816e0f"
       }
     },
     "callout": {
@@ -314,8 +314,8 @@
       },
       "board": {
         "file": "callout.board.css",
-        "bytes": 1442,
-        "sha256": "3c374ed97a6a87affe63d170fcb3ec648cf35d73f0189e25de163ec601c9a11f"
+        "bytes": 1002,
+        "sha256": "f99322fc152fdd98d8816c275d51a61e09b7bd336f8b2d33156ae3e75914afff"
       }
     },
     "canvas-buckets": {
@@ -326,8 +326,8 @@
       },
       "shared": {
         "file": "canvas-buckets.shared.css",
-        "bytes": 3372,
-        "sha256": "b9c8176e15a39fe88e8d51d1a63a1340a900398963537ebf7f6deaa777857b15"
+        "bytes": 3063,
+        "sha256": "b8a4e11321cc11b16eee614314199e81697bae6bc41050d7fa8ed41e40ecf9a3"
       }
     },
     "canvas-fit": {
@@ -338,8 +338,8 @@
       },
       "shared": {
         "file": "canvas-fit.shared.css",
-        "bytes": 4158,
-        "sha256": "38976e570d1c4c3569cc1c5cbd2993396c1379f13edab51f25bceeff025d1daf"
+        "bytes": 3488,
+        "sha256": "38e3eecc6bfba02c4f4d6c15949a9b8b555f4adc4e8db5f279e9ed9c7a1ac390"
       }
     },
     "canvas-scorecard": {
@@ -350,8 +350,8 @@
       },
       "shared": {
         "file": "canvas-scorecard.shared.css",
-        "bytes": 3087,
-        "sha256": "9d5b7f7f02530f61d3f88e7f8d193e559ec4bdb068ea3ea245b87e5a76dd344f"
+        "bytes": 2680,
+        "sha256": "d6907b994a9983f8b0ae168c981235d90fb30ee0f49f3138b665de2b183082af"
       },
       "tech": {
         "file": "canvas-scorecard.tech.css",
@@ -367,8 +367,8 @@
       },
       "board": {
         "file": "cause-fishbone.board.css",
-        "bytes": 824,
-        "sha256": "da9d1fdb7235a92f7b606ba9765a58126d85fda1e92f0102a935acbb9284082e"
+        "bytes": 712,
+        "sha256": "874b5e85819cc3ac217c850dff4f459e02ae6906d79b81b6e8924634a1fa9006"
       }
     },
     "cause-forces": {
@@ -384,13 +384,13 @@
       },
       "board": {
         "file": "cause-forces.board.css",
-        "bytes": 2124,
-        "sha256": "1e917e72888f46722378b6aaede9eeae5a34b800ac424fa62622bd72fa2c0228"
+        "bytes": 1955,
+        "sha256": "eea4661d5de31e6ac6b090699f605c924b99ba60253e6998d8ecf4305e17a719"
       },
       "tech": {
         "file": "cause-forces.tech.css",
-        "bytes": 1680,
-        "sha256": "89f1227e2fedaaacef52c713fc2358ad0d2ed93d1b6f9b40b00e49e3a8d0c32c"
+        "bytes": 1196,
+        "sha256": "d231c8e7f1b068ce56010e386bfab10d72c14eda7f5b8347a0df11b56b5e3b12"
       }
     },
     "cause-whys": {
@@ -406,8 +406,8 @@
       },
       "board": {
         "file": "cause-whys.board.css",
-        "bytes": 1964,
-        "sha256": "e2a04be75c261c69a05394f41cbe35e6fc28a963c34162ce162ea55d3e4cdfbe"
+        "bytes": 1846,
+        "sha256": "e5694ce1b808ee553b3e5688f63fbfcd37cec7a0413db54977cf0ab74732b70e"
       }
     },
     "chart-bar": {
@@ -418,8 +418,8 @@
       },
       "shared": {
         "file": "chart-bar.shared.css",
-        "bytes": 1732,
-        "sha256": "00c8e382ead93eccaec347d2b2b3309602312680355afe3b641ccf37fea9dcf4"
+        "bytes": 1538,
+        "sha256": "fd279799b714ba3afac937db9ab5fc54660735a684e0fb803f216e130587cea4"
       },
       "tech": {
         "file": "chart-bar.tech.css",
@@ -435,13 +435,13 @@
       },
       "shared": {
         "file": "chart-bullet.shared.css",
-        "bytes": 1247,
-        "sha256": "5b1c9daf06968309abb87574ad9636464cc70420f4de136638793007e128983b"
+        "bytes": 1072,
+        "sha256": "802326915ee5b916695c4130444e408cc48ed83a8e482c4910d8e8af5313cf7e"
       },
       "board": {
         "file": "chart-bullet.board.css",
-        "bytes": 1037,
-        "sha256": "c6071690c4735f97dac0d9c9ea9d7f4de081d477da79a94a439633a2b92c028d"
+        "bytes": 750,
+        "sha256": "2adfc88a17c250b73e1b5ba029800fe38ebdee5743e23c067d7ff7ad0e94cc00"
       }
     },
     "chart-hbar": {
@@ -471,13 +471,13 @@
       },
       "board": {
         "file": "chart-range.board.css",
-        "bytes": 387,
-        "sha256": "547f52d5e7c2ec903b15fd72ce0fb98b2f882c30b421156e9a62657d6712c7f9"
+        "bytes": 284,
+        "sha256": "ca94cf84b97318f02e2994b169c14f5283c3ba2db38e7c498a113fb6be0ff87f"
       },
       "tech": {
         "file": "chart-range.tech.css",
-        "bytes": 255,
-        "sha256": "4b01c52f280f847694a70b779e2add4461204608a4b3547ca9bb92e0d0cac7ea"
+        "bytes": 110,
+        "sha256": "092813fa3f057ec2d6f160f6c52def8e208dd72b93a32f536eb6af7e17f06024"
       }
     },
     "chart-slope": {
@@ -488,13 +488,13 @@
       },
       "board": {
         "file": "chart-slope.board.css",
-        "bytes": 431,
-        "sha256": "08446daa540095a82545438e3ee719f1881b6c47fae8409decc4be02a6f9c9f7"
+        "bytes": 326,
+        "sha256": "8c51390c99ba695472a22eaaac77b54014f8ad4bbec109bea392397717fb5784"
       },
       "tech": {
         "file": "chart-slope.tech.css",
-        "bytes": 527,
-        "sha256": "29ebf7ee667b6a20b46e197d972544c6cfd84ace8fca7033a24e46d8966db2e3"
+        "bytes": 333,
+        "sha256": "72c406594f8683bd86d487855c758783b5f8941495bb59e37de0ab2edae9cb40"
       }
     },
     "chart-stacked": {
@@ -505,8 +505,8 @@
       },
       "shared": {
         "file": "chart-stacked.shared.css",
-        "bytes": 775,
-        "sha256": "7fd9a14a6461a2797738bb9552fdde1971b47daea33ad50762a1b168ec88342e"
+        "bytes": 544,
+        "sha256": "c29dfb556b6d06fd5cbba6fb496b4cfbf733669cff7fb5966dea8bd95f46a982"
       },
       "board": {
         "file": "chart-stacked.board.css",
@@ -522,8 +522,8 @@
       },
       "shared": {
         "file": "chart-waterfall.shared.css",
-        "bytes": 1336,
-        "sha256": "10a3b8d33c261bfb7435f00d0afc43a6b886c04061039d4caa2f5435d97bb0e0"
+        "bytes": 1119,
+        "sha256": "8b519925f85d0b9fcf63fa201295f448790aa1d30ab236b093175b7842b52eb9"
       }
     },
     "compare": {
@@ -539,8 +539,8 @@
       },
       "board": {
         "file": "compare.board.css",
-        "bytes": 4967,
-        "sha256": "7b18e9bf511839b8680ff63962f2404b7a1f5afe541123bd7a70ea14fc290f13"
+        "bytes": 4696,
+        "sha256": "b982cc5ac14c5c8232e4204de7aee1dda3c7b7cb32582ce9ef860d768b9fe15f"
       },
       "tech": {
         "file": "compare.tech.css",
@@ -556,8 +556,8 @@
       },
       "board": {
         "file": "controls.board.css",
-        "bytes": 2572,
-        "sha256": "1db6cc1a53d495ed0faac9867f4a5ecff2c9544ddbb7600dac064a71c7ae552e"
+        "bytes": 2471,
+        "sha256": "d2255a10996b3954196d95037d8f23ca6a6b08c188c5b7a22ccd6adf08ce5ad5"
       }
     },
     "deadline": {
@@ -568,8 +568,8 @@
       },
       "board": {
         "file": "deadline.board.css",
-        "bytes": 1010,
-        "sha256": "2b70d3f31c7790abdf049cc5fcc7efda426ea45e9968515c9a721415e5a8916f"
+        "bytes": 901,
+        "sha256": "0d2abe4a6dea389732d109db6952276a111ff3c784b6da46f21c7a06d039d850"
       }
     },
     "defs": {
@@ -585,8 +585,8 @@
       },
       "board": {
         "file": "defs.board.css",
-        "bytes": 1905,
-        "sha256": "fb73a8032bdf3ce16455b7b15325c9db02889f45a09df96471680efc502fb6fc"
+        "bytes": 1655,
+        "sha256": "0b645eb0cddd332f788aab553a2cef4084308aca7ede9b58e76c745b13b72573"
       },
       "tech": {
         "file": "defs.tech.css",
@@ -602,13 +602,13 @@
       },
       "shared": {
         "file": "figures.shared.css",
-        "bytes": 1140,
-        "sha256": "2728e75833b1f17ae27baaf8bcb5b4a4db6158fca5236c27f407613f93135c74"
+        "bytes": 1124,
+        "sha256": "5ed014f500082a2386a3765dfc150fbca8e07bdd71f168ead22ce0a158b9935a"
       },
       "board": {
         "file": "figures.board.css",
-        "bytes": 4171,
-        "sha256": "3afcf800564caae639d2a9229aa7626c65d3d3d5ded1b65c005b2067774bb145"
+        "bytes": 3623,
+        "sha256": "fc9abdfe95f8cc82df2c7cbb42f324721701ec9f08b1b41ea7c19e7f3744cfe1"
       },
       "tech": {
         "file": "figures.tech.css",
@@ -624,8 +624,8 @@
       },
       "board": {
         "file": "flow-chevron.board.css",
-        "bytes": 2565,
-        "sha256": "b946c251f6454f57d5caf1ea620ce0c7266100b100693d0b6e1ba8f9ed9e430f"
+        "bytes": 2301,
+        "sha256": "a53110376827e769e6f70b2fdd777aad909d0320630416f95907e6a96b195231"
       }
     },
     "flow-funnel": {
@@ -636,8 +636,8 @@
       },
       "board": {
         "file": "flow-funnel.board.css",
-        "bytes": 403,
-        "sha256": "f1117f3838563661435a454e79789fa5545aa328d0b27c2c3d1f252b78b7aa16"
+        "bytes": 290,
+        "sha256": "3c1ecac43553833d9388b6b61d9c4264f67ae4c0ed7d4f033650c7ca2850cb86"
       }
     },
     "flow-sipoc": {
@@ -648,13 +648,13 @@
       },
       "shared": {
         "file": "flow-sipoc.shared.css",
-        "bytes": 761,
-        "sha256": "69408b933041f870a74d3c5099202febb957ad5cb19524ef39e63c8887047f63"
+        "bytes": 741,
+        "sha256": "9f4d0ef639b4c921ba02c9cdd396691cb8b2f4d00db9484fdcec0de6b4345adf"
       },
       "board": {
         "file": "flow-sipoc.board.css",
-        "bytes": 2435,
-        "sha256": "f178a6cca3fa079299cfa100704a7a38aee1a0a23053d3551197556eb61749f3"
+        "bytes": 2211,
+        "sha256": "ecbc91c86b02639962a750fee0096b6892e1da0493f0c8076064da06eeb0a397"
       }
     },
     "flow-stage-gate": {
@@ -665,8 +665,8 @@
       },
       "board": {
         "file": "flow-stage-gate.board.css",
-        "bytes": 3506,
-        "sha256": "f65cc3539e6105764a77494090d65b4e74eeb788b2edd692d138c77fd1be6476"
+        "bytes": 3306,
+        "sha256": "f1c245ec7cb9a9de8bbcc13f6d97625144b7213f827190c4818bd5e0513f8a79"
       }
     },
     "flow-value-chain": {
@@ -677,8 +677,8 @@
       },
       "board": {
         "file": "flow-value-chain.board.css",
-        "bytes": 3675,
-        "sha256": "9b75071aca777beeaa168577847c427329f3cbad66d87464253f3f8a40cd269b"
+        "bytes": 3474,
+        "sha256": "7049594231e3c347316953f07b10925254ccfe98e99a5a133ff20515f384be40"
       }
     },
     "gap": {
@@ -696,8 +696,8 @@
       },
       "shared": {
         "file": "hub.shared.css",
-        "bytes": 2585,
-        "sha256": "bf2db1bcff4f098c5b19f866e280753b6968993f57e651d6ed24cd5b888ec505"
+        "bytes": 2270,
+        "sha256": "6f9402ecc3549d666a8e3e05da7ce185e1db0391b82805e359ac7d8e2dc3cfde"
       }
     },
     "journey": {
@@ -708,8 +708,8 @@
       },
       "board": {
         "file": "journey.board.css",
-        "bytes": 3252,
-        "sha256": "e699fa31c209e573c4038cb93f24f9824f5549a220c2b52133116d976007dfe8"
+        "bytes": 3095,
+        "sha256": "fa8884082cd781385795878b56167c740b188b86155b2874088dc2f818f53e35"
       }
     },
     "list": {
@@ -725,8 +725,8 @@
       },
       "board": {
         "file": "list.board.css",
-        "bytes": 1973,
-        "sha256": "27531907ab4d0a11a91ea7c3113f6239f17370fca0f8ef84daba5c6253d79e57"
+        "bytes": 1808,
+        "sha256": "fbb9689cdc83c0106557adfab8b362a325e50c59a4575defc087b703235d0728"
       }
     },
     "matrix-heatmap": {
@@ -737,13 +737,13 @@
       },
       "shared": {
         "file": "matrix-heatmap.shared.css",
-        "bytes": 1356,
-        "sha256": "6c31b6627084fed86e72fd6ecdf46375376250e4c5ae71b243051a02e681c875"
+        "bytes": 1324,
+        "sha256": "710f41481d68388c9fd0aada22b1a7f9eb73e293687fe4b12fd6252b4a8ebe08"
       },
       "board": {
         "file": "matrix-heatmap.board.css",
-        "bytes": 1390,
-        "sha256": "6479ba42b73c5ca21df285e5d23ac2f653bd32eb87e686cd67a72c67ac73a711"
+        "bytes": 1198,
+        "sha256": "b9427b44183de0928cb75e2a7222453a6fd9f13ba2297d695adce77f5d4e6209"
       }
     },
     "matrix-quadrant": {
@@ -754,8 +754,8 @@
       },
       "shared": {
         "file": "matrix-quadrant.shared.css",
-        "bytes": 3060,
-        "sha256": "eadbbaf0b6724db8551647059ab39988c1b0d38754e4a98867cb9bd88175678d"
+        "bytes": 2841,
+        "sha256": "036c76320b5c237cd3b52698eaf631d5ad726d3e17a103beec0c8c81288b94e3"
       }
     },
     "matrix-scatter": {
@@ -766,18 +766,18 @@
       },
       "shared": {
         "file": "matrix-scatter.shared.css",
-        "bytes": 540,
-        "sha256": "533a9e6e747a2306c9cc48b456e5ba1e82229b227fee43b9eff58d58bcb197ad"
+        "bytes": 392,
+        "sha256": "2e13a5646a0a20a92444738dd814a6e7a2cc27f9c3e38694d73db195aad47c13"
       },
       "board": {
         "file": "matrix-scatter.board.css",
-        "bytes": 2661,
-        "sha256": "8f2b5f030b0465060b36362ffd65b9b3b06132b651aae54331e45294cf62d371"
+        "bytes": 2495,
+        "sha256": "2f45d40f11999f973e413fa1e79fc4b4b75dc17fecf8d7898d905c09df9ae947"
       },
       "tech": {
         "file": "matrix-scatter.tech.css",
-        "bytes": 260,
-        "sha256": "6d7da3533020c94836a56f2429d85db24af6de03c97911ab481bde38bf036005"
+        "bytes": 115,
+        "sha256": "ad63564e78ab000cb867fd9ed6bd48fd812d41263d29ab105cc5bb4120dec76f"
       }
     },
     "meter": {
@@ -793,8 +793,8 @@
       },
       "board": {
         "file": "meter.board.css",
-        "bytes": 2852,
-        "sha256": "6f8a90311a7e9990667af4e3a8e6e7c32aad9490eaaa668273829eba2d0733a8"
+        "bytes": 2609,
+        "sha256": "acc926d4a88dbc8a9e98d5329bdf17a43f2a6a0b629125623cbfadeba4ab39c3"
       }
     },
     "options": {
@@ -810,13 +810,13 @@
       },
       "board": {
         "file": "options.board.css",
-        "bytes": 7664,
-        "sha256": "6e0fc73a5c62b16c38d0519d4fa25a76f88858b9a6a373b5519d90d7c408204a"
+        "bytes": 7245,
+        "sha256": "19231acb972d786f2ac9b2814f7e67ea14941b6ea5afa183ee07ffca07db371d"
       },
       "tech": {
         "file": "options.tech.css",
-        "bytes": 232,
-        "sha256": "a5395a88803af6554bdad5442f8a8c3c79aa6eb7a49a409f6618ace74b86b459"
+        "bytes": 120,
+        "sha256": "564e723ebc2ca00d4c803952adade28275b5dd37ea727ba8fa30c6d91a804170"
       }
     },
     "pillars": {
@@ -827,13 +827,13 @@
       },
       "shared": {
         "file": "pillars.shared.css",
-        "bytes": 3964,
-        "sha256": "2fafbb8989fabb1166a9ff9a0ea825f62f20429dac9d96fb363f279443db04a5"
+        "bytes": 3277,
+        "sha256": "faaaf3c214487c5f984781fd5cea9ca6ede8d0315f63a540980a7141c285e07e"
       },
       "board": {
         "file": "pillars.board.css",
-        "bytes": 650,
-        "sha256": "d70293f1be34aeb70e5a666204b626048edec7267e8729661d5b05a02cb7e9a5"
+        "bytes": 586,
+        "sha256": "b71b51a806eb30de4ae6132f93d23e7b1e8652fff8ededa330438869cbfc1b9c"
       }
     },
     "questions": {
@@ -849,8 +849,8 @@
       },
       "board": {
         "file": "questions.board.css",
-        "bytes": 3453,
-        "sha256": "f089a780faaa52924bd3c12ab0ed4aeb9b328d614a66ba36060dfa413d5b5722"
+        "bytes": 3116,
+        "sha256": "65dea397bbab92c569797b21d6328955f96b933f27721111b76fe685129a960c"
       }
     },
     "radar": {
@@ -861,18 +861,18 @@
       },
       "shared": {
         "file": "radar.shared.css",
-        "bytes": 229,
-        "sha256": "5b7898d14e6f217e57b89522442db18bceb5a99b93dda444ce2c44618d2972d4"
+        "bytes": 152,
+        "sha256": "5b84307b47d71652897152d3233612af8d1d98d369203d9d9fd356d35a43b686"
       },
       "board": {
         "file": "radar.board.css",
-        "bytes": 3165,
-        "sha256": "dcefb63f54fd605f84e6a7e20cf6be6c113b1bb1e5eed3a0725689c3b9513331"
+        "bytes": 2687,
+        "sha256": "cde7a8a133e0606736fdfb138a81cd6f887bffd7655d7d25e2fffacd78507a83"
       },
       "tech": {
         "file": "radar.tech.css",
-        "bytes": 284,
-        "sha256": "407bddd4c340df87afcd0c8327f1fa01674eddddf666b924dd47011710514d17"
+        "bytes": 229,
+        "sha256": "95f487fbf2bf18e11cae23e4f8f226aaf277898f542d044e40f9ddff3ae13644"
       }
     },
     "ratio": {
@@ -883,8 +883,8 @@
       },
       "board": {
         "file": "ratio.board.css",
-        "bytes": 1371,
-        "sha256": "2a5a23a18b561d41aa0d873452eaef88ad4fdbfc434b18d2a4f16f520e9103c9"
+        "bytes": 1023,
+        "sha256": "3289be9fe87aba16f8e9000261936d68ff8d0da3a208ee175bea2f9732566fa6"
       }
     },
     "stories": {
@@ -900,8 +900,8 @@
       },
       "board": {
         "file": "stories.board.css",
-        "bytes": 5441,
-        "sha256": "b09d36c6acbd6c9e7a4da907ad6446d72e211ed42ad83c742299308a1588614a"
+        "bytes": 5082,
+        "sha256": "904b6d655bdc3ce1ec85897d8953de8c8ba1167a68c3a82e814e48d4e730bcf7"
       }
     },
     "table": {
@@ -912,8 +912,8 @@
       },
       "board": {
         "file": "table.board.css",
-        "bytes": 1369,
-        "sha256": "366da2663459d1c9b297f7c4b0a6d8434a6e95b139f781fedeedaaa995c80035"
+        "bytes": 1080,
+        "sha256": "eb1c9d0fe6ebc0516d27576b757d1abb94e0afa4e37aae5310a271addd967ce8"
       }
     },
     "text": {
@@ -931,13 +931,13 @@
       },
       "shared": {
         "file": "timeline.shared.css",
-        "bytes": 1034,
-        "sha256": "11b2bc5096192d46293ca128d5465b621b1af4fc0fa3ffe47734da1793db3e90"
+        "bytes": 1017,
+        "sha256": "2f2cd491a09f8cc1a89864e30232dd48104546720b8ece672d9e28d65d73c8c4"
       },
       "board": {
         "file": "timeline.board.css",
-        "bytes": 5761,
-        "sha256": "7d6621ca33f2b03f47ddee3c8f02f03507d843dad8866a506b045b94fe37f45d"
+        "bytes": 5115,
+        "sha256": "cb4810d65d4909f2daaf6d1620202adc323be3268e38e6531ea6ce5cfac86d8f"
       },
       "tech": {
         "file": "timeline.tech.css",
@@ -953,13 +953,13 @@
       },
       "shared": {
         "file": "tree.shared.css",
-        "bytes": 4771,
-        "sha256": "69619fba9bd3a386464739f05a9dc4e3fd96d8639197179a4979da50c96a1677"
+        "bytes": 4240,
+        "sha256": "6e3e08d10a324191363f597aba617ee6e1080aa17a82435aecec25d1f5ad30f8"
       },
       "board": {
         "file": "tree.board.css",
-        "bytes": 3619,
-        "sha256": "181e0e80a6310be41385933e4af27d8aaeca9ca666fe0fff50cb88aca9b0c54d"
+        "bytes": 3011,
+        "sha256": "3790c61a1234310118647f08d896c103964fd5850c04e9726b097db90edfb7ef"
       }
     },
     "view-board": {
@@ -970,8 +970,8 @@
       },
       "board": {
         "file": "view-board.board.css",
-        "bytes": 40673,
-        "sha256": "2b2b8a1a96176152002f5871083399e68f410e20cf3fb55e5c12c2a5f8e38f5d"
+        "bytes": 34550,
+        "sha256": "df5397a5c805ba38c8dab12ec9e450a793cf5c046af9cd4fcfd4d8c2ca7a9940"
       }
     },
     "view-tech": {
@@ -982,8 +982,8 @@
       },
       "tech": {
         "file": "view-tech.tech.css",
-        "bytes": 10345,
-        "sha256": "be8878373a807155dbe3eaa22bdc8a89f8a2ebe8c853e87d7651a989159d3703"
+        "bytes": 8446,
+        "sha256": "96aacd9e8a5944f40e70dbb934bf0878a5c0fb733e42a95284a37943eef5c4b9"
       }
     },
     "view-working": {
@@ -994,10 +994,10 @@
       },
       "tech": {
         "file": "view-working.tech.css",
-        "bytes": 9396,
-        "sha256": "5b0c22e79da98a90c18cdfaee9f1d3856949e025f1d177055dec7aa2742eb373"
+        "bytes": 7439,
+        "sha256": "f9261c80a61effef2f19f96f9b7b1bab2e31fa7e087c5566ea9344e720278ed5"
       }
     }
   },
-  "build": "260be8473002e6269c62ff2ccaaf12a523979316bb64116772dad3d3bf5a7a7f"
+  "build": "a1984ed66e03e48e65fa6ce01fd62407c1c015da6b29625b817c48f9b97a9b65"
 }

@@ -1,5 +1,4 @@
 /* vibebiz part: flow-funnel */
-  /* Funnel v4: --mark-2 bars, the bottleneck alone in the accent with its name, rate and note in accent ink. */
   .vc .vb-funnel-bar { fill: var(--mark-2); }
   .vc .vb-funnel-bar.is-bn { fill: var(--accent); }
   .vc .vb-funnel-lab.is-bn, .vc .vb-funnel-rate.is-bn, .vc .vb-funnel-note.is-bn { fill: var(--acc-ink); }

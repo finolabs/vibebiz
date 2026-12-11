@@ -1,8 +1,4 @@
 /* vibebiz part: ratio */
-  /* Precise waffle (spec 009 2b, ratio A): the grid, then the value and its label beside it. Ink cells are the
-     measured part; the rest is the soft accent, which the ink clears at 4.5:1 in light and dark (2c: ink on
-     the full accent was 1.5:1 light and 1.1:1 dark). Every cell keeps a surface gap; the label carries an
-     ink swatch. */
   .slide .ratio { display: flex; flex-wrap: wrap; align-items: flex-start; gap: calc(24 * var(--u)) calc(64 * var(--u)); }
   .ratio-svg { display: block; flex: none; width: max(calc(192 * var(--u)), 136px); height: auto; }
   .ratio-cell { fill: var(--accent-soft); }

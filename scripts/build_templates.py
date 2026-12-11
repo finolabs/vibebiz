@@ -297,6 +297,14 @@ def _style_text(files: list, src_dir: Path) -> str:
     return "\n".join(t.rstrip("\n") for t in texts if t.strip()) + "\n"
 
 
+CSS_COMMENT_RE = re.compile(r"[ \t]*/\*(?!!).*?\*/[ \t]*\n?", re.S)
+
+
+def strip_css_comments(css: str) -> str:
+    """Drop style comments from the built parts; a /*! comment (the palette's source line) ships."""
+    return CSS_COMMENT_RE.sub("", css)
+
+
 def load_parts(src_dir: Path = SRC_DIR) -> dict:
     """Every part under src_dir/parts: {id: {"layer", "draws", "needs", "files": {kind: text}}}."""
     root = src_dir / PARTS
@@ -314,6 +322,9 @@ def load_parts(src_dir: Path = SRC_DIR) -> dict:
         for (pid, kind), names in STYLE_SOURCES.items():
             if pid == folder.name:
                 files[kind] = _style_text(names, src_dir)
+        for kind in KINDS[1:]:
+            if kind in files:
+                files[kind] = strip_css_comments(files[kind])
         parts[folder.name] = {"layer": meta.get("layer"), "draws": list(meta.get("draws", [])),
                               "needs": list(meta.get("needs", [])), "files": files}
     return parts

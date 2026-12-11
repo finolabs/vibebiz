@@ -1,6 +1,5 @@
 /* vibebiz part: radar */
-  .vb-axis-num { display: none; }  /* shown only in the phone cards beside the numbered plot (UI round 10) */
-  .vb-radar-doc th.is-hl,
+  .vb-axis-num { display: none; }  .vb-radar-doc th.is-hl,
   .vb-radar-doc td.is-hl {
     background: var(--accent-soft);
   }

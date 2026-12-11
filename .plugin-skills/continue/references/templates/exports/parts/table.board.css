@@ -1,7 +1,4 @@
 /* vibebiz part: table */
-  /* Slide table (spec 009 2b, table C): full width, horizontal rules only (2 px top and bottom, hairlines
-     between rows), height by content from the top. Numbers right-aligned in even-width figures, header too;
-     a bar from 0 beside a numeric column (Datawrapper's bar column). */
   .slide .vb-tbl { align-self: start; width: 100%; }
   .slide .vb-tbl > table { width: 100%; border-collapse: collapse; border-top: 2px solid var(--ink-2); border-bottom: 2px solid var(--ink-2); }
   .slide .vb-tbl th, .slide .vb-tbl td {

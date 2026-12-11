@@ -1,9 +1,7 @@
 /* vibebiz part: chart-waterfall */
-  /* Cost bridge table (UI round 4): role and period stay whole, an estimate badge sits under its value. */
   .vb-wf-doc td:nth-child(2), .vb-wf-doc td:last-child { white-space: nowrap; }
   .vb-wf-doc td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }
   .vb-wf-conn { stroke: var(--mark); stroke-width: 1.5; stroke-dasharray: 3 3; }
-  /* v4: colour by role, accent only on the item the data marks; good or bad stays in the words and sign. */
   .vb-wf-bar.is-start, .vb-wf-bar.is-total { fill: var(--ink-2); }
   .vb-wf-bar.is-pos, .vb-wf-bar.is-neg, .vb-wf-bar.is-gap { fill: var(--mark-2); }
   .vb-wf-bar.is-hl { fill: var(--accent); }
