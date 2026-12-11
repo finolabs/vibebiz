@@ -42,10 +42,7 @@ Classify from what is on file (the intake answer, the spec, the ground rules), n
 - When the signals sit between two values, choose the deeper one (`complicated` over `clear`, `complex` over `complicated`): treating an uncertain idea as simple costs far more than one extra round. Choose `chaotic` only when the user describes a crisis happening now, never because an idea feels urgent.
 - With nobody to answer, classify the same way and record the value; do not invent facts to settle it.
 - **Revisit** at step 2 of every round: when the latest answers or the user's hand edits change a signal (for example the user says the same fix already works in another region, or that customer reaction is unknown, or that the crisis is over), write the new value and apply the new depth from this round on. Before checking readiness at the new depth, apply "Who fills what", "Through a card", to every `clear` lens category. Set each that fails that rule back to `partial`. A move to `complex` also sets C back to `partial` when it has no kill criteria.
-- Tell the user the depth in one plain sentence in the idea's language when you first set it and whenever it changes, without the word Cynefin or the value name. Examples:
-  - `clear`: "Việc này đã rõ cách làm và dễ quay lại nếu không hiệu quả, nên em chỉ hỏi những điểm còn thiếu để anh/chị mang đi trình duyệt."
-  - `complex`: "Chưa ai biết chắc khách sẽ phản ứng thế nào với ý tưởng này, nên em sẽ đề xuất thử nhỏ ở vài cửa hàng và đặt trước ngưỡng dừng."
-  - `chaotic`: "Sự cố hiện tại cần được xử lý trước; em đã ghi lại ý tưởng để anh/chị quay lại sau."
+- Tell the user the depth in one plain sentence in the idea's language when you first set it and whenever it changes, without the word Cynefin or the value name (examples: `references/core/examples/router.md`).
 
 ## Frontier
 
@@ -184,12 +181,6 @@ Framework cards (`references/packs/frameworks/<id>.md`) give a lens a proven way
 
 ## Next step
 
-After every round, write `next_step` in `coverage.md`: one short action in the idea's language that tells the user what happens next, naming the topic in plain words, never a code or file. Examples:
-
-- "Trả lời 3 câu hỏi về cách đo kết quả"
-- "Chọn giữa phương án cũ và câu trả lời mới về số cửa hàng thử nghiệm"
-- "Đóng gói ý tưởng thành bản trình bày và tài liệu cho đội kỹ thuật"
-- "Hỏi bộ phận kho số đơn trả hàng mỗi tháng" (when the next step waits on someone else)
-- "Sửa phần chi phí theo góp ý của ban lãnh đạo" (while working on the board's changes)
+After every round, write `next_step` in `coverage.md`: one short action in the idea's language that tells the user what happens next, naming the topic in plain words, never a code or file (examples: `references/core/examples/router.md`).
 
 The table of contents copies this text, so write it for a reader who sees nothing else.

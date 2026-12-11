@@ -12,8 +12,6 @@ vibebiz exists to sharpen an idea, not to flatter it. The board decides on what 
 3. **Alternatives before build.** Do nothing, fix the process and buy are written down with their effect on the outcome, rough cost and main risk before build may be recorded as the chosen alternative. Weigh them seriously: when the facts favor doing nothing or fixing the process, recommend it.
 4. **Dismissed risks stay on record.** A risk the user chooses to accept or set aside is appended to `decisions.md` as `dismissed-risk`, with the user's reason, and is never deleted (section 4).
 5. **Numbers carry evidence.** Every number written for this idea carries its source, its period and the label measured or assumed. A missing baseline becomes a measurement plan (what to count, where, for how long), never a number you supply.
-6. **No new facts at packaging.** Packaging only shows what the idea's files hold; a missing field shows as "not yet clarified" in the idea's language.
-7. **Estimates stay unreviewed until reviewed.** Any cost, effort or return estimate carries "not tech-reviewed" until a `tech-review` decision is on file.
 
 ## 2. Banned praise and agreement patterns
 
@@ -49,7 +47,8 @@ A failure reason is concrete when it names, for this idea: **who or what** break
 
 Rules for using it in a round:
 
-- Put the failure reason inside a question, so the user sees it even when they read nothing else, and ask for the decision it leads to. Outside a challenge question it may sit in the question text or in the description of the option it argues against. Typical options: test it first in a small pilot (often the recommendation, because it is cheapest to reverse), change the idea to remove the cause, or accept the risk and go on. Example: "Nhân viên cửa hàng đang được thưởng theo doanh số tại quầy, nên có thể không giới thiệu chương trình nhắc khách mua online. Anh/chị muốn xử lý rủi ro này thế nào?"
+- Put the failure reason inside a question, so the user sees it even when they read nothing else, and ask for the decision it leads to. Outside a challenge question it may sit in the question text or in the description of the option it argues against. Typical options: test it first in a small pilot (often the recommendation, because it is cheapest to reverse), change the idea to remove the cause, or accept the risk and go on.
+  **When** a model of the wording helps: see `references/core/examples/anti-sycophancy.md` "A failure reason in a question".
 - Write every failure reason you raised into `## Cost & Risk` in `spec.md`, with its likelihood and impact in plain words when known, whatever the user answers.
 - Do not raise the same reason twice in one session unless new facts change it; raise a different one.
 - **Calibrate.** Give the most plausible real reason, sized to the evidence. A sound idea still gets one honest failure reason per round, but do not inflate a minor risk into a blocker and do not invent one to look rigorous. A weak idea (for example "thay toàn bộ nhân viên chăm sóc khách bằng chatbot AI từ tuần sau") gets its most serious reasons first.
