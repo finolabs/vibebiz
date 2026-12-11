@@ -3,8 +3,7 @@
 Keep one private page per idea that grows while the user answers, so they see what is settled, the figures so far, what is missing and what comes next. It is a **view** of the idea's files, never an export: it writes nothing to `exports/`, changes no `status` or `latest_export`, needs no floor round and uses no question budget.
 
 - **Writes**: the idea's `view/` folder (local mode), the `view` map in `coverage.md`, and one private page on the user's own host. No other module writes these.
-- **Loads**: `references/core/export-guidelines.md` for the block kinds.
-- **When** the session has a shell, it loads `references/core/package.md` §7 step 4 for the pack command.
+- **Loads**: only the guide of each part a block uses, `references/templates/exports/parts/<part>/guide.md` (§3).
 - **Without** a shell, it loads `references/core/package-branches.md` §7a.
 - **In Drive mode**, it loads `references/core/drive-workspace.md`.
 
@@ -85,7 +84,7 @@ view/page.json  view/figures.json  view/blocks/<topic>-<n>.json  view/index.html
  "from": [{"field": "spec.md: Outcome", "text": "a short copy of the text this block was written from"}]}
 ```
 
-`block` has the shape and kind the export guidelines give the same content in the tech view. Use a plain `list` or `text` block while the facts are thin, and the richer kind as soon as every value it needs is on file. One topic holds one to three short blocks.
+`block` is a block of the views, in the shape its part guide gives. Use a plain `list` or `text` block while the facts are thin, and the part the views use for that content as soon as every value it needs is on file: `problem` `ratio`, `figures`, `callout` or a line `chart` (part `chart-line`); `outcome` `compare` or `tree`; `alternatives` `options`; `scope` `journey` or `stories`; `cost` a bar `chart` (part `chart-bar`); `risk` `meter` or `controls`; `change` `timeline`; open points `questions`. Open the guide of a part before its first block. One topic holds one to three short blocks.
 
 Figure ids are `N-01`, `N-02` and so on. Once used in `view/`, the latest `exports/data.json` or a diagram brief, an id keeps its figure and is never given to another. A rebuild takes those ids over before giving new ones.
 
@@ -109,7 +108,7 @@ Figure ids are `N-01`, `N-02` and so on. Once used in `view/`, the latest `expor
 
 A **decline** by the user of a `view/` write, the command or the publication sets `state: stopped`: try no other route, and go on with the interview. It ends only the page, never the run (`references/core/workspace.md`, "A declined write is final", holds for every other file).
 
-**The reference command** is the pack command's one-page form, `python3 '…/references/templates/exports/pack.py' --view <view> --data '<folder>' --out '<page>'`: `<view>` `working-page` or `working-page-files`, `<folder>` the one holding `page.json`, `<page>` the page to write, each path quoted as `references/core/package.md` §7 step 4 says. It prints `ok <view> <bytes>`, or a `stop:` line and writes nothing.
+**The reference command** is the pack command's one-page form, `python3 '…/references/templates/exports/pack.py' --view <view> --data '<folder>' --out '<page>'`: `<view>` `working-page` or `working-page-files`, `<folder>` the one holding `page.json`, `<page>` the page to write, each path in single quotes with every `'` in it written as `'\''`; the command line carries paths only, never workspace text. It prints `ok <view> <bytes>`, or a `stop:` line and writes nothing.
 
 Done when the page shows every changed fact, or the one attempt failed and the user has read one line about it.
 
