@@ -123,7 +123,7 @@ description: "Tasks for spec 009 template redesign"
 
 - [x] T045 [US6] Regenerate the gallery with `scripts/readme_gallery.py` and `scripts/readme_gallery_shoot.sh` (shared Chromium at 127.0.0.1:9223): one image per approved part and layout, from the shipped templates and example data, into `README.md` and `README.vi.md` with the same images (FR-025, SC-007)
 - [x] T046 [P] [US7] Describe the five fields in `specs/001-idea-to-prd/contracts/exports.md` and `specs/001-idea-to-prd/data-model.md`; PATCH release note in `CHANGELOG.md` "Unreleased" (FR-024)
-- [ ] T047 [P] Update `docs/`, `examples/` and `help`'s situation map where they show or describe the changed views (FR-026, Release review)
+- [x] T047 [P] Update `docs/`, `examples/` and `help`'s situation map where they show or describe the changed views (FR-026, Release review)
 - [ ] T048 Run the whole quickstart once: build `--check`, the touched test modules in pairs through the heavy-job lock, renders of the example and gallery sets compared with mocks, coverage, grid, contrast, offline fonts, packaging with and without a shell (SC-008 to SC-010), packaging evals for SC-012
 - [ ] T049 Open **one** pull request from `009-template-redesign` with the `fnl-router` marker line; route code, security and UI reviews once (`review_route.py --kind code,security,ui`); fix findings on the same branch; merge only on Fio's yes, then propose the PATCH release
 

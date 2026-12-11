@@ -18,6 +18,8 @@ Bản trình bày được thiết kế theo phong cách **infographic trực qu
 - **Rất ít chữ, ưu tiên hình ảnh**: Mỗi trang tập trung vào một hình ảnh trực quan hoặc biểu đồ lớn ở vị trí trung tâm, loại bỏ các đoạn văn bản dài dòng để người đọc nắm bắt bản chất vấn đề chỉ trong vài giây.
 - **Đi thẳng vào câu trả lời**: Mở đầu ngay bằng quyết định cần phê duyệt, các trang sau đóng vai trò cung cấp căn cứ và chứng minh tính khả thi.
 
+Mọi slide dùng chung một khung: nhãn phần (nếu có) ở trên cùng, tiêu đề là kết luận, một câu thông điệp, phần nội dung, và chân trang chỉ ghi nguồn của chính slide đó. Mở đầu là trang bìa với ý tưởng, quyết định cần duyệt và phiên bản. Khi ban lãnh đạo đã quyết, bản trình bày có thêm trang kết ghi quyết định và các việc tiếp theo, mỗi việc có người làm và hạn.
+
 Cấu trúc các trang trong bản trình bày:
 
 | Trang | Nội dung chính |
@@ -37,7 +39,7 @@ Nếu trong quá trình phản biện, bạn và vibebiz thống nhất rằng p
 
 Khi một phương pháp quản trị (như SWOT, 5 Whys hay cây chỉ số) được dùng để làm rõ ý tưởng, tên phương pháp và kết quả của nó hiện trên trang tương ứng, kèm nguồn gốc phương pháp. Tài liệu chỉ nêu tên phương pháp nếu bạn đã trả lời ít nhất một câu hỏi của phương pháp đó. Phần kế hoạch vibebiz suy ra từ hồ sơ mà chưa hỏi bạn được ghi "giả định, chưa hỏi anh/chị".
 
-Các trang trình bày tự động chọn bố cục phù hợp với từng phương pháp phân tích (bố cục toàn khung cho dòng chảy quy trình và xương cá, chia đôi cân đối cho đối chiếu lực đẩy/giá trị, dải chỉ số nổi bật ở đầu trang, lưới thẻ đa chiều, ma trận 2×2, biểu đồ cầu tài chính, biểu đồ khoảng kịch bản, biểu đồ radar đa trục, cổng duyệt từng chặng hay bảng điểm mục tiêu) mà không cần bạn tự chọn kiểu biểu đồ. Trong tài liệu kỹ thuật, toàn bộ các hình khối trực quan này được chuyển thành bảng số liệu và danh sách có cấu trúc để đội kỹ thuật dễ đọc và tra cứu chính xác.
+Các trang trình bày tự động chọn một trong chín bố cục phù hợp với từng phương pháp phân tích (bố cục toàn khung cho dòng chảy quy trình và xương cá, chia đôi cân đối cho đối chiếu lực đẩy/giá trị, dải chỉ số nổi bật ở đầu trang, lưới thẻ đa chiều, ma trận 2×2, biểu đồ cầu tài chính, biểu đồ khoảng kịch bản, biểu đồ radar đa trục, cổng duyệt từng chặng hay bảng điểm mục tiêu) mà không cần bạn tự chọn kiểu biểu đồ. Trong tài liệu kỹ thuật, toàn bộ các hình khối trực quan này được chuyển thành bảng số liệu và danh sách có cấu trúc để đội kỹ thuật dễ đọc và tra cứu chính xác.
 
 ---
 
@@ -54,7 +56,9 @@ Tài liệu này là một bản đặc tả yêu cầu sản phẩm (PRD) hoàn
 7. **Đánh giá mức độ phù hợp với AI**: làm rõ liệu bài toán chỉ cần quy tắc (rules), tự động hóa (automation) hay bắt buộc cần AI; chi phí thiệt hại khi AI đưa ra kết quả sai; và các điểm chốt chặn bắt buộc phải có con người phê duyệt.
 8. **Yêu cầu vận hành phi chức năng**: quy mô người dùng, lưu lượng giờ cao điểm, chất lượng mạng tại cửa hàng, loại thiết bị hỗ trợ.
 9. **Bảng thuật ngữ**: giải thích các từ ngữ nghiệp vụ đặc thù của công ty.
-10. **Các câu hỏi còn mở**: phân loại thành câu hỏi gây chặn tiến độ (blocking) và không chặn tiến độ (non-blocking), kèm người chịu trách nhiệm giải đáp, cùng danh sách “Những điều vibebiz đã cân nhắc” giống phụ lục bản trình bày.
+10. **Các câu hỏi còn mở**: một bảng gồm mã, câu hỏi, người trả lời và câu đó có chặn tiến độ hay không, rồi danh sách “Những điều vibebiz đã cân nhắc” giống phụ lục bản trình bày, mỗi mục có mã hồ sơ ở đầu dòng.
+
+Tên các mục luôn bằng tiếng Việt; tên tiếng Anh theo chuẩn Spec Kit chỉ nằm trong tệp `spec.md`. Cuối tài liệu là phần **Bàn giao cho đội kỹ thuật**, cho biết tệp `spec.md` nằm trong thư mục ý tưởng cùng tài liệu này. Sau đó là phụ lục **Bảng số liệu**: các con số xếp theo tên hoặc theo nguồn, mỗi dòng có kỳ, giá trị và mã; nguồn hay loại số chung cho cả bảng chỉ ghi một lần dưới bảng. Trên màn hình hẹp, bảng cuộn ngang; khi in, tiêu đề cột lặp lại ở mỗi trang.
 
 ### Bản sao yêu cầu tương thích với Spec Kit
 
@@ -89,7 +93,7 @@ Nguyên tắc bất di bất dịch của vibebiz là **một nguồn dữ liệ
 
 ## Trang ý tưởng khác hai tài liệu này thế nào?
 
-Trong lúc hỏi, vibebiz giữ cho mỗi ý tưởng một **trang ý tưởng** và cập nhật sau mỗi vòng. Trang này giúp bạn theo dõi: điều gì đã chốt, các con số tới lúc này, chỗ nào còn "chưa làm rõ" và ai sẽ trả lời, bước tiếp theo là gì. Đầu trang luôn ghi rõ đây là trang đang làm.
+Trong lúc hỏi, vibebiz giữ cho mỗi ý tưởng một **trang ý tưởng** và cập nhật sau mỗi vòng. Trang này giúp bạn theo dõi: điều gì đã chốt, các con số tới lúc này, chỗ nào còn "chưa làm rõ" và ai sẽ trả lời, bước tiếp theo là gì. Dòng đầu trang luôn ghi rõ đây là trang đang làm, ngày cập nhật và một liên kết tới bước tiếp theo ở cuối trang. Khi trang có từ sáu mục trở lên (các chủ đề, những điều chưa làm rõ và số liệu), ngay dưới câu ý tưởng có danh sách các mục để bạn nhảy tới. Chủ đề nào chưa rõ trạng thái thì ghi "Chưa rõ trạng thái".
 
 Đừng dùng trang này để trình. Bản trình bày và tài liệu kỹ thuật chỉ có sau khi đóng gói, vì lúc đó vibebiz mới lập kế hoạch, rà soát chỗ mâu thuẫn và hỏi vòng chốt.
 
@@ -98,6 +102,8 @@ Trong lúc hỏi, vibebiz giữ cho mỗi ý tưởng một **trang ý tưởng*
 ## Định dạng xuất bản và quyền riêng tư
 
 ### Các định dạng hỗ trợ
+
+Cả ba trang (bản trình bày, tài liệu kỹ thuật và trang ý tưởng) mang sẵn phông chữ Be Vietnam Pro và VB Sans bên trong tệp, nên trông giống nhau trên mọi máy và không tải phông nào từ mạng.
 
 - **Claude Artifact (Khuyên dùng)**: Bản trình bày và tài liệu kỹ thuật được tạo dưới dạng trang web tương tác riêng tư ngay trong Claude. Khi bạn cập nhật hoặc đóng gói lại, Artifact được cập nhật tại đúng liên kết cũ. Nếu ứng dụng không cập nhật được trang cũ, vibebiz gửi liên kết mới và nói rõ liên kết cũ vẫn hiện phiên bản trước.
 - **Google Slides và Google Docs**: Được tạo trực tiếp trong Google Drive cá nhân của bạn nếu bạn chọn liên kết tài khoản. Mỗi lần đóng gói lại sẽ tạo một tệp phiên bản mới trong Drive của bạn.
