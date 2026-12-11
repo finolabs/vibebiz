@@ -216,7 +216,7 @@ On Codex, vibebiz follows OpenAI's descriptions of its Google Drive plugin and i
 
 Without a question tool, vibebiz asks the same round in plain text with numbered choices, and you answer by number or in your own words. With neither a folder open nor Google Drive connected, vibebiz saves nothing and tells you the two ways forward: open a working folder in the app, or connect Google Drive.
 
-When an idea is kept only in Google Drive and the session has no Artifacts, no Google Slides or Docs connected and no way to print a PDF, vibebiz still saves the data and the requirement file, but there is no board deck or PRD to look at yet; it says so and tells you where to open the idea to get them.
+When an idea is kept only in Google Drive and the session has no Artifacts, no Google Slides or Docs connected and no way to print a PDF, you get the web page to print yourself where the app can hand you a file. Without that either, vibebiz still saves the data and the requirement file, but there is no board deck or PRD to look at yet; it says so and tells you where to open the idea to get them.
 
 ### Connect Google
 
