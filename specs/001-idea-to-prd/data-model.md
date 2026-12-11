@@ -85,6 +85,7 @@ Append-only entries `## D-### — <short title>` with fields: `date`, `type` (`a
 | files | `board-deck.html`, `tech-prd.html`, `spec.md`, `data.json`, `links.md` |
 | links | Artifact, Slides, Docs URLs; Artifacts updated in place |
 | draft | boolean; true when packaged below readiness, every gap labelled |
+| optional `data.json` fields (spec 009, PATCH) | `board.slides[].section` (≤ 24 characters), `board.slides[].composition` (one of the nine layouts; filled by the pack command when left out), `board.closing` (`{decision, actions: [{what, owner, when}]}`, adds the closing page), `numbers[].name` (≤ 40 characters), `numbers[].publication` and `numbers[].locator`; each part hides what is absent, rules in `contracts/exports.md` "Optional fields" |
 
 ## Diagram brief (`diagrams/NN-<name>.brief.md`)
 
