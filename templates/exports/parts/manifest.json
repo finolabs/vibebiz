@@ -667,13 +667,13 @@
     "flow-value-chain": {
       "js": {
         "file": "flow-value-chain.js",
-        "bytes": 5857,
-        "sha256": "2674ca851ee3ff7e5490db77851f15294275f2623525b752130a64d5b1594156"
+        "bytes": 5893,
+        "sha256": "dbb724be8bd635bac5a40f69946b6854b40e9fd3a13403e03a55fa3c12bc4f13"
       },
-      "shared": {
-        "file": "flow-value-chain.shared.css",
-        "bytes": 4171,
-        "sha256": "82c318b63c76615c1a06da6ed99ffcac60da9819124039f68c1fe2e5210e31f4"
+      "board": {
+        "file": "flow-value-chain.board.css",
+        "bytes": 3675,
+        "sha256": "9b75071aca777beeaa168577847c427329f3cbad66d87464253f3f8a40cd269b"
       }
     },
     "gap": {
@@ -994,5 +994,5 @@
       }
     }
   },
-  "build": "913e7640c6f71593cb247f743e217001df20ac4ae5fe89cb8956347f15727d82"
+  "build": "91de7ef8580675e58042c8a1f7b048e4c5f3582db8dd362771083dceeaeedebe"
 }

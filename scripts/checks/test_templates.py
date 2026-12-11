@@ -2589,8 +2589,9 @@ class UiReviewRound7(unittest.TestCase):
         board = slide_markup(render("board-deck", data), 5)
         for measure, ref, value in (("Tồn kho khớp", "N-w3-vc-p1", "98%"), ("Đóng góp biên", "N-w3-vc-p2", "140"),
                                     ("Thời gian giao", "N-w3-vc-p3", "2,4"), ("Đóng góp biên", "N-w3-vc-p4", "190")):
-            # Spec 009 FR-006: an unreviewed estimate is underlined in place (class is-est).
-            self.assertRegex(board, re.escape('<span class="vb-vc-step-val"><span class="vb-vc-step-measure">%s</span>'
+            # Spec 009 FR-006: an unreviewed estimate is hatched in place (class is-est); part 1 v4 (2c) puts the
+            # measure on its own line above the value.
+            self.assertRegex(board, re.escape('<p class="vb-vc-step-measure">%s</p><p class="vb-vc-step-val">'
                                               '<span class="fig-inline' % measure) +
                              r'(?: is-est)?' + re.escape('" data-figure="%s">%s' % (ref, value)))
         tech = render("tech-prd", data)["markup"]
