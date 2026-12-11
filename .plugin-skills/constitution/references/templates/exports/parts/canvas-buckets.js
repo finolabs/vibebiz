@@ -75,6 +75,9 @@
     return box;
   }
 
+  // MoSCoW's own column names (spec 009 v5): the framework's English name on top, the data's label below.
+  var W3_MOSCOW = { must: "Must have", should: "Should have", could: "Could have", wont: "Won\u2019t have" };
+
   function canvasBucketsBoard(b, ctx) {
     var cols = arr(b.columns).filter(isObj);
     if (!cols.length) return fallbackBlock(b, ctx);
@@ -88,10 +91,31 @@
       var tone = w3ToneClass(col.tone, ["must", "should", "could", "wont", "neutral"], "neutral");
       var card = el("div", "vb-bucket-col is-tone-" + tone);
       var head = el("div", "vb-bucket-head");
-      head.appendChild(el("div", "vb-bucket-label", str(col.label)));
-      var items = arr(col.items);
-      head.appendChild(el("span", "vb-bucket-count", String(items.length)));
+      if (hasOwn.call(W3_MOSCOW, tone)) head.appendChild(el("div", "vb-bucket-name", W3_MOSCOW[tone]));
+      if (str(col.label)) head.appendChild(el("div", "vb-bucket-label", str(col.label)));
       card.appendChild(head);
+
+      var items = arr(col.items);
+      if (items.length) {
+        var ul = el("ul", "vb-bucket-items");
+        items.forEach(function (it) {
+          var o = isObj(it) ? it : { text: it };
+          var li = el("li", "vb-bucket-item");
+          if (o.text) li.appendChild(el("span", "vb-bucket-item-text")).appendChild(richText(o.text, ctx));
+          if (o.ref) {
+            // The item's figure sits on its own line under the words, as the column's figure does.
+            var r = w3ValSpan(ctx, str(o.ref), true);
+            figs.push(r.f);
+            li.appendChild(el("span", "vb-bucket-item-fig")).appendChild(r.node);
+          }
+          if (o.gap) li.appendChild(w3GapMark(o.gap, ctx));
+          if (!o.ref && !o.text && !o.gap) li.appendChild(gapBadge());
+          ul.appendChild(li);
+        });
+        card.appendChild(ul);
+      } else {
+        card.appendChild(gapBadge());
+      }
 
       if (col.ref) {
         var met = el("div", "vb-bucket-metric");
@@ -99,32 +123,6 @@
         figs.push(res.f);
         met.appendChild(res.node);
         card.appendChild(met);
-      }
-
-      if (items.length) {
-        var ul = el("ul", "vb-bucket-items");
-        items.forEach(function (it) {
-          var o = isObj(it) ? it : { text: it };
-          var li = el("li", "vb-bucket-item" + (o.highlight === true ? " is-hl" : ""));
-          var body = el("span", "vb-bucket-item-body");
-          if (o.ref) {
-            var r = w3ValSpan(ctx, str(o.ref), true);
-            figs.push(r.f);
-            body.appendChild(r.node);
-            if (o.text) body.appendChild(document.createTextNode("; "));
-          }
-          if (o.text) body.appendChild(richText(o.text, ctx));
-          if (o.gap) {
-            body.appendChild(document.createTextNode(" "));
-            body.appendChild(w3GapMark(o.gap, ctx));
-          }
-          if (!o.ref && !o.text && !o.gap) body.appendChild(gapBadge());
-          li.appendChild(body);
-          ul.appendChild(li);
-        });
-        card.appendChild(ul);
-      } else {
-        card.appendChild(gapBadge());
       }
       grid.appendChild(card);
     });

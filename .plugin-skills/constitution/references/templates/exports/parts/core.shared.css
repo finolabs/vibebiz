@@ -66,7 +66,7 @@
     --target-ink: var(--ink);
     --band-1: var(--mark-2);
     --band-2: var(--mark);
-    --band-3: var(--rule);
+    --band-3: #EEEEF5;                 /* ink-100: ΔE 15 to band-2 */
     /* Estimate mark: hatched underline or swatch until tech-reviewed (FR-006) */
     --hatch-ink: var(--mark-2);
     --hatch: repeating-linear-gradient(-45deg, var(--hatch-ink) 0 1.5px, transparent 1.5px 4px);
@@ -142,6 +142,7 @@
       --surface: var(--brand-surface-dark, #15141A);
       --rule: var(--brand-rule-dark, #2C2B31);
       --mark: var(--brand-mark-dark, #5B5B79);
+      --band-3: var(--rule);
       --gap-ink: #F0C57C;
       --gap-line: #694A0F;
       --est-ink: #BCBCD0;
@@ -198,7 +199,7 @@
       --acc-ink: var(--brand-accent-2-light, var(--view-accent-ink-light));
       /* Paper keeps the screen's three band steps: print moves --mark onto --mark-2's value */
       --band-2: #BCBCD0;
-      --band-3: #DCDCE8;
+      --band-3: #EEEEF5;
       --tint: #F7F7FB;
       --ink-2: #3D3D55;
     }
@@ -496,11 +497,10 @@
   /* On a wide slide dense figures keep their aspect ratio within the 16:9 page height,
      after the title and footer; a phone-width slide lets them use the full width. */
   @container slide (min-width: 681px) {
-    .vb-radar-svg, .vb-hub-svg, .vb-fishbone-svg, .vb-scatter-svg, .vb-funnel-svg, .vb-chart-svg { max-height: 26cqw; }
-    /* 16:9 budget (UI round 4): the hub spreads across the slide width, the radar shares its row with
-       the scores, and the bullet rows keep their labels at 14 px or more at 1280 px. */
-    .vb-hub-svg, .vb-radar-svg { max-height: 23cqw; }  /* the values listed under it keep the slide at 16:9 */
-    .hero > .vb-phone-pair:has(> .vb-radar-wrap) { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: max(2.4cqw, 16px); align-items: center; }
+    .vb-hub-svg, .vb-fishbone-svg, .vb-scatter-svg, .vb-funnel-svg, .vb-chart-svg { max-height: 26cqw; }
+    /* 16:9 budget (UI round 4): the hub spreads across the slide width. The v4 radar (2c) draws at its own
+       size, 704 x 336, with its key beside it. */
+    .vb-hub-svg { max-height: 23cqw; }
   }
   .vb-radar-svg text,
   .vb-hub-svg text,

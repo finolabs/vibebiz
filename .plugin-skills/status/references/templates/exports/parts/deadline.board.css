@@ -1,7 +1,14 @@
 /* vibebiz part: deadline */
-  /* Deadline */
-  .deadline { display: flex; gap: max(1.4cqw, 12px); align-items: center; }
-  .deadline-body { display: grid; gap: 0.2em; }
-  .deadline-label { font-size: var(--fs-label); font-weight: 600; color: var(--quiet); }
-  .deadline-date { font-size: max(1.56cqw, 16px); font-weight: 600; }
-  .deadline-note { color: var(--quiet); }
+  /* Deadline (spec 009 v5): the label line, then the month as one calendar sheet that scales to the slot */
+  .deadline { display: grid; gap: calc(var(--grid) * var(--u)); min-width: 0; }
+  .deadline-line { margin: 0; font-size: max(calc(16 * var(--u)), 13px); line-height: 1.5; font-weight: 600; color: var(--ink); }
+  .deadline-note { margin: 0; color: var(--quiet); }
+  .dl-sheet { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--font-text); }
+  .dl-paper { fill: var(--surface); stroke: var(--rule); stroke-width: 1; }
+  .dl-band { fill: var(--accent-soft); }
+  .dl-ring { fill: var(--quiet); }
+  .dl-month { font-size: 18px; font-weight: 600; fill: var(--acc-ink); }
+  .dl-wd { font-size: 15px; fill: var(--quiet); text-anchor: middle; }
+  .dl-day { font-size: 18px; fill: var(--ink-2); text-anchor: middle; font-variant-numeric: tabular-nums; }
+  .dl-on { fill: var(--accent); }
+  .dl-day.is-on { fill: var(--on-accent); font-weight: 700; }

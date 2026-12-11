@@ -38,6 +38,17 @@
   var DEEP_OK = { figures: 1, text: 1, callout: 1, list: 1, deadline: 1, tree: 1, controls: 1 };
   // Layouts whose hero draws across the whole body.
   var WIDE_COMPS = { "hero-full": 1, annotated: 1, statement: 1 };
+  // The design width (px of the 1280 slide) of a block's column, so a plot draws at the mock's scale there
+  // (part 1 chart kit); a plot never grows past it and shrinks with a narrower column.
+  function colWidth(comp, layout, col, n) {
+    var full = 1152;
+    if (comp === "hero-full" || comp === "annotated" || comp === "statement") return col === "hero" ? full : Math.floor((full - 24 * ((n || 1) - 1)) / (n || 1));
+    if (comp === "split-50") return 544;
+    if (comp === "top-kpi-strip" || layout === "meter" || layout === "tree") return 544;
+    if (comp === "hero-side" || comp === "focus-banner") return col === "hero" ? 704 : 368;
+    if (comp === "title-rail") return 704;
+    return col === "hero" ? 640 : 480;
+  }
 
   function chartLayout(b) {
     var k = str(b.kind);
@@ -291,8 +302,14 @@
         // A plot alone across the body (hero-full, or a hero with no side column) draws to the body's width
         // (UI round 9).
         var heroCtx = C("hero");
+        heroCtx.alone = true;
         var alone = !(s && s.diagram) && blocks.every(function (b, i) { return i === pick.hero || b.place === "hero"; });
         if (hasOwn.call(WIDE_COMPS, comp) || alone) heroCtx.wide = true;
+        heroCtx.w = heroCtx.wide ? 1152 : colWidth(comp, layout, "hero");
+        // Blocks drawn under the plot leave it less height: a part 1 plot then takes its short form.
+        heroCtx.short = (blocks.some(function (b, i) {
+          return i !== pick.hero && !(comp === "top-kpi-strip" && b.type === "figures") && (b.place === "hero" || hasOwn.call(WIDE_COMPS, comp));
+        }) ? 1 : 0) + (comp === "top-kpi-strip" ? 1 : 0);
         hero.appendChild(renderBlock(heroBlock, heroCtx));
       } else {
         var hg = el("div", "hero-gap");
@@ -303,12 +320,22 @@
       // chips list stays with the block before it. On top-kpi-strip the figures
       // blocks go last into the strip, so the strip knows what the body shows.
       var inStrip = function (b) { return comp === "top-kpi-strip" && b.type === "figures"; };
-      var last = extra;
+      // A block that holds its column alone may draw its full form (the deadline's month sheet); one that
+      // shares the column keeps its short form (2c, afk q20261211-061450-8b39).
+      var last = extra, placed = [], perCol = { extra: 0, aside: 0 };
       blocks.forEach(function (b, i) {
         if ((i === pick.hero && layout !== "diagram") || inStrip(b)) return;
         var target = b.place === "hero" ? extra : (b.type === "list" && b.form === "chips" ? last : aside);
-        target.appendChild(renderBlock(b, C("aside")));
+        placed.push([b, target]);
+        perCol[target === extra ? "extra" : "aside"]++;
         last = target;
+      });
+      placed.forEach(function (p) {
+        var bctx = C("aside");
+        bctx.w = p[1] === extra ? colWidth(comp, layout, "hero") : colWidth(comp, layout, "aside", perCol.aside);
+        bctx.alone = perCol[p[1] === extra ? "extra" : "aside"] === 1 && !(p[1] === aside && s && s.diagram && layout !== "diagram");
+        bctx.short = (bctx.alone ? 0 : 1) + (comp === "top-kpi-strip" ? 1 : 0);
+        p[1].appendChild(renderBlock(p[0], bctx));
       });
       // The strip drops a metric the body already shows, by figure id, never by an equal value (FR-012).
       var bodyRefs = refs.slice(refsAtBody);
@@ -531,6 +558,23 @@
   // On a phone, SIPOC rows, phone lists and the source matrix read as labelled records.
   labelTableCells(deck, ".vb-sipoc-table, .trace-matrix, .vb-phone-only table");
 
+  // Footer key slot (spec 009 frame): each part's key (hub hard/soft, Gantt diamond, chart marks) leaves the body
+  // for the one-line footer, after the sources and before the estimate key; an entry two blocks share shows once.
+  Array.prototype.forEach.call(deck.querySelectorAll(".frame"), function (frame) {
+    var keys = frame.querySelectorAll(".slide-body .vb-foot-key");
+    var lines = frame.querySelector(".foot-lines");
+    if (!keys.length || !lines) return;
+    var slot = el("span", "foot-key"), seen = {};
+    Array.prototype.forEach.call(keys, function (row) {
+      Array.prototype.slice.call(row.childNodes).forEach(function (item) {
+        var said = item.textContent;
+        if (!hasOwn.call(seen, said)) { seen[said] = true; slot.appendChild(item); }
+      });
+      row.parentNode.removeChild(row);
+    });
+    lines.appendChild(slot);
+  });
+
   // Estimates (FR-006): a figure followed by its label takes a hatched underline, and the label stays for screen
   // readers only; any other label becomes a hatched swatch (board.css). The footer then carries the key once.
   Array.prototype.forEach.call(deck.querySelectorAll(".frame"), function (frame) {
@@ -570,6 +614,10 @@
       }
       sec.className = sec.className.replace(/ is-overfull/g, "");
       var w = sec.getBoundingClientRect().width;
+      // A part that can leave out its tail (a long table) fits itself first; on a narrow frame it shows all.
+      Array.prototype.forEach.call(sec.querySelectorAll(".vb-fit"), function (n) {
+        if (typeof n.vbFit === "function") n.vbFit(w >= 900 ? function () { return sec.getBoundingClientRect().height - w * 720 / 1280; } : null);
+      });
       if (!w || w < 900) return;
       if (foot) {
         foot.className = foot.className.replace(/ is-(tight|over)/g, "");

@@ -18,5 +18,5 @@
     font-size: var(--big); font-weight: 750; letter-spacing: -0.04em;
     line-height: 0.95; color: var(--accent);
   }
-  .num-hero .num-value.is-long { font-size: calc(var(--big) * 0.6); letter-spacing: -0.03em; }
+  .num-hero .num-value.is-long { font-size: calc(var(--big) * 0.6); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
   .num-hero .num-caption { margin-top: 0.45em; font-size: 1.15em; color: var(--ink); }

@@ -1,0 +1,23 @@
+/* vibebiz part: cause-forces */
+  /* Four forces v4: present above, new way below; left pushes to the new way, right holds the old; a dashed
+     balance line with two equal opposed arrows between. */
+  .slide .vb-forces-wrap p, .slide .vb-forces-wrap ul { margin: 0; }
+  .slide .vb-forces-change { margin-top: calc(16 * var(--u)) !important; font-size: max(calc(16 * var(--u)), 12px); line-height: calc(24 * var(--u)); color: var(--quiet); }
+  .slide .vb-forces-change b { color: var(--ink); }
+  .slide .vb-forces-grid { display: grid; grid-template-columns: minmax(0, 1fr) calc(128 * var(--u)) minmax(0, 1fr); margin-top: calc(16 * var(--u)) !important; }
+  .slide .vb-forces-side { padding-bottom: calc(8 * var(--u)); font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 * var(--u)); color: var(--quiet); }
+  .slide .vb-forces-side.is-r, .slide .vb-forces-q:nth-of-type(even) { grid-column: 3; }
+  .slide .vb-forces-q:nth-of-type(-n+2) { padding-bottom: calc(24 * var(--u)); }
+  .slide .vb-forces-qh { font-family: var(--font-display); font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 * var(--u)); font-weight: 700; color: var(--ink); }
+  .slide .vb-forces-q ul { list-style: none; padding: 0; font-size: max(calc(16 * var(--u)), 12px); line-height: calc(32 * var(--u)); color: var(--ink-2); }
+  .slide .vb-forces-q li.is-hl { font-weight: 600; color: var(--acc-ink); }
+  .slide .vb-forces-q b { color: var(--ink); }
+  .slide .vb-forces-mid { grid-column: 2; align-self: stretch; width: 100%; height: auto; min-height: calc(88 * var(--u)); padding-top: calc(24 * var(--u)); background: linear-gradient(var(--mark) 50%, transparent 0) center / 1.5px 8px repeat-y; overflow: visible; }
+  .vb-forces-mid path { fill: none; stroke-width: 1.5; }
+  .vb-forces-mid .is-to { stroke: var(--ink-2); }
+  .vb-forces-mid .is-back { stroke: var(--mark-2); }
+  @container slide (max-width: 680px) {
+    .slide .vb-forces-grid { grid-template-columns: minmax(0, 1fr); }
+    .slide .vb-forces-side.is-r, .slide .vb-forces-q:nth-of-type(even) { grid-column: 1; }
+    .slide .vb-forces-mid { display: none; }
+  }

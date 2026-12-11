@@ -74,8 +74,12 @@
   function matrixQuadrantBoard(b, ctx) {
     var quads = arr(b.quadrants).filter(isObj);
     if (!quads.length) return fallbackBlock(b, ctx);
-    var fig = el("figure", "vb-matrix-quad-wrap");
-    addNote(fig, blockTitle(b));
+    // Part 1 v4 (mock matrix-quadrant): the head and its period line, the item named before its value, one
+    // gap row per quadrant; tone is never a colour, only the marked quadrant takes the accent.
+    var fig = el("figure", "vc-fig vb-matrix-quad-wrap");
+    if (b.title) fig.appendChild(el("p", "vc-h", str(b.title)));
+    var uLine = el("p", "vc-u");
+    fig.appendChild(uLine);
     var figs = [];
     var hasY = isObj(b.y_axis) && (b.y_axis.low || b.y_axis.high);
     var hasX = isObj(b.x_axis) && (b.x_axis.low || b.x_axis.high);
@@ -94,7 +98,6 @@
       var card = el("div", "vb-quad-card is-tone-" + tone + " " + (posClasses[idx] || "") + (q.highlight === true ? " is-hl" : ""));
       var head = el("div", "vb-quad-head");
       head.appendChild(el("div", "vb-quad-label", str(q.label)));
-      if (q.gap) head.appendChild(w1GapMark(q.gap, ctx));
       card.appendChild(head);
       // The quadrant's two axis ends; shown only when the cards stack on a phone.
       var coords = [hasY && idx < 4 ? str(idx < 2 ? b.y_axis.high : b.y_axis.low) : "",
@@ -107,13 +110,15 @@
           var o = isObj(it) ? it : { text: it };
           var li = el("li", "vb-quad-item" + (o.highlight === true ? " is-hl" : ""));
           var body = el("span", "vb-quad-item-body");
+          if (o.text) body.appendChild(richText(o.text, ctx));
           if (o.ref) {
             var res = w1ValSpan(ctx, str(o.ref), true);
             figs.push(res.f);
-            body.appendChild(res.node);
-            if (o.text) body.appendChild(document.createTextNode("; "));
+            if (o.text) body.appendChild(document.createTextNode(" "));
+            var vw = el("span", "vb-quad-val");
+            vw.appendChild(res.node);
+            body.appendChild(vw);
           }
-          if (o.text) body.appendChild(richText(o.text, ctx));
           if (o.gap) {
             body.appendChild(document.createTextNode(" "));
             body.appendChild(w1GapMark(o.gap, ctx));
@@ -122,8 +127,16 @@
           li.appendChild(body);
           ul.appendChild(li);
         });
+        // A quadrant-level gap is one row under its items, unless an item already carries the mark.
+        if (q.gap && !items.some(function (it) { return isObj(it) && it.gap; })) {
+          var gl = el("li", "vb-quad-item");
+          gl.appendChild(w1GapMark(q.gap, ctx));
+          ul.appendChild(gl);
+        }
         card.appendChild(ul);
-      } else if (!q.gap) {
+      } else if (q.gap) {
+        card.appendChild(w1GapMark(q.gap, ctx));
+      } else {
         card.appendChild(gapBadge());
       }
       grid.appendChild(card);
@@ -137,6 +150,8 @@
     }
     frame.appendChild(main);
     fig.appendChild(frame);
+    var per = vcPeriods(figs, b.period ? str(b.period) : "").join(", ");
+    if (per) uLine.textContent = w1t("Kỳ đánh giá: ", "Assessed: ") + per; else fig.removeChild(uLine);
     if (b.source || figs.length) addNote(fig, sourceNote(b.source, figs, ctx));
     return fig;
   }

@@ -102,105 +102,96 @@
       ], rows, figs, ctx, "vb-wf-doc");
     }
 
-    var fig = el("figure", "chart vb-wf-wrap");
-    addNote(fig, blockTitle(b));
-    var domVals = [0];
-    bars.forEach(function (br) { if (br.y1 !== null) domVals.push(br.y0, br.y1); });
-    if (tv !== null) domVals.push(tv);
-    var dom = w1NiceDomain(domVals, true);
-    var lo = dom[0], hi = dom[1];
-
-    var n = bars.length;
-    var rightPad = tv !== null ? 138 : 28;
-    var W = Math.max(ctx.wide ? 1000 : 540, n * 86 + 36 + rightPad);  // a hero-full bridge spans the body (UI round 9)
-    var H = 300, LEFT = 28, RIGHT = W - rightPad, TOP = 34, BOTTOM = 236;
-    var plotW = RIGHT - LEFT, plotH = BOTTOM - TOP;
+    // Board v4 (part 1 mock chart-waterfall): columns 128 wide on a 1.5 px zero line, start and end rooted at 0
+    // and rounded at the free end, steps floating with rx 6 and thin connectors at each running level; colour
+    // by role (ends --ink-2, steps --mark-2) and accent only where the data marks an item; the signed value
+    // 16/600 on the column's left edge above it (inside when the dashed ceiling would cross it); unit once.
+    var unit = vcUnit(figs);
+    var fig = el("figure", "vc-fig vb-wf-wrap");
+    vcHead(fig, b, unit, figs);
+    var vals = [0];
+    bars.forEach(function (br) { if (br.y1 !== null) vals.push(br.y0, br.y1); });
+    if (tv !== null) vals.push(tv);
+    var lo = minOf(vals), hi = maxOf(vals);
+    if (hi === lo) hi = lo + 1;
+    var n = bars.length, W = vcWidth(ctx);
+    var tText = tg ? (tg.label ? tg.label + ": " : "") + (tg.f ? vcNum(tg.f, unit) : "") : "";
+    var plotW = W - (tv !== null ? vcTW(tText, 14, true) + 32 : 0);
+    var slotW = Math.min(192, plotW / Math.max(1, n));
+    var barW = Math.round(Math.min(128, slotW * 0.67));
+    var TOP = 40, plotH = vcRoom(ctx) - 104, BOTTOM = TOP + plotH, H = BOTTOM + 64;
     var py = function (v) { return TOP + (1 - (v - lo) / (hi - lo)) * plotH; };
-    var slotW = plotW / Math.max(1, n);
-    var barW = Math.min(ctx.wide ? 96 : 54, slotW * 0.58);
-
-    var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vb-chart-svg vb-wf-svg", role: "img" });
-    svg.setAttribute("aria-label", (b.title ? str(b.title) + ": " : "") + bars.map(function (br) {
+    var xe = (n - 1) * slotW + barW;
+    var svg = vcSvg(W, H, (b.title ? str(b.title) + ": " : "") + bars.map(function (br) {
       return str(br.item.label) + " " + barText(br, false);
     }).join(", "));
-
-    var zeroY = py(0);
-    svg.appendChild(svgEl("line", { x1: LEFT, x2: RIGHT, y1: zeroY.toFixed(1), y2: zeroY.toFixed(1), "class": "vb-chart-axis" }));
-
-    if (tv !== null) {
-      var ty = py(tv);
-      svg.appendChild(svgEl("line", { x1: LEFT, x2: RIGHT, y1: ty.toFixed(1), y2: ty.toFixed(1), "class": "vb-chart-target" }));
-      svgWrapText(svg, targetText(tg), RIGHT + 8, ty - 2, 17, 13, {
-        "text-anchor": "start", "font-size": 11.5, "class": "vb-chart-target-label"
-      });
-    }
-
+    svg.setAttribute("class", "vc vb-wf-svg");
+    var zeroY = py(0), ty = tv !== null ? py(tv) : null, est = false;
+    var later = [];
     bars.forEach(function (br, i) {
-      var cx = LEFT + (i + 0.5) * slotW;
-      var bx = cx - barW / 2;
+      var bx = i * slotW;
       var known = br.y1 !== null;
       var topY = known ? py(Math.max(br.y0, br.y1)) : zeroY;
       var botY = known ? py(Math.min(br.y0, br.y1)) : zeroY;
       var bh = Math.max(3, botY - topY);
-
+      var hl = br.item.highlight === true;
       if (i > 0 && known && bars[i - 1].y1 !== null && (br.role === "delta" || br.role === "total")) {
         var prevEndY = py(bars[i - 1].y1);
-        var prevRightX = LEFT + (i - 0.5) * slotW + barW / 2;
-        svg.appendChild(svgEl("line", {
-          x1: prevRightX.toFixed(1), x2: bx.toFixed(1),
-          y1: prevEndY.toFixed(1), y2: prevEndY.toFixed(1),
-          "class": "vb-wf-conn"
-        }));
+        vcLine(svg, (i - 1) * slotW + barW + 8, prevEndY, bx - 8, prevEndY, "vb-wf-conn");
       }
-
       // A step whose position is unknown draws no bar, only its label.
       if (known) {
-        svg.appendChild(svgEl("rect", {
-          x: bx.toFixed(1), y: topY.toFixed(1), width: barW.toFixed(1), height: bh.toFixed(1), rx: 4,
-          "class": "vb-wf-bar is-" + br.tone + (br.item.highlight === true ? " is-hl" : "")
-        }));
+        var shape = br.role === "delta" ? svgEl("rect", { x: bx.toFixed(1), y: topY.toFixed(1), width: barW, height: bh.toFixed(1), rx: Math.min(6, bh / 2) })
+          : svgEl("path", { d: vcBar(bx, topY, barW, bh, "up") });
+        shape.setAttribute("class", "vb-wf-bar is-" + br.tone + (hl ? " is-hl" : ""));
+        if (br.role !== "delta") shape.setAttribute("width", String(barW));
+        svg.appendChild(shape);
       }
-
-      var goDown = known && br.y1 < br.y0;
-      var valY = goDown ? botY + 15 : topY - 7;
-      // Keep the label off the dashed target line.
-      if (tv !== null && ty >= valY - 11 && ty <= valY + 3) valY = goDown ? ty + 14 : ty - 5;
-      var valNode = svgEl("text", {
-        x: cx.toFixed(1), y: valY.toFixed(1),
-        "text-anchor": "middle", "font-size": 12,
-        "class": "vb-chart-val is-" + (known ? br.tone : "gap")
-      });
-      valNode.textContent = barText(br, true);
-      if (valNode.textContent === t("gap")) svgGapRing(svg, cx, valY, 12, "middle", t("gap"));
-      svg.appendChild(valNode);
-      var kindText = known ? endKind(br) : "";
-      if (kindText) {
-        // Inside the bar's foot when it has room, else just above the value.
-        var inBar = bh >= 34;
-        var kind = svgEl("text", {
-          x: cx.toFixed(1), y: (inBar ? botY - 9 : valY - 15).toFixed(1),
-          "text-anchor": "middle", "font-size": 11.5,
-          "class": "vb-wf-kind" + (inBar ? " is-in" : "")
-        });
-        kind.textContent = kindText;
-        svg.appendChild(kind);
+      var txt = known ? (br.role === "delta" ? vcDelta(br, unit) : vcNum(br.f, unit)) : t("gap");
+      var w = vcTW(txt, 16, true), valY = topY - 18, inside = false;
+      // Off the dashed ceiling: inside an end column (on its own ink), else above the line.
+      if (ty !== null && ty >= valY - 20 && ty <= valY + 14) {
+        if (known && br.role !== "delta" && bh >= 48) { valY = topY + 28; inside = true; } else valY = ty - 10;
       }
-
-      svgWrapText(svg, str(br.item.label), cx.toFixed(1), BOTTOM + 22, 14, 14, {
-        "text-anchor": "middle", "font-size": 12, "class": "vb-chart-xlab"
-      });
+      later.push([bx, valY, txt, br, hl, inside, w, known, topY, botY, bh]);
+      vcWrap(svg, str(br.item.label), bx, BOTTOM + 33, Math.max(8, Math.floor(slotW / 9)), 24, hl ? "vc-lb" : "vc-l");
     });
-
-    fig.appendChild(svg);
-    if (figs.some(isEstimate)) {
-      var est = el("p", "chart-est");
-      est.appendChild(estimateBadge());
-      fig.appendChild(est);
+    if (ty !== null) {
+      vcLine(svg, -8, ty, xe + 8, ty, "vc-tgh");
+      vcLine(svg, -8, ty, xe + 8, ty, "vc-tg");
+      vcT(svg, xe + 24, ty + 5, "vc-tl", tText);
+      if (isEstimate(tg.f)) est = true;
     }
+    later.forEach(function (l) {
+      var br = l[3], g = svgEl("g", { "class": "vb-wf-lab" + (l[4] ? " is-hl" : "") + (l[5] ? " is-in is-" + br.tone : "") });
+      if (!l[5]) vcBack(g, l[0] - 4, l[1] - 20, l[6] + 8, 28);
+      var v = svgEl("text", { x: l[0].toFixed(1), y: l[1].toFixed(1), "class": "vb-chart-val is-" + (l[7] ? br.tone : "gap") });
+      v.textContent = l[2];
+      if (!l[7]) vcGap(g, l[0], l[1], "", null); else g.appendChild(v);
+      if (l[7] && isEstimate(br.f)) { vcHz(g, svg, l[0], l[1], Math.min(l[6], 48), null, l[5]); est = true; }
+      var kindText = l[7] ? endKind(br) : "";
+      if (kindText) {
+        // Inside the column's foot when it has room, else just above the value.
+        var inBar = l[10] >= 72;
+        var kind = svgEl("text", { x: l[0].toFixed(1), y: (inBar ? l[9] - 12 : l[1] - 22).toFixed(1), "class": "vb-wf-kind" + (inBar ? " is-in" : "") });
+        kind.textContent = kindText;
+        g.appendChild(kind);
+      }
+      svg.appendChild(g);
+    });
+    vcLine(svg, -8, zeroY, xe + 8, zeroY, "vc-base");
+    fig.appendChild(svg);
+    if (est || figs.some(isEstimate)) vcEstFlag(fig);
     missing.forEach(function (id) { fig.appendChild(el("p", "missing", t("missingFigure", { id: id }))); });
     if (tg && !tg.f) fig.appendChild(el("p", "missing", t("missingFigure", { id: tg.id })));
-    addNote(fig, w1ChartNote(b, figs, ctx));
+    addNote(fig, sourceNote(b.source, figs, ctx));
     return fig;
+  }
+  // A step's signed value; with a unit stated in the head, the number alone ("+90", "−340").
+  function vcDelta(br, unit) {
+    var full = deltaText(br.signed, br.f.unit, true);
+    var p = figParts(br.f, true);
+    return unit !== null && p.rest === unit && p.rest ? full.replace(new RegExp("\\s*" + p.rest.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$"), "") : full;
   }
 
   // On a phone the chart keeps its shape and its values follow as readable rows.
