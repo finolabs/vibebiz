@@ -8,8 +8,7 @@ Every entry skill loads this module first. It chooses where the workspace lives 
 Messages to the user follow `references/core/writing-rules.md`, including how to address them; the Vietnamese examples below use its default form.
 
 **A declined write is final.** When the host asks the user whether a command that writes files, or a file write, may run and the user declines (or you cannot tell whether the user or the host refused), write none of the files it would have written, by any other tool or step, in this run; that includes the section 7 restore.
-**When** the declined write, command or publication is of the working page, it ends the page and not the run (`references/core/working-page.md` §5).
-Otherwise stop the run there and tell the user in plain words what was not saved and that running the command again will ask again; in Drive mode, first show this session's answers in the chat as `drive-workspace.md` §3 says, so nothing is lost. A block the host makes on its own, with no question to the user, is not a decline: the refusal names a rule or a protected file, or says the command needs approval in a run where nobody is asked (for example "requires approval" or "sensitive file"); read the template and write the file instead (section 2). A refusal is the user's decline when it says the user declined, rejected it or does not want to proceed.
+**When** the user declines, or the host refuses or blocks, a write, a command or a publication: follow `references/core/workspace/declined-write.md` (the working page's own case, the stop message, and a host block that is not a decline).
 
 ## 1. Choose where the workspace lives (every entry skill, before anything else)
 
@@ -55,7 +54,7 @@ A file with a required name that does not match its marker is the user's own fil
 
 Unrelated files may sit beside a workspace; they never change a Complete or Partial state. If a required name is taken by the user's own file (for example their own `index.html`), treat the folder as Unrelated and ask.
 
-**Ask for Unrelated files** through the question tool (ask-protocol module): one question, two options, recommended first: a `vibebiz/` subfolder (recommended: keeps the user's files untouched) or this folder. Word it without folder jargon, for example "Thư mục này đang có sẵn tệp khác. Em lập không gian làm việc ở đâu?" with "Thư mục con mới tên vibebiz (Đề xuất)" and "Ngay trong thư mục này". Skipped or nobody to answer: use the `vibebiz/` subfolder and record that as an assumption in the idea's `assumptions.md` once the idea exists.
+**When** the state is Unrelated files: follow `references/core/workspace/unrelated-files.md` (one question: a `vibebiz/` subfolder or this folder).
 
 ## 4. Scaffold
 
