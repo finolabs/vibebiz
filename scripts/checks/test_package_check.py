@@ -659,6 +659,12 @@ class ReviewRound1(unittest.TestCase):
         fig["publication"] = 3
         self.assertProblem(d, f"bad-field: {fig['id']} publication must be a non-empty string")
 
+    def test_gallery_data_keeps_links_a_view_would_show(self):  # views drop and --view refuses any other host
+        gallery = HERE.parent / "readme_gallery_data"
+        for name in ("w1.json", "w2.json", "w3.json"):
+            data = json.loads((gallery / name).read_text(encoding="utf-8"))
+            self.assertEqual(package_check.link_problems(data), [], name)
+
     def test_optional_block_fields(self):  # spec 009 2d carry-overs, core/package.md §6 rule 9
         gallery = HERE.parent / "readme_gallery_data"
         for name in ("w2.json", "w3.json"):
