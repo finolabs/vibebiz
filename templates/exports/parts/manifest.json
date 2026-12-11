@@ -761,13 +761,18 @@
     "matrix-scatter": {
       "js": {
         "file": "matrix-scatter.js",
-        "bytes": 18042,
-        "sha256": "dfae1632cee039965f76b6bf3316114490ee42af44b50f849af531dc2ff123ff"
+        "bytes": 19452,
+        "sha256": "cb03c589d896562268ee88da662e33c97fe3cbe2ac3a55732e2a750f73f5e377"
       },
       "shared": {
         "file": "matrix-scatter.shared.css",
-        "bytes": 1914,
-        "sha256": "83be509ef154afc0f607d382f3dde562ed45bb11f370f4260d1bd9d2d75189b3"
+        "bytes": 540,
+        "sha256": "533a9e6e747a2306c9cc48b456e5ba1e82229b227fee43b9eff58d58bcb197ad"
+      },
+      "board": {
+        "file": "matrix-scatter.board.css",
+        "bytes": 2661,
+        "sha256": "8f2b5f030b0465060b36362ffd65b9b3b06132b651aae54331e45294cf62d371"
       },
       "tech": {
         "file": "matrix-scatter.tech.css",
@@ -994,5 +999,5 @@
       }
     }
   },
-  "build": "d43f90c5ccc34d54d2b41d2893bdcd4b70afdb17a27f5a3f312d810c0010cda0"
+  "build": "fe45b9b34b1ec0e0b6575a3a5e8909d5effffe5f55ae2139e8c454f27177668b"
 }

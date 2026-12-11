@@ -597,7 +597,11 @@ class UiReviewRound1(unittest.TestCase):
         # Part 1 v4 (2c): the letters are bold beside their words, and the key names the tinted main role.
         self.assertIn("R người thực hiện; A người chịu trách nhiệm cuối; C người góp ý; I người được báo",
                       re.sub(r"</?b>", "", slide_markup(board, 6)))
-        self.assertIn("Kích thước bong bóng: quy mô", _text(slide_markup(board, 5)))
+        # Part 1 v4 (2c): the bubble key draws a ring for each real size with its value.
+        key = re.search(r'<div class="vb-scatter-key"><span class="vb-scatter-kl">Cỡ bóng</span>(.*?)</div>',
+                        slide_markup(board, 5), re.S)
+        self.assertTrue(key)
+        self.assertGreaterEqual(key.group(1).count('class="vb-scatter-kc"'), 1)
         self.assertIn("R: người thực hiện", _text(section_markup(render("tech-prd", data), "sec-requirements")))
         legacy = slide_markup(render("board-deck", _load("valid_legacy_compat.json")), 4)
         self.assertEqual(legacy.count("Không có số đo"), 2)
@@ -768,7 +772,8 @@ class UiReviewRound2(unittest.TestCase):
         board = slide_markup(render("board-deck", _load("valid_wave2_blocks.json")), 4)
         self.assertRegex(board, r'<text x="[0-9.]+" y="[0-9.]+" text-anchor="end" font-size="13.5" class="vb-radar-tick">')
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
-        self.assertRegex(html, r"\.vb-scatter-dot \{[^}]*stroke: var\(--quiet\);")
+        # Part 1 v4 (2c): an unmarked bubble keeps an outline in --mark-2 over its low fill.
+        self.assertRegex(html, r"\.vc \.vb-scatter-dot \{[^}]*stroke: var\(--mark-2\);")
         self.assertIn(".vb-funnel-svg, .vb-chart-svg { max-height: 26cqw; }", html)
 
 
@@ -930,8 +935,7 @@ class UiReviewRound4(unittest.TestCase):
         for rule in (".trace-matrix th, .trace-matrix td { border: 0; padding: 0.04em 0.2em; text-align: center; vertical-align: middle; line-height: 1.2; }",
                      ".trace-legend > .kind-note { margin: 0 0 0 auto; }",
                      ".vb-tree-sub.is-d2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12em), 1fr)); align-items: stretch; }",
-                     ".vb-tree-out .vb-tree-node { display: flex; flex-wrap: wrap;",
-                     ".vb-scatter-head { display: flex; flex-wrap: wrap; justify-content: space-between;"):
+                     ".vb-tree-out .vb-tree-node { display: flex; flex-wrap: wrap;"):
             self.assertIn(rule, html)
         # Text in the capped figures stays at 12 px or more at 1280 px (1cqw = 12.8 px).
         self.assertGreaterEqual(13.5 * (23 * 12.8 / 324), 12)   # radar ticks: 560 x 324 frame at 23cqw
@@ -944,7 +948,8 @@ class UiReviewRound4(unittest.TestCase):
         self.assertIn('viewBox="0 0 1152 312" class="vb-hub-svg is-7s"', slide_markup(w2, 5))
         self.assertIn('viewBox="0 0 560 324" class="vb-chart-svg vb-radar-svg"', slide_markup(w2, 4))
         w1 = slide_markup(render("board-deck", _load("valid_wave1_blocks.json")), 5)
-        self.assertRegex(w1, r'<div class="vb-scatter-head"><div class="chart-title">[^<]*</div><p class="muted vb-scatter-key">')
+        # Part 1 v4 (2c): the block head (name, then unit and period) leads the plot; the key sits beside it.
+        self.assertRegex(w1, r'<div class="vb-scatter-main"><p class="vc-h">[^<]*</p><p class="vc-u">[^<]*</p><svg ')
 
     # Medium (w1-board-desk-dark-06): the high-end label stops before the 12-month guide.
     def test_range_end_label_stays_clear_of_the_limit_guide(self):
@@ -2245,12 +2250,13 @@ class UiReviewRound6(unittest.TestCase):
     def test_board_phone_scatter_thresholds_and_card_fills(self):
         data = _load("valid_wave1_blocks.json")
         board = slide_markup(render("board-deck", data), 5)
-        svg = re.search(r'<svg[^>]*class="vb-scatter-svg".*?</svg>', board, re.S).group(0)
-        th = re.findall(r'<text x="([0-9.]+)" y="([0-9.]+)" text-anchor="(\w+)" font-size="11" class="vb-axis-tick vb-scatter-th">([^<]*)<', svg)
+        # Part 1 v4 (2c): the dividers' values are bold ticks on the axes they cut (vc kit text).
+        svg = re.search(r'<svg[^>]*class="vc vb-scatter-svg".*?</svg>', board, re.S).group(0)
+        th = re.findall(r'<text x="([0-9.]+)" y="([0-9.]+)" class="vc-tk vb-scatter-th" text-anchor="(\w+)">([^<]*)<', svg)
         self.assertEqual([t[3] for t in th], ["200", "300"])
         self.assertEqual(th[0][2], "middle")  # under the x divider
         self.assertEqual(th[1][2], "end")     # left of the y divider
-        x_div = re.findall(r'<line x1="([0-9.]+)" x2="\1" y1="[0-9.]+" y2="[0-9.]+" class="vb-scatter-split"', svg)
+        x_div = re.findall(r'<line x1="([0-9.]+)" y1="[0-9.]+" x2="\1" y2="[0-9.]+" class="vb-scatter-split"', svg)
         self.assertEqual(float(th[0][0]), float(x_div[0]))
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
         self.assertNotIn(".vb-scatter-scale { display: none; }", html)  # UI round 9: the cards name the bounds
@@ -2711,7 +2717,7 @@ class UiReviewRound8(unittest.TestCase):
             for v in vals:
                 self.assertIn(v.strip().lstrip("+"), cards, (n, v))
         scatter = slide_markup(board, 5)
-        self.assertEqual(len(re.findall(r'class="vb-scatter-qlabel"', scatter)), 4)  # the plot names all four
+        self.assertEqual(len(re.findall(r'class="vc-nt vb-scatter-qlabel"', scatter)), 4)  # the plot names all four
         self.assertIn('class="muted vb-scatter-quads is-key"', scatter[scatter.index("vb-phone-only is-extra"):])
 
 
@@ -2883,7 +2889,9 @@ class UiReviewRound9(unittest.TestCase):
         board = render("board-deck", _load("valid_wave1_blocks.json"))
         # Part 1 v4 (2c): the plot is drawn in design px at the body's width (1152 of the 1280 slide).
         self.assertRegex(slide_markup(board, 2), r'viewBox="0 0 1152 [0-9]+" class="vc vb-wf-svg"')
-        self.assertIn('viewBox="0 0 1000 320" class="vb-scatter-svg"', slide_markup(board, 5))
+        # The scatter with two items gives columns 9-12 to their values, so its plot takes columns 1-7.
+        self.assertIn('viewBox="0 0 704 280" class="vc vb-scatter-svg"', slide_markup(board, 5))
+        self.assertIn('class="vc-fig vb-scatter-wrap has-side"', slide_markup(board, 5))
         bars = re.findall(r'<(?:rect|path)[^>]*?width="([0-9.]+)"[^>]*class="vb-wf-bar|class="vb-wf-bar[^"]*" width="([0-9.]+)"', slide_markup(board, 2))
         self.assertTrue(bars and all(float(a or c) > 54 for a, c in bars), bars)
         # At the 26cqw height cap (333 px at 1280), the frame is about as wide as the 1,150 px body.
@@ -3289,9 +3297,10 @@ class ReviewRound19(unittest.TestCase):
                     radii = {g.findtext("title").split(":", 1)[0]: float(g.find("circle").get("r"))
                              for g in points}
                     r1, r3, rmax = (radii[item["label"]] for item in (first, second, third))
-                    self.assertEqual(rmax, 22)
-                    self.assertEqual(r1, round(max(2, 22 * math.sqrt(1 / maximum)), 1))
-                    self.assertEqual(r3, round(max(2, 22 * math.sqrt(3 / maximum)), 1))
+                    # Part 1 v4 (2c): the largest bubble has radius 30 (mock matrix-scatter).
+                    self.assertEqual(rmax, 30)
+                    self.assertEqual(r1, round(max(2, 30 * math.sqrt(1 / maximum)), 1))
+                    self.assertEqual(r3, round(max(2, 30 * math.sqrt(3 / maximum)), 1))
                 self.assertNotIn("vb-scatter-sizes", slide)
 
     @unittest.skipUnless(NODE, "node is required to run the renderers")
