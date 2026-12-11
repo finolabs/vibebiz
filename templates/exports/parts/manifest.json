@@ -256,8 +256,8 @@
       },
       "shared": {
         "file": "core.shared.css",
-        "bytes": 23866,
-        "sha256": "adcad9f7b44ee08dbde5a450322ff8505b2b25f6dda71200a7d2fe7cdf84535e"
+        "bytes": 24156,
+        "sha256": "38278682d58cc6fff7b9101e5fd6d4d49a608616a7e3b3aebe3ee1b815097778"
       }
     },
     "lib-w1": {
@@ -994,5 +994,5 @@
       }
     }
   },
-  "build": "5194cbbbc69be30407fa63f1a87eafb85b3958d88e917228affad04872548959"
+  "build": "a74fb88df148d3208a37664fa1a5ac6c1df69d5cd4b8515e6fcb1e6445939ffd"
 }
