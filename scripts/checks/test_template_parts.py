@@ -1790,17 +1790,19 @@ class WorkingPage(unittest.TestCase):
             outside.write_text("keep", encoding="utf-8")
             (Path(work) / "out").mkdir()
             (Path(work) / "out" / "working-page.html").symlink_to(outside)
-            with self.assertRaisesRegex(AssertionError, "a link in the idea's folder"):
-                run_reference(command, "working-page", WORKING / "after-intake", work)
+            # A link or a second name at the page's place is replaced by the new page, never written through
+            # (security review B1 on PR 79).
+            run_reference(command, "working-page", WORKING / "after-intake", work)
             self.assertEqual(outside.read_text(encoding="utf-8"), "keep")
+            self.assertFalse((Path(work) / "out" / "working-page.html").is_symlink())
         with tempfile.TemporaryDirectory(dir=TMP) as work:
             outside = Path(work) / "outside.html"
             outside.write_text("keep", encoding="utf-8")
             (Path(work) / "out").mkdir()
             (Path(work) / "out" / "working-page.html").hardlink_to(outside)
-            with self.assertRaisesRegex(AssertionError, "shared with another name"):
-                run_reference(command, "working-page", WORKING / "after-intake", work)
+            run_reference(command, "working-page", WORKING / "after-intake", work)
             self.assertEqual(outside.read_text(encoding="utf-8"), "keep")
+            self.assertEqual((Path(work) / "out" / "working-page.html").stat().st_nlink, 1)
         with tempfile.TemporaryDirectory(dir=TMP) as work:
             outside = Path(work) / "figures.json"
             shutil.copyfile(WORKING / "after-intake" / "figures.json", outside)
