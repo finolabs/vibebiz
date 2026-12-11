@@ -1417,9 +1417,9 @@ class RenderBehaviour(unittest.TestCase):
         tech = _text(section_markup(render("tech-prd", data), "sec-business-context"))
         self.assertNotIn("880 triệu đ", tech)
         self.assertEqual(tech.count("1.010 triệu đ"), 1)
-        self.assertIn("Giảm nhân sự CSKH Biến động -130 triệu đ Chưa qua đội kỹ thuật " + GAP_VI, tech)
+        self.assertIn("Giảm nhân sự CSKH Biến động -130 triệu đ Chưa qua kỹ thuật thẩm định " + GAP_VI, tech)
         # UI round 6: the projected total names its kind before the review badge.
-        self.assertIn("Chi phí sau tối ưu Tổng 540 triệu đ Dự kiến Chưa qua đội kỹ thuật 540 triệu đ", tech)
+        self.assertIn("Chi phí sau tối ưu Tổng 540 triệu đ Dự kiến Chưa qua kỹ thuật thẩm định 540 triệu đ", tech)
 
     # B02: negative amounts stack below zero and the total is the signed net.
     def test_stacked_keeps_negative_amounts_and_nets_the_total(self):
@@ -3494,7 +3494,7 @@ class Spec009Stage2a(unittest.TestCase):
         cover = _text(slide_markup(with_closing, "cover"))
         self.assertIn(data["idea"]["title"], cover)
         self.assertIn("12/11/2026", cover)
-        self.assertIn("Chưa qua đội kỹ thuật", cover)
+        self.assertIn("Chưa qua kỹ thuật thẩm định", cover)
         closing = slide_markup(with_closing, "closing")
         for act in data["board"]["closing"]["actions"]:
             self.assertIn(act["what"], _text(closing))

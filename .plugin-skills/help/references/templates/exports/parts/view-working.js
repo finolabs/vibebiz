@@ -26,7 +26,6 @@
       wpFiguresNotLoaded: "Không tải được bảng số liệu, nên các số liệu tạm hiện là chưa làm rõ.",
       wpFooter: "Trang do vibebiz dựng từ hồ sơ ý tưởng và cập nhật sau mỗi vòng hỏi.",
       readError: "Không tải được dữ liệu của trang này. Tải lại trang sau ít phút.",
-      notTechReviewed: "Chưa qua kỹ thuật thẩm định",
       missingFigure: "chưa làm rõ"
     },
     en: {
