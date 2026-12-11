@@ -100,7 +100,7 @@
           "references/core/plan.md",
           "references/core/checklist.md",
           "references/core/analyze.md",
-          "references/core/package.md#sections=1,2,3,4,5,10,12,13",
+          "references/core/package.md#sections=1,2,3,4,5,10,12",
           "references/packs/framework-index.md",
           "references/core/working-page.md",
           "references/core/export-guidelines.md"
@@ -108,7 +108,8 @@
       },
       "drive": {
         "adds": [
-          "references/core/drive-workspace.md"
+          "references/core/drive-workspace.md",
+          "references/core/package/drive-mode.md"
         ]
       }
     },

@@ -23,6 +23,6 @@
 
 ## Drive mode
 
-Read `references/core/drive-workspace.md` and follow it for the whole run; `package` also follows section 13 of `references/core/package.md`. It finds or creates the workspace in the user's Google Drive (asking which folder when it must), checks who can see that folder before the first write, and changes files only by replacement. Every rule below about layout, markers, numbering, slugs and the table-of-contents data still applies; wherever a section below reads, creates or changes a file, do it the way that module says, never with local file tools.
+Read `references/core/drive-workspace.md` and follow it for the whole run; `package` also follows `references/core/package/drive-mode.md`. It finds or creates the workspace in the user's Google Drive (asking which folder when it must), checks who can see that folder before the first write, and changes files only by replacement. Every rule below about layout, markers, numbering, slugs and the table-of-contents data still applies; wherever a section below reads, creates or changes a file, do it the way that module says, never with local file tools.
 
 Done when the run continues in Drive mode by `references/core/drive-workspace.md`, or the host's message above was given and nothing was written.
