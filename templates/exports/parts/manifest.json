@@ -362,13 +362,13 @@
     "cause-fishbone": {
       "js": {
         "file": "cause-fishbone.js",
-        "bytes": 8115,
-        "sha256": "30786d86bd25fda444efc439b19c4f082a4c24e22f057bd5e12be1dfb494481a"
+        "bytes": 7357,
+        "sha256": "d1c12edc1b5304d38b0a684fcfedb43b34636e6f59b8996fe77730484f9f8301"
       },
-      "shared": {
-        "file": "cause-fishbone.shared.css",
-        "bytes": 1121,
-        "sha256": "c6c7bc447bc29da210977d3f3d53072cf9c87410ffd9ca87530811f274e88cc2"
+      "board": {
+        "file": "cause-fishbone.board.css",
+        "bytes": 824,
+        "sha256": "da9d1fdb7235a92f7b606ba9765a58126d85fda1e92f0102a935acbb9284082e"
       }
     },
     "cause-forces": {
@@ -994,5 +994,5 @@
       }
     }
   },
-  "build": "91de7ef8580675e58042c8a1f7b048e4c5f3582db8dd362771083dceeaeedebe"
+  "build": "c7a4e544e772f0b5fa8b08f45c3c6a1ef9de23fc6ba704c4e248d9eaee2b0f04"
 }

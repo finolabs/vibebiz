@@ -636,8 +636,9 @@ class UiReviewRound1(unittest.TestCase):
                      ".vb-quad-yaxis, .vb-quad-xaxis { display: none; }",
                      ".trace-matrix td:has(> .dot.is-none) { display: none; }"):
             self.assertIn(rule, html)
-        for cls in ("vb-fishbone-rib", "vb-fishbone-twig"):
-            self.assertRegex(html, r"\.%s \{\s*stroke: var\(--quiet\);" % cls)
+        # Part 1 v4 (2c): bones and twigs in --mark-2 (3:1 on the surface), the marked branch in the accent.
+        self.assertIn(".vc .vb-fishbone-rib, .vc .vb-fishbone-twig { stroke: var(--mark-2); stroke-width: 1.5; }", html)
+        self.assertIn(".vc .is-hl > .vb-fishbone-rib, .vc .is-hl > .vb-fishbone-twig { stroke: var(--accent); }", html)
         self.assertIn(".vc .vb-slope-line { stroke: var(--mark-2); stroke-width: 2; }", html)  # part 1 v4 (2c)
 
 
