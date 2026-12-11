@@ -500,8 +500,8 @@
     "chart-stacked": {
       "js": {
         "file": "chart-stacked.js",
-        "bytes": 12982,
-        "sha256": "28281da09bc7ba441c988081c50675da159d04d504710ed9d50070f445ba509e"
+        "bytes": 13192,
+        "sha256": "494ca2099f55764c2c2044ce5eb4ef70ed3d937d0ebd5d231462aa643b83991d"
       },
       "shared": {
         "file": "chart-stacked.shared.css",
@@ -999,5 +999,5 @@
       }
     }
   },
-  "build": "7cf12a054795cefc5b274ae161a8ec1be0f9a5c63a11905b2df4fad3df61980a"
+  "build": "8d38589b28b525abd810cc910c3aee9c90bda385acaf03ff34688b40db36d5b5"
 }

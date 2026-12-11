@@ -1761,6 +1761,22 @@ class WorkingPage(unittest.TestCase):
         self.assertTrue(r["ok"], r["error"])
         self.assertIn("(28%)", r["text"])
 
+    def test_a_share_too_small_to_round_reads_as_a_bound(self):  # follow-up 7, P11
+        def change(folder):
+            edit_json(folder / "figures.json", lambda fs: [
+                fs[i].update(value=v, unit="USD") for i, v in enumerate((3, 99997))])
+            ids = [f["id"] for f in _json(folder / "figures.json")[:2]]
+            edit_json(folder / "blocks" / "cost-1.json", lambda x: x.update(block={
+                "type": "chart", "kind": "stacked", "mode": "percent", "title": "T",
+                "series": [{"label": "S1"}, {"label": "S2"}], "categories": [{"label": "C", "refs": ids}]}))
+        text = working_text(working_copy("after-round", change))
+        r, = render_working([(assemble("working-page", text), text, None)])
+        self.assertTrue(r["ok"], r["error"])
+        self.assertIn("(<0,1%)", r["text"])
+        self.assertIn("(>99,9%)", r["text"])
+        self.assertNotIn("(0%)", r["text"])
+        self.assertNotIn("(100%)", r["text"])
+
     def test_radar_without_a_maximum_names_the_scale_it_uses(self):
         def change(folder):
             edit_json(folder / "figures.json", lambda fs: [
