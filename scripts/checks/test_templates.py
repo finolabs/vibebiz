@@ -656,12 +656,16 @@ class UiReviewRound2(unittest.TestCase):
         data = _load("valid_wave3_blocks.json")
         board = slide_markup(render("board-deck", data), 7)
         # UI round 4: the stretch above "Tốt" is named, so no reading is left without a band.
-        self.assertIn('class="vb-bullet-bounds">Kém &lt; 70%; Đạt 70% – dưới 85%; Tốt 85% – 98%; '
-                      'Trên 98%: chưa xếp dải</text>', board)
-        self.assertIn('class="vb-bullet-bounds">Thang tối đa 100%</text>', board)
-        self.assertIn('class="vb-bullet-bounds">Kém &lt; 3,2 điểm; Đạt 3,2 điểm – dưới 4 điểm; Tốt 4 điểm – 4,8 điểm'
-                      '</text>', board)
-        self.assertIn('class="vb-bullet-bounds">Trên 4,8 điểm: chưa xếp dải; Thang tối đa 5 điểm</text>', board)
+        # Part 1 v4 (2c): the first band is named by its bound, every band edge is a tick under the bands, the
+        # scale end carries the unit and the unbanded stretch is a dashed box named in the key.
+        svg = re.search(r'<svg[^>]*vb-bullet-svg.*?</svg>', board, re.S).group(0)
+        names = re.findall(r'class="vb-bullet-bname">([^<]*)<', svg)
+        self.assertEqual([n for n in names if n.startswith("kém")], ["kém dưới 70%", "kém dưới 75%", "kém dưới 3,2"])
+        ticks = re.findall(r'class="vc-tk">([^<]*)<', svg)
+        self.assertEqual(ticks[:5], ["0", "70", "85", "98", "100%"])
+        self.assertEqual(ticks[-5:], ["0", "3,2", "4", "4,8", "5 điểm"])
+        self.assertEqual(len(re.findall(r'class="vb-bullet-tail"', svg)), 3)
+        self.assertIn("chưa xếp dải", _text(board))
         tech = _text(section_markup(render("tech-prd", data), "sec-success-criteria"))
         self.assertIn("Kém < 3,2 điểm ; Đạt 3,2 điểm – dưới 4 điểm ; Tốt 4 điểm – 4,8 điểm", tech)
 
@@ -803,8 +807,9 @@ class UiReviewRound3(unittest.TestCase):
     # Medium: every actual mark uses the legend's colour.
     def test_bullet_actual_uses_the_legend_colour(self):
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
-        self.assertRegex(html, r"\.vb-bullet-actual \{\s*fill: var\(--accent\);")
-        self.assertRegex(html, r"\.vb-bullet-sw\.is-actual \{ background: var\(--accent\); \}")
+        # Part 1 v4 (2c): one actual colour, the bar and its key mark alike.
+        self.assertRegex(html, r"\.vb-bullet-actual \{ fill: var\(--acc-ink\);")
+        self.assertIn(".slide .vc-sw.is-actual { background: var(--acc-ink); }", html)
 
     # Medium: the range limit is one value on its own labelled row, not filed under "Thấp".
     def test_range_limit_has_its_own_labelled_value(self):
@@ -844,12 +849,12 @@ class UiReviewRound3(unittest.TestCase):
             if f["id"] in ("N-w3-bl-1p", "N-w3-bl-1o", "N-w3-bl-1g", "N-w3-bl-1m"):
                 f["unit"] = "đơn hàng mỗi ngày"
         board = slide_markup(render("board-deck", data), 7)
-        lines = re.findall(r'class="vb-bullet-bounds">([^<]*)</text>', board)
+        # Part 1 v4 (2c): a row whose first band name or ticks have no room lists its bounds in full under the chart.
+        lines = re.findall(r'class="vb-bullet-bounds">([^<]*)</span>', board.split("vb-phone-only")[0])
         row1 = [line for line in lines if "đơn hàng mỗi ngày" in line]
-        self.assertEqual(len(row1), 2)
-        self.assertTrue(row1[1].endswith(" …"), row1)
-        self.assertTrue(all(len(line) <= 78 for line in lines), lines)
-        self.assertNotIn("Tốt 85 đơn hàng mỗi ngày", board.split("vb-phone-only")[0])
+        self.assertEqual(len(row1), 1)
+        self.assertIn("Tốt 85 đơn hàng mỗi ngày – 98 đơn hàng mỗi ngày", row1[0])
+        self.assertNotIn("…", row1[0])
         tech = _text(section_markup(render("tech-prd", data), "sec-success-criteria"))
         self.assertIn("Tốt 85 đơn hàng mỗi ngày – 98 đơn hàng mỗi ngày ; Trên 98 đơn hàng mỗi ngày: chưa xếp dải "
                       "100 đơn hàng mỗi ngày", tech)
@@ -916,7 +921,7 @@ class UiReviewRound4(unittest.TestCase):
     def test_sixteen_nine_budget_rules(self):
         html = self._board_html()
         wide = at_rule_css(html, "@container slide (min-width: 681px)")
-        for rule in (".vb-hub-svg, .vb-radar-svg { max-height: 23cqw; }", ".vb-bullet-svg { max-height: 22cqw; }",
+        for rule in (".vb-hub-svg, .vb-radar-svg { max-height: 23cqw; }",
                      ".hero > .vb-phone-pair:has(> .vb-radar-wrap) { display: grid;",
                      ".hero > .vb-phone-pair > .vb-phone-only.vb-radar-doc { display: block; margin: 0; }"):
             self.assertIn(rule, wide)
@@ -927,7 +932,6 @@ class UiReviewRound4(unittest.TestCase):
                      ".vb-scatter-head { display: flex; flex-wrap: wrap; justify-content: space-between;"):
             self.assertIn(rule, html)
         # Text in the capped figures stays at 12 px or more at 1280 px (1cqw = 12.8 px).
-        self.assertGreaterEqual(10.5 * (22 * 12.8 / 210), 12)   # bullet bounds: 600 x 210 frame at 22cqw
         self.assertGreaterEqual(13.5 * (23 * 12.8 / 324), 12)   # radar ticks: 560 x 324 frame at 23cqw
         self.assertGreaterEqual(14 * (24 * 12.8 / 312), 12)     # hub notes: 1152 x 312 7S frame at 24cqw
         w2 = render("board-deck", _load("valid_wave2_blocks.json"))
@@ -1017,10 +1021,13 @@ class UiReviewRound4(unittest.TestCase):
         self.assertIn(".vb-wf-doc td:nth-child(2), .vb-wf-doc td:last-child { white-space: nowrap; }", self._tech_html())
 
     # Dark theme (w3-board-desk-dark-06): the fair band stays visible over the dark track; print stays light.
+    # Part 1 v4 (2c): the bands take --band-1/2/3, which each theme steps for itself.
     def test_dark_theme_bullet_bands_stay_distinct(self):
         html = self._board_html()
-        dark = html[html.index("@media screen and (prefers-color-scheme: dark) {\n    .vb-bullet-band.is-poor"):]
-        self.assertIn(".vb-bullet-band.is-ok { fill-opacity: 0.45; }", dark[:400])
+        self.assertIn(".vc .vc-b1 { fill: var(--band-1); }", html)
+        board = slide_markup(render("board-deck", _load("valid_wave3_blocks.json")), 7)
+        self.assertEqual(re.findall(r'class="vb-bullet-band (is-\w+) (vc-b\d)"', board)[:3],
+                         [("is-poor", "vc-b1"), ("is-ok", "vc-b2"), ("is-good", "vc-b3")])
 
     # Whitespace (w1-08, w2-06): decision figures read larger on a wide slide.
     def test_wide_slides_enlarge_pillar_and_gate_figures(self):
@@ -2187,9 +2194,10 @@ class UiReviewRound6(unittest.TestCase):
         self.assertTrue(any(r[1] == "24%" and r[2].startswith("36%") for r in rows), rows)
         self.assertNotIn(" / ", " ".join(" ".join(r) for r in rows))
         bullet = slide_markup(board, 7)
-        vals = [_text(v).strip() for v in re.findall(r'<text[^>]*vb-bullet-val[^>]*>(.*?)</text>', bullet, re.S)]
-        self.assertIn("Thực tế 89% ; 2026-Q4 Mục tiêu 94% ; 2027-Q1", vals)
-        self.assertEqual(len(re.findall(r'<tspan class="vb-pair-lbl">', bullet)), 2 * len(vals))
+        # Part 1 v4 (2c): the actual is the big figure, the target is named on its line, periods in the head.
+        self.assertIn('<p class="vc-u">Thực tế 2026-Q4; mục tiêu cho 2027-Q1</p>', bullet)
+        self.assertEqual(re.findall(r'class="vc-tl">([^<]*)<', bullet), ["Mục tiêu 94%", "Mục tiêu 97%", "Mục tiêu 4,6 điểm"])
+        self.assertEqual(re.findall(r'class="vb-bullet-fig">([^<]*)<', bullet), ["89%", "91%", "4,4"])
         for css_view, rules in (
                 ("tech-prd", (".vb-radar-doc td.num-cell, .vb-slope-doc td.num-cell, .vb-scorecard-doc td.num-cell { display: inline-block; box-sizing: border-box; width: 50%;",
                               ".vb-radar-doc td.num-cell .badge-est, .vb-slope-doc td.num-cell .badge-est, .vb-scorecard-doc td.num-cell .badge-est { display: table;")),
@@ -3049,23 +3057,17 @@ class UiReviewRound10(unittest.TestCase):
     # Medium (w3-board-desk-*-06): on a wide slide each bullet actual and target names its own period beside
     # it, as the phone cards do, from the figure's period only; a figure without one shows none.
     def test_desktop_bullet_values_name_their_period(self):
+        # Part 1 v4 (2c): the head names the actual and target periods from the figures only; none, nothing.
         data = _load("valid_wave3_blocks.json")
         figs = {f["id"]: f for f in data["numbers"]}
         bullet = slide_markup(render("board-deck", data), 7)
-        svg = re.search(r'<svg[^>]*vb-bullet-svg.*?</svg>', bullet, re.S).group(0)
-        pairs = re.findall(r'<tspan class="vb-pair-lbl">([^<]*)</tspan>([^<]*)(?:<tspan class="vb-pair-period">([^<]*)</tspan>)?', svg)
-        self.assertEqual(pairs[0], ("Thực tế ", "89%", "; " + figs["N-w3-bl-1a"]["period"]))
-        self.assertEqual(pairs[1], ("Mục tiêu ", "94%", "; " + figs["N-w3-bl-1t"]["period"]))
-        self.assertEqual(pairs[0][2], "; 2026-Q4")
-        self.assertEqual(pairs[1][2], "; 2027-Q1")
-        self.assertTrue(all(p[2] for p in pairs), pairs)
-        # The period comes from the figure: without one, nothing is added.
-        del figs["N-w3-bl-1a"]["period"]
-        svg = re.search(r'<svg[^>]*vb-bullet-svg.*?</svg>', slide_markup(render("board-deck", data), 7), re.S).group(0)
-        first = re.search(r'<tspan class="vb-pair-lbl">Thực tế </tspan>89%(<tspan class="vb-pair-period">)?', svg)
-        self.assertIsNone(first.group(1))
-        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
-        self.assertIn(".vb-pair-period { font-weight: 400; fill: var(--quiet); }", html)
+        self.assertIn('<p class="vc-u">Thực tế %s; mục tiêu cho %s</p>' % (figs["N-w3-bl-1a"]["period"], figs["N-w3-bl-1t"]["period"]), bullet)
+        for f in figs.values():
+            if f["id"].startswith("N-w3-bl-") and f["id"][-1] in "at":
+                f.pop("period", None)
+        bullet = slide_markup(render("board-deck", data), 7)
+        self.assertNotIn("Thực tế 2026", bullet)
+        self.assertNotIn("mục tiêu cho", bullet)
 
     # Medium (w1-board-phone-light-04): the phone scatter key drops the axis bounds, says the two dividers on one
     # brief line and the quadrant names as a 2x2 key; a card says the unit once. The tech page keeps it all.

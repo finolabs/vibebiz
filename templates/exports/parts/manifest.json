@@ -419,13 +419,18 @@
     "chart-bullet": {
       "js": {
         "file": "chart-bullet.js",
-        "bytes": 13823,
-        "sha256": "4c2041bc77a07cc9f72240040840c8d63692f9ecc94b5be45b96b4b87b1381d6"
+        "bytes": 14410,
+        "sha256": "e48019b41b64593ee95d791398f68644d8221241c55edbd380d8eb5a127b0dd5"
       },
       "shared": {
         "file": "chart-bullet.shared.css",
-        "bytes": 3988,
-        "sha256": "477f6d6cb78631fd29f9c697b299bda9308ccc1b91ca33b0b230e2dd9209f13f"
+        "bytes": 1247,
+        "sha256": "5b1c9daf06968309abb87574ad9636464cc70420f4de136638793007e128983b"
+      },
+      "board": {
+        "file": "chart-bullet.board.css",
+        "bytes": 821,
+        "sha256": "e8c5dd3d6c211b10b04d4f602bb8ac889a6dce122658650a490b4bfffcb7ef7d"
       }
     },
     "chart-hbar": {
@@ -988,5 +993,5 @@
       }
     }
   },
-  "build": "f1d5d545176ccf486dbafb6e2c129b1ace41cc122734c37a99644e3ad150ff44"
+  "build": "0e41571e61aed316490978da21e69e12d27ab2165fe95ac659a18c562959c2e0"
 }
