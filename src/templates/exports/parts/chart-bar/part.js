@@ -65,7 +65,11 @@
       var zone = el("div", "bar-target" + (tv !== null && scale > 0 ? "" : " is-missing"));
       zone.style.gridRow = "1 / span " + Math.max(1, items.length);
       var line = el("div", "bar-target-line");
-      if (tv !== null && scale > 0) line.style.left = ((tv / scale) * 100).toFixed(2) + "%";
+      if (tv !== null && scale > 0) {
+        line.style.left = ((tv / scale) * 100).toFixed(2) + "%";
+        // How far along the track the line stands, so a narrow page wraps the name in the room right of it.
+        line.style.setProperty("--at", (tv / scale).toFixed(4));
+      }
       // The target's name is its own element, so the tech record names it as the board does (2c).
       var lab = el("span", "bar-target-label");
       if (tg.label) { lab.appendChild(el("span", null, tg.label)); lab.appendChild(document.createTextNode(" ")); }

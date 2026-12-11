@@ -1,1 +1,7 @@
   .chip-dot { width: 0.75em; height: 0.75em; border-radius: 50%; background: var(--mark-2); flex: none; }
+  /* A narrow section: the target's name wraps in the room right of its line, and an estimate badge sits under its
+     value, so neither runs past a phone's screen (008 follow-ups). */
+  @container section (max-width: 560px) {
+    .bar-target-label { white-space: normal; width: max-content; max-width: calc((100cqw - 5.5em) * (1 - var(--at, 0)) - 0.5em); }
+    .bar-value .badge-est { display: table; margin: 0.2em 0 0; }
+  }

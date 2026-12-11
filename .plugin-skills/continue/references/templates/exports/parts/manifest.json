@@ -413,8 +413,8 @@
     "chart-bar": {
       "js": {
         "file": "chart-bar.js",
-        "bytes": 7974,
-        "sha256": "f2e4d36c6ddae58f48c96222f2be41053fe444277473f9ad10ddc9d1a55350fb"
+        "bytes": 8166,
+        "sha256": "cf4b25888a95deee82d20e7dea099029b104e7e19de9727de1d27054a3450855"
       },
       "shared": {
         "file": "chart-bar.shared.css",
@@ -423,8 +423,8 @@
       },
       "tech": {
         "file": "chart-bar.tech.css",
-        "bytes": 136,
-        "sha256": "5451aa115f7e466a6ecaff75d299df79fe4496bc35c5931b118799825380b7a1"
+        "bytes": 378,
+        "sha256": "f09edccc45bfac7c3047ff640c296be93cebb7de3cf2aea76143913968a29944"
       }
     },
     "chart-bullet": {
@@ -815,8 +815,8 @@
       },
       "tech": {
         "file": "options.tech.css",
-        "bytes": 120,
-        "sha256": "564e723ebc2ca00d4c803952adade28275b5dd37ea727ba8fa30c6d91a804170"
+        "bytes": 180,
+        "sha256": "8aeff9cbf2f978ded52802064b8b1eae28a82bc4eb46d852f9fdd789ecdb7c21"
       }
     },
     "pillars": {
@@ -999,5 +999,5 @@
       }
     }
   },
-  "build": "22065c4fb88d56ac4783b73befc7f4ff0a78e6de1c048f7ac707d37f6b1ee0d3"
+  "build": "71decb50ecdbfeaa6e9787996b476789e3feededb34d5593eeef806d669c4267"
 }

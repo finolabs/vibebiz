@@ -1,4 +1,5 @@
 /* vibebiz part: options */
+  .opt .badge-est { max-width: 100%; white-space: normal; }
   @media print {
     .opt, .opt-line { break-inside: avoid; page-break-inside: avoid; }
   }

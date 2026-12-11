@@ -4177,6 +4177,25 @@ class Spec009Stage2eOptionalData(unittest.TestCase):
         self.assertNotIn("Tên và mã", table)
 
 
+@unittest.skipUnless(NODE, "node is required to run the renderers")
+class ExampleTechOnAPhone(unittest.TestCase):
+    """The worked example's tech page was wider than a 390 px phone (008 follow-ups): a bar chart's target name
+    ran past the screen on one line, and an option card could not wrap its estimate badge."""
+
+    def test_target_name_wraps_in_the_room_right_of_its_line(self):
+        markup = render("tech-prd", json.loads(SHIPPED_EXAMPLE.read_text(encoding="utf-8")), styles=True)["markup"]
+        line = re.search(r'<div class="bar-target-line"[^>]*>', markup).group(0)
+        self.assertRegex(line, r"--at: ?0\.\d+")
+        css = (build_templates.OUT_DIR / "parts" / "chart-bar.tech.css").read_text(encoding="utf-8")
+        self.assertIn(".bar-target-label { white-space: normal; width: max-content; "
+                      "max-width: calc((100cqw - 5.5em) * (1 - var(--at, 0)) - 0.5em); }", css)
+        self.assertIn(".bar-value .badge-est { display: table; margin: 0.2em 0 0; }", css)
+
+    def test_option_cards_wrap_an_estimate_badge(self):
+        css = (build_templates.OUT_DIR / "parts" / "options.tech.css").read_text(encoding="utf-8")
+        self.assertIn(".opt .badge-est { max-width: 100%; white-space: normal; }", css)
+
+
 class ExampleSlide3(unittest.TestCase):
     """Two older defects of the example's slide 3 (spec 009 stage 3)."""
 
