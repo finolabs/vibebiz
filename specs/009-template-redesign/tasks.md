@@ -80,12 +80,12 @@ description: "Tasks for spec 009 template redesign"
 
 **Goal**: mechanical packaging costs no model tokens with a shell; without one, only used guides load. **Independent test**: quickstart rows for SC-009, SC-010, SC-012.
 
-- [ ] T029 [US9] Write `src/templates/exports/pack.py` (Python 3.10 stdlib): reads the idea folder, fills block type/form and `composition` from `framework-map.json` where the model left them out, assembles the views as `core/package.md` §7 does today (same safety checks on links), measures fit, runs the package check, prints the pack summary (`<code>: <slide|section> <detail>`, then `ok <view> <bytes>`); never fills content
-- [ ] T030 [US9] Ship `pack.py` through `scripts/build_templates.py` and `scripts/build_plugin.py` into `package`'s `references/templates/exports/`; tests in `scripts/checks/test_build.py`
-- [ ] T031 [P] [US9] Write `src/templates/exports/parts/<id>/guide.md` for every block part (Shape, Variants, Use when, Fallback, Example), moving that detail out of `core/export-guidelines.md` and `specs/001-idea-to-prd/contracts/exports.md` so each shape has one source (FR-029)
-- [ ] T032 [US9] Cut `core/export-guidelines.md` to shared rules plus a short framework map table and pointers to part guides; replace the §7 heredoc in `core/package.md` with the one-line `pack.py` run and keep the file-tool path for sessions without a shell, which reads only the guides of used parts (FR-030, FR-031)
-- [ ] T033 [US9] Check FR-032 by hand: trace every rule removed from `core/export-guidelines.md` and `core/package.md` to its new place in a table in `specs/009-template-redesign/research.md` "Rule trace"; no judgement step (framework choice and order, answer-first order, titles, messages, challenge, open questions with owners) moved to code
-- [ ] T034 [US9] Edit `src/skills/package/SKILL.md` and the changed `core/` modules with the `writing-for-agents` skill; keep `SKILL.md` under 3,000 words
+- [x] T029 [US9] Write `src/templates/exports/pack.py` (Python 3.10 stdlib): reads the idea folder, fills block type/form and `composition` from `framework-map.json` where the model left them out, assembles the views as `core/package.md` §7 does today (same safety checks on links), measures fit, runs the package check, prints the pack summary (`<code>: <slide|section> <detail>`, then `ok <view> <bytes>`); never fills content
+- [x] T030 [US9] Ship `pack.py` through `scripts/build_templates.py` and `scripts/build_plugin.py` into `package`'s `references/templates/exports/`; tests in `scripts/checks/test_build.py`
+- [x] T031 [P] [US9] Write `src/templates/exports/parts/<id>/guide.md` for every block part (Shape, Variants, Use when, Fallback, Example), moving that detail out of `core/export-guidelines.md` and `specs/001-idea-to-prd/contracts/exports.md` so each shape has one source (FR-029)
+- [x] T032 [US9] Cut `core/export-guidelines.md` to shared rules plus a short framework map table and pointers to part guides; replace the §7 heredoc in `core/package.md` with the one-line `pack.py` run and keep the file-tool path for sessions without a shell, which reads only the guides of used parts (FR-030, FR-031)
+- [x] T033 [US9] Check FR-032 by hand: trace every rule removed from `core/export-guidelines.md` and `core/package.md` to its new place in a table in `specs/009-template-redesign/research.md` "Rule trace"; no judgement step (framework choice and order, answer-first order, titles, messages, challenge, open questions with owners) moved to code
+- [x] T034 [US9] Edit `src/skills/package/SKILL.md` and the changed `core/` modules with the `writing-for-agents` skill; keep `SKILL.md` under 3,000 words
 
 ---
 
