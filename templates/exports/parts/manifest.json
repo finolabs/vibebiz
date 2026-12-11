@@ -391,13 +391,18 @@
     "cause-whys": {
       "js": {
         "file": "cause-whys.js",
-        "bytes": 3693,
-        "sha256": "4c0757d89e84c943cc32b36bd46ac0b9a474798a769140b1d4e19da0bb07e695"
+        "bytes": 4022,
+        "sha256": "9e8b8d7bcfea35c370f1443acc196f81d7045e4d48af8ba8963f712fd2b53747"
       },
       "shared": {
         "file": "cause-whys.shared.css",
-        "bytes": 2236,
-        "sha256": "e4e413e9d226f03e47f8bde97d847a1eb8ab4e8e9311d4339ab0fabf06f86f44"
+        "bytes": 90,
+        "sha256": "8a88bdfcd63f03f45d092c9a997b1a5ae813591e5359e2bd099d5767e073c752"
+      },
+      "board": {
+        "file": "cause-whys.board.css",
+        "bytes": 1964,
+        "sha256": "e2a04be75c261c69a05394f41cbe35e6fc28a963c34162ce162ea55d3e4cdfbe"
       }
     },
     "chart-bar": {
@@ -994,5 +999,5 @@
       }
     }
   },
-  "build": "6710dfea0606ca27eb2922284556be3388f1f6cf9b4218d76a9c5a296df682cb"
+  "build": "d075ba1e198a2d9d2a0eb99b7cfceb97edfa5288767c8f85a8e4e9d7c7c9b9f6"
 }
