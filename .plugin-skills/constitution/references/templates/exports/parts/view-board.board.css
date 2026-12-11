@@ -175,7 +175,7 @@
     .comp-title-rail .slide-head, .comp-title-rail .slide-lead { grid-column: 1; }
     .comp-title-rail .slide-head { grid-row: 1; }
     .comp-title-rail .slide-lead { grid-row: 2; }
-    .comp-title-rail .slide-body { grid-column: 2; grid-row: 1 / 4; margin-top: calc(var(--frame-title-top) * var(--u)); }
+    .comp-title-rail .slide-body { grid-column: 2; grid-row: 1 / 4; margin-top: calc(var(--frame-title-top) * var(--u) / var(--fit-zoom, 1)); }
     .comp-title-rail .slide-foot { grid-column: 1 / -1; grid-row: 4; }
     .comp-title-rail .slide-body.split { grid-template-columns: minmax(0, 1fr); }
   }

@@ -2639,7 +2639,7 @@
     .comp-title-rail .slide-head, .comp-title-rail .slide-lead { grid-column: 1; }
     .comp-title-rail .slide-head { grid-row: 1; }
     .comp-title-rail .slide-lead { grid-row: 2; }
-    .comp-title-rail .slide-body { grid-column: 2; grid-row: 1 / 4; margin-top: calc(var(--frame-title-top) * var(--u)); }
+    .comp-title-rail .slide-body { grid-column: 2; grid-row: 1 / 4; margin-top: calc(var(--frame-title-top) * var(--u) / var(--fit-zoom, 1)); }
     .comp-title-rail .slide-foot { grid-column: 1 / -1; grid-row: 4; }
     .comp-title-rail .slide-body.split { grid-template-columns: minmax(0, 1fr); }
   }
@@ -12541,7 +12541,7 @@
         heroCtx.w = heroCtx.wide ? 1152 : colWidth(comp, layout, "hero");
         // Blocks drawn under the plot leave it less height: a part 1 plot then takes its short form.
         heroCtx.short = (blocks.some(function (b, i) {
-          return i !== pick.hero && !(comp === "top-kpi-strip" && b.type === "figures") && (b.place === "hero" || hasOwn.call(WIDE_COMPS, comp));
+          return i !== pick.hero && !(comp === "top-kpi-strip" && b.type === "figures") && (b.place === "hero" || hasOwn.call(WIDE_COMPS, comp) || comp === "title-rail");
         }) ? 1 : 0) + (comp === "top-kpi-strip" ? 1 : 0);
         hero.appendChild(renderBlock(heroBlock, heroCtx));
       } else {
@@ -12566,7 +12566,8 @@
       placed.forEach(function (p) {
         var bctx = C("aside");
         bctx.w = p[1] === extra ? colWidth(comp, layout, "hero") : colWidth(comp, layout, "aside", perCol.aside);
-        bctx.alone = perCol[p[1] === extra ? "extra" : "aside"] === 1 && !(p[1] === aside && s && s.diagram && layout !== "diagram");
+        // Blocks under the hero share its column, and title-rail stacks every block in one column.
+        bctx.alone = p[1] === aside && perCol.aside === 1 && comp !== "title-rail" && !(s && s.diagram && layout !== "diagram");
         bctx.short = (bctx.alone ? 0 : 1) + (comp === "top-kpi-strip" ? 1 : 0);
         p[1].appendChild(renderBlock(p[0], bctx));
       });
@@ -12833,10 +12834,14 @@
   // drawn smaller and centred), then steps its type down in even steps to 80%. A slide or footer that
   // still does not fit keeps the dashed outline and the render check reports it. A narrow frame (a
   // phone) grows taller instead and is never scaled.
-  var fitted = [];
+  var fitted = [], refit = [];
   function fitSlides() {
-    fitted.forEach(function (node) { node.style.removeProperty("max-height"); node.style.removeProperty("zoom"); });
+    fitted.forEach(function (node) {
+      node.style.removeProperty("max-height"); node.style.removeProperty("zoom"); node.style.removeProperty("--fit-zoom");
+    });
+    refit.forEach(function (r) { r[0].className = r[0].className.replace(" comp-split-50", " comp-" + r[1]); });
     fitted = [];
+    refit = [];
     Array.prototype.forEach.call(deck.querySelectorAll(".slide"), function (sec) {
       var body = null, foot = null;
       for (var i = 0; i < sec.childNodes.length; i++) {
@@ -12861,26 +12866,51 @@
       if (!body) return;
       var want = w * 720 / 1280;
       var over = function () { return sec.getBoundingClientRect().height - want; };
-      if (over() > 0.5) {
-        var plots = Array.prototype.slice.call(body.querySelectorAll("svg")).map(function (svg) {
-          return { svg: svg, h: svg.getBoundingClientRect().height };
-        }).filter(function (p) { return p.h > 120; }).sort(function (a, b) { return b.h - a.h; });
-        // A plot that does not set the slide's height (a shorter column beside it) is left as it was.
-        for (var j = 0; j < plots.length && over() > 0.5; j++) {
-          var before = over();
-          var cut = Math.min(before, plots[j].h * 0.4);
-          plots[j].svg.style.setProperty("max-height", Math.floor(plots[j].h - cut) + "px");
-          if (over() > before - 1) plots[j].svg.style.removeProperty("max-height");
-          else fitted.push(plots[j].svg);
+      shrinkBody(body, over);
+      // A side column too narrow for its evidence (hero-side, focus-banner) that still does not fit takes the
+      // even halves of split-50 when they fit; otherwise the slide keeps its own composition.
+      var own = / comp-(hero-side|focus-banner)( |$)/.exec(sec.className);
+      if (over() > 0.5 && own && /(^| )split( |$)/.test(body.className)) {
+        unshrink(body);
+        sec.className = sec.className.replace(" comp-" + own[1], " comp-split-50");
+        shrinkBody(body, over);
+        if (over() > 0.5) {
+          unshrink(body);
+          sec.className = sec.className.replace(" comp-split-50", " comp-" + own[1]);
+          shrinkBody(body, over);
+        } else {
+          refit.push([sec, own[1]]);
         }
       }
-      var z = 1;
-      while (over() > 0.5 && z > 0.805) {
-        z = Math.round((z - 0.04) * 100) / 100;
-        body.style.setProperty("zoom", String(z));
-        if (fitted.indexOf(body) < 0) fitted.push(body);
-      }
       if (over() > 0.5) sec.className += " is-overfull";
+    });
+  }
+  // Lowers the tallest plots, then steps the type down; each change is kept in `fitted` to undo on the next fit.
+  function shrinkBody(body, over) {
+    if (over() > 0.5) {
+      var plots = Array.prototype.slice.call(body.querySelectorAll("svg")).map(function (svg) {
+        return { svg: svg, h: svg.getBoundingClientRect().height };
+      }).filter(function (p) { return p.h > 120; }).sort(function (a, b) { return b.h - a.h; });
+      // A plot that does not set the slide's height (a shorter column beside it) is left as it was.
+      for (var j = 0; j < plots.length && over() > 0.5; j++) {
+        var before = over();
+        var cut = Math.min(before, plots[j].h * 0.4);
+        plots[j].svg.style.setProperty("max-height", Math.floor(plots[j].h - cut) + "px");
+        if (over() > before - 1) plots[j].svg.style.removeProperty("max-height");
+        else fitted.push(plots[j].svg);
+      }
+    }
+    var z = 1;
+    while (over() > 0.5 && z > 0.805) {
+      z = Math.round((z - 0.04) * 100) / 100;
+      body.style.setProperty("zoom", String(z));
+      body.style.setProperty("--fit-zoom", String(z));
+      if (fitted.indexOf(body) < 0) fitted.push(body);
+    }
+  }
+  function unshrink(body) {
+    [body].concat(Array.prototype.slice.call(body.querySelectorAll("svg"))).forEach(function (node) {
+      node.style.removeProperty("max-height"); node.style.removeProperty("zoom"); node.style.removeProperty("--fit-zoom");
     });
   }
   fitSlides();
