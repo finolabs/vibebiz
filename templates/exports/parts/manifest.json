@@ -489,13 +489,13 @@
     "chart-stacked": {
       "js": {
         "file": "chart-stacked.js",
-        "bytes": 12078,
-        "sha256": "8d55cc96bac2867a3c3f315869f9057c56da87fb937f093fe9a7feb1b8a3d0f4"
+        "bytes": 12982,
+        "sha256": "28281da09bc7ba441c988081c50675da159d04d504710ed9d50070f445ba509e"
       },
       "shared": {
         "file": "chart-stacked.shared.css",
-        "bytes": 922,
-        "sha256": "a248a0b86cb56e1ffcb8b953511ea4492a8b88b1457f8361d0b3f6c54e696e84"
+        "bytes": 775,
+        "sha256": "7fd9a14a6461a2797738bb9552fdde1971b47daea33ad50762a1b168ec88342e"
       },
       "board": {
         "file": "chart-stacked.board.css",
@@ -993,5 +993,5 @@
       }
     }
   },
-  "build": "3f49a1d152746dc09f240ca5ffd121b3997d2198090bf20ae0439fa65bd04eb8"
+  "build": "c2922c2c3f8df6325fb14094c7d30abc6f983f30bdd2ff5f10e66d82dacc5982"
 }

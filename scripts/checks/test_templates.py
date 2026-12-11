@@ -1445,7 +1445,10 @@ class RenderBehaviour(unittest.TestCase):
             blk["categories"] = [{"label": "Tháng 8", "refs": refs}]
             board = slide_markup(render("board-deck", d), 8)
             with self.subTest(tones=tones):
-                for cls in ("vb-legend-swatch", "vb-stacked-seg", "vb-stacked-seglab"):
+                # Part 1 v4 (2c): the series are named beside the last column; no swatch legend.
+                self.assertNotIn("vb-legend-swatch", board)
+                self.assertEqual(sorted(re.findall(r'class="vc-l vb-stacked-key">(S\d)<', board)), ["S%d" % i for i in range(len(tones))])
+                for cls in ("vb-stacked-seg", "vb-stacked-seglab"):
                     got = re.findall(r'class="%s is-s\d vb-tone (?:vb-t(\d)|is-tone-(\w+))"' % cls, board)
                     self.assertEqual([a or b for a, b in got], expected, cls)
 
@@ -1540,9 +1543,11 @@ class RenderBehaviour(unittest.TestCase):
     # Round 8: a glyph outside the measured set (CJK, fullwidth letters) was given a Latin width, so its
     # white label passed the fit test and spilled past the bar; such a label is listed under the chart.
     def test_stacked_labels_with_unmeasured_glyphs_are_listed_below(self):
-        for unit, vals, inside in (("立方公尺", (123, 98), None), ("ｍｉｎｕｔｅ", (1, 2), None),
-                                   ("triệu", (20, 30), ["20 triệu", "30 triệu"]), ("%", (45, 40), ["45%", "40%"]),
-                                   ("orders", (12, 15), ["12 orders", "15 orders"])):
+        # Part 1 v4 (2c): a unit every value shares is stated once in the block head, so the bars hold bare
+        # numbers and no unmeasured glyph reaches a bar.
+        for unit, vals, inside in (("立方公尺", (123, 98), ["123", "98"]), ("ｍｉｎｕｔｅ", (1, 2), ["1", "2"]),
+                                   ("triệu", (20, 30), ["20", "30"]), ("%", (45, 40), ["45%", "40%"]),
+                                   ("orders", (12, 15), ["12", "15"])):
             data = _load("valid_wave1_blocks.json")
             block = data["board"]["slides"][7]["blocks"][1]
             base = _fig(data, "N-w1-sp-1a")
@@ -1556,6 +1561,8 @@ class RenderBehaviour(unittest.TestCase):
             with self.subTest(unit=unit):
                 if inside:
                     self.assertEqual(labels, inside)
+                    if unit != "%":
+                        self.assertIn('<p class="vc-u">%s; ' % unit.capitalize(), board)
                     continue
                 self.assertEqual(labels, [])
                 listed = re.search(r'class="vb-chart-legend vb-stacked-vals">(.*?)</div>', board, re.S).group(1)
@@ -1607,11 +1614,14 @@ class RenderBehaviour(unittest.TestCase):
             cats.append({"label": label, "refs": refs})
         block["categories"] = cats
         board = slide_markup(render("board-deck", data), 8)
-        self.assertIn(">99,5%<", board)
-        self.assertNotIn(">100%<", board)
+        # Part 1 v4 (2c): a share too wide for its column is listed under the chart; a long category name
+        # wraps under its column in full, never cut.
+        text = _text(board)
+        self.assertIn("99,5%", text)
+        self.assertNotRegex(text, r"(?<![\d,])100%")
         self.assertIn(">60%<", board)
         self.assertNotIn("…", board)
-        self.assertIn("<title>" + long_name + "</title>", board)
+        self.assertIn(long_name, re.sub(r"</tspan><tspan[^>]*>", " ", board))
 
     def test_tech_target_legend_items_are_spaced(self):
         css = (build_templates.OUT_DIR / "tech-prd.html").read_text(encoding="utf-8")

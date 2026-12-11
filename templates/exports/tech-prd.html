@@ -1455,17 +1455,14 @@
   /* Its target belongs to no series: the tint shows the value spans them all, and it is not under the first heading. */
   .vb-wide-only td.vb-span-all { text-align: center; background: var(--accent-soft); }
   .vb-stacked-seg { fill: var(--tone); }
-  .vb-legend-swatch.vb-tone { background: var(--tone); }
   .vb-stacked-seglab {
     fill: var(--on-tone);
-    font-weight: 700;
+    font-size: 14px;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
   /* Values whose label is wider than their bar, one line per category, where the chart's labels would be. */
   .vb-stacked-vals { margin: var(--sp-1) 0 0; font-variant-numeric: tabular-nums; }
-  @container slide (min-width: 681px) {
-    .vb-stacked-svg:has(+ .vb-stacked-vals) { max-height: 24cqw; }
-  }
 /* vibebiz part: chart-waterfall */
   /* Cost bridge table (UI round 4): role and period stay whole, an estimate badge sits under its value. */
   .vb-wf-doc td:nth-child(2), .vb-wf-doc td:last-child { white-space: nowrap; }
@@ -8305,52 +8302,56 @@
       return "is-s" + (si % 5) + " vb-tone " + (isStatus(s) ? "is-tone-" + s.tone : "vb-t" + seriesTone(plain.indexOf(s), plain.length));
     });
 
-    var fig = el("figure", "chart vb-stacked-wrap");
-    addNote(fig, blockTitle(b));
-
-    var legend = el("div", "vb-chart-legend");
-    series.forEach(function (s, si) {
-      var item = el("span", "vb-legend-item");
-      var sw = el("span", "vb-legend-swatch " + serCls[si]);
-      item.appendChild(sw);
-      item.appendChild(document.createTextNode(str(s.label)));
-      legend.appendChild(item);
-    });
-    fig.appendChild(legend);
+    // Board v4 (part 1 mock chart-stacked): columns 112 wide grouped from the left on a 1.5 px baseline, a 2 px
+    // surface gap between segments, the stack rounded at its free end; the value of each segment inside it, the
+    // total above the column; series named beside the last column (no swatch legend); unit and period once.
+    var segFigs = [];
+    catRows.forEach(function (cr) { cr.vals.forEach(function (e) { if (e.f) segFigs.push(e.f); }); });
+    var unit = isPct ? null : vcUnit(segFigs);
+    var fig = el("figure", "vc-fig vb-stacked-wrap");
+    vcHead(fig, b, unit, segFigs);
 
     var tops = catRows.map(function (c) { return c.pos; }).concat(tv !== null ? [tv] : []);
     var bottoms = catRows.map(function (c) { return c.neg; }).concat(tv !== null ? [tv] : []);
-    var maxTotal = isPct ? 100 : Math.max(0, maxOf(tops)) * 1.15;
-    var minTotal = isPct ? 0 : Math.min(0, minOf(bottoms)) * 1.15;
+    var maxTotal = isPct ? 100 : Math.max(0, maxOf(tops));
+    var minTotal = isPct ? 0 : Math.min(0, minOf(bottoms));
     if (maxTotal - minTotal <= 0) maxTotal = minTotal + 1;
 
-    var W = Math.max(520, catRows.length * 96 + 64);
-    var H = 290, LEFT = 32, RIGHT = W - 28, TOP = 30, BOTTOM = 232;
-    var plotW = RIGHT - LEFT, plotH = BOTTOM - TOP;
+    var W = vcWidth(ctx), n = catRows.length;
+    var keyW = Math.max.apply(null, series.map(function (s) { return vcTW(str(s.label), 16); })) + 24;
+    var tText = tg ? (tg.label ? tg.label + ": " : "") + (tg.f ? vcNum(tg.f, unit) : "") : "";
+    var plotRight = W - Math.max(keyW, tg && tv !== null && !isPct ? vcTW(tText, 14, true) + 24 : 0);
+    var slotW = Math.min(192, Math.max(64, plotRight / Math.max(1, n)));
+    var barW = Math.min(112, Math.round(slotW * 0.6));
+    var TOP = 40, plotH = vcRoom(ctx) - 104, BOTTOM = TOP + plotH, H = BOTTOM + 64;
     var py = function (v) { return TOP + (1 - clamp((v - minTotal) / (maxTotal - minTotal), 0, 1)) * plotH; };
     var zeroY = py(0);
-    var slotW = plotW / Math.max(1, catRows.length);
-    var barW = Math.min(64, slotW * 0.56);
+    var xe = (n - 1) * slotW + barW;
 
-    var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vb-chart-svg vb-stacked-svg", role: "img" });
-    svg.setAttribute("aria-label", (b.title ? str(b.title) + ": " : "") + catRows.map(function (c) { return c.label; }).join(", "));
-
-    svg.appendChild(svgEl("line", { x1: LEFT, x2: RIGHT, y1: zeroY.toFixed(1), y2: zeroY.toFixed(1), "class": "vb-chart-axis" }));
-
+    var svg = vcSvg(W, H, (b.title ? str(b.title) + ": " : "") + catRows.map(function (c) { return c.label; }).join(", "));
+    var est = false, lastMids = [];
     if (tv !== null && !isPct) {
       var ty = py(tv);
-      svg.appendChild(svgEl("line", { x1: LEFT, x2: RIGHT, y1: ty.toFixed(1), y2: ty.toFixed(1), "class": "vb-chart-target" }));
-      var tLab = svgEl("text", { x: RIGHT, y: (ty - 6).toFixed(1), "text-anchor": "end", "font-size": 12, "class": "vb-chart-target-label" });
-      tLab.textContent = targetText(tg);
-      svg.appendChild(tLab);
+      vcLine(svg, 0, ty, xe + 8, ty, "vc-tgh");
+      vcLine(svg, 0, ty, xe + 8, ty, "vc-tg");
+      vcT(svg, xe + 24, ty + 5, "vc-tl", tText);
+      if (isEstimate(tg.f)) est = true;
     }
 
     var unfit = [];  // a category with a label wider than its bar: every value not written in the bar is listed below
     catRows.forEach(function (cr, ci) {
       var left = [], wide = false;
-      var cx = LEFT + (ci + 0.5) * slotW;
-      var bx = cx - barW / 2;
+      var bx = ci * slotW, cx = bx + barW / 2;
       var posAcc = 0, negAcc = 0;
+      // The stack's free end is rounded: its segments are drawn inside the column's own rounded outline.
+      var clipId = "vc-stk-" + String(++vcSeq);
+      var clip = svgEl("clipPath", { id: clipId });
+      var pTop = py(cr.pos), pBot = py(cr.neg);
+      clip.appendChild(svgEl("path", { d: vcBar(bx, pTop, barW, Math.max(0, zeroY - pTop), "up") + (pBot > zeroY ? vcBar(bx, zeroY, barW, pBot - zeroY, "down") : "") }));
+      svg.appendChild(clip);
+      var g = svgEl("g", { "clip-path": "url(#" + clipId + ")" });
+      svg.appendChild(g);
+      var labs = [];
       cr.vals.forEach(function (entry, si) {
         var segVal = isPct ? (cr.base > 0 ? (entry.v / cr.base) * 100 : 0) : entry.v;
         var from = segVal >= 0 ? posAcc : negAcc;
@@ -8359,30 +8360,30 @@
         var sh = Math.abs(yA - yB);
         if (segVal >= 0) posAcc += segVal; else negAcc += segVal;
         if (sh <= 0) return;
-        // A segment of half a unit or more gives up up to a quarter unit at each end (never more
-        // than a quarter of its height), so a strip of the surface separates it from its
-        // neighbours and at least half its fill stays; a thinner one keeps all of its fill.
-        var gap = sh >= 0.5 ? Math.min(0.25, sh / 4) : 0;
-        svg.appendChild(svgEl("rect", {
+        // A segment gives up a sliver at each end (never more than a sixth of its height), so a strip of the
+        // surface separates it from its neighbours (2 px at full size).
+        var gap = sh >= 0.5 ? Math.min(1, sh / 6) : 0;
+        g.appendChild(svgEl("rect", {
           x: bx.toFixed(1), y: (yTop + gap).toFixed(2), width: barW.toFixed(1), height: (sh - 2 * gap).toFixed(2),
           "class": "vb-stacked-seg " + serCls[si]
         }));
-        var lbl = isPct ? w1ShareText(segVal) : (entry.f ? figText(entry.f, true) : "");
+        if (ci === n - 1) lastMids.push([si, yTop + sh / 2]);
+        var lbl = isPct ? w1ShareText(segVal) : (entry.f ? vcNum(entry.f, unit) : "");
         if (!lbl) return;
-        var fits = w1BoldEms(lbl) * 11 <= barW - 2;
-        if (sh < 18 || !fits) {
+        var lw = w1BoldEms(lbl) * 14, fits = lw <= barW - 8;
+        if (sh < 24 || !fits) {
           var parts = isPct ? { num: lbl, rest: "" } : figParts(entry.f, true);
           left.push({ name: str(series[si].label), num: parts.num, rest: parts.rest });
-          if (!fits && sh >= 18) wide = true;
+          if (!fits && sh >= 24) wide = true;
           return;
         }
-        var txt = svgEl("text", {
-          x: cx.toFixed(1), y: (yTop + sh / 2 + 4).toFixed(1),
-          "text-anchor": "middle", "font-size": 11,
-          "class": "vb-stacked-seglab " + serCls[si]
-        });
-        txt.textContent = lbl;
-        svg.appendChild(txt);
+        labs.push([bx + Math.min(12, Math.max(4, (barW - lw) / 2)), yTop + sh / 2 + 5, lbl, serCls[si], isEstimate(entry.f)]);
+      });
+      labs.forEach(function (l) {
+        var tx = svgEl("text", { x: l[0].toFixed(1), y: l[1].toFixed(1), "class": "vb-stacked-seglab " + l[3] });
+        tx.textContent = l[2];
+        svg.appendChild(tx);
+        if (l[4]) { vcHz(svg, svg, l[0], l[1] - 2, vcTW(l[2], 14, true)); est = true; }
       });
       if (wide) {
         // A unit every value shares is written once, after the last one.
@@ -8393,18 +8394,22 @@
       }
       if (!isPct) {
         var firstF = cr.vals.find(function (e) { return !!e.f; });
-        var totText = formatPlain({ value: cr.sum }) + (firstF && firstF.f.unit ? (firstF.f.unit === "%" ? "%" : " " + str(firstF.f.unit)) : "");
-        var totNode = svgEl("text", { x: cx.toFixed(1), y: (py(posAcc) - 7).toFixed(1), "text-anchor": "middle", "font-size": 12, "class": "vb-chart-val" });
-        totNode.textContent = totText;
-        svg.appendChild(totNode);
+        var p0 = firstF ? figParts(firstF.f, true) : { rest: "" };
+        var totText = formatPlain({ value: cr.sum }) + (unit === null && firstF && firstF.f.unit ? (firstF.f.unit === "%" ? "%" : " " + str(firstF.f.unit)) : (p0.rest === "" && firstF && firstF.f.unit === "%" ? "%" : ""));
+        var ty2 = py(posAcc) - 18;
+        vcT(svg, bx, ty2, "vc-v vb-stacked-total", totText);
+        if (cr.vals.some(function (e) { return isEstimate(e.f); })) { vcHz(svg, svg, bx, ty2, vcTW(totText, 16, true)); est = true; }
       }
-      // The name uses its column's width (about 7 units a character at 12px); the full name stays in a title.
-      var xlab = svgWrapText(svg, cr.label, cx.toFixed(1), BOTTOM + 20, Math.max(10, Math.floor(slotW / 7)), 14, {
-        "text-anchor": "middle", "font-size": 12, "class": "vb-chart-xlab"
-      });
-      var xtitle = svgEl("title", {});
-      xtitle.textContent = str(cr.label);
-      xlab.appendChild(xtitle);
+      vcWrap(svg, cr.label, bx, BOTTOM + 33, Math.max(8, Math.floor(slotW / 9)), 24, "vc-l");
+    });
+    vcLine(svg, -8, zeroY, xe + 8, zeroY, "vc-base");
+    // Series named beside the last column, at each segment's middle, pushed apart to one line each.
+    lastMids.sort(function (a, c) { return c[1] - a[1]; });
+    var prev = Infinity;
+    lastMids.forEach(function (m) {
+      var y = Math.min(m[1] + 5, prev - 24);
+      vcT(svg, xe + 16, y, "vc-l vb-stacked-key", str(series[m[0]].label));
+      prev = y;
     });
 
     fig.appendChild(svg);
@@ -8413,14 +8418,10 @@
       unfit.forEach(function (line) { vals.appendChild(el("span", null, line)); });
       fig.appendChild(vals);
     }
-    if (figs.some(isEstimate)) {
-      var est = el("p", "chart-est");
-      est.appendChild(estimateBadge());
-      fig.appendChild(est);
-    }
+    if (est || figs.some(isEstimate)) vcEstFlag(fig);
     missing.forEach(function (id) { fig.appendChild(el("p", "missing", t("missingFigure", { id: id }))); });
     if (tg && !tg.f) fig.appendChild(el("p", "missing", t("missingFigure", { id: tg.id })));
-    addNote(fig, w1ChartNote(b, figs, ctx));
+    addNote(fig, sourceNote(b.source, figs, ctx));
     return fig;
   }
 
