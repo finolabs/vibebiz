@@ -7,7 +7,7 @@ templates/exports/ is tracked in git. The rules are in specs/008-artifact-first/
 Usage:
     python3 scripts/build_templates.py          # write the full pages, templates/exports/parts/ and shell/
     python3 scripts/build_templates.py --check  # exit 1 if a written file is missing, changed or extra
-                                                # (and, once COVERAGE_GATE is on, on a coverage gap)
+                                                # (and on a coverage gap)
     python3 scripts/build_templates.py --assemble <page> --data <data.json> --view <board-deck|tech-prd>
     python3 scripts/build_templates.py --verify-page <page> --data <data.json> --view <board-deck|tech-prd>
     python3 scripts/build_templates.py --assemble <page> --data <view folder> --view <working-page|working-page-files>
@@ -667,11 +667,36 @@ def render_view(view: dict, src_dir: Path = SRC_DIR) -> str:
     return _assemble(view["view"], _read(src_dir / "sample-data.json"), manifest, files.__getitem__, full=True)
 
 
+# The pack command (spec 009 T029-T030): shipped beside the parts with the package check and the frontmatter
+# reader it needs written into it, because the plugin carries templates/ but never scripts/.
+PACK = "pack.py"
+PACK_EMBED_RE = re.compile(r"^EMBEDDED = \{\}$", re.M)
+CHECKS_DIR = ROOT / "scripts" / "checks"
+
+
+def pack_text(src_dir: Path = SRC_DIR, checks_dir: Path = CHECKS_DIR) -> str:
+    """templates/exports/pack.py: the source command with EMBEDDED holding the two check modules' text."""
+    src = _read(src_dir / PACK)
+    if len(PACK_EMBED_RE.findall(src)) != 1:
+        raise PartError(f"{PACK}: needs exactly one line 'EMBEDDED = {{}}'")
+    embedded = "EMBEDDED = {\n" + "".join(
+        f"    {name!r}: {_read(checks_dir / (name + '.py'))!r},\n" for name in ("frontmatter", "package_check")) + "}"
+    return PACK_EMBED_RE.sub(lambda _: embedded, src, count=1)
+
+
+def guide_files(src_dir: Path = SRC_DIR) -> dict:
+    """parts/<part>/guide.md for every part that has one (spec 009 FR-029): copied as written."""
+    return {f"{PARTS}/{p.parent.name}/guide.md": _read(p) for p in sorted((src_dir / PARTS).glob("*/guide.md"))}
+
+
 def expected_files(src_dir: Path = SRC_DIR) -> dict:
     manifest, files = generate(src_dir)
     for view in VIEWS:
         files[view["name"]] = _assemble(view["view"], _read(src_dir / "sample-data.json"), manifest,
                                         files.__getitem__, full=True)
+    files.update(guide_files(src_dir))
+    if (src_dir / PACK).is_file():
+        files[PACK] = pack_text(src_dir)
     return files
 
 
@@ -727,10 +752,9 @@ def write_templates(src_dir: Path = SRC_DIR, out_dir: Path = OUT_DIR) -> None:
             target.unlink()
 
 
-# The coverage check (scripts/checks/coverage.py, spec 009 FR-027a) runs with --check. It blocks the build only
-# when this is True: stage 2 of spec 009 turns it on once every part has its guide and every layout, page and
-# field its case. Until then --check reports the number of gaps and passes.
-COVERAGE_GATE = False
+# The coverage check (scripts/checks/coverage.py, spec 009 FR-027a) runs with --check and blocks the build on any
+# gap: every part has its guide and every layout, page and field its case (turned on in spec 009 stage 2).
+COVERAGE_GATE = True
 
 
 def coverage_gaps() -> list[str]:

@@ -1,0 +1,182 @@
+"""Checks for the pack command (spec 009 T029-T031: templates/exports/pack.py and the part guides).
+
+Run: python3 -m unittest test_pack
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(ROOT / "scripts"))
+import build_templates  # noqa: E402
+import package_check  # noqa: E402
+
+PACK = ROOT / "templates" / "exports" / "pack.py"
+EXAMPLE = ROOT / "examples" / "000-giu-chan-khach-cu"
+PARTS = ROOT / "src" / "templates" / "exports" / "parts"
+SUMMARY_RE = re.compile(r"^(?:ok (?:board-deck|tech-prd) \d+|[a-z-]+: .+)$")
+
+
+def run(*args, cwd=None):
+    env = {"PATH": os.pathsep.join([str(Path(sys.executable).parent), "/usr/bin", "/bin"]), "PYTHONUTF8": "1"}
+    return subprocess.run([sys.executable, "-I", str(PACK), *map(str, args)], cwd=cwd, env=env,
+                          capture_output=True, text=True, timeout=120)
+
+
+class Idea:
+    """A copy of the shipped example idea in a temporary folder, its data editable."""
+
+    def __init__(self, edit=None):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.path = Path(self.tmp.name) / "idea"
+        shutil.copytree(EXAMPLE, self.path)
+        self.data_path = self.path / "exports" / "data.json"
+        if edit:
+            data = json.loads(self.data_path.read_text(encoding="utf-8"))
+            edit(data)
+            self.data_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    def data(self):
+        return json.loads(self.data_path.read_text(encoding="utf-8"))
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.tmp.cleanup()
+
+
+def slide(data, n):
+    return next(s for s in data["board"]["slides"] if s["n"] == n)
+
+
+class Shipped(unittest.TestCase):
+    def test_built_pack_is_the_source_with_the_checks_written_in(self):
+        built = PACK.read_text(encoding="utf-8")
+        self.assertEqual(built, build_templates.pack_text())
+        self.assertNotIn("\nEMBEDDED = {}\n", built)
+        for name in ("frontmatter", "package_check"):
+            self.assertIn(repr((HERE / (name + ".py")).read_text(encoding="utf-8")), built)
+
+    def test_every_block_part_has_a_guide_with_its_five_sections(self):
+        heads = ["Shape", "Variants", "Use when", "Fallback", "Example"]
+        for folder in sorted(p for p in PARTS.iterdir() if (p / "part.json").is_file()):
+            if json.loads((folder / "part.json").read_text(encoding="utf-8")).get("layer") != "block":
+                continue
+            with self.subTest(part=folder.name):
+                guide = (folder / "guide.md").read_text(encoding="utf-8")
+                self.assertEqual(re.findall(r"^## (.+)$", guide, re.M), heads)
+                example = json.loads(re.search(r"```json\n(.*?)\n```", guide, re.S).group(1))
+                self.assertEqual(package_check._block_problems(example) + package_check._optional_block_problems(example), [])
+                built = ROOT / "templates" / "exports" / "parts" / folder.name / "guide.md"
+                self.assertEqual(built.read_text(encoding="utf-8"), guide)
+
+
+class PackIdea(unittest.TestCase):
+    def test_example_packs_with_a_summary_and_the_builds_pages(self):
+        with Idea() as idea:
+            before = idea.data_path.read_text(encoding="utf-8")
+            r = run("--idea", idea.path)
+            lines = r.stdout.splitlines()
+            self.assertTrue(all(SUMMARY_RE.match(line) for line in lines), lines)
+            self.assertEqual([line.split()[1] for line in lines if line.startswith("ok ")], ["board-deck", "tech-prd"])
+            self.assertEqual(r.returncode, 1 if any(not line.startswith("ok ") for line in lines) else 0)
+            self.assertEqual(idea.data_path.read_text(encoding="utf-8"), before, "nothing left to fill: data unchanged")
+            for view in ("board-deck", "tech-prd"):
+                page = (idea.path / "exports" / (view + ".html")).read_text(encoding="utf-8")
+                self.assertEqual(page, build_templates.assemble(view, before))
+                self.assertIn("ok %s %d" % (view, len(page.encode("utf-8"))), lines)
+
+    def test_footer_that_may_not_fit_is_in_the_summary(self):
+        def long_sources(data):
+            figs = [f["id"] for f in data["numbers"]][:6]
+            for i, fid in enumerate(figs):
+                next(f for f in data["numbers"] if f["id"] == fid)["source"] = "Báo cáo nội bộ số %d về khách hàng thân thiết" % i
+            slide(data, 4)["message"] = " ".join("{{%s}}" % f for f in figs)
+        with Idea(long_sources) as idea:
+            r = run("--idea", idea.path)
+            self.assertRegex(r.stdout, r"(?m)^fit: slide 4 footer may run past its one line, about \d+ px over")
+            self.assertIn("ok board-deck", r.stdout, "a fit finding still writes the pages")
+
+    def test_left_out_type_form_and_composition_come_from_the_map(self):
+        def leave_out(data):
+            s = slide(data, 2)
+            del s["composition"]
+            whys = next(b for b in s["blocks"] if b.get("type") == "cause" and b.get("form") == "whys")
+            copies = [b for sec in data["tech"]["sections"] if isinstance(sec.get("content"), list)
+                      for b in sec["content"] if b.get("mirror_of") and b.get("mirror_of") == whys.get("id")]
+            for block in [whys] + copies:
+                del block["type"], block["form"]
+                block["framework"] = "5 Whys"  # the card's shipped name, as the block displays it
+        with Idea(leave_out) as idea:
+            r = run("--idea", idea.path)
+            data = idea.data()
+            s = slide(data, 2)
+            self.assertEqual(s["composition"], "title-rail")
+            whys = next(b for b in s["blocks"] if b.get("framework") == "5 Whys")
+            self.assertEqual((whys["type"], whys["form"]), ("cause", "whys"))
+            self.assertEqual([b for b in s["blocks"] if b.get("type") == "chart"][0].get("kind"), "line",
+                             "a block the model typed keeps its own kind")
+            self.assertNotIn("stop:", r.stdout)
+            self.assertIn("ok board-deck", r.stdout)
+            self.assertEqual(slide(data, 3)["composition"], "hero-side", "a composition the model wrote stays")
+
+    def test_unknown_card_on_an_untyped_block_is_a_map_finding(self):
+        def unknown(data):
+            slide(data, 2)["blocks"].append({"framework": "no-such-card", "text": "x"})
+        with Idea(unknown) as idea:
+            r = run("--idea", idea.path)
+            self.assertRegex(r.stdout, r"(?m)^map: slide 2 'no-such-card' has no framework-map entry")
+
+    def test_draft_marks_the_set(self):
+        with Idea() as idea:
+            run("--idea", idea.path, "--draft")
+            self.assertIs(idea.data()["idea"]["draft"], True)
+
+    def test_a_failing_check_writes_no_page(self):
+        def break_it(data):
+            slide(data, 3)["title"] = ""
+        with Idea(break_it) as idea:
+            for view in ("board-deck", "tech-prd"):
+                (idea.path / "exports" / (view + ".html")).unlink()
+            r = run("--idea", idea.path)
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("stop: data.json fails the package check; no page written", r.stdout)
+            self.assertNotIn("ok ", r.stdout)
+            self.assertFalse((idea.path / "exports" / "board-deck.html").exists())
+
+    def test_missing_links_file_waits_for_section_10(self):
+        with Idea() as idea:
+            (idea.path / "exports" / "links.md").unlink()
+            r = run("--idea", idea.path)
+            self.assertIn("links: exports/links.md is not written yet", r.stdout)
+            self.assertNotIn("links-mismatch", r.stdout)
+            self.assertIn("ok tech-prd", r.stdout)
+
+    def test_a_link_in_the_idea_folder_stops_before_any_write(self):
+        with Idea() as idea:
+            real = idea.path.parent / "elsewhere.json"
+            shutil.move(idea.data_path, real)
+            idea.data_path.symlink_to(real)
+            r = run("--idea", idea.path)
+            self.assertEqual(r.returncode, 2)
+            self.assertIn("a link in the idea's folder", r.stdout)
+
+    def test_runs_from_the_built_package_skill(self):
+        shipped = ROOT / ".plugin-skills" / "package" / "references" / "templates" / "exports" / "pack.py"
+        self.assertEqual(shipped.read_text(encoding="utf-8"), PACK.read_text(encoding="utf-8"))
+
+
+if __name__ == "__main__":
+    unittest.main()

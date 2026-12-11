@@ -31,6 +31,7 @@ from test_templates import build_templates  # noqa: E402
 
 ROOT = tt.ROOT
 OUT = ROOT / "templates" / "exports"
+SRC = ROOT / "src" / "templates" / "exports"
 MANIFEST = OUT / "parts" / "manifest.json"
 SAMPLE = ROOT / "src" / "templates" / "exports" / "sample-data.json"
 TPL_FIX = tt.HERE / "fixtures" / "templates"
@@ -986,8 +987,8 @@ def size_problem(view, data_text, page):
 
 
 def reference_commands(text):
-    """The fenced python3 heredoc or `python3 -c` blocks right after a line naming the reference command,
-    in section 7 of core/package.md."""
+    """The fenced commands right after a line naming the reference command, in section 7 of core/package.md, that
+    run the shipped pack command (spec 009 T029, templates/exports/pack.py)."""
     m = re.search(r"^## 7\..*?(?=^## )", text, re.S | re.M)
     lines = (m.group() if m else "").splitlines()
     found = []
@@ -1001,16 +1002,14 @@ def reference_commands(text):
             continue
         end = next((k for k in range(j + 1, len(lines)) if lines[k].lstrip().startswith("```")), len(lines))
         body = textwrap.dedent("\n".join(lines[j + 1:end])).strip("\n") + "\n"
-        # The command opens with the four values to set; run_reference() gives its own in their place.
-        body = re.sub(r"\A(?:VB_[A-Z]+='[^']*' )+", "", body)
-        if re.match(r"python3\s+(?:-\s*<<|-c\b)", body):
+        if re.match(r"python3\s+'[^']*/references/templates/exports/pack\.py'\s+--idea\s", body):
             found.append(body)
     return found
 
 
 def run_reference(command, view, data_path, workdir):
-    """Run the reference command on a copy of templates/ and the data (a data.json, or the working page's
-    folder), with a synthetic environment."""
+    """Run the shipped pack command's one-page form on a copy of templates/ and the data (a data.json, or the
+    working page's folder), with a synthetic environment. `command` is the line core/package.md names."""
     workdir = Path(workdir)
     shutil.copytree(ROOT / "templates", workdir / "templates")
     if Path(data_path).is_dir():
@@ -1021,9 +1020,10 @@ def run_reference(command, view, data_path, workdir):
         shutil.copyfile(data_path, data)
     out = workdir / "out" / (view + ".html")
     out.parent.mkdir(exist_ok=True)
-    env = {"PATH": os.pathsep.join([str(Path(sys.executable).parent), "/usr/bin", "/bin"]), "PYTHONUTF8": "1",
-           "VB_TEMPLATES": str(workdir / "templates"), "VB_DATA": str(data), "VB_VIEW": view, "VB_OUT": str(out)}
-    run = subprocess.run(["/bin/sh", "-c", command], cwd=workdir, env=env, capture_output=True, text=True, timeout=60)
+    env = {"PATH": os.pathsep.join([str(Path(sys.executable).parent), "/usr/bin", "/bin"]), "PYTHONUTF8": "1"}
+    run = subprocess.run([sys.executable, "-I", str(workdir / "templates" / "exports" / "pack.py"), "--view", view,
+                          "--data", str(data), "--out", str(out)],
+                         cwd=workdir, env=env, capture_output=True, text=True, timeout=60)
     if run.returncode or not out.is_file():
         raise AssertionError("%s: the reference command exited %d and wrote %s: %s"
                              % (view, run.returncode, "a page" if out.is_file() else "nothing", run.stderr[-1000:]))
@@ -1041,6 +1041,8 @@ def generated_file_problems(out=OUT):
     m = load_manifest(out)
     # The framework map (spec 009 T025) is a build file beside the manifest, not a part.
     want = {Path("parts") / "manifest.json", Path("parts") / "framework-map.json"} | {Path(v["shell"]) for v in m["views"].values()}
+    # Part guides (spec 009 FR-029) are copied beside the parts for the parts that have one.
+    want |= {Path("parts") / pid / "guide.md" for pid in m["parts"] if (SRC / "parts" / pid / "guide.md").is_file()}
     problems = []
     for pid, files in sorted(m["parts"].items()):
         for kind, entry in sorted(files.items()):

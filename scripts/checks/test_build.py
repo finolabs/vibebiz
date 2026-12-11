@@ -54,10 +54,18 @@ class BuildTest(unittest.TestCase):
                 self.assertTrue((exports / view["shell"]).is_file(), f"{where}: lacks {view['shell']}")
             listed = {f["file"] for part in manifest["parts"].values() for f in part.values()
                       if isinstance(f, dict) and "file" in f}
-            shipped = {p.name for p in (exports / "parts").iterdir()} - {"manifest.json", "framework-map.json"}
+            shipped = {p.name for p in (exports / "parts").iterdir() if p.is_file()} - {"manifest.json", "framework-map.json"}
             self.assertEqual(listed, shipped, f"{where}: parts differ from the manifest")
             # The pack command reads the framework map beside the parts (spec 009 T025).
             self.assertTrue((exports / "parts" / "framework-map.json").is_file(), f"{where}: lacks the framework map")
+            # The pack command, with the package check written into it, and one guide per block part (T029-T031).
+            pack = (exports / "pack.py").read_text(encoding="utf-8")
+            self.assertEqual(pack, (build_plugin.ROOT / "templates" / "exports" / "pack.py").read_text(encoding="utf-8"))
+            self.assertIn("'package_check': ", pack, f"{where}: pack.py lacks the package check")
+            guides = {p.parent.name for p in (exports / "parts").glob("*/guide.md")}
+            blocks = {p.parent.name for p in (build_plugin.ROOT / "src" / "templates" / "exports" / "parts").glob("*/part.json")
+                      if json.loads(p.read_text(encoding="utf-8")).get("layer") == "block"}
+            self.assertEqual(guides, blocks, f"{where}: part guides differ from the block parts")
 
     def test_exactly_six_skills(self):
         names = {p.name for p in (self.plugin / "skills").iterdir() if p.is_dir()}

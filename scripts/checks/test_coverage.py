@@ -27,9 +27,9 @@ MANIFEST = {
     "variants": {"chart": "kind", "matrix": "form"},
     "defaults": {"chart": "chart/bar"},
 }
-GUIDE = '| # | Framework ID | Wave | Block | Layout | Slide |\n|---|---|---|---|---|---|\n' \
-        '| 1 | `ansoff` | W1 | `matrix` (`form: "quadrant"`) | `hero-side` | Slide 4 |\n' \
-        '| 2 | `kpi` | W1 | `chart` | `bento` | Slide 3 |\n'
+FMAP = {"ansoff": {"block": "matrix/quadrant", "composition": "hero-side", "slides": [4], "tech": "business-context"},
+        "kpi": {"block": "chart/bar", "composition": "bento", "slides": [3], "tech": "success-criteria"}}
+GUIDE = "Shared rules.\n"
 
 
 def workspace(guides: dict[str, str], guidance: str = GUIDE, package: str = "") -> Path:
@@ -39,6 +39,8 @@ def workspace(guides: dict[str, str], guidance: str = GUIDE, package: str = "") 
     (root / "core").mkdir()
     (root / "core/export-guidelines.md").write_text(guidance, encoding="utf-8")
     (root / "core/package.md").write_text(package, encoding="utf-8")
+    (root / "src/templates/exports/parts").mkdir(parents=True)
+    (root / "src/templates/exports/parts/framework-map.json").write_text(json.dumps(FMAP), encoding="utf-8")
     for part, text in guides.items():
         d = root / "src/templates/exports/parts" / part
         d.mkdir(parents=True)
@@ -56,19 +58,21 @@ class MapParsing(unittest.TestCase):
     def test_two_blocks_in_one_cell(self):
         self.assertEqual(cov.keys_named('`text` or `chart` (`kind: "line"`)', MANIFEST), {"text", "chart/line"})
 
-    def test_rows_are_the_numbered_table_lines(self):
-        self.assertEqual([r["id"] for r in cov.map_rows(GUIDE)], ["ansoff", "kpi"])
+    def test_rows_are_the_map_entries(self):
+        self.assertEqual([(r["id"], r["block"], r["layout"]) for r in cov.map_rows(json.dumps(FMAP))],
+                         [("ansoff", "matrix/quadrant", "hero-side"), ("kpi", "chart/bar", "bento")])
+        self.assertEqual(cov.map_rows("not json"), [])
 
 
 class Report(unittest.TestCase):
     def test_a_block_needs_a_guide_and_a_map_row_or_a_use(self):
-        root = workspace({"matrix-quadrant": "# Quadrant\n", "chart-line": "# Line\n## When to use\nTrends.\n",
-                          "text": "# Text\n## When to use\n\n"})
+        root = workspace({"matrix-quadrant": "# Quadrant\n", "chart-line": "# Line\n## Use when\nTrends.\n",
+                          "text": "# Text\n## Use when\n\n"})
         rep = cov.report(root)["blocks"]
         self.assertIn("map: ansoff", rep["matrix/quadrant"])
         self.assertIn("When to use", rep["chart/line"])
-        self.assertIsNone(rep["chart/bar"], "a map row without a guide is a gap")
-        self.assertIsNone(rep["text"], "an empty When to use is a gap")
+        self.assertIsNone(rep["chart/bar"], "a map entry without a guide is a gap")
+        self.assertIsNone(rep["text"], "an empty Use when is a gap")
 
     def test_layouts_pages_and_fields(self):
         package = "## 5. Before\n`board.closing` here does not count.\n## 6. Build\nWrite `numbers[].name` when known.\n## 7. After\n"
@@ -97,23 +101,18 @@ class Repository(unittest.TestCase):
         self.assertEqual(sorted(rep["pages"]), ["closing", "cover"])
         self.assertEqual(len(rep["fields"]), 5)
 
-    # Expected red until spec 009 stage 2 writes the part guides and the guidance for the new layouts, pages
-    # and fields (tasks.md Phase 2 checkpoint). When this passes, remove the decorator and turn
-    # COVERAGE_GATE on in scripts/build_templates.py.
-    @unittest.expectedFailure
     def test_the_repository_has_no_gaps(self):
         self.assertEqual(cov.gaps(cov.report(ROOT)), [])
 
-    def test_the_build_check_reports_the_gaps_without_failing_until_the_gate_is_on(self):
+    def test_the_build_check_fails_on_a_gap_now_the_gate_is_on(self):
         import importlib.util as iu
         spec = iu.spec_from_file_location("vibebiz_build_templates", ROOT / "scripts/build_templates.py")
         bt = iu.module_from_spec(spec)
         spec.loader.exec_module(bt)
-        self.assertFalse(bt.COVERAGE_GATE, "stage 2 turns the gate on together with the guides")
+        self.assertTrue(bt.COVERAGE_GATE, "spec 009 stage 2 turned the gate on with the guides")
         run = subprocess.run([sys.executable, str(ROOT / "scripts/build_templates.py"), "--check"],
                              capture_output=True, text=True)
         self.assertEqual(run.returncode, 0, run.stderr)
-        self.assertIn("coverage:", run.stderr)
 
 
 if __name__ == "__main__":

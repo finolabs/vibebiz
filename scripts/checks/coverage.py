@@ -5,9 +5,9 @@ Lists each registered block key, the nine layouts, the cover and closing pages, 
 tech-view and working-page elements, with the case in the packaging guidance that makes the agent produce it,
 and reports the ones without a case:
 
-- a block key: a guide beside its part (src/templates/exports/parts/<part>/guide.md) and either a row of the
-  framework map (core/export-guidelines.md) or a "When to use" section in that guide;
-- a layout: a framework-map row or a rule in the guidance naming it;
+- a block key: a guide beside its part (src/templates/exports/parts/<part>/guide.md) and either an entry of the
+  framework map (src/templates/exports/parts/framework-map.json) or a "Use when" section in that guide;
+- a layout: a framework-map entry or a rule in the guidance naming it;
 - the cover or closing page: a rule in the guidance naming it;
 - an optional field: a line in core/package.md §6 naming it;
 - a new tech or working element: a rule in the guidance naming it.
@@ -18,8 +18,7 @@ Usage:
     python3 scripts/checks/coverage.py            # print every element and its case; exit 1 on any gap
     python3 scripts/checks/coverage.py --gaps     # print the gaps only
 
-The build runs it from `build_templates.py --check`; it blocks the build only once `GATE` in build_templates.py
-is turned on (stage 2 of spec 009). Until then its gaps are expected and reported, not failed.
+The build runs it from `build_templates.py --check`, which fails on any gap (COVERAGE_GATE, on since spec 009 stage 2).
 """
 import argparse
 import json
@@ -38,7 +37,7 @@ FIELDS = ["board.slides[].section", "board.closing", "numbers[].name", "numbers[
 NEW_ELEMENTS: list[str] = []
 
 GUIDANCE = ["core/export-guidelines.md", "core/package.md"]
-MAP_FILE = "core/export-guidelines.md"
+MAP_FILE = "src/templates/exports/parts/framework-map.json"
 PACKAGE_FILE = "core/package.md"
 FIELDS_SECTION = "## 6."
 
@@ -51,15 +50,13 @@ def _read(root: Path, rel: str) -> str:
 
 
 def map_rows(text: str) -> list[dict]:
-    """The framework map's rows: id, block cell and layout cell. A row is a table line whose second cell is a
-    backticked framework id and whose fifth cell names a composition."""
-    rows = []
-    for line in text.splitlines():
-        cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if len(cells) < 5 or not cells[0].isdigit():
-            continue
-        rows.append({"id": cells[1].strip("`"), "block": cells[3], "layout": cells[4]})
-    return rows
+    """The framework map's entries (parts/framework-map.json): id, block key and layout."""
+    try:
+        entries = json.loads(text) if text.strip() else {}
+    except ValueError:
+        return []
+    return [{"id": cid, "block": e.get("block"), "layout": e.get("composition")}
+            for cid, e in entries.items() if isinstance(e, dict)] if isinstance(entries, dict) else []
 
 
 def keys_named(cell: str, manifest: dict) -> set[str]:
@@ -88,7 +85,7 @@ def _section(text: str, heading: str) -> str:
 
 
 def _has_use(guide: str) -> bool:
-    use = re.search(r"^#+\s*When to use\s*$(.*?)(?=^#|\Z)", guide, re.M | re.S | re.I)
+    use = re.search(r"^#+\s*(?:When to use|Use when)\s*$(.*?)(?=^#|\Z)", guide, re.M | re.S | re.I)
     return bool(use and use.group(1).strip())
 
 
@@ -105,7 +102,7 @@ def report(root: Path = ROOT) -> dict:
         part = parts[-1] if parts else key.replace("/", "-")
         guide_rel = f"src/templates/exports/parts/{part}/guide.md"
         guide = _read(root, guide_rel)
-        mapped = [r["id"] for r in rows if key in keys_named(r["block"], manifest)]
+        mapped = [r["id"] for r in rows if r["block"] == key]
         if not guide:
             out["blocks"][key] = None
         elif mapped:
@@ -116,7 +113,7 @@ def report(root: Path = ROOT) -> dict:
             out["blocks"][key] = None
 
     for name in LAYOUTS:
-        mapped = [r["id"] for r in rows if f"`{name}`" in r["layout"]]
+        mapped = [r["id"] for r in rows if r["layout"] == name]
         if mapped:
             out["layouts"][name] = "map: " + ", ".join(mapped)
         else:
