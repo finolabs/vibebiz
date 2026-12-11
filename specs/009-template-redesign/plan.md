@@ -86,6 +86,21 @@ Each stage ends in atomic commits and a build with `--check`; no pull request, r
 1. **R2** (Fio, 2026-12-11, "Ship pack.py"): the reference command ships as `templates/exports/pack.py`; the no-shell file-tool path stays; the constitution gets a PATCH note under Principle V that an optional shipped script with a no-shell path is allowed.
 2. **R5** (Fio, 2026-12-11, "Cho tải"): download the OFL releases of Be Vietnam Pro and IBM Plex Sans from their official GitHub repositories into `assets/fonts/` with their licences.
 
+## Size budget (SC-006, T043)
+
+Measured on 2026-12-11 before and after the fonts were embedded (`templates/exports/pack.py` on the shipped example; full pages hold every part and `sample-data.json`).
+
+| Page | Before fonts | With fonts | Budget |
+| --- | --- | --- | --- |
+| Embedded fonts, four faces (in every view) | 0 | 112,849 bytes | ≤ 120,000 bytes |
+| Example board deck, packed | 393,547 | 506,396 | ≤ 531,794 (research.md baseline) |
+| Example tech view, packed | 330,422 | 443,271 | ≤ 472,287 (research.md baseline) |
+| Full board deck, `templates/exports/board-deck.html` | 631,334 | 744,183 | not a user page; recorded only |
+| Full tech view, `templates/exports/tech-prd.html` | 517,288 | 630,137 | not a user page; recorded only |
+
+- The subsets are WOFF (zlib): the maintainer's `pyftsubset` Python has no `brotli` module, so WOFF2 was not available. `--fonts` writes WOFF2 once `brotli` is installed there, which only shrinks the block.
+- The spec 008 size gate (a page at least 25% smaller than its baseline) measures the page without the font block: the fonts are a fixed asset the baseline never had, held to the budget above instead. `test_template_parts.py` (`Size`, `EmbeddedFonts`) checks both.
+
 ## Complexity Tracking
 
 None: no principle violated; R2 is recorded above as a decision, not a violation.

@@ -11,11 +11,14 @@ Usage:
     python3 scripts/build_templates.py --assemble <page> --data <data.json> --view <board-deck|tech-prd>
     python3 scripts/build_templates.py --verify-page <page> --data <data.json> --view <board-deck|tech-prd>
     python3 scripts/build_templates.py --assemble <page> --data <view folder> --view <working-page|working-page-files>
+    python3 scripts/build_templates.py --fonts  # maintainer only: subset the fonts into src/.../fonts.css, then build
 """
 import argparse
 import hashlib
 import json
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -31,9 +34,99 @@ LAYOUTS = ("hero-side", "hero-full", "split-50", "top-kpi-strip", "bento", "focu
            "annotated", "title-rail", "statement")
 
 # The core part's shared styles keep their address, src/templates/exports/shared.css (contract, "Source part").
+# fonts.css holds the embedded font subsets; --fonts writes it and it is tracked (spec 009 T042).
 STYLE_SOURCES = {
-    ("core", "shared"): ["shared.css"],
+    ("core", "shared"): ["shared.css", "fonts.css"],
 }
+
+# Embedded fonts (spec 009 FR-021, research R5): Latin and Vietnamese subsets of the OFL sources in assets/fonts/.
+# IBM Plex Sans carries the Reserved Font Name "Plex", so its subset is renamed VB Sans in its name table and in CSS.
+FONT_DIR = ROOT / "assets" / "fonts"
+FONTS_CSS = "fonts.css"
+FONT_FACES = (
+    ("Be Vietnam Pro", 600, "be-vietnam-pro/BeVietnamPro-SemiBold.ttf", False),
+    ("Be Vietnam Pro", 700, "be-vietnam-pro/BeVietnamPro-Bold.ttf", False),
+    ("VB Sans", 400, "ibm-plex-sans/IBMPlexSans-Regular.ttf", True),
+    ("VB Sans", 600, "ibm-plex-sans/IBMPlexSans-SemiBold.ttf", True),
+)
+FONT_UNICODES = ("U+0000-00FF,U+0102-0103,U+0110-0111,U+0128-0129,U+0131,U+0152-0153,U+0168-0169,U+01A0-01A1,"
+                 "U+01AF-01B0,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,"
+                 "U+1EA0-1EF9,U+2000-206F,U+20AB,U+20AC,U+2122,U+2190-2193,U+2212,U+2215,U+2264-2265,U+FEFF,U+FFFD")
+# Runs in the interpreter that has fontTools (pyftsubset's own); reads the job as JSON on stdin and prints, per face,
+# the flavor and the base64 bytes. WOFF2 needs the brotli module; without it the subset is WOFF (zlib).
+_SUBSET_SCRIPT = r"""
+import base64, io, json, sys
+from fontTools import subset
+from fontTools.ttLib import TTFont
+job = json.load(sys.stdin)
+try:
+    import brotli  # noqa: F401
+    flavor = "woff2"
+except ImportError:
+    flavor = "woff"
+out = []
+for face in job["faces"]:
+    font = TTFont(face["path"])
+    opts = subset.Options()
+    opts.layout_features = ["kern", "liga", "calt", "ccmp", "locl", "mark", "mkmk"]
+    opts.name_IDs = ["*"]
+    opts.notdef_outline = True
+    opts.hinting = False
+    opts.desubroutinize = True
+    sub = subset.Subsetter(opts)
+    sub.populate(unicodes=subset.parse_unicodes(job["unicodes"]))
+    sub.subset(font)
+    if face["rename"]:
+        for rec in font["name"].names:
+            if rec.nameID in (1, 3, 4, 6, 16, 17, 18, 21, 22):
+                text = rec.toUnicode()
+                new = text.replace("IBM Plex Sans", "VB Sans").replace("IBMPlexSans", "VBSans").replace("Plex", "VB")
+                if new != text:
+                    rec.string = new
+    font.flavor = flavor
+    buf = io.BytesIO()
+    font.save(buf)
+    out.append({"flavor": flavor, "data": base64.b64encode(buf.getvalue()).decode("ascii")})
+json.dump(out, sys.stdout)
+"""
+
+
+def subset_fonts(src_dir: Path = None) -> int:
+    """Maintainer step: write src/templates/exports/fonts.css from the font sources. Skips, with a message and
+    exit status 0, when pyftsubset (fontTools) is not installed; the tracked fonts.css stays as it is."""
+    src_dir = src_dir or SRC_DIR
+    tool = shutil.which("pyftsubset")
+    if not tool:
+        print("fonts: pyftsubset (fontTools) is not installed; skipped, the tracked fonts.css is unchanged. "
+              "Maintainers: pip install fonttools brotli, then run --fonts again.", file=sys.stderr)
+        return 0
+    first = Path(tool).read_text(encoding="utf-8", errors="replace").splitlines()[0]
+    python = first[2:].strip().split()[0] if first.startswith("#!") else sys.executable
+    faces = [{"path": str(FONT_DIR / rel), "rename": rename} for _, _, rel, rename in FONT_FACES]
+    missing = [f["path"] for f in faces if not Path(f["path"]).is_file()]
+    if missing:
+        print("fonts: source files missing (%s); skipped, the tracked fonts.css is unchanged." % ", ".join(missing),
+              file=sys.stderr)
+        return 0
+    run = subprocess.run([python, "-I", "-c", _SUBSET_SCRIPT], input=json.dumps({"faces": faces, "unicodes": FONT_UNICODES}),
+                         capture_output=True, text=True, timeout=300)
+    if run.returncode != 0:
+        print("fonts: the subset step failed; skipped, the tracked fonts.css is unchanged.\n" + run.stderr[-2000:],
+              file=sys.stderr)
+        return 1
+    subsets = json.loads(run.stdout)
+    rules = ["/*! Embedded fonts: Be Vietnam Pro 600/700 (SIL Open Font License 1.1) and VB Sans 400/600, a subset of "
+             "IBM Plex Sans renamed under its Reserved Font Name \"Plex\" (SIL Open Font License 1.1). Latin and "
+             "Vietnamese subsets; credits in THIRD_PARTY_LICENSES.md. Written by scripts/build_templates.py --fonts. */"]
+    for (family, weight, _, _), sub in zip(FONT_FACES, subsets):
+        rules.append('@font-face { font-family: "%s"; font-style: normal; font-weight: %d; font-display: swap; '
+                     'src: url(data:font/%s;base64,%s) format("%s"); }'
+                     % (family, weight, sub["flavor"], sub["data"], sub["flavor"]))
+    (src_dir / FONTS_CSS).write_text("\n".join(rules) + "\n", encoding="utf-8")
+    flavors = sorted({sub["flavor"] for sub in subsets})
+    print("fonts: wrote %s (%d bytes, %s)%s" % (FONTS_CSS, (src_dir / FONTS_CSS).stat().st_size, "/".join(flavors),
+          "" if flavors == ["woff2"] else "; WOFF2 needs the brotli module in pyftsubset's Python"), file=sys.stderr)
+    return 0
 
 VIEWS = [
     {"name": "board-deck.html", "view": "board-deck", "tpl": "board-deck.tpl.html", "part": "view-board",
@@ -773,6 +866,8 @@ def main(argv=None) -> int:
     parser.add_argument("--verify-page", type=Path, metavar="PAGE", help="Read back PAGE against --data and --view.")
     parser.add_argument("--data", type=Path, help="The data.json the page is for, or the working page's folder.")
     parser.add_argument("--view", choices=sorted(VIEW_BY_NAME), help="The view of the page.")
+    parser.add_argument("--fonts", action="store_true",
+                        help="Maintainer only: subset the fonts into src/templates/exports/fonts.css, then build.")
     args = parser.parse_args(argv)
 
     try:
@@ -802,6 +897,10 @@ def main(argv=None) -> int:
                 print(f"coverage: {len(cover_gaps)} gaps, expected until spec 009 stage 2 turns COVERAGE_GATE on "
                       f"(python3 scripts/checks/coverage.py --gaps lists them)", file=sys.stderr)
             return 1 if problems else 0
+        if args.fonts:
+            status = subset_fonts()
+            if status:
+                return status
         write_templates()
     except (ValueError, OSError) as err:
         print(err, file=sys.stderr)

@@ -389,6 +389,7 @@
   .kind-note { display: flex; justify-content: flex-end; margin-top: 0.6em; }
   .trace-matrix { font-size: max(1.1cqw, 12px); }
   .trace-matrix th, .trace-matrix td { border: 0; padding: 0.04em 0.2em; text-align: center; vertical-align: middle; line-height: 1.2; }
+  .trace-matrix td { line-height: 0; }
   .trace-matrix thead th { color: var(--quiet); font-weight: 700; }
   .trace-matrix th[scope="row"], .trace-matrix .corner { text-align: left; padding-right: 1em; width: 30%; }
   .trace-matrix th[scope="row"] { font-weight: 600; color: var(--ink); }

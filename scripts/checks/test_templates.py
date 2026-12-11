@@ -36,7 +36,7 @@ GAP_VI = "Chưa làm rõ"
 
 EXPECTED_CSP = (
     "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; "
-    "img-src data:; base-uri 'none'; form-action 'none'"
+    "img-src data:; font-src data:; base-uri 'none'; form-action 'none'"
 )
 DATA_SCRIPT_RE = re.compile(
     r'<script\s+type="application/json"\s+id="vibebiz-data">(.*?)</script>',

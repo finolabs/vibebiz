@@ -978,9 +978,22 @@ def with_data(page, data_text):
     return page[:m.start(1)] + data_text.rstrip("\n").replace("<", "\\u003c") + page[m.end(1):]
 
 
+FONT_BLOCK_RE = re.compile(r"/\*! Embedded fonts.*?\*/\n?|@font-face \{[^}]*\}\n?", re.S)
+# Spec 009 SC-006 (plan.md "Size budget"): the embedded fonts stay under this many bytes, and every packed view
+# under its size before the redesign (research.md Baselines).
+FONT_BUDGET = 120000
+VIEW_BUDGET = {"board-deck": 531794, "tech-prd": 472287}
+
+
+def font_bytes(page):
+    return sum(len(m.group().encode("utf-8")) for m in FONT_BLOCK_RE.finditer(page))
+
+
 def size_problem(view, data_text, page):
+    """The parts gate (spec 008): a page is at least 25% smaller than the baseline page. The embedded fonts
+    (spec 009 T043) are a fixed asset the baseline never had, held to their own budget, so they are left out here."""
     base = len(with_data(baseline_page(view).read_text(encoding="utf-8"), data_text).encode("utf-8"))
-    got = len(page.encode("utf-8"))
+    got = len(page.encode("utf-8")) - font_bytes(page)
     if got > 0.75 * base:
         return "%s: %d bytes, baseline %d: %.1f%% smaller, at least 25%% needed" % (view, got, base, 100 - 100.0 * got / base)
     return None
@@ -1373,6 +1386,31 @@ class Size(unittest.TestCase):
                 if problem:
                     bad.append("%s %s" % (path.name if path != tt.SHIPPED_EXAMPLE else "example", problem))
         self.assertEqual(bad, [])
+
+
+class EmbeddedFonts(unittest.TestCase):  # spec 009 T042, T043 (FR-021, SC-005, SC-006)
+    def test_fonts_are_embedded_within_budget_and_renamed(self):
+        css = (ROOT / "src" / "templates" / "exports" / "fonts.css").read_text(encoding="utf-8")
+        faces = re.findall(r'@font-face \{ font-family: "([^"]+)"; font-style: normal; font-weight: (\d+);', css)
+        self.assertEqual(faces, [("Be Vietnam Pro", "600"), ("Be Vietnam Pro", "700"), ("VB Sans", "400"), ("VB Sans", "600")])
+        self.assertEqual(len(re.findall(r"src: url\(data:font/woff2?;base64,[A-Za-z0-9+/=]+\) format\(\"woff2?\"\)", css)), 4)
+        self.assertNotRegex(css, r"font-family: \"[^\"]*Plex")
+        text = tt.SHIPPED_EXAMPLE.read_text(encoding="utf-8")
+        for view in VIEWS:
+            page = assemble(view, text)
+            self.assertLessEqual(font_bytes(page), FONT_BUDGET, view)
+            self.assertGreater(font_bytes(page), 0, view)
+            self.assertIn("font-src data:", CSP_RE.findall(page)[0])
+            if view in VIEW_BUDGET:
+                self.assertLessEqual(len(page.encode("utf-8")), VIEW_BUDGET[view], view)
+
+    def test_font_step_skips_without_pyftsubset(self):
+        import io, contextlib
+        from unittest import mock
+        err = io.StringIO()
+        with mock.patch.object(build_templates.shutil, "which", return_value=None), contextlib.redirect_stderr(err):
+            self.assertEqual(build_templates.subset_fonts(Path(tempfile.mkdtemp())), 0)
+        self.assertIn("pyftsubset (fontTools) is not installed; skipped", err.getvalue())
 
 
 class ReferenceCommand(unittest.TestCase):
