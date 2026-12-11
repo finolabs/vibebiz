@@ -995,7 +995,14 @@ def _has_estimate_label(element):
     return isinstance(label, str) and label.strip().lower() == ESTIMATE_LABEL
 
 
-def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_export=False):
+def _records_no_action(decisions_md):
+    """Whether the last board-outcome entry of decisions.md records `actions: none`."""
+    entries = [e for e in re.split(r"^##[ \t]", decisions_md or "", flags=re.M)
+               if re.search(r"^-[ \t]*type:[ \t]*board-outcome[ \t]*$", e, re.M)]
+    return bool(entries) and bool(re.search(r"^-[ \t]*actions:[ \t]*none[ \t]*$", entries[-1], re.M))
+
+
+def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_export=False, decisions_md=None):
     """Return the list of problems in a parsed data.json (empty when valid).
 
     `spec_text` (the idea's spec.md) enables the spec id lookup; `links_md`
@@ -1079,6 +1086,9 @@ def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_expo
             actions = closing.get("actions")
             if not isinstance(actions, list):
                 add("bad-closing: board.closing.actions must be a list (empty only when the decision needs no action)")
+            elif not actions and not _records_no_action(decisions_md):
+                add("bad-closing: board.closing.actions is empty, but the latest board-outcome in decisions.md "
+                    "does not record actions: none")
             else:
                 for i, act in enumerate(actions):
                     if not isinstance(act, dict) or _blank(act.get("what")):
@@ -1087,6 +1097,10 @@ def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_expo
                         add(f"bad-closing: board.closing.actions[{i}] owner and when are strings")
                     elif not _blank(act.get("when")) and not _valid_date(act["when"]):
                         add(f"bad-closing: board.closing.actions[{i}] when must be YYYY-MM-DD")
+            # The closing page shows the decision's and the actions' figure tokens like any slide text.
+            for fid in sorted({f for f, _ in _refs_in(closing)}):
+                if fid not in figures:
+                    add(f"unknown-figure: board.closing references {fid}, which is not in numbers")
 
     # Required slides and sections: present or listed in gaps.
     seen_slides = {str(s.get("n")).lower(): s for s in slides}
@@ -1554,7 +1568,7 @@ def _check_data_path(path, *, new_export=False, data_text=None):
         return [f"unreadable: {data_path} nests too deeply to read"]
     except (OSError, ValueError) as err:
         return [f"unreadable: {data_path} is not valid JSON ({err})"]
-    spec_text = links_md = record_ids = None
+    spec_text = links_md = record_ids = decisions_md = None
     exports = data_path.parent
     if root is not None:
         current = spec = path / "spec.md"
@@ -1564,6 +1578,9 @@ def _check_data_path(path, *, new_export=False, data_text=None):
         try:
             if spec.exists():
                 spec_text = _read_bounded(spec, root).decode("utf-8")
+            current = path / "decisions.md"
+            if current.exists():
+                decisions_md = _read_bounded(current, root).decode("utf-8")
             current = links_file
             if links_file.exists():
                 links_md = _read_bounded(links_file, root).decode("utf-8")
@@ -1576,7 +1593,8 @@ def _check_data_path(path, *, new_export=False, data_text=None):
                         record_ids.update(re.findall(rf"^##[ \t]+({prefix}-[0-9]{{3}})(?=[ \t]|$)",
                                                      records, re.MULTILINE))
             if links_md is None:
-                return (check_data(data, spec_text, record_ids=record_ids, new_export=new_export)
+                return (check_data(data, spec_text, record_ids=record_ids, new_export=new_export,
+                                   decisions_md=decisions_md)
                         + ["links-mismatch: exports/links.md is missing"])
             current = coverage_file
             coverage_text = _read_bounded(coverage_file, root).decode("utf-8") if coverage_file.exists() else None
@@ -1591,9 +1609,11 @@ def _check_data_path(path, *, new_export=False, data_text=None):
                 coverage, _ = frontmatter.parse_frontmatter(coverage_text)
             except frontmatter.FrontmatterError as err:
                 return [f"unreadable: {coverage_file} has bad frontmatter ({err})"]
-            return (check_data(data, spec_text, links_md, record_ids=record_ids, new_export=new_export)
+            return (check_data(data, spec_text, links_md, record_ids=record_ids, new_export=new_export,
+                               decisions_md=decisions_md)
                     + check_applied_cards(data, coverage))
-    return check_data(data, spec_text, links_md, record_ids=record_ids, new_export=new_export)
+    return check_data(data, spec_text, links_md, record_ids=record_ids, new_export=new_export,
+                      decisions_md=decisions_md)
 
 
 def main(argv=None):

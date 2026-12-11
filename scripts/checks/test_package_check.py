@@ -480,8 +480,8 @@ def _figure(data, fid):
 class ReviewRound1(unittest.TestCase):
     """Spec 005 review round 1: each rule fails on the data that broke a view."""
 
-    def assertProblem(self, data, needle):
-        problems = package_check.check_data(data)
+    def assertProblem(self, data, needle, **kw):
+        problems = package_check.check_data(data, **kw)
         self.assertTrue(any(needle in p for p in problems), f"no problem containing {needle!r}; got {problems}")
 
     def test_stacked_and_radar_refs_need_an_id_in_every_slot(self):  # A02, B03
@@ -620,6 +620,23 @@ class ReviewRound1(unittest.TestCase):
         self.assertProblem(d, "bad-closing: board.closing.actions[0] when must be YYYY-MM-DD")
         d["board"]["closing"]["actions"][0]["when"] = "2027-01-10"
         self.assertFalse([p for p in package_check.check_data(d) if "bad-closing" in p])
+
+    def test_closing_figure_references_exist(self):  # code review B3
+        d = _wave(1)
+        d["board"]["closing"] = {"decision": "Duyệt thí điểm {{N-nope}}",
+                                 "actions": [{"what": "Đạt {{N-gone}}", "owner": "", "when": ""}]}
+        self.assertProblem(d, "unknown-figure: board.closing references N-nope, which is not in numbers")
+        self.assertProblem(d, "unknown-figure: board.closing references N-gone, which is not in numbers")
+
+    def test_closing_without_actions_needs_the_recorded_none(self):  # code review B3
+        d = _wave(1)
+        d["board"]["closing"] = {"decision": "Ban lãnh đạo không duyệt", "actions": []}
+        self.assertProblem(d, "bad-closing: board.closing.actions is empty, but the latest board-outcome in "
+                              "decisions.md does not record actions: none")
+        recorded = "## D-009 — Ban lãnh đạo không duyệt\n\n- type: board-outcome\n- actions: none\n"
+        self.assertFalse([p for p in package_check.check_data(d, decisions_md=recorded) if "bad-closing" in p])
+        listed = recorded.replace("- actions: none", "- actions:\n  - Gọi lại | Giám đốc | 2027-01-10")
+        self.assertProblem(d, "bad-closing: board.closing.actions is empty", decisions_md=listed)
 
     def test_slide_section_at_most_24_characters(self):  # spec 009 T027
         d = _wave(1)
