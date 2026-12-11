@@ -263,8 +263,7 @@
   }
   .card, .cell, .node, td, th, .chart-title, .num-caption { overflow-wrap: anywhere; }
   th, td { overflow-wrap: break-word; }
-  .item-id, .figures-table td:nth-child(4) { white-space: nowrap; }
-  .figures-table td:nth-child(5) { white-space: nowrap; }
+  .item-id { white-space: nowrap; }
   .vb-matrix-quad-wrap,
   .vb-scatter-wrap,
   .vb-heatmap-wrap,

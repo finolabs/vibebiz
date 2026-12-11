@@ -98,9 +98,9 @@ description: "Tasks for spec 009 template redesign"
 
 ## Phase 8: User Story 3 — Tech doc A4 (P2) [stage 3]
 
-- [ ] T037 [US3] Vietnamese section labels only in `src/templates/exports/parts/view-tech/` (D9); mock `v2-part2b/index.html#view-tech`, `#tech-prd`
-- [ ] T038 [US3] Table grammar in `src/templates/exports/parts/table/` and `view-tech/tech.css`: group rows naming metric and unit once, period, value, code; one source line; horizontal scroll on screen; repeated headers in print; mock `v2-part2b/index.html#tech-css`
-- [ ] T039 [US3] Last page in `view-tech/`: open questions (code, question, who answers, blocks or not), considered decisions, where the Spec Kit-compatible file is (FR-017)
+- [x] T037 [US3] Vietnamese section labels only in `src/templates/exports/parts/view-tech/` (D9); mock `v2-part2b/index.html#view-tech`, `#tech-prd`
+- [x] T038 [US3] Table grammar in `src/templates/exports/parts/table/` and `view-tech/tech.css`: group rows naming metric and unit once, period, value, code; one source line; horizontal scroll on screen; repeated headers in print; mock `v2-part2b/index.html#tech-css`
+- [x] T039 [US3] Last page in `view-tech/`: open questions (code, question, who answers, blocks or not), considered decisions, where the Spec Kit-compatible file is (FR-017)
 
 ---
 

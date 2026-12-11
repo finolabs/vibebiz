@@ -203,7 +203,7 @@ def slide_markup(result, n):
 
 
 def section_markup(result, sid):
-    m = re.search(r'<section class="doc-section" id="%s">(.*?)</section>' % re.escape(sid), result["markup"], re.S)
+    m = re.search(r'<section class="doc-section[^"]*" id="%s">(.*?)</section>' % re.escape(sid), result["markup"], re.S)
     return m.group(1) if m else ""
 
 
@@ -564,7 +564,7 @@ class UiReviewRound1(unittest.TestCase):
         self.assertNotRegex(markup, r"<td(?: class=\"[^\"]*\")?>")
         html = (build_templates.OUT_DIR / "tech-prd.html").read_text(encoding="utf-8")
         self.assertIn("td[data-label]::before { content: attr(data-label);", html)
-        self.assertIn(".item-id, .figures-table td:nth-child(4) { white-space: nowrap; }", html)
+        self.assertIn(".item-id { white-space: nowrap; }", html)
 
     # Board phone: dense figures carry their tech-view list, shown only on a phone-width slide.
     def test_board_dense_figures_carry_phone_lists(self):
@@ -653,7 +653,7 @@ class UiReviewRound2(unittest.TestCase):
                      "th, td { overflow-wrap: break-word; }",
                      ".doc-section { overflow-wrap: break-word; }",
                      ".doc-section > *, .doc-section figure { max-width: 100%; min-width: 0; }",
-                     ".figures-table tr { display: grid; grid-template-columns: 8.5em minmax(0, 1fr);",
+                     ".figures-table thead { position: static;",
                      ".compare:has(.side-list) { grid-template-columns: minmax(0, 1fr); }"):
             self.assertIn(rule, html)
         self.assertNotIn(".compare { grid-template-columns: minmax(0, 1fr); }", html)
@@ -1204,8 +1204,7 @@ class UiReviewRound5(unittest.TestCase):
         html = (build_templates.OUT_DIR / "tech-prd.html").read_text(encoding="utf-8")
         phone = html[html.index("@container section (max-width: 560px)"):]
         for rule in (".vb-chart-doc td.num-cell, .vb-radar-doc td.num-cell { display: inline-block;",
-                     ".doc-section table tr.is-hl > td { background: none; }",
-                     ".figures-table td:nth-child(n+4) { grid-column: auto; }"):
+                     ".doc-section table tr.is-hl > td { background: none; }"):
             self.assertIn(rule, phone)
 
     # Low: radar tick offset; dark muted connectors lighter.
@@ -1833,7 +1832,7 @@ class RenderBehaviour(unittest.TestCase):
         self.assertEqual(markup.count('id="sec-figures"'), 1)
         self.assertIn('<rect id="vbd1-sec-figures" fill="url(#vbd1-g)" style="fill: red">', markup)
         self.assertIn('<use href="#vbd1-g">', markup)
-        self.assertRegex(markup, r'<section class="doc-section" id="sec-figures"><h2>')
+        self.assertRegex(markup, r'<section class="doc-section doc-appendix" id="sec-figures"><h2>')
 
     # Round 2 SN1: the root <svg> cannot paint outside its figure or take page classes.
     def test_diagram_svg_root_cannot_paint_outside_its_figure(self):
@@ -2154,22 +2153,24 @@ class UiReviewRound6(unittest.TestCase):
         board = slide_markup(render("board-deck", data), 2)
         self.assertEqual(re.findall(r'<text[^>]*class="vb-wf-kind[^"]*">([^<]*)<', board), ["Dự kiến", "Thực tế"])
 
-    # High (example-tech-phone-*-09): figures with one source, period and kind form one card with a single
-    # provenance line; every ID, value and badge stays; the value sits at a fixed inset and the badge wraps.
-    def test_figures_register_groups_shared_provenance(self):
+    # Spec 009 T038 (FR-016, mock tech-css v4 A): one table grammar for the figures ledger. Consecutive figures
+    # with one name, or else one source, form a run whose group row says it once; rows keep period, value and
+    # code; every ID, value and badge stays; a kind shared by the run sits in its group row; the table stays a
+    # table that scrolls on a narrow screen and repeats its header in print.
+    def test_figures_ledger_groups_runs_under_one_group_row(self):
         data = json.loads(EXAMPLE_DATA.read_text(encoding="utf-8"))
         figs = data["numbers"]
         sec = section_markup(render("tech-prd", data), "sec-figures")
-        bodies = re.findall(r'<tbody(?: class="([^"]*)")?>(.*?)</tbody>', sec, re.S)
+        heads = re.findall(r"<th[^>]*>([^<]*)</th>", re.search(r"<thead>(.*?)</thead>", sec, re.S).group(1))
+        self.assertEqual(heads[:3], ["Kỳ", "Giá trị", "Mã"])
+        bodies = re.findall(r'<tbody class="fig-group">(.*?)</tbody>', sec, re.S)
         shown = re.findall(r'<td class="item-id"[^>]*>([^<]*)</td>', sec)
         self.assertEqual(shown, [f["id"] for f in figs])  # every ID, in order, once
         est = sum(1 for f in figs if f.get("estimate") is True)
         self.assertEqual(sec.count('class="badge-est"'), est)
-        # Expected runs from the data: consecutive figures with the same source (UI round 8: period and kind may
-        # differ; then they stay on each row).
         runs = []
         for f in figs:
-            key = f.get("source") if f.get("source") and f.get("period") else None
+            key = ("n:" + f["name"]) if f.get("name") else ("s:" + f["source"]) if f.get("source") else None
             if runs and key is not None and runs[-1][0] == key:
                 runs[-1][1].append(f["id"])
             else:
@@ -2177,33 +2178,39 @@ class UiReviewRound6(unittest.TestCase):
         by_id = {f["id"]: f for f in figs}
         self.assertEqual(len(bodies), len(runs))
         self.assertTrue(any(len(ids) > 1 for _, ids in runs))
-        for (cls, body), (key, ids) in zip(bodies, runs):
+        for body, (key, ids) in zip(bodies, runs):
+            self.assertTrue(body.lstrip().startswith('<tr class="fig-grp"><th class="fig-grp-cell"'), body[:80])
+            self.assertEqual(body.count('class="fig-grp"'), 1)
+            grp = _text(re.search(r'<tr class="fig-grp">(.*?)</tr>', body, re.S).group(1))
+            self.assertIn(key[2:], grp)
             self.assertEqual(re.findall(r'<td class="item-id"[^>]*>([^<]*)</td>', body), ids)
-            if len(ids) > 1:
-                self.assertEqual(cls, "fig-group")
-                prov = re.findall(r'<tr class="fig-prov"><td class="fig-prov-cell" colspan="5"[^>]*>(.*?)</td></tr>', body, re.S)
-                self.assertEqual(len(prov), 1)
-                # Fix round 16 (item 4): the group's shared provenance comes first, above its figures.
-                self.assertTrue(body.lstrip().startswith('<tr class="fig-prov">') and body.index('class="fig-prov"') < body.index("item-id"))
-                self.assertIn("Nguồn: " + key, _text(prov[0]))
-                same_period = len({by_id[i]["period"] for i in ids}) == 1
-                same_kind = len({by_id[i].get("label") for i in ids}) == 1
-                self.assertEqual("Kỳ: " + by_id[ids[0]]["period"] in _text(prov[0]), same_period)
-                self.assertEqual(body.count('class="vb-grp-prov"'), (1 + same_period + same_kind) * len(ids))
-            else:
-                self.assertIsNone(cls or None)
-                self.assertNotIn("fig-prov", body)
+            if len({by_id[i].get("label") for i in ids}) == 1:
+                self.assertIn({"measured": "đo thực tế", "assumed": "giả định"}[by_id[ids[0]]["label"]], grp)
         html = (build_templates.OUT_DIR / "tech-prd.html").read_text(encoding="utf-8")
         phone = html[html.index("@container section (max-width: 560px)"):]
-        for rule in (".figures-table tr { display: grid; grid-template-columns: 8.5em minmax(0, 1fr);",
-                     ".figures-table td.num-cell { display: flex; flex-wrap: wrap;",
-                     ".figures-table td.num-cell .badge-est { margin: 0; max-width: 100%; white-space: normal; }",
-                     ".figures-table tbody.fig-group td.vb-grp-prov { display: none; }",
-                     ".figures-table tr.fig-prov { display: block; }"):
+        for rule in (".figures-table { display: table; width: 100%; }",
+                     ".figures-table tr { display: table-row;",
+                     ".figures-table td::before { display: none; }"):
             self.assertIn(rule, phone)
-        self.assertLess(html.index(".figures-table tr.fig-prov { display: none; }"),
-                        html.index(".figures-table tr.fig-prov { display: block; }"))
+        self.assertIn(".figures-table { table-layout: fixed; min-width: 30em; }", html)
+        printing = html[html.index("@media print"):]
+        self.assertIn(".figures-table thead { display: table-header-group; }", printing)
 
+    # Spec 009 T038: a name groups its figures and says the unit once; a source or kind every figure shares is
+    # one line under the table.
+    def test_figures_ledger_names_the_unit_once_and_says_shared_provenance_under_the_table(self):
+        data = json.loads(EXAMPLE_DATA.read_text(encoding="utf-8"))
+        data["numbers"] = [
+            {"id": "N-01", "value": 28.7, "unit": "triệu người", "name": "Thành viên", "source": "Báo cáo quý", "period": "Q4 FY22", "label": "measured"},
+            {"id": "N-02", "value": 34.2, "unit": "triệu người", "name": "Thành viên", "source": "Báo cáo quý", "period": "Q4 FY25", "label": "measured"},
+            {"id": "N-03", "value": 55, "unit": "%", "name": "Phần chi tiêu", "source": "Báo cáo quý", "period": "Q4 FY22", "label": "measured"},
+        ]
+        sec = section_markup(render("tech-prd", data), "sec-figures")
+        grps = [_text(g) for g in re.findall(r'<tr class="fig-grp">(.*?)</tr>', sec, re.S)]
+        self.assertEqual(grps, ["Thành viên (triệu người)", "Phần chi tiêu (%)"])
+        self.assertNotIn("triệu người</td>", sec)
+        note = _text(re.search(r'<p class="fig-ledger-note">(.*?)</p>', sec, re.S).group(1))
+        self.assertEqual(note, "Nguồn: Báo cáo quý. Mọi số trong bảng là số đo thực tế.")
 
     # Medium (w3-board-*-00, w3-board-desk-*-06; tech phone 04/06): paired values name themselves.
     def test_paired_values_are_labelled_actual_and_target(self):
@@ -2683,14 +2690,13 @@ class UiReviewRound8(unittest.TestCase):
         self.assertEqual({figs[i]["source"] for i in ids}, {"Báo cáo thử nghiệm vận hành"})
         self.assertGreater(len({figs[i]["period"] for i in ids}), 1)  # the case round 7 left split
         self.assertIn('<tbody class="fig-group">' + body, sec)
-        for i in ids:  # each row keeps its own period and kind, unhidden
-            row = re.search(r'<td class="item-id"[^>]*>%s</td>(.*?)</tr>' % re.escape(i), body, re.S).group(1)
-            self.assertIn('<td class="vb-grp-prov" data-label="Nguồn">Báo cáo thử nghiệm vận hành</td>'
-                          '<td data-label="Kỳ">%s</td><td data-label="Loại">' % figs[i]["period"], row)
-        prov = _text(re.search(r'<tr class="fig-prov">(.*?)</tr>', body, re.S).group(1))
-        self.assertIn("Nguồn: Báo cáo thử nghiệm vận hành", prov)
-        self.assertNotIn("Kỳ:", prov)
-        self.assertNotIn("Loại:", prov)
+        for i in ids:  # each row keeps its own period, unhidden, before its value and code
+            row = re.search(r'<tr><td[^>]*>([^<]*)</td><td class="num-cell"[^>]*>.*?<td class="item-id"[^>]*>%s</td>' % re.escape(i), body, re.S)
+            self.assertIsNotNone(row, i)
+            self.assertEqual(row.group(1), figs[i]["period"])
+        grp = _text(re.search(r'<tr class="fig-grp">(.*?)</tr>', body, re.S).group(1))
+        self.assertIn("Báo cáo thử nghiệm vận hành", grp)
+        self.assertNotIn("Kỳ:", grp)
 
 
     # Medium (w3-tech-{desk-light,phone-light,phone-dark}-{04,06}): KPI and slope series name their period in
@@ -4153,18 +4159,48 @@ class Spec009Stage2eOptionalData(unittest.TestCase):
             self.assertEqual(ln.count("Báo cáo khách hàng 2026"), 1)
             self.assertIn("Báo cáo khách hàng 2026 (bảng 2), 01/2026", ln)
 
-    def test_tech_table_shows_the_figure_name_in_place_of_the_bare_code(self):  # T035
+    def test_tech_table_names_a_named_figure_once_in_its_group_row(self):  # T035, T038
         data = self._pre()
         _fig(data, "N-01")["name"] = "Tỷ lệ khách quay lại"
         markup = render("tech-prd", data)["markup"]
         table = re.search(r'<table class="figures-table">.*?</table>', markup, re.S).group(0)
-        self.assertIn("<th>Tên và mã</th>", table)
-        self.assertRegex(table, r'<td class="fig-name"[^>]*>Tỷ lệ khách quay lại<span class="item-id fig-code">N-01</span></td>')
-        self.assertNotRegex(table, r'<td class="item-id"[^>]*>N-01</td>')
+        grps = [_text(g) for g in re.findall(r'<tr class="fig-grp">(.*?)</tr>', table, re.S)]
+        self.assertEqual(grps[0].split("  ")[0].strip().startswith("Tỷ lệ khách quay lại (%)"), True, grps[0])
+        self.assertRegex(table, r'<td class="item-id"[^>]*>N-01</td>')
         self.assertRegex(table, r'<td class="item-id"[^>]*>N-02</td>')
-        # Without any name the column keeps its old heading.
-        plain = render("tech-prd", self._pre())["markup"]
-        self.assertIn("<th>Mã</th>", re.search(r'<table class="figures-table">.*?</table>', plain, re.S).group(0))
+        self.assertNotIn("Tên và mã", table)
+
+
+class TechViewStage3(unittest.TestCase):
+    """Spec 009 stage 3: the tech view's labels (T037) and last page (T039)."""
+
+    def _data(self):
+        return json.loads(EXAMPLE_DATA.read_text(encoding="utf-8"))
+
+    def test_section_labels_and_based_on_names_are_vietnamese(self):  # T037, D9
+        data = self._data()
+        data["tech"]["sections"][0]["heading"] = "Business context"
+        markup = render("tech-prd", data)["markup"]
+        sec = section_markup({"markup": markup}, "sec-business-context")
+        self.assertIn("<h2>Bối cảnh kinh doanh</h2>", sec)
+        based = _text(re.search(r'<p class="based-on">(.*?)</p>', sec, re.S).group(1))
+        self.assertIn("Vấn đề và lý do", based)
+        self.assertNotIn("spec.", based)
+        self.assertNotIn("Problem & Why", based)
+
+    def test_last_page_lists_questions_then_decisions_then_the_handover(self):  # T039, FR-017
+        markup = render("tech-prd", self._data())["markup"]
+        sec = section_markup({"markup": markup}, "sec-open-questions")
+        heads = re.findall(r"<th[^>]*>([^<]*)</th>", re.search(r'<table class="doc-questions">.*?</thead>', sec, re.S).group(0))
+        self.assertEqual(heads, ["Mã", "Câu hỏi", "Người trả lời", "Tiến độ"])
+        self.assertRegex(sec, r'<td class="q-blocks"[^>]*>Chặn tiến độ</td>')
+        self.assertLess(sec.index("doc-questions"), sec.index("doc-weighed"))
+        self.assertRegex(sec, r'<li><span class="item-id">D-004</span><span class="doc-weighed-text">')
+        order = [markup.index('id="%s"' % i) for i in ("sec-open-questions", "sec-snapshot", "sec-figures")]
+        self.assertEqual(order, sorted(order))
+        snap = section_markup({"markup": markup}, "sec-snapshot")
+        self.assertIn("<code>spec.md</code>", snap)
+        self.assertNotIn('href="spec.md"', snap)
 
 
 if __name__ == "__main__":
