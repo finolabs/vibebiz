@@ -1790,7 +1790,7 @@ class WorkingPage(unittest.TestCase):
         text = working_text(working_copy("after-round", lambda folder: None))
         r, = render_working([(assemble("working-page", text), text, None)])
         self.assertTrue(r["ok"], r["error"])
-        table = re.search(r'<table class="figures-table">.*?</table>', r["markup"], re.S).group(0)
+        table = re.search(r'<table class="figures-table"[^>]*>.*?</table>', r["markup"], re.S).group(0)
         heads = re.findall(r'<th[^>]*class="wp-fig-name"[^>]*>', table)
         self.assertTrue(heads)
         for head in heads:
