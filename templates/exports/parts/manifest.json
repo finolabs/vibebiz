@@ -251,8 +251,8 @@
     "core": {
       "js": {
         "file": "core.js",
-        "bytes": 77574,
-        "sha256": "7c73e825b032eb6121e1c294a4da06662ae52e2b5e71bf32d5a837264084ca68"
+        "bytes": 78480,
+        "sha256": "277432eb2899a82be45fc0c4bc28ece86adfaa841ba8ef9c00544811fb038073"
       },
       "shared": {
         "file": "core.shared.css",
@@ -977,13 +977,13 @@
     "view-tech": {
       "js": {
         "file": "view-tech.js",
-        "bytes": 9809,
-        "sha256": "3d9c9366fb53a0268070a802a3d485ea8c0c6eab78f75abf5045352a0310ec8b"
+        "bytes": 10233,
+        "sha256": "f5de6a55525e50e82d1d0ad572b1dcb0f48a4640cd060ed94cbe5a432d8d54f5"
       },
       "tech": {
         "file": "view-tech.tech.css",
-        "bytes": 8446,
-        "sha256": "96aacd9e8a5944f40e70dbb934bf0878a5c0fb733e42a95284a37943eef5c4b9"
+        "bytes": 8706,
+        "sha256": "33dfddaae7667e80cec834240811e8f70fc169e8f6f738964f439eda69e77654"
       }
     },
     "view-working": {
@@ -999,5 +999,5 @@
       }
     }
   },
-  "build": "644f9f87614de46da9f90c20e08e60d41fe5cbaa6dd2806f40c276dde0494141"
+  "build": "f6926c857f2e58262990575abf5e4a0976fe55c9588c7865d1bee3ce8f7df218"
 }

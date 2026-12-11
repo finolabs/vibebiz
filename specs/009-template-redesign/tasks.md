@@ -91,7 +91,7 @@ description: "Tasks for spec 009 template redesign"
 
 ## Phase 7: User Story 7 — Optional data, shape (P3) [stage 2]
 
-- [ ] T035 [US7] Render footers grouped by `numbers[].publication` with locators after it, and tech tables showing `numbers[].name` in place of the bare code, in `src/templates/exports/parts/core/` and `view-tech/`
+- [x] T035 [US7] Render footers grouped by `numbers[].publication` with locators after it, and tech tables showing `numbers[].name` in place of the bare code, in `src/templates/exports/parts/core/` and `view-tech/`
 - [x] T036 [US7] Render a workspace written before this feature (fixture in `scripts/checks/fixtures/`) with zero errors and zero empty slots; test in `scripts/checks/test_templates.py` (SC-004)
 
 ---

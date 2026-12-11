@@ -4042,6 +4042,7 @@ class Spec009Stage2dCarryOvers(unittest.TestCase):
         self.assertTrue(any("tag-gap" in d for d in dues))
 
 
+
 PRE_009 = HERE / "fixtures" / "workspace" / "pre-009-idea"
 # Text-holding elements that must never render empty and visible.
 _TEXT_TAGS = {"p", "li", "td", "h1", "h2", "h3", "h4", "figcaption", "dt", "dd"}
@@ -4085,7 +4086,8 @@ class _EmptyText(HTMLParser):
 
 class Spec009Stage2eOptionalData(unittest.TestCase):
     """Spec 009 US7: a workspace written before the feature (no section, composition, closing, name,
-    publication, locator or 2d block fields) renders and packs as before."""
+    publication, locator or 2d block fields) renders and packs as before; footers group sources by
+    publication and the tech table shows figure names."""
 
     @staticmethod
     def _pre():
@@ -4115,6 +4117,54 @@ class Spec009Stage2eOptionalData(unittest.TestCase):
             with self.subTest(slide=slide["n"]):
                 labels = re.findall(r'<p class="slide-section"([^>]*)>(.*?)</p>', slide_markup(board, slide["n"]))
                 self.assertEqual(labels, [(' aria-hidden="true"', "")])
+
+    def test_board_footer_names_a_publication_once_with_its_locators(self):  # T035
+        data = self._pre()
+        for fid, loc in (("N-01", "trang 4"), ("N-11", "bảng 2"), ("N-12", "bảng 2"), ("N-26", "")):
+            fig = _fig(data, fid)
+            fig["publication"] = "Báo cáo khách hàng 2026"
+            if loc:
+                fig["locator"] = loc
+        foot = Spec009Stage2dCarryOvers._foot(slide_markup(render("board-deck", data), 2))
+        text = _text(foot)
+        self.assertEqual(text.count("Báo cáo khách hàng 2026"), 1)
+        self.assertIn("Báo cáo khách hàng 2026 (trang 4, bảng 2)", text)
+        # A figure without a publication keeps its own source; one grouped under a publication drops its source.
+        self.assertIn("Giám đốc bán hàng", text)
+        self.assertNotIn("Đặc tả ý tưởng", text)
+        self.assertNotIn("()", text)
+
+    def test_locator_shows_only_beside_its_publication(self):
+        data = self._pre()
+        _fig(data, "N-01")["locator"] = "trang 4"
+        text = _text(Spec009Stage2dCarryOvers._foot(slide_markup(render("board-deck", data), 2)))
+        self.assertNotIn("trang 4", text)
+        self.assertIn("Báo cáo khách thân thiết (hư cấu)", text)
+
+    def test_tech_sources_group_by_publication_with_period_and_kind(self):
+        data = self._pre()
+        for fid in ("N-11", "N-12"):
+            _fig(data, fid).update({"publication": "Báo cáo khách hàng 2026", "locator": "bảng 2"})
+        markup = render("tech-prd", data)["markup"]
+        lines = [_text(m) for m in re.findall(r'<p class="sources">(.*?)</p>', markup, re.S)]
+        grouped = [ln for ln in lines if "Báo cáo khách hàng 2026" in ln]
+        self.assertTrue(grouped)
+        for ln in grouped:
+            self.assertEqual(ln.count("Báo cáo khách hàng 2026"), 1)
+            self.assertIn("Báo cáo khách hàng 2026 (bảng 2), 01/2026", ln)
+
+    def test_tech_table_shows_the_figure_name_in_place_of_the_bare_code(self):  # T035
+        data = self._pre()
+        _fig(data, "N-01")["name"] = "Tỷ lệ khách quay lại"
+        markup = render("tech-prd", data)["markup"]
+        table = re.search(r'<table class="figures-table">.*?</table>', markup, re.S).group(0)
+        self.assertIn("<th>Tên và mã</th>", table)
+        self.assertRegex(table, r'<td class="fig-name"[^>]*>Tỷ lệ khách quay lại<span class="item-id fig-code">N-01</span></td>')
+        self.assertNotRegex(table, r'<td class="item-id"[^>]*>N-01</td>')
+        self.assertRegex(table, r'<td class="item-id"[^>]*>N-02</td>')
+        # Without any name the column keeps its old heading.
+        plain = render("tech-prd", self._pre())["markup"]
+        self.assertIn("<th>Mã</th>", re.search(r'<table class="figures-table">.*?</table>', plain, re.S).group(0))
 
 
 if __name__ == "__main__":

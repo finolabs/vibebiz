@@ -44,6 +44,9 @@
   /* A provenance line under a group of figures is for the phone card; the wide table keeps its columns. */
   .figures-table tr.fig-prov { display: none; }
   .figures-table tr.fig-prov span + span::before { content: "; "; }
+  /* A named figure: its short name, with the code kept under it (spec 009 US7). */
+  .figures-table td.fig-name { font-weight: 600; color: var(--ink); min-width: 10em; }
+  .figures-table .fig-code { display: block; margin: 0.15em 0 0; font-size: var(--fs-small); }
   .snapshot { margin: 0; }
   .vb-radar-doc .vb-shared-prov, .vb-slope-doc .vb-shared-prov { display: none; }
   .doc-foot { margin-top: var(--sp-5); font-size: var(--fs-small); color: var(--quiet); }
@@ -81,10 +84,10 @@
     /* Figures register: ID and value share the first line, the value at the same inset in every card (a fixed
        ID column); source, period and kind follow. A badge that does not fit wraps under the value (UI round 6). */
     .figures-table tr { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); column-gap: 0.75em; }
-    .figures-table td.item-id { white-space: normal; overflow-wrap: anywhere; }
+    .figures-table td.item-id, .figures-table td.fig-name { white-space: normal; overflow-wrap: anywhere; min-width: 0; }
     .figures-table td.num-cell { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3em 0.5em; min-width: 0; }
     .figures-table td.num-cell .badge-est { margin: 0; max-width: 100%; white-space: normal; }
-    .figures-table td.item-id::before, .figures-table td.num-cell::before { display: none; }
+    .figures-table td.item-id::before, .figures-table td.fig-name::before, .figures-table td.num-cell::before { display: none; }
     .figures-table td:nth-child(n+3) { grid-column: 1 / -1; white-space: normal; }
     .figures-table td:nth-child(n+3)::before { display: inline; margin-right: 0.4em; }
     /* Period and kind share one line (UI round 5). */

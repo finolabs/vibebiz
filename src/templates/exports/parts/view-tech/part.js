@@ -3,7 +3,9 @@
     var wrap = el("div", "table-wrap");
     var tbl = el("table", "figures-table");
     var head = el("tr");
-    [t("colId"), t("colValue"), t("source"), t("period"), t("colKind")].forEach(function (c) { head.appendChild(el("th", null, c)); });
+    // A figure with a short name shows it in place of the bare code; the code stays under it (spec 009 US7).
+    var named = ids.some(function (id) { return hasOwn.call(FIG, id) && str(FIG[id].name).trim(); });
+    [t(named ? "colName" : "colId"), t("colValue"), t("source"), t("period"), t("colKind")].forEach(function (c) { head.appendChild(el("th", null, c)); });
     var thead = el("thead");
     thead.appendChild(head);
     tbl.appendChild(thead);
@@ -49,7 +51,11 @@
       run.ids.forEach(function (id) {
         var f = hasOwn.call(FIG, id) ? FIG[id] : null;
         var tr = el("tr");
-        tr.appendChild(el("td", "item-id", id));
+        if (f && str(f.name).trim()) {
+          var nc = el("td", "fig-name", str(f.name));
+          nc.appendChild(el("span", "item-id fig-code", id));
+          tr.appendChild(nc);
+        } else tr.appendChild(el("td", "item-id", id));
         if (!f) {
           var miss = el("td", "missing", t("missingFigure", { id: id }));
           miss.setAttribute("colspan", "4");

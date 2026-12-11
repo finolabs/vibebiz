@@ -276,15 +276,24 @@ def fit(data, pc):
                         found.append("fit: %s table is %d rows by %d columns, at most %d by %d; move it to the appendix"
                                      % (where, len(rows), len(cols), TABLE_ROWS, TABLE_COLS))
         refs = _refs(slide, pc)
-        sources = []
+        # The footer names a publication once with its locators after it, as the board template does.
+        sources, locators, raw = [], {}, set()
         for fid in refs:
-            src = str((figures.get(fid) or {}).get("source") or "")
+            fig = figures.get(fid) or {}
+            raw.add(str(fig.get("source") or ""))
+            pub = str(fig.get("publication") or "")
+            src = pub if pub.strip() else str(fig.get("source") or "")
             if src.strip() and src not in sources:
                 sources.append(src)
+                locators[src] = []
+            loc = str(fig.get("locator") or "").strip() if pub.strip() else ""
+            if loc and loc not in locators.get(src, []):
+                locators[src].append(loc)
         for block in slide.get("blocks") or () if isinstance(slide.get("blocks"), list) else ():
             src = str(block.get("source") or "") if isinstance(block, dict) else ""
-            if src.strip() and src not in sources:
+            if src.strip() and src not in sources and src not in raw:
                 sources.append(src)
+        sources = [s + " (" + ", ".join(locators[s]) + ")" if locators.get(s) else s for s in sources]
         names = [str(_name(e)) for e in slide.get("frameworks") or () if _name(e)] \
             if isinstance(slide.get("frameworks"), list) else []
         line = ""

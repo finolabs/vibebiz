@@ -110,6 +110,18 @@ class PackIdea(unittest.TestCase):
             self.assertRegex(r.stdout, r"(?m)^fit: slide 4 footer may run past its one line, about \d+ px over")
             self.assertIn("ok board-deck", r.stdout, "a fit finding still writes the pages")
 
+    def test_sources_of_one_publication_count_once_in_the_footer_fit(self):  # spec 009 T035
+        def one_publication(data):
+            figs = [f["id"] for f in data["numbers"]][:6]
+            for i, fid in enumerate(figs):
+                next(f for f in data["numbers"] if f["id"] == fid).update({
+                    "source": "Báo cáo nội bộ số %d về khách hàng thân thiết" % i,
+                    "publication": "Báo cáo khách hàng 2026", "locator": "trang %d" % (i // 3 + 1)})
+            slide(data, 4)["message"] = " ".join("{{%s}}" % f for f in figs)
+        with Idea(one_publication) as idea:
+            r = run("--idea", idea.path)
+            self.assertNotRegex(r.stdout, r"(?m)^fit: slide 4 footer")
+
     def test_workspace_written_before_spec_009_packs_without_findings(self):  # SC-004, T036
         with Idea(source=PRE_009) as idea:
             r = run("--idea", idea.path)

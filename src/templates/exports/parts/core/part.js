@@ -34,6 +34,7 @@
       condAnd: "và",
       figuresTable: "Bảng số liệu",
       colId: "Mã",
+      colName: "Tên và mã",
       colValue: "Giá trị",
       colKind: "Loại",
       colText: "Nội dung",
@@ -164,6 +165,7 @@
       condAnd: "and",
       figuresTable: "Figures table",
       colId: "ID",
+      colName: "Name and ID",
       colValue: "Value",
       colKind: "Type",
       colText: "Text",
@@ -929,27 +931,42 @@
 
   // One compact line: every figure used, grouped by source, period and kind. With sourcesOnly (a board
   // slide's footer) each source is named once; period and kind stay with each figure on the slide.
+  // A figure's source as the footer names it (spec 009 US7): its publication when it has one, so the
+  // sources from one publication are named once with their locators after it; otherwise its source.
+  function pubOf(f) { return str(f.publication).trim() ? str(f.publication) : ""; }
+  function srcName(f) { return pubOf(f) || str(f.source); }
+  function srcText(name, locs) { return locs.length ? name + " (" + locs.join(", ") + ")" : name; }
+  function addLocator(locs, f) {
+    var loc = pubOf(f) ? str(f.locator).trim() : "";
+    if (loc && locs.indexOf(loc) < 0) locs.push(loc);
+  }
+
   function sourcesLine(ctx, sourcesOnly) {
     var extra = arr(ctx.sources).filter(function (src) {
-      return !ctx.refs.some(function (id) { var f = figOf(id); return f && str(f.source) === src; });
+      return !ctx.refs.some(function (id) { var f = figOf(id); return f && (str(f.source) === src || srcName(f) === src); });
     });
     if (!ctx.refs.length && !extra.length) return null;
     if (sourcesOnly) {
       var names = [];
+      var locsOf = Object.create(null);
       var lost = [];
       var noSrc = false;
       ctx.refs.forEach(function (id) {
         var f = hasOwn.call(FIG, id) ? FIG[id] : null;
         if (!f) { if (lost.indexOf(id) < 0) lost.push(id); return; }
-        if (!str(f.source).trim()) { noSrc = true; return; }
-        if (names.indexOf(str(f.source)) < 0) names.push(str(f.source));
+        var name = srcName(f);
+        if (!name.trim()) { noSrc = true; return; }
+        if (names.indexOf(name) < 0) { names.push(name); locsOf[name] = []; }
+        addLocator(locsOf[name], f);
       });
-      extra.forEach(function (src) { if (str(src).trim() && names.indexOf(str(src)) < 0) names.push(str(src)); });
+      extra.forEach(function (src) {
+        if (str(src).trim() && names.indexOf(str(src)) < 0) { names.push(str(src)); locsOf[str(src)] = []; }
+      });
       var q = el("p", "sources");
       q.appendChild(el("span", "line-label", t("source") + ": "));
       var n = 0;
       function sep() { if (n++) q.appendChild(document.createTextNode("; ")); }
-      names.forEach(function (name) { sep(); q.appendChild(document.createTextNode(name)); });
+      names.forEach(function (name) { sep(); q.appendChild(document.createTextNode(srcText(name, locsOf[name]))); });
       if (noSrc) { sep(); q.appendChild(el("span", "missing", t("noSource"))); }
       lost.forEach(function (id) { sep(); q.appendChild(el("span", "missing", t("missingFigure", { id: id }))); });
       return q;
@@ -961,8 +978,9 @@
       var f = hasOwn.call(FIG, id) ? FIG[id] : null;
       if (!f) { missing.push(id); return; }
       // One entry per source and kind; the periods of its figures are listed together.
-      var key = str(f.source) + "\u0001" + str(f.label);
-      if (!hasOwn.call(byKey, key)) { byKey[key] = { f: f, periods: [] }; groups.push(byKey[key]); }
+      var key = srcName(f) + "\u0001" + str(f.label);
+      if (!hasOwn.call(byKey, key)) { byKey[key] = { f: f, periods: [], locs: [] }; groups.push(byKey[key]); }
+      addLocator(byKey[key].locs, f);
       var per = str(f.period);
       if (byKey[key].periods.indexOf(per) < 0) byKey[key].periods.push(per);
     });
@@ -971,7 +989,7 @@
     groups.forEach(function (g, i) {
       var f = g.f;
       if (i) p.appendChild(document.createTextNode("; "));
-      p.appendChild(f.source ? document.createTextNode(str(f.source)) : el("span", "missing", t("noSource")));
+      p.appendChild(srcName(f) ? document.createTextNode(srcText(srcName(f), g.locs)) : el("span", "missing", t("noSource")));
       p.appendChild(document.createTextNode(", "));
       g.periods.forEach(function (per, j) {
         if (j) p.appendChild(document.createTextNode(", "));
