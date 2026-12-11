@@ -488,7 +488,8 @@ class UiReviewRound1(unittest.TestCase):
         row = re.search(r"<tr>.*?</tr>", section_markup(render("tech-prd", data), "sec-non-functional").split("<tbody>")[1]).group(0)
         self.assertIn('<td data-label="Điều kiện dừng"><span class="tag-gap">Chưa làm rõ</span></td>', row)
         board = _text(slide_markup(render("board-deck", data), 9))
-        self.assertIn("Đi tiếp: Độ chính xác tồn kho đạt ngưỡng", board)
+        self.assertIn("Đi tiếp khi: Độ chính xác tồn kho đạt ngưỡng", board)
+        self.assertIn("Điều kiện dừng Chưa làm rõ", board)  # the missing kill rule stays a gap on the slide
 
     # Board blocking: trace-bar widths are exact shares; a narrow segment's label sits outside; badge on its own line.
     def test_trace_bar_is_proportional_with_outside_labels(self):
@@ -1040,7 +1041,9 @@ class UiReviewRound4(unittest.TestCase):
     def test_wide_slides_enlarge_pillar_and_gate_figures(self):
         html = self._board_html()
         self.assertIn(".slide .vb-pillar-num { font-size: max(2.5cqw, 24px);", html)
-        self.assertIn(".slide .vb-sg-val { font-family: var(--font-display); font-size: max(2.2cqw, 22px); }", html)
+        # Part 1 v4 (2c): a stage's value is 32 px display above its summary.
+        self.assertIn(".slide .vb-sg-stage .vb-sg-val { margin-top: calc(8 * var(--u)); font-family: var(--font-display); "
+                      "font-size: max(calc(32 * var(--u)), 20px);", html)
 
     # Code review round 8 N2: a tech block without mirror_of is never matched to a board block.
     def test_unlinked_tech_blocks_are_not_compared(self):
@@ -2441,8 +2444,6 @@ class ReviewRound12(unittest.TestCase):
             "gap: max(1.1cqw, 10px); min-height: 0; }",
             ".slide-body.is-fill > .hero > * { flex: 1 1 auto; min-height: 0;",
             ".slide-body.is-fill > .hero > * > .table-wrap { flex: 1 1 auto; min-height: 0; }",
-            ".slide-body.is-fill .vb-gate-cond { font-size: var(--fs-sub); }",
-            ".slide-body.is-fill .vb-sg-gate .vb-gate-th .fig-inline { font-size: max(5cqw, 36px);",
             ".slide-body.is-fill .vb-pillar-num { font-size: max(3.2cqw, 28px);",
             ".slide-body.is-fill .tl-decision .fig-inline { font-family: var(--font-display); font-size: max(2.8cqw, 24px); }",
         ):
@@ -2455,7 +2456,8 @@ class ReviewRound12(unittest.TestCase):
         w1 = render("board-deck", _load("valid_wave1_blocks.json"))
         # Part 1 v4 (2c): a gap cell keeps its role letter before the mark ("A", then "Chưa làm rõ").
         self.assertRegex(slide_markup(w1, 6), r'is-tone-risk"><div class="vb-hm-cell-inner"><span class="vb-hm-code">A</span><span class="tag-gap">Chưa làm rõ</span>')
-        self.assertIn('<div class="vb-gate-th"><span class="fig-inline is-est" data-figure="N-w1-sg-t1">95%</span>',
+        # Part 1 v4 (2c): the gate's threshold is a named value in the gate block, hatched as an estimate.
+        self.assertIn('<div class="vb-gate-th"><dt>Ngưỡng đi tiếp</dt><dd><span class="fig-inline is-est" data-figure="N-w1-sg-t1">95%</span>',
                       slide_markup(w1, 9))
         w2 = render("board-deck", _load("valid_wave2_blocks.json"))
         self.assertIn('<div class="vb-pillar is-hl">', slide_markup(w2, 7))
@@ -2557,9 +2559,10 @@ class UiReviewRound7(unittest.TestCase):
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
         block = css_rules_with(at_rule_css(html, "@container slide (min-width: 681px)"), ".slide-body.is-fill")
         self.assertNotRegex(block, r"(?:vb-flow-chevron|vb-flow-stagegate|vb-pillars)[^{}]*\{\s*flex: 1 1 auto")
-        self.assertIn(".slide-body.is-fill .vb-sg-val { font-size: max(2.6cqw, 22px); line-height: 1.1; color: var(--ink); }", block)
-        self.assertIn(".slide-body.is-fill .vb-sg-gate { background: var(--accent-soft); border: 2px solid var(--accent); }", block)
+        # Part 1 v4 (2c): the gate is an ink diamond on the rail with its block beneath, not a tinted card.
+        self.assertNotIn(".vb-sg-gate { background", html)
         w1 = slide_markup(render("board-deck", _load("valid_wave1_blocks.json")), 9)
+        self.assertIn('<i class="vb-gate-diamond"></i>', w1)
         self.assertIn('<div class="slide-body is-fill">', w1)
         self.assertIn('data-figure="N-w1-sg-t1">95%', w1)
 
@@ -2635,8 +2638,12 @@ class UiReviewRound8(unittest.TestCase):
         chevron = slide_markup(render("board-deck", _load("valid_wave1_blocks.json")), 1)
         self.assertRegex(chevron, r'<div class="hero"><figure class="vc-fig vb-flow-wrap"><p class="vc-h">[^<]*</p>'
                                   r'<p class="vc-u">[^<]*</p><ol class="vb-flow-chevron"')
-        for name, n, group in (("valid_wave1_blocks.json", 9, "vb-flow-stagegate"),
-                               ("valid_wave2_blocks.json", 7, "vb-pillars")):
+        # So does the stage-gate rail (2c).
+        gate = slide_markup(render("board-deck", _load("valid_wave1_blocks.json")), 9)
+        self.assertRegex(gate, r'<div class="hero"><figure class="vc-fig vb-flow-wrap vb-sg-wrap"><p class="vc-h">[^<]*</p>'
+                               r'(?:<p class="vc-u">[^<]*</p>)?<div class="vb-flow-stagegate"')
+        self.assertIn(".slide-body.is-fill > .hero > .vb-flow-wrap:has(> .vb-flow-stagegate) { justify-content: flex-start; gap: 0; }", html)
+        for name, n, group in (("valid_wave2_blocks.json", 7, "vb-pillars"),):
             slide = slide_markup(render("board-deck", _load(name)), n)
             self.assertRegex(slide, r'<div class="slide-body is-fill"><div class="hero"><figure class="[^"]+">'
                                     r'<div class="chart-title">[^<]*</div><(?:div|ol) class="%s"' % group)
@@ -2879,18 +2886,16 @@ class UiReviewRound9(unittest.TestCase):
         _slide(data, 2)["blocks"].append({"type": "callout", "text": "Ghi chú bên cạnh"})
         self.assertRegex(slide_markup(render("board-deck", data), 2), r'viewBox="0 0 704 [0-9]+" class="vc vb-wf-svg"')
 
-    # Medium (w1-board-phone-light-08): on a phone the gate keeps its filled card and large threshold.
+    # Medium (w1-board-phone-light-08), redrawn in part 1 v4 (2c): on a phone the stages stack in reading order
+    # (stage, its bar, its gate), the rail's diamond and lead go, and the gate keeps its threshold.
     def test_phone_gate_keeps_its_fill_and_large_threshold(self):
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
-        # The gate's board phone rules, which follow its shared rules (so they win over `.vb-sg-gate`).
         phone = at_rule_css(html, "@container slide (max-width: 680px)")
-        fill = ".slide .vb-sg-gate { background: var(--accent-soft); border: 2px solid var(--accent); }"
-        threshold = ".slide .vb-sg-gate .vb-gate-th .fig-inline { font-family: var(--font-display); font-size: 36px;"
-        self.assertIn(fill, phone)
-        self.assertIn(threshold, phone)
-        self.assertGreater(html.index(fill), html.index("\n  .vb-sg-gate {"))
-        self.assertGreater(html.index(threshold), html.index(".slide .vb-sg-gate .fig-inline {"))
-        self.assertIn('class="vb-gate-th"', slide_markup(render("board-deck", _load("valid_wave1_blocks.json")), 9))
+        for rule in (".slide .vb-flow-stagegate { display: block; }", ".slide .vb-gate-diamond { display: none; }"):
+            self.assertIn(rule, phone)
+        slide = slide_markup(render("board-deck", _load("valid_wave1_blocks.json")), 9)
+        order = [slide.index(c) for c in ('class="vb-sg-stage', 'class="vb-sg-bar', 'class="vb-sg-gate', 'class="vb-gate-th"')]
+        self.assertEqual(order, sorted(order))
 
     # Medium (w1 06/07, w2 03/05/06/08, w3 01/02): the title states the slide's result; the topic moves to the
     # subtitle. Every title fact is already in the slide's own data (the old subtitle or its blocks).

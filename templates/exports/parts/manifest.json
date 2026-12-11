@@ -655,18 +655,13 @@
     "flow-stage-gate": {
       "js": {
         "file": "flow-stage-gate.js",
-        "bytes": 5629,
-        "sha256": "4be8b66f9fa6175cf53c59d18df6e5759f758000a1b10f33c9b26858d0a53ba7"
-      },
-      "shared": {
-        "file": "flow-stage-gate.shared.css",
-        "bytes": 2844,
-        "sha256": "44473d5ccef963a0aa02cf872507aa71ba0309b43e88daadb4920f55569c685a"
+        "bytes": 7967,
+        "sha256": "1ecdda7173fdcbfb433f2989c19a8230d4f24806ab9f000102f555d0ed063e9c"
       },
       "board": {
         "file": "flow-stage-gate.board.css",
-        "bytes": 1288,
-        "sha256": "b07f2c0fa46bc512225805d42a75136ee6594ec5b5c892ef88f1e989a59d17dd"
+        "bytes": 3506,
+        "sha256": "f65cc3539e6105764a77494090d65b4e74eeb788b2edd692d138c77fd1be6476"
       }
     },
     "flow-value-chain": {
@@ -999,5 +994,5 @@
       }
     }
   },
-  "build": "e347c77e942cfcc9241d4a0ae46c92d2e800a51f87e60437b94c2252dfc9354f"
+  "build": "913e7640c6f71593cb247f743e217001df20ac4ae5fe89cb8956347f15727d82"
 }
