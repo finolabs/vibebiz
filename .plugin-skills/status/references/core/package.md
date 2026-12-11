@@ -4,10 +4,12 @@ Turn one ready idea into what the board decides on and what the tech team builds
 
 - **Reads**: the idea's `coverage.md`, `spec.md`, `plan.md`, `decisions.md`, `assumptions.md`, `open-questions.md`, `glossary.md`, `checklists/`, `diagrams/`, `exports/` (the previous set, when there is one); `view/` (its blocks and figure ids, when there is one); the workspace `constitution.md`; the page shells, template parts, their manifest, part guides and framework map in `references/templates/exports/`; the framework cards in `references/packs/frameworks/`.
 - **Writes**: diagram briefs and rendered diagrams in `diagrams/`; `exports/data.json`, `exports/board-deck.html`, `exports/tech-prd.html`, `exports/spec.md`, `exports/links.md`, and the PDF, PowerPoint or Word files the user chose; `exports/history/<date>/`; `coverage.md` (`status`, `latest_export`, `next_step`, `updated`, and the `framework_reasons` lines of the planning cards chosen in section 3 step 1); the table of contents; `companions` in the workspace `constitution.md` (`references/core/companions.md`), nothing else there. In Drive mode, no HTML file in Drive (`references/core/package/drive-mode.md`). Outside the workspace: private Artifacts, and the Google Slides and Docs files the user chose, in the user's own Drive.
-- **Asks through**: `references/core/ask-protocol.md`. The floor round (section 2, step 7) and the format round (section 4) are not counted against the question budget.
+- **Asks through**: `references/core/ask-protocol.md` §§0, 2, 3, 5, 5a, 6, 7, 9 and 10; §8 only when the plan's round finds the question budget used up. The floor round (section 2, step 7) and the format round (section 4) are not counted against the question budget.
+- **Router, only these parts**: "Who fills what" and "Frontier" in `references/core/router.md`, and `references/core/router/readiness.md`, for section 2.
+- **Card index, only** its "By category" table (`references/packs/framework-index.md`), for sections 3 and 12.
 - **Loads, in order**: `references/core/plan.md`, `references/core/checklist.md`, `references/core/analyze.md`; `references/core/workspace.md` for the table of contents; `references/core/working-page.md` at the close.
 - **When** it writes the outputs (sections 6 to 11): `references/core/export-guidelines.md`, after `references/core/analyze.md`.
-- **When** findings go back to the interview: `references/core/router.md`.
+- **When** findings go back to the interview: the rest of `references/core/router.md`.
 - **When** a companion is missing (sections 4 and 5): `references/core/companions.md`.
 - **When** the outputs need a brand theme, assembling without a shell, or the Google, PDF, PowerPoint or Word formats: `references/core/package-branches.md`.
 
@@ -256,6 +258,6 @@ A failure you can fix from the files (a missing id, a stray value in text, a mis
 
    Example: "Đã đóng gói xong ý tưởng nhắc khách quay lại. Bản trình bày cho ban lãnh đạo: <link>. Tài liệu cho đội kỹ thuật: <link>. Các con số chi phí đang ghi “chưa qua kỹ thuật thẩm định”. Hai liên kết này chỉ anh/chị xem được; anh/chị tự chia sẻ khi muốn gửi."
 
-   Before sending, check the message against the card names and ids in `references/packs/framework-index.md` "Selection": each one you find, with its abbreviation, becomes what the method did. The message is ready when it holds none of them.
+   Before sending, check the message against the card ids in `references/packs/framework-index.md` "By category" and the names of the cards this idea applied: each one you find, with its abbreviation, becomes what the method did. The message is ready when it holds none of them.
 
 Before sending the closing message, read it once against `references/core/writing-rules.md` §2 and fix it in place. On every host, the run is done only when this last look and section 11 both pass.

@@ -1,5 +1,5 @@
 {
-  "_about": "Spec 010 load paths and budgets (contracts/load-paths.md). Dev only, never shipped. Paths are relative to .plugin-skills/<skill>/. 'SKILL.md' counts the body only; its description counts under 'descriptions'. A path ending in '#sections=1,2' counts the preamble and the numbered '## N.' sections listed; '#heading=<text>' counts that one section. 'per_round' is one two-category round on the fictional example's first round (categories A and B): the framework index and the cards the round opens; lenses load once per session and count under SC-002, not per round.",
+  "_about": "Spec 010 load paths and budgets (contracts/load-paths.md). Dev only, never shipped. Paths are relative to .plugin-skills/<skill>/. 'SKILL.md' counts the body only; its description counts under 'descriptions'. A path ending in '#sections=1,2' counts the preamble and the numbered '## N.' sections listed; '#heading=<text>' counts that one section. 'per_round' is one two-category round on the fictional example's first round (categories A and B): the framework index and the cards the round opens; lenses load once per session and count under SC-002, not per round. 'package' leaves out what spec 009 owns and its SC-009 counts (export-guidelines.md, package.md §6–§9b and §11, part guides), as contracts/load-paths.md says; a path may list one file twice with different '#heading=' parts.",
   "budgets": {
     "idea": 14000,
     "continue": 13500,
@@ -95,16 +95,17 @@
           "references/core/workspace.md",
           "references/core/workspace/pick-an-idea.md",
           "references/core/writing-rules.md",
-          "references/core/ask-protocol.md",
+          "references/core/ask-protocol.md#sections=0,2,3,5,5a,6,7,9,10",
           "references/core/anti-sycophancy.md",
-          "references/core/router.md",
+          "references/core/router.md#heading=Frontier",
+          "references/core/router.md#heading=Who fills what",
+          "references/core/router/readiness.md",
           "references/core/plan.md",
           "references/core/checklist.md",
           "references/core/analyze.md",
           "references/core/package.md#sections=1,2,3,4,5,10,12",
-          "references/packs/framework-index.md",
-          "references/core/working-page.md",
-          "references/core/export-guidelines.md"
+          "references/packs/framework-index.md#heading=By category",
+          "references/core/working-page.md"
         ]
       },
       "drive": {
