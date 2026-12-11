@@ -1489,9 +1489,10 @@ def check_export_files(exports_dir, root):
     return problems
 
 
-def check_path(path, *, new_export=False):
-    """Check an idea folder or a data.json file; return the problem list."""
-    problems = _check_data_path(path, new_export=new_export)
+def check_path(path, *, new_export=False, data_text=None):
+    """Check an idea folder or a data.json file; return the problem list. With `data_text`, the data checked is that
+    text, the one the caller read once and renders, not the file read again."""
+    problems = _check_data_path(path, new_export=new_export, data_text=data_text)
     path = Path(path)
     exports_dir = path / "exports"
     if (path.is_dir() and exports_dir.is_dir() and not exports_dir.is_symlink()
@@ -1500,7 +1501,7 @@ def check_path(path, *, new_export=False):
     return problems
 
 
-def _check_data_path(path, *, new_export=False):
+def _check_data_path(path, *, new_export=False, data_text=None):
     path = Path(path)
     root = path.resolve() if path.is_dir() else None
     if root is not None:
@@ -1515,7 +1516,10 @@ def _check_data_path(path, *, new_export=False):
     else:
         data_path = path
     try:
-        data = json.loads(_read_bounded(data_path, root).decode("utf-8"))
+        raw = _read_bounded(data_path, root) if data_text is None else data_text.encode("utf-8")
+        if len(raw) > MAX_INPUT_BYTES:
+            raise _Unreadable(f"unreadable: {data_path} is larger than {MAX_INPUT_BYTES // (1024 * 1024)} MB")
+        data = json.loads(raw.decode("utf-8"))
     except _Unreadable as err:
         return [str(err)]
     except FileNotFoundError:

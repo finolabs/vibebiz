@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -224,13 +225,163 @@ class PackIdea(unittest.TestCase):
             self.assertEqual(r.returncode, 2)
             self.assertIn("a link in the idea's folder", r.stdout)
 
+    def test_a_page_hard_linked_elsewhere_is_replaced_not_written_through(self):  # security B1
+        with Idea() as idea:
+            outside = idea.path.parent / "outside.html"
+            outside.write_text("someone else's file\n", encoding="utf-8")
+            board = idea.path / "exports" / "board-deck.html"
+            board.unlink()
+            os.link(outside, board)
+            r = run("--idea", idea.path)
+            self.assertIn(r.returncode, (0, 1), r.stdout)
+            self.assertEqual(outside.read_text(encoding="utf-8"), "someone else's file\n")
+            self.assertIn("ok board-deck", r.stdout)
+            self.assertEqual(os.stat(board).st_nlink, 1)
+
+    def test_a_linked_exports_folder_stops_before_any_write(self):  # security B1
+        with Idea() as idea:
+            outside = idea.path.parent / "outside"
+            shutil.move(idea.path / "exports", outside)
+            (idea.path / "exports").symlink_to(outside)
+            before = sorted(p.name for p in outside.iterdir())
+            r = run("--idea", idea.path)
+            self.assertEqual(r.returncode, 2, r.stdout)
+            self.assertIn("a link in the idea's folder", r.stdout)
+            self.assertEqual(sorted(p.name for p in outside.iterdir()), before)
+
     def test_runs_from_the_built_package_skill(self):
         shipped = ROOT / ".plugin-skills" / "package" / "references" / "templates" / "exports" / "pack.py"
         self.assertEqual(shipped.read_text(encoding="utf-8"), PACK.read_text(encoding="utf-8"))
 
 
+def built_pack():
+    """The built pack command as a module in this process, the check modules it puts in sys.modules restored after."""
+    import importlib.util
+    saved = {name: sys.modules.get(name) for name in ("frontmatter", "package_check")}
+    spec = importlib.util.spec_from_file_location("built_pack", PACK)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    pc = mod.checks()
+    for name, old in saved.items():
+        if old is None:
+            sys.modules.pop(name, None)
+        else:
+            sys.modules[name] = old
+    mod.checks = lambda: pc
+    return mod, pc
+
+
+class Proxy:
+    def __init__(self, target, **over):
+        self._target, self._over = target, over
+
+    def __getattr__(self, name):
+        return self._over.get(name) or getattr(self._target, name)
+
+
+class PackWhileTheFolderChanges(unittest.TestCase):
+    """Entries swapped while pack runs (security review B1, B2): deterministic hooks stand in for the other writer."""
+
+    def test_a_folder_swapped_after_the_check_gets_no_write_outside(self):  # security B1
+        mod, _ = built_pack()
+        with Idea() as idea:
+            exports, outside = idea.path / "exports", idea.path.parent / "outside"
+            outside.mkdir()
+            real_stat, real_replace, swapped = os.stat, os.replace, []
+
+            def swap(path):
+                if not swapped and str(path).endswith("board-deck.html"):
+                    swapped.append(True)
+                    os.rename(exports, idea.path / "moved")
+                    os.symlink(outside, exports)
+
+            def stat(path, *a, **kw):
+                swap(path)
+                return real_stat(path, *a, **kw)
+
+            def replace(src, dst, *a, **kw):
+                swap(dst)
+                return real_replace(src, dst, *a, **kw)
+            with unittest.mock.patch.object(os, "stat", stat), unittest.mock.patch.object(os, "replace", replace):
+                try:
+                    mod.pack(str(idea.path))
+                except mod.Stop:
+                    pass
+            self.assertTrue(swapped, "the swap ran while a page was being written")
+            self.assertEqual(list(outside.iterdir()), [])
+
+    def test_the_pages_carry_the_data_that_passed_the_check(self):  # security B2
+        mod, pc = built_pack()
+        with Idea() as idea:
+            checked = idea.data_path.read_text(encoding="utf-8")
+
+            def check_then_swap(*a, **kw):
+                problems = pc.check_path(*a, **kw)
+                swapped = json.loads(checked)
+                slide(swapped, 3)["title"] = "<swapped after the check>"
+                idea.data_path.write_text(json.dumps(swapped, ensure_ascii=False), encoding="utf-8")
+                return problems
+            mod.checks = lambda: Proxy(pc, check_path=check_then_swap)
+            mod.pack(str(idea.path))
+            for view in ("board-deck", "tech-prd"):
+                page = (idea.path / "exports" / (view + ".html")).read_text(encoding="utf-8")
+                self.assertEqual(page, build_templates.assemble(view, checked), view)
+
+
+class PackBoundedInput(unittest.TestCase):
+    """Workspace input is read only as plain files, within the check's size and depth limits (security B4)."""
+
+    def _working(self, tmp):
+        folder = Path(tmp) / "work"
+        (folder / "blocks").mkdir(parents=True)
+        (folder / "page.json").write_text(json.dumps({"topics": [{"id": "a", "blocks": ["a-1"]}]}), encoding="utf-8")
+        (folder / "figures.json").write_text("[]", encoding="utf-8")
+        (folder / "blocks" / "a-1.json").write_text(json.dumps({"type": "text", "text": "x"}), encoding="utf-8")
+        return folder
+
+    def test_a_special_file_in_the_working_folder_does_not_block(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = self._working(tmp)
+            (folder / "blocks" / "a-1.json").unlink()
+            os.mkfifo(folder / "blocks" / "a-1.json")
+            env = {"PATH": os.pathsep.join([str(Path(sys.executable).parent), "/usr/bin", "/bin"]), "PYTHONUTF8": "1"}
+            try:
+                r = subprocess.run([sys.executable, "-I", str(PACK), "--view", "working-page", "--data", str(folder),
+                                    "--out", str(Path(tmp) / "page.html")], env=env, capture_output=True, text=True,
+                                   timeout=20)
+            except subprocess.TimeoutExpired:
+                self.fail("pack blocked on a special file")
+            self.assertEqual(r.returncode, 2, r.stdout)
+            self.assertIn("not a plain file", r.stdout)
+
+    def test_working_page_input_is_bounded_in_total(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = self._working(tmp)
+            pad = "x" * (3 * 1024 * 1024)
+            (folder / "figures.json").write_text(json.dumps([{"id": "f1", "note": pad}]), encoding="utf-8")
+            (folder / "blocks" / "a-1.json").write_text(json.dumps({"type": "text", "text": pad}), encoding="utf-8")
+            r = run("--view", "working-page", "--data", folder, "--out", Path(tmp) / "page.html")
+            self.assertEqual(r.returncode, 2, r.stdout)
+            self.assertIn("larger than", r.stdout)
+            self.assertFalse((Path(tmp) / "page.html").exists())
+
+    def test_an_oversized_or_too_deep_data_file_is_refused_before_rendering(self):
+        with Idea() as idea, tempfile.TemporaryDirectory() as tmp:
+            data = idea.data()
+            for name, edit in (("big", lambda d: d["idea"].update(note="x" * (6 * 1024 * 1024))),
+                               ("deep", lambda d: d["idea"].update(note=json.loads("[" * 80 + "]" * 80)))):
+                with self.subTest(name):
+                    copy = json.loads(json.dumps(data))
+                    edit(copy)
+                    path = Path(tmp) / (name + ".json")
+                    path.write_text(json.dumps(copy), encoding="utf-8")
+                    r = run("--view", "board-deck", "--data", path, "--out", Path(tmp) / (name + ".html"))
+                    self.assertEqual(r.returncode, 2, r.stdout)
+                    self.assertFalse((Path(tmp) / (name + ".html")).exists())
+
+
 NODE = shutil.which("node")
-CDP = os.environ.get("FNL_CHROMIUM_CDP", "http://127.0.0.1:9223")
+CDP =os.environ.get("FNL_CHROMIUM_CDP", "http://127.0.0.1:9223")
 
 
 def _chromium():

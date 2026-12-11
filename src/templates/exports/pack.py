@@ -19,12 +19,15 @@ It never writes content: a field the data leaves empty stays empty and shows as 
 
 Output, the pack summary: one line per finding, `<code>: <slide or section> <detail>`, then `ok <view> <bytes>`
 for every page written. Exit 0 with no finding, 1 with findings, 2 when the input cannot be used.
-Python 3.10 standard library only; it writes nothing outside the idea folder and the page named.
+Python 3.10 standard library only. It opens the idea's folder (or, with --view, the page's folder) once and reads and
+writes only through that handle: plain files, never a link, each read within the package check's size and nesting
+limits, each page written beside its name and then moved over it. The pages show the data exactly as checked.
 """
 import argparse
 import json
 import os
 import re
+import stat
 import sys
 import types
 from pathlib import Path
@@ -51,30 +54,95 @@ class Stop(Exception):
     """The input cannot be used; nothing more is written."""
 
 
-def safe(path):
-    """The path, when neither it nor its three parent folders is a link (a link in the idea's folder could send a
-    write or a read somewhere else)."""
-    step = os.path.abspath(path)
-    for _ in range(4):
-        if os.path.islink(step) and os.path.dirname(step) != "/":
-            raise Stop("a link in the idea's folder: %s" % step)
-        step = os.path.dirname(step)
-    return path
+# The package check's input limits (scripts/checks/package_check.py MAX_INPUT_BYTES, MAX_DEPTH): each workspace file,
+# and the files of one working page together, are read only up to this size and nesting.
+MAX_INPUT_BYTES, MAX_DEPTH = 5 * 1024 * 1024, 64
+
+
+class Folder:
+    """A folder opened once. Every read and write names one entry inside it through that handle and never follows a
+    link, so a folder or link swapped in while the command runs cannot send a read or a write elsewhere."""
+
+    def __init__(self, path, parent=None):
+        self.path = os.path.join(parent.path, path) if parent else os.path.abspath(path)
+        try:
+            self.fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY | (os.O_NOFOLLOW if parent else 0),
+                              dir_fd=parent.fd if parent else None)
+        except FileNotFoundError:
+            raise Stop("%s does not exist" % self.path) from None
+        except OSError as err:
+            raise Stop("a link in the idea's folder, or not a folder: %s (%s)" % (self.path, err.strerror)) from None
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        os.close(self.fd)
+
+    def read(self, name, budget=None):
+        """The text of the plain file `name`, at most MAX_INPUT_BYTES, or what is left of `budget` ([bytes left])."""
+        where = os.path.join(self.path, name)
+        try:
+            fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=self.fd)
+        except FileNotFoundError:
+            raise Stop("%s does not exist" % where) from None
+        except OSError as err:
+            raise Stop("a link in the idea's folder, or not a plain file: %s (%s)" % (where, err.strerror)) from None
+        limit = MAX_INPUT_BYTES if budget is None else budget[0]
+        with os.fdopen(fd, "rb") as f:
+            if not stat.S_ISREG(os.fstat(fd).st_mode):
+                raise Stop("not a plain file: %s" % where)
+            raw = f.read(limit + 1)
+        if len(raw) > limit:
+            raise Stop("%s is larger than the %d MB the package check reads" % (where, MAX_INPUT_BYTES >> 20))
+        if budget is not None:
+            budget[0] -= len(raw)
+        try:
+            return raw.decode("utf-8")
+        except UnicodeDecodeError as err:
+            raise Stop("%s is not UTF-8 text (%s)" % (where, err)) from None
+
+    def write(self, name, text):
+        """Write `name` as a new file made beside it and moved over it, then read it back: a link or a second name
+        the old entry had is replaced, never written through."""
+        tmp = ".%s.%d.tmp" % (name, os.getpid())
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644, dir_fd=self.fd)
+        try:
+            with os.fdopen(fd, "wb") as out:
+                out.write(text.encode("utf-8"))
+                out.flush()
+                os.fsync(out.fileno())
+            os.replace(tmp, name, src_dir_fd=self.fd, dst_dir_fd=self.fd)
+        except BaseException:
+            try:
+                os.unlink(tmp, dir_fd=self.fd)
+            except OSError:
+                pass
+            raise
+        if self.read(name) != text:
+            raise Stop("read back: %s differs from what was written" % os.path.join(self.path, name))
+
+
+def load(text, where):
+    """The JSON value of `text`, refused past MAX_DEPTH levels of nesting."""
+    try:
+        value = json.loads(text)
+    except RecursionError:
+        raise Stop("%s nests too deeply to read" % where) from None
+    except ValueError as err:
+        raise Stop("%s is not valid JSON (%s)" % (where, err)) from None
+    level = [value]
+    for _ in range(MAX_DEPTH + 1):
+        level = [c for n in level for c in (n.values() if isinstance(n, dict) else n if isinstance(n, list) else ())]
+        if not level:
+            return value
+    raise Stop("%s nests more than %d levels deep" % (where, MAX_DEPTH))
 
 
 def read(path):
+    """A file of the plugin itself (a part, a shell, the map), never a workspace file."""
     with open(path, encoding="utf-8") as f:
         return f.read()
-
-
-def write(path, text):
-    safe(path)
-    if os.path.exists(path) and os.stat(path).st_nlink != 1:
-        raise Stop("the page file is shared with another name: %s" % path)
-    with open(path, "w", encoding="utf-8", newline="\n") as out:
-        out.write(text)
-    if read(path) != text:
-        raise Stop("read back: %s differs from what was written" % path)
 
 
 def checks():
@@ -99,17 +167,24 @@ def checks():
 # ---- One page (core/package.md section 7 step 4) ----
 
 def page_text(view, data_path):
-    """The text of the page's data: data.json, or the working page's folder joined into {page, figures, blocks}."""
+    """The text of the page's data: data.json, or the working page's folder joined into {page, figures, blocks}, all
+    its files together within MAX_INPUT_BYTES."""
     if view not in WORKING:
-        return read(safe(data_path))
-    src = str(data_path)
-    state = json.loads(read(safe(os.path.join(src, "page.json"))))
-    ids = [b for topic in state["topics"] for b in topic["blocks"]]
-    if not all(isinstance(b, str) and BLOCK_ID_RE.fullmatch(b) for b in ids):
-        raise Stop("block ids are not of the form <topic>-<n>")
-    return json.dumps({"page": state, "figures": json.loads(read(safe(os.path.join(src, "figures.json")))),
-                       "blocks": {b: json.loads(read(safe(os.path.join(src, "blocks", b + ".json")))) for b in ids}},
-                      ensure_ascii=False)
+        folder, name = os.path.split(os.path.abspath(data_path))
+        with Folder(folder) as f:
+            text = f.read(name)
+        load(text, data_path)
+        return text
+    budget = [MAX_INPUT_BYTES]
+    with Folder(data_path) as src:
+        state = load(src.read("page.json", budget), "page.json")
+        ids = [b for topic in state["topics"] for b in topic["blocks"]]
+        if not all(isinstance(b, str) and BLOCK_ID_RE.fullmatch(b) for b in ids):
+            raise Stop("block ids are not of the form <topic>-<n>")
+        figures = load(src.read("figures.json", budget), "figures.json")
+        with Folder("blocks", src) as blocks:
+            joined = {b: load(blocks.read(b + ".json", budget), b + ".json") for b in ids}
+    return json.dumps({"page": state, "figures": figures, "blocks": joined}, ensure_ascii=False)
 
 
 def assemble(view, raw):
@@ -160,8 +235,11 @@ def assemble(view, raw):
 
 
 def make_page(view, data_path, out):
-    page, _ = assemble(view, page_text(view, data_path))
-    write(out, page)
+    text = page_text(view, data_path)
+    page, _ = assemble(view, text)
+    folder, name = os.path.split(os.path.abspath(out))
+    with Folder(folder) as f:
+        f.write(name, page)
     return len(page.encode("utf-8"))
 
 
@@ -466,16 +544,16 @@ def fit(data, pc):
 
 def pack(idea, draft=False):
     """The summary lines and the exit code for one idea folder."""
-    idea = os.path.abspath(idea)
-    exports = os.path.join(idea, "exports")
-    data_path = os.path.join(exports, "data.json")
-    safe(data_path)
-    if not os.path.isfile(data_path):
-        raise Stop("%s does not exist; write data.json first" % data_path)
-    try:
-        data = json.loads(read(data_path))
-    except ValueError as err:
-        raise Stop("data.json is not valid JSON (%s)" % err) from err
+    with Folder(idea) as root, Folder("exports", root) as exports:
+        return pack_in(root, exports, draft)
+
+
+def pack_in(root, exports, draft):
+    """pack() inside the opened idea and exports folders: data.json is read once, and that text, as filled, is what
+    the package check sees and what both pages show."""
+    idea = root.path
+    text = exports.read("data.json")
+    data = load(text, "data.json")
     if not isinstance(data, dict):
         raise Stop("data.json is not an object")
     pc = checks()
@@ -486,10 +564,11 @@ def pack(idea, draft=False):
         data["idea"]["draft"] = True
         changed = True
     if changed:
-        write(data_path, json.dumps(data, ensure_ascii=False, indent=2) + "\n")
-    problems = pc.check_path(idea, new_export=True)
+        text = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+        exports.write("data.json", text)
+    problems = pc.check_path(idea, new_export=True, data_text=text)
     waiting = "links-mismatch: exports/links.md is missing"
-    if waiting in problems and not os.path.exists(os.path.join(exports, "links.md")):
+    if waiting in problems:
         problems = [p for p in problems if p != waiting]
         found.append("links: exports/links.md is not written yet; run pack again after section 10 writes it")
     found += problems + fit(data, pc)
@@ -498,8 +577,9 @@ def pack(idea, draft=False):
         lines.append("stop: data.json fails the package check; no page written")
         return lines, 1
     for view in VIEWS:
-        size = make_page(view, data_path, os.path.join(exports, view + ".html"))
-        lines.append("ok %s %d" % (view, size))
+        page, _ = assemble(view, text)
+        exports.write(view + ".html", page)
+        lines.append("ok %s %d" % (view, len(page.encode("utf-8"))))
     return lines, 1 if found else 0
 
 
@@ -520,7 +600,7 @@ def main(argv=None):
         if not args.idea:
             parser.error("give --idea, or --view with --data and --out")
         lines, code = pack(args.idea, args.draft)
-    except (Stop, OSError, ValueError, KeyError) as err:
+    except (Stop, OSError, ValueError, KeyError, TypeError) as err:
         print("stop: %s" % err)
         print("stop: %s" % err, file=sys.stderr)
         return 2

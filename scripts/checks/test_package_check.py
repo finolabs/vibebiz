@@ -1137,5 +1137,19 @@ class ExportFiles(unittest.TestCase):
         self.assertIn("bad-export-file", out.getvalue())
 
 
+class CheckedSnapshot(unittest.TestCase):
+    """The check reads the text pack read once and renders (security review B2)."""
+
+    def test_check_path_validates_the_text_it_is_given(self):  # security B2: one snapshot checked and rendered
+        with tempfile.TemporaryDirectory() as tmp:
+            idea = Path(tmp) / "idea"
+            shutil.copytree(EXAMPLE, idea)
+            data = json.loads((idea / "exports" / "data.json").read_text(encoding="utf-8"))
+            data["board"]["slides"][2]["title"] = ""
+            problems = package_check.check_path(idea, new_export=True,
+                                                data_text=json.dumps(data, ensure_ascii=False))
+            self.assertTrue([p for p in problems if p.startswith("empty-title:")], problems)
+
+
 if __name__ == "__main__":
     unittest.main()
