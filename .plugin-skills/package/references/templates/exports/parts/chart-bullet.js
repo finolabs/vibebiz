@@ -165,7 +165,12 @@
     fig.appendChild(head);
     if (extra) fig.appendChild(el("p", "vc-u", extra));
     var W = vcWidth(ctx), n = rowsData.length, RH = n >= 3 ? 88 : 96;
-    var LX = Math.round(W / 3), PR = W - 72, H = n * RH;
+    var LX = Math.round(W / 3), PR = W - 72;
+    // A name on more than one line pushes its row down by the extra lines, so the big figure never sits on it.
+    var LBL_MAX = Math.max(12, Math.floor((LX - 48) / 9));
+    var extras = rowsData.map(function (rd) { return (vcLines(rd.lab, LBL_MAX).length - 1) * 20; });
+    var tops = [], H = 0;
+    extras.forEach(function (x) { tops.push(H); H += RH + x; });
     var svg = vcSvg(W, H, (b.title ? str(b.title) + ": " : "") + rowsData.map(function (rd) {
       return rd.lab + " " + (rd.af ? formatValue(rd.af) : "?") + " / " + (rd.tf ? formatValue(rd.tf) : "?");
     }).join(", "));
@@ -175,9 +180,10 @@
     var tailName = w3t("ngoài dải", "no band");
     var bandCls = ["is-poor", "is-ok", "is-good"], bandFill = ["vc-b1", "vc-b2", "vc-b3"];
     rowsData.forEach(function (rd, i) {
-      var T = i * RH;
+      var T = tops[i];
       var hl = rd.item.highlight === true;
-      vcWrap(svg, rd.lab, 0, T + 16, Math.max(12, Math.floor((LX - 48) / 9)), 20, "vc-lb vb-bullet-label" + (hl ? " is-hl" : ""));
+      vcWrap(svg, rd.lab, 0, T + 16, LBL_MAX, 20, "vc-lb vb-bullet-label" + (hl ? " is-hl" : ""));
+      T += extras[i];
       if (isNum(rd.af)) {
         var fp = figParts(rd.af, true);
         var big = svgEl("text", { x: 0, y: T + 64, "class": "vb-bullet-fig" });

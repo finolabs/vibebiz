@@ -4171,6 +4171,25 @@ class Spec009Stage2eOptionalData(unittest.TestCase):
         self.assertNotIn("Tên và mã", table)
 
 
+class ExampleSlide3(unittest.TestCase):
+    """Two older defects of the example's slide 3 (spec 009 stage 3)."""
+
+    def test_bullet_name_on_two_lines_pushes_the_big_figure_down(self):
+        board = slide_markup(render("board-deck", json.loads(SHIPPED_EXAMPLE.read_text(encoding="utf-8"))), 3)
+        lab = re.search(r'<text x="0.0" y="([\d.]+)" class="vc-lb vb-bullet-label[^"]*">(.*?)</text>', board, re.S)
+        lines = lab.group(2).count("<tspan")
+        self.assertGreater(lines, 1)
+        fig_y = float(re.search(r'<text x="0" y="([\d.]+)" class="vb-bullet-fig">', board).group(1))
+        # The 40 px figure's top (baseline minus 40) stays below the name's last line (baseline plus 4).
+        self.assertGreaterEqual(fig_y - 40, float(lab.group(1)) + 20 * (lines - 1) + 4)
+
+    def test_callout_box_stays_inside_its_column(self):
+        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        rule = re.search(r"\.slide \.callout, \.slide \.callout\.is-risk \{([^}]*)\}", html).group(1)
+        self.assertIn("margin: 0;", rule)
+        self.assertNotIn("-4", rule)
+
+
 class TechViewStage3(unittest.TestCase):
     """Spec 009 stage 3: the tech view's labels (T037) and last page (T039)."""
 

@@ -314,8 +314,8 @@
       },
       "board": {
         "file": "callout.board.css",
-        "bytes": 1002,
-        "sha256": "f99322fc152fdd98d8816c275d51a61e09b7bd336f8b2d33156ae3e75914afff"
+        "bytes": 968,
+        "sha256": "7219aa2648249fa05797ccc29382f0061e9fcf8ac295d00a6fbcaf80e9deca4f"
       }
     },
     "canvas-buckets": {
@@ -430,8 +430,8 @@
     "chart-bullet": {
       "js": {
         "file": "chart-bullet.js",
-        "bytes": 14734,
-        "sha256": "4d82513d74fb6dd2de0a47b738fd2cf797b847f4e3f3c1824450c349b5fda3e8"
+        "bytes": 15076,
+        "sha256": "5760a94befc999729bac2dd0398d06143208a2267fc433bf315c68a4fa0b6cdb"
       },
       "shared": {
         "file": "chart-bullet.shared.css",
@@ -999,5 +999,5 @@
       }
     }
   },
-  "build": "983f5929c1413810539b4beade045caa2d9363834fd0850bf0f6c6b0c767413a"
+  "build": "cc144382c330c7600fa38693dc3da7e7a3ee79da1b37a803c8577fa0aaf68bfe"
 }

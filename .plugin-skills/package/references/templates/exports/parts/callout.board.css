@@ -1,7 +1,7 @@
 /* vibebiz part: callout */
   .slide .callout, .slide .callout.is-risk {
     display: block; background: var(--accent-soft); border-radius: calc(16 * var(--u));
-    padding: calc(var(--grid) * 4 * var(--u)); margin: 0 calc(var(--grid) * -4 * var(--u));
+    padding: calc(var(--grid) * 4 * var(--u)); margin: 0;
   }
   .callout.is-risk .callout-label { color: var(--risk-ink); }
   .callout-body { display: grid; gap: calc(var(--grid) * var(--u)); min-width: 0; }
