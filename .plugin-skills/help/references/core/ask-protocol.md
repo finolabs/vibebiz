@@ -78,7 +78,7 @@ Before asking anything else, write the round to the idea's files, so a session a
    - skipped: `- Skipped: <the question as asked>`
    A question of `package`'s floor round ends its line with the tag of its topic, after the answer or the skipped question: `[floor: measure]`, `[floor: failure]` or `[floor: cheaper]`, for example `- Skipped: Nếu ý tưởng thất bại, lý do dễ xảy ra nhất là gì? [floor: failure]`. A question taken from a framework card ends its line with `[card: <card id>]` the same way, answered or skipped, for example `- Q: Lần gần nhất khách cũ quay lại là khi nào? → A: Tuần trước, sau tin nhắn sinh nhật [card: five-whys]`; only an answered `- Q:` line makes the card applied (router "Frameworks" rule 5). A question may carry both tags. The tags are plain text that the checks read; the line still starts with `- Q:` or `- Skipped:`.
    Never write a skipped question as an answer and never write the same question twice in one session.
-   A question asking whether to write a fact found in a document outside the workspace (router "Facts before questions") is recorded by its source and the decision only, whatever the answer and in every file this section or section 10 writes: name the document and what it was about, never the fact's figures, a sentence quoted from it, or the names of people or accounts it mentions. Example: `- Q: Ghi quỹ thưởng quý 4 theo tài liệu "Lương thưởng 2026" vào ý tưởng? → A: Không ghi`.
+   **When** the round asked whether to write a fact from a document outside the workspace: record it by `references/core/router/documents.md` "Recording the question".
 2. **The right section of `spec.md`**: apply each answer where it belongs (the asking module says where; each module's "apply the answers" table lists the section for each of its categories). Replace the "not yet clarified" placeholder or the earlier ambiguous sentence the answer settles; leave no contradictory text behind. Keep every heading unchanged.
 3. **`decisions.md`**: append one `## D-### — <short title>` entry of type `answer` for each answer that settles a choice, with `date`, `text`, `reason` (the user's reason, or the recommendation's reason when they accepted it). Facts the user reported (a story, a figure) go only to `spec.md`. A contradiction of an earlier decision is handled by the router, which records a `supersede` entry.
 4. **`open-questions.md` and `assumptions.md`**: append a Q-### for every point the user said someone else must answer (fill `owner`, `unblocks`, `blocking`, `category`), and an A-### with `source: stated` for every assumption the user stated.
@@ -90,14 +90,9 @@ Then tell the user in one or two plain sentences what was recorded and what come
 
 ## 8. Question budget
 
-- The budget is **three counted rounds per session** by default (`budget_rounds_used` in `coverage.md`, reset to `0` when a session starts). The router counts the rounds and decides when the budget is reached; this section fixes how the offer is asked.
-- When a round's write-back brings the count to the budget (or to its next multiple) and the idea is not ready, stop asking lens questions and offer, in one question through the question tool, with exactly these three choices in the idea's language:
-  - continue with more questions now ("Hỏi tiếp"),
-  - pause and keep everything saved for later ("Tạm dừng"),
-  - export a draft with every gap labelled ("Xuất bản nháp").
-  Recommend "Hỏi tiếp" when the router's askable frontier still holds a category scoring 6 or more on the router's impact × uncertainty ranking, otherwise "Tạm dừng". If the user skips this question, or nobody can answer, pause; with nobody to answer, feedback on the outputs that asks for a new deck or document goes to `package` instead (router "Feedback on the outputs" step 3). When the askable frontier is empty and the user still chooses "Hỏi tiếp", ask nothing more: the router's "Budget" section says what to tell the user, then pause.
-- The router also makes this offer before the budget is used when only categories waiting on someone else are left and the idea is not ready (its "Frontier" section); then recommend "Tạm dừng". When those categories leave the idea ready, the router offers to package instead.
-- On "Hỏi tiếp", grant another budget of the same size in this session; the counter keeps counting and the offer returns at the next multiple (after six rounds, then nine). On "Tạm dừng", say in one sentence where the idea stopped and that `/vibebiz:continue` resumes it. On "Xuất bản nháp", hand over to the `package` entry skill's draft path, which asks its floor round before any export (`references/core/package.md` §2).
+The budget is **three counted rounds per session** by default (`budget_rounds_used` in `coverage.md`, reset to `0` when a session starts). The router counts the rounds and decides when the budget is reached.
+
+**When** the budget is reached, or only categories waiting on someone else are left and the idea is not ready: follow `references/core/router/budget.md`, which owns the budget offer, its recommendation and each choice.
 
 ## 9. A round where everything was skipped
 
