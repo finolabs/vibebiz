@@ -661,7 +661,7 @@ class UiReviewRound2(unittest.TestCase):
         # Part 1 v4 (2c): the first band is named by its bound, every band edge is a tick under the bands, the
         # scale end carries the unit and the unbanded stretch is a dashed box named in the key.
         svg = re.search(r'<svg[^>]*vb-bullet-svg.*?</svg>', board, re.S).group(0)
-        names = re.findall(r'class="vb-bullet-bname">([^<]*)<', svg)
+        names = re.findall(r'class="vb-bullet-bname(?: is-b1)?">([^<]*)<', svg)
         self.assertEqual([n for n in names if n.startswith("kém")], ["kém dưới 70%", "kém dưới 75%", "kém dưới 3,2"])
         ticks = re.findall(r'class="vc-tk">([^<]*)<', svg)
         self.assertEqual(ticks[:5], ["0", "70", "85", "98", "100%"])

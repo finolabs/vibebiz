@@ -7,3 +7,5 @@
   .vc .vb-bullet-bname { font-size: 14px; font-weight: 600; fill: var(--ink); }
   .slide .vc-sw.is-actual { background: var(--acc-ink); }
   .slide .vb-bullet-vals { display: grid; gap: 0; font-size: max(calc(14 * var(--u)), 11px); color: var(--ink-2); }
+  /* Dark: --band-1 is the light end of the ramp, so its name takes the surface ink (5.5:1, ink is 3.1:1). */
+  @media screen and (prefers-color-scheme: dark) { .vc .vb-bullet-bname.is-b1 { fill: var(--surface); } }

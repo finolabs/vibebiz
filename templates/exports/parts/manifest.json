@@ -268,8 +268,8 @@
       },
       "shared": {
         "file": "lib-w1.shared.css",
-        "bytes": 932,
-        "sha256": "8a60f561c1762c6778932aed2dbc00ff7c7080e07342f59b7633a154878b4efa"
+        "bytes": 441,
+        "sha256": "5b04479e71bbdc67e10ece6c93823e6c3157664b4e8d5724679ba9a343f7843b"
       }
     },
     "lib-w2": {
@@ -408,8 +408,8 @@
       },
       "shared": {
         "file": "chart-bar.shared.css",
-        "bytes": 1728,
-        "sha256": "bd2d19ff0d3bfee54382602f3867475f77f8ef1f01e9c4bafffe36aa7885dca2"
+        "bytes": 1732,
+        "sha256": "00c8e382ead93eccaec347d2b2b3309602312680355afe3b641ccf37fea9dcf4"
       },
       "tech": {
         "file": "chart-bar.tech.css",
@@ -420,8 +420,8 @@
     "chart-bullet": {
       "js": {
         "file": "chart-bullet.js",
-        "bytes": 14410,
-        "sha256": "e48019b41b64593ee95d791398f68644d8221241c55edbd380d8eb5a127b0dd5"
+        "bytes": 14407,
+        "sha256": "14d75a3df116daf1c6e450cca5b8ef2c2050dac5ccca6daefd56698111819906"
       },
       "shared": {
         "file": "chart-bullet.shared.css",
@@ -430,8 +430,8 @@
       },
       "board": {
         "file": "chart-bullet.board.css",
-        "bytes": 821,
-        "sha256": "e8c5dd3d6c211b10b04d4f602bb8ac889a6dce122658650a490b4bfffcb7ef7d"
+        "bytes": 1037,
+        "sha256": "c6071690c4735f97dac0d9c9ea9d7f4de081d477da79a94a439633a2b92c028d"
       }
     },
     "chart-hbar": {
@@ -994,5 +994,5 @@
       }
     }
   },
-  "build": "737667bde23e47f7c147dc9c09c89a17bcd5a22f467eb04328f6082681ef68ef"
+  "build": "6710dfea0606ca27eb2922284556be3388f1f6cf9b4218d76a9c5a296df682cb"
 }

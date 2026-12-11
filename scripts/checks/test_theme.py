@@ -141,6 +141,7 @@ TEXT_PAIRS = {
     "est-ink": ["surface", "tint"],
     "bad-ink": ["surface", "tint"],
     "risk-ink": ["surface", "tint", "risk-soft"],
+    "target-ink": ["surface", "tint"],
     "on-accent": ["accent", "accent-2"],
 }
 
@@ -159,9 +160,9 @@ class DefaultPalette(unittest.TestCase):
 
     def test_chart_labels_and_fills_meet_aa(self):
         css = _template_styles()
+        # Spec 009 2c: the funnel is bars (--mark-2, the bottleneck --accent) with values on the surface.
         for decl in ("stroke: var(--accent);\n    stroke-width: 1.5;",
-                     ".vb-funnel-stage.is-step-1 { fill-opacity: 0.85; }", ".vb-funnel-stage.is-step-2 { fill-opacity: 0.44; }",
-                     ".vb-funnel-stage.is-step-3 { fill-opacity: 0.34; }", ".vb-funnel-stage.is-step-4 { fill-opacity: 0.26; }"):
+                     ".vc .vb-funnel-bar { fill: var(--mark-2); }", ".vc .vb-funnel-bar.is-bn { fill: var(--accent); }"):
             self.assertIn(decl, css)
         # Stacked series whose author gave a status: label on fill.
         status = [("gap-ink", "surface"), ("risk-ink", "surface")]
@@ -172,9 +173,16 @@ class DefaultPalette(unittest.TestCase):
                     with self.subTest(view=view, mode=mode, stacked=fill):
                         self.assertGreaterEqual(contrast(pal[label], pal[fill]), AA)
                         self.assertGreaterEqual(contrast(pal[fill], pal["surface"]), 3)
-                for opacity, label in ((1, "on-accent"), (0.85, "on-accent"), (0.44, "ink"), (0.34, "ink"), (0.26, "ink")):
-                    with self.subTest(view=view, mode=mode, funnel=opacity):
-                        self.assertGreaterEqual(contrast(pal[label], _mix(pal["surface"], pal["accent"], opacity)), AA)
+                for fill in ("mark-2", "accent"):
+                    with self.subTest(view=view, mode=mode, funnel=fill):
+                        self.assertGreaterEqual(contrast(pal[fill], pal["surface"]), 3)
+                # The bullet names its bands in ink on the band and crosses them with the dashed target.
+                for band in ("band-1", "band-2", "band-3"):
+                    with self.subTest(view=view, mode=mode, bullet=band):
+                        name = "surface" if band == "band-1" and mode == "dark" else "ink"
+                        self.assertGreaterEqual(contrast(pal[name], pal[band]), AA)
+                        self.assertGreaterEqual(contrast(pal["target-ink"], pal[band]), 3)
+                self.assertIn(".vc .vb-bullet-bname.is-b1 { fill: var(--surface); }", css)
                 with self.subTest(view=view, mode=mode, scatter="quadrant label on frame"):
                     self.assertGreaterEqual(contrast(pal["quiet"], _mix(pal["surface"], pal["tint"], 0.45)), AA)
                 fair = _mix(pal["tint"], pal["quiet"], 0.45 if mode == "dark" else 0.25)
@@ -214,17 +222,19 @@ class DefaultPalette(unittest.TestCase):
 
     def test_bar_target_line_stays_visible_on_every_fill_it_crosses(self):
         # A single colour cannot reach 3:1 against the dark surface and both above-target fills, so the
-        # rose dash carries a surface edge on each side (UI r6, Fio 02/12/2026: keep the 70% fill).
+        # dash carries a surface edge on each side (UI r6, Fio 02/12/2026: keep the 70% fill). Spec 009 2c:
+        # a target is never red; it is the dashed --target-ink, held to text contrast in TEXT_PAIRS.
         css = _strip_comments(_template_styles())
         rule = re.search(r"\.bar-target-line \{([^}]*)\}", css).group(1)
-        self.assertIn("border-left: 2px dashed var(--risk-ink)", rule)
+        self.assertIn("border-left: 2px dashed var(--target-ink)", rule)
+        self.assertNotRegex(css, r"\.bar-target-label \{[^}]*risk-ink")
         self.assertIn("box-shadow: -2px 0 0 var(--surface), 2px 0 0 var(--surface)", rule)
         for view in ("board", "tech"):
             for mode in ("light", "dark", "print"):
                 pal = palette(view, mode)
                 crossed = {"highlighted": pal["accent"], "above": _mix(pal["surface"], pal["accent"], 0.7)}
                 with self.subTest(view=view, mode=mode, pair="dash on surface"):
-                    self.assertGreaterEqual(contrast(pal["risk-ink"], pal["surface"]), 3)
+                    self.assertGreaterEqual(contrast(pal["target-ink"], pal["surface"]), 3)
                 for name, fill in crossed.items():
                     with self.subTest(view=view, mode=mode, pair="edge on " + name):
                         self.assertGreaterEqual(contrast(pal["surface"], fill), 3)

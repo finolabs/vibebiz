@@ -217,7 +217,7 @@
         svg.appendChild(svgEl("rect", { x: LX, y: T + 40, width: Math.max(16, ax - LX).toFixed(1), height: 16, rx: 8, "class": "vb-bullet-actual" + (hl ? " is-hl" : "") }));
       }
       names.forEach(function (nm) {
-        if (vcTW(nm[1], 14, true) <= nm[2]) vcT(svg, nm[0], T + 70, "vb-bullet-bname" + (nm[3] === 2 ? " is-light" : ""), nm[1]);
+        if (vcTW(nm[1], 14, true) <= nm[2]) vcT(svg, nm[0], T + 70, "vb-bullet-bname" + (nm[3] === 0 ? " is-b1" : ""), nm[1]);
         else if (nm[3] === 0) fits = false;
       });
       if (isNum(rd.tf)) {

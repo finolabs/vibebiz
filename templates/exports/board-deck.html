@@ -764,26 +764,6 @@
     border: 1px solid var(--risk-line);
   }
 
-  /* Chart extensions: waterfall, hbar, stacked, range */
-  /* A target is a dashed line in the target ink, never a status colour (FR-007). */
-  .vb-chart-target {
-    stroke: var(--target-ink);
-    stroke-width: 1.5;
-    stroke-dasharray: 6 4;
-  }
-  .vb-chart-target-label {
-    fill: var(--target-ink);
-    font-weight: 600;
-  }
-  .vb-chart-xlab,
-  .vb-hbar-label {
-    fill: var(--ink-2);
-    font-weight: 600;
-  }
-  .vb-hbar-label.is-hl {
-    fill: var(--ink);
-    font-weight: 700;
-  }
   .vb-chevron-num {
     display: inline-grid;
     place-items: center;
@@ -1389,8 +1369,8 @@
   .bar-value { position: relative; z-index: 1; background: var(--surface); padding: 0 0.25em; border-radius: 3px; }
   .bar-value .badge-est { margin-left: 0.4em; }
   .bar-target { grid-column: 2; position: relative; align-self: stretch; pointer-events: none; }
-  .bar-target-line { position: absolute; top: -2.2em; bottom: 0; border-left: 2px dashed var(--risk-ink); box-shadow: -2px 0 0 var(--surface), 2px 0 0 var(--surface); }  /* the surface edge keeps the dash visible where it crosses a bar */
-  .bar-target-label { position: absolute; top: 0; left: 0.5em; white-space: nowrap; color: var(--risk-ink); font-weight: 700; font-size: var(--fs-small); }
+  .bar-target-line { position: absolute; top: -2.2em; bottom: 0; border-left: 2px dashed var(--target-ink); box-shadow: -2px 0 0 var(--surface), 2px 0 0 var(--surface); }  /* the surface edge keeps the dash visible where it crosses a bar */
+  .bar-target-label { position: absolute; top: 0; left: 0.5em; white-space: nowrap; color: var(--target-ink); font-weight: 700; font-size: var(--fs-small); }
   .bar-target.is-missing .bar-target-line { border-left: 0; }
 /* vibebiz part: chart-bullet */
   /* KPI thresholds table: the metric name keeps room, an estimate badge sits under its value, and
@@ -2724,6 +2704,8 @@
   .vc .vb-bullet-bname { font-size: 14px; font-weight: 600; fill: var(--ink); }
   .slide .vc-sw.is-actual { background: var(--acc-ink); }
   .slide .vb-bullet-vals { display: grid; gap: 0; font-size: max(calc(14 * var(--u)), 11px); color: var(--ink-2); }
+  /* Dark: --band-1 is the light end of the ramp, so its name takes the surface ink (5.5:1, ink is 3.1:1). */
+  @media screen and (prefers-color-scheme: dark) { .vc .vb-bullet-bname.is-b1 { fill: var(--surface); } }
 /* vibebiz part: chart-range */
   /* Range v4: a 3 px line with 9 px caps, --mark-2 unless the data marks the item; the base a dot. */
   .vc .vb-range-line { stroke: var(--mark-2); stroke-width: 3; stroke-linecap: round; }
@@ -8463,7 +8445,7 @@
         svg.appendChild(svgEl("rect", { x: LX, y: T + 40, width: Math.max(16, ax - LX).toFixed(1), height: 16, rx: 8, "class": "vb-bullet-actual" + (hl ? " is-hl" : "") }));
       }
       names.forEach(function (nm) {
-        if (vcTW(nm[1], 14, true) <= nm[2]) vcT(svg, nm[0], T + 70, "vb-bullet-bname" + (nm[3] === 2 ? " is-light" : ""), nm[1]);
+        if (vcTW(nm[1], 14, true) <= nm[2]) vcT(svg, nm[0], T + 70, "vb-bullet-bname" + (nm[3] === 0 ? " is-b1" : ""), nm[1]);
         else if (nm[3] === 0) fits = false;
       });
       if (isNum(rd.tf)) {
