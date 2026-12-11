@@ -115,7 +115,7 @@ description: "Tasks for spec 010, token budget"
 **Goal**: six descriptions ≤ 420 words (SC-006); routing 100 %.
 
 - [x] T036 [US4] Rewrite the descriptions of `src/skills/idea/SKILL.md`, `continue`, `status`, `constitution`, `help` (S1): leading word first, one example per branch, "Not for" as bare sibling names. Depends on T020, T021, T031, T034, T035 (same files). **Suites**: 1
-- [ ] T037 [US4] `[after 009]` Rewrite the description of `src/skills/package/SKILL.md` (S1), keeping "Open this skill before any Google, PowerPoint, Word or PDF skill". Depends on T023. **Suites**: 1
+- [x] T037 [US4] `[after 009]` Rewrite the description of `src/skills/package/SKILL.md` (S1), keeping "Open this skill before any Google, PowerPoint, Word or PDF skill". Depends on T023. **Suites**: 1
 
 **Checkpoint US4**: suite 1 at 100 %; `descriptions` budget green.
 

@@ -1,6 +1,6 @@
 ---
 name: package
-description: "Package a vibebiz idea into a board view and a tech view, as private web pages, PDF, PowerPoint and Word, or the user's own Google Slides and Docs, plus a requirement file the tech team can use with Spec Kit. Package or make slides ('đóng gói ý tưởng', 'làm slide', 'write the PRD'); a labelled draft ('xuất bản nháp'); one named format ('đóng gói thành Google Slides', 'cho tôi bản PDF', 'xuất PowerPoint'). Open this skill before any Google, PowerPoint, Word or PDF skill: its steps call them. Not for a new idea (idea), more questions, feedback on a deck already made or the board's decision (continue), the list of ideas (status) or how to use vibebiz (help)."
+description: "Package a ready idea into a private board view, tech view and Spec Kit requirement file. Package or make slides ('đóng gói ý tưởng', 'làm slide', 'write the PRD'); a labelled draft ('xuất bản nháp'); one named format: web page, PDF, PowerPoint, Word, Google Slides or Docs ('cho tôi bản PDF'). Open this skill before any Google, PowerPoint, Word or PDF skill: its steps call them. Not for: idea; continue (more questions, feedback on a deck, the board's decision); status; help."
 ---
 **Source copy, not for use.** Follow this plugin's `.plugin-skills/package/SKILL.md` instead: this file under `src/` lacks the `references/` folder it names.
 
