@@ -3810,7 +3810,8 @@ class Spec009Stage2bT018(unittest.TestCase):
         self.assertEqual(re.findall(r'<li class="vb-q-lane([^"]*)">', lanes), [" is-blocking", "", ""])
         self.assertEqual(re.findall(r'<div class="vb-q-owner">([^<]+)</div>', lanes), ["Trưởng nhóm kỹ thuật", "Trưởng phòng marketing"])
         self.assertEqual(re.findall(r'<span class="vb-q-count">([^<]+)</span>', lanes), ["1 câu hỏi", "2 câu hỏi", "1 câu hỏi"])
-        self.assertEqual(lanes.count('<span class="vb-q-due"><span class="tag-gap">Chưa làm rõ: hạn trả lời</span></span>'), 3)
+        # No question records a due date, so no lane draws an answer-by line (spec 009 SC-004).
+        self.assertNotIn("vb-q-due", lanes)
         self.assertIn('<div class="vb-q-owner"><span class="tag-gap">Chưa làm rõ: người trả lời</span></div>', lanes)
         self.assertEqual(re.findall(r'<span class="vb-q-id">([^<]+)</span>', lanes), ["Q-1", "Q-2", "Q-3", "Q-4"])
         self.assertEqual(re.findall(r'<span class="vb-q-flag">([^<]+)</span>', lanes), ["Chặn tiến độ"] + ["Không chặn tiến độ"] * 3)
