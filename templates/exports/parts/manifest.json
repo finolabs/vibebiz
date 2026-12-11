@@ -374,13 +374,18 @@
     "cause-forces": {
       "js": {
         "file": "cause-forces.js",
-        "bytes": 6305,
-        "sha256": "02e2713164e83542a9fafabd52fb88654a1380de5a9703e5b8bf9d7b1595d0ed"
+        "bytes": 6531,
+        "sha256": "b9aadbdf8d254f9c128edcadb4c424ed11db702d8e65e33eaef86260b5d0c540"
       },
       "shared": {
         "file": "cause-forces.shared.css",
-        "bytes": 3337,
-        "sha256": "d3b312a953519a73c2c3054dfa5d4c44491ec0bf227e2b1bea238c4f33a0928a"
+        "bytes": 408,
+        "sha256": "1faf951a82328dd5c71c43388e74bb872f8c2387e65fb8fded28989438f740be"
+      },
+      "board": {
+        "file": "cause-forces.board.css",
+        "bytes": 2124,
+        "sha256": "1e917e72888f46722378b6aaede9eeae5a34b800ac424fa62622bd72fa2c0228"
       },
       "tech": {
         "file": "cause-forces.tech.css",
@@ -994,5 +999,5 @@
       }
     }
   },
-  "build": "c7a4e544e772f0b5fa8b08f45c3c6a1ef9de23fc6ba704c4e248d9eaee2b0f04"
+  "build": "6577c4c906e148be9dffe1e83e31cd94eb1ddc3d458f551e3d505a8ba47f923b"
 }

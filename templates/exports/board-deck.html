@@ -1062,77 +1062,6 @@
     }
   }
 /* vibebiz part: cause-forces */
-  /* Cause: Forces (Push/Pull vs Anxiety/Habit) */
-  .vb-forces-wrap {
-    display: grid;
-    gap: var(--sp-2);
-  }
-  .vb-forces-change {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--sp-2);
-    padding: var(--sp-2) var(--sp-3);
-    background: var(--accent-soft);
-    border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--rule));
-    border-radius: var(--radius);
-  }
-  .vb-forces-change-tag {
-    font-size: var(--fs-badge);
-    font-weight: 700;
-    color: var(--accent);
-  }
-  .vb-forces-change-text {
-    font-weight: 700;
-    color: var(--ink);
-  }
-  .vb-forces-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    gap: var(--sp-2);
-    align-items: stretch;
-  }
-  .vb-forces-col {
-    border-radius: var(--radius);
-    padding: var(--sp-3);
-    border: 1px solid var(--rule);
-    background: var(--tint);
-    display: grid;
-    gap: var(--sp-2);
-    align-content: start;
-  }
-  .vb-forces-col.is-driving {
-    background: var(--accent-soft);
-    border-color: color-mix(in srgb, var(--accent) 40%, var(--rule));
-    border-top: 3px solid var(--accent);
-  }
-  .vb-forces-col.is-restraining {
-    background: var(--risk-soft);
-    border-color: var(--risk-line);
-    border-top: 3px solid var(--risk-ink);
-  }
-  .vb-forces-col-title {
-    font-weight: 750;
-    color: var(--ink);
-  }
-  .vb-forces-col.is-driving .vb-forces-col-title { color: var(--accent); }
-  .vb-forces-col.is-restraining .vb-forces-col-title { color: var(--risk-ink); }
-  .vb-forces-sub {
-    display: grid;
-    gap: 0.35em;
-  }
-  .vb-forces-sub-label {
-    font-size: var(--fs-badge);
-    font-weight: 700;
-    color: var(--quiet);
-  }
-  .vb-forces-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 0.4em;
-  }
   .vb-force-item {
     display: flex;
     align-items: flex-start;
@@ -1145,55 +1074,11 @@
     color: var(--ink);
     font-weight: 650;
   }
-  .vb-force-ico {
-    width: 1em;
-    height: 1em;
-    flex: none;
-    margin-top: 0.2em;
-  }
-  .vb-forces-col.is-driving .vb-force-ico { color: var(--accent); }
-  .vb-forces-col.is-restraining .vb-force-ico { color: var(--risk-ink); }
-  .vb-forces-vs {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .vb-forces-vs-badge {
-    display: inline-grid;
-    place-items: center;
-    width: 2em;
-    height: 2em;
-    border-radius: 50%;
-    background: var(--surface);
-    border: 1px solid var(--rule);
-    color: var(--quiet);
-    font-weight: 700;
-  }
   .vb-forces-doc-sub {
     font-size: var(--fs-small);
     font-weight: 700;
     color: var(--quiet);
     margin-bottom: 0.35em;
-  }
-  @container slide (max-width: 680px) {
-    .vb-forces-grid { grid-template-columns: minmax(0, 1fr); }
-    .vb-forces-vs { display: none; }
-  }
-  @container section (max-width: 560px) {
-    .vb-forces-grid { grid-template-columns: minmax(0, 1fr); }
-    .vb-forces-vs { display: none; }
-  }
-  @media print {
-    .vb-forces-wrap,
-    .vb-forces-col {
-      break-inside: avoid;
-      page-break-inside: avoid;
-    }
-    .vb-forces-change,
-    .vb-forces-col {
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
-    }
   }
 /* vibebiz part: cause-whys */
   .vb-whys-doc-list li.is-root {
@@ -2014,6 +1899,29 @@
   .vc .vb-fishbone-cat { font-size: 18px; font-weight: 700; fill: var(--ink); }
   .vc .is-hl > .vb-fishbone-cat { fill: var(--acc-ink); }
   .vc .vb-fishbone-num { font-weight: 700; fill: var(--ink); }
+/* vibebiz part: cause-forces */
+  /* Four forces v4: present above, new way below; left pushes to the new way, right holds the old; a dashed
+     balance line with two equal opposed arrows between. */
+  .slide .vb-forces-wrap p, .slide .vb-forces-wrap ul { margin: 0; }
+  .slide .vb-forces-change { margin-top: calc(16 * var(--u)) !important; font-size: max(calc(16 * var(--u)), 12px); line-height: calc(24 * var(--u)); color: var(--quiet); }
+  .slide .vb-forces-change b { color: var(--ink); }
+  .slide .vb-forces-grid { display: grid; grid-template-columns: minmax(0, 1fr) calc(128 * var(--u)) minmax(0, 1fr); margin-top: calc(16 * var(--u)) !important; }
+  .slide .vb-forces-side { padding-bottom: calc(8 * var(--u)); font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 * var(--u)); color: var(--quiet); }
+  .slide .vb-forces-side.is-r, .slide .vb-forces-q:nth-of-type(even) { grid-column: 3; }
+  .slide .vb-forces-q:nth-of-type(-n+2) { padding-bottom: calc(24 * var(--u)); }
+  .slide .vb-forces-qh { font-family: var(--font-display); font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 * var(--u)); font-weight: 700; color: var(--ink); }
+  .slide .vb-forces-q ul { list-style: none; padding: 0; font-size: max(calc(16 * var(--u)), 12px); line-height: calc(32 * var(--u)); color: var(--ink-2); }
+  .slide .vb-forces-q li.is-hl { font-weight: 600; color: var(--acc-ink); }
+  .slide .vb-forces-q b { color: var(--ink); }
+  .slide .vb-forces-mid { grid-column: 2; align-self: stretch; width: 100%; height: auto; min-height: calc(88 * var(--u)); padding-top: calc(24 * var(--u)); background: linear-gradient(var(--mark) 50%, transparent 0) center / 1.5px 8px repeat-y; overflow: visible; }
+  .vb-forces-mid path { fill: none; stroke-width: 1.5; }
+  .vb-forces-mid .is-to { stroke: var(--ink-2); }
+  .vb-forces-mid .is-back { stroke: var(--mark-2); }
+  @container slide (max-width: 680px) {
+    .slide .vb-forces-grid { grid-template-columns: minmax(0, 1fr); }
+    .slide .vb-forces-side.is-r, .slide .vb-forces-q:nth-of-type(even) { grid-column: 1; }
+    .slide .vb-forces-mid { display: none; }
+  }
 /* vibebiz part: cause-whys */
   /* Whys v4: a dot chain on a 2 px --mark-2 line; symptom dot ink, why dots hollow, the root a filled accent dot. */
   .slide .vw-list { list-style: none; margin: calc(8 * var(--u)) 0 0; padding: 0; display: grid; }
@@ -7274,73 +7182,57 @@
     return box;
   }
 
+  // Board v4 (part 1 mock cause-forces): the change on one line, then the four forces in their standard reading,
+  // present above and new way below, left pushing to the new way, right holding the old; a dashed balance line
+  // and two equal opposed arrows between them show direction, not strength. Surface on both sides; accent only
+  // on marked items; a figure bold after its words; a gap item in its dashed ring.
+  function forcesBoardItem(it, ctx, figs) {
+    var o = isObj(it) ? it : { text: it }, li = el("li", o.highlight === true ? "is-hl" : null);
+    var words = o.text || o.label;
+    if (o.gap) { li.appendChild(el("span", "tag-gap", resolveTokens(words, ctx) || t("gap"))); if (words) li.appendChild(el("span", "sr-only", " " + t("gap"))); }
+    else if (words) li.appendChild(richText(words, ctx));
+    if (o.ref) {
+      var r = w2ValSpan(ctx, str(o.ref), true);
+      figs.push(r.f);
+      if (words) li.appendChild(document.createTextNode(", "));
+      var bd = el("b");
+      bd.appendChild(r.node);
+      li.appendChild(bd);
+    }
+    if (!o.ref && !words && !o.gap) li.appendChild(gapBadge());
+    return li;
+  }
   function causeForcesBoard(b, ctx) {
-    var push = arr(b.push), pull = arr(b.pull), anxiety = arr(b.anxiety), habit = arr(b.habit);
-    if (!push.length && !pull.length && !anxiety.length && !habit.length && !b.gap) {
-      return fallbackBlock(b, ctx);
-    }
-    var fig = el("figure", "vb-forces-wrap");
-    addNote(fig, blockTitle(b));
-    var figs = [];
-
-    var changeBar = el("div", "vb-forces-change");
-    changeBar.appendChild(el("span", "vb-forces-change-tag", w2t("Thay đổi", "Change")));
-    var changeTxt = el("div", "vb-forces-change-text");
-    if (str(b.change)) changeTxt.appendChild(richText(b.change, ctx));
-    else changeTxt.appendChild(gapBadge());
-    changeBar.appendChild(changeTxt);
-    if (b.gap) changeBar.appendChild(w2GapMark(b.gap, ctx));
-    fig.appendChild(changeBar);
-
+    var F = { push: arr(b.push), pull: arr(b.pull), anxiety: arr(b.anxiety), habit: arr(b.habit) };
+    if (!F.push.length && !F.pull.length && !F.anxiety.length && !F.habit.length && !b.gap) return fallbackBlock(b, ctx);
+    var fig = el("figure", "vc-fig vb-forces-wrap"), figs = [], hf = [];
+    Object.keys(F).forEach(function (k) { F[k].forEach(function (it) { if (isObj(it) && it.ref && figOf(str(it.ref))) hf.push(figOf(str(it.ref))); }); });
+    vcHead(fig, b, null, hf);
+    var ch = el("p", "vb-forces-change", w2t("Thay đổi: ", "Change: "));
+    var cs = el("b");
+    if (str(b.change)) cs.appendChild(richText(b.change, ctx)); else cs.appendChild(gapBadge());
+    ch.appendChild(cs);
+    if (b.gap) { ch.appendChild(document.createTextNode(" ")); ch.appendChild(w2GapMark(b.gap, ctx)); }
+    fig.appendChild(ch);
     var grid = el("div", "vb-forces-grid");
-
-    var drv = el("div", "vb-forces-col is-driving");
-    drv.appendChild(el("div", "vb-forces-col-title", w2t("Lực đẩy thay đổi", "Driving forces")));
-    if (push.length) {
-      var pGrp = el("div", "vb-forces-sub");
-      pGrp.appendChild(el("div", "vb-forces-sub-label", w2t("Bất cập hiện tại (Push)", "Push")));
-      var pUl = el("ul", "vb-forces-list");
-      push.forEach(function (it) { pUl.appendChild(forcesItemNode(it, ctx, figs, "plus")); });
-      pGrp.appendChild(pUl);
-      drv.appendChild(pGrp);
-    }
-    if (pull.length) {
-      var lGrp = el("div", "vb-forces-sub");
-      lGrp.appendChild(el("div", "vb-forces-sub-label", w2t("Sức hút mới (Pull)", "Pull")));
-      var lUl = el("ul", "vb-forces-list");
-      pull.forEach(function (it) { lUl.appendChild(forcesItemNode(it, ctx, figs, "arrow")); });
-      lGrp.appendChild(lUl);
-      drv.appendChild(lGrp);
-    }
-    if (!push.length && !pull.length) drv.appendChild(gapBadge());
-
-    var vs = el("div", "vb-forces-vs");
-    vs.setAttribute("aria-hidden", "true");
-    vs.appendChild(el("span", "vb-forces-vs-badge", "⇄"));
-
-    var res = el("div", "vb-forces-col is-restraining");
-    res.appendChild(el("div", "vb-forces-col-title", w2t("Lực cản giữ hiện trạng", "Restraining forces")));
-    if (anxiety.length) {
-      var aGrp = el("div", "vb-forces-sub");
-      aGrp.appendChild(el("div", "vb-forces-sub-label", w2t("Lo ngại (Anxiety)", "Anxiety")));
-      var aUl = el("ul", "vb-forces-list");
-      anxiety.forEach(function (it) { aUl.appendChild(forcesItemNode(it, ctx, figs, "alert")); });
-      aGrp.appendChild(aUl);
-      res.appendChild(aGrp);
-    }
-    if (habit.length) {
-      var hGrp = el("div", "vb-forces-sub");
-      hGrp.appendChild(el("div", "vb-forces-sub-label", w2t("Thói quen (Habit)", "Habit")));
-      var hUl = el("ul", "vb-forces-list");
-      habit.forEach(function (it) { hUl.appendChild(forcesItemNode(it, ctx, figs, "minus")); });
-      hGrp.appendChild(hUl);
-      res.appendChild(hGrp);
-    }
-    if (!anxiety.length && !habit.length) res.appendChild(gapBadge());
-
-    grid.appendChild(drv);
-    grid.appendChild(vs);
-    grid.appendChild(res);
+    grid.appendChild(el("p", "vb-forces-side", w2t("Đẩy sang cách mới", "Pushes to the new way")));
+    grid.appendChild(el("p", "vb-forces-side is-r", w2t("Giữ cách cũ", "Holds the old way")));
+    [["push", w2t("Bất cập hiện tại", "Push of the present")], ["habit", w2t("Thói quen hiện tại", "Habit of the present")],
+     ["pull", w2t("Sức hút của cách mới", "Pull of the new way")], ["anxiety", w2t("Lo ngại về cách mới", "Anxiety about the new way")]].forEach(function (q, i) {
+      var box = el("div", "vb-forces-q");
+      box.appendChild(el("p", "vb-forces-qh", q[1]));
+      var ul = el("ul");
+      F[q[0]].forEach(function (it) { ul.appendChild(forcesBoardItem(it, ctx, figs)); });
+      if (!F[q[0]].length) ul.appendChild(el("li", null, "—"));
+      box.appendChild(ul);
+      grid.appendChild(box);
+      if (i % 2 === 0) {
+        var mid = svgEl("svg", { viewBox: "0 0 128 32", "class": "vb-forces-mid", "aria-hidden": "true" });
+        mid.appendChild(svgEl("path", { d: "M8 8H100M94 3l7 5-7 5", "class": "is-to" }));
+        mid.appendChild(svgEl("path", { d: "M120 24H28M34 19l-7 5 7 5", "class": "is-back" }));
+        grid.appendChild(mid);
+      }
+    });
     fig.appendChild(grid);
     if (b.source || figs.length) addNote(fig, sourceNote(b.source, figs, ctx));
     return fig;

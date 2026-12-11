@@ -2602,6 +2602,26 @@ class UiReviewRound7(unittest.TestCase):
             it.pop("measure", None)
         self.assertNotIn("vb-vc-step-measure", slide_markup(render("board-deck", data), 5))
 
+    # Part 1 v4 (2c): the Four Forces board reads in the standard order (present above, new way below; left pushes
+    # to the new way, right holds the old), every item shows, the gap item keeps its gap mark, each figure keeps
+    # its value and unit, and the estimate is hatched in place.
+    def test_forces_board_reads_in_the_standard_order(self):
+        data = _load("valid_wave2_blocks.json")
+        board = slide_markup(render("board-deck", data), 6)
+        self.assertEqual(re.findall(r'<p class="vb-forces-qh">([^<]+)</p>', board),
+                         ["Bất cập hiện tại", "Thói quen hiện tại", "Sức hút của cách mới", "Lo ngại về cách mới"])
+        block = next(b for b in _slide(data, 6)["blocks"] if b.get("form") == "forces")
+        text = _text(board)
+        for key in ("push", "pull", "anxiety", "habit"):
+            for it in block[key]:
+                words = it if isinstance(it, str) else it["text"]
+                self.assertIn(words, text)
+        self.assertIn("35 phút/ngày", text)
+        self.assertIn("40 đơn/giờ", text)
+        self.assertRegex(board, r'<span class="fig-inline is-est" data-figure="N-w2-frc-anx">')
+        if any(isinstance(it, dict) and it.get("gap") for it in block["habit"]):
+            self.assertIn('class="tag-gap"', board)
+
 
 class UiReviewRound8(unittest.TestCase):
     # Medium (w2-tech-phone-light-06, w3-tech-phone-*-06): the tech phone radar and slope records share their
