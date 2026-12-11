@@ -4,7 +4,8 @@ Diffs the guidance tree (`src/skills/`, `core/`, `packs/framework-index.md`,
 `docs/`) against the baseline commit and fails when:
 
 1. a non-blank line of a baseline file is found nowhere in the current
-   guidance tree (whitespace-normalised) and no row of
+   guidance tree (whitespace-normalised), spec 009's tree still had it (009's
+   own rewrite is not this spec's cut), and no row of
    `specs/010-token-budget/rule-trace.md` covers it;
 2. a row of kind `judgement` has the disposition `removed` or `replaced`.
 
@@ -23,6 +24,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 BASELINE = "9b6c009"
+SPEC_009 = "d4fdbeee"  # spec 009's head; 010 is rebased onto it
 TRACE = ROOT / "specs" / "010-token-budget" / "rule-trace.md"
 TREE = ("src/skills", "core", "packs/framework-index.md", "docs")
 
@@ -43,6 +45,15 @@ def git(*args):
 def baseline_files():
     out = git("ls-tree", "-r", "--name-only", BASELINE, "--", *TREE)
     return [p for p in out.splitlines() if p.endswith(".md")]
+
+
+def tree_lines(commit):
+    out = git("ls-tree", "-r", "--name-only", commit, "--", *TREE)
+    lines = set()
+    for p in out.splitlines():
+        if p.endswith(".md"):
+            lines.update(norm(l) for l in git("show", f"{commit}:{p}").splitlines())
+    return lines
 
 
 def current_lines():
@@ -122,10 +133,11 @@ def untraced(rows):
     baseline_text = {f: git("show", f"{BASELINE}:{f}").splitlines() for f in baseline_files()}
     spans = covered_spans(rows, baseline_text)
     now = current_lines()
+    kept_by_009 = tree_lines(SPEC_009)
     missing = []
     for f, lines in baseline_text.items():
         for n, line in enumerate(lines, 1):
-            if not line.strip() or norm(line) in now:
+            if not line.strip() or norm(line) in now or norm(line) not in kept_by_009:
                 continue
             if any(a <= n <= b for a, b in spans.get(f, [])):
                 continue
