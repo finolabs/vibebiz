@@ -170,6 +170,8 @@
     }).join(", "));
     svg.setAttribute("class", "vc vb-bullet-svg");
     var est = false, tail = false, unfit = [];
+    // The unbanded stretch is named in the plot like a band; the footer key names it only where that name does not fit.
+    var tailName = w3t("ngoài dải", "no band");
     var bandCls = ["is-poor", "is-ok", "is-good"], bandFill = ["vc-b1", "vc-b2", "vc-b3"];
     rowsData.forEach(function (rd, i) {
       var T = i * RH;
@@ -210,7 +212,8 @@
       var lastX = ticks[ticks.length - 1][0];
       if (rd.bandFs.length && PR - lastX > 5) {
         svg.appendChild(svgEl("rect", { x: (lastX + 3).toFixed(1), y: T + 33, width: (PR - lastX - 4).toFixed(1), height: 38, rx: 6, "class": "vb-bullet-tail" }));
-        tail = true;
+        if (vcTW(tailName, 14, true) <= PR - lastX - 16) names.push([lastX + 8, tailName, PR - lastX - 16, 3]);
+        else tail = true;
       }
       if (isNum(rd.af)) {
         var ax = px(rd.af.value);
@@ -249,8 +252,8 @@
       fig.appendChild(list);
     }
     // The target is named on its line and the actual by its figure, so the footer key names only the dashed
-    // box of the unbanded stretch.
-    if (tail) footKey(fig, [["is-open", w3t("Chưa xếp dải", "No band")]]);
+    // box of an unbanded stretch too short to carry its name.
+    if (tail) footKey(fig, [["is-open", w3t("Ngoài dải", "No band")]]);
     if (est || figs.some(isEstimate)) vcEstFlag(fig);
     missing.forEach(function (id) { fig.appendChild(el("p", "missing", t("missingFigure", { id: id }))); });
     addNote(fig, sourceNote(b.source, figs, ctx));

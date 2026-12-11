@@ -665,7 +665,7 @@ class UiReviewRound2(unittest.TestCase):
         board = slide_markup(render("board-deck", data), 7)
         # UI round 4: the stretch above "Tốt" is named, so no reading is left without a band.
         # Part 1 v4 (2c): the first band is named by its bound, every band edge is a tick under the bands, the
-        # scale end carries the unit and the unbanded stretch is a dashed box named in the key.
+        # scale end carries the unit and the unbanded stretch is a dashed box, named in the plot or, too short, in the key.
         svg = re.search(r'<svg[^>]*vb-bullet-svg.*?</svg>', board, re.S).group(0)
         names = re.findall(r'class="vb-bullet-bname(?: is-b1)?">([^<]*)<', svg)
         self.assertEqual([n for n in names if n.startswith("kém")], ["kém dưới 70%", "kém dưới 75%", "kém dưới 3,2"])
@@ -673,7 +673,7 @@ class UiReviewRound2(unittest.TestCase):
         self.assertEqual(ticks[:5], ["0", "70", "85", "98", "100%"])
         self.assertEqual(ticks[-5:], ["0", "3,2", "4", "4,8", "5 điểm"])
         self.assertEqual(len(re.findall(r'class="vb-bullet-tail"', svg)), 3)
-        self.assertIn("Chưa xếp dải", _text(board))
+        self.assertIn("ngoài dải", _text(board).lower())
         tech = _text(section_markup(render("tech-prd", data), "sec-success-criteria"))
         self.assertIn("Kém < 3,2 điểm ; Đạt 3,2 điểm – dưới 4 điểm ; Tốt 4 điểm – 4,8 điểm", tech)
 
@@ -3974,7 +3974,7 @@ class Spec009Stage2dCarryOvers(unittest.TestCase):
 
     def test_part_keys_move_to_the_footer_once(self):
         cases = [("w2", 5, ["Yếu tố cứng", "Yếu tố mềm"]), ("w3", 3, ["Nét đứt: dự kiến"]),
-                 ("w3", 7, ["Chưa xếp dải"]), ("sample", 9, ["Hình thoi: điểm quyết định"])]
+                 ("w3", 7, ["Ngoài dải"]), ("sample", 9, ["Hình thoi: điểm quyết định"])]
         for name, n, words in cases:
             with self.subTest(data=name, slide=n):
                 slide = slide_markup(render("board-deck", self._data(name)), n)
