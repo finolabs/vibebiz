@@ -79,7 +79,8 @@
       },
       "drive": {
         "adds": [
-          "references/core/drive-workspace.md"
+          "references/core/drive-workspace.md",
+          "read-without-shell.md"
         ]
       },
       "no_shell": {

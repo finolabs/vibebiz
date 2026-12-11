@@ -11,3 +11,7 @@ Estimate words: `not-tech-reviewed` → "Chưa qua kỹ thuật thẩm định",
 The command for the next step: when `next_step` already names a `/vibebiz:` command, that one; otherwise `/vibebiz:package` for `ready`, and `/vibebiz:continue` for every other status (it resumes the interview, records the board's decision or the tech team's review, and reopens an approved or rejected idea).
 
 Done when every idea folder under `specs/` has its title, status word, estimate word, clear count, next step with its command, kept links and updated date.
+
+## Finding the Drive workspace
+
+In Drive mode, find the workspace by `drive-workspace.md` §1 steps 1–3 only, and replace its step 4: with one workspace, use it; with several, ask nothing and list each one's ideas in its own table, headed by the folder's name; with none, give the no-idea sentence of `SKILL.md` §1 and stop, creating no folder.

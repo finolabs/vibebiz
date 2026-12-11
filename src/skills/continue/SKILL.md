@@ -24,10 +24,10 @@ First decide which of these the user's message asks for, from its meaning, in an
 
 | The user says | Intent | Examples |
 |---|---|---|
-| the board decided on a presented version | **board outcome** (approved, rejected or needs changes) | "sếp duyệt rồi", "ban giám đốc không duyệt", "hội đồng bảo sửa lại phần chi phí", "the board approved it", "the board wants changes" |
-| the idea was presented, no decision yet | **presented** | "đã trình rồi, đang chờ ban lãnh đạo trả lời", "we presented it yesterday, waiting for an answer" |
-| the tech team checked the estimates | **tech review** | "đội kỹ thuật đã thẩm định chi phí", "bên IT xem lại ước tính rồi", "tech reviewed the estimates" |
-| work on an idea that was approved or rejected | **reopen** | "mở lại ý tưởng đã bị từ chối", "làm lại ý tưởng này", "reopen the loyalty idea" |
+| the board decided on a presented version | **board outcome** (approved, rejected or needs changes) | "sếp duyệt rồi", "ban giám đốc không duyệt", "hội đồng bảo sửa lại phần chi phí" |
+| the idea was presented, no decision yet | **presented** | "đã trình rồi, đang chờ ban lãnh đạo trả lời" |
+| the tech team checked the estimates | **tech review** | "đội kỹ thuật đã thẩm định chi phí", "bên IT xem lại ước tính rồi" |
+| work on an idea that was approved or rejected | **reopen** | "mở lại ý tưởng đã bị từ chối", "làm lại ý tưởng này" |
 | feedback on the board view or tech view, the user's own or comments on a draft from anyone (only the user's own words are answers; router "Feedback on the outputs"); the board's decision on a version is a board outcome | **change the outputs** | "slide khó theo dõi", "mục tiêu tính cả đơn đổi trả", "the deck misses the pilot plan" |
 | the idea's page (trang ý tưởng): stop it, bring it back, they shared it, go on updating it | **idea page** | "đừng cập nhật trang ý tưởng nữa", "tôi gửi trang đó cho chị Lan rồi", "cứ cập nhật tiếp trang đó" |
 | anything else about an existing idea | **resume** | "làm tiếp ý tưởng hôm trước" |
@@ -52,7 +52,7 @@ Done when every event the message reports is recorded, or the outcomes module st
 
 ## 4. Re-read the idea as it is now
 
-Read the idea's current files: `coverage.md`, `spec.md`, `decisions.md`, `assumptions.md`, `open-questions.md`, `glossary.md`, and the workspace's `constitution.md`. The user may have edited any of them by hand since the last session; the router's loop step 1 treats those edits as authoritative. Where a hand edit answers a point the coverage record still shows as open, the point counts as answered by the user; the router sets the category's status from the files when it closes the next round.
+Read the idea's current files: `coverage.md`, `spec.md`, `decisions.md`, `assumptions.md`, `open-questions.md`, `glossary.md`, and the workspace's `constitution.md`. Hand edits since the last session are authoritative (router loop step 1): one that answers a point the coverage record shows as open counts as the user's answer, and the router sets the status when it closes the next round.
 
 If `coverage.md` frontmatter cannot be read, ask through the question tool whether to rebuild the idea's progress record from what the requirement already says (recommended, because nothing the user wrote is lost) or to stop so they can fix it themselves.
 

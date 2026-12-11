@@ -15,7 +15,7 @@ Run the storage check (`references/core/workspace.md` §1) first; when it stops,
 
 If the folder holds no vibebiz workspace (no table of contents, no ground rules file and no `specs/` folder), say in one sentence that there is no idea yet and that `/vibebiz:idea` starts one, and stop. Do not create a workspace here.
 
-In Drive mode, find the workspace by `drive-workspace.md` §1 steps 1–3 only, and replace its step 4: with one workspace, use it; with several, ask nothing and list each one's ideas in its own table, headed by the folder's name; with none, give the sentence above and stop, creating no folder.
+**In Drive mode**, find the workspace by [read-without-shell.md](read-without-shell.md) "Finding the Drive workspace".
 
 Done when the run has a workspace to read, or the user was told there is none and nothing was written.
 
