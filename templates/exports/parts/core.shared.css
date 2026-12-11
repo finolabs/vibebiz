@@ -62,13 +62,11 @@
     --risk-soft: #FFF3F6;
     --risk-line: #FFC6D1;
     /* Chart look (spec 009, shared-css v4 A): a target is a dashed ink line in every mode; the
-       poor / fair / good bands are three greys, darker is worse; accent only on data-marked items.
-       Bands step ink-400 / ink-300 / ink-100 so each neighbour clears the dataviz normal-vision
-       floor (ΔE 15) on the surface; ink-200 sat 9.7 from ink-300. */
+       poor / fair / good bands are three greys, darker is worse; accent only on data-marked items. */
     --target-ink: var(--ink);
     --band-1: var(--mark-2);
     --band-2: var(--mark);
-    --band-3: #EEEEF5;                 /* ink-100 */
+    --band-3: #EEEEF5;                 /* ink-100: ΔE 15 to band-2 */
     /* Estimate mark: hatched underline or swatch until tech-reviewed (FR-006) */
     --hatch-ink: var(--mark-2);
     --hatch: repeating-linear-gradient(-45deg, var(--hatch-ink) 0 1.5px, transparent 1.5px 4px);
@@ -144,7 +142,7 @@
       --surface: var(--brand-surface-dark, #15141A);
       --rule: var(--brand-rule-dark, #2C2B31);
       --mark: var(--brand-mark-dark, #5B5B79);
-      --band-3: var(--rule);           /* dark keeps the rule step (ΔE 16 or more to --band-2) */
+      --band-3: var(--rule);
       --gap-ink: #F0C57C;
       --gap-line: #694A0F;
       --est-ink: #BCBCD0;
