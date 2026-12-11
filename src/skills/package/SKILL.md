@@ -41,7 +41,7 @@ Run `references/core/package.md` from its first section to its last, in order, a
 2. Plan, readiness checklists and consistency analysis: module §3.
 3. The format round: module §4. With nobody to answer, it takes the first options.
 4. Diagram briefs: module §5.
-5. The data file, the previous version moved to history, both views and the requirement copy: module §§6–7 (Drive mode: §13).
+5. The data file, the previous version moved to history, both views and the requirement copy: module §§6–7 (Drive mode: §13). With a shell, the pack command maps, assembles, checks and estimates fit; read only its summary. Open the part guide of each block the deck uses, and `references/core/package-branches.md` only for the branch a step names.
 6. Private Artifacts, the Google, PDF, PowerPoint or Word files the user chose, and the links file: module §§8–10. Asked only for one more format of a version already packaged: module §4, "One more format".
 7. Final checks and close: module §§11–12.
 

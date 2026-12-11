@@ -118,6 +118,17 @@ class VisualMap(unittest.TestCase):
         self.assertEqual(len(self.build.LAYOUTS), 9)
         self.assertEqual({e["composition"] for e in self.entries.values()}, set(self.build.LAYOUTS))
 
+    def test_guidance_map_matches_the_map_file(self):
+        """The short map in core/export-guidelines.md (the no-shell path, T032) says what the map file says."""
+        import re
+        text = (fm.REPO / "core" / "export-guidelines.md").read_text(encoding="utf-8")
+        listed = {}
+        for block, rest in re.findall(r"^- `([a-z/-]+)`: (`.+)$", text, re.M):
+            for cid, layout, slides, tech in re.findall(r"`([a-z0-9-]+)` ([a-z0-9-]+), ([0-9 ]+|no slide), ([a-z-]+)", rest):
+                listed[cid] = {"block": block, "composition": layout, "tech": tech,
+                               "slides": [] if slides == "no slide" else [int(n) for n in slides.split()]}
+        self.assertEqual(listed, self.entries)
+
     def test_build_copies_the_map(self):
         self.assertEqual(self.files["parts/framework-map.json"], self.src.read_text(encoding="utf-8"))
 
