@@ -20,6 +20,7 @@
           "references/core/workspace/new-idea-folder.md",
           "references/core/workspace/scaffold.md",
           "references/core/writing-rules.md",
+          "references/core/writing-rules/vague-terms.md",
           "references/core/ask-protocol.md",
           "references/core/specify.md",
           "references/core/router.md",
@@ -46,6 +47,7 @@
           "references/core/workspace.md",
           "references/core/workspace/pick-an-idea.md",
           "references/core/writing-rules.md",
+          "references/core/writing-rules/vague-terms.md",
           "references/core/ask-protocol.md",
           "references/core/router.md",
           "references/core/anti-sycophancy.md",
@@ -95,6 +97,7 @@
           "references/core/workspace.md",
           "references/core/workspace/pick-an-idea.md",
           "references/core/writing-rules.md",
+          "references/core/writing-rules/vague-terms.md",
           "references/core/ask-protocol.md#sections=0,2,3,5,5a,6,7,9,10",
           "references/core/anti-sycophancy.md",
           "references/core/router.md#heading=Frontier",
@@ -121,7 +124,7 @@
           "SKILL.md",
           "references/core/workspace.md",
           "references/core/writing-rules.md",
-          "references/core/ask-protocol.md",
+          "references/core/ask-protocol.md#sections=0,1,3,5,5a,6,10",
           "references/templates/workspace/constitution.md"
         ]
       },

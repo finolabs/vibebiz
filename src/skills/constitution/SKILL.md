@@ -8,7 +8,7 @@ description: "Ground rules every idea is checked against: priorities, the budget
 
 Record the organization's ground rules in one short round, or update rules already recorded. vibebiz checks every idea against them when it challenges the idea and drafts its plan, and flags an idea that breaks one. The user is a non-technical retail leader; everything they read follows `references/core/writing-rules.md`. The ground rules belong to no idea, so use the default address form unless the user's own messages in this session use another pair.
 
-Load each module a step names, from this skill's own folder, when that step starts, and follow it exactly.
+Load each module a step names, from this skill's own folder, when that step starts, and follow it exactly. Of `references/core/ask-protocol.md`, this skill uses §§0, 1, 3, 5, 5a, 6 and 10 only.
 
 The template is `references/templates/workspace/constitution.md`. Its frontmatter is the source of truth; the body below it is a human view rebuilt from the frontmatter.
 
