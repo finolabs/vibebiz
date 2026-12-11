@@ -947,10 +947,11 @@ class UiReviewRound4(unittest.TestCase):
     # Medium (w1-board-desk-dark-06): the high-end label stops before the 12-month guide.
     def test_range_end_label_stays_clear_of_the_limit_guide(self):
         board = slide_markup(render("board-deck", _load("valid_wave1_blocks.json")), 7)
-        guide = float(re.search(r'<line x1="([0-9.]+)"[^>]*class="vb-chart-target"', board).group(1))
-        m = re.search(r'<text x="([0-9.]+)" y="[0-9.]+" text-anchor="(end|start)" font-size="11" class="vb-range-num">10,5 tháng<', board)
-        self.assertEqual(m.group(2), "end")
-        self.assertLess(float(m.group(1)), guide)
+        # Part 1 v4 (2c): the label is centred on its cap unless that would cross the guide; then it ends there.
+        guide = float(re.search(r'<line x1="([0-9.]+)"[^>]*class="vc-tg"', board).group(1))
+        m = re.search(r'<text x="([0-9.]+)" y="[0-9.]+" text-anchor="(end|middle)" class="vc-v vb-range-num">10,5<', board)
+        half = 0 if m.group(2) == "end" else 17
+        self.assertLess(float(m.group(1)) + half, guide)
 
     # Medium (example-board-desk-light-02): the rate is its own driver line under the count node.
     def test_tree_node_names_its_driver_on_its_own_line(self):
@@ -1117,8 +1118,8 @@ class UiReviewRound5(unittest.TestCase):
         _fig(data, "N-w1-rg-1l")["value"] = 10
         _fig(data, "N-w1-rg-1b")["value"] = 10.2
         board = slide_markup(render("board-deck", data), 7)
-        lo = re.search(r'<text x="[0-9.]+" y="([0-9.]+)" text-anchor="(?:end|start)" font-size="11" class="vb-range-num">10 tháng<', board)
-        hi = re.search(r'<text x="[0-9.]+" y="([0-9.]+)" text-anchor="(?:end|start)" font-size="11" class="vb-range-num">10,5 tháng<', board)
+        lo = re.search(r'<text x="[0-9.]+" y="([0-9.]+)" text-anchor="\w+" class="vc-v vb-range-num">10<', board)
+        hi = re.search(r'<text x="[0-9.]+" y="([0-9.]+)" text-anchor="\w+" class="vc-v vb-range-num">10,5<', board)
         self.assertGreater(float(hi.group(1)), float(lo.group(1)) + 20)
 
     # Medium (w2-board-desk-*-02, 799 px); spec 009 2b figures C: a strip figure is plain type with no icon
@@ -2684,7 +2685,7 @@ class UiReviewRound8(unittest.TestCase):
         self.assertIn(".vb-phone-pair:has(> .vb-phone-only.is-extra) svg text { display: none; }", html)
         # Every value the rule hides on the plot is in the card list that follows it.
         board = render("board-deck", _load("valid_wave1_blocks.json"))
-        for n, plot_cls in ((2, "vb-chart-val"), (3, "vb-funnel-inval"), (7, "vb-range-num")):
+        for n, plot_cls in ((2, "vb-chart-val"), (3, "vb-funnel-inval"), (7, "vc-v vb-range-num")):
             slide = slide_markup(board, n)
             pair = slide[slide.index('<div class="vb-phone-pair">'):]
             cards = _text(pair[pair.index("vb-phone-only is-extra"):])
