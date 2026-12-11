@@ -3691,7 +3691,7 @@
       estimateDone: "Các con số ước tính đã qua đội kỹ thuật xem lại.",
       gap: "Chưa làm rõ",
       gapField: "Chưa làm rõ: {field}",
-      notTechReviewed: "Chưa qua đội kỹ thuật",
+      notTechReviewed: "Chưa qua kỹ thuật thẩm định",
       estimateKey: "Ước tính chưa thẩm định",
       measured: "Số đo thực tế",
       assumed: "Giả định",
@@ -4119,6 +4119,14 @@
     // Otherwise only a relative workspace path: no scheme, not protocol-relative, not absolute.
     if (/^[A-Za-z0-9._-][A-Za-z0-9._\/-]*$/.test(href) && !/^[a-z][a-z0-9+.-]*:/i.test(href)) return href;
     return null;
+  }
+
+  // A stored export link (core/drive-workspace.md "Stored addresses are data too"): https on claude.ai,
+  // docs.google.com or drive.google.com, with no user, password or port; any other address is left out.
+  var LINK_HOSTS = ["claude.ai", "docs.google.com", "drive.google.com"];
+  function storedAddress(href) {
+    var m = safeHref(href) && /^https:\/\/([^\/?#]*)(?:[\/?#]|$)/i.exec(href);
+    return m && LINK_HOSTS.indexOf(m[1].toLowerCase()) >= 0 ? href : null;
   }
 
   function link(label, href) {
@@ -5289,7 +5297,7 @@
     var ul = el("ul", "links");
     ["board_artifact", "tech_artifact", "slides", "docs"].forEach(function (key) {
       var href = links[key];
-      if (typeof href === "string" && /^https:/i.test(href) && safeHref(href)) {
+      if (storedAddress(href)) {
         var li = el("li");
         li.appendChild(link(t("link_" + key), href));
         ul.appendChild(li);
@@ -6021,7 +6029,11 @@
       var zone = el("div", "bar-target" + (tv !== null && scale > 0 ? "" : " is-missing"));
       zone.style.gridRow = "1 / span " + Math.max(1, items.length);
       var line = el("div", "bar-target-line");
-      if (tv !== null && scale > 0) line.style.left = ((tv / scale) * 100).toFixed(2) + "%";
+      if (tv !== null && scale > 0) {
+        line.style.left = ((tv / scale) * 100).toFixed(2) + "%";
+        // How far along the track the line stands, so a narrow page wraps the name in the room right of it.
+        line.style.setProperty("--at", (tv / scale).toFixed(4));
+      }
       // The target's name is its own element, so the tech record names it as the board does (2c).
       var lab = el("span", "bar-target-label");
       if (tg.label) { lab.appendChild(el("span", null, tg.label)); lab.appendChild(document.createTextNode(" ")); }
@@ -8348,10 +8360,6 @@
       }
       sec.className = sec.className.replace(/ is-overfull/g, "");
       var w = sec.getBoundingClientRect().width;
-      // A part that can leave out its tail (a long table) fits itself first; on a narrow frame it shows all.
-      Array.prototype.forEach.call(sec.querySelectorAll(".vb-fit"), function (n) {
-        if (typeof n.vbFit === "function") n.vbFit(w >= 900 ? function () { return sec.getBoundingClientRect().height - w * 720 / 1280; } : null);
-      });
       if (!w || w < 900) return;
       if (foot) {
         foot.className = foot.className.replace(/ is-(tight|over)/g, "");
