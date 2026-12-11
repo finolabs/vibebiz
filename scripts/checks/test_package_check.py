@@ -611,6 +611,34 @@ class ReviewRound1(unittest.TestCase):
         d["board"]["closing"] = {"decision": "Duyệt", "actions": [{"owner": "Ai đó"}]}
         self.assertProblem(d, "bad-closing: board.closing.actions[0] has no what")
 
+    def test_closing_action_dates(self):  # spec 009 data-model
+        d = _wave(1)
+        d["board"]["closing"] = {"decision": "Duyệt", "actions": [{"what": "Chọn cửa hàng", "owner": "Giám đốc", "when": "10/12"}]}
+        self.assertProblem(d, "bad-closing: board.closing.actions[0] when must be YYYY-MM-DD")
+        d["board"]["closing"]["actions"][0]["when"] = "2027-01-10"
+        self.assertFalse([p for p in package_check.check_data(d) if "bad-closing" in p])
+
+    def test_slide_section_at_most_24_characters(self):  # spec 009 T027
+        d = _wave(1)
+        slide = next(s for s in d["board"]["slides"] if s["n"] == 2)
+        slide["section"] = "Giải pháp đề xuất"
+        self.assertFalse([p for p in package_check.check_data(d) if "bad-field" in p])
+        slide["section"] = "Một phần câu chuyện có tên quá dài"
+        self.assertProblem(d, "bad-field: slide 2 section must be a string of at most 24 characters")
+
+    def test_figure_name_publication_and_locator(self):  # spec 009 T027
+        d = _wave(1)
+        fig = d["numbers"][0]
+        fig.update({"name": "Tỷ lệ khách quay lại", "publication": "Báo cáo bán lẻ 2026", "locator": "trang 22"})
+        self.assertFalse([p for p in package_check.check_data(d) if "bad-field" in p])
+        fig["name"] = "x" * 41
+        self.assertProblem(d, f"bad-field: {fig['id']} name must be a string of at most 40 characters")
+        fig["name"] = "Tỷ lệ khách quay lại"
+        del fig["publication"]
+        self.assertProblem(d, f"bad-field: {fig['id']} has a locator without a publication")
+        fig["publication"] = 3
+        self.assertProblem(d, f"bad-field: {fig['id']} publication must be a non-empty string")
+
     def test_appendix_keeps_its_fixed_layout(self):  # A07
         d = _wave(1)
         next(s for s in d["board"]["slides"] if s["n"] == "appendix")["composition"] = "bento"

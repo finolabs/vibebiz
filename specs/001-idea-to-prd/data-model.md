@@ -67,7 +67,7 @@ Feedback on the outputs that reopens a category returns a `ready` idea to `clari
 
 ## Decision (`decisions.md`)
 
-Append-only entries `## D-### — <short title>` with fields: `date`, `type` (`answer` \| `dismissed-risk` \| `board-outcome` \| `tech-review` \| `ground-rule-conflict` \| `supersede`), `text`, `reason`, `supersedes` (decision id, optional), `export_version` (for board outcomes), `outcome` (`approved` \| `rejected` \| `needs-changes`, board outcomes only), `notes`.
+Append-only entries `## D-### — <short title>` with fields: `date`, `type` (`answer` \| `dismissed-risk` \| `board-outcome` \| `tech-review` \| `ground-rule-conflict` \| `supersede`), `text`, `reason`, `supersedes` (decision id, optional), `export_version` (for board outcomes), `outcome` (`approved` \| `rejected` \| `needs-changes`, board outcomes only), `notes`, `actions` (`none` or one `what | owner | YYYY-MM-DD` line per action, board outcomes only; spec 009).
 
 ## Assumption (`assumptions.md`)
 

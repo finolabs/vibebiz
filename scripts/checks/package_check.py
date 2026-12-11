@@ -967,6 +967,15 @@ def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_expo
         if fig.get("label") not in LABELS:
             add(f"figure-incomplete: {fid} label must be measured or assumed, "
                 f"not {fig.get('label')!r}")
+        # Optional fields (spec 009 data-model): a name of at most 40 characters, a publication, and a
+        # locator only beside its publication.
+        if "name" in fig and (not isinstance(fig["name"], str) or _blank(fig["name"]) or len(fig["name"]) > 40):
+            add(f"bad-field: {fid} name must be a string of at most 40 characters")
+        for field in ("publication", "locator"):
+            if field in fig and (not isinstance(fig[field], str) or _blank(fig[field])):
+                add(f"bad-field: {fid} {field} must be a non-empty string")
+        if not _blank(fig.get("locator")) and _blank(fig.get("publication")):
+            add(f"bad-field: {fid} has a locator without a publication")
 
     # Closing page (spec 009 D1): optional; when present, a decision and actions with what, owner and when.
     if "closing" in board:
@@ -981,6 +990,10 @@ def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_expo
                 for i, act in enumerate(actions):
                     if not isinstance(act, dict) or _blank(act.get("what")):
                         add(f"bad-closing: board.closing.actions[{i}] has no what")
+                    elif not isinstance(act.get("owner", ""), str) or not isinstance(act.get("when", ""), str):
+                        add(f"bad-closing: board.closing.actions[{i}] owner and when are strings")
+                    elif not _blank(act.get("when")) and not _valid_date(act["when"]):
+                        add(f"bad-closing: board.closing.actions[{i}] when must be YYYY-MM-DD")
 
     # Required slides and sections: present or listed in gaps.
     seen_slides = {str(s.get("n")).lower(): s for s in slides}
@@ -1004,6 +1017,9 @@ def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_expo
                 add(f"no-message: {where} has no message")
             elif "messages" in element or "\n" in message.strip():
                 add(f"many-messages: {where} carries more than one message")
+            if "section" in element and (not isinstance(element["section"], str) or _blank(element["section"])
+                                         or len(element["section"]) > 24):
+                add(f"bad-field: {where} section must be a string of at most 24 characters")
             comp = element.get("composition")
             if comp is not None and name in ("appendix", "10"):
                 add(f"bad-composition: {where} keeps its fixed three-column layout; drop composition")
