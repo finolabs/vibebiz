@@ -118,7 +118,10 @@ class ValidFixtures(unittest.TestCase):
 
         legacy = str(FIX / "valid")
         self.assertEqual(cli(legacy), (0, []))
-        self.assertEqual(cli("--new-export", legacy), (1, [marker_error]))
+        # The legacy fixture's example.com link is outside the stored-address policy a new export follows.
+        self.assertEqual(cli("--new-export", legacy), (1, [marker_error, "bad-link: links.board_artifact is not an "
+                                                           "https address on claude.ai, docs.google.com or "
+                                                           "drive.google.com"]))
         self.assertEqual(cli("--new-export", str(EXAMPLE)), (0, []))
         code, problems = cli("--new-export", str(FIX / "invalid_framework_untraced"))
         self.assertEqual(code, 1)
@@ -1137,8 +1140,17 @@ class ExportFiles(unittest.TestCase):
         self.assertIn("bad-export-file", out.getvalue())
 
 
-class CheckedSnapshot(unittest.TestCase):
-    """The check reads the text pack read once and renders (security review B2)."""
+class StoredAddresses(unittest.TestCase):
+    """A new export's links name only the hosts the stored-address policy allows (security review B3)."""
+
+    def test_new_export_flags_a_link_to_another_host(self):
+        data = json.loads((EXAMPLE / "exports" / "data.json").read_text(encoding="utf-8"))
+        data["links"]["board_artifact"] = "https://claude.ai.evil.example/a"
+        data["links"]["slides"] = "https://docs.google.com/presentation/d/1"
+        problems = package_check.check_data(data, new_export=True)
+        self.assertIn("bad-link: links.board_artifact is not an https address on claude.ai, docs.google.com "
+                      "or drive.google.com", problems)
+        self.assertEqual([p for p in problems if "links.slides" in p], [])
 
     def test_check_path_validates_the_text_it_is_given(self):  # security B2: one snapshot checked and rendered
         with tempfile.TemporaryDirectory() as tmp:

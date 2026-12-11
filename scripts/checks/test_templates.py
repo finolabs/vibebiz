@@ -4224,5 +4224,23 @@ class TechViewStage3(unittest.TestCase):
         self.assertNotIn('href="spec.md"', snap)
 
 
+@unittest.skipUnless(NODE, "node is required to run the renderers")
+class StoredAddresses(unittest.TestCase):
+    """Export links show only on the hosts the stored-address policy allows (security review B3)."""
+
+    def test_links_to_other_hosts_are_left_out_of_both_views(self):
+        data = json.loads(SHIPPED_EXAMPLE.read_text(encoding="utf-8"))
+        data["links"] = {"board_artifact": "https://claude.ai/public/artifacts/a1",
+                         "tech_artifact": "https://claude.ai.evil.example/t",
+                         "slides": "https://evil.example/docs.google.com/s",
+                         "docs": "https://user@docs.google.com/document/d/1"}
+        for view in ("board-deck", "tech-prd"):
+            with self.subTest(view):
+                markup = render(view, data)["markup"]
+                hrefs = re.findall(r'href="(https:[^"]*)"', markup)
+                self.assertIn("https://claude.ai/public/artifacts/a1", hrefs)
+                self.assertEqual([h for h in hrefs if "evil" in h or "@" in h], [])
+
+
 if __name__ == "__main__":
     unittest.main()

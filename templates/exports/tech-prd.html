@@ -3438,6 +3438,14 @@
     return null;
   }
 
+  // A stored export link (core/drive-workspace.md "Stored addresses are data too"): https on claude.ai,
+  // docs.google.com or drive.google.com, with no user, password or port; any other address is left out.
+  var LINK_HOSTS = ["claude.ai", "docs.google.com", "drive.google.com"];
+  function storedAddress(href) {
+    var m = safeHref(href) && /^https:\/\/([^\/?#]*)(?:[\/?#]|$)/i.exec(href);
+    return m && LINK_HOSTS.indexOf(m[1].toLowerCase()) >= 0 ? href : null;
+  }
+
   function link(label, href) {
     var safe = safeHref(href);
     if (!safe) return el("span", null, label);
@@ -4606,7 +4614,7 @@
     var ul = el("ul", "links");
     ["board_artifact", "tech_artifact", "slides", "docs"].forEach(function (key) {
       var href = links[key];
-      if (typeof href === "string" && /^https:/i.test(href) && safeHref(href)) {
+      if (storedAddress(href)) {
         var li = el("li");
         li.appendChild(link(t("link_" + key), href));
         ul.appendChild(li);

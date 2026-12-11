@@ -78,6 +78,7 @@ import json
 import math
 import re
 import sys
+import urllib.parse
 import zipfile
 from functools import lru_cache
 from pathlib import Path
@@ -114,9 +115,30 @@ _SPEC_ID = re.compile(r"\b(?:FR|SC)-[A-Za-z0-9]+\b")
 _CARD_TAG = re.compile(r"\[card:\s*([a-z0-9-]+)\s*\]")
 _WEIGHED_KINDS = ("risk", "cheaper-option", "measure", "assumption")
 _URL = re.compile(r"https?://[^\s)>\]\"']+")
+# Stored addresses (core/drive-workspace.md "Stored addresses are data too"): the only hosts an export link may name.
+LINK_HOSTS = ("claude.ai", "docs.google.com", "drive.google.com")
 _PUBLIC_FLAGS = {"public", "is_public", "shared", "publicly_shared", "share_public", "public_url"}
 _PUBLIC_VALUES = {"public", "anyone", "anyone-with-link", "anyone_with_link", "link", "everyone"}
 _SHARING_KEYS = {"visibility", "sharing", "access", "share", "permission", "permissions"}
+
+
+def stored_address_ok(value):
+    """Whether `value` is an https address on one of LINK_HOSTS, with no user, password or port."""
+    try:
+        url = urllib.parse.urlsplit(value.strip())
+        port = url.port
+    except ValueError:
+        return False
+    return (url.scheme == "https" and url.hostname in LINK_HOSTS and url.username is None
+            and url.password is None and port is None)
+
+
+def link_problems(data):
+    """A bad-link problem for each address in `links` outside the stored-address policy."""
+    links = data.get("links") if isinstance(data, dict) else None
+    return [f"bad-link: links.{key} is not an https address on claude.ai, docs.google.com or drive.google.com"
+            for key, value in (links.items() if isinstance(links, dict) else ())
+            if isinstance(value, str) and value.strip() and not stored_address_ok(value)]
 
 
 def _blank(value):
@@ -1180,6 +1202,10 @@ def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_expo
             elif lowered in _SHARING_KEYS and (value is True or (
                     isinstance(value, str) and value.strip().lower() in _PUBLIC_VALUES)):
                 add(f"public-sharing: {path or 'root'}.{key} is {value!r}; outputs stay private")
+
+    # A new export's links follow the stored-address policy; the renderers leave any other address out.
+    if new_export:
+        problems.extend(link_problems(data))
 
     # links.md matches links.
     if links_md is not None:

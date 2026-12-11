@@ -380,6 +380,29 @@ class PackBoundedInput(unittest.TestCase):
                     self.assertFalse((Path(tmp) / (name + ".html")).exists())
 
 
+class PackStoredAddresses(unittest.TestCase):
+    """Export links follow the stored-address policy in every path (security B3)."""
+
+    def test_view_refuses_a_link_to_another_host(self):
+        with Idea() as idea, tempfile.TemporaryDirectory() as tmp:
+            data = idea.data()
+            data["links"]["board_artifact"] = "https://claude.ai.evil.example/a"
+            path = Path(tmp) / "data.json"
+            path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            r = run("--view", "board-deck", "--data", path, "--out", Path(tmp) / "board.html")
+            self.assertEqual(r.returncode, 2, r.stdout)
+            self.assertIn("bad-link: links.board_artifact", r.stdout)
+            self.assertFalse((Path(tmp) / "board.html").exists())
+
+    def test_idea_reports_a_link_to_another_host(self):
+        def evil(data):
+            data["links"]["docs"] = "https://docs.google.com.evil.example/d"
+        with Idea(evil) as idea:
+            r = run("--idea", idea.path)
+            self.assertIn("bad-link: links.docs", r.stdout)
+            self.assertNotIn("ok board-deck", r.stdout)
+
+
 NODE = shutil.which("node")
 CDP =os.environ.get("FNL_CHROMIUM_CDP", "http://127.0.0.1:9223")
 

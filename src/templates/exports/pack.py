@@ -236,6 +236,10 @@ def assemble(view, raw):
 
 def make_page(view, data_path, out):
     text = page_text(view, data_path)
+    if view in VIEWS:
+        bad = checks().link_problems(json.loads(text))
+        if bad:
+            raise Stop("; ".join(bad))
     page, _ = assemble(view, text)
     folder, name = os.path.split(os.path.abspath(out))
     with Folder(folder) as f:
