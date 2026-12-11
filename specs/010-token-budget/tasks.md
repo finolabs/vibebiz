@@ -126,8 +126,8 @@ description: "Tasks for spec 010, token budget"
 **Goal**: SC-005, SC-007, SC-008, SC-008a.
 
 - [x] T038 [US5] Run `scripts/checks/test_rule_trace.py` over the whole tree; resolve every untraced line; list any rule no suite covers as `uncovered` in `rule-trace.md`. Depends on all edit tasks of US1–US4 that are not `[after 009]`; rerun after T022–T024, T037
-- [ ] T039 [US5] Add an eval case `evals/index/no-shell-session/` that runs the fictional example from intake to a draft with Bash denied and compares the written files with a session with a shell (SC-005); run it (paid, Fio's yes). Depends on T028–T031
-- [ ] T040 [US5] Check SC-008a on suites 2, 3, 8, 10: framework trace, outcome and measure in round 1, a failure reason every round, open questions with owners; record the rates next to the T003 baseline in `baseline.md` §7
+- [ ] T039 [US5] Add an eval case `evals/index/no-shell-session/` that runs the fictional example from intake to a draft with Bash denied and compares the written files with a session with a shell (SC-005); run it (paid, Fio's yes). Depends on T028–T031. *Case added in 4982f1d; the run waits on Fio's yes.*
+- [ ] T040 [US5] Check SC-008a on suites 2, 3, 8, 10: framework trace, outcome and measure in round 1, a failure reason every round, open questions with owners; record the rates next to the T003 baseline in `baseline.md` §7. *Waits on the paid baseline and final runs (T003, T045): no transcripts exist on either tree.*
 
 ---
 
