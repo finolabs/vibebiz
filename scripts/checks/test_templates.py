@@ -594,8 +594,9 @@ class UiReviewRound1(unittest.TestCase):
     def test_keys_for_raci_and_bubble_size_and_options_without_measure(self):
         data = _load("valid_wave1_blocks.json")
         board = render("board-deck", data)
-        self.assertIn("R: người thực hiện; A: người chịu trách nhiệm cuối; C: người góp ý; I: người được báo",
-                      _text(slide_markup(board, 6)))
+        # Part 1 v4 (2c): the letters are bold beside their words, and the key names the tinted main role.
+        self.assertIn("R người thực hiện; A người chịu trách nhiệm cuối; C người góp ý; I người được báo",
+                      re.sub(r"</?b>", "", slide_markup(board, 6)))
         self.assertIn("Kích thước bong bóng: quy mô", _text(slide_markup(board, 5)))
         self.assertIn("R: người thực hiện", _text(section_markup(render("tech-prd", data), "sec-requirements")))
         legacy = slide_markup(render("board-deck", _load("valid_legacy_compat.json")), 4)
@@ -2433,7 +2434,6 @@ class ReviewRound12(unittest.TestCase):
             "gap: max(1.1cqw, 10px); min-height: 0; }",
             ".slide-body.is-fill > .hero > * { flex: 1 1 auto; min-height: 0;",
             ".slide-body.is-fill > .hero > * > .table-wrap { flex: 1 1 auto; min-height: 0; }",
-            ".slide-body.is-fill .vb-hm-cell.is-tone-risk .tag-gap { font-size: var(--fs-sub);",
             ".slide-body.is-fill .vb-gate-cond { font-size: var(--fs-sub); }",
             ".slide-body.is-fill .vb-sg-gate .vb-gate-th .fig-inline { font-size: max(5cqw, 36px);",
             ".slide-body.is-fill .vb-pillar-num { font-size: max(3.2cqw, 28px);",
@@ -2447,7 +2447,8 @@ class ReviewRound12(unittest.TestCase):
         self.assertTrue(all(v.strip() in ("0", "100%") for _, v in heights), heights)
         # The decision values these rules enlarge are the ones in the data.
         w1 = render("board-deck", _load("valid_wave1_blocks.json"))
-        self.assertRegex(slide_markup(w1, 6), r'is-tone-risk"><span class="tag-gap">Chưa làm rõ</span>')
+        # Part 1 v4 (2c): a gap cell keeps its role letter before the mark ("A", then "Chưa làm rõ").
+        self.assertRegex(slide_markup(w1, 6), r'is-tone-risk"><div class="vb-hm-cell-inner"><span class="vb-hm-code">A</span><span class="tag-gap">Chưa làm rõ</span>')
         self.assertIn('<div class="vb-gate-th"><span class="fig-inline is-est" data-figure="N-w1-sg-t1">95%</span>',
                       slide_markup(w1, 9))
         w2 = render("board-deck", _load("valid_wave2_blocks.json"))

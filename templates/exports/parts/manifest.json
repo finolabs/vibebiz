@@ -732,8 +732,8 @@
     "matrix-heatmap": {
       "js": {
         "file": "matrix-heatmap.js",
-        "bytes": 3646,
-        "sha256": "5f5ec9ac9dfadb94289e8e731174801861f8fd334e58ad26a66a2d66d03ce8b2"
+        "bytes": 4545,
+        "sha256": "fc8ba6c1612c0797661be8b01c4f054d52fc6f36dedb7fa03870c67e75bf1c32"
       },
       "shared": {
         "file": "matrix-heatmap.shared.css",
@@ -742,8 +742,8 @@
       },
       "board": {
         "file": "matrix-heatmap.board.css",
-        "bytes": 536,
-        "sha256": "bd2ad585c07f6ab562cb23ffc9b566a8ab7eb1650ff607ba9ec5a5d045599284"
+        "bytes": 1390,
+        "sha256": "6479ba42b73c5ca21df285e5d23ac2f653bd32eb87e686cd67a72c67ac73a711"
       }
     },
     "matrix-quadrant": {
@@ -994,5 +994,5 @@
       }
     }
   },
-  "build": "b8331a02192abaa09534842e2e67a6f624914c4967635a272d9862a219f4341e"
+  "build": "14138833c32ea3faeadcfa72a23cd294bf3854c841b7cb8a2f044cf399320791"
 }

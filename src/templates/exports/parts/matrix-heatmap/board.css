@@ -1,7 +1,14 @@
-  @container slide (min-width: 681px) {
-    /* RACI: the roles read at body size; the missing approver is the loudest cell. */
-    .slide-body.is-fill .vb-heatmap { font-size: var(--fs-sub); }
-    .slide-body.is-fill .vb-hm-text, .slide-body.is-fill .vb-hm-key { font-size: var(--fs-body); }
-    .slide-body.is-fill .vb-hm-cell .fig-inline { font-family: var(--font-display); font-size: max(1.72cqw, 18px); }
-    .slide-body.is-fill .vb-hm-cell.is-tone-risk .tag-gap { font-size: var(--fs-sub); }
-  }
+  /* RACI v4 (part 1 mock matrix-heatmap): 8 px tiles, content top-aligned 16 px in; the main role on the soft
+     accent, every other tone on the page tint (no lights); codes 16/700 ink. */
+  .slide .vb-heatmap { table-layout: fixed; border-collapse: separate; border-spacing: calc(8 * var(--u)); margin: 0 calc(-8 * var(--u)); width: calc(100% + 16 * var(--u)); font-size: max(calc(16 * var(--u)), 12px); }
+  .slide .vb-heatmap th, .slide .vb-heatmap td { border: 0; }
+  .slide .vb-heatmap thead th { color: var(--ink-2); font-weight: 600; padding: 0 0 calc(4 * var(--u)); }
+  .slide .vb-hm-rowhead { vertical-align: top; padding: calc(16 * var(--u)) calc(16 * var(--u)) 0 0; width: 25%; }
+  .slide .vb-hm-cell { vertical-align: top; padding: calc(16 * var(--u)); min-height: calc(80 * var(--u)); border-radius: calc(8 * var(--u)); background: var(--tint); }
+  .slide .vb-hm-cell.is-tone-strong { background: var(--accent-soft); }
+  .slide .vb-hm-cell-inner { display: grid; justify-items: center; gap: calc(4 * var(--u)); }
+  .slide .vb-hm-code { font-weight: 700; color: var(--ink); }
+  .slide .vb-hm-cell .fig-inline { font-weight: 600; }
+  .slide .vb-hm-text { font-size: inherit; }
+  .slide .vb-hm-key { margin: calc(8 * var(--u)) 0 0; font-size: max(calc(14 * var(--u)), 11px); color: var(--ink-2); }
+  .slide .vb-hm-key b { color: var(--ink); }
