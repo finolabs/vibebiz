@@ -4,6 +4,10 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Changed
+
+- The README's example decks and documents come from the current templates: three fictional ideas, each as a board deck and a requirements document, in Vietnamese and English.
+
 ## [0.1.13] - 2026-12-12
 
 ### Added
