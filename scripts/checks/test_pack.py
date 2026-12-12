@@ -370,6 +370,14 @@ class PackWhileTheFolderChanges(unittest.TestCase):
                 page = (idea.path / "exports" / (view + ".html")).read_text(encoding="utf-8")
                 self.assertEqual(page, build_templates.assemble(view, checked), view)
 
+    def test_a_page_larger_than_the_input_limit_reads_back(self):  # PR 79 code review B3
+        mod, _ = built_pack()
+        with tempfile.TemporaryDirectory() as tmp:
+            page = "<p>" + "x" * (mod.MAX_INPUT_BYTES + 1024) + "</p>"
+            with mod.Folder(tmp) as folder:
+                folder.write("board-deck.html", page)
+            self.assertEqual((Path(tmp) / "board-deck.html").read_text(encoding="utf-8"), page)
+
 
 class PackBoundedInput(unittest.TestCase):
     """Workspace input is read only as plain files, within the check's size and depth limits (security B4)."""

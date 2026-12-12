@@ -79,8 +79,9 @@ class Folder:
     def __exit__(self, *exc):
         os.close(self.fd)
 
-    def read(self, name, budget=None):
-        """The text of the plain file `name`, at most MAX_INPUT_BYTES, or what is left of `budget` ([bytes left])."""
+    def read(self, name, budget=None, size=None):
+        """The text of the plain file `name`, at most MAX_INPUT_BYTES, or what is left of `budget` ([bytes left]), or
+        `size` bytes when the caller knows them (a page read back)."""
         where = os.path.join(self.path, name)
         try:
             fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=self.fd)
@@ -88,12 +89,14 @@ class Folder:
             raise Stop("%s does not exist" % where) from None
         except OSError as err:
             raise Stop("a link in the idea's folder, or not a plain file: %s (%s)" % (where, err.strerror)) from None
-        limit = MAX_INPUT_BYTES if budget is None else budget[0]
+        limit = size if size is not None else MAX_INPUT_BYTES if budget is None else budget[0]
         with os.fdopen(fd, "rb") as f:
             if not stat.S_ISREG(os.fstat(fd).st_mode):
                 raise Stop("not a plain file: %s" % where)
             raw = f.read(limit + 1)
         if len(raw) > limit:
+            if size is not None:
+                raise Stop("read back: %s is larger than the %d bytes written" % (where, size))
             raise Stop("%s is larger than the %d MB the package check reads" % (where, MAX_INPUT_BYTES >> 20))
         if budget is not None:
             budget[0] -= len(raw)
@@ -104,12 +107,14 @@ class Folder:
 
     def write(self, name, text):
         """Write `name` as a new file made beside it and moved over it, then read it back: a link or a second name
-        the old entry had is replaced, never written through."""
+        the old entry had is replaced, never written through. The read-back takes exactly the bytes written: a page
+        is larger than its data once the parts are in it, so the input limit does not apply."""
+        raw = text.encode("utf-8")
         tmp = ".%s.%d.tmp" % (name, os.getpid())
         fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644, dir_fd=self.fd)
         try:
             with os.fdopen(fd, "wb") as out:
-                out.write(text.encode("utf-8"))
+                out.write(raw)
                 out.flush()
                 os.fsync(out.fileno())
             os.replace(tmp, name, src_dir_fd=self.fd, dst_dir_fd=self.fd)
@@ -119,7 +124,7 @@ class Folder:
             except OSError:
                 pass
             raise
-        if self.read(name) != text:
+        if self.read(name, size=len(raw)) != text:
             raise Stop("read back: %s differs from what was written" % os.path.join(self.path, name))
 
 
