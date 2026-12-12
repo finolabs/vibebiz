@@ -1,26 +1,45 @@
-  .j-step { justify-self: start; align-self: center; font-size: max(1.1cqw, 12px); font-weight: 700; color: var(--surface); background: var(--ink); border-radius: 999px; padding: 0.35em 1em; }
-  .j-step.is-hl { background: var(--accent); color: var(--on-accent); }
-  .j-lane.is-emph { color: var(--accent); }
-  .j-arrow { align-self: center; justify-self: center; color: var(--mark); }
-  .j-arrow.is-emph { color: var(--accent); }
-  .j-arrow .ico { width: max(3cqw, 24px); height: max(3cqw, 24px); stroke-width: 2.2; }
-  .j-cell {
-    position: relative; min-height: max(8.6cqw, 64px); border-radius: max(1.1cqw, 10px); padding: max(1.56cqw, 14px);
-    display: flex; gap: max(1.1cqw, 10px); align-items: center;
-    background: var(--tint); color: var(--ink-2); font-weight: 600; font-size: max(1.33cqw, 14px); line-height: 1.3;
+  /* Journey lanes (spec 009, journey v5 B): phase columns on 64 px majors, no gutters between them. */
+  figure.journey.is-lanes { column-gap: 0; row-gap: max(1.875cqw, 24px); align-items: start; --j-node: max(2.5cqw, 32px); --j-lh: max(1.25cqw, 16px); }
+  .j-axis { position: relative; align-self: end; height: 0; border-top: 1.5px solid var(--mark-2); margin-right: 0; z-index: 0; }
+  .j-axis::after {
+    content: ""; position: absolute; right: 0; top: -0.75px; width: 9px; height: 9px;
+    border-top: 1.5px solid var(--mark-2); border-right: 1.5px solid var(--mark-2); transform: translate(0, -50%) rotate(45deg);
   }
-  .j-cell.is-empty { background: none; border: 2px dashed var(--mark); }
-  .j-cell.is-emph { background: var(--accent-soft); color: var(--ink); }
-  .j-cell.is-hl { background: var(--accent); color: var(--on-accent); font-weight: 700; }
-  .j-ico { flex: none; width: max(4cqw, 36px); height: max(4cqw, 36px); border-radius: 50%; background: var(--surface); display: grid; place-items: center; color: var(--quiet); }
-  .j-ico .ico { width: 50%; height: 50%; }
-  .j-cell.is-empty .j-ico { background: none; border: 2px dashed var(--mark); }
-  .j-cell.is-emph .j-ico { background: var(--accent); color: var(--on-accent); }
-  .j-cell.is-hl .j-ico { background: var(--surface); color: var(--accent); }
-  .j-cell-step { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .j-step {
+    position: relative; z-index: 1; justify-self: start; align-self: end;
+    padding-bottom: max(1.25cqw, 16px); font-size: max(1.25cqw, 14px); line-height: max(1.875cqw, 24px); font-weight: 700; color: var(--ink);
+  }
+  .j-step::after { content: ""; position: absolute; left: 0; bottom: -4px; width: 7px; height: 7px; border-radius: 50%; background: var(--mark-2); }
+  .j-step.is-hl { color: var(--acc-ink); }
+  .j-step.is-hl::after { background: var(--accent); }
+  figure.journey .j-lane { align-self: start; line-height: var(--j-node); font-size: max(1.25cqw, 14px); font-weight: 700; color: var(--ink); }
+  figure.journey .j-lane.is-emph { color: var(--acc-ink); }
+  /* The lane's line, through the nodes' centres. */
+  .j-track {
+    align-self: start; margin-top: calc(var(--j-node) / 2 - 1px); height: 0;
+    margin-left: calc(var(--j-node) / 2); margin-right: calc(var(--j-last) - var(--j-node) / 2);
+    border-top: 2px dashed var(--mark-2);
+  }
+  .j-track.is-emph { border-top: 3px solid var(--accent); margin-top: calc(var(--j-node) / 2 - 1.5px); }
+  .j-cell {
+    position: relative; z-index: 1; display: grid; justify-items: start; gap: max(0.625cqw, 8px);
+    padding-right: max(1.9cqw, 16px); color: var(--ink-2); font-size: max(1.17cqw, 13px); line-height: var(--j-lh);
+  }
+  .j-node {
+    width: var(--j-node); height: var(--j-node); border-radius: 50%; display: grid; place-items: center;
+    background: var(--surface); border: 1.5px solid var(--mark-2); color: var(--quiet);
+  }
+  .j-node .ico { width: 50%; height: 50%; }
+  .j-cell.is-empty .j-node { border-style: dashed; }
+  .j-cell.is-empty .j-text { color: var(--quiet); }
+  .j-cell.is-emph .j-node { background: var(--accent-soft); border-color: var(--accent); color: var(--acc-ink); }
+  .j-cell.is-emph { color: var(--ink); }
+  .j-cell.is-hl .j-node { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .j-cell.is-hl .j-text { font-weight: 700; color: var(--acc-ink); }
+  .j-cell-step { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; text-align: center; }
   @container slide (max-width: 680px) {
-    .j-corner, .j-step, .j-gap { display: none; }
-    .j-arrow { justify-self: start; margin-left: 12px; transform: rotate(90deg); }
-    .j-cell { flex-wrap: wrap; }
-    .j-cell-step { position: static; width: auto; height: auto; overflow: visible; clip-path: none; flex-basis: 100%; font-size: var(--fs-small); font-weight: 700; }
+    .j-corner, .j-step, .j-axis, .j-track { display: none; }
+    .journey.is-lanes > * { grid-row: auto !important; grid-column: auto !important; }
+    .j-cell { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+    .j-cell-step { position: static; width: auto; height: auto; overflow: visible; clip-path: none; text-align: left; grid-column: 1 / -1; font-size: var(--fs-small); font-weight: 700; }
   }

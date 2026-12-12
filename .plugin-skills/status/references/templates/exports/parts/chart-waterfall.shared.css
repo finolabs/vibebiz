@@ -1,26 +1,16 @@
 /* vibebiz part: chart-waterfall */
-  /* Cost bridge table (UI round 4): role and period stay whole, an estimate badge sits under its value. */
   .vb-wf-doc td:nth-child(2), .vb-wf-doc td:last-child { white-space: nowrap; }
   .vb-wf-doc td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }
-  .vb-wf-conn {
-    stroke: var(--quiet);
-    stroke-width: 1.25;
-    stroke-dasharray: 3 3;
-  }
-  .vb-wf-bar.is-start,
-  .vb-wf-bar.is-total {
-    fill: var(--ink-2);
-  }
-  .vb-wf-bar.is-pos {
-    fill: var(--accent);
-  }
-  .vb-wf-bar.is-neg {
-    fill: var(--bad-ink);
-  }
-  .vb-wf-bar.is-hl {
-    stroke: var(--ink);
-    stroke-width: 2;
-  }
+  .vb-wf-conn { stroke: var(--mark); stroke-width: 1.5; stroke-dasharray: 3 3; }
+  .vb-wf-bar.is-start, .vb-wf-bar.is-total { fill: var(--ink-2); }
+  .vb-wf-bar.is-pos, .vb-wf-bar.is-neg, .vb-wf-bar.is-gap { fill: var(--mark-2); }
+  .vb-wf-bar.is-hl { fill: var(--accent); }
+  .vb-wf-svg .vb-chart-val { font-size: 16px; font-weight: 600; fill: var(--ink); font-variant-numeric: tabular-nums; }
+  .vb-wf-svg .is-hl > .vb-chart-val { fill: var(--acc-ink); }
+  .vb-wf-svg .is-in > .vb-chart-val, .vb-wf-svg .vb-wf-kind.is-in { fill: var(--surface); }
+  .vb-wf-svg .is-in.is-hl > .vb-chart-val { fill: var(--on-accent); }
+  .vb-wf-svg .is-in > .vb-chart-val { stroke: none; }
+  .vb-wf-svg .vb-wf-kind { font-size: 14px; }
   .vb-wf-kind {
     fill: var(--ink-2);
     font-weight: 700;

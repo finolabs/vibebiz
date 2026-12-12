@@ -1,3 +1,5 @@
+  /* An estimate badge wraps inside a narrow option card instead of widening it (008 follow-ups). */
+  .opt .badge-est { max-width: 100%; white-space: normal; }
   @media print {
     /* An option card is never split across pages, and a line keeps its estimate label with its text (T026). */
     .opt, .opt-line { break-inside: avoid; page-break-inside: avoid; }

@@ -10,32 +10,50 @@
   .cbar-labels > div { width: max(9.4cqw, 72px); text-align: center; }
   .cbar-labels > .is-emph { color: var(--ink); font-weight: 700; }
 
-  /* Compare as card groups */
-  .ccards { display: flex; gap: max(1.6cqw, 14px); align-items: center; }
-  .cgroup { flex: 1 1 0; min-width: 0; display: grid; gap: max(1.25cqw, 10px); }
-  .cgroup-head { display: flex; gap: 0.6em; align-items: baseline; }
-  .cgroup-count { font-family: var(--font-display); font-weight: 700; font-size: max(3.4cqw, 28px); line-height: 1; color: var(--quiet); }
-  .cgroup.is-emph .cgroup-count { color: var(--accent); }
-  .cgroup-label { font-weight: 700; font-size: max(1.4cqw, 15px); color: var(--ink-2); }
-  .cgroup.is-emph .cgroup-label { color: var(--ink); }
-  .ccard-grid { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: max(1.25cqw, 10px); }
-  .ccard {
-    min-height: max(16.4cqw, 120px); border-radius: max(1.25cqw, 10px); padding: max(1.7cqw, 14px);
-    display: flex; flex-direction: column; justify-content: space-between; gap: 1em;
-    border: 2px dashed var(--mark); color: var(--ink-2);
+  /* Compare as two groups of rows (spec 009 v7) */
+  .vb-cmp { margin: 0; overflow: hidden; }
+  .vb-cmp-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--grid) * 3 * var(--u)); align-items: start; }
+  .vb-cmp-side { display: grid; min-width: 0; }
+  .vb-cmp-head { font-size: max(calc(16 * var(--u)), 12px); line-height: 1.5; color: var(--quiet); padding-bottom: calc(var(--grid) * var(--u)); }
+  .vb-cmp-rel { width: 1em; height: 1em; vertical-align: -0.125em; margin-right: calc(var(--grid) * var(--u)); color: inherit; }
+  .vb-cmp-lead { display: grid; gap: calc(var(--grid) * var(--u)); padding-bottom: calc(var(--grid) * 2 * var(--u)); }
+  .vb-cmp-value { font-family: var(--font-display); font-weight: 700; font-size: calc(var(--big) * 0.8); line-height: 1; font-variant-numeric: tabular-nums; }
+  .vb-cmp-caption { color: var(--quiet); }
+  .vb-cmp-rows { list-style: none; margin: 0; padding: 0; }
+  .vb-cmp-row {
+    display: flex; align-items: center; justify-content: space-between; gap: calc(var(--grid) * 2 * var(--u));
+    min-height: calc(var(--grid) * 6 * var(--u)); border-top: 1px solid var(--rule);
   }
-  .cgroup.is-emph .ccard { background: var(--accent); border: 0; color: var(--on-accent); }
-  .ccard-ico { width: max(3.1cqw, 28px); height: max(3.1cqw, 28px); color: var(--quiet); }
-  .cgroup.is-emph .ccard-ico { color: var(--on-accent); }
-  .ccard-body { display: grid; gap: 0.3em; }
-  .ccard-value { display: block; font-family: var(--font-display); font-weight: 700; font-size: max(2.65cqw, 22px); line-height: 1; }
-  .ccard-text { font-weight: 700; font-size: max(1.4cqw, 15px); line-height: 1.25; }
-  .cgroup.is-emph .badge-est { color: inherit; border-color: currentColor; }
-  .ccards > .compare-arrow { flex: none; color: var(--mark); width: max(4cqw, 28px); height: max(4cqw, 28px); }
-  @container slide (max-width: 680px) {
-    .compare-arrow { transform: rotate(90deg); }
-    .ccards { flex-direction: column; align-items: stretch; }
-    .ccards > .compare-arrow { align-self: center; }
-    .ccard-grid { grid-auto-flow: row; }
-    .ccard { min-height: 0; }
+  .vb-cmp-text {
+    font-family: var(--font-display); font-weight: 600; color: var(--ink);
+    font-size: max(calc(20 * var(--u)), 15px); line-height: 1.4; text-wrap: balance;
+  }
+  .vb-cmp-side.is-out .vb-cmp-text { color: var(--quiet); }
+  .vb-cmp-num {
+    flex: none; display: inline-flex; align-items: baseline; gap: 0.3em; font-family: var(--font-display); font-weight: var(--fw-body);
+    font-size: max(calc(20 * var(--u)), 15px); line-height: 1.4; font-variant-numeric: lining-nums tabular-nums; color: var(--ink);
+  }
+  .vb-cmp-num > [data-figure] { font-weight: inherit; }
+  /* A wide slot (not an aside, a bento cell or a split-50 half): the emphasised group in a deep circle that
+     stays inside the part's box, the other beside it. A phone keeps the rows. */
+  @container slide (min-width: 681px) {
+    .vb-cmp:not(.aside *, .comp-bento *, .comp-split-50 *) .vb-cmp-grid { grid-template-columns: calc(var(--grid-major) * 7 * var(--u)) minmax(0, 1fr); column-gap: calc(var(--grid-major) * var(--u)); }
+    .vb-cmp:not(.aside *, .comp-bento *, .comp-split-50 *).is-flip .vb-cmp-grid { grid-template-columns: minmax(0, 1fr) calc(var(--grid-major) * 7 * var(--u)); }
+    .vb-cmp:not(.aside *, .comp-bento *, .comp-split-50 *) .vb-cmp-side { padding-block: calc(var(--grid) * 6 * var(--u)); }
+    .vb-cmp:not(.aside *, .comp-bento *, .comp-split-50 *) .vb-cmp-head { padding-bottom: calc(var(--grid) * 2 * var(--u)); }
+    .vb-cmp:not(.aside *, .comp-bento *, .comp-split-50 *) .vb-cmp-row { min-height: calc(80 * var(--u)); }
+    .vb-cmp:not(.aside *, .comp-bento *, .comp-split-50 *) :is(.vb-cmp-text, .vb-cmp-num) { font-size: max(calc(24 * var(--u)), 16px); line-height: calc(32 / 24); }
+    .vb-cmp:not(.aside *, .comp-bento *, .comp-split-50 *) .vb-cmp-side.is-in {
+      position: relative; isolation: isolate; padding-inline: calc(var(--grid-major) * var(--u)) calc(var(--grid) * 4 * var(--u));
+      --ink: var(--on-deep); --quiet: var(--on-deep-quiet); --rule: var(--rule-on-deep); --accent: var(--on-deep);
+      --acc-ink: var(--on-deep); --hatch-ink: var(--on-deep-quiet);
+      --hatch: repeating-linear-gradient(-45deg, var(--hatch-ink) 0 1.5px, transparent 1.5px 4px);
+      color: var(--on-deep);
+    }
+    .vb-cmp:not(.aside *, .comp-bento *, .comp-split-50 *).is-flip .vb-cmp-side.is-in { padding-inline: calc(var(--grid) * 4 * var(--u)) calc(var(--grid-major) * var(--u)); }
+    .vb-cmp:not(.aside *, .comp-bento *, .comp-split-50 *) .vb-cmp-side.is-in::before {
+      content: ""; position: absolute; z-index: -1; top: 50%; left: 0; right: 0; height: 150%;
+      transform: translateY(-50%); border-radius: 0 9999px 9999px 0; background: var(--deep);
+    }
+    .vb-cmp:not(.aside *, .comp-bento *, .comp-split-50 *).is-flip .vb-cmp-side.is-in::before { border-radius: 9999px 0 0 9999px; }
   }

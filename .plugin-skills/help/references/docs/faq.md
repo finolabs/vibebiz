@@ -18,7 +18,7 @@ Khi bạn trò chuyện thông thường với Claude, Claude thường có xu h
 
 **Hoàn toàn được**. vibebiz được thiết kế dành riêng cho các giám đốc kinh doanh, bán hàng và vận hành:
 - Bạn không cần biết lập trình, không bao giờ phải mở cửa sổ dòng lệnh (terminal).
-- Toàn bộ giao diện câu hỏi đều là trắc nghiệm bằng tiếng Việt thông thường, phương án gợi ý luôn đứng đầu.
+- Phần lớn câu hỏi là trắc nghiệm bằng tiếng Việt thông thường, phương án gợi ý đứng đầu; thỉnh thoảng có một câu để bạn kể bằng lời của mình.
 - vibebiz tự động dịch chuyển các mong muốn kinh doanh của bạn thành ngôn ngữ đặc tả kỹ thuật chuẩn xác mà đội ngũ lập trình viên có thể hiểu ngay.
 
 ---
@@ -170,9 +170,9 @@ Nếu danh mục chưa có vibebiz, lệnh cài sẽ báo không tìm thấy. Kh
 
 Nếu chưa mở thư mục nào và cũng chưa nối Drive, vibebiz không ghi gì và chỉ bạn hai cách: mở một thư mục làm việc trong ứng dụng, hoặc nối Google Drive theo bảng trên.
 
-**Xem bản trình bày và PRD ở đâu**: trong Cowork, chúng là Artifact riêng tư (trang chỉ bạn mở được trong Claude). Claude Code cũng vậy nếu ứng dụng Claude có Artifact. Ở Codex, Antigravity, hoặc khi không có Artifact, hai bản này là trang web trong thư mục của ý tưởng trên máy, mở bằng trình duyệt. Nếu ứng dụng đã nối Google Slides và Google Docs, bạn còn có thể chọn nhận hai bản này trong Drive của mình. Khi ý tưởng chỉ nằm trong Google Drive mà ứng dụng không có Artifact, Google Slides và Google Docs đứng đầu; nếu cả hai cũng chưa nối và ứng dụng không in được PDF, vibebiz chỉ lưu dữ liệu và tệp yêu cầu, chưa có bản nào để xem, rồi chỉ bạn mở ý tưởng trong ứng dụng Claude để lấy. PDF, PowerPoint và Word: xem câu hỏi 22.
+**Xem bản trình bày và PRD ở đâu**: trong Cowork, chúng là Artifact riêng tư (trang chỉ bạn mở được trong Claude). Claude Code cũng vậy nếu ứng dụng Claude có Artifact. Ở Codex, Antigravity, hoặc khi không có Artifact, hai bản này là trang web trong thư mục của ý tưởng trên máy, mở bằng trình duyệt. Nếu ứng dụng đã nối Google Slides và Google Docs, bạn còn có thể chọn nhận hai bản này trong Drive của mình. Khi ý tưởng chỉ nằm trong Google Drive mà ứng dụng không có Artifact, Google Slides và Google Docs đứng đầu; nếu cả hai cũng chưa nối và ứng dụng không in được PDF, vibebiz đưa trang web để bạn tự in khi ứng dụng gửi được tệp. Nếu cả cách này cũng không có, vibebiz chỉ lưu dữ liệu và tệp yêu cầu, chưa có bản nào để xem, rồi chỉ bạn mở ý tưởng trong ứng dụng Claude để lấy. PDF, PowerPoint và Word: xem câu hỏi 22.
 
-**Câu hỏi hiện ra thế nào**: mỗi vòng vẫn tối đa bốn câu, mỗi câu hai đến bốn phương án. Ứng dụng có nút chọn thì câu hỏi hiện bằng nút chọn; nếu nút chọn của ứng dụng nhận ít câu hơn (Codex nhận tối đa ba câu, mỗi câu ba phương án), vibebiz chia vòng thành vài lượt và không bỏ câu nào. Cách vibebiz dùng plugin Google Drive và nút chọn câu hỏi trên Codex dựa theo mô tả của OpenAI; vibebiz chưa được chạy thử ở đó với tài khoản Google thật. Không có nút chọn thì vibebiz hỏi bằng tin nhắn thường, các phương án được đánh số; bạn trả lời bằng số hoặc bằng lời của mình.
+**Câu hỏi hiện ra thế nào**: mỗi vòng vẫn tối đa bốn câu, mỗi câu trắc nghiệm có hai đến bốn phương án. Ứng dụng có nút chọn thì câu hỏi hiện bằng nút chọn; nếu nút chọn của ứng dụng nhận ít câu hơn (Codex nhận tối đa ba câu, mỗi câu ba phương án), vibebiz chia vòng thành vài lượt và không bỏ câu nào. Câu nào nút chọn không hiển thị được, chẳng hạn vì có nhiều phương án hơn mức ứng dụng nhận, thì vibebiz hỏi bằng tin nhắn và chờ bạn trả lời. Cách vibebiz dùng plugin Google Drive và nút chọn câu hỏi trên Codex dựa theo mô tả của OpenAI; vibebiz chưa được chạy thử ở đó với tài khoản Google thật. Không có nút chọn thì vibebiz hỏi bằng tin nhắn thường, các phương án được đánh số; bạn trả lời bằng số hoặc bằng lời của mình.
 
 ### 15. Nối Google trong Codex hoặc Antigravity, dữ liệu của tôi đi đâu?
 
@@ -180,7 +180,7 @@ Dữ liệu vẫn chỉ nằm trong thư mục làm việc của bạn hoặc tr
 
 - **Codex** vào Google qua plugin Google Drive của OpenAI; **Antigravity** vào Google qua các plugin Google Drive, Google Slides và Google Docs chính thức của Antigravity. vibebiz không có kết nối riêng nào tới Google: nó chỉ dùng tích hợp mà bạn đã cài và đăng nhập trong ứng dụng.
 - vibebiz không bao giờ chia sẻ tệp, không đổi quyền xem của tệp và không để công khai tệp nào, kể cả hình ảnh cần chèn vào Slides hay Docs. Khi một hình không chèn được ở chế độ riêng tư, vibebiz đặt một bảng thay cho hình.
-- Các plugin Google của Antigravity cần kết nối mạng và lần đầu sẽ tự tải một chương trình nhỏ đi kèm. Chương trình này thuộc về plugin Google; bản thân vibebiz không chạy chương trình nào.
+- Các plugin Google của Antigravity cần kết nối mạng và lần đầu sẽ tự tải một chương trình nhỏ đi kèm. Chương trình này thuộc về plugin Google; bản thân vibebiz không tải chương trình nào.
 - Khi bạn dùng Codex hay Antigravity, nội dung trò chuyện và tệp được OpenAI hoặc Google xử lý theo điều khoản và chính sách riêng tư của họ; vibebiz không thay đổi điều đó. Hãy kiểm tra quy định của công ty bạn về loại thông tin được đưa vào các dịch vụ này.
 
 ### 16. Antigravity đã có sẵn một bản vibebiz cũ dù tôi chưa cài. Phải làm sao?
@@ -269,19 +269,20 @@ Muốn dùng màu công ty, bạn gõ `/vibebiz:constitution` (hoặc nói "đ�
 
 ### 21. Trang ý tưởng vibebiz gửi trong lúc hỏi là gì?
 
-Đó là một trang tóm tắt ý tưởng của bạn, lớn dần theo câu trả lời. Trang có ngay sau câu hỏi mở đầu (ý tưởng cũ chưa có trang thì có khi bạn làm tiếp hoặc đóng gói) và được cập nhật sau mỗi vòng, gồm: ý tưởng trong một câu, những điều đã chốt theo từng chủ đề, các con số tới lúc này, những chỗ còn "chưa làm rõ" và bước tiếp theo.
+Đó là một trang tóm tắt ý tưởng của bạn, lớn dần theo câu trả lời. Trang có ngay sau câu hỏi mở đầu (ý tưởng cũ chưa có trang thì có khi bạn làm tiếp hoặc đóng gói) và được cập nhật sau mỗi vòng, gồm: ý tưởng trong một câu, những điều đã chốt theo từng chủ đề, những chỗ còn "chưa làm rõ", các con số tới lúc này và bước tiếp theo. Dòng đầu trang có liên kết tới bước tiếp theo; trang có từ sáu mục trở lên thì liệt kê các mục ngay dưới câu ý tưởng.
 
 - **Trang nằm ở đâu, ai xem được**: trong Cowork và ứng dụng Claude, trang là một Artifact riêng tư, chỉ bạn mở được. Ở ứng dụng không có Artifact, trang là một tệp trong thư mục của ý tưởng, bạn mở bằng trình duyệt và tải lại để thấy phần mới; ai mở được thư mục đó thì mở được trang. Phiên nào không làm được cả hai, chẳng hạn chỉ có Google Drive mà không có Artifact, thì không có trang: vibebiz tóm tắt trong khung chat.
 - **Có phải bản để trình không**: không. Đó là trang đang làm. Bản cho ban lãnh đạo và đội kỹ thuật được làm khi bạn đóng gói.
 - **Muốn dừng**: bạn nói "đừng cập nhật trang nữa". vibebiz ngừng cập nhật; trang đã có vẫn còn đó cho tới khi bạn tự xóa trong tài khoản Claude. Đổi ý thì nói "cập nhật lại trang ý tưởng".
 - **Bạn chia sẻ trang cho người khác**: vibebiz tạm ngừng cập nhật để họ không thấy các câu trả lời mới của bạn, và chỉ làm tiếp khi bạn đồng ý.
+- **Trang báo có phần chưa tải được**: bạn tải lại trang. Những phần còn lại vẫn đọc được, và câu trả lời của bạn vẫn nằm trong hồ sơ.
 - **Trang không cập nhật được**: câu trả lời của bạn vẫn được lưu đủ. vibebiz báo một dòng rồi hỏi tiếp.
 
 ---
 
 ### 22. Tôi muốn nhận PDF, PowerPoint hoặc Word được không?
 
-Được, tùy ứng dụng bạn đang dùng. Bạn chọn lúc đóng gói, hoặc nói thẳng, ví dụ "đóng gói và cho tôi bản PDF". Trang web luôn được làm kèm, dù bạn chọn gì, trừ khi ý tưởng chỉ nằm trong Google Drive và ứng dụng không có Artifact: khi đó bạn xem bằng Google Slides và Google Docs nếu đã nối, hoặc bằng PDF nếu ứng dụng in được; không có cách nào trong số này thì vibebiz chỉ lưu dữ liệu và tệp yêu cầu.
+Được, tùy ứng dụng bạn đang dùng. Bạn chọn lúc đóng gói, hoặc nói thẳng, ví dụ "đóng gói và cho tôi bản PDF". Trang web luôn được làm kèm, dù bạn chọn gì, trừ khi ý tưởng chỉ nằm trong Google Drive và ứng dụng không có Artifact: khi đó bạn xem bằng Google Slides và Google Docs nếu đã nối, hoặc bằng PDF nếu ứng dụng in được, hoặc bằng trang web vibebiz đưa để bạn tự in nếu ứng dụng gửi được tệp; không có cách nào trong số này thì vibebiz chỉ lưu dữ liệu và tệp yêu cầu.
 
 | Định dạng | Có ở đâu | Ai làm ra tệp |
 |---|---|---|
@@ -292,3 +293,9 @@ Muốn dùng màu công ty, bạn gõ `/vibebiz:constitution` (hoặc nói "đ�
 Ở Cowork và các ứng dụng khác, vibebiz chưa làm tệp PowerPoint hay Word, vì chưa có tệp nào được làm thử và kiểm tra ở đó. Nếu cần, bạn chọn Google Slides hoặc Google Docs rồi dùng mục tải xuống của Google để lấy tệp PowerPoint hoặc Word.
 
 Tệp nào không qua được bước kiểm tra thì vibebiz không đưa cho bạn. vibebiz nói rõ lý do, và bạn vẫn có trang web.
+
+---
+
+### 23. Tôi vừa cập nhật vibebiz mà cuộc trò chuyện cũ vẫn chạy như trước. Vì sao?
+
+Trên Claude, cuộc trò chuyện đang mở có thể vẫn dùng bản vibebiz từ lúc bạn bắt đầu. Hãy mở cuộc trò chuyện mới, chọn lại thư mục đang làm việc rồi gõ `/vibebiz:continue`. vibebiz sẽ đọc lại những gì đã lưu và làm tiếp từ đó.

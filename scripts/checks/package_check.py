@@ -74,10 +74,14 @@ conventions" lists them.
 
 import argparse
 import datetime
+import errno
 import json
 import math
+import os
 import re
+import stat
 import sys
+import urllib.parse
 import zipfile
 from functools import lru_cache
 from pathlib import Path
@@ -114,9 +118,30 @@ _SPEC_ID = re.compile(r"\b(?:FR|SC)-[A-Za-z0-9]+\b")
 _CARD_TAG = re.compile(r"\[card:\s*([a-z0-9-]+)\s*\]")
 _WEIGHED_KINDS = ("risk", "cheaper-option", "measure", "assumption")
 _URL = re.compile(r"https?://[^\s)>\]\"']+")
+# Stored addresses (core/drive-workspace.md "Stored addresses are data too"): the only hosts an export link may name.
+LINK_HOSTS = ("claude.ai", "docs.google.com", "drive.google.com")
 _PUBLIC_FLAGS = {"public", "is_public", "shared", "publicly_shared", "share_public", "public_url"}
 _PUBLIC_VALUES = {"public", "anyone", "anyone-with-link", "anyone_with_link", "link", "everyone"}
 _SHARING_KEYS = {"visibility", "sharing", "access", "share", "permission", "permissions"}
+
+
+def stored_address_ok(value):
+    """Whether `value` is an https address on one of LINK_HOSTS, with no user, password or port."""
+    try:
+        url = urllib.parse.urlsplit(value.strip())
+        port = url.port
+    except ValueError:
+        return False
+    return (url.scheme == "https" and url.hostname in LINK_HOSTS and url.username is None
+            and url.password is None and port is None)
+
+
+def link_problems(data):
+    """A bad-link problem for each address in `links` outside the stored-address policy."""
+    links = data.get("links") if isinstance(data, dict) else None
+    return [f"bad-link: links.{key} is not an https address on claude.ai, docs.google.com or drive.google.com"
+            for key, value in (links.items() if isinstance(links, dict) else ())
+            if isinstance(value, str) and value.strip() and not stored_address_ok(value)]
 
 
 def _blank(value):
@@ -148,7 +173,8 @@ _REF_KEY = re.compile(r"^(?:ref|figure_id|ref_high|[a-z]+(?:_[a-z]+)*_ref)$")
 _REF_LIST_KEYS = ("refs", "figure_ids", "band_refs")
 # Blocks whose `items` may be bare figure ids (the templates read them as {ref: id}).
 _STRING_ITEM_TYPES = ("figures", "chart")
-VALID_COMPOSITIONS = ("hero-side", "hero-full", "split-50", "top-kpi-strip", "bento", "focus-banner")
+VALID_COMPOSITIONS = ("hero-side", "hero-full", "split-50", "top-kpi-strip", "bento", "focus-banner",
+                      "annotated", "title-rail", "statement")
 # Budgets (spec 005 SEC-02/SEC-03): the input size, the nesting depth, and the
 # entries of any one list inside a block. The templates draw at most
 # MAX_BLOCK_ITEMS entries per list and say so in the block.
@@ -292,8 +318,133 @@ def _block_problems(block):
         out.extend(_wave2_cause_problems(block))
     elif btype == "canvas":
         out.extend(_wave3_canvas_problems(block))
+    out.extend(_optional_block_problems(block))
     out.extend(_list_budget_problems(block))
     return out
+
+
+_FIT_ZONES = {"value_side": ("products", "gains", "pains"), "customer_side": ("jobs", "gains", "pains")}
+_SEVEN_S = {"strategy": "hard", "structure": "hard", "systems": "hard",
+            "shared-values": "soft", "style": "soft", "staff": "soft", "skills": "soft"}
+
+
+def _optional_block_problems(block):
+    """The optional block fields spec 009 stage 2 added (core/package.md §6 rule 9): wrong values are reported."""
+    btype, form = block.get("type"), block.get("form")
+    out = []
+    if btype == "canvas" and form == "fit":
+        for side, zones in _FIT_ZONES.items():
+            items = block.get(side, {}).get("items") if isinstance(block.get(side), dict) else None
+            for i, it in enumerate(items if isinstance(items, list) else []):
+                if isinstance(it, dict) and "zone" in it and it["zone"] not in zones:
+                    out.append(f"fit {side} item {i + 1} zone must be one of {', '.join(zones)}")
+    elif btype == "hub":
+        seen = []
+        nodes = block.get("nodes") if isinstance(block.get("nodes"), list) else []
+        for name, node in [("core", block.get("core"))] + [(f"node {i + 1}", n) for i, n in enumerate(nodes)]:
+            if not isinstance(node, dict) or "seven_s" not in node:
+                continue
+            s = node["seven_s"]
+            if s not in _SEVEN_S:
+                out.append(f"hub {name} seven_s must be one of {', '.join(_SEVEN_S)}")
+                continue
+            if s in seen:
+                out.append(f"hub {name} repeats seven_s {s!r}")
+            seen.append(s)
+            group = str(node.get("group") or "").lower()
+            if group in ("hard", "soft") and group != _SEVEN_S[s]:
+                out.append(f"hub {name} seven_s {s!r} is a {_SEVEN_S[s]} element, not {group}")
+    elif btype == "pillars":
+        label = block.get("total_label")
+        if label is not None and (_blank(label) or len(label) > 40):
+            out.append("pillars total_label must be a string of at most 40 characters")
+        if label is not None and _blank(block.get("total_ref")):
+            out.append("pillars total_label needs total_ref")
+    elif btype == "compare":
+        if "relation" in block and block["relation"] not in ("sequence", "contrast"):
+            out.append('compare relation must be "sequence" or "contrast"')
+    elif btype == "controls":
+        for i, it in enumerate(block.get("items") if isinstance(block.get("items"), list) else []):
+            if not isinstance(it, dict):
+                continue
+            if ("threshold_ref" in it or "months" in it) and it.get("stop") is not True:
+                out.append(f"controls item {i + 1} threshold_ref and months belong to the stop item")
+            months = it.get("months")
+            if "months" in it and not (_pos(months) and months <= 12):
+                out.append(f"controls item {i + 1} months must be a whole number from 1 to 12")
+    elif btype == "questions":
+        for i, q in enumerate(block.get("items") if isinstance(block.get("items"), list) else []):
+            if isinstance(q, dict) and "due" in q and not _valid_date(q["due"]):
+                out.append(f"question {i + 1} due must be YYYY-MM-DD")
+    elif btype == "list":
+        for i, it in enumerate(block.get("items") if isinstance(block.get("items"), list) else []):
+            if not isinstance(it, dict):
+                continue
+            if "blocking" in it and not isinstance(it["blocking"], bool):
+                out.append(f"list item {i + 1} blocking must be true or false")
+            if "owner" in it and (not isinstance(it["owner"], str) or _blank(it["owner"])):
+                out.append(f"list item {i + 1} owner must be a non-empty string")
+    return out
+
+
+_OPTION_FIELDS = frozenset(("name", "summary", "pros", "cons", "chosen", "ref", "ref_high", "value", "gap"))
+
+
+def _option_problems(block):
+    """An option the pages cannot name, or fields they never draw (parts/options/guide.md)."""
+    out = []
+    items = block.get("items") if block.get("type") == "options" else None
+    for i, it in enumerate(items if isinstance(items, list) else []):
+        if not isinstance(it, dict):
+            out.append(f"option {i + 1} is not an object")
+            continue
+        if _blank(it.get("name")) and not it.get("gap"):
+            out.append(f"option {i + 1} has no name")
+        unknown = sorted(str(k) for k in it if k not in _OPTION_FIELDS)
+        if unknown:
+            out.append(f"option {i + 1} has fields no page draws: {', '.join(unknown)}; "
+                       "use name, summary, pros, cons, chosen, ref, ref_high")
+    return out
+
+
+_TOKEN = re.compile(r"\{\{([A-Za-z0-9._-]+)\}\}")
+
+
+# A word that opens a rate or a relation: "per month" after the unit "per store" is not a repeat.
+_UNIT_LINKS = frozenset("mỗi mọi từng trên theo per a an each every of".split())
+
+
+def _repeats_unit(unit, after):
+    """The words after a figure token that write its unit again, or None. The figure already prints its unit.
+    Only words right after the token count: the unit's first words, its last two or more, or one other noun
+    before its last two ("khách đổi mẫu", then "người đổi mẫu"). parts/core/part.js afterFigure drops the
+    certain ones; this also reports a lone first word, which only the writer can settle."""
+    words = unit.lower().split()
+    clause = re.split(r"[.,;:()!?]|\{\{", after.lower(), maxsplit=1)[0].split()
+    for n in range(len(words), 0, -1):
+        if clause[:n] == words[:n] and (n == len(words) or words[n - 1] not in _UNIT_LINKS):
+            return " ".join(words[:n])
+        if n > 1 and clause[:n] == words[-n:]:
+            return " ".join(words[-n:])
+    if len(words) > 2 and not _UNIT_LINKS.intersection(words) and clause[1:3] == words[-2:]:
+        return " ".join(clause[:3])
+    return None
+
+
+def _repeated_unit_problems(node, figures, path):
+    if isinstance(node, dict):
+        for key, value in node.items():
+            yield from _repeated_unit_problems(value, figures, f"{path}.{key}")
+    elif isinstance(node, list):
+        for i, value in enumerate(node):
+            yield from _repeated_unit_problems(value, figures, f"{path}[{i}]")
+    elif isinstance(node, str):
+        for m in _TOKEN.finditer(node):
+            unit = figures.get(m.group(1), {}).get("unit")
+            words = _repeats_unit(unit, node[m.end():]) if isinstance(unit, str) else None
+            if words:
+                yield (f"repeated-unit: {path} writes {words!r} after {m.group(0)}, which already prints "
+                       f"its unit {unit!r}; delete the repeated words or reword the sentence")
 
 
 def _list_budget_problems(block):
@@ -644,6 +795,12 @@ def _figure_problems(block, figures):
         if fid in figures and num(fid) is None:
             out.append(f"figure {fid} positions a mark, so its value must be a number")
     btype, kind = block.get("type"), block.get("kind")
+    if btype == "controls":
+        for it in _dicts(block.get("items")):
+            fid = it.get("threshold_ref")
+            if isinstance(fid, str) and fid in figures and (num(fid) is None or figures[fid].get("unit") != "%"
+                                   or not 0 <= num(fid) <= 100):
+                out.append(f"controls threshold {fid} must be a % figure from 0 to 100 (drawn per 100)")
     if btype == "chart" and kind == "range":
         for it in _dicts(block.get("items")):
             low, high = num(it.get("low_ref")), num(it.get("high_ref"))
@@ -901,7 +1058,26 @@ def _has_estimate_label(element):
     return isinstance(label, str) and label.strip().lower() == ESTIMATE_LABEL
 
 
-def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_export=False):
+def _records_no_action(decisions_md, decision, version):
+    """Whether decisions.md records `actions: none` for the closing's decision on `version`, the export version of the
+    board-outcome the packager selected (board.closing.export_version): the latest entry for that version (a correction
+    included) must carry the decision's text and `actions: none`. True when no record is available (`decisions_md`
+    None: data.json checked by itself); an idea folder without decisions.md passes ""."""
+    if decisions_md is None:
+        return True
+
+    def field(entry, name):
+        m = re.search(rf"^-[ \t]*{name}:[ \t]*(.*?)[ \t]*$", entry, re.M)
+        return m.group(1) if m else ""
+
+    latest = [e for e in re.split(r"^##[ \t]", decisions_md, flags=re.M)
+              if re.search(r"^-[ \t]*type:[ \t]*board-outcome[ \t]*$", e, re.M)
+              and field(e, "export_version") == version]
+    return (bool(latest) and field(latest[-1], "text") == str(decision).strip()
+            and field(latest[-1], "actions") == "none")
+
+
+def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_export=False, decisions_md=None):
     """Return the list of problems in a parsed data.json (empty when valid).
 
     `spec_text` (the idea's spec.md) enables the spec id lookup; `links_md`
@@ -966,6 +1142,43 @@ def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_expo
         if fig.get("label") not in LABELS:
             add(f"figure-incomplete: {fid} label must be measured or assumed, "
                 f"not {fig.get('label')!r}")
+        # Optional fields (spec 009 data-model): a name of at most 40 characters, a publication, and a
+        # locator only beside its publication.
+        if "name" in fig and (not isinstance(fig["name"], str) or _blank(fig["name"]) or len(fig["name"]) > 40):
+            add(f"bad-field: {fid} name must be a string of at most 40 characters")
+        for field in ("publication", "locator"):
+            if field in fig and (not isinstance(fig[field], str) or _blank(fig[field])):
+                add(f"bad-field: {fid} {field} must be a non-empty string")
+        if not _blank(fig.get("locator")) and _blank(fig.get("publication")):
+            add(f"bad-field: {fid} has a locator without a publication")
+
+    # Closing page (spec 009 D1): optional; when present, a decision and actions with what, owner and when.
+    if "closing" in board:
+        closing = board.get("closing")
+        if not isinstance(closing, dict) or _blank(closing.get("decision")):
+            add("bad-closing: board.closing needs a decision; drop closing until the board has decided")
+        else:
+            actions = closing.get("actions")
+            if not isinstance(actions, list):
+                add("bad-closing: board.closing.actions must be a list (empty only when the decision needs no action)")
+            elif not actions and _blank(closing.get("export_version")):
+                add("bad-closing: board.closing.actions is empty, so board.closing.export_version must name the "
+                    "export version of the board-outcome it shows")
+            elif not actions and not _records_no_action(decisions_md, closing["decision"], closing["export_version"]):
+                add("bad-closing: board.closing.actions is empty, but the latest board-outcome in decisions.md "
+                    "for board.closing.export_version does not record this decision with actions: none")
+            else:
+                for i, act in enumerate(actions):
+                    if not isinstance(act, dict) or _blank(act.get("what")):
+                        add(f"bad-closing: board.closing.actions[{i}] has no what")
+                    elif not isinstance(act.get("owner", ""), str) or not isinstance(act.get("when", ""), str):
+                        add(f"bad-closing: board.closing.actions[{i}] owner and when are strings")
+                    elif not _blank(act.get("when")) and not _valid_date(act["when"]):
+                        add(f"bad-closing: board.closing.actions[{i}] when must be YYYY-MM-DD")
+            # The closing page shows the decision's and the actions' figure tokens like any slide text.
+            for fid in sorted({f for f, _ in _refs_in(closing)}):
+                if fid not in figures:
+                    add(f"unknown-figure: board.closing references {fid}, which is not in numbers")
 
     # Required slides and sections: present or listed in gaps.
     seen_slides = {str(s.get("n")).lower(): s for s in slides}
@@ -989,6 +1202,9 @@ def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_expo
                 add(f"no-message: {where} has no message")
             elif "messages" in element or "\n" in message.strip():
                 add(f"many-messages: {where} carries more than one message")
+            if "section" in element and (not isinstance(element["section"], str) or _blank(element["section"])
+                                         or len(element["section"]) > 24):
+                add(f"bad-field: {where} section must be a string of at most 24 characters")
             comp = element.get("composition")
             if comp is not None and name in ("appendix", "10"):
                 add(f"bad-composition: {where} keeps its fixed three-column layout; drop composition")
@@ -1022,6 +1238,8 @@ def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_expo
             if btype == "chart" and _blank(block.get("period")):
                 add(f"chart-no-period: {bwhere} is a chart without a period")
             for problem in _block_problems(block) + _figure_problems(block, figures) + _reserved_key_problems(block):
+                add(f"bad-block: {bwhere} {problem}")
+            for problem in _option_problems(block) if new_export else []:
                 add(f"bad-block: {bwhere} {problem}")
             # An inline gap marker shows "not yet clarified" in place; gaps[] lists it
             # (by its field name, or as a gap of this slide or section).
@@ -1078,6 +1296,12 @@ def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_expo
             elif lowered in _SHARING_KEYS and (value is True or (
                     isinstance(value, str) and value.strip().lower() in _PUBLIC_VALUES)):
                 add(f"public-sharing: {path or 'root'}.{key} is {value!r}; outputs stay private")
+
+    # A new export's links follow the stored-address policy; the renderers leave any other address out.
+    if new_export:
+        problems.extend(link_problems(data))
+        for part in ("board", "tech"):
+            problems.extend(_repeated_unit_problems(data.get(part), figures, part))
 
     # links.md matches links.
     if links_md is not None:
@@ -1311,19 +1535,55 @@ class _Unreadable(Exception):
     pass
 
 
-def _read_bounded(file_path, root=None):
-    """Bytes of a regular file (inside the resolved `root` when given), at most MAX_INPUT_BYTES."""
-    real = file_path.resolve()
-    if not real.exists():
-        raise FileNotFoundError(str(file_path))
-    if not real.is_file() or (root is not None and not real.is_relative_to(root)):
-        where = " inside the idea folder" if root is not None else ""
-        raise _Unreadable(f"unreadable: {file_path} is not a regular file{where}")
-    with real.open("rb") as handle:
+def _open_in(name, dir_fd, where):
+    """A descriptor on the regular file `name`, or None when there is no such entry. In an idea folder it is opened
+    inside the folder handle `dir_fd` without following a link (a data.json given by itself, `dir_fd` None, by its own
+    path), always without blocking, and checked on that descriptor: a link, a FIFO or another special file put in its
+    place is refused, never followed or waited on."""
+    inside = " inside the idea folder" if dir_fd is not None else ""
+    try:
+        fd = os.open(name, os.O_RDONLY | os.O_NONBLOCK | (os.O_NOFOLLOW if dir_fd is not None else 0), dir_fd=dir_fd)
+    except FileNotFoundError:
+        return None
+    except OSError as err:
+        if err.errno in (errno.ELOOP, errno.ENXIO, errno.EOPNOTSUPP):
+            raise _Unreadable(f"unreadable: {where} is not a regular file{inside}") from None
+        raise
+    if not stat.S_ISREG(os.fstat(fd).st_mode):
+        os.close(fd)
+        raise _Unreadable(f"unreadable: {where} is not a regular file{inside}")
+    return fd
+
+
+def _read_in(name, dir_fd, where):
+    """Bytes of the regular file `name` (as `_open_in` opens it), at most MAX_INPUT_BYTES; None when it does not exist."""
+    fd = _open_in(name, dir_fd, where)
+    if fd is None:
+        return None
+    with os.fdopen(fd, "rb") as handle:
         raw = handle.read(MAX_INPUT_BYTES + 1)
     if len(raw) > MAX_INPUT_BYTES:
-        raise _Unreadable(f"unreadable: {file_path} is larger than {MAX_INPUT_BYTES // (1024 * 1024)} MB")
+        raise _Unreadable(f"unreadable: {where} is larger than {MAX_INPUT_BYTES // (1024 * 1024)} MB")
     return raw
+
+
+def _open_folder(name, dir_fd, where):
+    """A handle on the folder `name` inside the folder handle `dir_fd`, never through a link; None when absent."""
+    try:
+        return os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=dir_fd)
+    except FileNotFoundError:
+        return None
+    except OSError:
+        raise _Unreadable(f"unreadable: {where} is not a folder inside the idea folder") from None
+
+
+def _has(name, dir_fd):
+    """Whether the folder handle `dir_fd` holds an entry `name` of any kind, a link included."""
+    try:
+        os.stat(name, dir_fd=dir_fd, follow_symlinks=False)
+        return True
+    except FileNotFoundError:
+        return False
 
 
 EXPORT_FILES = ("board-deck.html", "tech-prd.html", "spec.md", "data.json", "links.md")
@@ -1336,23 +1596,22 @@ OPTIONAL_EXPORTS = {
 }
 
 
-def _export_type_problem(file_path, kind):
-    """None when `file_path` is a non-empty file of its kind, else the reason."""
-    size = file_path.stat().st_size
+def _export_type_problem(handle, kind):
+    """None when the open file `handle` is a non-empty file of its kind, else the reason."""
+    size = os.fstat(handle.fileno()).st_size
     if size == 0:
         return "is empty"
     if kind == "pdf":
-        with file_path.open("rb") as handle:
-            head = handle.read(5)
-            handle.seek(max(0, size - 1024))
-            tail = handle.read()
+        head = handle.read(5)
+        handle.seek(max(0, size - 1024))
+        tail = handle.read()
         if head != b"%PDF-":
             return "does not start with the PDF header"
         if b"%%EOF" not in tail:
             return "has no PDF end marker"
         return None
     try:
-        with zipfile.ZipFile(file_path) as archive:
+        with zipfile.ZipFile(handle) as archive:
             names = set(archive.namelist())
     except zipfile.BadZipFile:
         return "is not a zip file"
@@ -1362,24 +1621,32 @@ def _export_type_problem(file_path, kind):
     return None
 
 
-def check_export_files(exports_dir, root):
-    """Problems of the file names in `exports/` and of each optional file's type."""
+def check_export_files(exports_fd):
+    """Problems of the file names in `exports/` (the folder handle `exports_fd`) and of each optional file's type."""
     problems = []
-    for entry in sorted(exports_dir.iterdir()):
-        name = entry.name
-        if name.startswith(".") or (name == "history" and entry.is_dir() and not entry.is_symlink()):
+    for name in sorted(os.listdir(exports_fd)):
+        if name.startswith("."):
             continue
+        if name == "history":
+            try:
+                if stat.S_ISDIR(os.stat(name, dir_fd=exports_fd, follow_symlinks=False).st_mode):
+                    continue
+            except FileNotFoundError:
+                continue  # gone since the listing: nothing left to check
         if name in EXPORT_FILES:
             continue
         if name not in OPTIONAL_EXPORTS:
             problems.append(f"unexpected-export: exports/{name} is not a file packaging writes")
             continue
-        real = entry.resolve()
-        if entry.is_symlink() or not real.is_file() or not real.is_relative_to(root):
-            problems.append(f"bad-export-file: exports/{name} is not a regular file inside the idea folder")
-            continue
         try:
-            reason = _export_type_problem(real, OPTIONAL_EXPORTS[name])
+            fd = _open_in(name, exports_fd, f"exports/{name}")
+            if fd is None:
+                reason = "could not be read (it was removed while the check ran)"
+            else:
+                with os.fdopen(fd, "rb") as handle:
+                    reason = _export_type_problem(handle, OPTIONAL_EXPORTS[name])
+        except _Unreadable:
+            reason = "is not a regular file inside the idea folder"
         except OSError as err:
             reason = f"could not be read ({err})"
         if reason:
@@ -1387,34 +1654,70 @@ def check_export_files(exports_dir, root):
     return problems
 
 
-def check_path(path, *, new_export=False):
-    """Check an idea folder or a data.json file; return the problem list."""
-    problems = _check_data_path(path, new_export=new_export)
+def check_path(path, *, new_export=False, data_text=None, notes=None, dir_fd=None, exports_fd=None):
+    """Check an idea folder or a data.json file; return the problem list. With `data_text`, the data checked is that
+    text, the one the caller read once and renders, not the file read again. With `dir_fd`, a handle on the idea
+    folder the caller opened and pinned, every file is read through it and `path` only names files in the lines;
+    `exports_fd`, the caller's pinned handle on its exports/ folder, is used for exports/ in the same way, so the check
+    never opens a folder by name that the caller wrote through a handle.
+    `notes`, a list, receives lines that are not problems: a data.json checked by itself has no decisions.md, so an
+    empty closing action list is accepted and a note says so."""
     path = Path(path)
-    exports_dir = path / "exports"
-    if (path.is_dir() and exports_dir.is_dir() and not exports_dir.is_symlink()
-            and not any(p.startswith("unreadable:") for p in problems)):
-        problems += check_export_files(exports_dir, path.resolve())
+    if dir_fd is None and not path.is_dir():
+        return _check_data_path(path, None, new_export=new_export, data_text=data_text, notes=notes)
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY) if dir_fd is None else dir_fd
+    except OSError as err:
+        return [f"unreadable: {path} could not be opened ({err.strerror})"]
+    pinned = exports_fd is not None
+    try:
+        exports_fd = exports_fd if pinned else _open_folder("exports", fd, path / "exports")
+    except _Unreadable as err:
+        exports_fd, problems = None, [str(err)]
+    else:
+        try:
+            problems = _check_data_path(path, (fd, exports_fd), new_export=new_export, data_text=data_text)
+            if exports_fd is not None and not any(p.startswith("unreadable:") for p in problems):
+                problems += check_export_files(exports_fd)
+        finally:
+            if exports_fd is not None and not pinned:
+                os.close(exports_fd)
+    finally:
+        if dir_fd is None:
+            os.close(fd)
     return problems
 
 
-def _check_data_path(path, *, new_export=False):
-    path = Path(path)
-    root = path.resolve() if path.is_dir() else None
-    if root is not None:
-        exports_dir = path / "exports"
-        if exports_dir.exists() and not (exports_dir.resolve().is_dir() and exports_dir.resolve().is_relative_to(root)):
-            return [f"unreadable: {exports_dir} is not a folder inside the idea folder"]
-        data_path = exports_dir / "data.json"
-        if not data_path.exists() and (path / "data.json").exists():
-            data_path = path / "data.json"
-        if data_path.is_symlink():
-            return [f"unreadable: {data_path} is a symbolic link; the idea folder holds the file itself"]
+def _check_data_path(path, handles, *, new_export=False, data_text=None, notes=None):
+    """The problems of the data: `handles` (idea folder, exports/ or None) in an idea folder, None for a data.json given
+    by itself."""
+    if handles is not None:
+        fd, exports_fd = handles
+        data_dir, data_path = exports_fd, path / "exports" / "data.json"
+        if (exports_fd is None or not _has("data.json", exports_fd)) and _has("data.json", fd):
+            data_dir, data_path = fd, path / "data.json"
     else:
-        data_path = path
+        data_dir, data_path = None, path
     try:
-        data = json.loads(_read_bounded(data_path, root).decode("utf-8"))
+        if data_text is not None:
+            raw = data_text.encode("utf-8")
+        elif data_dir is None and handles is not None:
+            raw = None
+        else:
+            raw = _read_in(data_path.name if handles else str(path), data_dir, data_path)
+        if raw is None:
+            raise FileNotFoundError(str(data_path))
+        if len(raw) > MAX_INPUT_BYTES:
+            raise _Unreadable(f"unreadable: {data_path} is larger than {MAX_INPUT_BYTES // (1024 * 1024)} MB")
+        data = json.loads(raw.decode("utf-8"))
     except _Unreadable as err:
+        try:
+            link = handles is not None and stat.S_ISLNK(os.stat("data.json", dir_fd=data_dir,
+                                                                follow_symlinks=False).st_mode)
+        except OSError:
+            link = False
+        if link:
+            return [f"unreadable: {data_path} is a symbolic link; the idea folder holds the file itself"]
         return [str(err)]
     except FileNotFoundError:
         return [f"unreadable: {data_path} does not exist"]
@@ -1422,32 +1725,35 @@ def _check_data_path(path, *, new_export=False):
         return [f"unreadable: {data_path} nests too deeply to read"]
     except (OSError, ValueError) as err:
         return [f"unreadable: {data_path} is not valid JSON ({err})"]
-    spec_text = links_md = record_ids = None
-    exports = data_path.parent
-    if root is not None:
-        current = spec = path / "spec.md"
-        links_file = exports / "links.md"
-        coverage_file = path / "coverage.md"
+    spec_text = links_md = record_ids = decisions_md = None
+    if handles is not None:
         record_ids = set()
+
+        def text(dir_handle, name, where):
+            raw = _read_in(name, dir_handle, where) if dir_handle is not None else None
+            return None if raw is None else raw.decode("utf-8")
         try:
-            if spec.exists():
-                spec_text = _read_bounded(spec, root).decode("utf-8")
-            current = links_file
-            if links_file.exists():
-                links_md = _read_bounded(links_file, root).decode("utf-8")
+            current = path / "spec.md"
+            spec_text = text(fd, "spec.md", current)
+            current = path / "decisions.md"
+            # In an idea folder the record is always consulted: no decisions.md records no board outcome.
+            decisions_md = text(fd, "decisions.md", current) or ""
+            current = data_path.parent / "links.md"
+            links_md = text(data_dir, "links.md", current)
             if isinstance(data, dict) and isinstance(data.get("weighed"), list) and data["weighed"]:
                 for filename, prefix in (("decisions.md", "D"), ("assumptions.md", "A"),
                                          ("open-questions.md", "Q")):
                     current = path / filename
-                    if current.exists():
-                        records = _read_bounded(current, root).decode("utf-8")
+                    records = text(fd, filename, current)
+                    if records is not None:
                         record_ids.update(re.findall(rf"^##[ \t]+({prefix}-[0-9]{{3}})(?=[ \t]|$)",
                                                      records, re.MULTILINE))
             if links_md is None:
-                return (check_data(data, spec_text, record_ids=record_ids, new_export=new_export)
+                return (check_data(data, spec_text, record_ids=record_ids, new_export=new_export,
+                                   decisions_md=decisions_md)
                         + ["links-mismatch: exports/links.md is missing"])
-            current = coverage_file
-            coverage_text = _read_bounded(coverage_file, root).decode("utf-8") if coverage_file.exists() else None
+            current = path / "coverage.md"
+            coverage_text = text(fd, "coverage.md", current)
         except _Unreadable as err:
             return [str(err)]
         except UnicodeDecodeError as err:
@@ -1458,10 +1764,17 @@ def _check_data_path(path, *, new_export=False):
             try:
                 coverage, _ = frontmatter.parse_frontmatter(coverage_text)
             except frontmatter.FrontmatterError as err:
-                return [f"unreadable: {coverage_file} has bad frontmatter ({err})"]
-            return (check_data(data, spec_text, links_md, record_ids=record_ids, new_export=new_export)
+                return [f"unreadable: {path / 'coverage.md'} has bad frontmatter ({err})"]
+            return (check_data(data, spec_text, links_md, record_ids=record_ids, new_export=new_export,
+                               decisions_md=decisions_md)
                     + check_applied_cards(data, coverage))
-    return check_data(data, spec_text, links_md, record_ids=record_ids, new_export=new_export)
+    board = data.get("board") if isinstance(data, dict) else None
+    closing = board.get("closing") if isinstance(board, dict) else None
+    if handles is None and notes is not None and isinstance(closing, dict) and closing.get("actions") == []:
+        notes.append("note: board.closing.actions is empty; data.json checked by itself has no decisions.md to "
+                     "confirm actions: none, so it is accepted; check the idea folder to confirm it")
+    return check_data(data, spec_text, links_md, record_ids=record_ids, new_export=new_export,
+                      decisions_md=decisions_md)
 
 
 def main(argv=None):
@@ -1469,8 +1782,9 @@ def main(argv=None):
     parser.add_argument("path", metavar="<idea-folder | data.json>")
     parser.add_argument("--new-export", action="store_true", help="require the trace marker and answered cards")
     args = parser.parse_args(argv)
-    problems = check_path(args.path, new_export=args.new_export)
-    for problem in problems:
+    notes = []
+    problems = check_path(args.path, new_export=args.new_export, notes=notes)
+    for problem in notes + problems:
         print(problem)
     if problems and all(p.startswith("unreadable:") for p in problems):
         return 2

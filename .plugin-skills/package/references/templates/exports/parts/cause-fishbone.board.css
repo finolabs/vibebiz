@@ -1,0 +1,10 @@
+/* vibebiz part: cause-fishbone */
+  .vc .vb-fishbone-spine { stroke: var(--ink-2); stroke-width: 2; }
+  .vc .vb-fishbone-arrow { fill: var(--ink-2); }
+  .vc .vb-fishbone-head { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
+  .vc .vb-fishbone-head-label { font-size: 18px; font-weight: 700; fill: var(--ink); }
+  .vc .vb-fishbone-rib, .vc .vb-fishbone-twig { stroke: var(--mark-2); stroke-width: 1.5; }
+  .vc .is-hl > .vb-fishbone-rib, .vc .is-hl > .vb-fishbone-twig { stroke: var(--accent); }
+  .vc .vb-fishbone-cat { font-size: 18px; font-weight: 700; fill: var(--ink); }
+  .vc .is-hl > .vb-fishbone-cat { fill: var(--acc-ink); }
+  .vc .vb-fishbone-num { font-weight: 700; fill: var(--ink); }

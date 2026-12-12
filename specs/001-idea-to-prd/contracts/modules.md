@@ -22,11 +22,14 @@ Modules are reference files under `core/`, copied into each entry skill's `refer
 | workspace | `core/workspace.md` | every entry skill | folder | scaffold, table of contents | layout, index |
 | drive workspace | `core/drive-workspace.md` | workspace (Drive mode, spec 002) | the user's Drive through the connector, inside the workspace folder | Drive files by replacement, `index.json` | layout and index in Drive |
 | export guidelines | `core/export-guidelines.md` | package | | | Appendix D rules, aesthetics |
+| package branches | `core/package-branches.md` | package, working page | as package | as package | the steps only some runs take: brand theme (6a), assembling without a shell (7a), Google Slides and Docs (9), PDF (9a), PowerPoint and Word (9b); spec 009 T032 |
 | writing rules | `core/writing-rules.md` | every module | coverage (`language`), decisions (address form) | decisions (address-form entry) | plain language, vague-term list, Vietnamese style, address form |
 | anti-sycophancy | `core/anti-sycophancy.md` | challenge, router | | | Principle III rules |
+
+**Branch references** (spec 010). Material only some runs need lives beside its module in `core/<module>/<branch>.md` (for example `core/router/readiness.md`, `core/workspace/table-of-contents.md`, `core/ask-protocol/nobody-to-answer.md`); the module keeps the heading with one trigger pointer, and the branch file opens with that trigger and ends on a "Done when" line. Worked examples live in `core/examples/<module>.md`. An entry skill's own branches sit in its folder beside `SKILL.md` (`status/read-without-shell.md`, `help/app-and-setup.md`, `help/overview.md`, `help/example.md`, `constitution/okrs.md`, `constitution/colour-answer.md`). The modules' Reads and Used by columns live only in this table.
 
 **Framework cards** follow data-model "Framework card"; the router picks a card only for an open category in its `fills`, at most two per lens per idea.
 
 **Diagram briefs** follow data-model "Diagram brief"; package asks diagram-design to render each brief and records `rendered_with`; when it is missing, `core/companions.md` offers to set it up once per workspace.
 
-**Templates** under `templates/`: `workspace/` (index.html, constitution.md), `idea/` (spec.md with business sections before the Spec Kit sections, coverage.md, plan.md, decisions.md, assumptions.md, open-questions.md, glossary.md, checklists), `exports/` (board-deck.html, tech-prd.html, links.md).
+**Templates** under `templates/`: `workspace/` (index.html, constitution.md, and the optional reference command `vibebiz_ws.py` with its parser `frontmatter.py` and the generated `prerequisites.json`, per `specs/010-token-budget/contracts/workspace-command.md`), `idea/` (spec.md with business sections before the Spec Kit sections, coverage.md, plan.md, decisions.md, assumptions.md, open-questions.md, glossary.md, checklists), `exports/` (board-deck.html, tech-prd.html, links.md).

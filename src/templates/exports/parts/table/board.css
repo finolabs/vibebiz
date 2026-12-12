@@ -1,0 +1,14 @@
+  /* Slide table (spec 009 2b, table C): full width, horizontal rules only (2 px top and bottom, hairlines
+     between rows), height by content from the top. Numbers right-aligned in even-width figures, header too;
+     a bar from 0 beside a numeric column (Datawrapper's bar column). */
+  .slide .vb-tbl { align-self: start; width: 100%; }
+  .slide .vb-tbl > table { width: 100%; border-collapse: collapse; border-top: 2px solid var(--ink-2); border-bottom: 2px solid var(--ink-2); }
+  .slide .vb-tbl th, .slide .vb-tbl td {
+    padding: calc(12 * var(--u)) calc(24 * var(--u)) calc(12 * var(--u)) 0; border: 0; border-bottom: 1px solid var(--rule);
+    font-size: var(--fs-body); font-weight: 400; line-height: 1.35; color: var(--ink); vertical-align: middle;
+  }
+  .slide .vb-tbl thead th { font-size: var(--fs-label); color: var(--ink-2); }
+  .slide .vb-tbl td.is-first { font-weight: 500; }
+  .slide .vb-tbl .is-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .slide .vb-tbl .vb-tbl-bar, .slide .vb-tbl .vb-tbl-barh { width: 32%; padding-right: 0; }
+  .slide .vb-tbl-fill { display: block; height: calc(16 * var(--u)); min-width: 2px; background: var(--accent); border-radius: 0 4px 4px 0; }

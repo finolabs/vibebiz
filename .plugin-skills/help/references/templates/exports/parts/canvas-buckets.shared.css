@@ -1,9 +1,8 @@
 /* vibebiz part: canvas-buckets */
-  /* Canvas: Buckets (3-4 categorized priority columns) */
   .vb-canvas-buckets {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 11em), 1fr));
-    gap: var(--sp-2);
+    gap: calc(var(--grid) * 2 * var(--u, 1px));
     align-items: stretch;
   }
   .vb-canvas-buckets.cols-3 {
@@ -13,102 +12,77 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .vb-bucket-col {
-    background: var(--tint);
-    border: 1px solid var(--rule);
-    border-top: 3px solid var(--mark);
-    border-radius: var(--radius);
-    padding: var(--sp-3);
-    display: grid;
-    gap: var(--sp-2);
-    align-content: start;
+    box-sizing: border-box;
+    min-height: calc(var(--grid) * 36 * var(--u, 1px));
+    padding: calc(var(--grid) * 3 * var(--u, 1px));
+    border: 1.5px solid transparent;
+    border-radius: var(--r-card, var(--radius));
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--grid) * 2 * var(--u, 1px));
   }
   .vb-bucket-col.is-tone-must {
-    border-top-color: var(--accent);
-    background: var(--accent-soft);
+    background: var(--deep);
+    color: var(--on-deep);
+    --ink: var(--on-deep); --ink-2: var(--on-deep); --quiet: var(--on-deep-quiet); --rule: var(--rule-on-deep);
+    --acc-ink: var(--on-deep); --accent: var(--on-deep); --mark: var(--rule-on-deep); --mark-2: var(--on-deep-quiet);
+    --hatch-ink: var(--on-deep-quiet);
+    --hatch: repeating-linear-gradient(-45deg, var(--hatch-ink) 0 1.5px, transparent 1.5px 4px);
   }
-  .vb-bucket-col.is-tone-should {
-    border-top-color: var(--accent-2);
-  }
-  .vb-bucket-col.is-tone-could {
-    border-top-color: var(--mark);
-    border-top-color: color-mix(in srgb, var(--accent) 40%, var(--surface));
-  }
-  .vb-bucket-col.is-tone-wont {
-    border-top-color: var(--mark);
-    background: var(--tint);
-  }
-  .vb-bucket-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--sp-1);
-  }
-  .vb-bucket-label {
+  .vb-bucket-col.is-tone-should { background: var(--accent-soft); }
+  .vb-bucket-col.is-tone-could { border-color: var(--accent); }
+  .vb-bucket-col.is-tone-wont { border-style: dashed; border-color: var(--quiet); }
+  .vb-bucket-col.is-tone-neutral { border-color: var(--rule); }
+  .vb-bucket-head { display: grid; gap: calc(var(--grid) * 0.5 * var(--u, 1px)); }
+  .vb-bucket-name {
+    font-family: var(--font-display);
     font-weight: 700;
     color: var(--ink);
     line-height: 1.25;
   }
-  .vb-bucket-col.is-tone-must .vb-bucket-label { color: var(--accent); }
-  .vb-bucket-col.is-tone-wont .vb-bucket-label { color: var(--quiet); }
-  .vb-bucket-count {
-    font-family: var(--font-display);
+  .vb-bucket-label {
     font-size: var(--fs-small);
-    font-weight: 700;
     color: var(--quiet);
-    background: var(--surface);
-    border: 1px solid var(--rule);
-    border-radius: 999px;
-    padding: 0.05em 0.55em;
+    line-height: 1.3;
   }
-  .vb-bucket-metric {
-    font-family: var(--font-display);
+  .vb-bucket-head .vb-bucket-label:first-child {
+    font-size: inherit;
     font-weight: 700;
-    color: var(--accent);
-    font-size: var(--fs-small);
+    color: var(--ink);
   }
+  .vb-bucket-col.is-tone-wont .vb-bucket-name { color: var(--ink-2); }
   .vb-bucket-items {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 0.4em;
-  }
-  .vb-bucket-item {
-    display: flex;
-    align-items: baseline;
-    gap: 0.4em;
+    gap: calc(var(--grid) * 1.5 * var(--u, 1px));
     color: var(--ink-2);
     line-height: 1.35;
-    padding: 0.3em 0.45em;
-    background: var(--surface);
-    border: 1px solid var(--rule);
-    border-radius: 4px;
   }
-  .vb-bucket-item.is-hl {
-    font-weight: 650;
+  .vb-bucket-item { display: grid; justify-items: start; gap: calc(var(--grid) * 0.5 * var(--u, 1px)); }
+  .vb-bucket-metric {
+    margin-top: auto;
+    font-family: var(--font-display);
+    font-size: var(--fs-h2);
+    line-height: 1.2;
     color: var(--ink);
-    border-color: var(--accent);
   }
-  .vb-bucket-ico {
-    width: 1em;
-    height: 1em;
-    color: var(--accent);
-    flex: none;
-  }
+  .vb-bucket-metric .fig-inline { font-weight: 700; }
   @container slide (max-width: 680px) {
     .vb-canvas-buckets.cols-3,
     .vb-canvas-buckets.cols-4 { grid-template-columns: minmax(0, 1fr); }
+    .vb-bucket-col { min-height: 0; }
   }
   @container section (max-width: 560px) {
     .vb-canvas-buckets.cols-3,
     .vb-canvas-buckets.cols-4 { grid-template-columns: minmax(0, 1fr); }
+    .vb-bucket-col { min-height: 0; }
   }
   @media print {
     .vb-bucket-col {
       break-inside: avoid;
       page-break-inside: avoid;
-    }
-    .vb-bucket-col {
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }

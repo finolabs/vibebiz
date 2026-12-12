@@ -1,0 +1,21 @@
+/* vibebiz part: defs */
+  .vb-defs { margin: 0; display: grid; max-width: calc(896 * var(--u)); min-width: 0; }
+  .vb-def {
+    display: grid; grid-template-columns: calc(112 * var(--u)) minmax(0, 1fr); column-gap: calc(var(--grid) * 2 * var(--u));
+    padding-block: calc(var(--grid) * 2 * var(--u)); border-bottom: 1px solid var(--rule); min-width: 0;
+  }
+  .vb-defs.is-wide-term .vb-def { grid-template-columns: calc(176 * var(--u)) minmax(0, 1fr); }
+  .vb-def dt { font-family: var(--font-display); font-weight: 700; color: var(--ink); }
+  .vb-def dd { margin: 0; font-weight: var(--fw-body); color: var(--ink-2); }
+  .vb-def :is(dt, dd) { font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 / 18); min-width: 0; }
+  .vb-defs.is-two {
+    max-width: none; grid-template-columns: repeat(2, calc(512 * var(--u))); column-gap: calc(var(--grid-major) * var(--u));
+    grid-template-rows: repeat(var(--defs-rows, 3), auto); grid-auto-flow: column;
+  }
+  .vb-defs.is-two .vb-def { grid-template-columns: minmax(0, 1fr); row-gap: calc(var(--grid) * var(--u)); align-content: start; }
+  :is(.aside, .comp-bento, .comp-split-50) .vb-defs.is-two { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-flow: row; }
+  :is(.aside, .comp-bento, .comp-split-50) .vb-def { grid-template-columns: minmax(0, 1fr); row-gap: calc(var(--grid) * var(--u)); }
+  @container slide (max-width: 680px) {
+    .vb-defs.is-two { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-flow: row; }
+    .vb-def, .vb-defs.is-wide-term .vb-def { grid-template-columns: minmax(0, 1fr); row-gap: calc(var(--grid) * var(--u)); }
+  }

@@ -1,11 +1,6 @@
 /* vibebiz part: figures */
   .hero-extra > .nums, .hero-extra > .nums > .tiles { display: grid; }
-  /* A strip tile puts its icon beside the value, not on a row of its own (16:9 budget, UI round 5). */
-  .kpi-strip .tile { grid-template-columns: auto minmax(0, 1fr); column-gap: 0.8em; align-items: center; padding: max(0.9cqw, 10px) max(1.56cqw, 14px); }
-  .kpi-strip .tile > * { grid-column: 2; }
-  .kpi-strip .tile > .tile-ico { grid-column: 1; grid-row: 1 / span 2; }
 
-  /* Hero number and metric tiles */
   .num-hero { display: grid; gap: max(0.8cqw, 6px); justify-items: start; }
   .num-hero .num-label { font-size: max(1.17cqw, 12px); }
   .num-hero .num-value {
@@ -14,18 +9,11 @@
   }
   .slide .nums { gap: max(2.8cqw, 16px); }
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5em), 1fr)); gap: max(1.25cqw, 10px); }
-  .tile {
-    background: var(--tint); border-radius: var(--r-card);
-    padding: max(1.4cqw, 12px) max(1.56cqw, 14px);
-    display: grid; gap: 0.4em; align-content: start; justify-items: start;
-  }
-  .tile.is-hl { background: var(--accent-soft); }
-  .tile-ico { width: max(2cqw, 22px); height: max(2cqw, 22px); color: var(--accent); }
+  .tile { display: grid; gap: 0.4em; align-content: start; justify-items: start; }
   .tile-value { font-family: var(--font-display); font-weight: 700; font-size: max(2.8cqw, 24px); line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
   .tile.is-hl .tile-value { color: var(--accent); }
   .tile-caption { color: var(--quiet); font-size: max(1.1cqw, 12px); }
   .tile.is-hl .tile-caption { color: var(--ink-2); }
-  /* All-of gate: equal conditions joined by "và" in one panel, one estimate badge (UI round 7). */
   .nums-all {
     display: grid; gap: max(1.25cqw, 10px); justify-items: start;
     background: var(--accent-soft); border-radius: var(--r-card); padding: max(2cqw, 16px) max(2.4cqw, 18px);
@@ -38,11 +26,29 @@
   }
   .nums-cond-value .unit { font-size: 0.55em; letter-spacing: -0.01em; }
   .nums-cond-caption { color: var(--ink-2); font-size: max(1.4cqw, 14px); }
-  .nums-and {
-    justify-self: start; font-weight: 700; font-size: max(1.4cqw, 14px); color: var(--ink);
-    border: 1.5px solid var(--accent); border-radius: 999px; padding: 0.2em 0.9em; background: var(--surface);
-  }
+  .nums-and { justify-self: start; font-weight: 700; font-size: max(1.4cqw, 14px); color: var(--ink); }
   @container slide (min-width: 681px) {
     .nums-all-row { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr) auto; }
     .nums-and { justify-self: center; }
+  }
+  .nums.has-ba { grid-template-columns: calc(384 * var(--u)) auto; column-gap: 0; align-items: end; }
+  :is(.comp-hero-side, .comp-hero-full, .comp-focus-banner) .nums.has-ba { column-gap: calc(var(--grid) * 4 * var(--u)); }
+  .nums-main { display: grid; gap: max(2.8cqw, 16px); min-width: 0; align-content: start; align-self: start; }
+  .fig-ba { --ba-h: calc(176 * var(--u)); --ba-w: calc(136 * var(--u)); display: grid; gap: calc(8 * var(--u)); justify-items: start; }
+  @container slide (max-width: 680px) { .fig-ba { --ba-w: 88px; } }
+  .fig-ba-cap { font-size: var(--fs-body); font-weight: 500; color: var(--ink); }
+  .fig-ba-plot, .fig-ba-keys { display: grid; grid-auto-flow: column; grid-auto-columns: var(--ba-w); column-gap: calc(32 * var(--u)); }
+  .fig-ba-plot { align-items: end; border-bottom: 2px solid var(--ink); }
+  .fig-ba-col { display: grid; gap: calc(8 * var(--u)); justify-items: start; }
+  .fig-ba-num {
+    font-family: var(--font-display); font-weight: 700; font-size: max(calc(48 * var(--u)), 28px); line-height: 1;
+    letter-spacing: -0.03em; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink);
+  }
+  .fig-ba-col.is-assumed .fig-ba-num { color: var(--accent); }
+  .fig-ba-bar { width: 100%; height: calc(var(--ba-h) * var(--ba-v)); border-radius: 4px 4px 0 0; }
+  .fig-ba-col.is-measured .fig-ba-bar { background: var(--ink-2); }
+  .fig-ba-col.is-assumed .fig-ba-bar { background: var(--accent-soft); border: 3px dashed var(--accent); border-bottom: 0; }
+  .fig-ba-key { display: grid; font-size: var(--fs-label); color: var(--ink-2); line-height: 1.35; }
+  @container slide (max-width: 680px) {
+    .nums.has-ba { grid-template-columns: minmax(0, 1fr); row-gap: max(2.8cqw, 16px); }
   }

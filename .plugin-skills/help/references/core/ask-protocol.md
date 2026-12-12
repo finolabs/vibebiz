@@ -2,8 +2,6 @@
 
 Rules for every question vibebiz puts to the user. Every module that asks follows this file; it decides nothing about *which* questions to ask (the router and the modules do that), only *how* a round is asked, recorded and stopped.
 
-- **Used by**: router, clarify, specify, the four lenses, plan, package, constitution.
-- **Reads**: `coverage.md` (category statuses, `budget_rounds_used`, `language`).
 - **Writes**: `spec.md` (Clarifications and the sections the answers belong to), `decisions.md`, `open-questions.md`, `assumptions.md`, `glossary.md` when a term is settled, `coverage.md` (category statuses).
 - **Fills**: nothing by itself.
 
@@ -11,12 +9,9 @@ Why these rules exist: the user is a sales director who is not technical and has
 
 ## 0. The question tool
 
-The **question tool** is whichever tool this session offers for asking the user questions with options: `AskUserQuestion` (Cowork, Claude Code), `request_user_input` (Codex), `ask_question` (Antigravity). Use the one present; the rules below are written for any of them, and the field names in section 3 and the example in section 11 are `AskUserQuestion`'s; map each to the present tool's own field (header, question, options, and an option's label and description).
+The **question tool** is whichever tool this session offers for asking the user questions with options: `AskUserQuestion` (Cowork, Claude Code), `request_user_input` (Codex), `ask_question` (Antigravity). A round holds one to four questions of two to four options on every host.
 
-- **vibebiz's limits hold on every host**: one to four questions per round, two to four options per question. When the tool takes fewer per call (its own description or the session says so), the round still holds the same questions: send them in consecutive calls, in rank order, as one round. A question with more options than the tool takes goes in plain text with its choices numbered (section 5a); keep every option the question needs.
-- **A rule the tool cannot carry moves to plain text**: a `multiSelect` question on a tool without multi-select, a preview on a tool without previews, an option description on a tool whose options are bare labels (put "label: description" in the option text when the tool allows a sentence, otherwise ask in plain text).
-- **No question tool, or the call fails**: the user is still there. Ask the round in plain text (section 5a) and read their reply as the answers. Only section 10 decides when nobody can answer.
-- **A plain-text round ends the turn**, for any decision, not only interview rounds (the budget offer, the readiness offer, the draft question, a format or companion question): send it and stop, writing nothing more and starting no other step until the user replies. Never go on with the recommended choices as if they were answered.
+**When** the session's question tool is not `AskUserQuestion`, takes fewer questions or options per call than the round needs, cannot carry a rule of section 3, or is missing or fails: follow `references/core/ask-protocol/question-tool-by-host.md`.
 
 ## 1. Before asking: look facts up
 
@@ -43,7 +38,7 @@ Each question sent through the question tool follows all of these rules:
 3. **Two to four options.** `options` has at least two and at most four entries. Each has a `label` of one to five words (not counting the recommendation marker) and a `description` of one sentence saying what choosing it means for the idea (cost, scope, who is affected). No two options may say the same thing in different words.
 4. **Mutually exclusive.** With `multiSelect: false`, options must not overlap: choosing one must rule out the others. If they can be true together, either rewrite them so they exclude each other or use `multiSelect` (rule 6).
 5. **Recommended option first and labelled.** Put the option you recommend first and end its `label` with the marker in the idea's language: `(Đề xuất)` in Vietnamese, `(Recommended)` in English, the natural equivalent in any other language. Exactly one option per question carries the marker. Start its `description` with the reason in half a sentence (the ground rules, the vertical pack, an earlier answer, or common retail practice). Recommend honestly: if the evidence favors none, recommend the option that is cheapest to reverse and say so.
-   **Unknown figures.** When a current or past fact (how many, how often or how much today or in a past period) is not on file and was not found by `references/core/router.md` "Facts before questions", always recommend a next step: measure it, name who knows it, or record it as an open question. Non-recommended options may include ranges built only from figures the user gave or figures in the vertical pack, naming their source; vibebiz never invents a number or range for the missing fact in any option, description or preview. Future targets, time windows, budgets, deadlines and labelled cost or size estimates follow rule 10, not rule 5.
+   **When** a figure is unknown, that is, a current or past fact (how many, how often or how much today or in a past period) is not on file and was not found by `references/core/router.md` "Facts before questions", always recommend a next step: measure it, name who knows it, or record it as an open question. Non-recommended options may include ranges built only from figures the user gave or figures in the vertical pack, naming their source; vibebiz never invents a number or range for the missing fact in any option, description or preview. Future targets, time windows, budgets, deadlines and labelled cost or size estimates follow rule 10, not rule 5.
 6. **`multiSelect` only when options are not exclusive** (for example "which channels do you use today", where several can be true). The options must still be distinct and the recommended option still comes first with its marker. Never use `multiSelect` to dodge a choice the user must make between alternatives.
 7. **Previews for drafts.** When the options are draft texts the user should compare (an outcome statement, a user story, a step-by-step flow, a slide message), put each draft in the option's `preview` field as short Markdown and keep the `label` a short name for it. Use previews only on single-select questions.
 8. **Never add a "None", "Other", "Không có", "Khác", "Không biết" or "Bỏ qua" option**, in any language or wording. The tool already gives the user a Skip button and a free-text box; an extra escape option hides a real gap behind a fake answer. The same holds in a plain-text round (section 5a): list only real options. An action to record an open question under rule 5 is a real option; name what remains open and who will answer it when known.
@@ -64,7 +59,7 @@ Some questions have no sensible options: "Lần gần nhất chuyện này xảy
 
 ## 5a. A round in plain text
 
-When section 0 sends a round or a question to plain text, write one message holding the round's questions, at most four, in rank order; a card round's message starts with its signpost line (section 3). Each multiple-choice question follows section 3 as a tool question does (self-contained, two to four exclusive choices, exactly one recommended and first with its marker and half-sentence reason, no escape choice such as "chưa biết", number options under rules 5 and 10) and lists its choices numbered `1.`, `2.`, …; the choices are exclusive unless the question says several may apply. Before the first text round of the session, say once that the user can answer by number or in their own words, or skip a question. Then end the turn (section 0) and read the reply as section 6 says: a number or a choice's words selects that choice, a question the reply leaves out is skipped.
+**When** a round or a question goes to plain text (section 0): follow `references/core/ask-protocol/plain-text-round.md`; the round ends the turn.
 
 ## 6. Reading the answers
 
@@ -83,35 +78,25 @@ Before asking anything else, write the round to the idea's files, so a session a
    - skipped: `- Skipped: <the question as asked>`
    A question of `package`'s floor round ends its line with the tag of its topic, after the answer or the skipped question: `[floor: measure]`, `[floor: failure]` or `[floor: cheaper]`, for example `- Skipped: Nếu ý tưởng thất bại, lý do dễ xảy ra nhất là gì? [floor: failure]`. A question taken from a framework card ends its line with `[card: <card id>]` the same way, answered or skipped, for example `- Q: Lần gần nhất khách cũ quay lại là khi nào? → A: Tuần trước, sau tin nhắn sinh nhật [card: five-whys]`; only an answered `- Q:` line makes the card applied (router "Frameworks" rule 5). A question may carry both tags. The tags are plain text that the checks read; the line still starts with `- Q:` or `- Skipped:`.
    Never write a skipped question as an answer and never write the same question twice in one session.
-   A question asking whether to write a fact found in a document outside the workspace (router "Facts before questions") is recorded by its source and the decision only, whatever the answer and in every file this section or section 10 writes: name the document and what it was about, never the fact's figures, a sentence quoted from it, or the names of people or accounts it mentions. Example: `- Q: Ghi quỹ thưởng quý 4 theo tài liệu "Lương thưởng 2026" vào ý tưởng? → A: Không ghi`.
+   **When** the round asked whether to write a fact from a document outside the workspace: record it by `references/core/router/documents.md` "Recording the question".
 2. **The right section of `spec.md`**: apply each answer where it belongs (the asking module says where; each module's "apply the answers" table lists the section for each of its categories). Replace the "not yet clarified" placeholder or the earlier ambiguous sentence the answer settles; leave no contradictory text behind. Keep every heading unchanged.
 3. **`decisions.md`**: append one `## D-### — <short title>` entry of type `answer` for each answer that settles a choice, with `date`, `text`, `reason` (the user's reason, or the recommendation's reason when they accepted it). Facts the user reported (a story, a figure) go only to `spec.md`. A contradiction of an earlier decision is handled by the router, which records a `supersede` entry.
 4. **`open-questions.md` and `assumptions.md`**: append a Q-### for every point the user said someone else must answer (fill `owner`, `unblocks`, `blocking`, `category`), and an A-### with `source: stated` for every assumption the user stated.
 5. **`glossary.md`**: add or correct the term line when an answer settles what a word means.
-6. **`coverage.md`**: for each category with an answer, record any card the user answered for that category by router "Frameworks" rule 5. Set `status` from what the files now hold (`clear`, `partial`, `missing`; `deferred` only with a `reason`). Before writing `clear`, apply router "Who fills what", "Through a card". Keep the status `partial` if the rule requires an answered card and the category lacks one. This applies to the package floor too. Set the category's `updated` to today, rebuild the human table and the "Clear: n of 15" line from the frontmatter, and set the idea's `updated`. Skipped questions change nothing (section 6). The router writes `next_step` and counts the round in `budget_rounds_used`; do not change those two fields here.
+6. **`coverage.md`**: for each category with an answer, record any card the user answered for that category by router "Frameworks" rule 5. Set `status` from what the files now hold (`clear`, `partial`, `missing`; `deferred` only with a `reason`). Before writing `clear`, apply router "Who fills what", "Through a card". Keep the status `partial` if the rule requires an answered card and the category lacks one. This applies to the package floor too. Set the category's `updated` to today and the idea's `updated`, then rebuild the human table and the "Clear: n of 15" line from the frontmatter: with a shell, run `python3 -I <this skill's folder>/references/templates/workspace/vibebiz_ws.py coverage <opened folder> <idea folder>`; on exit 3, stop as `references/core/workspace.md` §2 "Boundary" says; without a shell, or on another non-zero exit, write each category's status, its reason when deferred and its `updated` date into its row, and count the `clear` ones. Skipped questions change nothing (section 6). The router writes `next_step` and counts the round in `budget_rounds_used`; do not change those two fields here.
 7. **Table of contents**: rebuild it as `references/core/workspace.md` says.
 
 Then tell the user in one or two plain sentences what was recorded and what comes next. Do not show file names or paths.
 
 ## 8. Question budget
 
-- The budget is **three counted rounds per session** by default (`budget_rounds_used` in `coverage.md`, reset to `0` when a session starts). The router counts the rounds and decides when the budget is reached; this section fixes how the offer is asked.
-- When a round's write-back brings the count to the budget (or to its next multiple) and the idea is not ready, stop asking lens questions and offer, in one question through the question tool, with exactly these three choices in the idea's language:
-  - continue with more questions now ("Hỏi tiếp"),
-  - pause and keep everything saved for later ("Tạm dừng"),
-  - export a draft with every gap labelled ("Xuất bản nháp").
-  Recommend "Hỏi tiếp" when the router's askable frontier still holds a category scoring 6 or more on the router's impact × uncertainty ranking, otherwise "Tạm dừng". If the user skips this question, or nobody can answer, pause; with nobody to answer, feedback on the outputs that asks for a new deck or document goes to `package` instead (router "Feedback on the outputs" step 3). When the askable frontier is empty and the user still chooses "Hỏi tiếp", ask nothing more: the router's "Budget" section says what to tell the user, then pause.
-- The router also makes this offer before the budget is used when only categories waiting on someone else are left and the idea is not ready (its "Frontier" section); then recommend "Tạm dừng". When those categories leave the idea ready, the router offers to package instead.
-- On "Hỏi tiếp", grant another budget of the same size in this session; the counter keeps counting and the offer returns at the next multiple (after six rounds, then nine). On "Tạm dừng", say in one sentence where the idea stopped and that `/vibebiz:continue` resumes it. On "Xuất bản nháp", hand over to the `package` entry skill's draft path, which asks its floor round before any export (`references/core/package.md` §2).
+The budget is **three counted rounds per session** by default (`budget_rounds_used` in `coverage.md`, reset to `0` when a session starts). The router counts the rounds and decides when the budget is reached.
+
+**When** the budget is reached, or only categories waiting on someone else are left and the idea is not ready: follow `references/core/router/budget.md`, which owns the budget offer, its recommendation and each choice.
 
 ## 9. A round where everything was skipped
 
-When the user skips every question in a round (tool questions and the open question):
-
-- Write the round back anyway: each question as a `- Skipped:` line, no decisions, no status changes.
-- Do not ask the same questions again in this session.
-- Offer, in one question through the question tool, to pause ("Tạm dừng", recommended) or to export a draft with the gaps labelled ("Xuất bản nháp", handed over as section 8 says). If that is skipped too, pause.
-- The floor round is the exception: when all of its questions are skipped, `package` pauses without this offer (`references/core/package.md` §2).
+**When** the user skips every question in a round (tool questions and the open question): follow `references/core/ask-protocol/all-skipped.md`.
 
 ## 10. Nobody to answer
 
@@ -127,72 +112,8 @@ This section is the only definition of "nobody can answer", "nobody to answer" a
 
 When a person asks to skip the questions, say in one sentence that a few short questions keep the board's documents true to their business, and ask the round. The fact-owner sense ("nobody present can supply this figure", in the lenses) is a different case: it records an open question with its owner and asks the rest.
 
-In the no-answer case:
-
-- If the prompt already carries answers for these questions, use them exactly as the user's answers; that is not inventing.
-- Otherwise never pick an option on the user's behalf and never write an invented answer as decided. For each question, proceed on the option you would recommend as an **assumption**: append an A-### to `assumptions.md` with `tested: no`, `evidence: none yet`, `source: no-answer-run`, and a Q-### to `open-questions.md` with `status: open` and `owner: user`, written exactly so: the user confirms the assumption, and the router reads that fixed form as the user's own question, never as one waiting on someone else.
-- Write the question in Clarifications as `- Skipped: <question>`, write the assumption into the spec's `## Assumptions` section marked as not confirmed with its A-### id, leave the category status unchanged, and add no D-### entry.
-- Build the working page once, when the run closes (`references/core/working-page.md`, top).
-- Do not ask a question again in the same run once it is recorded as an assumption; stop at the budget as usual and end by listing the assumptions that need a person.
+**When** there is nobody to answer (the no-answer case, only the run above): follow `references/core/ask-protocol/nobody-to-answer.md`.
 
 ## 11. Worked example (Vietnamese)
 
-Fictional idea: chuỗi thời trang "Áo Mây" (fictional) muốn "dùng AI nhắc khách cũ quay lại mua". Intake is done and this is round 1 (router "Frontier", "Round 1"): A (problem) has no prerequisites and comes first, then one outcome question and one challenge question. The router hands over one A question, one C question, one challenge question and one open A question.
-
-The `AskUserQuestion` call (on another host, the same questions in its own tool's fields, section 0):
-
-```json
-{
-  "questions": [
-    {
-      "header": "Lý do",
-      "question": "Lý do chính khiến anh/chị muốn nhắc khách cũ quay lại mua ngay trong năm nay là gì?",
-      "multiSelect": false,
-      "options": [
-        {"label": "Doanh thu khách cũ giảm (Đề xuất)", "description": "Hợp với điều anh/chị kể lúc đầu; mục tiêu sẽ đo bằng doanh thu từ khách đã từng mua."},
-        {"label": "Tìm khách mới quá tốn", "description": "Mục tiêu sẽ đo bằng chi phí để có một đơn hàng, so giữa khách mới và khách cũ."},
-        {"label": "Đối thủ đã làm", "description": "Cần xem đối thủ làm gì và kết quả ra sao trước khi đặt mục tiêu."}
-      ]
-    },
-    {
-      "header": "Kết quả",
-      "question": "Nếu Áo Mây nhắc khách cũ quay lại mua, anh/chị muốn thấy kết quả nào thay đổi, và đo nó bằng gì?",
-      "multiSelect": false,
-      "options": [
-        {"label": "Tỷ lệ khách mua lần hai (Đề xuất)", "description": "Đếm được ngay từ lịch sử mua hàng, và sát nhất với chuyện khách không quay lại mà anh/chị kể."},
-        {"label": "Doanh thu từ khách cũ", "description": "Dễ trình ban lãnh đạo, nhưng lẫn tác động của giảm giá và mùa vụ."},
-        {"label": "Số khách mở tin nhắc", "description": "Thấy sớm sau vài ngày, nhưng không cho biết khách có mua hay không."}
-      ]
-    },
-    {
-      "header": "Rủi ro",
-      "question": "Theo kinh nghiệm bán lẻ thời trang, khách thẻ thành viên hay chỉ quay lại khi có giảm giá, nên tin nhắc không kèm ưu đãi có thể không kéo được khách cũ của Áo Mây. Anh/chị muốn xử lý rủi ro này thế nào?",
-      "multiSelect": false,
-      "options": [
-        {"label": "Thử ở vài cửa hàng trước (Đề xuất)", "description": "Rẻ và dễ quay lại: biết tin nhắc có tác dụng hay không trước khi làm cho cả chuỗi."},
-        {"label": "Nhắc kèm ưu đãi", "description": "Dễ kéo khách hơn, nhưng mất một phần lợi nhuận trên mỗi đơn."},
-        {"label": "Chấp nhận rủi ro này", "description": "Làm cho cả chuỗi ngay; nếu khách không phản hồi, chi phí nhắn tin không thu về."}
-      ]
-    }
-  ]
-}
-```
-
-Then the open question, in plain text: "Lần gần nhất anh/chị thấy rõ một nhóm khách quen không quay lại là khi nào? Kể ngắn chuyện đã xảy ra giúp em."
-
-The user chooses "Doanh thu khách cũ giảm" and "Tỷ lệ khách mua lần hai", skips the risk question, and answers the open question: "Sau đợt sale tháng 7, khách thẻ thành viên ở 3 cửa hàng gần như không quay lại tới tháng 9."
-
-Write-back in `spec.md`:
-
-```markdown
-## Clarifications
-
-### Session 2026-11-12
-
-- Q: Lý do chính khiến anh/chị muốn nhắc khách cũ quay lại mua ngay trong năm nay là gì? → A: Doanh thu khách cũ giảm
-- Q: Nếu Áo Mây nhắc khách cũ quay lại mua, anh/chị muốn thấy kết quả nào thay đổi, và đo nó bằng gì? → A: Tỷ lệ khách mua lần hai
-- Skipped: Theo kinh nghiệm bán lẻ thời trang, khách thẻ thành viên hay chỉ quay lại khi có giảm giá, nên tin nhắc không kèm ưu đãi có thể không kéo được khách cũ của Áo Mây. Anh/chị muốn xử lý rủi ro này thế nào?
-- Q: Lần gần nhất anh/chị thấy rõ một nhóm khách quen không quay lại là khi nào? Kể ngắn chuyện đã xảy ra giúp em. → A: Sau đợt sale tháng 7, khách thẻ thành viên ở 3 cửa hàng gần như không quay lại tới tháng 9.
-```
-
-The answers also go into `## Problem & Why` (why now, the most recent occurrence) and `## Outcome` (the result to change and its measure); `decisions.md` gets D-001 (lý do chính) and D-002 (chỉ số đo kết quả). The risk is written into `## Cost & Risk` whatever the answer; because it was skipped, not dismissed, it stays open and nothing goes to `decisions.md`. In `coverage.md`, A moves from `missing` to `partial` (frequency and current cost are still open), and C moves from `missing` to `partial`: baseline, target, time frame, guardrail and kill criterion are still open. The router then counts the round and writes `next_step`, and the table of contents is rebuilt.
+**When** a model of a whole round's wording would help: see `references/core/examples/ask-protocol.md` (a round, its open question, the answers and their write-back).

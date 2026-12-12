@@ -63,141 +63,69 @@
     return box;
   }
 
+  // Board v4 (part 1 mock cause-fishbone): the standard fishbone across the block. A 2 px spine runs into the
+  // head on the right (an ink-ruled box, 18 px); the bones (1.5 px) meet it at evenly spaced points, alternating
+  // above and below, each named at its outer end (18 px); causes (16 px) end at their twigs, the figure bold
+  // right after the words, hatched when estimated. Marked branches take the accent on bone and name, a marked
+  // cause is bold; the rest are --mark-2. Period once in the block head.
   function causeFishboneBoard(b, ctx) {
     var branches = arr(b.branches).filter(isObj);
     if (!branches.length) return fallbackBlock(b, ctx);
-    var fig = el("figure", "vb-fishbone-wrap");
-    addNote(fig, blockTitle(b));
-    var figs = [];
-    var missing = [];
-
-    var topBranches = [];
-    var botBranches = [];
-    branches.forEach(function (br, idx) {
-      if (idx % 2 === 0) topBranches.push(br);
-      else botBranches.push(br);
-    });
-
-    var cols = Math.max(1, topBranches.length, botBranches.length);
-    var maxTop = topBranches.reduce(function (m, br) { return Math.max(m, arr(br.causes).length); }, 1);
-    var maxBot = botBranches.reduce(function (m, br) { return Math.max(m, arr(br.causes).length); }, 1);
-    var topH = Math.max(106, 26 + maxTop * 32);
-    var botH = Math.max(106, 26 + maxBot * 32);
-    var topPad = 42, botPad = 42;
-    var spineY = topPad + topH;
-    var W = 680, H = spineY + botH + botPad;
-    var spineX1 = 36, spineX2 = 516;
-    var lean = cols >= 3 ? 28 : 34;
-
-    var attachX = function (ci) {
-      if (cols === 1) return 380;
-      if (cols === 2) return ci === 0 ? 268 : 468;
-      return 208 + ci * 148;
-    };
-
-    var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vb-fishbone-svg", role: "img" });
-    svg.setAttribute("aria-label", (b.title ? str(b.title) + ": " : "") + resolveTokens(b.problem, ctx) + " — " + branches.map(function (br) { return resolveTokens(br.category, ctx); }).join(", "));
-
-    svg.appendChild(svgEl("line", {
-      x1: spineX1, y1: spineY, x2: spineX2 - 8, y2: spineY,
-      "class": "vb-fishbone-spine"
-    }));
-    svg.appendChild(svgEl("polygon", {
-      points: spineX2 + "," + spineY + " " + (spineX2 - 12) + "," + (spineY - 6) + " " + (spineX2 - 12) + "," + (spineY + 6),
-      "class": "vb-fishbone-arrow"
-    }));
-
-    var headW = 148, headH = 74;
-    var headX = spineX2 + 6, headY = spineY - headH / 2;
-    svg.appendChild(svgEl("rect", {
-      x: headX, y: headY, width: headW, height: headH, rx: 10,
-      "class": "vb-fishbone-head"
-    }));
-    svgWrapText(svg, resolveTokens(b.problem, ctx, figs), headX + headW / 2, spineY - 6, 17, 15, {
-      "text-anchor": "middle", "font-size": 12.5, "class": "vb-fishbone-head-label"
-    });
-
-    function drawBranch(br, ci, isTop) {
-      var hl = br.highlight === true;
-      var ax = attachX(ci);
-      var bx = ax - lean;
-      var by = isTop ? (spineY - topH) : (spineY + botH);
-      var ribY1 = isTop ? by + 8 : by - 8;
-
+    var fig = el("figure", "vc-fig vb-fishbone-wrap");
+    var figs = [], missing = [], est = false;
+    var headFigs = [];
+    branches.forEach(function (br) { arr(br.causes).forEach(function (c) { if (isObj(c) && c.ref && figOf(str(c.ref))) headFigs.push(figOf(str(c.ref))); }); });
+    vcHead(fig, b, null, headFigs);
+    var W = vcWidth(ctx), H = 280, spineY = 148, n = branches.length;
+    var headW = 208, headH = 80, E = W - headW - 16;
+    var lean = 0.93 * (spineY - 28);
+    var first = Math.min(E - 40, 368), pitch = n > 1 ? Math.min(176, (E - 40 - first) / (n - 1)) : 0;
+    var svg = vcSvg(W, H, (b.title ? str(b.title) + ": " : "") + resolveTokens(b.problem, ctx) + "; " +
+      branches.map(function (br) { return resolveTokens(br.category, ctx); }).join(", "));
+    svg.setAttribute("class", "vc vb-fishbone-svg");
+    vcLine(svg, 0, spineY, E - 10, spineY, "vb-fishbone-spine");
+    svg.appendChild(svgEl("polygon", { points: E + "," + spineY + " " + (E - 12) + "," + (spineY - 6) + " " + (E - 12) + "," + (spineY + 6), "class": "vb-fishbone-arrow" }));
+    var hx = W - headW;
+    svg.appendChild(svgEl("rect", { x: hx + 0.75, y: spineY - headH / 2, width: headW - 1.5, height: headH, rx: 6, "class": "vb-fishbone-head" }));
+    var prob = resolveTokens(b.problem, ctx, figs), pmax = prob.length > 16 ? Math.ceil(prob.length / 2) + 1 : 18;
+    vcWrap(svg, prob, hx + headW / 2, spineY + 7 - (vcLines(prob, pmax).length - 1) * 12, pmax, 24, "vb-fishbone-head-label", "middle");
+    branches.forEach(function (br, i) {
+      var hl = br.highlight === true, top = i % 2 === 0;
+      var ax = E - 40 - (n - 1 - i) * pitch, endY = top ? 28 : H - 28;
+      var boneX = function (y) { return ax - lean * Math.abs(spineY - y) / Math.abs(spineY - endY); };
       var g = svgEl("g", { "class": "vb-fishbone-branch" + (hl ? " is-hl" : "") });
-      g.appendChild(svgEl("line", {
-        x1: bx.toFixed(1), y1: ribY1.toFixed(1),
-        x2: ax.toFixed(1), y2: spineY,
-        "class": "vb-fishbone-rib" + (hl ? " is-hl" : "")
-      }));
-
-      var catW = 134;
-      var catTextProbe = svgWrapText(null, resolveTokens(br.category, ctx, figs), bx.toFixed(1), 0, 16, 13, {
-        "text-anchor": "middle", "font-size": 11.5, "class": "vb-fishbone-cat-label" + (hl ? " is-hl" : "")
-      });
-      var catLines = Math.max(1, catTextProbe.querySelectorAll("tspan").length);
-      var catH = catLines > 1 ? 38 : 28;
-      var catY = isTop ? (by - catH + 6) : (by - 6);
-      g.appendChild(svgEl("rect", {
-        x: (bx - catW / 2).toFixed(1), y: catY.toFixed(1),
-        width: catW, height: catH, rx: 6,
-        "class": "vb-fishbone-cat" + (hl ? " is-hl" : "")
-      }));
-      var textY = catY + (catLines > 1 ? 16 : 18);
-      if (catLines === 1) {
-        catTextProbe.setAttribute("y", textY.toFixed(1));
-      } else {
-        catTextProbe.setAttribute("y", textY.toFixed(1));
-      }
-      g.appendChild(catTextProbe);
-
-      var causes = arr(br.causes);
+      vcLine(g, boneX(endY), endY, ax, spineY, "vb-fishbone-rib");
+      vcT(g, boneX(endY), top ? 18 : H - 4, "vb-fishbone-cat", resolveTokens(br.category, ctx, figs), "middle");
+      var causes = arr(br.causes), N = Math.max(1, causes.length);
+      var step = Math.min(48, (spineY - 28 - 32) / N);
       causes.forEach(function (c, k) {
         var o = isObj(c) ? c : { text: c };
-        var cHl = hl || o.highlight === true;
+        var cHl = o.highlight === true;
         var cf = o.ref ? useFig(ctx, str(o.ref)) : null;
-        if (o.ref) {
-          figs.push(cf);
-          if (!cf) missing.push(str(o.ref));
-        }
-        var frac = (k + 0.75) / (causes.length + 0.55);
-        var rx = bx + (ax - bx) * frac;
-        var ry = ribY1 + (spineY - ribY1) * frac;
-
-        g.appendChild(svgEl("line", {
-          x1: (rx - 14).toFixed(1), y1: ry.toFixed(1),
-          x2: rx.toFixed(1), y2: ry.toFixed(1),
-          "class": "vb-fishbone-twig" + (cHl ? " is-hl" : "")
-        }));
-
-        // Figure tokens become their values in the SVG label and count for the estimate badge.
-        var cText = resolveTokens(o.text, ctx, figs);
-        if (cf) cText += " (" + figText(cf, true) + ")";
-        else if (o.ref) cText += " (?)";
-
+        if (o.ref) { figs.push(cf); if (!cf) missing.push(str(o.ref)); }
+        var y = top ? spineY - 40 - (N - 1 - k) * step : spineY + 40 + k * step, bx = boneX(y);
+        vcLine(g, bx - 24, y, bx, y, "vb-fishbone-twig");
+        var words = resolveTokens(o.text, ctx, figs), num = cf ? figText(cf, true) : (o.ref ? "?" : "");
         var cg = svgEl("g", { "class": "vb-fishbone-cause" + (cHl ? " is-hl" : "") });
-        var cTitle = svgEl("title", {});
-        cTitle.textContent = resolveTokens(br.category, ctx) + ": " + resolveTokens(o.text, ctx) + (cf ? " (" + formatValue(cf) + ")" : "");
-        cg.appendChild(cTitle);
-        svgWrapText(cg, cText, (rx - 17).toFixed(1), (ry + 3).toFixed(1), cols >= 3 ? 19 : 24, 12, {
-          "text-anchor": "end", "font-size": 11,
-          "class": "vb-fishbone-cause-label" + (cHl ? " is-hl" : "")
-        });
+        var tn = svgEl("title", {});
+        tn.textContent = resolveTokens(br.category, ctx) + ": " + resolveTokens(o.text, ctx) + (cf ? " " + formatValue(cf) : "");
+        cg.appendChild(tn);
+        // A cause too long for the room left of its bone (to the edge, or to the bone two places back) wraps
+        // onto a line above; the figure stays on the last line.
+        var tx = bx - 32, room = i < 2 ? tx : 2 * pitch - 64, lines = vcLines(words, Math.max(12, Math.floor(room / 8.5) - num.length - 1));
+        if (!lines.length) lines = [""];
+        lines.slice(0, -1).forEach(function (ln, li) { vcT(cg, tx, y + 5 - 20 * (lines.length - 1 - li), cHl ? "vc-lb" : "vc-l", ln, "end"); });
+        var txt = svgEl("text", { x: tx.toFixed(1), y: (y + 5).toFixed(1), "class": cHl ? "vc-lb" : "vc-l", "text-anchor": "end" });
+        txt.appendChild(document.createTextNode(lines[lines.length - 1] + (num ? " " : "")));
+        if (num) { var ns = svgEl("tspan", { "class": "vb-fishbone-num" }); ns.textContent = num; txt.appendChild(ns); }
+        cg.appendChild(txt);
+        if (cf && isEstimate(cf)) { vcHz(cg, svg, tx, y + 5, vcTW(num, 16, true), "end"); est = true; }
         g.appendChild(cg);
       });
-
       svg.appendChild(g);
-    }
-
-    topBranches.forEach(function (br, ci) { drawBranch(br, ci, true); });
-    botBranches.forEach(function (br, ci) { drawBranch(br, ci, false); });
-
+    });
     fig.appendChild(svg);
-    if (figs.some(isEstimate)) {
-      var est = el("p", "chart-est");
-      est.appendChild(estimateBadge());
-      fig.appendChild(est);
-    }
+    if (est || figs.some(isEstimate)) vcEstFlag(fig);
     missing.forEach(function (id) { fig.appendChild(el("p", "missing", t("missingFigure", { id: id }))); });
     if (b.source || figs.length) addNote(fig, sourceNote(b.source, figs, ctx));
     return fig;

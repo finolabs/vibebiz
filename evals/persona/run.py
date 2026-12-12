@@ -16,6 +16,7 @@ Heavy job: run it through the machine's heavy-job lock, one at a time.
 from __future__ import annotations
 
 import argparse
+import os
 import asyncio
 import json
 import re
@@ -148,7 +149,8 @@ def _json_from(text: str) -> dict | None:
 
 async def _ask_model(prompt: str, system: str | None, model: str, budget: float) -> tuple[dict | None, float]:
     """One tool-less, settings-free turn capped at `budget` USD; returns its JSON object (None when malformed) and its cost."""
-    opts = ClaudeAgentOptions(model=model, system_prompt=system, tools=[], max_turns=1, setting_sources=[],
+    opts = ClaudeAgentOptions(model=model, system_prompt=system, tools=[], max_turns=1, setting_sources=[], cli_path=CLI_PATH,
+                              strict_mcp_config=True,
                               max_budget_usd=budget)
     text, cost = "", 0.0
     async for msg in query(prompt=prompt, options=opts):
@@ -157,6 +159,11 @@ async def _ask_model(prompt: str, system: str | None, model: str, budget: float)
         elif isinstance(msg, ResultMessage):
             cost = msg.total_cost_usd or 0.0
     return _json_from(text), cost
+
+
+# The Claude Code executable the SDK runs: VIBEBIZ_CLAUDE_CLI, or the SDK's bundled one (spec 010: the
+# bundled one may not share the installed CLI's sign-in).
+CLI_PATH = os.environ.get("VIBEBIZ_CLAUDE_CLI") or None
 
 
 # Persona variants by the fixture's `style` (spec 006 R-11).
@@ -276,9 +283,11 @@ async def run_session(run: Run, number: int) -> dict:
     left = run.args.max_cost - run.cost
     run.session_allowance = min(run.args.session_cost, left - min(PERSONA_RESERVE_USD, left / 4))
     opts = ClaudeAgentOptions(
+        cli_path=CLI_PATH,
         cwd=str(run.workspace),
         plugins=[{"type": "local", "path": str(run.args.plugin or DIST)}],
         setting_sources=[],
+        strict_mcp_config=True,  # setting_sources does not stop the account's claude.ai connectors
         skills=SKILLS,
         tools=AGENT_TOOLS + ["AskUserQuestion"],  # the only tools the agent sees
         allowed_tools=[],
@@ -290,6 +299,7 @@ async def run_session(run: Run, number: int) -> dict:
         can_use_tool=make_can_use_tool(run),
     )
     session_cost, plain, nudges, last_result, error, capped = 0.0, 0, 0, None, None, None
+    tokens = {"input": 0, "cache_creation": 0, "cache_read": 0, "output": 0}  # summed over the session's turns (spec 010 SC-009)
     try:
         async with ClaudeSDKClient(options=opts) as client:
             await client.query(prompt)
@@ -301,6 +311,11 @@ async def run_session(run: Run, number: int) -> dict:
                     elif isinstance(msg, ResultMessage):
                         session_cost = msg.total_cost_usd or session_cost  # running total for the session
                         run.live_session_cost = session_cost
+                        usage = msg.usage or {}
+                        tokens["input"] += usage.get("input_tokens") or 0
+                        tokens["cache_creation"] += usage.get("cache_creation_input_tokens") or 0
+                        tokens["cache_read"] += usage.get("cache_read_input_tokens") or 0
+                        tokens["output"] += usage.get("output_tokens") or 0
                         last_result = msg.subtype
                         if msg.subtype in turns.SESSION_CAPS:
                             capped = msg.subtype  # the session cap ends this session, not the run
@@ -340,7 +355,8 @@ async def run_session(run: Run, number: int) -> dict:
         run.live_session_cost = run.session_allowance = 0.0
         info = {"session": number, "prompt": prompt, "cost_usd": round(session_cost, 4),
                 "result": last_result, "error": error, "capped": capped, "plain_replies": plain, "nudges": nudges,
-                "paused_at_budget": run.paused, "ready_after": run.ready()}
+                "paused_at_budget": run.paused, "ready_after": run.ready(),
+                "tokens": dict(tokens, total_input=tokens["input"] + tokens["cache_creation"] + tokens["cache_read"])}
         run.sessions.append(info)
     return info
 

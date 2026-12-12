@@ -1,0 +1,5 @@
+  /* Range v4: a 3 px line with 9 px caps, --mark-2 unless the data marks the item; the base a dot. */
+  .vc .vb-range-line { stroke: var(--mark-2); stroke-width: 3; stroke-linecap: round; }
+  .vc .vb-range-line.is-hl { stroke: var(--accent); }
+  .vc .vb-range-base.is-off { fill: var(--ink-2); }
+  .vc .vb-range-lab.is-hl .vc-v { fill: var(--acc-ink); }

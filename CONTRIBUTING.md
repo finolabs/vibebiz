@@ -16,6 +16,7 @@ Thank you for helping. vibebiz is source-available (PolyForm Noncommercial 1.0.0
 - **No internal data.** No real people, companies, customers or figures; examples and fixtures are fictional or built from public knowledge. No secrets or env files.
 - **Independence.** Do not reference or reuse `finolabs-vibecode` skills in the plugin. Do not copy `diagram-design` into the repository.
 - **Dependencies.** Development tooling is Python 3.10+ standard library only. Pin anything you add and commit lockfiles.
+- **Token budget.** Each entry skill's typical load path has a word budget in `scripts/checks/load_paths.json`, and `scripts/checks/test_budgets.py` fails the checks when a path goes over (`--report` prints the table). Material only some runs need goes in a reference behind a trigger pointer ("**When** …: follow `references/…`"), not in a file every run loads; a cut that removes a strategic check is never the way under budget. Raising a budget needs the maintainer's yes.
 - **Language.** Repository structure, file names and instruction prompts are English. Text for users is Vietnamese by default, plain and non-technical; edit it for natural wording.
 
 ## Set up and test

@@ -18,6 +18,8 @@ Bản trình bày được thiết kế theo phong cách **infographic trực qu
 - **Rất ít chữ, ưu tiên hình ảnh**: Mỗi trang tập trung vào một hình ảnh trực quan hoặc biểu đồ lớn ở vị trí trung tâm, loại bỏ các đoạn văn bản dài dòng để người đọc nắm bắt bản chất vấn đề chỉ trong vài giây.
 - **Đi thẳng vào câu trả lời**: Mở đầu ngay bằng quyết định cần phê duyệt, các trang sau đóng vai trò cung cấp căn cứ và chứng minh tính khả thi.
 
+Mọi slide dùng chung một khung: nhãn phần (nếu có) ở trên cùng, tiêu đề là kết luận, một câu thông điệp, phần nội dung, và chân trang ghi nguồn của chính slide đó, phương pháp đã dùng (nếu có) và số trang. Mở đầu là trang bìa với ý tưởng, quyết định cần duyệt và phiên bản. Sau phần phụ lục là trang truy nguồn, cho biết nguồn của mỗi con số được dùng ở slide nào. Nếu lúc đóng gói, hồ sơ đã có quyết định của ban lãnh đạo về phiên bản đó, bản trình bày có thêm trang kết ghi quyết định và các việc tiếp theo; việc nào chưa có người làm hoặc hạn thì ghi "chưa làm rõ". Bản đã làm trước đó không tự thay đổi khi bạn báo quyết định.
+
 Cấu trúc các trang trong bản trình bày:
 
 | Trang | Nội dung chính |
@@ -37,7 +39,7 @@ Nếu trong quá trình phản biện, bạn và vibebiz thống nhất rằng p
 
 Khi một phương pháp quản trị (như SWOT, 5 Whys hay cây chỉ số) được dùng để làm rõ ý tưởng, tên phương pháp và kết quả của nó hiện trên trang tương ứng, kèm nguồn gốc phương pháp. Tài liệu chỉ nêu tên phương pháp nếu bạn đã trả lời ít nhất một câu hỏi của phương pháp đó. Phần kế hoạch vibebiz suy ra từ hồ sơ mà chưa hỏi bạn được ghi "giả định, chưa hỏi anh/chị".
 
-Các trang trình bày tự động chọn bố cục phù hợp với từng phương pháp phân tích (bố cục toàn khung cho dòng chảy quy trình và xương cá, chia đôi cân đối cho đối chiếu lực đẩy/giá trị, dải chỉ số nổi bật ở đầu trang, lưới thẻ đa chiều, ma trận 2×2, biểu đồ cầu tài chính, biểu đồ khoảng kịch bản, biểu đồ radar đa trục, cổng duyệt từng chặng hay bảng điểm mục tiêu) mà không cần bạn tự chọn kiểu biểu đồ. Trong tài liệu kỹ thuật, toàn bộ các hình khối trực quan này được chuyển thành bảng số liệu và danh sách có cấu trúc để đội kỹ thuật dễ đọc và tra cứu chính xác.
+Mỗi slide nội dung (không tính trang bìa, phụ lục, trang truy nguồn và trang kết, vốn có khuôn cố định) tự động lấy một trong chín bố cục theo dữ liệu của nó, bạn không cần tự chọn: hình chính kèm cột giải thích bên cạnh, hình chính chiếm toàn khung, chia đôi cân đối, dải chỉ số ở đầu trang, lưới nhiều ô, băng nhấn ý chính, hình có chú thích từng điểm, tiêu đề đặt ở cột bên trái, và một câu khẳng định lớn. Bên trong các bố cục ấy là các khối hình theo từng phương pháp phân tích, như ma trận 2×2, biểu đồ cầu tài chính, biểu đồ khoảng kịch bản, biểu đồ radar nhiều trục, cổng duyệt từng chặng hay bảng điểm mục tiêu; kiểu biểu đồ cũng được chọn sẵn. Trong tài liệu kỹ thuật, toàn bộ các hình khối trực quan này được chuyển thành bảng số liệu và danh sách có cấu trúc để đội kỹ thuật dễ đọc và tra cứu chính xác.
 
 ---
 
@@ -54,7 +56,9 @@ Tài liệu này là một bản đặc tả yêu cầu sản phẩm (PRD) hoàn
 7. **Đánh giá mức độ phù hợp với AI**: làm rõ liệu bài toán chỉ cần quy tắc (rules), tự động hóa (automation) hay bắt buộc cần AI; chi phí thiệt hại khi AI đưa ra kết quả sai; và các điểm chốt chặn bắt buộc phải có con người phê duyệt.
 8. **Yêu cầu vận hành phi chức năng**: quy mô người dùng, lưu lượng giờ cao điểm, chất lượng mạng tại cửa hàng, loại thiết bị hỗ trợ.
 9. **Bảng thuật ngữ**: giải thích các từ ngữ nghiệp vụ đặc thù của công ty.
-10. **Các câu hỏi còn mở**: phân loại thành câu hỏi gây chặn tiến độ (blocking) và không chặn tiến độ (non-blocking), kèm người chịu trách nhiệm giải đáp, cùng danh sách “Những điều vibebiz đã cân nhắc” giống phụ lục bản trình bày.
+10. **Các câu hỏi còn mở**: một bảng gồm mã, câu hỏi, người trả lời và câu đó có chặn tiến độ hay không, rồi danh sách “Những điều vibebiz đã cân nhắc” giống phụ lục bản trình bày, mỗi mục có mã hồ sơ ở đầu dòng.
+
+Tên các mục theo ngôn ngữ của ý tưởng, nên ý tưởng tiếng Việt có tên mục tiếng Việt; tên tiếng Anh theo chuẩn Spec Kit nằm trong tệp `spec.md`. Sau các mục trên là phần **Bàn giao cho đội kỹ thuật**, cho biết tệp `spec.md` nằm trong thư mục ý tưởng cùng tài liệu này. Tiếp theo là phụ lục **Bảng số liệu**: các con số xếp theo tên hoặc theo nguồn, mỗi dòng có kỳ, giá trị và mã; nguồn hay loại số chung cho cả bảng chỉ ghi một lần dưới bảng. Cuối cùng là danh sách những chỗ còn "chưa làm rõ". Trên màn hình hẹp, bảng cuộn ngang; khi in, tiêu đề cột lặp lại ở mỗi trang.
 
 ### Bản sao yêu cầu tương thích với Spec Kit
 
@@ -89,7 +93,7 @@ Nguyên tắc bất di bất dịch của vibebiz là **một nguồn dữ liệ
 
 ## Trang ý tưởng khác hai tài liệu này thế nào?
 
-Trong lúc hỏi, vibebiz giữ cho mỗi ý tưởng một **trang ý tưởng** và cập nhật sau mỗi vòng. Trang này giúp bạn theo dõi: điều gì đã chốt, các con số tới lúc này, chỗ nào còn "chưa làm rõ" và ai sẽ trả lời, bước tiếp theo là gì. Đầu trang luôn ghi rõ đây là trang đang làm.
+Trong lúc hỏi, vibebiz giữ cho mỗi ý tưởng một **trang ý tưởng** và cập nhật sau mỗi vòng. Trang này giúp bạn theo dõi: điều gì đã chốt, các con số tới lúc này, chỗ nào còn "chưa làm rõ" và ai sẽ trả lời, bước tiếp theo là gì. Dòng đầu trang luôn ghi rõ đây là trang đang làm, ngày cập nhật và một liên kết tới bước tiếp theo ở cuối trang. Khi trang có từ sáu mục trở lên (các chủ đề, những điều chưa làm rõ và số liệu), ngay dưới câu ý tưởng có danh sách các mục để bạn nhảy tới. Chủ đề nào chưa rõ trạng thái thì ghi "Chưa rõ trạng thái". Nếu trang báo có phần chưa tải được, bạn tải lại trang; những phần còn lại vẫn đọc được.
 
 Đừng dùng trang này để trình. Bản trình bày và tài liệu kỹ thuật chỉ có sau khi đóng gói, vì lúc đó vibebiz mới lập kế hoạch, rà soát chỗ mâu thuẫn và hỏi vòng chốt.
 
@@ -98,6 +102,8 @@ Trong lúc hỏi, vibebiz giữ cho mỗi ý tưởng một **trang ý tưởng*
 ## Định dạng xuất bản và quyền riêng tư
 
 ### Các định dạng hỗ trợ
+
+Cả ba trang (bản trình bày, tài liệu kỹ thuật và trang ý tưởng) mang sẵn phông chữ Be Vietnam Pro và VB Sans bên trong tệp, nên trông giống nhau trên mọi máy và không tải phông nào từ mạng.
 
 - **Claude Artifact (Khuyên dùng)**: Bản trình bày và tài liệu kỹ thuật được tạo dưới dạng trang web tương tác riêng tư ngay trong Claude. Khi bạn cập nhật hoặc đóng gói lại, Artifact được cập nhật tại đúng liên kết cũ. Nếu ứng dụng không cập nhật được trang cũ, vibebiz gửi liên kết mới và nói rõ liên kết cũ vẫn hiện phiên bản trước.
 - **Google Slides và Google Docs**: Được tạo trực tiếp trong Google Drive cá nhân của bạn nếu bạn chọn liên kết tài khoản. Mỗi lần đóng gói lại sẽ tạo một tệp phiên bản mới trong Drive của bạn.
@@ -118,11 +124,11 @@ Trong lúc hỏi, vibebiz giữ cho mỗi ý tưởng một **trang ý tưởng*
 Bản đồ cấu trúc thư mục làm việc hiển thị vị trí của trang mục lục, tệp luật chung, các thư mục ý tưởng với đầy đủ tài liệu xuất bản và thư mục lịch sử lưu trữ các phiên bản cũ.
 
 Mỗi khi bạn đóng gói lại một ý tưởng, vibebiz tự động:
-1. Chuyển toàn bộ tài liệu của phiên bản cũ vào thư mục lịch sử `exports/history/YYYY-MM-DD/`.
+1. Chuyển toàn bộ tài liệu của phiên bản cũ vào thư mục lịch sử `exports/history/YYYY-MM-DD/`. Nếu ngày đó đã có thư mục, tên thư mục mới có thêm `-2`, `-3`.
 2. Tạo bộ tài liệu mới ở thư mục chính `exports/`.
-3. Không có tệp nào bị xóa bỏ, giúp bạn luôn tra cứu lại được chính xác phiên bản đã từng trình cho ban lãnh đạo vào bất kỳ ngày nào trong quá khứ.
+3. Không có tệp nào bị xóa bỏ, nên khi lưu trên máy, bạn luôn mở lại được phiên bản đã từng trình cho ban lãnh đạo.
 
-Nếu thư mục làm việc nằm trên Google Drive, vibebiz chép bản cũ vào thư mục lịch sử chứ không chuyển đi. Bản cũ gồm dữ liệu, bản sao yêu cầu, tệp liên kết và bản PDF nếu có; trên Drive không có tệp trang web nào. Tệp cũ bị thay thế nằm trong thùng rác của Drive 30 ngày, trong thời gian đó bạn vẫn khôi phục được.
+Nếu thư mục làm việc nằm trên Google Drive, vibebiz chép bản cũ vào thư mục lịch sử chứ không chuyển đi. Bản cũ gồm dữ liệu, bản sao yêu cầu, tệp liên kết và bản PDF nếu có; trên Drive không có tệp trang web nào. Link Artifact cũ có thể mở ra bản mới nhất chứ không phải bản đã trình, nên muốn giữ đúng bản đã trình, bạn hãy lấy thêm bản PDF lúc đóng gói. Tệp cũ bị thay thế nằm trong thùng rác của Drive 30 ngày, trong thời gian đó bạn vẫn khôi phục được.
 
 ---
 

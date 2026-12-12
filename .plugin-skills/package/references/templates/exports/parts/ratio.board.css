@@ -1,7 +1,10 @@
 /* vibebiz part: ratio */
-  .ratio-svg { display: block; width: min(100%, 30cqw); height: auto; }
-  .ratio-off { fill: var(--mark); }
-  .ratio-on { fill: var(--accent); }
-  .ratio-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3em 0.9em; }
-  .ratio-value { font-family: var(--font-display); font-size: max(7.5cqw, 44px); font-weight: 700; line-height: 0.9; letter-spacing: -0.04em; color: var(--accent); }
-  .ratio-label { font-size: max(1.4cqw, 15px); color: var(--ink-2); max-width: 11em; line-height: 1.35; }
+  .slide .ratio { display: flex; flex-wrap: wrap; align-items: flex-start; gap: calc(24 * var(--u)) calc(64 * var(--u)); }
+  .ratio-svg { display: block; flex: none; width: max(calc(192 * var(--u)), 136px); height: auto; }
+  .ratio-cell { fill: var(--accent-soft); }
+  .ratio-cell.is-on { fill: var(--ink-2); }
+  .ratio-read { margin: calc(8 * var(--u)) 0 0; font-size: var(--fs-label); color: var(--ink-2); max-width: 18em; }
+  .ratio-head { display: grid; gap: calc(8 * var(--u)); align-content: start; min-width: 0; }
+  .ratio-value { font-family: var(--font-display); font-size: max(calc(72 * var(--u)), 40px); font-weight: 700; line-height: 1; letter-spacing: -0.03em; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .ratio-label { font-size: var(--fs-body); color: var(--ink-2); max-width: 14em; line-height: 1.35; }
+  .ratio-sw { display: inline-block; width: 0.75em; height: 0.75em; margin-right: 0.45em; border-radius: 2px; background: var(--ink-2); vertical-align: -0.05em; }

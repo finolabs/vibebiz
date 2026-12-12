@@ -11,6 +11,7 @@
     "slides": [
       {
         "n": 1,
+        "composition": "hero-full",
         "title": "Mã hàng đã được làm sạch; đồng bộ tồn kho đang chạy thử ở 5 cửa hàng",
         "message": "Kết quả chạy thử quyết định có mở rộng ra toàn chuỗi hay không.",
         "source_fields": ["Plan", "Cost & Risk"],
@@ -47,6 +48,7 @@
       },
       {
         "n": 2,
+        "composition": "annotated",
         "title": "Thiệt hại vì lệch tồn kho giảm từ 920 xuống 540 triệu đồng mỗi năm",
         "message": "Phần lớn khoản giảm đến từ việc bớt đơn online bị hủy vì cửa hàng báo hết hàng.",
         "source_fields": ["Problem & Why", "FR-001"],
@@ -76,6 +78,7 @@
       },
       {
         "n": 3,
+        "composition": "hero-side",
         "title": "Sáu trên mười đơn giao từ cửa hàng bị hủy vì cửa hàng báo hết hàng",
         "message": "Chỉ {{N-w1-fn-r3}} đơn giao từ cửa hàng được xác nhận còn hàng; số còn lại hủy vì tồn trên web sai.",
         "source_fields": ["Outcome", "SC-001"],
@@ -103,6 +106,7 @@
       },
       {
         "n": 4,
+        "composition": "hero-side",
         "title": "Đồng bộ tồn kho liên tục là việc nên làm ngay: tác động lớn, công sức vừa",
         "message": "Hai việc dễ làm mà tác động cao được đưa vào bản đầu.",
         "source_fields": ["Alternatives"],
@@ -153,6 +157,7 @@
       },
       {
         "n": 5,
+        "composition": "hero-side",
         "title": "Đồng bộ tự động tốn hơn nhưng tiết kiệm gấp hơn hai lần kiểm kho tay",
         "message": "Mỗi cách làm đặt theo chi phí và mức tiết kiệm mỗi năm; cỡ bóng là số tuần triển khai.",
         "source_fields": ["Solution sketch", "User Story 1"],
@@ -192,6 +197,7 @@
       },
       {
         "n": 6,
+        "composition": "hero-full",
         "title": "Cần một người ở phòng Tài chính chịu trách nhiệm cuối về hoàn tiền",
         "message": "Việc đồng bộ tồn kho đã có người chịu trách nhiệm; việc duyệt hoàn tiền thì chưa.",
         "source_fields": ["Scope"],
@@ -227,6 +233,7 @@
       },
       {
         "n": 7,
+        "composition": "split-50",
         "title": "Kể cả khi kết quả kém hơn dự tính, dự án vẫn hoàn vốn dưới 11 tháng",
         "message": "Thời gian hoàn vốn phụ thuộc nhiều nhất vào mức giảm đơn hủy.",
         "source_fields": ["Cost & Risk"],
@@ -274,6 +281,7 @@
       },
       {
         "n": 8,
+        "composition": "bento",
         "title": "Tồn kho trên web cập nhật chậm gây hơn một nửa số đơn hủy",
         "message": "Riêng nguyên nhân này đã vượt gấp đôi ngưỡng chấp nhận.",
         "source_fields": ["Challenge"],
@@ -313,6 +321,7 @@
       },
       {
         "n": 9,
+        "composition": "title-rail",
         "title": "Chỉ mở cho khách thật khi tồn kho trên hệ thống khớp với hàng trên kệ",
         "message": "Dừng ngay nếu sai lệch tồn kho vượt ngưỡng ở cuối tuần thứ tư.",
         "source_fields": ["Plan"],
@@ -475,7 +484,15 @@
         "id": "key-entities",
         "heading": "Dữ liệu chính",
         "source_fields": ["Key Entities"],
-        "content": "Đơn hàng, Tồn kho theo cửa hàng, Lịch sử đồng bộ, Phiếu hoàn tiền."
+        "content": [
+          {"type": "text", "text": "Đơn hàng, Tồn kho theo cửa hàng, Lịch sử đồng bộ, Phiếu hoàn tiền."},
+          {"type": "table", "columns": ["Dữ liệu", "Nằm ở đâu", "Ai cập nhật"],
+           "rows": [["Đơn hàng", "Phần mềm bán hàng", "Thu ngân và kênh online"],
+                    ["Tồn kho theo cửa hàng", "Phần mềm kho", "Quản lý kho"],
+                    ["Lịch sử đồng bộ", "Chưa có, cần ghi mới", "Hệ thống đồng bộ"],
+                    ["Phiếu hoàn tiền", "Phần mềm bán hàng", "Chăm sóc khách hàng"]],
+           "source": "Phỏng vấn trưởng cửa hàng (hư cấu)"}
+        ]
       },
       {
         "id": "success-criteria",
@@ -596,8 +613,8 @@
     { "field": "Người duyệt hoàn tiền ở phòng Tài chính", "section": "requirements" }
   ],
   "links": {
-    "board_artifact": "https://example.com/artifact/board",
-    "tech_artifact": "https://example.com/artifact/tech",
+    "board_artifact": "https://claude.ai/artifact/fictional-board",
+    "tech_artifact": "https://claude.ai/artifact/fictional-tech",
     "slides": null,
     "docs": null
   }

@@ -94,9 +94,11 @@
       return slopeDoc;
     }
 
-    var fig = el("figure", "chart vb-slope-wrap");
-    addNote(fig, blockTitle(b));
-
+    // Board v4 (part 1 mock chart-slope): names and before-values, the slope gap between two axes, after-values
+    // and the change; highlighted slopes 3 px accent, the others 2 px --mark-2; a projected after-value draws a
+    // dashed slope and a hatched value, and "Dự kiến" is said once in the column head; labels pushed apart by
+    // their 24 px height; periods once in the head line.
+    var fig = el("figure", "vc-fig vb-slope-wrap");
     var vals = [];
     rowsData.forEach(function (rd) {
       if (isNum(rd.ff)) vals.push(rd.ff.value);
@@ -104,132 +106,81 @@
     });
     var dom = w3NiceDomain(vals, false);
     var lo = dom[0], hi = dom[1];
-
-    // Each column names the period its values share on a line under its heading (UI round 9: 76% is 2026-Q3,
-    // 94% is 2026-Q4), so the plot starts one line lower.
     var lPeriod = w3SeriesPeriod(rowsData.map(function (rd) { return rd.ff; }));
     var rPeriod = w3SeriesPeriod(rowsData.map(function (rd) { return rd.tf; }));
-    var W = 560, LEFT_X = 204, RIGHT_X = 368, TOP = (lPeriod || rPeriod) ? 58 : 42;
-    var H = Math.max(296, rowsData.length * 46 + 72);
-    var BOTTOM = H - 24;
-    var plotH = BOTTOM - TOP;
-    var py = function (v) { return TOP + (1 - (v - lo) / (hi - lo)) * plotH; };
-
-    var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vb-chart-svg vb-slope-svg", role: "img" });
-    svg.setAttribute("aria-label", (b.title ? str(b.title) + ": " : "") + rowsData.map(function (rd) {
+    var lName = str(b.left_label) || w3t("Trước", "Before"), rName = str(b.right_label) || w3t("Sau", "After");
+    var allProj = rowsData.every(function (rd) { return w3Projected(rd.tf); });
+    var headProj = /dự kiến|projected/i.test(rName);
+    var pct = rowsData.every(function (rd) { return rd.ff && rd.tf && str(rd.ff.unit) === "%" && str(rd.tf.unit) === "%"; });
+    var unit = vcUnit(figs);
+    var said = [lPeriod ? lName.toLowerCase() + " " + lPeriod : "", rPeriod ? (allProj && headProj ? w3t("dự kiến ", "projected ") : rName.toLowerCase() + " ") + rPeriod : ""].filter(Boolean).join(", ");
+    if (pct) said += (said ? "; " : "") + w3t("chênh lệch tính bằng điểm phần trăm", "changes in percentage points");
+    if (b.title) fig.appendChild(el("p", "vc-h", str(b.title)));
+    var uLine = [pct ? w3t("Phần trăm", "Percent") : (unit ? unit.charAt(0).toUpperCase() + unit.slice(1) : ""), said].filter(Boolean).join("; ");
+    if (uLine) fig.appendChild(el("p", "vc-u", uLine));
+    var W = vcWidth(ctx);
+    var LX = Math.round(W * 0.3), AX = LX + 16, BX = AX + Math.round(W * 0.36), TOP = 48;
+    var BOTTOM = TOP + vcRoom(ctx) - 64;
+    var py = function (v) { return TOP + (1 - (v - lo) / (hi - lo)) * (BOTTOM - TOP); };
+    var svg = vcSvg(W, BOTTOM + 12, (b.title ? str(b.title) + ": " : "") + rowsData.map(function (rd) {
       return rd.lab + " " + (rd.ff ? formatValue(rd.ff) : "?") + " → " + (rd.tf ? formatValue(rd.tf) : "?");
     }).join(", "));
-
-    svg.appendChild(svgEl("line", { x1: LEFT_X, x2: LEFT_X, y1: TOP - 8, y2: BOTTOM + 6, "class": "vb-slope-guide" }));
-    svg.appendChild(svgEl("line", { x1: RIGHT_X, x2: RIGHT_X, y1: TOP - 8, y2: BOTTOM + 6, "class": "vb-slope-guide" }));
-
-    var lHead = svgEl("text", { x: LEFT_X, y: 20, "text-anchor": "end", "font-size": 13, "class": "vb-slope-colhead" });
-    lHead.textContent = str(b.left_label) || w3t("Trước", "Before");
-    svg.appendChild(lHead);
-
-    var rHead = svgEl("text", { x: RIGHT_X, y: 20, "text-anchor": "start", "font-size": 13, "class": "vb-slope-colhead" });
-    rHead.textContent = str(b.right_label) || w3t("Sau", "After");
-    svg.appendChild(rHead);
-    [[lPeriod, LEFT_X, "end"], [rPeriod, RIGHT_X, "start"]].forEach(function (h) {
-      if (!h[0]) return;
-      var p = svgEl("text", { x: h[1], y: 37, "text-anchor": h[2], "font-size": 12, "class": "vb-slope-colperiod" });
-      p.textContent = h[0];
-      svg.appendChild(p);
-    });
-
+    svg.setAttribute("class", "vc vb-slope-svg");
+    vcLine(svg, AX, TOP - 16, AX, BOTTOM + 12, "vc-grid vb-slope-guide");
+    vcLine(svg, BX, TOP - 16, BX, BOTTOM + 12, "vc-grid vb-slope-guide");
+    var lHead = vcT(svg, LX, 16, "vc-lb vb-slope-colhead", lName, "end") || { textContent: lName };
+    var rHead = vcT(svg, BX + 16, 16, "vc-lb vb-slope-colhead", rName) || { textContent: rName };
     var pts = rowsData.filter(function (rd) { return isNum(rd.ff) && isNum(rd.tf); }).map(function (rd) {
-      return {
-        rd: rd,
-        y1: py(rd.ff.value),
-        y2: py(rd.tf.value),
-        ly1: py(rd.ff.value),
-        ly2: py(rd.tf.value)
-      };
+      return { rd: rd, y1: py(rd.ff.value), y2: py(rd.tf.value), ly1: py(rd.ff.value), ly2: py(rd.tf.value) };
     });
-
     function deOverlap(list, key) {
       list.sort(function (a, c) { return a[key] - c[key]; });
-      var minGap = 20;
-      for (var i = 1; i < list.length; i++) {
-        if (list[i][key] - list[i - 1][key] < minGap) {
-          list[i][key] = list[i - 1][key] + minGap;
-        }
-      }
+      for (var i = 1; i < list.length; i++) if (list[i][key] - list[i - 1][key] < 24) list[i][key] = list[i - 1][key] + 24;
       if (list.length && list[list.length - 1][key] > BOTTOM) {
-        var shift = list[list.length - 1][key] - BOTTOM;
-        list[list.length - 1][key] -= shift;
-        for (var j = list.length - 2; j >= 0; j--) {
-          if (list[j + 1][key] - list[j][key] < minGap) {
-            list[j][key] = list[j + 1][key] - minGap;
-          }
-        }
+        list[list.length - 1][key] = BOTTOM;
+        for (var j = list.length - 2; j >= 0; j--) if (list[j + 1][key] - list[j][key] < 24) list[j][key] = list[j + 1][key] - 24;
       }
     }
     deOverlap(pts.slice(), "ly1");
     deOverlap(pts.slice(), "ly2");
-
     var anyHl = pts.some(function (p) { return p.rd.item.highlight === true; });
+    var est = false;
     var ordered = pts.filter(function (p) { return p.rd.item.highlight !== true; })
       .concat(pts.filter(function (p) { return p.rd.item.highlight === true; }));
-
     ordered.forEach(function (p) {
-      var hl = !anyHl || p.rd.item.highlight === true;
-      var hlCls = hl ? " is-hl" : " is-dim";
-      var dirCls = p.rd.tf.value >= p.rd.ff.value ? " is-up" : " is-down";
+      var hl = anyHl && p.rd.item.highlight === true;
+      var hlCls = hl || !anyHl ? " is-hl" : " is-dim";
       var proj = w3Projected(p.rd.tf);
-      var projCls = proj ? " is-proj" : "";
-
-      svg.appendChild(svgEl("line", {
-        x1: LEFT_X, x2: RIGHT_X, y1: p.y1.toFixed(1), y2: p.y2.toFixed(1),
-        "class": "vb-slope-line" + hlCls + dirCls + projCls
-      }));
-      svg.appendChild(svgEl("circle", { cx: LEFT_X, cy: p.y1.toFixed(1), r: hl ? 4.5 : 3.5, "class": "vb-slope-dot" + hlCls }));
-      svg.appendChild(svgEl("circle", { cx: RIGHT_X, cy: p.y2.toFixed(1), r: hl ? 4.5 : 3.5, "class": "vb-slope-dot" + hlCls + projCls }));
-
-      // The start label wraps "name · value" as at 13c830b; a fixed 24-character name cut made two similar
-      // names read the same (S21-1), so it was reverted under the owner's stop rule (02/12/2026).
-      var leftText = p.rd.lab + " · " + figText(p.rd.ff, true);
-      svgWrapText(svg, leftText, LEFT_X - 10, p.ly1 + 4, 24, 13, {
-        "text-anchor": "end", "font-size": 12,
-        "class": "vb-slope-label-l" + hlCls
+      vcLine(svg, AX, p.y1, BX, p.y2, "vb-slope-line" + hlCls + (p.rd.tf.value >= p.rd.ff.value ? " is-up" : " is-down") + (proj ? " is-proj" : ""));
+      [[AX, p.y1], [BX, p.y2]].forEach(function (d) {
+        svg.appendChild(svgEl("circle", { cx: d[0], cy: d[1].toFixed(1), r: 4, "class": "vc-dot vb-slope-dot" + hlCls }));
       });
-
-      var rightText = figText(p.rd.tf, true);
+      vcWrap(svg, p.rd.lab, 0, p.ly1 + 5, Math.max(10, Math.floor((LX - vcTW(vcNum(p.rd.ff, unit), 16, true) - 24) / 9)), 20, hl ? "vc-lb" : "vc-l");
+      var lv = vcT(svg, LX, p.ly1 + 5, "vc-v vb-slope-v" + hlCls, vcNum(p.rd.ff, unit), "end");
+      if (isEstimate(p.rd.ff)) { vcHz(svg, svg, LX, p.ly1 + 5, 40, "end"); est = true; }
+      var rv = vcNum(p.rd.tf, unit), rw = vcTW(rv, 16, true);
+      vcT(svg, BX + 16, p.ly2 + 5, "vc-v vb-slope-v" + hlCls, rv);
+      if (isEstimate(p.rd.tf)) { vcHz(svg, svg, BX + 16, p.ly2 + 5, Math.min(rw, 32)); est = true; }
       if (str(p.rd.ff.unit) === str(p.rd.tf.unit)) {
-        rightText += " (" + deltaText(Math.round((p.rd.tf.value - p.rd.ff.value) * 100) / 100, p.rd.tf.unit, true) + ")";
+        vcT(svg, BX + 16 + Math.max(64, rw + 32), p.ly2 + 5, "vc-l vb-slope-delta",
+          deltaText(Math.round((p.rd.tf.value - p.rd.ff.value) * 100) / 100, p.rd.tf.unit, true));
       }
-      var rLab = svgEl("text", {
-        x: RIGHT_X + 10, y: (p.ly2 + 4).toFixed(1),
-        "text-anchor": "start", "font-size": 12,
-        "class": "vb-slope-label-r" + hlCls
-      });
-      rLab.textContent = rightText;
-      if (proj) {
-        var tag = svgEl("tspan", { "class": "vb-slope-proj" });
-        tag.textContent = " · " + w3t("dự kiến", "projected");
-        rLab.appendChild(tag);
-      }
-      svg.appendChild(rLab);
     });
-
     fig.appendChild(svg);
-    if (figs.some(isEstimate)) {
-      var est = el("p", "chart-est");
-      est.appendChild(estimateBadge());
-      fig.appendChild(est);
-    }
+    if (pts.some(function (p) { return w3Projected(p.rd.tf); })) footKey(fig, [["is-dash", w3t("Nét đứt: dự kiến", "Dashed: projected")]]);
+    if (est || figs.some(isEstimate)) vcEstFlag(fig);
     missing.forEach(function (id) { fig.appendChild(el("p", "missing", t("missingFigure", { id: id }))); });
-    // A mixed-period column maps periods to full metric names in the caption.
-    var cap = w3ChartNote(b, figs, ctx, true);
+    // A mixed-period column maps periods to full metric names under the chart.
+    var mixed = [];
     [[lPeriod, lHead.textContent, "ff"], [rPeriod, rHead.textContent, "tf"]].forEach(function (column) {
       if (column[0] || !rowsData.some(function (rd) { return rd[column[2]] && rd[column[2]].period; })) return;
-      var periods = rowsData.map(function (rd) {
+      mixed.push(column[1] + " — " + rowsData.map(function (rd) {
         var f = rd[column[2]];
         return rd.lab + ": " + (f && str(f.period) || t("noPeriod"));
-      });
-      cap.appendChild(document.createTextNode("; " + column[1] + " — " + periods.join(" · ")));
+      }).join("; "));
     });
-    addNote(fig, cap);
+    if (mixed.length) fig.appendChild(el("p", "vc-nt", mixed.join("; ")));
+    addNote(fig, sourceNote(b.source, figs, ctx));
     return fig;
   }
 

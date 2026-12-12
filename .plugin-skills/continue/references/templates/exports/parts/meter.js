@@ -1,13 +1,49 @@
   // vibebiz part: meter
 
   // Gauge: a half dial split at a threshold (continue / stop).
+  // Board v4 (part 1 mock meter): with no scale maximum the slide states the rule instead of a dial: the
+  // threshold as a 48 px number in ink (not a result), then the two outcomes in neutral columns, worded from
+  // the data. No traffic-light colours and no invented scale.
+  function meterRule(b, ctx, th, cur) {
+    var fig = el("figure", "vc-fig mt-rule");
+    if (b.label) fig.appendChild(el("p", "vc-h", str(b.label)));
+    var u = [str(b.source), cur ? w1t("Hiện tại ", "Now ") + figText(cur, true) : w1t("chưa có số đo", "not measured yet")].filter(Boolean).join("; ");
+    fig.appendChild(el("p", "vc-u", u));
+    if (isNum(th)) {
+      fig.appendChild(el("p", "mt-lb", t("threshold") + (b.above ? " " + str(b.above).toLowerCase() : "")));
+      var fp = figParts(th, true), n = el("p", "mt-n");
+      n.appendChild(el("b", "", fp.num));
+      if (isEstimate(th)) n.appendChild(estimateBadge());
+      var rest = [fp.rest, str(th.period)].filter(Boolean).join(" ");
+      if (rest) n.appendChild(el("span", "", rest));
+      fig.appendChild(n);
+      var thT = figText(th, true);
+      var zs = el("div", "mt-zs");
+      [[b.below, w1t("Chưa vượt ", "Not above ") + thT], [b.above, w1t("Vượt ", "Above ") + thT + (b.note ? ": " + str(b.note) : "")]].forEach(function (z) {
+        if (!z[0]) return;
+        var d = el("div", "mt-z");
+        d.appendChild(el("p", "zn", str(z[0])));
+        d.appendChild(el("p", "zc", z[1]));
+        zs.appendChild(d);
+      });
+      if (zs.childNodes.length) fig.appendChild(zs);
+    } else fig.appendChild(el("p", "missing", t("missingFigure", { id: str(b.threshold_ref) })));
+    if (b.ref && !cur) fig.appendChild(el("p", "missing", t("missingFigure", { id: str(b.ref) })));
+    addNote(fig, sourceNote(b.source, [th, cur], ctx));
+    return fig;
+  }
   function meterGauge(b, ctx) {
     var fig = el("figure", "gauge");
     var th = useFig(ctx, str(b.threshold_ref));
     var mx = b.max_ref ? useFig(ctx, str(b.max_ref)) : null;
     var cur = b.ref ? useFig(ctx, str(b.ref)) : null;
+    if (!isNum(mx) || !(mx.value > 0)) {
+      var rule = meterRule(b, ctx, th, cur);
+      if (b.max_ref && !mx) rule.appendChild(el("p", "missing", t("missingFigure", { id: str(b.max_ref) })));
+      return rule;
+    }
     var tv = isNum(th) ? th.value : null;
-    var max = isNum(mx) && mx.value > 0 ? mx.value : (tv !== null && tv > 0 ? tv * 2 : 0);
+    var max = mx.value;
     var cx = 230, cy = 250, r = 180;
     var svg = svgEl("svg", { viewBox: "0 0 460 300", "class": "gauge-svg", role: "img" });
     svg.setAttribute("aria-label", [str(b.label), th ? t("threshold") + " " + figText(th, true) : "", str(b.note)].filter(Boolean).join(": "));
@@ -56,7 +92,7 @@
         var now = clamp(cur.value / max, 0, 1), n1 = pt(now, r - 42), n2 = pt(now, r - 20);
         svg.appendChild(svgEl("line", { x1: n1[0], y1: n1[1], x2: n2[0], y2: n2[1], "class": "gauge-needle" }));
       }
-      var bigText = "> " + figText(th, true);
+      var bigText = figText(th, true);
       var big = svgEl("text", { x: cx, y: cy - 50, "text-anchor": "middle", "font-size": Math.min(56, Math.floor(380 / bigText.length)), "class": "gauge-big" });
       big.textContent = bigText;
       svg.appendChild(big);

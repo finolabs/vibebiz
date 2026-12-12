@@ -1,17 +1,32 @@
 /* vibebiz part: flow-stage-gate */
-  @container slide (min-width: 681px) {
-    /* Stage gate: the go condition, its threshold and the stop rule. */
-    .slide-body.is-fill .vb-sg-label { font-size: max(1.56cqw, 16px); }
-    .slide-body.is-fill .vb-sg-val { font-size: max(2.6cqw, 22px); line-height: 1.1; color: var(--ink); }
-    .slide-body.is-fill .vb-sg-sum, .slide-body.is-fill .vb-gate-badge, .slide-body.is-fill .vb-gate-kill { font-size: var(--fs-body); }
-    .slide-body.is-fill .vb-gate-cond { font-size: var(--fs-sub); }
-    .slide-body.is-fill .vb-sg-gate .vb-gate-th .fig-inline { font-size: max(5cqw, 36px); line-height: 1.1; }
-    /* The gate is the decision: the strongest card, over the stages' own figures (UI round 7). */
-    .slide-body.is-fill .vb-sg-gate { background: var(--accent-soft); border: 2px solid var(--accent); }
-  }
+  .slide .vb-sg-wrap .vc-u + .vb-flow-stagegate, .slide .vb-sg-wrap .vc-h + .vb-flow-stagegate { margin-top: calc(24 * var(--u)); }
+  .slide .vb-flow-stagegate { display: grid; align-items: start; }
+  .slide .vb-sg-stage { min-width: 0; padding-right: calc(24 * var(--u)); }
+  .slide .vb-sg-stage p, .slide .vb-sg-gate p, .slide .vb-gate-dl, .slide .vb-gate-dl dd { margin: 0; }
+  .slide .vb-sg-label, .slide .vb-gate-label { font-family: var(--font-display); font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 / 18); font-weight: 700; color: var(--ink); }
+  .slide .vb-sg-stage.is-hl .vb-sg-label, .slide .vb-sg-stage.is-hl .vb-sg-val { color: var(--acc-ink); }
+  .slide .vb-sg-span, .slide .vb-gate-dl dt { font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 / 14); color: var(--quiet); }
+  .slide .vb-sg-stage .vb-sg-val { margin-top: calc(8 * var(--u)); font-family: var(--font-display); font-size: max(calc(32 * var(--u)), 20px); line-height: calc(40 / 32); font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .slide .vb-sg-val small { line-height: 1; font-family: var(--font-text); font-size: max(calc(16 * var(--u)), 12px); font-weight: 400; color: var(--ink-2); }
+  .slide .vb-sg-sum, .slide .vb-gate-cond, .slide .vb-gate-kill dd { font-size: max(calc(16 * var(--u)), 12px); line-height: calc(24 / 16); color: var(--ink-2); }
+  .slide .vb-sg-bar { position: relative; height: calc(12 * var(--u)); margin: calc(16 * var(--u)) calc(16 * var(--u)) 0 0; border-radius: calc(6 * var(--u)); background: var(--mark-2); }
+  .slide .vb-sg-bar.is-end { margin-right: 0; }
+  .slide .vb-sg-bar.after-gate { margin-left: calc(16 * var(--u)); }
+  .slide .vb-sg-bar.is-hl { background: var(--accent); }
+  .slide .vb-gate-diamond { position: absolute; right: calc(-16 * var(--u)); top: 50%; width: calc(16 * var(--u)); height: calc(16 * var(--u)); background: var(--ink); transform: translate(50%, -50%) rotate(45deg); }
+  .slide .vb-sg-gate { position: relative; min-width: 0; margin-top: calc(36 * var(--u)); }
+  .slide .vb-sg-gate::before { content: ""; position: absolute; left: 0; top: calc(-28 * var(--u)); height: calc(20 * var(--u)); border-left: 1.5px solid var(--ink-2); }
+  .slide .vb-sg-gate.is-end::before { left: auto; right: 0; }
+  .slide .vb-sg-gate .vb-gate-cond { margin-top: calc(8 * var(--u)); }
+  .slide .vb-sg-gate .vb-gate-dl { display: grid; grid-template-columns: repeat(2, minmax(0, calc(192 * var(--u)))); margin-top: calc(16 * var(--u)); }
+  .slide .vb-gate-th dd { font-family: var(--font-display); font-size: max(calc(24 * var(--u)), 16px); line-height: calc(32 / 24); font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .slide-body.is-fill > .hero > .vb-flow-wrap:has(> .vb-flow-stagegate) { justify-content: flex-start; gap: 0; }
   @container slide (max-width: 680px) {
-    /* The gate stays the decision on a phone (UI round 9): the filled card and the large threshold of the wide
-       slide, since a dashed white card means "not yet" elsewhere. */
-    .slide .vb-sg-gate { background: var(--accent-soft); border: 2px solid var(--accent); }
-    .slide .vb-sg-gate .vb-gate-th .fig-inline { font-family: var(--font-display); font-size: 36px; line-height: 1.1; }
+    .slide .vb-flow-stagegate { display: block; }
+    .slide .vb-sg-stage + .vb-sg-bar { margin-top: 8px; }
+    .slide .vb-sg-bar { margin-right: 0; margin-left: 0; }
+    .slide .vb-gate-diamond { display: none; }
+    .slide .vb-sg-gate { margin: 16px 0; }
+    .slide .vb-sg-gate::before { display: none; }
+    .slide .vb-sg-bar + .vb-sg-stage { margin-top: 24px; }
   }

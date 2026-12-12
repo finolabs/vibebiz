@@ -36,7 +36,7 @@ class BuildTest(unittest.TestCase):
             refs = self.plugin / "skills" / skill / "references"
             for sub in ("core", "templates", "packs"):
                 src = {q.relative_to(build_plugin.ROOT / sub).as_posix() for q in (build_plugin.ROOT / sub).rglob("*")
-                       if q.is_file() and q.name not in JUNK
+                       if q.is_file() and not JUNK & set(q.relative_to(build_plugin.ROOT / sub).parts)
                        and not any(q.is_relative_to(build_plugin.ROOT / p) for p in build_plugin.LEFT_OUT)}
                 dst = {q.relative_to(refs / sub).as_posix() for q in (refs / sub).rglob("*") if q.is_file()}
                 self.assertEqual(src, dst, f"{skill}: references/{sub} differs from {sub}/")
@@ -54,8 +54,18 @@ class BuildTest(unittest.TestCase):
                 self.assertTrue((exports / view["shell"]).is_file(), f"{where}: lacks {view['shell']}")
             listed = {f["file"] for part in manifest["parts"].values() for f in part.values()
                       if isinstance(f, dict) and "file" in f}
-            shipped = {p.name for p in (exports / "parts").iterdir()} - {"manifest.json"}
+            shipped = {p.name for p in (exports / "parts").iterdir() if p.is_file()} - {"manifest.json", "framework-map.json"}
             self.assertEqual(listed, shipped, f"{where}: parts differ from the manifest")
+            # The pack command reads the framework map beside the parts (spec 009 T025).
+            self.assertTrue((exports / "parts" / "framework-map.json").is_file(), f"{where}: lacks the framework map")
+            # The pack command, with the package check written into it, and one guide per block part (T029-T031).
+            pack = (exports / "pack.py").read_text(encoding="utf-8")
+            self.assertEqual(pack, (build_plugin.ROOT / "templates" / "exports" / "pack.py").read_text(encoding="utf-8"))
+            self.assertIn("'package_check': ", pack, f"{where}: pack.py lacks the package check")
+            guides = {p.parent.name for p in (exports / "parts").glob("*/guide.md")}
+            blocks = {p.parent.name for p in (build_plugin.ROOT / "src" / "templates" / "exports" / "parts").glob("*/part.json")
+                      if json.loads(p.read_text(encoding="utf-8")).get("layer") == "block"}
+            self.assertEqual(guides, blocks, f"{where}: part guides differ from the block parts")
 
     def test_exactly_six_skills(self):
         names = {p.name for p in (self.plugin / "skills").iterdir() if p.is_dir()}

@@ -2,7 +2,6 @@
 
 Offer, once per workspace, to set up a companion that makes the outputs better, and set it up on the user's yes where this host lets the agent do it. A companion is a plugin, skill or connector vibebiz uses but does not ship: diagram-design for diagrams and brand, the Google tools for Slides and Docs, the app's own PowerPoint and Word skills for those files. Used by `package` (its sections 4, 5 and 9b) and, read only, by `help`.
 
-- **Reads**: the session's own tool and skill list; `companions` in the workspace `constitution.md` frontmatter.
 - **Writes** (package only): `companions` in `constitution.md`, nothing else in that file; on a yes, the host's own plugin install for the named companion.
 - **Asks through**: `references/core/ask-protocol.md`; the companion question is not counted against the question budget.
 
@@ -102,7 +101,7 @@ When a command is declined, not found or fails, stop the setup there: record `se
 
 | Host | Steps | Check |
 |---|---|---|
-| Cowork, Claude Code | the user's steps: connect Google Slides and Google Docs (and Google Drive for a Drive workspace) in the app's Connectors, as `references/core/workspace.md` §1 "Connecting Google on this host" says | none in this run: record `setup: steps-given` |
+| Cowork, Claude Code | the user's steps: connect Google Slides and Google Docs (and Google Drive for a Drive workspace) in the app's Connectors, as `references/core/workspace/storage-drive-or-none.md` "Connecting Google on this host" says | none in this run: record `setup: steps-given` |
 | Codex | the official catalog is OpenAI's `openai-curated-remote`. `codex plugin marketplace list --json` must list no configured marketplace of that name (a configured one is not OpenAI's: a mismatch). Then `codex plugin add google-drive@openai-curated-remote`, and the user signs in to Google in Codex; the plugin covers Drive, Slides and Docs | `codex plugin list` shows `google-drive@openai-curated-remote` installed |
 | Antigravity | the official catalog is `antigravity-plugins-official`. `agy plugin list --json`: a `gslides` or `gdocs` already listed with another `source` is a mismatch. Then `agy plugin install gslides@antigravity-plugins-official` for Slides and `agy plugin install gdocs@antigravity-plugins-official` for Docs, only the ones the user asked for; the user signs in as each plugin's first run asks | `agy plugin list --json` shows each one enabled with `source` `antigravity-plugins-official`; another source is a failed check |
 

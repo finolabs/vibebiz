@@ -1,0 +1,25 @@
+/* vibebiz part: flow-value-chain */
+  .slide .vb-vc-wrap .vc-u + .vb-value-chain, .slide .vb-vc-wrap .vc-h + .vb-value-chain { margin-top: calc(16 * var(--u)); }
+  .slide .vb-value-chain { display: grid; grid-template-columns: calc(48 * var(--u)) repeat(var(--p), minmax(0, 1fr)); align-items: stretch; }
+  .slide .vb-value-chain.has-margin { grid-template-columns: calc(48 * var(--u)) repeat(var(--p), minmax(0, 1fr)) calc(336 * var(--u)); }
+  .slide .vb-value-chain p { margin: 0; }
+  .slide .vb-vc-group { padding-top: calc(8 * var(--u)); font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 / 14); color: var(--quiet); }
+  .slide .vb-vc-support-item { display: grid; grid-template-columns: calc(320 * var(--u)) minmax(0, 1fr); margin-bottom: calc(2 * var(--u)); padding: calc(8 * var(--u)) calc(16 * var(--u)) calc(6 * var(--u)); border-radius: calc(6 * var(--u)); background: var(--rule); }
+  .slide .vb-vc-sup-label { font-weight: 700; font-size: max(calc(16 * var(--u)), 12px); line-height: calc(24 / 16); color: var(--ink); }
+  .slide .vb-vc-sup-note { font-size: max(calc(16 * var(--u)), 12px); line-height: calc(24 / 16); color: var(--ink-2); }
+  .slide .vb-vc-primary-step { display: flex; flex-direction: column; min-width: 0; min-height: calc(192 * var(--u)); margin: calc(6 * var(--u)) calc(2 * var(--u)) 0 0; padding: calc(10 * var(--u)) calc(16 * var(--u)) calc(16 * var(--u)); border-radius: calc(6 * var(--u)); background: var(--rule); }
+  .slide .vb-vc-support-item.is-hl, .slide .vb-vc-primary-step.is-hl { background: var(--accent-soft); }
+  .slide .vb-vc-support-item.is-hl .vb-vc-sup-label, .slide .vb-vc-primary-step.is-hl .vb-vc-step-label, .slide .vb-vc-primary-step.is-hl .vb-vc-step-val { color: var(--acc-ink); }
+  .slide .vb-vc-step-measure, .slide .vb-vc-step-note { font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 / 14); color: var(--ink-2); }
+  .slide .vb-vc-step-val { font-family: var(--font-display); font-size: max(calc(24 * var(--u)), 16px); line-height: calc(32 / 24); font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .slide .vb-vc-step-label { margin-top: calc(8 * var(--u)) !important; font-family: var(--font-display); font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 / 18); font-weight: 700; color: var(--ink); }
+  .slide .vb-vc-step-note { margin-top: auto !important; padding-top: calc(8 * var(--u)); }
+  .slide .vb-vc-margin { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; margin-left: calc(8 * var(--u)); padding: 0 calc(56 * var(--u)) 0 calc(16 * var(--u)); background: var(--rule);
+    clip-path: polygon(0 0, calc(100% - 48 * var(--u)) 0, 100% 50%, calc(100% - 48 * var(--u)) 100%, 0 100%); }
+  .slide .vb-vc-margin-label { font-family: var(--font-display); font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 / 18); font-weight: 700; color: var(--ink); }
+  .slide .vb-vc-margin-val { font-family: var(--font-display); font-size: max(calc(32 * var(--u)), 20px); line-height: calc(40 / 32); font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  @container slide (max-width: 680px) {
+    .slide .vb-value-chain, .slide .vb-value-chain.has-margin { display: block; }
+    .slide .vb-vc-primary-step { min-height: 0; margin: 0 0 4px; }
+    .slide .vb-vc-margin { margin: 8px 0 0; padding: 16px 64px 16px 16px; }
+  }

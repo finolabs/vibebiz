@@ -10,7 +10,7 @@ Bảng giải thích các thuật ngữ chuyên ngành về sản phẩm, công 
 Văn bản mô tả đầy đủ bài toán kinh doanh, chân dung người dùng, các tính năng cần có, tiêu chí thành công và giới hạn kỹ thuật của một hệ thống hoặc ứng dụng. Đây là chiếc cầu nối giữa bộ phận kinh doanh và bộ phận công nghệ.
 
 ### Bản trình bày cho ban lãnh đạo (Board deck)
-Bộ tài liệu gồm 9 trang chính và phụ lục được thiết kế theo dạng infographic trực quan: mỗi trang mang một thông điệp cô đọng kèm một hình ảnh hoặc biểu đồ lớn, giúp ban giám đốc hoặc hội đồng quản trị ra quyết định phê duyệt nhanh chóng.
+Bộ tài liệu gồm trang bìa, 9 trang chính, phụ lục và trang truy nguồn, được thiết kế theo dạng infographic trực quan: mỗi trang mang một thông điệp cô đọng kèm một hình ảnh hoặc biểu đồ lớn, giúp ban giám đốc hoặc hội đồng quản trị ra quyết định phê duyệt nhanh chóng.
 
 ### Tài liệu cho đội kỹ thuật (Tech view)
 Bản đặc tả chi tiết phục vụ các kỹ sư phần mềm, bao gồm các tình huống sử dụng (User Stories), yêu cầu chức năng, thực thể dữ liệu, yêu cầu vận hành phi chức năng và bảng thuật ngữ.
@@ -29,7 +29,7 @@ Quy định khung cho toàn bộ tổ chức được thiết lập bằng lện
 Bộ khung 15 khía cạnh cốt lõi của một ý tưởng kinh doanh hoàn chỉnh, từ vấn đề gốc rễ, người dùng, kết quả đo lường, các phương án thay thế, phạm vi, tính phù hợp với AI cho đến rủi ro, chi phí và tiêu chí nghiệm thu.
 
 ### Biên câu hỏi (Frontier)
-Tập hợp các điểm đang còn thiếu nhưng đã thỏa mãn đủ các điều kiện tiên quyết trong cây phụ thuộc. vibebiz chỉ đặt câu hỏi nằm trên biên câu hỏi, đảm bảo câu hỏi trước làm nền tảng vững chắc cho câu hỏi sau.
+Tập hợp các điểm đang còn thiếu nhưng đã tới lượt hỏi, vì các điểm nền tảng của chúng đã rõ, được tạm hoãn hoặc chỉ còn chờ người khác trả lời. Trừ vòng đầu tiên, vibebiz chỉ đặt câu hỏi nằm trên biên câu hỏi, đảm bảo câu hỏi trước làm nền tảng vững chắc cho câu hỏi sau.
 
 ### Bốn góc nhìn tư duy (Lenses)
 Phương pháp phân tích ý tưởng của vibebiz gồm bốn lăng kính:

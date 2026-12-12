@@ -107,7 +107,7 @@
       // The series' own period, beneath its heading, when every score in it shares one (UI round 9).
       var ps = sd.pts.map(function (p) { var f = p && p.id ? figOf(p.id) : null; return f ? str(f.period) : ""; });
       if (ctx.seriesPeriod && ps.length && ps[0] && ps.every(function (p) { return p === ps[0]; })) {
-        th.appendChild(el("span", "vb-th-sep", " · "));
+        th.appendChild(el("span", "vb-th-sep", "; "));
         th.appendChild(el("span", "vb-th-period", ps[0]));
       }
       hr.appendChild(th);
@@ -159,210 +159,148 @@
     return svgEl("circle", { cx: p(x), cy: p(y), r: r, "class": cls });
   }
 
+  // Board v4 (part 1 mock radar): one radar of radius 120 (columns 1-8), the rings numbered on the 12 o'clock
+  // spoke; at each axis end its name and the series' values in series order ("2,0 → 4,6" for two), one decimal
+  // throughout when any value has one, the marked series' value bold and hatched when estimated. The marked
+  // series is a 2.5 px accent line over a 6% fill; the others are --mark-2, unfilled, with hollow marks and a dash
+  // of their own (long, short, dotted by series), so any two unmarked series still differ.
+  // The block's name, scale and series key sit in columns 9-12 on a wide slide, else above and below the plot.
   function radarBoard(b, ctx, parsed) {
-    var axes = parsed.axes;
-    var seriesData = parsed.seriesData;
-    var maxVal = parsed.maxVal;
-    var n = axes.length;
-
-    var fig = el("figure", "chart vb-radar-wrap");
-    addNote(fig, blockTitle(b));
-
-    var legend = el("div", "vb-chart-legend vb-radar-legend");
-    seriesData.forEach(function (sd) {
-      var item = el("span", "vb-legend-item" + (sd.s.highlight === true ? " is-hl" : ""));
-      var key = svgEl("svg", { viewBox: "0 0 34 13", "class": "vb-radar-key " + radarCls(sd, seriesData), "aria-hidden": "true", focusable: "false" });
-      key.appendChild(svgEl("line", { x1: 1, x2: 33, y1: 6.5, y2: 6.5, "class": "vb-radar-line is-s" + sd.si }));
-      key.appendChild(radarMark(sd.si, 17, 6.5, 4, "vb-radar-dot is-s" + sd.si));
-      item.appendChild(key);
-      item.appendChild(document.createTextNode(str(sd.s.label)));
-      legend.appendChild(item);
-    });
+    var axes = parsed.axes, seriesData = parsed.seriesData, maxVal = parsed.maxVal, n = axes.length;
+    var side = !!ctx.wide;
+    var anyHl = seriesData.some(function (sd) { return sd.s.highlight === true; });
+    var isHl = function (sd) { return anyHl ? sd.s.highlight === true : seriesData.length === 1; };
+    var vals = [];
+    seriesData.forEach(function (sd) { sd.pts.forEach(function (p) { if (p.v !== null) vals.push(p.f.value); }); });
+    var dec = vals.some(function (v) { return Math.round(v) !== v; }) ? 1 : 0;
+    var fmt = function (v) {
+      try { return Number(v).toLocaleString(isVi ? "vi-VN" : lang, { minimumFractionDigits: dec, maximumFractionDigits: dec }); } catch (e) { return String(v); }
+    };
+    var fig = el("figure", "vc-fig vb-radar-wrap" + (side ? " has-side" : ""));
+    var info = el("div", "vb-radar-info");
+    var scale = b.max_ref ? (parsed.maxOk ? w2t("Thang ", "Scale ") + figText(parsed.maxF, true) : null) : null;
+    var title = str(b.title);
+    if (scale && /\s*\([^()]*\)\s*$/.test(title)) title = title.replace(/\s*\([^()]*\)\s*$/, "");
+    if (title) info.appendChild(el("p", "vc-h", title));
     if (b.max_ref) {
-      var scaleChip = el("span", "vb-radar-max-chip", w2t("Tối đa ", "Max ") + (parsed.maxOk ? figText(parsed.maxF, true) : formatPlain({ value: parsed.maxVal, inferred: !parsed.maxOk })));
-      if (!parsed.maxOk) scaleChip.appendChild(gapBadge());
-      legend.appendChild(scaleChip);
+      var u = el("p", "vc-u", scale || w2t("Thang ", "Scale ") + formatPlain({ value: maxVal, inferred: true }));
+      if (!parsed.maxOk) { u.appendChild(document.createTextNode(" ")); u.appendChild(gapBadge()); }
+      info.appendChild(u);
     }
-    fig.appendChild(legend);
-
-    // A larger plot in a tighter frame: the axis labels still fit, and the radar reads at the 16:9 cap.
-    var W = 560, H = 324, cx = 280, cy = 172, R = 128;
-    var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vb-chart-svg vb-radar-svg", role: "img" });
-    var ariaParts = seriesData.map(function (sd) {
-      return str(sd.s.label) + ": " + axes.map(function (ax, ai) {
-        var pt = sd.pts[ai];
-        return str(ax.label) + " " + (pt && pt.f ? formatValue(pt.f) : "?");
-      }).join(", ");
+    var keyOrder = seriesData.filter(isHl).concat(seriesData.filter(function (sd) { return !isHl(sd); }));
+    var key = el("ul", "vb-radar-key");
+    keyOrder.forEach(function (sd) {
+      var li = el("li", isHl(sd) ? "is-hl" : null);
+      var sw = svgEl("svg", { viewBox: "0 0 32 12", "class": "vb-radar-sw", "aria-hidden": "true" });
+      var g = svgEl("g", { "class": radarCls(sd, seriesData) + (isHl(sd) ? " is-hl" : "") });
+      g.appendChild(svgEl("line", { x1: 1, y1: 6, x2: 31, y2: 6, "class": "vb-radar-line " + radarCls(sd, seriesData) + (isHl(sd) ? " is-hl" : "") }));
+      g.appendChild(radarMark(sd.si, 16, 6, 3.5, "vb-radar-dot"));
+      sw.appendChild(g);
+      li.appendChild(sw);
+      var nm = el("span");
+      nm.appendChild(el("b", null, str(sd.s.label)));
+      var per = vcPeriods(sd.pts.map(function (p) { return p.f; }).filter(Boolean));
+      if (per.length) nm.appendChild(document.createTextNode(", " + per.join(", ")));
+      li.appendChild(nm);
+      key.appendChild(li);
     });
-    svg.setAttribute("aria-label", (b.title ? str(b.title) + " — " : "") + ariaParts.join("; "));
+    if (seriesData.length > 1) {
+      var labs = seriesData.map(function (sd) { return str(sd.s.label); });
+      var how = el("p", "vb-radar-how", seriesData.length === 2 ? w2t("Dưới tên mỗi trục: ", "Under each axis: ") + labs.join(" → ")
+        : w2t("Dưới tên mỗi trục, theo thứ tự: ", "Under each axis, in order: ") + labs.join(", "));
+      key.appendChild(how);
+    }
 
-    var angles = axes.map(function (_, i) {
-      return -Math.PI / 2 + (2 * Math.PI * i) / n;
-    });
-
+    var W = side ? 704 : vcWidth(ctx), H = 336, cx = W / 2, cy = 184, R = 120;
+    var svg = vcSvg(W, H, (b.title ? str(b.title) + ": " : "") + seriesData.map(function (sd) {
+      return str(sd.s.label) + " " + axes.map(function (ax, ai) { var p = sd.pts[ai]; return str(ax.label) + " " + (p && p.f ? formatValue(p.f) : "?"); }).join(", ");
+    }).join("; "));
+    svg.setAttribute("class", "vc vb-radar-svg");
+    var angles = axes.map(function (_, i) { return -Math.PI / 2 + (2 * Math.PI * i) / n; });
+    var at = function (ang, r) { return [cx + r * Math.cos(ang), cy + r * Math.sin(ang)]; };
     var ringCount = maxVal === 5 ? 5 : 4;
     for (var ri = 1; ri <= ringCount; ri++) {
-      var frac = ri / ringCount;
-      var ringPts = angles.map(function (ang) {
-        return (cx + R * frac * Math.cos(ang)).toFixed(1) + "," + (cy + R * frac * Math.sin(ang)).toFixed(1);
-      }).join(" ");
-      svg.appendChild(svgEl("polygon", {
-        points: ringPts,
-        "class": "vb-radar-ring" + (ri === ringCount ? " is-outer" : "")
-      }));
+      svg.appendChild(svgEl("polygon", { points: angles.map(function (a) { var p = at(a, R * ri / ringCount); return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" "),
+        "class": "vb-radar-ring" + (ri === ringCount ? " is-outer" : "") }));
     }
-
-    angles.forEach(function (ang) {
-      svg.appendChild(svgEl("line", {
-        x1: cx, y1: cy,
-        x2: (cx + R * Math.cos(ang)).toFixed(1),
-        y2: (cy + R * Math.sin(ang)).toFixed(1),
-        "class": "vb-radar-spoke"
-      }));
-    });
-
-    var tickRings = ringCount === 5 ? [2, 4, 5] : [2, 4];
-    // Ticks sit in a lane outside the outer ring, level with their ring's vertex on the first axis, each joined
-    // to that vertex by a faint guide drawn under the series (UI round 8; before, tick 2 touched the outer ring).
-    // At the 16:9 cap the ticks read at the footer's size (UI round 4).
-    var outer = angles.map(function (ang) { return { x: cx + R * Math.cos(ang), y: cy + R * Math.sin(ang) }; });
-    var laneX = cx - 12;
-    tickRings.forEach(function (trIdx) {
-      var ry = cy - R * trIdx / ringCount;
-      [ry - 6, ry, ry + 5].forEach(function (yy) {  // the glyph box at 13.5 px, centred on the ring's level
-        outer.forEach(function (a, i) {
-          var c = outer[(i + 1) % outer.length];
-          if (a.y === c.y || (a.y - yy) * (c.y - yy) > 0) return;
-          var x = a.x + (c.x - a.x) * (yy - a.y) / (c.y - a.y);
-          if (x <= cx + 1) laneX = Math.min(laneX, x - 10);
-        });
-      });
-    });
-    var tickNodes = tickRings.map(function (trIdx) {
-      var frac = trIdx / ringCount;
-      var tickVal = Math.round(maxVal * frac * 100) / 100;
-      var ry = cy - R * frac;
-      svg.appendChild(svgEl("line", { x1: (laneX + 4).toFixed(1), y1: ry.toFixed(1), x2: cx, y2: ry.toFixed(1), "class": "vb-radar-tick-guide" }));
-      var tn = svgEl("text", { x: laneX.toFixed(1), y: (ry + 4.5).toFixed(1), "text-anchor": "end", "font-size": 13.5, "class": "vb-radar-tick" });
-      tn.textContent = formatPlain({ value: tickVal });
-      return tn;
-    });
-    // The lane names itself above its top tick, so a tick beside an axis label reads as the scale, not as that
-    // axis's score (round-16 leftover).
-    var topTickY = cy - R * tickRings[tickRings.length - 1] / ringCount;
-    var laneHead = svgEl("text", { x: laneX.toFixed(1), y: (topTickY - 13).toFixed(1), "text-anchor": "end", "font-size": 12, "class": "vb-radar-tick-head" });
-    laneHead.textContent = w2t("Thang điểm", "Scale");
-    tickNodes.push(laneHead);
-
-    var ordered = seriesData.filter(function (sd) { return sd.s.highlight !== true; })
-      .concat(seriesData.filter(function (sd) { return sd.s.highlight === true; }));
-    var singleSeries = seriesData.length === 1;
-
+    angles.forEach(function (a) { var p = at(a, R); vcLine(svg, cx, cy, p[0], p[1], "vb-radar-spoke"); });
+    var est = false;
+    var ordered = seriesData.filter(function (sd) { return !isHl(sd); }).concat(seriesData.filter(isHl));
     ordered.forEach(function (sd) {
-      var hl = sd.s.highlight === true;
-      var clsS = radarCls(sd, seriesData) + (hl ? " is-hl" : "");
+      var hl = isHl(sd), cls = radarCls(sd, seriesData) + (hl ? " is-hl" : "");
       var coords = sd.pts.map(function (pt, ai) {
         if (pt.v === null) return null;
-        var norm = maxVal > 0 ? clamp(pt.v / maxVal, 0, 1) : 0;
-        var rad = norm * R;
-        var ang = angles[ai];
-        return {
-          x: cx + rad * Math.cos(ang),
-          y: cy + rad * Math.sin(ang),
-          rad: rad,
-          ang: ang,
-          pt: pt,
-          ax: axes[ai]
-        };
+        var p = at(angles[ai], (maxVal > 0 ? clamp(pt.v / maxVal, 0, 1) : 0) * R);
+        return { x: p[0], y: p[1], pt: pt, ax: axes[ai] };
       });
-
-      var known = coords.filter(Boolean);
-      var ptStr = function (c) { return c.x.toFixed(1) + "," + c.y.toFixed(1); };
+      var known = coords.filter(Boolean), ptStr = function (c) { return c.x.toFixed(1) + "," + c.y.toFixed(1); };
       if (known.length === coords.length && known.length >= 2) {
-        svg.appendChild(svgEl("polygon", { points: known.map(ptStr).join(" "), "class": "vb-radar-poly " + clsS + " vb-radar-line" }));
+        svg.appendChild(svgEl("polygon", { points: known.map(ptStr).join(" "), "class": "vb-radar-poly vb-radar-line " + cls }));
       } else if (known.length >= 2) {
-        // A missing vertex breaks the line: segments join only adjacent known
-        // vertices (wrapping last to first), never a chord across the gap.
-        var start = coords.indexOf(null);
-        var run = [];
+        // A missing vertex breaks the line: only adjacent known vertices join, never a chord across the gap.
+        var start = coords.indexOf(null), run = [];
         for (var k = 1; k <= coords.length; k++) {
           var c = coords[(start + k) % coords.length];
           if (c) run.push(c);
           if (!c || k === coords.length) {
-            if (run.length >= 2) svg.appendChild(svgEl("polyline", { points: run.map(ptStr).join(" "), "class": "vb-radar-poly " + clsS + " vb-radar-line is-open" }));
+            if (run.length >= 2) svg.appendChild(svgEl("polyline", { points: run.map(ptStr).join(" "), "class": "vb-radar-poly vb-radar-line " + cls + " is-open" }));
             run = [];
           }
         }
       }
-
-      coords.forEach(function (c, ai) {
-        if (!c) {
-          // The axis has no value for this series: a gap label sits on the axis instead of a vertex.
-          var gx = cx + R * 0.35 * Math.cos(angles[ai]);
-          var gy = cy + R * 0.35 * Math.sin(angles[ai]) + 4;
-          var gt = svgEl("text", { x: gx.toFixed(1), y: gy.toFixed(1), "text-anchor": "middle", "font-size": 10, "class": "vb-chart-val is-gap" });
-          gt.textContent = t("gap");
-          svg.appendChild(gt);
-          return;
-        }
-        var g = svgEl("g", { "class": "vb-radar-pt-group" });
-        var titleNode = svgEl("title", {});
-        titleNode.textContent = str(sd.s.label) + " · " + str(c.ax.label) + ": " + (c.pt.f ? formatValue(c.pt.f) : "?");
-        g.appendChild(titleNode);
-        g.appendChild(radarMark(sd.si, c.x, c.y, hl ? 4.5 : 3.5, "vb-radar-dot " + clsS));
-        if (singleSeries && c.pt.f) {
-          var vRad = c.rad > R * 0.72 ? c.rad - 15 : c.rad + 14;
-          var vx = cx + vRad * Math.cos(c.ang);
-          var vy = cy + vRad * Math.sin(c.ang) + 4;
-          var vt = svgEl("text", {
-            x: vx.toFixed(1), y: vy.toFixed(1),
-            "text-anchor": "middle", "font-size": 13.5,
-            "class": "vb-radar-val " + clsS
-          });
-          vt.textContent = figText(c.pt.f, true);
-          g.appendChild(vt);
-        }
+      known.forEach(function (c) {
+        var g = svgEl("g", { "class": "vb-radar-pt-group " + cls });
+        var tn = svgEl("title", {});
+        tn.textContent = str(sd.s.label) + ", " + str(c.ax.label) + ": " + formatValue(c.pt.f);
+        g.appendChild(tn);
+        g.appendChild(radarMark(sd.si, c.x, c.y, hl ? 4 : 3.5, "vb-radar-dot"));
         svg.appendChild(g);
       });
     });
-
-    axes.forEach(function (ax, ai) {
-      var ang = angles[ai];
-      var cos = Math.cos(ang);
-      var sin = Math.sin(ang);
-      var labelR = R + 18;
-      var lx = cx + labelR * cos;
-      var ly = cy + labelR * sin;
-      var anchor = Math.abs(cos) < 0.22 ? "middle" : (cos > 0 ? "start" : "end");
-      if (sin < -0.55) ly -= 6;
-      else if (sin > 0.55) ly += 10;
-      else ly += 3;
-      svgWrapText(svg, str(ax.label), lx.toFixed(1), ly.toFixed(1), 16, 15, {
-        "text-anchor": anchor, "font-size": 14, "class": "vb-radar-axis-label"
-      });
-      // The vertex's number, shown only on a phone, where the names would fall under 12 px: at 22 units it
-      // stays at 12 px or more on a 390 px screen, and the card below leads with it (UI round 10).
-      var nR = R + 17;
-      var vn = svgEl("text", {
-        x: (cx + nR * cos).toFixed(1), y: (cy + nR * sin + 7.5).toFixed(1),
-        "text-anchor": "middle", "font-size": 22, "class": "vb-radar-vnum", "aria-hidden": "true"
-      });
-      vn.textContent = String(ai + 1);
-      svg.appendChild(vn);
-    });
-    // The ticks draw last, over the series, in their lane outside the outer ring.
-    tickNodes.forEach(function (tn) { svg.appendChild(tn); });
-
-    fig.appendChild(svg);
-    if (parsed.figs.some(isEstimate)) {
-      var est = el("p", "chart-est");
-      est.appendChild(estimateBadge());
-      fig.appendChild(est);
+    // Ring values on the 12 o'clock spoke, left of it, over the series.
+    for (var ti = 1; ti <= ringCount; ti++) {
+      var tv = Math.round(maxVal * ti / ringCount * 100) / 100, ty = cy - R * ti / ringCount;
+      vcBack(svg, cx - 6 - vcTW(vcFmt(tv), 12), ty - 9, vcTW(vcFmt(tv), 12) + 2, 12);
+      vcT(svg, cx - 5, ty + 4, "vc-tk vb-radar-tick", vcFmt(tv), "end");
     }
-    parsed.missing.forEach(function (id) {
-      fig.appendChild(el("p", "missing", t("missingFigure", { id: id })));
+    // Axis ends: the name, then the series' values in series order.
+    axes.forEach(function (ax, ai) {
+      var a = angles[ai], cos = Math.cos(a), sin = Math.sin(a);
+      var anchor = Math.abs(cos) < 0.22 ? "middle" : (cos > 0 ? "start" : "end");
+      var p = at(a, R + 20);
+      var ny = sin < -0.55 ? p[1] - 34 : (sin > 0.55 ? p[1] + 10 : p[1] - 6);
+      vcT(svg, p[0], ny, "vc-lb vb-radar-axis-label", str(ax.label), anchor);
+      var parts = seriesData.map(function (sd) { return { sd: sd, pt: sd.pts[ai] }; });
+      var txt = svgEl("text", { x: p[0].toFixed(1), y: (ny + 24).toFixed(1), "class": "vc-l vb-radar-vals" });
+      if (anchor !== "start") txt.setAttribute("text-anchor", anchor);
+      var widths = [], sep = seriesData.length === 2 ? " → " : ", ", gapIn = false;
+      parts.forEach(function (q, i) {
+        if (i) { var s = svgEl("tspan", {}); s.textContent = sep; txt.appendChild(s); widths.push([vcTW(sep, 16), null]); }
+        var hl = isHl(q.sd), v = q.pt && q.pt.v !== null ? fmt(q.pt.f.value) : "?";
+        if (v === "?") gapIn = true;
+        var ts = svgEl("tspan", hl ? { "class": "vb-radar-vk" } : {});
+        ts.textContent = v;
+        txt.appendChild(ts);
+        widths.push([vcTW(v, 16, hl), hl && q.pt && q.pt.f && isEstimate(q.pt.f)]);
+      });
+      svg.appendChild(txt);
+      var total = widths.reduce(function (s, w) { return s + w[0]; }, 0);
+      var x0 = anchor === "middle" ? p[0] - total / 2 : (anchor === "end" ? p[0] - total : p[0]);
+      widths.forEach(function (w) { if (w[1]) { vcHz(svg, svg, x0, ny + 24, w[0]); est = true; } x0 += w[0]; });
+      if (gapIn) vcGap(svg, anchor === "end" ? p[0] - 120 : (anchor === "middle" ? p[0] - 56 : p[0]), ny + 48, null, ctx);
+      // The vertex's number, shown only on a phone, where the card below leads with it (UI round 10).
+      var vn = at(a, R + 17);
+      var vt = svgEl("text", { x: vn[0].toFixed(1), y: (vn[1] + 7.5).toFixed(1), "text-anchor": "middle", "font-size": 26, "class": "vb-radar-vnum", "aria-hidden": "true" });
+      vt.textContent = String(ai + 1);
+      svg.appendChild(vt);
     });
-    addNote(fig, w2ChartNote(b, parsed.figs, ctx));
+    var main = el("div", "vb-radar-main");
+    main.appendChild(svg);
+    if (side) { fig.appendChild(main); info.appendChild(key); fig.appendChild(info); }
+    else { fig.appendChild(info); fig.appendChild(main); fig.appendChild(key); }
+    if (est || parsed.figs.some(isEstimate)) vcEstFlag(fig);
+    parsed.missing.forEach(function (id) { fig.appendChild(el("p", "missing", t("missingFigure", { id: id }))); });
+    addNote(fig, sourceNote(b.source, parsed.figs, ctx));
     return fig;
   }
 

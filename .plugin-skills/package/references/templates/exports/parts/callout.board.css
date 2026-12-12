@@ -1,6 +1,16 @@
 /* vibebiz part: callout */
-  .callout.is-risk .callout-label, .callout.is-risk .callout-ico { color: var(--risk-ink); }
-  .callout-ico { width: max(2.3cqw, 24px); height: max(2.3cqw, 24px); }
-  .callout-body { display: grid; gap: 0.35em; min-width: 0; }
-  .callout.has-ico .callout-body { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3em 1em; }
-  .callout-text { font-weight: 600; font-size: max(1.33cqw, 14px); line-height: 1.3; }
+  .slide .callout, .slide .callout.is-risk {
+    display: block; background: var(--accent-soft); border-radius: calc(16 * var(--u));
+    padding: calc(var(--grid) * 4 * var(--u)); margin: 0;
+  }
+  .callout.is-risk .callout-label { color: var(--risk-ink); }
+  .callout-body { display: grid; gap: calc(var(--grid) * var(--u)); min-width: 0; }
+  .slide .callout-label { font-size: max(calc(16 * var(--u)), 12px); line-height: 1.5; font-weight: var(--fw-body); }
+  .callout-text {
+    font-family: var(--font-display); font-weight: 700; color: var(--ink);
+    font-size: max(calc(28 * var(--u)), 16px); line-height: calc(40 / 28); text-wrap: balance;
+  }
+  .slide .is-deep .callout { padding: 0; margin: 0; }
+  .slide.comp-top-kpi-strip .callout { padding-block: calc(var(--grid) * var(--u)); }
+  .comp-top-kpi-strip .callout-body { gap: 0; }
+  .comp-top-kpi-strip .callout-text { font-size: max(calc(20 * var(--u)), 15px); line-height: 1.4; }

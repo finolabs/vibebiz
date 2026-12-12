@@ -4,8 +4,9 @@
     var cols = arr(b.columns);
     var rows = arr(b.rows).filter(isObj);
     if (!cols.length || !rows.length) return fallbackBlock(b, ctx);
-    var fig = el("figure", "vb-heatmap-wrap");
-    addNote(fig, blockTitle(b));
+    var board = ctx.role !== "doc";
+    var fig = el("figure", "vb-heatmap-wrap" + (board ? " vc-fig" : ""));
+    if (board) { if (b.title) fig.appendChild(el("p", "vc-h", str(b.title))); } else addNote(fig, blockTitle(b));
     var figs = [];
     var tblWrap = el("div", "table-wrap");
     var tbl = el("table", "vb-heatmap");
@@ -29,14 +30,16 @@
         var cell = isObj(rawCell) ? rawCell : (typeof rawCell === "string" || typeof rawCell === "number" ? { text: str(rawCell) } : null);
         var tone = cell ? w1ToneClass(cell.tone, ["strong", "medium", "low", "risk", "neutral"], "neutral") : "neutral";
         var td = el("td", "vb-hm-cell is-tone-" + tone);
-        if (!cell || cell.gap === true) {
+        if (!cell || (cell.gap === true && !cell.code)) {
           td.appendChild(w1GapMark(cell && cell.gap, ctx));
         } else {
           var inner = el("div", "vb-hm-cell-inner");
           // The grade is also written as text, so colour never carries it alone.
           var gradeKey = { strong: "hmStrong", medium: "hmMedium", low: "hmLow", risk: "hmRisk" }[tone];
-          if (cell.code) inner.appendChild(el("span", "vb-pill vb-pill-" + tone, str(cell.code)));
-          else if (gradeKey) inner.appendChild(el("span", "vb-pill vb-pill-" + tone, t(gradeKey)));
+          // Board v4 (part 1 mock matrix-heatmap): the code is plain bold text, never a pill.
+          var codeCls = board ? "vb-hm-code" : "vb-pill vb-pill-" + tone;
+          if (cell.code) inner.appendChild(el("span", codeCls, str(cell.code)));
+          else if (gradeKey) inner.appendChild(el("span", codeCls, t(gradeKey)));
           if (cell.ref) {
             var res = w1ValSpan(ctx, str(cell.ref), ctx.role !== "doc");
             figs.push(res.f);
@@ -73,8 +76,18 @@
       });
     });
     var keys = ["R", "A", "C", "I"].filter(function (k) { return used[k]; });
-    if (raci && keys.length) {
-      fig.appendChild(el("p", "muted vb-hm-key", keys.map(function (k) { return k + ": " + RACI[k]; }).join(" · ")));
+    if (raci && keys.length && board) {
+      var key = el("p", "vb-hm-key");
+      keys.forEach(function (k, i) {
+        if (i) key.appendChild(document.createTextNode("; "));
+        key.appendChild(el("b", "", k));
+        key.appendChild(document.createTextNode(" " + RACI[k]));
+      });
+      var strong = rows.some(function (r) { return arr(r.cells).some(function (c) { return isObj(c) && c.tone === "strong"; }); });
+      if (strong) key.appendChild(document.createTextNode(". " + w1t("Ô nền tím nhạt: vai trò chính.", "Tinted cell: the main role.")));
+      fig.appendChild(key);
+    } else if (raci && keys.length) {
+      fig.appendChild(el("p", "muted vb-hm-key", keys.map(function (k) { return k + ": " + RACI[k]; }).join("; ")));
     }
     if (b.source || figs.length) addNote(fig, sourceNote(b.source, figs, ctx));
     return fig;

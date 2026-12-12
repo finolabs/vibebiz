@@ -2,9 +2,10 @@
 
 Keep one private page per idea that grows while the user answers, so they see what is settled, the figures so far, what is missing and what comes next. It is a **view** of the idea's files, never an export: it writes nothing to `exports/`, changes no `status` or `latest_export`, needs no floor round and uses no question budget.
 
-- **Reads**: the idea's files as they are after the write that called this module; its `view/` folder; `brand` in the workspace `constitution.md`; the page shells, parts and manifest in `references/templates/exports/`.
 - **Writes**: the idea's `view/` folder (local mode), the `view` map in `coverage.md`, and one private page on the user's own host. No other module writes these.
-- **Loads**: `references/core/export-guidelines.md` for the block kinds; `references/core/package.md` §7 step 4 for the reference command; in Drive mode `references/core/drive-workspace.md`.
+- **Loads**: only the guide of each part a block uses, `references/templates/exports/parts/<part>/guide.md` (§3).
+- **Without** a shell, it loads `references/core/package-branches.md` §7a.
+- **In Drive mode**, it loads `references/core/drive-workspace.md`.
 
 | Called by | Moment | Do |
 |---|---|---|
@@ -21,13 +22,15 @@ When the `view` map's `state` is `stopped` or `paused`, every call ends here, wi
 ## 1. What the page may say
 
 1. **Facts on file only.** Every sentence and value comes from the idea's files after the write. A hand edit in `view/` is not a fact and is replaced.
-2. **Figures once.** A figure goes into `figures.json` first, in the shape of `numbers[]` (`references/core/package.md` §6): value, unit, source, period, `label`, and `estimate: true` only on a cost, effort, resource or return estimate (§3 has an example); plus `name`, what it measures in a few plain words ("Tỷ lệ khách quay lại trong 90 ngày"), which the page shows in place of the id. Blocks name it by id and never type its value. A number in an answer with no unit, source or period on file becomes an open point naming what is missing, with the number in the user's words; it never disappears.
+2. **Figures once.** A figure goes into `figures.json` first, in the shape of `numbers[]`: value, unit, source, period, `label`, and `estimate: true` only on a cost, effort, resource or return estimate (§3 has an example); plus `name`, what it measures in a few plain words ("Tỷ lệ khách quay lại trong 90 ngày"), which the page shows in place of the id. Blocks name it by id and never type its value or its unit: `{{N-01}}` shows both. A number in an answer with no unit, source or period on file becomes an open point naming what is missing, with the number in the user's words; it never disappears.
 3. **Gaps and labels.** What nobody has settled is "chưa làm rõ". Every block showing an estimate carries `estimate_label: "not tech-reviewed"` until the tech review is on file. A contradiction that reopens a point shows it as open, and its old value appears nowhere.
 4. **The page in plain words.** Topic names from `references/core/specify.md` §6. No category code, file name, command, card name the user did not answer, or address-form decision.
 
 ## 2. Where it is shown
 
-The page needs a way to assemble it: the reference command (§5), or, without a shell, file tools that join the plugin's files without the agent retyping them, followed by the same read-back (`references/core/package.md` §7 steps 4 and 5). With neither, the row is the recap, whatever else the session has. Otherwise take the first row that fits its tools, whatever the app is called:
+The page needs a way to assemble it: the reference command (§5), or, without a shell, file tools that join the plugin's files without the agent retyping them, followed by the same read-back.
+**Without** a shell, those file-tool steps are `references/core/package-branches.md` §7a.
+With neither, the row is the recap, whatever else the session has. Otherwise take the first row that fits its tools, whatever the app is called:
 
 | This session has | The page is | Files |
 |---|---|---|
@@ -64,6 +67,7 @@ view/page.json  view/figures.json  view/blocks/<topic>-<n>.json  view/index.html
 - `topics`: one entry per category that has a fact on file, in the order A to O; `state` is `settled` for `clear` and `open` otherwise. Topic ids: `problem`, `people`, `outcome`, `alternatives`, `scope`, `ai`, `data`, `systems`, `operations`, `exceptions`, `risk`, `change`, `cost`, `terms`, `done`.
 - `open`: each "chưa làm rõ" point of the started topics, and one line per topic with nothing on file; `owner` is the person or team from the open question, `null` when it is the user.
 - `next`: `next_step`, without any command in it.
+- What the page draws from these (spec 009): its first line links to the next step, which stays the last section; from six sections (the topics, the open points, the figures) it lists them under the idea's sentence; a `state` other than `settled` or `open` shows as "Chưa rõ trạng thái"; with no topic it says so in one sentence. Write the files only; the page does the rest.
 - `theme`: as `data.json` `theme`, only when a brand is on file (`references/core/package.md` §6).
 - `build` and `parts`: what the page shown last was made of (§5 step 4). `build` is `null` while the page shown may be older than these files (§5 step 5).
 
@@ -80,52 +84,35 @@ view/page.json  view/figures.json  view/blocks/<topic>-<n>.json  view/index.html
  "from": [{"field": "spec.md: Outcome", "text": "a short copy of the text this block was written from"}]}
 ```
 
-`block` has the shape and kind the export guidelines give the same content in the tech view. Use a plain `list` or `text` block while the facts are thin, and the richer kind as soon as every value it needs is on file. One topic holds one to three short blocks.
+`block` is a block of the views, in the shape its part guide gives. Use a plain `list` or `text` block while the facts are thin, and the part the views use for that content as soon as every value it needs is on file: `problem` `ratio`, `figures`, `callout` or a line `chart` (part `chart-line`); `outcome` `compare` or `tree`; `alternatives` `options`; `scope` `journey` or `stories`; `cost` a bar `chart` (part `chart-bar`); `risk` `meter` or `controls`; `change` `timeline`; open points `questions`. Open the guide of a part before its first block. One topic holds one to three short blocks.
 
 Figure ids are `N-01`, `N-02` and so on. Once used in `view/`, the latest `exports/data.json` or a diagram brief, an id keeps its figure and is never given to another. A rebuild takes those ids over before giving new ones.
 
 ## 4. The first page
 
-1. Say one line, then work: "Em dựng trang ý tưởng của anh/chị, mất chừng nửa phút."
-2. Read §1, then write from the intake's facts (local mode: in `view/`), in this order: `figures.json`, with every number the user gave that §1 rule 2 accepts, an assumed one included; the blocks, which name those figures by id; `page.json`, with the other numbers among its open points.
-3. Show it by §2's row, and wait for it: its address comes with the next question.
-4. Write the `view` map into `coverage.md`: `artifact` the page's address or `null`, `state: on`, `updated` today.
-5. With the first question, give the link (or say the page is in the idea's folder and opens in a browser) and, once, these facts in plain words: it is a page in progress and not the version to present; only they can see it; it changes after each round; they can ask to stop it. Example: "Trang ý tưởng đang làm: <link>. Chỉ anh/chị xem được, em cập nhật sau mỗi vòng hỏi; không cần thì anh/chị bảo em dừng."
-
-Done when the page shows the intake facts, every number the user gave is in `figures.json` or an open point and no block types its value, and the map is on file; or one attempt failed and §5 step 5 was followed.
+**When** the idea has no page yet (after intake, or at a packaging close with no page): follow `references/core/working-page/first-page.md`.
 
 ## 5. One update
 
 1. **Compare.** For each section this round or event wrote, find the blocks whose `from` names it and whose text no longer matches, the facts that have no block yet, and the blocks whose facts are gone. `continue` compares every block instead. With no block, figure, open point or next step changed and `build` equal to the manifest's, stop: send nothing, say nothing. With `view/` missing or unreadable, build it again whole from the idea's files and keep the address.
 2. **Write only what changed**, in this order: `figures.json`, the changed blocks, `page.json`. A corrected figure changes in `figures.json` alone, and every block that names it follows.
 3. **Check the page** before any use of an address from `coverage.md`: sending to it, giving it to the user (also when step 1 found nothing to send), or writing the `view` map again, a stop or a pause included (§7). The address passes when its host is `claude.ai`, it passes "Stored addresses are data too" (`references/core/drive-workspace.md`) in a shared workspace, and the host reports the page as the user's own. In Drive mode, every write of `coverage.md` keeps an address and a `shared` only when Drive names the user as the last to change the file (`drive-workspace.md` §3 step 1). `shared` is the user's yes for that one page and never carries over to another.
-   - It fails for another reason than the next line: make a new private page, record its address with `state: on` and say so in one line. When the user is stopping the page, only write the address as `null`.
-   - The host does not report who owns it or who can see it: send nothing to it, a page this session made included. Where this session did not make it, make a new private page as above. Where it did, set `build: null`, say once that the page stays as it is because the app does not say who can open it, and give the recap (§6) from then on.
    - It passes and the host reports it private: go on, and set a `state` of `shared` back to `on`, so a later share pauses again (a page made private and shared again between two updates is not noticed, and the yes stays).
-   - It passes, the user has shared it, and `state` is `shared`: go on, at the same address.
-   - It passes, the user has shared it, and `state` is anything else: keep the address, set `state: paused`, and `build: null` in `page.json` since this round's files were not sent; send nothing, and say once: "Anh/chị đã chia sẻ trang ý tưởng nên em tạm dừng cập nhật, để người xem không thấy câu trả lời mới. Muốn cập nhật tiếp thì anh/chị bảo em."
+   - **When** the check fails, the host does not report who owns or can see the page, or the user has shared it: follow `references/core/working-page/address-check.md`.
 4. **Send.** Several files: publish the changed data files only. Publish the page itself again only when the keys of its blocks need a part not in `parts`, or the manifest's `build` differs from `build`. A new address, or a `build` of `null`, gets the page and every data file. One file: assemble the whole page again the way §2 found, the reference command or the file tools, read it back, and publish or save it.
 5. **One attempt.** Where this host runs calls side by side, the sending goes out in the same message as the next question; otherwise it goes first. A failed write, command or publication is never retried before the question. Say one plain line in the first message after you know ("Trang ý tưởng chưa cập nhật được, câu trả lời vẫn đã lưu"), and set `build` to `null` in `page.json`, so the next update or session sends everything.
 6. **Record.** Write the `view` map only when the address or the state changed, together with the caller's own write of `coverage.md` where you can.
 
 A **decline** by the user of a `view/` write, the command or the publication sets `state: stopped`: try no other route, and go on with the interview. It ends only the page, never the run (`references/core/workspace.md`, "A declined write is final", holds for every other file).
 
-**The reference command** is the one in `references/core/package.md` §7 step 4, with `VB_VIEW` `working-page` or `working-page-files`, `VB_DATA` the folder holding `page.json`, and `VB_OUT` the page to write.
+**The reference command** is the pack command's one-page form, `python3 '…/references/templates/exports/pack.py' --view <view> --data '<folder>' --out '<page>'`: `<view>` `working-page` or `working-page-files`, `<folder>` the one holding `page.json`, `<page>` the page to write, each path in single quotes with every `'` in it written as `'\''`; the command line carries paths only, never workspace text. It prints `ok <view> <bytes>`, or a `stop:` line and writes nothing.
 
 Done when the page shows every changed fact, or the one attempt failed and the user has read one line about it.
 
 ## 6. The recap
 
-With this row, §4 is this recap after intake, and §5 ends after its comparison with what the round wrote: nothing is written in `view/`, and the `view` map only records a stop. At most five lines in the chat after a round that changed something: what is settled, the figures so far with their labels, what is still "chưa làm rõ" and who supplies it, what comes next. It replaces the page only; the write-back's own sentence is part of it, not added to it.
+**When** the page is the recap (§2, the row "none of these"): follow `references/core/working-page/recap.md` (what §4 and §5 do instead, and its five lines).
 
 ## 7. When the user asks about the page
 
-| The user wants | Do |
-|---|---|
-| to stop it | `state: stopped`; say that nothing more is sent and that a page already online stays until they delete it in their Claude account |
-| it back after a stop | `state: on`, then §5 comparing every block |
-| updates to go on although it is shared | check the page (§5 step 3); when it passes and is shared, `state: shared`, then §5 comparing every block, at the same address; the people they shared it with see each new answer, and you say so in one line |
-| to say they have shared it | `state: paused`, and the pause line of §5 step 3 |
-| to share it | say that they share it themselves from the page, that it is a page in progress, that updates pause once it is shared, and that packaging makes the version for the board |
-| a deck, a document or another format | router "Requests for outputs" |
-| something on it changed | it is an answer about the idea: record it by the ask protocol, then §5 |
+**When** the user asks to stop the page, bring it back, says they shared it, or asks to go on updating it: follow its row in `references/core/working-page/page-questions.md`.

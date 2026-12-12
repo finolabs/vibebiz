@@ -1,0 +1,5 @@
+/* vibebiz part: flow-funnel */
+  .vc .vb-funnel-bar { fill: var(--mark-2); }
+  .vc .vb-funnel-bar.is-bn { fill: var(--accent); }
+  .vc .vb-funnel-lab.is-bn, .vc .vb-funnel-rate.is-bn, .vc .vb-funnel-note.is-bn { fill: var(--acc-ink); }
+  .vc .vc-tk.vb-funnel-ratehead { font-size: 14px; }

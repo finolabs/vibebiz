@@ -1,80 +1,77 @@
-  /* Canvas: Fit (two-sided value/customer alignment grid) */
-  .vb-canvas-fit {
+  /* Canvas: Fit (Value Proposition Canvas, spec 009 v2): a square for the solution with three zones, a circle
+     for the customer with three zones, and two opposite arrows when the data records a match. Drawn by vibebiz,
+     not Strategyzer's artwork. The phone shows the doc list instead. */
+  .vb-fit-canvas {
+    --fit-u: var(--u, 1px);
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--sp-3);
-    align-items: stretch;
-  }
-  .vb-fit-side {
-    background: var(--tint);
-    border: 1px solid var(--rule);
-    border-top: 3px solid var(--mark);
-    border-radius: var(--radius);
-    padding: var(--sp-3);
-    display: grid;
-    gap: var(--sp-2);
-    align-content: start;
-  }
-  .vb-fit-side.is-value {
-    border-top-color: var(--accent);
-    background: color-mix(in srgb, var(--accent-soft) 45%, var(--surface));
-  }
-  .vb-fit-head {
-    display: flex;
+    grid-template-columns: auto calc(var(--grid) * 18 * var(--fit-u)) auto;
+    justify-content: start;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--sp-2);
-    border-bottom: 1px solid var(--rule);
-    padding-bottom: var(--sp-1);
   }
-  .vb-fit-label {
+  .vb-fit-side { position: relative; display: grid; gap: calc(var(--grid) * var(--fit-u)); }
+  .vb-fit-name {
+    font-family: var(--font-display);
     font-weight: 700;
     color: var(--ink);
+    line-height: 1.25;
   }
-  .vb-fit-side.is-value .vb-fit-label {
-    color: var(--accent);
+  /* The circle's name sits in the empty corner of its box, so the circle can take the body's full height. */
+  .vb-fit-side.is-customer .vb-fit-name {
+    position: absolute; top: 0; left: 0; z-index: 1; padding: 0 0.3em 0.15em 0; background: var(--surface);
   }
-  .vb-fit-count {
-    font-family: var(--font-display);
+  .vb-fit-shape {
+    position: relative;
+    /* An inset outline, not a border, so zone offsets are measured from the shape's own edge. */
+    box-shadow: inset 0 0 0 1.5px var(--accent);
     font-size: var(--fs-small);
-    font-weight: 700;
-    color: var(--quiet);
-    background: var(--surface);
-    border: 1px solid var(--rule);
-    border-radius: 999px;
-    padding: 0.05em 0.55em;
+    line-height: 1.3;
   }
+  .vb-fit-shape.is-value {
+    width: calc(var(--grid) * 64 * var(--fit-u));
+    height: calc(var(--grid) * 34 * var(--fit-u));
+    border-radius: 0;
+  }
+  .vb-fit-shape.is-customer {
+    width: calc(var(--grid) * 38 * var(--fit-u));
+    height: calc(var(--grid) * 38 * var(--fit-u));
+    border-radius: 50%;
+  }
+  .vb-fit-lines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .vb-fit-lines line { stroke: var(--accent); stroke-width: 1.5; }
+  .vb-fit-zone { position: absolute; display: grid; gap: calc(var(--grid) * 0.5 * var(--fit-u)); justify-items: start; }
+  /* Zone text starts on the slide's 64 px columns: the square's box and the circle's box both start on one. */
+  .vb-fit-shape.is-value .vb-fit-zone.is-products { left: calc(var(--grid) * 8 * var(--fit-u)); width: calc(var(--grid) * 18 * var(--fit-u)); top: 50%; transform: translateY(-50%); }
+  .vb-fit-shape.is-value .vb-fit-zone.is-gains { left: calc(var(--grid) * 40 * var(--fit-u)); right: calc(var(--grid) * 2 * var(--fit-u)); top: 7%; }
+  .vb-fit-shape.is-value .vb-fit-zone.is-pains { left: calc(var(--grid) * 40 * var(--fit-u)); right: calc(var(--grid) * 2 * var(--fit-u)); top: calc(50% + var(--grid) * 1.5 * var(--fit-u)); }
+  .vb-fit-shape.is-customer .vb-fit-zone.is-gains { left: calc(var(--grid) * 6 * var(--fit-u)); width: calc(var(--grid) * 14 * var(--fit-u)); bottom: calc(50% + var(--grid) * 1.5 * var(--fit-u)); }
+  .vb-fit-shape.is-customer .vb-fit-zone.is-pains { left: calc(var(--grid) * 6 * var(--fit-u)); width: calc(var(--grid) * 14 * var(--fit-u)); top: calc(50% + var(--grid) * 1.5 * var(--fit-u)); }
+  .vb-fit-shape.is-customer .vb-fit-zone.is-jobs { left: calc(var(--grid) * 22 * var(--fit-u)); width: calc(var(--grid) * 14 * var(--fit-u)); top: 50%; transform: translateY(-50%); }
+  .vb-fit-zone-name { font-weight: 600; color: var(--ink); }
   .vb-fit-items {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 0.45em;
-  }
-  .vb-fit-item {
-    background: var(--surface);
-    border: 1px solid var(--rule);
-    border-radius: 4px;
-    padding: 0.45em 0.65em;
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 0.5em;
+    gap: calc(var(--grid) * var(--fit-u));
     color: var(--ink-2);
-    line-height: 1.35;
   }
-  .vb-fit-item.is-matched {
-    border-color: color-mix(in srgb, var(--accent) 45%, var(--rule));
+  .vb-fit-fig { white-space: nowrap; }
+  .vb-fit-link {
+    display: grid;
+    justify-items: center;
+    gap: calc(var(--grid) * 0.5 * var(--fit-u));
+    padding: 0 calc(var(--grid) * 2 * var(--fit-u));
   }
-  .vb-fit-item.is-hl {
-    border-color: var(--accent);
-    background: var(--accent-soft);
-    color: var(--ink);
-    font-weight: 600;
-  }
-  .vb-fit-item-body {
-    min-width: 0;
-  }
+  .vb-fit-link-label { font-size: var(--fs-small); color: var(--acc-ink); }
+  .vb-fit-arrows { width: 100%; height: auto; }
+  .vb-fit-arrows path { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  /* The doc table's group word beside each item. */
   .vb-fit-group {
     display: inline-block;
     margin-right: 0.45em;
@@ -85,63 +82,11 @@
     color: var(--quiet);
     font-size: var(--fs-badge);
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
     vertical-align: baseline;
   }
-  .vb-fit-badges {
-    display: inline-flex;
-    flex-wrap: wrap;
-    gap: 0.25em;
-    flex: none;
-  }
-  .vb-fit-match-pill {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.05em 0.5em;
-    border-radius: 999px;
-    background: var(--accent);
-    color: var(--on-accent);
-    font-size: var(--fs-badge);
-    font-weight: 700;
-    line-height: 1.4;
-    white-space: nowrap;
-  }
-  .vb-fit-matches {
-    margin-top: var(--sp-2);
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--sp-2);
-  }
-  .vb-fit-match-row {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45em;
-    padding: 0.3em 0.65em;
-    border-radius: var(--radius);
-    background: var(--tint);
-    border: 1px solid var(--rule);
-    font-size: var(--fs-small);
-    color: var(--ink-2);
-  }
-
-  /* Responsive stacking */
-  @container slide (max-width: 680px) {
-    .vb-canvas-fit { grid-template-columns: minmax(0, 1fr); }
-  }
-  @container section (max-width: 560px) {
-    .vb-canvas-fit { grid-template-columns: minmax(0, 1fr); }
-  }
   @media print {
-    .vb-fit-side {
+    .vb-fit-shape {
       break-inside: avoid;
       page-break-inside: avoid;
-    }
-    .vb-fit-side,
-    .vb-fit-item,
-    .vb-fit-match-pill {
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
     }
   }

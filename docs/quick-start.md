@@ -36,7 +36,7 @@ Claude Code cũng dùng đúng lệnh này. Trong Codex bạn gõ `$idea`, trong
 hoặc chỉ cần nói bằng lời thường: *"Tôi có ý tưởng dùng AI nhắc khách cũ quay lại mua hàng"* hay *"Tôi muốn làm ứng dụng quản lý hàng tồn cho các cửa hàng"*.
 
 **Lần đầu sử dụng**:
-- vibebiz tạo sẵn cấu trúc thư mục làm việc gồm trang mục lục `index.html` và tệp luật chung `constitution.md`.
+- vibebiz tạo sẵn cấu trúc thư mục làm việc gồm mục lục (`index.html` trên máy tính, `index.json` trên Google Drive) và tệp luật chung `constitution.md`.
 - vibebiz mời bạn ghi vài luật chung (ngành hàng, mức chi bạn tự duyệt, việc luôn cần người duyệt). Bạn có thể chọn "Để sau" để đi thẳng vào ý tưởng; luật chung có thể bổ sung bất cứ lúc nào bằng lệnh `/vibebiz:constitution`.
 - vibebiz hỏi bạn một câu mở: tình huống thực tế gần nhất khiến bạn nảy ra ý tưởng này là gì.
 
@@ -50,17 +50,17 @@ Sau khi bạn trả lời, vibebiz tạo thư mục riêng cho ý tưởng (ví 
 
 vibebiz không hỏi lan man. Thay vào đó, vibebiz chia việc làm rõ ý tưởng thành từng vòng ngắn gọn:
 
-Mỗi vòng gồm tối đa bốn câu trắc nghiệm có ngữ cảnh độc lập, phương án gợi ý đứng đầu, không có lựa chọn thừa, và câu trả lời được lưu ngay vào hồ sơ ý tưởng.
+Mỗi vòng gồm tối đa bốn câu có ngữ cảnh độc lập, phần lớn là trắc nghiệm với phương án gợi ý đứng đầu, không có lựa chọn thừa, và câu trả lời được lưu ngay vào hồ sơ ý tưởng.
 
 - **Tối đa 4 câu hỏi mỗi vòng**: Mỗi câu đều có ngữ cảnh độc lập, giải thích rõ vì sao cần hỏi.
-- **Phương án đề xuất đứng đầu**: Mỗi câu có 2 đến 4 phương án, phương án vibebiz đề xuất luôn ở vị trí đầu tiên kèm lý do ngắn gọn.
+- **Phương án đề xuất đứng đầu**: Mỗi câu trắc nghiệm có 2 đến 4 phương án, phương án vibebiz đề xuất luôn ở vị trí đầu tiên kèm lý do ngắn gọn.
 - **Có thể bỏ qua**: Nếu chưa có số liệu hoặc chưa muốn quyết, bạn bấm "Bỏ qua" (Skip). Câu bỏ qua không tính là đã đồng ý và sẽ được hỏi lại khi phù hợp.
 - **Ở ứng dụng khác Cowork**: câu hỏi hiện bằng nút chọn của chính ứng dụng đó. Nếu ứng dụng chỉ nhận ít câu hơn mỗi lần (Codex nhận tối đa ba câu), vibebiz chia vòng thành vài lượt mà không bỏ câu nào. Nếu ứng dụng không có nút chọn, vibebiz hỏi bằng tin nhắn thường, các phương án được đánh số; bạn trả lời bằng số hoặc bằng lời của mình.
-- **Vòng đầu tiên hỏi đích đến**: Vòng đầu luôn có một câu về kết quả bạn muốn và cách đo, cùng một lý do cụ thể khiến mục tiêu hay giải pháp bạn đang nghĩ có thể không đạt. Từ đó trở đi, vòng nào cũng nêu ít nhất một điều có thể sai và không khen suông.
+- **Vòng đầu tiên hỏi đích đến**: Vòng đầu luôn có một câu về kết quả bạn muốn và cách đo, cùng một lý do cụ thể khiến mục tiêu hay giải pháp bạn đang nghĩ có thể không đạt. Từ đó trở đi, vòng nào cũng nêu ít nhất một điều có thể sai và không bao giờ khen.
 - **Dòng "Bước n/m"**: Khi một vòng đi theo một phương pháp phân tích, dòng đầu cho biết bạn đang ở câu thứ mấy và bước đó để tìm ra điều gì, ví dụ "Bước 2/3: tìm gốc vấn đề". Bạn chỉ cần trả lời, không cần biết đó là phương pháp gì (xem [câu hỏi 19](faq.md#19-dòng-bước-23--ở-đầu-một-vòng-hỏi-nghĩa-là-gì)).
 - **Trang ý tưởng lớn dần**: Sau câu mở đầu, vibebiz gửi bạn một trang tóm tắt ý tưởng và cập nhật trang đó sau mỗi vòng, để bạn thấy điều gì đã chốt, con số nào đã có và chỗ nào còn thiếu. Đó là trang riêng tư trong Claude, hoặc một trang trong thư mục của ý tưởng; phiên nào không làm được cả hai thì vibebiz tóm tắt trong khung chat. Đây chưa phải bản để trình (xem [câu hỏi 21](faq.md#21-trang-ý-tưởng-vibebiz-gửi-trong-lúc-hỏi-là-gì)).
 - **Lưu ngay lập tức**: Sau mỗi vòng, mọi câu trả lời được ghi thẳng vào tệp ý tưởng. Bạn có thể tắt máy bất cứ lúc nào mà không lo mất dữ liệu.
-- **Giới hạn 3 vòng mỗi buổi**: Sau 3 vòng câu hỏi, vibebiz dừng lại và hỏi bạn muốn:
+- **Thường là 3 vòng mỗi buổi**: Sau 3 vòng, hoặc sớm hơn nếu phần còn lại phải chờ người khác trả lời, vibebiz dừng lại và hỏi bạn muốn:
   1. *Hỏi tiếp*: nếu bạn còn thời gian và muốn làm rõ thêm.
   2. *Tạm dừng*: để nghỉ ngơi hoặc thu thập thêm số liệu, hôm sau làm tiếp.
   3. *Lấy bản nháp*: xuất tài liệu, các điểm chưa trả lời sẽ được ghi rõ là "chưa làm rõ". Trước khi xuất, vibebiz hỏi một vòng chốt ngắn (xem mục 6).
@@ -96,7 +96,7 @@ Bất cứ lúc nào, bạn có thể gõ:
 
 vibebiz hiển thị bảng danh sách mọi ý tưởng trong thư mục làm việc: trạng thái hiện tại, mức độ hoàn thành (ví dụ: `9/15 điểm đã rõ`), số liệu ước tính đã qua kỹ thuật thẩm định hay chưa, và việc cần làm tiếp theo.
 
-Bạn cũng có thể mở tệp `index.html` trong thư mục làm việc bằng trình duyệt web bất kỳ để xem bảng mục lục trực quan kèm nút sao chép lệnh tiện lợi.
+Nếu lưu ý tưởng trên máy tính, bạn cũng có thể mở tệp `index.html` trong thư mục làm việc bằng trình duyệt web bất kỳ để xem bảng mục lục trực quan kèm nút sao chép lệnh tiện lợi.
 
 ---
 
@@ -117,7 +117,7 @@ vibebiz sẽ:
    - **Bản trình bày cho ban lãnh đạo**: Thiết kế dạng infographic trực quan, mỗi trang một thông điệp rõ ràng kèm hình ảnh lớn, không rườm rà chữ; nêu bật bài toán kinh doanh, kết quả kỳ vọng, chi phí, rủi ro và lộ trình thử nghiệm.
    - **Tài liệu cho đội kỹ thuật (PRD)**: Đầy đủ tình huống sử dụng, yêu cầu chức năng, tiêu chí nghiệm thu và tệp đặc tả kỹ thuật tương thích chuẩn Spec Kit để kỹ sư phần mềm có thể lên kế hoạch làm ngay mà không phải phỏng vấn lại bạn từ đầu.
 
-Nếu ý tưởng nằm trong Google Drive của bạn (khi dùng Cowork trên web hay điện thoại, hoặc khi ứng dụng đã nối Drive mà chưa mở thư mục nào), vibebiz lưu dữ liệu, bản sao yêu cầu và danh sách liên kết vào thư mục của ý tưởng trong Drive, còn bản trình bày và tài liệu kỹ thuật được đăng thành Artifact riêng tư (hoặc thành Google Slides và Docs nếu bạn chọn) chứ không lưu thành tệp trang web trong Drive. Ở ứng dụng không có Artifact, hãy chọn Google Slides và Docs để xem hai bản này; nếu phiên đó cũng không in được PDF và chưa nối Google Slides, Docs, vibebiz vẫn lưu đủ dữ liệu và chỉ bạn mở lại trong ứng dụng Claude để xem. vibebiz in được PDF thì lưu vào cùng thư mục ấy, hoặc đưa tệp ngay trong phiên nếu không lưu được vào Drive; không in được thì bạn tải bản Google Slides hoặc Docs xuống dạng PDF, khi có bản đó.
+Nếu ý tưởng nằm trong Google Drive của bạn (khi dùng Cowork trên web hay điện thoại, hoặc khi ứng dụng đã nối Drive mà chưa mở thư mục nào), vibebiz lưu dữ liệu, bản sao yêu cầu và danh sách liên kết vào thư mục của ý tưởng trong Drive, còn bản trình bày và tài liệu kỹ thuật được đăng thành Artifact riêng tư (hoặc thành Google Slides và Docs nếu bạn chọn) chứ không lưu thành tệp trang web trong Drive. Ở ứng dụng không có Artifact, hãy chọn Google Slides và Docs để xem hai bản này; nếu phiên đó cũng không in được PDF và chưa nối Google Slides, Docs, vibebiz đưa trang web để bạn tự in khi ứng dụng gửi được tệp. Nếu cả cách này cũng không có, vibebiz vẫn lưu đủ dữ liệu và chỉ bạn mở lại trong ứng dụng Claude để xem. vibebiz in được PDF thì lưu vào cùng thư mục ấy, hoặc đưa tệp ngay trong phiên nếu không lưu được vào Drive; không in được thì bạn tải bản Google Slides hoặc Docs xuống dạng PDF, khi có bản đó.
 
 ---
 

@@ -54,43 +54,46 @@
     return box;
   }
 
+  // Board v4 (part 1 mock flow-chevron): a band of chevrons naming the stages (the active one, or the one the
+  // data marks, in the accent), then under each its status, its value (unit once in the head), its summary and
+  // any gap. No cards, numbers or arrows.
   function flowChevronBoard(b, ctx) {
     var stages = arr(b.stages).filter(isObj);
     if (!stages.length) return fallbackBlock(b, ctx);
-    var fig = el("figure", "vb-flow-wrap");
-    addNote(fig, blockTitle(b));
+    var fig = el("figure", "vc-fig vb-flow-wrap");
     var figs = [];
+    stages.forEach(function (st) { if (st.ref) figs.push(useFig(ctx, str(st.ref))); });
+    var unit = vcUnit(figs.filter(Boolean));
+    vcHead(fig, b, unit, figs.filter(Boolean));
+    var anyHl = stages.some(function (st) { return st.highlight === true; });
     var row = el("ol", "vb-flow-chevron");
-    stages.forEach(function (st, idx) {
-      if (idx) {
-        var sep = el("li", "vb-chevron-sep");
-        sep.setAttribute("aria-hidden", "true");
-        sep.appendChild(icon("arrow"));
-        row.appendChild(sep);
-      }
+    row.style.setProperty("--n", String(stages.length));
+    stages.forEach(function (st) {
       var statusCls = w1ToneClass(st.status, ["done", "active", "next"], "next");
-      var card = el("li", "vb-chevron-step is-" + statusCls + (st.highlight === true ? " is-hl" : ""));
-      var head = el("div", "vb-chevron-head");
-      head.appendChild(el("span", "vb-chevron-num", String(idx + 1)));
-      if (st.status) head.appendChild(el("span", "vb-chevron-status is-" + statusCls, flowStatusLabel(statusCls)));
-      card.appendChild(head);
-      var lab = el("div", "vb-chevron-label");
-      lab.appendChild(richText(st.label, ctx));
-      card.appendChild(lab);
+      var on = anyHl ? st.highlight === true : statusCls === "active";
+      var li = el("li", "vb-chevron-step is-" + statusCls + (on ? " is-on" : ""));
+      var shape = el("div", "vb-chevron-label");
+      shape.appendChild(richText(st.label, ctx));
+      li.appendChild(shape);
+      li.appendChild(el("p", "vb-chevron-status", st.status ? flowStatusLabel(statusCls) : ""));
       if (st.ref) {
-        var valWrap = el("div", "vb-chevron-val");
         var res = w1ValSpan(ctx, str(st.ref), true);
-        figs.push(res.f);
-        valWrap.appendChild(res.node);
-        card.appendChild(valWrap);
+        var f = res.f;
+        var v = el("p", "vb-chevron-val");
+        if (f && unit !== null && isNum(f)) {
+          v.appendChild(el("span", "fig-inline", vcNum(f, unit)));
+          v.firstChild.setAttribute("data-figure", str(st.ref));
+          if (isEstimate(f)) v.appendChild(estimateBadge());
+        } else v.appendChild(res.node);
+        li.appendChild(v);
       }
+      if (st.gap) li.appendChild(w1GapMark(st.gap, ctx));
       if (st.summary) {
-        var sum = el("div", "vb-chevron-sum");
+        var sum = el("p", "vb-chevron-sum");
         sum.appendChild(richText(st.summary, ctx));
-        card.appendChild(sum);
+        li.appendChild(sum);
       }
-      if (st.gap) card.appendChild(w1GapMark(st.gap, ctx));
-      row.appendChild(card);
+      row.appendChild(li);
     });
     fig.appendChild(row);
     if (b.source || figs.length) addNote(fig, sourceNote(b.source, figs, ctx));
