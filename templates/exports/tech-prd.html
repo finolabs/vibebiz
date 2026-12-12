@@ -3909,19 +3909,26 @@
   }
 
   // The text after a figure token without the words that write its unit again: the figure prints the unit
-  // itself ("{{N-14}} tuần" with the unit "tuần thử nhỏ"). A repeat is the unit's first words, or its last
-  // two or more, right after the token.
+  // itself ("{{N-14}} tuần thử" with the unit "tuần thử nhỏ"). Only a certain repeat right after the token
+  // goes: the whole unit, its last two or more words, or its first words. A first part that ends in a link
+  // word ("per month" after "per store") or a lone first word that more words follow ("khách mới" after
+  // "khách hỏi") may carry its own meaning and stays; the package check reports the lone word.
+  var UNIT_LINKS = " mỗi mọi từng trên theo per a an each every of ";
   function afterFigure(f, rest) {
     var unit = f ? str(f.unit).toLowerCase().split(/\s+/).filter(Boolean) : [];
     var text = rest.replace(/^\s+/, "");
     var low = text.toLowerCase();
+    function starts(head) {
+      var next = low.charAt(head.length);
+      return low.indexOf(head) === 0 && next.toUpperCase() === next && !/\d/.test(next);
+    }
     for (var n = unit.length; n > 0; n--) {
-      var heads = [unit.slice(0, n).join(" ")];
-      if (n > 1) heads.push(unit.slice(-n).join(" "));
-      for (var i = 0; i < heads.length; i++) {
-        var next = low.charAt(heads[i].length);
-        if (low.indexOf(heads[i]) === 0 && next.toUpperCase() === next && !/\d/.test(next)) return text.slice(heads[i].length);
-      }
+      var head = unit.slice(0, n).join(" ");
+      var certain = n === unit.length || (UNIT_LINKS.indexOf(" " + unit[n - 1] + " ") < 0 &&
+        (n > 1 || /^\s*([.,;:()!?]|$)/.test(text.slice(head.length))));
+      if (certain && starts(head)) return text.slice(head.length);
+      var tail = unit.slice(-n).join(" ");
+      if (n > 1 && starts(tail)) return text.slice(tail.length);
     }
     return rest;
   }

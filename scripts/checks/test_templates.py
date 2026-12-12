@@ -1763,6 +1763,12 @@ class RenderBehaviour(unittest.TestCase):
                  ("đôi", " đôi", "220 đôi"),
                  ("cửa hàng", " hàng tháng", "220 cửa hàng hàng tháng"),
                  ("ngày", " ngàynay", "220 ngày ngàynay"),
+                 # Words that only share the unit's first words carry their own meaning (review of PR 84).
+                 ("per store", " per month", "220 per store per month"),
+                 ("orders per store", " orders per month", "220 orders per store orders per month"),
+                 ("mỗi cửa hàng", " mỗi tuần", "220 mỗi cửa hàng mỗi tuần"),
+                 ("khách hỏi", " khách mới", "220 khách hỏi khách mới"),
+                 ("đơn mỗi tháng", " nếu họp mỗi tháng", "220 đơn mỗi tháng nếu họp mỗi tháng"),
                  ("", " khách", "220 khách"))
         for unit, after, expected in cases:
             data = _load("valid_wave3_blocks.json")

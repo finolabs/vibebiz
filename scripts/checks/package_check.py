@@ -396,6 +396,7 @@ def _option_problems(block):
     items = block.get("items") if block.get("type") == "options" else None
     for i, it in enumerate(items if isinstance(items, list) else []):
         if not isinstance(it, dict):
+            out.append(f"option {i + 1} is not an object")
             continue
         if _blank(it.get("name")) and not it.get("gap"):
             out.append(f"option {i + 1} has no name")
@@ -409,18 +410,24 @@ def _option_problems(block):
 _TOKEN = re.compile(r"\{\{([A-Za-z0-9._-]+)\}\}")
 
 
+# A word that opens a rate or a relation: "per month" after the unit "per store" is not a repeat.
+_UNIT_LINKS = frozenset("mỗi mọi từng trên theo per a an each every of".split())
+
+
 def _repeats_unit(unit, after):
-    """The words after a figure token that write its unit again, or None. The figure already prints its unit:
-    a repeat starts with the unit's first words, or holds its last two within the next five words."""
+    """The words after a figure token that write its unit again, or None. The figure already prints its unit.
+    Only words right after the token count: the unit's first words, its last two or more, or one other noun
+    before its last two ("khách đổi mẫu", then "người đổi mẫu"). parts/core/part.js afterFigure drops the
+    certain ones; this also reports a lone first word, which only the writer can settle."""
     words = unit.lower().split()
-    clause = re.split(r"[.,;:()!?]|\{\{", after.lower(), maxsplit=1)[0].split()[:5]
-    if not words or not clause:
-        return None
-    if clause[0] == words[0]:
-        return clause[0]
-    tail = words[-2:]
-    if len(tail) == 2 and any(clause[i:i + 2] == tail for i in range(len(clause) - 1)):
-        return " ".join(tail)
+    clause = re.split(r"[.,;:()!?]|\{\{", after.lower(), maxsplit=1)[0].split()
+    for n in range(len(words), 0, -1):
+        if clause[:n] == words[:n] and (n == len(words) or words[n - 1] not in _UNIT_LINKS):
+            return " ".join(words[:n])
+        if n > 1 and clause[:n] == words[-n:]:
+            return " ".join(words[-n:])
+    if len(words) > 2 and not _UNIT_LINKS.intersection(words) and clause[1:3] == words[-2:]:
+        return " ".join(clause[:3])
     return None
 
 
@@ -437,7 +444,7 @@ def _repeated_unit_problems(node, figures, path):
             words = _repeats_unit(unit, node[m.end():]) if isinstance(unit, str) else None
             if words:
                 yield (f"repeated-unit: {path} writes {words!r} after {m.group(0)}, which already prints "
-                       f"its unit {unit!r}; delete the repeated words")
+                       f"its unit {unit!r}; delete the repeated words or reword the sentence")
 
 
 def _list_budget_problems(block):
