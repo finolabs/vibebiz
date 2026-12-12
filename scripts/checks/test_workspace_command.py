@@ -351,6 +351,18 @@ class Containment(_Workspace):
         self.assertEqual(target.read_bytes(), before)
 
 
+class RootAndEntries(_Workspace):
+    """The root opens without links on the caller's path; only folders and links count as ideas."""
+
+    def test_regular_file_is_not_an_idea(self):
+        (self.root / "specs" / "003-ghi-chu").write_text("notes\n", encoding="utf-8")
+        result = run("toc", self.root)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(summary(result)["ideas"], 2)
+        self.assertNotIn("unreadable", summary(result))
+        self.assertEqual([r["id"] for r in summary(run("status", self.root))["rows"]], ["001", "002"])
+
+
 class BoundedReads(_Workspace):
     """Workspace records are read only as regular files of bounded size, with the per-idea fallback."""
 

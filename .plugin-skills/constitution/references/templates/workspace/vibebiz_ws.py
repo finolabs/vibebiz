@@ -186,13 +186,14 @@ def workspace(root):
 
 
 def folders(root, sub):
-    """Idea folder names under `sub`; a linked one is listed and then refused when opened."""
+    """Idea folder names under `sub`: folders, and links (listed, then refused when opened)."""
     mode = root.mode(sub)
     if mode is None or not stat.S_ISDIR(mode):
         return []
     with root.sub(sub) as base:
-        names = os.listdir(base.fd)
-    return [n for n in sorted(names) if FOLDER.match(n)]
+        names = [n for n in sorted(os.listdir(base.fd)) if FOLDER.match(n)]
+        kinds = {n: base.mode(n) for n in names}
+    return [n for n in names if kinds[n] is not None and (stat.S_ISDIR(kinds[n]) or stat.S_ISLNK(kinds[n]))]
 
 
 def categories(meta):
