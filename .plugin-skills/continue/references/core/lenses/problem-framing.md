@@ -2,12 +2,10 @@
 
 Find the real problem behind the idea before anyone talks about a solution: who suffers, in which situation, how often, what it costs today, what causes it and why it matters now, and who will use, feel, approve or resist the change. The output is a one-sentence problem statement the user recognizes as theirs. The router hands this lens its categories; the lens never chooses the frontier itself.
 
-- **Used by**: router.
 - **Fills**: A (problem and why) and B (users and stakeholders).
-- **Reads**: the idea's `spec.md`, `coverage.md`, `decisions.md`, `assumptions.md`, `open-questions.md` and `glossary.md`; the workspace `constitution.md` (its `vertical`, `mandatory_approvals` and `approval_ceiling`); when the idea's `vertical` is `fashion`, the fashion pack's `references/packs/retail-fashion/drivers.md` (what moves results, for sharper questions about where the pain comes from), `traps.md` (readings that look right and are not, to catch a wrongly read cause) and the problem-framing examples in `questions.md`; the framework card the router hands over (section 6).
 - **Writes**: the `## Problem & Why` section of `spec.md`; `coverage.md` (status and `updated` of A and B; the router records `frameworks`); and, through the ask protocol, Clarifications, `decisions.md`, `assumptions.md` and `open-questions.md`.
 
-Ask through `references/core/ask-protocol.md`, write everything the user reads by `references/core/writing-rules.md`, and follow `references/core/anti-sycophancy.md` §§1, 2, 4 and 5 in every round: no praise, and a concrete failure reason in a question or option (the router adds one when this lens's questions carry none). Use the fashion pack by its README's rules: it suggests, the user's answers decide, and no pack figure is ever written as the user's own.
+Ask through `references/core/ask-protocol.md`, write everything the user reads by `references/core/writing-rules.md`, and follow `references/core/anti-sycophancy.md` §§1, 2 and 4 in every round: no praise, and a concrete failure reason in a question or option (the router adds one when this lens's questions carry none). Use the fashion pack by its README's rules: it suggests, the user's answers decide, and no pack figure is ever written as the user's own.
 
 ## 1. What A and B need to be clear
 
@@ -44,8 +42,9 @@ Ask about the most recent real occurrence, never a hypothetical. People describe
 Separate the symptom the user sees ("doanh số giảm") from a cause the business can act on ("thiếu cỡ M và L ở 6 cửa hàng sau tuần đầu mỗi đợt hàng").
 
 - **One "why" per round.** Each step depends on the previous answer, so a round holds at most one step of the chain. Build the options from the user's story, the facts on file and, for fashion, the drivers in the pack's `drivers.md` and the diagnostic traps in its `traps.md` (for example missing sizes read as weak demand, a promotion's effect confused with the season or the weather, a shift between channels read as growth). Recommend the cause the evidence on file supports best and say which evidence.
+- The chain's questions are the `five-whys` card's.
 - Stop when the cause is something the business can change, when the user cannot say why (record an open question with the person who can), or after five steps.
-- When the user names several causes at once that all feed the same symptom (stockouts, slow fitting rooms, many returns), use the fishbone approach instead: group the causes by area (people, process, product, place, data, suppliers) and ask which group drives most of the problem.
+- When the user names several causes at once that all feed the same symptom, the `fishbone` card replaces the chain (the router hands it over).
 - A cause the user believes but has no data for is an assumption: append it to `assumptions.md` with `source: stated`, `tested: no`, so the challenge lens can test it later. Write it in the spec as the user's judgment, not as a fact.
 
 Example question for one step: "Doanh số áo khoác ở 6 cửa hàng giảm trong tháng 10. Theo anh/chị, lý do trực tiếp nhất là gì?" with options such as "Thiếu cỡ phổ biến (Đề xuất)" (the description cites the stock report on file), "Mẫu không hợp thời tiết", "Giá cao hơn đối thủ gần đó".

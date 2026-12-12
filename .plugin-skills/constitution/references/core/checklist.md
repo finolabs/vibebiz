@@ -2,8 +2,6 @@
 
 Check, before anything is packaged, whether the idea's files say enough, clearly enough, for the board to decide and for the tech team to start. Write the result as two Definition of Ready checklists, one for the board view and one for the tech view, and hand the result to the package module, which decides between packaging, a labelled draft and a return to the interview.
 
-- **Used by**: package, after the plan module and before the analyze module.
-- **Reads**: the idea's `spec.md`, `plan.md`, `coverage.md` (category statuses and reasons, `language`, `estimate_status`), `decisions.md`, `assumptions.md`, `open-questions.md`, `glossary.md`; the workspace `constitution.md` (only its `status`, for the ground-rules item); the templates `references/templates/idea/checklists/board.md` and `references/templates/idea/checklists/tech.md`; the requirement template `references/templates/idea/spec.md` (for its fixed headings).
 - **Writes**: the idea's `checklists/board.md` and `checklists/tech.md`. Nothing else: this module asks no questions and changes no other file.
 - **Fills**: the readiness result.
 

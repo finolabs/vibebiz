@@ -1,0 +1,176 @@
+{
+  "_about": "Spec 010 load paths and budgets (contracts/load-paths.md). Dev only, never shipped. Paths are relative to .plugin-skills/<skill>/. 'SKILL.md' counts the body only; its description counts under 'descriptions'. A path ending in '#sections=1,2' counts the preamble and the numbered '## N.' sections listed; '#heading=<text>' counts that one section. 'per_round' is one two-category round on the fictional example's first round (categories A and B): the framework index and the cards the round opens; lenses load once per session and count under SC-002, not per round. 'package' leaves out what spec 009 owns and its SC-009 counts (export-guidelines.md, package.md §6–§9b and §11, part guides), as contracts/load-paths.md says; a path may list one file twice with different '#heading=' parts.",
+  "budgets": {
+    "idea": 19500,
+    "continue": 18000,
+    "status": 4000,
+    "package": 25000,
+    "constitution": 6500,
+    "help": 4500,
+    "descriptions": 420,
+    "skill_files": 6300,
+    "idea_round": 4000
+  },
+  "paths": {
+    "idea": {
+      "typical": {
+        "always": [
+          "SKILL.md",
+          "references/core/workspace.md",
+          "references/core/workspace/new-idea-folder.md",
+          "references/core/workspace/scaffold.md",
+          "references/core/writing-rules.md",
+          "references/core/writing-rules/vague-terms.md",
+          "references/core/ask-protocol.md",
+          "references/core/specify.md",
+          "references/core/router.md",
+          "references/core/anti-sycophancy.md",
+          "references/core/clarify.md",
+          "references/core/working-page.md"
+        ],
+        "per_round": [
+          "references/packs/framework-index.md",
+          "references/packs/frameworks/five-whys.md",
+          "references/packs/frameworks/jobs-to-be-done.md"
+        ]
+      },
+      "drive": {
+        "adds": [
+          "references/core/drive-workspace.md"
+        ]
+      }
+    },
+    "continue": {
+      "typical": {
+        "always": [
+          "SKILL.md",
+          "references/core/workspace.md",
+          "references/core/workspace/pick-an-idea.md",
+          "references/core/writing-rules.md",
+          "references/core/writing-rules/vague-terms.md",
+          "references/core/ask-protocol.md",
+          "references/core/router.md",
+          "references/core/anti-sycophancy.md",
+          "references/core/clarify.md",
+          "references/core/working-page.md"
+        ],
+        "per_round": [
+          "references/packs/framework-index.md"
+        ]
+      },
+      "board_outcome": {
+        "adds": [
+          "references/core/outcomes.md"
+        ]
+      },
+      "drive": {
+        "adds": [
+          "references/core/drive-workspace.md"
+        ]
+      }
+    },
+    "status": {
+      "typical": {
+        "always": [
+          "SKILL.md",
+          "references/core/workspace.md",
+          "references/core/writing-rules.md"
+        ]
+      },
+      "drive": {
+        "adds": [
+          "references/core/drive-workspace.md",
+          "read-without-shell.md"
+        ]
+      },
+      "no_shell": {
+        "adds": [
+          "read-without-shell.md",
+          "references/core/workspace/table-of-contents.md",
+          "references/templates/workspace/index.html"
+        ]
+      }
+    },
+    "package": {
+      "typical": {
+        "always": [
+          "SKILL.md",
+          "references/core/workspace.md",
+          "references/core/workspace/pick-an-idea.md",
+          "references/core/writing-rules.md",
+          "references/core/writing-rules/vague-terms.md",
+          "references/core/ask-protocol.md#sections=0,2,3,5,5a,6,7,9,10",
+          "references/core/anti-sycophancy.md",
+          "references/core/router.md#heading=Frontier",
+          "references/core/router.md#heading=Who fills what",
+          "references/core/router/readiness.md",
+          "references/core/plan.md",
+          "references/core/checklist.md",
+          "references/core/analyze.md",
+          "references/core/package.md#sections=1,2,3,4,5,10,12",
+          "references/packs/framework-index.md#heading=By category",
+          "references/core/working-page.md"
+        ]
+      },
+      "drive": {
+        "adds": [
+          "references/core/drive-workspace.md",
+          "references/core/package/drive-mode.md"
+        ]
+      }
+    },
+    "constitution": {
+      "typical": {
+        "always": [
+          "SKILL.md",
+          "references/core/workspace.md",
+          "references/core/writing-rules.md",
+          "references/core/ask-protocol.md#sections=0,3,5,5a,6,10",
+          "references/templates/workspace/constitution.md"
+        ]
+      },
+      "drive": {
+        "adds": [
+          "references/core/drive-workspace.md"
+        ]
+      }
+    },
+    "help": {
+      "typical": {
+        "always": [
+          "SKILL.md",
+          "references/core/writing-rules.md",
+          "references/docs/questions.md",
+          "references/docs/commands.md#heading=Trạng thái của một ý tưởng"
+        ]
+      },
+      "companion": {
+        "adds": [
+          "references/core/companions.md"
+        ]
+      },
+      "app_or_setup": {
+        "adds": [
+          "app-and-setup.md",
+          "references/docs/faq.md#heading=14. Tôi dùng vibebiz trong Claude Code, Codex hoặc Antigravity được không?"
+        ]
+      },
+      "example": {
+        "adds": [
+          "example.md"
+        ]
+      },
+      "tie": {
+        "adds": [
+          "references/core/ask-protocol.md"
+        ]
+      },
+      "overview": {
+        "adds": [
+          "overview.md",
+          "references/docs/quick-start.md"
+        ]
+      }
+    }
+  }
+}

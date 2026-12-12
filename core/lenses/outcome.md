@@ -2,12 +2,10 @@
 
 Turn what the user wants to have into the result they want to change, and make that result measurable: a baseline (or a plan to measure it), a target, a time frame, at least one guardrail and a kill criterion. Then turn the outcome and the journeys into checks that prove each part is done. The board approves against these numbers and the tech team tests against them, so nothing here may be guessed. The router hands this lens its categories; the lens never chooses the frontier itself.
 
-- **Used by**: router.
 - **Fills**: C (outcome and measurement) and O (completion signals).
-- **Reads**: the idea's `spec.md`, `coverage.md`, `decisions.md`, `assumptions.md` and `open-questions.md`; the workspace `constitution.md` (its `status`, `priorities`, `strategy_map` and `okrs`); when the idea's `vertical` is `fashion`, the fashion pack's `references/packs/retail-fashion/metrics.md` (metrics with a plain definition and a formula, to propose the outcome metric and check that baseline and target use the same definition) and the outcome examples in `questions.md`; the framework card the router hands over (section 7).
 - **Writes**: the `## Outcome` section, `### Measurable Outcomes` under Success Criteria, and the **Acceptance Scenarios** of each user story in `spec.md`; `coverage.md` (status and `updated` of C and O; the router records `frameworks`); and, through the ask protocol, Clarifications, `decisions.md`, `assumptions.md` and `open-questions.md`.
 
-Ask through `references/core/ask-protocol.md`, write everything the user reads by `references/core/writing-rules.md`, and follow `references/core/anti-sycophancy.md` §§1, 2, 4 and 5 in every round: no praise, and a concrete failure reason in a question or option (the router adds one when this lens's questions carry none). Use the fashion pack by its README's rules: it suggests, the user's answers decide, and no pack figure is ever written as the user's own.
+Ask through `references/core/ask-protocol.md`, write everything the user reads by `references/core/writing-rules.md`, and follow `references/core/anti-sycophancy.md` §§1, 2 and 4 in every round: no praise, and a concrete failure reason in a question or option (the router adds one when this lens's questions carry none). Use the fashion pack by its README's rules: it suggests, the user's answers decide, and no pack figure is ever written as the user's own.
 
 ## 1. What C and O need to be clear
 
@@ -39,8 +37,7 @@ Users often name an output: a chatbot, an app, a dashboard, a reminder message. 
 
 Break the result the board cares about into the drivers that produce it, and find the one the idea really moves.
 
-- **Lagging indicator**: the result itself, seen late (monthly revenue, returning customers per quarter).
-- **Leading indicator**: an early signal the idea moves directly and that can be read every week (share of reminder messages opened, replies within 15 minutes).
+- Lagging and leading indicators are the `leading-lagging` card's terms; the tree is the `driver-tree` card's method.
 - Common retail trees: store revenue = footfall × conversion × units per transaction × average selling price; online revenue = traffic × conversion × average order value. Use the user's own words for each driver and explain a term at first use. For fashion, take a metric's plain definition and formula from the pack's `metrics.md`, confirm the definition with the user before recording it, and ask for every input; never fill an input from the pack.
 - Ask which driver the idea is meant to move when the files do not make it clear; recommend the one closest to the root cause on file.
 - Write the tree in `## Outcome` as an indented list, the lagging result at the top, each driver below it, the driver the idea moves marked, and its leading indicator beside it. A diagram is drawn from this list at packaging; do not draw one here.
@@ -70,11 +67,7 @@ The baseline item of C counts as answered by a complete measurement plan. Label 
 
 ## 6. Link to the organization's objectives
 
-Read `constitution.md`. When its `status` is `deferred` or it records neither `okrs` nor `strategy_map`, skip this section and write nothing about it.
-
-- **OKRs recorded** (`okrs`): find the objective and key result this outcome moves. When one clearly fits, write the link in `## Outcome` naming the objective and key result in the user's words. When two or more could fit, ask which one, recommending the closest. When none fits, ask through a tool question whether to go on: keep the idea as it is (with a note that it serves no recorded objective this year), or change the outcome to serve a named objective. Recommend from the facts: an idea outside every objective competes for budget with ones inside them. Record the answer as an `answer` decision. Conflicts with the ground rules are flagged later by the plan module; do not write a `ground-rule-conflict` here.
-- **Scorecard recorded** (`strategy_map`): name the perspective the outcome moves (financial, customer, internal process, learning and growth) and the recorded objective under it, asking the `balanced-scorecard` card's questions when the router handed it over (section 7). Ask only when more than one perspective could fit.
-- Mapping to OKRs uses no card. Mapping to the scorecard counts as applying `balanced-scorecard` only when the router handed that card over; without it, name the perspective in plain form and report no card.
+**When** `constitution.md` records `okrs` or `strategy_map` and its `status` is not `deferred`: follow `references/core/lenses/outcome/okr-link.md`. Otherwise write nothing about it.
 
 ## 7. Framework cards
 

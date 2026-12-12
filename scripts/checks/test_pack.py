@@ -264,11 +264,11 @@ class PackIdea(unittest.TestCase):
 
 
 class DrivePath(unittest.TestCase):
-    """core/package.md section 13 step 3: the Drive path runs the same preparation and checks (code review B1)."""
+    """core/package/drive-mode.md step 3: the Drive path runs the same preparation and checks (code review B1)."""
 
     def test_documented_drive_command_fills_the_map_and_checks_before_the_drive_write(self):
-        text = (ROOT / "core" / "package.md").read_text(encoding="utf-8")
-        step = re.search(r"^3\. \*\*No HTML in Drive\*\*.*$", re.search(r"^## 13\..*", text, re.S | re.M).group(), re.M).group()
+        text = (ROOT / "core" / "package" / "drive-mode.md").read_text(encoding="utf-8")
+        step = re.search(r"^3\. \*\*No HTML in Drive\*\*.*$", text, re.M).group()
         command = re.search(r"`(python3 '…/references/templates/exports/pack\.py' [^`]+)`", step).group(1)
 
         def untyped(data):

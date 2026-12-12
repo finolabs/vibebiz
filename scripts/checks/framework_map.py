@@ -25,6 +25,7 @@ sys.path.insert(0, str(HERE))
 from frontmatter import load  # noqa: E402
 
 REPO = HERE.parent.parent
+sys.path.insert(0, str(REPO / "scripts"))
 CARDS_DIR = REPO / "packs" / "frameworks"
 DOC = REPO / "docs" / "framework-map.md"
 INDEX = REPO / "packs" / "framework-index.md"
@@ -124,11 +125,9 @@ def render_index(directory: Path = CARDS_DIR) -> str:
     lines = [
         "# Framework card index",
         "",
-        "Generated from the frontmatter of the cards in `frameworks/` by `scripts/checks/framework_map.py render`; do not edit by hand. "
-        "Look a category up here to find every card whose `fills` includes it, then read those cards' files. "
-        "\"Fed by\" lists every card that feeds this one and what it passes; when one of them is applied to the idea, name it in the hand-off and start the reason line with `fed by <card> (<passes>);`. "
-        "The card file stays the authority for \"When to use\", \"When not to use\", `feeds` and `revisit_when`. "
-        "Each card's `plain_goal` is the short phrase, in English, that a round built from it renders in the user's language after \"Bước n/m:\".",
+        "Generated from the cards in `frameworks/` by `scripts/build_indexes.py`; do not edit. "
+        "Choose a card from the \"Selection\" rows, then open only that card: its file stays the authority "
+        "for \"When to use\", \"When not to use\", `revisit_when` and `plain_goal`.",
         "",
         "## By category",
         "",
@@ -137,26 +136,9 @@ def render_index(directory: Path = CARDS_DIR) -> str:
     ]
     for code, lens in sorted(by_slot):
         lines.append(f"| {code} | {lens} | {', '.join(sorted(by_slot[(code, lens)]))} |")
-    lines += [
-        "",
-        "## Cards",
-        "",
-        "| Card | Lens | Fills | Needs | Instead of | Feeds | Fed by (passes) |",
-        "|---|---|---|---|---|---|---|",
-    ]
-    fed_by: dict[str, list[str]] = {}
-    for src in sorted(cards):
-        for f in _list(cards[src].get("feeds")):
-            if isinstance(f, dict) and f.get("to"):
-                fed_by.setdefault(str(f["to"]), []).append(f"{src} ({f.get('passes')})")
-    for cid in sorted(cards):
-        d = cards[cid]
-        fills = ", ".join(str(c) for c in _list(d.get("fills"))) or "—"
-        needs = ", ".join(_list(d.get("needs"))) or "—"
-        inst = ", ".join(_list(d.get("instead_of"))) or "—"
-        feeds = ", ".join(f["to"] for f in _list(d.get("feeds")) if isinstance(f, dict) and f.get("to")) or "—"
-        fed = "; ".join(fed_by.get(cid, [])) or "—"
-        lines.append(f"| {cid} | {d.get('lens')} | {fills} | {needs} | {inst} | {feeds} | {fed} |")
+    import build_indexes  # scripts/: the Selection table's single source
+
+    lines += ["", "## Selection", "", *build_indexes.selection_table(directory)]
     return "\n".join(lines) + "\n"
 
 

@@ -36,7 +36,7 @@ class BuildTest(unittest.TestCase):
             refs = self.plugin / "skills" / skill / "references"
             for sub in ("core", "templates", "packs"):
                 src = {q.relative_to(build_plugin.ROOT / sub).as_posix() for q in (build_plugin.ROOT / sub).rglob("*")
-                       if q.is_file() and q.name not in JUNK
+                       if q.is_file() and not JUNK & set(q.relative_to(build_plugin.ROOT / sub).parts)
                        and not any(q.is_relative_to(build_plugin.ROOT / p) for p in build_plugin.LEFT_OUT)}
                 dst = {q.relative_to(refs / sub).as_posix() for q in (refs / sub).rglob("*") if q.is_file()}
                 self.assertEqual(src, dst, f"{skill}: references/{sub} differs from {sub}/")
