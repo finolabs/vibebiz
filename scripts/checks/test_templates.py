@@ -4211,6 +4211,14 @@ class ExampleTechOnAPhone(unittest.TestCase):
         markup = render("tech-prd", data)["markup"]
         self.assertRegex(markup, r'<span class="bar-target-label is-far"')
 
+    def test_board_hero_side_stacks_on_a_phone(self):
+        # The example's board deck was 421 px wide at 390 px: hero-side kept its 2fr/1fr columns, squeezing the
+        # three-layer controls band into a third of the slide.
+        css = (build_templates.OUT_DIR / "parts" / "view-board.board.css").read_text(encoding="utf-8")
+        narrow = re.findall(r"@container slide \(max-width: 680px\) \{(.*?)\n  \}", css, re.S)
+        self.assertTrue(any(re.search(r"\.comp-hero-side \.slide-body\.split \{ grid-template-columns: minmax\(0, 1fr\); \}", n)
+                            for n in narrow))
+
     def test_option_cards_wrap_an_estimate_badge(self):
         css = (build_templates.OUT_DIR / "parts" / "options.tech.css").read_text(encoding="utf-8")
         self.assertIn(".opt .badge-est { max-width: 100%; white-space: normal; }", css)
