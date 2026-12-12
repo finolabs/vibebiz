@@ -23,7 +23,7 @@ Write everything the reader sees by `references/core/writing-rules.md`, in the i
 Lead with the answer and support it after (the pyramid principle / SCQA): the deck opens with the decision requested, and each slide states its point before its evidence (situation, complication, question and answer in that order inside a slide only when the slide needs the background). This is a writing rule, not a framework card: never list it in `frameworks[]`.
 
 - **One message per slide.** `message` is one sentence, with no line break and no second point. A second message belongs on another slide or in the appendix.
-- **The title states the takeaway**: the conclusion the board should remember, as a full sentence with its key figure where one exists ("Mỗi tháng mất {{N-02}} đơn vì khách chờ trả lời quá lâu"), never a topic label ("Vấn đề", "Chi phí").
+- **The title states the takeaway**: the conclusion the board should remember, as a full sentence with its key figure where one exists ("Mỗi tháng mất {{N-02}} vì khách chờ trả lời quá lâu"; a token prints its unit, so never write the unit after it), never a topic label ("Vấn đề", "Chi phí").
 - **Everything on the slide supports the title.** Blocks that do not move to the appendix.
 - **Cover and closing.** The deck opens with a cover page built from the idea (title, the decision slide 1 asks for, version, draft and estimate state); it needs no data of its own. It ends with a closing page only when `board.closing` holds the board's decision (`references/core/package.md` §6). Page numbers count every board page.
 

@@ -133,6 +133,39 @@ class ValidFixtures(unittest.TestCase):
             data["framework_trace"] = marker
             self.assertIn(marker_error, package_check.check_data(data, new_export=True))
 
+    def test_new_export_reports_a_unit_written_again_after_its_figure(self):
+        # Install test 12/12/2026: "{{N-14}} tuần" printed "8 tuần thử nhỏ tuần" on nearly every slide.
+        data = json.loads((EXAMPLE / "exports" / "data.json").read_text(encoding="utf-8"))
+        data["numbers"].append({"id": "N-r", "value": 220, "unit": "lượt mua mỗi tháng", "source": "Sổ",
+                                "period": "11/2026", "label": "measured"})
+        slide = data["board"]["slides"][0]
+
+        def repeated(message):
+            slide["message"] = message
+            return [p for p in package_check.check_data(data, new_export=True) if p.startswith("repeated-unit:")]
+
+        for bad in ("Mất {{N-r}} lượt mua vì hết size", "Mất {{N-r}} mỗi tháng", "Mất {{N-r}} khách cũ mỗi tháng"):
+            self.assertEqual(len(repeated(bad)), 1, bad)
+            self.assertIn("board.slides[0].message", repeated(bad)[0])
+        for good in ("Mất {{N-r}} vì hết size", "Mất {{N-r}}. Mỗi tháng xem lại", "Mất {{N-r}}"):
+            self.assertEqual(repeated(good), [], good)
+        slide["message"] = "Mất {{N-r}} lượt mua"
+        self.assertFalse(any(p.startswith("repeated-unit:") for p in package_check.check_data(data)))
+
+    def test_new_export_reports_an_option_the_page_cannot_name(self):
+        # Install test 12/12/2026: `label`, `effect`, `cost` drew four options named "Chưa làm rõ".
+        data = json.loads((EXAMPLE / "exports" / "data.json").read_text(encoding="utf-8"))
+        options = next(b for s in data["board"]["slides"] for b in s.get("blocks", []) if b.get("type") == "options")
+        first = options["items"][0]
+        first["label"] = first.pop("name")
+        first["cost"] = "Không phát sinh"
+        problems = [p for p in package_check.check_data(data, new_export=True) if "option 1" in p]
+        self.assertTrue(any("has no name" in p for p in problems), problems)
+        self.assertTrue(any("cost, label" in p for p in problems), problems)
+        first.pop("label"), first.pop("cost")
+        first["gap"] = True
+        self.assertFalse([p for p in package_check.check_data(data, new_export=True) if "option 1" in p])
+
     def test_framework_display_name_must_match_the_card_id(self):
         data = json.loads((EXAMPLE / "exports" / "data.json").read_text(encoding="utf-8"))
         spec = (EXAMPLE / "spec.md").read_text(encoding="utf-8")

@@ -5101,6 +5101,24 @@
     return wrap;
   }
 
+  // The text after a figure token without the words that write its unit again: the figure prints the unit
+  // itself ("{{N-14}} tuần" with the unit "tuần thử nhỏ"). A repeat is the unit's first words, or its last
+  // two or more, right after the token.
+  function afterFigure(f, rest) {
+    var unit = f ? str(f.unit).toLowerCase().split(/\s+/).filter(Boolean) : [];
+    var text = rest.replace(/^\s+/, "");
+    var low = text.toLowerCase();
+    for (var n = unit.length; n > 0; n--) {
+      var heads = [unit.slice(0, n).join(" ")];
+      if (n > 1) heads.push(unit.slice(-n).join(" "));
+      for (var i = 0; i < heads.length; i++) {
+        var next = low.charAt(heads[i].length);
+        if (low.indexOf(heads[i]) === 0 && next.toUpperCase() === next && !/\d/.test(next)) return text.slice(heads[i].length);
+      }
+    }
+    return rest;
+  }
+
   // Text with figure references written as {{N-01}}; everything else stays plain text.
   function richText(text, ctx) {
     var frag = document.createDocumentFragment();
@@ -5111,6 +5129,7 @@
     while ((m = re.exec(s)) !== null) {
       if (m.index > last) frag.appendChild(document.createTextNode(s.slice(last, m.index)));
       frag.appendChild(inlineFigure(m[1], ctx));
+      s = s.slice(0, re.lastIndex) + afterFigure(figOf(m[1]), s.slice(re.lastIndex));
       last = re.lastIndex;
     }
     if (last < s.length) frag.appendChild(document.createTextNode(s.slice(last)));
@@ -5120,10 +5139,10 @@
   // Plain text for SVG labels: each {{id}} becomes its short value, the figure
   // is recorded for the footer sources and pushed to figs for the estimate badge.
   function resolveTokens(text, ctx, figs, full) {
-    return str(text).replace(/\{\{([A-Za-z0-9._-]+)\}\}/g, function (m, id) {
+    return str(text).replace(/\{\{([A-Za-z0-9._-]+)\}\}([^{]*)/g, function (m, id, rest) {
       var f = useFig(ctx, id);
       if (figs) figs.push(f);
-      return f ? figText(f, !full) : t("missingFigure", { id: id });
+      return (f ? figText(f, !full) : t("missingFigure", { id: id })) + afterFigure(f, rest);
     });
   }
 

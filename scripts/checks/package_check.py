@@ -387,6 +387,59 @@ def _optional_block_problems(block):
     return out
 
 
+_OPTION_FIELDS = frozenset(("name", "summary", "pros", "cons", "chosen", "ref", "ref_high", "value", "gap"))
+
+
+def _option_problems(block):
+    """An option the pages cannot name, or fields they never draw (parts/options/guide.md)."""
+    out = []
+    items = block.get("items") if block.get("type") == "options" else None
+    for i, it in enumerate(items if isinstance(items, list) else []):
+        if not isinstance(it, dict):
+            continue
+        if _blank(it.get("name")) and not it.get("gap"):
+            out.append(f"option {i + 1} has no name")
+        unknown = sorted(str(k) for k in it if k not in _OPTION_FIELDS)
+        if unknown:
+            out.append(f"option {i + 1} has fields no page draws: {', '.join(unknown)}; "
+                       "use name, summary, pros, cons, chosen, ref, ref_high")
+    return out
+
+
+_TOKEN = re.compile(r"\{\{([A-Za-z0-9._-]+)\}\}")
+
+
+def _repeats_unit(unit, after):
+    """The words after a figure token that write its unit again, or None. The figure already prints its unit:
+    a repeat starts with the unit's first words, or holds its last two within the next five words."""
+    words = unit.lower().split()
+    clause = re.split(r"[.,;:()!?]|\{\{", after.lower(), maxsplit=1)[0].split()[:5]
+    if not words or not clause:
+        return None
+    if clause[0] == words[0]:
+        return clause[0]
+    tail = words[-2:]
+    if len(tail) == 2 and any(clause[i:i + 2] == tail for i in range(len(clause) - 1)):
+        return " ".join(tail)
+    return None
+
+
+def _repeated_unit_problems(node, figures, path):
+    if isinstance(node, dict):
+        for key, value in node.items():
+            yield from _repeated_unit_problems(value, figures, f"{path}.{key}")
+    elif isinstance(node, list):
+        for i, value in enumerate(node):
+            yield from _repeated_unit_problems(value, figures, f"{path}[{i}]")
+    elif isinstance(node, str):
+        for m in _TOKEN.finditer(node):
+            unit = figures.get(m.group(1), {}).get("unit")
+            words = _repeats_unit(unit, node[m.end():]) if isinstance(unit, str) else None
+            if words:
+                yield (f"repeated-unit: {path} writes {words!r} after {m.group(0)}, which already prints "
+                       f"its unit {unit!r}; delete the repeated words")
+
+
 def _list_budget_problems(block):
     """Any list inside a block holds at most MAX_BLOCK_ITEMS entries."""
     stack = [(block, "")]
@@ -1179,6 +1232,8 @@ def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_expo
                 add(f"chart-no-period: {bwhere} is a chart without a period")
             for problem in _block_problems(block) + _figure_problems(block, figures) + _reserved_key_problems(block):
                 add(f"bad-block: {bwhere} {problem}")
+            for problem in _option_problems(block) if new_export else []:
+                add(f"bad-block: {bwhere} {problem}")
             # An inline gap marker shows "not yet clarified" in place; gaps[] lists it
             # (by its field name, or as a gap of this slide or section).
             scope = f"slide:{name}" if is_slide else f"section:{name}"
@@ -1238,6 +1293,8 @@ def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_expo
     # A new export's links follow the stored-address policy; the renderers leave any other address out.
     if new_export:
         problems.extend(link_problems(data))
+        for part in ("board", "tech"):
+            problems.extend(_repeated_unit_problems(data.get(part), figures, part))
 
     # links.md matches links.
     if links_md is not None:

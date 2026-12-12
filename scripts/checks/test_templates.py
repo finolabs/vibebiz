@@ -1753,6 +1753,31 @@ class RenderBehaviour(unittest.TestCase):
                 self.assertIn('class="vc-tl">Mục tiêu: 100</text>', board)
                 self.assertIn('<p class="vc-u">Đơn; 2026-Q3</p>', board)
 
+    # Install test 12/12/2026: text that writes the unit again after a figure token ("{{N}} tuần" with the
+    # unit "tuần thử nhỏ") prints the unit once; other words after a figure stay.
+    def test_a_unit_written_after_its_figure_prints_once(self):
+        cases = (("tuần thử nhỏ", " tuần, chưa rõ", "220 tuần thử nhỏ, chưa rõ"),
+                 ("lượt mua mỗi tháng", " lượt mua vì hết size", "220 lượt mua mỗi tháng vì hết size"),
+                 ("lượt mua mỗi tháng", " mỗi tháng.", "220 lượt mua mỗi tháng."),
+                 ("%", "% khách", "220% khách"),
+                 ("đôi", " đôi", "220 đôi"),
+                 ("cửa hàng", " hàng tháng", "220 cửa hàng hàng tháng"),
+                 ("ngày", " ngàynay", "220 ngày ngàynay"),
+                 ("", " khách", "220 khách"))
+        for unit, after, expected in cases:
+            data = _load("valid_wave3_blocks.json")
+            data["numbers"].append({"id": "N-rep", "value": 220, "unit": unit, "source": "Sổ", "period": "11/2026",
+                                    "label": "measured"})
+            _slide(data, 7)["message"] = "Mất {{N-rep}}%s" % after
+            _slide(data, 7)["blocks"][0]["items"][0]["label"] = "Nhãn {{N-rep}}%s" % after
+            _section(data, "business-context")["content"] = [{"type": "text", "text": "Mất {{N-rep}}%s" % after}]
+            for view in ("board-deck", "tech-prd"):
+                with self.subTest(view=view, unit=unit, after=after):
+                    text = " ".join(_text(render(view, data)["markup"]).replace("\u00a0", " ").split())
+                    self.assertIn("Mất " + expected, text)
+                    if view == "board-deck":
+                        self.assertIn("Nhãn " + expected, text)
+
     # Chart review 02/12/2026: a {{figure}} token in a bullet or slope item label is resolved like
     # every other label, never shown raw (the example's bullet read "trong {{N-26}}").
     def test_bullet_and_slope_labels_resolve_figure_tokens(self):
