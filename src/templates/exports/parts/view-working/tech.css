@@ -31,6 +31,8 @@
   .doc-section > *, .doc-section figure { max-width: 100%; min-width: 0; }
   .doc .text { max-width: min(62ch, 100%); }
   .doc .figures-table td, .doc .figures-table th { font-size: 0.9rem; }
+  /* A figure's name heads its row but reads as a plain cell; the phone card still sets it bold. */
+  :where(.figures-table) th[scope="row"] { color: inherit; font-weight: inherit; }
   /* A provenance line under a group of figures is for the phone card; the wide table keeps its columns. */
   .figures-table tr.fig-prov { display: none; }
   .figures-table tr.fig-prov span + span::before { content: "; "; }
@@ -64,10 +66,10 @@
     /* Figures register: name and value share the first line, the value at the same inset in every card (two
        equal columns); source, period and kind follow. A badge that does not fit wraps under the value (UI round 6). */
     .figures-table tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 0.75em; }
-    .figures-table td.wp-fig-name { white-space: normal; }
+    .figures-table .wp-fig-name { white-space: normal; }
     .figures-table td.num-cell { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3em 0.5em; min-width: 0; }
     .figures-table td.num-cell .badge-est { margin: 0; max-width: 100%; white-space: normal; }
-    .figures-table td.wp-fig-name::before, .figures-table td.num-cell::before { display: none; }
+    .figures-table .wp-fig-name::before, .figures-table td.num-cell::before { display: none; }
     .figures-table td:nth-child(n+3) { grid-column: 1 / -1; white-space: normal; }
     .figures-table td:nth-child(n+3)::before { display: inline; margin-right: 0.4em; }
     /* Period and kind share one line (UI round 5). */

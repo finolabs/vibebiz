@@ -25,7 +25,6 @@
       wpFiguresNotLoaded: "Không tải được bảng số liệu, nên các số liệu tạm hiện là chưa làm rõ.",
       wpFooter: "Trang do vibebiz dựng từ hồ sơ ý tưởng và cập nhật sau mỗi vòng hỏi.",
       readError: "Không tải được dữ liệu của trang này. Tải lại trang sau ít phút.",
-      notTechReviewed: "Chưa qua kỹ thuật thẩm định",
       missingFigure: "chưa làm rõ"
     },
     en: {
@@ -99,8 +98,10 @@
       run.ids.forEach(function (id) {
         var f = FIG[id];
         var tr = el("tr");
-        // The figure's plain name, never its id: the page shows no code.
-        tr.appendChild(el("td", "wp-fig-name", str(f.name) || "—"));
+        // The figure's plain name, never its id: the page shows no code. It heads its row for a screen reader.
+        var nm = el("th", "wp-fig-name", str(f.name) || "—");
+        nm.setAttribute("scope", "row");
+        tr.appendChild(nm);
         var v = el("td", "num-cell", formatValue(f));
         if (isEstimate(f)) v.appendChild(estimateBadge());
         tr.appendChild(v);
@@ -151,8 +152,20 @@
 
   // input: {"page", "figures", "blocks"}, or null when page.json could not be read.
   // figuresLost: figures.json could not be loaded (several files only).
+  // The shape both shells accept for the figures and for a block file; anything else shows the same notice
+  // on the one-file page as on the several-file page.
+  function workingFigures(v) {
+    return Array.isArray(v) && v.every(function (f) {
+      return isObj(f) && typeof f.id === "string" && f.id && (typeof f.value === "number" || (typeof f.value === "string" && f.value.trim())) && str(f.unit).trim();
+    });
+  }
+  function workingBlock(v) {
+    return isObj(v) && isObj(v.block) && typeof v.block.type === "string" && v.block.type !== "";
+  }
+
   function drawWorking(input, figuresLost) {
     var page = isObj(input) && isObj(input.page) ? input.page : null;
+    if (page && !figuresLost && !workingFigures(input.figures)) { figuresLost = true; input.figures = []; }
     idea = page && isObj(page.idea) ? page.idea : {};
     data = { idea: idea, numbers: isObj(input) ? input.figures : null, theme: page ? page.theme : null };
     readError = !page;
@@ -223,7 +236,7 @@
       sec.appendChild(el("p", "wp-state is-" + state, t(state === "settled" ? "wpSettled" : state === "open" ? "wpOpen" : "wpUnknown")));
       arr(topic.blocks).forEach(function (id) {
         var file = typeof id === "string" && hasOwn.call(blocks, id) ? blocks[id] : null;
-        if (!isObj(file) || !isObj(file.block)) { sec.appendChild(el("p", "notice bad", t("wpNotLoaded"))); return; }
+        if (!workingBlock(file)) { sec.appendChild(el("p", "notice bad", t("wpNotLoaded"))); return; }
         validBlocks([file.block]).forEach(function (b) {
           var node = renderBlock(b, ctx);
           if (node) sec.appendChild(node);

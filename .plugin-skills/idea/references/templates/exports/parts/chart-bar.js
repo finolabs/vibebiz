@@ -24,6 +24,7 @@
     var figs = [];
     var above = { hl: 0, rest: 0 };  // the two fills of an above-target bar; the legend shows each one used
     var below = 0;
+    var row0 = tg ? 2 : 1;  // with a target, row 1 holds its name and grows as the name wraps
     items.forEach(function (it, i) {
       var f = useFig(ctx, str(it.ref));
       figs.push(f);
@@ -34,10 +35,10 @@
         if (v >= tv) { cls += " bar-row-above"; above[!anyHl || it.highlight === true ? "hl" : "rest"]++; } else { cls += " bar-row-below"; below++; }
       }
       var label = el("div", "bar-label" + cls, str(it.caption || it.ref));
-      label.style.gridRow = String(i + 1);
+      label.style.gridRow = String(i + row0);
       label.style.gridColumn = "1";
       var track = el("div", "bar-track" + cls);
-      track.style.gridRow = String(i + 1);
+      track.style.gridRow = String(i + row0);
       track.style.gridColumn = "2";
       var bar = el("span", "bar-fill");
       var pct = v !== null && scale > 0 ? Math.max(0.6, (Math.max(0, v) / scale) * 100) : 0;
@@ -54,7 +55,7 @@
       box.appendChild(track);
       if (tg) {
         val.className = "bar-value bar-lane" + cls;
-        val.style.gridRow = String(i + 1);
+        val.style.gridRow = String(i + row0);
         val.style.gridColumn = "3";
         box.appendChild(val);
       } else {
@@ -64,17 +65,24 @@
     if (tg) {
       figs.push(tg.f);
       var zone = el("div", "bar-target" + (tv !== null && scale > 0 ? "" : " is-missing"));
-      zone.style.gridRow = "1 / span " + Math.max(1, items.length);
+      zone.style.gridRow = "1 / span " + (Math.max(1, items.length) + 1);
       var line = el("div", "bar-target-line");
-      if (tv !== null && scale > 0) line.style.left = ((tv / scale) * 100).toFixed(2) + "%";
-      // The target's name is its own element, so the tech record names it as the board does (2c).
+      // The target's name is its own element, so the tech record names it as the board does (2c). It sits in
+      // its own grid row beside the line, so a name that wraps pushes the bars down instead of covering one.
       var lab = el("span", "bar-target-label");
+      if (tv !== null && scale > 0) {
+        line.style.left = ((tv / scale) * 100).toFixed(2) + "%";
+        // How far along the track the line stands, so a wide page sets the name beside it, on its left past the
+        // middle where the room is.
+        lab.style.setProperty("--at", (tv / scale).toFixed(4));
+        if (tv / scale > 0.5) lab.className += " is-far";
+      }
       if (tg.label) { lab.appendChild(el("span", null, tg.label)); lab.appendChild(document.createTextNode(" ")); }
       lab.appendChild(document.createTextNode(tg.f ? figText(tg.f, true) : t("missingFigure", { id: tg.id })));
       if (isEstimate(tg.f)) lab.appendChild(estimateBadge());
-      line.appendChild(lab);
       zone.appendChild(line);
       box.appendChild(zone);
+      box.appendChild(lab);
     }
     fig.appendChild(box);
     if (tg && tv !== null && (above.hl || above.rest || below)) {

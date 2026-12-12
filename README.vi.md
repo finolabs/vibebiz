@@ -216,7 +216,7 @@ Trên Codex, cách vibebiz dùng plugin Google Drive và nút chọn câu hỏi 
 
 Khi ứng dụng không có nút chọn, vibebiz hỏi đúng vòng đó bằng tin nhắn thường, các phương án được đánh số; bạn trả lời bằng số hoặc bằng lời của mình. Khi chưa mở thư mục nào và cũng chưa nối Google Drive, vibebiz không lưu gì và chỉ bạn hai cách: mở một thư mục làm việc trong ứng dụng, hoặc nối Google Drive.
 
-Nếu ý tưởng chỉ nằm trong Google Drive và phiên đó không có Artifact, không nối Google Slides, Docs và cũng không in được PDF, vibebiz vẫn lưu dữ liệu và tệp yêu cầu, nhưng chưa có bản trình bày hay tài liệu kỹ thuật để xem; vibebiz nói rõ điều này và chỉ bạn mở ý tưởng ở đâu để lấy.
+Nếu ý tưởng chỉ nằm trong Google Drive và phiên đó không có Artifact, không nối Google Slides, Docs và cũng không in được PDF, vibebiz đưa trang web để bạn tự in khi ứng dụng gửi được tệp. Nếu cả cách này cũng không có, vibebiz vẫn lưu dữ liệu và tệp yêu cầu, nhưng chưa có bản trình bày hay tài liệu kỹ thuật để xem; vibebiz nói rõ điều này và chỉ bạn mở ý tưởng ở đâu để lấy.
 
 ### Nối Google
 

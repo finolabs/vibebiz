@@ -369,4 +369,4 @@ Fio approved both with "Đồng ý cả hai" (04/12/2026, relayed by the coordin
 
 Fio approved one more with "Chấp nhận làm tròn" (04/12/2026, relayed by the coordinating session). It changes no wording above either; spec P11 holds the full text.
 
-- **FR-010**: figures the user gave show on the idea page exactly as stored. Figures a page works out (totals, differences, shares, an inferred scale) are rounded for display: a share can be one point off at an exact half, and an inferred radar scale on the idea page shows 15 significant digits.
+- **FR-010**: figures the user gave show on the idea page exactly as stored. Figures a page works out (totals, differences, shares, an inferred scale) are rounded for display: a share can be one point off at an exact half, and the scale a radar infers on the idea page, when its `max_ref` is unusable, shows 15 significant digits (with no `max_ref`, only its axis ticks show the scale).

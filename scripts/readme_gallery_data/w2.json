@@ -758,8 +758,8 @@
     { "field": "Cách tính thưởng theo mức hài lòng của khách", "section": "user-stories" }
   ],
   "links": {
-    "board_artifact": "https://example.com/artifact/board",
-    "tech_artifact": "https://example.com/artifact/tech",
+    "board_artifact": "https://claude.ai/artifact/fictional-board",
+    "tech_artifact": "https://claude.ai/artifact/fictional-tech",
     "slides": null,
     "docs": null
   }

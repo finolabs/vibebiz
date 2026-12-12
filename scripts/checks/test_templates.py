@@ -49,6 +49,12 @@ class TemplateBuildTest(unittest.TestCase):
         problems = build_templates.template_drift()
         self.assertEqual(problems, [], "Run `python3 scripts/build_templates.py` to sync templates/exports/")
 
+    def test_working_page_fixtures_carry_the_current_build(self):  # 008 follow-ups: a stale `build`
+        build = json.loads((ROOT / "templates/exports/parts/manifest.json").read_text(encoding="utf-8"))["build"]
+        for page in sorted((HERE / "fixtures/templates/working-page").glob("*/page.json")):
+            with self.subTest(page=page.parent.name):
+                self.assertEqual(json.loads(page.read_text(encoding="utf-8"))["build"], build)
+
     def test_strict_csp_and_no_unsafe_dom_sinks(self):
         for view in build_templates.VIEWS:
             path = build_templates.OUT_DIR / view["name"]
@@ -1411,9 +1417,9 @@ class RenderBehaviour(unittest.TestCase):
         tech = _text(section_markup(render("tech-prd", data), "sec-business-context"))
         self.assertNotIn("880 triệu đ", tech)
         self.assertEqual(tech.count("1.010 triệu đ"), 1)
-        self.assertIn("Giảm nhân sự CSKH Biến động -130 triệu đ Chưa qua đội kỹ thuật " + GAP_VI, tech)
+        self.assertIn("Giảm nhân sự CSKH Biến động -130 triệu đ Chưa qua kỹ thuật thẩm định " + GAP_VI, tech)
         # UI round 6: the projected total names its kind before the review badge.
-        self.assertIn("Chi phí sau tối ưu Tổng 540 triệu đ Dự kiến Chưa qua đội kỹ thuật 540 triệu đ", tech)
+        self.assertIn("Chi phí sau tối ưu Tổng 540 triệu đ Dự kiến Chưa qua kỹ thuật thẩm định 540 triệu đ", tech)
 
     # B02: negative amounts stack below zero and the total is the signed net.
     def test_stacked_keeps_negative_amounts_and_nets_the_total(self):
@@ -1644,6 +1650,24 @@ class RenderBehaviour(unittest.TestCase):
         self.assertIn(">60%<", board)
         self.assertNotIn("…", board)
         self.assertIn(long_name, re.sub(r"</tspan><tspan[^>]*>", " ", board))
+
+    # P11 (008 follow-ups item 7): "<0,1%" and ">99,9%" are the idea page's; the board keeps its rounding.
+    def test_board_keeps_its_rounding_for_extreme_shares(self):
+        data = _load("valid_wave1_blocks.json")
+        block = data["board"]["slides"][7]["blocks"][1]
+        base = _fig(data, "N-w1-sp-1a")
+        block["series"] = [{"label": "Cửa hàng"}, {"label": "Website"}]
+        refs = []
+        for i, value in enumerate((99997, 3)):
+            fig = dict(base, id="N-ex-%d" % i, value=value)
+            data["numbers"].append(fig)
+            refs.append(fig["id"])
+        block["categories"] = [{"label": "Cửa hàng", "refs": refs}]
+        text = _text(slide_markup(render("board-deck", data), 8))
+        self.assertRegex(text, r"(?<![\d,])100%")
+        self.assertRegex(text, r"(?<![\d,])0%")
+        self.assertNotIn("99,9%", text)
+        self.assertNotIn("0,1%", text)
 
     def test_tech_target_legend_items_are_spaced(self):
         css = (build_templates.OUT_DIR / "tech-prd.html").read_text(encoding="utf-8")
@@ -2641,10 +2665,13 @@ class UiReviewRound8(unittest.TestCase):
             "clip-path: none; display: block; }",
             ".vb-slope-doc thead th, .vb-slope-doc td.num-cell { width: 33.333%; }",
             ":is(.vb-radar-doc, .vb-slope-doc) td.num-cell::before { display: none; }",
-            ":is(.vb-radar-doc, .vb-slope-doc) .fig-inline, .vb-slope-doc td.num-cell { white-space: nowrap; }",
+            # 008 follow-ups: a long slope value wraps in its column instead of running into the next one.
+            ".vb-radar-doc .fig-inline { white-space: nowrap; }",
+            ".vb-slope-doc td.num-cell { overflow-wrap: anywhere; }",
             ":is(.vb-radar-doc, .vb-slope-doc) td.num-cell .badge-est { max-width: 100%; white-space: normal; }",
         ):
             self.assertIn(rule, block)
+        self.assertNotIn(".vb-slope-doc td.num-cell { white-space: nowrap; }", block)
         # The headings the CSS shows are the number columns, in order.
         slope = section_markup(render("tech-prd", _load("valid_wave3_blocks.json")), "sec-non-functional")
         # Read the heading text as written: `_text` would pad each tag with a space and fold the no-break space.
@@ -3488,7 +3515,7 @@ class Spec009Stage2a(unittest.TestCase):
         cover = _text(slide_markup(with_closing, "cover"))
         self.assertIn(data["idea"]["title"], cover)
         self.assertIn("12/11/2026", cover)
-        self.assertIn("Chưa qua đội kỹ thuật", cover)
+        self.assertIn("Chưa qua kỹ thuật thẩm định", cover)
         closing = slide_markup(with_closing, "closing")
         for act in data["board"]["closing"]["actions"]:
             self.assertIn(act["what"], _text(closing))
@@ -4169,6 +4196,50 @@ class Spec009Stage2eOptionalData(unittest.TestCase):
         self.assertRegex(table, r'<td class="item-id"[^>]*>N-01</td>')
         self.assertRegex(table, r'<td class="item-id"[^>]*>N-02</td>')
         self.assertNotIn("Tên và mã", table)
+
+
+@unittest.skipUnless(NODE, "node is required to run the renderers")
+class ExampleTechOnAPhone(unittest.TestCase):
+    """The worked example's tech page was wider than a 390 px phone (008 follow-ups): a bar chart's target name
+    ran past the screen on one line, and an option card could not wrap its estimate badge."""
+
+    def test_target_name_has_its_own_row_above_the_bars(self):
+        # PR 80 review B1: the name sat in a fixed 2.2em band and, wrapped, ran over the first bar. It is now a
+        # grid row of its own that grows with it; the bars start in the row under it.
+        markup = render("tech-prd", json.loads(SHIPPED_EXAMPLE.read_text(encoding="utf-8")), styles=True)["markup"]
+        bars = re.search(r'<div class="bars has-target">.*?</figure>', markup, re.S).group(0)
+        self.assertNotRegex(re.search(r'<div class="bar-target-line"[^>]*>.*?</div>', bars, re.S).group(0),
+                            "bar-target-label")
+        label = re.search(r'<span class="bar-target-label[^"]*"[^>]*>', bars).group(0)
+        self.assertRegex(label, r"--at: ?0\.\d+")
+        self.assertRegex(bars, r'<div class="bar-label[^"]*" style="grid-row: ?2;')
+        self.assertRegex(bars, r'<div class="bar-target" style="grid-row: ?1 / span 4"')
+        shared = (build_templates.OUT_DIR / "parts" / "chart-bar.shared.css").read_text(encoding="utf-8")
+        self.assertNotIn("2.2em", shared)
+        self.assertRegex(shared, r"\.bar-target-label \{ grid-row: 1; grid-column: 2;")
+        css = (build_templates.OUT_DIR / "parts" / "chart-bar.tech.css").read_text(encoding="utf-8")
+        self.assertIn(".bar-target-label, .bar-target-label.is-far { grid-column: 2 / -1; margin: 0; "
+                      "text-align: start; background: var(--surface); }", css)
+        self.assertIn(".bar-value .badge-est { display: table; margin: 0.2em 0 0; }", css)
+
+    def test_a_target_past_the_middle_names_itself_on_the_left(self):
+        data = json.loads(SHIPPED_EXAMPLE.read_text(encoding="utf-8"))
+        nums = {f["id"]: f for f in data["numbers"]}
+        nums["N-03"]["value"] = nums["N-06"]["value"] * 0.97
+        markup = render("tech-prd", data)["markup"]
+        self.assertRegex(markup, r'<span class="bar-target-label is-far"')
+
+    def test_board_hero_side_stacks_on_a_phone(self):
+        # The example's board deck was 421 px wide at 390 px: hero-side kept its 2fr/1fr columns, squeezing the
+        # three-layer controls band into a third of the slide.
+        css = (build_templates.OUT_DIR / "parts" / "view-board.board.css").read_text(encoding="utf-8")
+        narrow = re.findall(r"@container slide \(max-width: 680px\) \{(.*?)\n  \}", css, re.S)
+        self.assertTrue(any(re.search(r"\.comp-hero-side \.slide-body\.split \{ grid-template-columns: minmax\(0, 1fr\); \}", n)
+                            for n in narrow))
+
+    def test_option_cards_wrap_an_estimate_badge(self):
+        css = (build_templates.OUT_DIR / "parts" / "options.tech.css").read_text(encoding="utf-8")
+        self.assertIn(".opt .badge-est { max-width: 100%; white-space: normal; }", css)
 
 
 class ExampleSlide3(unittest.TestCase):
