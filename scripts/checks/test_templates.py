@@ -575,6 +575,12 @@ class UiReviewRound1(unittest.TestCase):
         heads = re.findall(r'<th scope="col"[^>]*>([^<]*)</th>', re.search(r'<table class="trace-matrix">.*?</table>', result["markup"], re.S).group(0))
         self.assertEqual(heads[-10:], ["2", "3", "4", "5", "6", "7", "8", "9", "10", "PL"])
 
+    def test_narrow_footer_wraps_and_drops_the_wide_fit_marks(self):
+        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        self.assertIn(".foot-lines { white-space: normal; overflow-wrap: anywhere; }", html)
+        fit = html[html.index("function fitSlides()"):]
+        self.assertLess(fit.index("is-(tight|over)"), fit.index("w < 900"))
+
     def test_gap_block_is_not_repeated_under_the_message(self):
         data = _load("valid_wave1_blocks.json")
         data["gaps"].append({"field": "plan.Cost: Chi phí hằng năm", "slide": 7})
@@ -791,7 +797,7 @@ class UiReviewRound2(unittest.TestCase):
         chips = re.findall(r'<span class="tag-gap">([^<]*)</span>', board)
         self.assertEqual(len(chips), len(set(chips)))
         # The page cue keeps its number with a no-break space (UI round 8).
-        self.assertIn("Quy trình đổi tuyến khi đối tác quá tải (Trang 5; Yêu cầu)", chips)
+        self.assertIn("Quy trình đổi tuyến khi đối tác quá tải (Trang 6; Yêu cầu)", chips)
 
     # Board low: radar ticks sit left of the axis; small scatter markers keep an outline; wide slides cap SVG height.
     def test_radar_ticks_scatter_outline_and_svg_cap(self):

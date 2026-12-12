@@ -607,8 +607,8 @@
       },
       "board": {
         "file": "figures.board.css",
-        "bytes": 3654,
-        "sha256": "96a3b9406f52c080469f44a3975801695e05490dd1f57d44b5d432dd69b1d8fa"
+        "bytes": 3746,
+        "sha256": "d0941154e8a1c5936f9ce4c95ed184f9845175ae4fa0c8f980752028b82ef967"
       },
       "tech": {
         "file": "figures.tech.css",
@@ -965,13 +965,13 @@
     "view-board": {
       "js": {
         "file": "view-board.js",
-        "bytes": 35536,
-        "sha256": "fc43dc95116b0a7d934f4a5237ad562dfd4d951e25e3b8a00a52737f95e272fa"
+        "bytes": 35544,
+        "sha256": "a8dbc95fe72e23f6cd9c570043301d8076291286fa4c92a11be160ff71001fd6"
       },
       "board": {
         "file": "view-board.board.css",
-        "bytes": 34735,
-        "sha256": "7651c7d1c8e7bf33291c046010b5fcd5453a9abc2cf743ea1bd0e1a2f2ccddcf"
+        "bytes": 34763,
+        "sha256": "50ebc8d22c0035d4e53cb303e5f017fcd74ef19c71e09734612df64eff533a16"
       }
     },
     "view-tech": {
@@ -999,5 +999,5 @@
       }
     }
   },
-  "build": "2465b74d8a456b54debdc0ee485429fef69dfd23af28e4ef5648ff1a1ced5fea"
+  "build": "5d6bd8718d5364c41f917b8c409261cf31aac9c607caf64342ec702c7454c0ed"
 }

@@ -36,7 +36,9 @@
   /* Before/after (spec 009 2b, figures C): the highlighted from→to pair as two columns on one baseline,
      heights in proportion to the values with no scale drawn; the larger column takes the slot's full height.
      Measured: solid ink. Assumed or target: soft accent with a dashed outline. */
-  .nums.has-ba { grid-template-columns: calc(384 * var(--u)) auto; column-gap: calc(var(--grid) * 4 * var(--u)); align-items: end; }
+  .nums.has-ba { grid-template-columns: calc(384 * var(--u)) auto; column-gap: 0; align-items: end; }
+  /* Only a hero wide enough for both tracks and the gap keeps them apart. */
+  :is(.comp-hero-side, .comp-hero-full, .comp-focus-banner) .nums.has-ba { column-gap: calc(var(--grid) * 4 * var(--u)); }
   .nums-main { display: grid; gap: max(2.8cqw, 16px); min-width: 0; align-content: start; align-self: start; }
   .fig-ba { --ba-h: calc(176 * var(--u)); --ba-w: calc(136 * var(--u)); display: grid; gap: calc(8 * var(--u)); justify-items: start; }
   .fig-ba-cap { font-size: var(--fs-body); font-weight: 500; color: var(--ink); }

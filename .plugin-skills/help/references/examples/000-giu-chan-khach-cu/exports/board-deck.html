@@ -1142,7 +1142,8 @@
     .nums-all-row { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr) auto; }
     .nums-and { justify-self: center; }
   }
-  .nums.has-ba { grid-template-columns: calc(384 * var(--u)) auto; column-gap: calc(var(--grid) * 4 * var(--u)); align-items: end; }
+  .nums.has-ba { grid-template-columns: calc(384 * var(--u)) auto; column-gap: 0; align-items: end; }
+  :is(.comp-hero-side, .comp-hero-full, .comp-focus-banner) .nums.has-ba { column-gap: calc(var(--grid) * 4 * var(--u)); }
   .nums-main { display: grid; gap: max(2.8cqw, 16px); min-width: 0; align-content: start; align-self: start; }
   .fig-ba { --ba-h: calc(176 * var(--u)); --ba-w: calc(136 * var(--u)); display: grid; gap: calc(8 * var(--u)); justify-items: start; }
   .fig-ba-cap { font-size: var(--fs-body); font-weight: 500; color: var(--ink); }
@@ -1905,8 +1906,8 @@
     .slide-body.is-fill > .hero > *:has(> :is(.vb-flow-chevron, .vb-flow-stagegate, .vb-pillars)) { justify-content: center; }
   }
 
-  @container slide (max-width: 900px) {
-    .foot-lines { white-space: normal; }
+  @container slide (max-width: 899.98px) {
+    .foot-lines { white-space: normal; overflow-wrap: anywhere; }
   }
 
   @container slide (max-width: 680px) {
@@ -8373,10 +8374,10 @@
         if (/(^| )slide-foot( |$)/.test(kid.className)) foot = kid;
       }
       sec.className = sec.className.replace(/ is-overfull/g, "");
+      if (foot) foot.className = foot.className.replace(/ is-(tight|over)/g, "");
       var w = sec.getBoundingClientRect().width;
       if (!w || w < 900) return;
       if (foot) {
-        foot.className = foot.className.replace(/ is-(tight|over)/g, "");
         var lines = foot.querySelector(".foot-lines");
         if (lines && lines.scrollWidth > lines.clientWidth + 1 && foot.querySelector(".fw-result")) foot.className += " is-tight";
         if (lines && lines.scrollWidth > lines.clientWidth + 1) foot.className += " is-over";

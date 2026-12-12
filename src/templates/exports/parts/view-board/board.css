@@ -479,8 +479,8 @@
   }
 
   /* Below the width where the script fits the footer, its sources wrap instead of running under the page number. */
-  @container slide (max-width: 900px) {
-    .foot-lines { white-space: normal; }
+  @container slide (max-width: 899.98px) {
+    .foot-lines { white-space: normal; overflow-wrap: anywhere; }
   }
 
   /* Phone and narrow windows: one column, the slide grows taller */

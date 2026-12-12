@@ -618,10 +618,10 @@
         if (/(^| )slide-foot( |$)/.test(kid.className)) foot = kid;
       }
       sec.className = sec.className.replace(/ is-overfull/g, "");
+      if (foot) foot.className = foot.className.replace(/ is-(tight|over)/g, "");
       var w = sec.getBoundingClientRect().width;
       if (!w || w < 900) return;
       if (foot) {
-        foot.className = foot.className.replace(/ is-(tight|over)/g, "");
         var lines = foot.querySelector(".foot-lines");
         if (lines && lines.scrollWidth > lines.clientWidth + 1 && foot.querySelector(".fw-result")) foot.className += " is-tight";
         if (lines && lines.scrollWidth > lines.clientWidth + 1) foot.className += " is-over";
