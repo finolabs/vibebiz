@@ -81,7 +81,7 @@ Sáu ví dụ hư cấu gồm ba bản trình bày và ba tài liệu, mỗi b�
 
 ## Bộ sưu tập bố cục
 
-Mọi kiểu sắp xếp slide, trang và khối hình mà bản trình bày và tài liệu yêu cầu vẽ được. Mỗi khối được vẽ từ `exports/data.json` trong một mẫu cố định, mọi giá trị đều lấy từ dữ liệu. Ảnh chụp từ dữ liệu bán lẻ giả định bằng tiếng Việt (`scripts/readme_gallery_data/`, ví dụ mẫu và dữ liệu mẫu của các mẫu trang); mọi công ty và con số trong đó đều hư cấu. Trong tài liệu yêu cầu, cùng khối đó được vẽ thành bảng hoặc hình đơn giản hơn. Bấm vào ảnh để xem cỡ đầy đủ.
+Mọi kiểu sắp xếp slide và trang mà bản trình bày và tài liệu yêu cầu vẽ được, cùng mọi khối hình trừ đoạn chữ thường và dấu "chưa làm rõ", vốn có thể xuất hiện trên bất kỳ slide nào. Mỗi khối được vẽ từ `exports/data.json` trong một mẫu cố định, mọi giá trị đều lấy từ dữ liệu. Ảnh chụp từ dữ liệu bán lẻ giả định bằng tiếng Việt (`scripts/readme_gallery_data/`, ví dụ mẫu và dữ liệu mẫu của các mẫu trang); mọi công ty và con số trong đó đều hư cấu. Trong tài liệu yêu cầu, cùng khối đó được vẽ thành bảng hoặc hình đơn giản hơn. Bấm vào ảnh để xem cỡ đầy đủ.
 
 ### Các kiểu sắp xếp slide và các trang
 

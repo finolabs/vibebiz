@@ -74,9 +74,12 @@ conventions" lists them.
 
 import argparse
 import datetime
+import errno
 import json
 import math
+import os
 import re
+import stat
 import sys
 import urllib.parse
 import zipfile
@@ -995,11 +998,23 @@ def _has_estimate_label(element):
     return isinstance(label, str) and label.strip().lower() == ESTIMATE_LABEL
 
 
-def _records_no_action(decisions_md):
-    """Whether the last board-outcome entry of decisions.md records `actions: none`."""
-    entries = [e for e in re.split(r"^##[ \t]", decisions_md or "", flags=re.M)
-               if re.search(r"^-[ \t]*type:[ \t]*board-outcome[ \t]*$", e, re.M)]
-    return bool(entries) and bool(re.search(r"^-[ \t]*actions:[ \t]*none[ \t]*$", entries[-1], re.M))
+def _records_no_action(decisions_md, decision, version):
+    """Whether decisions.md records `actions: none` for the closing's decision on `version`, the export version of the
+    board-outcome the packager selected (board.closing.export_version): the latest entry for that version (a correction
+    included) must carry the decision's text and `actions: none`. True when no record is available (`decisions_md`
+    None: data.json checked by itself); an idea folder without decisions.md passes ""."""
+    if decisions_md is None:
+        return True
+
+    def field(entry, name):
+        m = re.search(rf"^-[ \t]*{name}:[ \t]*(.*?)[ \t]*$", entry, re.M)
+        return m.group(1) if m else ""
+
+    latest = [e for e in re.split(r"^##[ \t]", decisions_md, flags=re.M)
+              if re.search(r"^-[ \t]*type:[ \t]*board-outcome[ \t]*$", e, re.M)
+              and field(e, "export_version") == version]
+    return (bool(latest) and field(latest[-1], "text") == str(decision).strip()
+            and field(latest[-1], "actions") == "none")
 
 
 def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_export=False, decisions_md=None):
@@ -1086,9 +1101,12 @@ def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_expo
             actions = closing.get("actions")
             if not isinstance(actions, list):
                 add("bad-closing: board.closing.actions must be a list (empty only when the decision needs no action)")
-            elif not actions and not _records_no_action(decisions_md):
+            elif not actions and _blank(closing.get("export_version")):
+                add("bad-closing: board.closing.actions is empty, so board.closing.export_version must name the "
+                    "export version of the board-outcome it shows")
+            elif not actions and not _records_no_action(decisions_md, closing["decision"], closing["export_version"]):
                 add("bad-closing: board.closing.actions is empty, but the latest board-outcome in decisions.md "
-                    "does not record actions: none")
+                    "for board.closing.export_version does not record this decision with actions: none")
             else:
                 for i, act in enumerate(actions):
                     if not isinstance(act, dict) or _blank(act.get("what")):
@@ -1453,19 +1471,55 @@ class _Unreadable(Exception):
     pass
 
 
-def _read_bounded(file_path, root=None):
-    """Bytes of a regular file (inside the resolved `root` when given), at most MAX_INPUT_BYTES."""
-    real = file_path.resolve()
-    if not real.exists():
-        raise FileNotFoundError(str(file_path))
-    if not real.is_file() or (root is not None and not real.is_relative_to(root)):
-        where = " inside the idea folder" if root is not None else ""
-        raise _Unreadable(f"unreadable: {file_path} is not a regular file{where}")
-    with real.open("rb") as handle:
+def _open_in(name, dir_fd, where):
+    """A descriptor on the regular file `name`, or None when there is no such entry. In an idea folder it is opened
+    inside the folder handle `dir_fd` without following a link (a data.json given by itself, `dir_fd` None, by its own
+    path), always without blocking, and checked on that descriptor: a link, a FIFO or another special file put in its
+    place is refused, never followed or waited on."""
+    inside = " inside the idea folder" if dir_fd is not None else ""
+    try:
+        fd = os.open(name, os.O_RDONLY | os.O_NONBLOCK | (os.O_NOFOLLOW if dir_fd is not None else 0), dir_fd=dir_fd)
+    except FileNotFoundError:
+        return None
+    except OSError as err:
+        if err.errno in (errno.ELOOP, errno.ENXIO, errno.EOPNOTSUPP):
+            raise _Unreadable(f"unreadable: {where} is not a regular file{inside}") from None
+        raise
+    if not stat.S_ISREG(os.fstat(fd).st_mode):
+        os.close(fd)
+        raise _Unreadable(f"unreadable: {where} is not a regular file{inside}")
+    return fd
+
+
+def _read_in(name, dir_fd, where):
+    """Bytes of the regular file `name` (as `_open_in` opens it), at most MAX_INPUT_BYTES; None when it does not exist."""
+    fd = _open_in(name, dir_fd, where)
+    if fd is None:
+        return None
+    with os.fdopen(fd, "rb") as handle:
         raw = handle.read(MAX_INPUT_BYTES + 1)
     if len(raw) > MAX_INPUT_BYTES:
-        raise _Unreadable(f"unreadable: {file_path} is larger than {MAX_INPUT_BYTES // (1024 * 1024)} MB")
+        raise _Unreadable(f"unreadable: {where} is larger than {MAX_INPUT_BYTES // (1024 * 1024)} MB")
     return raw
+
+
+def _open_folder(name, dir_fd, where):
+    """A handle on the folder `name` inside the folder handle `dir_fd`, never through a link; None when absent."""
+    try:
+        return os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=dir_fd)
+    except FileNotFoundError:
+        return None
+    except OSError:
+        raise _Unreadable(f"unreadable: {where} is not a folder inside the idea folder") from None
+
+
+def _has(name, dir_fd):
+    """Whether the folder handle `dir_fd` holds an entry `name` of any kind, a link included."""
+    try:
+        os.stat(name, dir_fd=dir_fd, follow_symlinks=False)
+        return True
+    except FileNotFoundError:
+        return False
 
 
 EXPORT_FILES = ("board-deck.html", "tech-prd.html", "spec.md", "data.json", "links.md")
@@ -1478,23 +1532,22 @@ OPTIONAL_EXPORTS = {
 }
 
 
-def _export_type_problem(file_path, kind):
-    """None when `file_path` is a non-empty file of its kind, else the reason."""
-    size = file_path.stat().st_size
+def _export_type_problem(handle, kind):
+    """None when the open file `handle` is a non-empty file of its kind, else the reason."""
+    size = os.fstat(handle.fileno()).st_size
     if size == 0:
         return "is empty"
     if kind == "pdf":
-        with file_path.open("rb") as handle:
-            head = handle.read(5)
-            handle.seek(max(0, size - 1024))
-            tail = handle.read()
+        head = handle.read(5)
+        handle.seek(max(0, size - 1024))
+        tail = handle.read()
         if head != b"%PDF-":
             return "does not start with the PDF header"
         if b"%%EOF" not in tail:
             return "has no PDF end marker"
         return None
     try:
-        with zipfile.ZipFile(file_path) as archive:
+        with zipfile.ZipFile(handle) as archive:
             names = set(archive.namelist())
     except zipfile.BadZipFile:
         return "is not a zip file"
@@ -1504,24 +1557,32 @@ def _export_type_problem(file_path, kind):
     return None
 
 
-def check_export_files(exports_dir, root):
-    """Problems of the file names in `exports/` and of each optional file's type."""
+def check_export_files(exports_fd):
+    """Problems of the file names in `exports/` (the folder handle `exports_fd`) and of each optional file's type."""
     problems = []
-    for entry in sorted(exports_dir.iterdir()):
-        name = entry.name
-        if name.startswith(".") or (name == "history" and entry.is_dir() and not entry.is_symlink()):
+    for name in sorted(os.listdir(exports_fd)):
+        if name.startswith("."):
             continue
+        if name == "history":
+            try:
+                if stat.S_ISDIR(os.stat(name, dir_fd=exports_fd, follow_symlinks=False).st_mode):
+                    continue
+            except FileNotFoundError:
+                continue  # gone since the listing: nothing left to check
         if name in EXPORT_FILES:
             continue
         if name not in OPTIONAL_EXPORTS:
             problems.append(f"unexpected-export: exports/{name} is not a file packaging writes")
             continue
-        real = entry.resolve()
-        if entry.is_symlink() or not real.is_file() or not real.is_relative_to(root):
-            problems.append(f"bad-export-file: exports/{name} is not a regular file inside the idea folder")
-            continue
         try:
-            reason = _export_type_problem(real, OPTIONAL_EXPORTS[name])
+            fd = _open_in(name, exports_fd, f"exports/{name}")
+            if fd is None:
+                reason = "could not be read (it was removed while the check ran)"
+            else:
+                with os.fdopen(fd, "rb") as handle:
+                    reason = _export_type_problem(handle, OPTIONAL_EXPORTS[name])
+        except _Unreadable:
+            reason = "is not a regular file inside the idea folder"
         except OSError as err:
             reason = f"could not be read ({err})"
         if reason:
@@ -1529,38 +1590,70 @@ def check_export_files(exports_dir, root):
     return problems
 
 
-def check_path(path, *, new_export=False, data_text=None):
+def check_path(path, *, new_export=False, data_text=None, notes=None, dir_fd=None, exports_fd=None):
     """Check an idea folder or a data.json file; return the problem list. With `data_text`, the data checked is that
-    text, the one the caller read once and renders, not the file read again."""
-    problems = _check_data_path(path, new_export=new_export, data_text=data_text)
+    text, the one the caller read once and renders, not the file read again. With `dir_fd`, a handle on the idea
+    folder the caller opened and pinned, every file is read through it and `path` only names files in the lines;
+    `exports_fd`, the caller's pinned handle on its exports/ folder, is used for exports/ in the same way, so the check
+    never opens a folder by name that the caller wrote through a handle.
+    `notes`, a list, receives lines that are not problems: a data.json checked by itself has no decisions.md, so an
+    empty closing action list is accepted and a note says so."""
     path = Path(path)
-    exports_dir = path / "exports"
-    if (path.is_dir() and exports_dir.is_dir() and not exports_dir.is_symlink()
-            and not any(p.startswith("unreadable:") for p in problems)):
-        problems += check_export_files(exports_dir, path.resolve())
+    if dir_fd is None and not path.is_dir():
+        return _check_data_path(path, None, new_export=new_export, data_text=data_text, notes=notes)
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY) if dir_fd is None else dir_fd
+    except OSError as err:
+        return [f"unreadable: {path} could not be opened ({err.strerror})"]
+    pinned = exports_fd is not None
+    try:
+        exports_fd = exports_fd if pinned else _open_folder("exports", fd, path / "exports")
+    except _Unreadable as err:
+        exports_fd, problems = None, [str(err)]
+    else:
+        try:
+            problems = _check_data_path(path, (fd, exports_fd), new_export=new_export, data_text=data_text)
+            if exports_fd is not None and not any(p.startswith("unreadable:") for p in problems):
+                problems += check_export_files(exports_fd)
+        finally:
+            if exports_fd is not None and not pinned:
+                os.close(exports_fd)
+    finally:
+        if dir_fd is None:
+            os.close(fd)
     return problems
 
 
-def _check_data_path(path, *, new_export=False, data_text=None):
-    path = Path(path)
-    root = path.resolve() if path.is_dir() else None
-    if root is not None:
-        exports_dir = path / "exports"
-        if exports_dir.exists() and not (exports_dir.resolve().is_dir() and exports_dir.resolve().is_relative_to(root)):
-            return [f"unreadable: {exports_dir} is not a folder inside the idea folder"]
-        data_path = exports_dir / "data.json"
-        if not data_path.exists() and (path / "data.json").exists():
-            data_path = path / "data.json"
-        if data_path.is_symlink():
-            return [f"unreadable: {data_path} is a symbolic link; the idea folder holds the file itself"]
+def _check_data_path(path, handles, *, new_export=False, data_text=None, notes=None):
+    """The problems of the data: `handles` (idea folder, exports/ or None) in an idea folder, None for a data.json given
+    by itself."""
+    if handles is not None:
+        fd, exports_fd = handles
+        data_dir, data_path = exports_fd, path / "exports" / "data.json"
+        if (exports_fd is None or not _has("data.json", exports_fd)) and _has("data.json", fd):
+            data_dir, data_path = fd, path / "data.json"
     else:
-        data_path = path
+        data_dir, data_path = None, path
     try:
-        raw = _read_bounded(data_path, root) if data_text is None else data_text.encode("utf-8")
+        if data_text is not None:
+            raw = data_text.encode("utf-8")
+        elif data_dir is None and handles is not None:
+            raw = None
+        else:
+            raw = _read_in(data_path.name if handles else str(path), data_dir, data_path)
+        if raw is None:
+            raise FileNotFoundError(str(data_path))
         if len(raw) > MAX_INPUT_BYTES:
             raise _Unreadable(f"unreadable: {data_path} is larger than {MAX_INPUT_BYTES // (1024 * 1024)} MB")
         data = json.loads(raw.decode("utf-8"))
     except _Unreadable as err:
+        try:
+            link = handles is not None and stat.S_ISLNK(os.stat("data.json", dir_fd=data_dir,
+                                                                follow_symlinks=False).st_mode)
+        except OSError:
+            link = False
+        if link:
+            return [f"unreadable: {data_path} is a symbolic link; the idea folder holds the file itself"]
         return [str(err)]
     except FileNotFoundError:
         return [f"unreadable: {data_path} does not exist"]
@@ -1569,35 +1662,34 @@ def _check_data_path(path, *, new_export=False, data_text=None):
     except (OSError, ValueError) as err:
         return [f"unreadable: {data_path} is not valid JSON ({err})"]
     spec_text = links_md = record_ids = decisions_md = None
-    exports = data_path.parent
-    if root is not None:
-        current = spec = path / "spec.md"
-        links_file = exports / "links.md"
-        coverage_file = path / "coverage.md"
+    if handles is not None:
         record_ids = set()
+
+        def text(dir_handle, name, where):
+            raw = _read_in(name, dir_handle, where) if dir_handle is not None else None
+            return None if raw is None else raw.decode("utf-8")
         try:
-            if spec.exists():
-                spec_text = _read_bounded(spec, root).decode("utf-8")
+            current = path / "spec.md"
+            spec_text = text(fd, "spec.md", current)
             current = path / "decisions.md"
-            if current.exists():
-                decisions_md = _read_bounded(current, root).decode("utf-8")
-            current = links_file
-            if links_file.exists():
-                links_md = _read_bounded(links_file, root).decode("utf-8")
+            # In an idea folder the record is always consulted: no decisions.md records no board outcome.
+            decisions_md = text(fd, "decisions.md", current) or ""
+            current = data_path.parent / "links.md"
+            links_md = text(data_dir, "links.md", current)
             if isinstance(data, dict) and isinstance(data.get("weighed"), list) and data["weighed"]:
                 for filename, prefix in (("decisions.md", "D"), ("assumptions.md", "A"),
                                          ("open-questions.md", "Q")):
                     current = path / filename
-                    if current.exists():
-                        records = _read_bounded(current, root).decode("utf-8")
+                    records = text(fd, filename, current)
+                    if records is not None:
                         record_ids.update(re.findall(rf"^##[ \t]+({prefix}-[0-9]{{3}})(?=[ \t]|$)",
                                                      records, re.MULTILINE))
             if links_md is None:
                 return (check_data(data, spec_text, record_ids=record_ids, new_export=new_export,
                                    decisions_md=decisions_md)
                         + ["links-mismatch: exports/links.md is missing"])
-            current = coverage_file
-            coverage_text = _read_bounded(coverage_file, root).decode("utf-8") if coverage_file.exists() else None
+            current = path / "coverage.md"
+            coverage_text = text(fd, "coverage.md", current)
         except _Unreadable as err:
             return [str(err)]
         except UnicodeDecodeError as err:
@@ -1608,10 +1700,15 @@ def _check_data_path(path, *, new_export=False, data_text=None):
             try:
                 coverage, _ = frontmatter.parse_frontmatter(coverage_text)
             except frontmatter.FrontmatterError as err:
-                return [f"unreadable: {coverage_file} has bad frontmatter ({err})"]
+                return [f"unreadable: {path / 'coverage.md'} has bad frontmatter ({err})"]
             return (check_data(data, spec_text, links_md, record_ids=record_ids, new_export=new_export,
                                decisions_md=decisions_md)
                     + check_applied_cards(data, coverage))
+    board = data.get("board") if isinstance(data, dict) else None
+    closing = board.get("closing") if isinstance(board, dict) else None
+    if handles is None and notes is not None and isinstance(closing, dict) and closing.get("actions") == []:
+        notes.append("note: board.closing.actions is empty; data.json checked by itself has no decisions.md to "
+                     "confirm actions: none, so it is accepted; check the idea folder to confirm it")
     return check_data(data, spec_text, links_md, record_ids=record_ids, new_export=new_export,
                       decisions_md=decisions_md)
 
@@ -1621,8 +1718,9 @@ def main(argv=None):
     parser.add_argument("path", metavar="<idea-folder | data.json>")
     parser.add_argument("--new-export", action="store_true", help="require the trace marker and answered cards")
     args = parser.parse_args(argv)
-    problems = check_path(args.path, new_export=args.new_export)
-    for problem in problems:
+    notes = []
+    problems = check_path(args.path, new_export=args.new_export, notes=notes)
+    for problem in notes + problems:
         print(problem)
     if problems and all(p.startswith("unreadable:") for p in problems):
         return 2

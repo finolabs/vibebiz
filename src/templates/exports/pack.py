@@ -24,6 +24,7 @@ writes only through that handle: plain files, never a link, each read within the
 limits, each page written beside its name and then moved over it. The pages show the data exactly as checked.
 """
 import argparse
+import contextlib
 import json
 import os
 import re
@@ -79,8 +80,9 @@ class Folder:
     def __exit__(self, *exc):
         os.close(self.fd)
 
-    def read(self, name, budget=None):
-        """The text of the plain file `name`, at most MAX_INPUT_BYTES, or what is left of `budget` ([bytes left])."""
+    def read(self, name, budget=None, size=None):
+        """The text of the plain file `name`, at most MAX_INPUT_BYTES, or what is left of `budget` ([bytes left]), or
+        `size` bytes when the caller knows them (a page read back)."""
         where = os.path.join(self.path, name)
         try:
             fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=self.fd)
@@ -88,12 +90,14 @@ class Folder:
             raise Stop("%s does not exist" % where) from None
         except OSError as err:
             raise Stop("a link in the idea's folder, or not a plain file: %s (%s)" % (where, err.strerror)) from None
-        limit = MAX_INPUT_BYTES if budget is None else budget[0]
+        limit = size if size is not None else MAX_INPUT_BYTES if budget is None else budget[0]
         with os.fdopen(fd, "rb") as f:
             if not stat.S_ISREG(os.fstat(fd).st_mode):
                 raise Stop("not a plain file: %s" % where)
             raw = f.read(limit + 1)
         if len(raw) > limit:
+            if size is not None:
+                raise Stop("read back: %s is larger than the %d bytes written" % (where, size))
             raise Stop("%s is larger than the %d MB the package check reads" % (where, MAX_INPUT_BYTES >> 20))
         if budget is not None:
             budget[0] -= len(raw)
@@ -104,12 +108,14 @@ class Folder:
 
     def write(self, name, text):
         """Write `name` as a new file made beside it and moved over it, then read it back: a link or a second name
-        the old entry had is replaced, never written through."""
+        the old entry had is replaced, never written through. The read-back takes exactly the bytes written: a page
+        is larger than its data once the parts are in it, so the input limit does not apply."""
+        raw = text.encode("utf-8")
         tmp = ".%s.%d.tmp" % (name, os.getpid())
         fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644, dir_fd=self.fd)
         try:
             with os.fdopen(fd, "wb") as out:
-                out.write(text.encode("utf-8"))
+                out.write(raw)
                 out.flush()
                 os.fsync(out.fileno())
             os.replace(tmp, name, src_dir_fd=self.fd, dst_dir_fd=self.fd)
@@ -119,7 +125,7 @@ class Folder:
             except OSError:
                 pass
             raise
-        if self.read(name) != text:
+        if self.read(name, size=len(raw)) != text:
             raise Stop("read back: %s differs from what was written" % os.path.join(self.path, name))
 
 
@@ -547,14 +553,26 @@ def fit(data, pc):
 
 
 def pack(idea, draft=False):
-    """The summary lines and the exit code for one idea folder."""
-    with Folder(idea) as root, Folder("exports", root) as exports:
+    """The summary lines and the exit code for one idea folder. The folder is opened from the workspace that holds it
+    (the folder above `specs/`, or the idea's own parent elsewhere, as for a scratch idea folder), one level at a time
+    without following a link, so a link put in place of the idea folder or of `specs/` sends nothing elsewhere."""
+    above, name = os.path.split(os.path.abspath(idea))
+    levels = [name]
+    if os.path.basename(above) == "specs":
+        above = os.path.dirname(above)
+        levels.insert(0, "specs")
+    with contextlib.ExitStack() as stack:
+        root = stack.enter_context(Folder(above))
+        for level in levels:
+            root = stack.enter_context(Folder(level, root))
+        exports = stack.enter_context(Folder("exports", root))
         return pack_in(root, exports, draft)
 
 
 def pack_in(root, exports, draft):
     """pack() inside the opened idea and exports folders: data.json is read once, and that text, as filled, is what
-    the package check sees and what both pages show."""
+    the package check sees and what both pages show; the check reads the idea's other files through `root` and
+    `exports`, the handles opened here, and never looks a folder up by its path again."""
     idea = root.path
     text = exports.read("data.json")
     data = load(text, "data.json")
@@ -570,7 +588,7 @@ def pack_in(root, exports, draft):
     if changed:
         text = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
         exports.write("data.json", text)
-    problems = pc.check_path(idea, new_export=True, data_text=text)
+    problems = pc.check_path(idea, new_export=True, data_text=text, dir_fd=root.fd, exports_fd=exports.fd)
     waiting = "links-mismatch: exports/links.md is missing"
     if waiting in problems:
         problems = [p for p in problems if p != waiting]

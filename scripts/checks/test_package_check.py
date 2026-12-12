@@ -5,6 +5,7 @@ import contextlib
 import copy
 import io
 import json
+import os
 import re
 import shutil
 import sys
@@ -630,13 +631,46 @@ class ReviewRound1(unittest.TestCase):
 
     def test_closing_without_actions_needs_the_recorded_none(self):  # code review B3
         d = _wave(1)
-        d["board"]["closing"] = {"decision": "Ban lãnh đạo không duyệt", "actions": []}
+        d["board"]["closing"] = {"decision": "Ban lãnh đạo không duyệt", "export_version": "2026-11-10", "actions": []}
         self.assertProblem(d, "bad-closing: board.closing.actions is empty, but the latest board-outcome in "
-                              "decisions.md does not record actions: none")
-        recorded = "## D-009 — Ban lãnh đạo không duyệt\n\n- type: board-outcome\n- actions: none\n"
+                              "decisions.md for board.closing.export_version does not record this decision with "
+                              "actions: none", decisions_md="")
+        recorded = ("## D-009 — Ban lãnh đạo không duyệt\n\n- type: board-outcome\n- text: Ban lãnh đạo không duyệt\n"
+                    "- export_version: 2026-11-10\n- actions: none\n")
         self.assertFalse([p for p in package_check.check_data(d, decisions_md=recorded) if "bad-closing" in p])
         listed = recorded.replace("- actions: none", "- actions:\n  - Gọi lại | Giám đốc | 2027-01-10")
         self.assertProblem(d, "bad-closing: board.closing.actions is empty", decisions_md=listed)
+
+    def test_closing_no_action_matches_the_selected_export_version(self):  # PR 79 code review B2, re-review 1
+        # Two versions share the decision's wording with different actions: the closing names the one it shows.
+        record = ("## D-009 — Duyệt bản 10/11\n\n- type: board-outcome\n- text: Duyệt thí điểm\n"
+                  "- export_version: 2026-11-10\n- actions: none\n\n"
+                  "## D-010 — Duyệt bản 01/12\n\n- type: board-outcome\n- text: Duyệt thí điểm\n"
+                  "- export_version: 2026-12-01\n- actions:\n  - Gọi lại | Giám đốc | 2027-01-10\n")
+        d = _wave(1)
+        d["board"]["closing"] = {"decision": "Duyệt thí điểm", "export_version": "2026-11-10", "actions": []}
+        self.assertFalse([p for p in package_check.check_data(d, decisions_md=record) if "bad-closing" in p])
+        d["board"]["closing"]["export_version"] = "2026-12-01"
+        self.assertProblem(d, "bad-closing: board.closing.actions is empty", decisions_md=record)
+        corrected = record + ("\n## D-011 — Sửa D-010\n\n- type: board-outcome\n- text: Duyệt thí điểm\n"
+                              "- export_version: 2026-12-01\n- supersedes: D-010\n- actions: none\n")
+        self.assertFalse([p for p in package_check.check_data(d, decisions_md=corrected) if "bad-closing" in p])
+        del d["board"]["closing"]["export_version"]
+        self.assertProblem(d, "bad-closing: board.closing.actions is empty, so board.closing.export_version must "
+                              "name the export version", decisions_md=corrected)
+
+    def test_closing_no_action_alone_is_accepted_with_a_note(self):  # PR 79 code review B2
+        d = _wave(1)
+        d["board"]["closing"] = {"decision": "Không duyệt", "export_version": "2026-11-10", "actions": []}
+        self.assertFalse([p for p in package_check.check_data(d) if "bad-closing" in p])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "data.json"
+            path.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+            notes = []
+            problems = package_check.check_path(path, notes=notes)
+            self.assertFalse([p for p in problems if "bad-closing" in p], problems)
+            self.assertEqual(len(notes), 1, notes)
+            self.assertTrue(notes[0].startswith("note: board.closing.actions is empty;"), notes)
 
     def test_slide_section_at_most_24_characters(self):  # spec 009 T027
         d = _wave(1)
@@ -763,6 +797,30 @@ class ReviewRound1(unittest.TestCase):
                 (idea / rel).unlink()
                 (idea / rel).write_text(" " * (package_check.MAX_INPUT_BYTES + 1), encoding="utf-8")
                 self.assertEqual(package_check.check_path(idea), [f"unreadable: {idea / rel} is larger than 5 MB"])
+
+    def test_a_record_swapped_for_a_fifo_does_not_block(self):  # PR 79 security B2
+        import threading
+        import unittest.mock
+        for rel in ("decisions.md", "spec.md", "exports/links.md", "coverage.md"):
+            with self.subTest(file=rel), tempfile.TemporaryDirectory() as tmp:
+                idea = Path(tmp) / "idea"
+                shutil.copytree(EXAMPLE, idea)
+                (idea / rel).unlink(missing_ok=True)
+                os.mkfifo(idea / rel)
+                found = []
+                # The record passed a pathname check and became a FIFO before it was opened: the check that saw a
+                # regular file stands in for that moment.
+                with unittest.mock.patch.object(Path, "is_file", return_value=True):
+                    worker = threading.Thread(target=lambda: found.append(package_check.check_path(idea)), daemon=True)
+                    worker.start()
+                    worker.join(10)
+                if worker.is_alive():
+                    try:  # release the blocked reader
+                        os.close(os.open(idea / rel, os.O_WRONLY | os.O_NONBLOCK))
+                    except OSError:
+                        pass
+                    self.fail(f"the check blocked on {rel}")
+                self.assertEqual(found[0], [f"unreadable: {idea / rel} is not a regular file inside the idea folder"])
 
     # Round 3 R3-2: a file that is not UTF-8, or cannot be opened, gives a problem line, not a traceback.
     def test_idea_folder_files_that_fail_to_decode_or_open_are_reported(self):
@@ -1148,6 +1206,16 @@ class ExportFiles(unittest.TestCase):
             "bad-export-file: exports/board-deck.pdf is not a regular file inside the idea folder",
             "bad-export-file: exports/tech-prd.pdf is not a regular file inside the idea folder",
         ])
+
+    def test_entries_gone_after_the_listing_are_reported(self):  # PR 79 re-review 1, code 2
+        import unittest.mock
+        real = os.listdir
+
+        def listing(*a, **kw):  # the folder as it was listed, before history and a PDF were removed
+            return real(*a, **kw) + ["history", "board-deck.pdf"]
+        with unittest.mock.patch.object(package_check.os, "listdir", listing):
+            self.assertEqual(self._codes(), ["bad-export-file: exports/board-deck.pdf could not be read "
+                                             "(it was removed while the check ran)"])
 
     def test_cli_exits_one_on_a_bad_export_file(self):
         (self.exports / "board-deck.pdf").write_bytes(b"")
