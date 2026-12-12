@@ -362,6 +362,25 @@ class RootAndEntries(_Workspace):
         self.assertNotIn("unreadable", summary(result))
         self.assertEqual([r["id"] for r in summary(run("status", self.root))["rows"]], ["001", "002"])
 
+    def test_linked_root_component_refused(self):
+        real = self.tmp / "real"
+        self.root.rename(real)
+        (self.tmp / "project").mkdir()
+        (self.tmp / "project" / "vibebiz").symlink_to(real, target_is_directory=True)
+        before = snapshot(real)
+        for root in ("project/vibebiz", self.tmp / "project" / "vibebiz"):
+            with self.subTest(root=str(root)):
+                result = subprocess.run([sys.executable, "-I", str(COMMAND), "toc", str(root)],
+                                        cwd=self.tmp, capture_output=True, text=True, timeout=60)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertTrue(result.stderr.strip())
+        self.assertEqual(snapshot(real), before)
+
+    def test_relative_root_without_links_accepted(self):
+        result = subprocess.run([sys.executable, "-I", str(COMMAND), "status", "ws"],
+                                cwd=self.tmp, capture_output=True, text=True, timeout=60)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
 
 class BoundedWrites(_Workspace):
     """A record the command would write over the read cap is refused and the old one stays."""

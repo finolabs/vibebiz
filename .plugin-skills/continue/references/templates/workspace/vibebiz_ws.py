@@ -89,13 +89,39 @@ class Folder:
 
     @classmethod
     def root(cls, path):
+        """Open the workspace root, refusing a link at every component below the caller's folder.
+
+        A root inside the current folder is walked from it one component at a
+        time; any other root is opened from its parent, and its own last
+        component must not be a link.
+        """
         if not NOFOLLOW or os.open not in os.supports_dir_fd:
             raise Failure("this system cannot open files relative to a folder")
+        absolute, cwd = os.path.abspath(path), os.getcwd()
+        rel = os.path.relpath(absolute, cwd)
+        if rel == os.curdir:
+            start, parts = cwd, []
+        elif rel != os.pardir and not rel.startswith(os.pardir + os.sep):
+            start, parts = cwd, rel.split(os.sep)
+        else:
+            start, parts = os.path.dirname(absolute), [os.path.basename(absolute)]
         try:
-            fd = os.open(path, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | CLOEXEC)
+            folder = cls(os.open(start, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | CLOEXEC), "")
         except OSError:
             raise Failure(f"{path} is not a vibebiz workspace") from None
-        return cls(fd, "")
+        try:
+            for part in parts:
+                inner = folder.sub(part)
+                folder.close()
+                folder = inner
+        except FileNotFoundError:
+            folder.close()
+            raise Failure(f"{path} is not a vibebiz workspace") from None
+        except BaseException:
+            folder.close()
+            raise
+        folder.rel = ""
+        return folder
 
     def __enter__(self):
         return self
