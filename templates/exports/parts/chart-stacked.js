@@ -229,10 +229,11 @@
   }
 
   // A share as a whole percent, keeping one decimal when rounding would show 0% or 100% for a part
-  // that is neither (99.5 reads "99,5%", not "100%"); below 0.05 or from 99.95 it reads "<0,1%" or ">99,9%".
+  // that is neither (99.5 reads "99,5%", not "100%"); on the idea page, below 0.05 or from 99.95 it reads
+  // "<0,1%" or ">99,9%", while the board and tech views keep their rounding (spec 008 P11).
   function w1ShareText(v) {
-    if (v > 0 && v < 0.05) return "<" + formatPlain({ value: 0.1 }) + "%";
-    if (v >= 99.95 && v < 100) return ">" + formatPlain({ value: 99.9 }) + "%";
+    if (EVERY_DIGIT && v > 0 && v < 0.05) return "<" + formatPlain({ value: 0.1 }) + "%";
+    if (EVERY_DIGIT && v >= 99.95 && v < 100) return ">" + formatPlain({ value: 99.9 }) + "%";
     var r = Math.round(v);
     var keep = (r === 0 && v > 0) || (r === 100 && v < 100);
     return formatPlain({ value: keep ? Math.round(v * 10) / 10 : r }) + "%";

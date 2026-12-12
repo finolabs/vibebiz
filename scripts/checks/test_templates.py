@@ -1651,6 +1651,24 @@ class RenderBehaviour(unittest.TestCase):
         self.assertNotIn("…", board)
         self.assertIn(long_name, re.sub(r"</tspan><tspan[^>]*>", " ", board))
 
+    # P11 (008 follow-ups item 7): "<0,1%" and ">99,9%" are the idea page's; the board keeps its rounding.
+    def test_board_keeps_its_rounding_for_extreme_shares(self):
+        data = _load("valid_wave1_blocks.json")
+        block = data["board"]["slides"][7]["blocks"][1]
+        base = _fig(data, "N-w1-sp-1a")
+        block["series"] = [{"label": "Cửa hàng"}, {"label": "Website"}]
+        refs = []
+        for i, value in enumerate((99997, 3)):
+            fig = dict(base, id="N-ex-%d" % i, value=value)
+            data["numbers"].append(fig)
+            refs.append(fig["id"])
+        block["categories"] = [{"label": "Cửa hàng", "refs": refs}]
+        text = _text(slide_markup(render("board-deck", data), 8))
+        self.assertRegex(text, r"(?<![\d,])100%")
+        self.assertRegex(text, r"(?<![\d,])0%")
+        self.assertNotIn("99,9%", text)
+        self.assertNotIn("0,1%", text)
+
     def test_tech_target_legend_items_are_spaced(self):
         css = (build_templates.OUT_DIR / "tech-prd.html").read_text(encoding="utf-8")
         self.assertRegex(css, r"\.chips \{[^}]*display: flex;[^}]*gap:")
