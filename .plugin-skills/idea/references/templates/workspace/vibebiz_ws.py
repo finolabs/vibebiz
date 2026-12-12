@@ -160,11 +160,14 @@ class Folder:
 
     def write(self, name, text):
         """Write a temporary file beside `name`, then replace it, both through this handle."""
+        data = text.encode("utf-8")
+        if len(data) > MAX_BYTES:
+            raise Failure(f"{self.path(name)} would be larger than {MAX_BYTES} bytes; it was left as it was")
         tmp = f".{name}.{os.getpid()}.{os.urandom(4).hex()}.tmp"
         fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | NOFOLLOW | CLOEXEC, 0o600, dir_fd=self.fd)
         try:
-            with os.fdopen(fd, "w", encoding="utf-8", newline="") as handle:
-                handle.write(text)
+            with os.fdopen(fd, "wb") as handle:
+                handle.write(data)
             os.replace(tmp, name, src_dir_fd=self.fd, dst_dir_fd=self.fd)
         except BaseException:
             try:

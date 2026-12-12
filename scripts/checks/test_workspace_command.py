@@ -363,6 +363,34 @@ class RootAndEntries(_Workspace):
         self.assertEqual([r["id"] for r in summary(run("status", self.root))["rows"]], ["001", "002"])
 
 
+class BoundedWrites(_Workspace):
+    """A record the command would write over the read cap is refused and the old one stays."""
+
+    CAP = 2 * 1024 * 1024
+
+    def test_oversized_coverage_write_refused(self):
+        coverage = self.root / IDEA_001 / "coverage.md"
+        head = coverage.read_text(encoding="utf-8").split("\n---\n", 1)[0] + "\n---\n"
+        pad = self.CAP - len(head.encode("utf-8")) - 10
+        coverage.write_text(head + "x" * pad + "\n", encoding="utf-8")
+        before = coverage.read_bytes()
+        result = run("coverage", self.root, IDEA_001)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("larger", result.stderr)
+        self.assertEqual(coverage.read_bytes(), before)
+
+    def test_oversized_index_write_refused(self):
+        index = self.root / "index.html"
+        html = re.sub(r'(id="vibebiz-data">)[\s\S]*?(</script>)', r"\g<1>{}\g<2>", index.read_text(encoding="utf-8"))
+        html += "<!--" + "x" * (self.CAP - len(html.encode("utf-8")) - 20) + "-->"
+        index.write_text(html, encoding="utf-8")
+        before = index.read_bytes()
+        result = run("toc", self.root)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("larger", result.stderr)
+        self.assertEqual(index.read_bytes(), before)
+
+
 class BoundedReads(_Workspace):
     """Workspace records are read only as regular files of bounded size, with the per-idea fallback."""
 
