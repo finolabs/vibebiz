@@ -839,7 +839,7 @@
     font-weight: 650;
   }
 /* vibebiz part: chart-bar */
-  .bars.has-target { padding-top: 2.2em; grid-template-columns: minmax(4.5em, 16%) minmax(0, 1fr) auto; }
+  .bars.has-target { grid-template-columns: minmax(4.5em, 16%) minmax(0, 1fr) auto; }
   .bar-value.bar-lane { justify-self: start; padding: 0; background: none; }
   .bar-label { color: var(--quiet); }
   .bar-track { display: flex; align-items: center; gap: 0.6em; min-width: 0; }
@@ -852,7 +852,8 @@
   .bar-value { position: relative; z-index: 1; background: var(--surface); padding: 0 0.25em; border-radius: 3px; }
   .bar-value .badge-est { margin-left: 0.4em; }
   .bar-target { grid-column: 2; position: relative; align-self: stretch; pointer-events: none; }
-  .bar-target-line { position: absolute; top: -2.2em; bottom: 0; border-left: 2px dashed var(--target-ink); box-shadow: -2px 0 0 var(--surface), 2px 0 0 var(--surface); }  .bar-target-label { position: absolute; top: 0; left: 0.5em; white-space: nowrap; color: var(--target-ink); font-weight: 700; font-size: var(--fs-small); }
+  .bar-target-line { position: absolute; top: 0; bottom: 0; border-left: 2px dashed var(--target-ink); box-shadow: -2px 0 0 var(--surface), 2px 0 0 var(--surface); }  .bar-target-label { grid-row: 1; grid-column: 2; position: relative; z-index: 1; margin-left: calc(var(--at, 0) * 100% + 0.5em); color: var(--target-ink); font-weight: 700; font-size: var(--fs-small); }
+  .bar-target-label.is-far { margin: 0 calc((1 - var(--at, 0)) * 100% + 0.5em) 0 0; text-align: right; }
   .bar-target.is-missing .bar-target-line { border-left: 0; }
 /* vibebiz part: chart-bullet */
   .vb-bullet-doc th:first-child, .vb-bullet-doc td:first-child { min-width: 9em; }
@@ -1586,7 +1587,7 @@
 /* vibebiz part: chart-bar */
   .chip-dot { width: 0.75em; height: 0.75em; border-radius: 50%; background: var(--mark-2); flex: none; }
   @container section (max-width: 560px) {
-    .bar-target-label { white-space: normal; width: max-content; max-width: calc((100cqw - 5.5em) * (1 - var(--at, 0)) - 0.5em); }
+    .bar-target-label, .bar-target-label.is-far { grid-column: 2 / -1; margin: 0; text-align: start; background: var(--surface); }
     .bar-value .badge-est { display: table; margin: 0.2em 0 0; }
   }
 /* vibebiz part: chart-line */
@@ -5839,6 +5840,7 @@
     var figs = [];
     var above = { hl: 0, rest: 0 };  // the two fills of an above-target bar; the legend shows each one used
     var below = 0;
+    var row0 = tg ? 2 : 1;  // with a target, row 1 holds its name and grows as the name wraps
     items.forEach(function (it, i) {
       var f = useFig(ctx, str(it.ref));
       figs.push(f);
@@ -5849,10 +5851,10 @@
         if (v >= tv) { cls += " bar-row-above"; above[!anyHl || it.highlight === true ? "hl" : "rest"]++; } else { cls += " bar-row-below"; below++; }
       }
       var label = el("div", "bar-label" + cls, str(it.caption || it.ref));
-      label.style.gridRow = String(i + 1);
+      label.style.gridRow = String(i + row0);
       label.style.gridColumn = "1";
       var track = el("div", "bar-track" + cls);
-      track.style.gridRow = String(i + 1);
+      track.style.gridRow = String(i + row0);
       track.style.gridColumn = "2";
       var bar = el("span", "bar-fill");
       var pct = v !== null && scale > 0 ? Math.max(0.6, (Math.max(0, v) / scale) * 100) : 0;
@@ -5869,7 +5871,7 @@
       box.appendChild(track);
       if (tg) {
         val.className = "bar-value bar-lane" + cls;
-        val.style.gridRow = String(i + 1);
+        val.style.gridRow = String(i + row0);
         val.style.gridColumn = "3";
         box.appendChild(val);
       } else {
@@ -5879,21 +5881,24 @@
     if (tg) {
       figs.push(tg.f);
       var zone = el("div", "bar-target" + (tv !== null && scale > 0 ? "" : " is-missing"));
-      zone.style.gridRow = "1 / span " + Math.max(1, items.length);
+      zone.style.gridRow = "1 / span " + (Math.max(1, items.length) + 1);
       var line = el("div", "bar-target-line");
+      // The target's name is its own element, so the tech record names it as the board does (2c). It sits in
+      // its own grid row beside the line, so a name that wraps pushes the bars down instead of covering one.
+      var lab = el("span", "bar-target-label");
       if (tv !== null && scale > 0) {
         line.style.left = ((tv / scale) * 100).toFixed(2) + "%";
-        // How far along the track the line stands, so a narrow page wraps the name in the room right of it.
-        line.style.setProperty("--at", (tv / scale).toFixed(4));
+        // How far along the track the line stands, so a wide page sets the name beside it, on its left past the
+        // middle where the room is.
+        lab.style.setProperty("--at", (tv / scale).toFixed(4));
+        if (tv / scale > 0.5) lab.className += " is-far";
       }
-      // The target's name is its own element, so the tech record names it as the board does (2c).
-      var lab = el("span", "bar-target-label");
       if (tg.label) { lab.appendChild(el("span", null, tg.label)); lab.appendChild(document.createTextNode(" ")); }
       lab.appendChild(document.createTextNode(tg.f ? figText(tg.f, true) : t("missingFigure", { id: tg.id })));
       if (isEstimate(tg.f)) lab.appendChild(estimateBadge());
-      line.appendChild(lab);
       zone.appendChild(line);
       box.appendChild(zone);
+      box.appendChild(lab);
     }
     fig.appendChild(box);
     if (tg && tv !== null && (above.hl || above.rest || below)) {

@@ -4185,14 +4185,31 @@ class ExampleTechOnAPhone(unittest.TestCase):
     """The worked example's tech page was wider than a 390 px phone (008 follow-ups): a bar chart's target name
     ran past the screen on one line, and an option card could not wrap its estimate badge."""
 
-    def test_target_name_wraps_in_the_room_right_of_its_line(self):
+    def test_target_name_has_its_own_row_above_the_bars(self):
+        # PR 80 review B1: the name sat in a fixed 2.2em band and, wrapped, ran over the first bar. It is now a
+        # grid row of its own that grows with it; the bars start in the row under it.
         markup = render("tech-prd", json.loads(SHIPPED_EXAMPLE.read_text(encoding="utf-8")), styles=True)["markup"]
-        line = re.search(r'<div class="bar-target-line"[^>]*>', markup).group(0)
-        self.assertRegex(line, r"--at: ?0\.\d+")
+        bars = re.search(r'<div class="bars has-target">.*?</figure>', markup, re.S).group(0)
+        self.assertNotRegex(re.search(r'<div class="bar-target-line"[^>]*>.*?</div>', bars, re.S).group(0),
+                            "bar-target-label")
+        label = re.search(r'<span class="bar-target-label[^"]*"[^>]*>', bars).group(0)
+        self.assertRegex(label, r"--at: ?0\.\d+")
+        self.assertRegex(bars, r'<div class="bar-label[^"]*" style="grid-row: ?2;')
+        self.assertRegex(bars, r'<div class="bar-target" style="grid-row: ?1 / span 4"')
+        shared = (build_templates.OUT_DIR / "parts" / "chart-bar.shared.css").read_text(encoding="utf-8")
+        self.assertNotIn("2.2em", shared)
+        self.assertRegex(shared, r"\.bar-target-label \{ grid-row: 1; grid-column: 2;")
         css = (build_templates.OUT_DIR / "parts" / "chart-bar.tech.css").read_text(encoding="utf-8")
-        self.assertIn(".bar-target-label { white-space: normal; width: max-content; "
-                      "max-width: calc((100cqw - 5.5em) * (1 - var(--at, 0)) - 0.5em); }", css)
+        self.assertIn(".bar-target-label, .bar-target-label.is-far { grid-column: 2 / -1; margin: 0; "
+                      "text-align: start; background: var(--surface); }", css)
         self.assertIn(".bar-value .badge-est { display: table; margin: 0.2em 0 0; }", css)
+
+    def test_a_target_past_the_middle_names_itself_on_the_left(self):
+        data = json.loads(SHIPPED_EXAMPLE.read_text(encoding="utf-8"))
+        nums = {f["id"]: f for f in data["numbers"]}
+        nums["N-03"]["value"] = nums["N-06"]["value"] * 0.97
+        markup = render("tech-prd", data)["markup"]
+        self.assertRegex(markup, r'<span class="bar-target-label is-far"')
 
     def test_option_cards_wrap_an_estimate_badge(self):
         css = (build_templates.OUT_DIR / "parts" / "options.tech.css").read_text(encoding="utf-8")

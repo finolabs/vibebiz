@@ -1,7 +1,7 @@
   .chip-dot { width: 0.75em; height: 0.75em; border-radius: 50%; background: var(--mark-2); flex: none; }
-  /* A narrow section: the target's name wraps in the room right of its line, and an estimate badge sits under its
-     value, so neither runs past a phone's screen (008 follow-ups). */
+  /* A narrow section: the target's name wraps across the track and value lane in its own row, its line starting
+     under it, and an estimate badge sits under its value, so neither runs past a phone's screen (008 follow-ups). */
   @container section (max-width: 560px) {
-    .bar-target-label { white-space: normal; width: max-content; max-width: calc((100cqw - 5.5em) * (1 - var(--at, 0)) - 0.5em); }
+    .bar-target-label, .bar-target-label.is-far { grid-column: 2 / -1; margin: 0; text-align: start; background: var(--surface); }
     .bar-value .badge-est { display: table; margin: 0.2em 0 0; }
   }
