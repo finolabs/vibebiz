@@ -29,7 +29,7 @@ Packaging is out of scope: spec 009 User Story 9 and FR-031 own the export path 
 6. **An optional reference command for the interview skills** (Fio, 2026-12-11, same answer): `idea`, `continue` and `status` may call an optional reference command at runtime, with build-time tables first, and every step keeps a path without a shell (constitution 1.8.1, Principle V, on branch `009-template-redesign`).
 7. **Review the skills with writing-for-agents** (Fio, 2026-12-11, "Dùng /writing-for-agents để review các SKILLs"): the six `SKILL.md` are reviewed against the skill; the findings are in [findings.md](findings.md) "S. Skill review" and mapped to the requirements below.
 
-8. **Budgets approved as written** (Fio, 2026-12-11, "ok"): SC-001 to SC-006 and FR-021 (the six `SKILL.md` at most 6,300 words) hold as written below.
+8. **Budgets approved as written** (Fio, 2026-12-11, "ok"): SC-001 to SC-006 and FR-021 (the six `SKILL.md` at most 6,300 words) hold as written below. Amended (Fio, 2026-12-12, "Nâng ngân sách"): after two cut passes `idea`, `continue` and `package` still carried judgement rules that run every round, so their SC-001 budgets rose to 19,500, 18,000 and 25,000 (`baseline.md`).
 9. **Edit order: spec 009 first, then spec 010** (Fio, 2026-12-11, same answer): spec 009 lands first. Spec 010 edits `src/skills/package/SKILL.md` (findings S19, S20: the section map and the stop states) only after 009 merges, on top of it. Every other cut may start at once.
 
 ## Clarifications
@@ -199,7 +199,7 @@ Budgets approved by Fio on 2026-12-11 (Settled Decision 8); words are counted as
 
 ### Measurable Outcomes
 
-- **SC-001**: The always-loaded path of each entry skill (its `SKILL.md` and the modules every path through it opens) falls to: `idea` ≤ 14,000 words (from 27,771, −50 %), `continue` ≤ 13,500 (from 26,660, −49 %), `status` ≤ 4,000 (from 8,973, −55 %), `package` without the export path ≤ 18,000 (from 37,266, −52 %), `constitution` ≤ 6,500 (from 13,170, −51 %), `help` ≤ 4,500 per question (from 9,800, −54 %).
+- **SC-001**: The always-loaded path of each entry skill (its `SKILL.md` and the modules every path through it opens) falls to: `idea` ≤ 19,500 words (from 27,771, −30 %), `continue` ≤ 18,000 (from 26,660, −32 %), `status` ≤ 4,000 (from 8,973, −55 %), `package` without the export path ≤ 25,000 (from 37,266, −33 %), `constitution` ≤ 6,500 (from 13,170, −51 %), `help` ≤ 4,500 per question (from 9,800, −54 %).
 - **SC-002**: A first `idea` session of intake and three rounds of two categories loads at most 30,000 guidance words, against 60,000–70,000 today (−50 % or more), with spec 009's per-part guides in place; without them, at most 46,000.
 - **SC-003**: An interview round opens at most one card per category and at most 4,000 new guidance words for a two-category round (from 6,000–7,500 in cards alone).
 - **SC-004**: With a shell, the model writes zero words of the table of contents, the `status` rows and the coverage table: the transcript shows only command summaries for them.

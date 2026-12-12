@@ -1,10 +1,10 @@
 {
   "_about": "Spec 010 load paths and budgets (contracts/load-paths.md). Dev only, never shipped. Paths are relative to .plugin-skills/<skill>/. 'SKILL.md' counts the body only; its description counts under 'descriptions'. A path ending in '#sections=1,2' counts the preamble and the numbered '## N.' sections listed; '#heading=<text>' counts that one section. 'per_round' is one two-category round on the fictional example's first round (categories A and B): the framework index and the cards the round opens; lenses load once per session and count under SC-002, not per round. 'package' leaves out what spec 009 owns and its SC-009 counts (export-guidelines.md, package.md §6–§9b and §11, part guides), as contracts/load-paths.md says; a path may list one file twice with different '#heading=' parts.",
   "budgets": {
-    "idea": 14000,
-    "continue": 13500,
+    "idea": 19500,
+    "continue": 18000,
     "status": 4000,
-    "package": 18000,
+    "package": 25000,
     "constitution": 6500,
     "help": 4500,
     "descriptions": 420,

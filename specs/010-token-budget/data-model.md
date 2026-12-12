@@ -20,10 +20,10 @@ Rule: `typical.always` contains every file a step of the skill loads uncondition
 
 | Skill or item | Always-loaded words | Source |
 |---|---:|---|
-| `idea` | ≤ 14,000 | SC-001 |
-| `continue` | ≤ 13,500 | SC-001 |
+| `idea` | ≤ 19,500 | SC-001 |
+| `continue` | ≤ 18,000 | SC-001 |
 | `status` | ≤ 4,000 | SC-001 |
-| `package` (no export path) | ≤ 18,000 | SC-001 |
+| `package` (no export path) | ≤ 25,000 | SC-001 |
 | `constitution` | ≤ 6,500 | SC-001 |
 | `help` (one question) | ≤ 4,500 | SC-001 |
 | first `idea` session, three rounds | ≤ 30,000 (≤ 46,000 before 009's guides) | SC-002 |

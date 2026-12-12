@@ -6,7 +6,7 @@ Owner: `scripts/checks/load_paths.json` (dev only, never shipped) and `scripts/c
 
 ```json
 {
-  "budgets": {"idea": 14000, "continue": 13500, "status": 4000, "package": 18000,
+  "budgets": {"idea": 19500, "continue": 18000, "status": 4000, "package": 25000,
               "constitution": 6500, "help": 4500, "descriptions": 420, "skill_files": 6300,
               "idea_round": 4000},
   "paths": {
