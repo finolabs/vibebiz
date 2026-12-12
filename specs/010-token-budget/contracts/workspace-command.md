@@ -21,6 +21,7 @@ Drive mode: no subcommand writes; `status` may read a local mirror only if the h
 
 - One JSON object on stdout, at most a few lines; nothing the user reads.
 - Exit 0 and `"ok": true` on success. Any error: one line on stderr, exit non-zero, no partial write (write to a temporary file, then replace).
+- Containment: every read and write goes through folder handles opened without following links. `coverage` and `frontier` refuse an idea path outside the root, one with `..` and a linked idea folder. Workspace records are read only as regular files of at most 2 MiB, opened nonblocking; in `toc` and `status` an idea that fails gets the per-idea repair entry.
 - The agent reads the summary, never echoes paths or field names to the user, and on failure follows the rule silently.
 
 ## Parity
