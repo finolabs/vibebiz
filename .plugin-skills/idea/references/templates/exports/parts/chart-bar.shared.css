@@ -4,6 +4,7 @@
   .bar-label { color: var(--quiet); }
   .bar-track { display: flex; align-items: center; gap: 0.6em; min-width: 0; }
   .bar-fill { display: block; flex: none; height: 1.6em; background: var(--mark-2); border-radius: 0 4px 4px 0; }
+  .bar-fill.is-neg { border-radius: 4px 0 0 4px; }
   .bar-row-above .bar-fill, .chip-dot.is-above { background: var(--accent-2); background: color-mix(in srgb, var(--accent) 70%, var(--surface)); }
   .bar-row-hl .bar-fill, .chip-dot.is-above.is-hl { background: var(--accent); }
   .bar-row-below .bar-fill { background: var(--mark-2); }
@@ -15,3 +16,12 @@
   .bar-target-line { position: absolute; top: 0; bottom: 0; border-left: 2px dashed var(--target-ink); box-shadow: -2px 0 0 var(--surface), 2px 0 0 var(--surface); }  .bar-target-label { grid-row: 1; grid-column: 2; position: relative; z-index: 1; margin-left: calc(var(--at, 0) * 100% + 0.5em); color: var(--target-ink); font-weight: 700; font-size: var(--fs-small); }
   .bar-target-label.is-far { margin: 0 calc((1 - var(--at, 0)) * 100% + 0.5em) 0 0; text-align: right; }
   .bar-target.is-missing .bar-target-line { border-left: 0; }
+  .chip-dot { width: 0.75em; height: 0.75em; border-radius: 50%; background: var(--mark-2); flex: none; }
+  @container section (max-width: 560px) {
+    .bar-target-label, .bar-target-label.is-far { grid-column: 2 / -1; margin: 0; text-align: start; background: var(--surface); }
+    .bar-value .badge-est { display: table; margin: 0.2em 0 0; }
+  }
+  @container slide (max-width: 560px) {
+    .bar-target-label, .bar-target-label.is-far { grid-column: 2 / -1; margin: 0; text-align: start; background: var(--surface); }
+    .bar-value .badge-est { display: table; margin: 0.2em 0 0; }
+  }

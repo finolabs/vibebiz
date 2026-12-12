@@ -1,16 +1,16 @@
 /* vibebiz part: flow-chevron */
   .slide .vb-flow-chevron { list-style: none; margin: calc(16 * var(--u)) 0 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 0 calc(4 * var(--u)); }
   .slide .vb-chevron-step { min-width: 0; }
-  .slide .vb-chevron-label { display: flex; align-items: center; justify-content: center; text-align: center; min-height: calc(56 * var(--u)); padding: calc(4 * var(--u)) calc(24 * var(--u)); background: var(--band-3); color: var(--ink); font-weight: 700; font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 * var(--u));
+  .slide .vb-chevron-label { display: flex; align-items: center; justify-content: center; text-align: center; min-height: calc(56 * var(--u)); padding: calc(4 * var(--u)) calc(24 * var(--u)); background: var(--band-3); color: var(--ink); font-weight: 700; font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 / 18);
     clip-path: polygon(0 0, calc(100% - 12 * var(--u)) 0, 100% 50%, calc(100% - 12 * var(--u)) 100%, 0 100%, calc(12 * var(--u)) 50%); }
   .slide .vb-chevron-step:first-child .vb-chevron-label { clip-path: polygon(0 0, calc(100% - 12 * var(--u)) 0, 100% 50%, calc(100% - 12 * var(--u)) 100%, 0 100%); }
   .slide .vb-chevron-step.is-on .vb-chevron-label { background: var(--accent); color: var(--on-accent); }
-  .slide .vb-chevron-status { margin: calc(16 * var(--u)) 0 0; min-height: calc(24 * var(--u)); font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 * var(--u)); color: var(--ink-2); }
+  .slide .vb-chevron-status { margin: calc(16 * var(--u)) 0 0; min-height: calc(24 * var(--u)); font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 / 14); color: var(--ink-2); }
   .slide .vb-chevron-step.is-on .vb-chevron-status { font-weight: 700; color: var(--acc-ink); }
-  .slide .vb-chevron-val { margin: calc(8 * var(--u)) 0 0; font-family: var(--font-display); font-size: max(calc(28 * var(--u)), 18px); line-height: calc(40 * var(--u)); font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .slide .vb-chevron-val { margin: calc(8 * var(--u)) 0 0; font-family: var(--font-display); font-size: max(calc(28 * var(--u)), 18px); line-height: calc(40 / 28); font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
   .slide .vb-chevron-step.is-on .vb-chevron-val { color: var(--acc-ink); }
   .slide .vb-chevron-step > .tag-gap { margin-top: calc(8 * var(--u)); }
-  .slide .vb-chevron-sum { margin: calc(8 * var(--u)) 0 0; font-size: max(calc(16 * var(--u)), 12px); line-height: calc(24 * var(--u)); color: var(--ink-2); }
+  .slide .vb-chevron-sum { margin: calc(8 * var(--u)) 0 0; font-size: max(calc(16 * var(--u)), 12px); line-height: calc(24 / 16); color: var(--ink-2); }
   @container slide (max-width: 680px) {
     .slide .vb-flow-chevron { grid-template-columns: minmax(0, 1fr); gap: 16px; }
     .slide .vb-chevron-label, .slide .vb-chevron-step:first-child .vb-chevron-label { clip-path: none; border-radius: 8px; }

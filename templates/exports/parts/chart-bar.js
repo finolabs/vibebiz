@@ -12,13 +12,16 @@
     var tg = targetOf(b, ctx);
     var tv = tg && isNum(tg.f) ? tg.f.value : null;
     var max = tv !== null && tv > 0 ? tv : 0;
+    var min = tv !== null && tv < 0 ? tv : 0;  // a loss runs left from a shared zero, as on the board
     items.forEach(function (it) {
       var f = figOf(str(it.ref));
       if (isNum(f) && f.value > max) max = f.value;
+      if (isNum(f) && f.value < min) min = f.value;
     });
     // With a target the values sit in their own lane after the track, so the guide never crosses one
     // (UI round 6); without one they follow their bar, which needs room after the longest.
-    var scale = max > 0 ? max * (tg ? 1.06 : 1.25) : 0;
+    var scale = (max - min) * (tg ? 1.06 : 1.25);
+    var at = function (v) { return (v - min) / scale; };
     var anyHl = items.some(function (it) { return it.highlight === true; });
     var box = el("div", "bars" + (tg ? " has-target" : ""));
     var figs = [];
@@ -41,8 +44,12 @@
       track.style.gridRow = String(i + row0);
       track.style.gridColumn = "2";
       var bar = el("span", "bar-fill");
-      var pct = v !== null && scale > 0 ? Math.max(0.6, (Math.max(0, v) / scale) * 100) : 0;
+      var pct = v !== null && scale > 0 ? Math.max(0.6, (Math.abs(v) / scale) * 100) : 0;
       bar.style.width = pct.toFixed(2) + "%";
+      if (min < 0 && v !== null) {
+        bar.style.marginLeft = (at(Math.min(0, v)) * 100).toFixed(2) + "%";
+        if (v < 0) bar.className += " is-neg";
+      }
       track.appendChild(bar);
       var val = el("span", "bar-value");
       if (f) {
@@ -71,11 +78,11 @@
       // its own grid row beside the line, so a name that wraps pushes the bars down instead of covering one.
       var lab = el("span", "bar-target-label");
       if (tv !== null && scale > 0) {
-        line.style.left = ((tv / scale) * 100).toFixed(2) + "%";
+        line.style.left = (at(tv) * 100).toFixed(2) + "%";
         // How far along the track the line stands, so a wide page sets the name beside it, on its left past the
         // middle where the room is.
-        lab.style.setProperty("--at", (tv / scale).toFixed(4));
-        if (tv / scale > 0.5) lab.className += " is-far";
+        lab.style.setProperty("--at", at(tv).toFixed(4));
+        if (at(tv) > 0.5) lab.className += " is-far";
       }
       if (tg.label) { lab.appendChild(el("span", null, tg.label)); lab.appendChild(document.createTextNode(" ")); }
       lab.appendChild(document.createTextNode(tg.f ? figText(tg.f, true) : t("missingFigure", { id: tg.id })));
@@ -168,4 +175,4 @@
     addNote(fig, sourceNote(b.source, all, ctx));
     return fig;
   }
-  register("chart/bar", function (b, ctx) { return ctx.role === "doc" ? barChart(b, ctx) : barColumns(b, ctx); });
+  register("chart/bar", function (b, ctx) { return ctx.role === "doc" ? barChart(b, ctx) : withPhoneList(barColumns(b, ctx), b, ctx, barChart, true); });

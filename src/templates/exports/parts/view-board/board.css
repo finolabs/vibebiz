@@ -258,8 +258,8 @@
   .slide .chart-title { font-weight: 600; font-size: max(1.25cqw, 14px); }
   /* Part 1 chart kit (spec 009): block head, unit-and-period line, one design-px SVG plot (core vc*). */
   .slide .vc-fig { margin: 0; min-width: 0; }
-  .slide .vc-h { margin: 0; font-family: var(--font-display); font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 * var(--u)); font-weight: 700; color: var(--ink); }
-  .slide .vc-u { margin: 0; font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 * var(--u)); font-weight: 400; color: var(--quiet); }
+  .slide .vc-h { margin: 0; font-family: var(--font-display); font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 / 18); font-weight: 700; color: var(--ink); }
+  .slide .vc-u { margin: 0; font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 / 14); font-weight: 400; color: var(--quiet); }
   .slide .vc-u + .vc, .slide .vc-h + .vc { margin-top: calc(var(--grid) * 2 * var(--u)); }
   .slide .vc { display: block; width: 100%; max-width: calc(var(--vc-w) * var(--u)); height: auto; overflow: visible; }
   .vc text { font-family: var(--font-text); }

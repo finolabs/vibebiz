@@ -13,7 +13,9 @@
     color: var(--ink);
     line-height: 1.25;
   }
-  .vb-fit-side.is-customer .vb-fit-name { position: absolute; top: 0; left: 0; }
+  .vb-fit-side.is-customer .vb-fit-name {
+    position: absolute; top: 0; left: 0; z-index: 1; padding: 0 0.3em 0.15em 0; background: var(--surface);
+  }
   .vb-fit-shape {
     position: relative;
     box-shadow: inset 0 0 0 1.5px var(--accent);

@@ -216,7 +216,7 @@
     box.appendChild(el("h3", null, t("gapsTitle")));
     if (!GAPS.length) { box.appendChild(el("p", "muted", t("noGaps"))); return box; }
     var ul = el("ul");
-    gapGroups().forEach(function (grp) {
+    gapGroups(true).forEach(function (grp) {
       var li = el("li");
       li.appendChild(gapBadge());
       li.appendChild(el("span", null, gapText(grp.g.field)));

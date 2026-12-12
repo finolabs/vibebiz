@@ -398,7 +398,7 @@
             "type": "canvas",
             "form": "buckets",
             "title": "Phạm vi bản đầu",
-            "source": "Clarifications và AI-fit",
+            "source": "Phần làm rõ và mức phù hợp của AI",
             "columns": [
               {
                 "label": "Bắt buộc có",
@@ -534,7 +534,7 @@
             "type": "matrix",
             "form": "heatmap",
             "title": "Rủi ro khi thí điểm",
-            "source": "Cost & Risk, D-003, D-004",
+            "source": "Chi phí và rủi ro, D-003, D-004",
             "corner": "Tình huống",
             "columns": [
               "Đánh giá",
@@ -943,7 +943,7 @@
                   {
                     "given": "nhân viên mở danh sách đầu ca",
                     "when": "có khách sắp đủ {{N-24}}",
-                    "then": null
+                    "then": "ứng dụng hiện danh sách khách cần chăm sóc của cửa hàng mình"
                   }
                 ]
               }
@@ -1051,7 +1051,7 @@
             "type": "canvas",
             "form": "buckets",
             "title": "Phạm vi bản đầu",
-            "source": "Clarifications và AI-fit",
+            "source": "Phần làm rõ và mức phù hợp của AI",
             "columns": [
               {
                 "label": "Bắt buộc có",
@@ -1256,7 +1256,7 @@
             "type": "matrix",
             "form": "heatmap",
             "title": "Rủi ro khi thí điểm",
-            "source": "Cost & Risk, D-003, D-004",
+            "source": "Chi phí và rủi ro, D-003, D-004",
             "corner": "Tình huống",
             "columns": [
               "Đánh giá",
@@ -1424,7 +1424,8 @@
       "unit": "%",
       "source": "Báo cáo khách thân thiết (hư cấu)",
       "period": "01–06/2026",
-      "label": "measured"
+      "label": "measured",
+      "name": "Khách quay lại trong 90 ngày"
     },
     {
       "id": "N-02",
@@ -1432,7 +1433,8 @@
       "unit": "%",
       "source": "Giám đốc bán hàng",
       "period": "12 tuần thí điểm",
-      "label": "assumed"
+      "label": "assumed",
+      "name": "Mục tiêu khách quay lại"
     },
     {
       "id": "N-03",
@@ -1441,7 +1443,8 @@
       "source": "Ước tính trong kế hoạch",
       "period": "12 tuần thí điểm",
       "label": "assumed",
-      "estimate": true
+      "estimate": true,
+      "name": "Ngân sách thí điểm"
     },
     {
       "id": "N-04",
@@ -1450,7 +1453,8 @@
       "source": "Ước tính trong kế hoạch",
       "period": "năm đầu sau thí điểm",
       "label": "assumed",
-      "estimate": true
+      "estimate": true,
+      "name": "Lợi nhuận gộp thêm, kịch bản thấp"
     },
     {
       "id": "N-05",
@@ -1459,7 +1463,8 @@
       "source": "Ước tính trong kế hoạch",
       "period": "năm đầu sau thí điểm",
       "label": "assumed",
-      "estimate": true
+      "estimate": true,
+      "name": "Lợi nhuận gộp thêm, kịch bản cơ sở"
     },
     {
       "id": "N-06",
@@ -1468,7 +1473,8 @@
       "source": "Ước tính trong kế hoạch",
       "period": "năm đầu sau thí điểm",
       "label": "assumed",
-      "estimate": true
+      "estimate": true,
+      "name": "Lợi nhuận gộp thêm, kịch bản cao"
     },
     {
       "id": "N-07",
@@ -1476,7 +1482,8 @@
       "unit": "cửa hàng",
       "source": "Kế hoạch thí điểm",
       "period": "12 tuần thí điểm",
-      "label": "assumed"
+      "label": "assumed",
+      "name": "Cửa hàng thí điểm"
     },
     {
       "id": "N-08",
@@ -1484,7 +1491,8 @@
       "unit": "tuần",
       "source": "Kế hoạch thí điểm",
       "period": "12/2026–02/2027",
-      "label": "assumed"
+      "label": "assumed",
+      "name": "Thời gian thí điểm"
     },
     {
       "id": "N-09",
@@ -1492,7 +1500,8 @@
       "unit": "đ",
       "source": "Báo cáo bán hàng nội bộ (hư cấu)",
       "period": "01–06/2026",
-      "label": "measured"
+      "label": "measured",
+      "name": "Giá trị trung bình mỗi đơn"
     },
     {
       "id": "N-10",
@@ -1500,7 +1509,8 @@
       "unit": "%",
       "source": "Giám đốc bán hàng",
       "period": "mỗi tháng",
-      "label": "assumed"
+      "label": "assumed",
+      "name": "Ngưỡng hủy nhận tin"
     },
     {
       "id": "N-11",
@@ -1508,7 +1518,8 @@
       "unit": "%",
       "source": "Báo cáo khách thân thiết (hư cấu)",
       "period": "01/2026",
-      "label": "measured"
+      "label": "measured",
+      "name": "Khách quay lại theo tháng"
     },
     {
       "id": "N-12",
@@ -1516,7 +1527,8 @@
       "unit": "%",
       "source": "Báo cáo khách thân thiết (hư cấu)",
       "period": "02/2026",
-      "label": "measured"
+      "label": "measured",
+      "name": "Khách quay lại theo tháng"
     },
     {
       "id": "N-13",
@@ -1524,7 +1536,8 @@
       "unit": "%",
       "source": "Báo cáo khách thân thiết (hư cấu)",
       "period": "03/2026",
-      "label": "measured"
+      "label": "measured",
+      "name": "Khách quay lại theo tháng"
     },
     {
       "id": "N-14",
@@ -1532,7 +1545,8 @@
       "unit": "%",
       "source": "Báo cáo khách thân thiết (hư cấu)",
       "period": "04/2026",
-      "label": "measured"
+      "label": "measured",
+      "name": "Khách quay lại theo tháng"
     },
     {
       "id": "N-15",
@@ -1540,7 +1554,8 @@
       "unit": "%",
       "source": "Báo cáo khách thân thiết (hư cấu)",
       "period": "05/2026",
-      "label": "measured"
+      "label": "measured",
+      "name": "Khách quay lại theo tháng"
     },
     {
       "id": "N-16",
@@ -1548,7 +1563,8 @@
       "unit": "%",
       "source": "Báo cáo khách thân thiết (hư cấu)",
       "period": "06/2026",
-      "label": "measured"
+      "label": "measured",
+      "name": "Khách quay lại theo tháng"
     },
     {
       "id": "N-17",
@@ -1556,7 +1572,8 @@
       "unit": "nhóm",
       "source": "Hồ sơ làm rõ ý tưởng",
       "period": "tại ngày đóng gói 12/11/2026",
-      "label": "measured"
+      "label": "measured",
+      "name": "Nhóm câu hỏi đã rõ"
     },
     {
       "id": "N-18",
@@ -1564,7 +1581,8 @@
       "unit": "nhóm",
       "source": "Hồ sơ làm rõ ý tưởng",
       "period": "tại ngày đóng gói 12/11/2026",
-      "label": "measured"
+      "label": "measured",
+      "name": "Tổng số nhóm câu hỏi"
     },
     {
       "id": "N-19",
@@ -1573,7 +1591,8 @@
       "source": "Ước tính trong kế hoạch",
       "period": "12/11/2026",
       "label": "assumed",
-      "estimate": true
+      "estimate": true,
+      "name": "Thời gian mua và cài công cụ"
     },
     {
       "id": "N-20",
@@ -1582,7 +1601,8 @@
       "source": "Ước tính trong kế hoạch",
       "period": "12/11/2026",
       "label": "assumed",
-      "estimate": true
+      "estimate": true,
+      "name": "Tự xây, nhanh nhất"
     },
     {
       "id": "N-21",
@@ -1591,7 +1611,8 @@
       "source": "Ước tính trong kế hoạch",
       "period": "12/11/2026",
       "label": "assumed",
-      "estimate": true
+      "estimate": true,
+      "name": "Tự xây, chậm nhất"
     },
     {
       "id": "N-23",
@@ -1599,7 +1620,8 @@
       "unit": "cửa hàng",
       "source": "Kế hoạch thí điểm",
       "period": "12 tuần thí điểm",
-      "label": "assumed"
+      "label": "assumed",
+      "name": "Cửa hàng đối chứng"
     },
     {
       "id": "N-24",
@@ -1607,7 +1629,8 @@
       "unit": "ngày",
       "source": "Đặc tả ý tưởng",
       "period": "bản đầu tiên",
-      "label": "assumed"
+      "label": "assumed",
+      "name": "Thời điểm gửi lời nhắc"
     },
     {
       "id": "N-25",
@@ -1615,7 +1638,8 @@
       "unit": "%",
       "source": "Giả định A-002",
       "period": "tại ngày đóng gói 12/11/2026",
-      "label": "assumed"
+      "label": "assumed",
+      "name": "Khách có số điện thoại đúng"
     },
     {
       "id": "N-26",
@@ -1623,7 +1647,8 @@
       "unit": "ngày",
       "source": "Đặc tả ý tưởng",
       "period": "sau lần mua trước",
-      "label": "assumed"
+      "label": "assumed",
+      "name": "Khung thời gian mua lại"
     }
   ],
   "diagrams": [],
@@ -1647,6 +1672,10 @@
     {
       "field": "Điểm tác động và mức chắc chắn của giả định",
       "section": "assumptions"
+    },
+    {
+      "field": "Tỷ lệ mở tin và quay lại",
+      "section": "success-criteria"
     }
   ],
   "weighed": [

@@ -4,12 +4,12 @@
   .slide .vb-flow-stagegate { display: grid; align-items: start; }
   .slide .vb-sg-stage { min-width: 0; padding-right: calc(24 * var(--u)); }
   .slide .vb-sg-stage p, .slide .vb-sg-gate p, .slide .vb-gate-dl, .slide .vb-gate-dl dd { margin: 0; }
-  .slide .vb-sg-label, .slide .vb-gate-label { font-family: var(--font-display); font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 * var(--u)); font-weight: 700; color: var(--ink); }
+  .slide .vb-sg-label, .slide .vb-gate-label { font-family: var(--font-display); font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 / 18); font-weight: 700; color: var(--ink); }
   .slide .vb-sg-stage.is-hl .vb-sg-label, .slide .vb-sg-stage.is-hl .vb-sg-val { color: var(--acc-ink); }
-  .slide .vb-sg-span, .slide .vb-gate-dl dt { font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 * var(--u)); color: var(--quiet); }
-  .slide .vb-sg-stage .vb-sg-val { margin-top: calc(8 * var(--u)); font-family: var(--font-display); font-size: max(calc(32 * var(--u)), 20px); line-height: calc(40 * var(--u)); font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .slide .vb-sg-span, .slide .vb-gate-dl dt { font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 / 14); color: var(--quiet); }
+  .slide .vb-sg-stage .vb-sg-val { margin-top: calc(8 * var(--u)); font-family: var(--font-display); font-size: max(calc(32 * var(--u)), 20px); line-height: calc(40 / 32); font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
   .slide .vb-sg-val small { line-height: 1; font-family: var(--font-text); font-size: max(calc(16 * var(--u)), 12px); font-weight: 400; color: var(--ink-2); }
-  .slide .vb-sg-sum, .slide .vb-gate-cond, .slide .vb-gate-kill dd { font-size: max(calc(16 * var(--u)), 12px); line-height: calc(24 * var(--u)); color: var(--ink-2); }
+  .slide .vb-sg-sum, .slide .vb-gate-cond, .slide .vb-gate-kill dd { font-size: max(calc(16 * var(--u)), 12px); line-height: calc(24 / 16); color: var(--ink-2); }
   .slide .vb-sg-bar { position: relative; height: calc(12 * var(--u)); margin: calc(16 * var(--u)) calc(16 * var(--u)) 0 0; border-radius: calc(6 * var(--u)); background: var(--mark-2); }
   .slide .vb-sg-bar.is-end { margin-right: 0; }
   .slide .vb-sg-bar.after-gate { margin-left: calc(16 * var(--u)); }
@@ -20,7 +20,7 @@
   .slide .vb-sg-gate.is-end::before { left: auto; right: 0; }
   .slide .vb-sg-gate .vb-gate-cond { margin-top: calc(8 * var(--u)); }
   .slide .vb-sg-gate .vb-gate-dl { display: grid; grid-template-columns: repeat(2, minmax(0, calc(192 * var(--u)))); margin-top: calc(16 * var(--u)); }
-  .slide .vb-gate-th dd { font-family: var(--font-display); font-size: max(calc(24 * var(--u)), 16px); line-height: calc(32 * var(--u)); font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .slide .vb-gate-th dd { font-family: var(--font-display); font-size: max(calc(24 * var(--u)), 16px); line-height: calc(32 / 24); font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
   .slide-body.is-fill > .hero > .vb-flow-wrap:has(> .vb-flow-stagegate) { justify-content: flex-start; gap: 0; }
   @container slide (max-width: 680px) {
     .slide .vb-flow-stagegate { display: block; }

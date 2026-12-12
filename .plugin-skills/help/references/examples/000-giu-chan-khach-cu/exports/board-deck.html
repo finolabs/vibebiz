@@ -277,7 +277,7 @@
     border: 2px dashed var(--gap-ink); border-radius: 50%;
   }
   .badge-est {
-    display: inline-block; vertical-align: middle;
+    display: inline-block; vertical-align: middle; border-collapse: separate; border-spacing: 0;
     padding: 0 0.5em;
     border: 1px solid var(--est-line); border-radius: 4px;
     color: var(--est-ink); font-size: var(--fs-badge); font-weight: 500;
@@ -339,8 +339,8 @@
   .links { display: contents; }
   .links li { list-style: none; }
   .gaps-list h3 { font-size: 1em; margin: 0 0 0.5em; }
-  .gaps-list ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.4em; }
-  .gaps-list li { display: flex; flex-wrap: wrap; gap: 0.5em; align-items: center; }
+  .gaps-list ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.9em; }
+  .gaps-list li { display: flex; flex-wrap: wrap; gap: 0.1em 0.5em; align-items: center; }
   .frameworks, .based-on, .sources, .notes { margin: 0; }
   .line-label { color: var(--ink); font-weight: 600; }
 
@@ -713,6 +713,7 @@
   .bar-label { color: var(--quiet); }
   .bar-track { display: flex; align-items: center; gap: 0.6em; min-width: 0; }
   .bar-fill { display: block; flex: none; height: 1.6em; background: var(--mark-2); border-radius: 0 4px 4px 0; }
+  .bar-fill.is-neg { border-radius: 4px 0 0 4px; }
   .bar-row-above .bar-fill, .chip-dot.is-above { background: var(--accent-2); background: color-mix(in srgb, var(--accent) 70%, var(--surface)); }
   .bar-row-hl .bar-fill, .chip-dot.is-above.is-hl { background: var(--accent); }
   .bar-row-below .bar-fill { background: var(--mark-2); }
@@ -724,10 +725,19 @@
   .bar-target-line { position: absolute; top: 0; bottom: 0; border-left: 2px dashed var(--target-ink); box-shadow: -2px 0 0 var(--surface), 2px 0 0 var(--surface); }  .bar-target-label { grid-row: 1; grid-column: 2; position: relative; z-index: 1; margin-left: calc(var(--at, 0) * 100% + 0.5em); color: var(--target-ink); font-weight: 700; font-size: var(--fs-small); }
   .bar-target-label.is-far { margin: 0 calc((1 - var(--at, 0)) * 100% + 0.5em) 0 0; text-align: right; }
   .bar-target.is-missing .bar-target-line { border-left: 0; }
+  .chip-dot { width: 0.75em; height: 0.75em; border-radius: 50%; background: var(--mark-2); flex: none; }
+  @container section (max-width: 560px) {
+    .bar-target-label, .bar-target-label.is-far { grid-column: 2 / -1; margin: 0; text-align: start; background: var(--surface); }
+    .bar-value .badge-est { display: table; margin: 0.2em 0 0; }
+  }
+  @container slide (max-width: 560px) {
+    .bar-target-label, .bar-target-label.is-far { grid-column: 2 / -1; margin: 0; text-align: start; background: var(--surface); }
+    .bar-value .badge-est { display: table; margin: 0.2em 0 0; }
+  }
 /* vibebiz part: chart-bullet */
   .vb-bullet-doc th:first-child, .vb-bullet-doc td:first-child { min-width: 9em; }
   .vb-bullet-doc td.num-cell { white-space: nowrap; }
-  .vb-bullet-doc td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }
+  .vb-bullet-doc:not(.vb-phone-only) td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }
   .vb-bullet-doc tr:has(+ tr.vb-row-prov) td { border-bottom: 0; padding-bottom: 0.15em; }
   .vb-bullet-doc tr.vb-row-prov td { padding-top: 0; font-size: var(--fs-small); font-weight: 400; color: var(--quiet); }
   .vb-bullet-doc tr.vb-row-prov td::before { display: none; }
@@ -739,6 +749,18 @@
     .vb-bullet-doc tr:has(+ tr.vb-row-prov) { border-bottom: 0; border-radius: 8px 8px 0 0; padding-bottom: 0.2em; }
     .vb-bullet-doc tr.vb-row-prov { margin-top: 0; border-top: 0; border-radius: 0 0 8px 8px; padding-top: 0; }
   }
+/* vibebiz part: chart-line */
+  .line-target { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 6 6; }
+  .line-target-label { fill: var(--accent); font-weight: 700; }
+  .line-path.is-ink { stroke: var(--ink); }
+  .line-dot.is-ink { stroke: var(--ink); }
+  .line-svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .line-svg text { font-family: var(--font-text); }
+  .line-base { stroke: var(--rule); stroke-width: 1; }
+  .line-path { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+  .line-dot { fill: var(--surface); stroke: var(--accent); stroke-width: 2.5; }
+  .line-val { fill: var(--ink); font-weight: 650; }
+  .line-x { fill: var(--quiet); }
 /* vibebiz part: figures */
   .num-value + .badge-est, .num-body > .badge-est { margin-top: 0.4em; }
 
@@ -1028,14 +1050,14 @@
   .comp-top-kpi-strip .callout-text { font-size: max(calc(20 * var(--u)), 15px); line-height: 1.4; }
 /* vibebiz part: cause-forces */
   .slide .vb-forces-wrap p, .slide .vb-forces-wrap ul { margin: 0; }
-  .slide .vb-forces-change { margin-top: calc(16 * var(--u)) !important; font-size: max(calc(16 * var(--u)), 12px); line-height: calc(24 * var(--u)); color: var(--quiet); }
+  .slide .vb-forces-change { margin-top: calc(16 * var(--u)) !important; font-size: max(calc(16 * var(--u)), 12px); line-height: calc(24 / 16); color: var(--quiet); }
   .slide .vb-forces-change b { color: var(--ink); }
   .slide .vb-forces-grid { display: grid; grid-template-columns: minmax(0, 1fr) calc(128 * var(--u)) minmax(0, 1fr); margin-top: calc(16 * var(--u)) !important; }
-  .slide .vb-forces-side { padding-bottom: calc(8 * var(--u)); font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 * var(--u)); color: var(--quiet); }
+  .slide .vb-forces-side { padding-bottom: calc(8 * var(--u)); font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 / 14); color: var(--quiet); }
   .slide .vb-forces-side.is-r, .slide .vb-forces-q:nth-of-type(even) { grid-column: 3; }
   .slide .vb-forces-q:nth-of-type(-n+2) { padding-bottom: calc(24 * var(--u)); }
-  .slide .vb-forces-qh { font-family: var(--font-display); font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 * var(--u)); font-weight: 700; color: var(--ink); }
-  .slide .vb-forces-q ul { list-style: none; padding: 0; font-size: max(calc(16 * var(--u)), 12px); line-height: calc(32 * var(--u)); color: var(--ink-2); }
+  .slide .vb-forces-qh { font-family: var(--font-display); font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 / 18); font-weight: 700; color: var(--ink); }
+  .slide .vb-forces-q ul { list-style: none; padding: 0; font-size: max(calc(16 * var(--u)), 12px); line-height: calc(32 / 16); color: var(--ink-2); }
   .slide .vb-forces-q li.is-hl { font-weight: 600; color: var(--acc-ink); }
   .slide .vb-forces-q b { color: var(--ink); }
   .slide .vb-forces-mid { grid-column: 2; align-self: stretch; width: 100%; height: auto; min-height: calc(88 * var(--u)); padding-top: calc(24 * var(--u)); background: linear-gradient(var(--mark) 50%, transparent 0) center / 1.5px 8px repeat-y; overflow: visible; }
@@ -1044,8 +1066,8 @@
   .vb-forces-mid .is-back { stroke: var(--mark-2); }
   @container slide (max-width: 680px) {
     .slide .vb-forces-grid { grid-template-columns: minmax(0, 1fr); }
-    .slide .vb-forces-side.is-r, .slide .vb-forces-q:nth-of-type(even) { grid-column: 1; }
-    .slide .vb-forces-mid { display: none; }
+    .slide .vb-forces-q:nth-of-type(even) { grid-column: 1; }
+    .slide .vb-forces-mid, .slide .vb-forces-side { display: none; }
   }
 /* vibebiz part: cause-whys */
   .slide .vw-list { list-style: none; margin: calc(8 * var(--u)) 0 0; padding: 0; display: grid; }
@@ -1055,11 +1077,11 @@
   .slide .vw-row:not(:last-child)::after { content: ""; position: absolute; left: calc(11 * var(--u)); top: calc(12 * var(--u)); bottom: calc(-6 * var(--u)); width: 2px; background: var(--mark-2); }
   .slide .vw-row.is-sym::before { background: var(--ink); border-color: var(--ink); }
   .slide .vw-row.is-root::before { background: var(--accent); border-color: var(--accent); }
-  .slide .vw-k { margin: 0; font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 * var(--u)); color: var(--ink-2); }
-  .slide .vw-t { margin: 0; font-size: max(calc(16 * var(--u)), 12px); line-height: calc(24 * var(--u)); color: var(--ink-2); }
+  .slide .vw-k { margin: 0; font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 / 14); color: var(--ink-2); }
+  .slide .vw-t { margin: 0; font-size: max(calc(16 * var(--u)), 12px); line-height: calc(24 / 16); color: var(--ink-2); }
   .slide .vw-row.is-sym .vw-t { font-weight: 600; color: var(--ink); }
   .slide .vw-row.is-root .vw-k, .slide .vw-row.is-root .vw-t { font-weight: 600; color: var(--acc-ink); }
-  .slide .vw-v { align-self: end; font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 * var(--u)); font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .slide .vw-v { align-self: end; font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 / 18); font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
   .slide .vw-row.is-root .vw-v { color: var(--acc-ink); }
   .slide .vw-v.vw-vh { align-self: start; font-size: max(calc(14 * var(--u)), 11px); font-weight: 400; color: var(--ink-2); }
 /* vibebiz part: chart-bullet */
@@ -1146,6 +1168,7 @@
   :is(.comp-hero-side, .comp-hero-full, .comp-focus-banner) .nums.has-ba { column-gap: calc(var(--grid) * 4 * var(--u)); }
   .nums-main { display: grid; gap: max(2.8cqw, 16px); min-width: 0; align-content: start; align-self: start; }
   .fig-ba { --ba-h: calc(176 * var(--u)); --ba-w: calc(136 * var(--u)); display: grid; gap: calc(8 * var(--u)); justify-items: start; }
+  @container slide (max-width: 680px) { .fig-ba { --ba-w: 88px; } }
   .fig-ba-cap { font-size: var(--fs-body); font-weight: 500; color: var(--ink); }
   .fig-ba-plot, .fig-ba-keys { display: grid; grid-auto-flow: column; grid-auto-columns: var(--ba-w); column-gap: calc(32 * var(--u)); }
   .fig-ba-plot { align-items: end; border-bottom: 2px solid var(--ink); }
@@ -1327,7 +1350,7 @@
   .aside .vb-opt .vb-opt-cell, .comp-bento .vb-opt .vb-opt-cell, .comp-split-50 .vb-opt .vb-opt-cell { grid-row: auto; grid-column: auto; }
   @container slide (max-width: 680px) {
     .vb-opt:not(.is-compact) .vb-opt-cells, .vb-opt.has-chosen .vb-opt-cells { grid-template-columns: minmax(0, 1fr); }
-    .vb-opt .vb-opt-cell.is-chosen, .vb-opt .vb-opt-cell.is-wide { grid-row: auto; grid-column: auto; }
+    .vb-opt .vb-opt-cell.is-chosen, .vb-opt .vb-opt-cell.is-wide, .vb-opt.has-chosen .vb-opt-cell:is(.is-chosen, .is-wide) { grid-row: auto; grid-column: auto; }
     .vb-opt-cols, .vb-opt.is-compact .vb-opt-cell { grid-template-columns: minmax(0, 1fr); }
     .vb-opt.is-compact .vb-opt-cell > *, .vb-opt.is-compact .vb-opt-head, .vb-opt.is-compact .vb-opt-line { grid-column: 1; grid-row: auto; }
     .vb-opt-cols { display: none; }
@@ -1435,7 +1458,7 @@
     .tl-item > .tl-mark { grid-row: 1 / span 3; margin: 0; }
     .tl-item > :not(.tl-mark) { grid-column: 2; }
     .g-tick, .g-mark, .g-rules { display: none; }
-    .g-bar { height: auto; background: none; }
+    .g-bar, .g-bar.in-emph, .g-bar.is-emph { height: auto; background: none; }
     .g-range { position: static; width: auto; height: auto; clip-path: none; text-align: left; font-size: var(--fs-small); color: var(--quiet); }
     .g-ms { padding-left: 26px; }
     .g-diamond { left: 8px; }
@@ -1717,8 +1740,8 @@
   .hero-gap .tag-gap { font-size: var(--fs-body); }
   .slide .chart-title { font-weight: 600; font-size: max(1.25cqw, 14px); }
   .slide .vc-fig { margin: 0; min-width: 0; }
-  .slide .vc-h { margin: 0; font-family: var(--font-display); font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 * var(--u)); font-weight: 700; color: var(--ink); }
-  .slide .vc-u { margin: 0; font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 * var(--u)); font-weight: 400; color: var(--quiet); }
+  .slide .vc-h { margin: 0; font-family: var(--font-display); font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 / 18); font-weight: 700; color: var(--ink); }
+  .slide .vc-u { margin: 0; font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 / 14); font-weight: 400; color: var(--quiet); }
   .slide .vc-u + .vc, .slide .vc-h + .vc { margin-top: calc(var(--grid) * 2 * var(--u)); }
   .slide .vc { display: block; width: 100%; max-width: calc(var(--vc-w) * var(--u)); height: auto; overflow: visible; }
   .vc text { font-family: var(--font-text); }
@@ -2398,7 +2421,7 @@
             "type": "canvas",
             "form": "buckets",
             "title": "Phạm vi bản đầu",
-            "source": "Clarifications và AI-fit",
+            "source": "Phần làm rõ và mức phù hợp của AI",
             "columns": [
               {
                 "label": "Bắt buộc có",
@@ -2534,7 +2557,7 @@
             "type": "matrix",
             "form": "heatmap",
             "title": "Rủi ro khi thí điểm",
-            "source": "Cost & Risk, D-003, D-004",
+            "source": "Chi phí và rủi ro, D-003, D-004",
             "corner": "Tình huống",
             "columns": [
               "Đánh giá",
@@ -2943,7 +2966,7 @@
                   {
                     "given": "nhân viên mở danh sách đầu ca",
                     "when": "có khách sắp đủ {{N-24}}",
-                    "then": null
+                    "then": "ứng dụng hiện danh sách khách cần chăm sóc của cửa hàng mình"
                   }
                 ]
               }
@@ -3051,7 +3074,7 @@
             "type": "canvas",
             "form": "buckets",
             "title": "Phạm vi bản đầu",
-            "source": "Clarifications và AI-fit",
+            "source": "Phần làm rõ và mức phù hợp của AI",
             "columns": [
               {
                 "label": "Bắt buộc có",
@@ -3256,7 +3279,7 @@
             "type": "matrix",
             "form": "heatmap",
             "title": "Rủi ro khi thí điểm",
-            "source": "Cost & Risk, D-003, D-004",
+            "source": "Chi phí và rủi ro, D-003, D-004",
             "corner": "Tình huống",
             "columns": [
               "Đánh giá",
@@ -3424,7 +3447,8 @@
       "unit": "%",
       "source": "Báo cáo khách thân thiết (hư cấu)",
       "period": "01–06/2026",
-      "label": "measured"
+      "label": "measured",
+      "name": "Khách quay lại trong 90 ngày"
     },
     {
       "id": "N-02",
@@ -3432,7 +3456,8 @@
       "unit": "%",
       "source": "Giám đốc bán hàng",
       "period": "12 tuần thí điểm",
-      "label": "assumed"
+      "label": "assumed",
+      "name": "Mục tiêu khách quay lại"
     },
     {
       "id": "N-03",
@@ -3441,7 +3466,8 @@
       "source": "Ước tính trong kế hoạch",
       "period": "12 tuần thí điểm",
       "label": "assumed",
-      "estimate": true
+      "estimate": true,
+      "name": "Ngân sách thí điểm"
     },
     {
       "id": "N-04",
@@ -3450,7 +3476,8 @@
       "source": "Ước tính trong kế hoạch",
       "period": "năm đầu sau thí điểm",
       "label": "assumed",
-      "estimate": true
+      "estimate": true,
+      "name": "Lợi nhuận gộp thêm, kịch bản thấp"
     },
     {
       "id": "N-05",
@@ -3459,7 +3486,8 @@
       "source": "Ước tính trong kế hoạch",
       "period": "năm đầu sau thí điểm",
       "label": "assumed",
-      "estimate": true
+      "estimate": true,
+      "name": "Lợi nhuận gộp thêm, kịch bản cơ sở"
     },
     {
       "id": "N-06",
@@ -3468,7 +3496,8 @@
       "source": "Ước tính trong kế hoạch",
       "period": "năm đầu sau thí điểm",
       "label": "assumed",
-      "estimate": true
+      "estimate": true,
+      "name": "Lợi nhuận gộp thêm, kịch bản cao"
     },
     {
       "id": "N-07",
@@ -3476,7 +3505,8 @@
       "unit": "cửa hàng",
       "source": "Kế hoạch thí điểm",
       "period": "12 tuần thí điểm",
-      "label": "assumed"
+      "label": "assumed",
+      "name": "Cửa hàng thí điểm"
     },
     {
       "id": "N-08",
@@ -3484,7 +3514,8 @@
       "unit": "tuần",
       "source": "Kế hoạch thí điểm",
       "period": "12/2026–02/2027",
-      "label": "assumed"
+      "label": "assumed",
+      "name": "Thời gian thí điểm"
     },
     {
       "id": "N-09",
@@ -3492,7 +3523,8 @@
       "unit": "đ",
       "source": "Báo cáo bán hàng nội bộ (hư cấu)",
       "period": "01–06/2026",
-      "label": "measured"
+      "label": "measured",
+      "name": "Giá trị trung bình mỗi đơn"
     },
     {
       "id": "N-10",
@@ -3500,7 +3532,8 @@
       "unit": "%",
       "source": "Giám đốc bán hàng",
       "period": "mỗi tháng",
-      "label": "assumed"
+      "label": "assumed",
+      "name": "Ngưỡng hủy nhận tin"
     },
     {
       "id": "N-11",
@@ -3508,7 +3541,8 @@
       "unit": "%",
       "source": "Báo cáo khách thân thiết (hư cấu)",
       "period": "01/2026",
-      "label": "measured"
+      "label": "measured",
+      "name": "Khách quay lại theo tháng"
     },
     {
       "id": "N-12",
@@ -3516,7 +3550,8 @@
       "unit": "%",
       "source": "Báo cáo khách thân thiết (hư cấu)",
       "period": "02/2026",
-      "label": "measured"
+      "label": "measured",
+      "name": "Khách quay lại theo tháng"
     },
     {
       "id": "N-13",
@@ -3524,7 +3559,8 @@
       "unit": "%",
       "source": "Báo cáo khách thân thiết (hư cấu)",
       "period": "03/2026",
-      "label": "measured"
+      "label": "measured",
+      "name": "Khách quay lại theo tháng"
     },
     {
       "id": "N-14",
@@ -3532,7 +3568,8 @@
       "unit": "%",
       "source": "Báo cáo khách thân thiết (hư cấu)",
       "period": "04/2026",
-      "label": "measured"
+      "label": "measured",
+      "name": "Khách quay lại theo tháng"
     },
     {
       "id": "N-15",
@@ -3540,7 +3577,8 @@
       "unit": "%",
       "source": "Báo cáo khách thân thiết (hư cấu)",
       "period": "05/2026",
-      "label": "measured"
+      "label": "measured",
+      "name": "Khách quay lại theo tháng"
     },
     {
       "id": "N-16",
@@ -3548,7 +3586,8 @@
       "unit": "%",
       "source": "Báo cáo khách thân thiết (hư cấu)",
       "period": "06/2026",
-      "label": "measured"
+      "label": "measured",
+      "name": "Khách quay lại theo tháng"
     },
     {
       "id": "N-17",
@@ -3556,7 +3595,8 @@
       "unit": "nhóm",
       "source": "Hồ sơ làm rõ ý tưởng",
       "period": "tại ngày đóng gói 12/11/2026",
-      "label": "measured"
+      "label": "measured",
+      "name": "Nhóm câu hỏi đã rõ"
     },
     {
       "id": "N-18",
@@ -3564,7 +3604,8 @@
       "unit": "nhóm",
       "source": "Hồ sơ làm rõ ý tưởng",
       "period": "tại ngày đóng gói 12/11/2026",
-      "label": "measured"
+      "label": "measured",
+      "name": "Tổng số nhóm câu hỏi"
     },
     {
       "id": "N-19",
@@ -3573,7 +3614,8 @@
       "source": "Ước tính trong kế hoạch",
       "period": "12/11/2026",
       "label": "assumed",
-      "estimate": true
+      "estimate": true,
+      "name": "Thời gian mua và cài công cụ"
     },
     {
       "id": "N-20",
@@ -3582,7 +3624,8 @@
       "source": "Ước tính trong kế hoạch",
       "period": "12/11/2026",
       "label": "assumed",
-      "estimate": true
+      "estimate": true,
+      "name": "Tự xây, nhanh nhất"
     },
     {
       "id": "N-21",
@@ -3591,7 +3634,8 @@
       "source": "Ước tính trong kế hoạch",
       "period": "12/11/2026",
       "label": "assumed",
-      "estimate": true
+      "estimate": true,
+      "name": "Tự xây, chậm nhất"
     },
     {
       "id": "N-23",
@@ -3599,7 +3643,8 @@
       "unit": "cửa hàng",
       "source": "Kế hoạch thí điểm",
       "period": "12 tuần thí điểm",
-      "label": "assumed"
+      "label": "assumed",
+      "name": "Cửa hàng đối chứng"
     },
     {
       "id": "N-24",
@@ -3607,7 +3652,8 @@
       "unit": "ngày",
       "source": "Đặc tả ý tưởng",
       "period": "bản đầu tiên",
-      "label": "assumed"
+      "label": "assumed",
+      "name": "Thời điểm gửi lời nhắc"
     },
     {
       "id": "N-25",
@@ -3615,7 +3661,8 @@
       "unit": "%",
       "source": "Giả định A-002",
       "period": "tại ngày đóng gói 12/11/2026",
-      "label": "assumed"
+      "label": "assumed",
+      "name": "Khách có số điện thoại đúng"
     },
     {
       "id": "N-26",
@@ -3623,7 +3670,8 @@
       "unit": "ngày",
       "source": "Đặc tả ý tưởng",
       "period": "sau lần mua trước",
-      "label": "assumed"
+      "label": "assumed",
+      "name": "Khung thời gian mua lại"
     }
   ],
   "diagrams": [],
@@ -3647,6 +3695,10 @@
     {
       "field": "Điểm tác động và mức chắc chắn của giả định",
       "section": "assumptions"
+    },
+    {
+      "field": "Tỷ lệ mở tin và quay lại",
+      "section": "success-criteria"
     }
   ],
   "weighed": [
@@ -3743,6 +3795,7 @@
       gapsTitle: "Các mục chưa làm rõ",
       noGaps: "Không còn mục nào chưa làm rõ.",
       page: "Trang {n}",
+      deckPage: "Trang {n} của bản trình bày",
       slideOf: "{n} / {total}",
       appendix: "Phụ lục",
       slide1: "Quyết định cần duyệt",
@@ -3878,6 +3931,7 @@
       gapsTitle: "Items not yet clarified",
       noGaps: "Nothing is left unclarified.",
       page: "Slide {n}",
+      deckPage: "Slide {n} of the deck",
       slideOf: "{n} / {total}",
       appendix: "Appendix",
       slide1: "Decision requested",
@@ -5322,7 +5376,8 @@
   function slidePage(n) { return String(Number(n) + 1); }
 
   // A field listed for several slides or sections shows once, with every place it belongs to (each once).
-  function gapGroups() {
+  // inTech: the list stands outside the deck, so a page says whose page it is.
+  function gapGroups(inTech) {
     var groups = [];
     var byField = {};
     GAPS.forEach(function (g) {
@@ -5331,7 +5386,7 @@
       byField[key].at.push(g);
     });
     function gapPlace(g) {
-      if (g.slide !== undefined) return String(g.slide) === "appendix" ? t("appendix") : t("page", { n: slidePage(g.slide) });
+      if (g.slide !== undefined) return String(g.slide) === "appendix" ? t("appendix") : t(inTech ? "deckPage" : "page", { n: slidePage(g.slide) });
       if (g.section !== undefined) {
         var key = "sec_" + str(g.section).replace(/-/g, "_");
         return hasOwn.call(L, key) ? t(key) : str(g.section);
@@ -5790,7 +5845,7 @@
         list.forEach(function (it) { ul.appendChild(forcesItemNode(it, ctx, figs, null)); });
         td.appendChild(ul);
       } else {
-        td.appendChild(b.gap ? gapBadge() : el("span", "muted", "—"));
+        td.appendChild(gapBadge());
       }
       return td;
     }
@@ -5863,7 +5918,7 @@
       box.appendChild(el("p", "vb-forces-qh", q[1]));
       var ul = el("ul");
       F[q[0]].forEach(function (it) { ul.appendChild(forcesBoardItem(it, ctx, figs)); });
-      if (!F[q[0]].length) ul.appendChild(el("li", null, "—"));
+      if (!F[q[0]].length) { var none = el("li"); none.appendChild(gapBadge()); ul.appendChild(none); }
       box.appendChild(ul);
       grid.appendChild(box);
       if (i % 2 === 0) {
@@ -5985,13 +6040,16 @@
     var tg = targetOf(b, ctx);
     var tv = tg && isNum(tg.f) ? tg.f.value : null;
     var max = tv !== null && tv > 0 ? tv : 0;
+    var min = tv !== null && tv < 0 ? tv : 0;  // a loss runs left from a shared zero, as on the board
     items.forEach(function (it) {
       var f = figOf(str(it.ref));
       if (isNum(f) && f.value > max) max = f.value;
+      if (isNum(f) && f.value < min) min = f.value;
     });
     // With a target the values sit in their own lane after the track, so the guide never crosses one
     // (UI round 6); without one they follow their bar, which needs room after the longest.
-    var scale = max > 0 ? max * (tg ? 1.06 : 1.25) : 0;
+    var scale = (max - min) * (tg ? 1.06 : 1.25);
+    var at = function (v) { return (v - min) / scale; };
     var anyHl = items.some(function (it) { return it.highlight === true; });
     var box = el("div", "bars" + (tg ? " has-target" : ""));
     var figs = [];
@@ -6014,8 +6072,12 @@
       track.style.gridRow = String(i + row0);
       track.style.gridColumn = "2";
       var bar = el("span", "bar-fill");
-      var pct = v !== null && scale > 0 ? Math.max(0.6, (Math.max(0, v) / scale) * 100) : 0;
+      var pct = v !== null && scale > 0 ? Math.max(0.6, (Math.abs(v) / scale) * 100) : 0;
       bar.style.width = pct.toFixed(2) + "%";
+      if (min < 0 && v !== null) {
+        bar.style.marginLeft = (at(Math.min(0, v)) * 100).toFixed(2) + "%";
+        if (v < 0) bar.className += " is-neg";
+      }
       track.appendChild(bar);
       var val = el("span", "bar-value");
       if (f) {
@@ -6044,11 +6106,11 @@
       // its own grid row beside the line, so a name that wraps pushes the bars down instead of covering one.
       var lab = el("span", "bar-target-label");
       if (tv !== null && scale > 0) {
-        line.style.left = ((tv / scale) * 100).toFixed(2) + "%";
+        line.style.left = (at(tv) * 100).toFixed(2) + "%";
         // How far along the track the line stands, so a wide page sets the name beside it, on its left past the
         // middle where the room is.
-        lab.style.setProperty("--at", (tv / scale).toFixed(4));
-        if (tv / scale > 0.5) lab.className += " is-far";
+        lab.style.setProperty("--at", at(tv).toFixed(4));
+        if (at(tv) > 0.5) lab.className += " is-far";
       }
       if (tg.label) { lab.appendChild(el("span", null, tg.label)); lab.appendChild(document.createTextNode(" ")); }
       lab.appendChild(document.createTextNode(tg.f ? figText(tg.f, true) : t("missingFigure", { id: tg.id })));
@@ -6141,7 +6203,7 @@
     addNote(fig, sourceNote(b.source, all, ctx));
     return fig;
   }
-  register("chart/bar", function (b, ctx) { return ctx.role === "doc" ? barChart(b, ctx) : barColumns(b, ctx); });
+  register("chart/bar", function (b, ctx) { return ctx.role === "doc" ? barChart(b, ctx) : withPhoneList(barColumns(b, ctx), b, ctx, barChart, true); });
   // vibebiz part: chart-bullet
 
   // Each band's bounds in words: poor up to the first threshold, then fair and good between thresholds.
@@ -6551,7 +6613,7 @@
     addNote(fig, sourceNote(b.source, all, ctx));
     return fig;
   }
-  register("chart/line", function (b, ctx) { return ctx.role === "doc" ? lineChart(b, ctx) : lineV4(b, ctx); });
+  register("chart/line", function (b, ctx) { return ctx.role === "doc" ? lineChart(b, ctx) : withPhoneList(lineV4(b, ctx), b, ctx, lineChart, true); });
   // vibebiz part: controls
   // A stop item's `threshold_ref` (a % figure) as 100 dots with that many lit, and its `months` one sheet each.
   function ctlMonths(it) { var n = it.months; return typeof n == "number" && n % 1 === 0 && n >= 1 && n <= 12 ? n : 0; }
@@ -8090,7 +8152,10 @@
         bctx.w = p[1] === extra ? colWidth(comp, layout, "hero") : colWidth(comp, layout, "aside", perCol.aside);
         // Blocks under the hero share its column, and title-rail stacks every block in one column.
         bctx.alone = p[1] === aside && perCol.aside === 1 && comp !== "title-rail" && !(s && s.diagram && layout !== "diagram");
-        bctx.short = (bctx.alone ? 0 : 1) + (comp === "top-kpi-strip" ? 1 : 0);
+        // Under a cause or a tree, which fill most of the column, a plot takes its shortest form: drawn small it
+        // would be scaled down until its labels could not be read.
+        var underTall = p[1] === extra && layout !== "diagram" && heroBlock && (heroBlock.type === "cause" || heroBlock.type === "tree");
+        bctx.short = (bctx.alone ? 0 : 1) + (comp === "top-kpi-strip" || underTall ? 1 : 0);
         p[1].appendChild(renderBlock(p[0], bctx));
       });
       // The strip drops a metric the body already shows, by figure id, never by an equal value (FR-012).

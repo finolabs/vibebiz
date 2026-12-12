@@ -10,9 +10,9 @@ Hành trình toàn diện của một ý tưởng từ khởi tạo, các vòng 
 
 ## 15 điểm cần làm rõ của một ý tưởng
 
-Mỗi ý tưởng khi hoàn thiện cần trả lời 15 điểm cốt lõi (từ A đến O). Các điểm này không được hỏi ngẫu nhiên hay theo thứ tự bảng chữ cái, mà tuân theo **cây phụ thuộc**: một điểm chỉ được hỏi khi những điểm làm nền tảng cho nó đã được làm rõ hoặc được bạn chủ động tạm hoãn có lý do.
+Mỗi ý tưởng khi hoàn thiện cần trả lời 15 điểm cốt lõi (từ A đến O). Các điểm này không được hỏi ngẫu nhiên hay theo thứ tự bảng chữ cái, mà tuân theo **cây phụ thuộc**: một điểm thường chỉ được hỏi khi những điểm làm nền tảng cho nó đã được làm rõ, được bạn chủ động tạm hoãn có lý do, hoặc chỉ còn chờ người khác trả lời. Riêng vòng đầu tiên luôn hỏi sớm về kết quả bạn muốn và nêu một rủi ro.
 
-Cây phụ thuộc giữa 15 điểm từ A đến O: một điểm chỉ được hỏi khi các điểm điều kiện tiên quyết của nó đã được làm rõ hoặc hoãn lại có lý do.
+Cây phụ thuộc giữa 15 điểm từ A đến O: các điểm nền tảng được chốt trước, rồi mới tới những điểm dựa vào chúng.
 
 | Mã | Điểm cần làm rõ | Cần rõ trước điểm nào | Góc nhìn phụ trách |
 |---|---|---|---|
@@ -38,15 +38,15 @@ Cây phụ thuộc giữa 15 điểm từ A đến O: một điểm chỉ đư�
 
 Trong mỗi phiên làm việc, vibebiz vận hành theo một vòng lặp tự động khép kín để chọn ra câu hỏi đắt giá nhất:
 
-Vòng lặp định tuyến của vibebiz: tính toán biên câu hỏi từ các điểm còn thiếu, chọn góc nhìn và phương pháp thích hợp, gửi vòng câu hỏi trắc nghiệm, rồi ghi nhận câu trả lời vào tệp ngay lập tức.
+Vòng lặp định tuyến của vibebiz: tính toán biên câu hỏi từ các điểm còn thiếu, chọn góc nhìn và phương pháp thích hợp, gửi vòng câu hỏi, rồi ghi nhận câu trả lời vào tệp ngay lập tức.
 
-1. **Rà soát độ phủ**: Kiểm tra xem trong 15 điểm, điểm nào đã rõ (`clear`), điểm nào mới rõ một phần (`partial`), điểm nào còn thiếu (`missing`) và điểm nào tạm hoãn (`deferred`).
+1. **Rà soát độ phủ**: Kiểm tra xem trong 15 điểm, điểm nào đã rõ (`clear`), điểm nào mới rõ một phần (`partial`), điểm nào còn thiếu (`missing`) và điểm nào tạm hoãn (`deferred`). Nếu ý tưởng đã đủ rõ, vibebiz mời bạn đóng gói hoặc làm rõ thêm. Nếu câu trả lời mới mâu thuẫn với điều đã chốt, vibebiz hỏi lại chỗ đó trước.
 2. **Tính toán biên câu hỏi (Frontier)**: Lọc ra tập hợp các điểm chưa rõ nhưng *đã thỏa mãn toàn bộ điều kiện tiên quyết*. vibebiz không bao giờ hỏi về chi phí hay công nghệ khi bài toán kinh doanh hoặc kết quả đo lường còn chưa được xác định.
 3. **Xếp thứ tự ưu tiên**: Trong các điểm đủ điều kiện hỏi, điểm nào có điểm số **Mức độ tác động × Độ bất định** cao nhất sẽ được hỏi trước:
    - *Mức độ tác động* (1: thấp, 2: vừa, 3: cao): câu trả lời sẽ làm thay đổi phạm vi, ngân sách hay quyết định của ban lãnh đạo nhiều đến mức nào.
    - *Độ bất định* (1: đã rõ phần nào, 2: biết một phần, 3: hoàn toàn chưa rõ).
 4. **Tự tra cứu trước khi hỏi**: vibebiz tìm kiếm trong các tệp của thư mục làm việc hoặc tài liệu đính kèm trước; nếu đã có số liệu, vibebiz dùng luôn số liệu đó và chỉ hỏi bạn quyết định lựa chọn.
-5. **Gửi vòng câu hỏi và ghi nhận**: Hỏi tối đa 4 câu qua công cụ trắc nghiệm. Nhận câu trả lời, ghi ngay vào hồ sơ ý tưởng và cập nhật trạng thái tiến độ.
+5. **Gửi vòng câu hỏi và ghi nhận**: Hỏi tối đa 4 câu, phần lớn là trắc nghiệm. Nhận câu trả lời, ghi ngay vào hồ sơ ý tưởng và cập nhật trạng thái tiến độ.
 
 ---
 
@@ -89,7 +89,7 @@ Kể cả khi bạn đã nói muốn dùng AI, vibebiz vẫn so sánh với các
 
 ## Các phương pháp quản trị có sẵn
 
-vibebiz có sẵn 41 phương pháp quản trị, mỗi phương pháp kèm câu hỏi và ví dụ cho ngành bán lẻ thời trang. vibebiz tự chọn phương pháp, bạn không phải chọn. Một phương pháp chỉ được dùng khi nó lấp một điểm còn thiếu trên cây phụ thuộc mà chưa có phương pháp nào lấp, và mỗi vòng chỉ thêm tối đa một phương pháp mới cho mỗi điểm. Các phương pháp lập kế hoạch được chọn lúc đóng gói và cũng đặt câu hỏi cho bạn. Phần kế hoạch nào chỉ dựa vào hồ sơ mà chưa được bạn trả lời thì được ghi là giả định. Một phương pháp chỉ được tính là đã dùng khi bạn đã trả lời ít nhất một câu hỏi của nó. Với ý tưởng ở cấp Cần phân tích hoặc Khó đoán trước (xem mục "Hỏi nhanh hay hỏi sâu"), một điểm do bốn góc nhìn phụ trách chỉ được coi là rõ khi đã đi qua một phương pháp như vậy, còn điểm Kết quả mong muốn (C) thì lúc nào cũng phải đi qua một phương pháp.
+vibebiz có sẵn 41 phương pháp quản trị, mỗi phương pháp kèm câu hỏi và ví dụ cho ngành bán lẻ thời trang. vibebiz tự chọn phương pháp, bạn không phải chọn. Một phương pháp chỉ được dùng khi nó hợp với một điểm còn thiếu đã tới lượt hỏi, và mỗi vòng chỉ thêm tối đa một phương pháp mới cho mỗi điểm. Các phương pháp lập kế hoạch được chọn lúc đóng gói và cũng đặt câu hỏi cho bạn. Phần kế hoạch nào chỉ dựa vào hồ sơ mà chưa được bạn trả lời thì được ghi là giả định. Một phương pháp chỉ được tính là đã dùng khi bạn đã trả lời ít nhất một câu hỏi của nó. Với ý tưởng ở cấp Cần phân tích hoặc Khó đoán trước (xem mục "Hỏi nhanh hay hỏi sâu"), một điểm do bốn góc nhìn phụ trách chỉ được coi là rõ khi đã đi qua một phương pháp như vậy, còn điểm Kết quả mong muốn (C) thì lúc nào cũng phải đi qua một phương pháp.
 
 Bạn không cần học thuộc các phương pháp này: vibebiz đặt câu hỏi bằng ngôn ngữ kinh doanh thông thường. Vòng nào đi theo một phương pháp thì mở đầu bằng một dòng như "Bước 2/3: tìm gốc vấn đề", cho biết bạn đang ở câu thứ mấy và bước đó nhằm tìm ra điều gì; tên phương pháp có thể nằm trong ngoặc ở cuối dòng này. Ngoài dòng đó, tên và nguồn gốc của phương pháp chỉ xuất hiện trong bản trình ban lãnh đạo và tài liệu cho đội kỹ thuật, nơi phương pháp được ghi công.
 
@@ -109,7 +109,7 @@ Phương pháp nào cần có trước, kết quả của nó được dùng ti�
 Bạn hoàn toàn có thể yêu cầu: *"Phân tích SWOT cho ý tưởng này giúp tôi"* hoặc *"Dùng cây chỉ số để bẻ doanh thu"*.
 - Nếu phương pháp đó phục vụ đúng một điểm đang còn thiếu trên cây phụ thuộc, vibebiz sẽ áp dụng ở vòng tiếp theo. Nếu điểm đó còn phải chờ các điểm đứng trước được làm rõ, vibebiz sẽ nói và áp dụng khi tới lượt.
 - Nếu đó là phương pháp lập kế hoạch (ví dụ RACI, NPV), vibebiz ghi lại yêu cầu và dùng khi dựng kế hoạch lúc đóng gói, không áp dụng trong lúc phỏng vấn.
-- Nếu điểm đó đã được làm rõ hoặc đã có phương pháp khác lấp, vibebiz sẽ giải thích lý do ngắn gọn và gợi ý phương pháp phù hợp hơn với phần đang còn khuyết.
+- Nếu điểm đó đã được làm rõ, đã tạm hoãn hoặc đã dùng chính phương pháp này, vibebiz sẽ giải thích lý do ngắn gọn và gợi ý phương pháp phù hợp hơn với phần đang còn khuyết.
 
 ---
 
@@ -140,4 +140,4 @@ vibebiz đề xuất đóng gói chính thức khi ý tưởng đạt chuẩn:
 
 Nếu chưa đạt chuẩn mà bạn cần tài liệu gấp, vibebiz sẽ xuất **Bản nháp (Draft)** với mọi vị trí chưa hoàn thiện được gắn nhãn rõ ràng là "chưa làm rõ".
 
-Trước khi xuất bất kỳ tài liệu nào, bản nháp hay bản chính thức, vibebiz hỏi một **vòng chốt** tối đa ba câu, chỉ về những điều còn chưa rõ: đo kết quả thế nào, lý do dễ khiến ý tưởng thất bại nhất, và có cách rẻ hơn không (không làm gì, sửa quy trình, mua phần mềm có sẵn). Vòng này không tính vào giới hạn ba vòng mỗi buổi. Nếu bạn bỏ qua cả vòng, vibebiz tạm dừng và nói rõ còn thiếu gì để đóng gói, chứ không xuất tài liệu.
+Trước khi xuất bất kỳ tài liệu nào, bản nháp hay bản chính thức, vibebiz hỏi một **vòng chốt** tối đa ba câu, chỉ về những điều còn chưa rõ: đo kết quả thế nào, lý do dễ khiến ý tưởng thất bại nhất, và có cách rẻ hơn không (không làm gì, sửa quy trình, mua phần mềm có sẵn). Cả ba điều đã rõ thì không có vòng này. Vòng chốt không tính vào giới hạn ba vòng mỗi buổi. Nếu bạn bỏ qua cả vòng, vibebiz tạm dừng và nói rõ còn thiếu gì để đóng gói, chứ không xuất tài liệu.

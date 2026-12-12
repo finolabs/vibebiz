@@ -72,6 +72,7 @@
     color: var(--ink-2);
   }
   @container slide (max-width: 680px) {
+    .vb-canvas-scorecard { grid-template-columns: minmax(0, 1fr); }
     .vb-scorecard-doc td:nth-child(n+3) { display: inline-block; margin-right: 1.2em; }
   }
   @container section (max-width: 560px) {

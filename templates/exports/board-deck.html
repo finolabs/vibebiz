@@ -277,7 +277,7 @@
     border: 2px dashed var(--gap-ink); border-radius: 50%;
   }
   .badge-est {
-    display: inline-block; vertical-align: middle;
+    display: inline-block; vertical-align: middle; border-collapse: separate; border-spacing: 0;
     padding: 0 0.5em;
     border: 1px solid var(--est-line); border-radius: 4px;
     color: var(--est-ink); font-size: var(--fs-badge); font-weight: 500;
@@ -339,8 +339,8 @@
   .links { display: contents; }
   .links li { list-style: none; }
   .gaps-list h3 { font-size: 1em; margin: 0 0 0.5em; }
-  .gaps-list ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.4em; }
-  .gaps-list li { display: flex; flex-wrap: wrap; gap: 0.5em; align-items: center; }
+  .gaps-list ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.9em; }
+  .gaps-list li { display: flex; flex-wrap: wrap; gap: 0.1em 0.5em; align-items: center; }
   .frameworks, .based-on, .sources, .notes { margin: 0; }
   .line-label { color: var(--ink); font-weight: 600; }
 
@@ -699,7 +699,9 @@
     color: var(--ink);
     line-height: 1.25;
   }
-  .vb-fit-side.is-customer .vb-fit-name { position: absolute; top: 0; left: 0; }
+  .vb-fit-side.is-customer .vb-fit-name {
+    position: absolute; top: 0; left: 0; z-index: 1; padding: 0 0.3em 0.15em 0; background: var(--surface);
+  }
   .vb-fit-shape {
     position: relative;
     box-shadow: inset 0 0 0 1.5px var(--accent);
@@ -842,6 +844,7 @@
     color: var(--ink-2);
   }
   @container slide (max-width: 680px) {
+    .vb-canvas-scorecard { grid-template-columns: minmax(0, 1fr); }
     .vb-scorecard-doc td:nth-child(n+3) { display: inline-block; margin-right: 1.2em; }
   }
   @container section (max-width: 560px) {
@@ -886,6 +889,7 @@
   .bar-label { color: var(--quiet); }
   .bar-track { display: flex; align-items: center; gap: 0.6em; min-width: 0; }
   .bar-fill { display: block; flex: none; height: 1.6em; background: var(--mark-2); border-radius: 0 4px 4px 0; }
+  .bar-fill.is-neg { border-radius: 4px 0 0 4px; }
   .bar-row-above .bar-fill, .chip-dot.is-above { background: var(--accent-2); background: color-mix(in srgb, var(--accent) 70%, var(--surface)); }
   .bar-row-hl .bar-fill, .chip-dot.is-above.is-hl { background: var(--accent); }
   .bar-row-below .bar-fill { background: var(--mark-2); }
@@ -897,10 +901,19 @@
   .bar-target-line { position: absolute; top: 0; bottom: 0; border-left: 2px dashed var(--target-ink); box-shadow: -2px 0 0 var(--surface), 2px 0 0 var(--surface); }  .bar-target-label { grid-row: 1; grid-column: 2; position: relative; z-index: 1; margin-left: calc(var(--at, 0) * 100% + 0.5em); color: var(--target-ink); font-weight: 700; font-size: var(--fs-small); }
   .bar-target-label.is-far { margin: 0 calc((1 - var(--at, 0)) * 100% + 0.5em) 0 0; text-align: right; }
   .bar-target.is-missing .bar-target-line { border-left: 0; }
+  .chip-dot { width: 0.75em; height: 0.75em; border-radius: 50%; background: var(--mark-2); flex: none; }
+  @container section (max-width: 560px) {
+    .bar-target-label, .bar-target-label.is-far { grid-column: 2 / -1; margin: 0; text-align: start; background: var(--surface); }
+    .bar-value .badge-est { display: table; margin: 0.2em 0 0; }
+  }
+  @container slide (max-width: 560px) {
+    .bar-target-label, .bar-target-label.is-far { grid-column: 2 / -1; margin: 0; text-align: start; background: var(--surface); }
+    .bar-value .badge-est { display: table; margin: 0.2em 0 0; }
+  }
 /* vibebiz part: chart-bullet */
   .vb-bullet-doc th:first-child, .vb-bullet-doc td:first-child { min-width: 9em; }
   .vb-bullet-doc td.num-cell { white-space: nowrap; }
-  .vb-bullet-doc td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }
+  .vb-bullet-doc:not(.vb-phone-only) td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }
   .vb-bullet-doc tr:has(+ tr.vb-row-prov) td { border-bottom: 0; padding-bottom: 0.15em; }
   .vb-bullet-doc tr.vb-row-prov td { padding-top: 0; font-size: var(--fs-small); font-weight: 400; color: var(--quiet); }
   .vb-bullet-doc tr.vb-row-prov td::before { display: none; }
@@ -912,6 +925,18 @@
     .vb-bullet-doc tr:has(+ tr.vb-row-prov) { border-bottom: 0; border-radius: 8px 8px 0 0; padding-bottom: 0.2em; }
     .vb-bullet-doc tr.vb-row-prov { margin-top: 0; border-top: 0; border-radius: 0 0 8px 8px; padding-top: 0; }
   }
+/* vibebiz part: chart-line */
+  .line-target { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 6 6; }
+  .line-target-label { fill: var(--accent); font-weight: 700; }
+  .line-path.is-ink { stroke: var(--ink); }
+  .line-dot.is-ink { stroke: var(--ink); }
+  .line-svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .line-svg text { font-family: var(--font-text); }
+  .line-base { stroke: var(--rule); stroke-width: 1; }
+  .line-path { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+  .line-dot { fill: var(--surface); stroke: var(--accent); stroke-width: 2.5; }
+  .line-val { fill: var(--ink); font-weight: 650; }
+  .line-x { fill: var(--quiet); }
 /* vibebiz part: chart-stacked */
   .vb-tone.is-tone-warning { --tone: var(--gap-ink); --on-tone: var(--surface); }
   .vb-tone.is-tone-risk { --tone: var(--risk-ink); --on-tone: var(--surface); }
@@ -935,6 +960,7 @@
   .vb-wf-svg .is-hl > .vb-chart-val { fill: var(--acc-ink); }
   .vb-wf-svg .is-in > .vb-chart-val, .vb-wf-svg .vb-wf-kind.is-in { fill: var(--surface); }
   .vb-wf-svg .is-in.is-hl > .vb-chart-val { fill: var(--on-accent); }
+  .vb-wf-svg .is-in > .vb-chart-val { stroke: none; }
   .vb-wf-svg .vb-wf-kind { font-size: 14px; }
   .vb-wf-kind {
     fill: var(--ink-2);
@@ -1635,14 +1661,14 @@
   .vc .vb-fishbone-num { font-weight: 700; fill: var(--ink); }
 /* vibebiz part: cause-forces */
   .slide .vb-forces-wrap p, .slide .vb-forces-wrap ul { margin: 0; }
-  .slide .vb-forces-change { margin-top: calc(16 * var(--u)) !important; font-size: max(calc(16 * var(--u)), 12px); line-height: calc(24 * var(--u)); color: var(--quiet); }
+  .slide .vb-forces-change { margin-top: calc(16 * var(--u)) !important; font-size: max(calc(16 * var(--u)), 12px); line-height: calc(24 / 16); color: var(--quiet); }
   .slide .vb-forces-change b { color: var(--ink); }
   .slide .vb-forces-grid { display: grid; grid-template-columns: minmax(0, 1fr) calc(128 * var(--u)) minmax(0, 1fr); margin-top: calc(16 * var(--u)) !important; }
-  .slide .vb-forces-side { padding-bottom: calc(8 * var(--u)); font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 * var(--u)); color: var(--quiet); }
+  .slide .vb-forces-side { padding-bottom: calc(8 * var(--u)); font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 / 14); color: var(--quiet); }
   .slide .vb-forces-side.is-r, .slide .vb-forces-q:nth-of-type(even) { grid-column: 3; }
   .slide .vb-forces-q:nth-of-type(-n+2) { padding-bottom: calc(24 * var(--u)); }
-  .slide .vb-forces-qh { font-family: var(--font-display); font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 * var(--u)); font-weight: 700; color: var(--ink); }
-  .slide .vb-forces-q ul { list-style: none; padding: 0; font-size: max(calc(16 * var(--u)), 12px); line-height: calc(32 * var(--u)); color: var(--ink-2); }
+  .slide .vb-forces-qh { font-family: var(--font-display); font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 / 18); font-weight: 700; color: var(--ink); }
+  .slide .vb-forces-q ul { list-style: none; padding: 0; font-size: max(calc(16 * var(--u)), 12px); line-height: calc(32 / 16); color: var(--ink-2); }
   .slide .vb-forces-q li.is-hl { font-weight: 600; color: var(--acc-ink); }
   .slide .vb-forces-q b { color: var(--ink); }
   .slide .vb-forces-mid { grid-column: 2; align-self: stretch; width: 100%; height: auto; min-height: calc(88 * var(--u)); padding-top: calc(24 * var(--u)); background: linear-gradient(var(--mark) 50%, transparent 0) center / 1.5px 8px repeat-y; overflow: visible; }
@@ -1651,8 +1677,8 @@
   .vb-forces-mid .is-back { stroke: var(--mark-2); }
   @container slide (max-width: 680px) {
     .slide .vb-forces-grid { grid-template-columns: minmax(0, 1fr); }
-    .slide .vb-forces-side.is-r, .slide .vb-forces-q:nth-of-type(even) { grid-column: 1; }
-    .slide .vb-forces-mid { display: none; }
+    .slide .vb-forces-q:nth-of-type(even) { grid-column: 1; }
+    .slide .vb-forces-mid, .slide .vb-forces-side { display: none; }
   }
 /* vibebiz part: cause-whys */
   .slide .vw-list { list-style: none; margin: calc(8 * var(--u)) 0 0; padding: 0; display: grid; }
@@ -1662,11 +1688,11 @@
   .slide .vw-row:not(:last-child)::after { content: ""; position: absolute; left: calc(11 * var(--u)); top: calc(12 * var(--u)); bottom: calc(-6 * var(--u)); width: 2px; background: var(--mark-2); }
   .slide .vw-row.is-sym::before { background: var(--ink); border-color: var(--ink); }
   .slide .vw-row.is-root::before { background: var(--accent); border-color: var(--accent); }
-  .slide .vw-k { margin: 0; font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 * var(--u)); color: var(--ink-2); }
-  .slide .vw-t { margin: 0; font-size: max(calc(16 * var(--u)), 12px); line-height: calc(24 * var(--u)); color: var(--ink-2); }
+  .slide .vw-k { margin: 0; font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 / 14); color: var(--ink-2); }
+  .slide .vw-t { margin: 0; font-size: max(calc(16 * var(--u)), 12px); line-height: calc(24 / 16); color: var(--ink-2); }
   .slide .vw-row.is-sym .vw-t { font-weight: 600; color: var(--ink); }
   .slide .vw-row.is-root .vw-k, .slide .vw-row.is-root .vw-t { font-weight: 600; color: var(--acc-ink); }
-  .slide .vw-v { align-self: end; font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 * var(--u)); font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .slide .vw-v { align-self: end; font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 / 18); font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
   .slide .vw-row.is-root .vw-v { color: var(--acc-ink); }
   .slide .vw-v.vw-vh { align-self: start; font-size: max(calc(14 * var(--u)), 11px); font-weight: 400; color: var(--ink-2); }
 /* vibebiz part: chart-bullet */
@@ -1845,6 +1871,7 @@
   :is(.comp-hero-side, .comp-hero-full, .comp-focus-banner) .nums.has-ba { column-gap: calc(var(--grid) * 4 * var(--u)); }
   .nums-main { display: grid; gap: max(2.8cqw, 16px); min-width: 0; align-content: start; align-self: start; }
   .fig-ba { --ba-h: calc(176 * var(--u)); --ba-w: calc(136 * var(--u)); display: grid; gap: calc(8 * var(--u)); justify-items: start; }
+  @container slide (max-width: 680px) { .fig-ba { --ba-w: 88px; } }
   .fig-ba-cap { font-size: var(--fs-body); font-weight: 500; color: var(--ink); }
   .fig-ba-plot, .fig-ba-keys { display: grid; grid-auto-flow: column; grid-auto-columns: var(--ba-w); column-gap: calc(32 * var(--u)); }
   .fig-ba-plot { align-items: end; border-bottom: 2px solid var(--ink); }
@@ -1864,16 +1891,16 @@
 /* vibebiz part: flow-chevron */
   .slide .vb-flow-chevron { list-style: none; margin: calc(16 * var(--u)) 0 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 0 calc(4 * var(--u)); }
   .slide .vb-chevron-step { min-width: 0; }
-  .slide .vb-chevron-label { display: flex; align-items: center; justify-content: center; text-align: center; min-height: calc(56 * var(--u)); padding: calc(4 * var(--u)) calc(24 * var(--u)); background: var(--band-3); color: var(--ink); font-weight: 700; font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 * var(--u));
+  .slide .vb-chevron-label { display: flex; align-items: center; justify-content: center; text-align: center; min-height: calc(56 * var(--u)); padding: calc(4 * var(--u)) calc(24 * var(--u)); background: var(--band-3); color: var(--ink); font-weight: 700; font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 / 18);
     clip-path: polygon(0 0, calc(100% - 12 * var(--u)) 0, 100% 50%, calc(100% - 12 * var(--u)) 100%, 0 100%, calc(12 * var(--u)) 50%); }
   .slide .vb-chevron-step:first-child .vb-chevron-label { clip-path: polygon(0 0, calc(100% - 12 * var(--u)) 0, 100% 50%, calc(100% - 12 * var(--u)) 100%, 0 100%); }
   .slide .vb-chevron-step.is-on .vb-chevron-label { background: var(--accent); color: var(--on-accent); }
-  .slide .vb-chevron-status { margin: calc(16 * var(--u)) 0 0; min-height: calc(24 * var(--u)); font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 * var(--u)); color: var(--ink-2); }
+  .slide .vb-chevron-status { margin: calc(16 * var(--u)) 0 0; min-height: calc(24 * var(--u)); font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 / 14); color: var(--ink-2); }
   .slide .vb-chevron-step.is-on .vb-chevron-status { font-weight: 700; color: var(--acc-ink); }
-  .slide .vb-chevron-val { margin: calc(8 * var(--u)) 0 0; font-family: var(--font-display); font-size: max(calc(28 * var(--u)), 18px); line-height: calc(40 * var(--u)); font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .slide .vb-chevron-val { margin: calc(8 * var(--u)) 0 0; font-family: var(--font-display); font-size: max(calc(28 * var(--u)), 18px); line-height: calc(40 / 28); font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
   .slide .vb-chevron-step.is-on .vb-chevron-val { color: var(--acc-ink); }
   .slide .vb-chevron-step > .tag-gap { margin-top: calc(8 * var(--u)); }
-  .slide .vb-chevron-sum { margin: calc(8 * var(--u)) 0 0; font-size: max(calc(16 * var(--u)), 12px); line-height: calc(24 * var(--u)); color: var(--ink-2); }
+  .slide .vb-chevron-sum { margin: calc(8 * var(--u)) 0 0; font-size: max(calc(16 * var(--u)), 12px); line-height: calc(24 / 16); color: var(--ink-2); }
   @container slide (max-width: 680px) {
     .slide .vb-flow-chevron { grid-template-columns: minmax(0, 1fr); gap: 16px; }
     .slide .vb-chevron-label, .slide .vb-chevron-step:first-child .vb-chevron-label { clip-path: none; border-radius: 8px; }
@@ -1888,7 +1915,7 @@
 /* vibebiz part: flow-sipoc */
   @container slide (min-width: 681px) {
     .slide .vb-sipoc-wrap .vc-u + .table-wrap { margin-top: calc(24 * var(--u)); }
-    .slide .vb-sipoc-table { table-layout: fixed; width: calc(1152 * var(--u)); max-width: 100%; border-collapse: separate; border-spacing: 0; font-size: max(calc(16 * var(--u)), 12px); line-height: calc(24 * var(--u)); }
+    .slide .vb-sipoc-table { table-layout: fixed; width: calc(1152 * var(--u)); max-width: 100%; border-collapse: separate; border-spacing: 0; font-size: max(calc(16 * var(--u)), 12px); line-height: calc(24 / 16); }
     .slide .vb-sipoc-table thead th { background: none; border: 0; padding: calc(8 * var(--u)) 0; font-weight: 700; color: var(--ink); text-align: left; }
     .slide .vb-sipoc-table thead th.is-step { background: var(--rule); text-align: center; padding: calc(8 * var(--u)) calc(24 * var(--u));
       clip-path: polygon(0 0, calc(100% - 16 * var(--u)) 0, 100% 50%, calc(100% - 16 * var(--u)) 100%, 0 100%, calc(16 * var(--u)) 50%); }
@@ -1912,12 +1939,12 @@
   .slide .vb-flow-stagegate { display: grid; align-items: start; }
   .slide .vb-sg-stage { min-width: 0; padding-right: calc(24 * var(--u)); }
   .slide .vb-sg-stage p, .slide .vb-sg-gate p, .slide .vb-gate-dl, .slide .vb-gate-dl dd { margin: 0; }
-  .slide .vb-sg-label, .slide .vb-gate-label { font-family: var(--font-display); font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 * var(--u)); font-weight: 700; color: var(--ink); }
+  .slide .vb-sg-label, .slide .vb-gate-label { font-family: var(--font-display); font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 / 18); font-weight: 700; color: var(--ink); }
   .slide .vb-sg-stage.is-hl .vb-sg-label, .slide .vb-sg-stage.is-hl .vb-sg-val { color: var(--acc-ink); }
-  .slide .vb-sg-span, .slide .vb-gate-dl dt { font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 * var(--u)); color: var(--quiet); }
-  .slide .vb-sg-stage .vb-sg-val { margin-top: calc(8 * var(--u)); font-family: var(--font-display); font-size: max(calc(32 * var(--u)), 20px); line-height: calc(40 * var(--u)); font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .slide .vb-sg-span, .slide .vb-gate-dl dt { font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 / 14); color: var(--quiet); }
+  .slide .vb-sg-stage .vb-sg-val { margin-top: calc(8 * var(--u)); font-family: var(--font-display); font-size: max(calc(32 * var(--u)), 20px); line-height: calc(40 / 32); font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
   .slide .vb-sg-val small { line-height: 1; font-family: var(--font-text); font-size: max(calc(16 * var(--u)), 12px); font-weight: 400; color: var(--ink-2); }
-  .slide .vb-sg-sum, .slide .vb-gate-cond, .slide .vb-gate-kill dd { font-size: max(calc(16 * var(--u)), 12px); line-height: calc(24 * var(--u)); color: var(--ink-2); }
+  .slide .vb-sg-sum, .slide .vb-gate-cond, .slide .vb-gate-kill dd { font-size: max(calc(16 * var(--u)), 12px); line-height: calc(24 / 16); color: var(--ink-2); }
   .slide .vb-sg-bar { position: relative; height: calc(12 * var(--u)); margin: calc(16 * var(--u)) calc(16 * var(--u)) 0 0; border-radius: calc(6 * var(--u)); background: var(--mark-2); }
   .slide .vb-sg-bar.is-end { margin-right: 0; }
   .slide .vb-sg-bar.after-gate { margin-left: calc(16 * var(--u)); }
@@ -1928,7 +1955,7 @@
   .slide .vb-sg-gate.is-end::before { left: auto; right: 0; }
   .slide .vb-sg-gate .vb-gate-cond { margin-top: calc(8 * var(--u)); }
   .slide .vb-sg-gate .vb-gate-dl { display: grid; grid-template-columns: repeat(2, minmax(0, calc(192 * var(--u)))); margin-top: calc(16 * var(--u)); }
-  .slide .vb-gate-th dd { font-family: var(--font-display); font-size: max(calc(24 * var(--u)), 16px); line-height: calc(32 * var(--u)); font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .slide .vb-gate-th dd { font-family: var(--font-display); font-size: max(calc(24 * var(--u)), 16px); line-height: calc(32 / 24); font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
   .slide-body.is-fill > .hero > .vb-flow-wrap:has(> .vb-flow-stagegate) { justify-content: flex-start; gap: 0; }
   @container slide (max-width: 680px) {
     .slide .vb-flow-stagegate { display: block; }
@@ -1944,21 +1971,21 @@
   .slide .vb-value-chain { display: grid; grid-template-columns: calc(48 * var(--u)) repeat(var(--p), minmax(0, 1fr)); align-items: stretch; }
   .slide .vb-value-chain.has-margin { grid-template-columns: calc(48 * var(--u)) repeat(var(--p), minmax(0, 1fr)) calc(336 * var(--u)); }
   .slide .vb-value-chain p { margin: 0; }
-  .slide .vb-vc-group { padding-top: calc(8 * var(--u)); font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 * var(--u)); color: var(--quiet); }
+  .slide .vb-vc-group { padding-top: calc(8 * var(--u)); font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 / 14); color: var(--quiet); }
   .slide .vb-vc-support-item { display: grid; grid-template-columns: calc(320 * var(--u)) minmax(0, 1fr); margin-bottom: calc(2 * var(--u)); padding: calc(8 * var(--u)) calc(16 * var(--u)) calc(6 * var(--u)); border-radius: calc(6 * var(--u)); background: var(--rule); }
-  .slide .vb-vc-sup-label { font-weight: 700; font-size: max(calc(16 * var(--u)), 12px); line-height: calc(24 * var(--u)); color: var(--ink); }
-  .slide .vb-vc-sup-note { font-size: max(calc(16 * var(--u)), 12px); line-height: calc(24 * var(--u)); color: var(--ink-2); }
+  .slide .vb-vc-sup-label { font-weight: 700; font-size: max(calc(16 * var(--u)), 12px); line-height: calc(24 / 16); color: var(--ink); }
+  .slide .vb-vc-sup-note { font-size: max(calc(16 * var(--u)), 12px); line-height: calc(24 / 16); color: var(--ink-2); }
   .slide .vb-vc-primary-step { display: flex; flex-direction: column; min-width: 0; min-height: calc(192 * var(--u)); margin: calc(6 * var(--u)) calc(2 * var(--u)) 0 0; padding: calc(10 * var(--u)) calc(16 * var(--u)) calc(16 * var(--u)); border-radius: calc(6 * var(--u)); background: var(--rule); }
   .slide .vb-vc-support-item.is-hl, .slide .vb-vc-primary-step.is-hl { background: var(--accent-soft); }
   .slide .vb-vc-support-item.is-hl .vb-vc-sup-label, .slide .vb-vc-primary-step.is-hl .vb-vc-step-label, .slide .vb-vc-primary-step.is-hl .vb-vc-step-val { color: var(--acc-ink); }
-  .slide .vb-vc-step-measure, .slide .vb-vc-step-note { font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 * var(--u)); color: var(--ink-2); }
-  .slide .vb-vc-step-val { font-family: var(--font-display); font-size: max(calc(24 * var(--u)), 16px); line-height: calc(32 * var(--u)); font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
-  .slide .vb-vc-step-label { margin-top: calc(8 * var(--u)) !important; font-family: var(--font-display); font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 * var(--u)); font-weight: 700; color: var(--ink); }
+  .slide .vb-vc-step-measure, .slide .vb-vc-step-note { font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 / 14); color: var(--ink-2); }
+  .slide .vb-vc-step-val { font-family: var(--font-display); font-size: max(calc(24 * var(--u)), 16px); line-height: calc(32 / 24); font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .slide .vb-vc-step-label { margin-top: calc(8 * var(--u)) !important; font-family: var(--font-display); font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 / 18); font-weight: 700; color: var(--ink); }
   .slide .vb-vc-step-note { margin-top: auto !important; padding-top: calc(8 * var(--u)); }
   .slide .vb-vc-margin { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; margin-left: calc(8 * var(--u)); padding: 0 calc(56 * var(--u)) 0 calc(16 * var(--u)); background: var(--rule);
     clip-path: polygon(0 0, calc(100% - 48 * var(--u)) 0, 100% 50%, calc(100% - 48 * var(--u)) 100%, 0 100%); }
-  .slide .vb-vc-margin-label { font-family: var(--font-display); font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 * var(--u)); font-weight: 700; color: var(--ink); }
-  .slide .vb-vc-margin-val { font-family: var(--font-display); font-size: max(calc(32 * var(--u)), 20px); line-height: calc(40 * var(--u)); font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .slide .vb-vc-margin-label { font-family: var(--font-display); font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 / 18); font-weight: 700; color: var(--ink); }
+  .slide .vb-vc-margin-val { font-family: var(--font-display); font-size: max(calc(32 * var(--u)), 20px); line-height: calc(40 / 32); font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
   @container slide (max-width: 680px) {
     .slide .vb-value-chain, .slide .vb-value-chain.has-margin { display: block; }
     .slide .vb-vc-primary-step { min-height: 0; margin: 0 0 4px; }
@@ -2052,13 +2079,13 @@
   .vc .vb-scatter-label { font-size: 16px; fill: var(--ink-2); }
   .vc .vb-scatter-label.is-hl { font-weight: 700; fill: var(--acc-ink); }
   .slide .vb-scatter-o + .vb-scatter-o { margin-top: calc(24 * var(--u)); }
-  .slide .vb-scatter-nm { margin: 0; font-family: var(--font-display); font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 * var(--u)); font-weight: 700; color: var(--ink); }
+  .slide .vb-scatter-nm { margin: 0; font-family: var(--font-display); font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 / 18); font-weight: 700; color: var(--ink); }
   .slide .vb-scatter-o.is-hl .vb-scatter-nm, .slide .vb-scatter-o.is-hl dd { color: var(--acc-ink); }
-  .slide .vb-scatter-no { margin: 0; font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 * var(--u)); color: var(--quiet); }
+  .slide .vb-scatter-no { margin: 0; font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 / 14); color: var(--quiet); }
   .slide .vb-scatter-dl { display: grid; grid-template-columns: repeat(3, minmax(0, calc(128 * var(--u)))); margin: calc(8 * var(--u)) 0 0; }
-  .slide .vb-scatter-dl dt { font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 * var(--u)); color: var(--quiet); }
-  .slide .vb-scatter-dl dd { margin: 0; font-family: var(--font-display); font-size: max(calc(24 * var(--u)), 16px); line-height: calc(32 * var(--u)); font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
-  .slide .vb-scatter-key { display: grid; grid-template-columns: repeat(3, minmax(0, calc(128 * var(--u)))); align-items: stretch; min-height: calc(72 * var(--u)); margin-top: calc(24 * var(--u)); font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 * var(--u)); color: var(--quiet); }
+  .slide .vb-scatter-dl dt { font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 / 14); color: var(--quiet); }
+  .slide .vb-scatter-dl dd { margin: 0; font-family: var(--font-display); font-size: max(calc(24 * var(--u)), 16px); line-height: calc(32 / 24); font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .slide .vb-scatter-key { display: grid; grid-template-columns: repeat(3, minmax(0, calc(128 * var(--u)))); align-items: stretch; min-height: calc(72 * var(--u)); margin-top: calc(24 * var(--u)); font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 / 14); color: var(--quiet); }
   .slide .vb-scatter-kl, .slide .vb-scatter-ki { display: flex; align-items: center; gap: calc(8 * var(--u)); }
   .slide .vb-scatter-ring { width: calc(var(--d) * var(--u)); height: calc(var(--d) * var(--u)); }
   .vb-scatter-kc { fill: none; stroke: var(--mark-2); stroke-width: 1.5; }
@@ -2089,13 +2116,13 @@
     .gauge-svg .gauge-end, .gauge-svg .gauge-th, .gauge-svg .gauge-zone-ok, .gauge-svg .gauge-zone-stop { font-size: 22px; }
     .gauge-svg .gauge-note { font-size: 20px; }
   }
-  .slide .mt-lb { margin: calc(var(--grid) * 2 * var(--u)) 0 0; font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 * var(--u)); color: var(--ink-2); }
+  .slide .mt-lb { margin: calc(var(--grid) * 2 * var(--u)) 0 0; font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 / 14); color: var(--ink-2); }
   .slide .mt-n { margin: 0; display: flex; align-items: baseline; gap: calc(16 * var(--u)); font-size: max(calc(16 * var(--u)), 12px); color: var(--ink-2); }
-  .slide .mt-n > b { font-family: var(--font-display); font-size: calc(48 * var(--u)); line-height: calc(56 * var(--u)); font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .slide .mt-n > b { font-family: var(--font-display); font-size: calc(48 * var(--u)); line-height: calc(56 / 48); font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
   .slide .mt-zs { margin: calc(24 * var(--u)) 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: calc(64 * var(--u)); }
   .slide .mt-z { border-top: 2px solid var(--mark); padding-top: calc(12 * var(--u)); }
-  .slide .mt-z .zn { margin: 0; font-size: calc(18 * var(--u)); line-height: calc(24 * var(--u)); font-weight: 700; color: var(--ink); }
-  .slide .mt-z .zc { margin: calc(8 * var(--u)) 0 0; font-size: max(calc(16 * var(--u)), 12px); line-height: calc(24 * var(--u)); color: var(--ink-2); }
+  .slide .mt-z .zn { margin: 0; font-size: calc(18 * var(--u)); line-height: calc(24 / 18); font-weight: 700; color: var(--ink); }
+  .slide .mt-z .zc { margin: calc(8 * var(--u)) 0 0; font-size: max(calc(16 * var(--u)), 12px); line-height: calc(24 / 16); color: var(--ink-2); }
 /* vibebiz part: options */
   .vb-opt { display: grid; gap: calc(var(--grid) * 3 * var(--u)); min-width: 0; }
   .vb-opt-cells {
@@ -2184,7 +2211,7 @@
   .aside .vb-opt .vb-opt-cell, .comp-bento .vb-opt .vb-opt-cell, .comp-split-50 .vb-opt .vb-opt-cell { grid-row: auto; grid-column: auto; }
   @container slide (max-width: 680px) {
     .vb-opt:not(.is-compact) .vb-opt-cells, .vb-opt.has-chosen .vb-opt-cells { grid-template-columns: minmax(0, 1fr); }
-    .vb-opt .vb-opt-cell.is-chosen, .vb-opt .vb-opt-cell.is-wide { grid-row: auto; grid-column: auto; }
+    .vb-opt .vb-opt-cell.is-chosen, .vb-opt .vb-opt-cell.is-wide, .vb-opt.has-chosen .vb-opt-cell:is(.is-chosen, .is-wide) { grid-row: auto; grid-column: auto; }
     .vb-opt-cols, .vb-opt.is-compact .vb-opt-cell { grid-template-columns: minmax(0, 1fr); }
     .vb-opt.is-compact .vb-opt-cell > *, .vb-opt.is-compact .vb-opt-head, .vb-opt.is-compact .vb-opt-line { grid-column: 1; grid-row: auto; }
     .vb-opt-cols { display: none; }
@@ -2195,7 +2222,7 @@
     .slide-body.is-fill .vb-pillar-num { font-size: max(3.2cqw, 28px); font-variant-numeric: tabular-nums; }
     .slide-body.is-fill .vb-pillar-summary, .slide-body.is-fill .vb-pillar-points { font-size: var(--fs-body); }
   }
-  .slide .vb-pillars-total { margin: calc(var(--grid) * 3 * var(--u)) 0 0; font-size: var(--fs-body); line-height: calc(32 * var(--u)); }
+  .slide .vb-pillars-total { margin: calc(var(--grid) * 3 * var(--u)) 0 0; font-size: var(--fs-body); line-height: 1.6; }
   .slide .vb-pillars-total-num { font-size: max(calc(24 * var(--u)), 18px); }
 /* vibebiz part: questions */
   .vb-q { display: grid; gap: calc(var(--grid) * 2 * var(--u)); min-width: 0; }
@@ -2250,11 +2277,11 @@
   .vb-radar-pt-group.is-hl .vb-radar-dot, .vb-radar-sw .is-hl .vb-radar-dot { fill: var(--accent); stroke: var(--surface); }
   .vc .vb-radar-vk { font-weight: 700; fill: var(--acc-ink); }
   .vb-radar-vnum { display: none; fill: var(--ink-2); font-weight: 700; }
-  .slide .vb-radar-key { list-style: none; margin: calc(16 * var(--u)) 0 0; padding: 0; font-size: max(calc(16 * var(--u)), 12px); line-height: calc(32 * var(--u)); color: var(--quiet); }
+  .slide .vb-radar-key { list-style: none; margin: calc(16 * var(--u)) 0 0; padding: 0; font-size: max(calc(16 * var(--u)), 12px); line-height: calc(32 / 16); color: var(--quiet); }
   .slide .vb-radar-key li { display: flex; align-items: center; gap: calc(32 * var(--u)); }
   .slide .vb-radar-key b { color: var(--ink); font-weight: 600; }
   .slide .vb-radar-sw { flex: none; width: calc(32 * var(--u)); height: calc(12 * var(--u)); overflow: visible; }
-  .slide .vb-radar-how { margin: calc(16 * var(--u)) 0 0; font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 * var(--u)); color: var(--quiet); }
+  .slide .vb-radar-how { margin: calc(16 * var(--u)) 0 0; font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 / 14); color: var(--quiet); }
   @container slide (max-width: 680px) {
     .vb-phone-pair > .vb-phone-only.is-extra.vb-radar-doc .vb-radar-scale.is-chip-dup { display: none; }
     .vb-phone-pair:has(> .vb-phone-only.is-extra) svg text.vb-radar-vnum { display: inline; }
@@ -2419,7 +2446,7 @@
     .tl-item > .tl-mark { grid-row: 1 / span 3; margin: 0; }
     .tl-item > :not(.tl-mark) { grid-column: 2; }
     .g-tick, .g-mark, .g-rules { display: none; }
-    .g-bar { height: auto; background: none; }
+    .g-bar, .g-bar.in-emph, .g-bar.is-emph { height: auto; background: none; }
     .g-range { position: static; width: auto; height: auto; clip-path: none; text-align: left; font-size: var(--fs-small); color: var(--quiet); }
     .g-ms { padding-left: 26px; }
     .g-diamond { left: 8px; }
@@ -2701,8 +2728,8 @@
   .hero-gap .tag-gap { font-size: var(--fs-body); }
   .slide .chart-title { font-weight: 600; font-size: max(1.25cqw, 14px); }
   .slide .vc-fig { margin: 0; min-width: 0; }
-  .slide .vc-h { margin: 0; font-family: var(--font-display); font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 * var(--u)); font-weight: 700; color: var(--ink); }
-  .slide .vc-u { margin: 0; font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 * var(--u)); font-weight: 400; color: var(--quiet); }
+  .slide .vc-h { margin: 0; font-family: var(--font-display); font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 / 18); font-weight: 700; color: var(--ink); }
+  .slide .vc-u { margin: 0; font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 / 14); font-weight: 400; color: var(--quiet); }
   .slide .vc-u + .vc, .slide .vc-h + .vc { margin-top: calc(var(--grid) * 2 * var(--u)); }
   .slide .vc { display: block; width: 100%; max-width: calc(var(--vc-w) * var(--u)); height: auto; overflow: visible; }
   .vc text { font-family: var(--font-text); }
@@ -4234,6 +4261,7 @@
       gapsTitle: "Các mục chưa làm rõ",
       noGaps: "Không còn mục nào chưa làm rõ.",
       page: "Trang {n}",
+      deckPage: "Trang {n} của bản trình bày",
       slideOf: "{n} / {total}",
       appendix: "Phụ lục",
       slide1: "Quyết định cần duyệt",
@@ -4369,6 +4397,7 @@
       gapsTitle: "Items not yet clarified",
       noGaps: "Nothing is left unclarified.",
       page: "Slide {n}",
+      deckPage: "Slide {n} of the deck",
       slideOf: "{n} / {total}",
       appendix: "Appendix",
       slide1: "Decision requested",
@@ -5813,7 +5842,8 @@
   function slidePage(n) { return String(Number(n) + 1); }
 
   // A field listed for several slides or sections shows once, with every place it belongs to (each once).
-  function gapGroups() {
+  // inTech: the list stands outside the deck, so a page says whose page it is.
+  function gapGroups(inTech) {
     var groups = [];
     var byField = {};
     GAPS.forEach(function (g) {
@@ -5822,7 +5852,7 @@
       byField[key].at.push(g);
     });
     function gapPlace(g) {
-      if (g.slide !== undefined) return String(g.slide) === "appendix" ? t("appendix") : t("page", { n: slidePage(g.slide) });
+      if (g.slide !== undefined) return String(g.slide) === "appendix" ? t("appendix") : t(inTech ? "deckPage" : "page", { n: slidePage(g.slide) });
       if (g.section !== undefined) {
         var key = "sec_" + str(g.section).replace(/-/g, "_");
         return hasOwn.call(L, key) ? t(key) : str(g.section);
@@ -6810,7 +6840,7 @@
         list.forEach(function (it) { ul.appendChild(forcesItemNode(it, ctx, figs, null)); });
         td.appendChild(ul);
       } else {
-        td.appendChild(b.gap ? gapBadge() : el("span", "muted", "—"));
+        td.appendChild(gapBadge());
       }
       return td;
     }
@@ -6883,7 +6913,7 @@
       box.appendChild(el("p", "vb-forces-qh", q[1]));
       var ul = el("ul");
       F[q[0]].forEach(function (it) { ul.appendChild(forcesBoardItem(it, ctx, figs)); });
-      if (!F[q[0]].length) ul.appendChild(el("li", null, "—"));
+      if (!F[q[0]].length) { var none = el("li"); none.appendChild(gapBadge()); ul.appendChild(none); }
       box.appendChild(ul);
       grid.appendChild(box);
       if (i % 2 === 0) {
@@ -7005,13 +7035,16 @@
     var tg = targetOf(b, ctx);
     var tv = tg && isNum(tg.f) ? tg.f.value : null;
     var max = tv !== null && tv > 0 ? tv : 0;
+    var min = tv !== null && tv < 0 ? tv : 0;  // a loss runs left from a shared zero, as on the board
     items.forEach(function (it) {
       var f = figOf(str(it.ref));
       if (isNum(f) && f.value > max) max = f.value;
+      if (isNum(f) && f.value < min) min = f.value;
     });
     // With a target the values sit in their own lane after the track, so the guide never crosses one
     // (UI round 6); without one they follow their bar, which needs room after the longest.
-    var scale = max > 0 ? max * (tg ? 1.06 : 1.25) : 0;
+    var scale = (max - min) * (tg ? 1.06 : 1.25);
+    var at = function (v) { return (v - min) / scale; };
     var anyHl = items.some(function (it) { return it.highlight === true; });
     var box = el("div", "bars" + (tg ? " has-target" : ""));
     var figs = [];
@@ -7034,8 +7067,12 @@
       track.style.gridRow = String(i + row0);
       track.style.gridColumn = "2";
       var bar = el("span", "bar-fill");
-      var pct = v !== null && scale > 0 ? Math.max(0.6, (Math.max(0, v) / scale) * 100) : 0;
+      var pct = v !== null && scale > 0 ? Math.max(0.6, (Math.abs(v) / scale) * 100) : 0;
       bar.style.width = pct.toFixed(2) + "%";
+      if (min < 0 && v !== null) {
+        bar.style.marginLeft = (at(Math.min(0, v)) * 100).toFixed(2) + "%";
+        if (v < 0) bar.className += " is-neg";
+      }
       track.appendChild(bar);
       var val = el("span", "bar-value");
       if (f) {
@@ -7064,11 +7101,11 @@
       // its own grid row beside the line, so a name that wraps pushes the bars down instead of covering one.
       var lab = el("span", "bar-target-label");
       if (tv !== null && scale > 0) {
-        line.style.left = ((tv / scale) * 100).toFixed(2) + "%";
+        line.style.left = (at(tv) * 100).toFixed(2) + "%";
         // How far along the track the line stands, so a wide page sets the name beside it, on its left past the
         // middle where the room is.
-        lab.style.setProperty("--at", (tv / scale).toFixed(4));
-        if (tv / scale > 0.5) lab.className += " is-far";
+        lab.style.setProperty("--at", at(tv).toFixed(4));
+        if (at(tv) > 0.5) lab.className += " is-far";
       }
       if (tg.label) { lab.appendChild(el("span", null, tg.label)); lab.appendChild(document.createTextNode(" ")); }
       lab.appendChild(document.createTextNode(tg.f ? figText(tg.f, true) : t("missingFigure", { id: tg.id })));
@@ -7161,7 +7198,7 @@
     addNote(fig, sourceNote(b.source, all, ctx));
     return fig;
   }
-  register("chart/bar", function (b, ctx) { return ctx.role === "doc" ? barChart(b, ctx) : barColumns(b, ctx); });
+  register("chart/bar", function (b, ctx) { return ctx.role === "doc" ? barChart(b, ctx) : withPhoneList(barColumns(b, ctx), b, ctx, barChart, true); });
   // vibebiz part: chart-bullet
 
   // Each band's bounds in words: poor up to the first threshold, then fair and good between thresholds.
@@ -7686,7 +7723,7 @@
     addNote(fig, sourceNote(b.source, all, ctx));
     return fig;
   }
-  register("chart/line", function (b, ctx) { return ctx.role === "doc" ? lineChart(b, ctx) : lineV4(b, ctx); });
+  register("chart/line", function (b, ctx) { return ctx.role === "doc" ? lineChart(b, ctx) : withPhoneList(lineV4(b, ctx), b, ctx, lineChart, true); });
   // vibebiz part: chart-range
 
   function chartRange(b, ctx) {
@@ -12599,7 +12636,10 @@
         bctx.w = p[1] === extra ? colWidth(comp, layout, "hero") : colWidth(comp, layout, "aside", perCol.aside);
         // Blocks under the hero share its column, and title-rail stacks every block in one column.
         bctx.alone = p[1] === aside && perCol.aside === 1 && comp !== "title-rail" && !(s && s.diagram && layout !== "diagram");
-        bctx.short = (bctx.alone ? 0 : 1) + (comp === "top-kpi-strip" ? 1 : 0);
+        // Under a cause or a tree, which fill most of the column, a plot takes its shortest form: drawn small it
+        // would be scaled down until its labels could not be read.
+        var underTall = p[1] === extra && layout !== "diagram" && heroBlock && (heroBlock.type === "cause" || heroBlock.type === "tree");
+        bctx.short = (bctx.alone ? 0 : 1) + (comp === "top-kpi-strip" || underTall ? 1 : 0);
         p[1].appendChild(renderBlock(p[0], bctx));
       });
       // The strip drops a metric the body already shows, by figure id, never by an equal value (FR-012).
