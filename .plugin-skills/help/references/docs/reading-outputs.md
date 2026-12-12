@@ -126,9 +126,9 @@ Bản đồ cấu trúc thư mục làm việc hiển thị vị trí của tran
 Mỗi khi bạn đóng gói lại một ý tưởng, vibebiz tự động:
 1. Chuyển toàn bộ tài liệu của phiên bản cũ vào thư mục lịch sử `exports/history/YYYY-MM-DD/`. Nếu ngày đó đã có thư mục, tên thư mục mới có thêm `-2`, `-3`.
 2. Tạo bộ tài liệu mới ở thư mục chính `exports/`.
-3. Không có tệp nào bị xóa bỏ, nên bạn luôn tra cứu lại được phiên bản đã từng trình cho ban lãnh đạo.
+3. Không có tệp nào bị xóa bỏ, nên khi lưu trên máy, bạn luôn mở lại được phiên bản đã từng trình cho ban lãnh đạo.
 
-Nếu thư mục làm việc nằm trên Google Drive, vibebiz chép bản cũ vào thư mục lịch sử chứ không chuyển đi. Bản cũ gồm dữ liệu, bản sao yêu cầu, tệp liên kết và bản PDF nếu có; trên Drive không có tệp trang web nào. Tệp cũ bị thay thế nằm trong thùng rác của Drive 30 ngày, trong thời gian đó bạn vẫn khôi phục được.
+Nếu thư mục làm việc nằm trên Google Drive, vibebiz chép bản cũ vào thư mục lịch sử chứ không chuyển đi. Bản cũ gồm dữ liệu, bản sao yêu cầu, tệp liên kết và bản PDF nếu có; trên Drive không có tệp trang web nào. Link Artifact cũ có thể mở ra bản mới nhất chứ không phải bản đã trình, nên muốn giữ đúng bản đã trình, bạn hãy lấy thêm bản PDF lúc đóng gói. Tệp cũ bị thay thế nằm trong thùng rác của Drive 30 ngày, trong thời gian đó bạn vẫn khôi phục được.
 
 ---
 

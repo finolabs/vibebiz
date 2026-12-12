@@ -588,6 +588,17 @@ class UiReviewRound1(unittest.TestCase):
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
         self.assertIn(".line-path { fill: none;", html)
 
+    def test_bar_list_draws_losses_left_of_a_shared_zero(self):
+        data = _load("valid_wave1_blocks.json")
+        base = _fig(data, "N-w1-sp-1a")
+        data["numbers"] += [dict(base, id="N-ls-%d" % i, value=v, unit="triệu đ") for i, v in enumerate((-100, -50, 100))]
+        items = [{"ref": "N-ls-%d" % i, "caption": "Kho %d" % i} for i in range(3)]
+        data["board"]["slides"][7]["blocks"] = [{"type": "chart", "kind": "bar", "source": "Nhật ký", "period": "2026-Q3", "items": items}]
+        html = slide_markup(render("board-deck", data, styles=True), 8)
+        bars = [(neg, float(w), float(m)) for neg, w, m in re.findall(
+            r'<span class="bar-fill( is-neg)?" style="width: ?([\d.]+)%; ?margin-left: ?([\d.]+)%', html)]
+        self.assertEqual(bars, [(" is-neg", 40.0, 0.0), (" is-neg", 20.0, 20.0), ("", 40.0, 40.0)], html[-1500:])
+
     def test_tech_gap_list_names_the_deck_for_a_page(self):
         tech = _text(str(render("tech-prd", json.loads(EXAMPLE_DATA.read_text(encoding="utf-8")))))
         self.assertIn("của bản trình bày", tech)

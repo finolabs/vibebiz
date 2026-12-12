@@ -847,6 +847,7 @@
   .bar-label { color: var(--quiet); }
   .bar-track { display: flex; align-items: center; gap: 0.6em; min-width: 0; }
   .bar-fill { display: block; flex: none; height: 1.6em; background: var(--mark-2); border-radius: 0 4px 4px 0; }
+  .bar-fill.is-neg { border-radius: 4px 0 0 4px; }
   .bar-row-above .bar-fill, .chip-dot.is-above { background: var(--accent-2); background: color-mix(in srgb, var(--accent) 70%, var(--surface)); }
   .bar-row-hl .bar-fill, .chip-dot.is-above.is-hl { background: var(--accent); }
   .bar-row-below .bar-fill { background: var(--mark-2); }
@@ -860,6 +861,10 @@
   .bar-target.is-missing .bar-target-line { border-left: 0; }
   .chip-dot { width: 0.75em; height: 0.75em; border-radius: 50%; background: var(--mark-2); flex: none; }
   @container section (max-width: 560px) {
+    .bar-target-label, .bar-target-label.is-far { grid-column: 2 / -1; margin: 0; text-align: start; background: var(--surface); }
+    .bar-value .badge-est { display: table; margin: 0.2em 0 0; }
+  }
+  @container slide (max-width: 560px) {
     .bar-target-label, .bar-target-label.is-far { grid-column: 2 / -1; margin: 0; text-align: start; background: var(--surface); }
     .bar-value .badge-est { display: table; margin: 0.2em 0 0; }
   }
@@ -5837,13 +5842,16 @@
     var tg = targetOf(b, ctx);
     var tv = tg && isNum(tg.f) ? tg.f.value : null;
     var max = tv !== null && tv > 0 ? tv : 0;
+    var min = tv !== null && tv < 0 ? tv : 0;  // a loss runs left from a shared zero, as on the board
     items.forEach(function (it) {
       var f = figOf(str(it.ref));
       if (isNum(f) && f.value > max) max = f.value;
+      if (isNum(f) && f.value < min) min = f.value;
     });
     // With a target the values sit in their own lane after the track, so the guide never crosses one
     // (UI round 6); without one they follow their bar, which needs room after the longest.
-    var scale = max > 0 ? max * (tg ? 1.06 : 1.25) : 0;
+    var scale = (max - min) * (tg ? 1.06 : 1.25);
+    var at = function (v) { return (v - min) / scale; };
     var anyHl = items.some(function (it) { return it.highlight === true; });
     var box = el("div", "bars" + (tg ? " has-target" : ""));
     var figs = [];
@@ -5866,8 +5874,12 @@
       track.style.gridRow = String(i + row0);
       track.style.gridColumn = "2";
       var bar = el("span", "bar-fill");
-      var pct = v !== null && scale > 0 ? Math.max(0.6, (Math.max(0, v) / scale) * 100) : 0;
+      var pct = v !== null && scale > 0 ? Math.max(0.6, (Math.abs(v) / scale) * 100) : 0;
       bar.style.width = pct.toFixed(2) + "%";
+      if (min < 0 && v !== null) {
+        bar.style.marginLeft = (at(Math.min(0, v)) * 100).toFixed(2) + "%";
+        if (v < 0) bar.className += " is-neg";
+      }
       track.appendChild(bar);
       var val = el("span", "bar-value");
       if (f) {
@@ -5896,11 +5908,11 @@
       // its own grid row beside the line, so a name that wraps pushes the bars down instead of covering one.
       var lab = el("span", "bar-target-label");
       if (tv !== null && scale > 0) {
-        line.style.left = ((tv / scale) * 100).toFixed(2) + "%";
+        line.style.left = (at(tv) * 100).toFixed(2) + "%";
         // How far along the track the line stands, so a wide page sets the name beside it, on its left past the
         // middle where the room is.
-        lab.style.setProperty("--at", (tv / scale).toFixed(4));
-        if (tv / scale > 0.5) lab.className += " is-far";
+        lab.style.setProperty("--at", at(tv).toFixed(4));
+        if (at(tv) > 0.5) lab.className += " is-far";
       }
       if (tg.label) { lab.appendChild(el("span", null, tg.label)); lab.appendChild(document.createTextNode(" ")); }
       lab.appendChild(document.createTextNode(tg.f ? figText(tg.f, true) : t("missingFigure", { id: tg.id })));

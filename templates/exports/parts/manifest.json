@@ -413,13 +413,13 @@
     "chart-bar": {
       "js": {
         "file": "chart-bar.js",
-        "bytes": 8533,
-        "sha256": "3bbd71814c690ab4f66f5e826b5a74952f45fa54a6758a86ce958894eb275d7a"
+        "bytes": 8886,
+        "sha256": "c06866fc27890eba89eaa1dbb26b0b8622f8562810a968d8dfba51f6416f0067"
       },
       "shared": {
         "file": "chart-bar.shared.css",
-        "bytes": 2013,
-        "sha256": "85d11418fa782fef67c4de149e37b6c2eb4d748224bc436fdbdb8472274b9241"
+        "bytes": 2304,
+        "sha256": "4348aac84cbfa64b6446b8142ee456569cdd48f0e9b6570138e5d9dd8e59c56e"
       }
     },
     "chart-bullet": {
@@ -994,5 +994,5 @@
       }
     }
   },
-  "build": "c19c9076d9339c88bbe117faa15e1da1d2224e7b5f1c46653852479728ff9c64"
+  "build": "1f36798d81ba2b31b442cf1e435ea60c67263cbff855ffb06a50dee4a6298f81"
 }

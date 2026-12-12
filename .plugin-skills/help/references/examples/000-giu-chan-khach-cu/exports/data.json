@@ -943,7 +943,7 @@
                   {
                     "given": "nhân viên mở danh sách đầu ca",
                     "when": "có khách sắp đủ {{N-24}}",
-                    "then": null
+                    "then": "ứng dụng hiện danh sách khách cần chăm sóc của cửa hàng mình"
                   }
                 ]
               }
@@ -1672,10 +1672,6 @@
     {
       "field": "Điểm tác động và mức chắc chắn của giả định",
       "section": "assumptions"
-    },
-    {
-      "field": "Kết quả khi nhân viên mở danh sách chăm sóc",
-      "section": "user-stories"
     },
     {
       "field": "Tỷ lệ mở tin và quay lại",
