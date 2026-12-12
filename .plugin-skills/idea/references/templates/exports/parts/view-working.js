@@ -197,7 +197,7 @@
     document.getElementById("idea-title").textContent = str(idea.title);
     if (idea.title) document.title = "vibebiz · " + str(idea.title);
     var sentence = document.getElementById("idea-sentence");
-    if (str(idea.sentence)) sentence.textContent = str(idea.sentence);
+    if (str(idea.sentence)) sentence.appendChild(richText(idea.sentence, { refs: [], role: "title" }));
     else if (page) sentence.appendChild(gapBadge());
     // Metadata line (decision D6): the label, the update date and a link to the next step at the end of the page.
     var metaLine = document.getElementById("wp-meta");

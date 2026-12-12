@@ -1142,7 +1142,7 @@
     .nums-all-row { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr) auto; }
     .nums-and { justify-self: center; }
   }
-  .nums.has-ba { grid-template-columns: calc(384 * var(--u)) auto; column-gap: 0; align-items: end; }
+  .nums.has-ba { grid-template-columns: calc(384 * var(--u)) auto; column-gap: calc(var(--grid) * 4 * var(--u)); align-items: end; }
   .nums-main { display: grid; gap: max(2.8cqw, 16px); min-width: 0; align-content: start; align-self: start; }
   .fig-ba { --ba-h: calc(176 * var(--u)); --ba-w: calc(136 * var(--u)); display: grid; gap: calc(8 * var(--u)); justify-items: start; }
   .fig-ba-cap { font-size: var(--fs-body); font-weight: 500; color: var(--ink); }
@@ -1459,7 +1459,7 @@
   .tree-node::after { content: ""; position: absolute; top: calc(var(--tl-len) / -2 - 1px); left: calc(var(--tl-gap) / -2); right: calc(var(--tl-gap) / -2); border-top: 2px solid var(--mark); }
   .tree-node:first-child::after { left: 50%; }
   .tree-node:last-child::after { right: 50%; }
-  .tree-node:only-child::after { display: none; }
+  .tree-kids > .tree-node:only-child::after { display: none; }
   .tree-node.is-hl { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
   .tree-node.is-hl::before { border-left: 2px solid var(--accent); }
   .tree-label { font-weight: 700; font-size: max(1.25cqw, 13px); }
@@ -1903,6 +1903,10 @@
     .slide-body.is-fill .table-wrap > table { height: 100%; }
     .slide-body.is-fill :is(.vb-chevron-step, .vb-sg-stage, .vb-pillar) { align-content: center; }
     .slide-body.is-fill > .hero > *:has(> :is(.vb-flow-chevron, .vb-flow-stagegate, .vb-pillars)) { justify-content: center; }
+  }
+
+  @container slide (max-width: 900px) {
+    .foot-lines { white-space: normal; }
   }
 
   @container slide (max-width: 680px) {
@@ -5313,6 +5317,9 @@
     }
   }
 
+  // The printed page of a numbered slide: the cover is page 1, so slide 1 prints as page 2.
+  function slidePage(n) { return String(Number(n) + 1); }
+
   // A field listed for several slides or sections shows once, with every place it belongs to (each once).
   function gapGroups() {
     var groups = [];
@@ -5323,7 +5330,7 @@
       byField[key].at.push(g);
     });
     function gapPlace(g) {
-      if (g.slide !== undefined) return String(g.slide) === "appendix" ? t("appendix") : t("page", { n: str(g.slide) });
+      if (g.slide !== undefined) return String(g.slide) === "appendix" ? t("appendix") : t("page", { n: slidePage(g.slide) });
       if (g.section !== undefined) {
         var key = "sec_" + str(g.section).replace(/-/g, "_");
         return hasOwn.call(L, key) ? t(key) : str(g.section);
@@ -8117,7 +8124,8 @@
     shell.sec.appendChild(body);
 
     // Gaps for this slide, except those a block already shows in place.
-    var gaps = gapsFor("slide", slot.n).filter(function (g) { return shownGaps.indexOf(str(g.field)) < 0; });
+    var shownText = shownGaps.map(gapText);
+    var gaps = gapsFor("slide", slot.n).filter(function (g) { return shownText.indexOf(gapText(g.field)) < 0; });
     if (!blocks.length || gaps.length) {
       var gbox = el("div", "slide-gaps");
       if (!blocks.length && !gaps.length) gbox.appendChild(gapBadge());
@@ -8193,7 +8201,7 @@
       var hr = el("tr");
       hr.appendChild(el("th", "corner", t("traceCorner")));
       SLIDE_MAP.forEach(function (slot) {
-        var th = el("th", null, slot.n === "appendix" ? t("appendixShort") : String(slot.n));
+        var th = el("th", null, slot.n === "appendix" ? t("appendixShort") : slidePage(slot.n));
         th.setAttribute("scope", "col");
         th.setAttribute("title", t(slot.label));
         hr.appendChild(th);

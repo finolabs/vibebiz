@@ -1565,6 +1565,13 @@ class WorkingPage(unittest.TestCase):
         none = working_copy("after-round", lambda f: edit_json(f / "page.json", lambda p: p.update(topics=[])))
         empty, _ = both_pages(none)
         self.assertIn("Chưa có chủ đề nào có thông tin.", empty["text"])
+        # A figure named in the idea's sentence shows its value, never the raw token (Cowork smoke test 12/12/2026).
+        fig = json.loads((WORKING / "after-round" / "figures.json").read_text(encoding="utf-8"))[0]["id"]
+        said = working_copy("after-round", lambda f: edit_json(f / "page.json", lambda p: p["idea"].update(sentence="Chuỗi {{" + fig + "}} muốn nhắc khách")))
+        for out in both_pages(said):
+            sentence = re.search(r'id="idea-sentence"[^>]*>(.*?)</p>', out["markup"], re.S).group(1)
+            self.assertIn('data-figure="' + fig + '"', sentence)
+            self.assertNotIn("{{", sentence)
 
     def test_policy_of_each_shell(self):
         m = load_manifest()

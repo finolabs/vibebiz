@@ -17,7 +17,7 @@
   .tree-node::after { content: ""; position: absolute; top: calc(var(--tl-len) / -2 - 1px); left: calc(var(--tl-gap) / -2); right: calc(var(--tl-gap) / -2); border-top: 2px solid var(--mark); }
   .tree-node:first-child::after { left: 50%; }
   .tree-node:last-child::after { right: 50%; }
-  .tree-node:only-child::after { display: none; }
+  .tree-kids > .tree-node:only-child::after { display: none; }
   .tree-node.is-hl { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
   .tree-node.is-hl::before { border-left: 2px solid var(--accent); }
   .tree-label { font-weight: 700; font-size: max(1.25cqw, 13px); }
