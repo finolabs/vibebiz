@@ -7,6 +7,7 @@ writes what the rule writes (SC-005) and fails without a partial write.
 
 import importlib.util
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -287,6 +288,101 @@ class Frontier(_Workspace):
         expected = {code: [] if p.strip() == "none" else [x.strip() for x in p.split(",")] for code, p in rows}
         self.assertEqual(len(expected), 15)
         self.assertEqual(json.loads(PREREQUISITES.read_text(encoding="utf-8")), expected)
+
+
+class Containment(_Workspace):
+    """Reads and writes stay inside the workspace: no link, escape or special file is followed."""
+
+    def setUp(self):
+        super().setUp()
+        self.outside = self.tmp / "outside"
+        shutil.copytree(self.root / IDEA_001, self.outside)
+        self.outside_before = snapshot(self.outside)
+
+    def assert_refused(self, result):
+        self.assertNotEqual(result.returncode, 0)
+        self.assertTrue(result.stderr.strip())
+        self.assertEqual(result.stdout.strip(), "")
+        self.assertEqual(snapshot(self.outside), self.outside_before)
+
+    def test_absolute_path_outside_root_refused(self):
+        for command in ("coverage", "frontier"):
+            with self.subTest(command=command):
+                self.assert_refused(run(command, self.root, self.outside))
+
+    def test_escaping_relative_path_refused(self):
+        for command in ("coverage", "frontier"):
+            with self.subTest(command=command):
+                self.assert_refused(run(command, self.root, "specs/../../outside"))
+
+    def test_absolute_path_inside_root_accepted(self):
+        result = run("frontier", self.root, self.root / IDEA_001)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_linked_idea_folder_refused(self):
+        (self.root / "specs" / "003-lien-ket").symlink_to(self.outside, target_is_directory=True)
+        for command in ("coverage", "frontier"):
+            with self.subTest(command=command):
+                self.assert_refused(run(command, self.root, "specs/003-lien-ket"))
+        result = run("toc", self.root)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(summary(result)["unreadable"], ["003"])
+        self.assertEqual(snapshot(self.outside), self.outside_before)
+        rows = summary(run("status", self.root))["rows"]
+        self.assertTrue(rows[2]["unreadable"])
+        self.assertEqual(rows[2]["links"], [])
+
+    def test_linked_coverage_file_refused(self):
+        coverage = self.root / IDEA_002 / "coverage.md"
+        coverage.unlink()
+        coverage.symlink_to(self.outside / "coverage.md")
+        self.assert_refused(run("coverage", self.root, IDEA_002))
+        self.assertEqual(summary(run("toc", self.root))["unreadable"], ["002"])
+        self.assertEqual(snapshot(self.outside), self.outside_before)
+
+    def test_linked_index_left_alone(self):
+        target = self.outside / "index.html"
+        shutil.copy(self.root / "index.html", target)
+        (self.root / "index.html").unlink()
+        (self.root / "index.html").symlink_to(target)
+        before = target.read_bytes()
+        result = run("toc", self.root)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(target.read_bytes(), before)
+
+
+class BoundedReads(_Workspace):
+    """Workspace records are read only as regular files of bounded size, with the per-idea fallback."""
+
+    def test_special_file_falls_back_without_blocking(self):
+        coverage = self.root / IDEA_002 / "coverage.md"
+        coverage.unlink()
+        os.mkfifo(coverage)
+        for command in ("toc", "status"):
+            with self.subTest(command=command):
+                result = run(command, self.root)  # run() times out if the read blocks
+                self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(summary(run("toc", self.root))["unreadable"], ["002"])
+        self.assertTrue(summary(run("status", self.root))["rows"][1]["unreadable"])
+
+    def test_oversized_record_falls_back(self):
+        coverage = self.root / IDEA_002 / "coverage.md"
+        with coverage.open("a", encoding="utf-8") as handle:
+            handle.write("x" * (3 * 1024 * 1024))
+        result = run("toc", self.root)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(summary(result)["unreadable"], ["002"])
+        self.assertNotEqual(run("coverage", self.root, IDEA_002).returncode, 0)
+
+    def test_special_links_file_falls_back(self):
+        exports = self.root / IDEA_001 / "exports"
+        exports.mkdir(exist_ok=True)
+        links = exports / "links.md"
+        links.unlink(missing_ok=True)
+        os.mkfifo(links)
+        result = run("status", self.root)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(summary(result)["rows"][0]["unreadable"])
 
 
 if __name__ == "__main__":

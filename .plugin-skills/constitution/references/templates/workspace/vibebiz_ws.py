@@ -10,11 +10,12 @@ shell. It prints one JSON object; on any error it prints one line on stderr,
 exits non-zero and leaves every file as it was. Python 3.10 standard library.
 """
 
+import errno
 import json
 import os
 import re
+import stat
 import sys
-import tempfile
 from datetime import date
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -25,6 +26,9 @@ sys.path.insert(0, str(HERE))  # `python3 -I` leaves the script's folder off the
 from frontmatter import FrontmatterError, parse_yaml  # noqa: E402
 
 CODES = "ABCDEFGHIJKLMNO"
+MAX_BYTES = 2 * 1024 * 1024  # largest workspace record read; a bigger one is refused
+NOFOLLOW = getattr(os, "O_NOFOLLOW", 0)
+CLOEXEC = getattr(os, "O_CLOEXEC", 0)
 FOLDER = re.compile(r"^(\d{3})-(.+)$")
 BLOCK = re.compile(r'(<script type="application/json" id="vibebiz-data">)([\s\S]*?)(</script>)')
 KEPT_HOSTS = {"claude.ai", "docs.google.com", "drive.google.com"}
@@ -65,37 +69,130 @@ def split(text):
     raise Failure("coverage.md frontmatter is not closed")
 
 
-def read_frontmatter(path):
-    head, _ = split(path.read_text(encoding="utf-8"))
+def parse_frontmatter(text, name):
+    head, _ = split(text)
     data = parse_yaml("\n".join(head.split("\n")[1:-1]), 2)
     if not isinstance(data, dict):
-        raise Failure(f"{path.name} frontmatter is not a map")
+        raise Failure(f"{name} frontmatter is not a map")
     return data
 
 
-def write_atomic(path, text):
-    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8", newline="") as handle:
-            handle.write(text)
-        os.replace(tmp, path)
-    except BaseException:
-        Path(tmp).unlink(missing_ok=True)
-        raise
+class Folder:
+    """A folder opened without following links: every read and write goes through its handle.
+
+    Names are single path components; a link, a special file or a record over
+    MAX_BYTES is refused, so nothing is read or written outside the workspace.
+    """
+
+    def __init__(self, fd, rel):
+        self.fd, self.rel = fd, rel
+
+    @classmethod
+    def root(cls, path):
+        if not NOFOLLOW or os.open not in os.supports_dir_fd:
+            raise Failure("this system cannot open files relative to a folder")
+        try:
+            fd = os.open(path, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | CLOEXEC)
+        except OSError:
+            raise Failure(f"{path} is not a vibebiz workspace") from None
+        return cls(fd, "")
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.close()
+
+    def close(self):
+        if self.fd is not None:
+            os.close(self.fd)
+            self.fd = None
+
+    def path(self, name):
+        return f"{self.rel}/{name}" if self.rel else name
+
+    def mode(self, name):
+        try:
+            return os.stat(name, dir_fd=self.fd, follow_symlinks=False).st_mode
+        except FileNotFoundError:
+            return None
+
+    def is_file(self, name):
+        mode = self.mode(name)
+        return mode is not None and stat.S_ISREG(mode)
+
+    def sub(self, name):
+        if name in ("", ".", "..") or "/" in name or "\\" in name:
+            raise Failure(f"{name!r} is not a folder name")
+        try:
+            fd = os.open(name, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | NOFOLLOW | CLOEXEC, dir_fd=self.fd)
+        except OSError as exc:
+            if exc.errno in (errno.ELOOP, errno.ENOTDIR, errno.EMLINK):
+                raise Failure(f"{self.path(name)} is a link or not a folder") from None
+            raise
+        return Folder(fd, self.path(name))
+
+    def read(self, name):
+        try:
+            fd = os.open(name, os.O_RDONLY | os.O_NONBLOCK | NOFOLLOW | CLOEXEC, dir_fd=self.fd)
+        except OSError as exc:
+            if exc.errno in (errno.ELOOP, errno.EMLINK):
+                raise Failure(f"{self.path(name)} is a link") from None
+            raise
+        try:
+            info = os.fstat(fd)
+            if not stat.S_ISREG(info.st_mode):
+                raise Failure(f"{self.path(name)} is not a regular file")
+            if info.st_size > MAX_BYTES:
+                raise Failure(f"{self.path(name)} is larger than {MAX_BYTES} bytes")
+            chunks, size = [], 0
+            while size <= MAX_BYTES:
+                chunk = os.read(fd, min(65536, MAX_BYTES + 1 - size))
+                if not chunk:
+                    break
+                chunks.append(chunk)
+                size += len(chunk)
+            if size > MAX_BYTES:
+                raise Failure(f"{self.path(name)} is larger than {MAX_BYTES} bytes")
+        finally:
+            os.close(fd)
+        return b"".join(chunks).decode("utf-8")
+
+    def write(self, name, text):
+        """Write a temporary file beside `name`, then replace it, both through this handle."""
+        tmp = f".{name}.{os.getpid()}.{os.urandom(4).hex()}.tmp"
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | NOFOLLOW | CLOEXEC, 0o600, dir_fd=self.fd)
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8", newline="") as handle:
+                handle.write(text)
+            os.replace(tmp, name, src_dir_fd=self.fd, dst_dir_fd=self.fd)
+        except BaseException:
+            try:
+                os.unlink(tmp, dir_fd=self.fd)
+            except FileNotFoundError:
+                pass
+            raise
+
+    def frontmatter(self, name):
+        return parse_frontmatter(self.read(name), name)
 
 
 def workspace(root):
-    root = Path(root)
-    if not root.is_dir() or not any((root / n).exists() for n in ("index.html", "constitution.md", "specs")):
+    folder = Folder.root(root)
+    if not any(folder.mode(n) is not None for n in ("index.html", "constitution.md", "specs")):
+        folder.close()
         raise Failure(f"{root} is not a vibebiz workspace")
-    return root
+    return folder
 
 
 def folders(root, sub):
-    base = root / sub
-    if not base.is_dir():
+    """Idea folder names under `sub`; a linked one is listed and then refused when opened."""
+    mode = root.mode(sub)
+    if mode is None or not stat.S_ISDIR(mode):
         return []
-    return [p for p in sorted(base.iterdir()) if p.is_dir() and FOLDER.match(p.name)]
+    with root.sub(sub) as base:
+        names = os.listdir(base.fd)
+    return [n for n in sorted(names) if FOLDER.match(n)]
 
 
 def categories(meta):
@@ -113,54 +210,72 @@ def kept(url):
 
 
 def links(folder):
-    path = folder / "exports" / "links.md"
-    if not path.is_file():
+    mode = folder.mode("exports")
+    if mode is None or not stat.S_ISDIR(mode):
         return []
+    with folder.sub("exports") as exports:
+        if exports.mode("links.md") is None:
+            return []
+        text = exports.read("links.md")
     found = []
-    for line in path.read_text(encoding="utf-8").splitlines():
+    for line in text.splitlines():
         m = LINK_LINE.match(line)
         if m and kept(m.group(2)):
             found.append({"label": m.group(1), "href": m.group(2)})
     return found
 
 
-def working_page(root, folder, meta, words, https_only):
+def in_sub(folder, sub, name):
+    """Whether `sub/name` is a regular file inside `folder`, following no link."""
+    mode = folder.mode(sub)
+    if mode is None or not stat.S_ISDIR(mode):
+        return False
+    with folder.sub(sub) as inner:
+        return inner.is_file(name)
+
+
+def working_page(folder, meta, words, https_only):
     view = meta.get("view")
     if not isinstance(view, dict) or view.get("state") == "stopped":
         return []
     artifact = view.get("artifact")
     if isinstance(artifact, str) and kept(artifact) and urlsplit(artifact).hostname == "claude.ai":
         return [{"label": words["page"], "href": artifact}]
-    if not https_only and (folder / "view" / "index.html").is_file():
-        return [{"label": words["page"], "href": (folder / "view" / "index.html").relative_to(root).as_posix()}]
+    if not https_only and in_sub(folder, "view", "index.html"):
+        return [{"label": words["page"], "href": folder.path("view/index.html")}]
     return []
 
 
-def entry(root, folder, https_only=False):
-    """The table-of-contents entry of one idea folder (workspace.md §7)."""
-    ident = FOLDER.match(folder.name).group(1)
+def entry(root, sub, name, https_only=False):
+    """The table-of-contents entry of one idea folder (workspace.md §7).
+
+    Any idea folder that cannot be read safely (a link, a special or oversized
+    record, broken frontmatter) gets the per-idea repair entry instead.
+    """
+    ident, slug = FOLDER.match(name).groups()
     try:
-        meta = read_frontmatter(folder / "coverage.md")
-        cats = categories(meta)
+        with root.sub(sub) as base, base.sub(name) as folder:
+            meta = folder.frontmatter("coverage.md")
+            cats = categories(meta)
+            words = LABELS["en" if meta.get("language") == "en" else "vi"]
+            outputs = []
+            if not https_only:
+                for key, file in (("board", "board-deck.html"), ("tech", "tech-prd.html")):
+                    if in_sub(folder, "exports", file):
+                        outputs.append({"label": words[key], "href": folder.path(f"exports/{file}")})
+            outputs += links(folder) + working_page(folder, meta, words, https_only)
     except (Failure, FrontmatterError, OSError, UnicodeDecodeError):
         words = LABELS["vi"]
         return {
-            "id": ident, "title": FOLDER.match(folder.name).group(2).replace("-", " "),
+            "id": ident, "title": slug.replace("-", " "),
             "status": "clarifying", "estimate_status": "not-tech-reviewed",
             "coverage": {"clear": 0, "total": 15}, "next_step": words["repair"],
             "outputs": [], "updated": date.today().isoformat(),
         }, None, True
-    words = LABELS["en" if meta.get("language") == "en" else "vi"]
-    outputs = []
-    if not https_only:
-        for key, name in (("board", "board-deck.html"), ("tech", "tech-prd.html")):
-            if (folder / "exports" / name).is_file():
-                outputs.append({"label": words[key], "href": (folder / "exports" / name).relative_to(root).as_posix()})
-    outputs += links(folder) + working_page(root, folder, meta, words, https_only)
     next_step = meta.get("next_step")
     item = {
         "id": ident,
-        "title": str(meta.get("title") or FOLDER.match(folder.name).group(2).replace("-", " ")),
+        "title": str(meta.get("title") or slug.replace("-", " ")),
         "status": meta.get("status"),
         "estimate_status": meta.get("estimate_status"),
         "coverage": {"clear": sum(1 for c in cats.values() if c.get("status") == "clear"), "total": 15},
@@ -171,26 +286,29 @@ def entry(root, folder, https_only=False):
     return item, meta, False
 
 
-def toc(root):
-    root = workspace(root)
-    index = root / "index.html"
-    if index.is_file():
-        html = index.read_text(encoding="utf-8")
+def toc(path):
+    with workspace(path) as root:
+        return toc_in(root)
+
+
+def toc_in(root):
+    if root.mode("index.html") is not None:
+        html = root.read("index.html")
         if not BLOCK.search(html):
             raise Failure("index.html has no vibebiz-data block; it is the user's own file and was left as is")
     else:
         html = (HERE / "index.html").read_text(encoding="utf-8")
     try:
-        rules = read_frontmatter(root / "constitution.md").get("status")
+        rules = root.frontmatter("constitution.md").get("status")
     except (Failure, FrontmatterError, OSError, UnicodeDecodeError):
         rules = None
     ideas, unreadable = [], []
-    for folder in folders(root, "specs"):
-        item, _, broken = entry(root, folder)
+    for name in folders(root, "specs"):
+        item, _, broken = entry(root, "specs", name)
         ideas.append(item)
         if broken:
             unreadable.append(item["id"])
-    examples = [entry(root, folder)[0] for folder in folders(root, "examples")]
+    examples = [entry(root, "examples", name)[0] for name in folders(root, "examples")]
     data = {
         "workspace": {"updated": date.today().isoformat(),
                       "ground_rules_status": rules if rules in ("set", "deferred") else "deferred"},
@@ -203,7 +321,7 @@ def toc(root):
     back = BLOCK.findall(new)
     if len(back) != 1 or "<" in back[0][1] or json.loads(back[0][1]) != data:
         raise Failure("the rebuilt block did not read back")
-    write_atomic(index, new)
+    root.write("index.html", new)
     out = {"ok": True, "ideas": len(ideas)}
     if unreadable:
         out["unreadable"] = unreadable
@@ -217,11 +335,15 @@ def command_for(item):
     return "/vibebiz:package" if item["status"] == "ready" else "/vibebiz:continue"
 
 
-def status(root):
-    root = workspace(root)
+def status(path):
+    with workspace(path) as root:
+        return status_in(root)
+
+
+def status_in(root):
     rows = []
-    for folder in folders(root, "specs"):
-        item, meta, broken = entry(root, folder, https_only=True)
+    for name in folders(root, "specs"):
+        item, meta, broken = entry(root, "specs", name, https_only=True)
         rows.append({
             "id": item["id"], "title": item["title"],
             "language": (meta or {}).get("language", "vi"),
@@ -234,10 +356,35 @@ def status(root):
     return {"ok": True, "rows": rows}
 
 
-def idea_folder(root, idea):
-    folder = Path(idea) if Path(idea).is_absolute() else workspace(root) / idea
-    if not (folder / "coverage.md").is_file():
-        raise Failure(f"{idea} has no coverage.md")
+def idea_parts(root, idea):
+    """The idea folder as path components below the workspace root; never outside it."""
+    path = Path(idea)
+    if path.is_absolute():
+        try:
+            path = Path(os.path.abspath(idea)).relative_to(os.path.abspath(root))
+        except ValueError:
+            raise Failure(f"{idea} is outside the workspace") from None
+    parts = path.parts
+    if not parts or any(p in ("", ".", "..") for p in parts) or path.is_absolute():
+        raise Failure(f"{idea} is not an idea folder inside the workspace")
+    return parts
+
+
+def idea_folder(root, path, idea):
+    """Open the idea folder through verified handles, refusing any link on the way."""
+    folder = root
+    try:
+        for part in idea_parts(path, idea):
+            inner = folder.sub(part)
+            if folder is not root:
+                folder.close()
+            folder = inner
+        if not folder.is_file("coverage.md"):
+            raise Failure(f"{idea} has no coverage.md")
+    except BaseException:
+        if folder is not root:
+            folder.close()
+        raise
     return folder
 
 
@@ -248,11 +395,15 @@ def template_labels():
     return dict(re.findall(r"^\| ([A-O]) \| ([^|]+?) \|", path.read_text(encoding="utf-8"), re.M))
 
 
-def coverage(root, idea):
-    path = idea_folder(root, idea) / "coverage.md"
-    original = path.read_text(encoding="utf-8")
+def coverage(path, idea):
+    with workspace(path) as root, idea_folder(root, path, idea) as folder:
+        return coverage_in(folder)
+
+
+def coverage_in(folder):
+    original = folder.read("coverage.md")
     head, body = split(original)
-    cats = categories(read_frontmatter(path))
+    cats = categories(parse_frontmatter(original, "coverage.md"))
     lines = body.split("\n")
     start = next((i for i, line in enumerate(lines) if re.match(r"^\| A \|", line)), None)
     labels = template_labels()
@@ -293,13 +444,13 @@ def coverage(root, idea):
     if start is None and not new.endswith("\n"):
         new += "\n"
     if new != original:
-        write_atomic(path, new)
+        folder.write("coverage.md", new)
     return {"ok": True, "clear": clear, "of": 15}
 
 
-def frontier(root, idea):
-    path = idea_folder(root, idea) / "coverage.md"
-    cats = categories(read_frontmatter(path))
+def frontier(path, idea):
+    with workspace(path) as root, idea_folder(root, path, idea) as folder:
+        cats = categories(folder.frontmatter("coverage.md"))
     prereq = json.loads((HERE / "prerequisites.json").read_text(encoding="utf-8"))
     state = {code: cats[code].get("status") or "missing" for code in CODES}
     settled = {code for code, s in state.items() if s in ("clear", "deferred")}
