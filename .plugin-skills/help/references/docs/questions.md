@@ -44,6 +44,7 @@
 - 20. Vì sao slide màu tím, tài liệu kỹ thuật màu xanh bạc hà? Tôi muốn dùng màu công ty.
 - 21. Trang ý tưởng vibebiz gửi trong lúc hỏi là gì?
 - 22. Tôi muốn nhận PDF, PowerPoint hoặc Word được không?
+- 23. Tôi vừa cập nhật vibebiz mà cuộc trò chuyện cũ vẫn chạy như trước. Vì sao?
 
 ## framework-map.md: Các phương pháp nối với nhau thế nào
 

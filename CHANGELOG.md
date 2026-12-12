@@ -4,21 +4,29 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.1.13] - 2026-12-12
+
+### Added
+
+- Framework slides keep each framework's standard picture: canvas, KPI tree, pillars, customer journey, timeline, SIPOC, value chain, fishbone, five forces, stage gate, radar, scatter and others.
+- Optional fields in `exports/data.json`: a slide's `section` and `composition`, the board's `closing`, and a figure's `name`, `publication` and `locator`. A workspace written before them packages as before.
+- Where a command can run, packaging fills in the layout, builds both views, estimates whether each slide fits and checks the package in one pass.
+
 ### Changed
 
 - New board deck design: every slide shares one frame (section label, title, one message, the content, a footer with only that slide's sources) on an 8 px grid, in nine layouts chosen from the framework each slide uses, with a cover and, once the board has decided, a closing page with the decision and the next actions.
 - The tech document uses Vietnamese section names only, one table style for every figure (grouped by name or source, period, value and code, the shared source said once under the table), and ends with the open questions, the decisions vibebiz weighed and where the Spec Kit file is; the full figures table follows as an appendix.
 - The page in progress lists its sections once it has six, links to the next step from its first line, and shows "Chưa rõ trạng thái" for a topic whose state is unknown.
 - All three views use embedded Be Vietnam Pro and VB Sans (a renamed subset of IBM Plex Sans), so they look the same on every machine and load no font from the network.
+- Each command loads only the steps it uses, and steps for rarer cases open when that case comes up. In two packaging test runs the new version read about 25 % fewer tokens than the one before the change (45 % and 5 %).
+- A gap shows a dashed ring instead of a pill, and shares smaller than 0.1 % or larger than 99.9 % read "<0,1 %" and ">99,9 %".
 - The README pair shows a picture of every layout, page and block, from fictional data.
-
-### Added
-
-- Optional fields in `exports/data.json`: a slide's `section` and `composition`, the board's `closing`, and a figure's `name`, `publication` and `locator`. A workspace written before them packages as before.
 
 ### Fixed
 
-- On the example's slide 3 the bullet chart's name no longer runs into its figure, and the callout stays inside the slide margin.
+- A figure's unit is printed once when the sentence writes it again ("8 tuần thử nhỏ tuần"), and packaging stops on repeats it cannot settle and on an option without a name, instead of showing "Chưa làm rõ" in its place.
+- The tech document fits a phone screen 390 px wide, and long values wrap inside their column.
+- On the page in progress, a file that does not load in 15 seconds no longer stalls the page.
 
 ## [0.1.12] - 2026-12-04
 
