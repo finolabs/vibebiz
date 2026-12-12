@@ -1773,7 +1773,9 @@ class RenderBehaviour(unittest.TestCase):
             _section(data, "business-context")["content"] = [{"type": "text", "text": "Mất {{N-rep}}%s" % after}]
             for view in ("board-deck", "tech-prd"):
                 with self.subTest(view=view, unit=unit, after=after):
+                    # _text puts a space where a tag was, so one lands before punctuation after a figure.
                     text = " ".join(_text(render(view, data)["markup"]).replace("\u00a0", " ").split())
+                    text = re.sub(r" ([,.])", r"\1", text)
                     self.assertIn("Mất " + expected, text)
                     if view == "board-deck":
                         self.assertIn("Nhãn " + expected, text)
