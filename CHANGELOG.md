@@ -8,6 +8,10 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 
 - The README's example decks and documents come from the current templates: three fictional ideas, each as a board deck and a requirements document, in Vietnamese and English.
 
+### Fixed
+
+- A board deck printed to PDF from a window narrower than its slides no longer gains blank or overflow pages: every slide prints on one page at any window width.
+
 ## [0.1.13] - 2026-12-12
 
 ### Added

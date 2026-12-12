@@ -69,7 +69,7 @@ async def print_pages(jobs):
             target = (await call("Target.createTarget", {"url": "about:blank"}))["targetId"]
             try:
                 session = (await call("Target.attachToTarget", {"targetId": target, "flatten": True}))["sessionId"]
-                # A window narrower than the 1280 px slide prints some slides taller than their page.
+                # The window width core/package-branches.md section 9a prints at.
                 await call("Emulation.setDeviceMetricsOverride",
                            {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False}, session)
                 await call("Emulation.setEmulatedMedia",

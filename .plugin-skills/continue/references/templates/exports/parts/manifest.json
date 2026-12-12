@@ -960,8 +960,8 @@
     "view-board": {
       "js": {
         "file": "view-board.js",
-        "bytes": 35877,
-        "sha256": "2ff72254feb0c06978efab587d4aa61ffdc2b43ed7d18fa9c24e96d35be689cd"
+        "bytes": 36363,
+        "sha256": "f4064c7a31479b46fcca7350582b1648457d490c91ff58a6ee66a65bf0541e00"
       },
       "board": {
         "file": "view-board.board.css",
@@ -994,5 +994,5 @@
       }
     }
   },
-  "build": "a284c8bd176f12f89e5cc363651cb8027ca9059dbf4cf8eb67ef4bc193f2c330"
+  "build": "6fdd4aa461bf937f05859eea079997bd95ebf3e8c6981fec27847a3fbac145c4"
 }

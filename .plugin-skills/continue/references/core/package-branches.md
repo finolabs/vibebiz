@@ -72,8 +72,8 @@ Only for the views where the user chose Google in section 4, and only with the f
 Only for a view whose format is PDF. The PDF is the finished web view, printed by this session with what it already has: no plugin, install, conversion service or library, and never the user's own signed-in browser profile.
 
 1. **Print** after section 10 step 2, when the page holds its final links. Use the first that this session has:
-   - its own browser tool, when that can save the open page as a PDF with the page's own paper size;
-   - a Chromium browser on this machine, from one throwaway command with a new empty profile folder in scratch space: `'<browser>' --headless=new --no-first-run --user-data-dir='<scratch>/profile' --no-pdf-header-footer --print-to-pdf='<scratch>/board-deck.pdf' 'file://<path of the page>'`, with the paths quoted as section 7 step 4 says and the address percent-encoded. Look for Chrome, Edge, Chromium or Brave where that system installs them, and nowhere else.
+   - its own browser tool, when that can save the open page as a PDF with the page's own paper size, in a window 1440 px wide;
+   - a Chromium browser on this machine, from one throwaway command with a new empty profile folder in scratch space: `'<browser>' --headless=new --window-size=1440,900 --no-first-run --user-data-dir='<scratch>/profile' --no-pdf-header-footer --print-to-pdf='<scratch>/board-deck.pdf' 'file://<path of the page>'`, with the paths quoted as section 7 step 4 says and the address percent-encoded. Look for Chrome, Edge, Chromium or Brave where that system installs them, and nowhere else.
 
    Print from the HTML file, not from the Artifact: the hosted viewer blocks printing. For one more format of an earlier packaging, assemble the page again in scratch space from that version's `data.json` (`python3 '…/references/templates/exports/pack.py' --view <view> --data '<data.json>' --out '<page>'`, or §7a) and print that copy: the saved page may have been edited since, and the packaged files stay as they are.
 2. **Check** the file before anyone hears of it, page by page and by looking at each page. Each new print is a new file, checked whole:
