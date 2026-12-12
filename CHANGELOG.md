@@ -4,21 +4,35 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
-### Changed
-
-- New board deck design: every slide shares one frame (section label, title, one message, the content, a footer with only that slide's sources) on an 8 px grid, in nine layouts chosen from the framework each slide uses, with a cover and, once the board has decided, a closing page with the decision and the next actions.
-- The tech document uses Vietnamese section names only, one table style for every figure (grouped by name or source, period, value and code, the shared source said once under the table), and ends with the open questions, the decisions vibebiz weighed and where the Spec Kit file is; the full figures table follows as an appendix.
-- The page in progress lists its sections once it has six, links to the next step from its first line, and shows "Chưa rõ trạng thái" for a topic whose state is unknown.
-- All three views use embedded Be Vietnam Pro and VB Sans (a renamed subset of IBM Plex Sans), so they look the same on every machine and load no font from the network.
-- The README pair shows a picture of every layout, page and block, from fictional data.
+## [0.1.13] - 2026-12-12
 
 ### Added
 
+- Framework slides keep each framework's standard picture: canvas, KPI tree, pillars, customer journey, timeline, SIPOC, value chain, fishbone, five forces, stage gate, radar, scatter and others.
 - Optional fields in `exports/data.json`: a slide's `section` and `composition`, the board's `closing`, and a figure's `name`, `publication` and `locator`. A workspace written before them packages as before.
+- Where a command can run, packaging fills in the layout, builds both views, estimates whether each slide fits and checks the package in one pass.
+
+### Changed
+
+- New board deck design: every slide shares one frame (section label, title, one message, the content, a footer with only that slide's sources) on an 8 px grid, in nine layouts, by default chosen from the framework a slide uses, with a cover and, once the board has decided, a closing page with the decision and the next actions.
+- In a Vietnamese idea, the tech document's built-in sections have Vietnamese names only. The document ends with the open questions, the decisions vibebiz weighed and where the Spec Kit file is, and all its figures follow in one appendix table, grouped by name or by source.
+- The page in progress lists its sections once it has six, links to the next step from its first line, and shows "Chưa rõ trạng thái" for a topic whose state is unknown.
+- All three views embed their default fonts, Be Vietnam Pro and VB Sans (a renamed subset of IBM Plex Sans), so they load no font from the network.
+- Each command loads only the steps it uses, and steps for rarer cases open when that case comes up. In single test runs the new version read about a quarter fewer tokens than the one before the change: 25 % over two packaging runs and 24 % over the first 12 rounds of an interview.
+- A gap shows a dashed ring instead of a pill. In a stacked chart on the page in progress, a share above 0 % but below 0.05 % reads "<0,1%", and one from 99.95 % up to but not including 100 % reads ">99,9%" (with a decimal point in English).
+- The README pair shows a picture of every layout and page, and of every block except plain text and the gap marker, from fictional data.
 
 ### Fixed
 
-- On the example's slide 3 the bullet chart's name no longer runs into its figure, and the callout stays inside the slide margin.
+- A figure's unit is printed once when the sentence writes it again ("8 tuần thử nhỏ tuần"), and packaging stops on repeats it cannot settle and on an option without a name, instead of showing "Chưa làm rõ" in its place.
+- On a phone 390 px wide the tech document no longer runs past the screen, long values in a before-and-after table wrap inside their column, and the wide figures table scrolls on its own.
+- On the page in progress, a file that does not load in 15 seconds no longer stalls the page.
+
+### Known gaps
+
+- A small set of evals was run for this version, not every suite: two packaging cases, one interview and an install check on claude.ai (`evals/RESULTS.md`).
+- The token savings are short of the targets, which were 50 % for packaging and 40 % for an interview.
+- Not tried in the installed plugin: `status`, `help`, PDF and the Cowork app itself.
 
 ## [0.1.12] - 2026-12-04
 

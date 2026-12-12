@@ -293,3 +293,9 @@ Muốn dùng màu công ty, bạn gõ `/vibebiz:constitution` (hoặc nói "đ�
 Ở Cowork và các ứng dụng khác, vibebiz chưa làm tệp PowerPoint hay Word, vì chưa có tệp nào được làm thử và kiểm tra ở đó. Nếu cần, bạn chọn Google Slides hoặc Google Docs rồi dùng mục tải xuống của Google để lấy tệp PowerPoint hoặc Word.
 
 Tệp nào không qua được bước kiểm tra thì vibebiz không đưa cho bạn. vibebiz nói rõ lý do, và bạn vẫn có trang web.
+
+---
+
+### 23. Tôi vừa cập nhật vibebiz mà cuộc trò chuyện cũ vẫn chạy như trước. Vì sao?
+
+Trên Claude, cuộc trò chuyện đang mở có thể vẫn dùng bản vibebiz từ lúc bạn bắt đầu. Hãy mở cuộc trò chuyện mới, chọn lại thư mục đang làm việc rồi gõ `/vibebiz:continue`. vibebiz sẽ đọc lại những gì đã lưu và làm tiếp từ đó.
