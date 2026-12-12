@@ -1,6 +1,6 @@
 # Workspace module
 
-Every entry skill loads this module first. It chooses where the workspace lives (a local folder, or Google Drive when there is none), finds the user's working folder, decides what state the folder is in, creates or repairs the workspace, numbers and names idea folders, and rebuilds the table of contents (`index.html`) after every write. The layout is a public contract: names are fixed and English, and only the idea slug varies.
+Every entry skill loads this module first. It chooses where the workspace lives, finds the user's working folder, decides what state the folder is in, creates or repairs the workspace, numbers and names idea folders, and rebuilds the table of contents (`index.html`) after every write. The layout is a public contract: names are fixed and English, and only the idea slug varies.
 
 **Writes**: workspace scaffold, idea folders, `index.html`.
 **Fills**: layout and table of contents only; never a coverage category.
@@ -27,7 +27,7 @@ Why: an entry skill that runs without a place to save would lose every answer wh
 
 ## 2. Locate the workspace root and the plugin's templates
 
-**Workspace root**: the opened folder, or its `vibebiz/` subfolder when the user chose a subfolder earlier. Check the opened folder first, then `vibebiz/`. Everything below is relative to the root, and nothing is ever written outside it.
+**Workspace root**: the opened folder, or its `vibebiz/` subfolder when the user chose a subfolder earlier. Check the opened folder first, then `vibebiz/`. Everything below is relative to the root. **Boundary**: never read or write outside it or through a link below the opened folder; on one, or on `vibebiz_ws.py` exit 3, say it points outside the workspace and write nothing at all.
 
 **Templates**: the build copies the plugin's templates into your own skill folder, at `references/templates/` (beside `references/core/`). Read them from there: `references/templates/workspace/` and `references/templates/idea/`. To read a file under `references/` (a module, a card, a template), use the file-reading tool, not a shell command: some hosts warn the user that a shell command in the plugin folder may change the host's own settings (UAT on claude.ai, 13/11/2026). A command that makes or renders a file from a template, as this module and `package.md` describe, is the only shell use there. When this document or another module says `templates/...`, it means that folder. Make a file from a template by reading the template and writing the new file (with a shell, one command that reads it and writes the copy; a command never carries workspace text such as a title on its command line, so pass such text through a scratch file written with the file tool); never use a file-copy command such as `cp` on it, which some hosts refuse because the plugin folder is protected. This applies in local mode; in Drive mode files are created through the connector (`drive-workspace.md` §3). When the host itself blocks such a command, read and write instead; a user's decline is final (top of this module).
 
@@ -72,9 +72,9 @@ Unrelated files may sit beside a workspace; they never change a Complete or Part
 
 Run this as the last step of any action that wrote or changed a workspace file, including the scaffold, a round write-back, a status change and a package. It also runs when the user deleted `index.html` and you restored it. `status` writes nothing but this (in Drive mode, nothing at all).
 
-With a shell, run `python3 -I <this skill's folder>/references/templates/workspace/vibebiz_ws.py toc <workspace root>` and read its one-line summary. `"ok": true` means the block was rebuilt from the frontmatter and read back; an `unreadable` list names ideas whose coverage record needs repair, which you tell the user in plain words. Show the user no command, path or field name.
+With a shell, run `python3 -I <this skill's folder>/references/templates/workspace/vibebiz_ws.py toc <opened folder>` and read its one-line summary. An `unreadable` list names ideas whose coverage record needs repair, which you tell the user in plain words. Show the user no command, path or field name.
 
-**When** there is no shell, or the command exits non-zero: follow `references/core/workspace/table-of-contents.md`, which is also the rule the command implements.
+**When** there is no shell, or the command exits non-zero other than 3: follow `references/core/workspace/table-of-contents.md`, which is also the rule the command implements.
 
 Done when the summary says `"ok": true`, or the rule's read-back passed.
 

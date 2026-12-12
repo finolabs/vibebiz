@@ -48,7 +48,7 @@ Classify from what is on file (the intake answer, the spec, the ground rules), n
 
 The frontier is every category whose status is `missing` or `partial` and whose prerequisites are all settled: `clear`, `deferred`, waiting only on someone else's answer (the second rule below), or, for D, a chosen direction (the third rule below). Prerequisites are fixed (also in each category's `prerequisites` field); the elements column is what a category needs before it is `clear`:
 
-With a shell, `python3 -I <this skill's folder>/references/templates/workspace/vibebiz_ws.py frontier <workspace root> <idea folder>` does the prerequisite lookup: `frontier` lists the open categories whose prerequisites are all `clear` or `deferred`, and `pending` those held back only by `partial` prerequisites (`waits_on`). The rules below stay yours: waiting and a chosen direction can settle a `pending` category's prerequisites, and a contradiction can unsettle one the command counted. Without a shell, or when it exits non-zero, read the table.
+With a shell, `python3 -I <this skill's folder>/references/templates/workspace/vibebiz_ws.py frontier <opened folder> <idea folder>` does the prerequisite lookup: `frontier` lists the open categories whose prerequisites are all `clear` or `deferred`, and `pending` those held back only by `partial` prerequisites (`waits_on`). The rules below stay yours: waiting and a chosen direction can settle a `pending` category's prerequisites, and a contradiction can unsettle one the command counted. Without a shell, or when it exits non-zero, read the table.
 
 | Code | Category | Elements | Prerequisites |
 |---|---|---|---|

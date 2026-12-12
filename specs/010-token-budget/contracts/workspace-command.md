@@ -5,8 +5,10 @@
 ## Invocation
 
 ```text
-python3 -I <skill>/references/templates/workspace/vibebiz_ws.py <subcommand> <workspace-root> [<idea-folder>]
+python3 -I <skill>/references/templates/workspace/vibebiz_ws.py <subcommand> <opened-folder> [<idea-folder>]
 ```
+
+`<opened-folder>` is the folder the user chose for the session (workspace.md §1), trusted and opened as given; the command finds the workspace root in it or in its `vibebiz/` subfolder (workspace.md §2). `<idea-folder>` is relative to the root, or an absolute path inside it.
 
 | Subcommand | Reads | Writes | Prints | Rule without a shell |
 |---|---|---|---|---|
@@ -20,8 +22,8 @@ Drive mode: no subcommand writes; `status` may read a local mirror only if the h
 ## Output and failure
 
 - One JSON object on stdout, at most a few lines; nothing the user reads.
-- Exit 0 and `"ok": true` on success. Any error: one line on stderr, exit non-zero, no partial write (write to a temporary file, then replace).
-- Containment: every read and write goes through folder handles opened without following links. `coverage` and `frontier` refuse an idea path outside the root, one with `..` and a linked idea folder. The root is opened without following a link below the caller's folder (outside it, its own last component must not be a link). Only folders and links count as idea folders. Workspace records are read only as regular files of at most 2 MiB, opened nonblocking; in `toc` and `status` an idea that fails gets the per-idea repair entry. A record that would be written over 2 MiB is refused and the old one stays.
+- Exit 0 and `"ok": true` on success. Any error: one line on stderr, exit non-zero, no partial write (write to a temporary file, then replace). Exit 3 is a containment refusal (a link, a special file or a path outside the workspace): the agent tells the user and writes nothing by any means (workspace.md §2 "Boundary"); exit 1 sends it to the written rule.
+- Containment: below the opened folder, every read and write goes through folder handles opened without following links. `coverage` and `frontier` refuse an idea path outside the root, one with `..` and a linked idea folder. A linked `vibebiz/` is refused. Only folders and links count as idea folders. Workspace records are read only as regular files of at most 2 MiB, opened nonblocking; in `toc` and `status` an idea that fails gets the per-idea repair entry. A record that would be written over 2 MiB is refused and the old one stays.
 - The agent reads the summary, never echoes paths or field names to the user, and on failure follows the rule silently.
 
 ## Parity

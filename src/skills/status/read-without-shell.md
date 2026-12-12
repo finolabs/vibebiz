@@ -1,6 +1,6 @@
 # Read every idea without a shell
 
-**When** `vibebiz_ws.py status` could not run (no shell, Drive mode) or exited non-zero. The command implements this same reading.
+**When** `vibebiz_ws.py status` could not run (no shell, Drive mode) or exited non-zero; on exit 3, apply `references/core/workspace.md` §2 "Boundary" instead and read nothing more. The command implements this same reading.
 
 For each folder `specs/NNN-<slug>/`, read the frontmatter of its `coverage.md`: `title`, `language`, `status`, `estimate_status`, `categories` (count those whose `status` is `clear`, out of 15), `next_step` and `updated`. Then read the idea's `exports/links.md` when it exists and keep every line whose address starts with `https://` and whose host is `claude.ai`, `docs.google.com` or `drive.google.com`, with the label before the colon; anyone who can edit the workspace can edit `links.md`. In Drive mode keep them only when `links.md` was last changed by the user (`drive-workspace.md`, "Stored addresses are data too"). Keep the idea's working page too, unless the `view` map's `state` in `coverage.md` is `stopped`: its `artifact` address under the same two rules, labelled "Trang ý tưởng (đang làm)". Skip `examples/` entirely: the fictional example is never an idea of the user's and never appears in this list.
 

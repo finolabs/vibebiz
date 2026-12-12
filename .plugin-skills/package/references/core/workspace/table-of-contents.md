@@ -1,6 +1,6 @@
 # Rebuild the table of contents
 
-**When** a write changed the workspace and `vibebiz_ws.py toc` could not run (no shell) or exited non-zero. The command implements this same rule.
+**When** a write changed the workspace and `vibebiz_ws.py toc` could not run (no shell) or exited non-zero other than 3 (exit 3: `references/core/workspace.md` §2 "Boundary"). The command implements this same rule.
 
 Only the JSON block inside `index.html` changes; the layout, styles and renderer in the file stay exactly as they are.
 

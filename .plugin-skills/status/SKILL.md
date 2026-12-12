@@ -21,7 +21,7 @@ Done when the run has a workspace to read, or the user was told there is none an
 
 ## 2. Read every idea
 
-With a shell and a local folder, run `python3 -I <this skill's folder>/references/templates/workspace/vibebiz_ws.py status <workspace root>`. Each of its `rows` is one idea of `specs/`, the example left out: its `words` give the status and estimate words in Vietnamese and English (translate the English ones for another language), `command` the command for the next step, and `links` the links already checked. A row with `unreadable` true is listed by its title words with progress that could not be read.
+With a shell and a local folder, run `python3 -I <this skill's folder>/references/templates/workspace/vibebiz_ws.py status <opened folder>`. Each of its `rows` is one idea of `specs/`, the example left out: its `words` give the status and estimate words in Vietnamese and English (translate the English ones for another language), `command` the command for the next step, and `links` the links already checked. A row with `unreadable` true is listed by its title words with progress that could not be read.
 
 **When** there is no shell, in Drive mode, or when the command exits non-zero: read the files by [read-without-shell.md](read-without-shell.md).
 
