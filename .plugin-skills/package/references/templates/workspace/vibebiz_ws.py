@@ -1,13 +1,19 @@
 """vibebiz workspace reference command (specs/010-token-budget/contracts/workspace-command.md).
 
-    python3 -I vibebiz_ws.py toc      <workspace-root>
-    python3 -I vibebiz_ws.py status   <workspace-root>
-    python3 -I vibebiz_ws.py coverage <workspace-root> <idea-folder>
-    python3 -I vibebiz_ws.py frontier <workspace-root> <idea-folder>
+    python3 -I vibebiz_ws.py toc      <opened-folder>
+    python3 -I vibebiz_ws.py status   <opened-folder>
+    python3 -I vibebiz_ws.py coverage <opened-folder> <idea-folder>
+    python3 -I vibebiz_ws.py frontier <opened-folder> <idea-folder>
+
+<opened-folder> is the folder the user chose, trusted as given; the workspace
+root is that folder or its `vibebiz/` subfolder. <idea-folder> is relative to
+the root (or an absolute path inside it).
 
 Optional: each subcommand does what a written rule says, for sessions with a
 shell. It prints one JSON object; on any error it prints one line on stderr,
-exits non-zero and leaves every file as it was. Python 3.10 standard library.
+exits non-zero and leaves every file as it was: exit 3 for a containment
+refusal (a link, a special file or a path outside the workspace), 1 otherwise.
+Python 3.10 standard library.
 """
 
 import errno
@@ -55,7 +61,14 @@ WORDS = {
 
 
 class Failure(Exception):
-    """A reason to stop without writing."""
+    """A reason to stop without writing (exit 1: the agent follows the written rule)."""
+
+
+class Refusal(Failure):
+    """A containment refusal: a link, a special file or a path outside the workspace.
+
+    Exit 3: the agent tells the user and writes nothing, by any means.
+    """
 
 
 def split(text):
@@ -88,39 +101,20 @@ class Folder:
         self.fd, self.rel = fd, rel
 
     @classmethod
-    def root(cls, path):
-        """Open the workspace root, refusing a link at every component below the caller's folder.
+    def opened(cls, path):
+        """Open the folder the user chose, as given: it and the path to it are trusted.
 
-        A root inside the current folder is walked from it one component at a
-        time; any other root is opened from its parent, and its own last
-        component must not be a link.
+        Everything below it (`vibebiz/`, idea folders, files) is opened one
+        component at a time from this handle without following links.
         """
         if not NOFOLLOW or os.open not in os.supports_dir_fd:
             raise Failure("this system cannot open files relative to a folder")
-        absolute, cwd = os.path.abspath(path), os.getcwd()
-        rel = os.path.relpath(absolute, cwd)
-        if rel == os.curdir:
-            start, parts = cwd, []
-        elif rel != os.pardir and not rel.startswith(os.pardir + os.sep):
-            start, parts = cwd, rel.split(os.sep)
-        else:
-            start, parts = os.path.dirname(absolute), [os.path.basename(absolute)]
         try:
-            folder = cls(os.open(start, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | CLOEXEC), "")
+            fd = os.open(path, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | CLOEXEC)
         except OSError:
             raise Failure(f"{path} is not a vibebiz workspace") from None
-        try:
-            for part in parts:
-                inner = folder.sub(part)
-                folder.close()
-                folder = inner
-        except FileNotFoundError:
-            folder.close()
-            raise Failure(f"{path} is not a vibebiz workspace") from None
-        except BaseException:
-            folder.close()
-            raise
-        folder.rel = ""
+        folder = cls(fd, "")
+        folder.location = os.path.abspath(path)
         return folder
 
     def __enter__(self):
@@ -149,12 +143,12 @@ class Folder:
 
     def sub(self, name):
         if name in ("", ".", "..") or "/" in name or "\\" in name:
-            raise Failure(f"{name!r} is not a folder name")
+            raise Refusal(f"{name!r} is not a folder name")
         try:
             fd = os.open(name, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | NOFOLLOW | CLOEXEC, dir_fd=self.fd)
         except OSError as exc:
             if exc.errno in (errno.ELOOP, errno.ENOTDIR, errno.EMLINK):
-                raise Failure(f"{self.path(name)} is a link or not a folder") from None
+                raise Refusal(f"{self.path(name)} is a link or not a folder") from None
             raise
         return Folder(fd, self.path(name))
 
@@ -163,12 +157,12 @@ class Folder:
             fd = os.open(name, os.O_RDONLY | os.O_NONBLOCK | NOFOLLOW | CLOEXEC, dir_fd=self.fd)
         except OSError as exc:
             if exc.errno in (errno.ELOOP, errno.EMLINK):
-                raise Failure(f"{self.path(name)} is a link") from None
+                raise Refusal(f"{self.path(name)} is a link") from None
             raise
         try:
             info = os.fstat(fd)
             if not stat.S_ISREG(info.st_mode):
-                raise Failure(f"{self.path(name)} is not a regular file")
+                raise Refusal(f"{self.path(name)} is not a regular file")
             if info.st_size > MAX_BYTES:
                 raise Failure(f"{self.path(name)} is larger than {MAX_BYTES} bytes")
             chunks, size = [], 0
@@ -206,12 +200,28 @@ class Folder:
         return parse_frontmatter(self.read(name), name)
 
 
-def workspace(root):
-    folder = Folder.root(root)
-    if not any(folder.mode(n) is not None for n in ("index.html", "constitution.md", "specs")):
+def is_workspace(folder):
+    return any(folder.mode(n) is not None for n in ("index.html", "constitution.md", "specs"))
+
+
+def workspace(opened):
+    """The workspace root: the folder the user chose, or its `vibebiz/` subfolder (workspace.md §2)."""
+    folder = Folder.opened(opened)
+    try:
+        if is_workspace(folder):
+            return folder
+        if folder.mode("vibebiz") is not None:
+            inner = folder.sub("vibebiz")  # a linked vibebiz/ is refused here
+            if is_workspace(inner):
+                inner.rel, inner.location = "", os.path.join(folder.location, "vibebiz")
+                folder.close()
+                return inner
+            inner.close()
+    except BaseException:
         folder.close()
-        raise Failure(f"{root} is not a vibebiz workspace")
-    return folder
+        raise
+    folder.close()
+    raise Failure(f"{opened} is not a vibebiz workspace")
 
 
 def folders(root, sub):
@@ -393,10 +403,10 @@ def idea_parts(root, idea):
         try:
             path = Path(os.path.abspath(idea)).relative_to(os.path.abspath(root))
         except ValueError:
-            raise Failure(f"{idea} is outside the workspace") from None
+            raise Refusal(f"{idea} is outside the workspace") from None
     parts = path.parts
     if not parts or any(p in ("", ".", "..") for p in parts) or path.is_absolute():
-        raise Failure(f"{idea} is not an idea folder inside the workspace")
+        raise Refusal(f"{idea} is not an idea folder inside the workspace")
     return parts
 
 
@@ -404,13 +414,16 @@ def idea_folder(root, path, idea):
     """Open the idea folder through verified handles, refusing any link on the way."""
     folder = root
     try:
-        for part in idea_parts(path, idea):
+        for part in idea_parts(root.location, idea):
             inner = folder.sub(part)
             if folder is not root:
                 folder.close()
             folder = inner
-        if not folder.is_file("coverage.md"):
+        mode = folder.mode("coverage.md")
+        if mode is None:
             raise Failure(f"{idea} has no coverage.md")
+        if not stat.S_ISREG(mode):
+            raise Refusal(f"{folder.path('coverage.md')} is a link or not a regular file")
     except BaseException:
         if folder is not root:
             folder.close()
@@ -499,11 +512,15 @@ def frontier(path, idea):
 def main(argv):
     commands = {"toc": (toc, 1), "status": (status, 1), "coverage": (coverage, 2), "frontier": (frontier, 2)}
     if not argv or argv[0] not in commands or len(argv) - 1 != commands[argv[0]][1]:
-        print("usage: vibebiz_ws.py toc|status <root> | coverage|frontier <root> <idea-folder>", file=sys.stderr)
+        print("usage: vibebiz_ws.py toc|status <opened-folder> | coverage|frontier <opened-folder> <idea-folder>",
+              file=sys.stderr)
         return 2
     func = commands[argv[0]][0]
     try:
         result = func(*argv[1:])
+    except Refusal as exc:
+        print(f"vibebiz_ws {argv[0]}: refused: {exc}", file=sys.stderr)
+        return 3
     except (Failure, FrontmatterError, OSError, UnicodeDecodeError, ValueError, KeyError) as exc:
         print(f"vibebiz_ws {argv[0]}: {exc}", file=sys.stderr)
         return 1

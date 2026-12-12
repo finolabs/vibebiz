@@ -30,6 +30,7 @@ WORKSPACE = HERE / "fixtures" / "workspace" / "valid"
 INDEX_CASES = REPO / "evals" / "index"
 IDEA_001 = "specs/001-nhac-khach-cu-quay-lai"
 IDEA_002 = "specs/002-bao-cao-ban-hang-tuan"
+REFUSED = 3  # exit code of a containment refusal (a link, or a path outside the workspace)
 
 
 def run(*args):
@@ -300,7 +301,7 @@ class Containment(_Workspace):
         self.outside_before = snapshot(self.outside)
 
     def assert_refused(self, result):
-        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.returncode, REFUSED, result.stderr)
         self.assertTrue(result.stderr.strip())
         self.assertEqual(result.stdout.strip(), "")
         self.assertEqual(snapshot(self.outside), self.outside_before)
@@ -347,7 +348,7 @@ class Containment(_Workspace):
         (self.root / "index.html").symlink_to(target)
         before = target.read_bytes()
         result = run("toc", self.root)
-        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.returncode, REFUSED, result.stderr)
         self.assertEqual(target.read_bytes(), before)
 
 
@@ -368,13 +369,31 @@ class RootAndEntries(_Workspace):
         (self.tmp / "project").mkdir()
         (self.tmp / "project" / "vibebiz").symlink_to(real, target_is_directory=True)
         before = snapshot(real)
-        for root in ("project/vibebiz", self.tmp / "project" / "vibebiz"):
-            with self.subTest(root=str(root)):
-                result = subprocess.run([sys.executable, "-I", str(COMMAND), "toc", str(root)],
+        for opened in ("project", self.tmp / "project"):
+            with self.subTest(opened=str(opened)):
+                result = subprocess.run([sys.executable, "-I", str(COMMAND), "toc", str(opened)],
                                         cwd=self.tmp, capture_output=True, text=True, timeout=60)
-                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.returncode, REFUSED, result.stderr)
                 self.assertTrue(result.stderr.strip())
         self.assertEqual(snapshot(real), before)
+
+    def test_vibebiz_subfolder_of_the_opened_folder(self):
+        (self.tmp / "project").mkdir()
+        self.root.rename(self.tmp / "project" / "vibebiz")
+        root = self.tmp / "project" / "vibebiz"
+        result = run("toc", self.tmp / "project")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(check_index(root / "index.html"), [])
+        self.assertFalse((self.tmp / "project" / "index.html").exists())
+        result = run("frontier", self.tmp / "project", IDEA_001)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        result = run("frontier", self.tmp / "project", root / IDEA_001)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_link_above_the_opened_folder_is_trusted(self):
+        (self.tmp / "alias").symlink_to(self.tmp, target_is_directory=True)
+        result = run("status", self.tmp / "alias" / "ws")
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_relative_root_without_links_accepted(self):
         result = subprocess.run([sys.executable, "-I", str(COMMAND), "status", "ws"],
@@ -394,7 +413,7 @@ class BoundedWrites(_Workspace):
         coverage.write_text(head + "x" * pad + "\n", encoding="utf-8")
         before = coverage.read_bytes()
         result = run("coverage", self.root, IDEA_001)
-        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.returncode, 1, result.stderr)
         self.assertIn("larger", result.stderr)
         self.assertEqual(coverage.read_bytes(), before)
 
