@@ -150,6 +150,7 @@ def _json_from(text: str) -> dict | None:
 async def _ask_model(prompt: str, system: str | None, model: str, budget: float) -> tuple[dict | None, float]:
     """One tool-less, settings-free turn capped at `budget` USD; returns its JSON object (None when malformed) and its cost."""
     opts = ClaudeAgentOptions(model=model, system_prompt=system, tools=[], max_turns=1, setting_sources=[], cli_path=CLI_PATH,
+                              strict_mcp_config=True,
                               max_budget_usd=budget)
     text, cost = "", 0.0
     async for msg in query(prompt=prompt, options=opts):
@@ -286,6 +287,7 @@ async def run_session(run: Run, number: int) -> dict:
         cwd=str(run.workspace),
         plugins=[{"type": "local", "path": str(run.args.plugin or DIST)}],
         setting_sources=[],
+        strict_mcp_config=True,  # setting_sources does not stop the account's claude.ai connectors
         skills=SKILLS,
         tools=AGENT_TOOLS + ["AskUserQuestion"],  # the only tools the agent sees
         allowed_tools=[],

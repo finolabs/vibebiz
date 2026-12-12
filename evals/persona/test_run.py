@@ -5,6 +5,7 @@ cd evals/persona && uv run --frozen python -m unittest test_run -v
 """
 
 import argparse
+import ast
 import asyncio
 import contextlib
 import io
@@ -314,6 +315,19 @@ class CanUseTool(unittest.TestCase):
         res = self.call("AskUserQuestion", {"questions": [q("Một?")]})
         self.assertIsInstance(res, PermissionResultDeny)
         self.assertTrue(self.run_.stopped_ready)
+
+
+@unittest.skipIf(run is None, "needs the harness environment (uv run)")
+class Isolation(unittest.TestCase):
+    def test_every_model_call_ignores_the_accounts_connectors(self):
+        # Empty settings sources still load claude.ai connectors; only the strict MCP configuration stops them.
+        source = (HERE / "run.py").read_text(encoding="utf-8")
+        calls = [n for n in ast.walk(ast.parse(source)) if isinstance(n, ast.Call)
+                 and getattr(n.func, "id", "") == "ClaudeAgentOptions"]
+        self.assertEqual(len(calls), 2)
+        for call in calls:
+            strict = [k.value.value for k in call.keywords if k.arg == "strict_mcp_config"]
+            self.assertEqual(strict, [True], f"line {call.lineno}")
 
 
 if __name__ == "__main__":

@@ -159,6 +159,8 @@ Run on 11/12/2026 against the plugin built from 9b6c009 (`evals/persona/run.py -
 | appliances-1-delivery-install | 3,635,783 | 2,927,925 | 3,303,706 | 4/7 | $9.99 |
 | electronics-1-warranty | 5,633,722 | 2,955,526 | 1,579,291 | 5/6 | $10.33 |
 
+**Not usable as the SC-009 baseline (found 12/12/2026).** The harness loaded the signed-in account's claude.ai connectors: over 300,000 tokens of tool descriptions on every call, against a few tens of thousands for vibebiz, and most of the session's cost cap gone after three calls. With `strict_mcp_config` the same fixture on 9b6c009 (one session, 5 USD cap) measures 7,664,239 input tokens over 13 question rounds (35 questions, 134,811 output tokens, 3.46 USD, round 1 with an outcome question and a challenge). Compare with that row, per round, not with the table above.
+
 Mean of session 1: 4,582,642 input tokens; mean output per session 1: 34,459. T046 compares the same fixtures on the final tree against these rows (SC-007).
 
 ## 9. Budgets still open at the end of this branch
