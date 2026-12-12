@@ -98,7 +98,7 @@ The web views are always made, whatever the answer: the other formats are made f
 
 **A format this session cannot give.** Say so once, in one sentence, and only for a format the user asked for. Then:
 
-- **Google**: `references/core/companions.md` §3 for `google` decides whether vibebiz also says how to turn it on, offers to set it up or says nothing more. Offer, in one question, the other format for that view (the web page, recommended) or stopping so the user can connect Google first. When §3 has nobody to answer, its one sentence is how to turn it on in this app (the host's step from `references/core/workspace.md` §1, "Connecting Google on this host", naming Slides or Docs; in Cowork, its Connectors). Check for the tool before writing, whatever the user asked for, and treat a Google tool that fails the same way.
+- **Google**: `references/core/companions.md` §3 for `google` decides whether vibebiz also says how to turn it on, offers to set it up or says nothing more. Offer, in one question, the other format for that view (the web page, recommended) or stopping so the user can connect Google first. When §3 has nobody to answer, its one sentence is how to turn it on in this app (the host's step from `references/core/workspace/storage-drive-or-none.md` "Connecting Google on this host", naming Slides or Docs; in Cowork, its Connectors). Check for the tool before writing, whatever the user asked for, and treat a Google tool that fails the same way.
 - **PowerPoint or Word**: `references/core/companions.md` §3 for that id. Where the app has no companion for it, offer the PDF in its place (section 9a; the user prints it where this session cannot), and say that a Google Slides or Docs file downloads as PowerPoint or Word from Google's own menu, when this session has Google.
 - Call only the tools this session has.
 
@@ -252,7 +252,7 @@ A failure you can fix from the files (a missing id, a stray value in text, a mis
    - that estimates are marked as not yet reviewed by the tech team, when they are;
    - that diagrams are tables until diagram-design is added, when that applies, and in one sentence what the companion setup did in this run (`references/core/companions.md` §5); after "Không cần", only that the diagrams are tables;
    - that the previous version is kept in the idea folder, on a re-package;
-   - when the idea's page was first made in this run, its link or place and the facts of `references/core/working-page.md` §4 step 5;
+   - when the idea's page was first made in this run, its link or place and the facts of `references/core/working-page/first-page.md` step 5;
    - that everything is private and they share it with the board or the tech team themselves.
    - **Without the Artifact tool**, in place of the links: that the two views are web pages saved in the idea's folder, inside the folder they work in, named by their plain titles ("bản trình bày cho ban lãnh đạo", "tài liệu cho đội kỹ thuật"), and that each opens in a web browser by double-clicking the file or dragging it into the browser window. Give no `file://` link and promise no preview pane or other host feature. When a view could not be written (section 7), say which one and that it was not saved, instead of saying where it is.
 
