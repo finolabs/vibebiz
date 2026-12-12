@@ -390,6 +390,21 @@ class RootAndEntries(_Workspace):
         result = run("frontier", self.tmp / "project", root / IDEA_001)
         self.assertEqual(result.returncode, 0, result.stderr)
 
+    def test_unrelated_files_do_not_hide_the_vibebiz_subfolder(self):
+        project = self.tmp / "project"
+        (project / "specs" / "drafts").mkdir(parents=True)
+        (project / "index.html").write_text("<h1>Trang của tôi</h1>", encoding="utf-8")
+        (project / "constitution.md").write_text("# Nội quy\n", encoding="utf-8")
+        self.root.rename(project / "vibebiz")
+        before = (project / "index.html").read_text(encoding="utf-8")
+        status = run("status", project)
+        self.assertEqual(status.returncode, 0, status.stderr)
+        self.assertEqual(status.stdout, run("status", project / "vibebiz").stdout)
+        result = run("toc", project)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((project / "index.html").read_text(encoding="utf-8"), before)
+        self.assertEqual(check_index(project / "vibebiz" / "index.html"), [])
+
     def test_link_above_the_opened_folder_is_trusted(self):
         (self.tmp / "alias").symlink_to(self.tmp, target_is_directory=True)
         result = run("status", self.tmp / "alias" / "ws")

@@ -201,7 +201,20 @@ class Folder:
 
 
 def is_workspace(folder):
-    return any(folder.mode(n) is not None for n in ("index.html", "constitution.md", "specs"))
+    """Whether one piece matches its marker (workspace.md §3); the user's own files of those names do not count."""
+    if folder.is_file("index.html"):
+        try:
+            if BLOCK.search(folder.read("index.html")):
+                return True
+        except (Failure, UnicodeDecodeError):
+            pass
+    if folder.is_file("constitution.md"):
+        try:
+            if folder.frontmatter("constitution.md").get("status") in ("set", "deferred"):
+                return True
+        except (Failure, FrontmatterError, UnicodeDecodeError):
+            pass
+    return bool(folders(folder, "specs"))
 
 
 def workspace(opened):
