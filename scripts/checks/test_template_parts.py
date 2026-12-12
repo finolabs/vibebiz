@@ -1475,16 +1475,21 @@ _jobs_made = []
 
 
 def render_working(jobs):
-    """jobs: (page text, data text, folder or None), the folder for the several-file page's loader.
-    One node process; results with styles, and the files the loader asked for."""
+    """jobs: (page text, data text, folder or None[, names that never answer[, names that answer late]]), the
+    folder for the several-file page's loader. One node process; results with styles, and the files the loader
+    asked for."""
     listing = []
-    for page, data_text, folder in jobs:
+    for page, data_text, folder, *slow in jobs:
         _jobs_made.append(1)
         dpath = TMP / ("working-data-%d.json" % len(_jobs_made))
         dpath.write_text(data_text, encoding="utf-8")
         job = {"page": str(_page_path(page)), "data": str(dpath)}
         if folder:
             job["folder"] = str(folder)
+        if slow and slow[0]:
+            job["hang"] = slow[0]
+        if len(slow) > 1:
+            job["late"] = slow[1]
         listing.append(job)
     jpath = TMP / "working-jobs.json"
     jpath.write_text(json.dumps(listing), encoding="utf-8")
@@ -1760,6 +1765,69 @@ class WorkingPage(unittest.TestCase):
         r, = render_working([(assemble("working-page", text), text, None)])
         self.assertTrue(r["ok"], r["error"])
         self.assertIn("(28%)", r["text"])
+
+    def test_one_file_page_names_malformed_figures_and_an_empty_block_type(self):  # follow-up 8
+        def change(folder):
+            edit_json(folder / "figures.json", lambda fs: fs[0].pop("unit"))
+            first = _json(folder / "page.json")["topics"][0]["blocks"][0]
+            edit_json(folder / "blocks" / (first + ".json"), lambda x: x["block"].update(type=""))
+        folder = working_copy("after-round", change)
+        one, files = both_pages(folder)
+        self.assertTrue(one["ok"] and files["ok"], (one["error"], files["error"]))
+        self.assertIn("Không tải được bảng số liệu", files["text"])
+        self.assertIn("Không tải được phần này của trang", files["text"])
+        self.assertEqual(one["markup"], files["markup"])
+
+    def test_a_read_that_never_answers_gives_up_and_names_what_it_lost(self):  # follow-up 10
+        folder = WORKING / "after-round"
+        data = working_text(folder)
+        block = _json(folder / "page.json")["topics"][0]["blocks"][0]
+        r, = render_working([(assemble("working-page-files", data), "null", folder,
+                              ["figures.json", "blocks/%s.json" % block])])
+        self.assertTrue(r["ok"], r["error"])
+        self.assertIn("Không tải được bảng số liệu", r["text"])
+        self.assertIn("Không tải được phần này của trang", r["text"])
+        self.assertIn(_json(folder / "page.json")["topics"][-1]["heading"], r["text"])
+
+    def test_a_late_answer_is_called_off_and_leaves_the_page_as_drawn(self):  # PR 80 security review
+        folder = WORKING / "after-round"
+        data = working_text(folder)
+        block = _json(folder / "page.json")["topics"][0]["blocks"][0]
+        slow = ["figures.json", "blocks/%s.json" % block]
+        page = assemble("working-page-files", data)
+        hung, late = render_working([(page, "null", folder, slow), (page, "null", folder, [], slow)])
+        self.assertTrue(hung["ok"] and late["ok"], (hung["error"], late["error"]))
+        aborted = {r["url"]: r["aborted"] for r in late["fetched"]}
+        self.assertEqual({u for u, a in aborted.items() if a}, set(slow))
+        self.assertIn("Không tải được bảng số liệu", late["text"])
+        self.assertEqual(late["markup"], hung["markup"])
+
+    def test_figure_names_head_their_rows(self):  # follow-up 9: a screen reader names each figure's row
+        text = working_text(working_copy("after-round", lambda folder: None))
+        r, = render_working([(assemble("working-page", text), text, None)])
+        self.assertTrue(r["ok"], r["error"])
+        table = re.search(r'<table class="figures-table"[^>]*>.*?</table>', r["markup"], re.S).group(0)
+        heads = re.findall(r'<th[^>]*class="wp-fig-name"[^>]*>', table)
+        self.assertTrue(heads)
+        for head in heads:
+            self.assertIn('scope="row"', head)
+        self.assertNotIn('<td class="wp-fig-name"', table)
+
+    def test_a_share_too_small_to_round_reads_as_a_bound(self):  # follow-up 7, P11
+        def change(folder):
+            edit_json(folder / "figures.json", lambda fs: [
+                fs[i].update(value=v, unit="USD") for i, v in enumerate((3, 99997))])
+            ids = [f["id"] for f in _json(folder / "figures.json")[:2]]
+            edit_json(folder / "blocks" / "cost-1.json", lambda x: x.update(block={
+                "type": "chart", "kind": "stacked", "mode": "percent", "title": "T",
+                "series": [{"label": "S1"}, {"label": "S2"}], "categories": [{"label": "C", "refs": ids}]}))
+        text = working_text(working_copy("after-round", change))
+        r, = render_working([(assemble("working-page", text), text, None)])
+        self.assertTrue(r["ok"], r["error"])
+        self.assertIn("(<0,1%)", r["text"])
+        self.assertIn("(>99,9%)", r["text"])
+        self.assertNotIn("(0%)", r["text"])
+        self.assertNotIn("(100%)", r["text"])
 
     def test_radar_without_a_maximum_names_the_scale_it_uses(self):
         def change(folder):

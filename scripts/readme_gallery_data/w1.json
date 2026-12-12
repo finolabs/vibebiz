@@ -613,8 +613,8 @@
     { "field": "Người duyệt hoàn tiền ở phòng Tài chính", "section": "requirements" }
   ],
   "links": {
-    "board_artifact": "https://example.com/artifact/board",
-    "tech_artifact": "https://example.com/artifact/tech",
+    "board_artifact": "https://claude.ai/artifact/fictional-board",
+    "tech_artifact": "https://claude.ai/artifact/fictional-tech",
     "slides": null,
     "docs": null
   }

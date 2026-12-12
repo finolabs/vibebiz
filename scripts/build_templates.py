@@ -153,10 +153,15 @@ SHELL_FILL = {
   // Several files: page.json first, then figures.json and the block files it names, all from this page's own
   // folder and never from the cache. A block id is checked before its file is asked for; a file that cannot
   // be loaded, or is not of its file's shape, leaves the rest of the page standing and says so where it belongs.
+  // A read that has not answered in 15 seconds counts as failed and is called off, so one slow file holds back
+  // nothing else and a late answer neither redraws the page nor keeps its request open.
   (function () {
     var get = function (name, keep, fail) {
-      fetch(name, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (v) { if (v === null || keep(v) === false) fail(); }, function () { fail(); });
+      var stop = typeof AbortController === "function" ? new AbortController() : null;
+      var over = false, timer = setTimeout(function () { over = true; if (stop) stop.abort(); fail(); }, 15000);
+      var once = function (fn) { return function (v) { if (over) return; over = true; clearTimeout(timer); fn(v); }; };
+      fetch(name, stop ? { cache: "no-store", signal: stop.signal } : { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
+        .then(once(function (v) { if (v === null || keep(v) === false) fail(); }), once(function () { fail(); }));
     };
     get("page.json", function (page) {
       if (!isObj(page) || !Array.isArray(page.topics)) return false;
@@ -171,10 +176,10 @@ SHELL_FILL = {
         left += 1;
         get(name, function (v) { if (keep(v) === false) return false; done(); }, function () { fail(); done(); });
       };
-      load("figures.json", function (v) { if (!Array.isArray(v) || !v.every(function (f) { return isObj(f) && typeof f.id === "string" && f.id && (typeof f.value === "number" || (typeof f.value === "string" && f.value.trim())) && str(f.unit).trim(); })) return false; input.figures = v; }, function () { lost = true; });
+      load("figures.json", function (v) { if (!workingFigures(v)) return false; input.figures = v; }, function () { lost = true; });
       ids.forEach(function (id) {
         load("blocks/" + id + ".json", function (v) {
-          if (!isObj(v) || !isObj(v.block) || typeof v.block.type !== "string" || !v.block.type) return false;
+          if (!workingBlock(v)) return false;
           input.blocks[id] = v;
         }, function () {});
       });
@@ -799,10 +804,30 @@ def _owned(out_dir: Path) -> set:
             for p in (out_dir / sub).rglob("*") if p.is_file() or p.is_symlink()}
 
 
+# The working-page test fixtures record the manifest's `build` their page was shown with (core/working-page.md
+# §5); the full build keeps that value current, so a fixture never reads as a page made from older parts.
+WORKING_FIXTURES = ROOT / "scripts" / "checks" / "fixtures" / "templates" / "working-page"
+FIXTURE_BUILD_RE = re.compile(r'^(  "build": )"[0-9a-f]{64}"', re.M)
+
+
+def fixture_builds(manifest_text: str) -> dict:
+    """Each working-page fixture's page.json, by path, with its `build` set to this manifest's."""
+    build = json.loads(manifest_text)["build"]
+    out = {}
+    for page in sorted(WORKING_FIXTURES.glob("*/page.json")):
+        text = page.read_text(encoding="utf-8")
+        out[page] = FIXTURE_BUILD_RE.sub(lambda m: f'{m.group(1)}"{build}"', text)
+    return out
+
+
 def template_drift(src_dir: Path = SRC_DIR, out_dir: Path = OUT_DIR) -> list:
     """Every written file that is missing or changed, and every extra file under parts/ and shell/."""
     want = expected_files(src_dir)
     problems = []
+    if out_dir == OUT_DIR:
+        problems += [f"changed: {page.relative_to(ROOT)} (build)"
+                     for page, text in fixture_builds(want[f"{PARTS}/{MANIFEST}"]).items()
+                     if page.read_text(encoding="utf-8") != text]
     for rel, text in want.items():
         target = out_dir / rel
         if not target.is_file():
@@ -843,6 +868,10 @@ def write_templates(src_dir: Path = SRC_DIR, out_dir: Path = OUT_DIR) -> None:
         target = out_dir / rel
         if target.is_file() or target.is_symlink():
             target.unlink()
+    if out_dir == OUT_DIR:
+        for page, text in fixture_builds(files[f"{PARTS}/{MANIFEST}"]).items():
+            if page.read_text(encoding="utf-8") != text:
+                page.write_text(text, encoding="utf-8")
 
 
 # The coverage check (scripts/checks/coverage.py, spec 009 FR-027a) runs with --check and blocks the build on any
