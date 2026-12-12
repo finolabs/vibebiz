@@ -40,51 +40,48 @@
     return box;
   }
 
+  // Board v4 (part 1 mock cause-whys): a vertical chain of dots, the symptom first (ink dot, bold), each why a
+  // quiet kicker over its text, the root cause last in accent ink with a filled accent dot; measured values in
+  // their own "Số đo" column. No cards, tags or indents.
   function causeWhysBoard(b, ctx) {
     var steps = arr(b.steps).filter(function (s) { return isObj(s) || typeof s === "string"; });
     if (!steps.length) return fallbackBlock(b, ctx);
-    var fig = el("figure", "vb-cause-wrap");
-    addNote(fig, blockTitle(b));
+    var fig = el("figure", "vc-fig vb-cause-wrap");
+    if (b.title) fig.appendChild(el("p", "vc-h", str(b.title)));
+    var uLine = el("p", "vc-u");
+    fig.appendChild(uLine);
     var figs = [];
-
-    var wrap = el("div", "vb-cause-whys");
-    var symCard = el("div", "vb-whys-symptom");
-    symCard.appendChild(el("span", "vb-whys-sym-tag", w2t("Triệu chứng", "Symptom")));
-    var symTxt = el("div", "vb-whys-sym-text");
-    if (str(b.symptom)) symTxt.appendChild(richText(b.symptom, ctx));
-    else symTxt.appendChild(gapBadge());
-    symCard.appendChild(symTxt);
-    wrap.appendChild(symCard);
-
-    var chain = el("ol", "vb-whys-chain");
+    var anyVal = steps.some(function (st) { return isObj(st) && st.ref; });
+    var ol = el("ol", "vw-list" + (anyVal ? " has-val" : ""));
+    var row = function (cls, kicker, textNode, valNode) {
+      var li = el("li", "vw-row " + cls);
+      var main = el("div", "vw-main");
+      main.appendChild(el("p", "vw-k", kicker));
+      var p = el("p", "vw-t");
+      p.appendChild(textNode);
+      main.appendChild(p);
+      li.appendChild(main);
+      if (anyVal) li.appendChild(valNode || el("span", "vw-v"));
+      ol.appendChild(li);
+    };
+    var symVal = anyVal ? el("span", "vw-v vw-vh", w2t("Số đo", "Measure")) : null;
+    row("is-sym", w2t("Triệu chứng", "Symptom"), str(b.symptom) ? richText(b.symptom, ctx) : gapBadge(), symVal);
     steps.forEach(function (st, idx) {
       var o = isObj(st) ? st : { text: st };
       var lvl = typeof o.level === "number" ? o.level : (idx + 1);
       var isRoot = o.root === true;
-      var li = el("li", "vb-why-step" + (isRoot ? " is-root" : ""));
-      li.style.setProperty("--why-step", String(idx));
-
-      var badgeWrap = el("div", "vb-why-meta");
-      badgeWrap.appendChild(el("span", "vb-why-lvl", (isVi ? "Tại sao " : "Why ") + lvl));
-      if (isRoot) badgeWrap.appendChild(el("span", "vb-why-root-tag", w2t("Gốc rễ", "Root cause")));
-      li.appendChild(badgeWrap);
-
-      var body = el("div", "vb-why-body");
-      var txt = el("span", "vb-why-text");
-      txt.appendChild(richText(o.text, ctx));
-      body.appendChild(txt);
+      var v = null;
       if (o.ref) {
-        var valWrap = el("span", "vb-why-val");
         var res = w2ValSpan(ctx, str(o.ref), true);
         figs.push(res.f);
-        valWrap.appendChild(res.node);
-        body.appendChild(valWrap);
+        v = el("span", "vw-v");
+        v.appendChild(res.node);
       }
-      li.appendChild(body);
-      chain.appendChild(li);
+      row(isRoot ? "is-root" : "", (isVi ? "Tại sao " : "Why ") + lvl + (isRoot ? w2t(", nguyên nhân gốc", ", root cause") : ""), richText(o.text, ctx), v);
     });
-    wrap.appendChild(chain);
-    fig.appendChild(wrap);
+    fig.appendChild(ol);
+    var per = vcPeriods(figs.filter(Boolean), "").join(", ");
+    if (per) uLine.textContent = w2t("Số đo trong kỳ ", "Measured in ") + per; else fig.removeChild(uLine);
     if (b.source || figs.length) addNote(fig, sourceNote(b.source, figs, ctx));
     return fig;
   }

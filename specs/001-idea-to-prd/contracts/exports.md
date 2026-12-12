@@ -5,9 +5,9 @@
 The single source for every output format (research R4). Top-level keys:
 
 - `idea`: `id`, `title`, `language`, `version` (export date folder), `draft` (boolean), `estimate_status`.
-- `board`: ordered `slides[]`, each `{n, title (the takeaway), message, source_fields[], blocks[], diagram (brief id or null), frameworks[]}` following spec Appendix D slides 1–9 plus appendix.
+- `board`: ordered `slides[]`, each `{n, title (the takeaway), message, source_fields[], blocks[], diagram (brief id or null), frameworks[]}` following spec Appendix D slides 1–9 plus appendix; optional `section` and `composition` per slide and an optional `board.closing` (spec 009, below).
 - `tech`: ordered `sections[]`, each `{id, heading, source_fields[], content}`: business context, user stories, requirements, key entities, success criteria, AI fit, non-functional needs, glossary, open questions (one section holding blocking and non-blocking questions).
-- `numbers[]`: every figure used anywhere, `{id, value, unit, source, period, label (measured | assumed)}`; slides and sections reference figures by `id` only, so both views show the same value.
+- `numbers[]`: every figure used anywhere, `{id, value, unit, source, period, label (measured | assumed)}`, with optional `name`, `publication` and `locator` (spec 009, below); slides and sections reference figures by `id` only, so both views show the same value.
 - `gaps[]`: fields shown as "not yet clarified".
 - `weighed[]` (optional): `{kind, text, ref}` items for what vibebiz weighed, shown as a `list` in the board appendix and tech `open-questions` section.
 - `links`: `board_artifact`, `tech_artifact`, `slides` and `docs` URLs.
@@ -22,23 +22,16 @@ What `scripts/checks/package_check.py` and the export templates (`board-deck.htm
 - **Slide ids**: `board.slides[].n` is 1 to 9, then `"appendix"`. Each slide has `title`, `message` (one message, no line break), `source_fields[]`, `blocks[]`, `diagram`, `frameworks[]`.
 - **Section ids**: `tech.sections[].id` is `business-context`, `user-stories`, `requirements`, `key-entities`, `success-criteria`, `ai-fit`, `non-functional`, `glossary`, `open-questions` (one section for blocking and non-blocking questions; each question carries `blocking`). `assumptions` is optional. Each section has `heading`, `source_fields[]`, and `content`: an array of blocks, or a plain string shown as one paragraph.
 - **Block types** (slide `blocks[]` and section `content[]`): `text`, `list`, `figures`, `chart`, `table`, `stories`, `defs`, `questions`, `gap`, and `framework` (`name`). The templates show an unknown type as a readable fallback of its text, figures and gaps (spec 005, decision 30/11/2026).
-- **Presentation blocks** (13/11/2026; drawn by the board deck as fixed-layout infographics, shown by the tech document as tables or lists). Required fields are checked as `bad-block`; the rest are optional.
-  - `compare` `{form: "bars" | "cards", title, source, emphasis, sides: [{label, ref, caption, items: [text | {text, ref, icon}]}]}`: before and after; `bars` draws the two figures from zero, `cards` shows each item as a card under a count.
-  - `options` `{measure, items: [{name, summary, pros, cons, chosen, ref, ref_high}]}`: `ref` (or `ref` to `ref_high`) is the option's figure for `measure`, drawn as a bar.
-  - `timeline` `{form: "steps" | "gantt", source, items: [{when, what, decision, at}]}`; a `decision` puts each condition on its own line with "\n" (the board shows one line per condition, wraps a long line inside the callout and keeps each figure whole); `gantt` adds `axis_label`, `span_ref` and `lanes: [{label, ref, emphasis, bars: [{from, to, text, emphasis, gap}]}]`. Required for `gantt`: labelled lanes, bars with whole-number positions `from <= to` from 1, and `at` from 1 when given.
-  - `meter` `{form: "gauge" | "donut", ref, max_ref, label, source}`; `gauge` adds `threshold_ref` (required), `below`, `above` (zone names) and `note`; `donut` requires `ref`.
-  - `chart` adds `target: {ref, label}`, a reference line (a goal or a cost); `ref` is required when `target` is present.
-  - `figures` items add `to_ref` (a range, "18→24%") and `highlight`; `figures` with `form: "all"` marks every item as a required condition, and the board shows them as one gate of equal figures joined by "và" with one estimate badge (spec 005, UI round 7); `list` adds `title` and `form: "chips"`.
-  - `ratio` `{ref, max_ref, total, label}`: a pictogram ("1 of 5 people"); `ref` required, `total` a whole number from 2 to 10 (default 5).
-  - `tree` `{title, root, children: [{label, ref, to_ref, text, highlight}]}`: a KPI tree; `root` and labelled `children` required.
-  - `journey` `{steps: [text], highlight, lanes: [{label, emphasis, cells: [{text, icon, empty}]}]}`: lanes across ordered steps; named steps, labelled lanes and one cell per step required.
-  - `callout` `{tone: "risk" | "note", label, text, icon}`: `text` required.
-  - `controls` `{title, items: [{text, note, icon, stop}]}`: numbered control cards; every item needs `text`.
-  - `deadline` `{date, label, note}`: `date` as `YYYY-MM-DD` and `label` required.
-  - Any block may carry `place: "hero"` (a slide layout hint, no facts).
+- **Presentation blocks** (13/11/2026; drawn by the board deck as fixed-layout infographics, shown by the tech document as tables or lists): `compare`, `options`, `timeline`, `meter`, `ratio`, `tree`, `journey`, `callout`, `controls`, `deadline`, the chart kinds and the spec 009 families (`matrix`, `flow`, `cause`, `canvas`, `radar`, `pillars`, `hub`). Each block's fields, required fields (checked as `bad-block`), optional fields (spec 009, PATCH; written by `core/package.md` §6 rule 9) and fallback are in its part guide, `src/templates/exports/parts/<part>/guide.md`, the single source for its shape. Any block may carry `place: "hero"` (a slide layout hint, no facts) and `framework` (the shipped name of the card it draws, from which the pack command fills a left-out `type` and form).
 - **Figure tokens**: figures come only from `numbers[]`. Text writes a figure as `{{ID}}` (for example `{{N-01}}`); blocks name them in a `ref` field or a field ending in `_ref` (`to_ref`, `max_ref`, `threshold_ref`, `span_ref`, `ref_high`), in `figure_id`, or in a `refs` or `figure_ids` list. An entry with a `ref` may repeat `value` for the check to compare with `numbers[]` (the templates ignore it). Every figure has `id`, `value`, `source`, `period`, `label` (`measured` | `assumed`).
 - **Estimates**: `numbers[].estimate: true` marks an estimate (`label: "assumed"` alone does not). While `estimate_status` is `not-tech-reviewed`, the templates show a "not tech-reviewed" badge on it, and the check requires `estimate_label: "not tech-reviewed"` on every slide, section or block that shows one (on the element or on its slide or section), so the Slides and Docs outputs carry the label too. Once `tech-reviewed`, no `estimate_label` may remain.
 - **Charts**: a `chart` block needs a non-empty `source` and a non-empty `period` (the export guidelines require both).
+- **Optional fields (spec 009, decision D8; PATCH).** Each is optional, a part hides what is absent, and a workspace written before them renders unchanged:
+  - `board.slides[].section`: a string of at most 24 characters, the part of the story the slide opens, shown as a label above the title.
+  - `board.slides[].composition`: one of `hero-side`, `hero-full`, `split-50`, `top-kpi-strip`, `bento`, `focus-banner`, `annotated`, `title-rail`, `statement`. The pack command fills it from the framework map when it is left out; an unknown value falls back to the default layout and the check reports it.
+  - `board.closing`: `{decision, actions: [{what, owner, when}]}`, written once the record holds the board's decision; it adds the closing page, and without it there is none. `actions` may be empty only when `decision` says no action follows.
+  - `numbers[].name`: a plain name of at most 40 characters; the tech view's figures ledger groups and labels figures by it.
+  - `numbers[].publication` and `numbers[].locator`: the named publication or report a figure comes from and the page, table or section inside it; footers group sources by publication. A `locator` without a `publication` is reported.
 - **Gaps**: `gaps[]` entries are a field name (string), `{field, slide}` or `{field, section}`. A required slide or section that is absent must appear in a `{field, slide}` or `{field, section}` entry; a gap never switches off the other checks on content that is present.
 - **Frameworks.** `frameworks[]` entries are a non-empty name or `{id, name, result}`. For packages with `framework_trace: true`, every named framework traces to an answered line under `## Clarifications` in the idea's `spec.md` with a matching `[card: <id>]` tag. Packages without the marker keep legacy validation without the answered-tag requirement. In marked packages, use the shipped card name for that id. A name-only entry resolves by its shipped name. In legacy packages, localized names stay valid, but a shipped name paired with a different card id is an error.
 - **Weighed.** Each item requires a `kind` of `risk`, `cheaper-option`, `measure` or `assumption`, a `text` sentence in the user's language drawn from the record, and a `ref` matching a full answer or skip line under `## Clarifications` or a record heading id in `decisions.md`, `assumptions.md` or `open-questions.md`. These references point to interview records.
@@ -47,7 +40,7 @@ What `scripts/checks/package_check.py` and the export templates (`board-deck.htm
 - **Diagrams**: `diagrams[]` entries are `{id, message, type, svg, fallback}`. `id` is the brief id named by `slide.diagram` or `section.diagram`; `svg` is rendered SVG markup or `null`; `fallback` is `{columns[], rows[][]}`, shown with a "no diagram" note when `svg` is `null`.
 - **Sharing**: no `public`, `shared` or similar flag, and no `visibility: public`, anywhere in the file.
 
-Optional presentation fields are listed by the templates (the comment at the top of each template), not here.
+Optional presentation fields are listed by the part guides and the comment at the top of each template, not here.
 
 ## `board-deck.html` and `tech-prd.html`
 

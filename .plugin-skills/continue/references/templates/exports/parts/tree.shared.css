@@ -1,13 +1,6 @@
 /* vibebiz part: tree */
-  /* Multi-level Tree (depth 1-3, operators, excluded branches) */
   .vb-tree-multi {
     gap: 0;
-  }
-  .vb-tree-multi .tree-root {
-    margin-bottom: var(--sp-2);
-  }
-  .vb-tree-multi .tree-root::after {
-    display: none;
   }
   .vb-tree-op-row {
     display: flex;
@@ -40,7 +33,7 @@
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
-    gap: var(--sp-2);
+    gap: var(--tl-gap);
     align-items: start;
   }
   .vb-tree-branch {
@@ -48,9 +41,35 @@
     gap: 0.45em;
     min-width: 0;
   }
-  .vb-tree-branch > .tree-node::before,
-  .vb-tree-branch > .tree-node::after {
+  .vb-tree-level > .vb-tree-branch > .tree-node::after {
+    left: calc(var(--tl-gap) / -2);
+    right: calc(var(--tl-gap) / -2);
+  }
+  .vb-tree-level > .vb-tree-branch:first-child > .tree-node::after { left: 50%; }
+  .vb-tree-level > .vb-tree-branch:last-child > .tree-node::after { right: 50%; }
+  .vb-tree-level > .vb-tree-branch:only-child > .tree-node::after { display: none; }
+  .vb-tree-out .tree-node::before,
+  .vb-tree-out .tree-node::after {
     display: none;
+  }
+  .vb-tree-op.is-between {
+    position: absolute;
+    top: 50%;
+    right: calc(var(--tl-gap) / -2);
+    transform: translate(50%, -50%);
+    width: 1.75em;
+    height: 1.75em;
+    color: var(--ink);
+    border-color: var(--mark-2);
+  }
+  .vb-tree-sub .tree-node.is-hl {
+    background: var(--accent-soft);
+    color: var(--ink);
+    border-color: var(--accent);
+  }
+  .vb-tree-sub .tree-node.is-hl .tree-value,
+  .vb-tree-sub .tree-node.is-hl .tree-value.is-fig {
+    color: var(--acc-ink);
   }
   .vb-tree-node-head {
     display: flex;
@@ -59,7 +78,6 @@
     justify-content: space-between;
     gap: 0.35em;
   }
-  /* Excluded: dashed card and an "excluded" tag; the text stays fully readable. */
   .vb-tree-node.is-excluded {
     border-style: dashed;
     background: var(--surface);
@@ -83,13 +101,8 @@
     color: var(--ink-2);
   }
   .vb-tree-excl-tag {
-    font-size: var(--fs-badge);
-    font-weight: 600;
+    font-size: var(--fs-small);
     color: var(--ink-2);
-    border: 1px dashed var(--ink-2);
-    border-radius: 4px;
-    padding: 0 0.4em;
-    text-decoration: none;
   }
   .vb-tree-sub {
     border-left: 2px solid var(--rule);
@@ -114,11 +127,8 @@
     font-size: var(--fs-small);
     font-style: italic;
   }
-  /* 16:9 budget on a wide slide (UI round 4): sibling leaves sit side by side, the excluded branch is a
-     one-line card under its dashed rule, and the root and operator rows are tighter. */
   @container slide (min-width: 681px) {
     .vb-tree-multi .chart-title { margin-bottom: max(1cqw, 8px); }
-    .vb-tree-multi .tree-root { padding-top: max(0.9cqw, 8px); padding-bottom: max(0.9cqw, 8px); }
     .vb-tree-multi .vb-tree-op-row { margin-bottom: var(--sp-1); }
     .vb-tree-sub.is-d2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12em), 1fr)); align-items: stretch; }
     .vb-tree-out { margin-top: var(--sp-1); padding-top: var(--sp-1); }

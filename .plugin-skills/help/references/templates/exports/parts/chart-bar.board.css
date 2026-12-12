@@ -1,9 +1,0 @@
-/* vibebiz part: chart-bar */
-  .slide .bar-fill { height: max(3.9cqw, 24px); border-radius: 0 8px 8px 0; }
-  .slide .bar-value { font-family: var(--font-display); font-size: max(2cqw, 17px); }
-  .slide .bar-label { font-size: max(1.33cqw, 14px); font-weight: 600; }
-  .chip-dot { width: 0.75em; height: 0.75em; border-radius: 50%; background: var(--mark-2); flex: none; }
-  @container slide (max-width: 680px) {
-    .slide .bar-track { flex-direction: column; align-items: flex-start; gap: 0.2em; }
-    .slide .bar-value { order: -1; }
-  }

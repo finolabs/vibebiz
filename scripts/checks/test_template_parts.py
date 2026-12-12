@@ -24,11 +24,14 @@ import unittest
 from html import unescape
 from pathlib import Path
 
-import test_templates as tt
-from test_templates import build_templates
+# Run from the repository root by path, the sibling test module is not on sys.path until this folder is.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import test_templates as tt  # noqa: E402
+from test_templates import build_templates  # noqa: E402
 
 ROOT = tt.ROOT
 OUT = ROOT / "templates" / "exports"
+SRC = ROOT / "src" / "templates" / "exports"
 MANIFEST = OUT / "parts" / "manifest.json"
 SAMPLE = ROOT / "src" / "templates" / "exports" / "sample-data.json"
 TPL_FIX = tt.HERE / "fixtures" / "templates"
@@ -111,8 +114,23 @@ def retired_rules(view):
     return {rule for (v, _, _), rules in RETIRED_RULES.items() if v == view for rule in rules}
 
 
+# Spec 009 (template redesign) changes both views on purpose: the new board frame, the gap form, the estimate
+# mark and the anti-slop cuts. The a48ee14 pages no longer show what the parts must draw, so until the redesign
+# ships the parity checks compare the parts with the built full page instead, and a full page compared with
+# itself is skipped. BaselineIntact still checks the a48ee14 archive; the size check still measures against it.
+REFERENCE_IS_BUILT_PAGE = True
+_REDESIGN = "spec 009 redesign: the reference is the built full page, so this compares the page with itself"
+
+
+def reference_page(view):
+    """The page the parts must render like: a48ee14, or the built full page while spec 009 is in progress."""
+    return OUT / (view + ".html") if REFERENCE_IS_BUILT_PAGE else baseline_page(view)
+
+
 def retired_markup(view, markup):
     """`markup` with the retired changes of `view` put back as a48ee14 had them."""
+    if REFERENCE_IS_BUILT_PAGE:
+        return markup
     for (v, _, _), pairs in RETIRED_MARKUP.items():
         if v == view:
             for now, then in pairs:
@@ -960,17 +978,30 @@ def with_data(page, data_text):
     return page[:m.start(1)] + data_text.rstrip("\n").replace("<", "\\u003c") + page[m.end(1):]
 
 
+FONT_BLOCK_RE = re.compile(r"/\*! Embedded fonts.*?\*/\n?|@font-face \{[^}]*\}\n?", re.S)
+# Spec 009 SC-006 (plan.md "Size budget"): the embedded fonts stay under this many bytes, and every packed view
+# under its size before the redesign (research.md Baselines).
+FONT_BUDGET = 120000
+VIEW_BUDGET = {"board-deck": 531794, "tech-prd": 472287}
+
+
+def font_bytes(page):
+    return sum(len(m.group().encode("utf-8")) for m in FONT_BLOCK_RE.finditer(page))
+
+
 def size_problem(view, data_text, page):
+    """The parts gate (spec 008): a page is at least 25% smaller than the baseline page. The embedded fonts
+    (spec 009 T043) are a fixed asset the baseline never had, held to their own budget, so they are left out here."""
     base = len(with_data(baseline_page(view).read_text(encoding="utf-8"), data_text).encode("utf-8"))
-    got = len(page.encode("utf-8"))
+    got = len(page.encode("utf-8")) - font_bytes(page)
     if got > 0.75 * base:
         return "%s: %d bytes, baseline %d: %.1f%% smaller, at least 25%% needed" % (view, got, base, 100 - 100.0 * got / base)
     return None
 
 
 def reference_commands(text):
-    """The fenced python3 heredoc or `python3 -c` blocks right after a line naming the reference command,
-    in section 7 of core/package.md."""
+    """The fenced commands right after a line naming the reference command, in section 7 of core/package.md, that
+    run the shipped pack command (spec 009 T029, templates/exports/pack.py)."""
     m = re.search(r"^## 7\..*?(?=^## )", text, re.S | re.M)
     lines = (m.group() if m else "").splitlines()
     found = []
@@ -984,16 +1015,14 @@ def reference_commands(text):
             continue
         end = next((k for k in range(j + 1, len(lines)) if lines[k].lstrip().startswith("```")), len(lines))
         body = textwrap.dedent("\n".join(lines[j + 1:end])).strip("\n") + "\n"
-        # The command opens with the four values to set; run_reference() gives its own in their place.
-        body = re.sub(r"\A(?:VB_[A-Z]+='[^']*' )+", "", body)
-        if re.match(r"python3\s+(?:-\s*<<|-c\b)", body):
+        if re.match(r"python3\s+'[^']*/references/templates/exports/pack\.py'\s+--idea\s", body):
             found.append(body)
     return found
 
 
 def run_reference(command, view, data_path, workdir):
-    """Run the reference command on a copy of templates/ and the data (a data.json, or the working page's
-    folder), with a synthetic environment."""
+    """Run the shipped pack command's one-page form on a copy of templates/ and the data (a data.json, or the
+    working page's folder), with a synthetic environment. `command` is the line core/package.md names."""
     workdir = Path(workdir)
     shutil.copytree(ROOT / "templates", workdir / "templates")
     if Path(data_path).is_dir():
@@ -1004,9 +1033,10 @@ def run_reference(command, view, data_path, workdir):
         shutil.copyfile(data_path, data)
     out = workdir / "out" / (view + ".html")
     out.parent.mkdir(exist_ok=True)
-    env = {"PATH": os.pathsep.join([str(Path(sys.executable).parent), "/usr/bin", "/bin"]), "PYTHONUTF8": "1",
-           "VB_TEMPLATES": str(workdir / "templates"), "VB_DATA": str(data), "VB_VIEW": view, "VB_OUT": str(out)}
-    run = subprocess.run(["/bin/sh", "-c", command], cwd=workdir, env=env, capture_output=True, text=True, timeout=60)
+    env = {"PATH": os.pathsep.join([str(Path(sys.executable).parent), "/usr/bin", "/bin"]), "PYTHONUTF8": "1"}
+    run = subprocess.run([sys.executable, "-I", str(workdir / "templates" / "exports" / "pack.py"), "--view", view,
+                          "--data", str(data), "--out", str(out)],
+                         cwd=workdir, env=env, capture_output=True, text=True, timeout=60)
     if run.returncode or not out.is_file():
         raise AssertionError("%s: the reference command exited %d and wrote %s: %s"
                              % (view, run.returncode, "a page" if out.is_file() else "nothing", run.stderr[-1000:]))
@@ -1019,9 +1049,13 @@ def _lines(page):
 
 
 def generated_file_problems(out=OUT):
-    """Files in parts/ and shell/ that the manifest does not list, or listed files that differ from it."""
+    """Files in parts/ and shell/ that the manifest (or the framework map) does not account for, or listed files that
+    differ from it."""
     m = load_manifest(out)
-    want = {Path("parts") / "manifest.json"} | {Path(v["shell"]) for v in m["views"].values()}
+    # The framework map (spec 009 T025) is a build file beside the manifest, not a part.
+    want = {Path("parts") / "manifest.json", Path("parts") / "framework-map.json"} | {Path(v["shell"]) for v in m["views"].values()}
+    # Part guides (spec 009 FR-029) are copied beside the parts for the parts that have one.
+    want |= {Path("parts") / pid / "guide.md" for pid in m["parts"] if (SRC / "parts" / pid / "guide.md").is_file()}
     problems = []
     for pid, files in sorted(m["parts"].items()):
         for kind, entry in sorted(files.items()):
@@ -1070,7 +1104,7 @@ class Parity(unittest.TestCase):
         jobs, labels = [], []
         for name, data in docs:
             for view in VIEWS:
-                jobs += [(baseline_page(view), data), (make_page(view, data), data)]
+                jobs += [(reference_page(view), data), (make_page(view, data), data)]
                 labels.append(("%s %s" % (name, view), view))
         results = render_all(jobs)
         bad = []
@@ -1084,6 +1118,7 @@ class Parity(unittest.TestCase):
         self.assertGreater(len(docs), 40)
         self.assertEqual(bad, [])
 
+    @unittest.skipIf(REFERENCE_IS_BUILT_PAGE, _REDESIGN)
     def test_full_page_renders_like_the_baseline(self):
         self._compare(lambda view, data: OUT / (view + ".html"))
 
@@ -1102,7 +1137,7 @@ class Fallback(unittest.TestCase):
         for _, block in cases:
             data = placed(_json(SAMPLE), block)
             for view in VIEWS:
-                jobs += [(baseline_page(view), data), (make_page(view, data), data)]
+                jobs += [(reference_page(view), data), (make_page(view, data), data)]
         results = render_all(jobs)
         bad = []
         for i, (label, _) in enumerate(cases):
@@ -1115,6 +1150,7 @@ class Fallback(unittest.TestCase):
                     bad.append("%s %s: %s" % (label, view, got["error"] or first_difference(base["markup"], got["markup"])))
         self.assertEqual(bad, [])
 
+    @unittest.skipIf(REFERENCE_IS_BUILT_PAGE, _REDESIGN)
     def test_full_page_draws_odd_blocks_like_the_baseline(self):
         self._compare(lambda view, data: OUT / (view + ".html"))
 
@@ -1129,7 +1165,7 @@ class Closure(unittest.TestCase):
         pages = [p for p in parts_pages() if p[0].startswith(("closure ", "no blocks"))]
         jobs = []
         for label, view, data, page, src in pages:
-            jobs += [(baseline_page(view), data), (page, data)]
+            jobs += [(reference_page(view), data), (page, data)]
         results = render_all(jobs)
         bad = []
         for i, (label, view, data, page, src) in enumerate(pages):
@@ -1275,12 +1311,13 @@ class OnlyWhatIsUsedProofs(unittest.TestCase):
 class SameRules(unittest.TestCase):
     def _compare(self, page_of):
         for view in VIEWS:
-            base = same_rule_keys(page_css(baseline_page(view).read_text(encoding="utf-8")))
+            base = same_rule_keys(page_css(reference_page(view).read_text(encoding="utf-8")))
             got = same_rule_keys(page_css(page_of(view)))
             self.assertEqual(sorted(map(repr, base - got))[:20], [], "%s: rules missing" % view)
             added = {key for key in got - base if key[:2] not in retired_rules(view)}
             self.assertEqual(sorted(map(repr, added))[:20], [], "%s: rules added" % view)
 
+    @unittest.skipIf(REFERENCE_IS_BUILT_PAGE, _REDESIGN)
     def test_full_page_has_the_baseline_rules(self):
         self._compare(lambda view: (OUT / (view + ".html")).read_text(encoding="utf-8"))
 
@@ -1349,6 +1386,31 @@ class Size(unittest.TestCase):
                 if problem:
                     bad.append("%s %s" % (path.name if path != tt.SHIPPED_EXAMPLE else "example", problem))
         self.assertEqual(bad, [])
+
+
+class EmbeddedFonts(unittest.TestCase):  # spec 009 T042, T043 (FR-021, SC-005, SC-006)
+    def test_fonts_are_embedded_within_budget_and_renamed(self):
+        css = (ROOT / "src" / "templates" / "exports" / "fonts.css").read_text(encoding="utf-8")
+        faces = re.findall(r'@font-face \{ font-family: "([^"]+)"; font-style: normal; font-weight: (\d+);', css)
+        self.assertEqual(faces, [("Be Vietnam Pro", "600"), ("Be Vietnam Pro", "700"), ("VB Sans", "400"), ("VB Sans", "600")])
+        self.assertEqual(len(re.findall(r"src: url\(data:font/woff2?;base64,[A-Za-z0-9+/=]+\) format\(\"woff2?\"\)", css)), 4)
+        self.assertNotRegex(css, r"font-family: \"[^\"]*Plex")
+        text = tt.SHIPPED_EXAMPLE.read_text(encoding="utf-8")
+        for view in VIEWS:
+            page = assemble(view, text)
+            self.assertLessEqual(font_bytes(page), FONT_BUDGET, view)
+            self.assertGreater(font_bytes(page), 0, view)
+            self.assertIn("font-src data:", CSP_RE.findall(page)[0])
+            if view in VIEW_BUDGET:
+                self.assertLessEqual(len(page.encode("utf-8")), VIEW_BUDGET[view], view)
+
+    def test_font_step_skips_without_pyftsubset(self):
+        import io, contextlib
+        from unittest import mock
+        err = io.StringIO()
+        with mock.patch.object(build_templates.shutil, "which", return_value=None), contextlib.redirect_stderr(err):
+            self.assertEqual(build_templates.subset_fonts(Path(tempfile.mkdtemp())), 0)
+        self.assertIn("pyftsubset (fontTools) is not installed; skipped", err.getvalue())
 
 
 class ReferenceCommand(unittest.TestCase):
@@ -1443,7 +1505,7 @@ def both_pages(folder, data_folder=None):
 
 def section_of(markup, heading):
     """The markup of the topic section headed `heading`, without its heading."""
-    m = re.search(r'<section class="doc-section"><h2>%s</h2>(.*?)</section>' % re.escape(heading), markup, re.S)
+    m = re.search(r'<section class="doc-section"(?: id="[^"]*")?><h2>%s</h2>(.*?)</section>' % re.escape(heading), markup, re.S)
     return m.group(1) if m else None
 
 
@@ -1468,6 +1530,36 @@ class WorkingPage(unittest.TestCase):
         self.assertNotEqual(files["markup"], one["markup"])
         self.assertIn(FIGURES_LOST_VI, files["text"])
         self.assertIn("Kết quả mong muốn và cách đo", files["text"])
+
+    def test_section_list_next_step_link_and_unknown_state(self):  # spec 009 T040, FR-018 to FR-020
+        one, _ = both_pages(WORKING / "after-round")
+        markup = one["markup"]
+        # Four topics plus what is not yet clarified and the figures make six sections: the list shows them.
+        nav = re.search(r'<nav class="doc-nav" id="doc-nav" aria-label="Các mục trên trang">(.*?)</nav>', markup, re.S)
+        self.assertIsNotNone(nav)
+        links = re.findall(r'<a href="#([^"]+)">', nav.group(1))
+        self.assertEqual(links, ["wp-topic-1", "wp-topic-2", "wp-topic-3", "wp-topic-4", "sec-open", "sec-figures"])
+        # The metadata line links to the next step, which stays the last section (D6).
+        meta = re.search(r'<p class="wp-meta" id="wp-meta">(.*?)</p>', markup, re.S).group(1)
+        self.assertIn('<a class="wp-next-link" href="#sec-next">Bước tiếp theo</a>', meta)
+        self.assertLess(markup.index('id="wp-meta"'), markup.index("<h1"))
+        ids = re.findall(r'<section class="doc-section" id="([^"]+)"', markup)
+        self.assertEqual(ids[-3:], ["sec-open", "sec-figures", "sec-next"])
+        # Fewer than six sections: no list.
+        three = working_copy("after-round", lambda f: edit_json(f / "page.json", lambda p: p.update(topics=p["topics"][:3])))
+        small, _ = both_pages(three)
+        # (the harness drops a bare boolean attribute, so the hidden list is proved on the template and the empty list here)
+        self.assertRegex(small["markup"], r'<nav class="doc-nav" id="doc-nav"[^>]*><ol id="toc"></ol></nav>')
+        tpl = (build_templates.OUT_DIR / "shell" / "working-page.html").read_text(encoding="utf-8")
+        self.assertRegex(tpl, r'<nav class="doc-nav" id="doc-nav" aria-label="[^"]*" hidden>')
+        # A state the page does not know shows as unknown.
+        odd = working_copy("after-round", lambda f: edit_json(f / "page.json", lambda p: p["topics"][0].update(state="later")))
+        page, _ = both_pages(odd)
+        self.assertIn('<p class="wp-state is-unknown">Chưa rõ trạng thái</p>', page["markup"])
+        # No topic: one sentence.
+        none = working_copy("after-round", lambda f: edit_json(f / "page.json", lambda p: p.update(topics=[])))
+        empty, _ = both_pages(none)
+        self.assertIn("Chưa có chủ đề nào có thông tin.", empty["text"])
 
     def test_policy_of_each_shell(self):
         m = load_manifest()
@@ -1698,17 +1790,19 @@ class WorkingPage(unittest.TestCase):
             outside.write_text("keep", encoding="utf-8")
             (Path(work) / "out").mkdir()
             (Path(work) / "out" / "working-page.html").symlink_to(outside)
-            with self.assertRaisesRegex(AssertionError, "a link in the idea's folder"):
-                run_reference(command, "working-page", WORKING / "after-intake", work)
+            # A link or a second name at the page's place is replaced by the new page, never written through
+            # (security review B1 on PR 79).
+            run_reference(command, "working-page", WORKING / "after-intake", work)
             self.assertEqual(outside.read_text(encoding="utf-8"), "keep")
+            self.assertFalse((Path(work) / "out" / "working-page.html").is_symlink())
         with tempfile.TemporaryDirectory(dir=TMP) as work:
             outside = Path(work) / "outside.html"
             outside.write_text("keep", encoding="utf-8")
             (Path(work) / "out").mkdir()
             (Path(work) / "out" / "working-page.html").hardlink_to(outside)
-            with self.assertRaisesRegex(AssertionError, "shared with another name"):
-                run_reference(command, "working-page", WORKING / "after-intake", work)
+            run_reference(command, "working-page", WORKING / "after-intake", work)
             self.assertEqual(outside.read_text(encoding="utf-8"), "keep")
+            self.assertEqual((Path(work) / "out" / "working-page.html").stat().st_nlink, 1)
         with tempfile.TemporaryDirectory(dir=TMP) as work:
             outside = Path(work) / "figures.json"
             shutil.copyfile(WORKING / "after-intake" / "figures.json", outside)

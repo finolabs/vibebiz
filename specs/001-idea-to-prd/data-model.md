@@ -67,7 +67,7 @@ Feedback on the outputs that reopens a category returns a `ready` idea to `clari
 
 ## Decision (`decisions.md`)
 
-Append-only entries `## D-### — <short title>` with fields: `date`, `type` (`answer` \| `dismissed-risk` \| `board-outcome` \| `tech-review` \| `ground-rule-conflict` \| `supersede`), `text`, `reason`, `supersedes` (decision id, optional), `export_version` (for board outcomes), `outcome` (`approved` \| `rejected` \| `needs-changes`, board outcomes only), `notes`.
+Append-only entries `## D-### — <short title>` with fields: `date`, `type` (`answer` \| `dismissed-risk` \| `board-outcome` \| `tech-review` \| `ground-rule-conflict` \| `supersede`), `text`, `reason`, `supersedes` (decision id, optional), `export_version` (for board outcomes), `outcome` (`approved` \| `rejected` \| `needs-changes`, board outcomes only), `notes`, `actions` (`none` or one `what | owner | YYYY-MM-DD` line per action, board outcomes only; spec 009).
 
 ## Assumption (`assumptions.md`)
 
@@ -85,6 +85,7 @@ Append-only entries `## D-### — <short title>` with fields: `date`, `type` (`a
 | files | `board-deck.html`, `tech-prd.html`, `spec.md`, `data.json`, `links.md` |
 | links | Artifact, Slides, Docs URLs; Artifacts updated in place |
 | draft | boolean; true when packaged below readiness, every gap labelled |
+| optional `data.json` fields (spec 009, PATCH) | `board.slides[].section` (≤ 24 characters), `board.slides[].composition` (one of the nine layouts; filled by the pack command when left out), `board.closing` (`{decision, actions: [{what, owner, when}]}`, adds the closing page), `numbers[].name` (≤ 40 characters), `numbers[].publication` and `numbers[].locator`; each part hides what is absent, rules in `contracts/exports.md` "Optional fields" |
 
 ## Diagram brief (`diagrams/NN-<name>.brief.md`)
 

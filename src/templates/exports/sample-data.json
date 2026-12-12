@@ -80,7 +80,8 @@
             "result": "chọn mua công cụ nhắn tin có sẵn"
           }
         ],
-        "estimate_label": "not tech-reviewed"
+        "estimate_label": "not tech-reviewed",
+        "composition": "focus-banner"
       },
       {
         "n": 2,
@@ -102,6 +103,14 @@
             "place": "hero",
             "items": [
               {
+                "ref": "N-01",
+                "caption": "Khách quay lại trong 90 ngày"
+              },
+              {
+                "ref": "N-26",
+                "caption": "Khách mua lần đầu trong 6 tháng"
+              },
+              {
                 "ref": "N-09",
                 "caption": "Mỗi lần khách cũ quay lại mua",
                 "icon": "coin"
@@ -120,7 +129,7 @@
             "kind": "line",
             "id": "s2-line",
             "title": "Tỷ lệ quay lại trong 90 ngày, theo tháng",
-            "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu)",
+            "source": "Báo cáo khách hàng thân thiết",
             "period": "01/2026 đến 06/2026",
             "items": [
               {
@@ -175,7 +184,8 @@
             "name": "5 Whys",
             "result": "nguyên nhân gốc: cửa hàng không có lịch nhắc khách cũ"
           }
-        ]
+        ],
+        "composition": "top-kpi-strip"
       },
       {
         "n": 3,
@@ -238,7 +248,8 @@
             "name": "Cây chỉ số",
             "result": "số khách quay lại là đòn bẩy chính"
           }
-        ]
+        ],
+        "composition": "bento"
       },
       {
         "n": 4,
@@ -283,7 +294,8 @@
         ],
         "diagram": null,
         "frameworks": [],
-        "estimate_label": "not tech-reviewed"
+        "estimate_label": "not tech-reviewed",
+        "composition": "hero-full"
       },
       {
         "n": 5,
@@ -350,7 +362,8 @@
             "name": "Bản đồ hành trình khách hàng",
             "result": "điểm rơi là ngày thứ 30 sau lần mua đầu"
           }
-        ]
+        ],
+        "composition": "hero-full"
       },
       {
         "n": 6,
@@ -365,6 +378,7 @@
             "type": "compare",
             "form": "cards",
             "emphasis": 0,
+            "relation": "sequence",
             "sides": [
               {
                 "label": "Có trong bản đầu",
@@ -407,7 +421,8 @@
             "name": "MoSCoW",
             "result": "ba việc bắt buộc, hai việc để sau"
           }
-        ]
+        ],
+        "composition": "title-rail"
       },
       {
         "n": 7,
@@ -423,7 +438,7 @@
             "type": "chart",
             "kind": "bar",
             "title": "Lợi nhuận gộp tăng thêm trong năm đầu, so với chi phí thí điểm",
-            "source": "Ước tính sơ bộ trong kế hoạch",
+            "source": "Ước tính trong kế hoạch",
             "items": [
               {
                 "ref": "N-04",
@@ -459,7 +474,8 @@
         ],
         "diagram": null,
         "frameworks": [],
-        "estimate_label": "not tech-reviewed"
+        "estimate_label": "not tech-reviewed",
+        "composition": "annotated"
       },
       {
         "n": 8,
@@ -479,7 +495,7 @@
             "below": "Tiếp tục",
             "above": "Dừng",
             "note": "hủy nhận tin, hai tháng liền",
-            "source": "Ngưỡng do giám đốc bán hàng đặt"
+            "source": "Giám đốc bán hàng"
           },
           {
             "type": "controls",
@@ -496,8 +512,9 @@
               },
               {
                 "text": "Dừng nếu vượt {{N-10}}",
-                "note": "Hai tháng liền",
-                "stop": true
+                "stop": true,
+                "threshold_ref": "N-10",
+                "months": 2
               }
             ]
           }
@@ -509,7 +526,8 @@
             "name": "Pre-mortem",
             "result": "khách hủy nhận tin là cách thất bại dễ xảy ra nhất"
           }
-        ]
+        ],
+        "composition": "split-50"
       },
       {
         "n": 9,
@@ -581,7 +599,8 @@
             "name": "Thí điểm có nhóm đối chứng",
             "result": "6 cửa hàng thí điểm, 6 cửa hàng đối chứng"
           }
-        ]
+        ],
+        "composition": "hero-full"
       },
       {
         "n": "appendix",
@@ -605,7 +624,9 @@
               {
                 "id": "A-002",
                 "text": "Ít nhất {{N-25}} khách có số điện thoại đúng trong hệ thống.",
-                "icon": "phone"
+                "icon": "phone",
+                "blocking": true,
+                "owner": "Trưởng nhóm kỹ thuật"
               }
             ]
           },
@@ -616,7 +637,8 @@
                 "id": "Q-001",
                 "text": "Công cụ nhắn tin có nối được với phần mềm bán hàng hiện tại không?",
                 "owner": "Trưởng nhóm kỹ thuật",
-                "blocking": true
+                "blocking": true,
+                "due": "2026-11-27"
               },
               {
                 "id": "Q-002",
@@ -644,7 +666,27 @@
           }
         ]
       }
-    ]
+    ],
+    "closing": {
+      "decision": "Ban lãnh đạo duyệt thí điểm {{N-08}} tại {{N-07}}",
+      "actions": [
+        {
+          "what": "Chọn 6 cửa hàng thí điểm và 6 cửa hàng đối chứng",
+          "owner": "Giám đốc bán hàng",
+          "when": "2026-12-05"
+        },
+        {
+          "what": "Ký hợp đồng thuê công cụ nhắn tin",
+          "owner": "Trưởng nhóm kỹ thuật",
+          "when": "2026-12-10"
+        },
+        {
+          "what": "Báo cáo kết quả tuần 6 cho ban lãnh đạo",
+          "owner": "Trưởng phòng marketing",
+          "when": "2027-01-15"
+        }
+      ]
+    }
   },
   "tech": {
     "sections": [
@@ -666,7 +708,7 @@
             "kind": "line",
             "mirror_of": "s2-line",
             "title": "Tỷ lệ quay lại trong 90 ngày, theo tháng",
-            "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu)",
+            "source": "Báo cáo khách hàng thân thiết",
             "items": [
               {
                 "ref": "N-11",
@@ -896,7 +938,8 @@
                 "id": "Q-001",
                 "text": "Công cụ nhắn tin có nối được với phần mềm bán hàng hiện tại không?",
                 "owner": "Trưởng nhóm kỹ thuật",
-                "blocking": true
+                "blocking": true,
+                "due": "2026-11-27"
               },
               {
                 "id": "Q-002",
@@ -915,7 +958,7 @@
       "id": "N-01",
       "value": 18,
       "unit": "%",
-      "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu)",
+      "source": "Báo cáo khách hàng thân thiết",
       "period": "01/2026 đến 06/2026",
       "label": "measured"
     },
@@ -923,7 +966,7 @@
       "id": "N-02",
       "value": 24,
       "unit": "%",
-      "source": "Mục tiêu do giám đốc bán hàng đặt",
+      "source": "Giám đốc bán hàng",
       "period": "12 tuần thí điểm",
       "label": "assumed"
     },
@@ -931,7 +974,7 @@
       "id": "N-03",
       "value": 180000000,
       "unit": "đ",
-      "source": "Ước tính sơ bộ trong kế hoạch",
+      "source": "Ước tính trong kế hoạch",
       "period": "12 tuần thí điểm",
       "label": "assumed",
       "estimate": true
@@ -940,7 +983,7 @@
       "id": "N-04",
       "value": 120000000,
       "unit": "đ",
-      "source": "Ước tính sơ bộ trong kế hoạch",
+      "source": "Ước tính trong kế hoạch",
       "period": "năm đầu sau thí điểm",
       "label": "assumed",
       "estimate": true
@@ -949,7 +992,7 @@
       "id": "N-05",
       "value": 350000000,
       "unit": "đ",
-      "source": "Ước tính sơ bộ trong kế hoạch",
+      "source": "Ước tính trong kế hoạch",
       "period": "năm đầu sau thí điểm",
       "label": "assumed",
       "estimate": true
@@ -958,7 +1001,7 @@
       "id": "N-06",
       "value": 600000000,
       "unit": "đ",
-      "source": "Ước tính sơ bộ trong kế hoạch",
+      "source": "Ước tính trong kế hoạch",
       "period": "năm đầu sau thí điểm",
       "label": "assumed",
       "estimate": true
@@ -983,7 +1026,7 @@
       "id": "N-09",
       "value": 650000,
       "unit": "đ",
-      "source": "Báo cáo bán hàng nội bộ (dữ liệu hư cấu)",
+      "source": "Báo cáo bán hàng nội bộ",
       "period": "01/2026 đến 06/2026",
       "label": "measured"
     },
@@ -991,7 +1034,7 @@
       "id": "N-10",
       "value": 2,
       "unit": "%",
-      "source": "Ngưỡng do giám đốc bán hàng đặt",
+      "source": "Giám đốc bán hàng",
       "period": "mỗi tháng",
       "label": "assumed"
     },
@@ -999,7 +1042,7 @@
       "id": "N-11",
       "value": 17,
       "unit": "%",
-      "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu)",
+      "source": "Báo cáo khách hàng thân thiết",
       "period": "01/2026",
       "label": "measured"
     },
@@ -1007,7 +1050,7 @@
       "id": "N-12",
       "value": 19,
       "unit": "%",
-      "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu)",
+      "source": "Báo cáo khách hàng thân thiết",
       "period": "02/2026",
       "label": "measured"
     },
@@ -1015,7 +1058,7 @@
       "id": "N-13",
       "value": 18,
       "unit": "%",
-      "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu)",
+      "source": "Báo cáo khách hàng thân thiết",
       "period": "03/2026",
       "label": "measured"
     },
@@ -1023,7 +1066,7 @@
       "id": "N-14",
       "value": 17,
       "unit": "%",
-      "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu)",
+      "source": "Báo cáo khách hàng thân thiết",
       "period": "04/2026",
       "label": "measured"
     },
@@ -1031,7 +1074,7 @@
       "id": "N-15",
       "value": 18,
       "unit": "%",
-      "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu)",
+      "source": "Báo cáo khách hàng thân thiết",
       "period": "05/2026",
       "label": "measured"
     },
@@ -1039,7 +1082,7 @@
       "id": "N-16",
       "value": 19,
       "unit": "%",
-      "source": "Báo cáo khách hàng thân thiết (dữ liệu hư cấu)",
+      "source": "Báo cáo khách hàng thân thiết",
       "period": "06/2026",
       "label": "measured"
     },
@@ -1063,7 +1106,7 @@
       "id": "N-19",
       "value": 4,
       "unit": "tuần",
-      "source": "Ước tính sơ bộ trong kế hoạch",
+      "source": "Ước tính trong kế hoạch",
       "period": "tại ngày đóng gói 12/11/2026",
       "label": "assumed",
       "estimate": true
@@ -1072,7 +1115,7 @@
       "id": "N-20",
       "value": 16,
       "unit": "tuần",
-      "source": "Ước tính sơ bộ trong kế hoạch",
+      "source": "Ước tính trong kế hoạch",
       "period": "tại ngày đóng gói 12/11/2026",
       "label": "assumed",
       "estimate": true
@@ -1081,7 +1124,7 @@
       "id": "N-21",
       "value": 26,
       "unit": "tuần",
-      "source": "Ước tính sơ bộ trong kế hoạch",
+      "source": "Ước tính trong kế hoạch",
       "period": "tại ngày đóng gói 12/11/2026",
       "label": "assumed",
       "estimate": true
@@ -1109,6 +1152,14 @@
       "source": "Giả định A-002 trong hồ sơ ý tưởng",
       "period": "tại ngày đóng gói 12/11/2026",
       "label": "assumed"
+    },
+    {
+      "id": "N-26",
+      "value": 4200,
+      "unit": "khách",
+      "source": "Báo cáo bán hàng nội bộ",
+      "period": "01/2026 đến 06/2026",
+      "label": "measured"
     }
   ],
   "diagrams": [],

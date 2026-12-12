@@ -3,7 +3,6 @@
   function numTile(it, ctx, size) {
     var f = useFig(ctx, str(it.ref));
     var tile = el("div", "num num-" + size);
-    if (it.icon && size !== "hero") tile.appendChild(icon(str(it.icon), "num-ico"));
     var body = el("div", "num-body");
     var v = el("div", "num-value");
     if (f) {
@@ -33,13 +32,52 @@
     return box;
   }
 
-  // Slides: a metric tile with an optional icon.
+  // Slides: a secondary figure, value then caption; an estimate's label follows the value so it is hatched.
   function metricTile(it, ctx) {
     var box = el("div", "tile" + (it.highlight === true ? " is-hl" : ""));
-    if (it.icon) box.appendChild(icon(str(it.icon), "tile-ico"));
     box.appendChild(itemValue(it, ctx, "tile-value", true));
-    if (it.caption) { var c = el("div", "tile-caption"); c.appendChild(richText(it.caption, ctx)); box.appendChild(c); }
     if (itemEstimate(it)) box.appendChild(estimateBadge());
+    if (it.caption) { var c = el("div", "tile-caption"); c.appendChild(richText(it.caption, ctx)); box.appendChild(c); }
+    return box;
+  }
+
+  // A highlighted from→to pair in one unit, both numbers at zero or more: the before/after form can draw it.
+  function baPair(it) {
+    if (it.highlight !== true || !it.to_ref) return null;
+    var a = figOf(str(it.ref)), b = figOf(str(it.to_ref));
+    if (!isNum(a) || !isNum(b) || str(a.unit) !== str(b.unit) || a.value < 0 || b.value < 0 || Math.max(a.value, b.value) <= 0) return null;
+    return [a, b];
+  }
+
+  // Before/after (Storytelling with Data; a bullet graph's gap to target with no scale drawn): two columns on
+  // one baseline, each as tall as its value against the larger, so the larger fills the slot. A measured
+  // figure is a solid ink column; any other is a soft accent column with a dashed outline. Value above, kind
+  // and period below, all from data; an estimate keeps its label for the hatched underline.
+  function beforeAfter(it, pair, ctx) {
+    var box = el("div", "fig-ba");
+    if (it.caption) { var c = el("div", "fig-ba-cap"); c.appendChild(richText(it.caption, ctx)); box.appendChild(c); }
+    var plot = el("div", "fig-ba-plot");
+    var keys = el("div", "fig-ba-keys");
+    var max = Math.max(pair[0].value, pair[1].value);
+    [str(it.ref), str(it.to_ref)].forEach(function (id, i) {
+      var f = pair[i];
+      var col = el("div", "fig-ba-col" + (f.label === "measured" ? " is-measured" : " is-assumed"));
+      var v = el("div", "fig-ba-value");
+      v.appendChild(figNode(ctx, id, "fig-ba-num", true));
+      if (isEstimate(f)) v.appendChild(estimateBadge());
+      col.appendChild(v);
+      var bar = el("div", "fig-ba-bar");
+      bar.setAttribute("aria-hidden", "true");
+      bar.setAttribute("style", "--ba-v: " + String(Math.round(f.value / max * 1000) / 1000));
+      col.appendChild(bar);
+      plot.appendChild(col);
+      var k = el("div", "fig-ba-key");
+      k.appendChild(kindText(f));
+      if (str(f.period)) k.appendChild(el("span", "fig-ba-period", str(f.period)));
+      keys.appendChild(k);
+    });
+    box.appendChild(plot);
+    box.appendChild(keys);
     return box;
   }
 
@@ -60,7 +98,9 @@
     return gate;
   }
   register("figures", function (b, ctx) {
-    var items = figItems(b);
+    // A key-figure strip leaves out a figure the slide's body already shows, by figure id (FR-012).
+    var skip = arr(ctx.skipRefs);
+    var items = figItems(b).filter(function (it) { return skip.indexOf(str(it.ref)) < 0; });
     if (ctx.role === "doc") {
       var row = el("div", "nums nums-row");
       items.forEach(function (it) { row.appendChild(numTile(it, ctx, "sub")); });
@@ -69,14 +109,23 @@
     if (b.form === "all" && items.length > 1) return allConditions(items, ctx);
     var box = el("div", "nums");
     var rest = items;
-    if (ctx.role === "hero" && items.length) {
-      box.appendChild(heroNumber(items[0], ctx));
+    // Only the hero slot has the room for the before/after columns; elsewhere the pair stays a tile.
+    var baAt = -1;
+    if (ctx.role === "hero") for (var i = 0; i < items.length && baAt < 0; i++) if (baPair(items[i])) baAt = i;
+    var main = box;
+    if (baAt >= 0) { box.className += " has-ba"; main = el("div", "nums-main"); box.appendChild(main); }
+    if (ctx.role === "hero" && items.length && baAt !== 0) {
+      main.appendChild(heroNumber(items[0], ctx));
       rest = items.slice(1);
     }
+    var ba = baAt >= 0 ? items[baAt] : null;
+    rest = rest.filter(function (it) { return it !== ba; });
     if (rest.length) {
       var tiles = el("div", "tiles");
       rest.forEach(function (it) { tiles.appendChild(metricTile(it, ctx)); });
-      box.appendChild(tiles);
+      main.appendChild(tiles);
     }
+    if (ba) box.appendChild(beforeAfter(ba, baPair(ba), ctx));
+    if (main !== box && !main.childNodes.length) box.removeChild(main);
     return box;
   });

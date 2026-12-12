@@ -1,10 +1,29 @@
 /* vibebiz part: radar */
+  .slide .vb-radar-wrap.has-side { display: grid; grid-template-columns: calc(704 * var(--u)) calc(384 * var(--u)); column-gap: calc(64 * var(--u)); align-items: start; }
+  .slide .vb-radar-wrap.has-side > .note, .slide .vb-radar-wrap.has-side > .missing { grid-column: 1 / -1; }
+  .slide .vb-radar-main { min-width: 0; }
+  .vc .vb-radar-ring { fill: none; stroke: var(--rule); stroke-width: 1; }
+  .vc .vb-radar-ring.is-outer { stroke: var(--mark); }
+  .vc .vb-radar-spoke { stroke: var(--rule); stroke-width: 1; }
+  .vc .vb-radar-poly { fill: none; stroke-linejoin: round; }
+  .vb-radar-line { stroke: var(--mark-2); stroke-width: 2; }
+  .vb-radar-line.is-s0 { stroke-dasharray: 8 4; }
+  .vb-radar-line.is-s1 { stroke-dasharray: 4 3; }
+  .vb-radar-line.is-s2 { stroke-dasharray: 1.5 3; }
+  .vb-radar-line.is-hl { stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: none; }
+  .vc .vb-radar-poly.is-hl { fill: var(--accent); fill-opacity: 0.06; }  .vc .vb-radar-poly.is-open { fill: none; }
+  .vb-radar-pt-group .vb-radar-dot, .vb-radar-sw .vb-radar-dot { fill: var(--surface); stroke: var(--mark-2); stroke-width: 1.5; }
+  .vb-radar-pt-group.is-hl .vb-radar-dot, .vb-radar-sw .is-hl .vb-radar-dot { fill: var(--accent); stroke: var(--surface); }
+  .vc .vb-radar-vk { font-weight: 700; fill: var(--acc-ink); }
+  .vb-radar-vnum { display: none; fill: var(--ink-2); font-weight: 700; }
+  .slide .vb-radar-key { list-style: none; margin: calc(16 * var(--u)) 0 0; padding: 0; font-size: max(calc(16 * var(--u)), 12px); line-height: calc(32 * var(--u)); color: var(--quiet); }
+  .slide .vb-radar-key li { display: flex; align-items: center; gap: calc(32 * var(--u)); }
+  .slide .vb-radar-key b { color: var(--ink); font-weight: 600; }
+  .slide .vb-radar-sw { flex: none; width: calc(32 * var(--u)); height: calc(12 * var(--u)); overflow: visible; }
+  .slide .vb-radar-how { margin: calc(16 * var(--u)) 0 0; font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 * var(--u)); color: var(--quiet); }
   @container slide (max-width: 680px) {
     .vb-phone-pair > .vb-phone-only.is-extra.vb-radar-doc .vb-radar-scale.is-chip-dup { display: none; }
-    /* The radar numbers its vertices 1-N at 12 px or more, each card leads with the same number, and the dotted
-       scale guides go with the scale numbers they led to (UI round 10). */
     .vb-phone-pair:has(> .vb-phone-only.is-extra) svg text.vb-radar-vnum { display: inline; }
-    .vb-phone-pair:has(> .vb-phone-only.is-extra) .vb-radar-tick-guide { display: none; }
     .vb-phone-pair > .vb-phone-only.is-extra.vb-radar-doc .vb-axis-num {
       display: inline-block; min-width: 1.6em; margin-right: 0.5em; padding: 0.05em 0; border-radius: 999px;
       background: var(--ink-2); color: var(--surface); font-size: var(--fs-small); font-weight: 700; text-align: center;

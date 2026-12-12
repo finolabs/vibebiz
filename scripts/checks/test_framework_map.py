@@ -84,5 +84,67 @@ class Repository(unittest.TestCase):
         self.assertEqual(fm.INDEX.read_text(encoding="utf-8"), fm.render_index(), "stale packs/framework-index.md; run framework_map.py render")
 
 
+class VisualMap(unittest.TestCase):
+    """The framework → block and layout map the pack command reads (spec 009 T024, T025, FR-027)."""
+
+    @classmethod
+    def setUpClass(cls):
+        import importlib.util
+        import json
+        spec = importlib.util.spec_from_file_location("vibebiz_build_templates", fm.REPO / "scripts" / "build_templates.py")
+        cls.build = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.build)
+        cls.src = cls.build.SRC_DIR / "parts" / "framework-map.json"
+        cls.entries = json.loads(cls.src.read_text(encoding="utf-8"))
+        cls.manifest, cls.files = cls.build.generate()
+
+    def test_one_entry_per_card(self):
+        cards = sorted(p.stem for p in fm.CARDS_DIR.glob("*.md"))
+        self.assertEqual(len(cards), 41)
+        self.assertEqual(sorted(self.entries), cards)
+
+    def test_entries_name_registered_blocks_and_known_layouts(self):
+        sections = ("business-context", "user-stories", "requirements", "key-entities", "success-criteria",
+                    "ai-fit", "non-functional", "glossary", "open-questions", "assumptions")
+        for cid, entry in self.entries.items():
+            with self.subTest(card=cid):
+                self.assertEqual(sorted(entry), ["block", "composition", "slides", "tech"])
+                self.assertIn(entry["block"], self.manifest["blocks"])
+                self.assertIn(entry["composition"], self.build.LAYOUTS)
+                self.assertIn(entry["tech"], sections)
+                self.assertTrue(all(isinstance(n, int) and 1 <= n <= 9 for n in entry["slides"]))
+
+    def test_all_nine_layouts_are_reachable(self):
+        self.assertEqual(len(self.build.LAYOUTS), 9)
+        self.assertEqual({e["composition"] for e in self.entries.values()}, set(self.build.LAYOUTS))
+
+    def test_guidance_map_matches_the_map_file(self):
+        """The short map in core/export-guidelines.md (the no-shell path, T032) says what the map file says."""
+        import re
+        text = (fm.REPO / "core" / "export-guidelines.md").read_text(encoding="utf-8")
+        listed = {}
+        for block, rest in re.findall(r"^- `([a-z/-]+)`: (`.+)$", text, re.M):
+            for cid, layout, slides, tech in re.findall(r"`([a-z0-9-]+)` ([a-z0-9-]+), ([0-9 ]+|no slide), ([a-z-]+)", rest):
+                listed[cid] = {"block": block, "composition": layout, "tech": tech,
+                               "slides": [] if slides == "no slide" else [int(n) for n in slides.split()]}
+        self.assertEqual(listed, self.entries)
+
+    def test_build_copies_the_map(self):
+        self.assertEqual(self.files["parts/framework-map.json"], self.src.read_text(encoding="utf-8"))
+
+    def test_build_refuses_an_unknown_block_or_layout(self):
+        import json
+        bad = dict(self.entries)
+        bad["swot"] = {"block": "matrix/nope", "composition": "poster", "slides": [4], "tech": "business-context"}
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        (tmp / "parts").mkdir()
+        (tmp / "parts" / "framework-map.json").write_text(json.dumps(bad), encoding="utf-8")
+        with self.assertRaises(self.build.PartError) as err:
+            self.build.framework_map_text(tmp, self.manifest)
+        self.assertIn("swot names unregistered block 'matrix/nope'", str(err.exception))
+        self.assertIn("swot names unknown composition 'poster'", str(err.exception))
+
+
 if __name__ == "__main__":
     unittest.main()

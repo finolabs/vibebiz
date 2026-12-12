@@ -60,88 +60,60 @@
     return box;
   }
 
+  // Board v4 (part 1 mock flow-value-chain): Porter's shape. The support activities are bands across the top,
+  // the primary activities columns beneath, the margin an arrow on the right as tall as both; neutral fills,
+  // the marked items on the soft accent. Group names sit quiet in a left gutter. In a column: the measure's name
+  // over its value, then the activity's name and its note at the foot; no step numbers.
   function flowValueChainBoard(b, ctx) {
     var support = arr(b.support).filter(isObj);
     var primary = arr(b.primary).filter(isObj);
     if (!support.length && !primary.length) return fallbackBlock(b, ctx);
-
-    var fig = el("figure", "vb-flow-wrap vb-vc-wrap");
-    addNote(fig, blockTitle(b));
-    var figs = [];
     var hasMargin = isObj(b.margin) && (b.margin.label || b.margin.ref);
-
-    var shell = el("div", "vb-value-chain" + (hasMargin ? " has-margin" : ""));
-    var main = el("div", "vb-vc-main");
-
-    if (support.length) {
-      var supBand = el("div", "vb-vc-support");
-      supBand.appendChild(el("div", "vb-vc-band-title", w3t("Hoạt động hỗ trợ", "Support activities")));
-      var supRows = el("div", "vb-vc-support-rows");
-      support.forEach(function (s) {
-        var row = el("div", "vb-vc-support-item" + (s.highlight === true ? " is-hl" : ""));
-        var lab = el("span", "vb-vc-sup-label");
-        lab.appendChild(richText(s.label, ctx));
-        row.appendChild(lab);
-        if (s.note) {
-          var nt = el("span", "vb-vc-sup-note");
-          nt.appendChild(richText(s.note, ctx));
-          row.appendChild(nt);
-        }
-        supRows.appendChild(row);
-      });
-      supBand.appendChild(supRows);
-      main.appendChild(supBand);
-    }
-
-    if (primary.length) {
-      var priWrap = el("div", "vb-vc-primary-wrap");
-      priWrap.appendChild(el("div", "vb-vc-band-title", w3t("Hoạt động chính", "Primary activities")));
-      var priRow = el("ol", "vb-vc-primary");
-      primary.forEach(function (p, idx) {
-        var step = el("li", "vb-vc-primary-step" + (p.highlight === true ? " is-hl" : ""));
-        var top = el("div", "vb-vc-step-top");
-        top.appendChild(el("span", "vb-vc-step-num", String(idx + 1)));
-        if (p.ref) {
-          var valWrap = el("span", "vb-vc-step-val");
-          // The measure's name sits beside its figure (UI round 7).
-          if (str(p.measure)) valWrap.appendChild(el("span", "vb-vc-step-measure", str(p.measure)));
-          var r = w3ValSpan(ctx, str(p.ref), true);
-          figs.push(r.f);
-          valWrap.appendChild(r.node);
-          top.appendChild(valWrap);
-        }
-        step.appendChild(top);
-        var lab = el("div", "vb-vc-step-label");
-        lab.appendChild(richText(p.label, ctx));
-        step.appendChild(lab);
-        if (p.note) {
-          var nt = el("div", "vb-vc-step-note");
-          nt.appendChild(richText(p.note, ctx));
-          step.appendChild(nt);
-        }
-        priRow.appendChild(step);
-      });
-      priWrap.appendChild(priRow);
-      main.appendChild(priWrap);
-    }
-
-    shell.appendChild(main);
-
+    var fig = el("figure", "vc-fig vb-flow-wrap vb-vc-wrap");
+    var ids = primary.map(function (p) { return p.ref; }).concat(hasMargin ? [b.margin.ref] : []).filter(Boolean);
+    vcHead(fig, b, null, ids.map(function (id) { return figOf(str(id)); }).filter(Boolean));
+    var figs = [], P = Math.max(1, primary.length), S = support.length;
+    var grid = el("div", "vb-value-chain" + (hasMargin ? " has-margin" : ""));
+    grid.style.setProperty("--p", String(P));
+    var at = function (node, row, col) { node.style.setProperty("grid-area", row); if (col) node.style.setProperty("grid-column", col); return node; };
+    if (S) grid.appendChild(at(el("p", "vb-vc-group", w3t("Hỗ trợ", "Support")), "1 / 1 / 2 / 2"));
+    support.forEach(function (s, i) {
+      var row = at(el("div", "vb-vc-support-item" + (s.highlight === true ? " is-hl" : "")), String(i + 1), "2 / span " + P);
+      var lab = el("p", "vb-vc-sup-label");
+      lab.appendChild(richText(s.label, ctx));
+      row.appendChild(lab);
+      if (s.note) { var nt = el("p", "vb-vc-sup-note"); nt.appendChild(richText(s.note, ctx)); row.appendChild(nt); }
+      grid.appendChild(row);
+    });
+    if (primary.length) grid.appendChild(at(el("p", "vb-vc-group", w3t("Chính", "Primary")), String(S + 1), "1"));
+    primary.forEach(function (p, i) {
+      var col = at(el("div", "vb-vc-primary-step" + (p.highlight === true ? " is-hl" : "")), String(S + 1), String(i + 2));
+      if (p.ref) {
+        if (str(p.measure)) col.appendChild(el("p", "vb-vc-step-measure", str(p.measure)));
+        var v = el("p", "vb-vc-step-val"), r = w3ValSpan(ctx, str(p.ref), true);
+        figs.push(r.f);
+        v.appendChild(r.node);
+        col.appendChild(v);
+      }
+      var lab = el("p", "vb-vc-step-label");
+      lab.appendChild(richText(p.label, ctx));
+      col.appendChild(lab);
+      if (p.note) { var nt = el("p", "vb-vc-step-note"); nt.appendChild(richText(p.note, ctx)); col.appendChild(nt); }
+      grid.appendChild(col);
+    });
     if (hasMargin) {
-      var margin = el("div", "vb-vc-margin");
-      margin.appendChild(icon("arrow", "vb-vc-margin-ico"));
-      margin.appendChild(el("div", "vb-vc-margin-label", str(b.margin.label || w3t("Biên giá trị", "Margin"))));
+      var margin = at(el("div", "vb-vc-margin"), "1 / " + (P + 2) + " / " + (S + 2) + " / " + (P + 3));
+      margin.appendChild(el("p", "vb-vc-margin-label", str(b.margin.label || w3t("Biên giá trị", "Margin"))));
       if (b.margin.ref) {
         var mr = w3ValSpan(ctx, str(b.margin.ref), true);
         figs.push(mr.f);
-        var mv = el("div", "vb-vc-margin-val");
+        var mv = el("p", "vb-vc-margin-val");
         mv.appendChild(mr.node);
         margin.appendChild(mv);
       }
-      shell.appendChild(margin);
+      grid.appendChild(margin);
     }
-
-    fig.appendChild(shell);
+    fig.appendChild(grid);
     if (b.source || figs.length) addNote(fig, sourceNote(b.source, figs, ctx));
     return fig;
   }

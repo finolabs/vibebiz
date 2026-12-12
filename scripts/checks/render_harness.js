@@ -3,6 +3,8 @@
 //
 // Usage: node render_harness.js <template.html> <data.json> [--styles] [--folder <dir>]
 //        node render_harness.js --batch <jobs.json> [--styles]   (a JSON list of results)
+//        node render_harness.js --grid <board-deck.html> <data.json> [--png <dir>] [--strict]
+//          (measures the frame and the 8 px grid in the shared Chromium: grid_check.js)
 // --folder (or a job's "folder") lets the page's loader read files from <dir>; the result then lists them.
 // Prints one JSON object: { ok, error, text, markup }. "text" is the rendered
 // text of <body> with a space between elements; "markup" is a serialization
@@ -381,6 +383,10 @@ function renderPage(html, dataText, folder) {
 }
 
 function main() {
+  if (process.argv[2] === "--grid") {
+    require("./grid_check.js").main(process.argv.slice(3));
+    return;
+  }
   if (process.argv[2] === "--batch") {
     // jobs.json: [{"page": <template path>, "data": <data.json path>}, ...]; prints one result per job, in order.
     var jobs = JSON.parse(fs.readFileSync(process.argv[3], "utf8"));

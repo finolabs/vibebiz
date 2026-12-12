@@ -128,19 +128,12 @@
     if (b.root) mRoot.appendChild(richText(b.root, ctx)); else mRoot.appendChild(gapBadge());
     mFig.appendChild(mRoot);
 
-    var topOp = w3TreeOpBadge(b.operator, "vb-tree-op");
-    if (topOp) {
-      var opRow = el("div", "vb-tree-op-row");
-      opRow.appendChild(topOp);
-      mFig.appendChild(opRow);
-    }
-
     function buildTreeCard(k, hasSub) {
       var isExcl = k.excluded === true;
       var card = el("div", "tree-node vb-tree-node" + (k.highlight === true && !isExcl ? " is-hl" : "") + (isExcl ? " is-excluded" : ""));
       var head = el("div", "vb-tree-node-head");
       head.appendChild(el("div", "tree-label", str(k.label)));
-      if (isExcl) head.appendChild(el("span", "vb-tree-excl-tag", w3t("Loại trừ", "Excluded")));
+      if (isExcl) head.appendChild(el("span", "vb-tree-excl-tag", "(" + w3t("loại trừ", "excluded") + ")"));
       card.appendChild(head);
       if (k.ref || k.text || !hasSub) {
         card.appendChild(treeValue(k, ctx));
@@ -187,10 +180,18 @@
       }
       outRow.appendChild(exBranch);
     });
-    kids.filter(function (k) { return k.excluded !== true; }).forEach(function (k) {
+    var inKids = kids.filter(function (k) { return k.excluded !== true; });
+    inKids.forEach(function (k, i) {
       var d2Kids = arr(k.children).filter(isObj);
       var branch = el("div", "vb-tree-branch");
-      branch.appendChild(buildTreeCard(k, d2Kids.length > 0));
+      var card = buildTreeCard(k, d2Kids.length > 0);
+      // The root's operator (contract 005 §5.3) sits in a circle between two children, only when the data
+      // names one: "root = a × b × c" reads across the row.
+      var between = i < inKids.length - 1 ? w3TreeOpBadge(b.operator, "vb-tree-op is-between") : null;
+      if (between) {
+        card.appendChild(between);
+      }
+      branch.appendChild(card);
       if (d2Kids.length) {
         var op = w3TreeOpBadge(k.operator, "vb-tree-op is-sub");
         if (op) {

@@ -1,12 +1,21 @@
 /* vibebiz part: flow-sipoc */
   @container slide (min-width: 681px) {
-    /* SIPOC: the requirement figures stand out of the table. A stretched row centres its text as the RACI
-       cells do, and the last row drops the bottom rule that would sit just above the footer's rule (UI round 7). */
-    .slide-body.is-fill .vb-sipoc-table { font-size: max(1.33cqw, 14px); }
-    .slide-body.is-fill .vb-sipoc-table tbody td { vertical-align: middle; }
-    .slide-body.is-fill .vb-sipoc-table tbody tr:last-child td { border-bottom: 0; }
-    .slide-body.is-fill .vb-sipoc-table td.is-req .fig-inline { font-family: var(--font-display); font-size: max(2.3cqw, 20px); color: var(--accent); white-space: nowrap; }
+    .slide .vb-sipoc-wrap .vc-u + .table-wrap { margin-top: calc(24 * var(--u)); }
+    .slide .vb-sipoc-table { table-layout: fixed; width: calc(1152 * var(--u)); max-width: 100%; border-collapse: separate; border-spacing: 0; font-size: max(calc(16 * var(--u)), 12px); line-height: calc(24 * var(--u)); }
+    .slide .vb-sipoc-table thead th { background: none; border: 0; padding: calc(8 * var(--u)) 0; font-weight: 700; color: var(--ink); text-align: left; }
+    .slide .vb-sipoc-table thead th.is-step { background: var(--rule); text-align: center; padding: calc(8 * var(--u)) calc(24 * var(--u));
+      clip-path: polygon(0 0, calc(100% - 16 * var(--u)) 0, 100% 50%, calc(100% - 16 * var(--u)) 100%, 0 100%, calc(16 * var(--u)) 50%); }
+    .slide .vb-sipoc-table thead th.is-step:first-child { clip-path: polygon(0 0, calc(100% - 16 * var(--u)) 0, 100% 50%, calc(100% - 16 * var(--u)) 100%, 0 100%); }
+    .slide .vb-sipoc-table thead th:last-child { padding-left: 0; }
+    .slide .vb-sipoc-table tbody td { vertical-align: top; padding: calc(14 * var(--u)) calc(24 * var(--u)) calc(15 * var(--u)) 0; border-top: 2px solid transparent; border-bottom: 1px solid var(--rule); background: none; color: var(--ink-2); }
+    .slide .vb-sipoc-table tbody tr.is-hl td { background: none; color: var(--ink-2); border-top: 2px solid var(--accent); }
+    .slide .vb-sipoc-table tbody tr td.is-process { color: var(--ink); font-weight: 700; }
+    .slide .vb-sipoc-table td.is-req .fig-inline { font-family: var(--font-display); font-size: max(calc(18 * var(--u)), 13px); font-weight: 700; color: var(--ink); white-space: nowrap; }
+    .slide .vb-sipoc-table tr.is-hl td.is-req .fig-inline { color: var(--acc-ink); }
   }
+  .slide-body.is-fill > .hero > .vb-sipoc-wrap { justify-content: flex-start; gap: 0; }
+  .slide-body.is-fill > .hero > .vb-sipoc-wrap > .table-wrap { flex: none; }
+  .slide-body.is-fill .vb-sipoc-wrap .table-wrap > table { height: auto; }
   @container slide (max-width: 680px) {
     .slide .vb-sipoc-table tbody tr.is-hl { background: var(--accent-soft); }
     .slide .vb-sipoc-table tbody tr.is-hl td { background: none; }

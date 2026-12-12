@@ -1,0 +1,6 @@
+/* vibebiz part: chart-slope */
+  .vc .vb-slope-line { stroke: var(--mark-2); stroke-width: 2; }
+  .vc .vb-slope-line.is-hl { stroke: var(--accent); stroke-width: 3; }
+  .vc .vb-slope-line.is-proj { stroke-dasharray: 6 4; }
+  .vc .vb-slope-dot.is-dim { fill: var(--mark-2); }
+  .vc .vb-slope-v.is-hl { fill: var(--acc-ink); }

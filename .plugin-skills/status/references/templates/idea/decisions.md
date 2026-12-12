@@ -27,6 +27,8 @@
   - supersedes: <D-### or omit>
   - export_version: <exports/history folder name; board-outcome only>
   - outcome: approved | rejected | needs-changes   (board-outcome only)
+  - actions: none, or one indented line per action (board-outcome only):
+    - <what> | <owner> | <YYYY-MM-DD>
   - notes: <anything else>
 -->
 

@@ -5,6 +5,7 @@ import contextlib
 import copy
 import io
 import json
+import os
 import re
 import shutil
 import sys
@@ -118,7 +119,10 @@ class ValidFixtures(unittest.TestCase):
 
         legacy = str(FIX / "valid")
         self.assertEqual(cli(legacy), (0, []))
-        self.assertEqual(cli("--new-export", legacy), (1, [marker_error]))
+        # The legacy fixture's example.com link is outside the stored-address policy a new export follows.
+        self.assertEqual(cli("--new-export", legacy), (1, [marker_error, "bad-link: links.board_artifact is not an "
+                                                           "https address on claude.ai, docs.google.com or "
+                                                           "drive.google.com"]))
         self.assertEqual(cli("--new-export", str(EXAMPLE)), (0, []))
         code, problems = cli("--new-export", str(FIX / "invalid_framework_untraced"))
         self.assertEqual(code, 1)
@@ -477,8 +481,8 @@ def _figure(data, fid):
 class ReviewRound1(unittest.TestCase):
     """Spec 005 review round 1: each rule fails on the data that broke a view."""
 
-    def assertProblem(self, data, needle):
-        problems = package_check.check_data(data)
+    def assertProblem(self, data, needle, **kw):
+        problems = package_check.check_data(data, **kw)
         self.assertTrue(any(needle in p for p in problems), f"no problem containing {needle!r}; got {problems}")
 
     def test_stacked_and_radar_refs_need_an_id_in_every_slot(self):  # A02, B03
@@ -593,6 +597,140 @@ class ReviewRound1(unittest.TestCase):
         _figure(d, block["categories"][0]["refs"][0])["value"] = -40
         self.assertProblem(d, "percent stacked chart cannot show a negative figure")
 
+    def test_nine_layouts_pass(self):  # spec 009 FR-011
+        for name in ("hero-side", "hero-full", "split-50", "top-kpi-strip", "bento", "focus-banner",
+                     "annotated", "title-rail", "statement"):
+            d = _wave(1)
+            next(s for s in d["board"]["slides"] if s["n"] == 2)["composition"] = name
+            self.assertFalse([p for p in package_check.check_data(d) if "bad-composition" in p], name)
+
+    def test_closing_needs_a_decision_and_actions_with_what(self):  # spec 009 FR-010
+        d = _wave(1)
+        d["board"]["closing"] = {"decision": "Duyệt", "actions": [{"what": "Chọn cửa hàng", "owner": "", "when": ""}]}
+        self.assertFalse([p for p in package_check.check_data(d) if "bad-closing" in p])
+        d["board"]["closing"] = {"decision": "", "actions": []}
+        self.assertProblem(d, "bad-closing: board.closing needs a decision")
+        d["board"]["closing"] = {"decision": "Duyệt", "actions": "gọi điện"}
+        self.assertProblem(d, "bad-closing: board.closing.actions must be a list")
+        d["board"]["closing"] = {"decision": "Duyệt", "actions": [{"owner": "Ai đó"}]}
+        self.assertProblem(d, "bad-closing: board.closing.actions[0] has no what")
+
+    def test_closing_action_dates(self):  # spec 009 data-model
+        d = _wave(1)
+        d["board"]["closing"] = {"decision": "Duyệt", "actions": [{"what": "Chọn cửa hàng", "owner": "Giám đốc", "when": "10/12"}]}
+        self.assertProblem(d, "bad-closing: board.closing.actions[0] when must be YYYY-MM-DD")
+        d["board"]["closing"]["actions"][0]["when"] = "2027-01-10"
+        self.assertFalse([p for p in package_check.check_data(d) if "bad-closing" in p])
+
+    def test_closing_figure_references_exist(self):  # code review B3
+        d = _wave(1)
+        d["board"]["closing"] = {"decision": "Duyệt thí điểm {{N-nope}}",
+                                 "actions": [{"what": "Đạt {{N-gone}}", "owner": "", "when": ""}]}
+        self.assertProblem(d, "unknown-figure: board.closing references N-nope, which is not in numbers")
+        self.assertProblem(d, "unknown-figure: board.closing references N-gone, which is not in numbers")
+
+    def test_closing_without_actions_needs_the_recorded_none(self):  # code review B3
+        d = _wave(1)
+        d["board"]["closing"] = {"decision": "Ban lãnh đạo không duyệt", "export_version": "2026-11-10", "actions": []}
+        self.assertProblem(d, "bad-closing: board.closing.actions is empty, but the latest board-outcome in "
+                              "decisions.md for board.closing.export_version does not record this decision with "
+                              "actions: none", decisions_md="")
+        recorded = ("## D-009 — Ban lãnh đạo không duyệt\n\n- type: board-outcome\n- text: Ban lãnh đạo không duyệt\n"
+                    "- export_version: 2026-11-10\n- actions: none\n")
+        self.assertFalse([p for p in package_check.check_data(d, decisions_md=recorded) if "bad-closing" in p])
+        listed = recorded.replace("- actions: none", "- actions:\n  - Gọi lại | Giám đốc | 2027-01-10")
+        self.assertProblem(d, "bad-closing: board.closing.actions is empty", decisions_md=listed)
+
+    def test_closing_no_action_matches_the_selected_export_version(self):  # PR 79 code review B2, re-review 1
+        # Two versions share the decision's wording with different actions: the closing names the one it shows.
+        record = ("## D-009 — Duyệt bản 10/11\n\n- type: board-outcome\n- text: Duyệt thí điểm\n"
+                  "- export_version: 2026-11-10\n- actions: none\n\n"
+                  "## D-010 — Duyệt bản 01/12\n\n- type: board-outcome\n- text: Duyệt thí điểm\n"
+                  "- export_version: 2026-12-01\n- actions:\n  - Gọi lại | Giám đốc | 2027-01-10\n")
+        d = _wave(1)
+        d["board"]["closing"] = {"decision": "Duyệt thí điểm", "export_version": "2026-11-10", "actions": []}
+        self.assertFalse([p for p in package_check.check_data(d, decisions_md=record) if "bad-closing" in p])
+        d["board"]["closing"]["export_version"] = "2026-12-01"
+        self.assertProblem(d, "bad-closing: board.closing.actions is empty", decisions_md=record)
+        corrected = record + ("\n## D-011 — Sửa D-010\n\n- type: board-outcome\n- text: Duyệt thí điểm\n"
+                              "- export_version: 2026-12-01\n- supersedes: D-010\n- actions: none\n")
+        self.assertFalse([p for p in package_check.check_data(d, decisions_md=corrected) if "bad-closing" in p])
+        del d["board"]["closing"]["export_version"]
+        self.assertProblem(d, "bad-closing: board.closing.actions is empty, so board.closing.export_version must "
+                              "name the export version", decisions_md=corrected)
+
+    def test_closing_no_action_alone_is_accepted_with_a_note(self):  # PR 79 code review B2
+        d = _wave(1)
+        d["board"]["closing"] = {"decision": "Không duyệt", "export_version": "2026-11-10", "actions": []}
+        self.assertFalse([p for p in package_check.check_data(d) if "bad-closing" in p])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "data.json"
+            path.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+            notes = []
+            problems = package_check.check_path(path, notes=notes)
+            self.assertFalse([p for p in problems if "bad-closing" in p], problems)
+            self.assertEqual(len(notes), 1, notes)
+            self.assertTrue(notes[0].startswith("note: board.closing.actions is empty;"), notes)
+
+    def test_slide_section_at_most_24_characters(self):  # spec 009 T027
+        d = _wave(1)
+        slide = next(s for s in d["board"]["slides"] if s["n"] == 2)
+        slide["section"] = "Giải pháp đề xuất"
+        self.assertFalse([p for p in package_check.check_data(d) if "bad-field" in p])
+        slide["section"] = "Một phần câu chuyện có tên quá dài"
+        self.assertProblem(d, "bad-field: slide 2 section must be a string of at most 24 characters")
+
+    def test_figure_name_publication_and_locator(self):  # spec 009 T027
+        d = _wave(1)
+        fig = d["numbers"][0]
+        fig.update({"name": "Tỷ lệ khách quay lại", "publication": "Báo cáo bán lẻ 2026", "locator": "trang 22"})
+        self.assertFalse([p for p in package_check.check_data(d) if "bad-field" in p])
+        fig["name"] = "x" * 41
+        self.assertProblem(d, f"bad-field: {fig['id']} name must be a string of at most 40 characters")
+        fig["name"] = "Tỷ lệ khách quay lại"
+        del fig["publication"]
+        self.assertProblem(d, f"bad-field: {fig['id']} has a locator without a publication")
+        fig["publication"] = 3
+        self.assertProblem(d, f"bad-field: {fig['id']} publication must be a non-empty string")
+
+    def test_optional_block_fields(self):  # spec 009 2d carry-overs, core/package.md §6 rule 9
+        gallery = HERE.parent / "readme_gallery_data"
+        for name in ("w2.json", "w3.json"):
+            self.assertEqual(package_check.check_data(json.loads((gallery / name).read_text(encoding="utf-8"))), [], name)
+
+        def blocks(data, btype):
+            return [b for s in data["board"]["slides"] for b in s.get("blocks", []) if b.get("type") == btype]
+
+        def problems_after(data, change):
+            change(data)
+            return [p for p in package_check.check_data(data) if p.startswith("bad-block")]
+
+        w2 = lambda: json.loads((gallery / "w2.json").read_text(encoding="utf-8"))
+        w3 = lambda: json.loads((gallery / "w3.json").read_text(encoding="utf-8"))
+        sample = lambda: _template_data("board-deck.html")
+        cases = [
+            (w3, lambda d: blocks(d, "canvas")[1]["value_side"]["items"][0].update(zone="jobs"),
+             "fit value_side item 1 zone must be one of products, gains, pains"),
+            (w2, lambda d: blocks(d, "hub")[0]["nodes"][1].update(seven_s="systems"), "hub node 2 repeats seven_s 'systems'"),
+            (w2, lambda d: blocks(d, "hub")[0]["nodes"][1].update(seven_s="skills"),
+             "hub node 2 seven_s 'skills' is a soft element, not hard"),
+            (w2, lambda d: blocks(d, "hub")[0]["core"].update(seven_s="vision"), "hub core seven_s must be one of"),
+            (w2, lambda d: blocks(d, "pillars")[1].pop("total_ref"), "pillars total_label needs total_ref"),
+            (w2, lambda d: blocks(d, "pillars")[1].update(total_label="x" * 41), "pillars total_label must be a string of at most 40"),
+            (w2, lambda d: blocks(d, "list")[-1]["items"][0].update(blocking="có"), "list item 1 blocking must be true or false"),
+            (w2, lambda d: blocks(d, "list")[-1]["items"][0].update(owner=""), "list item 1 owner must be a non-empty string"),
+            (sample, lambda d: [b for b in blocks(d, "compare") if b.get("form") == "cards"][0].update(relation="then"),
+             'compare relation must be "sequence" or "contrast"'),
+            (sample, lambda d: blocks(d, "controls")[0]["items"][-1].update(months=0), "months must be a whole number from 1 to 12"),
+            (sample, lambda d: blocks(d, "controls")[0]["items"][0].update(months=2), "controls item 1 threshold_ref and months belong to the stop item"),
+            (sample, lambda d: blocks(d, "controls")[0]["items"][-1].update(threshold_ref="N-24"), "must be a % figure from 0 to 100"),
+            (sample, lambda d: blocks(d, "questions")[0]["items"][0].update(due="27/11/2026"), "question 1 due must be YYYY-MM-DD"),
+        ]
+        for load, change, needle in cases:
+            with self.subTest(needle=needle):
+                found = problems_after(load(), change)
+                self.assertTrue(any(needle in p for p in found), f"no problem containing {needle!r}; got {found}")
+
     def test_appendix_keeps_its_fixed_layout(self):  # A07
         d = _wave(1)
         next(s for s in d["board"]["slides"] if s["n"] == "appendix")["composition"] = "bento"
@@ -659,6 +797,30 @@ class ReviewRound1(unittest.TestCase):
                 (idea / rel).unlink()
                 (idea / rel).write_text(" " * (package_check.MAX_INPUT_BYTES + 1), encoding="utf-8")
                 self.assertEqual(package_check.check_path(idea), [f"unreadable: {idea / rel} is larger than 5 MB"])
+
+    def test_a_record_swapped_for_a_fifo_does_not_block(self):  # PR 79 security B2
+        import threading
+        import unittest.mock
+        for rel in ("decisions.md", "spec.md", "exports/links.md", "coverage.md"):
+            with self.subTest(file=rel), tempfile.TemporaryDirectory() as tmp:
+                idea = Path(tmp) / "idea"
+                shutil.copytree(EXAMPLE, idea)
+                (idea / rel).unlink(missing_ok=True)
+                os.mkfifo(idea / rel)
+                found = []
+                # The record passed a pathname check and became a FIFO before it was opened: the check that saw a
+                # regular file stands in for that moment.
+                with unittest.mock.patch.object(Path, "is_file", return_value=True):
+                    worker = threading.Thread(target=lambda: found.append(package_check.check_path(idea)), daemon=True)
+                    worker.start()
+                    worker.join(10)
+                if worker.is_alive():
+                    try:  # release the blocked reader
+                        os.close(os.open(idea / rel, os.O_WRONLY | os.O_NONBLOCK))
+                    except OSError:
+                        pass
+                    self.fail(f"the check blocked on {rel}")
+                self.assertEqual(found[0], [f"unreadable: {idea / rel} is not a regular file inside the idea folder"])
 
     # Round 3 R3-2: a file that is not UTF-8, or cannot be opened, gives a problem line, not a traceback.
     def test_idea_folder_files_that_fail_to_decode_or_open_are_reported(self):
@@ -1045,12 +1207,45 @@ class ExportFiles(unittest.TestCase):
             "bad-export-file: exports/tech-prd.pdf is not a regular file inside the idea folder",
         ])
 
+    def test_entries_gone_after_the_listing_are_reported(self):  # PR 79 re-review 1, code 2
+        import unittest.mock
+        real = os.listdir
+
+        def listing(*a, **kw):  # the folder as it was listed, before history and a PDF were removed
+            return real(*a, **kw) + ["history", "board-deck.pdf"]
+        with unittest.mock.patch.object(package_check.os, "listdir", listing):
+            self.assertEqual(self._codes(), ["bad-export-file: exports/board-deck.pdf could not be read "
+                                             "(it was removed while the check ran)"])
+
     def test_cli_exits_one_on_a_bad_export_file(self):
         (self.exports / "board-deck.pdf").write_bytes(b"")
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             self.assertEqual(package_check.main([str(self.idea)]), 1)
         self.assertIn("bad-export-file", out.getvalue())
+
+
+class StoredAddresses(unittest.TestCase):
+    """A new export's links name only the hosts the stored-address policy allows (security review B3)."""
+
+    def test_new_export_flags_a_link_to_another_host(self):
+        data = json.loads((EXAMPLE / "exports" / "data.json").read_text(encoding="utf-8"))
+        data["links"]["board_artifact"] = "https://claude.ai.evil.example/a"
+        data["links"]["slides"] = "https://docs.google.com/presentation/d/1"
+        problems = package_check.check_data(data, new_export=True)
+        self.assertIn("bad-link: links.board_artifact is not an https address on claude.ai, docs.google.com "
+                      "or drive.google.com", problems)
+        self.assertEqual([p for p in problems if "links.slides" in p], [])
+
+    def test_check_path_validates_the_text_it_is_given(self):  # security B2: one snapshot checked and rendered
+        with tempfile.TemporaryDirectory() as tmp:
+            idea = Path(tmp) / "idea"
+            shutil.copytree(EXAMPLE, idea)
+            data = json.loads((idea / "exports" / "data.json").read_text(encoding="utf-8"))
+            data["board"]["slides"][2]["title"] = ""
+            problems = package_check.check_path(idea, new_export=True,
+                                                data_text=json.dumps(data, ensure_ascii=False))
+            self.assertTrue([p for p in problems if p.startswith("empty-title:")], problems)
 
 
 if __name__ == "__main__":

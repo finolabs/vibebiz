@@ -53,73 +53,60 @@
       return chartDocTable(b, [w1t("Hạng mục", "Item"), t("colValue"), t("source"), t("period")], rows, figs, ctx);
     }
 
-    var fig = el("figure", "chart vb-hbar-wrap");
-    addNote(fig, blockTitle(b));
-    var vals = [0];
-    rowsData.forEach(function (rd) { if (isNum(rd.f)) vals.push(rd.f.value); });
-    if (tv !== null) vals.push(tv);
-    var lo = minOf(vals);
-    var hi = maxOf(vals);
-    if (hi === lo) hi = lo + 1;
-    if (hi > 0) hi = hi * 1.18;
-
-    // Values sit in their own lane right of the plot, so a target guide never crosses one (UI round 6).
-    var W = 560, LEFT = 196, RIGHT = 448, TOP = tg ? 30 : 12, ROW_H = 42, BOT = 16;
-    var H = TOP + rowsData.length * ROW_H + BOT;
-    var plotW = RIGHT - LEFT;
-    var px = function (v) { return LEFT + ((v - lo) / (hi - lo)) * plotW; };
-    var zeroX = px(0);
-
-    var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vb-chart-svg vb-hbar-svg", role: "img" });
-    svg.setAttribute("aria-label", (b.title ? str(b.title) + ": " : "") + rowsData.map(function (rd) {
-      return rd.label + " " + (rd.f ? formatValue(rd.f) : "");
-    }).join(", "));
-
-    svg.appendChild(svgEl("line", { x1: zeroX.toFixed(1), x2: zeroX.toFixed(1), y1: TOP, y2: H - BOT, "class": "vb-chart-axis" }));
-
-    if (tv !== null) {
-      var tx = px(tv);
-      svg.appendChild(svgEl("line", { x1: tx.toFixed(1), x2: tx.toFixed(1), y1: TOP - 8, y2: H - BOT, "class": "vb-chart-target" }));
-      var tLab = svgEl("text", { x: tx.toFixed(1), y: 16, "text-anchor": tx > RIGHT - 70 ? "end" : "middle", "font-size": 12, "class": "vb-chart-target-label" });
-      tLab.textContent = targetText(tg);
-      svg.appendChild(tLab);
-    }
-
+    return hbarV4(b, ctx, rowsData, tg, tv, figs, missing);
+  }
+  // Board v4 (part 1 mock chart-hbar): names left, bars from a 1.5 px zero line, 24 tall and fully rounded at
+  // the free end; the value 8 px after the bar; accent only on the marked row; a threshold is a dashed
+  // --target-ink line across the rows with its label once above the plot; unit and period in the block head.
+  function hbarV4(b, ctx, rowsData, tg, tv, figs, missing) {
+    var unit = vcUnit(figs);
+    var fig = el("figure", "vc-fig vc-hbar");
+    vcHead(fig, b, unit, figs);
+    var W = vcWidth(ctx), n = rowsData.length;
+    var LX = Math.max(128, Math.min(320, Math.floor(W * 0.3 / 64) * 64));
+    var maxVal = 0, maxTxt = "";
+    rowsData.forEach(function (rd) { if (isNum(rd.f)) { maxVal = Math.max(maxVal, rd.f.value); var tx = vcNum(rd.f, unit); if (tx.length > maxTxt.length) maxTxt = tx; } });
+    if (tv !== null) maxVal = Math.max(maxVal, tv);
+    var LEN = Math.max(96, W - LX - vcTW(maxTxt, 16, true) - 16);
+    var k = maxVal > 0 ? LEN / maxVal : 0;
+    var BH = 24, TOP = tg ? 32 : 8, pitch = Math.max(40, Math.min(72, Math.floor((vcRoom(ctx) - TOP - 16) / Math.max(1, n) / 8) * 8));
+    var H = TOP + 16 + (n - 1) * pitch + BH + 16;
+    var svg = vcSvg(W, H, (b.title ? str(b.title) + ": " : "") + rowsData.map(function (rd) {
+      return rd.label + " " + (rd.f ? figText(rd.f, true) : "");
+    }).join(", ") + (tg && tv !== null ? "; " + (tg.label || t("target")) + " " + figText(tg.f, true) : ""));
     var anyHl = rowsData.some(function (rd) { return rd.item.highlight === true; });
+    var est = false, vals = [];
+    var top = TOP, bot = TOP + 16 + (n - 1) * pitch + BH + 16;
     rowsData.forEach(function (rd, i) {
-      var cy = TOP + i * ROW_H + ROW_H / 2;
-      var hl = !anyHl || rd.item.highlight === true;
-      svgWrapText(svg, rd.label, LEFT - 12, cy + 4, 24, 14, {
-        "text-anchor": "end", "font-size": 12,
-        "class": "vb-hbar-label" + (hl ? " is-hl" : "")
-      });
+      var y = TOP + 16 + i * pitch, hl = anyHl && rd.item.highlight === true;
+      var mx = Math.max(10, Math.floor((LX - 24) / 8.2));
+      vcWrap(svg, rd.label, 0, y + 18 - (vcLines(rd.label, mx).length - 1) * 12, mx, 24, hl ? "vc-lb" : "vc-l");
       if (isNum(rd.f)) {
-        var vx = px(rd.f.value);
-        var bx = Math.min(zeroX, vx);
-        var bw = Math.max(3, Math.abs(vx - zeroX));
-        svg.appendChild(svgEl("rect", {
-          x: bx.toFixed(1), y: (cy - 11).toFixed(1), width: bw.toFixed(1), height: 22, rx: 4,
-          "class": "vb-hbar-fill" + (hl ? " is-hl" : "") + (rd.f.value < 0 ? " is-neg" : "")
-        }));
-        var valNode = svgEl("text", {
-          x: (RIGHT + 10).toFixed(1), y: (cy + 4).toFixed(1),
-          "text-anchor": "start", "font-size": 13,
-          "class": "vb-chart-val vb-val-lane" + (hl ? " is-hl" : "")
-        });
-        valNode.textContent = figText(rd.f, true);
-        svg.appendChild(valNode);
+        var w = Math.max(2, Math.max(0, rd.f.value) * k);
+        vcPath(svg, vcBar(LX, y, w, BH, "right", BH / 2), hl ? "vc-ac" : "vc-mk");
+        var txt = vcNum(rd.f, unit);
+        vals.push([LX + w + 8, y + 18, txt, hl, isEstimate(rd.f)]);
+        if (isEstimate(rd.f)) est = true;
       }
     });
-
-    fig.appendChild(svg);
-    if (figs.some(isEstimate)) {
-      var est = el("p", "chart-est");
-      est.appendChild(estimateBadge());
-      fig.appendChild(est);
+    if (tg && tv !== null) {
+      var tx = LX + tv * k, tText = (tg.label ? tg.label + ": " : "") + vcNum(tg.f, unit);
+      vcLine(svg, tx, top, tx, bot, "vc-tgh");
+      vcLine(svg, tx, top, tx, bot, "vc-tg");
+      var anchor = tx + vcTW(tText, 14, true) / 2 > W ? "end" : "middle";
+      vcT(svg, anchor === "end" ? W : tx, top - 8, "vc-tl", tText, anchor);
+      if (isEstimate(tg.f)) est = true;
     }
+    vcLine(svg, LX, top, LX, bot, "vc-base");
+    vals.forEach(function (v) {
+      vcT(svg, v[0], v[1], v[3] ? "vc-vk" : "vc-v", v[2]);
+      if (v[4]) vcHz(svg, svg, v[0], v[1], vcTW(v[2], 16, true));
+    });
+    fig.appendChild(svg);
+    if (est) vcEstFlag(fig);
     missing.forEach(function (id) { fig.appendChild(el("p", "missing", t("missingFigure", { id: id }))); });
     if (tg && !tg.f) fig.appendChild(el("p", "missing", t("missingFigure", { id: tg.id })));
-    addNote(fig, w1ChartNote(b, figs, ctx));
+    addNote(fig, sourceNote(b.source, figs, ctx));
     return fig;
   }
   register("chart/hbar", function (b, ctx) {

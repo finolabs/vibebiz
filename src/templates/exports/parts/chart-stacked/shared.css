@@ -3,14 +3,11 @@
   /* Its target belongs to no series: the tint shows the value spans them all, and it is not under the first heading. */
   .vb-wide-only td.vb-span-all { text-align: center; background: var(--accent-soft); }
   .vb-stacked-seg { fill: var(--tone); }
-  .vb-legend-swatch.vb-tone { background: var(--tone); }
   .vb-stacked-seglab {
     fill: var(--on-tone);
-    font-weight: 700;
+    font-size: 14px;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
   /* Values whose label is wider than their bar, one line per category, where the chart's labels would be. */
   .vb-stacked-vals { margin: var(--sp-1) 0 0; font-variant-numeric: tabular-nums; }
-  @container slide (min-width: 681px) {
-    .vb-stacked-svg:has(+ .vb-stacked-vals) { max-height: 24cqw; }
-  }

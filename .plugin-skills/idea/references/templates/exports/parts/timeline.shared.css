@@ -1,5 +1,4 @@
 /* vibebiz part: timeline */
-  /* Timeline */
   .tl {
     list-style: none; margin: 0; padding: 0; position: relative;
     display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--sp-4);

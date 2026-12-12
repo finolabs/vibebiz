@@ -8,6 +8,7 @@
     "estimate_status": "not-tech-reviewed"
   },
   "board": {
+    "closing": {"decision": "Ban lãnh đạo duyệt bản thử trong một quý, sau đó xét lại", "actions": [{"what": "Chọn nhóm khách và cửa hàng chạy thử", "owner": "Giám đốc vận hành", "when": "2027-01-10"}, {"what": "Chốt người duyệt nội dung gửi khách", "owner": "", "when": ""}]},
     "slides": [
       {
         "n": 1,
@@ -184,16 +185,19 @@
               "items": [
                 {
                   "group": "Tạo lợi ích",
+                  "zone": "gains",
                   "text": "Tra cỡ còn ở cửa hàng khác",
                   "ref": "N-w3-fit-v1",
                   "highlight": true
                 },
                 {
                   "group": "Bớt phiền",
+                  "zone": "pains",
                   "text": "Bổ sung cỡ bán chạy mỗi ngày"
                 },
                 {
                   "group": "Dịch vụ",
+                  "zone": "products",
                   "text": "Báo khách khi cỡ về hàng"
                 }
               ]
@@ -203,17 +207,20 @@
               "items": [
                 {
                   "group": "Phiền toái",
+                  "zone": "pains",
                   "text": "Chờ nhân viên gọi hỏi kho",
                   "ref": "N-w3-fit-c1",
                   "highlight": true
                 },
                 {
                   "group": "Phiền toái",
+                  "zone": "pains",
                   "text": "Mẫu ưng nhưng hết cỡ",
                   "ref": "N-w3-fit-c2"
                 },
                 {
                   "group": "Kỳ vọng",
+                  "zone": "gains",
                   "text": "Biết khi nào cỡ về lại"
                 }
               ]
@@ -475,7 +482,7 @@
       {
         "n": 9,
         "title": "Cần chốt mốc kiểm tra trước khi chạy thí điểm 12 tuần",
-        "message": "Lộ trình chưa có mốc kiểm tra cho từng chặng; thí điểm chỉ hoàn thành khi đạt cả hai điều kiện dưới đây.",
+        "message": "Lộ trình chưa có mốc kiểm tra từng chặng; thí điểm xong khi đạt cả hai điều kiện dưới đây.",
         "source_fields": [
           "Plan"
         ],
@@ -595,16 +602,19 @@
               "items": [
                 {
                   "group": "Tạo lợi ích",
+                  "zone": "gains",
                   "text": "Tra cỡ còn ở cửa hàng khác",
                   "ref": "N-w3-fit-v1",
                   "highlight": true
                 },
                 {
                   "group": "Bớt phiền",
+                  "zone": "pains",
                   "text": "Bổ sung cỡ bán chạy mỗi ngày"
                 },
                 {
                   "group": "Dịch vụ",
+                  "zone": "products",
                   "text": "Báo khách khi cỡ về hàng"
                 }
               ]
@@ -614,17 +624,20 @@
               "items": [
                 {
                   "group": "Phiền toái",
+                  "zone": "pains",
                   "text": "Chờ nhân viên gọi hỏi kho",
                   "ref": "N-w3-fit-c1",
                   "highlight": true
                 },
                 {
                   "group": "Phiền toái",
+                  "zone": "pains",
                   "text": "Mẫu ưng nhưng hết cỡ",
                   "ref": "N-w3-fit-c2"
                 },
                 {
                   "group": "Kỳ vọng",
+                  "zone": "gains",
                   "text": "Biết khi nào cỡ về lại"
                 }
               ]

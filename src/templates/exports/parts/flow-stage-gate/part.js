@@ -75,67 +75,91 @@
     return box;
   }
 
+  // Board v4 (part 1 mock flow-stage-gate): one rail across the block; each stage a rounded bar as long as its
+  // weeks (equal when a span names no weeks), its name, span, value and summary above it. A gate is an ink
+  // diamond on the boundary after its stage, with a lead down to its block: name, the condition to go on, the
+  // threshold (hatched when estimated) and the stop rule in ink, since a rule is not yet a breach. Columns start
+  // on 64 px majors; on a phone the stages stack.
+  function sgWeeks(span) {
+    var m = /(\d+)\s*[–—-]\s*(\d+)/.exec(str(span));
+    return m && +m[2] >= +m[1] ? +m[2] - +m[1] + 1 : null;
+  }
+  function sgValue(ctx, id, figs) {
+    var f = useFig(ctx, id), p = el("p", "vb-sg-val");
+    figs.push(f);
+    if (!f) { p.appendChild(el("span", "missing", t("missingFigure", { id: id }))); return p; }
+    var parts = isNum(f) ? figParts(f, true) : null;
+    var v = el("span", "fig-inline");
+    v.setAttribute("data-figure", id);
+    if (parts && parts.rest && parts.rest !== "%") {
+      v.appendChild(document.createTextNode(parts.num));
+      v.appendChild(el("small", null, " " + parts.rest));
+    } else v.textContent = figText(f, true);
+    p.appendChild(v);
+    if (isEstimate(f)) p.appendChild(estimateBadge());
+    return p;
+  }
   function flowStageGateBoard(b, ctx) {
     var stages = arr(b.stages).filter(isObj);
     if (!stages.length) return fallbackBlock(b, ctx);
-    var fig = el("figure", "vb-flow-wrap");
-    addNote(fig, blockTitle(b));
+    var fig = el("figure", "vc-fig vb-flow-wrap vb-sg-wrap");
     var figs = [];
-    var row = el("div", "vb-flow-stagegate");
-    stages.forEach(function (st, idx) {
-      var card = el("div", "vb-sg-stage");
-      var top = el("div", "vb-sg-top");
-      top.appendChild(el("span", "vb-chevron-num", String(idx + 1)));
-      if (st.span) top.appendChild(el("span", "vb-sg-span", str(st.span)));
-      card.appendChild(top);
-      card.appendChild(el("div", "vb-sg-label", str(st.label)));
-      if (st.gap) card.appendChild(w1GapMark(st.gap, ctx));
-      if (st.ref) {
-        var valWrap = el("div", "vb-sg-val");
-        var res = w1ValSpan(ctx, str(st.ref), true);
-        figs.push(res.f);
-        valWrap.appendChild(res.node);
-        card.appendChild(valWrap);
-      }
-      if (st.summary) {
-        var sum = el("div", "vb-sg-sum");
-        sum.appendChild(richText(st.summary, ctx));
-        card.appendChild(sum);
-      }
-      row.appendChild(card);
-
-      if (isObj(st.gate)) {
-        var g = st.gate;
-        var gateBox = el("div", "vb-sg-gate");
-        var badge = el("div", "vb-gate-badge");
-        badge.appendChild(el("span", "vb-gate-diamond", ""));
-        badge.appendChild(el("span", "vb-gate-label", str(g.label || w1t("Cổng", "Gate"))));
-        gateBox.appendChild(badge);
-        if (g.condition) {
-          var cond = el("div", "vb-gate-cond");
-          cond.appendChild(el("strong", "vb-gate-go", w1t("Đi tiếp: ", "Go: ")));
-          cond.appendChild(richText(g.condition, ctx));
-          gateBox.appendChild(cond);
-        }
-        if (g.threshold_ref) {
-          var thWrap = el("div", "vb-gate-th");
-          var thRes = w1ValSpan(ctx, str(g.threshold_ref), true);
-          figs.push(thRes.f);
-          thWrap.appendChild(thRes.node);
-          gateBox.appendChild(thWrap);
-        }
-        if (g.kill_rule) {
-          var kill = el("div", "vb-gate-kill");
-          kill.appendChild(icon("stop"));
-          var ks = el("span");
-          ks.appendChild(richText(g.kill_rule, ctx));
-          kill.appendChild(ks);
-          gateBox.appendChild(kill);
-        }
-        row.appendChild(gateBox);
-      }
+    stages.forEach(function (st) {
+      if (st.ref) figs.push(figOf(str(st.ref)));
+      if (isObj(st.gate) && st.gate.threshold_ref) figs.push(figOf(str(st.gate.threshold_ref)));
     });
-    fig.appendChild(row);
+    vcHead(fig, b, null, figs.filter(Boolean));
+    figs = [];
+    var n = stages.length;
+    var wk = stages.map(function (st) { return sgWeeks(st.span); });
+    var weights = wk.every(function (w) { return w; }) ? wk : stages.map(function () { return 1; });
+    var grid = el("div", "vb-flow-stagegate");
+    grid.style.setProperty("grid-template-columns", weights.map(function (w) { return "minmax(0, " + w + "fr)"; }).join(" "));
+    var anyHl = stages.some(function (st) { return st.highlight === true; });
+    var place = function (node, row, col) { node.style.setProperty("grid-row", String(row)); node.style.setProperty("grid-column", String(col)); return node; };
+    stages.forEach(function (st, i) {
+      var hl = anyHl && st.highlight === true;
+      var head = place(el("div", "vb-sg-stage" + (hl ? " is-hl" : "")), 1, i + 1);
+      head.appendChild(el("p", "vb-sg-label", str(st.label)));
+      if (st.span) head.appendChild(el("p", "vb-sg-span", str(st.span)));
+      if (st.ref) head.appendChild(sgValue(ctx, str(st.ref), figs));
+      if (st.gap) head.appendChild(w1GapMark(st.gap, ctx));
+      if (st.summary) { var sm = el("p", "vb-sg-sum"); sm.appendChild(richText(st.summary, ctx)); head.appendChild(sm); }
+      grid.appendChild(head);
+      var g = isObj(st.gate) ? st.gate : null;
+      var prevGate = i > 0 && isObj(stages[i - 1].gate);
+      var bar = place(el("div", "vb-sg-bar" + (hl ? " is-hl" : "") + (g ? " has-gate" : (i === n - 1 ? " is-end" : "")) + (prevGate ? " after-gate" : "")), 2, i + 1);
+      bar.setAttribute("aria-hidden", "true");
+      if (g) bar.appendChild(el("i", "vb-gate-diamond"));
+      grid.appendChild(bar);
+      if (!g) return;
+      var gate = place(el("div", "vb-sg-gate" + (i === n - 1 ? " is-end" : "")), 3, Math.min(i + 2, n));
+      gate.appendChild(el("p", "vb-gate-label", str(g.label || w1t("Cổng", "Gate"))));
+      var cond = el("p", "vb-gate-cond");
+      cond.appendChild(document.createTextNode(w1t("Đi tiếp khi: ", "Go on when: ")));
+      if (g.condition) cond.appendChild(richText(g.condition, ctx)); else cond.appendChild(gapBadge());
+      gate.appendChild(cond);
+      var dl = el("dl", "vb-gate-dl");
+      var th = el("div", "vb-gate-th");
+      th.appendChild(el("dt", null, w1t("Ngưỡng đi tiếp", "Threshold to go on")));
+      var thd = el("dd");
+      if (g.threshold_ref) {
+        var res = w1ValSpan(ctx, str(g.threshold_ref), true);
+        figs.push(res.f);
+        thd.appendChild(res.node);
+      } else thd.appendChild(gapBadge());
+      th.appendChild(thd);
+      dl.appendChild(th);
+      var kill = el("div", "vb-gate-kill");
+      kill.appendChild(el("dt", null, w1t("Điều kiện dừng", "Stop rule")));
+      var kd = el("dd");
+      if (g.kill_rule) kd.appendChild(richText(g.kill_rule, ctx)); else kd.appendChild(gapBadge());
+      kill.appendChild(kd);
+      dl.appendChild(kill);
+      gate.appendChild(dl);
+      grid.appendChild(gate);
+    });
+    fig.appendChild(grid);
     if (b.source || figs.length) addNote(fig, sourceNote(b.source, figs, ctx));
     return fig;
   }

@@ -1,18 +1,17 @@
 /* vibebiz part: meter */
-  /* Gauge and donut */
   .gauge, .donut { margin: 0; display: grid; justify-items: center; gap: max(0.6cqw, 6px); }
   .gauge-svg { display: block; width: min(100%, 36cqw); height: auto; overflow: visible; }
   .gauge-svg text, .donut-svg text { font-family: var(--font-text); }
   .gauge-ok, .gauge-stop, .gauge-stop-edge { fill: none; stroke-width: 34; }
-  .gauge-ok { stroke: var(--accent); }
-  .gauge-stop-edge { stroke: var(--risk-ink); }
-  .gauge-stop { stroke: var(--risk-line); stroke-width: 30; }
+  .gauge-ok { stroke: var(--mark-2); }
+  .gauge-stop-edge { stroke: var(--band-2); }
+  .gauge-stop { stroke: var(--band-3); stroke-width: 30; }
   .gauge-tick { stroke: var(--ink); stroke-width: 4; stroke-linecap: round; }
   .gauge-needle { stroke: var(--ink); stroke-width: 6; stroke-linecap: round; }
   .gauge-th { fill: var(--ink); font-weight: 700; }
   .gauge-end { fill: var(--quiet); }
-  .gauge-zone-ok { fill: var(--accent); font-weight: 700; }
-  .gauge-zone-stop { fill: var(--risk-ink); font-weight: 700; }
+  .gauge-zone-ok { fill: var(--ink); font-weight: 700; }
+  .gauge-zone-stop { fill: var(--ink); font-weight: 700; }
   .gauge-big, .donut-value { fill: var(--ink); font-family: var(--font-display); font-weight: 700; }
   .gauge-note { fill: var(--ink-2); }
   .gauge-label { color: var(--quiet); }
@@ -21,9 +20,15 @@
   .donut-arc { fill: none; stroke: var(--accent); stroke-width: 26; }
   .donut-label { fill: var(--quiet); }
   @container slide (max-width: 680px) {
-    /* Charts: full width, values above their bars (never clipped), labels at least the small text size. */
     .gauge-svg { width: 100%; }
     .donut-svg { width: min(100%, 220px); }
     .gauge-svg .gauge-end, .gauge-svg .gauge-th, .gauge-svg .gauge-zone-ok, .gauge-svg .gauge-zone-stop { font-size: 22px; }
     .gauge-svg .gauge-note { font-size: 20px; }
   }
+  .slide .mt-lb { margin: calc(var(--grid) * 2 * var(--u)) 0 0; font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 * var(--u)); color: var(--ink-2); }
+  .slide .mt-n { margin: 0; display: flex; align-items: baseline; gap: calc(16 * var(--u)); font-size: max(calc(16 * var(--u)), 12px); color: var(--ink-2); }
+  .slide .mt-n > b { font-family: var(--font-display); font-size: calc(48 * var(--u)); line-height: calc(56 * var(--u)); font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .slide .mt-zs { margin: calc(24 * var(--u)) 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: calc(64 * var(--u)); }
+  .slide .mt-z { border-top: 2px solid var(--mark); padding-top: calc(12 * var(--u)); }
+  .slide .mt-z .zn { margin: 0; font-size: calc(18 * var(--u)); line-height: calc(24 * var(--u)); font-weight: 700; color: var(--ink); }
+  .slide .mt-z .zc { margin: calc(8 * var(--u)) 0 0; font-size: max(calc(16 * var(--u)), 12px); line-height: calc(24 * var(--u)); color: var(--ink-2); }

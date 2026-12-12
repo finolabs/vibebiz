@@ -18,6 +18,7 @@
       gap: "Chưa làm rõ",
       gapField: "Chưa làm rõ: {field}",
       notTechReviewed: "Chưa qua đội kỹ thuật",
+      estimateKey: "Ước tính chưa thẩm định",
       measured: "Số đo thực tế",
       assumed: "Giả định",
       kindMeasured: "đo thực tế",
@@ -33,8 +34,11 @@
       condAnd: "và",
       figuresTable: "Bảng số liệu",
       colId: "Mã",
+      colName: "Tên và mã",
       colValue: "Giá trị",
       colKind: "Loại",
+      ledgerAllMeasured: "Mọi số trong bảng là số đo thực tế.",
+      ledgerAllAssumed: "Mọi số trong bảng là giả định.",
       colText: "Nội dung",
       chartNoSource: "Biểu đồ này chưa ghi nguồn.",
       noDiagram: "Không có sơ đồ. Nội dung được trình bày dạng bảng.",
@@ -58,7 +62,7 @@
       gapsTitle: "Các mục chưa làm rõ",
       noGaps: "Không còn mục nào chưa làm rõ.",
       page: "Trang {n}",
-      slideOf: "{n}/{total}",
+      slideOf: "{n} / {total}",
       appendix: "Phụ lục",
       slide1: "Quyết định cần duyệt",
       slide2: "Vấn đề và chi phí hiện nay",
@@ -74,10 +78,21 @@
       traceHeadline: "Mọi trang và mọi con số đều truy được về hồ sơ ý tưởng",
       traceSlide: "Trang",
       deckTitle: "Trình ban lãnh đạo",
+      coverTitle: "Bìa",
+      versionLabel: "Phiên bản",
+      coverEstimates: "Số ước tính trong deck",
+      techReviewed: "Đã qua đội kỹ thuật",
+      closingSection: "Trang kết",
+      closingNoActions: "Quyết định này không cần việc tiếp theo.",
+      colAction: "Việc tiếp theo",
+      colOwner: "Người làm",
+      colDue: "Hạn",
       prdTitle: "Tài liệu yêu cầu cho đội kỹ thuật",
       contents: "Mục lục",
-      snapshot: "Bản yêu cầu dùng được với Spec Kit",
-      snapshotNote: "Tệp spec.md nằm cùng thư mục với tài liệu này.",
+      snapshot: "Bàn giao cho đội kỹ thuật",
+      snapshotNote: "Tệp {file} dùng được với Spec Kit, nằm trong thư mục ý tưởng cùng tài liệu này.",
+      colQuestion: "Câu hỏi",
+      colProgress: "Tiến độ",
       sec_business_context: "Bối cảnh kinh doanh",
       sec_user_stories: "Câu chuyện người dùng",
       sec_requirements: "Yêu cầu",
@@ -107,6 +122,14 @@
       assumptionsTitle: "Giả định cần kiểm chứng",
       openQuestions: "Câu hỏi còn mở",
       blockingShort: "Chặn tiến độ",
+      nonBlockingShort: "Không chặn tiến độ",
+      qCount: "{n} câu hỏi",
+      answerBy: "hạn trả lời",
+      answerByDate: "trả lời trước {date}",
+      sequenceNext: "Sau đó: ",
+      perHundred: "{n} trên 100",
+      monthN: "Tháng {n}",
+      monthsInRow: "{n} tháng liền",
       colGroup: "Nhóm",
       colWork: "Việc",
       colWhen: "Thời gian",
@@ -130,6 +153,7 @@
       gap: "Not yet clarified",
       gapField: "Not yet clarified: {field}",
       notTechReviewed: "Not tech-reviewed",
+      estimateKey: "Estimate, not tech-reviewed",
       measured: "Measured",
       assumed: "Assumed",
       kindMeasured: "measured",
@@ -145,8 +169,11 @@
       condAnd: "and",
       figuresTable: "Figures table",
       colId: "ID",
+      colName: "Name and ID",
       colValue: "Value",
       colKind: "Type",
+      ledgerAllMeasured: "Every figure in the table is measured.",
+      ledgerAllAssumed: "Every figure in the table is assumed.",
       colText: "Text",
       chartNoSource: "This chart has no source recorded.",
       noDiagram: "No diagram. The content is shown as a table.",
@@ -170,7 +197,7 @@
       gapsTitle: "Items not yet clarified",
       noGaps: "Nothing is left unclarified.",
       page: "Slide {n}",
-      slideOf: "{n}/{total}",
+      slideOf: "{n} / {total}",
       appendix: "Appendix",
       slide1: "Decision requested",
       slide2: "The problem and what it costs today",
@@ -186,10 +213,21 @@
       traceHeadline: "Every slide and every figure traces back to the idea folder",
       traceSlide: "Slide",
       deckTitle: "Board presentation",
+      coverTitle: "Cover",
+      versionLabel: "Version",
+      coverEstimates: "Estimates in this deck",
+      techReviewed: "Reviewed by the tech team",
+      closingSection: "Closing",
+      closingNoActions: "This decision needs no follow-up action.",
+      colAction: "Next action",
+      colOwner: "Owner",
+      colDue: "Due",
       prdTitle: "Requirements for the tech team",
       contents: "Contents",
-      snapshot: "Spec Kit-compatible requirement file",
-      snapshotNote: "The file spec.md sits in the same folder as this document.",
+      snapshot: "Handover to the tech team",
+      snapshotNote: "The Spec Kit-compatible file {file} sits in the idea folder with this document.",
+      colQuestion: "Question",
+      colProgress: "Progress",
       sec_business_context: "Business context",
       sec_user_stories: "User stories",
       sec_requirements: "Requirements",
@@ -219,6 +257,14 @@
       assumptionsTitle: "Assumptions to test",
       openQuestions: "Open questions",
       blockingShort: "Blocking",
+      nonBlockingShort: "Not blocking",
+      qCount: "Questions: {n}",
+      answerBy: "answer-by date",
+      answerByDate: "answer by {date}",
+      sequenceNext: "Then: ",
+      perHundred: "{n} in 100",
+      monthN: "Month {n}",
+      monthsInRow: "{n} months in a row",
       colGroup: "Group",
       colWork: "Work",
       colWhen: "When",
@@ -248,6 +294,16 @@
     var node = document.createElementNS(SVG_NS, tag);
     for (var k in attrs) if (hasOwn.call(attrs, k)) node.setAttribute(k, String(attrs[k]));
     return node;
+  }
+  // A gap inside a chart (D5): the dashed ring of the text form, set before a label of `size` px drawn at
+  // (x, y) with the given anchor; the words stay in the gap ink.
+  function svgGapRing(svg, x, y, size, anchor, text) {
+    var w = String(text).length * size * 0.55;
+    var r = size * 0.42;
+    var start = anchor === "middle" ? x - w / 2 : (anchor === "end" ? x - w : x);
+    var ring = svgEl("circle", { cx: (start - r - size * 0.35).toFixed(1), cy: (y - size * 0.35).toFixed(1), r: r.toFixed(1), "class": "vb-gap-ring" });
+    ring.setAttribute("aria-hidden", "true");
+    svg.appendChild(ring);
   }
 
   // The ramp step (1 lightest to 5 darkest) of series i of n, spaced as far apart as n allows; 0 is the
@@ -317,7 +373,7 @@
 
   function fbParts(o, ctx, parent, isBlock) {
     var any = false;
-    var sep = function () { if (any) parent.appendChild(document.createTextNode(" · ")); any = true; };
+    var sep = function () { if (any) parent.appendChild(document.createTextNode("; ")); any = true; };
     FB_TEXT.forEach(function (k) {
       if (isBlock && k === "title") return;
       if (str(o[k])) { sep(); parent.appendChild(richText(str(o[k]), ctx)); }
@@ -389,6 +445,14 @@
     // Otherwise only a relative workspace path: no scheme, not protocol-relative, not absolute.
     if (/^[A-Za-z0-9._-][A-Za-z0-9._\/-]*$/.test(href) && !/^[a-z][a-z0-9+.-]*:/i.test(href)) return href;
     return null;
+  }
+
+  // A stored export link (core/drive-workspace.md "Stored addresses are data too"): https on claude.ai,
+  // docs.google.com or drive.google.com, with no user, password or port; any other address is left out.
+  var LINK_HOSTS = ["claude.ai", "docs.google.com", "drive.google.com"];
+  function storedAddress(href) {
+    var m = safeHref(href) && /^https:\/\/([^\/?#]*)(?:[\/?#]|$)/i.exec(href);
+    return m && LINK_HOSTS.indexOf(m[1].toLowerCase()) >= 0 ? href : null;
   }
 
   function link(label, href) {
@@ -809,6 +873,15 @@
   function addNote(parent, node) { if (node) parent.appendChild(node); }
 
   function estimateBadge() { return el("span", "badge-est", t("notTechReviewed")); }
+  // The footer key for the estimate mark: a hatched swatch and what it means.
+  function estimateKey() {
+    var key = el("span", "est-key");
+    var sw = el("i", "est-sw");
+    sw.setAttribute("aria-hidden", "true");
+    key.appendChild(sw);
+    key.appendChild(document.createTextNode(t("estimateKey")));
+    return key;
+  }
 
   function kindText(f) {
     if (f.label === "measured") return el("span", null, t("kindMeasured"));
@@ -872,12 +945,48 @@
     return el("span", "tag-gap", field ? t("gapField", { field: gapText(field) }) : t("gap"));
   }
 
-  // One compact line: every figure used, grouped by source, period and kind.
-  function sourcesLine(ctx) {
+  // One compact line: every figure used, grouped by source, period and kind. With sourcesOnly (a board
+  // slide's footer) each source is named once; period and kind stay with each figure on the slide.
+  // A figure's source as the footer names it (spec 009 US7): its publication when it has one, so the
+  // sources from one publication are named once with their locators after it; otherwise its source.
+  function pubOf(f) { return str(f.publication).trim() ? str(f.publication) : ""; }
+  function srcName(f) { return pubOf(f) || str(f.source); }
+  function srcText(name, locs) { return locs.length ? name + " (" + locs.join(", ") + ")" : name; }
+  function addLocator(locs, f) {
+    var loc = pubOf(f) ? str(f.locator).trim() : "";
+    if (loc && locs.indexOf(loc) < 0) locs.push(loc);
+  }
+
+  function sourcesLine(ctx, sourcesOnly) {
     var extra = arr(ctx.sources).filter(function (src) {
-      return !ctx.refs.some(function (id) { var f = figOf(id); return f && str(f.source) === src; });
+      return !ctx.refs.some(function (id) { var f = figOf(id); return f && (str(f.source) === src || srcName(f) === src); });
     });
     if (!ctx.refs.length && !extra.length) return null;
+    if (sourcesOnly) {
+      var names = [];
+      var locsOf = Object.create(null);
+      var lost = [];
+      var noSrc = false;
+      ctx.refs.forEach(function (id) {
+        var f = hasOwn.call(FIG, id) ? FIG[id] : null;
+        if (!f) { if (lost.indexOf(id) < 0) lost.push(id); return; }
+        var name = srcName(f);
+        if (!name.trim()) { noSrc = true; return; }
+        if (names.indexOf(name) < 0) { names.push(name); locsOf[name] = []; }
+        addLocator(locsOf[name], f);
+      });
+      extra.forEach(function (src) {
+        if (str(src).trim() && names.indexOf(str(src)) < 0) { names.push(str(src)); locsOf[str(src)] = []; }
+      });
+      var q = el("p", "sources");
+      q.appendChild(el("span", "line-label", t("source") + ": "));
+      var n = 0;
+      function sep() { if (n++) q.appendChild(document.createTextNode("; ")); }
+      names.forEach(function (name) { sep(); q.appendChild(document.createTextNode(srcText(name, locsOf[name]))); });
+      if (noSrc) { sep(); q.appendChild(el("span", "missing", t("noSource"))); }
+      lost.forEach(function (id) { sep(); q.appendChild(el("span", "missing", t("missingFigure", { id: id }))); });
+      return q;
+    }
     var groups = [];
     var byKey = {};
     var missing = [];
@@ -885,8 +994,9 @@
       var f = hasOwn.call(FIG, id) ? FIG[id] : null;
       if (!f) { missing.push(id); return; }
       // One entry per source and kind; the periods of its figures are listed together.
-      var key = str(f.source) + "\u0001" + str(f.label);
-      if (!hasOwn.call(byKey, key)) { byKey[key] = { f: f, periods: [] }; groups.push(byKey[key]); }
+      var key = srcName(f) + "\u0001" + str(f.label);
+      if (!hasOwn.call(byKey, key)) { byKey[key] = { f: f, periods: [], locs: [] }; groups.push(byKey[key]); }
+      addLocator(byKey[key].locs, f);
       var per = str(f.period);
       if (byKey[key].periods.indexOf(per) < 0) byKey[key].periods.push(per);
     });
@@ -895,7 +1005,7 @@
     groups.forEach(function (g, i) {
       var f = g.f;
       if (i) p.appendChild(document.createTextNode("; "));
-      p.appendChild(f.source ? document.createTextNode(str(f.source)) : el("span", "missing", t("noSource")));
+      p.appendChild(srcName(f) ? document.createTextNode(srcText(srcName(f), g.locs)) : el("span", "missing", t("noSource")));
       p.appendChild(document.createTextNode(", "));
       g.periods.forEach(function (per, j) {
         if (j) p.appendChild(document.createTextNode(", "));
@@ -1229,7 +1339,6 @@
     }
     fig.className = "diagram none";
     var note = el("p", "no-diagram");
-    note.appendChild(icon("chart"));
     note.appendChild(document.createTextNode(t("noDiagram")));
     fig.appendChild(note);
     if (d && d.fallback && isObj(d.fallback)) fig.appendChild(table(d.fallback.columns, d.fallback.rows, ctx));
@@ -1250,6 +1359,164 @@
   }
 
   function blockTitle(b, cls) { return b.title ? el("div", cls || "chart-title", str(b.title)) : null; }
+
+  // ---- Part 1 chart kit (spec 009 T020-T022, v4 part 1 mocks) ----
+  // A board plot is one SVG in design px (1 unit = 1 px of the 1280 x 720 slide at --u), as wide as the column
+  // the frame gives the block (ctx.w) and never wider; text in it keeps the mock's roles (value 16/600,
+  // label 16, tick 12, note 14). Above it the block head: its name 18/24 700, then one quiet line with the
+  // unit and period stated once, so marks carry bare numbers ("%" stays on the number).
+  // Plot height budget in design px: the content box (344) less the block head (64), or less again when other
+  // blocks sit under the plot.
+  function vcRoom(ctx) { return [280, 216, 168][Math.min(2, ctx.short || 0)]; }
+  function vcWidth(ctx) { return ctx.w || (ctx.wide ? 1152 : (ctx.role === "aside" ? 384 : 704)); }
+  function vcSvg(W, H, label) {
+    var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vc", role: "img", style: "--vc-w: " + W });
+    if (label) svg.setAttribute("aria-label", label);
+    return svg;
+  }
+  function vcT(parent, x, y, cls, text, anchor) {
+    var a = { x: (+x).toFixed(1), y: (+y).toFixed(1), "class": cls };
+    if (anchor && anchor !== "start") a["text-anchor"] = anchor;
+    var n = svgEl("text", a);
+    n.textContent = str(text);
+    parent.appendChild(n);
+    return n;
+  }
+  // Width of a short label at `size`, from its character count (no layout pass in the renderer).
+  function vcTW(text, size, bold) {
+    var s = str(text), w = 0;
+    for (var i = 0; i < s.length; i++) w += /[0-9]/.test(s[i]) ? 0.6 : (s[i] === " " ? 0.28 : (bold ? 0.53 : 0.5));
+    return w * size;
+  }
+  // A white backing under a label that sits on a line.
+  function vcBack(parent, x, y, w, h) { parent.appendChild(svgEl("rect", { x: (+x).toFixed(1), y: (+y).toFixed(1), width: (+w).toFixed(1), height: h, "class": "vc-bk" })); }
+  var vcSeq = 0;
+  // `on`: the mark on a dark fill (a value written inside a column), surface stripes on no ground.
+  function vcHatchId(svg, on) {
+    var key = on ? "__hzOn" : "__hz";
+    if (svg[key]) return svg[key];
+    var id = "vc-hz-" + String(++vcSeq);
+    var pat = svgEl("pattern", { id: id, width: 5, height: 5, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" });
+    if (!on) pat.appendChild(svgEl("rect", { width: 5, height: 5, "class": "vc-hz-bg" }));
+    pat.appendChild(svgEl("rect", { width: 2, height: 5, "class": on ? "vc-hz-on" : "vc-hz-ink" }));
+    svg.insertBefore(pat, svg.firstChild);
+    svg[key] = id;
+    return id;
+  }
+  // The estimate mark (FR-006) under a value whose baseline is y: a hatched strip 5 px under the number.
+  function vcHz(parent, svg, x, y, w, anchor, on) {
+    var x0 = anchor === "middle" ? x - w / 2 : (anchor === "end" ? x - w : x);
+    parent.appendChild(svgEl("rect", { x: x0.toFixed(1), y: (y + 4).toFixed(1), width: Math.max(12, w).toFixed(1), height: 5, rx: 1,
+      fill: "url(#" + vcHatchId(svg, on) + ")", "class": "vc-hz" }));
+  }
+  // An estimate drawn inside a plot still puts the key in the footer: the frame finds this hidden badge.
+  function vcEstFlag(fig) { fig.appendChild(el("span", "badge-est vc-est-flag", t("notTechReviewed"))); }
+  // A value bar from the baseline, fully rounded at its free end and square on the baseline.
+  function vcBar(x, y, w, h, dir, r) {
+    var rr = Math.max(0, Math.min(r === undefined ? 8 : r, w / 2, h / 2));
+    if (dir === "right") return "M" + x + " " + y + "H" + (x + w - rr) + "a" + rr + " " + rr + " 0 0 1 " + rr + " " + rr + "V" + (y + h - rr) + "a" + rr + " " + rr + " 0 0 1 " + (-rr) + " " + rr + "H" + x + "Z";
+    if (dir === "down") return "M" + x + " " + y + "V" + (y + h - rr) + "a" + rr + " " + rr + " 0 0 0 " + rr + " " + rr + "H" + (x + w - rr) + "a" + rr + " " + rr + " 0 0 0 " + rr + " " + (-rr) + "V" + y + "Z";
+    // up: y is the top of the bar, y + h its baseline
+    return "M" + x + " " + (y + h) + "V" + (y + rr) + "a" + rr + " " + rr + " 0 0 1 " + rr + " " + (-rr) + "H" + (x + w - rr) + "a" + rr + " " + rr + " 0 0 1 " + rr + " " + rr + "V" + (y + h) + "Z";
+  }
+  function vcPath(parent, d, cls) { var p = svgEl("path", { d: d, "class": cls }); parent.appendChild(p); return p; }
+  function vcLine(parent, x1, y1, x2, y2, cls) {
+    var l = svgEl("line", { x1: (+x1).toFixed(1), y1: (+y1).toFixed(1), x2: (+x2).toFixed(1), y2: (+y2).toFixed(1), "class": cls });
+    parent.appendChild(l);
+    return l;
+  }
+  // The gap form inside a plot (D5): a dashed ring, then the words in the gap ink.
+  function vcGap(parent, x, y, field, ctx) {
+    var f = typeof field === "string" ? field : "";
+    if (f && ctx && ctx.shownGaps && ctx.shownGaps.indexOf(f) < 0) ctx.shownGaps.push(f);
+    parent.appendChild(svgEl("circle", { cx: (x + 7).toFixed(1), cy: (y - 5).toFixed(1), r: 7, "class": "vc-gapr", "aria-hidden": "true" }));
+    return vcT(parent, x + 22, y, "vc-gt", f ? t("gapField", { field: gapText(f) }) : t("gap"));
+  }
+  // The unit shared by every figure, or null when they differ (then each mark keeps its own unit).
+  function vcUnit(figs) {
+    var u = null, ok = true;
+    figs.forEach(function (f) {
+      if (!isNum(f)) return;
+      var r = figParts(f, true).rest;
+      if (u === null) u = r; else if (u !== r) ok = false;
+    });
+    return ok ? u : null;
+  }
+  function vcNum(f, unit) {
+    if (!isNum(f)) return "";
+    var p = figParts(f, true);
+    return unit !== null && unit !== undefined && p.rest === unit ? p.num : figText(f, true);
+  }
+  function vcPeriods(figs, fallback) {
+    var seen = [];
+    figs.forEach(function (f) { if (f && f.period && seen.indexOf(str(f.period)) < 0) seen.push(str(f.period)); });
+    if (!seen.length && fallback) seen.push(str(fallback));
+    // A run of more than two periods (monthly points) reads as its first and last.
+    if (seen.length > 2) seen = [seen[0] + (isVi ? " đến " : " to ") + seen[seen.length - 1]];
+    return seen;
+  }
+  // Block head: name, then "Unit; period" (either may be absent; nothing is drawn for an empty line).
+  function vcHead(fig, b, unit, figs, extra) {
+    if (b.title) fig.appendChild(el("p", "vc-h", str(b.title)));
+    var parts = [];
+    if (unit) parts.push(unit.charAt(0).toLocaleUpperCase() + unit.slice(1));
+    var per = vcPeriods(figs || [], b.period);
+    if (per.length) parts.push(per.join(", "));
+    if (extra) parts.push(extra);
+    if (parts.length) fig.appendChild(el("p", "vc-u", parts.join("; ")));
+  }
+  // A legend on the slide (2a carry-over): a plain mark and its words, never a pill.
+  function vcKey(entries) {
+    var row = el("p", "vc-key");
+    entries.forEach(function (e) {
+      var item = el("span", "vc-key-item");
+      var sw = el("i", "vc-sw " + e[0]);
+      sw.setAttribute("aria-hidden", "true");
+      item.appendChild(sw);
+      item.appendChild(document.createTextNode(e[1]));
+      row.appendChild(item);
+    });
+    return row;
+  }
+  // A key for the slide's footer (spec 009 frame): the board moves it into the one-line footer after the
+  // sources, once per slide; any other view keeps it under the figure.
+  function footKey(fig, entries) {
+    if (!entries.length) return;
+    var row = vcKey(entries);
+    row.className += " vb-foot-key";
+    fig.appendChild(row);
+  }
+  // A label wrapped on words to lines of at most `max` characters, never cut; returns the line count.
+  function vcLines(text, max) {
+    var words = str(text).trim().split(/\s+/), lines = [], cur = "";
+    words.forEach(function (w) {
+      if (cur && (cur + " " + w).length > max) { lines.push(cur); cur = w; } else cur = cur ? cur + " " + w : w;
+    });
+    if (cur) lines.push(cur);
+    return lines;
+  }
+  function vcWrap(parent, text, x, y, max, lh, cls, anchor) {
+    var lines = vcLines(text, max);
+    var a = { x: (+x).toFixed(1), y: (+y).toFixed(1), "class": cls };
+    if (anchor && anchor !== "start") a["text-anchor"] = anchor;
+    var n = svgEl("text", a);
+    lines.forEach(function (ln, i) {
+      var ts = svgEl("tspan", { x: (+x).toFixed(1), dy: i ? lh : 0 });
+      ts.textContent = ln;
+      n.appendChild(ts);
+    });
+    parent.appendChild(n);
+    return lines.length;
+  }
+  // 1-2-5 ticks covering [lo, hi].
+  function vcTicks(lo, hi, want) {
+    var span = hi - lo || 1, raw = span / (want || 4), mag = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10));
+    var step = [1, 2, 5, 10].map(function (k) { return k * mag; }).filter(function (s) { return s >= raw; })[0] || 10 * mag;
+    var a = Math.floor(lo / step) * step, z = Math.ceil(hi / step) * step, out = [];
+    for (var v = a; v <= z + step / 1e6; v += step) out.push(Math.round(v / step) * step);
+    return out;
+  }
+  function vcFmt(v) { try { return Number(v).toLocaleString(isVi ? "vi-VN" : lang, { maximumFractionDigits: 2 }); } catch (e) { return String(v); } }
 
   // target: { ref, label } on a chart: a reference line (a goal, a cost).
   function targetOf(b, ctx) {
@@ -1333,9 +1600,12 @@
       if (i) p.appendChild(document.createTextNode("; "));
       p.appendChild(document.createTextNode(str(fw.name || fw.id)));
       if (fw.result) {
-        p.appendChild(document.createTextNode(" ("));
-        p.appendChild(richText(fw.result, ctx));
-        p.appendChild(document.createTextNode(")"));
+        // The result is its own span, so a board footer that does not fit can keep the credit alone.
+        var res = el("span", "fw-result");
+        res.appendChild(document.createTextNode(" ("));
+        res.appendChild(richText(fw.result, ctx));
+        res.appendChild(document.createTextNode(")"));
+        p.appendChild(res);
       }
     });
     return p;
@@ -1353,7 +1623,7 @@
     var ul = el("ul", "links");
     ["board_artifact", "tech_artifact", "slides", "docs"].forEach(function (key) {
       var href = links[key];
-      if (typeof href === "string" && /^https:/i.test(href) && safeHref(href)) {
+      if (storedAddress(href)) {
         var li = el("li");
         li.appendChild(link(t("link_" + key), href));
         ul.appendChild(li);

@@ -13,7 +13,7 @@
         "n": 1,
         "title": "Duyệt 420 triệu đồng thí điểm tư vấn theo nhu cầu và chăm sóc sau bán trong Q1",
         "message": "Giảm tỷ lệ khách phàn nàn sau mua từ 18% xuống 5% và hoàn vốn trong 8 tháng.",
-        "composition": "focus-banner",
+        "composition": "statement",
         "source_fields": ["Plan", "Cost & Risk"],
         "frameworks": ["Triển khai theo chặng (Stage-gate)"],
         "blocks": [
@@ -182,11 +182,13 @@
             "core": {
               "label": "Hồ sơ khách và máy đã mua",
               "summary": "Mở ra trong {{N-w2-hub-core}}",
-              "ref": "N-w2-hub-core"
+              "ref": "N-w2-hub-core",
+              "seven_s": "shared-values"
             },
             "nodes": [
               {
                 "label": "Phiếu nhu cầu tại quầy",
+                "seven_s": "systems",
                 "group": "hard",
                 "summary": "Ghi đủ trước khi chốt",
                 "ref": "N-w2-hub-n1",
@@ -194,6 +196,7 @@
               },
               {
                 "label": "Lịch thợ lắp đặt",
+                "seven_s": "structure",
                 "group": "hard",
                 "summary": "Nhận lịch ngay khi chốt đơn",
                 "ref": "N-w2-hub-n2"
@@ -205,12 +208,14 @@
               },
               {
                 "label": "Đào tạo nhân viên tư vấn",
+                "seven_s": "skills",
                 "group": "soft",
                 "summary": "Hỏi theo phiếu từng ngành hàng",
                 "ref": "N-w2-hub-n4"
               },
               {
                 "label": "Thưởng theo hài lòng",
+                "seven_s": "staff",
                 "group": "soft",
                 "summary": "Tính theo đánh giá tháng đầu"
               },
@@ -273,6 +278,8 @@
             "type": "pillars",
             "title": "Ba nguồn lợi ích trong năm đầu",
             "source": "Ước tính của phòng tài chính",
+            "total_ref": "N-w2-cost-save",
+            "total_label": "lợi ích mỗi năm",
             "items": [
               {
                 "label": "Bớt trả hàng, đổi máy",
@@ -384,8 +391,8 @@
             "type": "list",
             "title": "Cần chốt trước khi ký",
             "items": [
-              { "text": "Đơn vị bảo dưỡng định kỳ cho máy lạnh, máy lọc nước" },
-              { "text": "Quy trình đổi máy lỗi khi khách mới mua" }
+              { "text": "Đơn vị bảo dưỡng định kỳ cho máy lạnh, máy lọc nước", "blocking": true, "owner": "Giám đốc dịch vụ kỹ thuật" },
+              { "text": "Quy trình đổi máy lỗi khi khách mới mua", "blocking": false }
             ]
           }
         ]
@@ -492,11 +499,13 @@
             "core": {
               "label": "Hồ sơ khách và máy đã mua",
               "summary": "Mở ra trong {{N-w2-hub-core}}",
-              "ref": "N-w2-hub-core"
+              "ref": "N-w2-hub-core",
+              "seven_s": "shared-values"
             },
             "nodes": [
               {
                 "label": "Phiếu nhu cầu tại quầy",
+                "seven_s": "systems",
                 "group": "hard",
                 "summary": "Ghi đủ trước khi chốt",
                 "ref": "N-w2-hub-n1",
@@ -504,6 +513,7 @@
               },
               {
                 "label": "Lịch thợ lắp đặt",
+                "seven_s": "structure",
                 "group": "hard",
                 "summary": "Nhận lịch ngay khi chốt đơn",
                 "ref": "N-w2-hub-n2"
@@ -515,12 +525,14 @@
               },
               {
                 "label": "Đào tạo nhân viên tư vấn",
+                "seven_s": "skills",
                 "group": "soft",
                 "summary": "Hỏi theo phiếu từng ngành hàng",
                 "ref": "N-w2-hub-n4"
               },
               {
                 "label": "Thưởng theo hài lòng",
+                "seven_s": "staff",
                 "group": "soft",
                 "summary": "Tính theo đánh giá tháng đầu"
               },

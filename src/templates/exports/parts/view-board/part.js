@@ -1,25 +1,4 @@
 
-  // Visible words, a figure reference counting as one.
-  function words(text) {
-    var s = str(text).replace(/\{\{[^}]*\}\}/g, "x").trim();
-    return s ? s.split(/\s+/).length : 0;
-  }
-
-  function blockWords(b) {
-    if (b.type === "text") return words(b.text);
-    if (b.type === "list") {
-      return arr(b.items).reduce(function (n, it) { return n + words(isObj(it) ? it.text : it); }, 0);
-    }
-    if (b.type === "callout") return words(b.text);
-    return 0;
-  }
-
-  function blockText(b) {
-    if (b.type === "text") return str(b.text);
-    if (b.type === "callout") return (b.label ? str(b.label) + ": " : "") + str(b.text);
-    if (b.type === "list") return arr(b.items).map(function (it) { return str(isObj(it) ? it.text : it); }).join("; ");
-    return "";
-  }
   // ---- Board deck ----
   var PLAIN_GAPS = true;
   var SLIDE_MAP = [
@@ -28,9 +7,6 @@
     { n: 7, label: "slide7" }, { n: 8, label: "slide8" }, { n: 9, label: "slide9" },
     { n: "appendix", label: "slideAppendix" }
   ];
-  // Message plus text, list and callout blocks; beyond this they go to the footer notes.
-  var WORD_LIMIT = 30;
-
   // Layout hint -> the block type that becomes the hero.
   var LAYOUT_BLOCK = {
     number: "figures", bars: "chart", line: "chart",
@@ -52,9 +28,26 @@
     number: 1, bars: 1, line: 1, waterfall: 1, hbar: 1, stacked: 1, range: 1, slope: 1, bullet: 1,
     matrix: 1, radar: 1, hub: 1, cause: 1, ratio: 1, compare: 1, meter: 1, tree: 1, diagram: 1, text: 1
   };
-  var VALID_COMPS = { "hero-side": 1, "hero-full": 1, "split-50": 1, "top-kpi-strip": 1, bento: 1, "focus-banner": 1 };
-  // Blocks that count toward the word limit.
-  var WORDY = { text: 1, list: 1, callout: 1 };
+  // The nine layouts of spec 009 (D2); the package check lists the same names.
+  var VALID_COMPS = {
+    "hero-side": 1, "hero-full": 1, "split-50": 1, "top-kpi-strip": 1, bento: 1, "focus-banner": 1,
+    annotated: 1, "title-rail": 1, statement: 1
+  };
+  // Block types that keep their contrast on the deep block of bento.
+  var DEEP_OK = { figures: 1, text: 1, callout: 1, list: 1, deadline: 1, tree: 1, controls: 1 };
+  // Layouts whose hero draws across the whole body.
+  var WIDE_COMPS = { "hero-full": 1, annotated: 1, statement: 1 };
+  // The design width (px of the 1280 slide) of a block's column, so a plot draws at the mock's scale there
+  // (part 1 chart kit); a plot never grows past it and shrinks with a narrower column.
+  function colWidth(comp, layout, col, n) {
+    var full = 1152;
+    if (comp === "hero-full" || comp === "annotated" || comp === "statement") return col === "hero" ? full : Math.floor((full - 24 * ((n || 1) - 1)) / (n || 1));
+    if (comp === "split-50") return 544;
+    if (comp === "top-kpi-strip" || layout === "meter" || layout === "tree") return 544;
+    if (comp === "hero-side" || comp === "focus-banner") return col === "hero" ? 704 : 368;
+    if (comp === "title-rail") return 704;
+    return col === "hero" ? 640 : 480;
+  }
 
   function chartLayout(b) {
     var k = str(b.kind);
@@ -127,25 +120,35 @@
   headerMeta(document.getElementById("deck-meta"));
 
   var deck = document.getElementById("slides");
-  var total = SLIDE_MAP.length + 1;
+  // The closing page shows only when the data records the board's decision (D1).
+  var closing = isObj(board.closing) && str(board.closing.decision).trim() ? board.closing : null;
+  // Page numbers count board pages: the cover, the slides and the appendix, the trace page and the closing page.
+  var total = 1 + SLIDE_MAP.length + 1 + (closing ? 1 : 0);
   var slideRefs = {};
 
-  function slideShell(kickerN, kickerLabel, index) {
+  function pad2(n) { return n < 10 ? "0" + n : String(n); }
+
+  // The slide frame (spec 009, core v4): an optional section label, the title, the message row, the body
+  // and a one-line footer with this slide's sources on the left and "n / total" on the right.
+  function slideShell(section, index) {
     var frame = el("div", "frame");
     var sec = el("section", "slide");
     var head = el("header", "slide-head");
-    var kicker = el("div", "kicker");
-    kicker.appendChild(el("span", "kicker-n", kickerN));
-    kicker.appendChild(el("span", null, kickerLabel));
-    if (idea.draft === true) kicker.appendChild(el("span", "tag-gap", t("draftShort")));
-    head.appendChild(kicker);
+    // The label row keeps its height when empty, so every title starts at the same line.
+    var label = el("p", "slide-section");
+    if (typeof section === "string" && section.trim()) label.appendChild(document.createTextNode(section.trim()));
+    if (idea.draft === true) label.appendChild(el("span", "tag-gap", t("draftShort")));
+    if (!label.childNodes.length) label.setAttribute("aria-hidden", "true");
+    head.appendChild(label);
     sec.appendChild(head);
+    var lead = el("div", "slide-lead");
+    sec.appendChild(lead);
     var foot = el("footer", "slide-foot");
     var lines = el("div", "foot-lines");
     foot.appendChild(lines);
-    foot.appendChild(el("span", "pageno", t("slideOf", { n: index + 1, total: total })));
+    foot.appendChild(el("span", "pageno", t("slideOf", { n: pad2(index + 1), total: pad2(total) })));
     frame.appendChild(sec);
-    return { frame: frame, sec: sec, head: head, foot: foot, lines: lines };
+    return { frame: frame, sec: sec, head: head, lead: lead, foot: foot, lines: lines };
   }
 
   // Gap fields as one list (the appendix status column): each field once, with the places it belongs to,
@@ -188,24 +191,78 @@
     return copy;
   }
 
+  // Cover (D1, FR-009): built only from data already in the file: the idea's title, the decision slide 1 asks
+  // for, the version, the draft state and the state of the estimates. No decoration without data.
+  (function () {
+    var shell = slideShell(null, 0);
+    shell.frame.setAttribute("id", "slide-cover");
+    shell.sec.className = "slide is-cover";
+    shell.sec.setAttribute("aria-label", t("coverTitle"));
+    var ctx = { refs: [], role: "title", sources: [], shownGaps: [] };
+    shell.head.firstChild.insertBefore(document.createTextNode(t("deckTitle")), shell.head.firstChild.firstChild);
+    shell.head.firstChild.removeAttribute("aria-hidden");
+    var h = el("h2", "cover-title");
+    if (str(idea.title).trim()) h.appendChild(document.createTextNode(str(idea.title))); else h.appendChild(gapBadge());
+    shell.head.appendChild(h);
+    var s1 = byN["1"];
+    if (s1 && str(s1.title).trim()) {
+      var ask = el("div", "cover-ask");
+      ask.appendChild(el("p", "cover-label", t("slide1")));
+      var askText = el("p", "cover-ask-text");
+      askText.appendChild(richText(s1.title, ctx));
+      ask.appendChild(askText);
+      shell.lead.appendChild(ask);
+    }
+    var side = el("dl", "cover-side");
+    function row(label, value) {
+      var d = el("div", "cover-row");
+      d.appendChild(el("dt", "cover-label", label));
+      var dd = el("dd", "cover-value");
+      dd.appendChild(typeof value === "string" ? document.createTextNode(value) : value);
+      d.appendChild(dd);
+      side.appendChild(d);
+    }
+    if (str(idea.version).trim()) row(t("versionLabel"), formatDate(str(idea.version)));
+    var estimates = FIG_ORDER.filter(function (id) { return FIG[id].estimate === true; }).length;
+    if (estimates) {
+      var est = el("span", "cover-est");
+      if (estimatePending) {
+        var sw = el("i", "est-sw");
+        sw.setAttribute("aria-hidden", "true");
+        est.appendChild(sw);
+      }
+      est.appendChild(document.createTextNode(estimatePending ? t("notTechReviewed") : t("techReviewed")));
+      row(t("coverEstimates"), est);
+    }
+    var body = el("div", "slide-body");
+    body.appendChild(side);
+    shell.sec.appendChild(body);
+    shell.sec.appendChild(shell.foot);
+    deck.appendChild(shell.frame);
+  })();
+
   SLIDE_MAP.forEach(function (slot, index) {
+    index += 1;
     var s = byN[String(slot.n)] || null;
     var isAppendix = slot.n === "appendix";
     var refs = [];
     var sources = [];
     var shownGaps = [];
     var C = function (role) { return { refs: refs, role: role, sources: sources, shownGaps: shownGaps }; };
-    var shell = slideShell(isAppendix ? t("appendix") : String(slot.n), t(slot.label), index);
+    var shell = slideShell(s ? s.section : null, index);
     shell.frame.setAttribute("id", "slide-" + slot.n);
     shell.sec.setAttribute("aria-label", t(slot.label));
 
     var h2 = el("h2", "slide-title");
     h2.appendChild(s && s.title ? richText(s.title, C("title")) : document.createTextNode(t(slot.label)));
     shell.head.appendChild(h2);
-    if (s && s.message) { var msg = el("p", "slide-message"); msg.appendChild(richText(s.message, C("title"))); shell.head.appendChild(msg); }
+    // The message sits in the body, above the evidence it sums up (D3); a missing one shows the gap form.
+    var msg = el("p", "slide-message");
+    if (s && str(s.message).trim()) msg.appendChild(richText(s.message, C("title")));
+    else { msg.className += " is-gap"; msg.appendChild(gapBadge()); }
+    shell.lead.appendChild(msg);
 
     var blocks = s ? validBlocks(s.blocks) : [];
-    var notes = [];
     var layout;
     var comp = null;
     var heroBlock = null;
@@ -228,6 +285,7 @@
       body = el("div", "slide-body");
       cols.forEach(function (c) { if (c.childNodes.length) body.appendChild(c); });
     } else {
+      var refsAtBody = refs.length;
       var hero = el("div", "hero");
       var extra = el("div", "hero-extra");
       var aside = el("div", "aside");
@@ -237,40 +295,65 @@
       comp = inferComposition(s, layout, heroBlock, blocks);
       // top-kpi-strip: the figures blocks form a row above the hero; the rest stay beside it.
       var strip = el("div", "kpi-strip");
-      var used = words(s && s.message);
       if (layout === "diagram") {
         hero.appendChild(diagramSlot(s.diagram, C("hero")));
       } else if (pick.hero >= 0) {
         // A plot alone across the body (hero-full, or a hero with no side column) draws to the body's width
         // (UI round 9).
         var heroCtx = C("hero");
+        heroCtx.alone = true;
         var alone = !(s && s.diagram) && blocks.every(function (b, i) { return i === pick.hero || b.place === "hero"; });
-        if (comp === "hero-full" || alone) heroCtx.wide = true;
+        if (hasOwn.call(WIDE_COMPS, comp) || alone) heroCtx.wide = true;
+        heroCtx.w = heroCtx.wide ? 1152 : colWidth(comp, layout, "hero");
+        // Blocks drawn under the plot leave it less height: a part 1 plot then takes its short form.
+        heroCtx.short = (blocks.some(function (b, i) {
+          return i !== pick.hero && !(comp === "top-kpi-strip" && b.type === "figures") && (b.place === "hero" || hasOwn.call(WIDE_COMPS, comp) || comp === "title-rail");
+        }) ? 1 : 0) + (comp === "top-kpi-strip" ? 1 : 0);
         hero.appendChild(renderBlock(heroBlock, heroCtx));
-        used += blockWords(heroBlock);
       } else {
         var hg = el("div", "hero-gap");
         hg.appendChild(gapBadge());
         hero.appendChild(hg);
       }
       // Supporting blocks: beside the hero, or under it with place "hero"; a
-      // chips list stays with the block before it.
-      var last = extra;
+      // chips list stays with the block before it. On top-kpi-strip the figures
+      // blocks go last into the strip, so the strip knows what the body shows.
+      var inStrip = function (b) { return comp === "top-kpi-strip" && b.type === "figures"; };
+      // A block that holds its column alone may draw its full form (the deadline's month sheet); one that
+      // shares the column keeps its short form (2c, afk q20261211-061450-8b39).
+      var last = extra, placed = [], perCol = { extra: 0, aside: 0 };
       blocks.forEach(function (b, i) {
-        if (i === pick.hero && layout !== "diagram") return;
-        if (WORDY[b.type]) {
-          var w = blockWords(b);
-          if (used + w > WORD_LIMIT) { notes.push(b); return; }
-          used += w;
-        }
-        var target = comp === "top-kpi-strip" && b.type === "figures" ? strip :
-          (b.place === "hero" ? extra : (b.type === "list" && b.form === "chips" ? last : aside));
-        target.appendChild(renderBlock(b, C("aside")));
+        if ((i === pick.hero && layout !== "diagram") || inStrip(b)) return;
+        var target = b.place === "hero" ? extra : (b.type === "list" && b.form === "chips" ? last : aside);
+        placed.push([b, target]);
+        perCol[target === extra ? "extra" : "aside"]++;
         last = target;
+      });
+      placed.forEach(function (p) {
+        var bctx = C("aside");
+        bctx.w = p[1] === extra ? colWidth(comp, layout, "hero") : colWidth(comp, layout, "aside", perCol.aside);
+        // Blocks under the hero share its column, and title-rail stacks every block in one column.
+        bctx.alone = p[1] === aside && perCol.aside === 1 && comp !== "title-rail" && !(s && s.diagram && layout !== "diagram");
+        bctx.short = (bctx.alone ? 0 : 1) + (comp === "top-kpi-strip" ? 1 : 0);
+        p[1].appendChild(renderBlock(p[0], bctx));
+      });
+      // The strip drops a metric the body already shows, by figure id, never by an equal value (FR-012).
+      var bodyRefs = refs.slice(refsAtBody);
+      blocks.forEach(function (b, i) {
+        if ((i === pick.hero && layout !== "diagram") || !inStrip(b)) return;
+        var left = figItems(b).filter(function (it) { return bodyRefs.indexOf(str(it.ref)) < 0; });
+        if (!left.length) return;
+        var sctx = C("aside");
+        sctx.skipRefs = bodyRefs;
+        strip.appendChild(renderBlock(b, sctx));
       });
       if (s && s.diagram && layout !== "diagram") aside.appendChild(diagramSlot(s.diagram, C("aside")));
       if (extra.childNodes.length) hero.appendChild(extra);
       var hasAside = aside.childNodes.length > 0;
+      // bento (v4 B): evidence that is figures or words sits in the deep block; a plot keeps the light ground.
+      if (comp === "bento" && hasAside && blocks.every(function (b, i) {
+        return (i === pick.hero && layout !== "diagram") || b.place === "hero" || hasOwn.call(DEEP_OK, b.type);
+      }) && !(s && s.diagram && layout !== "diagram")) aside.className += " is-deep";
       // Legacy slides split only for the layouts that always had a side column.
       body = el("div", "slide-body" + (hasAside && (SPLIT[layout] || comp === "hero-side") ? " split" : ""));
       // A legacy slide (no composition) keeps its layout (FR-014).
@@ -291,23 +374,14 @@
       var gbox = el("div", "slide-gaps");
       if (!blocks.length && !gaps.length) gbox.appendChild(gapBadge());
       gaps.forEach(function (g) { gbox.appendChild(gapBadge(str(g.field))); });
-      shell.head.appendChild(gbox);
+      shell.lead.appendChild(gbox);
     }
 
-    // Footer: figure sources, frameworks with their result, then notes that did not fit.
+    // Footer, one line: figure sources and frameworks with their result; fit is measured on the render (FR-014).
     var fw = s ? frameworksLine(s.frameworks, C("aside"), true) : null;
-    var src = sourcesLine({ refs: refs, sources: sources });
+    var src = sourcesLine({ refs: refs, sources: sources }, true);
     if (src) shell.lines.appendChild(src);
     if (fw) shell.lines.appendChild(fw);
-    if (notes.length) {
-      var np = el("p", "notes");
-      np.appendChild(el("span", "line-label", t("notes") + ": "));
-      notes.forEach(function (b, i) {
-        if (i) np.appendChild(document.createTextNode("; "));
-        np.appendChild(richText(blockText(b), C("aside")));
-      });
-      shell.lines.appendChild(np);
-    }
     slideRefs[String(slot.n)] = refs;
     shell.sec.appendChild(shell.foot);
     deck.appendChild(shell.frame);
@@ -316,7 +390,7 @@
   // Trace page: the figures by kind, which slide uses which source, and the
   // fields each slide came from. Built from numbers[] and the slides' refs.
   (function () {
-    var shell = slideShell(t("appendix"), t("traceTitle"), total - 1);
+    var shell = slideShell(null, SLIDE_MAP.length + 1);
     shell.frame.setAttribute("id", "slide-trace");
     shell.sec.className = "slide layout-trace";
     shell.sec.setAttribute("aria-label", t("traceTitle"));
@@ -429,18 +503,184 @@
     deck.appendChild(shell.frame);
   })();
 
+  // Closing page (D1, FR-010): only with board.closing; the decision as the title, then each action with
+  // who does it and by when. A missing owner or date shows the gap form in its cell.
+  if (closing) (function () {
+    var shell = slideShell(t("closingSection"), total - 1);
+    shell.frame.setAttribute("id", "slide-closing");
+    shell.sec.className = "slide layout-closing";
+    shell.sec.setAttribute("aria-label", t("closingSection"));
+    var refs = [];
+    var ctx = { refs: refs, role: "title", sources: [], shownGaps: [] };
+    var h2 = el("h2", "slide-title");
+    h2.appendChild(richText(closing.decision, ctx));
+    shell.head.appendChild(h2);
+    var body = el("div", "slide-body");
+    var actions = arr(closing.actions).filter(isObj);
+    if (!actions.length) {
+      body.appendChild(el("p", "closing-none", t("closingNoActions")));
+    } else {
+      var tbl = el("table", "closing-actions");
+      var thead = el("thead");
+      var hr = el("tr");
+      ["colAction", "colOwner", "colDue"].forEach(function (k) {
+        var th = el("th", null, t(k));
+        th.setAttribute("scope", "col");
+        hr.appendChild(th);
+      });
+      thead.appendChild(hr);
+      tbl.appendChild(thead);
+      var tbody = el("tbody");
+      actions.forEach(function (a) {
+        var tr = el("tr");
+        ["what", "owner", "when"].forEach(function (k, i) {
+          var cell = el(i ? "td" : "th");
+          if (!i) cell.setAttribute("scope", "row");
+          var v = k === "when" && /^\d{4}-\d{2}-\d{2}$/.test(str(a[k])) ? formatDate(str(a[k])) : a[k];
+          if (str(v).trim()) cell.appendChild(richText(v, ctx)); else cell.appendChild(gapBadge());
+          tr.appendChild(cell);
+        });
+        tbody.appendChild(tr);
+      });
+      tbl.appendChild(tbody);
+      body.appendChild(tbl);
+    }
+    shell.sec.appendChild(body);
+    var src = sourcesLine({ refs: refs, sources: [] }, true);
+    if (src) shell.lines.appendChild(src);
+    shell.sec.appendChild(shell.foot);
+    deck.appendChild(shell.frame);
+  })();
+
+  // A footer that does not fit its one line is marked where it shows, never cut silently (edge case,
+  // "footer does not fit"): fitSlides below sets it once the page is laid out; the render check reports it.
+
   // On a phone, SIPOC rows, phone lists and the source matrix read as labelled records.
   labelTableCells(deck, ".vb-sipoc-table, .trace-matrix, .vb-phone-only table");
 
-  // One "not tech-reviewed" badge per slide, in the kicker row, instead of one beside every estimate.
+  // Footer key slot (spec 009 frame): each part's key (hub hard/soft, Gantt diamond, chart marks) leaves the body
+  // for the one-line footer, after the sources and before the estimate key; an entry two blocks share shows once.
+  Array.prototype.forEach.call(deck.querySelectorAll(".frame"), function (frame) {
+    var keys = frame.querySelectorAll(".slide-body .vb-foot-key");
+    var lines = frame.querySelector(".foot-lines");
+    if (!keys.length || !lines) return;
+    var slot = el("span", "foot-key"), seen = {};
+    Array.prototype.forEach.call(keys, function (row) {
+      Array.prototype.slice.call(row.childNodes).forEach(function (item) {
+        var said = item.textContent;
+        if (!hasOwn.call(seen, said)) { seen[said] = true; slot.appendChild(item); }
+      });
+      row.parentNode.removeChild(row);
+    });
+    lines.appendChild(slot);
+  });
+
+  // Estimates (FR-006): a figure followed by its label takes a hatched underline, and the label stays for screen
+  // readers only; any other label becomes a hatched swatch (board.css). The footer then carries the key once.
   Array.prototype.forEach.call(deck.querySelectorAll(".frame"), function (frame) {
     if (!/^slide-(\d+|appendix)$/.test(frame.id)) return;
-    var found = frame.querySelectorAll(".slide-head .badge-est, .slide-body .badge-est");
+    var found = frame.querySelectorAll(".slide-head .badge-est, .slide-lead .badge-est, .slide-body .badge-est");
     if (!found.length) return;
-    Array.prototype.forEach.call(found, function (b) { b.parentNode.removeChild(b); });
-    var kicker = frame.querySelector(".kicker");
-    if (kicker) kicker.appendChild(estimateBadge());
+    Array.prototype.forEach.call(found, function (b) {
+      var kids = b.parentNode.childNodes;
+      var prev = kids[Array.prototype.indexOf.call(kids, b) - 1];
+      if (prev && prev.nodeType === 1 && prev.getAttribute("data-figure")) {
+        var cls = prev.getAttribute("class");
+        prev.setAttribute("class", (cls ? cls + " " : "") + "is-est");
+        b.className = "sr-only";
+      }
+    });
+    var lines = frame.querySelector(".foot-lines");
+    if (lines) lines.appendChild(estimateKey());
   });
+
+  // Fit (spec 009 frame): at slide width every slide keeps to 720 of the 1280 design, and nothing is cut.
+  // A footer that does not fit keeps each framework's name and leaves its result to the slide and the tech
+  // view. A body that is too tall first lowers its tallest plots (each to no less than 60% of its height,
+  // drawn smaller and centred), then steps its type down in even steps to 80%. A slide or footer that
+  // still does not fit keeps the dashed outline and the render check reports it. A narrow frame (a
+  // phone) grows taller instead and is never scaled.
+  var fitted = [], refit = [];
+  function fitSlides() {
+    fitted.forEach(function (node) {
+      node.style.removeProperty("max-height"); node.style.removeProperty("zoom"); node.style.removeProperty("--fit-zoom");
+    });
+    refit.forEach(function (r) { r[0].className = r[0].className.replace(" comp-split-50", " comp-" + r[1]); });
+    fitted = [];
+    refit = [];
+    Array.prototype.forEach.call(deck.querySelectorAll(".slide"), function (sec) {
+      var body = null, foot = null;
+      for (var i = 0; i < sec.childNodes.length; i++) {
+        var kid = sec.childNodes[i];
+        if (kid.nodeType !== 1) continue;
+        if (/(^| )slide-body( |$)/.test(kid.className)) body = kid;
+        if (/(^| )slide-foot( |$)/.test(kid.className)) foot = kid;
+      }
+      sec.className = sec.className.replace(/ is-overfull/g, "");
+      var w = sec.getBoundingClientRect().width;
+      if (!w || w < 900) return;
+      if (foot) {
+        foot.className = foot.className.replace(/ is-(tight|over)/g, "");
+        var lines = foot.querySelector(".foot-lines");
+        if (lines && lines.scrollWidth > lines.clientWidth + 1 && foot.querySelector(".fw-result")) foot.className += " is-tight";
+        if (lines && lines.scrollWidth > lines.clientWidth + 1) foot.className += " is-over";
+      }
+      if (!body) return;
+      var want = w * 720 / 1280;
+      var over = function () { return sec.getBoundingClientRect().height - want; };
+      shrinkBody(body, over);
+      // A side column too narrow for its evidence (hero-side, focus-banner) that still does not fit takes the
+      // even halves of split-50 when they fit; otherwise the slide keeps its own composition.
+      var own = / comp-(hero-side|focus-banner)( |$)/.exec(sec.className);
+      if (over() > 0.5 && own && /(^| )split( |$)/.test(body.className)) {
+        unshrink(body);
+        sec.className = sec.className.replace(" comp-" + own[1], " comp-split-50");
+        shrinkBody(body, over);
+        if (over() > 0.5) {
+          unshrink(body);
+          sec.className = sec.className.replace(" comp-split-50", " comp-" + own[1]);
+          shrinkBody(body, over);
+        } else {
+          refit.push([sec, own[1]]);
+        }
+      }
+      if (over() > 0.5) sec.className += " is-overfull";
+    });
+  }
+  // Lowers the tallest plots, then steps the type down; each change is kept in `fitted` to undo on the next fit.
+  function shrinkBody(body, over) {
+    if (over() > 0.5) {
+      var plots = Array.prototype.slice.call(body.querySelectorAll("svg")).map(function (svg) {
+        return { svg: svg, h: svg.getBoundingClientRect().height };
+      }).filter(function (p) { return p.h > 120; }).sort(function (a, b) { return b.h - a.h; });
+      // A plot that does not set the slide's height (a shorter column beside it) is left as it was.
+      for (var j = 0; j < plots.length && over() > 0.5; j++) {
+        var before = over();
+        var cut = Math.min(before, plots[j].h * 0.4);
+        plots[j].svg.style.setProperty("max-height", Math.floor(plots[j].h - cut) + "px");
+        if (over() > before - 1) plots[j].svg.style.removeProperty("max-height");
+        else fitted.push(plots[j].svg);
+      }
+    }
+    var z = 1;
+    while (over() > 0.5 && z > 0.805) {
+      z = Math.round((z - 0.04) * 100) / 100;
+      body.style.setProperty("zoom", String(z));
+      body.style.setProperty("--fit-zoom", String(z));
+      if (fitted.indexOf(body) < 0) fitted.push(body);
+    }
+  }
+  function unshrink(body) {
+    [body].concat(Array.prototype.slice.call(body.querySelectorAll("svg"))).forEach(function (node) {
+      node.style.removeProperty("max-height"); node.style.removeProperty("zoom"); node.style.removeProperty("--fit-zoom");
+    });
+  }
+  fitSlides();
+  if (typeof window !== "undefined" && window.addEventListener) {
+    var fitTimer = null;
+    window.addEventListener("resize", function () { clearTimeout(fitTimer); fitTimer = setTimeout(fitSlides, 120); });
+    window.addEventListener("beforeprint", fitSlides);
+  }
 
   // Arrow keys and Page Up / Page Down move one slide.
   document.addEventListener("keydown", function (e) {

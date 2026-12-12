@@ -1,2 +1,20 @@
 /* vibebiz part: list */
-  .layout-list .hero .list-ico { font-size: var(--fs-sub); gap: 0.9em; }
+  .vb-list-items { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(var(--grid) * 2 * var(--u)); min-width: 0; }
+  ol.vb-list-items { list-style: decimal; padding-left: 1.4em; }
+  .vb-list-item { display: grid; gap: calc(var(--grid) * 3 * var(--u)); min-width: 0; }
+  .vb-list-main { display: grid; gap: calc(var(--grid) * 0.5 * var(--u)); min-width: 0; }
+  .vb-list-text { font-size: max(calc(16 * var(--u)), 13px); line-height: 1.5; color: var(--ink); }
+  .vb-list-id, .vb-list-owner { font-size: max(calc(14 * var(--u)), 11px); line-height: 1.4; color: var(--quiet); font-variant-numeric: tabular-nums; }
+  .vb-list-item.is-later .vb-list-text { color: var(--quiet); }
+  .vb-list-item.is-blocking {
+    display: flex; flex-wrap: wrap; align-items: start; gap: calc(var(--grid) * var(--u)) calc(var(--grid) * 4 * var(--u));
+    background: var(--accent-soft); border-radius: calc(16 * var(--u)); padding: calc(var(--grid) * 3 * var(--u)) calc(var(--grid) * 4 * var(--u));
+  }
+  .vb-list-item.is-blocking .vb-list-text {
+    font-family: var(--font-display); font-weight: 700; font-size: max(calc(24 * var(--u)), 16px); line-height: calc(32 / 24); text-wrap: balance;
+  }
+  .vb-list-item.is-blocking > .vb-list-main { flex: 1 1 18em; }
+  .vb-list-side { flex: 0 1 auto; display: grid; gap: calc(var(--grid) * 0.5 * var(--u)); align-content: start; max-width: calc(256 * var(--u)); }
+  .vb-list-flag { font-size: max(calc(16 * var(--u)), 12px); line-height: 1.5; font-weight: 600; color: var(--ink); }
+  .vb-list-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: calc(var(--grid) * var(--u)) calc(var(--grid) * 4 * var(--u)); }
+  .vb-list-chip { font-size: max(calc(16 * var(--u)), 13px); line-height: 1.5; color: var(--ink-2); }

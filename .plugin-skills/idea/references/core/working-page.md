@@ -4,7 +4,7 @@ Keep one private page per idea that grows while the user answers, so they see wh
 
 - **Reads**: the idea's files as they are after the write that called this module; its `view/` folder; `brand` in the workspace `constitution.md`; the page shells, parts and manifest in `references/templates/exports/`.
 - **Writes**: the idea's `view/` folder (local mode), the `view` map in `coverage.md`, and one private page on the user's own host. No other module writes these.
-- **Loads**: `references/core/export-guidelines.md` for the block kinds; `references/core/package.md` §7 step 4 for the reference command; in Drive mode `references/core/drive-workspace.md`.
+- **Loads**: `references/core/export-guidelines.md` for the block kinds; `references/core/package.md` §7 step 4 for the pack command, `references/core/package-branches.md` §7a without a shell; in Drive mode `references/core/drive-workspace.md`.
 
 | Called by | Moment | Do |
 |---|---|---|
@@ -27,7 +27,7 @@ When the `view` map's `state` is `stopped` or `paused`, every call ends here, wi
 
 ## 2. Where it is shown
 
-The page needs a way to assemble it: the reference command (§5), or, without a shell, file tools that join the plugin's files without the agent retyping them, followed by the same read-back (`references/core/package.md` §7 steps 4 and 5). With neither, the row is the recap, whatever else the session has. Otherwise take the first row that fits its tools, whatever the app is called:
+The page needs a way to assemble it: the reference command (§5), or, without a shell, file tools that join the plugin's files without the agent retyping them, followed by the same read-back (`references/core/package-branches.md` §7a). With neither, the row is the recap, whatever else the session has. Otherwise take the first row that fits its tools, whatever the app is called:
 
 | This session has | The page is | Files |
 |---|---|---|
@@ -64,6 +64,7 @@ view/page.json  view/figures.json  view/blocks/<topic>-<n>.json  view/index.html
 - `topics`: one entry per category that has a fact on file, in the order A to O; `state` is `settled` for `clear` and `open` otherwise. Topic ids: `problem`, `people`, `outcome`, `alternatives`, `scope`, `ai`, `data`, `systems`, `operations`, `exceptions`, `risk`, `change`, `cost`, `terms`, `done`.
 - `open`: each "chưa làm rõ" point of the started topics, and one line per topic with nothing on file; `owner` is the person or team from the open question, `null` when it is the user.
 - `next`: `next_step`, without any command in it.
+- What the page draws from these (spec 009): its first line links to the next step, which stays the last section; from six sections (the topics, the open points, the figures) it lists them under the idea's sentence; a `state` other than `settled` or `open` shows as "Chưa rõ trạng thái"; with no topic it says so in one sentence. Write the files only; the page does the rest.
 - `theme`: as `data.json` `theme`, only when a brand is on file (`references/core/package.md` §6).
 - `build` and `parts`: what the page shown last was made of (§5 step 4). `build` is `null` while the page shown may be older than these files (§5 step 5).
 
@@ -110,7 +111,7 @@ Done when the page shows the intake facts, every number the user gave is in `fig
 
 A **decline** by the user of a `view/` write, the command or the publication sets `state: stopped`: try no other route, and go on with the interview. It ends only the page, never the run (`references/core/workspace.md`, "A declined write is final", holds for every other file).
 
-**The reference command** is the one in `references/core/package.md` §7 step 4, with `VB_VIEW` `working-page` or `working-page-files`, `VB_DATA` the folder holding `page.json`, and `VB_OUT` the page to write.
+**The reference command** is the pack command's one-page form, `python3 '…/references/templates/exports/pack.py' --view <view> --data '<folder>' --out '<page>'`: `<view>` `working-page` or `working-page-files`, `<folder>` the one holding `page.json`, `<page>` the page to write, each path quoted as `references/core/package.md` §7 step 4 says. It prints `ok <view> <bytes>`, or a `stop:` line and writes nothing.
 
 Done when the page shows every changed fact, or the one attempt failed and the user has read one line about it.
 

@@ -30,7 +30,7 @@ run tab new about:blank
 trap 'A tab close >/dev/null 2>&1' EXIT
 open_page(){ STEP=$1; run set viewport 1440 900; run set media light; run open "file://$W/src/$1"; run wait 1200; }
 done_page(){ run errors; local n=$(print -r -- "$OUT" | grep -vc '^\s*$'); (( n == 0 )) || die "page errors: $OUT"; echo "$1"; }
-for doc in example w1 w2 w3; do
+for doc in w1 w2 w3 example sample; do
   open_page $doc-board-deck.html
   run eval "(function(){scrollTo(0,0);var r=document.querySelector('.slide').getBoundingClientRect();return Math.round(r.x)+' '+Math.round(r.y)})()"
   pos=${OUT//\"/}

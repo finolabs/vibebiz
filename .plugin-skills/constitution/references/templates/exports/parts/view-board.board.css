@@ -1,5 +1,4 @@
 /* vibebiz part: view-board */
-  /* ---- Board deck ---- */
   body { background: var(--canvas); }
   .deck-bar {
     max-width: 1280px; margin: 0 auto;
@@ -17,12 +16,9 @@
   html { scroll-snap-type: y proximity; }
   .frame { container: slide / inline-size; width: 100%; max-width: 1280px; scroll-snap-align: start; scroll-margin-top: 12px; }
   .slide {
-    /* Frame-relative type scale, set from a 1280 x 720 design (1cqw = 12.8px
-       there), with a floor so a phone stays readable; the slide then grows
-       taller than 16:9 instead of clipping. */
-    --pad-y: max(4cqw, 18px);
-    --pad-x: max(5cqw, 18px);
-    --fs-head: max(3.28cqw, 22px);
+    --u: calc(100cqw / var(--frame-w));
+    --pad-x: max(calc(var(--frame-x) * var(--u)), 18px);
+    --fs-head: max(calc(var(--fs-frame-title) * var(--u)), 22px);
     --fs-sub: max(1.4cqw, 15px);
     --fs-body: max(1.3cqw, 14px);
     --fs-label: max(1.02cqw, 11px);
@@ -31,31 +27,48 @@
     --big: max(8.1cqw, 48px);
     --tl-mark: max(1.45cqw, 14px);
     --r-card: max(0.94cqw, 8px);
-    min-height: calc(100cqw * 9 / 16);
-    display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
-    gap: max(2.1cqw, 14px);
-    padding: var(--pad-y) var(--pad-x) max(2.5cqw, 14px);
+    min-height: calc(var(--frame-h) * var(--u));
+    display: grid;
+    grid-template-rows:
+      minmax(calc((var(--frame-message-top) - 0) * var(--u)), auto)
+      minmax(calc((var(--frame-content-top) - var(--frame-message-top)) * var(--u)), auto)
+      minmax(calc((var(--frame-content-bottom) - var(--frame-content-top)) * var(--u)), auto)
+      auto;
+    row-gap: 0;
+    padding: 0 var(--pad-x) calc((var(--frame-h) - var(--frame-footer-top) - var(--lh-frame-footer)) * var(--u));
     background: var(--surface);
-    border: 1px solid var(--rule); border-radius: var(--radius);
-    font-size: var(--fs-body); line-height: 1.38;
+    border-radius: var(--radius); box-shadow: inset 0 0 0 1px var(--rule);
+    font-size: var(--fs-body); font-weight: var(--fw-body); line-height: 1.38;
   }
-  .kicker { display: flex; flex-wrap: wrap; gap: 0.4em 0.8em; align-items: center; font-size: max(1.1cqw, 12px); color: var(--quiet); margin-bottom: max(0.8cqw, 6px); }
-  .kicker .badge-est { margin-left: auto; }
-  .kicker-n { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .slide > * { min-width: 0; }
+  .slide-head { display: grid; align-content: start; min-width: 0; }
+  .slide-section {
+    margin: calc(var(--frame-section-top) * var(--u)) 0 calc((var(--frame-title-top) - var(--frame-section-top) - var(--lh-frame-section)) * var(--u));
+    min-height: calc(var(--lh-frame-section) * var(--u));
+    display: flex; flex-wrap: wrap; gap: 0 max(calc(var(--grid) * 2 * var(--u)), 8px); align-items: baseline;
+    font-size: max(calc(var(--fs-frame-section) * var(--u)), 11px); line-height: calc(var(--lh-frame-section) / var(--fs-frame-section));
+    font-weight: var(--fw-frame-section); color: var(--quiet);
+  }
   .slide-title {
-    margin: 0; max-width: 40ch;
-    font-family: var(--font-display); font-size: var(--fs-head); font-weight: 700;
-    line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance;
+    margin: 0 0 calc(var(--grid) * 2 * var(--u)); max-width: calc((var(--frame-w) - 2 * var(--frame-x)) * var(--u));
+    font-family: var(--font-display); font-size: var(--fs-head); font-weight: var(--fw-frame-title);
+    line-height: calc(var(--lh-frame-title) / var(--fs-frame-title)); letter-spacing: -0.015em; text-wrap: balance;
+    color: var(--acc-ink);
   }
-  .slide-message { margin: 0.4em 0 0; max-width: 70ch; font-size: var(--fs-sub); color: var(--quiet); line-height: 1.35; }
-  .slide-gaps { display: flex; flex-wrap: wrap; gap: 0.4em; margin-top: 0.8em; }
-  .slide-body { display: grid; gap: max(4.4cqw, 18px); align-content: center; align-items: center; min-height: 0; }
+  .slide-lead { display: grid; align-content: start; gap: max(calc(var(--grid) * var(--u)), 6px); min-width: 0; padding-bottom: calc(var(--grid) * 2 * var(--u)); }
+  .slide-message {
+    margin: 0; max-width: calc((var(--frame-w) - 2 * var(--frame-x)) * var(--u));
+    font-family: var(--font-display); font-size: max(calc(var(--fs-frame-message) * var(--u)), 16px);
+    line-height: calc(var(--lh-frame-message) / var(--fs-frame-message)); font-weight: var(--fw-frame-message);
+    color: var(--ink); text-wrap: pretty;
+  }
+  .slide-message.is-gap { font-weight: var(--fw-body); }
+  .slide-gaps { display: flex; flex-wrap: wrap; gap: 0.4em 1.2em; }
+  .slide-body { display: grid; gap: max(4.4cqw, 18px); align-content: start; align-items: start; min-height: 0; }
   .slide-body.split { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
   .layout-ratio .slide-body.split, .layout-line .slide-body.split { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
   .layout-compare .slide-body.split { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
   .layout-meter .slide-body.split, .layout-tree .slide-body.split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: max(5cqw, 18px); }
-  /* Two charts side by side (UI round 9): both columns start at the top, so their headings share one baseline,
-     and the pair is centred in the body as one group. */
   .slide-body.split:has(> .hero figure.chart):has(> .aside figure.chart) { align-items: start; }
   .slide-body.split:has(> .hero figure.chart):has(> .aside figure.chart) > :is(.hero, .aside) { align-content: start; }
   .hero { min-width: 0; display: grid; gap: max(2.2cqw, 14px); align-content: center; }
@@ -63,7 +76,6 @@
   .aside { --big: max(4.2cqw, 28px); min-width: 0; display: grid; gap: max(2cqw, 12px); align-content: center; }
   .layout-number .split > .aside { border-left: 1px solid var(--rule); padding-left: max(3.75cqw, 16px); }
   .slide-body:not(.split) > .aside { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: start; }
-  /* Slide macro-compositions (Wave 2) */
   .comp-hero-full .slide-body,
   .comp-hero-full .slide-body.split {
     grid-template-columns: minmax(0, 1fr);
@@ -113,70 +125,215 @@
     gap: max(2.4cqw, 14px);
     justify-items: stretch;
   }
-  .comp-focus-banner .slide-body > .hero {
-    background: var(--tint);
-    border-radius: var(--r-card);
-    padding: max(2.4cqw, 16px);
-  }
+  .comp-focus-banner .slide-body > .hero { max-width: calc(736 * var(--u)); }
+  .comp-focus-banner .slide-body.split { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: calc(var(--grid) * 4 * var(--u)); }
+  .comp-focus-banner .slide-body.split > .aside { grid-auto-flow: row; align-content: start; }
+  .comp-top-kpi-strip .slide-body.split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: calc(var(--grid) * 3 * var(--u)) calc(var(--grid) * 4 * var(--u)); }
+  .comp-top-kpi-strip .slide-body > .kpi-strip { grid-column: 1 / -1; }
   .comp-focus-banner .slide-body > .aside {
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
   }
+  .comp-hero-side .slide-body.split { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: calc(var(--grid) * 4 * var(--u)); }
+  .comp-split-50 .slide-body.split,
+  .comp-split-50 .slide-body:has(> .aside) { gap: calc(var(--grid-major) * var(--u)); }
+  .comp-split-50 .slide-body > .aside { border-left: 1px solid var(--rule); padding-left: calc(var(--grid-major) * var(--u)); margin-left: calc(-1px); }
+  .comp-bento .slide-body > .aside.is-deep {
+    background: var(--deep); color: var(--on-deep);
+    margin-right: calc(-1 * var(--pad-x)); padding: calc(var(--grid) * 4 * var(--u));
+    border-radius: var(--r-card) 0 0 var(--r-card); align-self: stretch;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .comp-bento .slide-body > .aside.is-deep, .slide.comp-statement {
+    --ink: var(--on-deep); --ink-2: var(--on-deep); --quiet: var(--on-deep-quiet); --rule: var(--rule-on-deep);
+    --acc-ink: var(--on-deep); --accent: var(--on-deep); --on-accent: var(--deep); --accent-soft: transparent;
+    --tint: transparent; --surface: var(--deep); --mark: var(--rule-on-deep); --mark-2: var(--on-deep-quiet);
+    --risk-ink: var(--on-deep); --bad-ink: var(--on-deep); --risk-soft: transparent; --risk-line: var(--rule-on-deep);
+    --target-ink: var(--on-deep); --hatch-ink: var(--on-deep-quiet);
+    --hatch: repeating-linear-gradient(-45deg, var(--hatch-ink) 0 1.5px, transparent 1.5px 4px);
+  }
+  .comp-annotated .slide-head {
+    --acc-ink: var(--on-deep); --quiet: var(--on-deep-quiet);
+    background: var(--deep); color: var(--on-deep);
+    margin: 0 calc(-1 * var(--pad-x)); padding: 0 var(--pad-x);
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+  .comp-annotated .slide-body,
+  .comp-annotated .slide-body.split { grid-template-columns: minmax(0, 1fr); gap: calc(var(--grid) * 3 * var(--u)); }
+  .comp-annotated .slide-body > .aside { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: start; }
+  .slide.comp-statement { background: var(--deep); color: var(--on-deep); box-shadow: none; }
+  .comp-statement .slide-body,
+  .comp-statement .slide-body.split { grid-template-columns: minmax(0, 1fr); gap: calc(var(--grid) * 3 * var(--u)); }
+  .comp-statement .slide-body > .aside { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: start; }
+  .comp-statement .hero { --big: calc(128 * var(--u)); }
+  @container slide (min-width: 681px) {
+    .slide.comp-title-rail {
+      grid-template-columns: calc(352 * var(--u)) minmax(0, 1fr);
+      grid-template-rows: minmax(calc(var(--frame-message-top) * var(--u)), auto) auto minmax(0, 1fr) auto;
+      column-gap: calc(var(--grid) * 4 * var(--u));
+    }
+    .comp-title-rail .slide-head, .comp-title-rail .slide-lead { grid-column: 1; }
+    .comp-title-rail .slide-head { grid-row: 1; }
+    .comp-title-rail .slide-lead { grid-row: 2; }
+    .comp-title-rail .slide-body { grid-column: 2; grid-row: 1 / 4; margin-top: calc(var(--frame-title-top) * var(--u) / var(--fit-zoom, 1)); }
+    .comp-title-rail .slide-foot { grid-column: 1 / -1; grid-row: 4; }
+    .comp-title-rail .slide-body.split { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  .slide.is-cover {
+    grid-template-columns: minmax(0, 1fr) calc(448 * var(--u)); grid-template-rows: auto auto minmax(0, 1fr) auto;
+    column-gap: var(--pad-x); padding-right: 0;
+  }
+  .is-cover .slide-head, .is-cover .slide-lead, .is-cover .slide-foot { grid-column: 1; }
+  .is-cover .slide-head { grid-row: 1; }
+  .is-cover .slide-lead { grid-row: 2 / 4; align-content: start; padding-top: calc(var(--grid) * 4 * var(--u)); }
+  .is-cover .slide-foot { grid-row: 4; justify-content: flex-end; }
+  .is-cover .slide-body {
+    grid-column: 2; grid-row: 1 / -1; align-self: stretch; align-content: start;
+    margin-bottom: calc(-1 * (var(--frame-h) - var(--frame-footer-top) - var(--lh-frame-footer)) * var(--u));
+    padding: calc(var(--frame-title-top) * var(--u)) var(--pad-x);
+    background: var(--deep); color: var(--on-deep); border-radius: 0 var(--radius) var(--radius) 0;
+  }
+  .cover-title {
+    margin: 0; max-width: calc(640 * var(--u));
+    font-family: var(--font-display); font-size: max(calc(52 * var(--u)), 26px); line-height: calc(60 / 52);
+    font-weight: var(--fw-frame-title); letter-spacing: -0.015em; color: var(--acc-ink); text-wrap: balance;
+  }
+  .cover-ask {
+    max-width: calc(640 * var(--u)); padding: calc(var(--grid) * 3 * var(--u)) calc(var(--grid) * 4 * var(--u));
+    margin-left: calc(-4 * var(--grid) * var(--u));
+    background: var(--accent-soft); border-radius: var(--r-card); display: grid; gap: calc(var(--grid) * var(--u));
+  }
+  .cover-label { margin: 0; font-size: max(calc(14 * var(--u)), 12px); line-height: calc(24 / 14); font-weight: 600; color: var(--quiet); }
+  .cover-ask-text {
+    margin: 0; font-family: var(--font-display); font-size: max(calc(var(--fs-frame-message) * var(--u)), 16px);
+    line-height: calc(var(--lh-frame-message) / var(--fs-frame-message)); font-weight: var(--fw-frame-message); color: var(--acc-ink);
+  }
+  .cover-side { margin: 0; display: grid; gap: calc(var(--grid) * 4 * var(--u)); }
+  .cover-side .cover-label { color: var(--on-deep-quiet); }
+  .cover-row { display: grid; gap: calc(var(--grid) * var(--u)); }
+  .cover-value { margin: 0; font-size: max(calc(24 * var(--u)), 15px); line-height: calc(32 / 24); font-weight: 600; }
+  .cover-est { display: inline-flex; align-items: baseline; gap: calc(var(--grid) * var(--u)); font-size: max(calc(16 * var(--u)), 13px); line-height: 1.5; }
+  .cover-side .est-sw { --hatch-ink: var(--on-deep-quiet); --hatch: repeating-linear-gradient(-45deg, var(--hatch-ink) 0 1.5px, transparent 1.5px 4px); }
+  @container slide (max-width: 680px) {
+    .slide.is-cover { grid-template-columns: minmax(0, 1fr); padding-right: var(--pad-x); }
+    .is-cover .slide-head, .is-cover .slide-lead, .is-cover .slide-body, .is-cover .slide-foot { grid-column: 1; grid-row: auto; }
+    .is-cover .slide-body { margin: calc(var(--grid) * 2 * var(--u)) calc(-1 * var(--pad-x)) 0; border-radius: 0; }
+  }
+
+  .closing-actions { width: 100%; border-collapse: collapse; font-size: max(calc(16 * var(--u)), 13px); line-height: 1.5; }
+  .closing-actions th, .closing-actions td { text-align: left; vertical-align: baseline; padding: calc(var(--grid) * 2 * var(--u)) calc(var(--grid) * 2 * var(--u)) calc(var(--grid) * 2 * var(--u)) 0; border-bottom: 1px solid var(--rule); }
+  .closing-actions thead th { padding-top: 0; font-size: max(calc(14 * var(--u)), 12px); font-weight: 600; color: var(--quiet); border-bottom: 2px solid var(--ink); }
+  .closing-actions tbody th { width: 50%; font-weight: 600; color: var(--ink); }
+  .closing-none { margin: 0; color: var(--quiet); }
+
   .layout-text .hero .text { font-size: calc(var(--fs-sub) * 1.25); line-height: 1.3; max-width: 40ch; }
   .hero-gap { display: flex; align-items: center; min-height: 6em; }
   .hero-gap .tag-gap { font-size: var(--fs-body); }
   .slide .chart-title { font-weight: 600; font-size: max(1.25cqw, 14px); }
+  .slide .vc-fig { margin: 0; min-width: 0; }
+  .slide .vc-h { margin: 0; font-family: var(--font-display); font-size: max(calc(18 * var(--u)), 13px); line-height: calc(24 * var(--u)); font-weight: 700; color: var(--ink); }
+  .slide .vc-u { margin: 0; font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 * var(--u)); font-weight: 400; color: var(--quiet); }
+  .slide .vc-u + .vc, .slide .vc-h + .vc { margin-top: calc(var(--grid) * 2 * var(--u)); }
+  .slide .vc { display: block; width: 100%; max-width: calc(var(--vc-w) * var(--u)); height: auto; overflow: visible; }
+  .vc text { font-family: var(--font-text); }
+  .vc .vc-ac { fill: var(--accent); }
+  .vc .vc-mk { fill: var(--mark-2); }
+  .vc .vc-mk2 { fill: var(--mark); }
+  .vc .vc-ink { fill: var(--ink-2); }
+  .vc .vc-soft { fill: var(--accent-soft); }
+  .vc .vc-b1 { fill: var(--band-1); } .vc .vc-b2 { fill: var(--band-2); } .vc .vc-b3 { fill: var(--band-3); }
+  .vc .vc-bk { fill: var(--surface); }
+  .vc .vc-hz-bg { fill: var(--surface); }
+  .vc .vc-hz-ink { fill: var(--hatch-ink); }
+  .vc .vc-hz-on { fill: var(--surface); }
+  .vc .vc-base { stroke: var(--ink-2); stroke-width: 1.5; fill: none; }
+  .vc .vc-grid { stroke: var(--rule); stroke-width: 1; fill: none; }
+  .vc .vc-rl { stroke: var(--mark-2); stroke-width: 1; fill: none; }
+  .vc .vc-tg { stroke: var(--target-ink); stroke-width: 2; stroke-dasharray: 5 3; fill: none; }
+  .vc .vc-tgh { stroke: var(--surface); stroke-width: 6; }
+  .vc .vc-ln { stroke: var(--accent); stroke-width: 2.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .vc .vc-ln2 { stroke: var(--mark-2); stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .vc .vc-dot { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+  .vc .vc-gapr { fill: none; stroke: var(--gap-ink); stroke-width: 2; stroke-dasharray: 4 3; }
+  .vc .vc-v { font-size: 16px; font-weight: 600; fill: var(--ink); font-variant-numeric: tabular-nums; }
+  .vc .vc-vk { font-size: 16px; font-weight: 600; fill: var(--acc-ink); font-variant-numeric: tabular-nums; }
+  .vc .vc-l { font-size: 16px; font-weight: 400; fill: var(--ink-2); }
+  .vc .vc-lb { font-size: 16px; font-weight: 600; fill: var(--ink); }
+  .vc .vc-tk { font-size: 12px; fill: var(--quiet); font-variant-numeric: tabular-nums; }
+  .vc .vc-nt { font-size: 14px; fill: var(--quiet); }
+  .vc .vc-tl { font-size: 14px; font-weight: 600; fill: var(--target-ink); }
+  .vc .vc-gt { font-size: 14px; fill: var(--gap-ink); }
+  .slide .badge-est.vc-est-flag { position: absolute; width: 1px; height: 1px; box-shadow: none; clip-path: inset(50%); }
+  .slide .vc-key-item { display: inline-flex; align-items: center; gap: calc(var(--grid) * var(--u)); }
+  .slide .vc-sw { display: inline-block; flex: none; width: calc(14 * var(--u)); height: calc(8 * var(--u)); border-radius: calc(4 * var(--u)); background: var(--mark-2); }
+  .slide .vc-sw.is-ac { background: var(--accent); }
+  .slide .vc-sw.is-mk2 { background: var(--mark); }
+  .slide .vc-sw.is-ink { background: var(--ink-2); }
+  .slide .vc-sw.is-dot { width: calc(8 * var(--u)); height: calc(8 * var(--u)); border-radius: 50%; background: var(--ink-2); }
+  .slide .vc-sw.is-tg { width: 0; height: calc(14 * var(--u)); border-radius: 0; background: none; border-left: 2px dashed var(--target-ink); }
+  .slide .vc-sw.is-dash { height: 0; border-radius: 0; background: none; border-top: 2px dashed var(--ink-2); }
+  .slide .vc-sw.is-open { width: calc(14 * var(--u)); height: calc(14 * var(--u)); border-radius: calc(3 * var(--u)); background: none; border: 1.5px dashed var(--mark-2); }
   .slide .bars { row-gap: max(1.4cqw, 10px); }
   .slide .cap { font-size: var(--fs-small); }
 
-  /* Small caps labels */
   .block-label, .num-label, .callout-label, .j-lane, .g-axis-label {
-    font-size: var(--fs-label); font-weight: 700; letter-spacing: 0.08em;
-    text-transform: uppercase; color: var(--quiet);
+    font-size: var(--fs-label); font-weight: 600; color: var(--quiet);
   }
 
-  /* Footer: one line of sources, frameworks and notes, page number right */
   .slide-foot {
-    display: flex; justify-content: space-between; align-items: flex-end; gap: 0.4em 2em;
-    border-top: 1px solid var(--rule); padding-top: max(0.94cqw, 8px);
-    font-size: var(--fs-small); color: var(--quiet); line-height: 1.4;
+    display: flex; justify-content: space-between; align-items: baseline; gap: calc(var(--grid) * 3 * var(--u));
+    margin-top: calc((var(--frame-footer-top) - var(--frame-content-bottom)) * var(--u));
+    font-size: max(calc(var(--fs-frame-footer) * var(--u)), 11px); line-height: calc(var(--lh-frame-footer) / var(--fs-frame-footer));
+    font-weight: var(--fw-body); color: var(--quiet); white-space: nowrap;
   }
   .foot-lines { min-width: 0; }
   .foot-lines > p { display: inline; margin: 0; }
-  .foot-lines > p + p::before { content: " · "; }
-  .slide-foot .line-label { color: inherit; font-weight: 600; }
+  .foot-lines > p + p::before { content: "; "; }
+  .slide-foot .line-label { color: inherit; font-weight: var(--fw-body); }
   .pageno { flex: none; font-variant-numeric: tabular-nums; }
+  .slide-foot.is-over { outline: 2px dashed var(--gap-ink); outline-offset: 4px; }
+  .slide-foot.is-over .foot-lines { overflow: hidden; }
+  .slide-foot.is-tight .fw-result { display: none; }
+  .slide.is-overfull { outline: 2px dashed var(--gap-ink); outline-offset: -2px; }
+  .slide [data-figure].is-est { padding-bottom: 0.2em; background: var(--hatch) left bottom / 100% 0.3em no-repeat; }
+  .slide .badge-est, .est-sw {
+    display: inline-block; flex: none; width: 1em; height: 1em; padding: 0; vertical-align: -0.125em;
+    border: 0; border-radius: 0.25em; box-shadow: inset 0 0 0 2px var(--hatch-ink); background: var(--hatch);
+    overflow: hidden; font-size: inherit; color: transparent; text-indent: 2em; white-space: nowrap;
+  }
+  .foot-key { display: inline-flex; gap: calc(var(--grid) * 2 * var(--u)); margin-left: calc(var(--grid) * 2 * var(--u)); }
+  .foot-key, .slide-foot .vc-key-item { align-items: baseline; }
+  .slide-foot .vc-sw.is-open { width: calc(10 * var(--u)); height: calc(10 * var(--u)); }
+  .slide .vc-sw.is-diamond { width: calc(8 * var(--u)); height: calc(8 * var(--u)); border-radius: 0; transform: rotate(45deg); background: var(--acc-ink); }
+  .slide .vc-sw.is-hard, .slide .vc-sw.is-soft { height: calc(10 * var(--u)); width: calc(10 * var(--u)); border-radius: 50%; border: 1.5px solid var(--accent); background: var(--surface); }
+  .slide .vc-sw.is-hard { background: var(--accent-soft); }
+  .est-key { display: inline-flex; align-items: baseline; gap: calc(var(--grid) * var(--u)); margin-left: calc(var(--grid) * 2 * var(--u)); }
   .num-value .unit, .tile-value .unit, .ratio-value .unit, .cbar-value .unit, .ccard-value .unit { font-size: 0.55em; letter-spacing: -0.01em; }
 
-  /* Pictogram ratio */
   .ratio { margin: 0; display: grid; gap: max(2.2cqw, 14px); justify-items: start; }
 
-  /* Callout */
   .callout {
     border-radius: var(--r-card); padding: max(1.25cqw, 12px) max(1.4cqw, 14px);
     display: flex; gap: max(1.1cqw, 10px); align-items: center; background: var(--tint);
   }
   .callout.is-risk { background: var(--risk-soft); }
 
-  /* Chips */
   .chips { display: flex; flex-wrap: wrap; gap: max(0.8cqw, 8px); list-style: none; margin: 0; padding: 0; }
-  .chip { display: inline-flex; align-items: center; gap: 0.55em; font-size: max(1.1cqw, 12px); color: var(--ink-2); background: var(--tint); border-radius: 999px; padding: 0.4em 1em; }
+  .chip { display: inline-flex; align-items: center; gap: 0.55em; font-size: max(1.1cqw, 12px); color: var(--ink-2); }
   .chip .ico { color: var(--quiet); }
   .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: max(1.7cqw, 12px); position: relative; }
   .steps::before { content: ""; position: absolute; left: calc(var(--tl-mark) / 2 - 1px); top: 0.6em; bottom: 0.6em; width: 2px; background: var(--rule); }
 
-  /* KPI tree */
   .tree { --tl-gap: max(1.4cqw, 10px); --tl-len: max(2.8cqw, 18px); margin: 0; display: grid; }
   .tree .chart-title { margin-bottom: max(2cqw, 12px); }
 
-  /* Journey: lanes across ordered steps */
   .journey {
     --j-label: max(9.4cqw, 72px); --j-arrow: max(4.4cqw, 28px);
     margin: 0; display: grid; grid-template-columns: var(--j-cols, var(--j-label) repeat(3, minmax(0, 1fr)));
     gap: max(1.25cqw, 12px) max(0.94cqw, 8px); align-items: stretch;
   }
   .j-lane { align-self: center; font-size: max(1.17cqw, 12px); }
-  /* Dark theme (UI round 5): muted arrows and connectors use the quiet ink, not the darker mark. */
   @media screen and (prefers-color-scheme: dark) {
     .j-arrow:not(.is-emph), .ccards > .compare-arrow, .vb-chevron-sep { color: var(--quiet); }
   }
@@ -186,13 +343,11 @@
     row-gap: max(1.4cqw, 10px); align-items: center;
   }
   .gantt > * { grid-column: var(--c1) / var(--c2); grid-row: var(--r1) / var(--r2); min-width: 0; }
-  .gauge-key-ok { fill: var(--accent); }
-  .gauge-key-stop { fill: var(--risk-line); stroke: var(--risk-ink); stroke-width: 1.5; }
+  .gauge-key-ok { fill: var(--mark-2); }
+  .gauge-key-stop { fill: var(--band-3); stroke: var(--band-2); stroke-width: 1.5; }
 
-  /* Control cards */
   .controls { display: grid; gap: max(1.1cqw, 10px); }
 
-  /* Appendix: status, assumptions, questions */
   .layout-appendix .slide-body { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1fr); gap: max(2.8cqw, 16px); align-content: center; align-items: center; }
   .app-col { display: grid; gap: max(1.1cqw, 10px); align-content: start; min-width: 0; }
   .app-status { justify-items: center; gap: max(1.4cqw, 12px); }
@@ -206,19 +361,15 @@
   .card.is-q { background: none; border: 1px solid var(--rule); }
   .card.is-blocking { border: 2px solid var(--bad-ink); }
   .gap-chips { display: grid; gap: 0.45em; justify-items: center; text-align: center; }
-  /* Open items as one list (UI round 4): the whole width when the appendix has nothing else, and a badge
-     on each row that must be settled before signing. */
   .gap-list { list-style: none; margin: 0; padding: 0; display: grid; gap: max(0.8cqw, 8px); justify-self: stretch; justify-items: start; text-align: left; }
-  /* Each open item is one full-width outlined row that holds its signing badge (UI round 5). */
   .app-col > .gap-chips:has(.gap-list) { justify-self: stretch; }
   .gap-list { justify-items: stretch; }
-  .gap-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4em 0.8em; padding: 0.45em 0.8em; border: 1px dashed var(--gap-line); border-radius: max(1.1cqw, 10px); }
-  .gap-row > .tag-gap { font-size: max(1.1cqw, 13px); border: 0; padding: 0; border-radius: 0; }
-  .gap-sign { font-size: var(--fs-badge); font-weight: 700; color: var(--bad-ink); border: 1px solid currentColor; border-radius: 999px; padding: 0.15em 0.7em; white-space: nowrap; }
+  .gap-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.4em 0.8em; padding: max(calc(var(--grid) * var(--u)), 6px) 0; box-shadow: inset 0 -1px 0 var(--rule); }
+  .gap-row > .tag-gap { font-size: max(1.1cqw, 13px); }
+  .gap-sign { font-size: var(--fs-small); font-weight: 600; color: var(--bad-ink); white-space: nowrap; }
   .layout-appendix .slide-body:has(> .app-col:only-child) { grid-template-columns: minmax(0, 1fr); }
   .layout-appendix .app-col:only-child > .gap-chips { justify-items: start; text-align: left; }
 
-  /* Trace page */
   .layout-trace .slide-body { align-content: start; align-items: stretch; gap: max(1.1cqw, 10px); }
   .layout-trace .slide-body > * { min-width: 0; }
   .kind-bar { display: flex; min-height: max(3.1cqw, 30px); border-radius: 8px; overflow: hidden; }
@@ -237,8 +388,8 @@
   .kind-seg.is-unknown { border: 1px dashed var(--bad-ink); color: var(--bad-ink); }
   .kind-note { display: flex; justify-content: flex-end; margin-top: 0.6em; }
   .trace-matrix { font-size: max(1.1cqw, 12px); }
-  /* Dense rows (UI round 4): 15 or more sources fit the 16:9 page with the text at the small size. */
   .trace-matrix th, .trace-matrix td { border: 0; padding: 0.04em 0.2em; text-align: center; vertical-align: middle; line-height: 1.2; }
+  .trace-matrix td { line-height: 0; }
   .trace-matrix thead th { color: var(--quiet); font-weight: 700; }
   .trace-matrix th[scope="row"], .trace-matrix .corner { text-align: left; padding-right: 1em; width: 30%; }
   .trace-matrix th[scope="row"] { font-weight: 600; color: var(--ink); }
@@ -259,26 +410,17 @@
 
   .deck-foot { max-width: 1280px; margin: 0 auto; padding: 0 clamp(12px, 3vw, 40px) 32px; font-size: var(--fs-small); color: var(--quiet); }
 
-  /* A wide slide whose one visual is a short band (stages, gate, RACI, pillars, milestones, SIPOC): the visual
-     stretches into the body's 1fr row instead of sitting in a thin centred band, and its decision values are set
-     larger (UI round 6 hierarchy and whitespace). Every box flexes with min-height 0, so it fills the space the
-     slide already has and adds no height of its own. */
   @container slide (min-width: 681px) {
     .slide-body.is-fill { grid-template-rows: minmax(0, 1fr); align-content: stretch; align-items: stretch; }
     .slide-body.is-fill > .hero { display: flex; flex-direction: column; justify-content: center; gap: max(1.1cqw, 10px); min-height: 0; }
     .slide-body.is-fill > .hero > * { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: max(1.1cqw, 10px); }
     .slide-body.is-fill > .hero > * > * { flex: none; margin-top: 0; margin-bottom: 0; }
-    /* Tables stretch; stage, gate and pillar cards keep their content height and centre in the body, so no tall
-       empty card surrounds centred copy (UI round 7). */
     .slide-body.is-fill > .hero > * > .table-wrap { flex: 1 1 auto; min-height: 0; }
     .slide-body.is-fill .table-wrap > table { height: 100%; }
     .slide-body.is-fill :is(.vb-chevron-step, .vb-sg-stage, .vb-pillar) { align-content: center; }
-    /* The compact group (title and its stage, gate or pillar row) sits in the vertical centre of the body, not
-       at its top with the empty band below (UI round 8). */
     .slide-body.is-fill > .hero > *:has(> :is(.vb-flow-chevron, .vb-flow-stagegate, .vb-pillars)) { justify-content: center; }
   }
 
-  /* Phone and narrow windows: one column, the slide grows taller */
   @container slide (max-width: 680px) {
     .slide-body.split, .layout-appendix .slide-body,
     .layout-ratio .slide-body.split, .layout-line .slide-body.split, .layout-compare .slide-body.split,
@@ -297,7 +439,6 @@
     .gantt > * { grid-column: 1 / -1; grid-row: auto; }
     .g-axis-label { display: none; }
     .layout-trace .table-wrap { overflow-x: auto; }
-    /* Source matrix: one card per source with a chip for each page that uses it. */
     .trace-matrix, .trace-matrix tbody, .trace-matrix tr { display: block; }
     .trace-matrix thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .trace-matrix tr { display: flex; flex-wrap: wrap; gap: 0.3em; padding: 0.5em 0; border-bottom: 1px solid var(--rule); }
@@ -305,7 +446,6 @@
     .trace-matrix td { display: inline-flex; align-items: center; gap: 0.3em; padding: 0.1em 0.45em; border: 1px solid var(--rule); border-radius: 999px; }
     .trace-matrix td[data-label]::before { content: attr(data-label); font-weight: 700; }
     .trace-matrix td:has(> .dot.is-none) { display: none; }
-    /* SIPOC and phone lists: one labelled card per table row. */
     .vb-sipoc-table, .vb-sipoc-table tbody, .vb-sipoc-table tr, .vb-sipoc-table td,
     .vb-phone-only table, .vb-phone-only tbody, .vb-phone-only tr, .vb-phone-only td { display: block; width: auto; }
     .vb-sipoc-table thead, .vb-phone-only thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -313,13 +453,9 @@
     .vb-sipoc-table tr + tr, .vb-phone-only tr + tr { margin-top: 0.6em; }
     .vb-sipoc-table tbody td, .vb-phone-only tbody td { border: 0; padding: 0.2em 0; overflow-wrap: break-word; white-space: normal; }
     .vb-sipoc-table td[data-label]::before, .vb-phone-only td[data-label]::before { content: attr(data-label); display: block; font-size: var(--fs-small); font-weight: 600; color: var(--quiet); }
-    /* Compact chart fallbacks: label beside its value, the figures of one row side by side (actual and
-       target, before and after), and provenance every row shares only once, in the source note. */
     .vb-phone-only td[data-label]::before { display: inline; margin-right: 0.5em; }
     .vb-phone-only td.num-cell { display: inline-block; margin-right: 1.2em; }
     .vb-phone-only td.vb-shared-prov { display: none; }
-    /* Phone records (UI round 4): the first cell heads the record, the figures of one row share a line,
-       and a highlighted row is one tinted card, a highlighted column a value badge. */
     .vb-phone-only tbody td:first-child { font-weight: 700; }
     .vb-phone-only tbody td:first-child::before { display: none; }
     .vb-phone-only tr.vb-row-prov td { font-weight: 400; }
@@ -327,26 +463,16 @@
     .vb-phone-only tr.is-hl { background: var(--accent-soft); }
     .vb-phone-only tr.is-hl td, .vb-phone-only td.is-hl { background: none; }
     .vb-phone-only td.num-cell.is-hl .fig-inline { background: var(--accent-soft); border-radius: 4px; padding: 0 0.3em; }
-    /* Card fills (UI round 6): a highlighted funnel stage or SIPOC row tints the whole rounded card, not its cells. */
     .vb-phone-only tr.is-bottleneck { background: var(--risk-soft); }
     .vb-phone-only tr.is-bottleneck td { background: none; }
-    /* One label per mark (UI round 9): a plot drawn for the slide shrinks on a phone until its text falls under
-       12 px, so where the card list follows it the plot keeps only its shapes and threshold lines, and the cards,
-       in the plot's order, carry every name and value (the scatter's bounds and quadrants, the radar's scale
-       once, in the legend chip). */
     .vb-phone-pair:has(> .vb-phone-only.is-extra) svg text { display: none; }
-    /* Paired comparisons (UI round 6): radar and slope values in two aligned columns, a badge under its value. */
-    .vb-phone-only.vb-radar-doc td.num-cell, .vb-phone-only.vb-slope-doc td.num-cell { box-sizing: border-box; width: 50%; margin-right: 0; padding-right: 0.75em; vertical-align: top; }  /* three series: each value under its own heading */
-    .vb-phone-only.vb-radar-doc td.num-cell .badge-est, .vb-phone-only.vb-slope-doc td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }
-    /* Shared column headings (UI round 7): the series names head their columns once, above the records, so each
-       record shows its name, then its numbers aligned under those headings; a number never leaves its unit. */
+    .vb-phone-only.vb-radar-doc td.num-cell, .vb-phone-only.vb-slope-doc td.num-cell { box-sizing: border-box; width: 50%; margin-right: 0; padding-right: 0.75em; vertical-align: top; }    .vb-phone-only.vb-radar-doc td.num-cell .badge-est, .vb-phone-only.vb-slope-doc td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }
     .vb-phone-only:is(.vb-radar-doc, .vb-slope-doc) thead { position: static; width: auto; height: auto; overflow: visible; clip-path: none; display: block; }
     .vb-phone-only:is(.vb-radar-doc, .vb-slope-doc) thead tr { display: flex; align-items: end; border: 1px solid transparent; padding: 0 0.75em 0.3em; }
     .vb-phone-only:is(.vb-radar-doc, .vb-slope-doc) thead th {
       display: block; box-sizing: border-box; width: 50%; padding: 0 0.75em 0 0; border: 0; background: none;
       text-align: left; font-size: var(--fs-small); font-weight: 600; color: var(--quiet); white-space: normal;
     }
-    /* Only the number columns head the records; a row's own source keeps its label in the record. */
     .vb-phone-only:is(.vb-radar-doc, .vb-slope-doc) thead th:first-child,
     .vb-phone-only.vb-radar-doc thead th:last-child,
     .vb-phone-only.vb-slope-doc thead th.vb-prov-col { display: none; }
@@ -356,19 +482,17 @@
     .vb-phone-only:is(.vb-radar-doc, .vb-slope-doc) thead .vb-th-sep { display: none; }
     .vb-phone-only:is(.vb-radar-doc, .vb-slope-doc) thead .vb-th-period { display: block; white-space: nowrap; font-weight: 400; }
     .trace-based { grid-template-columns: minmax(0, 1fr); }
-    .slide-foot { flex-direction: column; align-items: flex-start; }
+    .slide-foot { white-space: normal; flex-direction: column; align-items: flex-start; }
   }
   @media print {
     @page { size: 338.67mm 190.5mm; margin: 0; }
     html { scroll-snap-type: none; }
-    body { background: #ffffff; }
+    body { background: var(--surface); }
     .deck-bar, .deck-foot { display: none; }
     .deck { display: block; padding: 0; }
     .frame { width: 338.67mm; max-width: none; break-after: page; page-break-after: always; break-inside: avoid; page-break-inside: avoid; }
     .frame:last-child { break-after: auto; page-break-after: auto; }
-    .slide { min-height: 190.5mm; border: 0; border-radius: 0; }
-    /* A slide a little taller than the paper would print an empty sheet after it: use narrower margins on paper. */
-    .frame > .slide { gap: 1.2cqw; padding-top: 2.4cqw; padding-bottom: 1.6cqw; }
+    .slide { min-height: 190.5mm; box-shadow: none; border-radius: 0; }
     .frame:has(.layout-trace), .frame:has(.layout-appendix) { break-inside: auto; page-break-inside: auto; }
     .layout-appendix .card { break-inside: avoid; }
   }

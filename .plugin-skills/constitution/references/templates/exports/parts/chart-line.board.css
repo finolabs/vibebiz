@@ -1,4 +1,0 @@
-/* vibebiz part: chart-line */
-  @container slide (max-width: 680px) {
-    .line-svg .line-val, .line-svg .line-x, .line-svg .line-target-label { font-size: 24px; }
-  }

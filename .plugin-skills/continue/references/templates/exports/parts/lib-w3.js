@@ -81,7 +81,7 @@
       if (!isObj(c)) { hr.appendChild(el("th", null, c)); return; }
       var th = el("th", str(c.cls) || null, str(c.text));
       if (str(c.period)) {
-        th.appendChild(el("span", "vb-th-sep", " · "));
+        th.appendChild(el("span", "vb-th-sep", "; "));
         th.appendChild(el("span", "vb-th-period", str(c.period)));
       }
       hr.appendChild(th);

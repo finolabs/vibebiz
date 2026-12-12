@@ -12,6 +12,8 @@
       wpUpdated: "Cập nhật {date}",
       wpSettled: "Đã rõ",
       wpOpen: "Đang làm rõ",
+      wpUnknown: "Chưa rõ trạng thái",
+      wpSections: "Các mục trên trang",
       wpNoTopics: "Chưa có chủ đề nào có thông tin.",
       wpFigures: "Số liệu đến giờ",
       wpFigure: "Số liệu",
@@ -32,6 +34,8 @@
       wpUpdated: "Updated {date}",
       wpSettled: "Settled",
       wpOpen: "Being clarified",
+      wpUnknown: "Status not known",
+      wpSections: "Sections on this page",
       wpNoTopics: "No topic has any information yet.",
       wpFigures: "Figures so far",
       wpFigure: "Figure",
@@ -182,21 +186,42 @@
     var sentence = document.getElementById("idea-sentence");
     if (str(idea.sentence)) sentence.textContent = str(idea.sentence);
     else if (page) sentence.appendChild(gapBadge());
-    if (idea.updated) head.appendChild(el("p", "meta", t("wpUpdated", { date: formatDate(str(idea.updated)) })));
+    // Metadata line (decision D6): the label, the update date and a link to the next step at the end of the page.
+    var metaLine = document.getElementById("wp-meta");
+    if (idea.updated) metaLine.appendChild(el("span", "wp-updated", t("wpUpdated", { date: formatDate(str(idea.updated)) })));
+    if (page) {
+      var nextLink = el("a", "wp-next-link", t("wpNext"));
+      nextLink.setAttribute("href", "#sec-next");
+      metaLine.appendChild(nextLink);
+    }
+    var nav = document.getElementById("doc-nav");
+    if (!isVi) nav.setAttribute("aria-label", t("wpSections"));
+    head.removeChild(nav);
     headerMeta(head);
+    head.appendChild(nav);
     if (!page) return;
+    // Section list (spec 009 FR-018): shown from six sections, the topics plus what is not yet clarified and the
+    // figures; the next step is reached from the metadata line.
+    var toc = document.getElementById("toc");
+    var tocItems = [];
+    function addToc(label, anchor) { tocItems.push({ label: label, anchor: anchor }); }
 
     // Topics in the page's order, each with its state and its blocks.
     var box = document.getElementById("topics");
     var blocks = isObj(input.blocks) ? input.blocks : {};
     var topics = arr(page.topics).filter(isObj);
     if (!topics.length) box.appendChild(el("p", "muted", t("wpNoTopics")));
-    topics.forEach(function (topic) {
+    topics.forEach(function (topic, i) {
       var ctx = { refs: [], role: "doc", seriesPeriod: true };
       var sec = el("section", "doc-section");
-      sec.appendChild(el("h2", null, str(topic.heading) || t("gap")));
-      var settled = topic.state === "settled";
-      sec.appendChild(el("p", "wp-state" + (settled ? " is-settled" : ""), t(settled ? "wpSettled" : "wpOpen")));
+      var anchor = "wp-topic-" + (i + 1);
+      sec.setAttribute("id", anchor);
+      var heading = str(topic.heading) || t("gap");
+      sec.appendChild(el("h2", null, heading));
+      addToc(heading, anchor);
+      // A state the page does not know shows as unknown, never as settled or open (FR-020).
+      var state = topic.state === "settled" ? "settled" : topic.state === "open" ? "open" : "unknown";
+      sec.appendChild(el("p", "wp-state is-" + state, t(state === "settled" ? "wpSettled" : state === "open" ? "wpOpen" : "wpUnknown")));
       arr(topic.blocks).forEach(function (id) {
         var file = typeof id === "string" && hasOwn.call(blocks, id) ? blocks[id] : null;
         if (!isObj(file) || !isObj(file.block)) { sec.appendChild(el("p", "notice bad", t("wpNotLoaded"))); return; }
@@ -218,12 +243,14 @@
     var figTitle = el("h2", null, t("wpFigures"));
     figTitle.id = "figures-title";
     figSec.appendChild(figTitle);
+    addToc(t("wpFigures"), "sec-figures");
     if (figuresLost) figSec.appendChild(el("p", "notice bad", t("wpFiguresNotLoaded")));
     if (FIG_ORDER.length) figSec.appendChild(figureTable(FIG_ORDER));
     else if (!figuresLost) figSec.appendChild(el("p", "muted", t("wpNoFigures")));
 
     var openSec = document.getElementById("sec-open");
     openSec.appendChild(el("h2", null, t("wpOpenTitle")));
+    addToc(t("wpOpenTitle"), "sec-open");
     var open = arr(page.open).filter(function (o) { return isObj(o) && str(o.text); });
     if (!open.length) openSec.appendChild(el("p", "muted", t("noGaps")));
     else {
@@ -244,6 +271,20 @@
     nextSec.appendChild(el("h2", null, t("wpNext")));
     if (str(page.next)) nextSec.appendChild(el("p", "wp-next", str(page.next)));
     else nextSec.appendChild(gapBadge());
+
+    // The list follows the page's order: topics, what is not yet clarified, figures.
+    var order = ["sec-open", "sec-figures"];
+    tocItems.sort(function (a, b) { return order.indexOf(a.anchor) - order.indexOf(b.anchor); });
+    if (tocItems.length >= 6) {
+      tocItems.forEach(function (it) {
+        var li = el("li");
+        var a = el("a", null, it.label);
+        a.setAttribute("href", "#" + it.anchor);
+        li.appendChild(a);
+        toc.appendChild(li);
+      });
+      nav.removeAttribute("hidden");
+    }
 
     // Narrow screens show each table row as a labelled record, as in the tech view.
     labelTableCells(document.body);

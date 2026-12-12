@@ -67,7 +67,10 @@
       zone.style.gridRow = "1 / span " + Math.max(1, items.length);
       var line = el("div", "bar-target-line");
       if (tv !== null && scale > 0) line.style.left = ((tv / scale) * 100).toFixed(2) + "%";
-      var lab = el("span", "bar-target-label", targetText(tg));
+      // The target's name is its own element, so the tech record names it as the board does (2c).
+      var lab = el("span", "bar-target-label");
+      if (tg.label) { lab.appendChild(el("span", null, tg.label)); lab.appendChild(document.createTextNode(" ")); }
+      lab.appendChild(document.createTextNode(tg.f ? figText(tg.f, true) : t("missingFigure", { id: tg.id })));
       if (isEstimate(tg.f)) lab.appendChild(estimateBadge());
       line.appendChild(lab);
       zone.appendChild(line);
@@ -90,4 +93,71 @@
     addNote(fig, sourceNote(b.source, figs, ctx));
     return fig;
   }
-  register("chart/bar", barChart);
+  // Board v4 (part 1 mock chart-bar): columns from a 1.5 px baseline, fully rounded at the top; accent only on
+  // the item the data marks, the rest --mark-2 (no mark → all one colour); the value above its column, left on
+  // the column's edge like the category under it; unit and period once in the block head; a target is a
+  // dashed --target-ink line across the columns with its label in its own right margin.
+  function barColumns(b, ctx) {
+    var items = figItems(b);
+    var tg = targetOf(b, ctx);
+    var tv = tg && isNum(tg.f) ? tg.f.value : null;
+    var figs = items.map(function (it) { return useFig(ctx, str(it.ref)); });
+    var all = figs.concat(tg ? [tg.f] : []);
+    var unit = vcUnit(all);
+    var fig = el("figure", "vc-fig vc-bar");
+    vcHead(fig, b, unit, all);
+    var vals = [0];
+    figs.forEach(function (f) { if (isNum(f)) vals.push(f.value); });
+    if (tv !== null) vals.push(tv);
+    var hi = maxOf(vals), lo = minOf(vals);
+    var W = vcWidth(ctx), n = Math.max(1, items.length);
+    var tText = tg ? (tg.label ? tg.label + ": " : "") + (tg.f ? vcNum(tg.f, unit) : t("missingFigure", { id: tg.id })) : "";
+    var tW = tg ? vcTW(tText, 14, true) + 32 : 0;
+    var plotW = Math.max(160, W - tW);
+    var pitch = Math.min(256, plotW / n), bw = Math.min(96, Math.round(pitch * 0.6));
+    var TOP = 40, SPAN = vcRoom(ctx) - 104, k = hi - lo > 0 ? SPAN / (hi - lo) : 0;
+    var base = TOP + hi * k;
+    var bottom = TOP + SPAN;
+    var H = bottom + 64;
+    var xe = (n - 1) * pitch + bw;
+    var svg = vcSvg(W, H, (b.title ? str(b.title) + ": " : "") + items.map(function (it, i) {
+      return str(it.caption || it.ref) + " " + (isNum(figs[i]) ? figText(figs[i], true) : "");
+    }).join(", ") + (tg && tv !== null ? "; " + tText : ""));
+    var anyHl = items.some(function (it) { return it.highlight === true; });
+    var labels = [], est = false;
+    items.forEach(function (it, i) {
+      var f = figs[i], x = i * pitch, hl = anyHl && it.highlight === true;
+      if (isNum(f)) {
+        var y = base - Math.max(0, f.value) * k, h = Math.abs(f.value) * k;
+        if (f.value < 0) vcPath(svg, vcBar(x, base, bw, Math.max(2, h), "down"), "vc-mk");
+        else vcPath(svg, vcBar(x, y, bw, Math.max(2, h), "up"), hl ? "vc-ac" : "vc-mk");
+        var vy = f.value < 0 ? base + h + 22 : y - 18, txt = vcNum(f, unit), w = vcTW(txt, 16, true);
+        labels.push([x, vy, txt, hl, isEstimate(f), w]);
+        if (isEstimate(f)) est = true;
+      }
+      vcWrap(svg, str(it.caption || it.ref), x, bottom + 33, Math.max(8, Math.floor(pitch / 9)), 24, hl ? "vc-lb" : "vc-l");
+    });
+    if (tg && tv !== null) {
+      var ty = base - tv * k;
+      vcLine(svg, 0, ty, xe + 8, ty, "vc-tgh");
+      vcLine(svg, 0, ty, xe + 8, ty, "vc-tg");
+      vcT(svg, xe + 32, ty + 5, "vc-tl", tText);
+      if (isEstimate(tg.f) && tg.f) {
+        var lead = tg.label ? tg.label + ": " : "";
+        vcHz(svg, svg, xe + 32 + vcTW(lead, 14, true), ty + 5, vcTW(vcNum(tg.f, unit), 14, true));
+        est = true;
+      }
+    }
+    labels.forEach(function (l) {
+      vcBack(svg, l[0] - 4, l[1] - 22, l[5] + 8, l[4] ? 34 : 28);
+      vcT(svg, l[0], l[1], l[3] ? "vc-vk" : "vc-v", l[2]);
+      if (l[4]) vcHz(svg, svg, l[0], l[1], Math.min(l[5], 48));
+    });
+    vcLine(svg, 0, base, xe + 8, base, "vc-base");
+    fig.appendChild(svg);
+    if (est) vcEstFlag(fig);
+    items.forEach(function (it, i) { if (!figs[i]) fig.appendChild(el("p", "missing", t("missingFigure", { id: str(it.ref) }))); });
+    addNote(fig, sourceNote(b.source, all, ctx));
+    return fig;
+  }
+  register("chart/bar", function (b, ctx) { return ctx.role === "doc" ? barChart(b, ctx) : barColumns(b, ctx); });

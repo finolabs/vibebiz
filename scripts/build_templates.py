@@ -7,14 +7,18 @@ templates/exports/ is tracked in git. The rules are in specs/008-artifact-first/
 Usage:
     python3 scripts/build_templates.py          # write the full pages, templates/exports/parts/ and shell/
     python3 scripts/build_templates.py --check  # exit 1 if a written file is missing, changed or extra
+                                                # (and on a coverage gap)
     python3 scripts/build_templates.py --assemble <page> --data <data.json> --view <board-deck|tech-prd>
     python3 scripts/build_templates.py --verify-page <page> --data <data.json> --view <board-deck|tech-prd>
     python3 scripts/build_templates.py --assemble <page> --data <view folder> --view <working-page|working-page-files>
+    python3 scripts/build_templates.py --fonts  # maintainer only: subset the fonts into src/.../fonts.css, then build
 """
 import argparse
 import hashlib
 import json
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -24,11 +28,105 @@ OUT_DIR = ROOT / "templates" / "exports"
 PARTS = "parts"
 SHELL = "shell"
 MANIFEST = "manifest.json"
+FRAMEWORK_MAP = "framework-map.json"
+# The nine slide layouts (spec 009 data-model, `board.slides[].composition`).
+LAYOUTS = ("hero-side", "hero-full", "split-50", "top-kpi-strip", "bento", "focus-banner",
+           "annotated", "title-rail", "statement")
 
 # The core part's shared styles keep their address, src/templates/exports/shared.css (contract, "Source part").
+# fonts.css holds the embedded font subsets; --fonts writes it and it is tracked (spec 009 T042).
 STYLE_SOURCES = {
-    ("core", "shared"): ["shared.css"],
+    ("core", "shared"): ["shared.css", "fonts.css"],
 }
+
+# Embedded fonts (spec 009 FR-021, research R5): Latin and Vietnamese subsets of the OFL sources in assets/fonts/.
+# IBM Plex Sans carries the Reserved Font Name "Plex", so its subset is renamed VB Sans in its name table and in CSS.
+FONT_DIR = ROOT / "assets" / "fonts"
+FONTS_CSS = "fonts.css"
+FONT_FACES = (
+    ("Be Vietnam Pro", 600, "be-vietnam-pro/BeVietnamPro-SemiBold.ttf", False),
+    ("Be Vietnam Pro", 700, "be-vietnam-pro/BeVietnamPro-Bold.ttf", False),
+    ("VB Sans", 400, "ibm-plex-sans/IBMPlexSans-Regular.ttf", True),
+    ("VB Sans", 600, "ibm-plex-sans/IBMPlexSans-SemiBold.ttf", True),
+)
+FONT_UNICODES = ("U+0000-00FF,U+0102-0103,U+0110-0111,U+0128-0129,U+0131,U+0152-0153,U+0168-0169,U+01A0-01A1,"
+                 "U+01AF-01B0,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,"
+                 "U+1EA0-1EF9,U+2000-206F,U+20AB,U+20AC,U+2122,U+2190-2193,U+2212,U+2215,U+2264-2265,U+FEFF,U+FFFD")
+# Runs in the interpreter that has fontTools (pyftsubset's own); reads the job as JSON on stdin and prints, per face,
+# the flavor and the base64 bytes. WOFF2 needs the brotli module; without it the subset is WOFF (zlib).
+_SUBSET_SCRIPT = r"""
+import base64, io, json, sys
+from fontTools import subset
+from fontTools.ttLib import TTFont
+job = json.load(sys.stdin)
+try:
+    import brotli  # noqa: F401
+    flavor = "woff2"
+except ImportError:
+    flavor = "woff"
+out = []
+for face in job["faces"]:
+    font = TTFont(face["path"])
+    opts = subset.Options()
+    opts.layout_features = ["kern", "liga", "calt", "ccmp", "locl", "mark", "mkmk"]
+    opts.name_IDs = ["*"]
+    opts.notdef_outline = True
+    opts.hinting = False
+    opts.desubroutinize = True
+    sub = subset.Subsetter(opts)
+    sub.populate(unicodes=subset.parse_unicodes(job["unicodes"]))
+    sub.subset(font)
+    if face["rename"]:
+        for rec in font["name"].names:
+            if rec.nameID in (1, 3, 4, 6, 16, 17, 18, 21, 22):
+                text = rec.toUnicode()
+                new = text.replace("IBM Plex Sans", "VB Sans").replace("IBMPlexSans", "VBSans").replace("Plex", "VB")
+                if new != text:
+                    rec.string = new
+    font.flavor = flavor
+    buf = io.BytesIO()
+    font.save(buf)
+    out.append({"flavor": flavor, "data": base64.b64encode(buf.getvalue()).decode("ascii")})
+json.dump(out, sys.stdout)
+"""
+
+
+def subset_fonts(src_dir: Path = None) -> int:
+    """Maintainer step: write src/templates/exports/fonts.css from the font sources. Skips, with a message and
+    exit status 0, when pyftsubset (fontTools) is not installed; the tracked fonts.css stays as it is."""
+    src_dir = src_dir or SRC_DIR
+    tool = shutil.which("pyftsubset")
+    if not tool:
+        print("fonts: pyftsubset (fontTools) is not installed; skipped, the tracked fonts.css is unchanged. "
+              "Maintainers: pip install fonttools brotli, then run --fonts again.", file=sys.stderr)
+        return 0
+    first = Path(tool).read_text(encoding="utf-8", errors="replace").splitlines()[0]
+    python = first[2:].strip().split()[0] if first.startswith("#!") else sys.executable
+    faces = [{"path": str(FONT_DIR / rel), "rename": rename} for _, _, rel, rename in FONT_FACES]
+    missing = [f["path"] for f in faces if not Path(f["path"]).is_file()]
+    if missing:
+        print("fonts: source files missing (%s); skipped, the tracked fonts.css is unchanged." % ", ".join(missing),
+              file=sys.stderr)
+        return 0
+    run = subprocess.run([python, "-I", "-c", _SUBSET_SCRIPT], input=json.dumps({"faces": faces, "unicodes": FONT_UNICODES}),
+                         capture_output=True, text=True, timeout=300)
+    if run.returncode != 0:
+        print("fonts: the subset step failed; skipped, the tracked fonts.css is unchanged.\n" + run.stderr[-2000:],
+              file=sys.stderr)
+        return 1
+    subsets = json.loads(run.stdout)
+    rules = ["/*! Embedded fonts: Be Vietnam Pro 600/700 (SIL Open Font License 1.1) and VB Sans 400/600, a subset of "
+             "IBM Plex Sans renamed under its Reserved Font Name \"Plex\" (SIL Open Font License 1.1). Latin and "
+             "Vietnamese subsets; credits in THIRD_PARTY_LICENSES.md. Written by scripts/build_templates.py --fonts. */"]
+    for (family, weight, _, _), sub in zip(FONT_FACES, subsets):
+        rules.append('@font-face { font-family: "%s"; font-style: normal; font-weight: %d; font-display: swap; '
+                     'src: url(data:font/%s;base64,%s) format("%s"); }'
+                     % (family, weight, sub["flavor"], sub["data"], sub["flavor"]))
+    (src_dir / FONTS_CSS).write_text("\n".join(rules) + "\n", encoding="utf-8")
+    flavors = sorted({sub["flavor"] for sub in subsets})
+    print("fonts: wrote %s (%d bytes, %s)%s" % (FONTS_CSS, (src_dir / FONTS_CSS).stat().st_size, "/".join(flavors),
+          "" if flavors == ["woff2"] else "; WOFF2 needs the brotli module in pyftsubset's Python"), file=sys.stderr)
+    return 0
 
 VIEWS = [
     {"name": "board-deck.html", "view": "board-deck", "tpl": "board-deck.tpl.html", "part": "view-board",
@@ -292,6 +390,14 @@ def _style_text(files: list, src_dir: Path) -> str:
     return "\n".join(t.rstrip("\n") for t in texts if t.strip()) + "\n"
 
 
+CSS_COMMENT_RE = re.compile(r"[ \t]*/\*(?!!).*?\*/[ \t]*\n?", re.S)
+
+
+def strip_css_comments(css: str) -> str:
+    """Drop style comments from the built parts; a /*! comment (the palette's source line) ships."""
+    return CSS_COMMENT_RE.sub("", css)
+
+
 def load_parts(src_dir: Path = SRC_DIR) -> dict:
     """Every part under src_dir/parts: {id: {"layer", "draws", "needs", "files": {kind: text}}}."""
     root = src_dir / PARTS
@@ -309,6 +415,9 @@ def load_parts(src_dir: Path = SRC_DIR) -> dict:
         for (pid, kind), names in STYLE_SOURCES.items():
             if pid == folder.name:
                 files[kind] = _style_text(names, src_dir)
+        for kind in KINDS[1:]:
+            if kind in files:
+                files[kind] = strip_css_comments(files[kind])
         parts[folder.name] = {"layer": meta.get("layer"), "draws": list(meta.get("draws", [])),
                               "needs": list(meta.get("needs", [])), "files": files}
     return parts
@@ -463,8 +572,33 @@ def generate(src_dir: Path = SRC_DIR) -> tuple:
     hashes += [entry["sha256"] for pid in order for entry in entries[pid].values()]
     manifest["build"] = hashlib.sha256("\n".join(hashes).encode("ascii")).hexdigest()
     files[f"{PARTS}/{MANIFEST}"] = json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"
+    files[f"{PARTS}/{FRAMEWORK_MAP}"] = framework_map_text(src_dir, manifest)
     files.update(shells)
     return manifest, files
+
+
+def framework_map_text(src_dir: Path, manifest: dict) -> str:
+    """The framework map (spec 009 data-model), copied as it is once every entry names a registered block key and
+    one of the nine layouts; scripts/checks/test_framework_map.py checks it against the card ids."""
+    raw = _read(src_dir / PARTS / FRAMEWORK_MAP)
+    try:
+        entries = json.loads(raw)
+    except ValueError as err:
+        raise PartError(f"{FRAMEWORK_MAP}: {err}") from err
+    if not isinstance(entries, dict):
+        raise PartError(f"{FRAMEWORK_MAP}: an object of card ids")
+    problems = []
+    for cid, entry in entries.items():
+        if not isinstance(entry, dict) or sorted(entry) != ["block", "composition", "slides", "tech"]:
+            problems.append(f"{FRAMEWORK_MAP}: {cid} needs exactly block, composition, slides and tech")
+            continue
+        if entry["block"] not in manifest["blocks"]:
+            problems.append(f"{FRAMEWORK_MAP}: {cid} names unregistered block {entry['block']!r}")
+        if entry["composition"] not in LAYOUTS:
+            problems.append(f"{FRAMEWORK_MAP}: {cid} names unknown composition {entry['composition']!r}")
+    if problems:
+        raise PartError("\n".join(problems))
+    return raw
 
 
 # ---- Assembling a page (contract, "Assembling one page") ----
@@ -626,11 +760,36 @@ def render_view(view: dict, src_dir: Path = SRC_DIR) -> str:
     return _assemble(view["view"], _read(src_dir / "sample-data.json"), manifest, files.__getitem__, full=True)
 
 
+# The pack command (spec 009 T029-T030): shipped beside the parts with the package check and the frontmatter
+# reader it needs written into it, because the plugin carries templates/ but never scripts/.
+PACK = "pack.py"
+PACK_EMBED_RE = re.compile(r"^EMBEDDED = \{\}$", re.M)
+CHECKS_DIR = ROOT / "scripts" / "checks"
+
+
+def pack_text(src_dir: Path = SRC_DIR, checks_dir: Path = CHECKS_DIR) -> str:
+    """templates/exports/pack.py: the source command with EMBEDDED holding the two check modules' text."""
+    src = _read(src_dir / PACK)
+    if len(PACK_EMBED_RE.findall(src)) != 1:
+        raise PartError(f"{PACK}: needs exactly one line 'EMBEDDED = {{}}'")
+    embedded = "EMBEDDED = {\n" + "".join(
+        f"    {name!r}: {_read(checks_dir / (name + '.py'))!r},\n" for name in ("frontmatter", "package_check")) + "}"
+    return PACK_EMBED_RE.sub(lambda _: embedded, src, count=1)
+
+
+def guide_files(src_dir: Path = SRC_DIR) -> dict:
+    """parts/<part>/guide.md for every part that has one (spec 009 FR-029): copied as written."""
+    return {f"{PARTS}/{p.parent.name}/guide.md": _read(p) for p in sorted((src_dir / PARTS).glob("*/guide.md"))}
+
+
 def expected_files(src_dir: Path = SRC_DIR) -> dict:
     manifest, files = generate(src_dir)
     for view in VIEWS:
         files[view["name"]] = _assemble(view["view"], _read(src_dir / "sample-data.json"), manifest,
                                         files.__getitem__, full=True)
+    files.update(guide_files(src_dir))
+    if (src_dir / PACK).is_file():
+        files[PACK] = pack_text(src_dir)
     return files
 
 
@@ -686,6 +845,20 @@ def write_templates(src_dir: Path = SRC_DIR, out_dir: Path = OUT_DIR) -> None:
             target.unlink()
 
 
+# The coverage check (scripts/checks/coverage.py, spec 009 FR-027a) runs with --check and blocks the build on any
+# gap: every part has its guide and every layout, page and field its case (turned on in spec 009 stage 2).
+COVERAGE_GATE = True
+
+
+def coverage_gaps() -> list[str]:
+    """The coverage check's gaps (scripts/checks/coverage.py)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("vibebiz_coverage", ROOT / "scripts" / "checks" / "coverage.py")
+    check = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(check)
+    return check.gaps(check.report(ROOT))
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Build the export pages from src/templates/exports/parts/.")
     parser.add_argument("--check", action="store_true", help="Fail if templates/exports/ differs from a fresh build.")
@@ -693,6 +866,8 @@ def main(argv=None) -> int:
     parser.add_argument("--verify-page", type=Path, metavar="PAGE", help="Read back PAGE against --data and --view.")
     parser.add_argument("--data", type=Path, help="The data.json the page is for, or the working page's folder.")
     parser.add_argument("--view", choices=sorted(VIEW_BY_NAME), help="The view of the page.")
+    parser.add_argument("--fonts", action="store_true",
+                        help="Maintainer only: subset the fonts into src/templates/exports/fonts.css, then build.")
     args = parser.parse_args(argv)
 
     try:
@@ -713,7 +888,19 @@ def main(argv=None) -> int:
             problems = template_drift()
             for p in problems:
                 print(p, file=sys.stderr)
+            cover_gaps = coverage_gaps()
+            if COVERAGE_GATE:
+                for g in cover_gaps:
+                    print(f"coverage: {g}", file=sys.stderr)
+                problems = problems + cover_gaps
+            elif cover_gaps:
+                print(f"coverage: {len(cover_gaps)} gaps, expected until spec 009 stage 2 turns COVERAGE_GATE on "
+                      f"(python3 scripts/checks/coverage.py --gaps lists them)", file=sys.stderr)
             return 1 if problems else 0
+        if args.fonts:
+            status = subset_fonts()
+            if status:
+                return status
         write_templates()
     except (ValueError, OSError) as err:
         print(err, file=sys.stderr)

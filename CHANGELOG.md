@@ -4,6 +4,22 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Changed
+
+- New board deck design: every slide shares one frame (section label, title, one message, the content, a footer with only that slide's sources) on an 8 px grid, in nine layouts chosen from the framework each slide uses, with a cover and, once the board has decided, a closing page with the decision and the next actions.
+- The tech document uses Vietnamese section names only, one table style for every figure (grouped by name or source, period, value and code, the shared source said once under the table), and ends with the open questions, the decisions vibebiz weighed and where the Spec Kit file is; the full figures table follows as an appendix.
+- The page in progress lists its sections once it has six, links to the next step from its first line, and shows "Chưa rõ trạng thái" for a topic whose state is unknown.
+- All three views use embedded Be Vietnam Pro and VB Sans (a renamed subset of IBM Plex Sans), so they look the same on every machine and load no font from the network.
+- The README pair shows a picture of every layout, page and block, from fictional data.
+
+### Added
+
+- Optional fields in `exports/data.json`: a slide's `section` and `composition`, the board's `closing`, and a figure's `name`, `publication` and `locator`. A workspace written before them packages as before.
+
+### Fixed
+
+- On the example's slide 3 the bullet chart's name no longer runs into its figure, and the callout stays inside the slide margin.
+
 ## [0.1.12] - 2026-12-04
 
 ### Added

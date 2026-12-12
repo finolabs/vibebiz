@@ -12,7 +12,7 @@
     return w3t("Trên ", "Above ") + figText(top, true) + w3t(": chưa xếp dải", ": no band set");
   }
 
-  function w3BandBounds(bandFs, maxF) {
+  function w3BandBounds(bandFs, maxF, all) {
     var names = [w3t("Kém", "Poor"), w3t("Đạt", "Fair"), w3t("Tốt", "Good")];
     var parts = [];
     var last = bandFs.length - 1;
@@ -32,12 +32,12 @@
     var lines = [];
     parts.forEach(function (p) {
       var cur = lines.length ? lines[lines.length - 1] : null;
-      if (cur !== null && (cur + " · " + p).length <= 78) lines[lines.length - 1] = cur + " · " + p;
+      if (cur !== null && (cur + "; " + p).length <= 78) lines[lines.length - 1] = cur + "; " + p;
       else lines.push(p);
     });
-    if (lines.length <= 2) return lines;
+    if (all || lines.length <= 2) return lines;
     var second = lines[1];
-    while (second.length + 2 > 78 && second.lastIndexOf(" · ") > 0) second = second.slice(0, second.lastIndexOf(" · "));
+    while (second.length + 2 > 78 && second.lastIndexOf("; ") > 0) second = second.slice(0, second.lastIndexOf("; "));
     return [lines[0], second + " …"];
   }
 
@@ -92,13 +92,13 @@
               line.appendChild(document.createTextNode(" – " + (bi < rd.bandIds.length - 1 ? w3t("dưới ", "under ") : "")));
             }
             line.appendChild(w3ValSpan(ctx, str(bid), false).node);
-            if (!firstBand) bandFrag.appendChild(document.createTextNode(" · "));
+            if (!firstBand) bandFrag.appendChild(document.createTextNode("; "));
             bandFrag.appendChild(line);
             firstBand = false;
           });
           var tail = w3BandTail(rd.bandFs, rd.mf);
           if (tail) {
-            bandFrag.appendChild(document.createTextNode(" · "));
+            bandFrag.appendChild(document.createTextNode("; "));
             bandFrag.appendChild(el("span", "vb-bullet-range", tail));
           }
         } else {
@@ -125,7 +125,7 @@
           cells: cells,
           _src: rowSrc,
           // Provenance sits on its own line below the comparison (UI round 4), not in narrow columns.
-          prov: t("source") + ": " + (rowSrc || "—") + (rowPeriod ? " · " + t("period") + ": " + rowPeriod : "")
+          prov: t("source") + ": " + (rowSrc || "—") + (rowPeriod ? "; " + t("period") + ": " + rowPeriod : "")
         };
       });
       // Provenance every row shares is said once, in the block's source note; when the figures' shared
@@ -148,140 +148,121 @@
       return bulletDoc;
     }
 
-    var fig = el("figure", "chart vb-bullet-wrap");
-    addNote(fig, blockTitle(b));
+    return bulletV4(b, ctx, rowsData, figs, missing);
+  }
 
-    var legend = el("div", "vb-chart-legend vb-bullet-legend");
-    [
-      ["is-actual", w3t("Thực tế", "Actual")],
-      ["is-target", w3t("Mục tiêu", "Target")],
-      ["is-poor", w3t("Kém", "Poor")],
-      ["is-ok", w3t("Đạt", "Fair")],
-      ["is-good", w3t("Tốt", "Good")]
-    ].forEach(function (pair) {
-      var item = el("span", "vb-legend-item");
-      item.appendChild(el("span", "vb-legend-swatch vb-bullet-sw " + pair[0]));
-      item.appendChild(document.createTextNode(pair[1]));
-      legend.appendChild(item);
-    });
-    fig.appendChild(legend);
-
-    var units = rowsData.map(function (rd) { return rd.af ? str(rd.af.unit) : ""; });
-    var sameUnit = units.every(function (u) { return u === units[0]; });
-    var hasCustomMax = rowsData.some(function (rd) { return !!rd.mf; });
-
-    function rowMaxOf(rd) {
+  // Board v4 (part 1 mock chart-bullet, Fio chose A 10/12): a left column with the name and the actual as a
+  // big figure; bands --band-1/2/3 (darker is worse) with the first named by its bound; one actual colour,
+  // a fully rounded bar; the target dashed --target-ink and named above; the unbanded tail a dashed box;
+  // band edges as ticks under the bands. A row whose bounds have no room lists them under the chart.
+  function bulletV4(b, ctx, rowsData, figs, missing) {
+    var fig = el("figure", "vc-fig vb-bullet-wrap");
+    var per = function (fs) { return vcPeriods(fs.filter(Boolean), "").join(", "); };
+    var ap = per(rowsData.map(function (rd) { return rd.af; })), tp = per(rowsData.map(function (rd) { return rd.tf; }));
+    var extra = [ap ? w3t("Thực tế ", "Actual ") + ap : "", tp ? w3t("mục tiêu cho ", "target for ") + tp : ""].filter(Boolean).join("; ");
+    var head = el("p", "vc-h", str(b.title));
+    fig.appendChild(head);
+    if (extra) fig.appendChild(el("p", "vc-u", extra));
+    var W = vcWidth(ctx), n = rowsData.length, RH = n >= 3 ? 88 : 96;
+    var LX = Math.round(W / 3), PR = W - 72;
+    // A name on more than one line pushes its row down by the extra lines, so the big figure never sits on it.
+    var LBL_MAX = Math.max(12, Math.floor((LX - 48) / 9));
+    var extras = rowsData.map(function (rd) { return (vcLines(rd.lab, LBL_MAX).length - 1) * 20; });
+    var tops = [], H = 0;
+    extras.forEach(function (x) { tops.push(H); H += RH + x; });
+    var svg = vcSvg(W, H, (b.title ? str(b.title) + ": " : "") + rowsData.map(function (rd) {
+      return rd.lab + " " + (rd.af ? formatValue(rd.af) : "?") + " / " + (rd.tf ? formatValue(rd.tf) : "?");
+    }).join(", "));
+    svg.setAttribute("class", "vc vb-bullet-svg");
+    var est = false, tail = false, unfit = [];
+    // The unbanded stretch is named in the plot like a band; the footer key names it only where that name does not fit.
+    var tailName = w3t("ngoài dải", "no band");
+    var bandCls = ["is-poor", "is-ok", "is-good"], bandFill = ["vc-b1", "vc-b2", "vc-b3"];
+    rowsData.forEach(function (rd, i) {
+      var T = tops[i];
+      var hl = rd.item.highlight === true;
+      vcWrap(svg, rd.lab, 0, T + 16, LBL_MAX, 20, "vc-lb vb-bullet-label" + (hl ? " is-hl" : ""));
+      T += extras[i];
+      if (isNum(rd.af)) {
+        var fp = figParts(rd.af, true);
+        var big = svgEl("text", { x: 0, y: T + 64, "class": "vb-bullet-fig" });
+        big.textContent = fp.num;
+        svg.appendChild(big);
+        var bw = vcTW(fp.num, 40, true);
+        if (fp.rest) vcT(svg, bw + 10, T + 64, "vc-tk vb-bullet-unit", fp.rest);
+        if (isEstimate(rd.af)) { vcHz(svg, svg, 0, T + 64, Math.min(bw, 64)); est = true; }
+      } else vcGap(svg, 0, T + 60, rd.item.actual_ref, ctx);
       var vals = [];
       if (isNum(rd.af) && rd.af.value > 0) vals.push(rd.af.value);
       if (isNum(rd.tf) && rd.tf.value > 0) vals.push(rd.tf.value);
       rd.bandFs.forEach(function (bf) { if (isNum(bf) && bf.value > 0) vals.push(bf.value); });
-      if (!vals.length) vals.push(1);
-      if (isNum(rd.mf) && rd.mf.value > 0) return Math.max(rd.mf.value, maxOf(vals));
-      return maxOf(vals) * 1.1;
-    }
-    var sharedMax = maxOf(rowsData.map(rowMaxOf));
-    var minRowMax = minOf(rowsData.map(rowMaxOf));
-    var useShared = sameUnit && !hasCustomMax && sharedMax <= minRowMax * 4;
-
-    // W leaves room after RIGHT for the longest "actual / target" label with its period (UI round 10).
-    var W = 672, LEFT = 176, RIGHT = 448, TOP = 12, ROW_H = 62, BOT = 12;
-    var H = TOP + rowsData.length * ROW_H + BOT;
-    var plotW = RIGHT - LEFT;
-
-    var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vb-chart-svg vb-bullet-svg", role: "img" });
-    svg.setAttribute("aria-label", (b.title ? str(b.title) + ": " : "") + rowsData.map(function (rd) {
-      return rd.lab + " " + (rd.af ? formatValue(rd.af) : "?") + " / " + (rd.tf ? formatValue(rd.tf) : "?");
-    }).join(", "));
-
-    var anyHl = rowsData.some(function (rd) { return rd.item.highlight === true; });
-    rowsData.forEach(function (rd, i) {
-      var cy = TOP + i * ROW_H + ROW_H / 2;
-      var hl = !anyHl || rd.item.highlight === true;
-      var rMax = useShared ? sharedMax : rowMaxOf(rd);
-      if (rMax <= 0) rMax = 1;
-      var px = function (v) { return LEFT + clamp(v / rMax, 0, 1) * plotW; };
-
-      svgWrapText(svg, rd.lab, LEFT - 10, cy + 4, 22, 14, {
-        "text-anchor": "end", "font-size": 12,
-        "class": "vb-bullet-label" + (hl ? " is-hl" : "")
-      });
-
-      svg.appendChild(svgEl("rect", {
-        x: LEFT, y: (cy - 12).toFixed(1), width: plotW, height: 24, rx: 4,
-        "class": "vb-bullet-track"
-      }));
-
-      // Each band keeps its own slot (poor, fair, good): a missing threshold
-      // leaves its band undrawn instead of shifting the others.
-      var bandCls = ["is-poor", "is-ok", "is-good"];
-      var prevX = LEFT;
+      var rMax = isNum(rd.mf) && rd.mf.value > 0 ? Math.max(rd.mf.value, maxOf(vals.concat(0))) : (vals.length ? maxOf(vals) * 1.1 : 1);
+      var px = function (v) { return LX + clamp(v / rMax, 0, 1) * (PR - LX); };
+      var unit = rd.af ? figParts(rd.af, true) : null;
+      var tickText = function (f) { return figParts(f, true).num.replace(/%$/, ""); };
+      // Bands, each in its own slot: a missing threshold leaves its band undrawn instead of shifting the others.
+      var prevX = LX, prevV = 0, ticks = [[LX, "0"]], names = [], fits = true;
       rd.bandFs.forEach(function (bf, bi) {
         if (!isNum(bf)) { prevX = null; return; }
         var endX = px(bf.value);
-        var bw = prevX === null ? 0 : Math.max(0, endX - prevX);
-        if (bw > 0) {
-          svg.appendChild(svgEl("rect", {
-            x: prevX.toFixed(1), y: (cy - 12).toFixed(1), width: bw.toFixed(1), height: 24,
-            "class": "vb-bullet-band " + bandCls[bi]
-          }));
+        if (prevX !== null && endX - prevX > 2) {
+          var r = svgEl("rect", { x: (prevX + (bi ? 1 : 0)).toFixed(1), y: T + 32, width: (endX - prevX - (bi ? 1 : 0) - 1).toFixed(1), height: 40, rx: 6,
+            "class": "vb-bullet-band " + bandCls[bi] + " " + bandFill[bi] });
+          svg.appendChild(r);
+          var nm = bi === 0 ? w3t("kém dưới ", "poor under ") + figParts(bf, true).num : (bi === 1 ? w3t("đạt", "fair") : w3t("tốt", "good"));
+          names.push([prevX + 8, nm, endX - prevX - 16, bi]);
         }
-        prevX = endX;
+        ticks.push([endX, tickText(bf)]);
+        prevX = endX; prevV = bf.value;
       });
-      // At most two lines of whole bounds, rather than run past the plot.
-      w3BandBounds(rd.bandFs, rd.mf).forEach(function (line, li) {
-        var bNode = svgEl("text", { x: LEFT, y: (cy + 25 + li * 12).toFixed(1), "font-size": 10.5, "class": "vb-bullet-bounds" });
-        bNode.textContent = line;
-        svg.appendChild(bNode);
-      });
-
-      if (isNum(rd.af)) {
-        var aw = Math.max(3, px(rd.af.value) - LEFT);
-        svg.appendChild(svgEl("rect", {
-          x: LEFT, y: (cy - 5).toFixed(1), width: aw.toFixed(1), height: 10, rx: 2,
-          "class": "vb-bullet-actual" + (hl ? " is-hl" : "")
-        }));
+      var lastX = ticks[ticks.length - 1][0];
+      if (rd.bandFs.length && PR - lastX > 5) {
+        svg.appendChild(svgEl("rect", { x: (lastX + 3).toFixed(1), y: T + 33, width: (PR - lastX - 4).toFixed(1), height: 38, rx: 6, "class": "vb-bullet-tail" }));
+        if (vcTW(tailName, 14, true) <= PR - lastX - 16) names.push([lastX + 8, tailName, PR - lastX - 16, 3]);
+        else tail = true;
       }
-
+      if (isNum(rd.af)) {
+        var ax = px(rd.af.value);
+        svg.appendChild(svgEl("rect", { x: LX, y: T + 40, width: Math.max(16, ax - LX).toFixed(1), height: 16, rx: 8, "class": "vb-bullet-actual" + (hl ? " is-hl" : "") }));
+      }
+      names.forEach(function (nm) {
+        if (vcTW(nm[1], 14, true) <= nm[2]) vcT(svg, nm[0], T + 70, "vb-bullet-bname" + (nm[3] === 0 ? " is-b1" : ""), nm[1]);
+        else if (nm[3] === 0) fits = false;
+      });
       if (isNum(rd.tf)) {
         var tx = px(rd.tf.value);
-        svg.appendChild(svgEl("line", {
-          x1: tx.toFixed(1), x2: tx.toFixed(1),
-          y1: (cy - 14).toFixed(1), y2: (cy + 14).toFixed(1),
-          "class": "vb-bullet-target"
-        }));
+        vcLine(svg, tx, T + 22, tx, T + 78, "vc-tg vb-bullet-target");
+        var tl = w3t("Mục tiêu ", "Target ") + figText(rd.tf, true), tw = vcTW(tl, 14, true);
+        var lx = Math.min(tx + 4, W) - tw;
+        vcT(svg, lx, T + 14, "vc-tl", tl);
+        if (isEstimate(rd.tf)) { vcHz(svg, svg, lx + tw - 48, T + 14, 48); est = true; }
       }
-
-      // Two labelled lines, actual over target, so the pair never relies on its order (UI round 6).
-      var vNode = svgEl("text", {
-        x: RIGHT + 10, y: (cy - 3).toFixed(1),
-        "text-anchor": "start", "font-size": 12,
-        "class": "vb-chart-val vb-bullet-val" + (hl ? " is-hl" : "")
+      // Ticks: 0, every band edge, and the scale end with its unit beyond the plot.
+      var maxT = (isNum(rd.mf) ? figText(rd.mf, true) : (unit && unit.rest ? unit.rest : ""));
+      var lastEnd = -Infinity;
+      ticks.forEach(function (tk, ti) {
+        var w = vcTW(tk[1], 12, false), x0 = ti ? tk[0] - w / 2 : tk[0];
+        if (x0 < lastEnd + 8 || x0 + w > PR + 4) { fits = false; return; }
+        vcT(svg, x0, T + 88, "vc-tk", tk[1]);
+        lastEnd = x0 + w;
       });
-      [[w3t("Thực tế", "Actual"), rd.af], [w3t("Mục tiêu", "Target"), rd.tf]].forEach(function (pv, pi) {
-        var line = svgEl("tspan", { x: RIGHT + 10, dy: pi ? 15 : 0 });
-        var lbl = svgEl("tspan", { "class": "vb-pair-lbl" });
-        lbl.textContent = pv[0] + " ";
-        line.appendChild(lbl);
-        line.appendChild(document.createTextNode(pv[1] ? figText(pv[1], true) : "?"));
-        // The value's own period beside it, from the figure only, as the phone cards show it (UI round 10).
-        if (pv[1] && str(pv[1].period)) {
-          var per = svgEl("tspan", { "class": "vb-pair-period" });
-          per.textContent = " · " + str(pv[1].period);
-          line.appendChild(per);
-        }
-        vNode.appendChild(line);
-      });
-      svg.appendChild(vNode);
+      if (maxT && vcTW(maxT, 12, false) <= W - PR - 12) vcT(svg, PR + 12, T + 88, "vc-tk", maxT); else if (maxT) fits = false;
+      if (!fits) unfit.push(rd);
     });
-
     fig.appendChild(svg);
-    if (figs.some(isEstimate)) {
-      var est = el("p", "chart-est");
-      est.appendChild(estimateBadge());
-      fig.appendChild(est);
+    if (unfit.length) {
+      var list = el("div", "vb-chart-legend vb-bullet-vals");
+      unfit.forEach(function (rd) {
+        list.appendChild(el("span", "vb-bullet-bounds", rd.lab + ": " + w3BandBounds(rd.bandFs, rd.mf, true).join("; ")));
+      });
+      fig.appendChild(list);
     }
+    // The target is named on its line and the actual by its figure, so the footer key names only the dashed
+    // box of an unbanded stretch too short to carry its name.
+    if (tail) footKey(fig, [["is-open", w3t("Ngoài dải", "No band")]]);
+    if (est || figs.some(isEstimate)) vcEstFlag(fig);
     missing.forEach(function (id) { fig.appendChild(el("p", "missing", t("missingFigure", { id: id }))); });
-    addNote(fig, w3ChartNote(b, figs, ctx));
+    addNote(fig, sourceNote(b.source, figs, ctx));
     return fig;
   }
   register("chart/bullet", function (b, ctx) {

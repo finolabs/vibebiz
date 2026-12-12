@@ -22,6 +22,7 @@ Modules are reference files under `core/`, copied into each entry skill's `refer
 | workspace | `core/workspace.md` | every entry skill | folder | scaffold, table of contents | layout, index |
 | drive workspace | `core/drive-workspace.md` | workspace (Drive mode, spec 002) | the user's Drive through the connector, inside the workspace folder | Drive files by replacement, `index.json` | layout and index in Drive |
 | export guidelines | `core/export-guidelines.md` | package | | | Appendix D rules, aesthetics |
+| package branches | `core/package-branches.md` | package, working page | as package | as package | the steps only some runs take: brand theme (6a), assembling without a shell (7a), Google Slides and Docs (9), PDF (9a), PowerPoint and Word (9b); spec 009 T032 |
 | writing rules | `core/writing-rules.md` | every module | coverage (`language`), decisions (address form) | decisions (address-form entry) | plain language, vague-term list, Vietnamese style, address form |
 | anti-sycophancy | `core/anti-sycophancy.md` | challenge, router | | | Principle III rules |
 

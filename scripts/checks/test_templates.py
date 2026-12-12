@@ -36,7 +36,7 @@ GAP_VI = "Chưa làm rõ"
 
 EXPECTED_CSP = (
     "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; "
-    "img-src data:; base-uri 'none'; form-action 'none'"
+    "img-src data:; font-src data:; base-uri 'none'; form-action 'none'"
 )
 DATA_SCRIPT_RE = re.compile(
     r'<script\s+type="application/json"\s+id="vibebiz-data">(.*?)</script>',
@@ -203,7 +203,7 @@ def slide_markup(result, n):
 
 
 def section_markup(result, sid):
-    m = re.search(r'<section class="doc-section" id="%s">(.*?)</section>' % re.escape(sid), result["markup"], re.S)
+    m = re.search(r'<section class="doc-section[^"]*" id="%s">(.*?)</section>' % re.escape(sid), result["markup"], re.S)
     return m.group(1) if m else ""
 
 
@@ -488,7 +488,8 @@ class UiReviewRound1(unittest.TestCase):
         row = re.search(r"<tr>.*?</tr>", section_markup(render("tech-prd", data), "sec-non-functional").split("<tbody>")[1]).group(0)
         self.assertIn('<td data-label="Điều kiện dừng"><span class="tag-gap">Chưa làm rõ</span></td>', row)
         board = _text(slide_markup(render("board-deck", data), 9))
-        self.assertIn("Đi tiếp: Độ chính xác tồn kho đạt ngưỡng", board)
+        self.assertIn("Đi tiếp khi: Độ chính xác tồn kho đạt ngưỡng", board)
+        self.assertIn("Điều kiện dừng Chưa làm rõ", board)  # the missing kill rule stays a gap on the slide
 
     # Board blocking: trace-bar widths are exact shares; a narrow segment's label sits outside; badge on its own line.
     def test_trace_bar_is_proportional_with_outside_labels(self):
@@ -516,7 +517,7 @@ class UiReviewRound1(unittest.TestCase):
         self.assertIn('<div class="vb-tree-branch"><div class="tree-node vb-tree-node is-excluded">', board[out:])
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
         self.assertNotIn("text-decoration: line-through", html)
-        self.assertIn(".vb-tree-branch > .tree-node::before", html)
+        self.assertIn(".vb-tree-out .tree-node::before", html)
 
     # Code review N1: an excluded branch keeps its children on the board, with no gap badge for a parent.
     def test_tree_excluded_branch_keeps_its_children(self):
@@ -563,7 +564,7 @@ class UiReviewRound1(unittest.TestCase):
         self.assertNotRegex(markup, r"<td(?: class=\"[^\"]*\")?>")
         html = (build_templates.OUT_DIR / "tech-prd.html").read_text(encoding="utf-8")
         self.assertIn("td[data-label]::before { content: attr(data-label);", html)
-        self.assertIn(".item-id, .figures-table td:nth-child(4) { white-space: nowrap; }", html)
+        self.assertIn(".item-id { white-space: nowrap; }", html)
 
     # Board phone: dense figures carry their tech-view list, shown only on a phone-width slide.
     def test_board_dense_figures_carry_phone_lists(self):
@@ -587,16 +588,21 @@ class UiReviewRound1(unittest.TestCase):
     def test_quadrants_name_their_axis_ends(self):
         board = slide_markup(render("board-deck", _load("valid_wave1_blocks.json")), 4)
         self.assertEqual(re.findall(r'<div class="vb-quad-coords">([^<]*)</div>', board), [
-            "Tác động cao · Ít công sức", "Tác động cao · Nhiều công sức",
-            "Tác động thấp · Ít công sức", "Tác động thấp · Nhiều công sức"])
+            "Tác động cao; Ít công sức", "Tác động cao; Nhiều công sức",
+            "Tác động thấp; Ít công sức", "Tác động thấp; Nhiều công sức"])
 
     # Board labels: keys for RACI letters and bubble size; options without a figure say so.
     def test_keys_for_raci_and_bubble_size_and_options_without_measure(self):
         data = _load("valid_wave1_blocks.json")
         board = render("board-deck", data)
-        self.assertIn("R: người thực hiện · A: người chịu trách nhiệm cuối · C: người góp ý · I: người được báo",
-                      _text(slide_markup(board, 6)))
-        self.assertIn("Kích thước bong bóng: quy mô", _text(slide_markup(board, 5)))
+        # Part 1 v4 (2c): the letters are bold beside their words, and the key names the tinted main role.
+        self.assertIn("R người thực hiện; A người chịu trách nhiệm cuối; C người góp ý; I người được báo",
+                      re.sub(r"</?b>", "", slide_markup(board, 6)))
+        # Part 1 v4 (2c): the bubble key draws a ring for each real size with its value.
+        key = re.search(r'<div class="vb-scatter-key"><span class="vb-scatter-kl">Cỡ bóng</span>(.*?)</div>',
+                        slide_markup(board, 5), re.S)
+        self.assertTrue(key)
+        self.assertGreaterEqual(key.group(1).count('class="vb-scatter-kc"'), 1)
         self.assertIn("R: người thực hiện", _text(section_markup(render("tech-prd", data), "sec-requirements")))
         legacy = slide_markup(render("board-deck", _load("valid_legacy_compat.json")), 4)
         self.assertEqual(legacy.count("Không có số đo"), 2)
@@ -605,8 +611,8 @@ class UiReviewRound1(unittest.TestCase):
     # Line charts: a value label sits below a dot whose neighbours are all higher, off the stroke.
     def test_line_labels_move_below_local_minima(self):
         board = slide_markup(render("board-deck", _load("valid_legacy_compat.json")), 2)
-        ys = [float(y) for y in re.findall(r'<text x="[0-9.]+" y="([0-9.]+)"[^>]*class="line-val"', board)]
-        dots = [float(y) for y in re.findall(r'<circle cx="[0-9.]+" cy="([0-9.]+)"[^>]*class="line-dot', board)]
+        ys = [float(y) for y in re.findall(r'<text x="[0-9.]+" y="([0-9.]+)"[^>]*class="vc-v vc-lv"', board)]
+        dots = [float(y) for y in re.findall(r'<circle cx="[0-9.]+" cy="([0-9.]+)"[^>]*class="vc-dot"', board)]
         data = _load("valid_legacy_compat.json")
         vals = [_fig(data, it["ref"])["value"] for it in _slide(data, 2)["blocks"][3]["items"]]
         self.assertEqual(len(ys), len(vals))
@@ -626,13 +632,14 @@ class UiReviewRound1(unittest.TestCase):
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
         for rule in (".bar-value { position: relative; z-index: 1; background: var(--surface);",
                      "paint-order: stroke fill;",
-                     ".g-bar .g-text, .g-bar .tag-gap { position: relative; z-index: 2; }",
-                     ".slide .bar-value { order: -1; }",
+                     ".g-gapnote .tag-gap { background: var(--surface);",
                      ".vb-quad-yaxis, .vb-quad-xaxis { display: none; }",
                      ".trace-matrix td:has(> .dot.is-none) { display: none; }"):
             self.assertIn(rule, html)
-        for cls in ("vb-fishbone-rib", "vb-fishbone-twig", "vb-funnel-leader", "vb-slope-line"):
-            self.assertRegex(html, r"\.%s \{\s*stroke: var\(--quiet\);" % cls)
+        # Part 1 v4 (2c): bones and twigs in --mark-2 (3:1 on the surface), the marked branch in the accent.
+        self.assertIn(".vc .vb-fishbone-rib, .vc .vb-fishbone-twig { stroke: var(--mark-2); stroke-width: 1.5; }", html)
+        self.assertIn(".vc .is-hl > .vb-fishbone-rib, .vc .is-hl > .vb-fishbone-twig { stroke: var(--accent); }", html)
+        self.assertIn(".vc .vb-slope-line { stroke: var(--mark-2); stroke-width: 2; }", html)  # part 1 v4 (2c)
 
 
 @unittest.skipUnless(NODE, "node is not installed; the behavioural render tests need it")
@@ -646,7 +653,7 @@ class UiReviewRound2(unittest.TestCase):
                      "th, td { overflow-wrap: break-word; }",
                      ".doc-section { overflow-wrap: break-word; }",
                      ".doc-section > *, .doc-section figure { max-width: 100%; min-width: 0; }",
-                     ".figures-table tr { display: grid; grid-template-columns: 8.5em minmax(0, 1fr);",
+                     ".figures-table thead { position: static;",
                      ".compare:has(.side-list) { grid-template-columns: minmax(0, 1fr); }"):
             self.assertIn(rule, html)
         self.assertNotIn(".compare { grid-template-columns: minmax(0, 1fr); }", html)
@@ -657,14 +664,18 @@ class UiReviewRound2(unittest.TestCase):
         data = _load("valid_wave3_blocks.json")
         board = slide_markup(render("board-deck", data), 7)
         # UI round 4: the stretch above "Tốt" is named, so no reading is left without a band.
-        self.assertIn('class="vb-bullet-bounds">Kém &lt; 70% · Đạt 70% – dưới 85% · Tốt 85% – 98% · '
-                      'Trên 98%: chưa xếp dải</text>', board)
-        self.assertIn('class="vb-bullet-bounds">Thang tối đa 100%</text>', board)
-        self.assertIn('class="vb-bullet-bounds">Kém &lt; 3,2 điểm · Đạt 3,2 điểm – dưới 4 điểm · Tốt 4 điểm – 4,8 điểm'
-                      '</text>', board)
-        self.assertIn('class="vb-bullet-bounds">Trên 4,8 điểm: chưa xếp dải · Thang tối đa 5 điểm</text>', board)
+        # Part 1 v4 (2c): the first band is named by its bound, every band edge is a tick under the bands, the
+        # scale end carries the unit and the unbanded stretch is a dashed box, named in the plot or, too short, in the key.
+        svg = re.search(r'<svg[^>]*vb-bullet-svg.*?</svg>', board, re.S).group(0)
+        names = re.findall(r'class="vb-bullet-bname(?: is-b1)?">([^<]*)<', svg)
+        self.assertEqual([n for n in names if n.startswith("kém")], ["kém dưới 70%", "kém dưới 75%", "kém dưới 3,2"])
+        ticks = re.findall(r'class="vc-tk">([^<]*)<', svg)
+        self.assertEqual(ticks[:5], ["0", "70", "85", "98", "100%"])
+        self.assertEqual(ticks[-5:], ["0", "3,2", "4", "4,8", "5 điểm"])
+        self.assertEqual(len(re.findall(r'class="vb-bullet-tail"', svg)), 3)
+        self.assertIn("ngoài dải", _text(board).lower())
         tech = _text(section_markup(render("tech-prd", data), "sec-success-criteria"))
-        self.assertIn("Kém < 3,2 điểm · Đạt 3,2 điểm – dưới 4 điểm · Tốt 4 điểm – 4,8 điểm", tech)
+        self.assertIn("Kém < 3,2 điểm ; Đạt 3,2 điểm – dưới 4 điểm ; Tốt 4 điểm – 4,8 điểm", tech)
 
     # Tech: an OKR result without a baseline says so; later rows name their objective or group.
     def test_scorecard_and_value_chain_rows_name_their_group(self):
@@ -681,11 +692,11 @@ class UiReviewRound2(unittest.TestCase):
     def test_scorecard_kr_without_actual_matches_on_board_and_tech(self):
         data = _load("valid_wave3_blocks.json")
         board = slide_markup(render("board-deck", data), 1)
-        start = board.index('<div class="vb-sc-kr-text">Giảm sai lệch tồn kho chi nhánh')
-        row = board[start:board.index("</figure>", start)]
-        self.assertIn('<span class="vb-sc-none">Chưa làm rõ</span>', row)
-        self.assertIn('<div class="vb-sc-await">Chờ số hiện tại</div>', row)
-        self.assertNotIn("vb-sc-bar-svg", row)
+        start = board.index('<td class="vb-sc-kr-text">Giảm sai lệch tồn kho chi nhánh')
+        row = board[start:board.index("</tr>", start)]
+        # Spec 009: the "Hiện tại" cell of the OKR table says it in words; the card draws no track at all.
+        self.assertIn('<td class="num-cell vb-sc-actual"><span class="vb-sc-none">Chưa làm rõ</span></td>', row)
+        self.assertNotIn("vb-sc-bar-svg", board)
         self.assertNotIn("tag-gap", row)
         tech = section_markup(render("tech-prd", data), "sec-success-criteria")
         trow = re.search(r"<tr[^>]*>(?:(?!</tr>).)*Giảm sai lệch tồn kho chi nhánh.*?</tr>", tech, re.S).group(0)
@@ -693,10 +704,61 @@ class UiReviewRound2(unittest.TestCase):
         self.assertIn("Chờ số hiện tại", trow)
         self.assertNotIn("tag-gap", trow)
 
+    # Spec 009 canvas-buckets: MoSCoW's own name heads each toned column, the data's label below it; a neutral
+    # column has no MoSCoW name, and no column carries a count.
+    def test_canvas_buckets_name_moscow_columns_without_counts(self):
+        data = _load("valid_wave3_blocks.json")
+        cols = _slide(data, 6)["blocks"][0]["columns"]
+        moscow = {"must": "Must have", "should": "Should have", "could": "Could have", "wont": "Won\u2019t have"}
+        board = slide_markup(render("board-deck", data), 6)
+        names = re.findall(r'<div class="vb-bucket-name">(.*?)</div>', board)
+        self.assertEqual(names, [moscow[c["tone"]] for c in cols if c.get("tone") in moscow])
+        labels = re.findall(r'<div class="vb-bucket-label">(.*?)</div>', board)
+        self.assertEqual(labels, [c["label"] for c in cols])
+        self.assertNotIn("vb-bucket-count", board)
+        cols[0]["tone"] = "neutral"
+        board = slide_markup(render("board-deck", data), 6)
+        first = board[board.index('class="vb-bucket-col'):board.index("</div></div>", board.index('class="vb-bucket-col'))]
+        self.assertNotIn("vb-bucket-name", first)
+
+    # Spec 009 canvas-fit: three zones per shape, items placed by their group's words, an empty zone shows the
+    # gap mark, and the two "Khớp" arrows are drawn only when the data records a match.
+    def test_canvas_fit_zones_and_arrows_follow_the_data(self):
+        data = _load("valid_wave3_blocks.json")
+        board = slide_markup(render("board-deck", data), 4)
+        self.assertEqual(re.findall(r'class="vb-fit-zone is-(\w+)"', board),
+                         ["products", "gains", "pains", "jobs", "gains", "pains"])
+        zones = re.split(r'<div class="vb-fit-zone ', board)[1:]
+        self.assertIn("Đồng bộ tồn kho tức thời", zones[2])  # group "Giảm rào cản" relieves a pain
+        self.assertIn("Theo dõi đổi trả trực tuyến", zones[0])  # group "Sản phẩm"
+        cust = _slide(data, 4)["blocks"][0]["customer_side"]["items"]
+        if not any(re.search(r"việc|nhiệm vụ|job", str(i.get("group", "")), re.I) for i in cust):
+            self.assertIn("tag-gap", zones[3])
+        self.assertEqual(board.count('class="vb-fit-arrows"'), 1)
+        self.assertIn('<div class="vb-fit-link-label">Khớp</div>', board)
+        _slide(data, 4)["blocks"][0]["matches"] = []
+        board = slide_markup(render("board-deck", data), 4)
+        self.assertNotIn("vb-fit-arrows", board)
+        self.assertNotIn("vb-fit-link-label", board)
+
+    # Spec 009 canvas-scorecard: one fluid ground per objective, neighbours in different shapes, and no
+    # progress track, slider or perspective pill.
+    def test_canvas_scorecard_grounds_one_per_objective(self):
+        data = _load("valid_wave3_blocks.json")
+        objs = _slide(data, 1)["blocks"][0]["objectives"]
+        board = slide_markup(render("board-deck", data), 1)
+        grounds = re.findall(r'<svg[^>]*class="vb-sc-ground"[^>]*><path d="([^"]+)"', board)
+        self.assertEqual(len(grounds), len(objs))
+        self.assertNotEqual(grounds[0], grounds[1])
+        for gone in ("vb-sc-bar-svg", "vb-sc-await", "vb-pill"):
+            self.assertNotIn(gone, board)
+        owners = re.findall(r'<div class="vb-sc-owner">(.*?)</div>', board)
+        self.assertEqual(owners, ["Phụ trách: " + o["owner"] for o in objs if o.get("owner")])
+
     # Board: an option without a figure shows its own summary, not a placeholder.
     def test_option_without_figure_shows_its_summary(self):
         board = slide_markup(render("board-deck", json.loads(EXAMPLE_DATA.read_text(encoding="utf-8"))), 4)
-        self.assertIn('<span class="opt-measure-label">Bắt đầu được ngay, chưa ước tính ngày xong</span>', board)
+        self.assertIn('<div class="vb-opt-summary">Bắt đầu được ngay, chưa ước tính ngày xong</div>', board)
         self.assertNotIn("Không có số đo", board)
 
     # Board appendix: each open field once, with its places.
@@ -710,9 +772,11 @@ class UiReviewRound2(unittest.TestCase):
     # Board low: radar ticks sit left of the axis; small scatter markers keep an outline; wide slides cap SVG height.
     def test_radar_ticks_scatter_outline_and_svg_cap(self):
         board = slide_markup(render("board-deck", _load("valid_wave2_blocks.json")), 4)
-        self.assertRegex(board, r'<text x="[0-9.]+" y="[0-9.]+" text-anchor="end" font-size="13.5" class="vb-radar-tick">')
+        # Part 1 v4 (2c): ring values end just left of the 12 o'clock spoke.
+        self.assertRegex(board, r'<text x="[0-9.]+" y="[0-9.]+" class="vc-tk vb-radar-tick" text-anchor="end">')
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
-        self.assertRegex(html, r"\.vb-scatter-dot \{[^}]*stroke: var\(--quiet\);")
+        # Part 1 v4 (2c): an unmarked bubble keeps an outline in --mark-2 over its low fill.
+        self.assertRegex(html, r"\.vc \.vb-scatter-dot \{[^}]*stroke: var\(--mark-2\);")
         self.assertIn(".vb-funnel-svg, .vb-chart-svg { max-height: 26cqw; }", html)
 
 
@@ -729,7 +793,6 @@ class UiReviewRound3(unittest.TestCase):
         rule = rule[:rule.index("{")]
         for layout in ("ratio", "line", "compare", "meter", "tree"):
             self.assertIn(f".layout-{layout} .slide-body.split", rule)
-        self.assertIn(".line-svg .line-val, .line-svg .line-x, .line-svg .line-target-label { font-size: 24px; }", phone)
         self.assertIn(".gauge-svg .gauge-note { font-size: 20px; }", phone)
 
     # High and medium: takeaway and label text agree with what the block shows (fixture and example text).
@@ -754,8 +817,9 @@ class UiReviewRound3(unittest.TestCase):
     # Medium: every actual mark uses the legend's colour.
     def test_bullet_actual_uses_the_legend_colour(self):
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
-        self.assertRegex(html, r"\.vb-bullet-actual \{\s*fill: var\(--accent\);")
-        self.assertRegex(html, r"\.vb-bullet-sw\.is-actual \{ background: var\(--accent\); \}")
+        # Part 1 v4 (2c): one actual colour, the bar and its key mark alike.
+        self.assertRegex(html, r"\.vb-bullet-actual \{ fill: var\(--acc-ink\);")
+        self.assertIn(".slide .vc-sw.is-actual { background: var(--acc-ink); }", html)
 
     # Medium: the range limit is one value on its own labelled row, not filed under "Thấp".
     def test_range_limit_has_its_own_labelled_value(self):
@@ -795,23 +859,23 @@ class UiReviewRound3(unittest.TestCase):
             if f["id"] in ("N-w3-bl-1p", "N-w3-bl-1o", "N-w3-bl-1g", "N-w3-bl-1m"):
                 f["unit"] = "đơn hàng mỗi ngày"
         board = slide_markup(render("board-deck", data), 7)
-        lines = re.findall(r'class="vb-bullet-bounds">([^<]*)</text>', board)
+        # Part 1 v4 (2c): a row whose first band name or ticks have no room lists its bounds in full under the chart.
+        lines = re.findall(r'class="vb-bullet-bounds">([^<]*)</span>', board.split("vb-phone-only")[0])
         row1 = [line for line in lines if "đơn hàng mỗi ngày" in line]
-        self.assertEqual(len(row1), 2)
-        self.assertTrue(row1[1].endswith(" …"), row1)
-        self.assertTrue(all(len(line) <= 78 for line in lines), lines)
-        self.assertNotIn("Tốt 85 đơn hàng mỗi ngày", board.split("vb-phone-only")[0])
+        self.assertEqual(len(row1), 1)
+        self.assertIn("Tốt 85 đơn hàng mỗi ngày – 98 đơn hàng mỗi ngày", row1[0])
+        self.assertNotIn("…", row1[0])
         tech = _text(section_markup(render("tech-prd", data), "sec-success-criteria"))
-        self.assertIn("Tốt 85 đơn hàng mỗi ngày – 98 đơn hàng mỗi ngày · Trên 98 đơn hàng mỗi ngày: chưa xếp dải "
+        self.assertIn("Tốt 85 đơn hàng mỗi ngày – 98 đơn hàng mỗi ngày ; Trên 98 đơn hàng mỗi ngày: chưa xếp dải "
                       "100 đơn hàng mỗi ngày", tech)
         self.assertIn("Tốt 85 đơn hàng mỗi ngày – 98 đơn hàng mỗi ngày", _text(board.split("vb-phone-only", 1)[1]))
 
     # Low: radar ticks sit above the series with a backing halo.
     def test_radar_ticks_draw_over_the_series(self):
         board = slide_markup(render("board-deck", _load("valid_wave2_blocks.json")), 4)
-        self.assertGreater(board.rindex('class="vb-radar-tick"'), board.rindex('class="vb-radar-poly'))
-        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
-        self.assertRegex(html, r"\.vb-radar-tick \{[^}]*paint-order: stroke;[^}]*stroke: var\(--surface\);")
+        # Part 1 v4 (2c): each ring value draws after the series on a surface backing of its own.
+        self.assertGreater(board.rindex('vb-radar-tick"'), board.rindex('class="vb-radar-poly'))
+        self.assertEqual(len(re.findall(r'<rect [^>]*class="vc-bk"(?:/>|></rect>)<text [^>]*class="vc-tk vb-radar-tick"', board)), 5)
 
 
 @unittest.skipUnless(NODE, "node is not installed; the behavioural render tests need it")
@@ -839,8 +903,8 @@ class UiReviewRound4(unittest.TestCase):
             self.assertNotIn("vb-row-prov", rows[i][0] or "")
             self.assertIn("vb-row-prov", rows[i + 1][0])
             self.assertIn('colspan="5"', rows[i + 1][1])
-            self.assertRegex(_text(rows[i + 1][1]), r"^ ?Nguồn: .+ · Kỳ: ")
-        self.assertIn("Nguồn: Khảo sát CSAT; Kế hoạch điều hành Q1; Chuẩn vận hành · Kỳ:", _text(rows[5][1]))
+            self.assertRegex(_text(rows[i + 1][1]), r"^ ?Nguồn: .+; Kỳ: ")
+        self.assertIn("Nguồn: Khảo sát CSAT; Kế hoạch điều hành Q1; Chuẩn vận hành; Kỳ:", _text(rows[5][1]))
         css = self._tech_html()
         for rule in (".vb-bullet-doc th:first-child, .vb-bullet-doc td:first-child { min-width: 9em; }",
                      ".vb-bullet-doc td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }",
@@ -867,37 +931,35 @@ class UiReviewRound4(unittest.TestCase):
     def test_sixteen_nine_budget_rules(self):
         html = self._board_html()
         wide = at_rule_css(html, "@container slide (min-width: 681px)")
-        for rule in (".vb-hub-svg, .vb-radar-svg { max-height: 23cqw; }", ".vb-bullet-svg { max-height: 22cqw; }",
-                     ".hero > .vb-phone-pair:has(> .vb-radar-wrap) { display: grid;",
-                     ".hero > .vb-phone-pair > .vb-phone-only.vb-radar-doc { display: block; margin: 0; }"):
-            self.assertIn(rule, wide)
+        # Part 1 v4 (2c): the radar draws at its own size with its key beside it; only the hub keeps the cap.
+        self.assertIn(".vb-hub-svg { max-height: 23cqw; }", wide)
+        self.assertNotIn("vb-radar", wide)
         for rule in (".trace-matrix th, .trace-matrix td { border: 0; padding: 0.04em 0.2em; text-align: center; vertical-align: middle; line-height: 1.2; }",
                      ".trace-legend > .kind-note { margin: 0 0 0 auto; }",
                      ".vb-tree-sub.is-d2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12em), 1fr)); align-items: stretch; }",
-                     ".vb-tree-out .vb-tree-node { display: flex; flex-wrap: wrap;",
-                     ".vb-scatter-head { display: flex; flex-wrap: wrap; justify-content: space-between;"):
+                     ".vb-tree-out .vb-tree-node { display: flex; flex-wrap: wrap;"):
             self.assertIn(rule, html)
         # Text in the capped figures stays at 12 px or more at 1280 px (1cqw = 12.8 px).
-        self.assertGreaterEqual(10.5 * (22 * 12.8 / 210), 12)   # bullet bounds: 600 x 210 frame at 22cqw
-        self.assertGreaterEqual(13.5 * (23 * 12.8 / 324), 12)   # radar ticks: 560 x 324 frame at 23cqw
-        self.assertGreaterEqual(14 * (23 * 12.8 / 320), 12)     # hub notes: 1000 x 320 frame at 23cqw
+        self.assertGreaterEqual(14 * (24 * 12.8 / 312), 12)     # hub notes: 1152 x 312 7S frame at 24cqw
         w2 = render("board-deck", _load("valid_wave2_blocks.json"))
         trace = slide_markup(w2, "trace")
         legend = trace[trace.index('class="trace-legend"'):]
         self.assertIn('<div class="kind-note"><span class="badge-est">', legend)
         self.assertNotIn('class="kind-note"', trace[:trace.index('class="trace-legend"')])
-        self.assertIn('viewBox="0 0 1000 320" class="vb-hub-svg"', slide_markup(w2, 5))
-        self.assertIn('viewBox="0 0 560 324" class="vb-chart-svg vb-radar-svg"', slide_markup(w2, 4))
+        self.assertIn('viewBox="0 0 1152 312" class="vb-hub-svg is-7s"', slide_markup(w2, 5))
+        self.assertIn('viewBox="0 0 704 336" class="vc vb-radar-svg"', slide_markup(w2, 4))
         w1 = slide_markup(render("board-deck", _load("valid_wave1_blocks.json")), 5)
-        self.assertRegex(w1, r'<div class="vb-scatter-head"><div class="chart-title">[^<]*</div><p class="muted vb-scatter-key">')
+        # Part 1 v4 (2c): the block head (name, then unit and period) leads the plot; the key sits beside it.
+        self.assertRegex(w1, r'<div class="vb-scatter-main"><p class="vc-h">[^<]*</p><p class="vc-u">[^<]*</p><svg ')
 
     # Medium (w1-board-desk-dark-06): the high-end label stops before the 12-month guide.
     def test_range_end_label_stays_clear_of_the_limit_guide(self):
         board = slide_markup(render("board-deck", _load("valid_wave1_blocks.json")), 7)
-        guide = float(re.search(r'<line x1="([0-9.]+)"[^>]*class="vb-chart-target"', board).group(1))
-        m = re.search(r'<text x="([0-9.]+)" y="[0-9.]+" text-anchor="(end|start)" font-size="11" class="vb-range-num">10,5 tháng<', board)
-        self.assertEqual(m.group(2), "end")
-        self.assertLess(float(m.group(1)), guide)
+        # Part 1 v4 (2c): the label is centred on its cap unless that would cross the guide; then it ends there.
+        guide = float(re.search(r'<line x1="([0-9.]+)"[^>]*class="vc-tg"', board).group(1))
+        m = re.search(r'<text x="([0-9.]+)" y="[0-9.]+" text-anchor="(end|middle)" class="vc-v vb-range-num">10,5<', board)
+        half = 0 if m.group(2) == "end" else 17
+        self.assertLess(float(m.group(1)) + half, guide)
 
     # Medium (example-board-desk-light-02): the rate is its own driver line under the count node.
     def test_tree_node_names_its_driver_on_its_own_line(self):
@@ -935,7 +997,7 @@ class UiReviewRound4(unittest.TestCase):
     # Medium (phone chart records): one tinted card per highlighted row, a badge for a highlighted column.
     def test_phone_records_highlight_the_card_and_name_the_row(self):
         html = self._board_html()
-        phone = html[html.index("/* Phone and narrow windows: one column, the slide grows taller */"):]
+        phone = html[html.rindex("@container slide (max-width: 680px)"):]
         for rule in (".vb-phone-only tbody td:first-child::before { display: none; }",
                      ".vb-phone-only tr.is-hl { background: var(--accent-soft); }",
                      ".vb-phone-only tr.is-hl td, .vb-phone-only td.is-hl { background: none; }",
@@ -968,16 +1030,21 @@ class UiReviewRound4(unittest.TestCase):
         self.assertIn(".vb-wf-doc td:nth-child(2), .vb-wf-doc td:last-child { white-space: nowrap; }", self._tech_html())
 
     # Dark theme (w3-board-desk-dark-06): the fair band stays visible over the dark track; print stays light.
+    # Part 1 v4 (2c): the bands take --band-1/2/3, which each theme steps for itself.
     def test_dark_theme_bullet_bands_stay_distinct(self):
         html = self._board_html()
-        dark = html[html.index("@media screen and (prefers-color-scheme: dark) {\n    .vb-bullet-band.is-poor"):]
-        self.assertIn(".vb-bullet-band.is-ok { fill-opacity: 0.45; }", dark[:400])
+        self.assertIn(".vc .vc-b1 { fill: var(--band-1); }", html)
+        board = slide_markup(render("board-deck", _load("valid_wave3_blocks.json")), 7)
+        self.assertEqual(re.findall(r'class="vb-bullet-band (is-\w+) (vc-b\d)"', board)[:3],
+                         [("is-poor", "vc-b1"), ("is-ok", "vc-b2"), ("is-good", "vc-b3")])
 
     # Whitespace (w1-08, w2-06): decision figures read larger on a wide slide.
     def test_wide_slides_enlarge_pillar_and_gate_figures(self):
         html = self._board_html()
-        self.assertIn(".slide .vb-pillar-metric { font-size: max(2cqw, 20px);", html)
-        self.assertIn(".slide .vb-sg-val { font-family: var(--font-display); font-size: max(2.2cqw, 22px); }", html)
+        self.assertIn(".slide .vb-pillar-num { font-size: max(2.5cqw, 24px);", html)
+        # Part 1 v4 (2c): a stage's value is 32 px display above its summary.
+        self.assertIn(".slide .vb-sg-stage .vb-sg-val { margin-top: calc(8 * var(--u)); font-family: var(--font-display); "
+                      "font-size: max(calc(32 * var(--u)), 20px);", html)
 
     # Code review round 8 N2: a tech block without mirror_of is never matched to a board block.
     def test_unlinked_tech_blocks_are_not_compared(self):
@@ -1000,11 +1067,12 @@ class UiReviewRound5(unittest.TestCase):
         board = slide_markup(render("board-deck", data), 3)
         self.assertIn("dự kiến cải thiện rõ rệt sau 12 tuần", _text(board))
         self.assertIn(">Dự kiến sau 12 tuần<", board)
-        self.assertEqual(board.count('<tspan class="vb-slope-proj"> · dự kiến</tspan>'), 3)
+        # Part 1 v4 (2c): the column head says "Dự kiến" once; each projected slope is dashed, its value hatched.
+        self.assertEqual(board.count('class="vb-slope-proj"'), 0)
         self.assertEqual(len(re.findall(r'class="vb-slope-line[^"]* is-proj"', board)), 3)
         tech = section_markup(render("tech-prd", data), "sec-non-functional")
         # Number and word kept together (UI round 7); the tech heading names the series period (UI round 8).
-        self.assertIn('<th>Dự kiến sau 12 tuần<span class="vb-th-sep"> · </span>'
+        self.assertIn('<th>Dự kiến sau 12 tuần<span class="vb-th-sep">; </span>'
                       '<span class="vb-th-period">2026-Q4</span></th>', tech)
         # UI round 6: the column says "Dự kiến" once for a series that is all projected.
         self.assertEqual(tech.count('<span class="vb-proj-tag">dự kiến</span>'), 0)
@@ -1013,28 +1081,30 @@ class UiReviewRound5(unittest.TestCase):
             if f["id"] == "N-w3-sl-1b":
                 f["label"] = "measured"
         board = slide_markup(render("board-deck", data), 3)
-        self.assertEqual(board.count('class="vb-slope-proj"'), 2)
+        self.assertEqual(len(re.findall(r'class="vb-slope-line[^"]* is-proj"', board)), 2)
+        self.assertNotIn("dự kiến 2026-Q4", board)  # the head no longer says the whole column is projected
 
-    # High (w1-board-desk-light-01 and others): not reproduced on r6, the badge is in the kicker at every
-    # width. Guard: one kicker badge per slide with an estimate, and no rule hides it.
-    def test_estimate_badge_sits_in_the_kicker_at_every_width(self):
+    # Spec 009 FR-006 (replaces the kicker badge of UI round 6): an estimate keeps its hatched mark at every
+    # width, and a slide that shows one carries the key once, in its footer. No rule hides the mark or the key.
+    def test_estimate_key_sits_in_the_footer_at_every_width(self):
         for wave in (1, 2, 3):
             data = _load(f"valid_wave{wave}_blocks.json")
             est = {f["id"] for f in data["numbers"] if f.get("estimate") is True}
             result = render("board-deck", data)
-            badged = 0
+            keyed = 0
             for slide in data["board"]["slides"]:
                 markup = slide_markup(result, slide["n"])
-                kicker = re.search(r'<div class="kicker">(.*?)</div>', markup, re.S)
-                self.assertIsNotNone(kicker, (wave, slide["n"]))
-                shown = {i for ids in re.findall(r'data-figure="([^"]*)"', markup) for i in ids.split()}
+                foot = markup[markup.index("<footer"):]
+                body = markup[:markup.index("<footer")]
+                shown = {i for ids in re.findall(r'data-figure="([^"]*)"', body) for i in ids.split()}
                 want = 1 if shown & est else 0
-                self.assertEqual(kicker.group(1).count('class="badge-est"'), want, (wave, slide["n"]))
-                badged += want
-            self.assertGreater(badged, 0, wave)
+                self.assertEqual(foot.count('class="est-key"'), want, (wave, slide["n"]))
+                self.assertNotIn('class="kicker"', markup)
+                keyed += want
+            self.assertGreater(keyed, 0, wave)
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
         self.assertNotRegex(html, r"\.badge-est[^{]*\{[^}]*display:\s*none")
-        self.assertNotRegex(html, r"\.kicker[^{]*\{[^}]*display:\s*none")
+        self.assertNotRegex(html, r"\.est-(key|sw)[^{]*\{[^}]*display:\s*none")
 
 
     # F2: shared figure provenance that differs from the block's source is named in the note.
@@ -1060,14 +1130,15 @@ class UiReviewRound5(unittest.TestCase):
         _fig(data, "N-w1-rg-1l")["value"] = 10
         _fig(data, "N-w1-rg-1b")["value"] = 10.2
         board = slide_markup(render("board-deck", data), 7)
-        lo = re.search(r'<text x="[0-9.]+" y="([0-9.]+)" text-anchor="(?:end|start)" font-size="11" class="vb-range-num">10 tháng<', board)
-        hi = re.search(r'<text x="[0-9.]+" y="([0-9.]+)" text-anchor="(?:end|start)" font-size="11" class="vb-range-num">10,5 tháng<', board)
+        lo = re.search(r'<text x="[0-9.]+" y="([0-9.]+)" text-anchor="\w+" class="vc-v vb-range-num">10<', board)
+        hi = re.search(r'<text x="[0-9.]+" y="([0-9.]+)" text-anchor="\w+" class="vc-v vb-range-num">10,5<', board)
         self.assertGreater(float(hi.group(1)), float(lo.group(1)) + 20)
 
-    # Medium (w2-board-desk-*-02, 799 px): a strip tile keeps its icon beside the value; pillar copy is short.
+    # Medium (w2-board-desk-*-02, 799 px); spec 009 2b figures C: a strip figure is plain type with no icon
+    # and no card; pillar copy is short.
     def test_kpi_strip_tiles_put_the_icon_beside_the_value(self):
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
-        self.assertIn(".kpi-strip .tile > .tile-ico { grid-column: 1; grid-row: 1 / span 2; }", html)
+        self.assertNotIn("tile-ico", html)
         w2 = _text(slide_markup(render("board-deck", _load("valid_wave2_blocks.json")), 3))
         self.assertIn("Bốn trụ cột nhắm 95% đơn giao đúng hẹn trong 24 giờ", w2)
         self.assertNotIn("tại quầy và kho", w2)
@@ -1092,7 +1163,7 @@ class UiReviewRound5(unittest.TestCase):
         hub = slide_markup(render("board-deck", _load("valid_wave2_blocks.json")), 5)
         self.assertIn("Đồng bộ theo sự kiện", re.sub(r"<title>.*?</title>", "", hub, flags=re.S))
         self.assertIn("Tự động chuyển kho dự phòng", re.sub(r"<title>.*?</title>", "", hub, flags=re.S))
-        self.assertIn('width="236" height="94"', hub)
+        self.assertEqual(hub.count('class="vb-hub-node-dot'), 6)
 
     # Medium (w3-board-*-08): the missing checkpoints lead; target and budget are its context.
     def test_roadmap_leads_with_the_missing_checkpoints(self):
@@ -1111,33 +1182,39 @@ class UiReviewRound5(unittest.TestCase):
         self.assertNotIn("30 phút (30 phút)", tech)
         self.assertNotIn("lô 30 phút", tech)
 
-    # Medium (appendix, all waves): full-width outlined rows that hold their signing badge.
+    # Medium (appendix, all waves): full-width ruled rows that hold their signing badge; spec 009 D5: the gap
+    # itself is the dashed ring and the gap ink, with no outline round the row.
     def test_appendix_rows_are_full_width_outlines(self):
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
         self.assertIn(".app-col > .gap-chips:has(.gap-list) { justify-self: stretch; }", html)
-        self.assertRegex(html, r"\.gap-row \{[^}]*border: 1px dashed var\(--gap-line\);")
-        self.assertIn(".gap-row > .tag-gap { font-size: max(1.1cqw, 13px); border: 0;", html)
+        self.assertRegex(html, r"\.gap-row \{[^}]*box-shadow: inset 0 -1px 0 var\(--rule\);")
+        self.assertNotRegex(html, r"\.gap-row \{[^}]*border:")
+        self.assertIn(".gap-row > .tag-gap { font-size: max(1.1cqw, 13px); }", html)
 
-    # Medium (example-board-*-02): the driver is its own nested card under the count.
+    # Medium (example-board-*-02), spec 009 tree v3: the driver sits under the count on its own lines, its
+    # name and then its from-to figures, inside the highlighted card.
     def test_tree_driver_is_a_nested_card(self):
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
-        self.assertRegex(html, r"\.tree-driver \{[^}]*display: grid;[^}]*border: 1px solid var\(--rule\);")
+        self.assertRegex(html, r"\.tree-driver \{[^}]*display: grid;")
+        board = slide_markup(render("board-deck", json.loads(EXAMPLE_DATA.read_text(encoding="utf-8"))), 3)
+        self.assertRegex(board, r'<div class="tree-node is-hl"><div class="tree-label">[^<]*</div><span class="tree-value tree-driver">')
 
     # Medium (tech phone): paired figures share a line; a highlighted row is one fill; register period+kind.
     def test_tech_phone_records_pair_figures(self):
         html = (build_templates.OUT_DIR / "tech-prd.html").read_text(encoding="utf-8")
         phone = html[html.index("@container section (max-width: 560px)"):]
         for rule in (".vb-chart-doc td.num-cell, .vb-radar-doc td.num-cell { display: inline-block;",
-                     ".doc-section table tr.is-hl > td { background: none; }",
-                     ".figures-table td:nth-child(n+4) { grid-column: auto; }"):
+                     ".doc-section table tr.is-hl > td { background: none; }"):
             self.assertIn(rule, phone)
 
     # Low: radar tick offset; dark muted connectors lighter.
     def test_radar_tick_offset_and_dark_connectors(self):
         board = slide_markup(render("board-deck", _load("valid_wave2_blocks.json")), 4)
         cx = float(re.search(r'<line x1="([0-9.]+)" y1="[0-9.]+" x2="[0-9.]+" y2="[0-9.]+" class="vb-radar-spoke"', board).group(1))
-        for x in re.findall(r'<text x="([0-9.]+)" y="[0-9.]+" text-anchor="end" font-size="13.5" class="vb-radar-tick">', board):
-            self.assertLessEqual(float(x), cx - 12)
+        xs = re.findall(r'<text x="([0-9.]+)" y="[0-9.]+" class="vc-tk vb-radar-tick" text-anchor="end">', board)
+        self.assertTrue(xs)
+        for x in xs:  # part 1 v4 (2c): the values end just left of the 12 o'clock spoke
+            self.assertLessEqual(float(x), cx - 4)
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
         self.assertIn(".j-arrow:not(.is-emph), .ccards > .compare-arrow, .vb-chevron-sep { color: var(--quiet); }", html)
 
@@ -1183,8 +1260,8 @@ class RenderBehaviour(unittest.TestCase):
                         re.findall(r'<div[^>]*class="j-step[^"]*"[^>]*>(.*?)</div>', content, re.S),
                         re.findall(r'<span[^>]*class="j-cell-step"[^>]*>(.*?)</span>', content, re.S),
                     ]
-                    kicker = re.search(r'<div[^>]*class="kicker"[^>]*>(.*?)</div>', content, re.S)
-                    self.assertIn("badge-est", kicker.group(1))
+                    foot = content[content.index("<footer"):]
+                    self.assertIn('class="est-key"', foot)
                 else:
                     headings = re.findall(r'<th(?:\s[^>]*)?>(.*?)</th>', content, re.S)
                     labels = [headings]
@@ -1237,7 +1314,9 @@ class RenderBehaviour(unittest.TestCase):
         result = render("board-deck", _load("valid_legacy_compat.json"))
         bodies = re.findall(r'<div class="frame" id="slide-([^"]+)"><section class="([^"]+)"[\s\S]*?<div class="(slide-body[^"]*)">',
                             result["markup"])
+        # Spec 009 FR-009 puts a cover before slide 1 in every deck; the pre-005 slides after it are unchanged.
         self.assertEqual([(n, cls, body) for n, cls, body in bodies], [
+            ("cover", "slide is-cover", "slide-body"),
             ("1", "slide layout-number", "slide-body split"), ("2", "slide layout-ratio", "slide-body split"),
             ("3", "slide layout-compare", "slide-body split"), ("4", "slide layout-options", "slide-body"),
             ("5", "slide layout-journey", "slide-body"), ("6", "slide layout-compare", "slide-body"),
@@ -1265,11 +1344,11 @@ class RenderBehaviour(unittest.TestCase):
         s2 = _text(slide_markup(board, 2))
         self.assertIn("Xu hướng khách quay lại", s2)
         self.assertIn("Tỷ lệ quay lại 18%", s2)
-        self.assertIn("Cửa hàng thí điểm · 17%", s2)
+        self.assertIn("Cửa hàng thí điểm; 17%", s2)
         s4 = _text(slide_markup(board, 4))
-        self.assertIn("Thí điểm · 4 tuần", s4)
+        self.assertIn("Thí điểm; 4 tuần", s4)
         self.assertIn(GAP_VI, s4)
-        self.assertIn("Phí công cụ · 180.000.000 đ", _text(slide_markup(board, 7)))
+        self.assertIn("Phí công cụ; 180.000.000 đ", _text(slide_markup(board, 7)))
         self.assertIn("Xu hướng khách quay lại", _text(section_markup(tech, "sec-business-context")))
 
     # A01, B01, SEC-05: one signed delta for the bar, its label, the aria label and the tech table.
@@ -1285,7 +1364,8 @@ class RenderBehaviour(unittest.TestCase):
         _to_tech(data, 2, 0)
         board = slide_markup(render("board-deck", data), 2)
         tech = _text(section_markup(render("tech-prd", data), "sec-business-context"))
-        self.assertIn('class="vb-chart-val is-neg">-90 triệu đ<', board)
+        self.assertIn('class="vb-chart-val is-neg">-90<', board)  # v4: the unit sits once in the block head
+        self.assertIn('<p class="vc-u">Triệu đ', board)
         self.assertIn("Phí tích hợp Biến động -90 triệu đ", tech)
         self.assertIn("830 triệu đ", tech)
 
@@ -1386,7 +1466,10 @@ class RenderBehaviour(unittest.TestCase):
             blk["categories"] = [{"label": "Tháng 8", "refs": refs}]
             board = slide_markup(render("board-deck", d), 8)
             with self.subTest(tones=tones):
-                for cls in ("vb-legend-swatch", "vb-stacked-seg", "vb-stacked-seglab"):
+                # Part 1 v4 (2c): the series are named beside the last column; no swatch legend.
+                self.assertNotIn("vb-legend-swatch", board)
+                self.assertEqual(sorted(re.findall(r'class="vc-l vb-stacked-key">(S\d)<', board)), ["S%d" % i for i in range(len(tones))])
+                for cls in ("vb-stacked-seg", "vb-stacked-seglab"):
                     got = re.findall(r'class="%s is-s\d vb-tone (?:vb-t(\d)|is-tone-(\w+))"' % cls, board)
                     self.assertEqual([a or b for a, b in got], expected, cls)
 
@@ -1431,7 +1514,7 @@ class RenderBehaviour(unittest.TestCase):
         self.assertEqual(labels, ["500.000 đ", "400.000 đ", "300.000 đ"])
         listed = re.search(r'class="vb-chart-legend vb-stacked-vals">(.*?)</div>', board, re.S).group(1)
         self.assertEqual(re.findall(r"<span>(.*?)</span>", listed),
-                         ["Cửa hàng: Mới 20.000 · Cũ 410.000 · Giữ lại 950.000 tài khoản"])
+                         ["Cửa hàng: Mới 20.000; Cũ 410.000; Giữ lại 950.000 tài khoản"])
         # No label left in a bar is wider than it, at the width of the widest system face (SF, 0.66 em a digit).
         bar = float(re.search(r'width="([\d.]+)"[^>]*class="vb-stacked-seg', board).group(1))
         for text in labels:
@@ -1456,12 +1539,12 @@ class RenderBehaviour(unittest.TestCase):
         wide = board[board.index("vb-wide-only"):board.index("vb-phone-only")]
         phone = board[board.index("vb-phone-only"):]
         heads = re.findall(r"<th([^>]*)>(.*?)</th>", wide)
-        self.assertIn((' class="vb-status-warning"', "Đại lý · Cảnh báo"), heads)
-        self.assertIn((' class="vb-status-risk"', "Sỉ · Rủi ro"), heads)
+        self.assertIn((' class="vb-status-warning"', "Đại lý, Cảnh báo"), heads)
+        self.assertIn((' class="vb-status-risk"', "Sỉ, Rủi ro"), heads)
         self.assertIn(("", "Kênh 0"), heads)
         cells = re.findall(r'<td class="([^"]*)" data-label="([^"]*)"', phone)
-        self.assertIn(("num-cell vb-status-warning", "Đại lý · Cảnh báo"), cells)
-        self.assertIn(("num-cell vb-status-risk", "Sỉ · Rủi ro"), cells)
+        self.assertIn(("num-cell vb-status-warning", "Đại lý, Cảnh báo"), cells)
+        self.assertIn(("num-cell vb-status-risk", "Sỉ, Rủi ro"), cells)
         self.assertIn(("num-cell", "Kênh 0"), cells)
         # Round 9: the target is the whole chart's, so its one value spans the series and takes no series' name or status.
         for part in (wide, phone):
@@ -1481,9 +1564,11 @@ class RenderBehaviour(unittest.TestCase):
     # Round 8: a glyph outside the measured set (CJK, fullwidth letters) was given a Latin width, so its
     # white label passed the fit test and spilled past the bar; such a label is listed under the chart.
     def test_stacked_labels_with_unmeasured_glyphs_are_listed_below(self):
-        for unit, vals, inside in (("立方公尺", (123, 98), None), ("ｍｉｎｕｔｅ", (1, 2), None),
-                                   ("triệu", (20, 30), ["20 triệu", "30 triệu"]), ("%", (45, 40), ["45%", "40%"]),
-                                   ("orders", (12, 15), ["12 orders", "15 orders"])):
+        # Part 1 v4 (2c): a unit every value shares is stated once in the block head, so the bars hold bare
+        # numbers and no unmeasured glyph reaches a bar.
+        for unit, vals, inside in (("立方公尺", (123, 98), ["123", "98"]), ("ｍｉｎｕｔｅ", (1, 2), ["1", "2"]),
+                                   ("triệu", (20, 30), ["20", "30"]), ("%", (45, 40), ["45%", "40%"]),
+                                   ("orders", (12, 15), ["12", "15"])):
             data = _load("valid_wave1_blocks.json")
             block = data["board"]["slides"][7]["blocks"][1]
             base = _fig(data, "N-w1-sp-1a")
@@ -1497,11 +1582,13 @@ class RenderBehaviour(unittest.TestCase):
             with self.subTest(unit=unit):
                 if inside:
                     self.assertEqual(labels, inside)
+                    if unit != "%":
+                        self.assertIn('<p class="vc-u">%s; ' % unit.capitalize(), board)
                     continue
                 self.assertEqual(labels, [])
                 listed = re.search(r'class="vb-chart-legend vb-stacked-vals">(.*?)</div>', board, re.S).group(1)
                 self.assertEqual(re.findall(r"<span>(.*?)</span>", listed),
-                                 ["Tháng 8: Kho A %d · Kho B %d %s" % (vals[0], vals[1], unit)])
+                                 ["Tháng 8: Kho A %d; Kho B %d %s" % (vals[0], vals[1], unit)])
 
     def test_radar_series_differ_by_tone_line_and_marker(self):
         data = _load("valid_wave2_blocks.json")
@@ -1509,11 +1596,12 @@ class RenderBehaviour(unittest.TestCase):
         refs = radar["series"][0]["refs"]
         radar["series"] = [{"label": "S%d" % i, "refs": refs} for i in range(3)]
         board = slide_markup(render("board-deck", data), 4)
-        self.assertEqual(re.findall(r'class="vb-radar-poly is-s(\d) vb-t(\d) ', board), [("0", "1"), ("1", "3"), ("2", "5")])
-        marks = [set(re.findall(r'<(\w+)[^>]*class="vb-radar-dot is-s%d ' % i, board)) for i in range(3)]
+        # Part 1 v4 (2c): each series keeps its class, marker and dash in the plot and in the key beside it.
+        self.assertEqual(re.findall(r'class="vb-radar-poly vb-radar-line is-s(\d) vb-t(\d)[ "]', board), [("0", "1"), ("1", "3"), ("2", "5")])
+        marks = [set(re.findall(r'<g class="vb-radar-pt-group is-s%d [^"]*"><title>[^<]*</title><(\w+)[^>]*class="vb-radar-dot"' % i, board)) for i in range(3)]
         self.assertEqual(marks, [{"circle"}, {"rect"}, {"path"}])
-        legend = re.search(r'class="vb-chart-legend vb-radar-legend".*?</div>', board, re.S).group(0)
-        self.assertEqual(re.findall(r'class="vb-radar-key is-s(\d) vb-t(\d)"', legend), [("0", "1"), ("1", "3"), ("2", "5")])
+        legend = re.search(r'<ul class="vb-radar-key">.*?</ul>', board, re.S).group(0)
+        self.assertEqual(re.findall(r'class="vb-radar-line is-s(\d) vb-t(\d)"', legend), [("0", "1"), ("1", "3"), ("2", "5")])
         for view in ("board-deck", "tech-prd"):  # on a phone the third value stays under the third heading
             css = (build_templates.OUT_DIR / f"{view}.html").read_text(encoding="utf-8")
             self.assertIn(".vb-radar-doc tr:has(> td.num-cell:nth-child(4)) > td.num-cell { width: 33.3%; }", css)
@@ -1527,7 +1615,7 @@ class RenderBehaviour(unittest.TestCase):
         self.assertEqual(len(heads), 5)  # dimension, three series, source: the rules above count on this order
         self.assertEqual(_text(heads[-1]).strip(), "Nguồn")
         css = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
-        for i in (1, 2):
+        for i in (0, 1, 2):  # any two unmarked series differ by their dash
             self.assertRegex(css, r"\.vb-radar-line\.is-s%d[^{]*\{[^}]*stroke-dasharray" % i)
 
     # Fio 02/12/2026: a share that rounds to 0% or 100% keeps one decimal; category names use the
@@ -1548,27 +1636,32 @@ class RenderBehaviour(unittest.TestCase):
             cats.append({"label": label, "refs": refs})
         block["categories"] = cats
         board = slide_markup(render("board-deck", data), 8)
-        self.assertIn(">99,5%<", board)
-        self.assertNotIn(">100%<", board)
+        # Part 1 v4 (2c): a share too wide for its column is listed under the chart; a long category name
+        # wraps under its column in full, never cut.
+        text = _text(board)
+        self.assertIn("99,5%", text)
+        self.assertNotRegex(text, r"(?<![\d,])100%")
         self.assertIn(">60%<", board)
         self.assertNotIn("…", board)
-        self.assertIn("<title>" + long_name + "</title>", board)
+        self.assertIn(long_name, re.sub(r"</tspan><tspan[^>]*>", " ", board))
 
     def test_tech_target_legend_items_are_spaced(self):
         css = (build_templates.OUT_DIR / "tech-prd.html").read_text(encoding="utf-8")
         self.assertRegex(css, r"\.chips \{[^}]*display: flex;[^}]*gap:")
         self.assertRegex(css, r"\.chip-dot \{[^}]*background: var\(--mark-2\)")
 
-    # Round 7: an above-target bar has two fills (highlighted, others); the legend shows each one that is drawn,
-    # and takes it from the bar's own rule in both views.
+    # Round 7: an above-target bar has two fills (highlighted, others); the tech legend shows each one that is
+    # drawn, and takes it from the bar's own rule. Part 1 v4 (2c): the board colours by the data's highlight
+    # only, accent on the marked column and --mark-2 on the rest, with no above/below legend or pill.
     def test_target_legend_shows_the_fills_the_bars_use(self):
-        for view in ("board-deck", "tech-prd"):
-            css = (build_templates.OUT_DIR / f"{view}.html").read_text(encoding="utf-8")
-            self.assertIn(".bar-row-above .bar-fill, .chip-dot.is-above {", css)
-            self.assertIn(".bar-row-hl .bar-fill, .chip-dot.is-above.is-hl {", css)
-            self.assertEqual(len(re.findall(r"\.chip-dot\.is-above[ .{]", css)), 2)
+        css = (build_templates.OUT_DIR / "tech-prd.html").read_text(encoding="utf-8")
+        self.assertIn(".bar-row-above .bar-fill, .chip-dot.is-above {", css)
+        self.assertIn(".bar-row-hl .bar-fill, .chip-dot.is-above.is-hl {", css)
+        self.assertEqual(len(re.findall(r"\.chip-dot\.is-above[ .{]", css)), 2)
+        board_css = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        self.assertNotRegex(board_css, r"\.chip \{[^}]*border-radius")
         values = (110, 105, 95)
-        for highlight, dots in ((0, ["is-above is-hl", "is-above", ""]), (2, ["is-above", ""]), (None, ["is-above is-hl", ""])):
+        for highlight, fills in ((0, ["vc-ac", "vc-mk", "vc-mk"]), (2, ["vc-mk", "vc-mk", "vc-ac"]), (None, ["vc-mk"] * 3)):
             data = _load("valid_wave1_blocks.json")
             base = _fig(data, "N-w1-sp-1a")
             data["numbers"] += [dict(base, id="N-tl-%d" % i, value=v, unit="đơn") for i, v in enumerate(values + (100,))]
@@ -1578,8 +1671,10 @@ class RenderBehaviour(unittest.TestCase):
             data["board"]["slides"][7]["blocks"] = [block]
             board = slide_markup(render("board-deck", data), 8)
             with self.subTest(highlight=highlight):
-                self.assertEqual([d.strip() for d in re.findall(r'class="chip-dot([^"]*)"', board)], dots)
-                self.assertEqual(len(re.findall(r'class="chip"', board)), 2)
+                self.assertEqual(re.findall(r'<path d="[^"]*" class="(vc-ac|vc-mk)"', board), fills)
+                self.assertNotIn('class="chip', board)
+                self.assertIn('class="vc-tl">Mục tiêu: 100</text>', board)
+                self.assertIn('<p class="vc-u">Đơn; 2026-Q3</p>', board)
 
     # Chart review 02/12/2026: a {{figure}} token in a bullet or slope item label is resolved like
     # every other label, never shown raw (the example's bullet read "trong {{N-26}}").
@@ -1598,8 +1693,8 @@ class RenderBehaviour(unittest.TestCase):
                 if view == "board-deck":
                     self.assertIn("(mục tiêu 94%)", text)
 
-    # Round 7: an unreviewed estimate named in an item's label marks the slide: the phone list's
-    # badge is lifted to the kicker, so the slide shows it at every width.
+    # Round 7: an unreviewed estimate named in an item's label marks the slide; spec 009: the slide's footer
+    # carries the estimate key, so the slide shows it at every width.
     def test_estimate_in_a_bullet_or_slope_label_carries_the_badge(self):
         for kind in ("bullet", "slope"):
             for estimate in (False, True):
@@ -1615,8 +1710,7 @@ class RenderBehaviour(unittest.TestCase):
                 board = slide_markup(render("board-deck", data), n)
                 with self.subTest(kind=kind, estimate=estimate):
                     self.assertIn("77%", _text(board))
-                    self.assertEqual("badge-est" in board, estimate)
-                    self.assertEqual(bool(re.search(r'class="kicker">(?:(?!</div>|</p>).)*badge-est', board, re.S)), estimate)
+                    self.assertEqual('class="est-key"' in board[board.index("<footer"):], estimate)
 
     # B04: reversed range bounds are flagged, not silently swapped.
     def test_range_with_low_above_high_is_flagged(self):
@@ -1664,7 +1758,7 @@ class RenderBehaviour(unittest.TestCase):
         for ref in [radar["max_ref"]] + [r for x in radar["series"] for r in x["refs"] if r]:
             _fig(data, ref)["unit"] = "%"
         _fig(data, radar["series"][0]["refs"][0])["value"] = 128.0005
-        self.assertIn("Tối đa 128,001", _text(slide_markup(render("board-deck", data), 4)))
+        self.assertIn("Thang 128,001", _text(slide_markup(render("board-deck", data), 4)))  # part 1 v4: the block's unit line
 
     # A05, B09: figure tokens resolve in the tree root (tech) and fishbone labels (board).
     def test_figure_tokens_resolve_in_tree_root_and_fishbone(self):
@@ -1681,8 +1775,8 @@ class RenderBehaviour(unittest.TestCase):
     def test_slope_change_between_percentages_is_in_points(self):
         data = _load("valid_wave3_blocks.json")
         board = _text(slide_markup(render("board-deck", data), 3))
-        self.assertIn("(+18 điểm %)", board)
-        self.assertNotIn("(+18%)", board)
+        self.assertIn("+18 điểm %", board)
+        self.assertNotIn("+18%", board)
         self.assertIn("+18 điểm %", _text(section_markup(render("tech-prd", data), "sec-non-functional")))
 
     # A04, SEC-06, B10: explicit gaps show in place in both views.
@@ -1702,8 +1796,11 @@ class RenderBehaviour(unittest.TestCase):
 
     # B12: values on the pale funnel stages use dark text.
     def test_funnel_values_on_pale_stages_use_dark_text(self):
+        # Part 1 v4 (2c): values sit after their bars on the surface, in ink; the rate is "so với bước trước".
         board = slide_markup(render("board-deck", _load("valid_wave1_blocks.json")), 3)
-        self.assertIn('class="vb-funnel-inval is-light"', board)
+        self.assertEqual(re.findall(r'class="vc-v vb-funnel-v">([^<]*)<', board), ["10.000", "6.800", "2.600", "2.100"])
+        self.assertIn(">So với bước trước<", board)
+        self.assertEqual(re.findall(r'class="vc-v vb-funnel-rate[^"]*">([^<]*)<', board), ["68%", "38%", "81%"])
 
     # B13: labels of points at the same coordinates do not overlap.
     def test_scatter_labels_at_same_point_are_separated(self):
@@ -1735,7 +1832,7 @@ class RenderBehaviour(unittest.TestCase):
         self.assertEqual(markup.count('id="sec-figures"'), 1)
         self.assertIn('<rect id="vbd1-sec-figures" fill="url(#vbd1-g)" style="fill: red">', markup)
         self.assertIn('<use href="#vbd1-g">', markup)
-        self.assertRegex(markup, r'<section class="doc-section" id="sec-figures"><h2>')
+        self.assertRegex(markup, r'<section class="doc-section doc-appendix" id="sec-figures"><h2>')
 
     # Round 2 SN1: the root <svg> cannot paint outside its figure or take page classes.
     def test_diagram_svg_root_cannot_paint_outside_its_figure(self):
@@ -1853,18 +1950,17 @@ class RenderBehaviour(unittest.TestCase):
         refs = radar["series"][0]["refs"]
         refs[1] = refs[3] = ""
         board = slide_markup(render("board-deck", data), 4)
-        lines = re.findall(r'<polyline points="([^"]*)" class="vb-radar-poly is-s0', board)
+        lines = re.findall(r'<polyline points="([^"]*)" class="vb-radar-poly vb-radar-line is-s0', board)
         # Known vertices 0, 2, 4: only 4 and 0 are adjacent (wrap-around).
         self.assertEqual([len(p.split()) for p in lines], [2])
         # Round 3 R3-1: an open run has no fill, so no shading closes across the gap.
-        self.assertRegex(board, r'<polyline points="[^"]*" class="vb-radar-poly is-s0[^"]* is-open[" ]')
-        for view in ("board-deck", "tech-prd"):
-            html = (build_templates.OUT_DIR / f"{view}.html").read_text(encoding="utf-8")
-            self.assertRegex(html, r"\.vb-radar-poly\.is-open\s*\{\s*fill:\s*none")
+        self.assertRegex(board, r'<polyline points="[^"]*" class="vb-radar-poly vb-radar-line is-s0[^"]* is-open[" ]')
+        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")  # the tech page draws no plot
+        self.assertRegex(html, r"\.vb-radar-poly\.is-open\s*\{\s*fill:\s*none")
         refs[3] = refs[2]
         refs[1] = ""
         board = slide_markup(render("board-deck", data), 4)
-        lines = re.findall(r'<polyline points="([^"]*)" class="vb-radar-poly is-s0', board)
+        lines = re.findall(r'<polyline points="([^"]*)" class="vb-radar-poly vb-radar-line is-s0', board)
         self.assertEqual([len(p.split()) for p in lines], [4])
 
 
@@ -1941,17 +2037,23 @@ class ReviewRound10(unittest.TestCase):
 
     # N2: a name too long for two lines of its half ends with "…" inside its cell.
     def test_gauge_long_zone_name_truncates_in_its_cell(self):
-        svg = self._gauge_svg(below="Tiếp tục triển khai mở rộng ra toàn bộ chuỗi cửa hàng")
+        svg = self._gauge_svg(max_value=4, below="Tiếp tục triển khai mở rộng ra toàn bộ chuỗi cửa hàng")
         self._check_legend(svg, 0.5, "long")
         self.assertIn("…</tspan>", svg.group(0))
 
-    # The example's 2% gauge only moves its zone names into the one-line legend row.
-    def test_example_gauge_keeps_a_one_line_legend(self):
-        svg = self._gauge_svg()
-        self.assertEqual(svg.group(1), "326")
-        self._check_legend(svg, 0.5, "example")
-        self.assertIn('class="gauge-zone-ok">Tiếp tục</text>', svg.group(0))
-        self.assertIn('class="gauge-zone-stop">Dừng</text>', svg.group(0))
+    # Part 1 v4 (2c, mock meter): the example has a threshold but no scale maximum, so the slide states the rule:
+    # the threshold as a number, then both outcomes in neutral columns; no dial, no invented scale, no lights.
+    def test_example_gauge_without_a_scale_states_the_rule(self):
+        self.assertIsNone(self._gauge_svg())
+        board = slide_markup(render("board-deck", json.loads(EXAMPLE_DATA.read_text(encoding="utf-8"))), 8)
+        rule = re.search(r'<figure class="vc-fig mt-rule">.*?</figure>', board, re.S).group(0)
+        self.assertIn('<p class="mt-lb">Ngưỡng dừng</p>', rule)
+        self.assertIn("<b>2%</b>", rule)
+        self.assertEqual(re.findall(r'<p class="zn">([^<]*)</p>', rule), ["Tiếp tục", "Dừng"])
+        self.assertIn("Vượt 2%: hủy nhận tin, hai tháng liền", _text(rule))
+        self.assertNotIn("&gt; 2%", rule)
+        html = self._board_html() if hasattr(self, "_board_html") else (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        self.assertNotRegex(html, r"\.gauge-[a-z-]+ \{[^}]*var\(--risk")
 
     # The current value is a pointer at the dial, and the big threshold text fits between its ends.
     def test_gauge_text_and_pointer_stay_apart(self):
@@ -1973,8 +2075,9 @@ class ReviewRound10(unittest.TestCase):
         # The stop arc and its key keep a strong outline on any surface, like the funnel's blocked step.
         self.assertRegex(board, r'class="gauge-stop-edge"[^>]*></path><path [^>]*class="gauge-stop"')
         css = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
-        self.assertRegex(css, r"\.gauge-stop-edge \{ stroke: var\(--risk-ink\); \}")
-        self.assertRegex(css, r"\.gauge-key-stop \{[^}]*stroke: var\(--risk-ink\)")
+        # Part 1 v4 (2c): no traffic-light colours; the edge and key outline use the darker neutral band.
+        self.assertRegex(css, r"\.gauge-stop-edge \{ stroke: var\(--band-2\); \}")
+        self.assertRegex(css, r"\.gauge-key-stop \{[^}]*stroke: var\(--band-2\)")
 
     def test_donut_names_a_missing_figure_below_the_ring(self):
         data = json.loads(EXAMPLE_DATA.read_text(encoding="utf-8"))
@@ -2050,22 +2153,24 @@ class UiReviewRound6(unittest.TestCase):
         board = slide_markup(render("board-deck", data), 2)
         self.assertEqual(re.findall(r'<text[^>]*class="vb-wf-kind[^"]*">([^<]*)<', board), ["Dự kiến", "Thực tế"])
 
-    # High (example-tech-phone-*-09): figures with one source, period and kind form one card with a single
-    # provenance line; every ID, value and badge stays; the value sits at a fixed inset and the badge wraps.
-    def test_figures_register_groups_shared_provenance(self):
+    # Spec 009 T038 (FR-016, mock tech-css v4 A): one table grammar for the figures ledger. Consecutive figures
+    # with one name, or else one source, form a run whose group row says it once; rows keep period, value and
+    # code; every ID, value and badge stays; a kind shared by the run sits in its group row; the table stays a
+    # table that scrolls on a narrow screen and repeats its header in print.
+    def test_figures_ledger_groups_runs_under_one_group_row(self):
         data = json.loads(EXAMPLE_DATA.read_text(encoding="utf-8"))
         figs = data["numbers"]
         sec = section_markup(render("tech-prd", data), "sec-figures")
-        bodies = re.findall(r'<tbody(?: class="([^"]*)")?>(.*?)</tbody>', sec, re.S)
+        heads = re.findall(r"<th[^>]*>([^<]*)</th>", re.search(r"<thead>(.*?)</thead>", sec, re.S).group(1))
+        self.assertEqual(heads[:3], ["Kỳ", "Giá trị", "Mã"])
+        bodies = re.findall(r'<tbody class="fig-group">(.*?)</tbody>', sec, re.S)
         shown = re.findall(r'<td class="item-id"[^>]*>([^<]*)</td>', sec)
         self.assertEqual(shown, [f["id"] for f in figs])  # every ID, in order, once
         est = sum(1 for f in figs if f.get("estimate") is True)
         self.assertEqual(sec.count('class="badge-est"'), est)
-        # Expected runs from the data: consecutive figures with the same source (UI round 8: period and kind may
-        # differ; then they stay on each row).
         runs = []
         for f in figs:
-            key = f.get("source") if f.get("source") and f.get("period") else None
+            key = ("n:" + f["name"]) if f.get("name") else ("s:" + f["source"]) if f.get("source") else None
             if runs and key is not None and runs[-1][0] == key:
                 runs[-1][1].append(f["id"])
             else:
@@ -2073,46 +2178,58 @@ class UiReviewRound6(unittest.TestCase):
         by_id = {f["id"]: f for f in figs}
         self.assertEqual(len(bodies), len(runs))
         self.assertTrue(any(len(ids) > 1 for _, ids in runs))
-        for (cls, body), (key, ids) in zip(bodies, runs):
+        for body, (key, ids) in zip(bodies, runs):
+            self.assertTrue(body.lstrip().startswith('<tr class="fig-grp"><th class="fig-grp-cell"'), body[:80])
+            self.assertEqual(body.count('class="fig-grp"'), 1)
+            grp = _text(re.search(r'<tr class="fig-grp">(.*?)</tr>', body, re.S).group(1))
+            self.assertIn(key[2:], grp)
             self.assertEqual(re.findall(r'<td class="item-id"[^>]*>([^<]*)</td>', body), ids)
-            if len(ids) > 1:
-                self.assertEqual(cls, "fig-group")
-                prov = re.findall(r'<tr class="fig-prov"><td class="fig-prov-cell" colspan="5"[^>]*>(.*?)</td></tr>', body, re.S)
-                self.assertEqual(len(prov), 1)
-                # Fix round 16 (item 4): the group's shared provenance comes first, above its figures.
-                self.assertTrue(body.lstrip().startswith('<tr class="fig-prov">') and body.index('class="fig-prov"') < body.index("item-id"))
-                self.assertIn("Nguồn: " + key, _text(prov[0]))
-                same_period = len({by_id[i]["period"] for i in ids}) == 1
-                same_kind = len({by_id[i].get("label") for i in ids}) == 1
-                self.assertEqual("Kỳ: " + by_id[ids[0]]["period"] in _text(prov[0]), same_period)
-                self.assertEqual(body.count('class="vb-grp-prov"'), (1 + same_period + same_kind) * len(ids))
-            else:
-                self.assertIsNone(cls or None)
-                self.assertNotIn("fig-prov", body)
+            if len({by_id[i].get("label") for i in ids}) == 1:
+                self.assertIn({"measured": "đo thực tế", "assumed": "giả định"}[by_id[ids[0]]["label"]], grp)
         html = (build_templates.OUT_DIR / "tech-prd.html").read_text(encoding="utf-8")
         phone = html[html.index("@container section (max-width: 560px)"):]
-        for rule in (".figures-table tr { display: grid; grid-template-columns: 8.5em minmax(0, 1fr);",
-                     ".figures-table td.num-cell { display: flex; flex-wrap: wrap;",
-                     ".figures-table td.num-cell .badge-est { margin: 0; max-width: 100%; white-space: normal; }",
-                     ".figures-table tbody.fig-group td.vb-grp-prov { display: none; }",
-                     ".figures-table tr.fig-prov { display: block; }"):
+        for rule in (".figures-table { display: table; width: 100%; }",
+                     ".figures-table tr { display: table-row;",
+                     ".figures-table td::before { display: none; }"):
             self.assertIn(rule, phone)
-        self.assertLess(html.index(".figures-table tr.fig-prov { display: none; }"),
-                        html.index(".figures-table tr.fig-prov { display: block; }"))
+        self.assertIn(".figures-table { table-layout: fixed; min-width: 30em; }", html)
+        printing = html[html.index("@media print"):]
+        self.assertIn(".figures-table thead { display: table-header-group; }", printing)
 
+    # Spec 009 T038: a name groups its figures and says the unit once; a source or kind every figure shares is
+    # one line under the table.
+    def test_figures_ledger_names_the_unit_once_and_says_shared_provenance_under_the_table(self):
+        data = json.loads(EXAMPLE_DATA.read_text(encoding="utf-8"))
+        data["numbers"] = [
+            {"id": "N-01", "value": 28.7, "unit": "triệu người", "name": "Thành viên", "source": "Báo cáo quý", "period": "Q4 FY22", "label": "measured"},
+            {"id": "N-02", "value": 34.2, "unit": "triệu người", "name": "Thành viên", "source": "Báo cáo quý", "period": "Q4 FY25", "label": "measured"},
+            {"id": "N-03", "value": 55, "unit": "%", "name": "Phần chi tiêu", "source": "Báo cáo quý", "period": "Q4 FY22", "label": "measured"},
+        ]
+        sec = section_markup(render("tech-prd", data), "sec-figures")
+        grps = [_text(g).strip() for g in re.findall(r'<tr class="fig-grp">(.*?)</tr>', sec, re.S)]
+        self.assertEqual(grps, ["Thành viên (triệu người)", "Phần chi tiêu (%)"])
+        self.assertNotIn("triệu người</td>", sec)
+        note = _text(re.search(r'<p class="fig-ledger-note">(.*?)</p>', sec, re.S).group(1))
+        self.assertEqual(note, "Nguồn: Báo cáo quý. Mọi số trong bảng là số đo thực tế.")
 
     # Medium (w3-board-*-00, w3-board-desk-*-06; tech phone 04/06): paired values name themselves.
     def test_paired_values_are_labelled_actual_and_target(self):
         data = _load("valid_wave3_blocks.json")
         board = render("board-deck", data)
         okr = slide_markup(board, 1)
-        metas = [_text(m).strip() for m in re.findall(r'class="vb-sc-kr-meta">(.*?)</div>', okr, re.S)]
-        self.assertIn("Thực tế: 24% · Mục tiêu: 36%", metas)
-        self.assertNotIn(" / ", " ".join(metas))
+        # Spec 009: each OKR card is a table whose header names the actual and the target columns; an
+        # estimate's label stays in the markup for screen readers, after the underlined figure.
+        heads = [_text(h).strip() for h in re.findall(r'<th[^>]*>(.*?)</th>', okr, re.S)]
+        self.assertEqual(heads[:3], ["Kết quả then chốt", "Hiện tại", "Đích"])
+        rows = [[_text(c).strip() for c in re.findall(r'<td[^>]*>(.*?)</td>', r, re.S)]
+                for r in re.findall(r'<tr class="vb-sc-kr">(.*?)</tr>', okr, re.S)]
+        self.assertTrue(any(r[1] == "24%" and r[2].startswith("36%") for r in rows), rows)
+        self.assertNotIn(" / ", " ".join(" ".join(r) for r in rows))
         bullet = slide_markup(board, 7)
-        vals = [_text(v).strip() for v in re.findall(r'<text[^>]*vb-bullet-val[^>]*>(.*?)</text>', bullet, re.S)]
-        self.assertIn("Thực tế 89% · 2026-Q4 Mục tiêu 94% · 2027-Q1", vals)
-        self.assertEqual(len(re.findall(r'<tspan class="vb-pair-lbl">', bullet)), 2 * len(vals))
+        # Part 1 v4 (2c): the actual is the big figure, the target is named on its line, periods in the head.
+        self.assertIn('<p class="vc-u">Thực tế 2026-Q4; mục tiêu cho 2027-Q1</p>', bullet)
+        self.assertEqual(re.findall(r'class="vc-tl">([^<]*)<', bullet), ["Mục tiêu 94%", "Mục tiêu 97%", "Mục tiêu 4,6 điểm"])
+        self.assertEqual(re.findall(r'class="vb-bullet-fig">([^<]*)<', bullet), ["89%", "91%", "4,4"])
         for css_view, rules in (
                 ("tech-prd", (".vb-radar-doc td.num-cell, .vb-slope-doc td.num-cell, .vb-scorecard-doc td.num-cell { display: inline-block; box-sizing: border-box; width: 50%;",
                               ".vb-radar-doc td.num-cell .badge-est, .vb-slope-doc td.num-cell .badge-est, .vb-scorecard-doc td.num-cell .badge-est { display: table;")),
@@ -2145,12 +2262,13 @@ class UiReviewRound6(unittest.TestCase):
     def test_board_phone_scatter_thresholds_and_card_fills(self):
         data = _load("valid_wave1_blocks.json")
         board = slide_markup(render("board-deck", data), 5)
-        svg = re.search(r'<svg[^>]*class="vb-scatter-svg".*?</svg>', board, re.S).group(0)
-        th = re.findall(r'<text x="([0-9.]+)" y="([0-9.]+)" text-anchor="(\w+)" font-size="11" class="vb-axis-tick vb-scatter-th">([^<]*)<', svg)
+        # Part 1 v4 (2c): the dividers' values are bold ticks on the axes they cut (vc kit text).
+        svg = re.search(r'<svg[^>]*class="vc vb-scatter-svg".*?</svg>', board, re.S).group(0)
+        th = re.findall(r'<text x="([0-9.]+)" y="([0-9.]+)" class="vc-tk vb-scatter-th" text-anchor="(\w+)">([^<]*)<', svg)
         self.assertEqual([t[3] for t in th], ["200", "300"])
         self.assertEqual(th[0][2], "middle")  # under the x divider
         self.assertEqual(th[1][2], "end")     # left of the y divider
-        x_div = re.findall(r'<line x1="([0-9.]+)" x2="\1" y1="[0-9.]+" y2="[0-9.]+" class="vb-scatter-split"', svg)
+        x_div = re.findall(r'<line x1="([0-9.]+)" y1="[0-9.]+" x2="\1" y2="[0-9.]+" class="vb-scatter-split"', svg)
         self.assertEqual(float(th[0][0]), float(x_div[0]))
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
         self.assertNotIn(".vb-scatter-scale { display: none; }", html)  # UI round 9: the cards name the bounds
@@ -2163,7 +2281,7 @@ class UiReviewRound6(unittest.TestCase):
         self.assertIn('<p class="muted vb-scatter-scale is-brief">', board)
 
     # Medium (w3-board-*-08): the decision leads, both completion criteria sit together in the body, and the
-    # slide carries one visible estimate badge (the kicker's), not one per figure in the footer.
+    # slide carries the estimate key once, in its footer (spec 009 FR-006), not one label per figure.
     def test_roadmap_groups_completion_criteria_with_one_badge(self):
         w3 = slide_markup(render("board-deck", _load("valid_wave3_blocks.json")), 9)
         title = re.search(r'<h2 class="slide-title">([^<]*)</h2>', w3).group(1)
@@ -2173,14 +2291,14 @@ class UiReviewRound6(unittest.TestCase):
         self.assertIn("250", body)
         foot = w3[w3.index('<footer'):]
         self.assertNotIn("data-figure", foot)
-        self.assertEqual(len(re.findall(r'class="badge-est"', w3)), 1)
-        self.assertEqual(re.search(r'<div class="kicker">(.*?)</div>', w3, re.S).group(1).count('class="badge-est"'), 1)
+        self.assertEqual(foot.count('class="est-key"'), 1)
+        self.assertEqual(len(re.findall(r'class="badge-est"', body)), 0)
 
     # R11-1, S11-1: a first word longer than the line is cut with "…" in svgWrapText (zone names, hub, axes).
     def test_long_first_word_is_truncated(self):
         r10 = ReviewRound10()
         for below in ("Omnichannel-rollout phase 2", "Tiếp-tục-mở-rộng-toàn-chuỗi ngay"):
-            svg = r10._gauge_svg(below=below)
+            svg = r10._gauge_svg(max_value=4, below=below)
             r10._check_legend(svg, 0.5, below)
             zone = re.search(r'class="gauge-zone-ok">(.*?)</text>', svg.group(0), re.S).group(1)
             lines = re.findall(r"<tspan[^>]*>([^<]*)</tspan>", zone) or [zone]
@@ -2209,7 +2327,7 @@ class UiReviewRound6(unittest.TestCase):
 
     # Low: appendix rows name the page of a gap that shows in one place; hub centre says its metric once;
     # radar ticks share a lane clear of every series edge; the unresolved hub route uses the gap ink;
-    # the hbar value sits in its own lane right of the target guide; SIPOC is a table.
+    # the hbar value never straddles the target guide; SIPOC is a table.
     def test_round_six_low_findings(self):
         w1 = render("board-deck", _load("valid_wave1_blocks.json"))
         app = slide_markup(w1, "appendix") or w1["markup"][w1["markup"].index('id="slide-appendix"'):]
@@ -2223,28 +2341,27 @@ class UiReviewRound6(unittest.TestCase):
         core = _text(re.sub(r"<title>.*?</title>", "", core, flags=re.S))
         self.assertEqual(core.count("2 giây"), 1)
         self.assertIn("Phân bổ đơn dưới 2 giây", core)
+        # Part 1 v4 (2c): the ring values share one column on the 12 o'clock spoke, drawn over the series,
+        # each on a surface backing, so a series edge passing under a value never cuts it.
         radar = slide_markup(w2, 4)
-        polys = [[tuple(map(float, p.split(","))) for p in pts.split()]
-                 for pts in re.findall(r'points="([^"]*)" class="vb-radar-poly', radar)]
-        ticks = re.findall(r'<text x="([0-9.]+)" y="([0-9.]+)" text-anchor="end" font-size="13.5" class="vb-radar-tick">', radar)
-        self.assertEqual(len({x for x, _ in ticks}), 1)  # one lane
-        for x, y in ticks:
-            for yy in (float(y) - 11, float(y) - 4, float(y) + 3):
-                for poly in polys:
-                    for a, c in zip(poly, poly[1:] + poly[:1]):
-                        if a[1] == c[1] or (a[1] - yy) * (c[1] - yy) > 0:
-                            continue
-                        ex = a[0] + (c[0] - a[0]) * (yy - a[1]) / (c[1] - a[1])
-                        if ex <= 281:
-                            self.assertLessEqual(float(x), ex - 6, (x, y, ex))
+        ticks = re.findall(r'<rect x="([0-9.]+)" y="([0-9.]+)" width="([0-9.]+)" height="([0-9.]+)" class="vc-bk"(?:/>|></rect>)'
+                           r'<text x="([0-9.]+)" y="([0-9.]+)" class="vc-tk vb-radar-tick" text-anchor="end">', radar)
+        self.assertEqual(len(ticks), 5)
+        self.assertEqual(len({t[4] for t in ticks}), 1)  # one column
+        for bx, by, bw, bh, x, y in ticks:
+            self.assertGreaterEqual(float(bx) + float(bw), float(x) - 0.1)  # the backing reaches the value's end
+            self.assertLessEqual(float(by), float(y) - 9 + 0.1)
+        self.assertGreater(radar.rindex('vb-radar-tick"'), radar.rindex('class="vb-radar-poly'))
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
         self.assertRegex(html, r"\.vb-hub-line\.is-gap \{\s*stroke: var\(--gap-ink\);")
         hb = slide_markup(w1, 8)
-        guide = float(re.search(r'<line x1="([0-9.]+)" x2="\1" y1="[0-9.]+" y2="[0-9.]+" class="vb-chart-target"', hb).group(1))
-        vals = [float(v) for v in re.findall(r'<text x="([0-9.]+)" y="[0-9.]+" text-anchor="start" font-size="13" class="vb-chart-val vb-val-lane', hb)]
-        self.assertTrue(vals)
-        self.assertEqual(len(set(vals)), 1)
-        self.assertGreater(min(vals), guide + 8)
+        # Part 1 v4 (2c): each value follows its bar by 8 px and never straddles the threshold guide.
+        guide = float(re.search(r'<line x1="([0-9.]+)" y1="[0-9.]+" x2="\1" y2="[0-9.]+" class="vc-tg"', hb).group(1))
+        vals = re.findall(r'<text x="([0-9.]+)" y="[0-9.]+" class="vc-vk?">([^<]+)</text>', hb)
+        self.assertEqual(len(vals), 3)
+        for x, txt in vals:
+            x0, x1 = float(x), float(x) + len(txt) * 10
+            self.assertFalse(x0 - 4 < guide < x1 + 4, (x, txt, guide))
         tech = section_markup(render("tech-prd", _load("valid_wave3_blocks.json")), "sec-key-entities")
         self.assertIn("Bảng SIPOC", tech)
         self.assertNotIn("Sơ đồ SIPOC", tech)
@@ -2273,20 +2390,22 @@ class UiReviewRound6(unittest.TestCase):
         data = json.loads(EXAMPLE_DATA.read_text(encoding="utf-8"))
         board = render("board-deck", data)
         bars = slide_markup(board, 7)
-        box = re.search(r'<div class="bars has-target">.*', bars, re.S).group(0)
-        self.assertNotRegex(box, r'<div class="bar-track[^"]*"[^>]*>(?:(?!</div>).)*bar-value', "value inside a track")
-        # Each value follows its track as its own grid item (column 3), one per row.
-        rows = re.findall(r'<div class="bar-track[^"]*"><span class="bar-fill"></span></div><span class="bar-value bar-lane', box)
-        self.assertEqual(len(rows), len(re.findall(r'<div class="bar-label', box)))
-        self.assertGreater(len(rows), 0)
-        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
-        self.assertIn(".bars.has-target { padding-top: 2.2em; grid-template-columns: minmax(4.5em, 16%) minmax(0, 1fr) auto; }", html)
+        # Part 1 v4 (2c): the target label sits in its own right margin past the last column, and every value
+        # above a column has a surface backing, so the dashed line never crosses copy.
+        svg = re.search(r'<svg [^>]*class="vc"[^>]*>(.*?)</svg>', bars, re.S).group(1)
+        tl = re.search(r'<text x="([0-9.]+)"[^>]*class="vc-tl">', svg)
+        self.assertIsNotNone(tl)
+        values = re.findall(r'<rect [^>]*class="vc-bk"></rect><text [^>]*class="vc-vk?">', svg)
+        self.assertEqual(len(values), 3)
+        base = re.search(r'<line [^>]*x2="([0-9.]+)"[^>]*class="vc-base"', svg)
+        self.assertGreaterEqual(float(tl.group(1)), float(base.group(1)) + 16)
         gantt = slide_markup(board, 9)
-        # Week 6 falls inside the week 5-12 bar (and the control lane's 1-12 bar): their copy starts after it.
-        self.assertIn('<div class="g-bar is-emph in-emph has-ms-left"><span class="g-range">Tuần 5–12</span>', gantt)
-        self.assertIn('<div class="g-bar has-ms-left"><span class="g-range">Tuần 1–12</span>', gantt)
-        self.assertIn('<div class="g-bar in-emph"><span class="g-range">Tuần 1–4</span>', gantt)
-        self.assertIn(".g-bar.has-ms-left { padding-left: calc(var(--ms-l) + max(1.25cqw, 10px)); }", html)
+        # Spec 009 timeline v4: the copy is the task name in the left column, so no decision line crosses it;
+        # each bar is empty but for its range, read by screen readers.
+        self.assertRegex(gantt, r'<div class="g-bar is-emph in-emph" title="Tuần 5–12"[^>]*><span class="g-range">Tuần 5–12</span></div>')
+        self.assertRegex(gantt, r'<div class="g-bar" title="Tuần 1–12"[^>]*><span class="g-range">Tuần 1–12</span></div>')
+        self.assertRegex(gantt, r'<div class="g-bar in-emph" title="Tuần 1–4"[^>]*><span class="g-range">Tuần 1–4</span></div>')
+        self.assertRegex(gantt, r'<div class="g-task is-emph"[^>]*>Nhắc khách ngày 30, đo tỷ lệ quay lại</div>')
 
 
 @unittest.skipUnless(NODE, "node is required to run the renderers")
@@ -2333,12 +2452,8 @@ class ReviewRound12(unittest.TestCase):
             "gap: max(1.1cqw, 10px); min-height: 0; }",
             ".slide-body.is-fill > .hero > * { flex: 1 1 auto; min-height: 0;",
             ".slide-body.is-fill > .hero > * > .table-wrap { flex: 1 1 auto; min-height: 0; }",
-            ".slide-body.is-fill .vb-hm-cell.is-tone-risk .tag-gap { font-size: var(--fs-sub);",
-            ".slide-body.is-fill .vb-gate-cond { font-size: var(--fs-sub); }",
-            ".slide-body.is-fill .vb-sg-gate .vb-gate-th .fig-inline { font-size: max(5cqw, 36px);",
-            ".slide-body.is-fill .vb-pillar.is-hl .vb-pillar-metric { font-size: max(3.6cqw, 28px); }",
+            ".slide-body.is-fill .vb-pillar-num { font-size: max(3.2cqw, 28px);",
             ".slide-body.is-fill .tl-decision .fig-inline { font-family: var(--font-display); font-size: max(2.8cqw, 24px); }",
-            ".slide-body.is-fill .vb-sipoc-table td.is-req .fig-inline {",
         ):
             self.assertIn(rule, block)
         # No fixed or viewport heights: the visual can only take the space the slide row already has.
@@ -2347,15 +2462,17 @@ class ReviewRound12(unittest.TestCase):
         self.assertTrue(all(v.strip() in ("0", "100%") for _, v in heights), heights)
         # The decision values these rules enlarge are the ones in the data.
         w1 = render("board-deck", _load("valid_wave1_blocks.json"))
-        self.assertRegex(slide_markup(w1, 6), r'is-tone-risk"><span class="tag-gap">Chưa làm rõ</span>')
-        self.assertIn('<div class="vb-gate-th"><span class="fig-inline" data-figure="N-w1-sg-t1">95%</span>',
+        # Part 1 v4 (2c): a gap cell keeps its role letter before the mark ("A", then "Chưa làm rõ").
+        self.assertRegex(slide_markup(w1, 6), r'is-tone-risk"><div class="vb-hm-cell-inner"><span class="vb-hm-code">A</span><span class="tag-gap">Chưa làm rõ</span>')
+        # Part 1 v4 (2c): the gate's threshold is a named value in the gate block, hatched as an estimate.
+        self.assertIn('<div class="vb-gate-th"><dt>Ngưỡng đi tiếp</dt><dd><span class="fig-inline is-est" data-figure="N-w1-sg-t1">95%</span>',
                       slide_markup(w1, 9))
         w2 = render("board-deck", _load("valid_wave2_blocks.json"))
         self.assertIn('<div class="vb-pillar is-hl">', slide_markup(w2, 7))
         self.assertIn('data-figure="N-w2-ben-1">380 triệu đ', slide_markup(w2, 7))
         self.assertIn('data-figure="N-w2-rm-sla">95%', slide_markup(w2, 9))
         sipoc = slide_markup(render("board-deck", _load("valid_wave3_blocks.json")), 8)
-        self.assertIn('<td class="is-req" data-label="Yêu cầu">Độ trễ dưới <span class="fig-inline" '
+        self.assertIn('<td class="is-req" data-label="Yêu cầu">Độ trễ dưới <span class="fig-inline is-est" '
                       'data-figure="N-w3-sp-lat">5 giây</span>', sipoc)
 
 
@@ -2379,7 +2496,7 @@ class ReviewRound13(unittest.TestCase):
         self.assertIn("Phân bổ đơn dưới 2 giây", text)
         self.assertEqual(text.count("2 giây"), 1)
         self.assertEqual(phone.count('data-figure="N-w2-hub-core"'), 1)
-        self.assertIn('dưới <span class="fig-inline" data-figure="N-w2-hub-core">2 giây</span>', phone)
+        self.assertIn('dưới <span class="fig-inline is-est" data-figure="N-w2-hub-core">2 giây</span>', phone)
 
     # Without the token the value line is always drawn, even when the summary repeats the number as text
     # or names another figure's token.
@@ -2394,15 +2511,14 @@ class ReviewRound13(unittest.TestCase):
             self.assertRegex(core, r'class="vb-hub-core-val"[^>]*>' + re.escape(shown) + "<", summary)
             self.assertIn('data-figure="N-w2-hub-core">', phone, summary)
 
-    # UI round 7: a filled SIPOC centres its stretched rows and draws no closing rule above the footer's rule.
+    # UI round 7, redrawn in part 1 v4 (2c): a filled SIPOC no longer stretches its rows; each row takes its
+    # text's height, top-aligned, and the table keeps its own height inside the filled body.
     def test_filled_sipoc_centres_rows_without_a_closing_rule(self):
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
         block = css_rules_with(at_rule_css(html, "@container slide (min-width: 681px)"), ".slide-body.is-fill")
-        self.assertIn(".slide-body.is-fill .vb-sipoc-table tbody td { vertical-align: middle; }", block)
-        self.assertIn(".slide-body.is-fill .vb-sipoc-table tbody tr:last-child td { border-bottom: 0; }", block)
-        # The rule came from the last row's cells (the SIPOC part), not from an element after the table: nothing
-        # follows the table inside the figure, so no real element is hidden.
-        self.assertIn("border-bottom: 1px solid var(--rule);", html[html.index(".vb-sipoc-table tbody td {"):][:120])
+        self.assertIn(".slide-body.is-fill > .hero > .vb-sipoc-wrap > .table-wrap { flex: none; }", html)
+        self.assertIn(".slide-body.is-fill .vb-sipoc-wrap .table-wrap > table { height: auto; }", html)
+        self.assertIn("vertical-align: top;", html[html.index(".slide .vb-sipoc-table tbody td {"):][:120])
         sipoc = slide_markup(render("board-deck", _load("valid_wave3_blocks.json")), 8)
         self.assertIn('<div class="slide-body is-fill">', sipoc)
         self.assertRegex(sipoc, r"</table></div></figure></div></div><footer")
@@ -2422,11 +2538,11 @@ class UiReviewRound7(unittest.TestCase):
         slide = slide_markup(render("board-deck", data), 9)
         gate = re.search(r'<div class="nums nums-all">.*?(?=</div></div><footer)', slide, re.S).group(0)
         self.assertNotIn("num-hero", slide)
-        self.assertRegex(gate, r'class="nums-cond-value" data-figure="N-w3-bl-1t">94%</span>.*?'
+        self.assertRegex(gate, r'class="nums-cond-value is-est" data-figure="N-w3-bl-1t">94%</span>.*?'
                                r'<span class="nums-and">và</span>.*?'
-                               r'class="nums-cond-value" data-figure="N-w3-bk-must">250')
-        # The board moves every estimate badge to the kicker: one for the slide, none inside the gate.
-        self.assertEqual(slide.count('class="badge-est"'), 1)
+                               r'class="nums-cond-value is-est" data-figure="N-w3-bk-must">250')
+        # Spec 009 FR-006: the gate's estimates are underlined in place, and the footer carries the key once.
+        self.assertEqual(slide.count('class="est-key"'), 1)
         self.assertNotIn("badge-est", gate)
         # Without the form the first figure stays the hero number.
         del next(b for b in _slide(data, 9)["blocks"] if b.get("type") == "figures")["form"]
@@ -2451,9 +2567,10 @@ class UiReviewRound7(unittest.TestCase):
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
         block = css_rules_with(at_rule_css(html, "@container slide (min-width: 681px)"), ".slide-body.is-fill")
         self.assertNotRegex(block, r"(?:vb-flow-chevron|vb-flow-stagegate|vb-pillars)[^{}]*\{\s*flex: 1 1 auto")
-        self.assertIn(".slide-body.is-fill .vb-sg-val { font-size: max(2.6cqw, 22px); line-height: 1.1; color: var(--ink); }", block)
-        self.assertIn(".slide-body.is-fill .vb-sg-gate { background: var(--accent-soft); border: 2px solid var(--accent); }", block)
+        # Part 1 v4 (2c): the gate is an ink diamond on the rail with its block beneath, not a tinted card.
+        self.assertNotIn(".vb-sg-gate { background", html)
         w1 = slide_markup(render("board-deck", _load("valid_wave1_blocks.json")), 9)
+        self.assertIn('<i class="vb-gate-diamond"></i>', w1)
         self.assertIn('<div class="slide-body is-fill">', w1)
         self.assertIn('data-figure="N-w1-sg-t1">95%', w1)
 
@@ -2480,14 +2597,37 @@ class UiReviewRound7(unittest.TestCase):
         board = slide_markup(render("board-deck", data), 5)
         for measure, ref, value in (("Tồn kho khớp", "N-w3-vc-p1", "98%"), ("Đóng góp biên", "N-w3-vc-p2", "140"),
                                     ("Thời gian giao", "N-w3-vc-p3", "2,4"), ("Đóng góp biên", "N-w3-vc-p4", "190")):
-            self.assertIn('<span class="vb-vc-step-val"><span class="vb-vc-step-measure">%s</span>'
-                          '<span class="fig-inline" data-figure="%s">%s' % (measure, ref, value), board)
+            # Spec 009 FR-006: an unreviewed estimate is hatched in place (class is-est); part 1 v4 (2c) puts the
+            # measure on its own line above the value.
+            self.assertRegex(board, re.escape('<p class="vb-vc-step-measure">%s</p><p class="vb-vc-step-val">'
+                                              '<span class="fig-inline' % measure) +
+                             r'(?: is-est)?' + re.escape('" data-figure="%s">%s' % (ref, value)))
         tech = render("tech-prd", data)["markup"]
         self.assertIn('<td class="num-cell" data-label="Chỉ số">Tồn kho khớp: <span class="fig-inline" data-figure="N-w3-vc-p1">98%', tech)
         # Without a measure the figure stands alone, as before.
         for it in next(b for b in _slide(data, 5)["blocks"] if b.get("form") == "value-chain")["primary"]:
             it.pop("measure", None)
         self.assertNotIn("vb-vc-step-measure", slide_markup(render("board-deck", data), 5))
+
+    # Part 1 v4 (2c): the Four Forces board reads in the standard order (present above, new way below; left pushes
+    # to the new way, right holds the old), every item shows, the gap item keeps its gap mark, each figure keeps
+    # its value and unit, and the estimate is hatched in place.
+    def test_forces_board_reads_in_the_standard_order(self):
+        data = _load("valid_wave2_blocks.json")
+        board = slide_markup(render("board-deck", data), 6)
+        self.assertEqual(re.findall(r'<p class="vb-forces-qh">([^<]+)</p>', board),
+                         ["Bất cập hiện tại", "Thói quen hiện tại", "Sức hút của cách mới", "Lo ngại về cách mới"])
+        block = next(b for b in _slide(data, 6)["blocks"] if b.get("form") == "forces")
+        text = _text(board)
+        for key in ("push", "pull", "anxiety", "habit"):
+            for it in block[key]:
+                words = it if isinstance(it, str) else it["text"]
+                self.assertIn(words, text)
+        self.assertIn("35 phút/ngày", text)
+        self.assertIn("40 đơn/giờ", text)
+        self.assertRegex(board, r'<span class="fig-inline is-est" data-figure="N-w2-frc-anx">')
+        if any(isinstance(it, dict) and it.get("gap") for it in block["habit"]):
+            self.assertIn('class="tag-gap"', board)
 
 
 class UiReviewRound8(unittest.TestCase):
@@ -2509,11 +2649,11 @@ class UiReviewRound8(unittest.TestCase):
         slope = section_markup(render("tech-prd", _load("valid_wave3_blocks.json")), "sec-non-functional")
         # Read the heading text as written: `_text` would pad each tag with a space and fold the no-break space.
         heads = [re.sub(r"<[^>]+>", "", h) for h in re.findall(r"<th[^>]*>(.*?)</th>", slope[slope.index("vb-slope-doc"):])]
-        self.assertEqual(heads[1:4], ["Trước triển khai · 2026-Q3", "Dự kiến sau 12\u00a0tuần · 2026-Q4", "Thay đổi"])
+        self.assertEqual(heads[1:4], ["Trước triển khai; 2026-Q3", "Dự kiến sau 12\u00a0tuần; 2026-Q4", "Thay đổi"])
         self.assertIn('<span class="vb-th-period">2026-Q4</span>', slope)  # the period is one unbroken unit
         radar = section_markup(render("tech-prd", _load("valid_wave2_blocks.json")), "sec-non-functional")
         heads = [re.sub(r"<[^>]+>", "", h) for h in re.findall(r"<th[^>]*>(.*?)</th>", radar[radar.index("vb-radar-doc"):])]
-        self.assertEqual(heads[1:3], ["Hiện trạng · 2026-Q4", "Phương án mục tiêu · 2027-Q1"])
+        self.assertEqual(heads[1:3], ["Hiện trạng; 2026-Q4", "Phương án mục tiêu; 2027-Q1"])
 
     # Medium (w1-board-desk-*-{00,08}, w2-board-desk-*-06): the content-height stage, gate and pillar group is
     # centred vertically in the filled body instead of leaving the empty band below it.
@@ -2523,9 +2663,16 @@ class UiReviewRound8(unittest.TestCase):
         self.assertIn(".slide-body.is-fill > .hero > *:has(> :is(.vb-flow-chevron, .vb-flow-stagegate, .vb-pillars)) "
                       "{ justify-content: center; }", block)
         # The group the rule targets is the filled hero's direct child on every flagged slide.
-        for name, n, group in (("valid_wave1_blocks.json", 1, "vb-flow-chevron"),
-                               ("valid_wave1_blocks.json", 9, "vb-flow-stagegate"),
-                               ("valid_wave2_blocks.json", 7, "vb-pillars")):
+        # Part 1 v4 (2c): the chevron band reads from its block head instead (vc-h, vc-u), not centred.
+        chevron = slide_markup(render("board-deck", _load("valid_wave1_blocks.json")), 1)
+        self.assertRegex(chevron, r'<div class="hero"><figure class="vc-fig vb-flow-wrap"><p class="vc-h">[^<]*</p>'
+                                  r'<p class="vc-u">[^<]*</p><ol class="vb-flow-chevron"')
+        # So does the stage-gate rail (2c).
+        gate = slide_markup(render("board-deck", _load("valid_wave1_blocks.json")), 9)
+        self.assertRegex(gate, r'<div class="hero"><figure class="vc-fig vb-flow-wrap vb-sg-wrap"><p class="vc-h">[^<]*</p>'
+                               r'(?:<p class="vc-u">[^<]*</p>)?<div class="vb-flow-stagegate"')
+        self.assertIn(".slide-body.is-fill > .hero > .vb-flow-wrap:has(> .vb-flow-stagegate) { justify-content: flex-start; gap: 0; }", html)
+        for name, n, group in (("valid_wave2_blocks.json", 7, "vb-pillars"),):
             slide = slide_markup(render("board-deck", _load(name)), n)
             self.assertRegex(slide, r'<div class="slide-body is-fill"><div class="hero"><figure class="[^"]+">'
                                     r'<div class="chart-title">[^<]*</div><(?:div|ol) class="%s"' % group)
@@ -2543,14 +2690,13 @@ class UiReviewRound8(unittest.TestCase):
         self.assertEqual({figs[i]["source"] for i in ids}, {"Báo cáo thử nghiệm vận hành"})
         self.assertGreater(len({figs[i]["period"] for i in ids}), 1)  # the case round 7 left split
         self.assertIn('<tbody class="fig-group">' + body, sec)
-        for i in ids:  # each row keeps its own period and kind, unhidden
-            row = re.search(r'<td class="item-id"[^>]*>%s</td>(.*?)</tr>' % re.escape(i), body, re.S).group(1)
-            self.assertIn('<td class="vb-grp-prov" data-label="Nguồn">Báo cáo thử nghiệm vận hành</td>'
-                          '<td data-label="Kỳ">%s</td><td data-label="Loại">' % figs[i]["period"], row)
-        prov = _text(re.search(r'<tr class="fig-prov">(.*?)</tr>', body, re.S).group(1))
-        self.assertIn("Nguồn: Báo cáo thử nghiệm vận hành", prov)
-        self.assertNotIn("Kỳ:", prov)
-        self.assertNotIn("Loại:", prov)
+        for i in ids:  # each row keeps its own period, unhidden, before its value and code
+            row = re.search(r'<tr><td[^>]*>([^<]*)</td><td class="num-cell"[^>]*>(?:(?!</tr>).)*?<td class="item-id"[^>]*>%s</td>' % re.escape(i), body, re.S)
+            self.assertIsNotNone(row, i)
+            self.assertEqual(row.group(1), figs[i]["period"])
+        grp = _text(re.search(r'<tr class="fig-grp">(.*?)</tr>', body, re.S).group(1))
+        self.assertIn("Báo cáo thử nghiệm vận hành", grp)
+        self.assertNotIn("Kỳ:", grp)
 
 
     # Medium (w3-tech-{desk-light,phone-light,phone-dark}-{04,06}): KPI and slope series name their period in
@@ -2563,7 +2709,7 @@ class UiReviewRound8(unittest.TestCase):
         self.assertIn('data-figure="N-w3-bl-1t">94%</span><span class="vb-val-period">2027-Q1</span>'
                       '<span class="badge-est">', kpi)
         slope = section_markup(tech, "sec-non-functional")
-        self.assertIn('<th>Trước triển khai<span class="vb-th-sep"> · </span><span class="vb-th-period">2026-Q3</span></th>', slope)
+        self.assertIn('<th>Trước triển khai<span class="vb-th-sep">; </span><span class="vb-th-period">2026-Q3</span></th>', slope)
         self.assertNotIn("vb-val-period", slope)  # said once in the heading when the series shares it
         # When a series' periods differ, each value names its own instead.
         _fig(data, "N-w3-sl-2a")["period"] = "2026-Q2"
@@ -2593,7 +2739,7 @@ class UiReviewRound8(unittest.TestCase):
         self.assertIn(".vb-phone-pair:has(> .vb-phone-only.is-extra) svg text { display: none; }", html)
         # Every value the rule hides on the plot is in the card list that follows it.
         board = render("board-deck", _load("valid_wave1_blocks.json"))
-        for n, plot_cls in ((2, "vb-chart-val"), (3, "vb-funnel-inval"), (7, "vb-range-num")):
+        for n, plot_cls in ((2, "vb-chart-val"), (3, "vc-v vb-funnel-v"), (7, "vc-v vb-range-num")):
             slide = slide_markup(board, n)
             pair = slide[slide.index('<div class="vb-phone-pair">'):]
             cards = _text(pair[pair.index("vb-phone-only is-extra"):])
@@ -2602,7 +2748,7 @@ class UiReviewRound8(unittest.TestCase):
             for v in vals:
                 self.assertIn(v.strip().lstrip("+"), cards, (n, v))
         scatter = slide_markup(board, 5)
-        self.assertEqual(len(re.findall(r'class="vb-scatter-qlabel"', scatter)), 4)  # the plot names all four
+        self.assertEqual(len(re.findall(r'class="vc-nt vb-scatter-qlabel"', scatter)), 4)  # the plot names all four
         self.assertIn('class="muted vb-scatter-quads is-key"', scatter[scatter.index("vb-phone-only is-extra"):])
 
 
@@ -2646,37 +2792,20 @@ class UiReviewRound8(unittest.TestCase):
         self.assertTrue(subs[0][1].endswith("(Anxiety)") and subs[1][1].endswith("(Habit)"))
 
 
-    # LOW (w2-board-{desk,phone}-*-03): radar ticks sit in a lane outside the outer ring, each level with its
-    # ring's vertex on the first axis and joined to it by a guide drawn under the series; tick 2 clears the ring.
+    # LOW (w2-board-{desk,phone}-*-03), reworked for part 1 v4 (2c): the scale reads on the 12 o'clock spoke, one
+    # value per ring, each level with its ring's vertex on that spoke and just left of it; no lane, no guides.
     def test_radar_ticks_sit_in_a_lane_outside_the_plot(self):
         board = slide_markup(render("board-deck", _load("valid_wave2_blocks.json")), 4)
         cx = float(re.search(r'<line x1="([0-9.]+)" y1="[0-9.]+" x2="[0-9.]+" y2="[0-9.]+" class="vb-radar-spoke"', board).group(1))
-        outer = re.search(r'<polygon points="([^"]+)" class="vb-radar-ring is-outer"', board).group(1)
-        pts = [tuple(map(float, q.split(","))) for q in outer.split()]
-        ticks = re.findall(r'<text x="([0-9.]+)" y="([0-9.]+)" text-anchor="end" font-size="13.5" class="vb-radar-tick">([^<]+)</text>', board)
-        guides = re.findall(r'<line x1="([0-9.]+)" y1="([0-9.]+)" x2="([0-9.]+)" y2="([0-9.]+)" class="vb-radar-tick-guide"', board)
-        self.assertEqual([t[2] for t in ticks], ["2", "4", "5"])
-        self.assertEqual(len(guides), 3)
-        lanes = {t[0] for t in ticks}
-        self.assertEqual(len(lanes), 1)  # one lane
-        lane = float(lanes.pop())
-        for (x, y, _), (gx1, gy1, gx2, gy2) in zip(ticks, guides):
-            ry = float(gy1)
-            self.assertEqual(gy1, gy2)
-            self.assertAlmostEqual(float(y), ry + 4.5, places=1)  # level with its guide
-            self.assertAlmostEqual(float(gx2), cx, places=1)       # the guide reaches the ring's vertex
-            # The glyph box (about 8 px wide) is left of the outer ring at every height it spans.
-            for yy in (ry - 6, ry, ry + 5):
-                for a, c in zip(pts, pts[1:] + pts[:1]):
-                    if a[1] != c[1] and (a[1] - yy) * (c[1] - yy) <= 0:
-                        ex = a[0] + (c[0] - a[0]) * (yy - a[1]) / (c[1] - a[1])
-                        if ex <= cx + 1:
-                            self.assertLessEqual(lane, ex - 10 + 0.1)
-        # Guides draw before (under) the series; ticks after (over) it.
-        self.assertLess(board.index("vb-radar-tick-guide"), board.index('class="vb-radar-poly'))
-        self.assertGreater(board.rindex('class="vb-radar-tick"'), board.rindex('class="vb-radar-poly'))
-        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
-        self.assertRegex(html, r"\.vb-radar-tick-guide \{[^}]*stroke-dasharray: 1 3;")
+        rings = re.findall(r'<polygon points="([^"]+)" class="vb-radar-ring', board)
+        tops = sorted(float(r.split()[0].split(",")[1]) for r in rings)
+        ticks = re.findall(r'<text x="([0-9.]+)" y="([0-9.]+)" class="vc-tk vb-radar-tick" text-anchor="end">([^<]+)</text>', board)
+        self.assertEqual([t[2] for t in ticks], ["1", "2", "3", "4", "5"])
+        for (x, y, _), top in zip(ticks, sorted(tops, reverse=True)):
+            self.assertAlmostEqual(float(y), top + 4, places=1)
+            self.assertLess(float(x), cx)
+        self.assertNotIn("vb-radar-tick-guide", board)
+        self.assertGreater(board.rindex('vb-radar-tick"'), board.rindex('class="vb-radar-poly'))
 
 
 @unittest.skipUnless(NODE, "node is not installed; the behavioural render tests need it")
@@ -2713,12 +2842,12 @@ class UiReviewRound9(unittest.TestCase):
                     self.assertGreaterEqual(min(sizes) * width / float(sv.group(1)), 12, (name, fig))
         self.assertGreaterEqual(seen, 10)
         # With the plot's text gone on a phone, the cards name what it named: scatter bounds and quadrants show,
-        # and the radar's scale is said once, in the legend chip.
+        # and the radar's scale is said once, in the block's unit line (part 1 v4, 2c).
         self.assertNotIn(".vb-scatter-scale { display: none; }", html)
         self.assertNotIn(".vb-scatter-quads { display: none; }", html)
         self.assertIn(".vb-phone-pair > .vb-phone-only.is-extra.vb-radar-doc .vb-radar-scale.is-chip-dup { display: none; }", phone)
         radar = slide_markup(render("board-deck", _load("valid_wave2_blocks.json")), 4)
-        self.assertIn('<span class="vb-radar-max-chip">', radar)
+        self.assertIn('<p class="vc-u">Thang 5 điểm</p>', radar)
 
     # Medium (w3-board-phone-light-02): the slope cards read in the plot's order (highest start value first).
     def test_phone_slope_cards_follow_the_plot_order(self):
@@ -2740,13 +2869,13 @@ class UiReviewRound9(unittest.TestCase):
         board = render("board-deck", _load("valid_wave3_blocks.json"))
         slope = slide_markup(board, 3)
         svg = re.search(r'<svg[^>]*vb-slope-svg.*?</svg>', slope, re.S).group(0)
-        self.assertEqual(re.findall(r'class="vb-slope-colperiod">([^<]+)<', svg), ["2026-Q3", "2026-Q4"])
+        self.assertIn('<p class="vc-u">Phần trăm; trước triển khai 2026-Q3, dự kiến 2026-Q4; ', slope)
         bullet = slide_markup(board, 7)
         lst = bullet[bullet.index("vb-phone-only is-extra"):]
         self.assertIn('data-figure="N-w3-bl-1a">89%</span><span class="vb-val-period">2026-Q4</span>', lst)
         self.assertIn('data-figure="N-w3-bl-1t">94%</span><span class="vb-val-period">2027-Q1</span>', lst)
         radar = section_markup(render("tech-prd", _load("valid_wave2_blocks.json")), "sec-non-functional")
-        self.assertIn('Hiện trạng<span class="vb-th-sep"> · </span><span class="vb-th-period">2026-Q4</span></th>', radar)
+        self.assertIn('Hiện trạng<span class="vb-th-sep">; </span><span class="vb-th-period">2026-Q4</span></th>', radar)
         for view, block in (("tech-prd", "@container section (max-width: 560px)"),
                             ("board-deck", "@container slide (max-width: 680px)")):
             html = (build_templates.OUT_DIR / f"{view}.html").read_text(encoding="utf-8")
@@ -2756,8 +2885,8 @@ class UiReviewRound9(unittest.TestCase):
         tech = (build_templates.OUT_DIR / "tech-prd.html").read_text(encoding="utf-8")
         self.assertIn(".vb-slope-doc td.num-cell .badge-est { max-width: none; white-space: nowrap; }", tech)
 
-    # Medium (*-tech-phone-*-09): a register group names its shared source, period and kind above its figures,
-    # so a reader meets the provenance before the rows it covers; a differing period stays on its row.
+    # Medium (*-tech-phone-*-09), carried into the stage 3 ledger: each group opens with one row naming what its
+    # figures share, so a reader meets the provenance before the rows it covers.
     def test_figures_register_names_group_provenance_first(self):
         for name in ("valid_wave1_blocks.json", "valid_wave3_blocks.json"):
             sec = section_markup(render("tech-prd", _load(name)), "sec-figures")
@@ -2765,35 +2894,36 @@ class UiReviewRound9(unittest.TestCase):
             self.assertTrue(groups, name)
             for body in groups:
                 rows = re.findall(r"<tr[^>]*>", body)
-                self.assertEqual(rows[0], '<tr class="fig-prov">', (name, body[:120]))
-                self.assertEqual(rows.count('<tr class="fig-prov">'), 1)
+                self.assertEqual(rows[0], '<tr class="fig-grp">', (name, body[:120]))
+                self.assertEqual(rows.count('<tr class="fig-grp">'), 1)
 
     # Medium (w1-board-desk-*-{01,04}): a plot alone across the body draws to its width, so the waterfall and
     # scatter fill the 16:9 body and their labels render larger; a plot beside a side column keeps its frame.
     def test_lone_hero_plots_span_the_body(self):
         board = render("board-deck", _load("valid_wave1_blocks.json"))
-        self.assertIn('viewBox="0 0 1000 300" class="vb-chart-svg vb-wf-svg"', slide_markup(board, 2))
-        self.assertIn('viewBox="0 0 1000 320" class="vb-scatter-svg"', slide_markup(board, 5))
-        bars = re.findall(r'<rect[^>]*width="([0-9.]+)"[^>]*class="vb-wf-bar', slide_markup(board, 2))
-        self.assertTrue(bars and all(float(w) > 54 for w in bars), bars)
+        # Part 1 v4 (2c): the plot is drawn in design px at the body's width (1152 of the 1280 slide).
+        self.assertRegex(slide_markup(board, 2), r'viewBox="0 0 1152 [0-9]+" class="vc vb-wf-svg"')
+        # The scatter with two items gives columns 9-12 to their values, so its plot takes columns 1-7.
+        self.assertIn('viewBox="0 0 704 280" class="vc vb-scatter-svg"', slide_markup(board, 5))
+        self.assertIn('class="vc-fig vb-scatter-wrap has-side"', slide_markup(board, 5))
+        bars = re.findall(r'<(?:rect|path)[^>]*?width="([0-9.]+)"[^>]*class="vb-wf-bar|class="vb-wf-bar[^"]*" width="([0-9.]+)"', slide_markup(board, 2))
+        self.assertTrue(bars and all(float(a or c) > 54 for a, c in bars), bars)
         # At the 26cqw height cap (333 px at 1280), the frame is about as wide as the 1,150 px body.
         self.assertGreater(333 * 1000 / 320, 1000)
         data = _load("valid_wave1_blocks.json")
         _slide(data, 2)["blocks"].append({"type": "callout", "text": "Ghi chú bên cạnh"})
-        self.assertIn('viewBox="0 0 604 300"', slide_markup(render("board-deck", data), 2))
+        self.assertRegex(slide_markup(render("board-deck", data), 2), r'viewBox="0 0 704 [0-9]+" class="vc vb-wf-svg"')
 
-    # Medium (w1-board-phone-light-08): on a phone the gate keeps its filled card and large threshold.
+    # Medium (w1-board-phone-light-08), redrawn in part 1 v4 (2c): on a phone the stages stack in reading order
+    # (stage, its bar, its gate), the rail's diamond and lead go, and the gate keeps its threshold.
     def test_phone_gate_keeps_its_fill_and_large_threshold(self):
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
-        # The gate's board phone rules, which follow its shared rules (so they win over `.vb-sg-gate`).
         phone = at_rule_css(html, "@container slide (max-width: 680px)")
-        fill = ".slide .vb-sg-gate { background: var(--accent-soft); border: 2px solid var(--accent); }"
-        threshold = ".slide .vb-sg-gate .vb-gate-th .fig-inline { font-family: var(--font-display); font-size: 36px;"
-        self.assertIn(fill, phone)
-        self.assertIn(threshold, phone)
-        self.assertGreater(html.index(fill), html.index("\n  .vb-sg-gate {"))
-        self.assertGreater(html.index(threshold), html.index(".slide .vb-sg-gate .fig-inline {"))
-        self.assertIn('class="vb-gate-th"', slide_markup(render("board-deck", _load("valid_wave1_blocks.json")), 9))
+        for rule in (".slide .vb-flow-stagegate { display: block; }", ".slide .vb-gate-diamond { display: none; }"):
+            self.assertIn(rule, phone)
+        slide = slide_markup(render("board-deck", _load("valid_wave1_blocks.json")), 9)
+        order = [slide.index(c) for c in ('class="vb-sg-stage', 'class="vb-sg-bar', 'class="vb-sg-gate', 'class="vb-gate-th"')]
+        self.assertEqual(order, sorted(order))
 
     # Medium (w1 06/07, w2 03/05/06/08, w3 01/02): the title states the slide's result; the topic moves to the
     # subtitle. Every title fact is already in the slide's own data (the old subtitle or its blocks).
@@ -2842,7 +2972,8 @@ class UiReviewRound9(unittest.TestCase):
         sel = ".slide-body.split:has(> .hero figure.chart):has(> .aside figure.chart)"
         self.assertIn(sel + " { align-items: start; }", html)
         self.assertIn(sel + " > :is(.hero, .aside) { align-content: start; }", html)
-        self.assertIn(".slide-body { display: grid; gap: max(4.4cqw, 18px); align-content: center;", html)
+        # Spec 009 frame: the body starts at the content line (304 of 720), so the pair starts there.
+        self.assertIn(".slide-body { display: grid; gap: max(4.4cqw, 18px); align-content: start;", html)
         board = render("board-deck", _load("valid_wave1_blocks.json"))
         for n in (7, 8):
             body = slide_markup(board, n)
@@ -2914,17 +3045,14 @@ class ReviewRound15(unittest.TestCase):
         slope = slope[slope.index("vb-slope-doc"):slope.index("</table>", slope.index("vb-slope-doc"))]
         self.assertIn('data-label="Kỳ"', slope)
 
-    # Round-16 leftover: the radar's scale lane names itself above its top tick, in the ticks' column, so tick 2
-    # beside an axis label reads as the scale; the ring guides stay.
+    # Round-16 leftover, reworked for part 1 v4 (2c): the scale is named once, in the block's unit line beside
+    # the plot ("Thang 5 điểm"), so the numbers on the spoke read as the scale; the block's name drops the
+    # bracketed scale it would repeat.
     def test_radar_scale_lane_has_a_heading(self):
         board = slide_markup(render("board-deck", _load("valid_wave2_blocks.json")), 4)
-        ticks = re.findall(r'<text x="([0-9.]+)" y="([0-9.]+)" text-anchor="end" font-size="13.5" class="vb-radar-tick">', board)
-        head = re.search(r'<text x="([0-9.]+)" y="([0-9.]+)" text-anchor="end" font-size="12" class="vb-radar-tick-head">([^<]+)</text>', board)
-        self.assertTrue(ticks and head)
-        self.assertEqual(head.group(3), "Thang điểm")
-        self.assertEqual(head.group(1), ticks[0][0])
-        self.assertLess(float(head.group(2)), min(float(y) for _, y in ticks))
-        self.assertIn("vb-radar-tick-guide", board)
+        info = re.search(r'<div class="vb-radar-info">(.*?)<ul', board, re.S).group(1)
+        self.assertEqual(re.findall(r'<p class="vc-u">([^<]+)</p>', info), ["Thang 5 điểm"])
+        self.assertTrue(re.findall(r'class="vc-tk vb-radar-tick"', board))
 
 
 @unittest.skipUnless(NODE, "node is not installed; the behavioural render tests need it")
@@ -2937,7 +3065,7 @@ class UiReviewRound10(unittest.TestCase):
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
         phone = html[html.index("@container slide (max-width: 680px) {"):]
         self.assertIn(".vb-phone-pair:has(> .vb-phone-only.is-extra) svg text.vb-radar-vnum { display: inline; }", phone)
-        self.assertIn(".vb-phone-pair:has(> .vb-phone-only.is-extra) .vb-radar-tick-guide { display: none; }", phone)
+        self.assertNotIn("vb-radar-tick-guide", html)  # part 1 v4 (2c): the scale has no guides to hide
         self.assertIn(".vb-phone-pair > .vb-phone-only.is-extra.vb-radar-doc .vb-axis-num {", phone)
         # The hiding rules sit at the top level (two-space indent), outside every container query.
         self.assertRegex(html, r"\n  \.vb-radar-vnum \{\s*display: none;")
@@ -2964,23 +3092,17 @@ class UiReviewRound10(unittest.TestCase):
     # Medium (w3-board-desk-*-06): on a wide slide each bullet actual and target names its own period beside
     # it, as the phone cards do, from the figure's period only; a figure without one shows none.
     def test_desktop_bullet_values_name_their_period(self):
+        # Part 1 v4 (2c): the head names the actual and target periods from the figures only; none, nothing.
         data = _load("valid_wave3_blocks.json")
         figs = {f["id"]: f for f in data["numbers"]}
         bullet = slide_markup(render("board-deck", data), 7)
-        svg = re.search(r'<svg[^>]*vb-bullet-svg.*?</svg>', bullet, re.S).group(0)
-        pairs = re.findall(r'<tspan class="vb-pair-lbl">([^<]*)</tspan>([^<]*)(?:<tspan class="vb-pair-period">([^<]*)</tspan>)?', svg)
-        self.assertEqual(pairs[0], ("Thực tế ", "89%", " · " + figs["N-w3-bl-1a"]["period"]))
-        self.assertEqual(pairs[1], ("Mục tiêu ", "94%", " · " + figs["N-w3-bl-1t"]["period"]))
-        self.assertEqual(pairs[0][2], " · 2026-Q4")
-        self.assertEqual(pairs[1][2], " · 2027-Q1")
-        self.assertTrue(all(p[2] for p in pairs), pairs)
-        # The period comes from the figure: without one, nothing is added.
-        del figs["N-w3-bl-1a"]["period"]
-        svg = re.search(r'<svg[^>]*vb-bullet-svg.*?</svg>', slide_markup(render("board-deck", data), 7), re.S).group(0)
-        first = re.search(r'<tspan class="vb-pair-lbl">Thực tế </tspan>89%(<tspan class="vb-pair-period">)?', svg)
-        self.assertIsNone(first.group(1))
-        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
-        self.assertIn(".vb-pair-period { font-weight: 400; fill: var(--quiet); }", html)
+        self.assertIn('<p class="vc-u">Thực tế %s; mục tiêu cho %s</p>' % (figs["N-w3-bl-1a"]["period"], figs["N-w3-bl-1t"]["period"]), bullet)
+        for f in figs.values():
+            if f["id"].startswith("N-w3-bl-") and f["id"][-1] in "at":
+                f.pop("period", None)
+        bullet = slide_markup(render("board-deck", data), 7)
+        self.assertNotIn("Thực tế 2026", bullet)
+        self.assertNotIn("mục tiêu cho", bullet)
 
     # Medium (w1-board-phone-light-04): the phone scatter key drops the axis bounds, says the two dividers on one
     # brief line and the quadrant names as a 2x2 key; a card says the unit once. The tech page keeps it all.
@@ -2996,7 +3118,7 @@ class UiReviewRound10(unittest.TestCase):
         self.assertNotIn("N-w1-sc-ymax", lst)
         scale = re.search(r'<p class="muted vb-scatter-scale is-brief">(.*?)</p>', lst, re.S).group(1)
         self.assertEqual(_text(scale).replace(" ", " ").strip(),
-                         "Ngưỡng chi phí 200 triệu đ · Ngưỡng tiết kiệm/năm 300 triệu đ")
+                         "Ngưỡng chi phí 200 triệu đ ; Ngưỡng tiết kiệm/năm 300 triệu đ")
         cells = re.findall(r'<span class="vb-scatter-qcell"[^>]*>([^<]*)</span>', lst)
         self.assertEqual(cells, ["Ưu tiên", "Cân nhắc", "Tối ưu nhẹ", "Tránh"])
         heads = re.findall(r"<th[^>]*>([^<]*)</th>", lst)
@@ -3066,7 +3188,7 @@ class ReviewRound16(unittest.TestCase):
             self.assertIn("…", text)
             self.assertIn(other, text)
             self.assertRegex(core, r'class="vb-hub-core-val"[^>]*>' + re.escape(shown) + "<", lead)
-        core, text, _ = ReviewRound13._hub("Mỗi đơn mất 12 giây, dưới {{N-w2-hub-core}}")
+        core, text, _ = ReviewRound13._hub("Mỗi đơn 12 giây, dưới {{N-w2-hub-core}}")
         self.assertNotIn("vb-hub-core-val", core)
 
 
@@ -3101,8 +3223,8 @@ class ReviewRound16(unittest.TestCase):
         scales = re.findall(r'<p class="muted vb-radar-scale">(.*?)</p>', lst, re.S)
         self.assertEqual(len(scales), 1, scales)
         self.assertEqual(_text(scales[0]), "Thang tối đa: 5")
-        self.assertNotIn("vb-radar-max-chip", radar)
-        self.assertIn('class="vb-radar-tick"', radar[:radar.index("vb-phone-only is-extra")])
+        self.assertNotIn('class="vc-u"', radar[:radar.index("vb-phone-only is-extra")])  # part 1 v4: no unit line
+        self.assertIn('class="vc-tk vb-radar-tick"', radar[:radar.index("vb-phone-only is-extra")])
 
 
     # UI Medium (w3-board-*-06): the bullet headline names the target the data holds; every target figure is
@@ -3147,8 +3269,8 @@ class ReviewRound19(unittest.TestCase):
             ("Kiểm tra {{N-w2-hub-n1}}; phân bổ tự động cho cửa hàng gần nhất "
              "với khách trong thời gian dưới {{N-w2-hub-core}}", True, "Kiểm tra 2 giây"),
             ("Kiểm tra {{N-w2-hub-n1}}, dưới {{N-w2-hub-core}}", False, "dưới 2 giây"),
-            ("Phản hồi khách trong {{N-w2-hub-core}}, độ chính xác đạt {{N-w2-hub-n2}}",
-             False, "Phản hồi khách trong 2 giây, độ chính xác đạt 95%"),
+            ("Phản hồi trong {{N-w2-hub-core}}, đạt {{N-w2-hub-n2}}",
+             False, "Phản hồi trong 2 giây, đạt 95%"),
             ("Mã \ue000, dưới {{N-w2-hub-core}}", False, "Mã \ue000, dưới 2 giây"),
         )
         for summary, drawn, expected in cases:
@@ -3184,9 +3306,10 @@ class ReviewRound19(unittest.TestCase):
                     radii = {g.findtext("title").split(":", 1)[0]: float(g.find("circle").get("r"))
                              for g in points}
                     r1, r3, rmax = (radii[item["label"]] for item in (first, second, third))
-                    self.assertEqual(rmax, 22)
-                    self.assertEqual(r1, round(max(2, 22 * math.sqrt(1 / maximum)), 1))
-                    self.assertEqual(r3, round(max(2, 22 * math.sqrt(3 / maximum)), 1))
+                    # Part 1 v4 (2c): the largest bubble has radius 30 (mock matrix-scatter).
+                    self.assertEqual(rmax, 30)
+                    self.assertEqual(r1, round(max(2, 30 * math.sqrt(1 / maximum)), 1))
+                    self.assertEqual(r3, round(max(2, 30 * math.sqrt(3 / maximum)), 1))
                 self.assertNotIn("vb-scatter-sizes", slide)
 
     @unittest.skipUnless(NODE, "node is required to run the renderers")
@@ -3209,27 +3332,27 @@ class ReviewRound19(unittest.TestCase):
                     _fig(data, second["from_ref"])["period"] = "2026-Q2"
                 chart = desktop()
                 svg = chart.find("svg")
-                caption = chart.find("figcaption")
-                headings = [t.text for t in svg.findall("text") if t.get("class") == "vb-slope-colperiod"]
-                self.assertEqual(headings, ["2026-Q4"] if mixed else ["2026-Q3", "2026-Q4"])
-                note = "".join(caption.itertext())
+                # Part 1 v4 (2c): a shared period is said once in the head line; a mixed column is mapped to
+                # each metric under the chart.
+                head = "".join(chart.find("p[@class='vc-u']").itertext())
+                self.assertIn("2026-Q4", head)
+                self.assertEqual("2026-Q3" in head, not mixed)
+                nt = chart.find("p[@class='vc-nt']")
+                note = "".join(nt.itertext()) if nt is not None else ""
                 if mixed:
                     for item, period in ((first, "2026-Q3"), (second, "2026-Q2"), (third, "2026-Q3")):
                         self.assertIn(item["label"] + ": " + period, note)
                 else:
                     self.assertNotIn("2026-Q3", note)
                 self.assertNotIn("2026-Q4", note)
-                labels = [t for t in svg.findall("text") if "vb-slope-label-l" in t.get("class", "").split()]
-                # The start label wraps "name · value" as at 13c830b (S21-1 revert).
-                self.assertCountEqual(
-                    [" ".join(" ".join(t.itertext()).split()) for t in labels],
-                    [first["label"] + " · 50%", second["label"] + " · 35,178%", third["label"] + " · 0%"],
-                )
+                values = [t.text for t in svg.findall("text") if "vb-slope-v" in t.get("class", "").split()]
+                self.assertTrue({"50%", "35,178%", "0%"} <= set(values), values)
+                labels = [t for t in svg.findall("text") if "vb-slope-v" in t.get("class", "").split()][::2]
                 positions = sorted(float(t.get("y")) for t in labels)
-                self.assertTrue(all(b - a >= 19.9 for a, b in zip(positions, positions[1:])))
+                self.assertTrue(all(b - a >= 23.9 for a, b in zip(positions, positions[1:])), positions)
 
     # S21-1: two start names that share their first 23 characters stay distinct on the desktop slope, as at
-    # 13c830b; the label wraps "name · value" instead of cutting the name at 24 characters.
+    # 13c830b; the label wraps "name: value" instead of cutting the name at 24 characters.
     def test_desktop_slope_keeps_similar_names_distinct(self):
         data = _load("valid_wave3_blocks.json")
         block = next(b for b in _slide(data, 3)["blocks"] if b.get("type") == "chart")
@@ -3237,10 +3360,11 @@ class ReviewRound19(unittest.TestCase):
         block["items"][1]["label"] = "Revenue per store in Northwest"
         slide = slide_markup(render("board-deck", data), 3)
         svg = re.search(r'<svg[^>]*vb-slope-svg.*?</svg>', slide, re.S).group(0)
+        # Part 1 v4 (2c): the name wraps on words in its own column, never cut.
         texts = [" ".join(re.sub(r"<[^>]+>", " ", m).split())
-                 for m in re.findall(r'<text[^>]*vb-slope-label-l[^>]*>(.*?)</text>', svg, re.S)]
-        self.assertTrue(any(t.startswith("Revenue per store in North ·") for t in texts), texts)
-        self.assertTrue(any(t.startswith("Revenue per store in Northwest ·") for t in texts), texts)
+                 for m in re.findall(r'<text[^>]*class="vc-l[b]?"[^>]*>(.*?)</text>', svg, re.S)]
+        self.assertIn("Revenue per store in North", texts)
+        self.assertIn("Revenue per store in Northwest", texts)
         self.assertFalse(any("…" in t for t in texts), texts)
 
     # N19-2, S19-1: the phone hides the radar cards' scale note only when the legend chip already gives the
@@ -3257,13 +3381,13 @@ class ReviewRound19(unittest.TestCase):
         data = _load("valid_wave2_blocks.json")
         radar = slide_markup(render("board-deck", data), 4)
         lst = radar[radar.index("vb-phone-only is-extra"):]
-        self.assertIn('<span class="vb-radar-max-chip">', radar)
+        self.assertIn('<p class="vc-u">Thang 5 điểm</p>', radar)  # part 1 v4 (2c): the unit line, not a chip
         self.assertRegex(lst, r'<p class="muted vb-radar-scale is-chip-dup">')
         block = next(b for b in _slide(data, 4)["blocks"] if b.get("type") == "radar")
         del block["max_ref"]
         radar = slide_markup(render("board-deck", data), 4)
         lst = radar[radar.index("vb-phone-only is-extra"):]
-        self.assertNotIn("vb-radar-max-chip", radar)
+        self.assertNotIn('class="vc-u"', radar[:radar.index("vb-phone-only is-extra")])
         self.assertNotIn("is-chip-dup", lst)
         self.assertEqual(len(re.findall(r'<p class="muted vb-radar-scale">', lst)), 1)
 
@@ -3321,6 +3445,801 @@ class TechLayoutDefects(unittest.TestCase):
         self.assertRegex(tech, r'<div class="opt-line">(?:(?!</div>).)*class="badge-est"')
         rule = css_rules_with(at_rule_css(self._tech_html(), "@media print"), ".opt-line")
         self.assertIn(".opt, .opt-line { break-inside: avoid; page-break-inside: avoid; }", rule)
+
+
+
+SAMPLE_DATA = ROOT / "src" / "templates" / "exports" / "sample-data.json"
+
+
+@unittest.skipUnless(NODE, "node is required to run the renderer")
+class Spec009Stage2a(unittest.TestCase):
+    """Spec 009 stage 2a: nine layouts, cover and closing pages, strip dedupe, footer sources."""
+
+    LAYOUTS = ("hero-side", "hero-full", "split-50", "top-kpi-strip", "bento", "focus-banner",
+               "annotated", "title-rail", "statement")
+
+    def _sample(self):
+        return json.loads(SAMPLE_DATA.read_text(encoding="utf-8"))
+
+    def _frames(self, result):
+        return re.findall(r'<div class="frame" id="slide-([^"]+)">', result["markup"])
+
+    # FR-011, US2 scenario 1-2: every layout name reaches the slide; an unknown one takes the default.
+    def test_each_layout_names_its_slide(self):
+        data = self._sample()
+        for name in self.LAYOUTS + ("mystery-grid",):
+            _slide(data, 4)["composition"] = name
+            markup = slide_markup(render("board-deck", data), 4)
+            want = name if name in self.LAYOUTS else "hero-side"
+            self.assertRegex(markup, r'<section class="slide [^"]*comp-%s[ "]' % re.escape(want), name)
+            self.assertIn('class="slide-body', markup, name)
+
+    # FR-009, FR-010, D1: the cover is always first; the closing page only with board.closing; numbers count pages.
+    def test_cover_always_and_closing_only_with_its_data(self):
+        data = self._sample()
+        self.assertIn("closing", data["board"])
+        with_closing = render("board-deck", data)
+        frames = self._frames(with_closing)
+        self.assertEqual(frames[0], "cover")
+        self.assertEqual(frames[-1], "closing")
+        total = len(frames)
+        for i, fid in enumerate(frames):
+            self.assertIn('<span class="pageno">%02d / %02d</span>' % (i + 1, total), slide_markup(with_closing, fid), fid)
+        cover = _text(slide_markup(with_closing, "cover"))
+        self.assertIn(data["idea"]["title"], cover)
+        self.assertIn("12/11/2026", cover)
+        self.assertIn("Chưa qua đội kỹ thuật", cover)
+        closing = slide_markup(with_closing, "closing")
+        for act in data["board"]["closing"]["actions"]:
+            self.assertIn(act["what"], _text(closing))
+            self.assertIn(act["owner"], _text(closing))
+        del data["board"]["closing"]
+        without = render("board-deck", data)
+        frames = self._frames(without)
+        self.assertEqual(frames[0], "cover")
+        self.assertNotIn("closing", frames)
+        self.assertIn('<span class="pageno">%02d / %02d</span>' % (len(frames), len(frames)),
+                      slide_markup(without, frames[-1]))
+
+    # A closing action with no owner or date shows the gap form in that cell.
+    def test_closing_gap_cells(self):
+        data = self._sample()
+        data["board"]["closing"] = {"decision": "Duyệt", "actions": [{"what": "Chọn cửa hàng", "owner": "", "when": ""}]}
+        closing = slide_markup(render("board-deck", data), "closing")
+        self.assertEqual(closing.count('class="tag-gap"'), 2)
+
+    # FR-012: the strip drops a figure the body shows by id, and keeps one whose value only equals a shown one.
+    def test_strip_dedupes_by_figure_id_not_value(self):
+        data = self._sample()
+        slide = _slide(data, 2)
+        slide["composition"] = "top-kpi-strip"
+        same_value = dict(_fig(data, "N-01"), id="N-90", source="Báo cáo ngành (hư cấu)")
+        data["numbers"].append(same_value)
+        for b in slide["blocks"]:
+            if b["type"] == "figures":
+                b["items"] = [{"ref": "N-01", "caption": "Đã có trong hình"}, {"ref": "N-90", "caption": "Cùng giá trị"}]
+        markup = slide_markup(render("board-deck", data), 2)
+        strip = markup[markup.index('class="kpi-strip"'):markup.index('class="hero"')]
+        self.assertNotIn('data-figure="N-01"', strip)
+        self.assertIn('data-figure="N-90"', strip)
+
+    # Settled 11/12: a board footer names that slide's sources only; period and kind stay with each figure.
+    def test_footer_names_sources_only(self):
+        data = self._sample()
+        result = render("board-deck", data)
+        foot = slide_markup(result, 2)
+        foot = foot[foot.index("<footer"):]
+        line = _text(re.search(r'<p class="sources">(.*?)</p>', foot, re.S).group(1))
+        self.assertIn("Báo cáo khách hàng thân thiết", line)
+        for word in ("01/2026", "đo thực tế", "giả định"):
+            self.assertNotIn(word, line)
+        self.assertEqual(line.count("Báo cáo khách hàng thân thiết"), 1)
+
+    # Stage 1 leftovers: no "#n" pills, no calendar numeral, no gap-sign pill, chart gaps carry the ring.
+    def test_stage1_leftovers_removed(self):
+        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        self.assertNotIn("vb-fit-match-pill", html)
+        self.assertNotIn("cal-day", html)
+        self.assertNotRegex(html, r"\.gap-sign\s*\{[^}]*border-radius")
+        self.assertNotRegex(html, r"\.vb-chart-target\s*\{[^}]*risk-ink")
+        for part in ("cause-whys", "hub", "stories"):
+            css = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "src/templates/exports/parts" / part).glob("*.css"))
+            self.assertNotRegex(css, r"border-left:\s*[2-9]px", part)
+
+
+@unittest.skipUnless(NODE, "node is required to run the renderers")
+class Spec009Stage2bT017(unittest.TestCase):
+    """Spec 009 stage 2b, T017: hub, tree, pillars, journey and timeline drawn from their data only."""
+
+    @staticmethod
+    def _example():
+        return json.loads(EXAMPLE_DATA.read_text(encoding="utf-8"))
+
+    # Hub v2: one core and six elements draw the 7S figure, every circle joined to every other (21 lines);
+    # any other count is a plain hub joined to the core only.
+    def test_hub_draws_7s_only_for_one_core_and_six_elements(self):
+        data = _load("valid_wave2_blocks.json")
+        hub = slide_markup(render("board-deck", data), 5)
+        self.assertIn('class="vb-hub-svg is-7s"', hub)
+        self.assertEqual(hub.count('class="vb-hub-line is-mesh"'), 21)
+        self.assertEqual(hub.count('class="vb-hub-node-dot'), 6)
+        block = next(b for b in _slide(data, 5)["blocks"] if b.get("type") == "hub")
+        block["nodes"] = block["nodes"][:5]
+        hub = slide_markup(render("board-deck", data), 5)
+        self.assertNotIn("is-7s", hub)
+        self.assertNotIn("is-mesh", hub)
+        self.assertEqual(len(re.findall(r'<line [^>]*class="vb-hub-line', hub)), 5)
+
+    # Tree v3: the root's operator sits in a circle between children only when the data names one.
+    def test_tree_draws_operator_only_when_the_data_has_one(self):
+        data = _load("valid_wave3_blocks.json")
+        block = _slide(data, 2)["blocks"][0]
+        inside = [k for k in block["children"] if k.get("excluded") is not True]
+        board = slide_markup(render("board-deck", data), 2)
+        self.assertEqual(board.count('class="vb-tree-op is-between"'), len(inside) - 1)
+        self.assertIn('<span class="vb-tree-op is-between">×</span>', board)
+        del block["operator"]
+        board = slide_markup(render("board-deck", data), 2)
+        self.assertNotIn("is-between", board)
+        sample = slide_markup(render("board-deck", self._example()), 3)
+        self.assertNotIn("vb-tree-op", sample)
+
+    # Pillars v4: four shared rows in every pillar; the priority pillar deep, one with a number soft, one
+    # without a number an outline that carries its gap in the number row.
+    def test_pillars_share_four_rows_and_tone_by_data(self):
+        data = _load("valid_wave2_blocks.json")
+        block = next(b for s in data["board"]["slides"] for b in s["blocks"] if b.get("type") == "pillars")
+        n = next(s["n"] for s in data["board"]["slides"] if block in s["blocks"])
+        board = slide_markup(render("board-deck", data), n)
+        tones = re.findall(r'<div class="vb-pillar (is-hl|is-num|is-open)', board)
+        want = ["is-hl" if it.get("highlight") is True else ("is-num" if it.get("ref") else "is-open") for it in block["items"]]
+        self.assertEqual(tones, want)
+        for row in ("vb-pillar-label", "vb-pillar-num", "vb-pillar-summary", "vb-pillar-points"):
+            self.assertEqual(board.count('class="%s"' % row), len(block["items"]), row)
+        self.assertNotIn("vb-pillar-ico", board)
+
+    # Journey v5 B: a node carries a line icon only when its cell names a known one; an empty cell is dashed.
+    def test_journey_node_icon_only_from_the_data(self):
+        data = self._example()
+        block = _slide(data, 5)["blocks"][0]
+        board = slide_markup(render("board-deck", data), 5)
+        cells = [c for ln in block["lanes"] for c in ln["cells"]]
+        self.assertEqual(board.count('<span class="j-node"><svg'), sum(1 for c in cells if c.get("icon")))
+        self.assertEqual(board.count(' is-empty"'), sum(1 for c in cells if c.get("empty") is True))
+        for ln in block["lanes"]:
+            for c in ln["cells"]:
+                c.pop("icon", None)
+        board = slide_markup(render("board-deck", data), 5)
+        self.assertNotIn('<span class="j-node"><svg', board)
+        self.assertEqual(board.count('<span class="j-node"></span>'), len(cells))
+
+    # Timeline v4: one row per task with its bar from its start period, a diamond row per decision point
+    # with a dashed line to the scale, and each gap under its bar.
+    def test_gantt_rows_bars_and_milestones_follow_the_data(self):
+        data = self._example()
+        block = _slide(data, 9)["blocks"][0]
+        board = slide_markup(render("board-deck", data), 9)
+        bars = [br for ln in block["lanes"] for br in ln["bars"]]
+        ranges = re.findall(r'<div class="g-bar[^"]*" title="([^"]*)"', board)
+        axis = block["axis_label"]
+        self.assertEqual(ranges, ["%s %d" % (axis, br["from"]) + ("–%d" % br["to"] if br["to"] > br["from"] else "") for br in bars])
+        self.assertEqual(board.count('class="g-task'), len(bars) + len(block["items"]))
+        self.assertEqual(board.count('<span class="g-diamond"></span>'), len([it for it in block["items"] if "at" in it]))
+        self.assertEqual(board.count('class="g-mark"'), len([it for it in block["items"] if "at" in it]))
+        self.assertEqual(board.count('class="g-gapnote"'), sum(1 for br in bars if br.get("gap")))
+        self.assertEqual(board.count('class="g-group'), len(block["lanes"]) + 1)
+
+
+@unittest.skipUnless(NODE, "node is required to run the renderers")
+class Spec009Stage2bT018(unittest.TestCase):
+    """Spec 009 stage 2b, T018 (first half): deadline, callout, compare, controls and list from their data only."""
+
+    @staticmethod
+    def _example():
+        return json.loads(EXAMPLE_DATA.read_text(encoding="utf-8"))
+
+    def _deadline(self, date, alone=True):
+        data = self._example()
+        blocks = _slide(data, 1)["blocks"]
+        block = blocks[1]
+        self.assertEqual(block["type"], "deadline")
+        block["date"] = date
+        if alone:  # the timeline beside it leaves the deadline its column alone (2c)
+            self.assertEqual(blocks[2]["type"], "timeline")
+            del blocks[2]
+        return slide_markup(render("board-deck", data), 1)
+
+    # 2c (afk q20261211-061450-8b39): a deadline that shares its column (the example's slide 1, beside the
+    # timeline) shows its heading line only; the month sheet needs the column to itself.
+    def test_deadline_beside_another_block_shows_the_line_only(self):
+        board = self._deadline("2026-11-30", alone=False)
+        self.assertNotIn("dl-sheet", board)
+        self.assertIn('<span class="deadline-date">30/11/2026</span>', board)
+        self.assertIn('<ol class="steps">', board)
+
+    # Deadline v5: a month sheet is drawn only for a full YYYY-MM-DD date; it holds every day of that month,
+    # Monday first, and fills the deadline day.
+    def test_deadline_calendar_only_for_a_full_date(self):
+        for date, days, offset in (("2026-11-30", 30, 6), ("2026-02-14", 28, 6), ("2024-02-29", 29, 3), ("2026-06-01", 30, 0)):
+            with self.subTest(date=date):
+                board = self._deadline(date)
+                sheet = re.search(r'<svg [^>]*class="dl-sheet"[^>]*>(.*?)</svg>', board, re.S)
+                self.assertIsNotNone(sheet)
+                self.assertIn('data-days="%d"' % days, sheet.group(0))
+                self.assertIn('data-offset="%d"' % offset, sheet.group(0))
+                nums = re.findall(r'<text [^>]*class="dl-day[^"]*"[^>]*>(\d+)</text>', sheet.group(1))
+                self.assertEqual(nums, [str(n) for n in range(1, days + 1)])
+                on = re.findall(r'<text [^>]*class="dl-day is-on"[^>]*>(\d+)</text>', sheet.group(1))
+                self.assertEqual(on, [str(int(date[-2:]))])
+                y, m, d = date.split("-")
+                self.assertIn("%s/%s/%s" % (d, m, y), _text(board))
+                self.assertIn('aria-label="Lịch tháng %s/%s, hạn quyết định ngày %s/%s"' % (m, y, d, m), board)
+                # Monday first: day 1 sits in column `offset` (x = 32 + 64 * offset in the sheet's own units).
+                first = re.search(r'<text x="(\d+)"[^>]*class="dl-day[^"]*"[^>]*>1</text>', sheet.group(1))
+                self.assertEqual(int(first.group(1)), 32 + 64 * offset)
+
+    # A month or a quarter with no day is printed as written, with no sheet; anything else is the gap form.
+    def test_deadline_without_a_day_is_printed_verbatim(self):
+        for date in ("2026-11", "Q4/2026", "Quý 4/2026"):
+            with self.subTest(date=date):
+                board = self._deadline(date)
+                self.assertNotIn("dl-sheet", board)
+                self.assertIn('<span class="deadline-date">%s</span>' % date, board)
+        for date in ("2026-02-30", "", "sớm"):
+            with self.subTest(date=date):
+                board = self._deadline(date)
+                self.assertNotIn("dl-sheet", board)
+                line = re.search(r'<p class="deadline-line">(.*?)</p>', board, re.S).group(1)
+                self.assertIn('class="tag-gap"', line)
+
+    # Callout v4: one box, its label and one sentence; an icon in the data is not drawn, and a risk tone
+    # changes the label ink only (one soft fill for every tone).
+    def test_callout_is_one_box_without_icon(self):
+        data = self._example()
+        block = _slide(data, 3)["blocks"][2]
+        self.assertEqual((block["type"], block.get("icon")), ("callout", "shield"))
+        board = slide_markup(render("board-deck", data), 3)
+        box = re.search(r'<div class="callout is-risk">(.*?)</div></div></div>', board, re.S).group(1)
+        self.assertNotIn("<svg", box)
+        self.assertNotIn("has-ico", board)
+        self.assertRegex(box, r'^<div class="callout-body"><div class="callout-label">[^<]+</div><div class="callout-text">')
+        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        self.assertIn(".slide .callout, .slide .callout.is-risk {", html)
+        self.assertNotIn("callout-ico", html)
+
+    # Compare v7: two groups of rows, the emphasised group marked for the circle, one row per item with its
+    # figure at the row's end only when the item names one; no icon, card or arrow.
+    def test_compare_draws_two_groups_of_rows(self):
+        data = self._example()
+        block = _slide(data, 6)["blocks"][0]
+        self.assertEqual(block["form"], "cards")
+        board = slide_markup(render("board-deck", data), 6)
+        fig = board[board.index('<figure class="compare-wrap vb-cmp'):]
+        fig = fig[:fig.index("</figure>")]
+        self.assertNotIn("<svg", fig)
+        self.assertNotIn("ccard", fig)
+        self.assertNotIn("compare-arrow", fig)
+        sides = re.findall(r'<div class="vb-cmp-side (is-in|is-out)">', fig)
+        self.assertEqual(sides, ["is-in", "is-out"] if block.get("emphasis") == 0 else ["is-out", "is-in"])
+        items = [it for sd in block["sides"] for it in sd["items"]]
+        self.assertEqual(fig.count('<li class="vb-cmp-row">'), len(items))
+        self.assertEqual(fig.count('class="vb-cmp-num"'), sum(1 for it in items if it.get("ref")))
+        for it in items:
+            self.assertIn(it["text"], _text(fig))
+        # A side with no items, figure or caption shows the gap form in its column.
+        block["sides"][1] = {"label": "Làm sau"}
+        board = slide_markup(render("board-deck", data), 6)
+        out = re.search(r'<div class="vb-cmp-side is-out">(.*?)</div></div>', board, re.S).group(1)
+        self.assertIn('class="tag-gap"', out)
+
+    # Controls v5: one band of layers in the data's order, numbered 1..n (a real sequence), the stop layer
+    # marked only by `stop: true`; no icon in a circle and no invented threshold dots.
+    def test_controls_band_follows_the_data(self):
+        data = self._example()
+        block = _slide(data, 8)["blocks"][1]
+        self.assertEqual(block["type"], "controls")
+        board = slide_markup(render("board-deck", data), 8)
+        band = re.search(r'<ol class="vb-ctl-band">(.*?)</ol>', board, re.S).group(1)
+        self.assertNotIn("<svg", band)
+        self.assertEqual(re.findall(r'<span class="vb-ctl-n">(\d+)</span>', band),
+                         [str(i + 1) for i in range(len(block["items"]))])
+        kinds = re.findall(r'<li class="vb-ctl-layer ([^"]+)">', band)
+        self.assertEqual([k == "is-stop" for k in kinds], [it.get("stop") is True for it in block["items"]])
+        block["items"][0]["text"] = ""
+        band = re.search(r'<ol class="vb-ctl-band">(.*?)</ol>', slide_markup(render("board-deck", data), 8), re.S).group(1)
+        self.assertIn('<div class="vb-ctl-text"><span class="tag-gap">', band)
+
+    # List: a blocking item comes first in its soft box with the answerer (or the gap form), an item marked
+    # `blocking: false` is grey, an item with no text is the gap form; no icon or leading number. Chips are
+    # plain labels, not pills.
+    def test_list_rows_follow_blocking(self):
+        data = self._example()
+        slide = _slide(data, "appendix")
+        block = slide["blocks"][0]
+        self.assertEqual(block["type"], "list")
+        block["items"] = [{"id": "Q-2", "text": "Ai duyệt nội dung?", "blocking": False, "icon": "chat"},
+                          {"id": "Q-1", "text": "Có nối được phần mềm bán hàng không?", "blocking": True, "owner": "Trưởng nhóm kỹ thuật"},
+                          {"id": "A-9", "text": ""}]
+        board = slide_markup(render("board-deck", data), "appendix")
+        rows = re.search(r'<ul class="vb-list-items">(.*?)</ul>', board, re.S).group(1)
+        self.assertNotIn("<svg", rows)
+        self.assertEqual(re.findall(r'<li class="vb-list-item([^"]*)">', rows), [" is-blocking", " is-later", ""])
+        self.assertEqual(re.findall(r'<div class="vb-list-id">([^<]+)</div>', rows), ["Q-1", "Q-2", "A-9"])
+        self.assertIn('<div class="vb-list-flag">Chặn tiến độ</div><div class="vb-list-owner">Người trả lời: Trưởng nhóm kỹ thuật</div>', rows)
+        self.assertIn('<div class="vb-list-text"><span class="tag-gap">', rows)
+        del block["items"][1]["owner"]
+        rows = re.search(r'<ul class="vb-list-items">(.*?)</ul>', slide_markup(render("board-deck", data), "appendix"), re.S).group(1)
+        self.assertRegex(rows, r'<div class="vb-list-side"><div class="vb-list-flag">[^<]+</div><span class="tag-gap">')
+        chips = slide_markup(render("board-deck", self._example()), 7)
+        self.assertIn('<ul class="vb-list-chips"><li class="vb-list-chip">', chips)
+        self.assertNotIn('class="chip"><span>Quy mô', chips)
+
+
+    # Options v3: the chosen option is the first, deep cell with its figure (estimate badge kept for the hatched
+    # mark); options with a figure follow it. One shared scale only when every option has a numeric figure;
+    # more than five options read as a compact table with no scale.
+    def test_options_cells_and_scale_from_data(self):
+        data = self._example()
+        block = _slide(data, 4)["blocks"][0]
+        self.assertEqual(block["type"], "options")
+        board = slide_markup(render("board-deck", data), 4)
+        self.assertEqual(re.findall(r'<li class="vb-opt-cell([^"]*)">', board), [" is-chosen", " is-wide", "", ""])
+        names = re.findall(r'<div class="vb-opt-name">([^<]+)</div>', board)
+        self.assertEqual(names, ["Mua công cụ có sẵn", "Tự xây", "Giữ nguyên", "Sửa quy trình"])
+        self.assertRegex(board, r'<div class="vb-opt-value"><span class="vb-opt-num is-est" data-figure="N-19">4<span class="unit"> tuần</span></span><span class="sr-only">')
+        self.assertNotIn("vb-opt-scale", board)
+        self.assertNotIn("risk", board)
+        for o, ref in zip(block["items"], ("N-19", "N-20")):
+            o["ref"] = ref
+        board = slide_markup(render("board-deck", data), 4)
+        self.assertEqual(board.count('class="vb-opt-lane'), 4)
+        self.assertEqual(board.count('class="vb-opt-scale"'), 1)
+        block["items"] += [{"name": "Thuê ngoài %d" % k, "ref": "N-20"} for k in range(2)]
+        board = slide_markup(render("board-deck", data), 4)
+        self.assertIn('<div class="vb-opt is-compact">', board)
+        self.assertNotIn("vb-opt-scale", board)
+        self.assertEqual(board.count('<li class="vb-opt-cell'), 6)
+
+    # Questions v3: one lane per answerer, the lane with a blocking question first; each lane has its count and
+    # the answer-by line in the gap form (the data has no due date); labels are plain text, never pills. A
+    # question without an answerer keeps its row under the gap form. Many questions: the compact register.
+    def test_questions_lanes_by_answerer(self):
+        data = self._example()
+        slide = _slide(data, "appendix")
+        block = [b for b in slide["blocks"] if b["type"] == "questions"][0]
+        block["items"] = [{"id": "Q-2", "text": "Ai duyệt nội dung?", "owner": "Trưởng phòng marketing", "blocking": False},
+                          {"id": "Q-1", "text": "Có nối được phần mềm bán hàng không?", "owner": "Trưởng nhóm kỹ thuật", "blocking": True},
+                          {"id": "Q-3", "text": "Gửi lúc mấy giờ?", "owner": "Trưởng phòng marketing"},
+                          {"id": "Q-4", "text": "Ai trả phí?"}]
+        board = slide_markup(render("board-deck", data), "appendix")
+        lanes = re.search(r'<ul class="vb-q-lanes">(.*)</ul></div>', board, re.S).group(1)
+        self.assertEqual(re.findall(r'<li class="vb-q-lane([^"]*)">', lanes), [" is-blocking", "", ""])
+        self.assertEqual(re.findall(r'<div class="vb-q-owner">([^<]+)</div>', lanes), ["Trưởng nhóm kỹ thuật", "Trưởng phòng marketing"])
+        self.assertEqual(re.findall(r'<span class="vb-q-count">([^<]+)</span>', lanes), ["1 câu hỏi", "2 câu hỏi", "1 câu hỏi"])
+        # No question records a due date, so no lane draws an answer-by line (spec 009 SC-004).
+        self.assertNotIn("vb-q-due", lanes)
+        self.assertIn('<div class="vb-q-owner"><span class="tag-gap">Chưa làm rõ: người trả lời</span></div>', lanes)
+        self.assertEqual(re.findall(r'<span class="vb-q-id">([^<]+)</span>', lanes), ["Q-1", "Q-2", "Q-3", "Q-4"])
+        self.assertEqual(re.findall(r'<span class="vb-q-flag">([^<]+)</span>', lanes), ["Chặn tiến độ"] + ["Không chặn tiến độ"] * 3)
+        self.assertNotIn("pill", lanes)
+        self.assertIn('<div class="vb-q">', board)
+        block["items"].append({"id": "Q-5", "text": "Đo bằng gì?", "owner": "Kế toán"})
+        self.assertIn('<div class="vb-q is-compact">', slide_markup(render("board-deck", data), "appendix"))
+
+    # Stories v3: a field per story (the first soft accent), its priority code when the data has one, each
+    # scenario a chain Given, When, Then; only the first scenario's Then is the deep block, a missing step is
+    # the dashed gap box. More than three stories (or five scenarios) read as the compact list.
+    def test_stories_fields_and_chains(self):
+        data = self._example()
+        slide = _slide(data, 4)
+        story = lambda p, n: {"priority": p, "title": "Câu chuyện " + p,
+                              "scenarios": [{"given": "khách mua lần đầu", "when": "đủ 30 ngày", "then": "nhận tin"}] * n}
+        two = [story("P1", 2), {"title": "Nhân viên xem danh sách", "scenarios": [{"given": "mở danh sách", "when": "đầu ca", "then": None}]}]
+        slide["blocks"] = [{"type": "stories", "items": two}]
+        board = slide_markup(render("board-deck", data), 4)
+        self.assertEqual(re.findall(r'<section class="vb-st-story([^"]*)">', board), [" is-first", ""])
+        self.assertEqual(re.findall(r'<div class="vb-st-code">([^<]+)</div>', board), ["P1"])
+        self.assertEqual(board.count('<li class="vb-st-chain">'), 3)
+        self.assertEqual(board.count('<span class="vb-st-link"></span>'), 6)
+        self.assertEqual(re.findall(r'<div class="vb-st-step is-then([^"]*)">', board), [" is-deep", "", " is-gap"])
+        self.assertIn('<div class="vb-st-step is-then is-gap"><div class="vb-st-k">Thì</div><div class="vb-st-v"><span class="tag-gap">', board)
+        self.assertNotIn("<svg", re.search(r'<div class="vb-st">.*', board, re.S).group(0).split("</section></div>")[0])
+        slide["blocks"] = [{"type": "stories", "items": [story("P%d" % k, 1) for k in range(1, 5)]}]
+        board = slide_markup(render("board-deck", data), 4)
+        self.assertIn('<div class="vb-st is-compact">', board)
+        self.assertNotIn("is-deep", board)
+
+    # Defs (Fio 10/12 A): a plain list of pairs; the 112 px term track unless the longest term needs 176; from six
+    # pairs two columns with rows = ceil(n / 2) (never a fixed count); a missing term or meaning is the gap form.
+    def test_defs_pairs_tracks_and_columns(self):
+        data = self._example()
+        slide = _slide(data, 4)
+        pairs = lambda n, term: [{"term": term, "meaning": "nghĩa %d" % k} for k in range(n)]
+        cases = ((pairs(2, "Lần mua"), '<dl class="vb-defs">'), (pairs(2, "Cửa hàng đối chứng"), '<dl class="vb-defs is-wide-term">'),
+                 (pairs(7, "Lần mua"), '<dl class="vb-defs is-two" style="--defs-rows: 4">'),
+                 (pairs(9, "Lần mua"), '<dl class="vb-defs is-two" style="--defs-rows: 5">'))
+        for items, head in cases:
+            with self.subTest(n=len(items), term=items[0]["term"]):
+                slide["blocks"] = [{"type": "defs", "items": items}]
+                board = slide_markup(render("board-deck", data, styles=True), 4)
+                self.assertIn(head, board)
+                self.assertEqual(board.count('<div class="vb-def"><dt>'), len(items))
+        slide["blocks"] = [{"type": "defs", "items": [{"term": "", "meaning": "nghĩa"}, {"term": "Lần mua"}]}]
+        board = slide_markup(render("board-deck", data), 4)
+        self.assertIn('<div class="vb-def"><dt><span class="tag-gap">Chưa làm rõ</span></dt><dd>nghĩa</dd></div>', board)
+        self.assertIn('<div class="vb-def"><dt>Lần mua</dt><dd><span class="tag-gap">Chưa làm rõ</span></dd></div>', board)
+
+
+@unittest.skipUnless(NODE, "node is required to run the renderers")
+class Spec009Stage2bT019(unittest.TestCase):
+    """Spec 009 stage 2b, T019: figures before/after, ratio as a precise waffle, the slide table, from data only."""
+
+    @staticmethod
+    def _example():
+        return json.loads(EXAMPLE_DATA.read_text(encoding="utf-8"))
+
+    # Figures C: a highlighted from→to pair in one unit, in the hero slot, is two columns in proportion to the
+    # larger value; measured is solid, assumed dashed; kind and period come from the figures.
+    def test_figures_before_after_only_for_a_highlighted_pair_in_one_unit(self):
+        data = self._example()
+        board = slide_markup(render("board-deck", data), 1)
+        ba = re.search(r'<div class="fig-ba">.*?</div></div></div>(?=</div>)', board, re.S).group(0)
+        self.assertEqual(re.findall(r'<div class="fig-ba-col (is-\w+)">', ba), ["is-measured", "is-assumed"])
+        self.assertEqual(re.findall(r'style="--ba-v: ([0-9.]+)"', ba), ["0.75", "1"])
+        self.assertEqual(re.findall(r'data-figure="(N-\d+)">([^<]+)<', ba), [("N-01", "18%"), ("N-02", "24%")])
+        self.assertIn("đo thực tế", _text(ba))
+        self.assertIn(_fig(data, "N-01")["period"], _text(ba))
+        self.assertIn(_fig(data, "N-02")["period"], _text(ba))
+        self.assertNotIn("18→24%", board)
+        # No highlight, or two units: the pair stays one tile.
+        for change in ("highlight", "unit"):
+            with self.subTest(change=change):
+                data = self._example()
+                item = _slide(data, 1)["blocks"][0]["items"][3]
+                if change == "highlight":
+                    item.pop("highlight")
+                else:
+                    _fig(data, "N-02")["unit"] = "khách"
+                board = slide_markup(render("board-deck", data), 1)
+                self.assertNotIn("fig-ba", board)
+                self.assertIn('class="tile-value"', board)
+
+    # Ratio A: 100 cells; exactly the rounded value in ink (never rounded to a part); bands of rows follow `total`
+    # only when it splits the ten rows evenly.
+    def test_ratio_waffle_cells_and_bands(self):
+        for value, total, on, bands in ((18, 5, 18, 5), (18.4, 5, 18, 5), (18.6, 2, 19, 2), (0, 10, 0, 10), (100, 5, 100, 5),
+                                        (37, 4, 37, 1), (37, None, 37, 1)):
+            with self.subTest(value=value, total=total):
+                data = self._example()
+                _fig(data, "N-01")["value"] = value
+                block = _slide(data, 2)["blocks"][0]
+                self.assertEqual(block["type"], "ratio")
+                if total is None:
+                    block.pop("total", None)
+                else:
+                    block["total"] = total
+                board = slide_markup(render("board-deck", data), 2)
+                svg = re.search(r'<svg [^>]*class="ratio-svg".*?</svg>', board, re.S).group(0)
+                self.assertIn('data-on="%d"' % on, svg)
+                self.assertIn('data-groups="%d"' % bands, svg)
+                self.assertEqual(svg.count('class="ratio-cell is-on"'), on)
+                self.assertEqual(svg.count('class="ratio-cell'), 100)
+                tops = sorted({int(y) for y in re.findall(r'<rect x="0" y="(\d+)"', svg)})
+                steps = [b - a for a, b in zip(tops, tops[1:])]
+                self.assertEqual(steps.count(28), bands - 1)
+                self.assertEqual(steps.count(20), 9 - (bands - 1))
+                # The complement is drawn, never printed.
+                # As a whole number: a chart tick such as "20%" elsewhere on the slide is not the complement.
+                self.assertNotRegex(_text(board).replace("%d%%" % on, ""), r"(?<![\d,.])%d%%" % (100 - on))
+
+    # Table C: a numeric column is right-aligned with a bar from 0 to its largest value; an empty cell is the gap
+    # form with no bar; a column with any word draws no bar; the tech document keeps its own table.
+    def test_table_bars_gaps_and_tech_grammar(self):
+        data = json.loads((HERE / "fixtures" / "templates" / "blocks_gap_table.json").read_text(encoding="utf-8"))
+        board = render("board-deck", data)["markup"]
+        tbl = re.search(r'<div class="table-wrap vb-tbl">.*?</table>', board, re.S).group(0)
+        self.assertIn('<th class="is-num" scope="col">Số khách</th>', tbl)
+        self.assertEqual(re.findall(r'<td class="is-num">([^<]+)</td>', tbl), ["120", "340"])
+        widths = re.findall(r'style="width: ([0-9.]+)%"', tbl)
+        self.assertEqual([float(w) for w in widths], [round(120 / 340 * 100, 1), 100.0])
+        self.assertIn('<td class="is-num is-gap"><span class="tag-gap">Chưa làm rõ</span></td><td class="vb-tbl-bar"></td>', tbl)
+        self.assertEqual(tbl.count('<td class="is-first">'), 3)
+        self.assertNotIn("vb-tbl-more", board)
+        # On a slide the table's source goes to the footer, not under the table.
+        self.assertIn('<p class="sources"><span class="line-label">Nguồn: </span>Số liệu giả lập</p>', board)
+        self.assertNotIn('<div class="cap">', tbl)
+        data["board"]["slides"][0]["blocks"][0]["rows"][1][2] = "nhiều"
+        tbl = re.search(r'<div class="table-wrap vb-tbl">.*?</table>', render("board-deck", data)["markup"], re.S).group(0)
+        self.assertNotIn("vb-tbl-bar", tbl)
+        self.assertNotIn("is-num", tbl)
+        tech = render("tech-prd", json.loads((HERE / "fixtures" / "templates" / "blocks_gap_table.json").read_text(encoding="utf-8")))["markup"]
+        self.assertNotIn("vb-tbl", tech)
+        self.assertIn('<div class="table-wrap"><table>', tech)
+
+    # A long table keeps every row (code review B2 on PR 79): the deck reports a slide it cannot fit and leaves
+    # no row out; test_pack's PackedBoardFitsItsFrame renders a board-only table that overflows.
+    def test_table_rows_are_never_left_out(self):
+        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        self.assertNotIn('hàng tiếp theo có trong bản kỹ thuật', html)
+        self.assertNotRegex(html, r"rows\.slice\(0, ?7\)")
+
+
+class Spec009Stage2dCarryOvers(unittest.TestCase):
+    """Spec 009 stage 2d: the footer key slot and the optional block fields 2b found missing."""
+
+    @staticmethod
+    def _data(name):
+        root = Path(__file__).resolve().parent.parent.parent
+        path = root / "src" / "templates" / "exports" / "sample-data.json" if name == "sample" else \
+            root / "scripts" / "readme_gallery_data" / f"{name}.json"
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    @staticmethod
+    def _foot(slide):
+        m = re.search(r'<div class="foot-lines">(.*?)</div>', slide, re.S)
+        return m.group(1) if m else ""
+
+    def test_part_keys_move_to_the_footer_once(self):
+        cases = [("w2", 5, ["Yếu tố cứng", "Yếu tố mềm"]), ("w3", 3, ["Nét đứt: dự kiến"]),
+                 ("w3", 7, ["Ngoài dải"]), ("sample", 9, ["Hình thoi: điểm quyết định"])]
+        for name, n, words in cases:
+            with self.subTest(data=name, slide=n):
+                slide = slide_markup(render("board-deck", self._data(name)), n)
+                foot = self._foot(slide)
+                self.assertEqual(foot.count('class="foot-key"'), 1)
+                for w in words:
+                    self.assertEqual(_text(foot).count(w), 1, w)
+                self.assertNotIn("vb-foot-key", slide)
+        # A part outside a slide keeps its key under the figure.
+        tech = render("tech-prd", self._data("w2"))["markup"]
+        self.assertNotIn('class="foot-key"', tech)
+
+    def test_range_names_its_base_dot_in_the_footer(self):
+        data = _load("valid_wave1_blocks.json")
+        for n, slide in ((s["n"], s) for s in data["board"]["slides"]):
+            if any(b.get("type") == "chart" and b.get("kind") == "range" and any(i.get("base_ref") for i in b.get("items", []))
+                   for b in slide.get("blocks", [])):
+                markup = slide_markup(render("board-deck", data), n)
+                self.assertIn("Chấm: mức cơ sở", _text(self._foot(markup)))
+                self.assertNotIn("cơ sở là chấm", markup)
+                return
+        self.skipTest("no range with a base in the fixture")
+
+    def test_fit_zone_places_an_item(self):
+        data = self._data("w3")
+        fit = _slide(data, 4)["blocks"][0]
+        fit["value_side"]["items"][2]["zone"] = "gains"  # "Dịch vụ" reads as products by its words
+        slide = slide_markup(render("board-deck", data), 4)
+        gains = re.search(r'vb-fit-zone is-gains">(.*?)</div></div>', slide, re.S).group(1)
+        self.assertIn("Báo khách khi cỡ về hàng", gains)
+
+    def test_hub_names_each_seven_s_element(self):
+        board = slide_markup(render("board-deck", self._data("w2")), 5)
+        self.assertEqual(re.findall(r'class="vb-hub-node-s"[^>]*>([^<]+)<', board), ["Hệ thống", "Cơ cấu", "Kỹ năng", "Nhân sự"])
+        self.assertEqual(re.findall(r'class="vb-hub-core-s"[^>]*>([^<]+)<', board), ["Giá trị chung"])
+
+    def test_pillars_total_line(self):
+        board = slide_markup(render("board-deck", self._data("w2")), 7)
+        line = re.search(r'<p class="vb-pillars-total">(.*?)</p>', board, re.S).group(1)
+        self.assertIn('data-figure="N-w2-cost-save"', line)
+        self.assertIn("lợi ích mỗi năm", _text(line))
+
+    def test_compare_sequence_arrow(self):
+        data = self._data("sample")
+        board = slide_markup(render("board-deck", data), 6)
+        self.assertEqual(board.count("vb-cmp-rel"), 1)
+        next(b for b in _slide(data, 6)["blocks"] if b["type"] == "compare")["relation"] = "contrast"
+        self.assertNotIn("vb-cmp-rel", slide_markup(render("board-deck", data), 6))
+
+    def test_controls_threshold_dots_and_months(self):
+        board = slide_markup(render("board-deck", self._data("sample")), 8)
+        dots = re.search(r'<svg[^>]*class="vb-ctl-dots".*?</svg>', board, re.S).group(0)
+        lit = re.search(r'<path d="([^"]*)" class="is-on"', dots).group(1)
+        unlit = re.search(r'<path d="([^"]*)" class="is-off"', dots).group(1)
+        self.assertEqual((lit.count("M"), unlit.count("M")), (2, 98))
+        self.assertIn('aria-label="2 trên 100"', dots)
+        self.assertEqual(re.findall(r'class="vb-ctl-month">([^<]+)<', board), ["Tháng 1", "Tháng 2"])
+        self.assertIn("2 tháng liền", _text(board))
+
+    def test_question_due_date_fills_the_answer_by_line(self):
+        board = slide_markup(render("board-deck", self._data("sample")), "appendix")
+        dues = re.findall(r'<span class="vb-q-due">(.*?)</span>(?=</div>)', board, re.S)
+        self.assertIn("trả lời trước 27/11/2026", dues)
+        self.assertTrue(any("tag-gap" in d for d in dues))
+
+
+
+PRE_009 = HERE / "fixtures" / "workspace" / "pre-009-idea"
+# Text-holding elements that must never render empty and visible.
+_TEXT_TAGS = {"p", "li", "td", "h1", "h2", "h3", "h4", "figcaption", "dt", "dd"}
+_VOID = {"br", "img", "input", "meta", "link", "hr", "col", "source", "wbr"}
+
+
+class _EmptyText(HTMLParser):
+    """Visible text elements (_TEXT_TAGS) that end with no text and no child element."""
+
+    def __init__(self):
+        super().__init__()
+        self.stack, self.empty = [], []
+
+    def handle_starttag(self, tag, attrs):
+        if self.stack:
+            self.stack[-1]["kids"] = True
+        if tag not in _VOID:
+            self.stack.append({"tag": tag, "attrs": dict(attrs), "kids": False, "text": ""})
+
+    def handle_startendtag(self, tag, attrs):
+        if self.stack:
+            self.stack[-1]["kids"] = True
+
+    def handle_data(self, data):
+        if self.stack:
+            self.stack[-1]["text"] += data
+
+    def handle_endtag(self, tag):
+        if tag in _VOID:
+            return
+        while self.stack:
+            e = self.stack.pop()
+            if self.stack:
+                self.stack[-1]["text"] += e["text"]
+            if e["tag"] in _TEXT_TAGS and not e["text"].strip() and not e["kids"] \
+                    and e["attrs"].get("aria-hidden") != "true":
+                self.empty.append((e["tag"], e["attrs"].get("class")))
+            if e["tag"] == tag:
+                break
+
+
+class Spec009Stage2eOptionalData(unittest.TestCase):
+    """Spec 009 US7: a workspace written before the feature (no section, composition, closing, name,
+    publication, locator or 2d block fields) renders and packs as before; footers group sources by
+    publication and the tech table shows figure names."""
+
+    @staticmethod
+    def _pre():
+        return json.loads((PRE_009 / "exports" / "data.json").read_text(encoding="utf-8"))
+
+    def test_pre_009_workspace_renders_with_no_error_and_no_empty_slot(self):  # SC-004, T036
+        data = self._pre()
+        gap_fields = {str(g.get("field")) for g in data["gaps"]}
+        for view in ("board-deck", "tech-prd"):
+            with self.subTest(view=view):
+                result = render(view, data)
+                markup, text = result["markup"], result["text"]
+                for bad in BAD_TEXT:
+                    self.assertNotIn(bad, text)
+                self.assertNotIn('class="missing"', markup)
+                # Every named gap is one the data records; none stands for a field the workspace could not hold.
+                for field in re.findall(r'class="tag-gap">%s: ([^<]+)<' % GAP_VI, markup):
+                    self.assertIn(unescape(field), gap_fields)
+                parser = _EmptyText()
+                parser.feed(markup)
+                self.assertEqual(parser.empty, [])
+                for slot in ("fig-name", "fig-code", "vb-q-due", "vb-cmp-rel", "vb-ctl-month", "layout-closing"):
+                    self.assertNotIn(slot, markup)
+        board = render("board-deck", data)
+        # The section row keeps its height but is empty and hidden from readers when the slide names no section.
+        for slide in data["board"]["slides"]:
+            with self.subTest(slide=slide["n"]):
+                labels = re.findall(r'<p class="slide-section"([^>]*)>(.*?)</p>', slide_markup(board, slide["n"]))
+                self.assertEqual(labels, [(' aria-hidden="true"', "")])
+
+    def test_board_footer_names_a_publication_once_with_its_locators(self):  # T035
+        data = self._pre()
+        for fid, loc in (("N-01", "trang 4"), ("N-11", "bảng 2"), ("N-12", "bảng 2"), ("N-26", "")):
+            fig = _fig(data, fid)
+            fig["publication"] = "Báo cáo khách hàng 2026"
+            if loc:
+                fig["locator"] = loc
+        foot = Spec009Stage2dCarryOvers._foot(slide_markup(render("board-deck", data), 2))
+        text = _text(foot)
+        self.assertEqual(text.count("Báo cáo khách hàng 2026"), 1)
+        self.assertIn("Báo cáo khách hàng 2026 (trang 4, bảng 2)", text)
+        # A figure without a publication keeps its own source; one grouped under a publication drops its source.
+        self.assertIn("Giám đốc bán hàng", text)
+        self.assertNotIn("Đặc tả ý tưởng", text)
+        self.assertNotIn("()", text)
+
+    def test_locator_shows_only_beside_its_publication(self):
+        data = self._pre()
+        _fig(data, "N-01")["locator"] = "trang 4"
+        text = _text(Spec009Stage2dCarryOvers._foot(slide_markup(render("board-deck", data), 2)))
+        self.assertNotIn("trang 4", text)
+        self.assertIn("Báo cáo khách thân thiết (hư cấu)", text)
+
+    def test_tech_sources_group_by_publication_with_period_and_kind(self):
+        data = self._pre()
+        for fid in ("N-11", "N-12"):
+            _fig(data, fid).update({"publication": "Báo cáo khách hàng 2026", "locator": "bảng 2"})
+        markup = render("tech-prd", data)["markup"]
+        lines = [_text(m) for m in re.findall(r'<p class="sources">(.*?)</p>', markup, re.S)]
+        grouped = [ln for ln in lines if "Báo cáo khách hàng 2026" in ln]
+        self.assertTrue(grouped)
+        for ln in grouped:
+            self.assertEqual(ln.count("Báo cáo khách hàng 2026"), 1)
+            self.assertIn("Báo cáo khách hàng 2026 (bảng 2), 01/2026", ln)
+
+    def test_tech_table_names_a_named_figure_once_in_its_group_row(self):  # T035, T038
+        data = self._pre()
+        _fig(data, "N-01")["name"] = "Tỷ lệ khách quay lại"
+        markup = render("tech-prd", data)["markup"]
+        table = re.search(r'<table class="figures-table">.*?</table>', markup, re.S).group(0)
+        grps = [_text(g).strip() for g in re.findall(r'<tr class="fig-grp">(.*?)</tr>', table, re.S)]
+        self.assertEqual(grps[0].split("  ")[0].strip().startswith("Tỷ lệ khách quay lại (%)"), True, grps[0])
+        self.assertRegex(table, r'<td class="item-id"[^>]*>N-01</td>')
+        self.assertRegex(table, r'<td class="item-id"[^>]*>N-02</td>')
+        self.assertNotIn("Tên và mã", table)
+
+
+class ExampleSlide3(unittest.TestCase):
+    """Two older defects of the example's slide 3 (spec 009 stage 3)."""
+
+    def test_bullet_name_on_two_lines_pushes_the_big_figure_down(self):
+        board = slide_markup(render("board-deck", json.loads(SHIPPED_EXAMPLE.read_text(encoding="utf-8"))), 3)
+        lab = re.search(r'<text x="0.0" y="([\d.]+)" class="vc-lb vb-bullet-label[^"]*">(.*?)</text>', board, re.S)
+        lines = lab.group(2).count("<tspan")
+        self.assertGreater(lines, 1)
+        fig_y = float(re.search(r'<text x="0" y="([\d.]+)" class="vb-bullet-fig">', board).group(1))
+        # The 40 px figure's top (baseline minus 40) stays below the name's last line (baseline plus 4).
+        self.assertGreaterEqual(fig_y - 40, float(lab.group(1)) + 20 * (lines - 1) + 4)
+
+    def test_callout_box_stays_inside_its_column(self):
+        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        rule = re.search(r"\.slide \.callout, \.slide \.callout\.is-risk \{([^}]*)\}", html).group(1)
+        self.assertIn("margin: 0;", rule)
+        self.assertNotIn("-4", rule)
+
+
+class TechViewStage3(unittest.TestCase):
+    """Spec 009 stage 3: the tech view's labels (T037) and last page (T039)."""
+
+    def _data(self):
+        return json.loads(EXAMPLE_DATA.read_text(encoding="utf-8"))
+
+    def test_section_labels_and_based_on_names_are_vietnamese(self):  # T037, D9
+        data = self._data()
+        data["tech"]["sections"][0]["heading"] = "Business context"
+        markup = render("tech-prd", data)["markup"]
+        sec = section_markup({"markup": markup}, "sec-business-context")
+        self.assertIn("<h2>Bối cảnh kinh doanh</h2>", sec)
+        based = _text(re.search(r'<p class="based-on">(.*?)</p>', sec, re.S).group(1))
+        self.assertIn("Vấn đề và lý do", based)
+        self.assertNotIn("spec.", based)
+        self.assertNotIn("Problem & Why", based)
+
+    def test_last_page_lists_questions_then_decisions_then_the_handover(self):  # T039, FR-017
+        # The shipped example: its open questions carry a blocking question and the weighed-for-you list.
+        shipped = Path(__file__).resolve().parent.parent.parent / "examples" / "000-giu-chan-khach-cu" / "exports" / "data.json"
+        markup = render("tech-prd", json.loads(shipped.read_text(encoding="utf-8")))["markup"]
+        sec = section_markup({"markup": markup}, "sec-open-questions")
+        heads = re.findall(r"<th[^>]*>([^<]*)</th>", re.search(r'<table class="doc-questions">.*?</thead>', sec, re.S).group(0))
+        self.assertEqual(heads, ["Mã", "Câu hỏi", "Người trả lời", "Tiến độ"])
+        self.assertRegex(sec, r'<td class="q-blocks"[^>]*>Chặn tiến độ</td>')
+        self.assertLess(sec.index("doc-questions"), sec.index("doc-weighed"))
+        self.assertRegex(sec, r'<li><span class="item-id">D-004</span><span class="doc-weighed-text">')
+        order = [markup.index('id="%s"' % i) for i in ("sec-open-questions", "sec-snapshot", "sec-figures")]
+        self.assertEqual(order, sorted(order))
+        snap = section_markup({"markup": markup}, "sec-snapshot")
+        self.assertIn("<code>spec.md</code>", snap)
+        self.assertNotIn('href="spec.md"', snap)
+
+
+@unittest.skipUnless(NODE, "node is required to run the renderers")
+class StoredAddresses(unittest.TestCase):
+    """Export links show only on the hosts the stored-address policy allows (security review B3)."""
+
+    def test_links_to_other_hosts_are_left_out_of_both_views(self):
+        data = json.loads(SHIPPED_EXAMPLE.read_text(encoding="utf-8"))
+        data["links"] = {"board_artifact": "https://claude.ai/public/artifacts/a1",
+                         "tech_artifact": "https://claude.ai.evil.example/t",
+                         "slides": "https://evil.example/docs.google.com/s",
+                         "docs": "https://user@docs.google.com/document/d/1"}
+        for view in ("board-deck", "tech-prd"):
+            with self.subTest(view):
+                markup = render(view, data)["markup"]
+                hrefs = re.findall(r'href="(https:[^"]*)"', markup)
+                self.assertIn("https://claude.ai/public/artifacts/a1", hrefs)
+                self.assertEqual([h for h in hrefs if "evil" in h or "@" in h], [])
 
 
 if __name__ == "__main__":

@@ -1,105 +1,81 @@
-  /* Hub */
-  .vb-hub-swatch.is-primary {
-    background: var(--accent);
-  }
-  .vb-hub-swatch.is-secondary {
-    background: var(--surface);
-    border: 2px dashed var(--quiet);
+  /* Hub (spec 009, hub v2): circles, words beside them; the 7S figure joins every circle to every other. */
+  @container slide (min-width: 681px) {
+    .vb-hub-svg.is-7s { max-height: 24cqw; }
   }
   .vb-hub-line {
     stroke: var(--mark);
     stroke-width: 1.5;
   }
-  .vb-hub-line.is-primary {
-    stroke: var(--accent);
-    stroke-width: 2;
-  }
-  .vb-hub-line.is-secondary {
-    stroke: var(--quiet);
-    stroke-width: 1.5;
-    stroke-dasharray: 5 4;
+  .vb-hub-line.is-mesh {
+    stroke: var(--rule);
+    stroke-width: 1.25;
   }
   .vb-hub-line.is-hl {
     stroke: var(--accent);
-    stroke-width: 2.5;
+    stroke-width: 2;
   }
   /* The unresolved route uses the gap ink, which stays bright in the dark theme (UI round 6). */
   .vb-hub-line.is-gap {
     stroke: var(--gap-ink);
-    stroke-width: 1.75;
+    stroke-width: 1.5;
     stroke-dasharray: 4 4;
   }
   .vb-hub-core-box {
-    fill: var(--accent);
-    stroke: var(--surface);
-    stroke-width: 2.5;
+    fill: var(--deep);
   }
   .vb-hub-core-label {
-    fill: var(--on-accent);
-    font-weight: 750;
+    fill: var(--on-deep);
+    font-weight: 700;
   }
   .vb-hub-core-val {
-    fill: var(--on-accent);
+    fill: var(--on-deep);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
-  .vb-hub-core-sub {
-    fill: var(--on-accent);
-    opacity: 0.9;
+  .vb-hub-core-sub, .vb-hub-core-s {
+    fill: var(--on-deep-quiet);
   }
-  .vb-hub-node-box {
+  /* Hard: soft fill; soft: white with the accent outline; the highlighted element filled; a gap dashed. */
+  .vb-hub-node-dot {
     fill: var(--surface);
-    stroke: var(--rule);
-    stroke-width: 1.5;
-  }
-  .vb-hub-node-box.is-primary {
-    fill: var(--tint);
     stroke: var(--accent);
-    stroke-width: 1.75;
-  }
-  .vb-hub-node-box.is-secondary {
-    fill: var(--surface);
-    stroke: var(--quiet);
     stroke-width: 1.5;
-    stroke-dasharray: 5 3;
   }
-  .vb-hub-node-box.is-hl {
+  .vb-hub-node-dot.is-primary {
     fill: var(--accent-soft);
-    stroke: var(--accent);
-    stroke-width: 2.25;
   }
-  .vb-hub-node-box.is-gap {
-    stroke: var(--gap-line);
+  .vb-hub-node-dot.is-neutral {
+    stroke: var(--mark-2);
+  }
+  .vb-hub-node-dot.is-hl {
+    fill: var(--accent);
+    stroke: var(--accent);
+  }
+  .vb-hub-node-dot.is-gap {
+    fill: var(--surface);
+    stroke: var(--gap-ink);
     stroke-dasharray: 4 3;
   }
   .vb-hub-node-label {
     fill: var(--ink);
     font-weight: 700;
   }
-  .vb-hub-node-label.is-hl {
-    fill: var(--accent);
-  }
   .vb-hub-node-val {
-    fill: var(--accent);
+    fill: var(--acc-ink);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
   .vb-hub-node-val.is-missing {
     fill: var(--bad-ink);
   }
-  .vb-hub-node-sub {
+  .vb-hub-node-sub, .vb-hub-node-s {
     fill: var(--quiet);
-  }
-  .vb-hub-gap-pill {
-    fill: var(--surface);
-    stroke: var(--gap-line);
-    stroke-width: 1;
-    stroke-dasharray: 3 2;
   }
   .vb-hub-gap-text {
     fill: var(--gap-ink);
-    font-weight: 600;
   }
+  .vb-hub-hatch-ink { stroke: var(--hatch-ink); stroke-width: 1.5; }
+  .vb-hub-hatch-ink.on-deep { stroke: var(--on-deep-quiet); }
   .vb-hub-doc-core {
     display: flex;
     flex-wrap: wrap;
@@ -107,14 +83,11 @@
     gap: 0.5em;
     padding: var(--sp-2) var(--sp-3);
     background: var(--accent-soft);
-    border-left: 3px solid var(--accent);
     border-radius: var(--radius);
     margin-bottom: var(--sp-3);
   }
   .vb-hub-doc-group {
     font-size: var(--fs-small);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
     color: var(--quiet);
     margin: var(--sp-3) 0 var(--sp-1);
   }
