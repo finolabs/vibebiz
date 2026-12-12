@@ -62,12 +62,14 @@
   // Several files: page.json first, then figures.json and the block files it names, all from this page's own
   // folder and never from the cache. A block id is checked before its file is asked for; a file that cannot
   // be loaded, or is not of its file's shape, leaves the rest of the page standing and says so where it belongs.
-  // A read that has not answered in 15 seconds counts as failed, so one slow file holds back nothing else.
+  // A read that has not answered in 15 seconds counts as failed and is called off, so one slow file holds back
+  // nothing else and a late answer neither redraws the page nor keeps its request open.
   (function () {
     var get = function (name, keep, fail) {
-      var over = false, timer = setTimeout(function () { over = true; fail(); }, 15000);
+      var stop = typeof AbortController === "function" ? new AbortController() : null;
+      var over = false, timer = setTimeout(function () { over = true; if (stop) stop.abort(); fail(); }, 15000);
       var once = function (fn) { return function (v) { if (over) return; over = true; clearTimeout(timer); fn(v); }; };
-      fetch(name, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
+      fetch(name, stop ? { cache: "no-store", signal: stop.signal } : { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
         .then(once(function (v) { if (v === null || keep(v) === false) fail(); }), once(function () { fail(); }));
     };
     get("page.json", function (page) {

@@ -7,7 +7,9 @@
 //          (measures the frame and the 8 px grid in the shared Chromium: grid_check.js)
 // --folder (or a job's "folder") lets the page's loader read files from <dir>; the result then lists them.
 // A job's "hang" lists file names whose request never answers; timers the page set but did not clear then
-// fire once the page's script has run, in the order of their delays, as if that time had passed.
+// fire once the page's script has run, in the order of their delays, as if that time had passed. A job's "late"
+// lists file names whose request answers only after those timers, unless the page called it off first; each
+// request then says whether its signal was aborted.
 // Prints one JSON object: { ok, error, text, markup }. "text" is the rendered
 // text of <body> with a space between elements; "markup" is a serialization
 // of the rendered DOM (attributes included) for structural assertions.
@@ -315,7 +317,33 @@ function spacedText(n) {
 // A stand-in for fetch() that reads files from `folder` and settles at once, so a page's loader draws before
 // the run ends. Every request is recorded with its cache option; a name that leaves the folder fails like a
 // missing file. An error thrown inside a callback is recorded, since a browser would only log it.
-function folderFetch(folder, requests, errors, hang) {
+function folderFetch(folder, requests, errors, hang, late) {
+  // A thenable settled later, by hand: a late answer, or the error an aborted request rejects with.
+  function pending() {
+    var waiting = [], done = null;
+    function settle(ok, value) {
+      if (done) return;
+      done = { ok: ok, value: value };
+      waiting.forEach(function (w) { w(done); });
+    }
+    return { settle: settle, promise: { then: function (onOk, onFail) {
+      var next = pending();
+      var run = function (st) {
+        var fn = st.ok ? onOk : onFail;
+        if (typeof fn !== "function") { next.settle(st.ok, st.value); return; }
+        try {
+          var v = fn(st.value);
+          if (v && typeof v.then === "function") v.then(function (x) { next.settle(true, x); }, function (e) { next.settle(false, e); });
+          else next.settle(true, v);
+        } catch (e) {
+          errors.push(String(e && e.stack || e));
+          next.settle(false, e);
+        }
+      };
+      if (done) run(done); else waiting.push(run);
+      return next.promise;
+    } } };
+  }
   function settled(ok, value) {
     return {
       then: function (onOk, onFail) {
@@ -333,24 +361,45 @@ function folderFetch(folder, requests, errors, hang) {
   }
   return function (name, opts) {
     name = String(name);
-    requests.push({ url: name, cache: opts && opts.cache || null });
+    var signal = opts && opts.signal || null;
+    requests.push({ url: name, cache: opts && opts.cache || null, signal: signal });
     if (hang && hang.indexOf(name) >= 0) return { then: function () { return this; } };
+    if (late && late.indexOf(name) >= 0) {
+      var d = pending();
+      if (signal) signal.addEventListener("abort", function () { d.settle(false, new Error("AbortError")); });
+      late.queue.push(function () { d.settle(true, answer(name)); });
+      return d.promise;
+    }
+    return settled(true, answer(name));
+  };
+  function answer(name) {
     var path = require("path");
     var file = path.resolve(folder, name);
     var inside = /^[a-z0-9][a-z0-9/._-]*$/.test(name) && file.indexOf(path.resolve(folder) + path.sep) === 0;
     var text = null;
     try { if (inside) text = fs.readFileSync(file, "utf8"); } catch (e) { text = null; }
-    return settled(true, {
+    return {
       ok: text !== null,
       status: text !== null ? 200 : 404,
       json: function () {
         try { return settled(true, JSON.parse(text)); } catch (e) { return settled(false, e); }
       }
-    });
+    };
+  }
+}
+
+// AbortController as far as the page's loader uses it: one signal, aborted once, telling its listeners.
+function AbortShim() {
+  var listeners = [];
+  this.signal = { aborted: false, addEventListener: function (type, fn) { if (type === "abort") listeners.push(fn); } };
+  this.abort = function () {
+    if (this.signal.aborted) return;
+    this.signal.aborted = true;
+    listeners.forEach(function (fn) { fn(); });
   };
 }
 
-function renderPage(html, dataText, folder, hang) {
+function renderPage(html, dataText, folder, hang, late) {
   var dataAt = html.indexOf('id="vibebiz-data"');
   var start = html.indexOf("<script>", dataAt) + "<script>".length;
   var code = html.slice(start, html.lastIndexOf("</script>"));
@@ -364,7 +413,9 @@ function renderPage(html, dataText, folder, hang) {
   sandbox.DOMParser.prototype.parseFromString = function (s) { return parseXml(String(s)); };
   sandbox.window = sandbox;
   var requests = [], errors = [];
-  if (folder) sandbox.fetch = folderFetch(folder, requests, errors, hang);
+  sandbox.AbortController = AbortShim;
+  if (late) late = late.slice(), late.queue = [];
+  if (folder) sandbox.fetch = folderFetch(folder, requests, errors, hang, late);
   var timers = [];
   sandbox.setTimeout = function (fn, ms) { timers.push({ fn: fn, ms: +ms || 0, id: timers.length + 1 }); return timers.length; };
   sandbox.clearTimeout = function (id) { timers.forEach(function (t) { if (t.id === id) t.fn = null; }); };
@@ -376,6 +427,7 @@ function renderPage(html, dataText, folder, hang) {
       due.fn = null;
       fn();
     }
+    if (late) late.queue.forEach(function (deliver) { deliver(); });
   } catch (e) {
     result.ok = false;
     result.error = String(e && e.stack || e);
@@ -384,7 +436,11 @@ function renderPage(html, dataText, folder, hang) {
     result.ok = false;
     result.error = errors.join("\n");
   }
-  if (folder) result.fetched = requests;
+  if (folder) {
+    result.fetched = requests.map(function (r) {
+      return { url: r.url, cache: r.cache, aborted: r.signal ? r.signal.aborted : null };
+    });
+  }
   built.dataScript.textContent = "";
   result.text = spacedText(built.doc.body).replace(/\s+/g, " ");
   result.markup = serialize(built.doc.body);
@@ -404,7 +460,7 @@ function main() {
     var pages = {};
     var out = jobs.map(function (job) {
       if (!hasOwnProp(pages, job.page)) pages[job.page] = fs.readFileSync(job.page, "utf8");
-      return renderPage(pages[job.page], fs.readFileSync(job.data, "utf8"), job.folder, job.hang);
+      return renderPage(pages[job.page], fs.readFileSync(job.data, "utf8"), job.folder, job.hang, job.late);
     });
     process.stdout.write(JSON.stringify(out));
     return;

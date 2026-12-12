@@ -1475,18 +1475,21 @@ _jobs_made = []
 
 
 def render_working(jobs):
-    """jobs: (page text, data text, folder or None[, names that never answer]), the folder for the several-file
-    page's loader. One node process; results with styles, and the files the loader asked for."""
+    """jobs: (page text, data text, folder or None[, names that never answer[, names that answer late]]), the
+    folder for the several-file page's loader. One node process; results with styles, and the files the loader
+    asked for."""
     listing = []
-    for page, data_text, folder, *hang in jobs:
+    for page, data_text, folder, *slow in jobs:
         _jobs_made.append(1)
         dpath = TMP / ("working-data-%d.json" % len(_jobs_made))
         dpath.write_text(data_text, encoding="utf-8")
         job = {"page": str(_page_path(page)), "data": str(dpath)}
         if folder:
             job["folder"] = str(folder)
-        if hang:
-            job["hang"] = hang[0]
+        if slow and slow[0]:
+            job["hang"] = slow[0]
+        if len(slow) > 1:
+            job["late"] = slow[1]
         listing.append(job)
     jpath = TMP / "working-jobs.json"
     jpath.write_text(json.dumps(listing), encoding="utf-8")
@@ -1785,6 +1788,19 @@ class WorkingPage(unittest.TestCase):
         self.assertIn("Không tải được bảng số liệu", r["text"])
         self.assertIn("Không tải được phần này của trang", r["text"])
         self.assertIn(_json(folder / "page.json")["topics"][-1]["heading"], r["text"])
+
+    def test_a_late_answer_is_called_off_and_leaves_the_page_as_drawn(self):  # PR 80 security review
+        folder = WORKING / "after-round"
+        data = working_text(folder)
+        block = _json(folder / "page.json")["topics"][0]["blocks"][0]
+        slow = ["figures.json", "blocks/%s.json" % block]
+        page = assemble("working-page-files", data)
+        hung, late = render_working([(page, "null", folder, slow), (page, "null", folder, [], slow)])
+        self.assertTrue(hung["ok"] and late["ok"], (hung["error"], late["error"]))
+        aborted = {r["url"]: r["aborted"] for r in late["fetched"]}
+        self.assertEqual({u for u, a in aborted.items() if a}, set(slow))
+        self.assertIn("Không tải được bảng số liệu", late["text"])
+        self.assertEqual(late["markup"], hung["markup"])
 
     def test_figure_names_head_their_rows(self):  # follow-up 9: a screen reader names each figure's row
         text = working_text(working_copy("after-round", lambda folder: None))
