@@ -11,7 +11,7 @@
 
 <p align="center">Bạn có ý tưởng kinh doanh hay vận hành, nhưng chưa chắc mình viết được thành một tài liệu chuyên nghiệp? vibebiz chính là dành cho bạn.</p>
 
-<p align="center">vibebiz là plugin phỏng vấn nhà sáng lập và lãnh đạo doanh nghiệp cho tới khi ý tưởng rõ ràng, được phản biện và đo lường được, rồi đóng gói ý tưởng cho ban lãnh đạo và đội kỹ thuật. Plugin chạy trong Claude Cowork (ứng dụng chính), Claude Code, Codex và Antigravity. Bản thân vibebiz chỉ là bộ hướng dẫn để ứng dụng làm theo, không tự chạy chương trình nào; mọi thứ nó viết ra chỉ nằm trong thư mục của bạn, Google Drive của chính bạn hoặc trang riêng tư trong tài khoản Claude của bạn, trừ bản tạm trong vùng nháp của phiên làm việc và tệp, thiết lập plugin mà ứng dụng tự ghi khi cài một phần đi kèm bạn đã đồng ý.</p>
+<p align="center">vibebiz là plugin phỏng vấn nhà sáng lập và lãnh đạo doanh nghiệp cho tới khi ý tưởng rõ ràng, được phản biện và đo lường được, rồi đóng gói ý tưởng cho ban lãnh đạo và đội kỹ thuật. Plugin chạy trong Claude Cowork (ứng dụng chính), Claude Code, Codex và Antigravity. Bản thân vibebiz là bộ hướng dẫn để ứng dụng làm theo, kèm vài đoạn mã nhỏ mà ứng dụng có thể chạy giúp bạn; mọi thứ nó viết ra chỉ nằm trong thư mục của bạn, Google Drive của chính bạn hoặc trang riêng tư trong tài khoản Claude của bạn, trừ bản tạm trong vùng nháp của phiên làm việc và tệp, thiết lập plugin mà ứng dụng tự ghi khi cài một phần đi kèm bạn đã đồng ý.</p>
 
 <p align="center">
   <a href="https://github.com/finolabs/vibebiz/releases/latest"><img src="https://img.shields.io/github/v/release/finolabs/vibebiz" alt="Bản phát hành mới nhất"></a>
@@ -32,7 +32,7 @@ English version: [README.md](README.md)
 
 vibebiz có sáu kỹ năng; đầu mỗi phiên, phần mô tả của cả sáu chỉ chiếm khoảng 600 token. Mỗi lệnh là một kỹ năng (skill) cùng tên; bạn cũng có thể chỉ cần nói điều mình muốn bằng lời thường. Các lệnh dưới đây được viết như Cowork và Claude Code hiển thị; trong Codex bạn gõ `$idea`, trong Antigravity gõ `/idea`, các lệnh khác cũng vậy.
 
-- `/vibebiz:idea`: bắt đầu một ý tưởng mới. vibebiz chuẩn bị thư mục làm việc nếu cần, hỏi về một tình huống thật gần đây, viết bản nháp yêu cầu đầu tiên với mọi chỗ còn thiếu được đánh dấu, rồi hỏi bạn từng vòng ngắn (tối đa bốn câu trắc nghiệm, phương án nên chọn đứng đầu) và lưu lại mọi câu trả lời.
+- `/vibebiz:idea`: bắt đầu một ý tưởng mới. vibebiz chuẩn bị thư mục làm việc nếu cần, hỏi về một tình huống thật gần đây, viết bản nháp yêu cầu đầu tiên với mọi chỗ còn thiếu được đánh dấu, rồi hỏi bạn từng vòng ngắn (tối đa bốn câu, phần lớn là trắc nghiệm, phương án nên chọn đứng đầu) và lưu lại mọi câu trả lời.
 - `/vibebiz:continue`: làm tiếp một ý tưởng. vibebiz đọc lại các tệp (phần bạn tự sửa được giữ nguyên), tóm tắt trong ba dòng điều gì đã rõ, lần trước dừng ở đâu và câu hỏi tiếp theo, rồi hỏi tiếp. Lệnh này cũng ghi nhận kết quả phê duyệt của ban lãnh đạo (duyệt, không duyệt, cần sửa) và kết quả thẩm định chi phí của đội kỹ thuật.
 - `/vibebiz:package`: đóng gói một ý tưởng đã rõ để trình ban lãnh đạo và gửi đội kỹ thuật. vibebiz kiểm tra ý tưởng đã đủ điều kiện chưa (hoặc đề nghị bản nháp có ghi rõ chỗ thiếu), hỏi một vòng chốt ngắn về những gì còn chưa rõ, lập kế hoạch, soát chỗ thiếu và chỗ mâu thuẫn, rồi tạo bản trình bày và tài liệu yêu cầu dưới dạng Artifact riêng tư trên Claude (ở ứng dụng không có Artifact thì là trang web trong thư mục ý tưởng trên máy), kèm một tệp yêu cầu dùng được với Spec Kit. Bạn cũng có thể nhận bản PDF, Google Slides và Google Docs của chính bạn, hoặc PowerPoint và Word trong Claude Code của ứng dụng Claude trên máy tính. Mọi bản dùng chung số liệu gốc, có ghi nguồn. vibebiz giữ lại các phiên bản cũ, không chia sẻ và không để công khai tài liệu nào.
 - `/vibebiz:status`: liệt kê mọi ý tưởng với trạng thái, số điểm đã rõ trên 15 điểm và bước tiếp theo. Lệnh này không hỏi gì.
@@ -51,19 +51,19 @@ vibebiz không phải công cụ lập trình. Trong Cowork, bạn không bao gi
 
 ## vibebiz làm việc thế nào
 
-vibebiz làm theo từng vòng: mỗi vòng chọn một chỗ còn trống của ý tưởng, hỏi bằng lời dễ hiểu rồi ghi câu trả lời vào tệp của bạn, cho tới khi ý tưởng đủ rõ để đóng gói. Vòng đầu tiên luôn hỏi bạn muốn kết quả gì và đo bằng cách nào, đồng thời nêu một lý do cụ thể khiến mục tiêu hay giải pháp bạn chọn có thể không đạt; ở các vòng sau, vòng nào cũng nêu ít nhất một điều có thể sai và không khen suông. Dù bạn xin slide ngay từ đầu, bước này vẫn không bị bỏ qua. Trước khi xuất bất kỳ tài liệu nào, kể cả bản nháp, vibebiz hỏi một vòng chốt ngắn về những gì còn chưa rõ trong cách đo, lý do dễ khiến ý tưởng thất bại nhất và cách rẻ hơn; nếu bạn bỏ qua cả vòng này, vibebiz tạm dừng và nói rõ còn thiếu gì, chứ không xuất tài liệu.
+vibebiz làm theo từng vòng: mỗi vòng hỏi tối đa bốn câu dễ hiểu về những chỗ còn trống quan trọng nhất, rồi ghi câu trả lời vào tệp của bạn. Khi ý tưởng đã đủ rõ, bạn chọn đóng gói hoặc làm rõ thêm; khi chưa đủ rõ, bạn vẫn có thể xin bản nháp, trong đó mọi chỗ thiếu đều được đánh dấu. Vòng đầu tiên luôn hỏi bạn muốn kết quả gì và đo bằng cách nào, đồng thời nêu một lý do cụ thể khiến mục tiêu hay giải pháp bạn chọn có thể không đạt; ở các vòng sau, vòng nào cũng nêu ít nhất một điều có thể sai và không bao giờ khen. Dù bạn xin slide ngay từ đầu, bước này vẫn không bị bỏ qua. Trước khi xuất bất kỳ tài liệu nào, kể cả bản nháp, vibebiz hỏi một vòng chốt ngắn về những gì còn chưa rõ trong cách đo, lý do dễ khiến ý tưởng thất bại nhất và cách rẻ hơn; nếu bạn bỏ qua cả vòng này, vibebiz tạm dừng và nói rõ còn thiếu gì, chứ không xuất tài liệu.
 
 Bộ tài liệu còn có mục “Những điều vibebiz đã cân nhắc”, gồm các rủi ro, cách làm ít tốn kém hơn, cách đo và giả định mà vibebiz đã nêu. Mỗi mục ghi mã hồ sơ hoặc chỉ rõ phiên phỏng vấn có câu trả lời hay quyết định tương ứng.
 
 ![Quy trình vibebiz, từ ý tưởng mơ hồ đến bộ tài liệu cho ban lãnh đạo và đội kỹ thuật](assets/diagrams/workflow.vi.png)
 
-Trong mỗi vòng, vibebiz tự chọn phương pháp phân tích (framework); bạn không phải chọn, cũng không phải học. Vòng nào đi theo một phương pháp thì mở đầu bằng một dòng dễ hiểu như "Bước 2/3: tìm gốc vấn đề". Một phương pháp chỉ được tính là đã dùng khi bạn đã trả lời ít nhất một câu hỏi của nó. Điều bạn mang tới quyết định điểm bắt đầu, và kết quả của mỗi phương pháp quyết định phương pháp tiếp theo. Bản này có 41 phương pháp, từ 5 Whys và cây chỉ số đến NPV và RACI; một phương pháp chỉ được dùng để lấp chỗ trống chưa có phương pháp nào lấp. Trang [docs/framework-map.md](docs/framework-map.md) cho biết mỗi phương pháp cần có gì trước và kết quả của nó được dùng tiếp ở đâu.
+Trong mỗi vòng, vibebiz tự chọn phương pháp phân tích (framework); bạn không phải chọn, cũng không phải học. Vòng nào đi theo một phương pháp thì mở đầu bằng một dòng dễ hiểu như "Bước 2/3: tìm gốc vấn đề". Một phương pháp chỉ được tính là đã dùng khi bạn đã trả lời ít nhất một câu hỏi của nó. Điều còn chưa rõ quyết định phương pháp tiếp theo, và vibebiz ưu tiên phương pháp dùng được kết quả đã có. Bản này có 41 phương pháp, từ 5 Whys và cây chỉ số đến NPV và RACI. Hai sơ đồ đường đi dưới đây là ví dụ, không phải lộ trình cố định. Trang [docs/framework-map.md](docs/framework-map.md) cho biết mỗi phương pháp cần có gì trước và kết quả của nó được dùng tiếp ở đâu.
 
-![Bắt đầu từ đâu: bốn tình huống ban đầu, mỗi tình huống đi qua hai phương pháp rồi tới cây chỉ số](assets/diagrams/route-start.vi.png)
+![Bắt đầu từ đâu: bốn tình huống ví dụ, mỗi tình huống có một phương pháp để hiểu vấn đề, cây chỉ số để chốt cách đo và một phương pháp có thể dùng về sau](assets/diagrams/route-start.vi.png)
 
-![Đi tiếp thế nào: từ cây chỉ số, dữ kiện trong hồ sơ quyết định chạy thử hay lường trước rủi ro, mua hay tự làm, và chuẩn bị con người ra sao](assets/diagrams/route-next.vi.png)
+![Đi tiếp thế nào: các tình huống ví dụ sau cây chỉ số và phương pháp hợp với từng tình huống, trong lúc phỏng vấn và lúc đóng gói](assets/diagrams/route-next.vi.png)
 
-![Mỗi vòng vibebiz chọn phương pháp thế nào: chỗ còn trống, lọc, ưu tiên phương pháp dùng được kết quả của bước trước, chỉ hỏi phần còn thiếu](assets/diagrams/card-selection.vi.png)
+![Mỗi vòng vibebiz chọn phương pháp thế nào: tìm phương pháp hợp với câu còn phải hỏi, ưu tiên phương pháp dùng được kết quả đã có, chỉ hỏi phần còn thiếu](assets/diagrams/card-selection.vi.png)
 
 ## Dành cho ai
 
@@ -194,7 +194,7 @@ Xong khi lệnh liệt kê chỉ hiện một bản `vibebiz` đang bật và ng
 
 ## Nền tảng hỗ trợ
 
-vibebiz không tự chạy chương trình nào, nên dùng được ở mọi nơi ứng dụng của nó chạy: Cowork trong ứng dụng Claude trên máy tính (macOS và Windows), trên web và trong ứng dụng điện thoại; Claude Code, Codex và Antigravity trên các hệ điều hành mà từng ứng dụng hỗ trợ.
+Bạn không phải cài thêm chương trình nào và không phải gõ lệnh hệ thống trong lúc làm việc. Nơi nào ứng dụng chạy được lệnh, nó dùng vài đoạn mã nhỏ đi kèm vibebiz để liệt kê ý tưởng và dựng trang; nơi nào không chạy được, ứng dụng làm cùng việc đó bằng công cụ đọc và ghi tệp. Vì vậy vibebiz dùng được ở mọi nơi ứng dụng của nó chạy: Cowork trong ứng dụng Claude trên máy tính (macOS và Windows), trên web và trong ứng dụng điện thoại; Claude Code, Codex và Antigravity trên các hệ điều hành mà từng ứng dụng hỗ trợ.
 
 vibebiz xem ứng dụng bạn đang dùng làm được gì (mở thư mục, vào Google Drive, hiện trang xem) rồi dùng đúng cách đó; thiếu thứ gì, vibebiz chỉ bạn cách bật và đề nghị cách khác.
 
@@ -214,7 +214,7 @@ Trên Codex, cách vibebiz dùng plugin Google Drive và nút chọn câu hỏi 
 
 **ChatGPT.** Ứng dụng ChatGPT trên máy tính chạy được plugin chính là ứng dụng Codex trên máy tính, nên cột Codex áp dụng cho nó. Tệp tải lên ở đó có thể nằm ngoài thư mục dự án, vì vậy hãy lưu tệp vào thư mục dự án thay vì đính kèm. ChatGPT trên web hoặc điện thoại không tải được plugin nên không chạy được vibebiz.
 
-Khi ứng dụng không có nút chọn, vibebiz hỏi đúng vòng đó bằng tin nhắn thường, các phương án được đánh số; bạn trả lời bằng số hoặc bằng lời của mình. Khi chưa mở thư mục nào và cũng chưa nối Google Drive, vibebiz không lưu gì và chỉ bạn hai cách: mở một thư mục làm việc trong ứng dụng, hoặc nối Google Drive.
+Khi ứng dụng không có nút chọn, vibebiz hỏi đúng vòng đó bằng tin nhắn thường, các phương án được đánh số; bạn trả lời bằng số hoặc bằng lời của mình. Câu nào nút chọn của ứng dụng không hiển thị được, chẳng hạn vì có quá nhiều phương án, cũng được hỏi bằng tin nhắn, và vibebiz chờ bạn trả lời. Khi chưa mở thư mục nào và cũng chưa nối Google Drive, vibebiz không lưu gì và chỉ bạn hai cách: mở một thư mục làm việc trong ứng dụng, hoặc nối Google Drive.
 
 Nếu ý tưởng chỉ nằm trong Google Drive và phiên đó không có Artifact, không nối Google Slides, Docs và cũng không in được PDF, vibebiz đưa trang web để bạn tự in khi ứng dụng gửi được tệp. Nếu cả cách này cũng không có, vibebiz vẫn lưu dữ liệu và tệp yêu cầu, nhưng chưa có bản trình bày hay tài liệu kỹ thuật để xem; vibebiz nói rõ điều này và chỉ bạn mở ý tưởng ở đâu để lấy.
 
@@ -223,7 +223,7 @@ Nếu ý tưởng chỉ nằm trong Google Drive và phiên đó không có Arti
 - **Cowork**: mở phần kết nối (Connectors) và nối Google Drive (thêm Google Slides và Docs nếu muốn có bản trình bày và PRD trên Google).
 - **Claude Code**: nối Google Drive trong phần kết nối (Connectors) của ứng dụng Claude.
 - **Codex**: cài plugin Google Drive trong Codex rồi đăng nhập tài khoản Google; plugin này dùng được cho cả Docs và Slides.
-- **Antigravity**: cài plugin Google Drive chính thức của Antigravity (thêm plugin Google Slides và Google Docs để đóng gói) rồi đăng nhập tài khoản Google. Các plugin này cần kết nối mạng và lần đầu sẽ tự tải một chương trình nhỏ đi kèm; bản thân vibebiz không chạy chương trình nào.
+- **Antigravity**: cài plugin Google Drive chính thức của Antigravity (thêm plugin Google Slides và Google Docs để đóng gói) rồi đăng nhập tài khoản Google. Các plugin này cần kết nối mạng và lần đầu sẽ tự tải một chương trình nhỏ đi kèm; bản thân vibebiz không tải chương trình nào.
 
 Ở ứng dụng nào, tệp cũng chỉ nằm trong thư mục của bạn hoặc Google Drive của chính bạn, ai mở được thư mục đó thì mở được tệp. Ở ứng dụng có Artifact, trang ý tưởng và hai bản hoàn chỉnh còn là trang riêng tư trong tài khoản Claude của bạn. vibebiz không bao giờ chia sẻ hay công khai tệp nào. Có hai ngoại lệ: bản tạm nằm trong vùng nháp của phiên trong lúc làm trang hoặc tệp, và khi bạn đồng ý cài một phần đi kèm, ứng dụng tự ghi tệp và thiết lập plugin của nó (`PRIVACY.md`).
 

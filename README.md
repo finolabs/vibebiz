@@ -11,7 +11,7 @@
 
 <p align="center">Have a business or operations idea but not sure you can write it up as a professional document? vibebiz is for you.</p>
 
-<p align="center">A plugin that interviews founders and business leaders until an idea is clear, challenged and measurable, then packages it for the board and the tech team, in Claude Cowork (its main app), Claude Code, Codex and Antigravity. It is a set of instructions the app follows and runs no program of its own; what it writes goes only to your folder, your own Google Drive or private pages in your own Claude account, apart from temporary working copies in the session's scratch folder and the plugin files and settings your app writes when it installs a companion you said yes to.</p>
+<p align="center">A plugin that interviews founders and business leaders until an idea is clear, challenged and measurable, then packages it for the board and the tech team, in Claude Cowork (its main app), Claude Code, Codex and Antigravity. It is a set of instructions the app follows, plus a few small helper scripts the app can run for you; what it writes goes only to your folder, your own Google Drive or private pages in your own Claude account, apart from temporary working copies in the session's scratch folder and the plugin files and settings your app writes when it installs a companion you said yes to.</p>
 
 <p align="center">
   <a href="https://github.com/finolabs/vibebiz/releases/latest"><img src="https://img.shields.io/github/v/release/finolabs/vibebiz" alt="Latest release"></a>
@@ -32,7 +32,7 @@ Vietnamese version: [README.vi.md](README.vi.md)
 
 vibebiz ships six skills; their descriptions take about 600 tokens at session start. Each command is a skill of the same name; you can also just say what you want in plain words. The commands below are written as Cowork and Claude Code show them; in Codex type `$idea`, in Antigravity `/idea`, and so on.
 
-- `/vibebiz:idea`: start a new idea. Sets up the workspace in your folder if needed, asks about a real recent case, drafts a first requirement with every gap marked, then interviews you in short rounds (at most four multiple-choice questions, recommended answer first) and saves every answer.
+- `/vibebiz:idea`: start a new idea. Sets up the workspace in your folder if needed, asks about a real recent case, drafts a first requirement with every gap marked, then interviews you in short rounds (at most four questions, mostly multiple choice, recommended answer first) and saves every answer.
 - `/vibebiz:continue`: pick an idea back up. Re-reads its files (your own edits win), summarizes in three lines what is settled, where it stopped and the next question, then continues the rounds. Also records board outcomes (approved, rejected, needs changes) and tech team reviews of estimates.
 - `/vibebiz:package`: package a clarified idea for the board and the tech team. Checks readiness (or offers a labelled draft), asks a short closing round on what is still open, builds the plan, checks for gaps and contradictions, then makes a board deck and a requirements document as private Claude Artifacts (in apps without Artifacts, web pages in the idea folder on your computer), plus a Spec Kit-compatible requirement file. You can also have them as PDF, as your own Google Slides and Docs, or as PowerPoint and Word in Claude Code in the Claude desktop app. The same figures appear in every view with their source; earlier versions are kept. Nothing is shared or made public.
 - `/vibebiz:status`: list every idea with its status, how many of the 15 points are clear and the next step. Asks nothing.
@@ -51,19 +51,19 @@ vibebiz is not a coding tool. In Cowork you never need a terminal; in Claude Cod
 
 ## How it works
 
-vibebiz works in rounds: each round picks one gap in the idea, asks about it in plain words and writes the answers to your files, until the idea is clear enough to package. The first round always asks what result you want and how you would measure it, and names one concrete way your goal or chosen solution could miss; every round after names at least one thing that could be wrong and never praises. Asking for the slides straight away does not skip this. Before any export, draft or full, a short closing round asks whatever is still open about the measure, the likeliest way the idea fails and a cheaper option; skip all of it and vibebiz pauses and says what is missing instead of exporting.
+vibebiz works in rounds: each round asks up to four plain questions about the most important gaps and writes the answers to your files. When the idea is clear enough, you choose to package it or keep refining; before that, you can still ask for a draft with every gap marked. The first round always asks what result you want and how you would measure it, and names one concrete way your goal or chosen solution could miss; every round after names at least one thing that could be wrong and never praises. Asking for the slides straight away does not skip this. Before any export, draft or full, a short closing round asks whatever is still open about the measure, the likeliest way the idea fails and a cheaper option; skip all of it and vibebiz pauses and says what is missing instead of exporting.
 
 The package also lists what vibebiz weighed for you (risks, cheaper options, measures and assumptions it raised). Each item points to the answer or decision behind it by record ID or interview session.
 
 ![vibebiz workflow, from a vague idea to the board and tech package](assets/diagrams/workflow.en.png)
 
-Behind each round, vibebiz picks the management frameworks itself. You never choose one or need to learn one: a round built from a framework opens with one plain line such as "Step 2/3: find the root cause", and a framework counts as used only once you answered one of its questions. What you bring decides where it starts, and the result of each framework decides which one comes next. This release ships 41 frameworks, from 5 Whys and the driver tree to NPV and RACI; a framework is used only to fill a gap that no other framework has filled. [docs/framework-map.md](docs/framework-map.md) shows what each one needs first and where its result goes.
+Behind each round, vibebiz picks the management frameworks itself. You never choose one or need to learn one: a round built from a framework opens with one plain line such as "Step 2/3: find the root cause", and a framework counts as used only once you answered one of its questions. What is still unclear decides which framework comes next, and vibebiz prefers one that can use an earlier result. This release ships 41 frameworks, from 5 Whys and the driver tree to NPV and RACI. The two route pictures below are examples, not fixed paths. [docs/framework-map.md](docs/framework-map.md) shows what each one needs first and where its result goes.
 
-![Where to start: four starting situations, each routed through two frameworks to the driver tree](assets/diagrams/route-start.en.png)
+![Where to start: four example situations, each with a framework for the problem, the driver tree for the measure, and one that can follow later](assets/diagrams/route-start.en.png)
 
-![What comes next: from the driver tree, the context on file decides between a pilot or a pre-mortem, buy or build, and how to prepare people](assets/diagrams/route-next.en.png)
+![What comes next: example situations after the driver tree and the frameworks that fit each one, during the interview and when packaging](assets/diagrams/route-next.en.png)
 
-![How vibebiz picks a framework each round: open gap, filter, prefer a card fed by the last one, ask only what is missing](assets/diagrams/card-selection.en.png)
+![How vibebiz picks a framework each round: find those that fit the open question, prefer one that uses an earlier result, ask only what is missing](assets/diagrams/card-selection.en.png)
 
 ## Who it is for
 
@@ -194,7 +194,7 @@ Done when the list command shows one enabled `vibebiz` and the user knows the fi
 
 ## Supported platforms
 
-vibebiz runs no program of its own, so it works wherever its app runs: Cowork in the Claude desktop app (macOS and Windows), on the web and in the phone app; Claude Code, Codex and Antigravity on each system that app supports.
+You install no extra program and run no commands while you work. Where the app can run commands, it uses small scripts that come with vibebiz to list your ideas and build the pages; where it cannot, it does the same work with its file tools. So vibebiz works wherever its app runs: Cowork in the Claude desktop app (macOS and Windows), on the web and in the phone app; Claude Code, Codex and Antigravity on each system that app supports.
 
 vibebiz checks what the app in front of you can do (open a folder, reach Google Drive, show a page) and uses that; when something is missing, it tells you how to turn it on and offers another way.
 
@@ -214,7 +214,7 @@ On Codex, vibebiz follows OpenAI's descriptions of its Google Drive plugin and i
 
 **ChatGPT.** The ChatGPT desktop app that runs plugins is the Codex desktop app, so the Codex column applies. Files uploaded there can stay outside the project folder, so save files in the project folder instead of attaching them. ChatGPT on the web or the phone cannot load plugins and does not run vibebiz.
 
-Without a question tool, vibebiz asks the same round in plain text with numbered choices, and you answer by number or in your own words. With neither a folder open nor Google Drive connected, vibebiz saves nothing and tells you the two ways forward: open a working folder in the app, or connect Google Drive.
+Without a question tool, vibebiz asks the same round in plain text with numbered choices, and you answer by number or in your own words. A single question the app's buttons cannot show, such as one with too many choices, also comes as plain text, and vibebiz waits for your reply. With neither a folder open nor Google Drive connected, vibebiz saves nothing and tells you the two ways forward: open a working folder in the app, or connect Google Drive.
 
 When an idea is kept only in Google Drive and the session has no Artifacts, no Google Slides or Docs connected and no way to print a PDF, you get the web page to print yourself where the app can hand you a file. Without that either, vibebiz still saves the data and the requirement file, but there is no board deck or PRD to look at yet; it says so and tells you where to open the idea to get them.
 
@@ -223,7 +223,7 @@ When an idea is kept only in Google Drive and the session has no Artifacts, no G
 - **Cowork**: open Connectors and connect Google Drive (and Google Slides and Docs for the board deck and the PRD).
 - **Claude Code**: connect Google Drive in the Claude app's Connectors.
 - **Codex**: install the Google Drive plugin in Codex and sign in with your Google account; the same plugin covers Docs and Slides.
-- **Antigravity**: install Antigravity's official Google Drive plugin (and its Google Slides and Google Docs plugins for packaging) and sign in with your Google account. These plugins need internet access and download their own small helper program the first time; vibebiz itself runs no program.
+- **Antigravity**: install Antigravity's official Google Drive plugin (and its Google Slides and Google Docs plugins for packaging) and sign in with your Google account. These plugins need internet access and download their own small helper program the first time; vibebiz itself downloads no program.
 
 In every app the files go only into your folder or your own Google Drive, with the access that folder already has; in apps with Artifacts, the idea page and the finished pages are also private pages in your Claude account. vibebiz never shares a file or makes one public. Two exceptions: temporary working copies in the session's own scratch folder while a page or file is being made, and a companion install you said yes to, where the app writes its own plugin files and settings (`PRIVACY.md`).
 
