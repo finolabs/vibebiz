@@ -50,7 +50,7 @@
   .figures-table col.fig-c-code { width: 6.5em; }
   .figures-table thead th { font-size: var(--fs-small); font-weight: 600; background: none; border-bottom: 2px solid var(--rule); }
   .figures-table th:nth-child(2), .figures-table th:nth-child(3), .figures-table td.num-cell, .figures-table td.item-id { text-align: right; }
-  .figures-table td.num-cell { font-variant-numeric: tabular-nums; }
+  .figures-table td.num-cell { font-variant-numeric: tabular-nums; white-space: nowrap; }
   .figures-table td.item-id { color: var(--quiet); font-size: var(--fs-small); white-space: nowrap; }
   .figures-table tr.fig-grp th { text-align: left; font-weight: 600; color: var(--ink); padding-top: 0.9em; border-bottom: 1px solid var(--rule); }
   .figures-table .fig-grp-note { font-weight: 400; color: var(--quiet); font-size: var(--fs-small); margin-left: 1em; }

@@ -44,7 +44,7 @@
         list.forEach(function (it) { ul.appendChild(forcesItemNode(it, ctx, figs, null)); });
         td.appendChild(ul);
       } else {
-        td.appendChild(b.gap ? gapBadge() : el("span", "muted", "—"));
+        td.appendChild(gapBadge());
       }
       return td;
     }
@@ -117,7 +117,7 @@
       box.appendChild(el("p", "vb-forces-qh", q[1]));
       var ul = el("ul");
       F[q[0]].forEach(function (it) { ul.appendChild(forcesBoardItem(it, ctx, figs)); });
-      if (!F[q[0]].length) ul.appendChild(el("li", null, "—"));
+      if (!F[q[0]].length) { var none = el("li"); none.appendChild(gapBadge()); ul.appendChild(none); }
       box.appendChild(ul);
       grid.appendChild(box);
       if (i % 2 === 0) {

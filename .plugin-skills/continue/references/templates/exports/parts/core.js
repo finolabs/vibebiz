@@ -63,6 +63,7 @@
       gapsTitle: "Các mục chưa làm rõ",
       noGaps: "Không còn mục nào chưa làm rõ.",
       page: "Trang {n}",
+      deckPage: "Trang {n} của bản trình bày",
       slideOf: "{n} / {total}",
       appendix: "Phụ lục",
       slide1: "Quyết định cần duyệt",
@@ -198,6 +199,7 @@
       gapsTitle: "Items not yet clarified",
       noGaps: "Nothing is left unclarified.",
       page: "Slide {n}",
+      deckPage: "Slide {n} of the deck",
       slideOf: "{n} / {total}",
       appendix: "Appendix",
       slide1: "Decision requested",
@@ -1642,7 +1644,8 @@
   function slidePage(n) { return String(Number(n) + 1); }
 
   // A field listed for several slides or sections shows once, with every place it belongs to (each once).
-  function gapGroups() {
+  // inTech: the list stands outside the deck, so a page says whose page it is.
+  function gapGroups(inTech) {
     var groups = [];
     var byField = {};
     GAPS.forEach(function (g) {
@@ -1651,7 +1654,7 @@
       byField[key].at.push(g);
     });
     function gapPlace(g) {
-      if (g.slide !== undefined) return String(g.slide) === "appendix" ? t("appendix") : t("page", { n: slidePage(g.slide) });
+      if (g.slide !== undefined) return String(g.slide) === "appendix" ? t("appendix") : t(inTech ? "deckPage" : "page", { n: slidePage(g.slide) });
       if (g.section !== undefined) {
         var key = "sec_" + str(g.section).replace(/-/g, "_");
         return hasOwn.call(L, key) ? t(key) : str(g.section);

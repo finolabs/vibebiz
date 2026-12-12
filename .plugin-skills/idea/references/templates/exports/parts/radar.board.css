@@ -16,11 +16,11 @@
   .vb-radar-pt-group.is-hl .vb-radar-dot, .vb-radar-sw .is-hl .vb-radar-dot { fill: var(--accent); stroke: var(--surface); }
   .vc .vb-radar-vk { font-weight: 700; fill: var(--acc-ink); }
   .vb-radar-vnum { display: none; fill: var(--ink-2); font-weight: 700; }
-  .slide .vb-radar-key { list-style: none; margin: calc(16 * var(--u)) 0 0; padding: 0; font-size: max(calc(16 * var(--u)), 12px); line-height: calc(32 * var(--u)); color: var(--quiet); }
+  .slide .vb-radar-key { list-style: none; margin: calc(16 * var(--u)) 0 0; padding: 0; font-size: max(calc(16 * var(--u)), 12px); line-height: calc(32 / 16); color: var(--quiet); }
   .slide .vb-radar-key li { display: flex; align-items: center; gap: calc(32 * var(--u)); }
   .slide .vb-radar-key b { color: var(--ink); font-weight: 600; }
   .slide .vb-radar-sw { flex: none; width: calc(32 * var(--u)); height: calc(12 * var(--u)); overflow: visible; }
-  .slide .vb-radar-how { margin: calc(16 * var(--u)) 0 0; font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 * var(--u)); color: var(--quiet); }
+  .slide .vb-radar-how { margin: calc(16 * var(--u)) 0 0; font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 / 14); color: var(--quiet); }
   @container slide (max-width: 680px) {
     .vb-phone-pair > .vb-phone-only.is-extra.vb-radar-doc .vb-radar-scale.is-chip-dup { display: none; }
     .vb-phone-pair:has(> .vb-phone-only.is-extra) svg text.vb-radar-vnum { display: inline; }

@@ -167,4 +167,4 @@
     addNote(fig, sourceNote(b.source, all, ctx));
     return fig;
   }
-  register("chart/bar", function (b, ctx) { return ctx.role === "doc" ? barChart(b, ctx) : barColumns(b, ctx); });
+  register("chart/bar", function (b, ctx) { return ctx.role === "doc" ? barChart(b, ctx) : withPhoneList(barColumns(b, ctx), b, ctx, barChart, true); });

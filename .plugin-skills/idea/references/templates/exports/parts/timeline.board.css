@@ -66,7 +66,7 @@
     .tl-item > .tl-mark { grid-row: 1 / span 3; margin: 0; }
     .tl-item > :not(.tl-mark) { grid-column: 2; }
     .g-tick, .g-mark, .g-rules { display: none; }
-    .g-bar { height: auto; background: none; }
+    .g-bar, .g-bar.in-emph, .g-bar.is-emph { height: auto; background: none; }
     .g-range { position: static; width: auto; height: auto; clip-path: none; text-align: left; font-size: var(--fs-small); color: var(--quiet); }
     .g-ms { padding-left: 26px; }
     .g-diamond { left: 8px; }

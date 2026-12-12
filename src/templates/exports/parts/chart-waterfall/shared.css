@@ -10,6 +10,7 @@
   .vb-wf-svg .is-hl > .vb-chart-val { fill: var(--acc-ink); }
   .vb-wf-svg .is-in > .vb-chart-val, .vb-wf-svg .vb-wf-kind.is-in { fill: var(--surface); }
   .vb-wf-svg .is-in.is-hl > .vb-chart-val { fill: var(--on-accent); }
+  .vb-wf-svg .is-in > .vb-chart-val { stroke: none; }
   .vb-wf-svg .vb-wf-kind { font-size: 14px; }
   .vb-wf-kind {
     fill: var(--ink-2);

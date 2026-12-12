@@ -25,10 +25,10 @@
     .gauge-svg .gauge-end, .gauge-svg .gauge-th, .gauge-svg .gauge-zone-ok, .gauge-svg .gauge-zone-stop { font-size: 22px; }
     .gauge-svg .gauge-note { font-size: 20px; }
   }
-  .slide .mt-lb { margin: calc(var(--grid) * 2 * var(--u)) 0 0; font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 * var(--u)); color: var(--ink-2); }
+  .slide .mt-lb { margin: calc(var(--grid) * 2 * var(--u)) 0 0; font-size: max(calc(14 * var(--u)), 11px); line-height: calc(24 / 14); color: var(--ink-2); }
   .slide .mt-n { margin: 0; display: flex; align-items: baseline; gap: calc(16 * var(--u)); font-size: max(calc(16 * var(--u)), 12px); color: var(--ink-2); }
-  .slide .mt-n > b { font-family: var(--font-display); font-size: calc(48 * var(--u)); line-height: calc(56 * var(--u)); font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .slide .mt-n > b { font-family: var(--font-display); font-size: calc(48 * var(--u)); line-height: calc(56 / 48); font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
   .slide .mt-zs { margin: calc(24 * var(--u)) 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: calc(64 * var(--u)); }
   .slide .mt-z { border-top: 2px solid var(--mark); padding-top: calc(12 * var(--u)); }
-  .slide .mt-z .zn { margin: 0; font-size: calc(18 * var(--u)); line-height: calc(24 * var(--u)); font-weight: 700; color: var(--ink); }
-  .slide .mt-z .zc { margin: calc(8 * var(--u)) 0 0; font-size: max(calc(16 * var(--u)), 12px); line-height: calc(24 * var(--u)); color: var(--ink-2); }
+  .slide .mt-z .zn { margin: 0; font-size: calc(18 * var(--u)); line-height: calc(24 / 18); font-weight: 700; color: var(--ink); }
+  .slide .mt-z .zc { margin: calc(8 * var(--u)) 0 0; font-size: max(calc(16 * var(--u)), 12px); line-height: calc(24 / 16); color: var(--ink-2); }

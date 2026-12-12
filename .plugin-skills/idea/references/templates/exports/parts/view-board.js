@@ -335,7 +335,10 @@
         bctx.w = p[1] === extra ? colWidth(comp, layout, "hero") : colWidth(comp, layout, "aside", perCol.aside);
         // Blocks under the hero share its column, and title-rail stacks every block in one column.
         bctx.alone = p[1] === aside && perCol.aside === 1 && comp !== "title-rail" && !(s && s.diagram && layout !== "diagram");
-        bctx.short = (bctx.alone ? 0 : 1) + (comp === "top-kpi-strip" ? 1 : 0);
+        // Under a cause or a tree, which fill most of the column, a plot takes its shortest form: drawn small it
+        // would be scaled down until its labels could not be read.
+        var underTall = p[1] === extra && layout !== "diagram" && heroBlock && (heroBlock.type === "cause" || heroBlock.type === "tree");
+        bctx.short = (bctx.alone ? 0 : 1) + (comp === "top-kpi-strip" || underTall ? 1 : 0);
         p[1].appendChild(renderBlock(p[0], bctx));
       });
       // The strip drops a metric the body already shows, by figure id, never by an equal value (FR-012).

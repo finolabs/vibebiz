@@ -4,5 +4,5 @@
     .slide-body.is-fill .vb-pillar-num { font-size: max(3.2cqw, 28px); font-variant-numeric: tabular-nums; }
     .slide-body.is-fill .vb-pillar-summary, .slide-body.is-fill .vb-pillar-points { font-size: var(--fs-body); }
   }
-  .slide .vb-pillars-total { margin: calc(var(--grid) * 3 * var(--u)) 0 0; font-size: var(--fs-body); line-height: calc(32 * var(--u)); }
+  .slide .vb-pillars-total { margin: calc(var(--grid) * 3 * var(--u)) 0 0; font-size: var(--fs-body); line-height: 1.6; }
   .slide .vb-pillars-total-num { font-size: max(calc(24 * var(--u)), 18px); }

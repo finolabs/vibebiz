@@ -552,7 +552,7 @@ class UiReviewRound1(unittest.TestCase):
     def test_gap_summary_merges_repeated_fields(self):
         gaps = _text(re.search(r'<section[^>]*id="gaps">(.*?)</section>', render("tech-prd", _load("valid_wave2_blocks.json"))["markup"], re.S).group(1))
         self.assertEqual(gaps.count("Quy trình đổi tuyến khi đối tác quá tải"), 1)
-        self.assertIn("Quy trình đổi tuyến khi đối tác quá tải (Trang 6; Yêu cầu)", gaps)
+        self.assertIn("Quy trình đổi tuyến khi đối tác quá tải (Trang 6 của bản trình bày; Yêu cầu)", gaps)
         self.assertEqual(gaps.count("Chưa làm rõ"), 3)
 
     # Code review N6: a field listed twice for the same place names that place once.
@@ -561,7 +561,7 @@ class UiReviewRound1(unittest.TestCase):
         dup = next(g for g in data["gaps"] if g.get("field") == "Quy trình đổi tuyến khi đối tác quá tải")
         data["gaps"].append(copy.deepcopy(dup))
         gaps = _text(re.search(r'<section[^>]*id="gaps">(.*?)</section>', render("tech-prd", data)["markup"], re.S).group(1))
-        self.assertIn("Quy trình đổi tuyến khi đối tác quá tải (Trang 6; Yêu cầu)", gaps)
+        self.assertIn("Quy trình đổi tuyến khi đối tác quá tải (Trang 6 của bản trình bày; Yêu cầu)", gaps)
 
     # Cowork smoke test 12/12/2026: a page reference matches the number printed on that slide (the cover is page 1),
     # and a gap block in the slide body is not repeated under the message.
@@ -574,6 +574,23 @@ class UiReviewRound1(unittest.TestCase):
         self.assertIn("Tích hợp đối tác ngoài chưa rõ API (Trang 5)", _text(app))
         heads = re.findall(r'<th scope="col"[^>]*>([^<]*)</th>', re.search(r'<table class="trace-matrix">.*?</table>', result["markup"], re.S).group(0))
         self.assertEqual(heads[-10:], ["2", "3", "4", "5", "6", "7", "8", "9", "10", "PL"])
+
+    def test_phone_text_keeps_its_line_height(self):
+        # Font sizes have a px floor, so a line height in slide units would stack the lines on a phone.
+        for css in sorted((ROOT / "src/templates/exports/parts").glob("*/*.css")):
+            for rule in re.findall(r"line-height:[^;}]*", css.read_text(encoding="utf-8")):
+                self.assertNotIn("var(--u)", rule, css)
+
+    def test_line_and_bar_charts_bring_their_phone_form(self):
+        board = render("board-deck", json.loads(EXAMPLE_DATA.read_text(encoding="utf-8")))
+        for n in (2, 7):
+            self.assertIn("vb-phone-only", slide_markup(board, n))
+        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        self.assertIn(".line-path { fill: none;", html)
+
+    def test_tech_gap_list_names_the_deck_for_a_page(self):
+        tech = _text(str(render("tech-prd", json.loads(EXAMPLE_DATA.read_text(encoding="utf-8")))))
+        self.assertIn("của bản trình bày", tech)
 
     def test_narrow_footer_wraps_and_drops_the_wide_fit_marks(self):
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
@@ -937,7 +954,7 @@ class UiReviewRound4(unittest.TestCase):
         self.assertIn("Nguồn: Khảo sát CSAT; Kế hoạch điều hành Q1; Chuẩn vận hành; Kỳ:", _text(rows[5][1]))
         css = self._tech_html()
         for rule in (".vb-bullet-doc th:first-child, .vb-bullet-doc td:first-child { min-width: 9em; }",
-                     ".vb-bullet-doc td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }",
+                     ".vb-bullet-doc:not(.vb-phone-only) td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }",
                      ".vb-bullet-doc tr.vb-row-prov td::before { display: none; }"):
             self.assertIn(rule, css)
 
@@ -1720,7 +1737,8 @@ class RenderBehaviour(unittest.TestCase):
             board = slide_markup(render("board-deck", data), 8)
             with self.subTest(highlight=highlight):
                 self.assertEqual(re.findall(r'<path d="[^"]*" class="(vc-ac|vc-mk)"', board), fills)
-                self.assertNotIn('class="chip', board)
+                # The phone form under the plot brings the tech chart's legend; the plot itself has none.
+                self.assertNotIn('class="chip', board.split("vb-phone-only")[0])
                 self.assertIn('class="vc-tl">Mục tiêu: 100</text>', board)
                 self.assertIn('<p class="vc-u">Đơn; 2026-Q3</p>', board)
 
@@ -4241,7 +4259,7 @@ class ExampleTechOnAPhone(unittest.TestCase):
         shared = (build_templates.OUT_DIR / "parts" / "chart-bar.shared.css").read_text(encoding="utf-8")
         self.assertNotIn("2.2em", shared)
         self.assertRegex(shared, r"\.bar-target-label \{ grid-row: 1; grid-column: 2;")
-        css = (build_templates.OUT_DIR / "parts" / "chart-bar.tech.css").read_text(encoding="utf-8")
+        css = (build_templates.OUT_DIR / "parts" / "chart-bar.shared.css").read_text(encoding="utf-8")
         self.assertIn(".bar-target-label, .bar-target-label.is-far { grid-column: 2 / -1; margin: 0; "
                       "text-align: start; background: var(--surface); }", css)
         self.assertIn(".bar-value .badge-est { display: table; margin: 0.2em 0 0; }", css)

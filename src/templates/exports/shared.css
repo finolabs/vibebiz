@@ -241,7 +241,7 @@
     border: 2px dashed var(--gap-ink); border-radius: 50%;
   }
   .badge-est {
-    display: inline-block; vertical-align: middle;
+    display: inline-block; vertical-align: middle; border-collapse: separate; border-spacing: 0;
     padding: 0 0.5em;
     border: 1px solid var(--est-line); border-radius: 4px;
     color: var(--est-ink); font-size: var(--fs-badge); font-weight: 500;
@@ -315,8 +315,8 @@
   .links { display: contents; }
   .links li { list-style: none; }
   .gaps-list h3 { font-size: 1em; margin: 0 0 0.5em; }
-  .gaps-list ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.4em; }
-  .gaps-list li { display: flex; flex-wrap: wrap; gap: 0.5em; align-items: center; }
+  .gaps-list ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.9em; }
+  .gaps-list li { display: flex; flex-wrap: wrap; gap: 0.1em 0.5em; align-items: center; }
   .frameworks, .based-on, .sources, .notes { margin: 0; }
   .line-label { color: var(--ink); font-weight: 600; }
 

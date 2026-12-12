@@ -235,7 +235,7 @@
     border: 2px dashed var(--gap-ink); border-radius: 50%;
   }
   .badge-est {
-    display: inline-block; vertical-align: middle;
+    display: inline-block; vertical-align: middle; border-collapse: separate; border-spacing: 0;
     padding: 0 0.5em;
     border: 1px solid var(--est-line); border-radius: 4px;
     color: var(--est-ink); font-size: var(--fs-badge); font-weight: 500;
@@ -297,8 +297,8 @@
   .links { display: contents; }
   .links li { list-style: none; }
   .gaps-list h3 { font-size: 1em; margin: 0 0 0.5em; }
-  .gaps-list ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.4em; }
-  .gaps-list li { display: flex; flex-wrap: wrap; gap: 0.5em; align-items: center; }
+  .gaps-list ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.9em; }
+  .gaps-list li { display: flex; flex-wrap: wrap; gap: 0.1em 0.5em; align-items: center; }
   .frameworks, .based-on, .sources, .notes { margin: 0; }
   .line-label { color: var(--ink); font-weight: 600; }
 
@@ -657,7 +657,9 @@
     color: var(--ink);
     line-height: 1.25;
   }
-  .vb-fit-side.is-customer .vb-fit-name { position: absolute; top: 0; left: 0; }
+  .vb-fit-side.is-customer .vb-fit-name {
+    position: absolute; top: 0; left: 0; z-index: 1; padding: 0 0.3em 0.15em 0; background: var(--surface);
+  }
   .vb-fit-shape {
     position: relative;
     box-shadow: inset 0 0 0 1.5px var(--accent);
@@ -800,6 +802,7 @@
     color: var(--ink-2);
   }
   @container slide (max-width: 680px) {
+    .vb-canvas-scorecard { grid-template-columns: minmax(0, 1fr); }
     .vb-scorecard-doc td:nth-child(n+3) { display: inline-block; margin-right: 1.2em; }
   }
   @container section (max-width: 560px) {
@@ -855,10 +858,15 @@
   .bar-target-line { position: absolute; top: 0; bottom: 0; border-left: 2px dashed var(--target-ink); box-shadow: -2px 0 0 var(--surface), 2px 0 0 var(--surface); }  .bar-target-label { grid-row: 1; grid-column: 2; position: relative; z-index: 1; margin-left: calc(var(--at, 0) * 100% + 0.5em); color: var(--target-ink); font-weight: 700; font-size: var(--fs-small); }
   .bar-target-label.is-far { margin: 0 calc((1 - var(--at, 0)) * 100% + 0.5em) 0 0; text-align: right; }
   .bar-target.is-missing .bar-target-line { border-left: 0; }
+  .chip-dot { width: 0.75em; height: 0.75em; border-radius: 50%; background: var(--mark-2); flex: none; }
+  @container section (max-width: 560px) {
+    .bar-target-label, .bar-target-label.is-far { grid-column: 2 / -1; margin: 0; text-align: start; background: var(--surface); }
+    .bar-value .badge-est { display: table; margin: 0.2em 0 0; }
+  }
 /* vibebiz part: chart-bullet */
   .vb-bullet-doc th:first-child, .vb-bullet-doc td:first-child { min-width: 9em; }
   .vb-bullet-doc td.num-cell { white-space: nowrap; }
-  .vb-bullet-doc td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }
+  .vb-bullet-doc:not(.vb-phone-only) td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }
   .vb-bullet-doc tr:has(+ tr.vb-row-prov) td { border-bottom: 0; padding-bottom: 0.15em; }
   .vb-bullet-doc tr.vb-row-prov td { padding-top: 0; font-size: var(--fs-small); font-weight: 400; color: var(--quiet); }
   .vb-bullet-doc tr.vb-row-prov td::before { display: none; }
@@ -870,6 +878,18 @@
     .vb-bullet-doc tr:has(+ tr.vb-row-prov) { border-bottom: 0; border-radius: 8px 8px 0 0; padding-bottom: 0.2em; }
     .vb-bullet-doc tr.vb-row-prov { margin-top: 0; border-top: 0; border-radius: 0 0 8px 8px; padding-top: 0; }
   }
+/* vibebiz part: chart-line */
+  .line-target { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 6 6; }
+  .line-target-label { fill: var(--accent); font-weight: 700; }
+  .line-path.is-ink { stroke: var(--ink); }
+  .line-dot.is-ink { stroke: var(--ink); }
+  .line-svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .line-svg text { font-family: var(--font-text); }
+  .line-base { stroke: var(--rule); stroke-width: 1; }
+  .line-path { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+  .line-dot { fill: var(--surface); stroke: var(--accent); stroke-width: 2.5; }
+  .line-val { fill: var(--ink); font-weight: 650; }
+  .line-x { fill: var(--quiet); }
 /* vibebiz part: chart-stacked */
   .vb-tone.is-tone-warning { --tone: var(--gap-ink); --on-tone: var(--surface); }
   .vb-tone.is-tone-risk { --tone: var(--risk-ink); --on-tone: var(--surface); }
@@ -893,6 +913,7 @@
   .vb-wf-svg .is-hl > .vb-chart-val { fill: var(--acc-ink); }
   .vb-wf-svg .is-in > .vb-chart-val, .vb-wf-svg .vb-wf-kind.is-in { fill: var(--surface); }
   .vb-wf-svg .is-in.is-hl > .vb-chart-val { fill: var(--on-accent); }
+  .vb-wf-svg .is-in > .vb-chart-val { stroke: none; }
   .vb-wf-svg .vb-wf-kind { font-size: 14px; }
   .vb-wf-kind {
     fill: var(--ink-2);
@@ -1584,24 +1605,6 @@
     .vb-forces-doc tbody tr:last-child td:first-child { margin-bottom: 0.6em; }
     .vb-forces-doc > .block-title { text-wrap: balance; }
   }
-/* vibebiz part: chart-bar */
-  .chip-dot { width: 0.75em; height: 0.75em; border-radius: 50%; background: var(--mark-2); flex: none; }
-  @container section (max-width: 560px) {
-    .bar-target-label, .bar-target-label.is-far { grid-column: 2 / -1; margin: 0; text-align: start; background: var(--surface); }
-    .bar-value .badge-est { display: table; margin: 0.2em 0 0; }
-  }
-/* vibebiz part: chart-line */
-  .line-target { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 6 6; }
-  .line-target-label { fill: var(--accent); font-weight: 700; }
-  .line-path.is-ink { stroke: var(--ink); }
-  .line-dot.is-ink { stroke: var(--ink); }
-  .line-svg { display: block; width: 100%; height: auto; overflow: visible; }
-  .line-svg text { font-family: var(--font-text); }
-  .line-base { stroke: var(--rule); stroke-width: 1; }
-  .line-path { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
-  .line-dot { fill: var(--surface); stroke: var(--accent); stroke-width: 2.5; }
-  .line-val { fill: var(--ink); font-weight: 650; }
-  .line-x { fill: var(--quiet); }
 /* vibebiz part: chart-range */
   .vb-range-doc td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }
 /* vibebiz part: chart-slope */
@@ -1686,7 +1689,7 @@
   .figures-table col.fig-c-code { width: 6.5em; }
   .figures-table thead th { font-size: var(--fs-small); font-weight: 600; background: none; border-bottom: 2px solid var(--rule); }
   .figures-table th:nth-child(2), .figures-table th:nth-child(3), .figures-table td.num-cell, .figures-table td.item-id { text-align: right; }
-  .figures-table td.num-cell { font-variant-numeric: tabular-nums; }
+  .figures-table td.num-cell { font-variant-numeric: tabular-nums; white-space: nowrap; }
   .figures-table td.item-id { color: var(--quiet); font-size: var(--fs-small); white-space: nowrap; }
   .figures-table tr.fig-grp th { text-align: left; font-weight: 600; color: var(--ink); padding-top: 0.9em; border-bottom: 1px solid var(--rule); }
   .figures-table .fig-grp-note { font-weight: 400; color: var(--quiet); font-size: var(--fs-small); margin-left: 1em; }
@@ -3060,6 +3063,7 @@
       gapsTitle: "Các mục chưa làm rõ",
       noGaps: "Không còn mục nào chưa làm rõ.",
       page: "Trang {n}",
+      deckPage: "Trang {n} của bản trình bày",
       slideOf: "{n} / {total}",
       appendix: "Phụ lục",
       slide1: "Quyết định cần duyệt",
@@ -3195,6 +3199,7 @@
       gapsTitle: "Items not yet clarified",
       noGaps: "Nothing is left unclarified.",
       page: "Slide {n}",
+      deckPage: "Slide {n} of the deck",
       slideOf: "{n} / {total}",
       appendix: "Appendix",
       slide1: "Decision requested",
@@ -4639,7 +4644,8 @@
   function slidePage(n) { return String(Number(n) + 1); }
 
   // A field listed for several slides or sections shows once, with every place it belongs to (each once).
-  function gapGroups() {
+  // inTech: the list stands outside the deck, so a page says whose page it is.
+  function gapGroups(inTech) {
     var groups = [];
     var byField = {};
     GAPS.forEach(function (g) {
@@ -4648,7 +4654,7 @@
       byField[key].at.push(g);
     });
     function gapPlace(g) {
-      if (g.slide !== undefined) return String(g.slide) === "appendix" ? t("appendix") : t("page", { n: slidePage(g.slide) });
+      if (g.slide !== undefined) return String(g.slide) === "appendix" ? t("appendix") : t(inTech ? "deckPage" : "page", { n: slidePage(g.slide) });
       if (g.section !== undefined) {
         var key = "sec_" + str(g.section).replace(/-/g, "_");
         return hasOwn.call(L, key) ? t(key) : str(g.section);
@@ -5636,7 +5642,7 @@
         list.forEach(function (it) { ul.appendChild(forcesItemNode(it, ctx, figs, null)); });
         td.appendChild(ul);
       } else {
-        td.appendChild(b.gap ? gapBadge() : el("span", "muted", "—"));
+        td.appendChild(gapBadge());
       }
       return td;
     }
@@ -5709,7 +5715,7 @@
       box.appendChild(el("p", "vb-forces-qh", q[1]));
       var ul = el("ul");
       F[q[0]].forEach(function (it) { ul.appendChild(forcesBoardItem(it, ctx, figs)); });
-      if (!F[q[0]].length) ul.appendChild(el("li", null, "—"));
+      if (!F[q[0]].length) { var none = el("li"); none.appendChild(gapBadge()); ul.appendChild(none); }
       box.appendChild(ul);
       grid.appendChild(box);
       if (i % 2 === 0) {
@@ -5987,7 +5993,7 @@
     addNote(fig, sourceNote(b.source, all, ctx));
     return fig;
   }
-  register("chart/bar", function (b, ctx) { return ctx.role === "doc" ? barChart(b, ctx) : barColumns(b, ctx); });
+  register("chart/bar", function (b, ctx) { return ctx.role === "doc" ? barChart(b, ctx) : withPhoneList(barColumns(b, ctx), b, ctx, barChart, true); });
   // vibebiz part: chart-bullet
 
   // Each band's bounds in words: poor up to the first threshold, then fair and good between thresholds.
@@ -6512,7 +6518,7 @@
     addNote(fig, sourceNote(b.source, all, ctx));
     return fig;
   }
-  register("chart/line", function (b, ctx) { return ctx.role === "doc" ? lineChart(b, ctx) : lineV4(b, ctx); });
+  register("chart/line", function (b, ctx) { return ctx.role === "doc" ? lineChart(b, ctx) : withPhoneList(lineV4(b, ctx), b, ctx, lineChart, true); });
   // vibebiz part: chart-range
 
   function chartRange(b, ctx) {
@@ -11306,7 +11312,7 @@
     box.appendChild(el("h3", null, t("gapsTitle")));
     if (!GAPS.length) { box.appendChild(el("p", "muted", t("noGaps"))); return box; }
     var ul = el("ul");
-    gapGroups().forEach(function (grp) {
+    gapGroups(true).forEach(function (grp) {
       var li = el("li");
       li.appendChild(gapBadge());
       li.appendChild(el("span", null, gapText(grp.g.field)));

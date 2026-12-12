@@ -86,7 +86,7 @@
   .aside .vb-opt .vb-opt-cell, .comp-bento .vb-opt .vb-opt-cell, .comp-split-50 .vb-opt .vb-opt-cell { grid-row: auto; grid-column: auto; }
   @container slide (max-width: 680px) {
     .vb-opt:not(.is-compact) .vb-opt-cells, .vb-opt.has-chosen .vb-opt-cells { grid-template-columns: minmax(0, 1fr); }
-    .vb-opt .vb-opt-cell.is-chosen, .vb-opt .vb-opt-cell.is-wide { grid-row: auto; grid-column: auto; }
+    .vb-opt .vb-opt-cell.is-chosen, .vb-opt .vb-opt-cell.is-wide, .vb-opt.has-chosen .vb-opt-cell:is(.is-chosen, .is-wide) { grid-row: auto; grid-column: auto; }
     .vb-opt-cols, .vb-opt.is-compact .vb-opt-cell { grid-template-columns: minmax(0, 1fr); }
     .vb-opt.is-compact .vb-opt-cell > *, .vb-opt.is-compact .vb-opt-head, .vb-opt.is-compact .vb-opt-line { grid-column: 1; grid-row: auto; }
     .vb-opt-cols { display: none; }

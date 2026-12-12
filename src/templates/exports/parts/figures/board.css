@@ -41,6 +41,8 @@
   :is(.comp-hero-side, .comp-hero-full, .comp-focus-banner) .nums.has-ba { column-gap: calc(var(--grid) * 4 * var(--u)); }
   .nums-main { display: grid; gap: max(2.8cqw, 16px); min-width: 0; align-content: start; align-self: start; }
   .fig-ba { --ba-h: calc(176 * var(--u)); --ba-w: calc(136 * var(--u)); display: grid; gap: calc(8 * var(--u)); justify-items: start; }
+  /* The numbers keep a 28 px floor on a phone, so the columns keep room for them. */
+  @container slide (max-width: 680px) { .fig-ba { --ba-w: 88px; } }
   .fig-ba-cap { font-size: var(--fs-body); font-weight: 500; color: var(--ink); }
   .fig-ba-plot, .fig-ba-keys { display: grid; grid-auto-flow: column; grid-auto-columns: var(--ba-w); column-gap: calc(32 * var(--u)); }
   .fig-ba-plot { align-items: end; border-bottom: 2px solid var(--ink); }

@@ -136,4 +136,4 @@
     addNote(fig, sourceNote(b.source, all, ctx));
     return fig;
   }
-  register("chart/line", function (b, ctx) { return ctx.role === "doc" ? lineChart(b, ctx) : lineV4(b, ctx); });
+  register("chart/line", function (b, ctx) { return ctx.role === "doc" ? lineChart(b, ctx) : withPhoneList(lineV4(b, ctx), b, ctx, lineChart, true); });

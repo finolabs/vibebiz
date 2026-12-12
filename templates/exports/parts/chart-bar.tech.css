@@ -1,6 +1,0 @@
-/* vibebiz part: chart-bar */
-  .chip-dot { width: 0.75em; height: 0.75em; border-radius: 50%; background: var(--mark-2); flex: none; }
-  @container section (max-width: 560px) {
-    .bar-target-label, .bar-target-label.is-far { grid-column: 2 / -1; margin: 0; text-align: start; background: var(--surface); }
-    .bar-value .badge-est { display: table; margin: 0.2em 0 0; }
-  }

@@ -2,7 +2,7 @@
      Rows take their text's height, top-aligned; the marked row has a thin accent rule above and accent figures. */
   @container slide (min-width: 681px) {
     .slide .vb-sipoc-wrap .vc-u + .table-wrap { margin-top: calc(24 * var(--u)); }
-    .slide .vb-sipoc-table { table-layout: fixed; width: calc(1152 * var(--u)); max-width: 100%; border-collapse: separate; border-spacing: 0; font-size: max(calc(16 * var(--u)), 12px); line-height: calc(24 * var(--u)); }
+    .slide .vb-sipoc-table { table-layout: fixed; width: calc(1152 * var(--u)); max-width: 100%; border-collapse: separate; border-spacing: 0; font-size: max(calc(16 * var(--u)), 12px); line-height: calc(24 / 16); }
     .slide .vb-sipoc-table thead th { background: none; border: 0; padding: calc(8 * var(--u)) 0; font-weight: 700; color: var(--ink); text-align: left; }
     .slide .vb-sipoc-table thead th.is-step { background: var(--rule); text-align: center; padding: calc(8 * var(--u)) calc(24 * var(--u));
       clip-path: polygon(0 0, calc(100% - 16 * var(--u)) 0, 100% 50%, calc(100% - 16 * var(--u)) 100%, 0 100%, calc(16 * var(--u)) 50%); }
