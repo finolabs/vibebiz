@@ -7,7 +7,11 @@ Diffs the guidance tree (`src/skills/`, `core/`, `packs/framework-index.md`,
    guidance tree (whitespace-normalised), spec 009's tree still had it (009's
    own rewrite is not this spec's cut), and no row of
    `specs/010-token-budget/rule-trace.md` covers it;
-2. a row of kind `judgement` has the disposition `removed` or `replaced`.
+2. a row of kind `judgement` has the disposition `removed` or `replaced`;
+3. a `moved` row's first `new` reference names no current file or heading.
+
+`CallerConditionTests` pins callers whose trigger or pointer a review found
+narrowed or stale (PR 81).
 
 A row covers a line through its `old` cell: `file:N`, `file:N-M`, `file §S`
 (the section whose heading starts with `S.` or `§S`) or `file "Heading"` (the
@@ -145,6 +149,32 @@ def untraced(rows):
     return missing
 
 
+def moved_without_destination(rows):
+    """`moved` rows whose first `new` reference names no current file or heading."""
+    bad = []
+    for row in rows:
+        if row["disposition"].lower() != "moved":
+            continue
+        m = REF_RE.search(row["new"])
+        path = ROOT / m.group("file") if m else None
+        if not path or not path.is_file():
+            bad.append(f"{row['old']}: no destination file in {row['new'][:60]!r}")
+            continue
+        lines = path.read_text(encoding="utf-8").splitlines()
+        if m.group("head"):
+            head = m.group("head").lower()
+            found = section_span(lines, lambda h, s=head: s in h.lower())
+        elif m.group("sec"):
+            sec = m.group("sec").rstrip(".")
+            found = section_span(lines, lambda h, s=sec: re.match(
+                rf"(§\s*)?{re.escape(s)}[.\s]", h + " ") is not None)
+        else:
+            found = True
+        if not found:
+            bad.append(f"{row['old']}: {m.group(0)} names no heading")
+    return bad
+
+
 def judgement_cut(rows):
     return [r["old"] for r in rows
             if r["kind"].lower() == "judgement" and r["disposition"].lower() in ("removed", "replaced")]
@@ -161,10 +191,43 @@ class RuleTraceTests(unittest.TestCase):
     def test_no_judgement_removed_or_replaced(self):
         self.assertEqual(judgement_cut(self.rows), [], "judgement rows removed or replaced")
 
+    def test_moved_rows_name_an_existing_destination(self):
+        self.assertEqual(moved_without_destination(self.rows), [])
+
     def test_section_reference_resolves(self):
         text = ["# T", "## 1. One", "a", "```", "## not a heading", "```", "## 2. Two", "b"]
         self.assertEqual(section_span(text, lambda h: h.startswith("1.")), (2, 6))
         self.assertEqual(section_span(text, lambda h: h.startswith("2.")), (7, 8))
+
+
+class CallerConditionTests(unittest.TestCase):
+    """Callers of moved rules keep every trigger and point at the moved text."""
+
+    def read(self, rel):
+        return (ROOT / rel).read_text(encoding="utf-8")
+
+    def test_lens_keeps_the_changeable_cause_stop(self):
+        # The router skips the five-whys card at clear depth for category A.
+        self.assertIn("Stop when the cause is something the business can change",
+                      self.read("core/lenses/problem-framing.md"))
+
+    def test_router_budget_pointer_carries_both_triggers(self):
+        line = next(l for l in self.read("core/router.md").splitlines()
+                    if "references/core/router/budget.md" in l)
+        self.assertIn("next multiple", line)
+        self.assertIn("only categories waiting on someone else are left", line)
+        self.assertIn("not ready", line)
+
+    def test_package_points_at_the_moved_steps(self):
+        package = self.read("core/package.md")
+        self.assertIn('`references/core/workspace/storage-drive-or-none.md` '
+                      '"Connecting Google on this host"', package)
+        self.assertIn("**Connecting Google on this host.**",
+                      self.read("core/workspace/storage-drive-or-none.md"))
+        self.assertIn("`references/core/working-page/first-page.md` step 5", package)
+        self.assertRegex(self.read("core/working-page/first-page.md"), r"(?m)^5\. ")
+        self.assertNotIn('workspace.md` §1, "Connecting Google', package)
+        self.assertNotIn("working-page.md` §4 step 5", package)
 
 
 if __name__ == "__main__":
