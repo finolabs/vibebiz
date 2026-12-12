@@ -369,7 +369,8 @@
     shell.sec.appendChild(body);
 
     // Gaps for this slide, except those a block already shows in place.
-    var gaps = gapsFor("slide", slot.n).filter(function (g) { return shownGaps.indexOf(str(g.field)) < 0; });
+    var shownText = shownGaps.map(gapText);
+    var gaps = gapsFor("slide", slot.n).filter(function (g) { return shownText.indexOf(gapText(g.field)) < 0; });
     if (!blocks.length || gaps.length) {
       var gbox = el("div", "slide-gaps");
       if (!blocks.length && !gaps.length) gbox.appendChild(gapBadge());
@@ -445,7 +446,7 @@
       var hr = el("tr");
       hr.appendChild(el("th", "corner", t("traceCorner")));
       SLIDE_MAP.forEach(function (slot) {
-        var th = el("th", null, slot.n === "appendix" ? t("appendixShort") : String(slot.n));
+        var th = el("th", null, slot.n === "appendix" ? t("appendixShort") : slidePage(slot.n));
         th.setAttribute("scope", "col");
         th.setAttribute("title", t(slot.label));
         hr.appendChild(th);
@@ -617,10 +618,10 @@
         if (/(^| )slide-foot( |$)/.test(kid.className)) foot = kid;
       }
       sec.className = sec.className.replace(/ is-overfull/g, "");
+      if (foot) foot.className = foot.className.replace(/ is-(tight|over)/g, "");
       var w = sec.getBoundingClientRect().width;
       if (!w || w < 900) return;
       if (foot) {
-        foot.className = foot.className.replace(/ is-(tight|over)/g, "");
         var lines = foot.querySelector(".foot-lines");
         if (lines && lines.scrollWidth > lines.clientWidth + 1 && foot.querySelector(".fw-result")) foot.className += " is-tight";
         if (lines && lines.scrollWidth > lines.clientWidth + 1) foot.className += " is-over";

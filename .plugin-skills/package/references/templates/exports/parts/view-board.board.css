@@ -421,6 +421,10 @@
     .slide-body.is-fill > .hero > *:has(> :is(.vb-flow-chevron, .vb-flow-stagegate, .vb-pillars)) { justify-content: center; }
   }
 
+  @container slide (max-width: 899.98px) {
+    .foot-lines { white-space: normal; overflow-wrap: anywhere; }
+  }
+
   @container slide (max-width: 680px) {
     .slide-body.split, .layout-appendix .slide-body,
     .layout-ratio .slide-body.split, .layout-line .slide-body.split, .layout-compare .slide-body.split,

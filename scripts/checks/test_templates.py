@@ -552,7 +552,7 @@ class UiReviewRound1(unittest.TestCase):
     def test_gap_summary_merges_repeated_fields(self):
         gaps = _text(re.search(r'<section[^>]*id="gaps">(.*?)</section>', render("tech-prd", _load("valid_wave2_blocks.json"))["markup"], re.S).group(1))
         self.assertEqual(gaps.count("Quy trình đổi tuyến khi đối tác quá tải"), 1)
-        self.assertIn("Quy trình đổi tuyến khi đối tác quá tải (Trang 5; Yêu cầu)", gaps)
+        self.assertIn("Quy trình đổi tuyến khi đối tác quá tải (Trang 6; Yêu cầu)", gaps)
         self.assertEqual(gaps.count("Chưa làm rõ"), 3)
 
     # Code review N6: a field listed twice for the same place names that place once.
@@ -561,7 +561,31 @@ class UiReviewRound1(unittest.TestCase):
         dup = next(g for g in data["gaps"] if g.get("field") == "Quy trình đổi tuyến khi đối tác quá tải")
         data["gaps"].append(copy.deepcopy(dup))
         gaps = _text(re.search(r'<section[^>]*id="gaps">(.*?)</section>', render("tech-prd", data)["markup"], re.S).group(1))
-        self.assertIn("Quy trình đổi tuyến khi đối tác quá tải (Trang 5; Yêu cầu)", gaps)
+        self.assertIn("Quy trình đổi tuyến khi đối tác quá tải (Trang 6; Yêu cầu)", gaps)
+
+    # Cowork smoke test 12/12/2026: a page reference matches the number printed on that slide (the cover is page 1),
+    # and a gap block in the slide body is not repeated under the message.
+    def test_page_references_match_the_printed_pages(self):
+        data = _load("valid_wave1_blocks.json")
+        result = render("board-deck", data)
+        printed = re.search(r'class="pageno">(\d+) / ', slide_markup(result, 4)).group(1)
+        self.assertEqual(printed, "05")
+        app = result["markup"][result["markup"].index('id="slide-appendix"'):]
+        self.assertIn("Tích hợp đối tác ngoài chưa rõ API (Trang 5)", _text(app))
+        heads = re.findall(r'<th scope="col"[^>]*>([^<]*)</th>', re.search(r'<table class="trace-matrix">.*?</table>', result["markup"], re.S).group(0))
+        self.assertEqual(heads[-10:], ["2", "3", "4", "5", "6", "7", "8", "9", "10", "PL"])
+
+    def test_narrow_footer_wraps_and_drops_the_wide_fit_marks(self):
+        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        self.assertIn(".foot-lines { white-space: normal; overflow-wrap: anywhere; }", html)
+        fit = html[html.index("function fitSlides()"):]
+        self.assertLess(fit.index("is-(tight|over)"), fit.index("w < 900"))
+
+    def test_gap_block_is_not_repeated_under_the_message(self):
+        data = _load("valid_wave1_blocks.json")
+        data["gaps"].append({"field": "plan.Cost: Chi phí hằng năm", "slide": 7})
+        _slide(data, 7)["blocks"].append({"type": "gap", "field": "Chi phí hằng năm"})
+        self.assertEqual(_text(slide_markup(render("board-deck", data), 7)).count("Chi phí hằng năm"), 1)
 
     # Tech phone: every table cell carries its column name, so a narrow screen shows stacked records.
     def test_tech_tables_label_every_cell_for_stacked_records(self):
@@ -773,7 +797,7 @@ class UiReviewRound2(unittest.TestCase):
         chips = re.findall(r'<span class="tag-gap">([^<]*)</span>', board)
         self.assertEqual(len(chips), len(set(chips)))
         # The page cue keeps its number with a no-break space (UI round 8).
-        self.assertIn("Quy trình đổi tuyến khi đối tác quá tải (Trang 5; Yêu cầu)", chips)
+        self.assertIn("Quy trình đổi tuyến khi đối tác quá tải (Trang 6; Yêu cầu)", chips)
 
     # Board low: radar ticks sit left of the axis; small scatter markers keep an outline; wide slides cap SVG height.
     def test_radar_ticks_scatter_outline_and_svg_cap(self):
@@ -2273,7 +2297,7 @@ class UiReviewRound6(unittest.TestCase):
         heads = re.findall(r'<th scope="col"[^>]*>([^<]*)</th>', matrix)
         row = re.search(r'<tr><th scope="row">Báo cáo thử nghiệm vận hành</th>(.*?)</tr>', matrix, re.S).group(1)
         cells = re.findall(r'<td[^>]*>(.*?)</td>', row, re.S)
-        cell = cells[heads.index("3")]
+        cell = cells[heads.index("4")]
         self.assertEqual(re.findall(r'class="dot is-(\w+)"', cell), ["measured", "estimate"])
         self.assertEqual(cell.count('class="sr-only"'), 2)
         # Each marker lists only its own figures.
@@ -2355,11 +2379,11 @@ class UiReviewRound6(unittest.TestCase):
     def test_round_six_low_findings(self):
         w1 = render("board-deck", _load("valid_wave1_blocks.json"))
         app = slide_markup(w1, "appendix") or w1["markup"][w1["markup"].index('id="slide-appendix"'):]
-        self.assertIn("Chặng 3 chưa chốt điều kiện mở rộng (Trang 1)", _text(app))
-        self.assertIn("Tích hợp đối tác ngoài chưa rõ API (Trang 4)", _text(app))
+        self.assertIn("Chặng 3 chưa chốt điều kiện mở rộng (Trang 2)", _text(app))
+        self.assertIn("Tích hợp đối tác ngoài chưa rõ API (Trang 5)", _text(app))
         w3 = render("board-deck", _load("valid_wave3_blocks.json"))
         app3 = w3["markup"][w3["markup"].index('id="slide-appendix"'):]
-        self.assertIn("Mốc kiểm tra từng chặng của lộ trình 12 tuần (Trang 9)", _text(app3))
+        self.assertIn("Mốc kiểm tra từng chặng của lộ trình 12 tuần (Trang 10)", _text(app3))
         w2 = render("board-deck", _load("valid_wave2_blocks.json"))
         core = re.search(r'<g class="vb-hub-core">.*?</g>', slide_markup(w2, 5), re.S).group(0)
         core = _text(re.sub(r"<title>.*?</title>", "", core, flags=re.S))

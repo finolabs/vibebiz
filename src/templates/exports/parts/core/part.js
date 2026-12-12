@@ -1637,6 +1637,9 @@
     }
   }
 
+  // The printed page of a numbered slide: the cover is page 1, so slide 1 prints as page 2.
+  function slidePage(n) { return String(Number(n) + 1); }
+
   // A field listed for several slides or sections shows once, with every place it belongs to (each once).
   function gapGroups() {
     var groups = [];
@@ -1647,7 +1650,7 @@
       byField[key].at.push(g);
     });
     function gapPlace(g) {
-      if (g.slide !== undefined) return String(g.slide) === "appendix" ? t("appendix") : t("page", { n: str(g.slide) });
+      if (g.slide !== undefined) return String(g.slide) === "appendix" ? t("appendix") : t("page", { n: slidePage(g.slide) });
       if (g.section !== undefined) {
         var key = "sec_" + str(g.section).replace(/-/g, "_");
         return hasOwn.call(L, key) ? t(key) : str(g.section);

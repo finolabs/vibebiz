@@ -478,6 +478,11 @@
     .slide-body.is-fill > .hero > *:has(> :is(.vb-flow-chevron, .vb-flow-stagegate, .vb-pillars)) { justify-content: center; }
   }
 
+  /* Below the width where the script fits the footer, its sources wrap instead of running under the page number. */
+  @container slide (max-width: 899.98px) {
+    .foot-lines { white-space: normal; overflow-wrap: anywhere; }
+  }
+
   /* Phone and narrow windows: one column, the slide grows taller */
   @container slide (max-width: 680px) {
     .slide-body.split, .layout-appendix .slide-body,
