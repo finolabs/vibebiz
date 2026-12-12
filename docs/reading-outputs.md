@@ -18,7 +18,7 @@ Bản trình bày được thiết kế theo phong cách **infographic trực qu
 - **Rất ít chữ, ưu tiên hình ảnh**: Mỗi trang tập trung vào một hình ảnh trực quan hoặc biểu đồ lớn ở vị trí trung tâm, loại bỏ các đoạn văn bản dài dòng để người đọc nắm bắt bản chất vấn đề chỉ trong vài giây.
 - **Đi thẳng vào câu trả lời**: Mở đầu ngay bằng quyết định cần phê duyệt, các trang sau đóng vai trò cung cấp căn cứ và chứng minh tính khả thi.
 
-Mọi slide dùng chung một khung: nhãn phần (nếu có) ở trên cùng, tiêu đề là kết luận, một câu thông điệp, phần nội dung, và chân trang chỉ ghi nguồn của chính slide đó. Mở đầu là trang bìa với ý tưởng, quyết định cần duyệt và phiên bản. Khi ban lãnh đạo đã quyết, bản trình bày có thêm trang kết ghi quyết định và các việc tiếp theo, mỗi việc có người làm và hạn.
+Mọi slide dùng chung một khung: nhãn phần (nếu có) ở trên cùng, tiêu đề là kết luận, một câu thông điệp, phần nội dung, và chân trang chỉ ghi nguồn của chính slide đó. Mở đầu là trang bìa với ý tưởng, quyết định cần duyệt và phiên bản. Khi ban lãnh đạo đã quyết, bản trình bày có thêm trang kết ghi quyết định và các việc tiếp theo, mỗi việc có người làm và hạn. Sau phần phụ lục là trang truy nguồn: các con số theo loại, slide nào dùng nguồn nào, và mỗi slide lấy từ những mục nào trong hồ sơ.
 
 Cấu trúc các trang trong bản trình bày:
 
@@ -39,7 +39,7 @@ Nếu trong quá trình phản biện, bạn và vibebiz thống nhất rằng p
 
 Khi một phương pháp quản trị (như SWOT, 5 Whys hay cây chỉ số) được dùng để làm rõ ý tưởng, tên phương pháp và kết quả của nó hiện trên trang tương ứng, kèm nguồn gốc phương pháp. Tài liệu chỉ nêu tên phương pháp nếu bạn đã trả lời ít nhất một câu hỏi của phương pháp đó. Phần kế hoạch vibebiz suy ra từ hồ sơ mà chưa hỏi bạn được ghi "giả định, chưa hỏi anh/chị".
 
-Các trang trình bày tự động chọn một trong chín bố cục phù hợp với từng phương pháp phân tích (bố cục toàn khung cho dòng chảy quy trình và xương cá, chia đôi cân đối cho đối chiếu lực đẩy/giá trị, dải chỉ số nổi bật ở đầu trang, lưới thẻ đa chiều, ma trận 2×2, biểu đồ cầu tài chính, biểu đồ khoảng kịch bản, biểu đồ radar đa trục, cổng duyệt từng chặng hay bảng điểm mục tiêu) mà không cần bạn tự chọn kiểu biểu đồ. Trong tài liệu kỹ thuật, toàn bộ các hình khối trực quan này được chuyển thành bảng số liệu và danh sách có cấu trúc để đội kỹ thuật dễ đọc và tra cứu chính xác.
+Mỗi slide tự động lấy một trong chín bố cục theo dữ liệu của nó, bạn không cần tự chọn: hình chính kèm cột giải thích bên cạnh, hình chính chiếm toàn khung, chia đôi cân đối, dải chỉ số ở đầu trang, lưới nhiều ô, băng nhấn ý chính, hình có chú thích từng điểm, tiêu đề đặt ở cột bên trái, và một câu khẳng định lớn. Bên trong các bố cục ấy là các khối hình theo từng phương pháp phân tích, như ma trận 2×2, biểu đồ cầu tài chính, biểu đồ khoảng kịch bản, biểu đồ radar nhiều trục, cổng duyệt từng chặng hay bảng điểm mục tiêu; kiểu biểu đồ cũng được chọn sẵn. Trong tài liệu kỹ thuật, toàn bộ các hình khối trực quan này được chuyển thành bảng số liệu và danh sách có cấu trúc để đội kỹ thuật dễ đọc và tra cứu chính xác.
 
 ---
 
