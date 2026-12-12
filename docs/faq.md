@@ -298,4 +298,4 @@ Tệp nào không qua được bước kiểm tra thì vibebiz không đưa cho 
 
 ### 23. Tôi vừa cập nhật vibebiz mà cuộc trò chuyện cũ vẫn chạy như trước. Vì sao?
 
-Trên Claude, một cuộc trò chuyện đang mở có thể vẫn dùng bản vibebiz có lúc bạn bắt đầu nó. Hãy mở cuộc trò chuyện mới, chọn lại đúng thư mục làm việc, rồi gõ `/vibebiz:continue`. Các ý tưởng nằm trong thư mục nên vẫn còn đủ; bạn không phải trả lời lại từ đầu.
+Trên Claude, cuộc trò chuyện đang mở có thể vẫn dùng bản vibebiz từ lúc bạn bắt đầu. Hãy mở cuộc trò chuyện mới, chọn lại thư mục đang làm việc rồi gõ `/vibebiz:continue`. vibebiz sẽ đọc lại những gì đã lưu và làm tiếp từ đó.
