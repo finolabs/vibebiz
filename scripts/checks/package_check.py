@@ -1563,8 +1563,12 @@ def check_export_files(exports_fd):
     for name in sorted(os.listdir(exports_fd)):
         if name.startswith("."):
             continue
-        if name == "history" and stat.S_ISDIR(os.stat(name, dir_fd=exports_fd, follow_symlinks=False).st_mode):
-            continue
+        if name == "history":
+            try:
+                if stat.S_ISDIR(os.stat(name, dir_fd=exports_fd, follow_symlinks=False).st_mode):
+                    continue
+            except FileNotFoundError:
+                continue  # gone since the listing: nothing left to check
         if name in EXPORT_FILES:
             continue
         if name not in OPTIONAL_EXPORTS:
@@ -1572,8 +1576,11 @@ def check_export_files(exports_fd):
             continue
         try:
             fd = _open_in(name, exports_fd, f"exports/{name}")
-            with os.fdopen(fd, "rb") as handle:
-                reason = _export_type_problem(handle, OPTIONAL_EXPORTS[name])
+            if fd is None:
+                reason = "could not be read (it was removed while the check ran)"
+            else:
+                with os.fdopen(fd, "rb") as handle:
+                    reason = _export_type_problem(handle, OPTIONAL_EXPORTS[name])
         except _Unreadable:
             reason = "is not a regular file inside the idea folder"
         except OSError as err:
@@ -1583,10 +1590,12 @@ def check_export_files(exports_fd):
     return problems
 
 
-def check_path(path, *, new_export=False, data_text=None, notes=None, dir_fd=None):
+def check_path(path, *, new_export=False, data_text=None, notes=None, dir_fd=None, exports_fd=None):
     """Check an idea folder or a data.json file; return the problem list. With `data_text`, the data checked is that
     text, the one the caller read once and renders, not the file read again. With `dir_fd`, a handle on the idea
-    folder the caller opened and pinned, every file is read through it and `path` only names files in the lines.
+    folder the caller opened and pinned, every file is read through it and `path` only names files in the lines;
+    `exports_fd`, the caller's pinned handle on its exports/ folder, is used for exports/ in the same way, so the check
+    never opens a folder by name that the caller wrote through a handle.
     `notes`, a list, receives lines that are not problems: a data.json checked by itself has no decisions.md, so an
     empty closing action list is accepted and a note says so."""
     path = Path(path)
@@ -1596,8 +1605,9 @@ def check_path(path, *, new_export=False, data_text=None, notes=None, dir_fd=Non
         fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY) if dir_fd is None else dir_fd
     except OSError as err:
         return [f"unreadable: {path} could not be opened ({err.strerror})"]
+    pinned = exports_fd is not None
     try:
-        exports_fd = _open_folder("exports", fd, path / "exports")
+        exports_fd = exports_fd if pinned else _open_folder("exports", fd, path / "exports")
     except _Unreadable as err:
         exports_fd, problems = None, [str(err)]
     else:
@@ -1606,7 +1616,7 @@ def check_path(path, *, new_export=False, data_text=None, notes=None, dir_fd=Non
             if exports_fd is not None and not any(p.startswith("unreadable:") for p in problems):
                 problems += check_export_files(exports_fd)
         finally:
-            if exports_fd is not None:
+            if exports_fd is not None and not pinned:
                 os.close(exports_fd)
     finally:
         if dir_fd is None:

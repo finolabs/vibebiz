@@ -393,6 +393,20 @@ class PackWhileTheFolderChanges(unittest.TestCase):
             self.assertFalse([line for line in lines if line.startswith(("unreadable", "stop", "links"))], lines)
             self.assertTrue((moved / "exports" / "board-deck.html").exists())
 
+    def test_the_check_reads_the_pinned_exports_folder(self):  # PR 79 re-review 1, security 3
+        mod, _ = built_pack()
+        with Idea() as idea:
+            exports_path, moved = idea.path / "exports", idea.path / "moved-exports"
+            with mod.Folder(str(idea.path)) as root, mod.Folder("exports", root) as exports:
+                os.rename(exports_path, moved)
+                shutil.copytree(moved, exports_path)
+                (exports_path / "links.md").unlink()
+                (exports_path / "stray.txt").write_text("x", encoding="utf-8")
+                lines, _ = mod.pack_in(root, exports, False)
+            self.assertFalse([line for line in lines if line.startswith(("unreadable", "stop", "links",
+                                                                         "unexpected-export"))], lines)
+            self.assertTrue((moved / "board-deck.html").exists())
+
     def test_a_page_larger_than_the_input_limit_reads_back(self):  # PR 79 code review B3
         mod, _ = built_pack()
         with tempfile.TemporaryDirectory() as tmp:

@@ -571,8 +571,8 @@ def pack(idea, draft=False):
 
 def pack_in(root, exports, draft):
     """pack() inside the opened idea and exports folders: data.json is read once, and that text, as filled, is what
-    the package check sees and what both pages show; the check reads the idea's other files through `root`, the
-    handle opened here, and never looks the folder up by its path again."""
+    the package check sees and what both pages show; the check reads the idea's other files through `root` and
+    `exports`, the handles opened here, and never looks a folder up by its path again."""
     idea = root.path
     text = exports.read("data.json")
     data = load(text, "data.json")
@@ -588,7 +588,7 @@ def pack_in(root, exports, draft):
     if changed:
         text = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
         exports.write("data.json", text)
-    problems = pc.check_path(idea, new_export=True, data_text=text, dir_fd=root.fd)
+    problems = pc.check_path(idea, new_export=True, data_text=text, dir_fd=root.fd, exports_fd=exports.fd)
     waiting = "links-mismatch: exports/links.md is missing"
     if waiting in problems:
         problems = [p for p in problems if p != waiting]

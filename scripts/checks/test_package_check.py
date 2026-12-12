@@ -1207,6 +1207,16 @@ class ExportFiles(unittest.TestCase):
             "bad-export-file: exports/tech-prd.pdf is not a regular file inside the idea folder",
         ])
 
+    def test_entries_gone_after_the_listing_are_reported(self):  # PR 79 re-review 1, code 2
+        import unittest.mock
+        real = os.listdir
+
+        def listing(*a, **kw):  # the folder as it was listed, before history and a PDF were removed
+            return real(*a, **kw) + ["history", "board-deck.pdf"]
+        with unittest.mock.patch.object(package_check.os, "listdir", listing):
+            self.assertEqual(self._codes(), ["bad-export-file: exports/board-deck.pdf could not be read "
+                                             "(it was removed while the check ran)"])
+
     def test_cli_exits_one_on_a_bad_export_file(self):
         (self.exports / "board-deck.pdf").write_bytes(b"")
         out = io.StringIO()
