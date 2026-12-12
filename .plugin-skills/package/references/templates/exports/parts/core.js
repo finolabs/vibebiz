@@ -903,6 +903,31 @@
     return wrap;
   }
 
+  // The text after a figure token without the words that write its unit again: the figure prints the unit
+  // itself ("{{N-14}} tuần thử" with the unit "tuần thử nhỏ"). Only a certain repeat right after the token
+  // goes: the whole unit, its last two or more words, or its first words. A first part that ends in a link
+  // word ("per month" after "per store") or a lone first word that more words follow ("khách mới" after
+  // "khách hỏi") may carry its own meaning and stays; the package check reports the lone word.
+  var UNIT_LINKS = " mỗi mọi từng trên theo per a an each every of ";
+  function afterFigure(f, rest) {
+    var unit = f ? str(f.unit).toLowerCase().split(/\s+/).filter(Boolean) : [];
+    var text = rest.replace(/^\s+/, "");
+    var low = text.toLowerCase();
+    function starts(head) {
+      var next = low.charAt(head.length);
+      return low.indexOf(head) === 0 && next.toUpperCase() === next && !/\d/.test(next);
+    }
+    for (var n = unit.length; n > 0; n--) {
+      var head = unit.slice(0, n).join(" ");
+      var certain = n === unit.length || (UNIT_LINKS.indexOf(" " + unit[n - 1] + " ") < 0 &&
+        (n > 1 || /^\s*([.,;:()!?]|$)/.test(text.slice(head.length))));
+      if (certain && starts(head)) return text.slice(head.length);
+      var tail = unit.slice(-n).join(" ");
+      if (n > 1 && starts(tail)) return text.slice(tail.length);
+    }
+    return rest;
+  }
+
   // Text with figure references written as {{N-01}}; everything else stays plain text.
   function richText(text, ctx) {
     var frag = document.createDocumentFragment();
@@ -913,6 +938,7 @@
     while ((m = re.exec(s)) !== null) {
       if (m.index > last) frag.appendChild(document.createTextNode(s.slice(last, m.index)));
       frag.appendChild(inlineFigure(m[1], ctx));
+      s = s.slice(0, re.lastIndex) + afterFigure(figOf(m[1]), s.slice(re.lastIndex));
       last = re.lastIndex;
     }
     if (last < s.length) frag.appendChild(document.createTextNode(s.slice(last)));
@@ -922,10 +948,10 @@
   // Plain text for SVG labels: each {{id}} becomes its short value, the figure
   // is recorded for the footer sources and pushed to figs for the estimate badge.
   function resolveTokens(text, ctx, figs, full) {
-    return str(text).replace(/\{\{([A-Za-z0-9._-]+)\}\}/g, function (m, id) {
+    return str(text).replace(/\{\{([A-Za-z0-9._-]+)\}\}([^{]*)/g, function (m, id, rest) {
       var f = useFig(ctx, id);
       if (figs) figs.push(f);
-      return f ? figText(f, !full) : t("missingFigure", { id: id });
+      return (f ? figText(f, !full) : t("missingFigure", { id: id })) + afterFigure(f, rest);
     });
   }
 
