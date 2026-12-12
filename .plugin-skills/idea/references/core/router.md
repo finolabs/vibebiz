@@ -173,7 +173,7 @@ Framework cards (`references/packs/frameworks/<id>.md`) give a lens a proven way
 
 ## Budget
 
-**When** `budget_rounds_used` reaches the session budget (three rounds by default) or its next multiple and the idea is not ready: follow `references/core/router/budget.md` (the budget offer and its recommendation).
+**When** the idea is not ready and either `budget_rounds_used` reaches the session budget (three rounds by default) or its next multiple, or, before that, only categories waiting on someone else are left: follow `references/core/router/budget.md` (the budget offer and its recommendation).
 
 ## Close the run
 
