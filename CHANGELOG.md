@@ -18,7 +18,7 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 - The tech document uses Vietnamese section names only, one table style for every figure (grouped by name or source, period, value and code, the shared source said once under the table), and ends with the open questions, the decisions vibebiz weighed and where the Spec Kit file is; the full figures table follows as an appendix.
 - The page in progress lists its sections once it has six, links to the next step from its first line, and shows "Chưa rõ trạng thái" for a topic whose state is unknown.
 - All three views use embedded Be Vietnam Pro and VB Sans (a renamed subset of IBM Plex Sans), so they look the same on every machine and load no font from the network.
-- Each command loads only the steps it uses, and steps for rarer cases open when that case comes up. In two packaging test runs the new version read about 25 % fewer tokens than the one before the change (45 % and 5 %).
+- Each command loads only the steps it uses, and steps for rarer cases open when that case comes up. In single test runs the new version read about a quarter fewer tokens than the one before the change: 25 % over two packaging runs and 24 % over the first 12 rounds of an interview.
 - A gap shows a dashed ring instead of a pill, and shares smaller than 0.1 % or larger than 99.9 % read "<0,1 %" and ">99,9 %".
 - The README pair shows a picture of every layout, page and block, from fictional data.
 
