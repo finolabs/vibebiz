@@ -609,6 +609,16 @@ class UiReviewRound1(unittest.TestCase):
         fit = html[html.index("function fitSlides()"):]
         self.assertLess(fit.index("is-(tight|over)"), fit.index("w < 900"))
 
+    # Print fits the slides at the paper's width, whatever the window's, then the screen fit comes back.
+    def test_print_fits_slides_at_the_paper_width(self):
+        html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
+        self.assertIn('addEventListener("beforeprint", fitForPrint)', html)
+        self.assertIn('addEventListener("afterprint", fitSlides)', html)
+        paper = re.search(r"@page \{ size: ([\d.]+mm) 190\.5mm; margin: 0; \}", html)[1]
+        body = html[html.index("function fitForPrint()"):]
+        steps = ['setProperty("width", "%s")' % paper, "fitSlides();", 'removeProperty("width")']
+        self.assertEqual([body.index(s) for s in steps], sorted(body.index(s) for s in steps))
+
     def test_gap_block_is_not_repeated_under_the_message(self):
         data = _load("valid_wave1_blocks.json")
         data["gaps"].append({"field": "plan.Cost: Chi phí hằng năm", "slide": 7})

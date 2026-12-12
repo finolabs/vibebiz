@@ -680,11 +680,21 @@
       node.style.removeProperty("max-height"); node.style.removeProperty("zoom"); node.style.removeProperty("--fit-zoom");
     });
   }
+  // Printing starts from the screen layout, so a window narrower than the slide would fit the wrong width, or
+  // nothing under 900px, and add pages. The deck takes the paper's width while it is measured.
+  function fitForPrint() {
+    deck.style.setProperty("width", "338.67mm");
+    deck.style.setProperty("padding", "0");
+    fitSlides();
+    deck.style.removeProperty("width");
+    deck.style.removeProperty("padding");
+  }
   fitSlides();
   if (typeof window !== "undefined" && window.addEventListener) {
     var fitTimer = null;
     window.addEventListener("resize", function () { clearTimeout(fitTimer); fitTimer = setTimeout(fitSlides, 120); });
-    window.addEventListener("beforeprint", fitSlides);
+    window.addEventListener("beforeprint", fitForPrint);
+    window.addEventListener("afterprint", fitSlides);
   }
 
   // Arrow keys and Page Up / Page Down move one slide.
