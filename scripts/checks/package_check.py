@@ -995,11 +995,26 @@ def _has_estimate_label(element):
     return isinstance(label, str) and label.strip().lower() == ESTIMATE_LABEL
 
 
-def _records_no_action(decisions_md):
-    """Whether the last board-outcome entry of decisions.md records `actions: none`."""
-    entries = [e for e in re.split(r"^##[ \t]", decisions_md or "", flags=re.M)
+def _records_no_action(decisions_md, decision):
+    """Whether decisions.md records `actions: none` for the closing's decision: the export version is the one of the
+    last board-outcome entry whose `text` is `decision`, and the latest entry for that version (a correction included)
+    must be that decision with `actions: none`, so an entry of another version is never borrowed. True when no record
+    is available (`decisions_md` None: data.json checked by itself); an idea folder without decisions.md passes ""."""
+    if decisions_md is None:
+        return True
+
+    def field(entry, name):
+        m = re.search(rf"^-[ \t]*{name}:[ \t]*(.*?)[ \t]*$", entry, re.M)
+        return m.group(1) if m else ""
+
+    entries = [e for e in re.split(r"^##[ \t]", decisions_md, flags=re.M)
                if re.search(r"^-[ \t]*type:[ \t]*board-outcome[ \t]*$", e, re.M)]
-    return bool(entries) and bool(re.search(r"^-[ \t]*actions:[ \t]*none[ \t]*$", entries[-1], re.M))
+    chosen = [e for e in entries if field(e, "text") == str(decision).strip()]
+    if not chosen:
+        return False
+    version = field(chosen[-1], "export_version")
+    latest = [e for e in entries if field(e, "export_version") == version][-1]
+    return field(latest, "text") == str(decision).strip() and field(latest, "actions") == "none"
 
 
 def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_export=False, decisions_md=None):
@@ -1086,9 +1101,9 @@ def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_expo
             actions = closing.get("actions")
             if not isinstance(actions, list):
                 add("bad-closing: board.closing.actions must be a list (empty only when the decision needs no action)")
-            elif not actions and not _records_no_action(decisions_md):
+            elif not actions and not _records_no_action(decisions_md, closing.get("decision")):
                 add("bad-closing: board.closing.actions is empty, but the latest board-outcome in decisions.md "
-                    "does not record actions: none")
+                    "for the export version of its decision does not record actions: none")
             else:
                 for i, act in enumerate(actions):
                     if not isinstance(act, dict) or _blank(act.get("what")):
@@ -1529,10 +1544,12 @@ def check_export_files(exports_dir, root):
     return problems
 
 
-def check_path(path, *, new_export=False, data_text=None):
+def check_path(path, *, new_export=False, data_text=None, notes=None):
     """Check an idea folder or a data.json file; return the problem list. With `data_text`, the data checked is that
-    text, the one the caller read once and renders, not the file read again."""
-    problems = _check_data_path(path, new_export=new_export, data_text=data_text)
+    text, the one the caller read once and renders, not the file read again. `notes`, a list, receives lines that are
+    not problems: a data.json checked by itself has no decisions.md, so an empty closing action list is accepted and
+    a note says so."""
+    problems = _check_data_path(path, new_export=new_export, data_text=data_text, notes=notes)
     path = Path(path)
     exports_dir = path / "exports"
     if (path.is_dir() and exports_dir.is_dir() and not exports_dir.is_symlink()
@@ -1541,7 +1558,7 @@ def check_path(path, *, new_export=False, data_text=None):
     return problems
 
 
-def _check_data_path(path, *, new_export=False, data_text=None):
+def _check_data_path(path, *, new_export=False, data_text=None, notes=None):
     path = Path(path)
     root = path.resolve() if path.is_dir() else None
     if root is not None:
@@ -1579,8 +1596,8 @@ def _check_data_path(path, *, new_export=False, data_text=None):
             if spec.exists():
                 spec_text = _read_bounded(spec, root).decode("utf-8")
             current = path / "decisions.md"
-            if current.exists():
-                decisions_md = _read_bounded(current, root).decode("utf-8")
+            # In an idea folder the record is always consulted: no decisions.md records no board outcome.
+            decisions_md = _read_bounded(current, root).decode("utf-8") if current.exists() else ""
             current = links_file
             if links_file.exists():
                 links_md = _read_bounded(links_file, root).decode("utf-8")
@@ -1612,6 +1629,11 @@ def _check_data_path(path, *, new_export=False, data_text=None):
             return (check_data(data, spec_text, links_md, record_ids=record_ids, new_export=new_export,
                                decisions_md=decisions_md)
                     + check_applied_cards(data, coverage))
+    board = data.get("board") if isinstance(data, dict) else None
+    closing = board.get("closing") if isinstance(board, dict) else None
+    if root is None and notes is not None and isinstance(closing, dict) and closing.get("actions") == []:
+        notes.append("note: board.closing.actions is empty; data.json checked by itself has no decisions.md to "
+                     "confirm actions: none, so it is accepted; check the idea folder to confirm it")
     return check_data(data, spec_text, links_md, record_ids=record_ids, new_export=new_export,
                       decisions_md=decisions_md)
 
@@ -1621,8 +1643,9 @@ def main(argv=None):
     parser.add_argument("path", metavar="<idea-folder | data.json>")
     parser.add_argument("--new-export", action="store_true", help="require the trace marker and answered cards")
     args = parser.parse_args(argv)
-    problems = check_path(args.path, new_export=args.new_export)
-    for problem in problems:
+    notes = []
+    problems = check_path(args.path, new_export=args.new_export, notes=notes)
+    for problem in notes + problems:
         print(problem)
     if problems and all(p.startswith("unreadable:") for p in problems):
         return 2
