@@ -631,31 +631,37 @@ class ReviewRound1(unittest.TestCase):
 
     def test_closing_without_actions_needs_the_recorded_none(self):  # code review B3
         d = _wave(1)
-        d["board"]["closing"] = {"decision": "Ban lãnh đạo không duyệt", "actions": []}
+        d["board"]["closing"] = {"decision": "Ban lãnh đạo không duyệt", "export_version": "2026-11-10", "actions": []}
         self.assertProblem(d, "bad-closing: board.closing.actions is empty, but the latest board-outcome in "
-                              "decisions.md for the export version of its decision does not record actions: none",
-                           decisions_md="")
+                              "decisions.md for board.closing.export_version does not record this decision with "
+                              "actions: none", decisions_md="")
         recorded = ("## D-009 — Ban lãnh đạo không duyệt\n\n- type: board-outcome\n- text: Ban lãnh đạo không duyệt\n"
                     "- export_version: 2026-11-10\n- actions: none\n")
         self.assertFalse([p for p in package_check.check_data(d, decisions_md=recorded) if "bad-closing" in p])
         listed = recorded.replace("- actions: none", "- actions:\n  - Gọi lại | Giám đốc | 2027-01-10")
         self.assertProblem(d, "bad-closing: board.closing.actions is empty", decisions_md=listed)
 
-    def test_closing_no_action_matches_the_decisions_export_version(self):  # PR 79 code review B2
-        d = _wave(1)
-        d["board"]["closing"] = {"decision": "Duyệt thí điểm", "actions": []}
+    def test_closing_no_action_matches_the_selected_export_version(self):  # PR 79 code review B2, re-review 1
+        # Two versions share the decision's wording with different actions: the closing names the one it shows.
         record = ("## D-009 — Duyệt bản 10/11\n\n- type: board-outcome\n- text: Duyệt thí điểm\n"
-                  "- export_version: 2026-11-10\n- actions:\n  - Gọi lại | Giám đốc | 2027-01-10\n\n"
-                  "## D-010 — Không duyệt bản 01/12\n\n- type: board-outcome\n- text: Không duyệt\n"
-                  "- export_version: 2026-12-01\n- actions: none\n")
+                  "- export_version: 2026-11-10\n- actions: none\n\n"
+                  "## D-010 — Duyệt bản 01/12\n\n- type: board-outcome\n- text: Duyệt thí điểm\n"
+                  "- export_version: 2026-12-01\n- actions:\n  - Gọi lại | Giám đốc | 2027-01-10\n")
+        d = _wave(1)
+        d["board"]["closing"] = {"decision": "Duyệt thí điểm", "export_version": "2026-11-10", "actions": []}
+        self.assertFalse([p for p in package_check.check_data(d, decisions_md=record) if "bad-closing" in p])
+        d["board"]["closing"]["export_version"] = "2026-12-01"
         self.assertProblem(d, "bad-closing: board.closing.actions is empty", decisions_md=record)
-        corrected = record + ("\n## D-011 — Sửa D-009\n\n- type: board-outcome\n- text: Duyệt thí điểm\n"
-                              "- export_version: 2026-11-10\n- supersedes: D-009\n- actions: none\n")
+        corrected = record + ("\n## D-011 — Sửa D-010\n\n- type: board-outcome\n- text: Duyệt thí điểm\n"
+                              "- export_version: 2026-12-01\n- supersedes: D-010\n- actions: none\n")
         self.assertFalse([p for p in package_check.check_data(d, decisions_md=corrected) if "bad-closing" in p])
+        del d["board"]["closing"]["export_version"]
+        self.assertProblem(d, "bad-closing: board.closing.actions is empty, so board.closing.export_version must "
+                              "name the export version", decisions_md=corrected)
 
     def test_closing_no_action_alone_is_accepted_with_a_note(self):  # PR 79 code review B2
         d = _wave(1)
-        d["board"]["closing"] = {"decision": "Không duyệt", "actions": []}
+        d["board"]["closing"] = {"decision": "Không duyệt", "export_version": "2026-11-10", "actions": []}
         self.assertFalse([p for p in package_check.check_data(d) if "bad-closing" in p])
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "data.json"

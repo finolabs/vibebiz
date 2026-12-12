@@ -69,6 +69,7 @@ Counted as whitespace-separated tokens (`wc -w`, the baseline's method): `core/e
 | Before the cut (5e80f3f, after 2d-A's §6 additions) | 5,062 | 4,991 | 738 | 10,791 |
 | After the cut | 2,905 | 1,650 | 674 | 5,229 |
 | After the PR 79 review fixes (slide 4 points to the options guide's `measure` rule; §6 names `board.slides[].composition`) | 2,909 | 1,648 | 674 | 5,231 |
+| After the PR 79 re-review (§6 `board.closing` names its `export_version`) | 2,909 | 1,652 | 674 | 5,235 |
 
 5,229 is 49.9% of the baseline, under the 5,235 the spec allows. What left the always-loaded set went to the part guides (one per block, opened only for the blocks a deck uses), `core/package-branches.md` (opened only on the branch a step names: brand theme, no shell, Google, PDF, PowerPoint and Word), the pack command, and merges of duplicated rules (export guidelines §1 now holds what package §6 rules 1, 2, 3, 5 and 6 restated; package §11 holds the export guidelines' own checklist).
 

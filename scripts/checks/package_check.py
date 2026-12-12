@@ -998,11 +998,11 @@ def _has_estimate_label(element):
     return isinstance(label, str) and label.strip().lower() == ESTIMATE_LABEL
 
 
-def _records_no_action(decisions_md, decision):
-    """Whether decisions.md records `actions: none` for the closing's decision: the export version is the one of the
-    last board-outcome entry whose `text` is `decision`, and the latest entry for that version (a correction included)
-    must be that decision with `actions: none`, so an entry of another version is never borrowed. True when no record
-    is available (`decisions_md` None: data.json checked by itself); an idea folder without decisions.md passes ""."""
+def _records_no_action(decisions_md, decision, version):
+    """Whether decisions.md records `actions: none` for the closing's decision on `version`, the export version of the
+    board-outcome the packager selected (board.closing.export_version): the latest entry for that version (a correction
+    included) must carry the decision's text and `actions: none`. True when no record is available (`decisions_md`
+    None: data.json checked by itself); an idea folder without decisions.md passes ""."""
     if decisions_md is None:
         return True
 
@@ -1010,14 +1010,11 @@ def _records_no_action(decisions_md, decision):
         m = re.search(rf"^-[ \t]*{name}:[ \t]*(.*?)[ \t]*$", entry, re.M)
         return m.group(1) if m else ""
 
-    entries = [e for e in re.split(r"^##[ \t]", decisions_md, flags=re.M)
-               if re.search(r"^-[ \t]*type:[ \t]*board-outcome[ \t]*$", e, re.M)]
-    chosen = [e for e in entries if field(e, "text") == str(decision).strip()]
-    if not chosen:
-        return False
-    version = field(chosen[-1], "export_version")
-    latest = [e for e in entries if field(e, "export_version") == version][-1]
-    return field(latest, "text") == str(decision).strip() and field(latest, "actions") == "none"
+    latest = [e for e in re.split(r"^##[ \t]", decisions_md, flags=re.M)
+              if re.search(r"^-[ \t]*type:[ \t]*board-outcome[ \t]*$", e, re.M)
+              and field(e, "export_version") == version]
+    return (bool(latest) and field(latest[-1], "text") == str(decision).strip()
+            and field(latest[-1], "actions") == "none")
 
 
 def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_export=False, decisions_md=None):
@@ -1104,9 +1101,12 @@ def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_expo
             actions = closing.get("actions")
             if not isinstance(actions, list):
                 add("bad-closing: board.closing.actions must be a list (empty only when the decision needs no action)")
-            elif not actions and not _records_no_action(decisions_md, closing.get("decision")):
+            elif not actions and _blank(closing.get("export_version")):
+                add("bad-closing: board.closing.actions is empty, so board.closing.export_version must name the "
+                    "export version of the board-outcome it shows")
+            elif not actions and not _records_no_action(decisions_md, closing["decision"], closing["export_version"]):
                 add("bad-closing: board.closing.actions is empty, but the latest board-outcome in decisions.md "
-                    "for the export version of its decision does not record actions: none")
+                    "for board.closing.export_version does not record this decision with actions: none")
             else:
                 for i, act in enumerate(actions):
                     if not isinstance(act, dict) or _blank(act.get("what")):
