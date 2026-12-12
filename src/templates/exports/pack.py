@@ -24,6 +24,7 @@ writes only through that handle: plain files, never a link, each read within the
 limits, each page written beside its name and then moved over it. The pages show the data exactly as checked.
 """
 import argparse
+import contextlib
 import json
 import os
 import re
@@ -552,14 +553,26 @@ def fit(data, pc):
 
 
 def pack(idea, draft=False):
-    """The summary lines and the exit code for one idea folder."""
-    with Folder(idea) as root, Folder("exports", root) as exports:
+    """The summary lines and the exit code for one idea folder. The folder is opened from the workspace that holds it
+    (the folder above `specs/`, or the idea's own parent elsewhere, as for a scratch idea folder), one level at a time
+    without following a link, so a link put in place of the idea folder or of `specs/` sends nothing elsewhere."""
+    above, name = os.path.split(os.path.abspath(idea))
+    levels = [name]
+    if os.path.basename(above) == "specs":
+        above = os.path.dirname(above)
+        levels.insert(0, "specs")
+    with contextlib.ExitStack() as stack:
+        root = stack.enter_context(Folder(above))
+        for level in levels:
+            root = stack.enter_context(Folder(level, root))
+        exports = stack.enter_context(Folder("exports", root))
         return pack_in(root, exports, draft)
 
 
 def pack_in(root, exports, draft):
     """pack() inside the opened idea and exports folders: data.json is read once, and that text, as filled, is what
-    the package check sees and what both pages show."""
+    the package check sees and what both pages show; the check reads the idea's other files through `root`, the
+    handle opened here, and never looks the folder up by its path again."""
     idea = root.path
     text = exports.read("data.json")
     data = load(text, "data.json")
@@ -575,7 +588,7 @@ def pack_in(root, exports, draft):
     if changed:
         text = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
         exports.write("data.json", text)
-    problems = pc.check_path(idea, new_export=True, data_text=text)
+    problems = pc.check_path(idea, new_export=True, data_text=text, dir_fd=root.fd)
     waiting = "links-mismatch: exports/links.md is missing"
     if waiting in problems:
         problems = [p for p in problems if p != waiting]

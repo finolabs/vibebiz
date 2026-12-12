@@ -5,6 +5,7 @@ import contextlib
 import copy
 import io
 import json
+import os
 import re
 import shutil
 import sys
@@ -790,6 +791,30 @@ class ReviewRound1(unittest.TestCase):
                 (idea / rel).unlink()
                 (idea / rel).write_text(" " * (package_check.MAX_INPUT_BYTES + 1), encoding="utf-8")
                 self.assertEqual(package_check.check_path(idea), [f"unreadable: {idea / rel} is larger than 5 MB"])
+
+    def test_a_record_swapped_for_a_fifo_does_not_block(self):  # PR 79 security B2
+        import threading
+        import unittest.mock
+        for rel in ("decisions.md", "spec.md", "exports/links.md", "coverage.md"):
+            with self.subTest(file=rel), tempfile.TemporaryDirectory() as tmp:
+                idea = Path(tmp) / "idea"
+                shutil.copytree(EXAMPLE, idea)
+                (idea / rel).unlink(missing_ok=True)
+                os.mkfifo(idea / rel)
+                found = []
+                # The record passed a pathname check and became a FIFO before it was opened: the check that saw a
+                # regular file stands in for that moment.
+                with unittest.mock.patch.object(Path, "is_file", return_value=True):
+                    worker = threading.Thread(target=lambda: found.append(package_check.check_path(idea)), daemon=True)
+                    worker.start()
+                    worker.join(10)
+                if worker.is_alive():
+                    try:  # release the blocked reader
+                        os.close(os.open(idea / rel, os.O_WRONLY | os.O_NONBLOCK))
+                    except OSError:
+                        pass
+                    self.fail(f"the check blocked on {rel}")
+                self.assertEqual(found[0], [f"unreadable: {idea / rel} is not a regular file inside the idea folder"])
 
     # Round 3 R3-2: a file that is not UTF-8, or cannot be opened, gives a problem line, not a traceback.
     def test_idea_folder_files_that_fail_to_decode_or_open_are_reported(self):

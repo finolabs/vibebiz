@@ -370,6 +370,29 @@ class PackWhileTheFolderChanges(unittest.TestCase):
                 page = (idea.path / "exports" / (view + ".html")).read_text(encoding="utf-8")
                 self.assertEqual(page, build_templates.assemble(view, checked), view)
 
+    def test_an_idea_folder_given_as_a_link_is_refused(self):  # PR 79 security B1
+        mod, _ = built_pack()
+        with Idea() as idea:
+            link = idea.path.parent / "linked"
+            link.symlink_to(idea.path, target_is_directory=True)
+            before = {p.name: p.read_bytes() for p in (idea.path / "exports").iterdir() if p.is_file()}
+            with self.assertRaises(mod.Stop):
+                mod.pack(str(link))
+            self.assertEqual({p.name: p.read_bytes() for p in (idea.path / "exports").iterdir() if p.is_file()}, before)
+
+    def test_the_check_reads_the_pinned_folder_not_the_path_again(self):  # PR 79 security B1
+        mod, _ = built_pack()
+        with Idea() as idea:
+            moved = idea.path.parent / "moved"
+            with mod.Folder(str(idea.path)) as root, mod.Folder("exports", root) as exports:
+                os.rename(idea.path, moved)
+                shutil.copytree(moved, idea.path)
+                (idea.path / "coverage.md").write_text("---\nbroken: [\n---\n", encoding="utf-8")
+                (idea.path / "exports" / "links.md").unlink()
+                lines, _ = mod.pack_in(root, exports, False)
+            self.assertFalse([line for line in lines if line.startswith(("unreadable", "stop", "links"))], lines)
+            self.assertTrue((moved / "exports" / "board-deck.html").exists())
+
     def test_a_page_larger_than_the_input_limit_reads_back(self):  # PR 79 code review B3
         mod, _ = built_pack()
         with tempfile.TemporaryDirectory() as tmp:
