@@ -262,7 +262,9 @@ def kept(url):
         return False
 
 
-def links(folder):
+def links(folder, chosen=True):
+    """The https:// lines of exports/links.md; without the tech document, none of the addresses the latest
+    exports/data.json holds for it (an older tech link is not current)."""
     mode = folder.mode("exports")
     if mode is None or not stat.S_ISDIR(mode):
         return []
@@ -270,10 +272,12 @@ def links(folder):
         if exports.mode("links.md") is None:
             return []
         text = exports.read("links.md")
+    stored = {} if chosen else data_of(folder).get("links")
+    old = {stored.get(k) for k in ("tech_artifact", "docs")} if isinstance(stored, dict) else set()
     found = []
     for line in text.splitlines():
         m = LINK_LINE.match(line)
-        if m and kept(m.group(2)):
+        if m and kept(m.group(2)) and m.group(2) not in old:
             found.append({"label": m.group(1), "href": m.group(2)})
     return found
 
@@ -295,14 +299,19 @@ def tech_view(folder, meta):
     value = meta.get("tech_view")
     if isinstance(value, bool):
         return value
+    return "tech" in data_of(folder)
+
+
+def data_of(folder):
+    """The latest exports/data.json as an object, or {} when it is missing or not one."""
     if not in_sub(folder, "exports", "data.json"):
-        return False
+        return {}
     with folder.sub("exports") as exports:
         try:
             data = json.loads(exports.read("data.json"))
         except ValueError:
-            return False
-    return isinstance(data, dict) and "tech" in data
+            return {}
+    return data if isinstance(data, dict) else {}
 
 
 def working_page(folder, meta, words, https_only):
@@ -335,7 +344,7 @@ def entry(root, sub, name, https_only=False):
                 for key, file in (("board", "board-deck.html"), ("tech", "tech-prd.html"))[: 1 + chosen]:
                     if in_sub(folder, "exports", file):
                         outputs.append({"label": words[key], "href": folder.path(f"exports/{file}")})
-            outputs += links(folder) + working_page(folder, meta, words, https_only)
+            outputs += links(folder, chosen) + working_page(folder, meta, words, https_only)
     except (Failure, FrontmatterError, OSError, UnicodeDecodeError):
         words = LABELS["vi"]
         return {

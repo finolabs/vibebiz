@@ -145,6 +145,16 @@ class Toc(_Workspace):
         self.assertIsNone(first["estimate_status"])
         self.assertIsNone(second["estimate_status"], "no tech_view and no export reads as false")
 
+    def test_an_older_tech_link_is_not_listed_without_the_document(self):  # code review B3, FR-025b
+        self.set_tech_view(IDEA_001, "false")
+        exports = self.root / IDEA_001 / "exports"
+        old = "https://claude.ai/artifacts/old-tech"
+        links = {"board_artifact": None, "tech_artifact": old, "slides": None, "docs": None}
+        (exports / "data.json").write_text(json.dumps({"idea": {}, "links": links}), encoding="utf-8")
+        (exports / "links.md").write_text("- Tài liệu cho đội kỹ thuật (Artifact): %s\n" % old, encoding="utf-8")
+        self.assertEqual(run("toc", self.root).returncode, 0)
+        self.assertNotIn(old, [o["href"] for o in self.block()["ideas"][0]["outputs"]])
+
     def test_missing_tech_view_follows_the_latest_export(self):
         self.set_tech_view(IDEA_001, None)
         data = self.root / IDEA_001 / "exports" / "data.json"
