@@ -75,7 +75,7 @@
   .layout-ratio .slide-body.split, .layout-line .slide-body.split { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
   .layout-compare .slide-body.split { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
   .layout-meter .slide-body.split, .layout-tree .slide-body.split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: max(5cqw, 18px); }
-  /* Two charts side by side (UI round 9): both columns start at the top, so their headings share one baseline,
+  /* Two charts side by side: both columns start at the top, so their headings share one baseline,
      and the pair is centred in the body as one group. */
   .slide-body.split:has(> .hero figure.chart):has(> .aside figure.chart) { align-items: start; }
   .slide-body.split:has(> .hero figure.chart):has(> .aside figure.chart) > :is(.hero, .aside) { align-content: start; }
@@ -444,9 +444,10 @@
   .kind-seg.is-unknown { border: 1px dashed var(--bad-ink); color: var(--bad-ink); }
   .kind-note { display: flex; justify-content: flex-end; margin-top: 0.6em; }
   .trace-matrix { font-size: max(1.1cqw, 12px); }
-  /* Dense rows (UI round 4): 15 or more sources fit the 16:9 page with the text at the small size. */
+  /* Dense rows: 15 or more sources. */
+  .slide-body:has(> .trace-listed) { margin-top: calc(-6.3cqw / var(--fit-zoom, 1)); }
   .trace-matrix th, .trace-matrix td { border: 0; padding: 0.04em 0.2em; text-align: center; vertical-align: middle; line-height: 1.2; }
-  /* A cell holds only dots: its height is theirs, not the font's line box (embedded fonts, spec 009 T042). */
+  /* A cell holds only dots: its height is theirs, not the font's line box. */
   .trace-matrix td { line-height: 0; }
   .trace-matrix thead th { color: var(--quiet); font-weight: 700; }
   .trace-matrix th[scope="row"], .trace-matrix .corner { text-align: left; padding-right: 1em; width: 30%; }
@@ -518,7 +519,6 @@
     .gantt { grid-template-columns: minmax(0, 1fr); }
     .gantt > * { grid-column: 1 / -1; grid-row: auto; }
     .g-axis-label { display: none; }
-    .layout-trace .table-wrap { overflow-x: auto; }
     /* Source matrix: one card per source with a chip for each page that uses it. */
     .trace-matrix, .trace-matrix tbody, .trace-matrix tr { display: block; }
     .trace-matrix thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -591,4 +591,5 @@
     .slide { min-height: 190.5mm; box-shadow: none; border-radius: 0; }
     .frame:has(.layout-trace), .frame:has(.layout-appendix) { break-inside: auto; page-break-inside: auto; }
     .layout-appendix .card { break-inside: avoid; }
+    .table-wrap { overflow: visible; }
   }

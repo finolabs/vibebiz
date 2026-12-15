@@ -586,8 +586,7 @@
     }
     if (note) top.appendChild(note);
 
-    // Every projected figure by name with its basis, and every assumed one when no tech document holds the full
-    // table (spec 011); none, nothing said.
+    // Projected figures with their basis, and assumed ones when no tech document holds the full table.
     var listed = FIG_ORDER.filter(function (id) { return FIG[id].label === "projected" || (techOff && FIG[id].label === "assumed"); });
     if (listed.length) {
       var box = el("div", "trace-listed");

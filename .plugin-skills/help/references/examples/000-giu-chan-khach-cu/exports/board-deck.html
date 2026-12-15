@@ -1903,6 +1903,7 @@
   .kind-seg.is-unknown { border: 1px dashed var(--bad-ink); color: var(--bad-ink); }
   .kind-note { display: flex; justify-content: flex-end; margin-top: 0.6em; }
   .trace-matrix { font-size: max(1.1cqw, 12px); }
+  .slide-body:has(> .trace-listed) { margin-top: calc(-6.3cqw / var(--fit-zoom, 1)); }
   .trace-matrix th, .trace-matrix td { border: 0; padding: 0.04em 0.2em; text-align: center; vertical-align: middle; line-height: 1.2; }
   .trace-matrix td { line-height: 0; }
   .trace-matrix thead th { color: var(--quiet); font-weight: 700; }
@@ -1965,7 +1966,6 @@
     .gantt { grid-template-columns: minmax(0, 1fr); }
     .gantt > * { grid-column: 1 / -1; grid-row: auto; }
     .g-axis-label { display: none; }
-    .layout-trace .table-wrap { overflow-x: auto; }
     .trace-matrix, .trace-matrix tbody, .trace-matrix tr { display: block; }
     .trace-matrix thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .trace-matrix tr { display: flex; flex-wrap: wrap; gap: 0.3em; padding: 0.5em 0; border-bottom: 1px solid var(--rule); }
@@ -2022,6 +2022,7 @@
     .slide { min-height: 190.5mm; box-shadow: none; border-radius: 0; }
     .frame:has(.layout-trace), .frame:has(.layout-appendix) { break-inside: auto; page-break-inside: auto; }
     .layout-appendix .card { break-inside: avoid; }
+    .table-wrap { overflow: visible; }
   }
 </style>
 </head>
@@ -8554,8 +8555,7 @@
     }
     if (note) top.appendChild(note);
 
-    // Every projected figure by name with its basis, and every assumed one when no tech document holds the full
-    // table (spec 011); none, nothing said.
+    // Projected figures with their basis, and assumed ones when no tech document holds the full table.
     var listed = FIG_ORDER.filter(function (id) { return FIG[id].label === "projected" || (techOff && FIG[id].label === "assumed"); });
     if (listed.length) {
       var box = el("div", "trace-listed");

@@ -488,7 +488,7 @@
         "blocks": [
           {
             "type": "text",
-            "text": "Giả định: biên lãi gộp 19% giữ nguyên năm 2027; giá thuê đơn vị sự kiện mỗi buổi năm 2027 như báo giá năm 2026."
+            "text": "Giả định: giá thuê ngoài năm 2027 như báo giá 2026."
           },
           {
             "type": "questions",
@@ -506,8 +506,8 @@
             "id": "weighed-for-you",
             "title": "Những điều vibebiz đã cân nhắc",
             "items": [
-              "So với cửa hàng không trình diễn trong cùng tháng, để không lẫn ảnh hưởng của giá và mùa. (D-001)",
-              "Giữ 8 cửa hàng tốn ít hơn, nhưng doanh thu tăng thêm chỉ giữ mức năm 2026. (D-002)",
+              "So với cửa hàng không trình diễn, cùng tháng. (D-001)",
+              "Giữ 8 cửa hàng rẻ hơn nhưng không tăng thêm. (D-002)",
               "Cửa hàng nhỏ ở tỉnh có thể không đủ người đứng quầy, nên quý 3/2027 chỉ thử 2 cửa hàng. (Q-001)",
               "Biên lãi gộp 19% giữ nguyên năm 2027; nếu giá bếp từ giảm, khoản thu về sẽ thấp hơn. (A-001)"
             ]
@@ -656,7 +656,7 @@
       "period": "12/2026",
       "label": "projected",
       "name": "Doanh thu tăng thêm, tháng 12",
-      "basis": "Trung bình tháng 9 đến 11 nhân 1,2, mức tăng cuối năm của năm 2025"
+      "basis": "Trung bình tháng 9 đến 11 nhân 1,2"
     },
     {
       "id": "N-13",
@@ -702,7 +702,7 @@
       "period": "2026",
       "label": "projected",
       "name": "Tổng đầu tư cả năm",
-      "basis": "Chi phí thật tháng 1 đến 11 là 1.330 triệu đ, cộng 120 triệu đ tháng 12 theo hợp đồng đã ký"
+      "basis": "1.330 triệu đ đã chi, cộng 120 triệu đ tháng 12"
     },
     {
       "id": "N-18",
@@ -721,7 +721,7 @@
       "period": "01–12/2026",
       "label": "projected",
       "name": "Lãi gộp tăng thêm",
-      "basis": "Doanh thu tăng thêm cả năm nhân biên lãi gộp 19%; tháng 12 là số dự phóng"
+      "basis": "Doanh thu tăng thêm cả năm nhân biên lãi gộp 19%"
     },
     {
       "id": "N-20",
@@ -788,7 +788,7 @@
       "period": "01–12/2026",
       "label": "projected",
       "name": "Doanh thu tăng thêm cả năm",
-      "basis": "Tổng 11 tháng thật (11.055 triệu đ) cộng tháng 12 dự phóng (1.388 triệu đ)"
+      "basis": "11 tháng thật cộng tháng 12 dự phóng"
     },
     {
       "id": "N-27",
@@ -816,7 +816,7 @@
       "period": "2027",
       "label": "projected",
       "name": "Thuê đơn vị sự kiện cho 152 buổi",
-      "basis": "Báo giá năm 2026 (2.100 triệu đ cho 104 buổi) nhân 152 buổi"
+      "basis": "Báo giá mỗi buổi năm 2026 nhân 152 buổi"
     },
     {
       "id": "N-30",
@@ -826,7 +826,7 @@
       "period": "2026",
       "label": "projected",
       "name": "Số buổi trình diễn cả năm",
-      "basis": "96 buổi đã làm tới 30/11, cộng 8 buổi tháng 12 theo lịch"
+      "basis": "96 buổi đã làm, cộng 8 buổi tháng 12"
     }
   ],
   "gaps": [],
@@ -839,12 +839,12 @@
   "weighed": [
     {
       "kind": "measure",
-      "text": "So với cửa hàng không trình diễn trong cùng tháng, để không lẫn ảnh hưởng của giá và mùa.",
+      "text": "So với cửa hàng không trình diễn, cùng tháng.",
       "ref": "D-001"
     },
     {
       "kind": "cheaper-option",
-      "text": "Giữ 8 cửa hàng tốn ít hơn, nhưng doanh thu tăng thêm chỉ giữ mức năm 2026.",
+      "text": "Giữ 8 cửa hàng rẻ hơn nhưng không tăng thêm.",
       "ref": "D-002"
     },
     {
