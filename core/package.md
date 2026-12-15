@@ -11,6 +11,7 @@ Turn one ready idea into what the board decides on: a board view and a copy of t
 - **When** it writes the outputs (sections 6 to 11): `references/core/export-guidelines.md`, after `references/core/analyze.md`.
 - **When** findings go back to the interview: the rest of `references/core/router.md`.
 - **When** a companion is missing (sections 4 and 5): `references/core/companions.md`.
+- **When** `coverage.md` has `kind: review`: `references/core/review.md`, for its categories and its deck.
 - **When** the outputs need a brand theme, assembling without a shell, or the Google, PDF, PowerPoint or Word formats: `references/core/package-branches.md`.
 
 Follow `references/core/writing-rules.md` for everything the user reads, `references/core/anti-sycophancy.md` §§1, 2 and 4 for the floor round and every summary.
@@ -161,8 +162,9 @@ Build the data in memory first; section 7 writes it after the previous set is mo
 Top level, in this order:
 
 - `framework_trace`: `true` on every export or re-export, after checking the answered-card traces in rule 4. Packages without the field predate that trace check.
-- `idea`: `id`, `title`, `language` from `coverage.md`; `version` today's date (`YYYY-MM-DD`); `draft` (`true` on the draft path, otherwise `false`); `estimate_status` from `coverage.md` when `tech_view` is true, otherwise `not-applicable`.
-- `board.slides[]`: the nine slides and the appendix of the export guidelines' slide map, in order, `n` 1 to 9 then `"appendix"`, each `{n, title, message, layout, composition, source_fields, blocks, diagram, frameworks}` (`layout` and `composition` optional).
+- `idea`: `id`, `title`, `language` from `coverage.md`; `version` today's date (`YYYY-MM-DD`); `draft` (`true` on the draft path, otherwise `false`); `estimate_status` from `coverage.md` when `tech_view` is true, otherwise `not-applicable`; for a review, `kind` and `period` by `references/core/review.md` §4.
+- `board.slides[]`: the nine slides and the appendix of the export guidelines' slide map, in order, `n` 1 to 9 then `"appendix"`, each `{n, title, message, layout, composition, source_fields, blocks, diagram, frameworks}` (`layout` and `composition` optional); a review's roles, order and slides left out by `references/core/review.md` §4.
+- `board.questions[]`, both kinds: one entry per `AQ-n` line in `spec.md`, `{id, text, slide}` with the `n` of the slide that answers it, or `{id, text, open_question}` with the `Q-###` that holds it and its owner; an unfavourable answer is stated with its evidence.
 - `tech.sections[]`, only when `tech_view` is true (otherwise no `tech` key at all): in order, with the tech template's section ids (`business-context`, `user-stories`, `requirements`, `key-entities`, `success-criteria`, `assumptions` when the requirement has any, `ai-fit`, `non-functional`, `glossary`, `open-questions`), each `{id, heading, source_fields, content}`. Open questions are one section, each question marked by `blocking`.
 - `numbers[]`: every figure used anywhere, once, `{id, value, unit, source, period, label}`, `label` by export guidelines §1 rule 4; `estimate: true` on a cost, effort, resource or return estimate. Number them `N-01`, `N-02` and so on. A figure that already has an id in `view/`, the previous `data.json` or a diagram brief keeps it, and no id is given to another figure.
 - `diagrams[]`: one entry per brief placed in the outputs, `{id, message, svg, fallback}`: `id` the brief's `NN-<name>`, `svg` the rendered SVG text or `null`, `fallback` the brief's content as `{columns, rows}`.
