@@ -4,13 +4,32 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-15
+
+### Added
+
+- An idea can be a review of something already running ("tổng kết", "báo cáo kết quả"). The interview starts from the questions the approver already raised, the period and the comparison, and the deck runs from results to a closing proposal, with a cover that does not give the decision away. The slide order can change and a slide can be left out with its reason.
+- Each question the approver raised must lead to a slide that answers it or to an open question with an owner; packaging stops when one has neither.
+- A figure can be labelled projected, with what it was worked out from. The sources page names every projected figure.
+- A check of a finished package (`pack.py --verify`) finds a page edited by hand, without writing anything.
+- A fictional review example, `examples/000-trinh-dien-cuoi-tuan`.
+
 ### Changed
 
-- The README's example decks and documents come from the current templates: three fictional ideas, each as a board deck and a requirements document, in Vietnamese and English.
+- **The default package is the board deck alone.** The requirements document for a tech team is now a choice: pick it when vibebiz asks at packaging, or ask for it by name. An idea whose last package held the document keeps it, so nothing is needed there.
+- Board decks are written for their reader. Framework names and their origins moved from the slide footers to the appendix, record ids such as D-001 stay out of the slides, and without the requirements document no page mentions a tech team. Packaging again drops such ids from the source lines of a package made by an earlier version.
+- "Not tech-reviewed" appears only with the requirements document, and a package may say its estimates were reviewed only when `decisions.md` records that review with its date and text.
+- When only someone else's answer is missing, vibebiz recommends a labelled draft with that point as an open question, instead of a pause.
+- The README's examples and pictures come from the current templates: three fictional ideas, each as a board deck and a requirements document, in Vietnamese and English.
 
 ### Fixed
 
 - A board deck printed to PDF from a window narrower than its slides no longer gains blank or overflow pages: every slide prints on one page at any window width.
+
+### Known gaps
+
+- No model run has used this version's interview and packaging instructions yet. Three evals for reviews are written and not run (`evals/review/`).
+- Not tried in the installed plugin: `status`, `help`, PDF and the Cowork app itself.
 
 ## [0.1.13] - 2026-12-12
 
