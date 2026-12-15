@@ -203,6 +203,18 @@ class ValidFixtures(unittest.TestCase):
         slide["frameworks"][0]["name"] = "Invented method"
         self.assertTrue(any(p.startswith("framework-name-mismatch:") for p in package_check.check_data(data, spec)))
 
+    def test_board_frameworks_list_every_framework_the_slides_name(self):  # spec 011 FR-020
+        data = json.loads((EXAMPLE / "exports" / "data.json").read_text(encoding="utf-8"))
+        named = {e["id"] for s in data["board"]["slides"] for e in s["frameworks"]}
+        data["board"]["frameworks"] = [{"id": card, "name": "x", "origin": "y"} for card in sorted(named)]
+        self.assertEqual([p for p in package_check.check_data(data) if p.startswith("bad-frameworks")], [])
+        data["board"]["frameworks"] = [e for e in data["board"]["frameworks"] if e["id"] != "pre-mortem"]
+        data["board"]["frameworks"].append({"origin": "Gary Klein"})
+        problems = package_check.check_data(data)
+        self.assertIn("bad-frameworks: board.frameworks leaves out pre-mortem, which slide 8 names", problems)
+        self.assertTrue(any(p.startswith(f"bad-frameworks: board.frameworks[{len(named) - 1}] has no name")
+                            for p in problems), problems)
+
     def test_both_views_display_the_weighed_items_and_refs(self):
         data = json.loads((EXAMPLE / "exports" / "data.json").read_text(encoding="utf-8"))
         appendix = next(s for s in data["board"]["slides"] if s["n"] == "appendix")

@@ -62,6 +62,9 @@ conventions" lists them.
   followed by digits outside a `{{figure}}` token. Fields never drawn
   (`source_fields`, ids, `mirror_of`, `diagram`, `frameworks`, ref fields and
   ref lists) are not text; the appendix and the sources page may show ids.
+* `board.frameworks` (spec 011), optional, `[{id, name, origin, result}]`, is
+  drawn in the appendix; when present it names every framework a slide's
+  `frameworks[]` traces (`bad-frameworks`). The pack command fills it.
 * Optional `weighed[]` entries carry `kind`, `text` and `ref`. In an idea
   folder, `ref` names a Clarifications line or an existing record id.
 * A tech section holds its blocks in `content` (an array of blocks or a plain
@@ -1352,6 +1355,7 @@ def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_expo
         check_element("section", section.get("id"), section, False)
     problems.extend(_tech_mirror_problems(slides, sections, figures))
     problems.extend(record_id_problems(board))
+    problems.extend(board_framework_problems(board))
 
     # Public sharing flags anywhere in the data.
     for path, node in _walk(data):
@@ -1480,6 +1484,37 @@ def _framework_names():
     cards = Path(__file__).resolve().parents[2] / "packs" / "frameworks"
     return {meta["id"]: meta["name"] for path in cards.glob("*.md")
             for meta, _ in [frontmatter.load(path)] if "id" in meta and "name" in meta}
+
+
+def framework_key(entry):
+    """The card id a frameworks[] entry names: its `id`, the card its name names, or its name's slug."""
+    if isinstance(entry, dict):
+        if not _blank(entry.get("id")):
+            return entry["id"].strip()
+        entry = entry.get("name")
+    if _blank(entry):
+        return None
+    return _card_ids_by_name().get(_slug(entry)) or _slug(entry)
+
+
+def board_framework_problems(board):
+    """bad-frameworks (spec 011 FR-020): `board.frameworks`, drawn in the appendix, names each framework the slides
+    trace in their `frameworks[]`."""
+    if "frameworks" not in board:
+        return []
+    listed = board["frameworks"]
+    if not isinstance(listed, list):
+        return ["bad-frameworks: board.frameworks must be a list"]
+    out = [f"bad-frameworks: board.frameworks[{i}] has no name" for i, e in enumerate(listed)
+           if not isinstance(e, dict) or _blank(e.get("name"))]
+    keys = {framework_key(e) for e in listed if isinstance(e, dict) and not _blank(e.get("name"))}
+    for slide in _dicts(board.get("slides")):
+        for entry in slide.get("frameworks") if isinstance(slide.get("frameworks"), list) else ():
+            key = framework_key(entry)
+            if key and key not in keys:
+                keys.add(key)  # reported once
+                out.append(f"bad-frameworks: board.frameworks leaves out {key}, which slide {slide.get('n')} names")
+    return out
 
 
 @lru_cache(maxsize=1)

@@ -325,7 +325,6 @@
      "over"); the render check names the slide. */
   .slide-foot.is-over { outline: 2px dashed var(--gap-ink); outline-offset: 4px; }
   .slide-foot.is-over .foot-lines { overflow: hidden; }
-  .slide-foot.is-tight .fw-result { display: none; }
   .slide.is-overfull { outline: 2px dashed var(--gap-ink); outline-offset: -2px; }
   /* Estimate mark (FR-006): a hatched underline under a figure in running text, a hatched swatch elsewhere,
      and the key once in the footer. The swatch keeps its words for screen readers. */
@@ -413,6 +412,12 @@
   .gap-row > .tag-gap { font-size: max(1.1cqw, 13px); }
   /* The list that names a gap ("Cần chốt trước khi ký") as plain words at the row's end: no pill (FR-004). */
   .gap-sign { font-size: var(--fs-small); font-weight: 600; color: var(--bad-ink); white-space: nowrap; }
+  /* Frameworks used (spec 011): one paragraph across the three columns, each framework's name, its origin quieter,
+     then its result, which goes when the page does not fit. */
+  .layout-appendix .slide-body > .app-frameworks { grid-column: 1 / -1; align-self: start; margin: 0; font-size: var(--fs-small); line-height: 1.4; }
+  .app-frameworks .fw-name { font-weight: 600; }
+  .app-frameworks .fw-origin { color: var(--quiet); }
+  .app-frameworks.is-brief .fw-result { display: none; }
   .layout-appendix .slide-body:has(> .app-col:only-child) { grid-template-columns: minmax(0, 1fr); }
   .layout-appendix .app-col:only-child > .gap-chips { justify-items: start; text-align: left; }
 

@@ -191,6 +191,44 @@
     return copy;
   }
 
+  // Frameworks used (spec 011 FR-020): `board.frameworks`, each once with its origin and result; data packed before
+  // it falls back to the slides' `frameworks[]`, each framework once. Null when there is none.
+  function appFrameworks(ctx) {
+    var list = arr(board.frameworks);
+    if (!hasOwn.call(board, "frameworks")) {
+      var seen = {};
+      list = [];
+      SLIDE_MAP.forEach(function (slot) {
+        arr((byN[String(slot.n)] || {}).frameworks).forEach(function (fw) {
+          var o = typeof fw === "string" ? { name: fw } : fw;
+          var key = isObj(o) ? str(o.id || o.name) : "";
+          if (!key || hasOwn.call(seen, key)) return;
+          seen[key] = true;
+          list.push(o);
+        });
+      });
+    }
+    var items = list.filter(function (fw) { return isObj(fw) && str(fw.name).trim(); });
+    if (!items.length) return null;
+    var box = el("p", "app-frameworks");
+    box.appendChild(el("span", "line-label", t("appFrameworks") + ": "));
+    items.forEach(function (fw, i) {
+      if (i) box.appendChild(document.createTextNode("; "));
+      var item = el("span", "fw-item");
+      item.appendChild(el("span", "fw-name", str(fw.name).trim()));
+      if (str(fw.origin).trim()) item.appendChild(el("span", "fw-origin", " (" + str(fw.origin).trim() + ")"));
+      // The result is its own span: an appendix that does not fit keeps names and origins (fitSlides).
+      if (str(fw.result).trim()) {
+        var res = el("span", "fw-result");
+        res.appendChild(document.createTextNode(": "));
+        res.appendChild(richText(fw.result, ctx));
+        item.appendChild(res);
+      }
+      box.appendChild(item);
+    });
+    return box;
+  }
+
   // Cover (D1, FR-009): built only from data already in the file: the idea's title, the decision slide 1 asks
   // for, the version, the draft state and the state of the estimates. No decoration without data.
   (function () {
@@ -284,6 +322,9 @@
       if (s && s.diagram) cols[1].appendChild(diagramSlot(s.diagram, C("aside")));
       body = el("div", "slide-body");
       cols.forEach(function (c) { if (c.childNodes.length) body.appendChild(c); });
+      // Frameworks used: one paragraph across the columns, under them.
+      var fwBox = appFrameworks(C("aside"));
+      if (fwBox) body.appendChild(fwBox);
     } else {
       var refsAtBody = refs.length;
       var hero = el("div", "hero");
@@ -381,11 +422,10 @@
       shell.lead.appendChild(gbox);
     }
 
-    // Footer, one line: figure sources and frameworks with their result; fit is measured on the render (FR-014).
-    var fw = s ? frameworksLine(s.frameworks, C("aside"), true) : null;
+    // Footer, one line: the figure sources; fit is measured on the render (FR-014). Frameworks are named in the
+    // appendix only (spec 011 FR-020).
     var src = sourcesLine({ refs: refs, sources: sources }, true);
     if (src) shell.lines.appendChild(src);
-    if (fw) shell.lines.appendChild(fw);
     slideRefs[String(slot.n)] = refs;
     shell.sec.appendChild(shell.foot);
     deck.appendChild(shell.frame);
@@ -619,8 +659,7 @@
   });
 
   // Fit (spec 009 frame): at slide width every slide keeps to 720 of the 1280 design, and nothing is cut.
-  // A footer that does not fit keeps each framework's name and leaves its result to the slide and the tech
-  // view. A body that is too tall first lowers its tallest plots (each to no less than 60% of its height,
+  // An appendix too tall first shows its frameworks by name and origin only. A body that is too tall first lowers its tallest plots (each to no less than 60% of its height,
   // drawn smaller and centred), then steps its type down in even steps to 80%. A slide or footer that
   // still does not fit keeps the dashed outline and the render check reports it. A narrow frame (a
   // phone) grows taller instead and is never scaled.
@@ -641,17 +680,22 @@
         if (/(^| )slide-foot( |$)/.test(kid.className)) foot = kid;
       }
       sec.className = sec.className.replace(/ is-overfull/g, "");
-      if (foot) foot.className = foot.className.replace(/ is-(tight|over)/g, "");
+      if (foot) foot.className = foot.className.replace(/ is-over/g, "");
       var w = sec.getBoundingClientRect().width;
       if (!w || w < 900) return;
       if (foot) {
         var lines = foot.querySelector(".foot-lines");
-        if (lines && lines.scrollWidth > lines.clientWidth + 1 && foot.querySelector(".fw-result")) foot.className += " is-tight";
         if (lines && lines.scrollWidth > lines.clientWidth + 1) foot.className += " is-over";
       }
       if (!body) return;
       var want = w * 720 / 1280;
       var over = function () { return sec.getBoundingClientRect().height - want; };
+      // An appendix that does not fit first drops the frameworks' results and keeps their names and origins.
+      var fwBox = body.querySelector(".app-frameworks");
+      if (fwBox) {
+        fwBox.className = fwBox.className.replace(/ is-brief/g, "");
+        if (over() > 0.5 && fwBox.querySelector(".fw-result")) fwBox.className += " is-brief";
+      }
       shrinkBody(body, over);
       // A side column too narrow for its evidence (hero-side, focus-banner) that still does not fit takes the
       // even halves of split-50 when they fit; otherwise the slide keeps its own composition.

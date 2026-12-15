@@ -180,6 +180,28 @@ class PackIdea(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertEqual([line.split()[1] for line in r.stdout.splitlines()], ["board-deck", "tech-prd"])
 
+    def test_board_frameworks_come_from_the_slides_with_their_origins(self):  # spec 011 FR-020
+        with Idea(lambda data: data["board"].pop("frameworks")) as idea:
+            r = run("--idea", idea.path)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            data = idea.data()
+            frameworks = data["board"]["frameworks"]
+            ids = [f["id"] for f in frameworks]
+            self.assertEqual(ids[:3], ["test-and-control-pilot", "five-whys", "jobs-to-be-done"])
+            self.assertEqual(ids[-1], "assumption-map")
+            self.assertEqual(len(ids), len(set(ids)))
+            pre_mortem = next(f for f in frameworks if f["id"] == "pre-mortem")
+            self.assertEqual((pre_mortem["name"], pre_mortem["origin"]), ("Pre-mortem", "Gary Klein"))
+            self.assertEqual(pre_mortem["result"], slide(data, 8)["frameworks"][0]["result"])
+            self.assertTrue(slide(data, 8)["frameworks"])  # the trace stays on the slide
+
+        def written(data):
+            data["board"]["frameworks"] = [{"id": e["id"], "name": e["name"], "origin": "Ghi tay"}
+                                           for s in data["board"]["slides"] for e in s["frameworks"]]
+        with Idea(written) as idea:
+            run("--idea", idea.path)
+            self.assertEqual({f["origin"] for f in idea.data()["board"]["frameworks"]}, {"Ghi tay"})
+
     def test_left_out_type_form_and_composition_come_from_the_map(self):
         def leave_out(data):
             s = slide(data, 2)

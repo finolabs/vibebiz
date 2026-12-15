@@ -294,7 +294,6 @@
   .pageno { flex: none; font-variant-numeric: tabular-nums; }
   .slide-foot.is-over { outline: 2px dashed var(--gap-ink); outline-offset: 4px; }
   .slide-foot.is-over .foot-lines { overflow: hidden; }
-  .slide-foot.is-tight .fw-result { display: none; }
   .slide.is-overfull { outline: 2px dashed var(--gap-ink); outline-offset: -2px; }
   .slide [data-figure].is-est { padding-bottom: 0.2em; background: var(--hatch) left bottom / 100% 0.3em no-repeat; }
   .slide .badge-est, .est-sw {
@@ -367,6 +366,10 @@
   .gap-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.4em 0.8em; padding: max(calc(var(--grid) * var(--u)), 6px) 0; box-shadow: inset 0 -1px 0 var(--rule); }
   .gap-row > .tag-gap { font-size: max(1.1cqw, 13px); }
   .gap-sign { font-size: var(--fs-small); font-weight: 600; color: var(--bad-ink); white-space: nowrap; }
+  .layout-appendix .slide-body > .app-frameworks { grid-column: 1 / -1; align-self: start; margin: 0; font-size: var(--fs-small); line-height: 1.4; }
+  .app-frameworks .fw-name { font-weight: 600; }
+  .app-frameworks .fw-origin { color: var(--quiet); }
+  .app-frameworks.is-brief .fw-result { display: none; }
   .layout-appendix .slide-body:has(> .app-col:only-child) { grid-template-columns: minmax(0, 1fr); }
   .layout-appendix .app-col:only-child > .gap-chips { justify-items: start; text-align: left; }
 

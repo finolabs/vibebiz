@@ -7,7 +7,8 @@
 --idea reads <idea>/exports/data.json as the model wrote it and:
   1. fills, only where the data leaves them out, a block's `type` and its form or kind from the card its
      `framework` names, and a board slide's `composition` from the first of its frameworks the map places on
-     that slide (parts/framework-map.json); with --draft it sets `idea.draft` to true;
+     that slide (parts/framework-map.json), and `board.frameworks` from the slides' `frameworks[]` (spec 011);
+     with --draft it sets `idea.draft` to true;
   2. writes data.json back when step 1 changed it, then runs the package check on the idea folder;
   3. when the check passes, writes exports/board-deck.html, and exports/tech-prd.html only when the data has
      `tech` (the user chose the tech document), from the parts and reads each back (core/package.md section 7);
@@ -50,7 +51,7 @@ TITLE_MAX, MESSAGE_MAX, TABLE_ROWS, TABLE_COLS = 20, 35, 5, 4
 # Footer estimate (board.css: one 12/16 line, 1087 px beside the page number at the 1280 design): an average
 # advance of 6 px a character and 30 px for each key swatch and its gap. The render measures it exactly.
 FOOT_WIDTH, CHAR_PX, KEY_PX = 1087, 6.0, 30
-FOOT_WORDS = {"vi": ("Nguồn", "Khung", "Ước tính chưa thẩm định"), "en": ("Source", "Frameworks", "Estimate, not tech-reviewed")}
+FOOT_WORDS = {"vi": ("Nguồn", "Ước tính chưa thẩm định"), "en": ("Source", "Estimate, not tech-reviewed")}
 
 
 class Stop(Exception):
@@ -467,6 +468,32 @@ def fill_from_map(data, pc, fmap, variants):
     return changed, found
 
 
+def fill_board_frameworks(data, pc):
+    """Fill `board.frameworks`, when the data leaves it out, from the slides' `frameworks[]` in slide order: each
+    framework once, `{id, name, origin, result}` from its first entry that has each field. Returns whether the data
+    changed."""
+    board = data.get("board")
+    if not isinstance(board, dict) or "frameworks" in board or not isinstance(board.get("slides"), list):
+        return False
+    listed = {}
+    for slide in board["slides"]:
+        entries = slide.get("frameworks") if isinstance(slide, dict) else None
+        for entry in entries if isinstance(entries, list) else ():
+            key = pc.framework_key(entry)
+            if not key or not _name(entry):
+                continue
+            entry = entry if isinstance(entry, dict) else {"name": entry}
+            item = listed.setdefault(key, {"id": key, "name": str(_name(entry))})
+            # The origin as the slide credits it, in the deck's language (a card states its own in English).
+            for field in ("origin", "result"):
+                if entry.get(field) and field not in item:
+                    item[field] = entry[field]
+    if not listed:
+        return False
+    board["frameworks"] = list(listed.values())
+    return True
+
+
 def _name(entry):
     return entry.get("name") or entry.get("id") if isinstance(entry, dict) else entry
 
@@ -538,16 +565,11 @@ def fit(data, pc):
             if src.strip() and src not in sources and src not in raw:
                 sources.append(src)
         sources = [s + " (" + ", ".join(locators[s]) + ")" if locators.get(s) else s for s in sources]
-        names = [str(_name(e)) for e in slide.get("frameworks") or () if _name(e)] \
-            if isinstance(slide.get("frameworks"), list) else []
-        line = ""
-        if sources:
-            line = words[0] + ": " + "; ".join(sources)
-        if names:
-            line += ("; " if line else "") + words[1] + ": " + "; ".join(names)
+        # Frameworks are named in the appendix, never in a footer (spec 011).
+        line = words[0] + ": " + "; ".join(sources) if sources else ""
         px = len(line) * CHAR_PX
         if pending and any((figures.get(fid) or {}).get("estimate") is True for fid in refs):
-            px += len(words[2]) * CHAR_PX + KEY_PX
+            px += len(words[1]) * CHAR_PX + KEY_PX
         if px > FOOT_WIDTH:
             found.append("fit: %s footer may run past its one line, about %d px over; shorten a source or group "
                          "sources by publication" % (where, px - FOOT_WIDTH))
@@ -584,6 +606,7 @@ def pack_in(root, exports, draft):
     fmap = json.loads(read(HERE / "parts" / "framework-map.json"))
     variants = json.loads(read(HERE / "parts" / "manifest.json"))["variants"]
     changed, found = fill_from_map(data, pc, fmap, variants)
+    changed = fill_board_frameworks(data, pc) or changed
     if draft and isinstance(data.get("idea"), dict) and data["idea"].get("draft") is not True:
         data["idea"]["draft"] = True
         changed = True

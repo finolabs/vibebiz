@@ -115,7 +115,7 @@
       billion: "tỷ",
       kindEstimate: "ước tính",
       estimatesPending: "{n} ước tính chưa qua đội kỹ thuật",
-      frameworksShort: "Khung",
+      appFrameworks: "Khung đã dùng",
       target: "Mục tiêu",
       aboveTarget: "Vượt {label}",
       belowTarget: "Chưa tới {label}",
@@ -257,7 +257,7 @@
       billion: "billion",
       kindEstimate: "estimate",
       estimatesPending: "{n} estimates not tech-reviewed",
-      frameworksShort: "Frameworks",
+      appFrameworks: "Frameworks used",
       target: "Target",
       aboveTarget: "Above {label}",
       belowTarget: "Below {label}",
@@ -1634,21 +1634,21 @@
     return node;
   }
 
-  function frameworksLine(list, ctx, short) {
+  function frameworksLine(list, ctx) {
     var items = arr(list).map(function (fw) {
       return typeof fw === "string" ? { name: fw } : (isObj(fw) ? fw : null);
     }).filter(function (fw) { return fw && (fw.name || fw.id); });
     if (!items.length) return null;
     var p = el("p", "frameworks");
-    p.appendChild(el("span", "line-label", t(short ? "frameworksShort" : "frameworks") + ": "));
+    p.appendChild(el("span", "line-label", t("frameworks") + ": "));
     items.forEach(function (fw, i) {
       if (i) p.appendChild(document.createTextNode("; "));
       p.appendChild(document.createTextNode(str(fw.name || fw.id)));
-      if (fw.result) {
-        // The result is its own span, so a board footer that does not fit can keep the credit alone.
+      var origin = str(fw.origin).trim();
+      if (fw.result || origin) {
         var res = el("span", "fw-result");
-        res.appendChild(document.createTextNode(" ("));
-        res.appendChild(richText(fw.result, ctx));
+        res.appendChild(document.createTextNode(" (" + origin + (origin && fw.result ? "; " : "")));
+        if (fw.result) res.appendChild(richText(fw.result, ctx));
         res.appendChild(document.createTextNode(")"));
         p.appendChild(res);
       }

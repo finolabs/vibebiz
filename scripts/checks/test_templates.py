@@ -607,7 +607,7 @@ class UiReviewRound1(unittest.TestCase):
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
         self.assertIn(".foot-lines { white-space: normal; overflow-wrap: anywhere; }", html)
         fit = html[html.index("function fitSlides()"):]
-        self.assertLess(fit.index("is-(tight|over)"), fit.index("w < 900"))
+        self.assertLess(fit.index("/ is-over/g"), fit.index("w < 900"))
 
     # Print fits the slides at the paper's width, whatever the window's, then the screen fit comes back.
     def test_print_fits_slides_at_the_paper_width(self):
@@ -1315,13 +1315,19 @@ class RenderBehaviour(unittest.TestCase):
                 board = view == "board-deck"
                 content = (slide_markup(result, 5) if board
                            else section_markup(result, "sec-business-context"))
-                footer = re.search(r'<p[^>]*class="frameworks"[^>]*>(.*?)</p>', content, re.S).group(1)
+                # On the board the framework is named in the appendix only (spec 011 FR-020).
+                where = slide_markup(result, "appendix") if board else content
+                footer = re.search(r'<(?:p|div)[^>]*class="(?:frameworks|app-frameworks[^"]*)"[^>]*>(.*?)</p>',
+                                   where, re.S).group(1)
                 self.assertIn("Framework {{N-24}}", unescape(_text(footer)))
                 self.assertIn("Result <&> 37 ngày", unescape(_text(footer)))
                 self.assertNotIn("{{N-99}}", footer)
-                self.assertIn("badge-est", footer)
-                self.assertIn("Framework-only source", _text(content))
+                # On the board the estimate's label becomes the figure's hatched mark (FR-006).
+                self.assertIn("is-est" if board else "badge-est", footer)
+                self.assertIn("Framework-only source", _text(where))
                 self.assertIn("Journey-only source", _text(content))
+                if board:
+                    self.assertNotIn('class="frameworks"', content)
 
                 if board:
                     labels = [
@@ -2487,17 +2493,21 @@ class UiReviewRound6(unittest.TestCase):
         self.assertNotIn("Sơ đồ SIPOC", tech)
 
     # Medium (w1 04/05, w2 07, w3 07 board; w3 tech 05): the decision is the title and the framework is named in
-    # the footer; the AI-fit section opens with its two drivers and says the conclusion is not yet clarified.
+    # the appendix, never on the slide (spec 011 FR-020); the AI-fit section opens with its two drivers and says the
+    # conclusion is not yet clarified.
     def test_headlines_carry_the_decision(self):
         cases = ((1, 5, "Chọn phương án B", "Option scatter"),
                  (1, 6, "Cần chỉ định người duyệt cuối ở Tài chính", "RACI"),
                  (2, 8, "Xử lý trước hai nhánh nguyên nhân", "Ishikawa Fishbone"),
                  (3, 8, "Khâu kiểm tra tồn kho phải đồng bộ dưới 5 giây", "SIPOC"))
         for wave, n, lead, framework in cases:
-            markup = slide_markup(render("board-deck", _load(f"valid_wave{wave}_blocks.json")), n)
+            deck = render("board-deck", _load(f"valid_wave{wave}_blocks.json"))
+            markup = slide_markup(deck, n)
             title = re.search(r'<h2 class="slide-title">([^<]*)</h2>', markup).group(1)
             self.assertTrue(title.startswith(lead), (wave, n, title))
-            frameworks = re.search(r'<p class="frameworks">(.*?)</p>', markup, re.S).group(1)
+            self.assertNotIn('class="frameworks"', markup)
+            frameworks = re.search(r'class="app-frameworks[^"]*">(.*?)</p>',
+                                   slide_markup(deck, "appendix"), re.S).group(1)
             self.assertIn(framework, _text(frameworks), (wave, n))
         tech = section_markup(render("tech-prd", _load("valid_wave3_blocks.json")), "sec-ai-fit")
         body = tech[tech.index("</h2>") + 5:]

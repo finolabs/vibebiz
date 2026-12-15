@@ -75,7 +75,8 @@
           {
             "id": "test-and-control-pilot",
             "name": "Test-and-control pilot",
-            "result": "So sánh {{N-07}} thí điểm với {{N-23}} đối chứng (R. A. Fisher, thực hành bán lẻ)"
+            "origin": "R. A. Fisher, thực hành bán lẻ",
+            "result": "So sánh {{N-07}} thí điểm với {{N-23}} đối chứng"
           }
         ],
         "estimate_label": "not tech-reviewed"
@@ -168,12 +169,14 @@
           {
             "id": "five-whys",
             "name": "5 Whys",
-            "result": "Chưa có lịch nhắc (Sakichi Toyoda)"
+            "origin": "Sakichi Toyoda",
+            "result": "Chưa có lịch nhắc"
           },
           {
             "id": "jobs-to-be-done",
             "name": "Jobs to be done",
-            "result": "Gợi ý đúng món, đúng lúc (Clayton Christensen và cộng sự)"
+            "origin": "Clayton Christensen và cộng sự",
+            "result": "Gợi ý đúng món, đúng lúc"
           }
         ]
       },
@@ -246,12 +249,14 @@
           {
             "id": "smart",
             "name": "SMART goals",
-            "result": "Đạt {{N-02}} sau {{N-08}} (George T. Doran)"
+            "origin": "George T. Doran",
+            "result": "Đạt {{N-02}} sau {{N-08}}"
           },
           {
             "id": "driver-tree",
             "name": "Driver tree (KPI tree)",
-            "result": "Đo mua lại, gửi tin và mở tin (kế toán quản trị)"
+            "origin": "kế toán quản trị",
+            "result": "Đo mua lại, gửi tin và mở tin"
           }
         ]
       },
@@ -306,7 +311,8 @@
           {
             "id": "build-buy-partner-roi",
             "name": "Build, buy or partner with return and payback",
-            "result": "Mua để kịp Tết (Laurence Capron và Will Mitchell)"
+            "origin": "Laurence Capron và Will Mitchell",
+            "result": "Mua để kịp Tết"
           }
         ],
         "estimate_label": "not tech-reviewed"
@@ -377,7 +383,8 @@
           {
             "id": "journey-map-service-blueprint",
             "name": "Customer journey map and service blueprint",
-            "result": "Xác nhận khách tại quầy và nhắc sau {{N-24}} (G. Lynn Shostack và thực hành thiết kế dịch vụ)"
+            "origin": "G. Lynn Shostack và thực hành thiết kế dịch vụ",
+            "result": "Xác nhận khách tại quầy và nhắc sau {{N-24}}"
           }
         ]
       },
@@ -444,7 +451,8 @@
           {
             "id": "moscow",
             "name": "MoSCoW",
-            "result": "Ưu tiên tin nhắc, danh sách khách và báo cáo đối chứng (Dai Clegg, DSDM)"
+            "origin": "Dai Clegg, DSDM",
+            "result": "Ưu tiên tin nhắc, danh sách khách và báo cáo đối chứng"
           }
         ]
       },
@@ -505,12 +513,14 @@
           {
             "id": "build-buy-partner-roi",
             "name": "Build, buy or partner with return and payback",
-            "result": "Mua công cụ có sẵn để kịp mùa Tết (Laurence Capron và Will Mitchell)"
+            "origin": "Laurence Capron và Will Mitchell",
+            "result": "Mua công cụ có sẵn để kịp mùa Tết"
           },
           {
             "id": "test-and-control-pilot",
             "name": "Test-and-control pilot",
-            "result": "So sánh {{N-07}} thí điểm với {{N-23}} đối chứng (R. A. Fisher và thực hành đối chứng trong bán lẻ)"
+            "origin": "R. A. Fisher và thực hành đối chứng trong bán lẻ",
+            "result": "So sánh {{N-07}} thí điểm với {{N-23}} đối chứng"
           }
         ],
         "estimate_label": "not tech-reviewed"
@@ -594,12 +604,14 @@
           {
             "id": "pre-mortem",
             "name": "Pre-mortem",
-            "result": "Khách có thể hủy nhận tin vì thấy phiền (Gary Klein)"
+            "origin": "Gary Klein",
+            "result": "Khách có thể hủy nhận tin vì thấy phiền"
           },
           {
             "id": "test-and-control-pilot",
             "name": "Test-and-control pilot",
-            "result": "So sánh {{N-07}} thí điểm với {{N-23}} đối chứng (R. A. Fisher, thực hành bán lẻ)"
+            "origin": "R. A. Fisher, thực hành bán lẻ",
+            "result": "So sánh {{N-07}} thí điểm với {{N-23}} đối chứng"
           }
         ]
       },
@@ -676,12 +688,14 @@
           {
             "id": "test-and-control-pilot",
             "name": "Test-and-control pilot",
-            "result": "So sánh {{N-07}} thí điểm với {{N-23}} đối chứng (R. A. Fisher và thực hành đối chứng trong bán lẻ)"
+            "origin": "R. A. Fisher và thực hành đối chứng trong bán lẻ",
+            "result": "So sánh {{N-07}} thí điểm với {{N-23}} đối chứng"
           },
           {
             "id": "journey-map-service-blueprint",
             "name": "Customer journey map and service blueprint",
-            "result": "Xác nhận khách tại quầy và nhắc sau {{N-24}} (G. Lynn Shostack và thực hành thiết kế dịch vụ)"
+            "origin": "G. Lynn Shostack và thực hành thiết kế dịch vụ",
+            "result": "Xác nhận khách tại quầy và nhắc sau {{N-24}}"
           }
         ]
       },
@@ -736,10 +750,73 @@
           {
             "id": "assumption-map",
             "name": "Assumption map",
-            "result": "A-002 rủi ro nhất, chưa kiểm chứng (David J. Bland, Alexander Osterwalder)"
+            "origin": "David J. Bland, Alexander Osterwalder",
+            "result": "A-002 rủi ro nhất, chưa kiểm chứng"
           }
         ],
         "layout": "list"
+      }
+    ],
+    "frameworks": [
+      {
+        "id": "test-and-control-pilot",
+        "name": "Test-and-control pilot",
+        "origin": "R. A. Fisher, thực hành bán lẻ",
+        "result": "So sánh {{N-07}} thí điểm với {{N-23}} đối chứng"
+      },
+      {
+        "id": "five-whys",
+        "name": "5 Whys",
+        "origin": "Sakichi Toyoda",
+        "result": "Chưa có lịch nhắc"
+      },
+      {
+        "id": "jobs-to-be-done",
+        "name": "Jobs to be done",
+        "origin": "Clayton Christensen và cộng sự",
+        "result": "Gợi ý đúng món, đúng lúc"
+      },
+      {
+        "id": "smart",
+        "name": "SMART goals",
+        "origin": "George T. Doran",
+        "result": "Đạt {{N-02}} sau {{N-08}}"
+      },
+      {
+        "id": "driver-tree",
+        "name": "Driver tree (KPI tree)",
+        "origin": "kế toán quản trị",
+        "result": "Đo mua lại, gửi tin và mở tin"
+      },
+      {
+        "id": "build-buy-partner-roi",
+        "name": "Build, buy or partner with return and payback",
+        "origin": "Laurence Capron và Will Mitchell",
+        "result": "Mua để kịp Tết"
+      },
+      {
+        "id": "journey-map-service-blueprint",
+        "name": "Customer journey map and service blueprint",
+        "origin": "G. Lynn Shostack và thực hành thiết kế dịch vụ",
+        "result": "Xác nhận khách tại quầy và nhắc sau {{N-24}}"
+      },
+      {
+        "id": "moscow",
+        "name": "MoSCoW",
+        "origin": "Dai Clegg, DSDM",
+        "result": "Ưu tiên tin nhắc, danh sách khách và báo cáo đối chứng"
+      },
+      {
+        "id": "pre-mortem",
+        "name": "Pre-mortem",
+        "origin": "Gary Klein",
+        "result": "Khách có thể hủy nhận tin vì thấy phiền"
+      },
+      {
+        "id": "assumption-map",
+        "name": "Assumption map",
+        "origin": "David J. Bland, Alexander Osterwalder",
+        "result": "A-002 rủi ro nhất, chưa kiểm chứng"
       }
     ]
   },
