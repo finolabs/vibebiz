@@ -251,8 +251,8 @@
     "core": {
       "js": {
         "file": "core.js",
-        "bytes": 82389,
-        "sha256": "b34f80e938fee628e919f1ce240e909249d7056e203bcdde584166d6dfdcd4ae"
+        "bytes": 83362,
+        "sha256": "adec68e552a19f45c0ce4af343e0da7d3051613ed661decfbb9a2f9f0259ddd7"
       },
       "shared": {
         "file": "core.shared.css",
@@ -960,8 +960,8 @@
     "view-board": {
       "js": {
         "file": "view-board.js",
-        "bytes": 40626,
-        "sha256": "49944fff55de38e7b3c5f81e28e7a7b40b1cf73bb6d55e77af2b95238f058725"
+        "bytes": 41987,
+        "sha256": "4e53f408a02fcc49baba76b5f908b9df1a0489d0fa323672b663ef8790323759"
       },
       "board": {
         "file": "view-board.board.css",
@@ -994,5 +994,5 @@
       }
     }
   },
-  "build": "e189bc4901abea89c32013ed5118531805f6ade4570ccf7269f79a45e97b6d3e"
+  "build": "b03479651e7f271b7f1041fb6caeda3ccb7b7f29ca4a15060b6dcf7e7fef0656"
 }

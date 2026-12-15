@@ -81,6 +81,10 @@
       slide8: "Rủi ro và điều kiện dừng",
       slide9: "Lộ trình thí điểm",
       slideAppendix: "Giả định và câu hỏi mở",
+      reviewRoles: "Đã làm được gì|Kết quả so với mốc so sánh|Tổng đầu tư|Hiệu quả thu về|Điều được, điều chưa được|Kế hoạch kỳ tới|Chi phí kỳ tới|Dấu hiệu cần xem lại|Đề xuất",
+      periodRange: "Tháng {a} đến tháng {b}",
+      monthYear: "{m}/{y}",
+      realUntil: "Số liệu thực tế tính đến {date}.",
       traceTitle: "Nguồn của từng trang",
       traceHeadline: "Mọi trang và mọi con số đều truy được về hồ sơ ý tưởng",
       traceSlide: "Trang",
@@ -223,6 +227,11 @@
       slide8: "Risks and kill criteria",
       slide9: "Pilot roadmap",
       slideAppendix: "Assumptions and open questions",
+      reviewRoles: "What was delivered|Result against the comparison|Total investment|Return|What worked, what did not|Next period's plan|Next period's cost|When to look again|Proposal",
+      periodRange: "{a} to {b}",
+      monthYear: "{m} {y}",
+      realUntil: "Figures are actual up to {date}.",
+      months: "January February March April May June July August September October November December",
       traceTitle: "Where each slide comes from",
       traceHeadline: "Every slide and every figure traces back to the idea folder",
       traceSlide: "Slide",
@@ -1689,8 +1698,9 @@
     }
   }
 
-  // The printed page of a numbered slide: the cover is page 1, so slide 1 prints as page 2.
-  function slidePage(n) { return String(Number(n) + 1); }
+  // The printed page of a numbered slide: the cover is page 1, so slide 1 prints as page 2 (a review: board.order).
+  var PAGE_ORDER = idea.kind === "review" ? arr(isObj(data.board) && data.board.order).map(String) : [];
+  function slidePage(n) { var i = PAGE_ORDER.indexOf(String(n)); return String(i < 0 ? +n + 1 : i + 2); }
 
   // A field listed for several slides or sections shows once, with every place it belongs to (each once).
   // inTech: the list stands outside the deck, so a page says whose page it is.

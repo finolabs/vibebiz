@@ -116,6 +116,23 @@
     if (!hasOwn.call(byN, key)) byN[key] = s;
   });
 
+  // A review shows its roles in board.order, but those left out (spec 011).
+  var isReview = idea.kind === "review", SHOWN = SLIDE_MAP;
+  if (isReview) {
+    var gone = {}, roles = t("reviewRoles").split("|");
+    arr(board.left_out).forEach(function (e) { if (isObj(e) && e.n != 9) gone[e.n] = 1; });
+    SHOWN = [];
+    (Array.isArray(board.order) ? board.order : [1, 2, 3, 4, 5, 6, 7, 8, 9, "appendix"]).forEach(function (n) {
+      var m = SLIDE_MAP[n === "appendix" ? 9 : n - 1];
+      if (m && m.n == n && !gone[n]) { gone[n] = 1; SHOWN.push({ n: m.n, label: roles[m.n - 1] || m.label }); }
+    });
+  }
+  function formatPeriod(p) {
+    var f = str(p && p.from), e = str(p && p.to), names = str(L.months).split(" ");
+    function m(x, y) { var k = names[x.slice(5) - 1] || +x.slice(5); return y ? t("monthYear", { m: k, y: x.slice(0, 4) }) : k; }
+    return !e ? "" : f === e ? m(e, 1) : t("periodRange", { a: m(f, f.slice(0, 4) !== e.slice(0, 4)), b: m(e, 1) });
+  }
+
   document.getElementById("idea-title").textContent = str(idea.title);
   if (idea.title) document.title = "vibebiz · " + str(idea.title);
   headerMeta(document.getElementById("deck-meta"));
@@ -124,7 +141,7 @@
   // The closing page shows only when the data records the board's decision (D1).
   var closing = isObj(board.closing) && str(board.closing.decision).trim() ? board.closing : null;
   // Page numbers count board pages: the cover, the slides and the appendix, the trace page and the closing page.
-  var total = 1 + SLIDE_MAP.length + 1 + (closing ? 1 : 0);
+  var total = 1 + SHOWN.length + 1 + (closing ? 1 : 0);
   var slideRefs = {};
 
   function pad2(n) { return n < 10 ? "0" + n : String(n); }
@@ -222,7 +239,7 @@
     if (!hasOwn.call(board, "frameworks")) {
       var seen = {};
       list = [];
-      SLIDE_MAP.forEach(function (slot) {
+      SHOWN.forEach(function (slot) {
         arr((byN[String(slot.n)] || {}).frameworks).forEach(function (fw) {
           var o = typeof fw === "string" ? { name: fw } : fw;
           var key = isObj(o) ? str(o.id || o.name) : "";
@@ -266,7 +283,7 @@
     var h = el("h2", "cover-title");
     if (str(idea.title).trim()) h.appendChild(document.createTextNode(str(idea.title))); else h.appendChild(gapBadge());
     shell.head.appendChild(h);
-    var s1 = byN["1"];
+    var s1 = isReview ? null : byN["1"];
     if (s1 && str(s1.title).trim()) {
       var ask = el("div", "cover-ask");
       ask.appendChild(el("p", "cover-label", t("slide1")));
@@ -284,9 +301,10 @@
       d.appendChild(dd);
       side.appendChild(d);
     }
+    if (isReview) row(t("period"), formatPeriod(idea.period));
     if (str(idea.version).trim()) row(t("versionLabel"), formatDate(str(idea.version)));
     var estimates = FIG_ORDER.filter(function (id) { return FIG[id].estimate === true; }).length;
-    if (estimates && !techOff) {
+    if (estimates && !techOff && !isReview) {
       var est = el("span", "cover-est");
       if (estimatePending) {
         var sw = el("i", "est-sw");
@@ -303,7 +321,7 @@
     deck.appendChild(shell.frame);
   })();
 
-  SLIDE_MAP.forEach(function (slot, index) {
+  SHOWN.forEach(function (slot, index) {
     index += 1;
     var s = byN[String(slot.n)] || null;
     var isAppendix = slot.n === "appendix";
@@ -458,7 +476,7 @@
   // Trace page: the figures by kind, which slide uses which source, and the
   // fields each slide came from. Built from numbers[] and the slides' refs.
   (function () {
-    var shell = slideShell(null, SLIDE_MAP.length + 1);
+    var shell = slideShell(null, SHOWN.length + 1);
     shell.frame.setAttribute("id", "slide-trace");
     shell.sec.className = "slide layout-trace";
     shell.sec.setAttribute("aria-label", t("traceTitle"));
@@ -512,7 +530,7 @@
       var thead = el("thead");
       var hr = el("tr");
       hr.appendChild(el("th", "corner", t("traceCorner")));
-      SLIDE_MAP.forEach(function (slot) {
+      SHOWN.forEach(function (slot) {
         var th = el("th", null, slot.n === "appendix" ? t("appendixShort") : slidePage(slot.n));
         th.setAttribute("scope", "col");
         th.setAttribute("title", t(slot.label));
@@ -526,7 +544,7 @@
         var th = src ? el("th", null, src) : el("th", "missing", t("noSource"));
         th.setAttribute("scope", "row");
         tr.appendChild(th);
-        SLIDE_MAP.forEach(function (slot) {
+        SHOWN.forEach(function (slot) {
           var ids = arr(slideRefs[String(slot.n)]).filter(function (id) { var f = figOf(id); return f && str(f.source) === src; });
           var td = el("td");
           if (!ids.length) {
@@ -564,6 +582,10 @@
       body.appendChild(legend);
     }
     if (note) top.appendChild(note);
+
+    // Until when a review's figures are real.
+    var pr = isObj(idea.period) ? idea.period : {}, ru = str(pr.real_until), to = str(pr.to);
+    if (isReview && ru && ru < to + "-" + new Date(+to.slice(0, 4), +to.slice(5), 0).getDate()) body.appendChild(el("p", "muted", t("realUntil", { date: formatDate(ru) })));
 
     // Every projected figure by name with its basis, and every assumed one when no tech document holds the full
     // table (spec 011); none, nothing said.

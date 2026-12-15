@@ -4496,5 +4496,89 @@ class DeckAloneRender(unittest.TestCase):  # spec 011 T006
         self.assertNotIn(other["id"] + ":", listed)
 
 
+@unittest.skipUnless(NODE, "node is not installed; the behavioural render tests need it")
+class ReviewRender(unittest.TestCase):  # spec 011 T020, contracts/review-deck.md
+    """A review draws its roles in board.order, leaves out what is left out, numbers the pages as shown, and has a
+    cover with the title, the period and the version, and no decision."""
+
+    def _review(self, language="vi"):
+        data = _load("valid_review/exports/data.json")
+        data["idea"]["language"] = language
+        return data
+
+    def _frames(self, result):
+        return re.findall(r'<div class="frame" id="slide-([^"]+)">', result["markup"])
+
+    def test_roles_in_order_and_the_left_out_one_absent(self):
+        result = render("board-deck", self._review())
+        frames = self._frames(result)
+        self.assertEqual(frames, ["cover", "2", "1", "3", "4", "5", "6", "7", "9", "appendix", "trace"])
+        for i, fid in enumerate(frames):
+            self.assertIn('<span class="pageno">%02d / %02d</span>' % (i + 1, len(frames)),
+                          slide_markup(result, fid), fid)
+
+    def test_a_review_without_order_shows_every_role(self):
+        data = self._review()
+        del data["board"]["order"]
+        data["board"]["left_out"] = []
+        frames = self._frames(render("board-deck", data))
+        self.assertEqual(frames, ["cover"] + [str(n) for n in range(1, 10)] + ["appendix", "trace"])
+
+    def test_cover_shows_title_period_and_version_and_no_decision(self):
+        data = self._review()
+        cover_markup = slide_markup(render("board-deck", data), "cover")
+        cover = _text(cover_markup)
+        self.assertIn(data["idea"]["title"], cover)
+        self.assertIn("Tháng 1 đến tháng 12/2026", cover)
+        self.assertIn("12/12/2026", cover)
+        self.assertNotIn("cover-ask", cover_markup)
+        self.assertNotIn("Quyết định cần duyệt", cover)
+        self.assertNotIn("30/11/2026", cover, "real_until is not on the cover")
+        data["idea"]["period"] = {"from": "2025-07", "to": "2026-06", "real_until": "2026-06-30"}
+        self.assertIn("Tháng 7/2025 đến tháng 6/2026", _text(slide_markup(render("board-deck", data), "cover")))
+        en = _text(slide_markup(render("board-deck", self._review("en")), "cover"))
+        self.assertIn("January to December 2026", en)
+        data = self._review("en")
+        data["idea"]["period"] = {"from": "2025-07", "to": "2026-06", "real_until": "2026-06-30"}
+        self.assertIn("July 2025 to June 2026", _text(slide_markup(render("board-deck", data), "cover")))
+
+    def test_fallback_titles_name_the_review_roles(self):
+        for language, want in (("vi", "Điều được, điều chưa được"), ("en", "What worked, what did not")):
+            data = self._review(language)
+            _slide(data, 5)["title"] = ""
+            with self.subTest(language=language):
+                self.assertIn(want, _text(slide_markup(render("board-deck", data), 5)))
+
+    def test_pages_named_to_the_reader_follow_the_order_shown(self):
+        data = self._review()
+        data["gaps"] = [{"field": "Số khách của tháng 12", "slide": 1}]
+        result = render("board-deck", data)
+        app = _text(slide_markup(result, "appendix"))
+        self.assertIn("Số khách của tháng 12 (Trang 3)", app)  # role 1 is the second slide shown
+        matrix = re.search(r'<table class="trace-matrix">.*?</table>', result["markup"], re.S).group(0)
+        heads = re.findall(r'<th scope="col" title="([^"]*)">([^<]*)</th>', matrix)
+        self.assertEqual([h[1] for h in heads], ["2", "3", "4", "5", "6", "7", "8", "9", "PL"])
+        self.assertEqual(heads[0][0], "Kết quả so với mốc so sánh")
+
+    def test_sources_page_says_until_when_figures_are_real(self):
+        data = self._review()
+        self.assertIn("Số liệu thực tế tính đến 30/11/2026", _text(slide_markup(render("board-deck", data), "trace")))
+        data["idea"]["period"]["real_until"] = "2026-12-31"
+        self.assertNotIn("Số liệu thực tế tính đến", _text(slide_markup(render("board-deck", data), "trace")))
+        en = _text(slide_markup(render("board-deck", self._review("en")), "trace"))
+        self.assertIn("Figures are actual up to 30/11/2026", en)
+
+    def test_approver_questions_are_never_drawn(self):
+        data = self._review()
+        markup = render("board-deck", data)["markup"]
+        for q in data["board"]["questions"]:
+            self.assertNotIn(q["text"], _text(markup))
+
+    def test_a_build_deck_keeps_its_cover_with_the_decision(self):
+        data = _load("valid_deck_alone.json")
+        cover_markup = slide_markup(render("board-deck", data), "cover")
+        self.assertIn("cover-ask", cover_markup)
+
+
 if __name__ == "__main__":
     unittest.main()
