@@ -1,6 +1,17 @@
 <!--
 Sync Impact Report
-Version change: 1.8.0 → 1.8.1 (PATCH)
+Version change: 1.8.1 → 1.9.0 (MINOR)
+Modified sections: Principle IV: four figure labels, a projection names its basis, the "not
+tech-reviewed" label applies only with the tech view, and no output claims a review that did not
+happen. Runtime and Distribution Constraints: the board view is the default export and the tech
+view is made only when the user chooses it.
+Added sections: none
+Removed sections: none
+Version level: MINOR, materially expanded guidance. Approved by Fio on 15/12/2026 ("Duyệt";
+`specs/011-review-decks/plan.md` "Amendment").
+Follow-up: CLAUDE.md in the same change; `core/`, the templates, the package check and the docs
+through `specs/011-review-decks/tasks.md`, in the same pull request.
+Earlier on 11/12/2026, 1.8.0 → 1.8.1 (PATCH):
 Modified sections: Principle V: an optional shipped script may run steps that need no judgement,
 with a no-shell path for every step.
 Added sections: none
@@ -151,11 +162,14 @@ vibebiz exists to sharpen an idea, not to flatter it.
   reason something on file could be wrong, whichever module wrote its questions.
 - The `challenge` lens MUST weigh "do nothing" and "fix the process" before build is allowed.
 - A risk the user dismisses MUST be recorded in `decisions.md`, never deleted.
-- Every number in a spec or export MUST carry its source, period and a measured or assumed label.
-  A missing baseline MUST become a measurement plan, never an invented figure.
+- Every number in a spec or export MUST carry its source, period and a label: measured, confirmed
+  by the user, assumed or projected. A projection MUST name its basis. A missing baseline MUST
+  become a measurement plan, never an invented figure.
 - Packaging MUST NOT add facts. A missing field MUST appear as "not yet clarified". Every slide
   or section MUST trace to a field in the idea folder, and numbers MUST match across views.
-- Estimates MUST carry "not tech-reviewed" until the tech review is recorded.
+- When the package includes the tech view, estimates MUST carry "not tech-reviewed" until the tech
+  review is recorded. Without it, no output mentions a tech review, and the sources page MUST name
+  every assumed or projected figure. No record or output may claim a review that did not happen.
 
 Rationale: the board decides on these documents; an unsupported claim costs real money.
 
@@ -241,9 +255,10 @@ Rationale: users learn vibebiz from its docs and `help`; stale docs teach the wr
 - A release tag MUST install as a working plugin on every supported host with no build step on
   the user's side.
 - While an idea is being worked on, its working page is shown as a private Artifact or the host's
-  nearest equivalent, and the output format is asked only at packaging. Board view exports to an
-  Artifact, the host's preview or Google Slides; tech view exports to an Artifact, the host's
-  preview or Google Docs, always with the `spec.md` snapshot. Through a companion, the board view
+  nearest equivalent, and the output format is asked only at packaging. The board view is the
+  default export, to an Artifact, the host's preview or Google Slides. The tech view is made only
+  when the user chooses it, to an Artifact, the host's preview or Google Docs. The `spec.md`
+  snapshot is kept with every export. Through a companion, the board view
   also exports to PowerPoint and the tech view to Word. For PDF, the agent prints the finished web
   view with what the session already has and checks the file; the plugin ships no PDF library,
   script or layout engine.
@@ -282,4 +297,4 @@ Rationale: users learn vibebiz from its docs and `help`; stale docs teach the wr
 - Reviews and plans check compliance; a justified exception is recorded in the plan's Complexity
   Tracking with its reason.
 
-**Version**: 1.8.1 | **Ratified**: 2026-11-12 | **Last Amended**: 2026-12-11
+**Version**: 1.9.0 | **Ratified**: 2026-11-12 | **Last Amended**: 2026-12-15

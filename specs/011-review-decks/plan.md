@@ -29,14 +29,14 @@ The approach keeps the fifteen categories, the router loop, the block parts and 
 | I. Guided Interview | Cards still lead a review's questions; the approver's questions make the outcome explicit | pass |
 | II. Non-Technical User First | One question fewer by default; no tech words unless chosen | pass |
 | III. Spec Kit Compatibility | `exports/spec.md` and its headings stay | pass |
-| IV. Evidence Over Agreement | A false review state is refused and projections are named. The label rule and the two-label wording change | **needs amendment** |
+| IV. Evidence Over Agreement | A false review state is refused and projections are named. The label rule and the two-label wording change | pass with amendment |
 | V. Self-Contained Runtime | New checks live in the optional script; the no-shell path keeps the rules as instructions | pass |
 | VI. Eval-Proven Behavior | Three evals before release | pass |
 | VII. Clean Repository | Fictional fixtures; nothing from the session behind the spec | pass |
 | VIII. Docs Ship With Behavior | Stage 5 | pass |
-| Runtime constraints | They describe the tech view as a standing export | **needs amendment** |
+| Runtime constraints | They describe the tech view as a standing export | pass with amendment |
 
-### Amendment proposed (constitution 1.8.1 to 1.9.0, waiting for Fio)
+### Amendment (constitution 1.8.1 to 1.9.0, approved by Fio on 2026-12-15, applied)
 
 Principle IV, two bullets:
 
@@ -47,7 +47,7 @@ Runtime and Distribution Constraints, the sentence on exports:
 
 > The board view is the default export, to an Artifact, the host's preview or Google Slides. The tech view is made only when the user chooses it, to an Artifact, the host's preview or Google Docs. The `spec.md` snapshot is kept with every export.
 
-`CLAUDE.md` follows in the same change: the opening paragraph ("packages it as a PRD for the board and for the internal tech team") and the rule labelling estimates "not tech-reviewed".
+`CLAUDE.md` changed with it: the opening paragraph ("packages it as a PRD for the board and for the internal tech team") and the rule labelling estimates "not tech-reviewed".
 
 ## Project Structure
 
@@ -91,7 +91,7 @@ One branch and one pull request. Each stage leaves the branch working.
 | 2 | Every board deck: reader rule, record ids, framework credits, owners | US3 | refusal for `record-id-on-slide`; both fixtures read by eye |
 | 3 | Review deck: roles, order, cover, approver questions | US2 | quickstart 3, 5 and the remaining refusals |
 | 4 | Interview: kind, `core/review.md`, round 1, budget offer, inferred figures; corrections and `--verify` | US1, US6, US7 | budgets hold; refusal for `page-edited` |
-| 5 | Docs, `help`, README pair, fictional review example, constitution and `CLAUDE.md` text, evals | all | quickstart 6 to 8 |
+| 5 | Docs, `help`, README pair, fictional review example, evals | all | quickstart 6 to 8 |
 
 Stage 1 comes first because every later stage reads its labels and its data shape.
 
