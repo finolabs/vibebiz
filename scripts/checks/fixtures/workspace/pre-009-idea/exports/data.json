@@ -526,7 +526,7 @@
             "type": "matrix",
             "form": "heatmap",
             "title": "Rủi ro khi thí điểm",
-            "source": "Cost & Risk",
+            "source": "Cost & Risk, D-003, D-004",
             "corner": "Tình huống",
             "columns": [
               "Đánh giá",
@@ -1247,7 +1247,7 @@
             "type": "matrix",
             "form": "heatmap",
             "title": "Rủi ro khi thí điểm",
-            "source": "Cost & Risk",
+            "source": "Cost & Risk, D-003, D-004",
             "corner": "Tình huống",
             "columns": [
               "Đánh giá",

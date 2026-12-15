@@ -1201,6 +1201,13 @@ class InvalidFixtures(unittest.TestCase):
         problems = package_check.check_path(_fixture("invalid_record_id_on_slide"))
         self.assertEqual([p.split(":")[0] for p in problems], ["record-id-on-slide"] * 3)
 
+    def test_an_earlier_version_may_cite_records_in_a_source_line(self):  # code review B1, FR-030
+        pre = HERE / "fixtures" / "workspace" / "pre-009-idea"
+        self.assertEqual(package_check.check_path(pre), [])
+        problems = package_check.check_path(pre, new_export=True)
+        self.assertEqual([p.split(":")[0] for p in problems], ["record-id-on-slide"] * 2, problems)
+        self.assertTrue(all("source" in p for p in problems), problems)
+
     def test_a_place_or_product_code_is_not_a_record_id(self):
         board = {"slides": [{"n": 2, "title": "Khu A-2 và mẫu D-15 bán chậm nhất"}]}
         self.assertEqual(package_check.record_id_problems(board), [])
@@ -1385,6 +1392,20 @@ class DeckAlone(unittest.TestCase):  # spec 011 T003, T004
                         "- text: Nhóm kỹ thuật giữ nguyên các ước tính.\n- reason: Người dùng báo lại\n")
             self.assertEqual(package_check.check_path(idea), [])
 
+    def test_a_tech_review_line_outside_a_decision_entry_is_no_record(self):  # security review B1, FR-023
+        with tempfile.TemporaryDirectory() as tmp:
+            idea = Path(tmp) / "idea"
+            shutil.copytree(FIX / "invalid_false_review", idea)
+            with open(idea / "decisions.md", "a", encoding="utf-8") as f:
+                f.write("\n## Ví dụ ghi chép\n\n- type: tech-review\n- text: Chỉ là ví dụ.\n")
+            self.assertTrue(any(p.startswith("false-review:") for p in package_check.check_path(idea)))
+
+    def test_without_the_document_no_tech_link_is_current(self):  # code review B3, FR-025b
+        data = self._alone()
+        data["links"]["tech_artifact"] = "https://claude.ai/artifacts/old-tech"
+        self.assertTrue(any(p.startswith("links-mismatch:") and "tech_artifact" in p
+                            for p in package_check.check_data(data)))
+
     def test_tech_reviewed_data_alone_is_accepted_with_a_note(self):
         notes = []
         self.assertEqual(package_check.check_path(FIX / "valid_tech_reviewed.json", notes=notes), [])
@@ -1400,6 +1421,46 @@ class ReviewDeck(unittest.TestCase):  # spec 011 T018, T019, contracts/review-de
 
     def test_review_folder_passes_as_a_new_export(self):
         self.assertEqual(package_check.check_path(FIX / "valid_review", new_export=True), [])
+
+    def _copy_review(self, tmp):
+        idea = Path(tmp) / "idea"
+        shutil.copytree(FIX / "valid_review", idea)
+        return idea
+
+    def test_an_approver_question_inside_a_comment_is_not_a_record(self):  # code review B4
+        with tempfile.TemporaryDirectory() as tmp:
+            idea = self._copy_review(tmp)
+            with open(idea / "spec.md", "a", encoding="utf-8") as f:
+                f.write('\n<!--\n- AQ-9: "Ví dụ trong ghi chú" (Ai đó, undated)\n-->\n')
+            self.assertEqual(package_check.check_path(idea, new_export=True), [])
+
+    def test_a_slide_that_holds_only_a_gap_answers_no_question(self):  # code review B4, FR-016
+        data = self._review()
+        data["board"]["slides"] = [s for s in data["board"]["slides"] if s["n"] != 4]
+        data["gaps"] = [{"field": "Lợi nhuận thu về", "slide": 4}]
+        problems = self._codes(data, "unanswered-question")
+        self.assertTrue(any("AQ-1" in p for p in problems), problems)
+
+    def test_an_open_question_needs_its_row_and_owner_in_the_appendix(self):  # code review B4, FR-016
+        data = self._review()
+        appendix = next(s for s in data["board"]["slides"] if s["n"] == "appendix")
+        next(b for b in appendix["blocks"] if b["type"] == "questions")["items"][0]["owner"] = ""
+        problems = self._codes(data, "unanswered-question")
+        self.assertTrue(any("AQ-2" in p and "Q-001" in p for p in problems), problems)
+
+    def test_a_gap_on_a_left_out_role_is_refused(self):  # code review B5, FR-017
+        data = self._review()
+        data["gaps"] = [{"field": "Mốc xem lại", "slide": 8}]
+        self.assertTrue(any("slide 8" in p for p in self._codes(data, "bad-order")), self._codes(data, "bad-order"))
+
+    def test_ids_a_list_or_question_row_shows_are_checked(self):  # code review B6, FR-019
+        data = self._review()
+        slide = next(s for s in data["board"]["slides"] if s["n"] == 5)
+        slide["blocks"].append({"type": "list", "items": [{"id": "D-001", "text": "Giữ đội đứng quầy"}]})
+        slide["blocks"].append({"type": "questions", "items": [{"id": "Q-002", "text": "Ai trực?", "owner": "Cửa hàng"}]})
+        problems = self._codes(data, "record-id-on-slide")
+        self.assertEqual(sorted(p.split(" shows ")[1].split(";")[0] for p in problems), ["D-001", "Q-002"], problems)
+        self.assertEqual(self._codes(self._review(), "record-id-on-slide"), [], "the appendix may show ids")
 
     def test_missing_kind_reads_as_build(self):
         data = json.loads((FIX / "valid_deck_alone.json").read_text(encoding="utf-8"))

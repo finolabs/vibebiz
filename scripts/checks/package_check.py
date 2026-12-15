@@ -77,6 +77,8 @@ conventions" lists them.
   followed by digits outside a `{{figure}}` token. Fields never drawn
   (`source_fields`, ids, `mirror_of`, `diagram`, `frameworks`, ref fields and
   ref lists) are not text; the appendix and the sources page may show ids.
+  Data with no `idea.kind`, checked without --new-export, may cite ids in a
+  block's `source` line (an earlier version's); the pack command drops them.
 * `board.frameworks` (spec 011), optional, `[{id, name, origin, result}]`, is
   drawn in the appendix; when present it names every framework a slide's
   `frameworks[]` traces (`bad-frameworks`). The pack command fills it.
@@ -1130,8 +1132,9 @@ def _records_no_action(decisions_md, decision, version):
 
 
 def _records_tech_review(decisions_md):
-    """Whether decisions.md holds an entry of type tech-review (core/outcomes/tech-review.md step 3)."""
-    return any(re.search(r"^-[ \t]*type:[ \t]*tech-review[ \t]*$", e, re.M)
+    """Whether decisions.md holds a decision entry, its `## D-nnn` heading with a `type: tech-review` line under it
+    (core/outcomes/tech-review.md step 3); a type line under any other heading is no record."""
+    return any(re.match(r"D-\d{3}\b", e) and re.search(r"^-[ \t]*type:[ \t]*tech-review[ \t]*$", e, re.M)
                for e in re.split(r"^##[ \t]", decisions_md, flags=re.M)[1:])
 
 
@@ -1148,16 +1151,23 @@ def _drawn_text(node, path=""):
         yield path, node
 
 
-def record_id_problems(board):
+def record_id_problems(board, citations=True):
     """record-id-on-slide (spec 011 FR-019): a record id in the text of slides 1 to 9 or the closing page, outside a
-    figure token. The appendix and the sources page may show ids."""
+    figure token. The appendix and the sources page may show ids. With `citations` False (data an earlier version
+    wrote, with no idea.kind, checked as it is), a block's `source` line may cite ids: the pack command drops them."""
     places = [(f"slide {s.get('n')}", s) for s in _dicts(board.get("slides"))
               if str(s.get("n")).lower() not in ("appendix", "10")]
     if isinstance(board.get("closing"), dict):
         places.append(("board.closing", board["closing"]))
     out = []
     for where, element in places:
-        for path, text in _drawn_text({k: v for k, v in element.items() if k != "n"}):
+        shown = [(f"{path}.id", node["id"]) for path, node in _walk(element)
+                 if isinstance(node, dict) and node.get("type") in ("list", "questions")
+                 for path, node in ((f"{path}.items[{i}]", it) for i, it in enumerate(_dicts(node.get("items"))))
+                 if isinstance(node.get("id"), str)]
+        for path, text in list(_drawn_text({k: v for k, v in element.items() if k != "n"})) + shown:
+            if not citations and path.endswith(".source"):
+                continue
             for found in dict.fromkeys(_RECORD_ID.findall(_FIG_TOKEN.sub("", text))):
                 out.append(f"record-id-on-slide: {where} {path} shows {found}; say it in words, the appendix and "
                            "the sources page carry the ids")
@@ -1258,8 +1268,13 @@ def deck_problems(data, slides):
 
 
 def question_problems(board, shown, approver_ids=None, open_ids=None):
-    """unanswered-question (spec 011 FR-016): each `board.questions` entry leads to a slide the deck shows or to an
-    open question (on file, when `open_ids` is given); each approver question in `approver_ids` is listed."""
+    """unanswered-question (spec 011 FR-016): each `board.questions` entry leads to a slide the deck shows with
+    content, not only a gap, or to an open question the appendix lists with its owner (and on file, when `open_ids`
+    is given); each approver question in `approver_ids` is listed."""
+    slides = _dicts(board.get("slides"))
+    present = {str(s.get("n")).lower() for s in slides}
+    owned = {node["id"].strip() for s in slides if str(s.get("n")).lower() == "appendix" for _, node in _walk(s)
+             if isinstance(node, dict) and isinstance(node.get("id"), str) and not _blank(node.get("owner"))}
     questions = board.get("questions", [])
     if not isinstance(questions, list):
         return ["unanswered-question: board.questions must be a list"]
@@ -1275,12 +1290,18 @@ def question_problems(board, shown, approver_ids=None, open_ids=None):
         elif "slide" in q:
             if _role(q["slide"]) not in shown:
                 out.append(f"unanswered-question: {qid} leads to slide {q['slide']}, which the deck does not show")
+            elif _role(q["slide"]) not in present:
+                out.append(f"unanswered-question: {qid} leads to slide {q['slide']}, which holds only a gap; leave it "
+                           "to an open question the appendix lists with its owner")
         else:
             oq = q["open_question"]
             if not isinstance(oq, str) or not _OPEN_QUESTION.fullmatch(oq.strip()):
                 out.append(f"unanswered-question: {qid} open_question must name a Q-nnn record")
             elif open_ids is not None and oq.strip() not in open_ids:
                 out.append(f"unanswered-question: {qid} leads to {oq.strip()}, which open-questions.md does not hold")
+            elif oq.strip() not in owned:
+                out.append(f"unanswered-question: {qid} leads to {oq.strip()}, which the appendix does not list with "
+                           "its owner")
     for aq in sorted((approver_ids or set()) - listed, key=lambda a: int(a[3:])):
         out.append(f"unanswered-question: {aq} is recorded in spec.md but not in board.questions")
     return out
@@ -1402,8 +1423,12 @@ def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_expo
     # Kind, period and order (spec 011); a review requires only the slides it shows.
     deck, required = deck_problems(data, slides)
     problems.extend(deck)
-    approver_ids = set(_APPROVER_QUESTION.findall(spec_text)) if spec_text is not None else None
+    approver_ids = (set(_APPROVER_QUESTION.findall(re.sub(r"<!--.*?-->", "", spec_text, flags=re.S)))
+                    if spec_text is not None else None)
     problems.extend(question_problems(board, required, approver_ids, open_question_ids))
+    for n in sorted(left_out_roles(board) - set(required)):
+        if f"slide:{n}" in gaps:
+            add(f"bad-order: gaps name slide {n}, which board.left_out leaves out; drop that gap")
 
     # Required slides and sections: present or listed in gaps.
     seen_slides = {str(s.get("n")).lower(): s for s in slides}
@@ -1510,7 +1535,7 @@ def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_expo
     for section in sections:
         check_element("section", section.get("id"), section, False)
     problems.extend(_tech_mirror_problems(slides, sections, figures))
-    problems.extend(record_id_problems(board))
+    problems.extend(record_id_problems(board, new_export or "kind" in idea))
     problems.extend(board_framework_problems(board))
 
     # Public sharing flags anywhere in the data.
@@ -1530,6 +1555,12 @@ def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_expo
         problems.extend(link_problems(data))
         for part in ("board", "tech"):
             problems.extend(_repeated_unit_problems(data.get(part), figures, part))
+
+    # Without the document no tech link is current (spec 011 FR-025b).
+    links = data.get("links") if isinstance(data.get("links"), dict) else {}
+    for key in ("tech_artifact", "docs") if not has_tech else ():
+        if isinstance(links.get(key), str) and links[key].strip():
+            add(f"links-mismatch: links.{key} holds an address, but the package has no tech document; set it to null")
 
     # links.md matches links.
     if links_md is not None:
