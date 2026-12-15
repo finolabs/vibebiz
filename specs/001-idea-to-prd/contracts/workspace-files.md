@@ -7,7 +7,7 @@ index.html                       fixed template + JSON block (data-model "Table 
 constitution.md                  frontmatter per data-model "Ground rules" (plus the optional `brand` the constitution skill writes and the optional `companions` record package writes)
 specs/NNN-<slug>/
   spec.md                        idea requirement (template in contracts/exports.md "Snapshot")
-  coverage.md                    frontmatter per data-model "Idea"; body: human table of A–O
+  coverage.md                    frontmatter per data-model "Idea", plus the optional `kind`, `tech_view` and `deck` of spec 011; body: human table of A–O
   plan.md                        business plan; estimate_status mirrored from coverage
   decisions.md                   append-only D-### entries
   assumptions.md                 append-only A-### entries (only tested and evidence filled in later)
@@ -18,6 +18,7 @@ specs/NNN-<slug>/
   diagrams/NN-<name>.brief.md    plus rendered .html/.svg
   exports/
     board-deck.html  tech-prd.html  spec.md  data.json  links.md
+                                 tech-prd.html only when the user chose the tech document (spec 011)
     board-deck.pptx  tech-prd.docx   optional, made by a companion when the user chose them
     board-deck.pdf  tech-prd.pdf     optional, printed from the views by the agent when the user chose PDF
     history/YYYY-MM-DD/          previous export sets
