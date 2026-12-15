@@ -360,6 +360,68 @@ class PackIdea(unittest.TestCase):
         self.assertEqual(shipped.read_text(encoding="utf-8"), PACK.read_text(encoding="utf-8"))
 
 
+class VerifyPages(unittest.TestCase):  # spec 011 T028, FR-028: --verify finds a page edited after packaging
+    def snapshot(self, idea):
+        return {p.name: p.read_bytes() for p in (idea.path / "exports").iterdir() if p.is_file()}
+
+    def test_pages_as_packaged_pass_and_nothing_is_written(self):
+        with Idea() as idea:
+            run("--idea", idea.path)
+            before = self.snapshot(idea)
+            r = run("--verify", "--idea", idea.path)
+            self.assertEqual(r.returncode, 0, r.stdout)
+            lines = r.stdout.splitlines()
+            self.assertTrue(all(SUMMARY_RE.match(line) for line in lines), lines)
+            self.assertEqual([line.split()[1] for line in lines], ["board-deck", "tech-prd"])
+            self.assertEqual(self.snapshot(idea), before)
+
+    def test_a_page_edited_by_hand_stops_with_page_edited(self):
+        with Idea() as idea:
+            run("--idea", idea.path)
+            board = idea.path / "exports" / "board-deck.html"
+            board.write_text(board.read_text(encoding="utf-8").replace("</body>", "<p>sửa tay</p></body>"),
+                             encoding="utf-8")
+            before = self.snapshot(idea)
+            r = run("--verify", "--idea", idea.path)
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertRegex(r.stdout, r"(?m)^page-edited: board-deck ")
+            self.assertNotRegex(r.stdout, r"(?m)^page-edited: tech-prd")
+            self.assertRegex(r.stdout, r"(?m)^stop: ")
+            self.assertEqual(self.snapshot(idea), before, "--verify writes nothing")
+
+    def test_data_changed_after_packaging_stops_with_page_edited(self):
+        with Idea() as idea:
+            run("--idea", idea.path)
+            data = idea.data()
+            slide(data, 3)["message"] += " Thêm."
+            idea.data_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            r = run("--verify", "--idea", idea.path)
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertRegex(r.stdout, r"(?m)^page-edited: board-deck ")
+
+    def test_a_missing_page_stops_with_page_edited(self):
+        with Idea() as idea:
+            run("--idea", idea.path)
+            (idea.path / "exports" / "tech-prd.html").unlink()
+            r = run("--verify", "--idea", idea.path)
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertRegex(r.stdout, r"(?m)^page-edited: tech-prd ")
+
+    def test_deck_alone_checks_only_the_board(self):
+        with Idea(deck_alone) as idea:
+            (idea.path / "exports" / "tech-prd.html").unlink()
+            run("--idea", idea.path)
+            r = run("--verify", "--idea", idea.path)
+            self.assertEqual(r.returncode, 0, r.stdout)
+            self.assertEqual([line.split()[1] for line in r.stdout.splitlines()], ["board-deck"])
+
+    def test_verify_needs_the_idea_and_takes_no_other_option(self):
+        for args in (("--verify",), ("--verify", "--draft", "--idea", "x"),
+                     ("--verify", "--view", "board-deck", "--data", "x", "--out", "y")):
+            with self.subTest(args=args):
+                self.assertEqual(run(*args).returncode, 2)
+
+
 class DrivePath(unittest.TestCase):
     """core/package/drive-mode.md step 3: the Drive path runs the same preparation and checks (code review B1)."""
 
