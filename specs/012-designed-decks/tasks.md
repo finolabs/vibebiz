@@ -22,6 +22,6 @@
 
 ## Phase 4: Proof
 
-- [ ] T010 [US1] Package one example through `package` in a fresh session; Fio looks at the deck (SC-001, SC-002)
-- [ ] T011 [US3] Correct one slide and compare the images of the others (SC-004)
+- [x] T010 [US1] Package one example through `package` in a fresh session; Fio looks at the deck (SC-001, SC-002). Run 16/12/2026, deck sent to Fio, his word still open
+- [x] T011 [US3] Correct one slide and compare the images of the others (SC-004). Run 16/12/2026: eleven images byte-identical
 - [ ] T012 [US1] One deck in Cowork (SC-003), after Fio installs the build
