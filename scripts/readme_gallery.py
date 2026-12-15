@@ -162,7 +162,7 @@ BLOCKS = [
 TEXT = {
     "en": dict(
         file="README.md", next="## Install at a glance", h="## Layout gallery",
-        intro="Every slide arrangement, page and picture block the board deck and the requirements document draw. "
+        intro="Every slide arrangement and page the board deck and the requirements document draw, and every picture block except plain text and the gap marker, which can appear on any slide. "
               "Each one is drawn from `exports/data.json` in a fixed template, with every value from the data. "
               "The screens come from fictional retail data in Vietnamese (`scripts/readme_gallery_data/`, the worked "
               "example and the templates' sample data); every company and figure is made up. In the requirements document the same block is drawn "
@@ -173,7 +173,7 @@ TEXT = {
         noboard="The example data puts this block in the requirements document only.", board="board deck", tech="requirements document"),
     "vi": dict(
         file="README.vi.md", next="## Cài nhanh", h="## Bộ sưu tập bố cục",
-        intro="Mọi kiểu sắp xếp slide, trang và khối hình mà bản trình bày và tài liệu yêu cầu vẽ được. Mỗi khối "
+        intro="Mọi kiểu sắp xếp slide và trang mà bản trình bày và tài liệu yêu cầu vẽ được, cùng mọi khối hình trừ đoạn chữ thường và dấu \"chưa làm rõ\", vốn có thể xuất hiện trên bất kỳ slide nào. Mỗi khối "
               "được vẽ từ `exports/data.json` trong một mẫu cố định, mọi giá trị đều lấy từ dữ liệu. Ảnh chụp từ dữ liệu "
               "bán lẻ giả định bằng tiếng Việt (`scripts/readme_gallery_data/`, ví dụ mẫu và dữ liệu mẫu của các mẫu "
               "trang); mọi công ty và con số trong đó đều hư cấu. Trong tài liệu yêu cầu, cùng khối đó được vẽ thành bảng hoặc hình đơn giản hơn. "

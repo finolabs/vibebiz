@@ -85,7 +85,7 @@ Three fictional retail ideas, each as the two views vibebiz packages: a board de
 
 ## Layout gallery
 
-Every slide arrangement, page and picture block the board deck and the requirements document draw. Each one is drawn from `exports/data.json` in a fixed template, with every value from the data. The screens come from fictional retail data in Vietnamese (`scripts/readme_gallery_data/`, the worked example and the templates' sample data); every company and figure is made up. In the requirements document the same block is drawn as a table or a simpler diagram. Click an image to open it at full size.
+Every slide arrangement and page the board deck and the requirements document draw, and every picture block except plain text and the gap marker, which can appear on any slide. Each one is drawn from `exports/data.json` in a fixed template, with every value from the data. The screens come from fictional retail data in Vietnamese (`scripts/readme_gallery_data/`, the worked example and the templates' sample data); every company and figure is made up. In the requirements document the same block is drawn as a table or a simpler diagram. Click an image to open it at full size.
 
 ### Slide arrangements and pages
 
