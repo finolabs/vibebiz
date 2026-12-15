@@ -207,6 +207,8 @@ Rules for the content:
 
 Publish `board-deck.html`, and `tech-prd.html` when it was made, each as a private Artifact.
 
+A finished page is never edited, by hand or by a command: a correction goes into the idea's files and the set is packaged again. With a shell, just before each publish or update of a view (here, section 9 and section 10 step 2), run the pack command with `--verify` before `--idea`, the same paths. It writes nothing; a `page-edited` line stops publishing until the page is made again from `data.json` by section 7 step 4.
+
 - **First version**: create each Artifact, private, and record its address in `links` (`board_artifact`, `tech_artifact`).
 - **Later versions**: update the existing Artifact at the address in the previous links, so the link the user already has shows the new version. If the platform cannot update it in place, publish a new private Artifact, record its address, and tell the user in one sentence that the earlier link still shows the previous version.
 - **Artifacts unavailable** in this session: keep the HTML files in the idea folder, leave their links `null`, and say where they are in the closing message (section 12).

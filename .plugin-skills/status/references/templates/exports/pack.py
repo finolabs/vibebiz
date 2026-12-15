@@ -2,6 +2,7 @@
 """vibebiz pack command (spec 009, FR-031): the mechanical steps of packaging, run in one command.
 
     python3 pack.py --idea <idea folder> [--draft]
+    python3 pack.py --verify --idea <idea folder>
     python3 pack.py --view <view> --data <data.json | working page folder> --out <page>
 
 --idea reads <idea>/exports/data.json as the model wrote it and:
@@ -17,6 +18,10 @@
   4. estimates fit: word limits of titles, messages and board tables, a footer that may not fit its line, and a
      slide body likely to run below the content area (slide_fit).
 It never writes content: a field the data leaves empty stays empty and shows as a gap.
+
+--verify --idea writes nothing: it makes each page again in memory from exports/data.json as it stands and compares
+it with the page on disk (core/package.md section 8). A page that differs or is missing is `page-edited: <view> ...`
+and a `stop:` line, exit 1; pages that match are `ok <view> <bytes>`, exit 0.
 
 --view makes one page, also the working page (core/working-page.md section 5), with the same link checks.
 
@@ -588,7 +593,7 @@ def fit(data, pc):
     return found
 
 
-def pack(idea, draft=False):
+def pack(idea, draft=False, verify=False):
     """The summary lines and the exit code for one idea folder. The folder is opened from the workspace that holds it
     (the folder above `specs/`, or the idea's own parent elsewhere, as for a scratch idea folder), one level at a time
     without following a link, so a link put in place of the idea folder or of `specs/` sends nothing elsewhere."""
@@ -602,7 +607,39 @@ def pack(idea, draft=False):
         for level in levels:
             root = stack.enter_context(Folder(level, root))
         exports = stack.enter_context(Folder("exports", root))
-        return pack_in(root, exports, draft)
+        return verify_in(exports) if verify else pack_in(root, exports, draft)
+
+
+def verify_in(exports):
+    """--verify inside the opened exports folder: each page the data makes, made again in memory and compared with the
+    page on disk byte for byte. Nothing is written."""
+    text = exports.read("data.json")
+    data = load(text, "data.json")
+    if not isinstance(data, dict):
+        raise Stop("data.json is not an object")
+    lines, edited = [], False
+    for view in VIEWS:
+        if VIEWS[view][0] not in data:
+            continue
+        page, _ = assemble(view, text)
+        name = view + ".html"
+        if not exists(name, exports):
+            lines.append("page-edited: %s exports/%s is missing" % (view, name))
+            edited = True
+            continue
+        try:
+            same = exports.read(name, size=len(page.encode("utf-8"))) == page
+        except Stop:
+            same = False
+        if same:
+            lines.append("ok %s %d" % (view, len(page.encode("utf-8"))))
+        else:
+            lines.append("page-edited: %s exports/%s is not the page its data makes" % (view, name))
+            edited = True
+    if edited:
+        lines.append("stop: a page differs from what exports/data.json makes; record the change in the idea's files "
+                     "and package again")
+    return lines, 1 if edited else 0
 
 
 def pack_in(root, exports, draft):
@@ -660,19 +697,23 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="vibebiz pack command", allow_abbrev=False)
     parser.add_argument("--idea", help="the idea folder: map, check, write both views, estimate fit")
     parser.add_argument("--draft", action="store_true", help="mark the set as a draft")
+    parser.add_argument("--verify", action="store_true",
+                        help="with --idea: compare the pages with what data.json makes; write nothing")
     parser.add_argument("--view", help="make one page: board-deck, tech-prd, working-page or working-page-files")
     parser.add_argument("--data", help="with --view: the data.json, or the working page's folder")
     parser.add_argument("--out", help="with --view: the page to write")
     args = parser.parse_args(argv)
     try:
         if args.view:
-            if not (args.data and args.out) or args.idea:
+            if not (args.data and args.out) or args.idea or args.verify:
                 parser.error("--view needs --data and --out, and no --idea")
             print("ok %s %d" % (args.view, make_page(args.view, args.data, args.out)))
             return 0
         if not args.idea:
             parser.error("give --idea, or --view with --data and --out")
-        lines, code = pack(args.idea, args.draft)
+        if args.verify and args.draft:
+            parser.error("--verify takes --idea alone")
+        lines, code = pack(args.idea, args.draft, args.verify)
     except (Stop, OSError, ValueError, KeyError, TypeError) as err:
         print("stop: %s" % err)
         print("stop: %s" % err, file=sys.stderr)
