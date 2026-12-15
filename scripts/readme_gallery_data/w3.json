@@ -8,6 +8,17 @@
     "estimate_status": "not-tech-reviewed"
   },
   "board": {
+    "frameworks": [
+     {"id": "m-c-ti-u-v-k-t-qu-then-ch-t-okr", "name": "Mục tiêu và kết quả then chốt (OKR)"},
+     {"id": "c-y-ch-s", "name": "Cây chỉ số"},
+     {"id": "so-s-nh-tr-c-v-sau", "name": "So sánh trước và sau"},
+     {"id": "kh-p-gi-tr-v-i-nhu-c-u-kh-ch", "name": "Khớp giá trị với nhu cầu khách"},
+     {"id": "chu-i-gi-tr-porter", "name": "Chuỗi giá trị (Porter)"},
+     {"id": "ph-n-lo-i-u-ti-n-ph-m-vi-moscow", "name": "Phân loại ưu tiên phạm vi (MoSCoW)"},
+     {"id": "theo-d-i-ch-s-so-v-i-m-c-ti-u", "name": "Theo dõi chỉ số so với mục tiêu"},
+     {"id": "s-quy-tr-nh-sipoc", "name": "Sơ đồ quy trình (SIPOC)"},
+     {"id": "k-ho-ch-th-i-m", "name": "Kế hoạch thí điểm"}
+    ],
     "closing": {"decision": "Ban lãnh đạo duyệt bản thử trong một quý, sau đó xét lại", "actions": [{"what": "Chọn nhóm khách và cửa hàng chạy thử", "owner": "Giám đốc vận hành", "when": "2027-01-10"}, {"what": "Chốt người duyệt nội dung gửi khách", "owner": "", "when": ""}]},
     "slides": [
       {

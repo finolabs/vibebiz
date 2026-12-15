@@ -8,6 +8,17 @@
     "estimate_status": "not-tech-reviewed"
   },
   "board": {
+    "frameworks": [
+     {"id": "tri-n-khai-theo-ch-ng-stage-gate", "name": "Triển khai theo chặng (Stage-gate)"},
+     {"id": "ph-n-t-ch-nguy-n-nh-n-g-c-5-whys", "name": "Phân tích nguyên nhân gốc (5 Whys)"},
+     {"id": "tr-c-t-m-c-ti-u", "name": "Trụ cột mục tiêu"},
+     {"id": "so-s-nh-n-ng-l-c-theo-kh-u", "name": "So sánh năng lực theo khâu"},
+     {"id": "n-ng-l-c-c-ng-v-m-m-mckinsey-7s", "name": "Năng lực cứng và mềm (McKinsey 7S)"},
+     {"id": "b-n-l-c-khi-i-th-i-quen-four-forces", "name": "Bốn lực khi đổi thói quen (Four Forces)"},
+     {"id": "ngu-n-t-o-gi-tr", "name": "Nguồn tạo giá trị"},
+     {"id": "s-x-ng-c-ishikawa", "name": "Sơ đồ xương cá (Ishikawa)"},
+     {"id": "l-tr-nh-th-i-m", "name": "Lộ trình thí điểm"}
+    ],
     "slides": [
       {
         "n": 1,

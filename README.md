@@ -59,7 +59,7 @@ Not every idea is something new to build. When you want to report on something a
 
 You correct a finished deck by saying what to change: vibebiz records the change in the idea's files and packages again. It never edits a finished page by hand.
 
-![vibebiz workflow, from a vague idea to the board and tech package](assets/diagrams/workflow.en.png)
+![vibebiz workflow, from an idea or a review to the package for the board](assets/diagrams/workflow.en.png)
 
 Behind each round, vibebiz picks the management frameworks itself. You do not have to choose or learn one: a round built from a framework opens with one plain line such as "Step 2/3: find the root cause", and a framework counts as used only once you answered one of its questions. What is still unclear decides which framework comes next, and vibebiz prefers one that can use an earlier result. This release ships 41 frameworks, from 5 Whys and the driver tree to NPV and RACI. The two route pictures below are examples, not fixed paths. [docs/framework-map.md](docs/framework-map.md) shows what each one needs first and where its result goes.
 

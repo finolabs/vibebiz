@@ -8,6 +8,16 @@
     "estimate_status": "tech-reviewed"
   },
   "board": {
+    "frameworks": [
+     {"id": "tri-n-khai-theo-ch-ng-stage-gate", "name": "Triển khai theo chặng (Stage-gate)"},
+     {"id": "c-u-n-i-chi-ph", "name": "Cầu nối chi phí"},
+     {"id": "ph-u-chuy-n-i", "name": "Phễu chuyển đổi"},
+     {"id": "u-ti-n-theo-gi-tr-v-c-ng-s-c", "name": "Ưu tiên theo giá trị và công sức"},
+     {"id": "so-s-nh-ph-ng-n-theo-chi-ph-v-l-i-ch", "name": "So sánh phương án theo chi phí và lợi ích"},
+     {"id": "ph-n-c-ng-tr-ch-nhi-m-raci", "name": "Phân công trách nhiệm (RACI)"},
+     {"id": "ph-n-t-ch-nh-y", "name": "Phân tích độ nhạy"},
+     {"id": "x-p-h-ng-nguy-n-nh-n-pareto", "name": "Xếp hạng nguyên nhân (Pareto)"}
+    ],
     "slides": [
       {
         "n": 1,
