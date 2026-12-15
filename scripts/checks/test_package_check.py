@@ -87,6 +87,11 @@ EXPECTED = {
         '("Cầu nối chi phí vận hành hàng năm") but items has 5 entries on the board and 3 in the tech copy; '
         'first difference at items[1]',
     ],
+    "invalid_bad_projection": [
+        "bad-projection: N-payback is projected and needs a basis",
+        "bad-projection: N-return-cost has a basis but is not projected",
+    ],
+    "invalid_false_review": ["false-review: idea.estimate_status is tech-reviewed"],
 }
 
 
@@ -1273,6 +1278,72 @@ class ExportFiles(unittest.TestCase):
         with contextlib.redirect_stdout(out):
             self.assertEqual(package_check.main([str(self.idea)]), 1)
         self.assertIn("bad-export-file", out.getvalue())
+
+
+class DeckAlone(unittest.TestCase):  # spec 011 T003, T004
+    def _alone(self):
+        return json.loads((FIX / "valid_deck_alone.json").read_text(encoding="utf-8"))
+
+    def test_deck_without_tech_is_valid(self):
+        self.assertEqual(package_check.check_path(FIX / "valid_deck_alone.json"), [])
+
+    def test_deck_alone_needs_not_applicable(self):
+        for status in ("not-tech-reviewed", "tech-reviewed", None):
+            data = self._alone()
+            data["idea"]["estimate_status"] = status
+            with self.subTest(status=status):
+                self.assertTrue(any(p.startswith("bad-estimate-status:") for p in package_check.check_data(data)))
+
+    def test_not_applicable_with_tech_is_refused(self):
+        data = json.loads((FIX / "valid" / "exports" / "data.json").read_text(encoding="utf-8"))
+        data["idea"]["estimate_status"] = "not-applicable"
+        self.assertTrue(any(p.startswith("bad-estimate-status:") for p in package_check.check_data(data)))
+
+    def test_deck_alone_refuses_an_estimate_label(self):
+        data = self._alone()
+        data["board"]["slides"][0]["estimate_label"] = "not tech-reviewed"
+        self.assertTrue(any(p.startswith("stale-estimate-label:") and "no tech document" in p
+                            for p in package_check.check_data(data)))
+
+    def test_deck_alone_needs_no_sections_and_no_estimate_label(self):
+        data = self._alone()
+        for fig in data["numbers"]:
+            fig["estimate"] = True
+        self.assertEqual(package_check.check_data(data), [])
+
+    def test_tech_present_keeps_its_section_check(self):
+        data = json.loads((FIX / "valid" / "exports" / "data.json").read_text(encoding="utf-8"))
+        data["tech"]["sections"] = data["tech"]["sections"][1:]
+        self.assertTrue(any(p.startswith("missing-section:") for p in package_check.check_data(data)))
+
+    def test_every_label_is_accepted_and_others_refused(self):
+        for label in ("measured", "confirmed", "assumed"):
+            data = self._alone()
+            data["numbers"][0]["label"] = label
+            with self.subTest(label=label):
+                self.assertEqual(package_check.check_data(data), [])
+        data = self._alone()
+        data["numbers"][0]["label"] = "guessed"
+        self.assertTrue(any(p.startswith("figure-incomplete:") for p in package_check.check_data(data)))
+
+    def test_blank_basis_is_no_basis(self):
+        data = self._alone()
+        next(f for f in data["numbers"] if f["label"] == "projected")["basis"] = "  "
+        self.assertTrue(any(p.startswith("bad-projection:") for p in package_check.check_data(data)))
+
+    def test_recorded_tech_review_lets_the_state_stand(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            idea = Path(tmp) / "idea"
+            shutil.copytree(FIX / "invalid_false_review", idea)
+            with open(idea / "decisions.md", "a", encoding="utf-8") as f:
+                f.write("\n## D-002 — Kỹ thuật xem lại ước tính\n\n- date: 2026-11-20\n- type: tech-review\n"
+                        "- text: Nhóm kỹ thuật giữ nguyên các ước tính.\n- reason: Người dùng báo lại\n")
+            self.assertEqual(package_check.check_path(idea), [])
+
+    def test_tech_reviewed_data_alone_is_accepted_with_a_note(self):
+        notes = []
+        self.assertEqual(package_check.check_path(FIX / "valid_tech_reviewed.json", notes=notes), [])
+        self.assertTrue(any("tech-review" in n for n in notes), notes)
 
 
 class StoredAddresses(unittest.TestCase):

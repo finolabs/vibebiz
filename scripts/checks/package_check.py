@@ -16,8 +16,15 @@ Conventions this check relies on (the data contract leaves them open):
 These match the export templates; contracts/exports.md "data.json
 conventions" lists them.
 
-* Required board slides: `n` = 1..9 and "appendix". Required tech sections:
-  the ids in TECH_SECTIONS. A required slide or section that is not present
+* The tech document is a choice (spec 011): `tech` absent means it was not
+  chosen, and `idea.estimate_status` is then exactly `not-applicable`; with
+  `tech` present it is `not-tech-reviewed` or `tech-reviewed`. Anything else
+  is `bad-estimate-status`. Without `tech`, no tech section, copied block,
+  tech list of weighed items or estimate label is required, and an
+  `estimate_label` anywhere is `stale-estimate-label`.
+* Required board slides: `n` = 1..9 and "appendix". Required tech sections,
+  when `tech` is present: the ids in TECH_SECTIONS. A required slide or
+  section that is not present
   must be listed in `gaps` as `{field, slide}` or `{field, section}`. A gap
   entry never switches off the other checks on an element that is present.
 * A figure is referenced by id through a `{{<id>}}` token in any text, or
@@ -38,6 +45,12 @@ conventions" lists them.
   every slide, section or block that references one carries
   `estimate_label: "not tech-reviewed"` (on the element itself or on its
   slide or section). Once `tech-reviewed`, that label must be gone.
+* `false-review`: in an idea folder, `tech-reviewed` needs a decision with
+  `type: tech-review` in decisions.md (core/outcomes/tech-review.md). A
+  data.json checked by itself cannot show one; it is accepted with a note.
+* Figure labels: `measured`, `confirmed`, `assumed`, `projected`. A
+  `projected` figure carries a non-empty `basis`; any other label carries
+  none (`bad-projection`).
 * A chart is a block with `type: "chart"` and must name a non-empty `source`
   and a non-empty `period`.
 * `frameworks[]` entries are non-empty names or objects with a non-empty
@@ -60,7 +73,7 @@ conventions" lists them.
   every card id in a category's `frameworks` is named in `frameworks[]` of a
   slide that category feeds (CATEGORY_SLIDES, from the export guidelines'
   slide map), or of the appendix; a category that feeds no slide names it in
-  a tech section. An entry names a card by its `id`, its shipped name, or
+  a tech section, or without `tech` in the appendix. An entry names a card by its `id`, its shipped name, or
   a legacy name whose lower-case words start with the id's words
   ("Driver tree (KPI tree)" names `driver-tree`).
 * Export files (spec 008, core/package.md §7 step 1): in an idea folder,
@@ -101,10 +114,11 @@ TECH_SECTIONS = [
     "glossary",
     "open-questions",  # one section holding blocking and non-blocking questions
 ]
-TOP_KEYS = ["idea", "board", "tech", "numbers", "gaps", "links"]
+TOP_KEYS = ["idea", "board", "numbers", "gaps", "links"]  # `tech` is present only when the document was chosen
 IDEA_KEYS = ["id", "title", "language", "version", "draft", "estimate_status"]
 STATUSES = ("not-tech-reviewed", "tech-reviewed")
-LABELS = ("measured", "assumed")
+NO_TECH_STATUS = "not-applicable"
+LABELS = ("measured", "confirmed", "assumed", "projected")
 ESTIMATE_LABEL = "not tech-reviewed"
 LINK_KEYS = ["board_artifact", "tech_artifact", "slides", "docs"]
 # Which board slides each coverage category feeds (core/export-guidelines.md "Slide map").
@@ -1077,6 +1091,12 @@ def _records_no_action(decisions_md, decision, version):
             and field(latest[-1], "actions") == "none")
 
 
+def _records_tech_review(decisions_md):
+    """Whether decisions.md holds an entry of type tech-review (core/outcomes/tech-review.md step 3)."""
+    return any(re.search(r"^-[ \t]*type:[ \t]*tech-review[ \t]*$", e, re.M)
+               for e in re.split(r"^##[ \t]", decisions_md, flags=re.M)[1:])
+
+
 def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_export=False, decisions_md=None):
     """Return the list of problems in a parsed data.json (empty when valid).
 
@@ -1107,8 +1127,13 @@ def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_expo
         if key not in idea:
             add(f"bad-structure: missing idea.{key}")
     status = idea.get("estimate_status")
-    if "estimate_status" in idea and status not in STATUSES:
-        add(f"bad-estimate-status: {status!r} is not one of {', '.join(STATUSES)}")
+    has_tech = "tech" in data
+    if "estimate_status" in idea and has_tech and status not in STATUSES:
+        add(f"bad-estimate-status: {status!r} is not one of {', '.join(STATUSES)} (the package has a tech document)")
+    elif "estimate_status" in idea and not has_tech and status != NO_TECH_STATUS:
+        add(f"bad-estimate-status: {status!r} must be {NO_TECH_STATUS} when the package has no tech document")
+    if status == "tech-reviewed" and has_tech and decisions_md is not None and not _records_tech_review(decisions_md):
+        add("false-review: idea.estimate_status is tech-reviewed, but decisions.md records no tech-review decision")
     not_reviewed = status == "not-tech-reviewed"
 
     gaps = _gap_refs(data)
@@ -1140,8 +1165,12 @@ def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_expo
             if _blank(fig.get(field)):
                 add(f"figure-incomplete: {fid} has no {field}")
         if fig.get("label") not in LABELS:
-            add(f"figure-incomplete: {fid} label must be measured or assumed, "
+            add(f"figure-incomplete: {fid} label must be one of {', '.join(LABELS)}, "
                 f"not {fig.get('label')!r}")
+        if fig.get("label") == "projected" and _blank(fig.get("basis")):
+            add(f"bad-projection: {fid} is projected and needs a basis")
+        elif fig.get("label") != "projected" and "basis" in fig:
+            add(f"bad-projection: {fid} has a basis but is not projected")
         # Optional fields (spec 009 data-model): a name of at most 40 characters, a publication, and a
         # locator only beside its publication.
         if "name" in fig and (not isinstance(fig["name"], str) or _blank(fig["name"]) or len(fig["name"]) > 40):
@@ -1186,7 +1215,7 @@ def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_expo
         if n not in seen_slides and f"slide:{n}" not in gaps:
             add(f"missing-slide: slide {n} is neither present nor listed in gaps")
     seen_sections = {s.get("id"): s for s in sections}
-    for sid in TECH_SECTIONS:
+    for sid in TECH_SECTIONS if has_tech else ():
         if sid not in seen_sections and f"section:{sid}" not in gaps:
             add(f"missing-section: section {sid} is neither present nor listed in gaps")
 
@@ -1272,11 +1301,12 @@ def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_expo
             if fid in figures and value is not _MISSING and figures[fid].get("value") != value:
                 add(f"figure-mismatch: {where} shows {fid} as {value!r}, numbers says "
                     f"{figures[fid].get('value')!r}")
-        if status == "tech-reviewed":
+        if status == "tech-reviewed" or not has_tech:
             for _, node in _walk(element):
                 if isinstance(node, dict) and _has_estimate_label(node):
                     add(f'stale-estimate-label: {where} still carries "{ESTIMATE_LABEL}" '
-                        "although estimates are tech-reviewed")
+                        + ("although estimates are tech-reviewed" if has_tech
+                           else "although the package has no tech document"))
                     break
 
     for slide in slides:
@@ -1359,9 +1389,12 @@ def check_applied_cards(data, coverage):
             if code in CATEGORY_SLIDES:
                 places = [slides.get(n) for n in sorted(CATEGORY_SLIDES[code] | {"appendix"})]
                 where = "its slide"
-            else:
+            elif "tech" in data:
                 places = sections
                 where = "a tech section"
+            else:
+                places = [slides.get("appendix")]
+                where = "the appendix"
             named = any(
                 _names_card(entry, str(card))
                 for place in places if isinstance(place, dict)
@@ -1510,6 +1543,8 @@ def _check_weighed_displays(data, weighed, clarification_dates):
         ("board", "slides", "n", "appendix", "slide appendix"),
         ("tech", "sections", "id", "open-questions", "section open-questions"),
     ):
+        if view == "tech" and "tech" not in data:
+            continue
         group = data.get(view)
         matches = set()
         for element in _dicts(group.get(collection) if isinstance(group, dict) else None):
@@ -1526,7 +1561,7 @@ def _check_weighed_displays(data, weighed, clarification_dates):
         if not matches:
             problems.append(f"weighed-display: {where} needs a list matching the items and refs in weighed[]")
         displays.append(matches)
-    if not problems and not displays[0] & displays[1]:
+    if not problems and len(displays) == 2 and not displays[0] & displays[1]:
         problems.append("weighed-display: the board and tech lists show different references")
     return problems
 
@@ -1770,6 +1805,11 @@ def _check_data_path(path, handles, *, new_export=False, data_text=None, notes=N
                     + check_applied_cards(data, coverage))
     board = data.get("board") if isinstance(data, dict) else None
     closing = board.get("closing") if isinstance(board, dict) else None
+    idea = data.get("idea") if isinstance(data, dict) else None
+    if (handles is None and notes is not None and isinstance(data, dict) and "tech" in data
+            and isinstance(idea, dict) and idea.get("estimate_status") == "tech-reviewed"):
+        notes.append("note: idea.estimate_status is tech-reviewed; data.json checked by itself has no decisions.md to "
+                     "confirm a tech-review decision, so it is accepted; check the idea folder to confirm it")
     if handles is None and notes is not None and isinstance(closing, dict) and closing.get("actions") == []:
         notes.append("note: board.closing.actions is empty; data.json checked by itself has no decisions.md to "
                      "confirm actions: none, so it is accepted; check the idea folder to confirm it")
