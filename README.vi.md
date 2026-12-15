@@ -59,7 +59,7 @@ Không phải ý tưởng nào cũng là làm mới. Khi bạn cần tổng kế
 
 Muốn sửa một bản trình bày đã xong, bạn chỉ cần nói cần sửa gì: vibebiz ghi chỗ sửa vào hồ sơ ý tưởng rồi đóng gói lại, không bao giờ sửa tay trang đã làm xong.
 
-![Quy trình vibebiz, từ ý tưởng mơ hồ đến bộ tài liệu cho ban lãnh đạo và đội kỹ thuật](assets/diagrams/workflow.vi.png)
+![Quy trình vibebiz, từ ý tưởng hay bài tổng kết đến bộ trình ban lãnh đạo](assets/diagrams/workflow.vi.png)
 
 Trong mỗi vòng, vibebiz tự chọn phương pháp phân tích (framework); bạn không phải chọn, cũng không phải học. Vòng nào đi theo một phương pháp thì mở đầu bằng một dòng dễ hiểu như "Bước 2/3: tìm gốc vấn đề". Một phương pháp chỉ được tính là đã dùng khi bạn đã trả lời ít nhất một câu hỏi của nó. Điều còn chưa rõ quyết định phương pháp tiếp theo, và vibebiz ưu tiên phương pháp dùng được kết quả đã có. Bản này có 41 phương pháp, từ 5 Whys và cây chỉ số đến NPV và RACI. Hai sơ đồ đường đi dưới đây là ví dụ, không phải lộ trình cố định. Trang [docs/framework-map.md](docs/framework-map.md) cho biết mỗi phương pháp cần có gì trước và kết quả của nó được dùng tiếp ở đâu.
 
@@ -85,7 +85,7 @@ Ba ý tưởng bán lẻ hư cấu, mỗi ý tưởng có đủ hai bản mà vi
 
 ## Bộ sưu tập bố cục
 
-Mọi kiểu sắp xếp slide và trang mà bản trình bày và tài liệu yêu cầu vẽ được, cùng mọi khối hình trừ đoạn chữ thường và dấu "chưa làm rõ", vốn có thể xuất hiện trên bất kỳ slide nào. Mỗi khối được vẽ từ `exports/data.json` trong một mẫu cố định, mọi giá trị đều lấy từ dữ liệu. Ảnh chụp từ dữ liệu bán lẻ giả định bằng tiếng Việt (`scripts/readme_gallery_data/`, ví dụ mẫu và dữ liệu mẫu của các mẫu trang); mọi công ty và con số trong đó đều hư cấu. Trong tài liệu yêu cầu, cùng khối đó được vẽ thành bảng hoặc hình đơn giản hơn. Bấm vào ảnh để xem cỡ đầy đủ.
+Mọi kiểu sắp xếp slide, trang và khối hình mà bản trình bày và tài liệu yêu cầu vẽ được. Mỗi khối được vẽ từ `exports/data.json` trong một mẫu cố định, mọi giá trị đều lấy từ dữ liệu. Ảnh chụp từ dữ liệu bán lẻ giả định bằng tiếng Việt (`scripts/readme_gallery_data/`, ví dụ mẫu và dữ liệu mẫu của các mẫu trang); mọi công ty và con số trong đó đều hư cấu. Trong tài liệu yêu cầu, cùng khối đó được vẽ thành bảng hoặc hình đơn giản hơn. Bấm vào ảnh để xem cỡ đầy đủ.
 
 ### Các kiểu sắp xếp slide và các trang
 
