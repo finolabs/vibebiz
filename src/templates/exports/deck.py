@@ -1,13 +1,11 @@
-#!/usr/bin/env python3
-"""Make exports/board-deck.html from the designed exports/deck.src.html and exports/data.json."""
-import argparse
+"""The board page made from a designed source (exports/deck.src.html) and exports/data.json, for pack.py beside it.
+
+build() reads and writes no file: pack.py opens the idea folder and hands over the texts.
+"""
 import html
 import json
 import re
-import sys
-from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
 TOKEN = re.compile(r"\{\{\s*([A-Z]+-\d+)\s*(?:\|\s*(v|tr|tỷ)\s*)?\}\}")
 SCALE = {"tr": 1e6, "tỷ": 1e9}
 BASE = """*{box-sizing:border-box;margin:0;padding:0}
@@ -17,6 +15,7 @@ body{font-family:"VB Sans",system-ui,sans-serif;-webkit-font-smoothing:antialias
 .slide{position:relative;width:1280px;height:720px;overflow:hidden;background:#fff;transform:scale(var(--z,1));transform-origin:0 0}
 .foot{position:absolute;left:64px;right:64px;bottom:28px;display:flex;justify-content:space-between;gap:32px;font-size:13px;line-height:18px}
 svg{display:block;overflow:visible}
+.draft-mark{position:absolute;top:16px;right:64px;padding:2px 10px;background:#111;color:#fff;font-size:15px;line-height:22px;font-weight:600}
 @media print{@page{size:1280px 720px;margin:0}html{background:none}.frame{margin:0;width:1280px;height:720px;break-after:page}.slide{transform:none}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 """
 SCRIPT = """(function(){
@@ -68,24 +67,39 @@ def number(value, lang):
     return text if lang == "en" else text.translate(str.maketrans(",.", ".,"))
 
 
-def build(idea):
-    data = json.loads((idea / "exports/data.json").read_text(encoding="utf-8"))
-    src = (idea / "exports/deck.src.html").read_text(encoding="utf-8")
-    src = re.sub(r"<!--.*?-->", "", src, flags=re.S)
-    lang = data["idea"].get("language", "vi")
+OUTSIDE = re.compile(r"<(?:script|iframe|link|meta|base|object|embed|form)\b|\son\w+\s*=|@import"
+                     r"|\b(?:src|href|srcset|poster|action|data)\s*=\s*[\"']?\s*(?![\"'#\s]|data:image/)"
+                     r"|url\(\s*[\"']?\s*(?![\"'#\s]|data:image/)", re.I)
+FACES = re.compile(r"@font-face\s*\{[^}]*\}")
+DRAFT = {"vi": "Bản nháp", "en": "Draft"}
+# The label a slide with an estimate carries while the tech view waits for its review (export guidelines section 1).
+PENDING = {"vi": re.compile(r"chưa[^.<]{0,40}thẩm định", re.I), "en": re.compile(r"not[^.<]{0,10}tech-reviewed", re.I)}
+
+
+def build(source, raw, shared_css):
+    """(page or None, stops, notes) for the designed `source`, the text `raw` of data.json and the plugin's CSS that
+    holds the embedded fonts."""
+    data = json.loads(raw)
+    idea = data["idea"]
+    lang = str(idea.get("language", "vi"))
+    words = "vi" if lang.lower().startswith("vi") else "en"
+    source = re.sub(r"<!--.*?-->", "", source, flags=re.S)
     figures = {n["id"]: n for n in data["numbers"]}
     stops, notes, used = [], [], set()
-    if re.search(r"<script|<iframe|<link|\son\w+\s*=|@import|(?:src|href)\s*=\s*[\"'](?!#|data:)|url\(\s*[\"']?(?!#|data:)", src, re.I):
-        stops.append("outside: the source holds a script or an outside address")
-    style = "\n".join(re.findall(r"<style[^>]*>(.*?)</style>", src, re.S))
-    slides = re.findall(r"<section\b[^>]*\bclass=[\"'][^\"']*\bslide\b.*?</section>", src, re.S)
+    hit = OUTSIDE.search(source)
+    if hit:
+        stops.append("deck-outside: the source holds a script or an outside address: " + " ".join(hit[0].split()))
+    if "<!--" in source:
+        stops.append("deck-comment: a comment in the source is not closed")
+    style = "\n".join(re.findall(r"<style[^>]*>(.*?)</style>", source, re.S))
+    slides = re.findall(r"<section\b[^>]*\bclass=[\"'][^\"']*\bslide\b.*?</section>", source, re.S)
     if not slides:
-        stops.append("no-slides: no <section class=\"slide\"> found")
+        stops.append('deck-empty: no <section class="slide"> found')
 
     def fill(match, where):
         fig, form = figures.get(match[1]), match[2]
         if fig is None or fig.get("value") is None:
-            stops.append(f"no-figure: {where} {match[1]}")
+            stops.append(f"deck-figure: {where} {match[1]} has no value in data.json")
             return match[0]
         used.add(match[1])
         value = fig["value"]
@@ -94,49 +108,51 @@ def build(idea):
         if form in SCALE:
             scaled = round(value / SCALE[form], 2)
             if abs(scaled * SCALE[form] - value) > 0.5:
-                notes.append(f"note rounded: {where} {match[1]} prints as {number(scaled, lang)}")
+                notes.append(f"note: rounded, {where} {match[1]} prints as {number(scaled, lang)}")
             return number(float(scaled), lang)
         text, unit = number(value, lang), str(fig.get("unit") or "")
         if form == "v" or not unit:
             return text
-        return text + ("" if unit == "%" else " ") + html.escape(unit)
+        return text + ("" if unit == "%" else " ") + html.escape(unit)
 
+    waiting = "tech" in data and idea.get("estimate_status") == "not-tech-reviewed"
     pages = []
     for index, slide in enumerate(slides, 1):
         where = f"slide {index}"
+        named = set(re.findall(r"\{\{\s*([A-Z]+-\d+)", slide))
+        if waiting and not PENDING[words].search(slide):
+            bare_ids = sorted(i for i in named if (figures.get(i) or {}).get("estimate") is True)
+            if bare_ids:
+                stops.append(f"deck-label: {where} prints {', '.join(bare_ids)} without the words that the estimate "
+                             "is not tech-reviewed")
         bare = html.unescape(re.sub(r"<[^>]+>", " ", TOKEN.sub(" ", slide)))
-        bare = re.sub(r"\b\d{1,2}/\d{1,2}(?:/\d{4})?\b|\b\d{1,2}/\d{4}\b|\b(?:19|20)\d\d\b|(?i:quý|tháng|tuần|ngày|bước|[TQ])\s?\d+(?:\s?[–-]\s?\d+)?", " ", bare)
+        bare = re.sub(r"\b\d{1,2}[–-]\d{1,2}/\d{4}\b|\b\d{1,2}/\d{1,2}(?:/\d{4})?\b|\b\d{1,2}/\d{4}\b"
+                      r"|\b(?:19|20)\d\d\b"
+                      r"|(?i:quý|tháng|tuần|ngày|bước|[TQ])\s?\d+(?:\s?[–-]\s?\d+)?", " ", bare)
         loose = re.findall(r"\d+(?:[.,]\d+)*\s?\S{0,8}", bare)
         if loose:
-            notes.append(f"note typed digits: {where} " + "; ".join(x.strip() for x in loose))
+            notes.append(f"note: typed digits, {where}: " + "; ".join(x.strip() for x in loose))
         slide = TOKEN.sub(lambda m: fill(m, where), slide)
+        if "{{" in slide:
+            stops.append(f"deck-token: {where} holds a token that names no figure")
         slide = re.sub(r'(<span class="page">)\s*(</span>)', rf"\g<1>{index}\g<2>", slide)
+        if idea.get("draft") is True:
+            slide = slide[:-len("</section>")] + f'<span class="draft-mark">{DRAFT[words]}</span></section>'
         pages.append(f'<div class="frame">{slide}</div>')
-    on_board = set(re.findall(r"\{\{\s*([A-Z]+-\d+)", json.dumps(data["board"]))) | set(re.findall(r'"ref": "([A-Z]+-\d+)"', json.dumps(data["board"])))
-    if on_board - used:
-        notes.append("note left out: " + ", ".join(sorted(on_board - used)))
+    board = json.dumps(data["board"])
+    left = set(re.findall(r"\{\{\s*([A-Z]+-\d+)", board)) | set(re.findall(r'"ref": "([A-Z]+-\d+)"', board))
+    if left - used:
+        notes.append("note: left out, figures of the board data not on a slide: " + ", ".join(sorted(left - used)))
     if stops:
-        return None, stops + notes
-    fonts = (HERE / "fonts.css").read_text(encoding="utf-8")
-    csp = "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'"
-    page = (f'<!DOCTYPE html>\n<html lang="{html.escape(lang)}">\n<head>\n<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="{csp}">\n'
-            f'<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>{html.escape(data["idea"]["title"])}</title>\n'
-            f"<style>\n{fonts}\n{BASE}\n{style}\n</style>\n</head>\n<body>\n" + "\n".join(pages) + f"\n<script>{SCRIPT}</script>\n</body>\n</html>\n")
-    return page, notes
-
-
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--idea", required=True, type=Path, help="the idea folder")
-    idea = parser.parse_args().idea
-    page, lines = build(idea)
-    print("\n".join(lines))
-    if page is None:
-        sys.exit(1)
-    out = idea / "exports/board-deck.html"
-    out.write_text(page, encoding="utf-8")
-    print(f"ok board-deck {len(page.encode())}")
-
-
-if __name__ == "__main__":
-    main()
+        return None, stops, notes
+    fonts = "\n".join(FACES.findall(shared_css))
+    csp = ("default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:; "
+           "base-uri 'none'; form-action 'none'")
+    block = raw.rstrip("\n").replace("<", "\\u003c")
+    page = (f'<!DOCTYPE html>\n<html lang="{html.escape(lang)}">\n<head>\n<meta charset="utf-8">\n'
+            f'<meta http-equiv="Content-Security-Policy" content="{csp}">\n'
+            f'<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+            f'<title>{html.escape(str(idea["title"]))}</title>\n<style>\n{fonts}\n{BASE}\n{style}\n</style>\n</head>\n<body>\n'
+            + "\n".join(pages) + f'\n<script type="application/json" id="vibebiz-data">{block}</script>\n'
+            f"<script>{SCRIPT}</script>\n</body>\n</html>\n")
+    return page, stops, notes

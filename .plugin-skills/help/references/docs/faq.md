@@ -266,7 +266,7 @@ Dòng "Bước n/m" cho bạn biết mình đang ở đâu trong phương pháp 
 
 ### 20. Vì sao slide màu tím, tài liệu kỹ thuật màu xanh bạc hà? Tôi muốn dùng màu công ty.
 
-Khi chưa có màu của công ty, vibebiz dùng bộ màu mặc định: bản trình bày cho ban lãnh đạo màu tím, tài liệu yêu cầu chi tiết (nếu bạn chọn làm) màu xanh bạc hà, để hai tài liệu không bị lẫn khi mở cạnh nhau. Các nhãn "chưa làm rõ", "chưa qua kỹ thuật thẩm định" và rủi ro luôn giữ màu riêng (vàng đất và hồng đỏ) để bạn nhận ra ngay.
+Khi chưa có màu của công ty, bản trình bày cho ban lãnh đạo lấy màu theo chủ đề của ý tưởng, còn tài liệu yêu cầu chi tiết (nếu bạn chọn làm) dùng màu xanh bạc hà. Bản trình bày theo mẫu đơn giản có màu tím. Các nhãn "chưa làm rõ", "chưa qua kỹ thuật thẩm định" và rủi ro luôn giữ màu riêng (vàng đất và hồng đỏ) để bạn nhận ra ngay.
 
 Muốn dùng màu công ty, bạn gõ `/vibebiz:constitution` (hoặc nói "đổi màu công ty") rồi nói tên màu, gõ mã màu hoặc gửi ảnh logo. vibebiz đọc màu chính, hỏi lại cho chắc rồi mới lưu. Từ lần đóng gói sau, các tài liệu dùng màu đó; vibebiz tự chỉnh màu đậm hơn hoặc nhạt hơn một chút nếu cần, để chữ luôn đủ rõ trên nền sáng, nền tối và khi in. Nếu bạn dùng plugin diagram-design có hồ sơ thương hiệu, màu và font trong hồ sơ đó được ưu tiên. vibebiz không đưa logo vào tài liệu.
 

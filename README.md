@@ -85,7 +85,7 @@ Three fictional retail ideas, each as the two views vibebiz packages: a board de
 
 ## Layout gallery
 
-Every slide arrangement and page the board deck and the requirements document draw, and every picture block except plain text and the gap marker, which can appear on any slide. Each one is drawn from `exports/data.json` in a fixed template, with every value from the data. The screens come from fictional retail data in Vietnamese (`scripts/readme_gallery_data/`, the worked example and the templates' sample data); every company and figure is made up. In the requirements document the same block is drawn as a table or a simpler diagram. Click an image to open it at full size.
+The board deck is designed slide by slide for each idea. The gallery below shows the fixed layouts: the requirements document, the working page, and the simple deck vibebiz makes where a session cannot view a page. It covers every slide arrangement and page they draw, and every picture block except plain text and the gap marker, which can appear on any slide. Each one is drawn from `exports/data.json` in a fixed template, with every value from the data. The screens come from fictional retail data in Vietnamese (`scripts/readme_gallery_data/`, the worked example and the templates' sample data); every company and figure is made up. In the requirements document the same block is drawn as a table or a simpler diagram. Click an image to open it at full size.
 
 ### Slide arrangements and pages
 
@@ -273,7 +273,7 @@ Open a workspace folder in Antigravity and type `/idea`, or describe your idea i
 
 ## Companion: diagram-design
 
-vibebiz draws its fixed-layout charts, matrices, flows and trees itself from your figures. For a free-form diagram it writes a brief for the separate plugin [diagram-design](https://github.com/cathrynlavery/diagram-design) (MIT) to render. Without that plugin, a free-form diagram appears as a table with a "no diagram" note, and the first package in a workspace asks once whether to set it up; on a yes, vibebiz installs it in Claude Code, Codex and Antigravity and gives the steps in Cowork ([FAQ 17](docs/faq.md)).
+vibebiz designs each slide and draws its charts, matrices, flows and trees itself from your figures. For a free-form diagram it writes a brief for the separate plugin [diagram-design](https://github.com/cathrynlavery/diagram-design) (MIT) to render. Without that plugin, a free-form diagram appears as a table with a "no diagram" note, and the first package in a workspace asks once whether to set it up; on a yes, vibebiz installs it in Claude Code, Codex and Antigravity and gives the steps in Cowork ([FAQ 17](docs/faq.md)).
 
 ## Privacy
 

@@ -2,18 +2,18 @@
 
 Design the board deck for this idea, one composition per slide, as the art director of a top studio would for this client. `exports/data.json` is the content; this module decides how it looks. The bar: a stranger takes the deck for the work of a design studio, and each slide can be redrawn from memory after one look.
 
-The files: you write `exports/deck.src.html` (one `<style>` and the slides). `templates/exports/deck.py` turns it into `exports/board-deck.html`: it fills the figures, embeds the fonts, adds the page frame and keyboard navigation, and checks the result.
+The files: you write `exports/deck.src.html` (one `<style>` and the slides). The pack command (`references/core/package.md` §7 step 4) turns it into `exports/board-deck.html`: it fills the figures, embeds the fonts, marks a draft, and adds the page frame and keyboard navigation.
 
 ## 1. Plan before any markup
 
-Read every slide's title, message, blocks and figures, then write the plan as a comment at the top of `deck.src.html`, one line per slide:
+Read every slide's title, message, blocks and figures, and any wish for the looks in `decisions.md`, then write the plan as a comment at the top of `deck.src.html`, one line per slide:
 
 `n | the claim, in at most 12 words | the shape that proves it | ground | the one loudest element`
 
 - **Claim.** The slide's title, cut for a large headline of one or two lines. Split or merge slides when a claim needs it; keep the order of the argument and every fact the decision rests on. Detail the claim does not need goes to the notes line or the appendix: after the argument, one slide with what is still open and who answers it, then one with the methods used and the matters weighed (export guidelines §2 "Frameworks"). They follow the same system, quieter.
 - **Shape.** The form the content already has. Find it by asking what one would draw on a whiteboard to convince someone: money in, money out; a gap closing; people leaving; weeks passing. §3 lists starting points. At least half of the slides carry a drawn shape made from their own figures.
 - **Motif.** Choose one visual idea out of the subject itself (one square per delivered item, one dot per customer, a shelf, a route, a receipt) and let the cover and at least one later slide share it. On the cover it is drawn from the idea's real figures, large, cropped by the edge.
-- **Ground.** White, the dark brand colour, or the loud accent, filling the whole slide or a whole side of it. Alternate them so that about a third of the slides are not white, and place the strongest change of ground on the turning point of the argument.
+- **Ground.** White, the dark brand colour, or the loud accent, filling the whole slide or a whole side of it. Alternate them so that a third to a half of the slides are not white, never three white ones in a row, and place the strongest change of ground on the turning point of the argument.
 
 Then read the plan as a critic: where two neighbouring slides have the same composition, or a line would fit any other company's deck, change it. Done when every line names a shape or a typographic composition of its own.
 
@@ -21,7 +21,7 @@ Then read the plan as a critic: where two neighbouring slides have the same comp
 
 Set these once, as CSS variables, and hold them on every slide.
 
-- **Colour: four roles.** Ink (near black, tinted to the brand), dark ground, one loud accent, one pale tint; greys are steps of the ink. Brand order is export guidelines §4. When the brand gives one colour, derive the rest from it; with no brand recorded, take the colours from the idea's subject, as a designer would for a new client. The accent means one thing through the whole deck (our proposal, this year, the gain) and lands on the element the claim is about. Text on every ground keeps 4.5:1.
+- **Colour: four roles.** Ink (near black, tinted to the brand), dark ground, one loud accent, one pale tint; greys are steps of the ink. Brand order is export guidelines §4. When the brand gives one colour, derive the rest from it; with no brand recorded, take the colours from the idea's subject, as a designer would for a new client. The accent means one thing through the whole deck (our proposal, this year, the gain) and lands on the element the claim is about. Text on every ground keeps 4.5:1: try the accent as text on each ground first, and where it fails, use it there only as a fill.
 - **Type: two families, few sizes.** `"Be Vietnam Pro"` 600 for headlines and figures, `"VB Sans"` 400/600 for text; both are embedded. Cover 88–104 px; headline 44–48 px, line height 1.2, letter-spacing -0.028em; text 18–20 px; notes line 13–14 px. Words that are themselves the slide's content (names, a question, a short list) are set at 27–34 px, or at 56–72 px when they are the loudest element.
 - **Figures are pictures.** The figure the claim rests on is 110–240 px, letter-spacing -0.05em, with its unit at about a quarter of that size beside it. Everything else on the slide is at most a third of it: the jump in scale is the hierarchy.
 - **Frame.** 1280 × 720, margin 64. Headline top-left at y 52. Shapes may bleed off an edge; text stays inside the margin. Notes line at the bottom left: source, period, and which figures are assumed or projected; page number at the bottom right. On a split ground, colour each half of the line for the ground under it.
@@ -59,11 +59,14 @@ Charts: one axis starting at zero for bars; every length, area and position comp
 - The notes line is `<footer class="foot"><span>Nguồn: …</span><span class="page"></span></footer>`; the script numbers the page. The cover has none.
 - Add no fact, reason or adjective the data does not hold. Keep "dự kiến", "khoảng", "có thể" where the data has them.
 
-Run `python3 '…/templates/exports/deck.py' --idea '<idea folder>'` and clear every line it prints except `note`.
+- An open point or a missing figure is drawn as open (a dashed outline and its words, "chưa làm rõ"), never left out to make the slide look better.
+- With the detailed document in the package, a slide that prints an estimate says so in its notes line: "Ước tính chưa qua đội kỹ thuật thẩm định".
+
+Run the pack command and act on its lines: `deck-…` and `stop` are mistakes to clear. `note: typed digits` lists digits you typed: replace each one that is a figure of the data with its token. `note: left out` lists figures no slide shows: bring back each one the decision rests on.
 
 ## 5. Look, then fix
 
-Open `board-deck.html` in whatever this session can screenshot with, at 1280 × 720, and look at every slide as an image, not at the markup. `deckCheck()` in the page's console lists text that collides, leaves the margin, is too small or too faint for its ground; clear it first. Then ask of each image:
+Look at every slide as an image, at 1280 × 720, with the first of these this session has: the host's own browser or preview tools; a browser already installed in the sandbox, run headless from a short script (Cowork has Playwright for Python with Chromium, and `google-chrome`). Install nothing. Save the images in scratch space, never in the idea's folder, and open each one. `deckCheck()` in the page's console lists text that collides, leaves the margin, is too small or too faint for its ground; clear it first. Then ask of each image:
 
 1. Does the claim reach you in three seconds, from the shape alone?
 2. Is one element clearly the loudest, and is it the one the claim is about?
