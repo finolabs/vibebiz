@@ -56,13 +56,13 @@
 **Goal**: a review is recognised and asked the right questions; corrections are recorded.
 **Independent test**: guidance read against the acceptance scenarios; budgets hold.
 
-- [ ] T023 [US1] Write `core/review.md` from `research.md` R1 and R8 and `contracts/review-deck.md`, loaded only for a review, with `writing-for-agents`
-- [ ] T024 [US1] Settle `kind` at intake in `core/specify.md`, record it in `templates/idea/coverage.md`, close the categories a review does not use, and add the pointer in `core/router.md`
-- [ ] T025 [US1] Ask for the approver's earlier questions in round 1 for both kinds (`core/router.md`), within its four questions, and record them as `AQ-n`
-- [ ] T026 [US6] Recommend a draft in `core/router/budget.md` when only an outside answer is missing; ask whether the figure is needed first; mark inferred figures as inference in `core/ask-protocol.md`
-- [ ] T027 [US7] Record corrections of order, wording and dropped slides in `core/router/feedback-on-outputs.md`, and forbid editing a finished page
-- [ ] T028 [US7] Add `--verify` to `src/templates/exports/pack.py` with `page-edited`, and call it before publishing in `core/package.md`
-- [ ] T029 [US1] Update the descriptions and bodies of `src/skills/idea` and `src/skills/package` by replacement, and the paths in `scripts/checks/load_paths.json`
+- [x] T023 [US1] Write `core/review.md` from `research.md` R1 and R8 and `contracts/review-deck.md`, loaded only for a review, with `writing-for-agents`
+- [x] T024 [US1] Settle `kind` at intake in `core/specify.md`, record it in `templates/idea/coverage.md`, close the categories a review does not use, and add the pointer in `core/router.md`
+- [x] T025 [US1] Ask for the approver's earlier questions in round 1 for both kinds (`core/router.md`), within its four questions, and record them as `AQ-n`
+- [x] T026 [US6] Recommend a draft in `core/router/budget.md` when only an outside answer is missing; ask whether the figure is needed first; mark inferred figures as inference in `core/ask-protocol.md`
+- [x] T027 [US7] Record corrections of order, wording and dropped slides in `core/router/feedback-on-outputs.md`, and forbid editing a finished page
+- [x] T028 [US7] Add `--verify` to `src/templates/exports/pack.py` with `page-edited`, and call it before publishing in `core/package.md`
+- [x] T029 [US1] Update the descriptions and bodies of `src/skills/idea` and `src/skills/package` by replacement, and the paths in `scripts/checks/load_paths.json`
 
 ## Phase 6: Stage 5, docs and proof
 
