@@ -271,6 +271,9 @@ class PackIdea(unittest.TestCase):
             self.assertNotIn("stop:", r.stdout)
             self.assertEqual([line.split()[1] for line in r.stdout.splitlines() if line.startswith("ok ")],
                              ["board-deck"])
+            # The proposal shows its options beside the deadline, never stacked over it (T022).
+            self.assertEqual(slide(idea.data(), 9)["composition"], "hero-side")
+            self.assertNotIn("fit:", r.stdout)
 
     def test_slide_likely_to_overflow_is_in_the_summary(self):
         def crowd(data):

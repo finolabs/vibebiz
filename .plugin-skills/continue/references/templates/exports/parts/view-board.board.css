@@ -308,7 +308,7 @@
   .slide .vc-sw.is-hard, .slide .vc-sw.is-soft { height: calc(10 * var(--u)); width: calc(10 * var(--u)); border-radius: 50%; border: 1.5px solid var(--accent); background: var(--surface); }
   .slide .vc-sw.is-hard { background: var(--accent-soft); }
   .est-key { display: inline-flex; align-items: baseline; gap: calc(var(--grid) * var(--u)); margin-left: calc(var(--grid) * 2 * var(--u)); }
-  .num-value .unit, .tile-value .unit, .ratio-value .unit, .cbar-value .unit, .ccard-value .unit { font-size: 0.55em; letter-spacing: -0.01em; }
+  .num-value .unit, .tile-value .unit, .ratio-value .unit, .cbar-value .unit, .ccard-value .unit { font-size: 0.55em; letter-spacing: -0.01em; white-space: nowrap; }
 
   .ratio { margin: 0; display: grid; gap: max(2.2cqw, 14px); justify-items: start; }
 

@@ -465,6 +465,11 @@ def fill_from_map(data, pc, fmap, variants):
             changed = True
         elif named and not cards:
             found.append("map: %s %r has no framework-map entry; the layout follows the hero" % (where, _name(named[0])))
+        # Options beside another block (a proposal with its deadline) fit only as columns with a side column.
+        if len(blocks) > 1 and any(b.get("type") == "options" for b in blocks) \
+                and slide.get("composition") in (None, "bento", "hero-full"):
+            slide["composition"] = "hero-side"
+            changed = True
     for section in tech if isinstance(tech, list) else ():
         if isinstance(section, dict) and isinstance(section.get("content"), list):
             for block in section["content"]:

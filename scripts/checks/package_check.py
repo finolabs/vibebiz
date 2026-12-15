@@ -1402,8 +1402,7 @@ def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_expo
     # Kind, period and order (spec 011); a review requires only the slides it shows.
     deck, required = deck_problems(data, slides)
     problems.extend(deck)
-    approver_ids = (set(_APPROVER_QUESTION.findall(spec_text))
-                    if spec_text is not None and idea_kind(data) == "review" else None)
+    approver_ids = set(_APPROVER_QUESTION.findall(spec_text)) if spec_text is not None else None
     problems.extend(question_problems(board, required, approver_ids, open_question_ids))
 
     # Required slides and sections: present or listed in gaps.

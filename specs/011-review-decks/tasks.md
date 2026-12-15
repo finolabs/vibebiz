@@ -45,11 +45,11 @@
 **Goal**: a review packages into its own deck with no hand repair.
 **Independent test**: quickstart 3 and 5.
 
-- [ ] T018 [US2] Add a fictional review fixture with two approver questions, one projected month and one slide left out, plus failing ones for `bad-kind`, `bad-order` and `unanswered-question`
-- [ ] T019 [US2] In `scripts/checks/package_check.py`, read `idea.kind`, use the category-to-slide map of `contracts/review-deck.md` for a review, and check `idea.period`, `board.order`, `board.left_out` and `board.questions`
-- [ ] T020 [US2] In `src/templates/exports/parts/view-board/part.js`, draw the review's roles in `board.order`, skip what is left out, number the pages as shown, and give the review its cover (title, period, version, no decision)
-- [ ] T021 [US2] In `src/templates/exports/parts/framework-map.json` and `pack.py`, place cards by role for a review
-- [ ] T022 [US2] Render the review fixture at 1440 px and as PDF, and read every page
+- [x] T018 [US2] Add a fictional review fixture with two approver questions, one projected month and one slide left out, plus failing ones for `bad-kind`, `bad-order` and `unanswered-question`
+- [x] T019 [US2] In `scripts/checks/package_check.py`, read `idea.kind`, use the category-to-slide map of `contracts/review-deck.md` for a review, and check `idea.period`, `board.order`, `board.left_out` and `board.questions`
+- [x] T020 [US2] In `src/templates/exports/parts/view-board/part.js`, draw the review's roles in `board.order`, skip what is left out, number the pages as shown, and give the review its cover (title, period, version, no decision)
+- [x] T021 [US2] In `src/templates/exports/parts/framework-map.json` and `pack.py`, place cards by role for a review
+- [x] T022 [US2] Render the review fixture at 1440 px and as PDF, and read every page
 
 ## Phase 5: Stage 4, the interview (US1, US6, US7)
 

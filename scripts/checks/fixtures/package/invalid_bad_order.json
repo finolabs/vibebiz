@@ -452,8 +452,7 @@
         "n": 9,
         "title": "Duyệt {{N-21}} để mở rộng lên {{N-22}}",
         "message": "Cần duyệt trước 15/01/2027 để kịp lịch quý 1.",
-        "composition": "bento",
-        "source_fields": [
+          "source_fields": [
           "spec.Plan",
           "spec.Alternatives",
           "Clarifications"
@@ -540,7 +539,7 @@
     {
       "id": "N-01",
       "value": 820,
-      "unit": "triệu đồng",
+      "unit": "triệu đ",
       "source": "Báo cáo bán hàng theo cửa hàng (hư cấu)",
       "period": "01/2026",
       "label": "measured",
@@ -549,7 +548,7 @@
     {
       "id": "N-02",
       "value": 760,
-      "unit": "triệu đồng",
+      "unit": "triệu đ",
       "source": "Báo cáo bán hàng theo cửa hàng (hư cấu)",
       "period": "02/2026",
       "label": "measured",
@@ -558,7 +557,7 @@
     {
       "id": "N-03",
       "value": 905,
-      "unit": "triệu đồng",
+      "unit": "triệu đ",
       "source": "Báo cáo bán hàng theo cửa hàng (hư cấu)",
       "period": "03/2026",
       "label": "measured",
@@ -567,7 +566,7 @@
     {
       "id": "N-04",
       "value": 940,
-      "unit": "triệu đồng",
+      "unit": "triệu đ",
       "source": "Báo cáo bán hàng theo cửa hàng (hư cấu)",
       "period": "04/2026",
       "label": "measured",
@@ -576,7 +575,7 @@
     {
       "id": "N-05",
       "value": 1010,
-      "unit": "triệu đồng",
+      "unit": "triệu đ",
       "source": "Báo cáo bán hàng theo cửa hàng (hư cấu)",
       "period": "05/2026",
       "label": "measured",
@@ -585,7 +584,7 @@
     {
       "id": "N-06",
       "value": 980,
-      "unit": "triệu đồng",
+      "unit": "triệu đ",
       "source": "Báo cáo bán hàng theo cửa hàng (hư cấu)",
       "period": "06/2026",
       "label": "measured",
@@ -594,7 +593,7 @@
     {
       "id": "N-07",
       "value": 1050,
-      "unit": "triệu đồng",
+      "unit": "triệu đ",
       "source": "Báo cáo bán hàng theo cửa hàng (hư cấu)",
       "period": "07/2026",
       "label": "measured",
@@ -603,7 +602,7 @@
     {
       "id": "N-08",
       "value": 1120,
-      "unit": "triệu đồng",
+      "unit": "triệu đ",
       "source": "Báo cáo bán hàng theo cửa hàng (hư cấu)",
       "period": "08/2026",
       "label": "measured",
@@ -612,7 +611,7 @@
     {
       "id": "N-09",
       "value": 1080,
-      "unit": "triệu đồng",
+      "unit": "triệu đ",
       "source": "Báo cáo bán hàng theo cửa hàng (hư cấu)",
       "period": "09/2026",
       "label": "measured",
@@ -621,7 +620,7 @@
     {
       "id": "N-10",
       "value": 1150,
-      "unit": "triệu đồng",
+      "unit": "triệu đ",
       "source": "Báo cáo bán hàng theo cửa hàng (hư cấu)",
       "period": "10/2026",
       "label": "measured",
@@ -630,7 +629,7 @@
     {
       "id": "N-11",
       "value": 1240,
-      "unit": "triệu đồng",
+      "unit": "triệu đ",
       "source": "Báo cáo bán hàng theo cửa hàng (hư cấu)",
       "period": "11/2026",
       "label": "measured",
@@ -639,7 +638,7 @@
     {
       "id": "N-12",
       "value": 1380,
-      "unit": "triệu đồng",
+      "unit": "triệu đ",
       "source": "Báo cáo bán hàng theo cửa hàng (hư cấu)",
       "period": "12/2026",
       "label": "projected",
@@ -685,16 +684,16 @@
     {
       "id": "N-17",
       "value": 1450,
-      "unit": "triệu đồng",
+      "unit": "triệu đ",
       "source": "Sổ chi phí của phòng tài chính (hư cấu)",
-      "period": "01–11/2026",
+      "period": "2026",
       "label": "measured",
       "name": "Tổng đầu tư cả năm"
     },
     {
       "id": "N-18",
       "value": 2100,
-      "unit": "triệu đồng",
+      "unit": "triệu đ",
       "source": "Báo giá của hai đơn vị sự kiện (hư cấu)",
       "period": "2026",
       "label": "assumed",
@@ -702,8 +701,8 @@
     },
     {
       "id": "N-19",
-      "value": 2380,
-      "unit": "triệu đồng",
+      "value": 2363,
+      "unit": "triệu đ",
       "source": "Tính từ doanh thu và biên lợi nhuận gộp (hư cấu)",
       "period": "01–12/2026",
       "label": "projected",
@@ -712,7 +711,7 @@
     },
     {
       "id": "N-20",
-      "value": 64,
+      "value": 63,
       "unit": "%",
       "source": "Tính từ lợi nhuận gộp và tổng đầu tư (hư cấu)",
       "period": "01–12/2026",
@@ -723,7 +722,7 @@
     {
       "id": "N-21",
       "value": 1900,
-      "unit": "triệu đồng",
+      "unit": "triệu đ",
       "source": "Kế hoạch kỳ tới của phòng bán hàng (hư cấu)",
       "period": "2027",
       "label": "assumed",
@@ -741,7 +740,7 @@
     {
       "id": "N-23",
       "value": 15.1,
-      "unit": "triệu đồng",
+      "unit": "triệu đ",
       "source": "Sổ chi phí của phòng tài chính (hư cấu)",
       "period": "01–11/2026",
       "label": "measured",
@@ -750,7 +749,7 @@
     {
       "id": "N-24",
       "value": 12.5,
-      "unit": "triệu đồng",
+      "unit": "triệu đ",
       "source": "Kế hoạch kỳ tới của phòng bán hàng (hư cấu)",
       "period": "2027",
       "label": "assumed",

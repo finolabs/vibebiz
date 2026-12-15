@@ -1467,6 +1467,16 @@ class ReviewDeck(unittest.TestCase):  # spec 011 T018, T019, contracts/review-de
             problems = package_check.check_path(idea)
             self.assertTrue(any(p.startswith("unanswered-question:") and "Q-009" in p for p in problems), problems)
 
+    def test_a_build_deck_answers_recorded_approver_questions_too(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            idea = Path(tmp) / "idea"
+            shutil.copytree(EXAMPLE, idea)
+            spec = idea / "spec.md"
+            spec.write_text(spec.read_text(encoding="utf-8") + '\n- AQ-1: "Bao giờ hoàn vốn?" (giám đốc, undated)\n',
+                            encoding="utf-8")
+            problems = package_check.check_path(idea)
+            self.assertIn("unanswered-question: AQ-1 is recorded in spec.md but not in board.questions", problems)
+
     def test_data_alone_skips_the_spec_comparison_with_a_note(self):
         notes = []
         path = FIX / "valid_review" / "exports" / "data.json"

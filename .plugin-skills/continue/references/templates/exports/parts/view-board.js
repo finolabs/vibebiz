@@ -116,7 +116,7 @@
     if (!hasOwn.call(byN, key)) byN[key] = s;
   });
 
-  // A review shows its roles in board.order, but those left out (spec 011).
+  // A review: board.order, less left_out.
   var isReview = idea.kind === "review", SHOWN = SLIDE_MAP;
   if (isReview) {
     var gone = {}, roles = t("reviewRoles").split("|");
@@ -577,15 +577,14 @@
         legend.appendChild(item);
       });
       if (!techOff) legend.appendChild(el("span", null, t("traceNote")));
+      // Until when a review's figures are real.
+      var per = idea.period || {}, ru = str(per.real_until), to = str(per.to);
+      if (ru && ru < to + "-" + new Date(+to.slice(0, 4), +to.slice(5), 0).getDate()) legend.appendChild(el("span", null, t("realUntil", { date: formatDate(ru) })));
       // The pending-estimates badge closes the legend row instead of taking a row of its own (16:9 budget).
       if (note) { legend.appendChild(note); note = null; }
       body.appendChild(legend);
     }
     if (note) top.appendChild(note);
-
-    // Until when a review's figures are real.
-    var pr = isObj(idea.period) ? idea.period : {}, ru = str(pr.real_until), to = str(pr.to);
-    if (isReview && ru && ru < to + "-" + new Date(+to.slice(0, 4), +to.slice(5), 0).getDate()) body.appendChild(el("p", "muted", t("realUntil", { date: formatDate(ru) })));
 
     // Every projected figure by name with its basis, and every assumed one when no tech document holds the full
     // table (spec 011); none, nothing said.
