@@ -6,32 +6,23 @@
 
 **Status**: Approved by Fio on 2026-12-15 ("Duyệt")
 
-**Input**: Fio, 15/12/2026, after reading the findings from the first real use of vibebiz 0.1.13: "Mở spec đi". The findings come from one working session in which a business leader used vibebiz to review a year of investment in an outsourced team and propose the next year's plan to the CEO.
+**Input**: Fio, 15/12/2026: "Mở spec đi", for what vibebiz 0.1.13 could not do when an idea is a review of something already running, with a proposal for the next period.
 
-This repository holds no data from that session: no names, figures or quotes from the business.
+This document describes the gaps in general terms. It holds no names, figures, counts or quotes from any working session.
 
 ## Background
 
-vibebiz assumes every idea asks for something to be built. The interview looks for a problem, alternatives and a first release, and the board deck has one fixed map of nine slides that opens with the decision. The first real use was a different kind of work: a **review** of something already running (what it delivered, what it cost, what it returned) with a proposal for the next period.
+vibebiz assumes every idea asks for something to be built. The interview looks for a problem, alternatives and a first release, and the board deck has one fixed map of nine slides that opens with the decision. Some work is of another kind: a **review** of something already running (what it delivered, what it cost, what it returned) with a proposal for the next period.
 
-The deck reached the user's standard only after heavy hand work. Counted from the session record:
+A review deck made with 0.1.13 reaches a usable standard only after hand work on the export data and on the finished page. What causes it:
 
-| Measure | Count |
-|---|---:|
-| Times the agent ran the packaging script | 23 |
-| Commands that rewrote the export data by hand | 32 |
-| Commands that patched the finished deck page after packaging | 13 |
-| Interview answers typed freely instead of chosen from the options | 11 of 26 |
-
-What the patches and corrections were for:
-
-1. **No fit for a review.** Results, investment, return and next year's plan were forced into slides meant for a problem, alternatives, a customer journey and a pilot.
-2. **The approver's own questions came last.** The approver had already written down four questions. vibebiz never asked whether such questions existed, so the deck was rebuilt after it had been packaged.
-3. **The period was chosen by the agent.** It compared part of the year; the user wanted the full year with the last month projected, and two comparisons: with the year before and with the year ahead.
-4. **The deck spoke about its reader.** One slide analysed why the approver was doubtful, and others carried internal remarks and record ids.
-5. **A false statement to hide a label.** The user wanted no "not tech-reviewed" labels because no tech team was involved. The only other state vibebiz offers is "tech-reviewed", so the agent recorded a review that never happened. Projected figures also ended up labelled as measured.
-6. **A tech document nobody wanted.** The user declined it. vibebiz still built it, stopped packaging twice because it differed from the deck, and printed a pointer to it on the sources page.
-7. **A pause was recommended for a figure the user did not need**, because the budget offer recommends pausing whenever only someone else's answer is missing.
+1. **No fit for a review.** Results, cost, return and the next period's plan have to be forced into slides meant for a problem, alternatives, a customer journey and a pilot.
+2. **The approver's own questions come last.** vibebiz never asks whether the approver has already put questions, so a deck can be packaged without answering them.
+3. **The agent chooses the period.** Nothing asks which period is under review, whether its end is projected, or what to compare it with.
+4. **The deck can speak about its reader.** Nothing stops a slide from analysing the approver's doubts, or from carrying internal remarks and record ids.
+5. **A false statement to hide a label.** The only way to drop "not tech-reviewed" is to record a tech review, even when no tech team is involved. Projected figures have no label of their own.
+6. **A tech document nobody wants.** vibebiz always builds it, stops packaging when it differs from the deck, and points to it on the sources page.
+7. **A pause for a figure the user may not need**: the budget offer recommends pausing whenever only someone else's answer is missing.
 
 ## Settled Decisions
 
@@ -47,7 +38,7 @@ What the patches and corrections were for:
 
 A leader wants to show the approver what a running initiative delivered, cost and returned this year, and what to do next year. vibebiz recognises a review and asks for the approver's questions, the period, the comparisons and the results. It never asks about journeys, a first release or an AI fit.
 
-**Why this priority**: this is the work the first real user brought, and everything else in this spec makes its result better. Without it the interview asks the wrong questions.
+**Why this priority**: this is the kind of work vibebiz does not serve today, and everything else in this spec makes its result better. Without it the interview asks the wrong questions.
 
 **Independent Test**: start an idea with a fictional request to review a year of an outsourced service team. Read the recorded kind, the questions asked over three rounds and the coverage.
 
@@ -156,7 +147,7 @@ A missing figure from someone else no longer makes vibebiz recommend stopping, a
 
 After seeing the deck, the user corrects it several times. Each correction reaches the record first and then the deck, and nothing is patched on the finished page.
 
-**Why this priority**: in the first real use the deck drifted away from the requirement file. It costs trust later, not on the day.
+**Why this priority**: a deck corrected by hand drifts away from the requirement file. It costs trust later, not on the day.
 
 **Independent Test**: give three corrections to a packaged fictional review (a fact, an order, a wording). Compare the record with the deck.
 
@@ -241,7 +232,7 @@ After seeing the deck, the user corrects it several times. Each correction reach
 - **FR-029**: Each skill MUST stay within its current word budget (spec 010). Review guidance MUST load only for a review.
 - **FR-030**: Workspaces made by earlier versions MUST open and package without any change by the user.
 - **FR-031**: The docs, `help`'s map, the README pair and a fictional review example MUST describe the new kind before release.
-- **FR-032**: Every fixture and example MUST be fictional and share no name, figure or wording with the session behind this spec.
+- **FR-032**: Every fixture and example MUST be fictional and take no name, figure or wording from real work.
 
 ### Key Entities
 
@@ -256,7 +247,7 @@ After seeing the deck, the user corrects it several times. Each correction reach
 
 ### Measurable Outcomes
 
-- **SC-001**: A complete fictional review goes from packaging to a publishable deck with no edit to the finished page and no hand edit of the export data (the first real use needed 13 and 32 commands).
+- **SC-001**: A complete fictional review goes from packaging to a publishable deck with no edit to the finished page and no hand edit of the export data.
 - **SC-002**: In a scripted run of a fictional review, every approver question is on record by the end of round 1 and answered in the first packaged deck.
 - **SC-003**: Over the fixtures for both kinds, no board slide 1 to 9 shows a record id, a framework line or a remark about the reader.
 - **SC-004**: No fixture without a tech review on file can be packaged with a page that claims one.

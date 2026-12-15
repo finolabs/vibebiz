@@ -32,7 +32,7 @@ Read on 2026-12-15 at `77e78508`.
 
 - **Decision**: `n` names a slide's role, 1 to 9, per kind. An optional `board.order` gives the order shown and leaves out the rest. Only a review may carry it.
 - **Rationale**: the category-to-slide check, the framework map and the fixed layouts work by role and stay as they are.
-- **Alternatives**: renumbering content, which the first real use did by hand and which made labels disagree with slides.
+- **Alternatives**: renumbering content, which makes labels disagree with slides.
 
 ## R4. The tech document as a choice
 

@@ -32,7 +32,7 @@ The approach keeps the fifteen categories, the router loop, the block parts and 
 | IV. Evidence Over Agreement | A false review state is refused and projections are named. The label rule and the two-label wording change | pass with amendment |
 | V. Self-Contained Runtime | New checks live in the optional script; the no-shell path keeps the rules as instructions | pass |
 | VI. Eval-Proven Behavior | Three evals before release | pass |
-| VII. Clean Repository | Fictional fixtures; nothing from the session behind the spec | pass |
+| VII. Clean Repository | Fictional fixtures; nothing from real work | pass |
 | VIII. Docs Ship With Behavior | Stage 5 | pass |
 | Runtime constraints | They describe the tech view as a standing export | pass with amendment |
 
