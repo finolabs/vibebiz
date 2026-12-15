@@ -57,6 +57,11 @@ conventions" lists them.
   `name`; a block with `type: "framework"` names its framework in `name`.
   In an idea folder with `framework_trace: true`, each named framework needs
   an answered Clarifications line tagged `[card: <id>]`.
+* `record-id-on-slide` (spec 011): the text of slides 1 to 9 and of
+  `board.closing` shows no `D-`, `A-`, `Q-`, `AQ-`, `N-`, `FR-` or `SC-` id
+  followed by digits outside a `{{figure}}` token. Fields never drawn
+  (`source_fields`, ids, `mirror_of`, `diagram`, `frameworks`, ref fields and
+  ref lists) are not text; the appendix and the sources page may show ids.
 * Optional `weighed[]` entries carry `kind`, `text` and `ref`. In an idea
   folder, `ref` names a Clarifications line or an existing record id.
 * A tech section holds its blocks in `content` (an array of blocks or a plain
@@ -129,6 +134,9 @@ CATEGORY_SLIDES = {
 
 _FIG_TOKEN = re.compile(r"\{\{([A-Za-z0-9._-]+)\}\}")
 _SPEC_ID = re.compile(r"\b(?:FR|SC)-[A-Za-z0-9]+\b")
+_RECORD_ID = re.compile(r"\b(?:AQ|FR|SC|D|A|Q|N)-\d+")
+# Fields a board page never draws as text (spec 011 record-id-on-slide); `frameworks` is the trace kept for the appendix.
+_UNDRAWN_KEYS = {"source_fields", "id", "mirror_of", "diagram", "frameworks", "framework"}
 _CARD_TAG = re.compile(r"\[card:\s*([a-z0-9-]+)\s*\]")
 _WEIGHED_KINDS = ("risk", "cheaper-option", "measure", "assumption")
 _URL = re.compile(r"https?://[^\s)>\]\"']+")
@@ -1097,6 +1105,35 @@ def _records_tech_review(decisions_md):
                for e in re.split(r"^##[ \t]", decisions_md, flags=re.M)[1:])
 
 
+def _drawn_text(node, path=""):
+    """(path, string) for each string a board page draws as text: no ref field, id or trace list."""
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if key not in _UNDRAWN_KEYS and key not in _REF_LIST_KEYS and not _REF_KEY.match(key):
+                yield from _drawn_text(value, f"{path}.{key}" if path else key)
+    elif isinstance(node, list):
+        for i, value in enumerate(node):
+            yield from _drawn_text(value, f"{path}[{i}]")
+    elif isinstance(node, str):
+        yield path, node
+
+
+def record_id_problems(board):
+    """record-id-on-slide (spec 011 FR-019): a record id in the text of slides 1 to 9 or the closing page, outside a
+    figure token. The appendix and the sources page may show ids."""
+    places = [(f"slide {s.get('n')}", s) for s in _dicts(board.get("slides"))
+              if str(s.get("n")).lower() not in ("appendix", "10")]
+    if isinstance(board.get("closing"), dict):
+        places.append(("board.closing", board["closing"]))
+    out = []
+    for where, element in places:
+        for path, text in _drawn_text({k: v for k, v in element.items() if k != "n"}):
+            for found in dict.fromkeys(_RECORD_ID.findall(_FIG_TOKEN.sub("", text))):
+                out.append(f"record-id-on-slide: {where} {path} shows {found}; say it in words, the appendix and "
+                           "the sources page carry the ids")
+    return out
+
+
 def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_export=False, decisions_md=None):
     """Return the list of problems in a parsed data.json (empty when valid).
 
@@ -1314,6 +1351,7 @@ def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_expo
     for section in sections:
         check_element("section", section.get("id"), section, False)
     problems.extend(_tech_mirror_problems(slides, sections, figures))
+    problems.extend(record_id_problems(board))
 
     # Public sharing flags anywhere in the data.
     for path, node in _walk(data):

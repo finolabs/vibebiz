@@ -92,6 +92,11 @@ EXPECTED = {
         "bad-projection: N-return-cost has a basis but is not projected",
     ],
     "invalid_false_review": ["false-review: idea.estimate_status is tech-reviewed"],
+    "invalid_record_id_on_slide": [
+        "record-id-on-slide: slide 8 message shows D-004",
+        "record-id-on-slide: slide 3 blocks[0].text shows Q-001",
+        "record-id-on-slide: board.closing actions[0].what shows A-002",
+    ],
 }
 
 
@@ -1159,6 +1164,9 @@ class InvalidFixtures(unittest.TestCase):
         self.assertEqual([p.split(":")[0] for p in problems], ["chart-no-period"])
         problems = package_check.check_path(_fixture("invalid_estimate_unlabelled"))
         self.assertEqual([p.split(":")[0] for p in problems], ["missing-estimate-label"])
+        # Ids in source_fields and on the appendix are not slide text (spec 011 FR-019).
+        problems = package_check.check_path(_fixture("invalid_record_id_on_slide"))
+        self.assertEqual([p.split(":")[0] for p in problems], ["record-id-on-slide"] * 3)
 
 
 class Cli(unittest.TestCase):

@@ -534,7 +534,7 @@
             "type": "matrix",
             "form": "heatmap",
             "title": "Rủi ro khi thí điểm",
-            "source": "Chi phí và rủi ro, D-003, D-004",
+            "source": "Chi phí và rủi ro",
             "corner": "Tình huống",
             "columns": [
               "Đánh giá",
@@ -1256,7 +1256,7 @@
             "type": "matrix",
             "form": "heatmap",
             "title": "Rủi ro khi thí điểm",
-            "source": "Chi phí và rủi ro, D-003, D-004",
+            "source": "Chi phí và rủi ro",
             "corner": "Tình huống",
             "columns": [
               "Đánh giá",
