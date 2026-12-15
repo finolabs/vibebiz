@@ -294,7 +294,6 @@
   .pageno { flex: none; font-variant-numeric: tabular-nums; }
   .slide-foot.is-over { outline: 2px dashed var(--gap-ink); outline-offset: 4px; }
   .slide-foot.is-over .foot-lines { overflow: hidden; }
-  .slide-foot.is-tight .fw-result { display: none; }
   .slide.is-overfull { outline: 2px dashed var(--gap-ink); outline-offset: -2px; }
   .slide [data-figure].is-est { padding-bottom: 0.2em; background: var(--hatch) left bottom / 100% 0.3em no-repeat; }
   .slide .badge-est, .est-sw {
@@ -309,7 +308,7 @@
   .slide .vc-sw.is-hard, .slide .vc-sw.is-soft { height: calc(10 * var(--u)); width: calc(10 * var(--u)); border-radius: 50%; border: 1.5px solid var(--accent); background: var(--surface); }
   .slide .vc-sw.is-hard { background: var(--accent-soft); }
   .est-key { display: inline-flex; align-items: baseline; gap: calc(var(--grid) * var(--u)); margin-left: calc(var(--grid) * 2 * var(--u)); }
-  .num-value .unit, .tile-value .unit, .ratio-value .unit, .cbar-value .unit, .ccard-value .unit { font-size: 0.55em; letter-spacing: -0.01em; }
+  .num-value .unit, .tile-value .unit, .ratio-value .unit, .cbar-value .unit, .ccard-value .unit { font-size: 0.55em; letter-spacing: -0.01em; white-space: nowrap; }
 
   .ratio { margin: 0; display: grid; gap: max(2.2cqw, 14px); justify-items: start; }
 
@@ -367,6 +366,10 @@
   .gap-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.4em 0.8em; padding: max(calc(var(--grid) * var(--u)), 6px) 0; box-shadow: inset 0 -1px 0 var(--rule); }
   .gap-row > .tag-gap { font-size: max(1.1cqw, 13px); }
   .gap-sign { font-size: var(--fs-small); font-weight: 600; color: var(--bad-ink); white-space: nowrap; }
+  .layout-appendix .slide-body > .app-frameworks { grid-column: 1 / -1; align-self: start; margin: 0; font-size: var(--fs-small); line-height: 1.4; }
+  .app-frameworks .fw-name { font-weight: 600; }
+  .app-frameworks .fw-origin { color: var(--quiet); }
+  .app-frameworks.is-brief .fw-result { display: none; }
   .layout-appendix .slide-body:has(> .app-col:only-child) { grid-template-columns: minmax(0, 1fr); }
   .layout-appendix .app-col:only-child > .gap-chips { justify-items: start; text-align: left; }
 
@@ -381,13 +384,18 @@
   .kind-sw.is-measured { background: var(--accent); }
   .kind-sw.is-assumed { background: var(--mark); }
   .kind-sw.is-estimate { background: repeating-linear-gradient(45deg, var(--mark) 0 3px, var(--tint) 3px 6px); border: 1px solid var(--mark); }
+  .kind-sw.is-confirmed { background: var(--accent-soft); border: 2px solid var(--accent); }
+  .kind-sw.is-projected { background: repeating-linear-gradient(45deg, var(--accent) 0 3px, var(--tint) 3px 6px); border: 1px solid var(--accent); }
   .kind-sw.is-unknown { border: 1px dashed var(--bad-ink); }
   .kind-seg.is-measured { background: var(--accent); color: var(--on-accent); }
   .kind-seg.is-assumed { background: var(--mark); color: var(--ink); }
   .kind-seg.is-estimate { background: repeating-linear-gradient(45deg, var(--mark) 0 6px, var(--tint) 6px 12px); color: var(--ink); }
+  .kind-seg.is-confirmed { background: var(--accent-soft); color: var(--ink); box-shadow: inset 0 0 0 2px var(--accent); }
+  .kind-seg.is-projected { background: repeating-linear-gradient(45deg, var(--accent-soft) 0 6px, var(--tint) 6px 12px); color: var(--ink); box-shadow: inset 0 0 0 1px var(--accent); }
   .kind-seg.is-unknown { border: 1px dashed var(--bad-ink); color: var(--bad-ink); }
   .kind-note { display: flex; justify-content: flex-end; margin-top: 0.6em; }
   .trace-matrix { font-size: max(1.1cqw, 12px); }
+  .slide-body:has(> .trace-listed) { margin-top: calc(-6.3cqw / var(--fit-zoom, 1)); }
   .trace-matrix th, .trace-matrix td { border: 0; padding: 0.04em 0.2em; text-align: center; vertical-align: middle; line-height: 1.2; }
   .trace-matrix td { line-height: 0; }
   .trace-matrix thead th { color: var(--quiet); font-weight: 700; }
@@ -398,11 +406,18 @@
   .dot.is-measured { background: var(--accent); }
   .dot.is-assumed { background: var(--quiet); }
   .dot.is-estimate { border: 3px solid var(--quiet); }
+  .dot.is-confirmed { border: 3px solid var(--accent); }
+  .dot.is-projected { border: 2px dashed var(--quiet); }
   .dot.is-unknown { border: 2px dashed var(--bad-ink); }
   .trace-matrix td .dot + .sr-only + .dot { margin-left: 3px; }
   .trace-legend { display: flex; flex-wrap: wrap; gap: 0.4em 1.6em; align-items: center; color: var(--quiet); font-size: var(--fs-small); }
   .trace-legend > span { display: inline-flex; gap: 0.5em; align-items: center; }
   .trace-legend > .kind-note { margin: 0 0 0 auto; }
+  .trace-listed { font-size: var(--fs-small); color: var(--quiet); }
+  .trace-listed-title { margin: 0 0 0.2em; font-weight: 700; color: var(--ink); }
+  .trace-listed ul { margin: 0; padding: 0; list-style: none; columns: 3; column-gap: 2em; }
+  .trace-listed li { break-inside: avoid; }
+  .trace-listed-name { font-weight: 600; color: var(--ink); }
   .trace-based { margin: 0.3em 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.1em 2em; font-size: var(--fs-small); color: var(--quiet); }
   .trace-based > div { display: flex; gap: 0.5em; }
   .trace-based dt { font-weight: 700; color: var(--ink); white-space: nowrap; }
@@ -443,7 +458,6 @@
     .gantt { grid-template-columns: minmax(0, 1fr); }
     .gantt > * { grid-column: 1 / -1; grid-row: auto; }
     .g-axis-label { display: none; }
-    .layout-trace .table-wrap { overflow-x: auto; }
     .trace-matrix, .trace-matrix tbody, .trace-matrix tr { display: block; }
     .trace-matrix thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .trace-matrix tr { display: flex; flex-wrap: wrap; gap: 0.3em; padding: 0.5em 0; border-bottom: 1px solid var(--rule); }
@@ -500,4 +514,5 @@
     .slide { min-height: 190.5mm; box-shadow: none; border-radius: 0; }
     .frame:has(.layout-trace), .frame:has(.layout-appendix) { break-inside: auto; page-break-inside: auto; }
     .layout-appendix .card { break-inside: avoid; }
+    .table-wrap { overflow: visible; }
   }

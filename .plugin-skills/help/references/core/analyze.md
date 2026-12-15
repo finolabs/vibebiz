@@ -20,7 +20,7 @@ The approach comes from Spec Kit's `analyze` command (GitHub, MIT license): a re
 
 Before the passes, note for yourself (do not output it) what each file claims:
 
-- **Figures**: every number in any file, with its value, unit, source, period, measured or assumed label, the estimate label when present, and where it appears. Treat two numbers as the same figure when they describe the same quantity for the same scope (for example "số tin nhắn chờ quá 15 phút mỗi ngày" in Outcome and in a success criterion).
+- **Figures**: every number in any file, with its value, unit, source, period, label (measured, confirmed, assumed, or projected with its basis), the estimate label when present, and where it appears. Treat two numbers as the same figure when they describe the same quantity for the same scope (for example "số tin nhắn chờ quá 15 phút mỗi ngày" in Outcome and in a success criterion).
 - **Decisions**: every `D-###` with its date, type and whether a later `supersede` entry replaces it; the current decision on each topic is the latest one not superseded.
 - **Requirements**: each user story with its priority and acceptance scenarios, each `FR-###`, each `SC-###`, the outcome's baseline, target, time frame, guardrails and kill criteria.
 - **Assumptions and open questions**: each `A-###` with `tested` and `riskiest`; each `Q-###` with `blocking`, `category` and `status`.
@@ -51,9 +51,9 @@ Run every pass. Each pass has a letter used in finding ids.
 
 **F: figures that differ.** Use the figure inventory:
 - the same figure with different values, units or periods in two places (spec and plan, spec and a diagram brief, a scenario table and Cost & Risk);
-- a figure with no source, no period or no measured or assumed label;
+- a figure with no source, no period or no label, or projected with no basis;
 - a derived figure (a total, a payback, a percentage change) that does not follow from the figures it names;
-- while `estimate_status` is `not-tech-reviewed`, an estimate without the "not tech-reviewed" label; once `tech-reviewed`, an estimate that still carries it;
+- an estimate not labelled "estimate" ("ước tính");
 - a baseline presented as measured whose source is the user's guess, or an assumed figure presented as a fact.
 
 **A: requirements without acceptance.**
@@ -66,7 +66,7 @@ Run every pass. Each pass has a letter used in finding ids.
 - a gap in a category readiness requires (problem, outcome, alternatives and scope; AI fit when AI is involved; at least a small, medium or large size for cost) is never acceptable, unless it is an open question owned by someone other than the user (for D, also a figure behind the chosen direction) that the section names: that is expected, report it as low only when the section does not name the question;
 - a gap in a category marked `deferred` with a reason is expected: report it as low only when the section does not say it is deferred;
 - an open question marked `blocking` with `status: open`, unless someone other than the user owns it: then it is expected, so it is no gap here, and the tech view still lists it as blocking; when its section does not name it, report it as low, as the first bullet does, whether it is blocking or not;
-- the riskiest assumption untested with no test in the plan's pilot.
+- the riskiest assumption untested with no test in the plan's pilot; in a review, with no signal for looking again that would show it wrong.
 
 **T: terminology drift.** Two words used for one thing across files ("khách quay lại" in Outcome, "khách trung thành" in the plan), or a glossary term used with another meaning.
 

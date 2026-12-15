@@ -11,9 +11,8 @@ updated: "{{YYYY-MM-DD}}"
   It feeds board slides 1, 7 and 9 (spec Appendix D). Rules:
   - Add no facts: every line traces to spec.md, decisions.md, assumptions.md
     or constitution.md.
-  - Every number carries its source, period and a measured or assumed label.
-  - While estimate_status is not-tech-reviewed, every estimate is labelled
-    "not tech-reviewed".
+  - Every number carries its source, period and label (measured, confirmed, assumed or projected).
+  - Every estimate is labelled "estimate" ("ước tính").
   - Write "not yet clarified" for anything without an answer.
   Headings stay in English; content is in the idea's language.
 -->

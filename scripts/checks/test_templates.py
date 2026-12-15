@@ -607,7 +607,7 @@ class UiReviewRound1(unittest.TestCase):
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
         self.assertIn(".foot-lines { white-space: normal; overflow-wrap: anywhere; }", html)
         fit = html[html.index("function fitSlides()"):]
-        self.assertLess(fit.index("is-(tight|over)"), fit.index("w < 900"))
+        self.assertLess(fit.index("/ is-over/g"), fit.index("w < 900"))
 
     # Print fits the slides at the paper's width, whatever the window's, then the screen fit comes back.
     def test_print_fits_slides_at_the_paper_width(self):
@@ -1315,13 +1315,19 @@ class RenderBehaviour(unittest.TestCase):
                 board = view == "board-deck"
                 content = (slide_markup(result, 5) if board
                            else section_markup(result, "sec-business-context"))
-                footer = re.search(r'<p[^>]*class="frameworks"[^>]*>(.*?)</p>', content, re.S).group(1)
+                # On the board the framework is named in the appendix only (spec 011 FR-020).
+                where = slide_markup(result, "appendix") if board else content
+                footer = re.search(r'<(?:p|div)[^>]*class="(?:frameworks|app-frameworks[^"]*)"[^>]*>(.*?)</p>',
+                                   where, re.S).group(1)
                 self.assertIn("Framework {{N-24}}", unescape(_text(footer)))
                 self.assertIn("Result <&> 37 ngày", unescape(_text(footer)))
                 self.assertNotIn("{{N-99}}", footer)
-                self.assertIn("badge-est", footer)
-                self.assertIn("Framework-only source", _text(content))
+                # On the board the estimate's label becomes the figure's hatched mark (FR-006).
+                self.assertIn("is-est" if board else "badge-est", footer)
+                self.assertIn("Framework-only source", _text(where))
                 self.assertIn("Journey-only source", _text(content))
+                if board:
+                    self.assertNotIn('class="frameworks"', content)
 
                 if board:
                     labels = [
@@ -2487,17 +2493,21 @@ class UiReviewRound6(unittest.TestCase):
         self.assertNotIn("Sơ đồ SIPOC", tech)
 
     # Medium (w1 04/05, w2 07, w3 07 board; w3 tech 05): the decision is the title and the framework is named in
-    # the footer; the AI-fit section opens with its two drivers and says the conclusion is not yet clarified.
+    # the appendix, never on the slide (spec 011 FR-020); the AI-fit section opens with its two drivers and says the
+    # conclusion is not yet clarified.
     def test_headlines_carry_the_decision(self):
         cases = ((1, 5, "Chọn phương án B", "Option scatter"),
                  (1, 6, "Cần chỉ định người duyệt cuối ở Tài chính", "RACI"),
                  (2, 8, "Xử lý trước hai nhánh nguyên nhân", "Ishikawa Fishbone"),
                  (3, 8, "Khâu kiểm tra tồn kho phải đồng bộ dưới 5 giây", "SIPOC"))
         for wave, n, lead, framework in cases:
-            markup = slide_markup(render("board-deck", _load(f"valid_wave{wave}_blocks.json")), n)
+            deck = render("board-deck", _load(f"valid_wave{wave}_blocks.json"))
+            markup = slide_markup(deck, n)
             title = re.search(r'<h2 class="slide-title">([^<]*)</h2>', markup).group(1)
             self.assertTrue(title.startswith(lead), (wave, n, title))
-            frameworks = re.search(r'<p class="frameworks">(.*?)</p>', markup, re.S).group(1)
+            self.assertNotIn('class="frameworks"', markup)
+            frameworks = re.search(r'class="app-frameworks[^"]*">(.*?)</p>',
+                                   slide_markup(deck, "appendix"), re.S).group(1)
             self.assertIn(framework, _text(frameworks), (wave, n))
         tech = section_markup(render("tech-prd", _load("valid_wave3_blocks.json")), "sec-ai-fit")
         body = tech[tech.index("</h2>") + 5:]
@@ -3624,12 +3634,19 @@ class Spec009Stage2a(unittest.TestCase):
         self.assertIn('<span class="pageno">%02d / %02d</span>' % (len(frames), len(frames)),
                       slide_markup(without, frames[-1]))
 
-    # A closing action with no owner or date shows the gap form in that cell.
+    # A closing action with no date shows the gap form there; an owner is optional (spec 011 FR-021): with none on
+    # any action there is no owner column, and an action without one leaves its cell empty.
     def test_closing_gap_cells(self):
         data = self._sample()
         data["board"]["closing"] = {"decision": "Duyệt", "actions": [{"what": "Chọn cửa hàng", "owner": "", "when": ""}]}
         closing = slide_markup(render("board-deck", data), "closing")
-        self.assertEqual(closing.count('class="tag-gap"'), 2)
+        self.assertEqual(closing.count('class="tag-gap"'), 1)
+        self.assertNotIn("Người làm", closing)
+        data["board"]["closing"]["actions"].append({"what": "Gửi tin", "owner": "Cửa hàng trưởng", "when": "2026-03-01"})
+        closing = slide_markup(render("board-deck", data), "closing")
+        self.assertEqual(closing.count('class="tag-gap"'), 1)
+        self.assertIn("Người làm", closing)
+        self.assertIn("Cửa hàng trưởng", closing)
 
     # FR-012: the strip drops a figure the body shows by id, and keeps one whose value only equals a shown one.
     def test_strip_dedupes_by_figure_id_not_value(self):
@@ -4384,7 +4401,13 @@ class TechViewStage3(unittest.TestCase):
         self.assertRegex(sec, r'<td class="q-blocks"[^>]*>Chặn tiến độ</td>')
         self.assertLess(sec.index("doc-questions"), sec.index("doc-weighed"))
         self.assertRegex(sec, r'<li><span class="item-id">D-004</span><span class="doc-weighed-text">')
-        order = [markup.index('id="%s"' % i) for i in ("sec-open-questions", "sec-snapshot", "sec-figures")]
+        # The board's appendix shows each weighed sentence alone and its record id beside it (spec 011 US3).
+        deck = render("board-deck", json.loads(shipped.read_text(encoding="utf-8")))
+        app = slide_markup(deck, "appendix")
+        self.assertRegex(app, r'quét mã cuối tuần vì tăng người hỗ trợ quầy giờ cao điểm đầu thí điểm\.</div>'
+                              r'<div class="vb-list-id">D-004</div>')
+        self.assertNotIn("(D-004)", app)
+        order =[markup.index('id="%s"' % i) for i in ("sec-open-questions", "sec-snapshot", "sec-figures")]
         self.assertEqual(order, sorted(order))
         snap = section_markup({"markup": markup}, "sec-snapshot")
         self.assertIn("<code>spec.md</code>", snap)
@@ -4407,6 +4430,154 @@ class StoredAddresses(unittest.TestCase):
                 hrefs = re.findall(r'href="(https:[^"]*)"', markup)
                 self.assertIn("https://claude.ai/public/artifacts/a1", hrefs)
                 self.assertEqual([h for h in hrefs if "evil" in h or "@" in h], [])
+
+
+class DeckAloneRender(unittest.TestCase):  # spec 011 T006
+    """A deck packaged without the tech document says nothing of a tech review, and every figure says what it is."""
+
+    TECH_WORDS = ("kỹ thuật", "tech-review", "tech review", "tech team", "tech document")
+
+    def _alone(self, language="vi"):
+        data = _load("valid_deck_alone.json")
+        data["idea"]["language"] = language
+        for fig in data["numbers"]:
+            fig["estimate"] = True  # an estimate flag means nothing without the tech document
+        return data
+
+    def test_no_text_about_a_tech_review_or_document(self):
+        for language in ("vi", "en"):
+            with self.subTest(language=language):
+                text = _text(render("board-deck", self._alone(language))["markup"]).lower()
+                for word in self.TECH_WORDS:
+                    self.assertNotIn(word, text)
+
+    def test_sources_page_lists_assumed_and_projected_figures_with_the_basis(self):
+        data = self._alone()
+        trace = _text(slide_markup(render("board-deck", data), "trace"))
+        self.assertIn("(dự phóng; cơ sở: Chi phí thí điểm chia cho số đơn đổi trả giảm mỗi tháng)", trace)
+        for fid in ("N-return-target", "N-budget", "N-payback"):
+            self.assertIn(fid, trace)
+        listed = trace[trace.index("Số giả định và dự phóng"):]
+        self.assertNotIn("N-return-cost", listed, "a measured figure is not listed")
+        self.assertNotIn("N-return-rate", listed, "a confirmed figure is not listed")
+
+    def test_new_labels_in_both_languages(self):
+        vi = _text(slide_markup(render("board-deck", self._alone()), "trace"))
+        self.assertIn("người dùng xác nhận", vi.lower())
+        en = _text(slide_markup(render("board-deck", self._alone("en")), "trace"))
+        self.assertIn("confirmed by the user", en.lower())
+        self.assertIn("(projected; basis: ", en)
+        self.assertIn("Assumed and projected figures", en)
+
+    def test_no_assumed_or_projected_figure_says_nothing_of_it(self):
+        data = self._alone()
+        for fig in data["numbers"]:
+            fig["label"] = "measured"
+            fig.pop("basis", None)
+        trace = _text(slide_markup(render("board-deck", data), "trace"))
+        self.assertNotIn("Số giả định và dự phóng", trace)
+        self.assertNotIn("cơ sở:", trace)
+
+    def test_with_the_tech_document_the_review_state_and_pointer_stay(self):
+        board = _text(render("board-deck", _load("valid/exports/data.json"))["markup"])
+        self.assertIn("Chưa qua kỹ thuật thẩm định", board)
+        self.assertIn("Bảng số liệu đầy đủ nằm trong tài liệu cho đội kỹ thuật.", board)
+        self.assertNotIn("Số giả định và dự phóng", board)
+
+    def test_with_the_tech_document_only_projected_figures_are_listed(self):
+        data = _load("valid/exports/data.json")
+        before = _text(slide_markup(render("board-deck", data), "trace"))
+        self.assertNotIn("cơ sở:", before)
+        fig, other = [f for f in data["numbers"] if f["label"] == "assumed"][:2]
+        fig.update(label="projected", basis="Chín tháng đầu năm")
+        trace = _text(slide_markup(render("board-deck", data), "trace"))
+        listed = trace[trace.index("(dự phóng; cơ sở: Chín tháng đầu năm)") - 120:]
+        self.assertIn(fig["id"], listed)
+        self.assertNotIn(other["id"] + ":", listed)
+
+
+@unittest.skipUnless(NODE, "node is not installed; the behavioural render tests need it")
+class ReviewRender(unittest.TestCase):  # spec 011 T020, contracts/review-deck.md
+    """A review draws its roles in board.order, leaves out what is left out, numbers the pages as shown, and has a
+    cover with the title, the period and the version, and no decision."""
+
+    def _review(self, language="vi"):
+        data = _load("valid_review/exports/data.json")
+        data["idea"]["language"] = language
+        return data
+
+    def _frames(self, result):
+        return re.findall(r'<div class="frame" id="slide-([^"]+)">', result["markup"])
+
+    def test_roles_in_order_and_the_left_out_one_absent(self):
+        result = render("board-deck", self._review())
+        frames = self._frames(result)
+        self.assertEqual(frames, ["cover", "2", "1", "3", "4", "5", "6", "7", "9", "appendix", "trace"])
+        for i, fid in enumerate(frames):
+            self.assertIn('<span class="pageno">%02d / %02d</span>' % (i + 1, len(frames)),
+                          slide_markup(result, fid), fid)
+
+    def test_a_review_without_order_shows_every_role(self):
+        data = self._review()
+        del data["board"]["order"]
+        data["board"]["left_out"] = []
+        frames = self._frames(render("board-deck", data))
+        self.assertEqual(frames, ["cover"] + [str(n) for n in range(1, 10)] + ["appendix", "trace"])
+
+    def test_cover_shows_title_period_and_version_and_no_decision(self):
+        data = self._review()
+        cover_markup = slide_markup(render("board-deck", data), "cover")
+        cover = _text(cover_markup)
+        self.assertIn(data["idea"]["title"], cover)
+        self.assertIn("Tháng 1 đến tháng 12/2026", cover)
+        self.assertIn("12/12/2026", cover)
+        self.assertNotIn("cover-ask", cover_markup)
+        self.assertNotIn("Quyết định cần duyệt", cover)
+        self.assertNotIn("30/11/2026", cover, "real_until is not on the cover")
+        data["idea"]["period"] = {"from": "2025-07", "to": "2026-06", "real_until": "2026-06-30"}
+        self.assertIn("Tháng 7/2025 đến tháng 6/2026", _text(slide_markup(render("board-deck", data), "cover")))
+        en = _text(slide_markup(render("board-deck", self._review("en")), "cover"))
+        self.assertIn("January to December 2026", en)
+        data = self._review("en")
+        data["idea"]["period"] = {"from": "2025-07", "to": "2026-06", "real_until": "2026-06-30"}
+        self.assertIn("July 2025 to June 2026", _text(slide_markup(render("board-deck", data), "cover")))
+
+    def test_fallback_titles_name_the_review_roles(self):
+        for language, want in (("vi", "Điều được, điều chưa được"), ("en", "What worked, what did not")):
+            data = self._review(language)
+            _slide(data, 5)["title"] = ""
+            with self.subTest(language=language):
+                self.assertIn(want, _text(slide_markup(render("board-deck", data), 5)))
+
+    def test_pages_named_to_the_reader_follow_the_order_shown(self):
+        data = self._review()
+        data["gaps"] = [{"field": "Số khách của tháng 12", "slide": 1}]
+        result = render("board-deck", data)
+        app = _text(slide_markup(result, "appendix"))
+        self.assertIn("Số khách của tháng 12 (Trang 3)", app)  # role 1 is the second slide shown
+        matrix = re.search(r'<table class="trace-matrix">.*?</table>', result["markup"], re.S).group(0)
+        heads = re.findall(r'<th scope="col" title="([^"]*)">([^<]*)</th>', matrix)
+        self.assertEqual([h[1] for h in heads], ["2", "3", "4", "5", "6", "7", "8", "9", "PL"])
+        self.assertEqual(heads[0][0], "Kết quả so với mốc so sánh")
+
+    def test_sources_page_says_until_when_figures_are_real(self):
+        data = self._review()
+        self.assertIn("Số liệu thực tế tính đến 30/11/2026", _text(slide_markup(render("board-deck", data), "trace")))
+        data["idea"]["period"]["real_until"] = "2026-12-31"
+        self.assertNotIn("Số liệu thực tế tính đến", _text(slide_markup(render("board-deck", data), "trace")))
+        en = _text(slide_markup(render("board-deck", self._review("en")), "trace"))
+        self.assertIn("Figures are actual up to 30/11/2026", en)
+
+    def test_approver_questions_are_never_drawn(self):
+        data = self._review()
+        markup = render("board-deck", data)["markup"]
+        for q in data["board"]["questions"]:
+            self.assertNotIn(q["text"], _text(markup))
+
+    def test_a_build_deck_keeps_its_cover_with_the_decision(self):
+        data = _load("valid_deck_alone.json")
+        cover_markup = slide_markup(render("board-deck", data), "cover")
+        self.assertIn("cover-ask", cover_markup)
 
 
 if __name__ == "__main__":

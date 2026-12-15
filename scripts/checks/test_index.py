@@ -22,7 +22,7 @@ WORKSPACE_KEYS = ("updated", "ground_rules_status")
 IDEA_KEYS = ("id", "title", "status", "estimate_status", "coverage", "next_step", "outputs", "updated")
 GROUND_RULES_STATUS = ("set", "deferred")
 IDEA_STATUS = ("clarifying", "ready", "packaged", "presented", "approved", "rejected", "needs-changes")
-ESTIMATE_STATUS = ("not-tech-reviewed", "tech-reviewed")
+ESTIMATE_STATUS = ("not-tech-reviewed", "tech-reviewed", None)  # None: no tech document chosen
 FOLDER_RE = re.compile(r"^(\d{3})-.+$")
 
 
@@ -106,7 +106,7 @@ def _check_entry(item, where, example):
     if "status" in item and item["status"] not in IDEA_STATUS:
         problems.append(f"{where}: status {item['status']!r} is not one of {', '.join(IDEA_STATUS)}")
     if "estimate_status" in item and item["estimate_status"] not in ESTIMATE_STATUS:
-        problems.append(f"{where}: estimate_status {item['estimate_status']!r} is not one of {', '.join(ESTIMATE_STATUS)}")
+        problems.append(f"{where}: estimate_status {item['estimate_status']!r} is not one of not-tech-reviewed, tech-reviewed, null")
     if "coverage" in item:
         cov = item["coverage"]
         if not isinstance(cov, dict):

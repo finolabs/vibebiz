@@ -1802,7 +1802,6 @@
   .pageno { flex: none; font-variant-numeric: tabular-nums; }
   .slide-foot.is-over { outline: 2px dashed var(--gap-ink); outline-offset: 4px; }
   .slide-foot.is-over .foot-lines { overflow: hidden; }
-  .slide-foot.is-tight .fw-result { display: none; }
   .slide.is-overfull { outline: 2px dashed var(--gap-ink); outline-offset: -2px; }
   .slide [data-figure].is-est { padding-bottom: 0.2em; background: var(--hatch) left bottom / 100% 0.3em no-repeat; }
   .slide .badge-est, .est-sw {
@@ -1817,7 +1816,7 @@
   .slide .vc-sw.is-hard, .slide .vc-sw.is-soft { height: calc(10 * var(--u)); width: calc(10 * var(--u)); border-radius: 50%; border: 1.5px solid var(--accent); background: var(--surface); }
   .slide .vc-sw.is-hard { background: var(--accent-soft); }
   .est-key { display: inline-flex; align-items: baseline; gap: calc(var(--grid) * var(--u)); margin-left: calc(var(--grid) * 2 * var(--u)); }
-  .num-value .unit, .tile-value .unit, .ratio-value .unit, .cbar-value .unit, .ccard-value .unit { font-size: 0.55em; letter-spacing: -0.01em; }
+  .num-value .unit, .tile-value .unit, .ratio-value .unit, .cbar-value .unit, .ccard-value .unit { font-size: 0.55em; letter-spacing: -0.01em; white-space: nowrap; }
 
   .ratio { margin: 0; display: grid; gap: max(2.2cqw, 14px); justify-items: start; }
 
@@ -1875,6 +1874,10 @@
   .gap-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.4em 0.8em; padding: max(calc(var(--grid) * var(--u)), 6px) 0; box-shadow: inset 0 -1px 0 var(--rule); }
   .gap-row > .tag-gap { font-size: max(1.1cqw, 13px); }
   .gap-sign { font-size: var(--fs-small); font-weight: 600; color: var(--bad-ink); white-space: nowrap; }
+  .layout-appendix .slide-body > .app-frameworks { grid-column: 1 / -1; align-self: start; margin: 0; font-size: var(--fs-small); line-height: 1.4; }
+  .app-frameworks .fw-name { font-weight: 600; }
+  .app-frameworks .fw-origin { color: var(--quiet); }
+  .app-frameworks.is-brief .fw-result { display: none; }
   .layout-appendix .slide-body:has(> .app-col:only-child) { grid-template-columns: minmax(0, 1fr); }
   .layout-appendix .app-col:only-child > .gap-chips { justify-items: start; text-align: left; }
 
@@ -1889,13 +1892,18 @@
   .kind-sw.is-measured { background: var(--accent); }
   .kind-sw.is-assumed { background: var(--mark); }
   .kind-sw.is-estimate { background: repeating-linear-gradient(45deg, var(--mark) 0 3px, var(--tint) 3px 6px); border: 1px solid var(--mark); }
+  .kind-sw.is-confirmed { background: var(--accent-soft); border: 2px solid var(--accent); }
+  .kind-sw.is-projected { background: repeating-linear-gradient(45deg, var(--accent) 0 3px, var(--tint) 3px 6px); border: 1px solid var(--accent); }
   .kind-sw.is-unknown { border: 1px dashed var(--bad-ink); }
   .kind-seg.is-measured { background: var(--accent); color: var(--on-accent); }
   .kind-seg.is-assumed { background: var(--mark); color: var(--ink); }
   .kind-seg.is-estimate { background: repeating-linear-gradient(45deg, var(--mark) 0 6px, var(--tint) 6px 12px); color: var(--ink); }
+  .kind-seg.is-confirmed { background: var(--accent-soft); color: var(--ink); box-shadow: inset 0 0 0 2px var(--accent); }
+  .kind-seg.is-projected { background: repeating-linear-gradient(45deg, var(--accent-soft) 0 6px, var(--tint) 6px 12px); color: var(--ink); box-shadow: inset 0 0 0 1px var(--accent); }
   .kind-seg.is-unknown { border: 1px dashed var(--bad-ink); color: var(--bad-ink); }
   .kind-note { display: flex; justify-content: flex-end; margin-top: 0.6em; }
   .trace-matrix { font-size: max(1.1cqw, 12px); }
+  .slide-body:has(> .trace-listed) { margin-top: calc(-6.3cqw / var(--fit-zoom, 1)); }
   .trace-matrix th, .trace-matrix td { border: 0; padding: 0.04em 0.2em; text-align: center; vertical-align: middle; line-height: 1.2; }
   .trace-matrix td { line-height: 0; }
   .trace-matrix thead th { color: var(--quiet); font-weight: 700; }
@@ -1906,11 +1914,18 @@
   .dot.is-measured { background: var(--accent); }
   .dot.is-assumed { background: var(--quiet); }
   .dot.is-estimate { border: 3px solid var(--quiet); }
+  .dot.is-confirmed { border: 3px solid var(--accent); }
+  .dot.is-projected { border: 2px dashed var(--quiet); }
   .dot.is-unknown { border: 2px dashed var(--bad-ink); }
   .trace-matrix td .dot + .sr-only + .dot { margin-left: 3px; }
   .trace-legend { display: flex; flex-wrap: wrap; gap: 0.4em 1.6em; align-items: center; color: var(--quiet); font-size: var(--fs-small); }
   .trace-legend > span { display: inline-flex; gap: 0.5em; align-items: center; }
   .trace-legend > .kind-note { margin: 0 0 0 auto; }
+  .trace-listed { font-size: var(--fs-small); color: var(--quiet); }
+  .trace-listed-title { margin: 0 0 0.2em; font-weight: 700; color: var(--ink); }
+  .trace-listed ul { margin: 0; padding: 0; list-style: none; columns: 3; column-gap: 2em; }
+  .trace-listed li { break-inside: avoid; }
+  .trace-listed-name { font-weight: 600; color: var(--ink); }
   .trace-based { margin: 0.3em 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.1em 2em; font-size: var(--fs-small); color: var(--quiet); }
   .trace-based > div { display: flex; gap: 0.5em; }
   .trace-based dt { font-weight: 700; color: var(--ink); white-space: nowrap; }
@@ -1951,7 +1966,6 @@
     .gantt { grid-template-columns: minmax(0, 1fr); }
     .gantt > * { grid-column: 1 / -1; grid-row: auto; }
     .g-axis-label { display: none; }
-    .layout-trace .table-wrap { overflow-x: auto; }
     .trace-matrix, .trace-matrix tbody, .trace-matrix tr { display: block; }
     .trace-matrix thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .trace-matrix tr { display: flex; flex-wrap: wrap; gap: 0.3em; padding: 0.5em 0; border-bottom: 1px solid var(--rule); }
@@ -2008,6 +2022,7 @@
     .slide { min-height: 190.5mm; box-shadow: none; border-radius: 0; }
     .frame:has(.layout-trace), .frame:has(.layout-appendix) { break-inside: auto; page-break-inside: auto; }
     .layout-appendix .card { break-inside: avoid; }
+    .table-wrap { overflow: visible; }
   }
 </style>
 </head>
@@ -2098,7 +2113,8 @@
           {
             "id": "test-and-control-pilot",
             "name": "Test-and-control pilot",
-            "result": "So sánh {{N-07}} thí điểm với {{N-23}} đối chứng (R. A. Fisher, thực hành bán lẻ)"
+            "origin": "R. A. Fisher, thực hành bán lẻ",
+            "result": "So sánh {{N-07}} thí điểm với {{N-23}} đối chứng"
           }
         ],
         "estimate_label": "not tech-reviewed"
@@ -2191,12 +2207,14 @@
           {
             "id": "five-whys",
             "name": "5 Whys",
-            "result": "Chưa có lịch nhắc (Sakichi Toyoda)"
+            "origin": "Sakichi Toyoda",
+            "result": "Chưa có lịch nhắc"
           },
           {
             "id": "jobs-to-be-done",
             "name": "Jobs to be done",
-            "result": "Gợi ý đúng món, đúng lúc (Clayton Christensen và cộng sự)"
+            "origin": "Clayton Christensen và cộng sự",
+            "result": "Gợi ý đúng món, đúng lúc"
           }
         ]
       },
@@ -2269,12 +2287,14 @@
           {
             "id": "smart",
             "name": "SMART goals",
-            "result": "Đạt {{N-02}} sau {{N-08}} (George T. Doran)"
+            "origin": "George T. Doran",
+            "result": "Đạt {{N-02}} sau {{N-08}}"
           },
           {
             "id": "driver-tree",
             "name": "Driver tree (KPI tree)",
-            "result": "Đo mua lại, gửi tin và mở tin (kế toán quản trị)"
+            "origin": "kế toán quản trị",
+            "result": "Đo mua lại, gửi tin và mở tin"
           }
         ]
       },
@@ -2329,7 +2349,8 @@
           {
             "id": "build-buy-partner-roi",
             "name": "Build, buy or partner with return and payback",
-            "result": "Mua để kịp Tết (Laurence Capron và Will Mitchell)"
+            "origin": "Laurence Capron và Will Mitchell",
+            "result": "Mua để kịp Tết"
           }
         ],
         "estimate_label": "not tech-reviewed"
@@ -2400,7 +2421,8 @@
           {
             "id": "journey-map-service-blueprint",
             "name": "Customer journey map and service blueprint",
-            "result": "Xác nhận khách tại quầy và nhắc sau {{N-24}} (G. Lynn Shostack và thực hành thiết kế dịch vụ)"
+            "origin": "G. Lynn Shostack và thực hành thiết kế dịch vụ",
+            "result": "Xác nhận khách tại quầy và nhắc sau {{N-24}}"
           }
         ]
       },
@@ -2467,7 +2489,8 @@
           {
             "id": "moscow",
             "name": "MoSCoW",
-            "result": "Ưu tiên tin nhắc, danh sách khách và báo cáo đối chứng (Dai Clegg, DSDM)"
+            "origin": "Dai Clegg, DSDM",
+            "result": "Ưu tiên tin nhắc, danh sách khách và báo cáo đối chứng"
           }
         ]
       },
@@ -2528,12 +2551,14 @@
           {
             "id": "build-buy-partner-roi",
             "name": "Build, buy or partner with return and payback",
-            "result": "Mua công cụ có sẵn để kịp mùa Tết (Laurence Capron và Will Mitchell)"
+            "origin": "Laurence Capron và Will Mitchell",
+            "result": "Mua công cụ có sẵn để kịp mùa Tết"
           },
           {
             "id": "test-and-control-pilot",
             "name": "Test-and-control pilot",
-            "result": "So sánh {{N-07}} thí điểm với {{N-23}} đối chứng (R. A. Fisher và thực hành đối chứng trong bán lẻ)"
+            "origin": "R. A. Fisher và thực hành đối chứng trong bán lẻ",
+            "result": "So sánh {{N-07}} thí điểm với {{N-23}} đối chứng"
           }
         ],
         "estimate_label": "not tech-reviewed"
@@ -2557,7 +2582,7 @@
             "type": "matrix",
             "form": "heatmap",
             "title": "Rủi ro khi thí điểm",
-            "source": "Chi phí và rủi ro, D-003, D-004",
+            "source": "Chi phí và rủi ro",
             "corner": "Tình huống",
             "columns": [
               "Đánh giá",
@@ -2617,12 +2642,14 @@
           {
             "id": "pre-mortem",
             "name": "Pre-mortem",
-            "result": "Khách có thể hủy nhận tin vì thấy phiền (Gary Klein)"
+            "origin": "Gary Klein",
+            "result": "Khách có thể hủy nhận tin vì thấy phiền"
           },
           {
             "id": "test-and-control-pilot",
             "name": "Test-and-control pilot",
-            "result": "So sánh {{N-07}} thí điểm với {{N-23}} đối chứng (R. A. Fisher, thực hành bán lẻ)"
+            "origin": "R. A. Fisher, thực hành bán lẻ",
+            "result": "So sánh {{N-07}} thí điểm với {{N-23}} đối chứng"
           }
         ]
       },
@@ -2699,12 +2726,14 @@
           {
             "id": "test-and-control-pilot",
             "name": "Test-and-control pilot",
-            "result": "So sánh {{N-07}} thí điểm với {{N-23}} đối chứng (R. A. Fisher và thực hành đối chứng trong bán lẻ)"
+            "origin": "R. A. Fisher và thực hành đối chứng trong bán lẻ",
+            "result": "So sánh {{N-07}} thí điểm với {{N-23}} đối chứng"
           },
           {
             "id": "journey-map-service-blueprint",
             "name": "Customer journey map and service blueprint",
-            "result": "Xác nhận khách tại quầy và nhắc sau {{N-24}} (G. Lynn Shostack và thực hành thiết kế dịch vụ)"
+            "origin": "G. Lynn Shostack và thực hành thiết kế dịch vụ",
+            "result": "Xác nhận khách tại quầy và nhắc sau {{N-24}}"
           }
         ]
       },
@@ -2759,10 +2788,73 @@
           {
             "id": "assumption-map",
             "name": "Assumption map",
-            "result": "A-002 rủi ro nhất, chưa kiểm chứng (David J. Bland, Alexander Osterwalder)"
+            "origin": "David J. Bland, Alexander Osterwalder",
+            "result": "A-002 rủi ro nhất, chưa kiểm chứng"
           }
         ],
         "layout": "list"
+      }
+    ],
+    "frameworks": [
+      {
+        "id": "test-and-control-pilot",
+        "name": "Test-and-control pilot",
+        "origin": "R. A. Fisher, thực hành bán lẻ",
+        "result": "So sánh {{N-07}} thí điểm với {{N-23}} đối chứng"
+      },
+      {
+        "id": "five-whys",
+        "name": "5 Whys",
+        "origin": "Sakichi Toyoda",
+        "result": "Chưa có lịch nhắc"
+      },
+      {
+        "id": "jobs-to-be-done",
+        "name": "Jobs to be done",
+        "origin": "Clayton Christensen và cộng sự",
+        "result": "Gợi ý đúng món, đúng lúc"
+      },
+      {
+        "id": "smart",
+        "name": "SMART goals",
+        "origin": "George T. Doran",
+        "result": "Đạt {{N-02}} sau {{N-08}}"
+      },
+      {
+        "id": "driver-tree",
+        "name": "Driver tree (KPI tree)",
+        "origin": "kế toán quản trị",
+        "result": "Đo mua lại, gửi tin và mở tin"
+      },
+      {
+        "id": "build-buy-partner-roi",
+        "name": "Build, buy or partner with return and payback",
+        "origin": "Laurence Capron và Will Mitchell",
+        "result": "Mua để kịp Tết"
+      },
+      {
+        "id": "journey-map-service-blueprint",
+        "name": "Customer journey map and service blueprint",
+        "origin": "G. Lynn Shostack và thực hành thiết kế dịch vụ",
+        "result": "Xác nhận khách tại quầy và nhắc sau {{N-24}}"
+      },
+      {
+        "id": "moscow",
+        "name": "MoSCoW",
+        "origin": "Dai Clegg, DSDM",
+        "result": "Ưu tiên tin nhắc, danh sách khách và báo cáo đối chứng"
+      },
+      {
+        "id": "pre-mortem",
+        "name": "Pre-mortem",
+        "origin": "Gary Klein",
+        "result": "Khách có thể hủy nhận tin vì thấy phiền"
+      },
+      {
+        "id": "assumption-map",
+        "name": "Assumption map",
+        "origin": "David J. Bland, Alexander Osterwalder",
+        "result": "A-002 rủi ro nhất, chưa kiểm chứng"
       }
     ]
   },
@@ -3279,7 +3371,7 @@
             "type": "matrix",
             "form": "heatmap",
             "title": "Rủi ro khi thí điểm",
-            "source": "Chi phí và rủi ro, D-003, D-004",
+            "source": "Chi phí và rủi ro",
             "corner": "Tình huống",
             "columns": [
               "Đánh giá",
@@ -3754,8 +3846,14 @@
       estimateKey: "Ước tính chưa thẩm định",
       measured: "Số đo thực tế",
       assumed: "Giả định",
+      confirmed: "Người dùng xác nhận",
+      projected: "Dự phóng",
       kindMeasured: "đo thực tế",
       kindAssumed: "giả định",
+      kindConfirmed: "người dùng xác nhận",
+      kindProjected: "dự phóng",
+      basis: "Cơ sở",
+      listedTitle: "Số giả định và dự phóng",
       source: "Nguồn",
       period: "Kỳ",
       periodLower: "kỳ",
@@ -3808,6 +3906,10 @@
       slide8: "Rủi ro và điều kiện dừng",
       slide9: "Lộ trình thí điểm",
       slideAppendix: "Giả định và câu hỏi mở",
+      reviewRoles: "Đã làm được gì|Kết quả so với mốc so sánh|Tổng đầu tư|Hiệu quả thu về|Điều được, điều chưa được|Kế hoạch kỳ tới|Chi phí kỳ tới|Dấu hiệu cần xem lại|Đề xuất",
+      periodRange: "Tháng {a} đến tháng {b}",
+      monthYear: "{m}/{y}",
+      realUntil: "Số liệu thực tế tính đến {date}.",
       traceTitle: "Nguồn của từng trang",
       traceHeadline: "Mọi trang và mọi con số đều truy được về hồ sơ ý tưởng",
       traceSlide: "Trang",
@@ -3841,7 +3943,7 @@
       billion: "tỷ",
       kindEstimate: "ước tính",
       estimatesPending: "{n} ước tính chưa qua đội kỹ thuật",
-      frameworksShort: "Khung",
+      appFrameworks: "Khung đã dùng",
       target: "Mục tiêu",
       aboveTarget: "Vượt {label}",
       belowTarget: "Chưa tới {label}",
@@ -3890,8 +3992,14 @@
       estimateKey: "Estimate, not tech-reviewed",
       measured: "Measured",
       assumed: "Assumed",
+      confirmed: "Confirmed by the user",
+      projected: "Projected",
       kindMeasured: "measured",
       kindAssumed: "assumed",
+      kindConfirmed: "confirmed by the user",
+      kindProjected: "projected",
+      basis: "Basis",
+      listedTitle: "Assumed and projected figures",
       source: "Source",
       period: "Period",
       periodLower: "period",
@@ -3944,6 +4052,11 @@
       slide8: "Risks and kill criteria",
       slide9: "Pilot roadmap",
       slideAppendix: "Assumptions and open questions",
+      reviewRoles: "What was delivered|Result against the comparison|Total investment|Return|What worked, what did not|Next period's plan|Next period's cost|When to look again|Proposal",
+      periodRange: "{a} to {b}",
+      monthYear: "{m} {y}",
+      realUntil: "Figures are actual up to {date}.",
+      months: "January February March April May June July August September October November December",
       traceTitle: "Where each slide comes from",
       traceHeadline: "Every slide and every figure traces back to the idea folder",
       traceSlide: "Slide",
@@ -3977,7 +4090,7 @@
       billion: "billion",
       kindEstimate: "estimate",
       estimatesPending: "{n} estimates not tech-reviewed",
-      frameworksShort: "Frameworks",
+      appFrameworks: "Frameworks used",
       target: "Target",
       aboveTarget: "Above {label}",
       belowTarget: "Below {label}",
@@ -4429,7 +4542,9 @@
     }
   })(data.theme);
 
-  var estimatePending = idea.estimate_status !== "tech-reviewed";
+  // not-applicable: the package has no tech document (spec 011), so nothing speaks of a tech review.
+  var techOff = idea.estimate_status === "not-applicable";
+  var estimatePending = !techOff && idea.estimate_status !== "tech-reviewed";
 
   var FIG = {};
   var FIG_ORDER = [];
@@ -4621,6 +4736,8 @@
   function kindText(f) {
     if (f.label === "measured") return el("span", null, t("kindMeasured"));
     if (f.label === "assumed") return el("span", null, t("kindAssumed"));
+    if (f.label === "confirmed") return el("span", null, t("kindConfirmed"));
+    if (f.label === "projected") return el("span", null, t("kindProjected"));
     return el("span", "missing", t("noLabel"));
   }
 
@@ -4635,6 +4752,31 @@
     return wrap;
   }
 
+  // The text after a figure token without the words that write its unit again: the figure prints the unit
+  // itself ("{{N-14}} tuần thử" with the unit "tuần thử nhỏ"). Only a certain repeat right after the token
+  // goes: the whole unit, its last two or more words, or its first words. A first part that ends in a link
+  // word ("per month" after "per store") or a lone first word that more words follow ("khách mới" after
+  // "khách hỏi") may carry its own meaning and stays; the package check reports the lone word.
+  var UNIT_LINKS = " mỗi mọi từng trên theo per a an each every of ";
+  function afterFigure(f, rest) {
+    var unit = f ? str(f.unit).toLowerCase().split(/\s+/).filter(Boolean) : [];
+    var text = rest.replace(/^\s+/, "");
+    var low = text.toLowerCase();
+    function starts(head) {
+      var next = low.charAt(head.length);
+      return low.indexOf(head) === 0 && next.toUpperCase() === next && !/\d/.test(next);
+    }
+    for (var n = unit.length; n > 0; n--) {
+      var head = unit.slice(0, n).join(" ");
+      var certain = n === unit.length || (UNIT_LINKS.indexOf(" " + unit[n - 1] + " ") < 0 &&
+        (n > 1 || /^\s*([.,;:()!?]|$)/.test(text.slice(head.length))));
+      if (certain && starts(head)) return text.slice(head.length);
+      var tail = unit.slice(-n).join(" ");
+      if (n > 1 && starts(tail)) return text.slice(tail.length);
+    }
+    return rest;
+  }
+
   // Text with figure references written as {{N-01}}; everything else stays plain text.
   function richText(text, ctx) {
     var frag = document.createDocumentFragment();
@@ -4645,6 +4787,7 @@
     while ((m = re.exec(s)) !== null) {
       if (m.index > last) frag.appendChild(document.createTextNode(s.slice(last, m.index)));
       frag.appendChild(inlineFigure(m[1], ctx));
+      s = s.slice(0, re.lastIndex) + afterFigure(figOf(m[1]), s.slice(re.lastIndex));
       last = re.lastIndex;
     }
     if (last < s.length) frag.appendChild(document.createTextNode(s.slice(last)));
@@ -4654,10 +4797,10 @@
   // Plain text for SVG labels: each {{id}} becomes its short value, the figure
   // is recorded for the footer sources and pushed to figs for the estimate badge.
   function resolveTokens(text, ctx, figs, full) {
-    return str(text).replace(/\{\{([A-Za-z0-9._-]+)\}\}/g, function (m, id) {
+    return str(text).replace(/\{\{([A-Za-z0-9._-]+)\}\}([^{]*)/g, function (m, id, rest) {
       var f = useFig(ctx, id);
       if (figs) figs.push(f);
-      return f ? figText(f, !full) : t("missingFigure", { id: id });
+      return (f ? figText(f, !full) : t("missingFigure", { id: id })) + afterFigure(f, rest);
     });
   }
 
@@ -5324,21 +5467,27 @@
     return node;
   }
 
-  function frameworksLine(list, ctx, short) {
+  // A weighed sentence ends in its record's code, "... (D-004)": [sentence, code], or null without one.
+  function trailingRef(text) {
+    var m = /^(.*?)\s*\(([A-Z]{1,3}-\d{1,4})\)\s*$/.exec(str(text));
+    return m ? [m[1], m[2]] : null;
+  }
+
+  function frameworksLine(list, ctx) {
     var items = arr(list).map(function (fw) {
       return typeof fw === "string" ? { name: fw } : (isObj(fw) ? fw : null);
     }).filter(function (fw) { return fw && (fw.name || fw.id); });
     if (!items.length) return null;
     var p = el("p", "frameworks");
-    p.appendChild(el("span", "line-label", t(short ? "frameworksShort" : "frameworks") + ": "));
+    p.appendChild(el("span", "line-label", t("frameworks") + ": "));
     items.forEach(function (fw, i) {
       if (i) p.appendChild(document.createTextNode("; "));
       p.appendChild(document.createTextNode(str(fw.name || fw.id)));
-      if (fw.result) {
-        // The result is its own span, so a board footer that does not fit can keep the credit alone.
+      var origin = str(fw.origin).trim();
+      if (fw.result || origin) {
         var res = el("span", "fw-result");
-        res.appendChild(document.createTextNode(" ("));
-        res.appendChild(richText(fw.result, ctx));
+        res.appendChild(document.createTextNode(" (" + origin + (origin && fw.result ? "; " : "")));
+        if (fw.result) res.appendChild(richText(fw.result, ctx));
         res.appendChild(document.createTextNode(")"));
         p.appendChild(res);
       }
@@ -5350,13 +5499,15 @@
     if (readError) { target.appendChild(el("p", "notice bad", t("readError"))); return; }
     if (idea.version) target.appendChild(el("p", "meta", t("version", { date: formatDate(str(idea.version)) })));
     if (idea.draft === true) target.appendChild(el("p", "notice draft", t("draft")));
-    var est = el("p", "notice");
-    if (estimatePending) { est.appendChild(estimateBadge()); est.appendChild(document.createTextNode(" ")); }
-    est.appendChild(document.createTextNode(estimatePending ? t("estimatePending") : t("estimateDone")));
-    target.appendChild(est);
+    if (!techOff) {
+      var est = el("p", "notice");
+      if (estimatePending) { est.appendChild(estimateBadge()); est.appendChild(document.createTextNode(" ")); }
+      est.appendChild(document.createTextNode(estimatePending ? t("estimatePending") : t("estimateDone")));
+      target.appendChild(est);
+    }
     var links = isObj(data.links) ? data.links : {};
     var ul = el("ul", "links");
-    ["board_artifact", "tech_artifact", "slides", "docs"].forEach(function (key) {
+    (techOff ? ["board_artifact", "slides"] : ["board_artifact", "tech_artifact", "slides", "docs"]).forEach(function (key) {
       var href = links[key];
       if (storedAddress(href)) {
         var li = el("li");
@@ -5372,8 +5523,9 @@
     }
   }
 
-  // The printed page of a numbered slide: the cover is page 1, so slide 1 prints as page 2.
-  function slidePage(n) { return String(Number(n) + 1); }
+  // The printed page of a numbered slide: the cover is page 1, so slide 1 prints as page 2 (a review: board.order).
+  var PAGE_ORDER = idea.kind === "review" ? arr(isObj(data.board) && data.board.order).map(String) : [];
+  function slidePage(n) { var i = PAGE_ORDER.indexOf(String(n)); return String(i < 0 ? +n + 1 : i + 2); }
 
   // A field listed for several slides or sections shows once, with every place it belongs to (each once).
   // inTech: the list stands outside the deck, so a page says whose page it is.
@@ -7933,6 +8085,23 @@
     if (!hasOwn.call(byN, key)) byN[key] = s;
   });
 
+  // A review: board.order, less left_out.
+  var isReview = idea.kind === "review", SHOWN = SLIDE_MAP;
+  if (isReview) {
+    var gone = {}, roles = t("reviewRoles").split("|");
+    arr(board.left_out).forEach(function (e) { if (isObj(e) && e.n != 9) gone[e.n] = 1; });
+    SHOWN = [];
+    (Array.isArray(board.order) ? board.order : [1, 2, 3, 4, 5, 6, 7, 8, 9, "appendix"]).forEach(function (n) {
+      var m = SLIDE_MAP[n === "appendix" ? 9 : n - 1];
+      if (m && m.n == n && !gone[n]) { gone[n] = 1; SHOWN.push({ n: m.n, label: roles[m.n - 1] || m.label }); }
+    });
+  }
+  function formatPeriod(p) {
+    var f = str(p && p.from), e = str(p && p.to), names = str(L.months).split(" ");
+    function m(x, y) { var k = names[x.slice(5) - 1] || +x.slice(5); return y ? t("monthYear", { m: k, y: x.slice(0, 4) }) : k; }
+    return !e ? "" : f === e ? m(e, 1) : t("periodRange", { a: m(f, f.slice(0, 4) !== e.slice(0, 4)), b: m(e, 1) });
+  }
+
   document.getElementById("idea-title").textContent = str(idea.title);
   if (idea.title) document.title = "vibebiz · " + str(idea.title);
   headerMeta(document.getElementById("deck-meta"));
@@ -7941,7 +8110,7 @@
   // The closing page shows only when the data records the board's decision (D1).
   var closing = isObj(board.closing) && str(board.closing.decision).trim() ? board.closing : null;
   // Page numbers count board pages: the cover, the slides and the appendix, the trace page and the closing page.
-  var total = 1 + SLIDE_MAP.length + 1 + (closing ? 1 : 0);
+  var total = 1 + SHOWN.length + 1 + (closing ? 1 : 0);
   var slideRefs = {};
 
   function pad2(n) { return n < 10 ? "0" + n : String(n); }
@@ -8009,6 +8178,67 @@
     return copy;
   }
 
+  // An appendix list item that ends in its record's code, "... (D-004)" (what vibebiz weighed), shows the sentence
+  // alone and the code beside it, as the tech view does (spec 011 US3).
+  function idsAside(b) {
+    if (!b || b.type !== "list") return b;
+    var split = false;
+    var items = arr(b.items).map(function (it) {
+      var o = isObj(it) ? it : { text: it };
+      var m = o.id ? null : trailingRef(o.text);
+      if (!m) return it;
+      split = true;
+      var copy = {};
+      Object.keys(o).forEach(function (k) { copy[k] = o[k]; });
+      copy.text = m[0];
+      copy.id = m[1];
+      return copy;
+    });
+    if (!split) return b;
+    var out = {};
+    Object.keys(b).forEach(function (k) { out[k] = b[k]; });
+    out.items = items;
+    return out;
+  }
+
+  // Frameworks used (spec 011 FR-020): `board.frameworks`, each once with its origin and result; data packed before
+  // it falls back to the slides' `frameworks[]`, each framework once. Null when there is none.
+  function appFrameworks(ctx) {
+    var list = arr(board.frameworks);
+    if (!hasOwn.call(board, "frameworks")) {
+      var seen = {};
+      list = [];
+      SHOWN.forEach(function (slot) {
+        arr((byN[String(slot.n)] || {}).frameworks).forEach(function (fw) {
+          var o = typeof fw === "string" ? { name: fw } : fw;
+          var key = isObj(o) ? str(o.id || o.name) : "";
+          if (!key || hasOwn.call(seen, key)) return;
+          seen[key] = true;
+          list.push(o);
+        });
+      });
+    }
+    var items = list.filter(function (fw) { return isObj(fw) && str(fw.name).trim(); });
+    if (!items.length) return null;
+    var box = el("p", "app-frameworks");
+    box.appendChild(el("span", "line-label", t("appFrameworks") + ": "));
+    items.forEach(function (fw, i) {
+      if (i) box.appendChild(document.createTextNode("; "));
+      var item = el("span", "fw-item");
+      item.appendChild(el("span", "fw-name", str(fw.name).trim()));
+      if (str(fw.origin).trim()) item.appendChild(el("span", "fw-origin", " (" + str(fw.origin).trim() + ")"));
+      // The result is its own span: an appendix that does not fit keeps names and origins (fitSlides).
+      if (str(fw.result).trim()) {
+        var res = el("span", "fw-result");
+        res.appendChild(document.createTextNode(": "));
+        res.appendChild(richText(fw.result, ctx));
+        item.appendChild(res);
+      }
+      box.appendChild(item);
+    });
+    return box;
+  }
+
   // Cover (D1, FR-009): built only from data already in the file: the idea's title, the decision slide 1 asks
   // for, the version, the draft state and the state of the estimates. No decoration without data.
   (function () {
@@ -8022,7 +8252,7 @@
     var h = el("h2", "cover-title");
     if (str(idea.title).trim()) h.appendChild(document.createTextNode(str(idea.title))); else h.appendChild(gapBadge());
     shell.head.appendChild(h);
-    var s1 = byN["1"];
+    var s1 = isReview ? null : byN["1"];
     if (s1 && str(s1.title).trim()) {
       var ask = el("div", "cover-ask");
       ask.appendChild(el("p", "cover-label", t("slide1")));
@@ -8040,9 +8270,10 @@
       d.appendChild(dd);
       side.appendChild(d);
     }
+    if (isReview) row(t("period"), formatPeriod(idea.period));
     if (str(idea.version).trim()) row(t("versionLabel"), formatDate(str(idea.version)));
     var estimates = FIG_ORDER.filter(function (id) { return FIG[id].estimate === true; }).length;
-    if (estimates) {
+    if (estimates && !techOff && !isReview) {
       var est = el("span", "cover-est");
       if (estimatePending) {
         var sw = el("i", "est-sw");
@@ -8059,7 +8290,7 @@
     deck.appendChild(shell.frame);
   })();
 
-  SLIDE_MAP.forEach(function (slot, index) {
+  SHOWN.forEach(function (slot, index) {
     index += 1;
     var s = byN[String(slot.n)] || null;
     var isAppendix = slot.n === "appendix";
@@ -8092,7 +8323,7 @@
       var cols = [el("div", "app-col app-status"), el("div", "app-col"), el("div", "app-col")];
       var signs = {};
       blocks.forEach(function (b) {
-        b = absorbGapItems(b, signs);
+        b = idsAside(absorbGapItems(b, signs));
         if (!b) return;
         var col = b.type === "meter" ? 0 : (b.type === "questions" ? 2 : 1);
         var role = b.type === "list" || b.type === "questions" ? "cards" : "aside";
@@ -8102,6 +8333,9 @@
       if (s && s.diagram) cols[1].appendChild(diagramSlot(s.diagram, C("aside")));
       body = el("div", "slide-body");
       cols.forEach(function (c) { if (c.childNodes.length) body.appendChild(c); });
+      // Frameworks used: one paragraph across the columns, under them.
+      var fwBox = appFrameworks(C("aside"));
+      if (fwBox) body.appendChild(fwBox);
     } else {
       var refsAtBody = refs.length;
       var hero = el("div", "hero");
@@ -8199,11 +8433,10 @@
       shell.lead.appendChild(gbox);
     }
 
-    // Footer, one line: figure sources and frameworks with their result; fit is measured on the render (FR-014).
-    var fw = s ? frameworksLine(s.frameworks, C("aside"), true) : null;
+    // Footer, one line: the figure sources; fit is measured on the render (FR-014). Frameworks are named in the
+    // appendix only (spec 011 FR-020).
     var src = sourcesLine({ refs: refs, sources: sources }, true);
     if (src) shell.lines.appendChild(src);
-    if (fw) shell.lines.appendChild(fw);
     slideRefs[String(slot.n)] = refs;
     shell.sec.appendChild(shell.foot);
     deck.appendChild(shell.frame);
@@ -8212,7 +8445,7 @@
   // Trace page: the figures by kind, which slide uses which source, and the
   // fields each slide came from. Built from numbers[] and the slides' refs.
   (function () {
-    var shell = slideShell(null, SLIDE_MAP.length + 1);
+    var shell = slideShell(null, SHOWN.length + 1);
     shell.frame.setAttribute("id", "slide-trace");
     shell.sec.className = "slide layout-trace";
     shell.sec.setAttribute("aria-label", t("traceTitle"));
@@ -8220,13 +8453,13 @@
     var body = el("div", "slide-body");
 
     function kindOf(f) {
-      if (f.estimate === true) return "estimate";
-      if (f.label === "measured") return "measured";
-      if (f.label === "assumed") return "assumed";
+      if (f.estimate === true && !techOff) return "estimate";
+      if (f.label === "measured" || f.label === "confirmed" || f.label === "assumed" || f.label === "projected") return f.label;
       return "unknown";
     }
-    var KINDS = [["measured", "kindMeasured"], ["assumed", "kindAssumed"], ["estimate", "kindEstimate"], ["unknown", "noLabel"]];
-    var count = { measured: 0, assumed: 0, estimate: 0, unknown: 0 };
+    var KINDS = [["measured", "kindMeasured"], ["confirmed", "kindConfirmed"], ["assumed", "kindAssumed"],
+      ["projected", "kindProjected"], ["estimate", "kindEstimate"], ["unknown", "noLabel"]];
+    var count = { measured: 0, confirmed: 0, assumed: 0, projected: 0, estimate: 0, unknown: 0 };
     FIG_ORDER.forEach(function (id) { count[kindOf(FIG[id])]++; });
 
     var top = el("div", "kind-wrap");
@@ -8266,7 +8499,7 @@
       var thead = el("thead");
       var hr = el("tr");
       hr.appendChild(el("th", "corner", t("traceCorner")));
-      SLIDE_MAP.forEach(function (slot) {
+      SHOWN.forEach(function (slot) {
         var th = el("th", null, slot.n === "appendix" ? t("appendixShort") : slidePage(slot.n));
         th.setAttribute("scope", "col");
         th.setAttribute("title", t(slot.label));
@@ -8280,7 +8513,7 @@
         var th = src ? el("th", null, src) : el("th", "missing", t("noSource"));
         th.setAttribute("scope", "row");
         tr.appendChild(th);
-        SLIDE_MAP.forEach(function (slot) {
+        SHOWN.forEach(function (slot) {
           var ids = arr(slideRefs[String(slot.n)]).filter(function (id) { var f = figOf(id); return f && str(f.source) === src; });
           var td = el("td");
           if (!ids.length) {
@@ -8312,21 +8545,44 @@
         item.appendChild(document.createTextNode(t(k[1]) + (k[0] === "estimate" && estimatePending ? ", " + t("notTechReviewed").toLowerCase() : "")));
         legend.appendChild(item);
       });
-      legend.appendChild(el("span", null, t("traceNote")));
+      if (!techOff) legend.appendChild(el("span", null, t("traceNote")));
+      // Until when a review's figures are real.
+      var per = idea.period || {}, ru = str(per.real_until), to = str(per.to);
+      if (ru && ru < to + "-" + new Date(+to.slice(0, 4), +to.slice(5), 0).getDate()) legend.appendChild(el("span", null, t("realUntil", { date: formatDate(ru) })));
       // The pending-estimates badge closes the legend row instead of taking a row of its own (16:9 budget).
       if (note) { legend.appendChild(note); note = null; }
       body.appendChild(legend);
     }
     if (note) top.appendChild(note);
 
+    // Projected figures with their basis, and assumed ones when no tech document holds the full table.
+    var listed = FIG_ORDER.filter(function (id) { return FIG[id].label === "projected" || (techOff && FIG[id].label === "assumed"); });
+    if (listed.length) {
+      var box = el("div", "trace-listed");
+      box.appendChild(el("p", "trace-listed-title", t(techOff ? "listedTitle" : "projected")));
+      var ul = el("ul");
+      listed.forEach(function (id) {
+        var f = FIG[id];
+        var li = el("li");
+        li.appendChild(el("span", "trace-listed-name", str(f.name).trim() ? str(f.name).trim() + " (" + id + ")" : id));
+        li.appendChild(document.createTextNode(": " + formatValue(f)));
+        if (f.label === "projected") {
+          li.appendChild(document.createTextNode(" (" + t("projected").toLowerCase() + "; " + t("basis").toLowerCase() + ": " + str(f.basis).trim() + ")"));
+        }
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+      body.appendChild(box);
+    }
 
     shell.sec.appendChild(body);
     shell.sec.appendChild(shell.foot);
     deck.appendChild(shell.frame);
   })();
 
-  // Closing page (D1, FR-010): only with board.closing; the decision as the title, then each action with
-  // who does it and by when. A missing owner or date shows the gap form in its cell.
+  // Closing page (D1, FR-010): only with board.closing; the decision as the title, then each action and by when,
+  // with who does it when any action names someone (spec 011 FR-021: an owner is optional, an empty cell stays
+  // empty). A missing date shows the gap form in its cell.
   if (closing) (function () {
     var shell = slideShell(t("closingSection"), total - 1);
     shell.frame.setAttribute("id", "slide-closing");
@@ -8345,7 +8601,9 @@
       var tbl = el("table", "closing-actions");
       var thead = el("thead");
       var hr = el("tr");
-      ["colAction", "colOwner", "colDue"].forEach(function (k) {
+      var owners = actions.some(function (a) { return str(a.owner).trim(); });
+      var cols = owners ? ["what", "owner", "when"] : ["what", "when"];
+      cols.map(function (k) { return { what: "colAction", owner: "colOwner", when: "colDue" }[k]; }).forEach(function (k) {
         var th = el("th", null, t(k));
         th.setAttribute("scope", "col");
         hr.appendChild(th);
@@ -8355,11 +8613,11 @@
       var tbody = el("tbody");
       actions.forEach(function (a) {
         var tr = el("tr");
-        ["what", "owner", "when"].forEach(function (k, i) {
+        cols.forEach(function (k, i) {
           var cell = el(i ? "td" : "th");
           if (!i) cell.setAttribute("scope", "row");
           var v = k === "when" && /^\d{4}-\d{2}-\d{2}$/.test(str(a[k])) ? formatDate(str(a[k])) : a[k];
-          if (str(v).trim()) cell.appendChild(richText(v, ctx)); else cell.appendChild(gapBadge());
+          if (str(v).trim()) cell.appendChild(richText(v, ctx)); else if (k !== "owner") cell.appendChild(gapBadge());
           tr.appendChild(cell);
         });
         tbody.appendChild(tr);
@@ -8417,8 +8675,7 @@
   });
 
   // Fit (spec 009 frame): at slide width every slide keeps to 720 of the 1280 design, and nothing is cut.
-  // A footer that does not fit keeps each framework's name and leaves its result to the slide and the tech
-  // view. A body that is too tall first lowers its tallest plots (each to no less than 60% of its height,
+  // An appendix too tall first shows its frameworks by name and origin only. A body that is too tall first lowers its tallest plots (each to no less than 60% of its height,
   // drawn smaller and centred), then steps its type down in even steps to 80%. A slide or footer that
   // still does not fit keeps the dashed outline and the render check reports it. A narrow frame (a
   // phone) grows taller instead and is never scaled.
@@ -8439,17 +8696,22 @@
         if (/(^| )slide-foot( |$)/.test(kid.className)) foot = kid;
       }
       sec.className = sec.className.replace(/ is-overfull/g, "");
-      if (foot) foot.className = foot.className.replace(/ is-(tight|over)/g, "");
+      if (foot) foot.className = foot.className.replace(/ is-over/g, "");
       var w = sec.getBoundingClientRect().width;
       if (!w || w < 900) return;
       if (foot) {
         var lines = foot.querySelector(".foot-lines");
-        if (lines && lines.scrollWidth > lines.clientWidth + 1 && foot.querySelector(".fw-result")) foot.className += " is-tight";
         if (lines && lines.scrollWidth > lines.clientWidth + 1) foot.className += " is-over";
       }
       if (!body) return;
       var want = w * 720 / 1280;
       var over = function () { return sec.getBoundingClientRect().height - want; };
+      // An appendix that does not fit first drops the frameworks' results and keeps their names and origins.
+      var fwBox = body.querySelector(".app-frameworks");
+      if (fwBox) {
+        fwBox.className = fwBox.className.replace(/ is-brief/g, "");
+        if (over() > 0.5 && fwBox.querySelector(".fw-result")) fwBox.className += " is-brief";
+      }
       shrinkBody(body, over);
       // A side column too narrow for its evidence (hero-side, focus-banner) that still does not fit takes the
       // even halves of split-50 when they fit; otherwise the slide keeps its own composition.
@@ -8497,11 +8759,21 @@
       node.style.removeProperty("max-height"); node.style.removeProperty("zoom"); node.style.removeProperty("--fit-zoom");
     });
   }
+  // Printing starts from the screen layout, so a window narrower than the slide would fit the wrong width, or
+  // nothing under 900px, and add pages. The deck takes the paper's width while it is measured.
+  function fitForPrint() {
+    deck.style.setProperty("width", "338.67mm");
+    deck.style.setProperty("padding", "0");
+    fitSlides();
+    deck.style.removeProperty("width");
+    deck.style.removeProperty("padding");
+  }
   fitSlides();
   if (typeof window !== "undefined" && window.addEventListener) {
     var fitTimer = null;
     window.addEventListener("resize", function () { clearTimeout(fitTimer); fitTimer = setTimeout(fitSlides, 120); });
-    window.addEventListener("beforeprint", fitSlides);
+    window.addEventListener("beforeprint", fitForPrint);
+    window.addEventListener("afterprint", fitSlides);
   }
 
   // Arrow keys and Page Up / Page Down move one slide.

@@ -34,6 +34,11 @@
           "references/packs/frameworks/jobs-to-be-done.md"
         ]
       },
+      "review": {
+        "adds": [
+          "references/core/review.md"
+        ]
+      },
       "drive": {
         "adds": [
           "references/core/drive-workspace.md"
@@ -61,6 +66,11 @@
       "board_outcome": {
         "adds": [
           "references/core/outcomes.md"
+        ]
+      },
+      "review": {
+        "adds": [
+          "references/core/review.md"
         ]
       },
       "drive": {
@@ -110,6 +120,11 @@
           "references/core/package.md#sections=1,2,3,4,5,10,12",
           "references/packs/framework-index.md#heading=By category",
           "references/core/working-page.md"
+        ]
+      },
+      "review": {
+        "adds": [
+          "references/core/review.md"
         ]
       },
       "drive": {

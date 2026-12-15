@@ -42,6 +42,16 @@ What `scripts/checks/package_check.py` and the export templates (`board-deck.htm
 
 Optional presentation fields are listed by the part guides and the comment at the top of each template, not here.
 
+### Spec 011 amendments (PATCH, every field optional)
+
+The fields, their rules and the checks are in `specs/011-review-decks/data-model.md` and its contracts; this list only points to them.
+
+- `tech` is absent when the user did not choose the tech document; `idea.estimate_status` is then `not-applicable`, no element carries `estimate_label`, and the sources page lists every assumed or projected figure (`contracts/package-forms.md`).
+- `idea.kind` (`build` | `review`, missing reads as `build`) and, for a review, `idea.period`, `board.order`, `board.left_out` and `board.questions`; a review's slides 1 to 9 are the roles of `contracts/review-deck.md`.
+- `numbers[].label` adds `confirmed` and `projected`; `projected` requires `basis`.
+- `board.frameworks` holds the frameworks shown in the appendix; `slides[].frameworks` stays as the trace and is no longer drawn on slides 1 to 9, which also never show a record id (`record-id-on-slide`).
+- `pack.py --verify` reports `page-edited` when a committed page differs from what its data makes.
+
 ## `board-deck.html` and `tech-prd.html`
 
 Pages with fixed layouts, assembled from the template parts their data needs (spec 008), with one `<script type="application/json" id="vibebiz-data">` block holding `data.json` and an inline renderer. The same file is published as a private Artifact and updated at the same link on re-packaging. Diagrams are embedded SVG from the rendered briefs; without diagram-design, a table with a "no diagram" note. Template blocks are not diagrams: the renderer draws them from `data.json` in a fixed layout (charts, metric tiles, KPI tree, journey, Gantt, gauge, source matrix), whether or not diagram-design is installed; they never stand in for a diagram brief (Fio, 13/11/2026).

@@ -7,6 +7,7 @@ vertical: fashion
 cynefin: complicated
 status: packaged
 estimate_status: not-tech-reviewed
+tech_view: true
 budget_rounds_used: 0
 latest_export: null
 next_step: "/vibebiz:continue"

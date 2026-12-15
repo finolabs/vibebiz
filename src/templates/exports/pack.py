@@ -2,23 +2,32 @@
 """vibebiz pack command (spec 009, FR-031): the mechanical steps of packaging, run in one command.
 
     python3 pack.py --idea <idea folder> [--draft]
+    python3 pack.py --verify --idea <idea folder>
     python3 pack.py --view <view> --data <data.json | working page folder> --out <page>
 
 --idea reads <idea>/exports/data.json as the model wrote it and:
   1. fills, only where the data leaves them out, a block's `type` and its form or kind from the card its
      `framework` names, and a board slide's `composition` from the first of its frameworks the map places on
-     that slide (parts/framework-map.json); with --draft it sets `idea.draft` to true;
+     that slide (parts/framework-map.json; for a review, the card's `review_slides`, a card without them placing
+     nothing), and `board.frameworks` from the slides' `frameworks[]` (spec 011);
+     with --draft it sets `idea.draft` to true;
   2. writes data.json back when step 1 changed it, then runs the package check on the idea folder;
-  3. when the check passes, writes exports/board-deck.html and exports/tech-prd.html from the parts and reads
-     each back (core/package.md section 7);
+  3. when the check passes, writes exports/board-deck.html, and exports/tech-prd.html only when the data has
+     `tech` (the user chose the tech document), from the parts and reads each back (core/package.md section 7);
+     it never removes a file: without `tech`, an older exports/tech-prd.html stays and a `note:` line says so;
   4. estimates fit: word limits of titles, messages and board tables, a footer that may not fit its line, and a
      slide body likely to run below the content area (slide_fit).
 It never writes content: a field the data leaves empty stays empty and shows as a gap.
 
+--verify --idea writes nothing: it makes each page again in memory from exports/data.json as it stands and compares
+it with the page on disk (core/package.md section 8). A page that differs or is missing is `page-edited: <view> ...`
+and a `stop:` line, exit 1; pages that match are `ok <view> <bytes>`, exit 0.
+
 --view makes one page, also the working page (core/working-page.md section 5), with the same link checks.
 
 Output, the pack summary: one line per finding, `<code>: <slide or section> <detail>`, then `ok <view> <bytes>`
-for every page written. Exit 0 with no finding, 1 with findings, 2 when the input cannot be used.
+for every page written, then any `note:` line, which is not a finding. Exit 0 with no finding, 1 with findings, 2
+when the input cannot be used.
 Python 3.10 standard library only. It opens the idea's folder (or, with --view, the page's folder) once and reads and
 writes only through that handle: plain files, never a link, each read within the package check's size and nesting
 limits, each page written beside its name and then moved over it. The pages show the data exactly as checked.
@@ -48,7 +57,7 @@ TITLE_MAX, MESSAGE_MAX, TABLE_ROWS, TABLE_COLS = 20, 35, 5, 4
 # Footer estimate (board.css: one 12/16 line, 1087 px beside the page number at the 1280 design): an average
 # advance of 6 px a character and 30 px for each key swatch and its gap. The render measures it exactly.
 FOOT_WIDTH, CHAR_PX, KEY_PX = 1087, 6.0, 30
-FOOT_WORDS = {"vi": ("Nguồn", "Khung", "Ước tính chưa thẩm định"), "en": ("Source", "Frameworks", "Estimate, not tech-reviewed")}
+FOOT_WORDS = {"vi": ("Nguồn", "Ước tính chưa thẩm định"), "en": ("Source", "Estimate, not tech-reviewed")}
 
 
 class Stop(Exception):
@@ -246,11 +255,28 @@ def make_page(view, data_path, out):
         bad = checks().link_problems(json.loads(text))
         if bad:
             raise Stop("; ".join(bad))
+        if not review_on_file(json.loads(text), data_path):
+            raise Stop("false-review: the data claims a tech review, but the idea folder above it records no "
+                       "tech-review decision")
     page, _ = assemble(view, text)
     folder, name = os.path.split(os.path.abspath(out))
     with Folder(folder) as f:
         f.write(name, page)
     return len(page.encode("utf-8"))
+
+
+def review_on_file(data, data_path):
+    """Whether a tech-review claim in `data` stands (security review B1): none is made, or the idea folder holding the
+    `exports/` folder the data sits in (an archived set included) has the decision the package check asks for."""
+    idea = data.get("idea") if isinstance(data, dict) else None
+    if not (isinstance(idea, dict) and "tech" in data and idea.get("estimate_status") == "tech-reviewed"):
+        return True
+    parts = Path(os.path.abspath(data_path)).parts
+    if "exports" not in parts[:-1]:
+        return False
+    above = Path(*parts[:len(parts) - 2 - parts[:-1][::-1].index("exports")])
+    with Folder(str(above)) as root:
+        return exists("decisions.md", root) and checks()._records_tech_review(root.read("decisions.md"))
 
 
 # ---- The idea folder ----
@@ -418,6 +444,7 @@ def fill_from_map(data, pc, fmap, variants):
     changed, found = False, []
     board = (data.get("board") or {}).get("slides") if isinstance(data.get("board"), dict) else None
     tech = (data.get("tech") or {}).get("sections") if isinstance(data.get("tech"), dict) else None
+    review = pc.idea_kind(data) == "review"
 
     def fill_block(block, where):
         nonlocal changed
@@ -448,21 +475,74 @@ def fill_from_map(data, pc, fmap, variants):
                              if isinstance(slide.get("frameworks"), list)) if c]
         named = [e for e in slide.get("frameworks") or () if card_of(e, pc, fmap) is None] \
             if isinstance(slide.get("frameworks"), list) else []
-        here = [c for c in cards if slide.get("n") in fmap[c]["slides"]]
+        # A review places cards by role (`review_slides`); a card with none falls back to the appendix (spec 011).
+        placed = [c for c in cards if not review or "review_slides" in fmap[c]]
+        here = [c for c in placed if slide.get("n") in fmap[c]["review_slides" if review else "slides"]]
         blocks = [b for b in slide.get("blocks") or () if isinstance(b, dict)] \
             if isinstance(slide.get("blocks"), list) else []
-        fits = [c for c in here + [c for c in cards if c not in here] if shape_fits(fmap[c], blocks)]
+        fits = [c for c in here + [c for c in placed if c not in here] if shape_fits(fmap[c], blocks)]
         # When no card's layout fits the slide's blocks, the template lays the slide out from its hero.
         if fits:
             slide["composition"] = fmap[fits[0]]["composition"]
             changed = True
         elif named and not cards:
             found.append("map: %s %r has no framework-map entry; the layout follows the hero" % (where, _name(named[0])))
+        # Options beside another block (a proposal with its deadline) fit only as columns with a side column.
+        if len(blocks) > 1 and any(b.get("type") == "options" for b in blocks) \
+                and slide.get("composition") in (None, "bento", "hero-full"):
+            slide["composition"] = "hero-side"
+            changed = True
     for section in tech if isinstance(tech, list) else ():
         if isinstance(section, dict) and isinstance(section.get("content"), list):
             for block in section["content"]:
                 fill_block(block, "section %s" % section.get("id"))
     return changed, found
+
+
+def fill_board_frameworks(data, pc):
+    """Fill `board.frameworks`, when the data leaves it out, from the slides' `frameworks[]` in slide order: each
+    framework once, `{id, name, origin, result}` from its first entry that has each field. Returns whether the data
+    changed."""
+    board = data.get("board")
+    if not isinstance(board, dict) or "frameworks" in board or not isinstance(board.get("slides"), list):
+        return False
+    listed = {}
+    for slide in board["slides"]:
+        entries = slide.get("frameworks") if isinstance(slide, dict) else None
+        for entry in entries if isinstance(entries, list) else ():
+            key = pc.framework_key(entry)
+            if not key or not _name(entry):
+                continue
+            entry = entry if isinstance(entry, dict) else {"name": entry}
+            item = listed.setdefault(key, {"id": key, "name": str(_name(entry))})
+            # The origin as the slide credits it, in the deck's language (a card states its own in English).
+            for field in ("origin", "result"):
+                if entry.get(field) and field not in item:
+                    item[field] = entry[field]
+    if not listed:
+        return False
+    board["frameworks"] = list(listed.values())
+    return True
+
+
+def drop_legacy_citations(data, pc):
+    """Data an earlier version wrote (no `idea.kind`) may cite record ids in a block's `source` line on slides 1 to 9
+    (code review B1): drop them there, where the page would show them, and in a tech copy of such a block;
+    `source_fields` keeps the trace. Returns whether the data changed."""
+    idea, board, tech = data.get("idea"), data.get("board"), data.get("tech")
+    if not isinstance(idea, dict) or "kind" in idea or not isinstance(board, dict):
+        return False
+    cite = re.compile(r"[,;]?\s*" + pc._RECORD_ID.pattern)
+    places = [s for s in pc._dicts(board.get("slides")) if str(s.get("n")).lower() not in ("appendix", "10")]
+    places += [b for _, b in pc._walk(tech.get("sections") if isinstance(tech, dict) else [])
+               if isinstance(b, dict) and "mirror_of" in b]
+    changed = False
+    for place in places:
+        for _, node in pc._walk(place):
+            if isinstance(node, dict) and isinstance(node.get("source"), str) and pc._RECORD_ID.search(node["source"]):
+                node["source"] = cite.sub("", node["source"]).strip(" ,;")
+                changed = True
+    return changed
 
 
 def _name(entry):
@@ -494,7 +574,7 @@ def fit(data, pc):
     found = []
     figures = {f.get("id"): f for f in data.get("numbers") or () if isinstance(f, dict)}
     idea = data.get("idea") if isinstance(data.get("idea"), dict) else {}
-    pending = idea.get("estimate_status") != "tech-reviewed"
+    pending = idea.get("estimate_status") not in ("tech-reviewed", "not-applicable")
     words = FOOT_WORDS["vi" if str(idea.get("language", "vi")).lower().startswith("vi") else "en"]
     board = (data.get("board") or {}).get("slides") if isinstance(data.get("board"), dict) else None
     for slide in board if isinstance(board, list) else ():
@@ -536,23 +616,18 @@ def fit(data, pc):
             if src.strip() and src not in sources and src not in raw:
                 sources.append(src)
         sources = [s + " (" + ", ".join(locators[s]) + ")" if locators.get(s) else s for s in sources]
-        names = [str(_name(e)) for e in slide.get("frameworks") or () if _name(e)] \
-            if isinstance(slide.get("frameworks"), list) else []
-        line = ""
-        if sources:
-            line = words[0] + ": " + "; ".join(sources)
-        if names:
-            line += ("; " if line else "") + words[1] + ": " + "; ".join(names)
+        # Frameworks are named in the appendix, never in a footer (spec 011).
+        line = words[0] + ": " + "; ".join(sources) if sources else ""
         px = len(line) * CHAR_PX
         if pending and any((figures.get(fid) or {}).get("estimate") is True for fid in refs):
-            px += len(words[2]) * CHAR_PX + KEY_PX
+            px += len(words[1]) * CHAR_PX + KEY_PX
         if px > FOOT_WIDTH:
             found.append("fit: %s footer may run past its one line, about %d px over; shorten a source or group "
                          "sources by publication" % (where, px - FOOT_WIDTH))
     return found
 
 
-def pack(idea, draft=False):
+def pack(idea, draft=False, verify=False):
     """The summary lines and the exit code for one idea folder. The folder is opened from the workspace that holds it
     (the folder above `specs/`, or the idea's own parent elsewhere, as for a scratch idea folder), one level at a time
     without following a link, so a link put in place of the idea folder or of `specs/` sends nothing elsewhere."""
@@ -566,7 +641,41 @@ def pack(idea, draft=False):
         for level in levels:
             root = stack.enter_context(Folder(level, root))
         exports = stack.enter_context(Folder("exports", root))
-        return pack_in(root, exports, draft)
+        return verify_in(exports) if verify else pack_in(root, exports, draft)
+
+
+def verify_in(exports):
+    """--verify inside the opened exports folder: each page the data makes, made again in memory and compared with the
+    page on disk byte for byte. Nothing is written."""
+    text = exports.read("data.json")
+    data = load(text, "data.json")
+    if not isinstance(data, dict):
+        raise Stop("data.json is not an object")
+    if not isinstance(data.get("board"), dict):
+        raise Stop("data.json has no board view, so there is no page to compare; package again")
+    lines, edited = [], False
+    for view in VIEWS:
+        if VIEWS[view][0] not in data:
+            continue
+        page, _ = assemble(view, text)
+        name = view + ".html"
+        if not exists(name, exports):
+            lines.append("page-edited: %s exports/%s is missing" % (view, name))
+            edited = True
+            continue
+        try:
+            same = exports.read(name, size=len(page.encode("utf-8"))) == page
+        except Stop:
+            same = False
+        if same:
+            lines.append("ok %s %d" % (view, len(page.encode("utf-8"))))
+        else:
+            lines.append("page-edited: %s exports/%s is not the page its data makes" % (view, name))
+            edited = True
+    if edited:
+        lines.append("stop: a page differs from what exports/data.json makes; record the change in the idea's files "
+                     "and package again")
+    return lines, 1 if edited else 0
 
 
 def pack_in(root, exports, draft):
@@ -582,6 +691,8 @@ def pack_in(root, exports, draft):
     fmap = json.loads(read(HERE / "parts" / "framework-map.json"))
     variants = json.loads(read(HERE / "parts" / "manifest.json"))["variants"]
     changed, found = fill_from_map(data, pc, fmap, variants)
+    changed = fill_board_frameworks(data, pc) or changed
+    changed = drop_legacy_citations(data, pc) or changed
     if draft and isinstance(data.get("idea"), dict) and data["idea"].get("draft") is not True:
         data["idea"]["draft"] = True
         changed = True
@@ -599,29 +710,47 @@ def pack_in(root, exports, draft):
         lines.append("stop: data.json fails the package check; no page written")
         return lines, 1
     for view in VIEWS:
+        if VIEWS[view][0] not in data:
+            continue
         page, _ = assemble(view, text)
         exports.write(view + ".html", page)
         lines.append("ok %s %d" % (view, len(page.encode("utf-8"))))
+    if "tech" not in data and exists("tech-prd.html", exports):
+        lines.append("note: exports/tech-prd.html is left over from an earlier package; this package made no tech "
+                     "document")
     return lines, 1 if found else 0
+
+
+def exists(name, folder):
+    """Whether `name` is an entry of the opened `folder`; a link counts and is not followed."""
+    try:
+        os.stat(name, dir_fd=folder.fd, follow_symlinks=False)
+    except FileNotFoundError:
+        return False
+    return True
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="vibebiz pack command", allow_abbrev=False)
-    parser.add_argument("--idea", help="the idea folder: map, check, write both views, estimate fit")
+    parser.add_argument("--idea", help="the idea folder: map, check, write the board view and the optional tech view, estimate fit")
     parser.add_argument("--draft", action="store_true", help="mark the set as a draft")
+    parser.add_argument("--verify", action="store_true",
+                        help="with --idea: compare the pages with what data.json makes; write nothing")
     parser.add_argument("--view", help="make one page: board-deck, tech-prd, working-page or working-page-files")
     parser.add_argument("--data", help="with --view: the data.json, or the working page's folder")
     parser.add_argument("--out", help="with --view: the page to write")
     args = parser.parse_args(argv)
     try:
         if args.view:
-            if not (args.data and args.out) or args.idea:
+            if not (args.data and args.out) or args.idea or args.verify:
                 parser.error("--view needs --data and --out, and no --idea")
             print("ok %s %d" % (args.view, make_page(args.view, args.data, args.out)))
             return 0
         if not args.idea:
             parser.error("give --idea, or --view with --data and --out")
-        lines, code = pack(args.idea, args.draft)
+        if args.verify and args.draft:
+            parser.error("--verify takes --idea alone")
+        lines, code = pack(args.idea, args.draft, args.verify)
     except (Stop, OSError, ValueError, KeyError, TypeError) as err:
         print("stop: %s" % err)
         print("stop: %s" % err, file=sys.stderr)

@@ -26,6 +26,7 @@ import package_check  # noqa: E402
 
 PACK = ROOT / "templates" / "exports" / "pack.py"
 EXAMPLE = ROOT / "examples" / "000-giu-chan-khach-cu"
+REVIEW_EXAMPLE = ROOT / "examples" / "000-trinh-dien-cuoi-tuan"
 PRE_009 = HERE / "fixtures" / "workspace" / "pre-009-idea"
 PARTS = ROOT / "src" / "templates" / "exports" / "parts"
 SUMMARY_RE = re.compile(r"^(?:ok (?:board-deck|tech-prd) \d+|[a-z-]+: .+)$")
@@ -62,6 +63,27 @@ class Idea:
 
 def slide(data, n):
     return next(s for s in data["board"]["slides"] if s["n"] == n)
+
+
+def deck_alone(data):
+    """The example packaged without the tech document (spec 011): no tech key, the state not-applicable, no label;
+    a card named only in a tech section is named in the appendix instead."""
+    appendix = next(s for s in data["board"]["slides"] if s["n"] == "appendix")
+    for section in data.pop("tech")["sections"]:
+        for entry in section.get("frameworks") or ():
+            if entry not in appendix.setdefault("frameworks", []):
+                appendix["frameworks"].append(entry)
+    data["idea"]["estimate_status"] = "not-applicable"
+    for key in ("tech_artifact", "docs"):
+        data["links"].pop(key, None)
+    stack = [data]
+    while stack:
+        node = stack.pop()
+        if isinstance(node, dict):
+            node.pop("estimate_label", None)
+            stack.extend(node.values())
+        elif isinstance(node, list):
+            stack.extend(node)
 
 
 class Shipped(unittest.TestCase):
@@ -109,6 +131,27 @@ class PackIdea(unittest.TestCase):
                 self.assertEqual(page, build_templates.assemble(view, before))
                 self.assertIn("ok %s %d" % (view, len(page.encode("utf-8"))), lines)
 
+    def test_deck_alone_writes_only_the_board_and_keeps_an_older_tech_page(self):  # spec 011 T005
+        with Idea(deck_alone) as idea:
+            old = idea.path / "exports" / "tech-prd.html"
+            before = old.read_bytes()
+            r = run("--idea", idea.path)
+            lines = r.stdout.splitlines()
+            self.assertTrue(all(SUMMARY_RE.match(line) for line in lines), lines)
+            self.assertEqual([line.split()[1] for line in lines if line.startswith("ok ")], ["board-deck"], lines)
+            self.assertIn("note: exports/tech-prd.html is left over from an earlier package; "
+                          "this package made no tech document", lines)
+            self.assertEqual(old.read_bytes(), before, "the older page is neither removed nor rewritten")
+            self.assertEqual(r.returncode, 1 if any(not line.startswith(("ok ", "note: ")) for line in lines) else 0)
+
+    def test_deck_alone_without_an_older_tech_page_says_nothing_of_it(self):  # spec 011 T005
+        with Idea(deck_alone) as idea:
+            (idea.path / "exports" / "tech-prd.html").unlink()
+            r = run("--idea", idea.path)
+            self.assertIn("ok board-deck", r.stdout)
+            self.assertNotIn("tech-prd", r.stdout)
+            self.assertFalse((idea.path / "exports" / "tech-prd.html").exists())
+
     def test_footer_that_may_not_fit_is_in_the_summary(self):
         def long_sources(data):
             figs = [f["id"] for f in data["numbers"]][:6]
@@ -137,6 +180,28 @@ class PackIdea(unittest.TestCase):
             r = run("--idea", idea.path)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertEqual([line.split()[1] for line in r.stdout.splitlines()], ["board-deck", "tech-prd"])
+
+    def test_board_frameworks_come_from_the_slides_with_their_origins(self):  # spec 011 FR-020
+        with Idea(lambda data: data["board"].pop("frameworks")) as idea:
+            r = run("--idea", idea.path)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            data = idea.data()
+            frameworks = data["board"]["frameworks"]
+            ids = [f["id"] for f in frameworks]
+            self.assertEqual(ids[:3], ["test-and-control-pilot", "five-whys", "jobs-to-be-done"])
+            self.assertEqual(ids[-1], "assumption-map")
+            self.assertEqual(len(ids), len(set(ids)))
+            pre_mortem = next(f for f in frameworks if f["id"] == "pre-mortem")
+            self.assertEqual((pre_mortem["name"], pre_mortem["origin"]), ("Pre-mortem", "Gary Klein"))
+            self.assertEqual(pre_mortem["result"], slide(data, 8)["frameworks"][0]["result"])
+            self.assertTrue(slide(data, 8)["frameworks"])  # the trace stays on the slide
+
+        def written(data):
+            data["board"]["frameworks"] = [{"id": e["id"], "name": e["name"], "origin": "Ghi tay"}
+                                           for s in data["board"]["slides"] for e in s["frameworks"]]
+        with Idea(written) as idea:
+            run("--idea", idea.path)
+            self.assertEqual({f["origin"] for f in idea.data()["board"]["frameworks"]}, {"Ghi tay"})
 
     def test_left_out_type_form_and_composition_come_from_the_map(self):
         def leave_out(data):
@@ -177,6 +242,39 @@ class PackIdea(unittest.TestCase):
             # has only the options block, with nothing for bento's side column: both follow their hero.
             self.assertNotIn("composition", slide(data, 1))
             self.assertNotIn("composition", slide(data, 4))
+
+    def test_a_review_places_cards_by_role(self):  # spec 011 T021
+        def edit(data):
+            four = slide(data, 4)
+            del four["composition"]
+            # cost-of-inaction sits on build slide 4 but not on review role 4; smart is on review role 4.
+            four["frameworks"] = [{"id": "cost-of-inaction", "name": "Cost of inaction"},
+                                  {"id": "smart", "name": "SMART goals"}]
+            four["blocks"] = [{"type": "chart", "kind": "waterfall", "source": "x", "period": "2026",
+                               "items": [{"ref": "N-17", "caption": "a"}, {"ref": "N-19", "caption": "b"}]},
+                              {"type": "chart", "kind": "bullet", "source": "x", "period": "2026",
+                               "items": [{"label": "c", "actual_ref": "N-15", "target_ref": "N-16"}]}]
+            five = slide(data, 5)
+            del five["composition"]
+            # swot has no review role: it falls back to the appendix and lays out nothing on a review slide.
+            five["frameworks"] = [{"id": "swot", "name": "SWOT"}]
+            five["blocks"].append({"type": "matrix", "form": "quadrant", "quadrants": ["a", "b", "c", "d"]})
+            five["blocks"].append({"type": "text", "text": "e"})
+        with Idea(edit, source=HERE / "fixtures" / "package" / "valid_review") as idea:
+            run("--idea", idea.path)
+            data = idea.data()
+            self.assertEqual(slide(data, 4)["composition"], "hero-side")
+            self.assertNotIn("composition", slide(data, 5))
+
+    def test_review_fixture_packs_its_board_alone(self):  # spec 011 T018
+        with Idea(source=HERE / "fixtures" / "package" / "valid_review") as idea:
+            r = run("--idea", idea.path)
+            self.assertNotIn("stop:", r.stdout)
+            self.assertEqual([line.split()[1] for line in r.stdout.splitlines() if line.startswith("ok ")],
+                             ["board-deck"])
+            # The proposal shows its options beside the deadline, never stacked over it (T022).
+            self.assertEqual(slide(idea.data(), 9)["composition"], "hero-side")
+            self.assertNotIn("fit:", r.stdout)
 
     def test_slide_likely_to_overflow_is_in_the_summary(self):
         def crowd(data):
@@ -261,6 +359,105 @@ class PackIdea(unittest.TestCase):
     def test_runs_from_the_built_package_skill(self):
         shipped = ROOT / ".plugin-skills" / "package" / "references" / "templates" / "exports" / "pack.py"
         self.assertEqual(shipped.read_text(encoding="utf-8"), PACK.read_text(encoding="utf-8"))
+
+
+class ShippedExamples(unittest.TestCase):  # spec 011 T031: the committed pages are what their data makes
+    def test_committed_pages_match_their_data(self):
+        for example, views in ((EXAMPLE, ["board-deck", "tech-prd"]), (REVIEW_EXAMPLE, ["board-deck"])):
+            with self.subTest(example=example.name):
+                r = run("--verify", "--idea", example)
+                self.assertEqual(r.returncode, 0, r.stdout)
+                self.assertEqual([line.split()[1] for line in r.stdout.splitlines()], views)
+
+    def test_review_example_packs_with_no_finding_and_no_tech_page(self):
+        with Idea(source=REVIEW_EXAMPLE) as idea:
+            before = idea.data_path.read_text(encoding="utf-8")
+            r = run("--idea", idea.path)
+            lines = r.stdout.splitlines()
+            self.assertEqual(r.returncode, 0, lines)
+            self.assertEqual([line.split()[1] for line in lines], ["board-deck"], lines)
+            self.assertFalse(any(line.startswith(("stop:", "fit:")) for line in lines), lines)
+            self.assertEqual(idea.data_path.read_text(encoding="utf-8"), before, "nothing left to fill")
+            self.assertFalse((idea.path / "exports" / "tech-prd.html").exists())
+
+
+class VerifyPages(unittest.TestCase):  # spec 011 T028, FR-028: --verify finds a page edited after packaging
+    def snapshot(self, idea):
+        return {p.name: p.read_bytes() for p in (idea.path / "exports").iterdir() if p.is_file()}
+
+    def test_pages_as_packaged_pass_and_nothing_is_written(self):
+        with Idea() as idea:
+            run("--idea", idea.path)
+            before = self.snapshot(idea)
+            r = run("--verify", "--idea", idea.path)
+            self.assertEqual(r.returncode, 0, r.stdout)
+            lines = r.stdout.splitlines()
+            self.assertTrue(all(SUMMARY_RE.match(line) for line in lines), lines)
+            self.assertEqual([line.split()[1] for line in lines], ["board-deck", "tech-prd"])
+            self.assertEqual(self.snapshot(idea), before)
+
+    def test_a_page_edited_by_hand_stops_with_page_edited(self):
+        with Idea() as idea:
+            run("--idea", idea.path)
+            board = idea.path / "exports" / "board-deck.html"
+            board.write_text(board.read_text(encoding="utf-8").replace("</body>", "<p>sửa tay</p></body>"),
+                             encoding="utf-8")
+            before = self.snapshot(idea)
+            r = run("--verify", "--idea", idea.path)
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertRegex(r.stdout, r"(?m)^page-edited: board-deck ")
+            self.assertNotRegex(r.stdout, r"(?m)^page-edited: tech-prd")
+            self.assertRegex(r.stdout, r"(?m)^stop: ")
+            self.assertEqual(self.snapshot(idea), before, "--verify writes nothing")
+
+    def test_data_changed_after_packaging_stops_with_page_edited(self):
+        with Idea() as idea:
+            run("--idea", idea.path)
+            data = idea.data()
+            slide(data, 3)["message"] += " Thêm."
+            idea.data_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            r = run("--verify", "--idea", idea.path)
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertRegex(r.stdout, r"(?m)^page-edited: board-deck ")
+
+    def test_a_missing_page_stops_with_page_edited(self):
+        with Idea() as idea:
+            run("--idea", idea.path)
+            (idea.path / "exports" / "tech-prd.html").unlink()
+            r = run("--verify", "--idea", idea.path)
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertRegex(r.stdout, r"(?m)^page-edited: tech-prd ")
+
+    def test_deck_alone_checks_only_the_board(self):
+        with Idea(deck_alone) as idea:
+            (idea.path / "exports" / "tech-prd.html").unlink()
+            run("--idea", idea.path)
+            r = run("--verify", "--idea", idea.path)
+            self.assertEqual(r.returncode, 0, r.stdout)
+            self.assertEqual([line.split()[1] for line in r.stdout.splitlines()], ["board-deck"])
+
+    def test_an_earlier_version_packs_and_verifies_without_its_record_ids_on_show(self):  # code review B1, FR-030
+        with Idea(source=PRE_009) as idea:
+            self.assertEqual(run("--idea", idea.path).returncode, 0)
+            self.assertEqual(run("--verify", "--idea", idea.path).returncode, 0)
+            page = (idea.path / "exports" / "board-deck.html").read_text(encoding="utf-8")
+            self.assertNotIn("Cost &amp; Risk, D-003", page)
+            self.assertNotIn("Cost & Risk, D-003", page)
+            self.assertTrue(slide(idea.data(), 8)["source_fields"], "the trace fields stay")
+
+    def test_data_with_no_board_view_fails_verify(self):  # code review B7, FR-028
+        with Idea() as idea:
+            run("--idea", idea.path)
+            idea.data_path.write_text("{}\n", encoding="utf-8")
+            r = run("--verify", "--idea", idea.path)
+            self.assertEqual(r.returncode, 2, r.stdout)
+            self.assertRegex(r.stdout, r"(?m)^stop: .*board")
+
+    def test_verify_needs_the_idea_and_takes_no_other_option(self):
+        for args in (("--verify",), ("--verify", "--draft", "--idea", "x"),
+                     ("--verify", "--view", "board-deck", "--data", "x", "--out", "y")):
+            with self.subTest(args=args):
+                self.assertEqual(run(*args).returncode, 2)
 
 
 class DrivePath(unittest.TestCase):
@@ -466,6 +663,33 @@ class PackBoundedInput(unittest.TestCase):
                     r = run("--view", "board-deck", "--data", path, "--out", Path(tmp) / (name + ".html"))
                     self.assertEqual(r.returncode, 2, r.stdout)
                     self.assertFalse((Path(tmp) / (name + ".html")).exists())
+
+
+class ViewReviewClaim(unittest.TestCase):  # security review B1, FR-023: an archived set reissued keeps no false claim
+    ENTRY = ("\n## D-090 — Kỹ thuật xem lại ước tính\n\n- date: 2026-11-20\n- type: tech-review\n"
+             "- text: Nhóm kỹ thuật giữ nguyên các ước tính.\n- reason: Người dùng báo lại\n")
+
+    def archived(self, idea, decision):
+        data = idea.data()
+        data["idea"]["estimate_status"] = "tech-reviewed"
+        old = idea.path / "exports" / "history" / "2026-11-01"
+        old.mkdir(parents=True)
+        (old / "data.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        with open(idea.path / "decisions.md", "a", encoding="utf-8") as f:
+            f.write(decision)
+        return run("--view", "tech-prd", "--data", old / "data.json", "--out", idea.path / "scratch.html")
+
+    def test_a_claim_with_no_decision_entry_is_refused(self):
+        with Idea() as idea:
+            r = self.archived(idea, "\n## Ví dụ ghi chép\n\n- type: tech-review\n")
+            self.assertEqual(r.returncode, 2, r.stdout)
+            self.assertIn("false-review", r.stdout)
+            self.assertFalse((idea.path / "scratch.html").exists())
+
+    def test_a_claim_with_its_decision_is_reissued(self):
+        with Idea() as idea:
+            r = self.archived(idea, self.ENTRY)
+            self.assertEqual(r.returncode, 0, r.stdout)
 
 
 class PackStoredAddresses(unittest.TestCase):

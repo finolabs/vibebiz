@@ -117,11 +117,27 @@ class VisualMap(unittest.TestCase):
                     "ai-fit", "non-functional", "glossary", "open-questions", "assumptions")
         for cid, entry in self.entries.items():
             with self.subTest(card=cid):
-                self.assertEqual(sorted(entry), ["block", "composition", "slides", "tech"])
+                self.assertEqual(sorted(k for k in entry if k != "review_slides"),
+                                 ["block", "composition", "slides", "tech"])
                 self.assertIn(entry["block"], self.manifest["blocks"])
                 self.assertIn(entry["composition"], self.build.LAYOUTS)
                 self.assertIn(entry["tech"], sections)
-                self.assertTrue(all(isinstance(n, int) and 1 <= n <= 9 for n in entry["slides"]))
+                for key in ("slides", "review_slides"):
+                    self.assertTrue(all(isinstance(n, int) and 1 <= n <= 9 for n in entry.get(key, [])))
+
+    def test_review_slides_follow_the_categories_each_card_fills(self):  # spec 011 research R8, T021
+        import package_check
+        fills = {"A": ["five-whys", "fishbone", "issue-tree"], "C": ["driver-tree", "leading-lagging", "smart"],
+                 "D": ["cost-of-inaction", "build-buy-partner-roi"], "K": ["pre-mortem", "assumption-map"],
+                 "L": ["raci", "adkar"], "M": ["tco", "npv"], "O": ["smart", "okr"]}
+        want = {}
+        for code, cards in fills.items():
+            for cid in cards:
+                want.setdefault(cid, set()).update(int(n) for n in package_check.REVIEW_CATEGORY_SLIDES[code])
+        got = {cid: set(e["review_slides"]) for cid, e in self.entries.items() if "review_slides" in e}
+        self.assertEqual(got, want)
+        self.assertTrue(all(e["review_slides"] == sorted(e["review_slides"]) for e in self.entries.values()
+                            if "review_slides" in e))
 
     def test_all_nine_layouts_are_reachable(self):
         self.assertEqual(len(self.build.LAYOUTS), 9)
@@ -136,7 +152,9 @@ class VisualMap(unittest.TestCase):
             for cid, layout, slides, tech in re.findall(r"`([a-z0-9-]+)` ([a-z0-9-]+), ([0-9 ]+|no slide), ([a-z-]+)", rest):
                 listed[cid] = {"block": block, "composition": layout, "tech": tech,
                                "slides": [] if slides == "no slide" else [int(n) for n in slides.split()]}
-        self.assertEqual(listed, self.entries)
+        # Review roles (spec 011) are not in the short map yet; the review guidance (stage 4) carries them.
+        self.assertEqual(listed, {cid: {k: v for k, v in e.items() if k != "review_slides"}
+                                  for cid, e in self.entries.items()})
 
     def test_build_copies_the_map(self):
         self.assertEqual(self.files["parts/framework-map.json"], self.src.read_text(encoding="utf-8"))

@@ -10,7 +10,8 @@
   (which file, what is missing) otherwise. An unchecked item returns the idea
   to the interview, or packaging continues only as a labelled draft.
   Item ids are CHK001, CHK002, ... in order. Headings and items stay in
-  English; inline notes are in the idea's language.
+  English; inline notes are in the idea's language. In a review, CHK008 to
+  CHK016 test the review deck's roles 1 to 9 instead (core/checklist.md).
 -->
 
 ## Readiness (FR-020)
@@ -39,9 +40,9 @@
 
 ## Evidence (FR-024)
 
-- [ ] CHK019 Every number has a source, a period and a measured or assumed label
+- [ ] CHK019 Every number has a source, a period and a label: measured, confirmed, assumed, or projected with its basis
 - [ ] CHK020 No slide needs a fact that is not in the idea folder
-- [ ] CHK021 Every estimate is labelled "not tech-reviewed" unless a tech review is recorded in decisions.md
+- [ ] CHK021 Every estimate is labelled as an estimate, and a tech review counts only when recorded in decisions.md
 - [ ] CHK022 Every field still empty is listed so it shows as "not yet clarified"
 - [ ] CHK023 Dismissed risks appear in decisions.md and in the risk slide
 - [ ] CHK024 Conflicts with the ground rules are recorded as decisions, or the ground rules are deferred and the plan says so

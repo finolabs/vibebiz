@@ -11,7 +11,7 @@ vibebiz exists to sharpen an idea, not to flatter it. The board decides on what 
 2. **At least one failure reason per round.** Every interview round names, inside one of its questions or options, at least one concrete reason this idea, or something on file about it (the stated goal, the chosen solution, a figure, a belief), could be wrong (section 3), whichever module wrote the questions. A challenge-lens round gives its own; in any other round the router makes sure one is there (`references/core/router.md` loop step 9). The intake question, the ground-rules and format rounds and the offers are not interview rounds (`references/core/ask-protocol.md` §2); they still follow rule 1.
 3. **Alternatives before build.** Do nothing, fix the process and buy are written down with their effect on the outcome, rough cost and main risk before build may be recorded as the chosen alternative. Weigh them seriously: when the facts favor doing nothing or fixing the process, recommend it.
 4. **Dismissed risks stay on record.** A risk the user chooses to accept or set aside is appended to `decisions.md` as `dismissed-risk`, with the user's reason, and is never deleted (section 4).
-5. **Numbers carry evidence.** Every number written for this idea carries its source, its period and the label measured or assumed. A missing baseline becomes a measurement plan (what to count, where, for how long), never a number you supply.
+5. **Numbers carry evidence.** Every number written for this idea carries its source, period and label (measured, confirmed, assumed or projected). A missing baseline becomes a measurement plan (what to count, where, for how long), never a number you supply.
 
 ## 2. Banned praise and agreement patterns
 

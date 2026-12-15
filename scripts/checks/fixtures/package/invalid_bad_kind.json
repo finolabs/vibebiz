@@ -1,0 +1,774 @@
+{
+  "framework_trace": true,
+  "idea": {
+    "id": "001",
+    "title": "Trình diễn sản phẩm cuối tuần năm 2026",
+    "language": "vi",
+    "version": "2026-12-12",
+    "draft": false,
+    "estimate_status": "not-applicable",
+    "kind": "retro",
+    "period": {
+      "from": "2026-01",
+      "to": "2026-12",
+      "real_until": "2026-11-30"
+    }
+  },
+  "board": {
+    "order": [
+      2,
+      1,
+      3,
+      4,
+      5,
+      6,
+      7,
+      9,
+      "appendix"
+    ],
+    "left_out": [
+      {
+        "n": 8,
+        "reason": "Chương trình chạy đều, ban lãnh đạo chưa cần mốc xem lại riêng"
+      }
+    ],
+    "questions": [
+      {
+        "id": "AQ-1",
+        "text": "Bỏ ra chừng ấy tiền thì thu về được bao nhiêu?",
+        "slide": 4
+      },
+      {
+        "id": "AQ-2",
+        "text": "Cửa hàng nhỏ ở tỉnh có làm được không?",
+        "open_question": "Q-001"
+      }
+    ],
+    "frameworks": [
+      {
+        "id": "smart",
+        "name": "SMART goals",
+        "origin": "George T. Doran",
+        "result": "So với cửa hàng không trình diễn, theo từng tháng"
+      },
+      {
+        "id": "tco",
+        "name": "Total cost of ownership",
+        "origin": "Gartner",
+        "result": "Tự làm rẻ hơn thuê đơn vị sự kiện"
+      },
+      {
+        "id": "five-whys",
+        "name": "5 Whys",
+        "origin": "Sakichi Toyoda",
+        "result": "Cửa hàng nhỏ thiếu người đứng quầy cuối tuần"
+      },
+      {
+        "id": "build-buy-partner-roi",
+        "name": "Build, buy or partner with return and payback",
+        "origin": "Laurence Capron và Will Mitchell",
+        "result": "Tự làm, mở rộng lên {{N-22}}"
+      },
+      {
+        "id": "okr",
+        "name": "OKR",
+        "origin": "Andy Grove, John Doerr",
+        "result": "Mốc xem lại chưa đặt cho năm 2027"
+      }
+    ],
+    "slides": [
+      {
+        "n": 1,
+        "title": "{{N-13}} trình diễn cuối tuần tại {{N-14}}",
+        "message": "Lịch trình diễn chạy đủ từ tháng 1 đến tháng 11.",
+        "composition": "hero-side",
+        "source_fields": [
+          "spec.Outcome",
+          "Clarifications"
+        ],
+        "diagram": null,
+        "frameworks": [],
+        "blocks": [
+          {
+            "type": "figures",
+            "items": [
+              {
+                "ref": "N-13",
+                "caption": "Buổi trình diễn"
+              },
+              {
+                "ref": "N-14",
+                "caption": "Cửa hàng tham gia",
+                "icon": "store"
+              }
+            ]
+          },
+          {
+            "type": "timeline",
+            "form": "steps",
+            "source": "Lịch trình diễn của phòng bán hàng (hư cấu)",
+            "items": [
+              {
+                "when": "01/2026",
+                "what": "Bắt đầu ở 4 cửa hàng"
+              },
+              {
+                "when": "04/2026",
+                "what": "Thêm 4 cửa hàng"
+              },
+              {
+                "when": "07/2026",
+                "what": "Thêm máy lọc nước vào lịch"
+              },
+              {
+                "when": "11/2026",
+                "what": "Buổi thứ 96"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "title": "Khách xem trình diễn mua nhiều gấp đôi",
+        "message": "Tỷ lệ mua {{N-15}} ở cửa hàng có trình diễn, {{N-16}} ở cửa hàng không có.",
+        "composition": "hero-side",
+        "source_fields": [
+          "spec.Outcome",
+          "Clarifications"
+        ],
+        "diagram": null,
+        "frameworks": [
+          {
+            "id": "smart",
+            "name": "SMART goals",
+            "origin": "George T. Doran",
+            "result": "So với cửa hàng không trình diễn, theo từng tháng"
+          }
+        ],
+        "blocks": [
+          {
+            "type": "chart",
+            "kind": "line",
+            "title": "Doanh thu nhờ trình diễn theo tháng",
+            "source": "Báo cáo bán hàng theo cửa hàng (hư cấu)",
+            "period": "01/2026 đến 12/2026",
+            "items": [
+              {
+                "ref": "N-01",
+                "caption": "T1"
+              },
+              {
+                "ref": "N-02",
+                "caption": "T2"
+              },
+              {
+                "ref": "N-03",
+                "caption": "T3"
+              },
+              {
+                "ref": "N-04",
+                "caption": "T4"
+              },
+              {
+                "ref": "N-05",
+                "caption": "T5"
+              },
+              {
+                "ref": "N-06",
+                "caption": "T6"
+              },
+              {
+                "ref": "N-07",
+                "caption": "T7"
+              },
+              {
+                "ref": "N-08",
+                "caption": "T8"
+              },
+              {
+                "ref": "N-09",
+                "caption": "T9"
+              },
+              {
+                "ref": "N-10",
+                "caption": "T10"
+              },
+              {
+                "ref": "N-11",
+                "caption": "T11"
+              },
+              {
+                "ref": "N-12",
+                "caption": "T12"
+              }
+            ]
+          },
+          {
+            "type": "figures",
+            "items": [
+              {
+                "ref": "N-15",
+                "caption": "Có trình diễn",
+                "highlight": true
+              },
+              {
+                "ref": "N-16",
+                "caption": "Không trình diễn"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "n": 3,
+        "title": "Cả năm tốn {{N-17}}, rẻ hơn thuê ngoài",
+        "message": "Thuê đơn vị sự kiện cho cùng số buổi tốn {{N-18}}.",
+        "composition": "top-kpi-strip",
+        "source_fields": [
+          "spec.Cost & Risk",
+          "Clarifications"
+        ],
+        "diagram": null,
+        "frameworks": [
+          {
+            "id": "tco",
+            "name": "Total cost of ownership",
+            "origin": "Gartner",
+            "result": "Tự làm rẻ hơn thuê đơn vị sự kiện"
+          }
+        ],
+        "blocks": [
+          {
+            "type": "figures",
+            "items": [
+              {
+                "ref": "N-17",
+                "caption": "Tự làm",
+                "highlight": true
+              },
+              {
+                "ref": "N-18",
+                "caption": "Thuê đơn vị sự kiện"
+              }
+            ]
+          },
+          {
+            "type": "table",
+            "title": "Tổng đầu tư theo khoản",
+            "columns": [
+              "Khoản",
+              "Triệu đồng"
+            ],
+            "rows": [
+              [
+                "Hàng mẫu và quầy trình diễn",
+                "520"
+              ],
+              [
+                "Nhân viên trình diễn cuối tuần",
+                "610"
+              ],
+              [
+                "Quảng cáo tại chỗ",
+                "210"
+              ],
+              [
+                "Đào tạo",
+                "110"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "n": 4,
+        "title": "Thu về {{N-19}} lợi nhuận gộp, hoàn vốn {{N-20}}",
+        "message": "Tháng 12 là số dự phóng, các tháng khác là số thực.",
+        "composition": "hero-side",
+        "source_fields": [
+          "spec.Outcome",
+          "spec.Cost & Risk"
+        ],
+        "diagram": null,
+        "frameworks": [],
+        "blocks": [
+          {
+            "type": "figures",
+            "items": [
+              {
+                "ref": "N-19",
+                "caption": "Lợi nhuận gộp tăng thêm",
+                "highlight": true
+              },
+              {
+                "ref": "N-20",
+                "caption": "Tỷ suất hoàn vốn"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Cách tính: doanh thu nhờ trình diễn cả năm nhân biên lợi nhuận gộp 19%, rồi so với tổng đầu tư {{N-17}}."
+          }
+        ]
+      },
+      {
+        "n": 5,
+        "title": "Cửa hàng lớn đạt, cửa hàng nhỏ chưa",
+        "message": "Cửa hàng nhỏ thiếu người đứng quầy vào cuối tuần.",
+        "composition": "hero-full",
+        "source_fields": [
+          "spec.Problem & Why",
+          "Clarifications"
+        ],
+        "diagram": null,
+        "frameworks": [
+          {
+            "id": "five-whys",
+            "name": "5 Whys",
+            "origin": "Sakichi Toyoda",
+            "result": "Cửa hàng nhỏ thiếu người đứng quầy cuối tuần"
+          }
+        ],
+        "blocks": [
+          {
+            "type": "table",
+            "title": "Điều được và điều chưa được",
+            "columns": [
+              "Điều",
+              "Kết quả",
+              "Vì sao"
+            ],
+            "rows": [
+              [
+                "Trình diễn bếp từ",
+                "Được",
+                "Khách thử nấu tại chỗ"
+              ],
+              [
+                "Trình diễn máy lọc nước",
+                "Được",
+                "So sánh nước trước và sau"
+              ],
+              [
+                "Cửa hàng nhỏ",
+                "Chưa được",
+                "Thiếu người đứng quầy cuối tuần"
+              ],
+              [
+                "Buổi tối ngày thường",
+                "Chưa được",
+                "Ít khách ghé"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "n": 6,
+        "title": "Năm 2027: mở rộng lên {{N-22}}",
+        "message": "Thêm 6 cửa hàng theo từng quý, ưu tiên cửa hàng lớn.",
+        "composition": "hero-full",
+        "source_fields": [
+          "spec.Plan",
+          "Clarifications"
+        ],
+        "diagram": null,
+        "frameworks": [],
+        "blocks": [
+          {
+            "type": "timeline",
+            "form": "steps",
+            "source": "Kế hoạch kỳ tới của phòng bán hàng (hư cấu)",
+            "items": [
+              {
+                "when": "Quý 1/2027",
+                "what": "Thêm 2 cửa hàng lớn"
+              },
+              {
+                "when": "Quý 2/2027",
+                "what": "Thêm 2 cửa hàng lớn"
+              },
+              {
+                "when": "Quý 3/2027",
+                "what": "Thử 2 cửa hàng nhỏ"
+              },
+              {
+                "when": "Quý 4/2027",
+                "what": "Xem lại cửa hàng nhỏ"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "n": 7,
+        "title": "Kỳ tới cần {{N-21}}, mỗi buổi rẻ hơn",
+        "message": "Chi phí mỗi buổi giảm từ {{N-23}} xuống {{N-24}}.",
+        "composition": "hero-side",
+        "source_fields": [
+          "spec.Cost & Risk",
+          "spec.Plan"
+        ],
+        "diagram": null,
+        "frameworks": [],
+        "blocks": [
+          {
+            "type": "chart",
+            "kind": "bar",
+            "title": "Tổng chi phí năm 2026 và năm 2027",
+            "source": "Sổ chi phí và kế hoạch kỳ tới (hư cấu)",
+            "period": "2026 và 2027",
+            "items": [
+              {
+                "ref": "N-17",
+                "caption": "2026"
+              },
+              {
+                "ref": "N-21",
+                "caption": "2027",
+                "highlight": true
+              }
+            ]
+          },
+          {
+            "type": "figures",
+            "items": [
+              {
+                "ref": "N-25",
+                "caption": "Buổi trình diễn năm 2027"
+              },
+              {
+                "ref": "N-24",
+                "caption": "Chi phí mỗi buổi năm 2027"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "n": 9,
+        "title": "Duyệt {{N-21}} để mở rộng lên {{N-22}}",
+        "message": "Cần duyệt trước 15/01/2027 để kịp lịch quý 1.",
+          "source_fields": [
+          "spec.Plan",
+          "spec.Alternatives",
+          "Clarifications"
+        ],
+        "diagram": null,
+        "frameworks": [
+          {
+            "id": "build-buy-partner-roi",
+            "name": "Build, buy or partner with return and payback",
+            "origin": "Laurence Capron và Will Mitchell",
+            "result": "Tự làm, mở rộng lên {{N-22}}"
+          }
+        ],
+        "blocks": [
+          {
+            "type": "options",
+            "measure": "Ngân sách năm 2027",
+            "items": [
+              {
+                "name": "Giữ 8 cửa hàng",
+                "pros": "Ít rủi ro",
+                "cons": "Doanh thu không tăng thêm"
+              },
+              {
+                "name": "Mở rộng tự làm",
+                "ref": "N-21",
+                "pros": "Mỗi buổi rẻ hơn",
+                "cons": "Cần tuyển thêm người đứng quầy",
+                "chosen": true
+              },
+              {
+                "name": "Thuê đơn vị sự kiện",
+                "pros": "Không cần tuyển",
+                "cons": "Đắt hơn tự làm"
+              }
+            ]
+          },
+          {
+            "type": "deadline",
+            "date": "2027-01-15",
+            "label": "Hạn duyệt"
+          }
+        ]
+      },
+      {
+        "n": "appendix",
+        "title": "Một câu hỏi còn chờ trả lời",
+        "message": "Cửa hàng nhỏ ở tỉnh chưa có câu trả lời.",
+        "source_fields": [
+          "assumptions.md",
+          "open-questions.md",
+          "coverage.md"
+        ],
+        "diagram": null,
+        "frameworks": [
+          {
+            "id": "okr",
+            "name": "OKR",
+            "origin": "Andy Grove, John Doerr",
+            "result": "Mốc xem lại chưa đặt cho năm 2027"
+          }
+        ],
+        "blocks": [
+          {
+            "type": "text",
+            "text": "Giả định: biên lợi nhuận gộp 19% giữ nguyên năm 2027; báo giá thuê ngoài lấy từ hai đơn vị sự kiện."
+          },
+          {
+            "type": "questions",
+            "items": [
+              {
+                "id": "Q-001",
+                "text": "Cửa hàng nhỏ ở tỉnh có đủ người đứng quầy cuối tuần không?",
+                "owner": "Giám đốc vùng",
+                "blocking": false
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "numbers": [
+    {
+      "id": "N-01",
+      "value": 820,
+      "unit": "triệu đ",
+      "source": "Báo cáo bán hàng theo cửa hàng (hư cấu)",
+      "period": "01/2026",
+      "label": "measured",
+      "name": "Doanh thu nhờ trình diễn, tháng 1"
+    },
+    {
+      "id": "N-02",
+      "value": 760,
+      "unit": "triệu đ",
+      "source": "Báo cáo bán hàng theo cửa hàng (hư cấu)",
+      "period": "02/2026",
+      "label": "measured",
+      "name": "Doanh thu nhờ trình diễn, tháng 2"
+    },
+    {
+      "id": "N-03",
+      "value": 905,
+      "unit": "triệu đ",
+      "source": "Báo cáo bán hàng theo cửa hàng (hư cấu)",
+      "period": "03/2026",
+      "label": "measured",
+      "name": "Doanh thu nhờ trình diễn, tháng 3"
+    },
+    {
+      "id": "N-04",
+      "value": 940,
+      "unit": "triệu đ",
+      "source": "Báo cáo bán hàng theo cửa hàng (hư cấu)",
+      "period": "04/2026",
+      "label": "measured",
+      "name": "Doanh thu nhờ trình diễn, tháng 4"
+    },
+    {
+      "id": "N-05",
+      "value": 1010,
+      "unit": "triệu đ",
+      "source": "Báo cáo bán hàng theo cửa hàng (hư cấu)",
+      "period": "05/2026",
+      "label": "measured",
+      "name": "Doanh thu nhờ trình diễn, tháng 5"
+    },
+    {
+      "id": "N-06",
+      "value": 980,
+      "unit": "triệu đ",
+      "source": "Báo cáo bán hàng theo cửa hàng (hư cấu)",
+      "period": "06/2026",
+      "label": "measured",
+      "name": "Doanh thu nhờ trình diễn, tháng 6"
+    },
+    {
+      "id": "N-07",
+      "value": 1050,
+      "unit": "triệu đ",
+      "source": "Báo cáo bán hàng theo cửa hàng (hư cấu)",
+      "period": "07/2026",
+      "label": "measured",
+      "name": "Doanh thu nhờ trình diễn, tháng 7"
+    },
+    {
+      "id": "N-08",
+      "value": 1120,
+      "unit": "triệu đ",
+      "source": "Báo cáo bán hàng theo cửa hàng (hư cấu)",
+      "period": "08/2026",
+      "label": "measured",
+      "name": "Doanh thu nhờ trình diễn, tháng 8"
+    },
+    {
+      "id": "N-09",
+      "value": 1080,
+      "unit": "triệu đ",
+      "source": "Báo cáo bán hàng theo cửa hàng (hư cấu)",
+      "period": "09/2026",
+      "label": "measured",
+      "name": "Doanh thu nhờ trình diễn, tháng 9"
+    },
+    {
+      "id": "N-10",
+      "value": 1150,
+      "unit": "triệu đ",
+      "source": "Báo cáo bán hàng theo cửa hàng (hư cấu)",
+      "period": "10/2026",
+      "label": "measured",
+      "name": "Doanh thu nhờ trình diễn, tháng 10"
+    },
+    {
+      "id": "N-11",
+      "value": 1240,
+      "unit": "triệu đ",
+      "source": "Báo cáo bán hàng theo cửa hàng (hư cấu)",
+      "period": "11/2026",
+      "label": "measured",
+      "name": "Doanh thu nhờ trình diễn, tháng 11"
+    },
+    {
+      "id": "N-12",
+      "value": 1380,
+      "unit": "triệu đ",
+      "source": "Báo cáo bán hàng theo cửa hàng (hư cấu)",
+      "period": "12/2026",
+      "label": "projected",
+      "name": "Doanh thu nhờ trình diễn, tháng 12",
+      "basis": "Trung bình tháng 9 đến 11 nhân với mức tăng tháng 12 so với tháng 11 của năm trước"
+    },
+    {
+      "id": "N-13",
+      "value": 96,
+      "unit": "buổi",
+      "source": "Lịch trình diễn của phòng bán hàng (hư cấu)",
+      "period": "01–11/2026",
+      "label": "measured",
+      "name": "Số buổi trình diễn"
+    },
+    {
+      "id": "N-14",
+      "value": 8,
+      "unit": "cửa hàng",
+      "source": "Phòng bán hàng (hư cấu)",
+      "period": "2026",
+      "label": "confirmed",
+      "name": "Cửa hàng có trình diễn"
+    },
+    {
+      "id": "N-15",
+      "value": 14,
+      "unit": "%",
+      "source": "Khảo sát tại quầy (hư cấu)",
+      "period": "01–11/2026",
+      "label": "measured",
+      "name": "Khách xem rồi mua, có trình diễn"
+    },
+    {
+      "id": "N-16",
+      "value": 6,
+      "unit": "%",
+      "source": "Khảo sát tại quầy (hư cấu)",
+      "period": "01–11/2026",
+      "label": "measured",
+      "name": "Khách mua, không trình diễn"
+    },
+    {
+      "id": "N-17",
+      "value": 1450,
+      "unit": "triệu đ",
+      "source": "Sổ chi phí của phòng tài chính (hư cấu)",
+      "period": "2026",
+      "label": "measured",
+      "name": "Tổng đầu tư cả năm"
+    },
+    {
+      "id": "N-18",
+      "value": 2100,
+      "unit": "triệu đ",
+      "source": "Báo giá của hai đơn vị sự kiện (hư cấu)",
+      "period": "2026",
+      "label": "assumed",
+      "name": "Chi phí nếu thuê đơn vị sự kiện"
+    },
+    {
+      "id": "N-19",
+      "value": 2363,
+      "unit": "triệu đ",
+      "source": "Tính từ doanh thu và biên lợi nhuận gộp (hư cấu)",
+      "period": "01–12/2026",
+      "label": "projected",
+      "name": "Lợi nhuận gộp tăng thêm",
+      "basis": "Doanh thu nhờ trình diễn cả năm nhân biên lợi nhuận gộp 19%, tháng 12 là số dự phóng"
+    },
+    {
+      "id": "N-20",
+      "value": 63,
+      "unit": "%",
+      "source": "Tính từ lợi nhuận gộp và tổng đầu tư (hư cấu)",
+      "period": "01–12/2026",
+      "label": "projected",
+      "name": "Tỷ suất hoàn vốn",
+      "basis": "Lợi nhuận gộp tăng thêm trừ tổng đầu tư, chia cho tổng đầu tư"
+    },
+    {
+      "id": "N-21",
+      "value": 1900,
+      "unit": "triệu đ",
+      "source": "Kế hoạch kỳ tới của phòng bán hàng (hư cấu)",
+      "period": "2027",
+      "label": "assumed",
+      "name": "Ngân sách đề xuất năm 2027"
+    },
+    {
+      "id": "N-22",
+      "value": 14,
+      "unit": "cửa hàng",
+      "source": "Kế hoạch kỳ tới của phòng bán hàng (hư cấu)",
+      "period": "2027",
+      "label": "assumed",
+      "name": "Cửa hàng có trình diễn năm 2027"
+    },
+    {
+      "id": "N-23",
+      "value": 15.1,
+      "unit": "triệu đ",
+      "source": "Sổ chi phí của phòng tài chính (hư cấu)",
+      "period": "01–11/2026",
+      "label": "measured",
+      "name": "Chi phí mỗi buổi năm 2026"
+    },
+    {
+      "id": "N-24",
+      "value": 12.5,
+      "unit": "triệu đ",
+      "source": "Kế hoạch kỳ tới của phòng bán hàng (hư cấu)",
+      "period": "2027",
+      "label": "assumed",
+      "name": "Chi phí mỗi buổi năm 2027"
+    },
+    {
+      "id": "N-25",
+      "value": 152,
+      "unit": "buổi",
+      "source": "Kế hoạch kỳ tới của phòng bán hàng (hư cấu)",
+      "period": "2027",
+      "label": "assumed",
+      "name": "Số buổi trình diễn năm 2027"
+    }
+  ],
+  "gaps": [],
+  "links": {
+    "board_artifact": null,
+    "tech_artifact": null,
+    "slides": null,
+    "docs": null
+  }
+}

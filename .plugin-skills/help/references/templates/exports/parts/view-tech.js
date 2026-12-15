@@ -157,11 +157,11 @@
       var text = str(isObj(it) ? it.text : it);
       if (!text) return;
       // A trailing "(D-004)" is the record's code: it moves to the left column.
-      var m = /^(.*?)\s*\(([A-Z]{1,3}-\d{1,4})\)\s*$/.exec(text);
+      var m = trailingRef(text);
       var li = el("li");
-      li.appendChild(el("span", "item-id", m ? m[2] : ""));
+      li.appendChild(el("span", "item-id", m ? m[1] : ""));
       var tx = el("span", "doc-weighed-text");
-      tx.appendChild(richText(m ? m[1] : text, ctx));
+      tx.appendChild(richText(m ? m[0] : text, ctx));
       li.appendChild(tx);
       ul.appendChild(li);
     });

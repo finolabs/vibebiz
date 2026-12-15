@@ -10,13 +10,16 @@ Bảng giải thích các thuật ngữ chuyên ngành về sản phẩm, công 
 Văn bản mô tả đầy đủ bài toán kinh doanh, chân dung người dùng, các tính năng cần có, tiêu chí thành công và giới hạn kỹ thuật của một hệ thống hoặc ứng dụng. Đây là chiếc cầu nối giữa bộ phận kinh doanh và bộ phận công nghệ.
 
 ### Bản trình bày cho ban lãnh đạo (Board deck)
-Bộ tài liệu gồm trang bìa, 9 trang chính, phụ lục và trang truy nguồn, được thiết kế theo dạng infographic trực quan: mỗi trang mang một thông điệp cô đọng kèm một hình ảnh hoặc biểu đồ lớn, giúp ban giám đốc hoặc hội đồng quản trị ra quyết định phê duyệt nhanh chóng.
+Bộ tài liệu gồm trang bìa, 9 trang chính, phụ lục và trang truy nguồn, được thiết kế theo dạng infographic trực quan: mỗi trang mang một thông điệp cô đọng kèm một hình ảnh hoặc biểu đồ lớn, giúp ban giám đốc hoặc hội đồng quản trị ra quyết định phê duyệt nhanh chóng. Mỗi trang viết cho người duyệt; tên các phương pháp đã dùng nằm ở phụ lục. Bản cho một ý tưởng mới mở đầu bằng quyết định cần duyệt; bản tổng kết kết thúc bằng đề xuất.
+
+### Bản tổng kết (Review)
+Loại ý tưởng nhìn lại một việc đang chạy: trong kỳ đã làm được gì, tốn bao nhiêu, thu về bao nhiêu so với mốc so sánh, điều gì được và chưa được, rồi đề xuất cho kỳ tới. Bạn bắt đầu bằng `/vibebiz:idea` như một ý tưởng mới. Bản trình bày của nó có tối đa 9 trang chính; bạn được bỏ bớt trang nếu nêu lý do, trừ trang đề xuất ở cuối.
 
 ### Tài liệu cho đội kỹ thuật (Tech view)
-Bản đặc tả chi tiết phục vụ các kỹ sư phần mềm, bao gồm các tình huống sử dụng (User Stories), yêu cầu chức năng, thực thể dữ liệu, yêu cầu vận hành phi chức năng và bảng thuật ngữ.
+Tài liệu yêu cầu chi tiết, chỉ được làm khi bạn chọn lúc đóng gói. Đây là bản đặc tả phục vụ các kỹ sư phần mềm, bao gồm các tình huống sử dụng (User Stories), yêu cầu chức năng, thực thể dữ liệu, yêu cầu vận hành phi chức năng và bảng thuật ngữ.
 
 ### Bản sao yêu cầu tương thích Spec Kit (Snapshot)
-Bản sao của tệp yêu cầu đi kèm tài liệu kỹ thuật, giữ nguyên cấu trúc các đề mục chuẩn bằng tiếng Anh để đội ngũ kỹ thuật có thể đưa trực tiếp vào công cụ Spec Kit nhằm tự động lập kế hoạch phát triển mà không phải chỉnh sửa lại.
+Bản sao của tệp yêu cầu, được giữ kèm mọi lần đóng gói (dù bạn có chọn làm tài liệu cho đội kỹ thuật hay không), giữ nguyên cấu trúc các đề mục chuẩn bằng tiếng Anh để đội ngũ kỹ thuật có thể đưa trực tiếp vào công cụ Spec Kit nhằm tự động lập kế hoạch phát triển mà không phải chỉnh sửa lại.
 
 ### Luật chung (Constitution / Ground rules)
 Quy định khung cho toàn bộ tổ chức được thiết lập bằng lệnh `/vibebiz:constitution`, bao gồm: ưu tiên năm nay, mức ngân sách bạn được tự duyệt, ngành hàng kinh doanh, và các hành động luôn cần người duyệt (như đổi giá, hoàn tiền, dùng dữ liệu khách hàng).
@@ -66,7 +69,7 @@ Các chỉ số kinh doanh quan trọng không được phép bị suy giảm ho
 Điều kiện hoặc con số ranh giới được thỏa thuận trước: nếu chạm ngưỡng này trong quá trình thử nghiệm thì dự án phải dừng lại ngay lập tức để cắt lỗ, tránh lãng phí thêm ngân sách.
 
 ### Chưa qua kỹ thuật thẩm định (Not tech-reviewed)
-Nhãn cảnh báo gắn trên các ước tính chi phí, công sức hoặc thời gian khi các số liệu này chưa được kỹ sư phần mềm hoặc trưởng nhóm kỹ thuật xác nhận chính thức.
+Nhãn cảnh báo gắn trên các ước tính chi phí, công sức hoặc thời gian khi các số liệu này chưa được kỹ sư phần mềm hoặc trưởng nhóm kỹ thuật xác nhận chính thức. Nhãn chỉ có khi bộ tài liệu gồm cả tài liệu cho đội kỹ thuật; nếu không, trang nguồn liệt kê mọi con số giả định và dự phóng.
 
 ### Chưa làm rõ (Not yet clarified)
 Nhãn hiển thị tại các mục hoặc trường dữ liệu mà trong quá trình phỏng vấn bạn chưa cung cấp thông tin hoặc đã chọn bỏ qua.

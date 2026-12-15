@@ -10,7 +10,8 @@ Khi bạn trò chuyện thông thường với Claude, Claude thường có xu h
 - Có quy trình phỏng vấn chặt chẽ qua 15 điểm cốt lõi, không hỏi lan man.
 - Phản biện thẳng thắn, luôn tìm kiếm điểm yếu và rủi ro tiềm ẩn của ý tưởng.
 - Tự động lưu trữ câu trả lời vào các tệp có cấu trúc trên máy bạn sau mỗi vòng hỏi.
-- Tự động xuất ra hai bộ tài liệu hoàn chỉnh: bản trình bày cho ban lãnh đạo và tài liệu yêu cầu cho đội kỹ thuật tương thích với chuẩn Spec Kit.
+- Tự động xuất ra bản trình bày hoàn chỉnh cho ban lãnh đạo, viết cho người duyệt; nếu bạn chọn, làm thêm tài liệu yêu cầu chi tiết cho đội kỹ thuật. Lần nào cũng giữ kèm một tệp yêu cầu tương thích với chuẩn Spec Kit.
+- Làm được cả ý tưởng mới lẫn bản tổng kết một việc đang chạy: đã làm được gì, tốn bao nhiêu, thu về bao nhiêu và đề xuất gì cho kỳ tới.
 
 ---
 
@@ -19,7 +20,7 @@ Khi bạn trò chuyện thông thường với Claude, Claude thường có xu h
 **Hoàn toàn được**. vibebiz được thiết kế dành riêng cho các giám đốc kinh doanh, bán hàng và vận hành:
 - Bạn không cần biết lập trình, không bao giờ phải mở cửa sổ dòng lệnh (terminal).
 - Phần lớn câu hỏi là trắc nghiệm bằng tiếng Việt thông thường, phương án gợi ý đứng đầu; thỉnh thoảng có một câu để bạn kể bằng lời của mình.
-- vibebiz tự động dịch chuyển các mong muốn kinh doanh của bạn thành ngôn ngữ đặc tả kỹ thuật chuẩn xác mà đội ngũ lập trình viên có thể hiểu ngay.
+- Khi bạn cần, vibebiz chuyển các mong muốn kinh doanh của bạn thành tài liệu yêu cầu chi tiết mà người làm có thể hiểu ngay.
 
 ---
 
@@ -74,10 +75,10 @@ vibebiz luôn yêu cầu cân nhắc 4 phương án:
 
 ### 8. Nhãn "chưa qua kỹ thuật thẩm định" là gì và làm sao để gỡ bỏ?
 
-Khi bạn đóng gói ý tưởng lần đầu, các con số về chi phí, nguồn lực và thời gian mới chỉ là con số ước tính từ góc nhìn kinh doanh. vibebiz gắn nhãn **"chưa qua kỹ thuật thẩm định"** để ban lãnh đạo hiểu rõ đây là số liệu sơ bộ.
+Nhãn này chỉ có khi bạn chọn làm thêm tài liệu yêu cầu chi tiết cho đội kỹ thuật. Khi bạn đóng gói ý tưởng lần đầu, các con số về chi phí, nguồn lực và thời gian mới chỉ là con số ước tính từ góc nhìn kinh doanh. vibebiz gắn nhãn **"chưa qua kỹ thuật thẩm định"** để ban lãnh đạo hiểu rõ đây là số liệu sơ bộ. Nếu bạn chỉ lấy bản trình bày, không có nhãn này: trang nguồn ở cuối bản trình bày liệt kê mọi con số giả định và dự phóng, kèm cách tính.
 
 Để gỡ bỏ nhãn này:
-1. Bạn gửi tài liệu kỹ thuật cho đội ngũ kỹ sư hoặc trưởng nhóm IT để họ rà soát.
+1. Bạn gửi tài liệu yêu cầu chi tiết cho đội ngũ kỹ sư hoặc trưởng nhóm IT để họ rà soát.
 2. Khi họ xác nhận hoặc sửa lại các con số, bạn mở Claude Cowork (hoặc ứng dụng bạn đang dùng vibebiz), gõ `/vibebiz:continue` và nói: *"Đội kỹ thuật đã thẩm định xong chi phí"*.
 3. vibebiz ghi nhận các con số chính thức và sẽ tự động bỏ nhãn này trong lần đóng gói tiếp theo (`/vibebiz:package`).
 
@@ -94,6 +95,8 @@ vibebiz sẽ:
 - Cập nhật trạng thái ý tưởng thành "Cần chỉnh sửa" hoặc "Không được duyệt".
 - Nếu cần sửa, vibebiz sẽ đồng hành cùng bạn để giải quyết đúng những điểm ban lãnh đạo băn khoăn trước khi mời bạn đóng gói lại.
 
+Nếu chỉ cần sửa bản trình bày (đổi thứ tự trang, sửa câu chữ, bỏ một trang), bạn cũng nói bằng lời thường. vibebiz ghi chỗ sửa vào hồ sơ ý tưởng rồi đóng gói lại, không sửa tay trang đã làm xong, nên lần đóng gói sau không mất chỗ bạn đã sửa.
+
 ---
 
 ### 10. Làm sao để có các sơ đồ trực quan trong bản trình bày?
@@ -106,7 +109,9 @@ Với những sơ đồ không có bố cục sẵn, vibebiz viết bản mô t�
 
 ### 11. Tôi có thể xem một ý tưởng mẫu hoàn chỉnh trông ra sao không?
 
-**Có**. Trong thư mục `examples/` của plugin có sẵn một ý tưởng mẫu hoàn chỉnh về chuỗi thời trang áp dụng chương trình gửi tin nhắn kéo khách cũ quay lại.
+**Có**. Trong thư mục `examples/` của plugin có sẵn hai ý tưởng mẫu hoàn chỉnh, đều là hư cấu:
+- Một ý tưởng mới: chuỗi thời trang gửi tin nhắn kéo khách cũ quay lại, có cả bản trình bày và tài liệu yêu cầu chi tiết.
+- Một bản tổng kết: một năm trình diễn sản phẩm cuối tuần ở một chuỗi điện máy, chỉ có bản trình bày, kết thúc bằng đề xuất cho năm sau.
 
 Bạn có thể gõ `/vibebiz:help` và hỏi: *"Cho tôi xem ý tưởng mẫu"*, vibebiz sẽ giới thiệu ý tưởng mẫu để bạn hình dung kết quả đầu ra thực tế.
 
@@ -120,7 +125,7 @@ Một vài điều cần biết:
 - Bạn có thể bắt đầu một ý tưởng trên điện thoại rồi làm tiếp trên web, hoặc ngược lại: vibebiz tự tìm lại thư mục Drive của bạn, kể cả khi bạn đã đổi tên thư mục, và không hỏi lại. Chỉ khi Drive có từ hai thư mục ý tưởng trở lên, vibebiz mới hỏi bạn dùng thư mục nào.
 - Trên máy tính, nếu bạn đã mở một thư mục thì vibebiz luôn lưu vào thư mục đó và không lưu gì vào Drive. Hai nơi không tự đồng bộ với nhau.
 - Thư mục Drive chỉ mình bạn xem được, trừ khi chính bạn chia sẻ. vibebiz không bao giờ chia sẻ hay đổi quyền xem của tệp nào; nếu thấy thư mục đang được chia sẻ, vibebiz báo cho bạn biết trước khi ghi.
-- Bản trình bày cho ban lãnh đạo và bản PRD cho đội kỹ thuật được đăng thành Artifact riêng tư, hoặc nếu bạn chọn, thành Google Slides và Docs riêng tư; hai bản xem dạng trang web (`board-deck.html`, `tech-prd.html`) không được lưu vào Drive.
+- Bản trình bày cho ban lãnh đạo (và bản PRD, nếu bạn chọn làm) được đăng thành Artifact riêng tư, hoặc nếu bạn chọn, thành Google Slides và Docs riêng tư; hai bản xem dạng trang web (`board-deck.html`, `tech-prd.html`) không được lưu vào Drive.
 
 Khi lưu trên Drive, mỗi lần vibebiz cập nhật một tệp, Cowork có thể hỏi bạn có cho phép "Trash file" (bỏ bản cũ vào thùng rác) không. Đây là cách vibebiz thay bản cũ bằng bản mới: bản mới được lưu trước, sau đó bản cũ mới bị bỏ vào thùng rác của Drive, và bạn vẫn lấy lại được bản cũ từ thùng rác. Mỗi vòng câu hỏi có thể kéo theo năm, sáu lần xin phép như vậy. Nên cho phép từng lần. Nếu bấm "Always allow", từ đó Cowork sẽ bỏ tệp vào thùng rác qua kết nối Google Drive mà không hỏi lại, kể cả tệp nằm ngoài thư mục ý tưởng. vibebiz chỉ bỏ vào thùng rác những tệp nó vừa thay trong thư mục ý tưởng, nên nếu Cowork xin bỏ một tệp khác, bạn hãy từ chối.
 
@@ -209,7 +214,7 @@ Nếu sau này bản cũ quay lại, bạn gỡ và cài lại theo đúng cách
 vibebiz dùng được ngay, nhưng có ba phần đi kèm giúp tài liệu tốt hơn:
 
 - **Phần vẽ sơ đồ** (plugin `diagram-design`): các sơ đồ hiện thành hình theo màu của công ty, thay cho bảng "chưa có sơ đồ".
-- **Kết nối Google Slides và Google Docs**: bản trình bày và tài liệu kỹ thuật được tạo thành tệp Google trong Drive của bạn.
+- **Kết nối Google Slides và Google Docs**: bản trình bày (và tài liệu yêu cầu chi tiết, nếu bạn chọn) được tạo thành tệp Google trong Drive của bạn.
 - **Công cụ PowerPoint và Word của Claude**: có sẵn trong ứng dụng Claude trên máy tính, bạn chỉ cần bật; vibebiz dùng được khi bạn mở Claude Code trong ứng dụng đó (câu hỏi 22).
 
 Khi đóng gói mà thiếu phần vẽ cho một sơ đồ cần vẽ, hoặc thiếu công cụ cho định dạng bạn vừa xin (Google; PowerPoint và Word chỉ trong Claude Code của ứng dụng Claude trên máy tính), vibebiz hỏi bạn một lần, với ba lựa chọn:
@@ -255,15 +260,15 @@ Câu nào cũng có phương án đề xuất đứng đầu, nên bạn chỉ c
 
 Phía sau nhiều vòng hỏi là một phương pháp phân tích (framework) quen thuộc với giới quản lý, ví dụ hỏi "vì sao" nhiều lần để tìm ra gốc của vấn đề. Bạn không cần biết các phương pháp này. vibebiz tự chọn phương pháp hợp với chỗ còn trống của ý tưởng và biến nó thành những câu hỏi đời thường về trường hợp, con số và lựa chọn của chính bạn.
 
-Dòng "Bước n/m" cho bạn biết mình đang ở đâu trong phương pháp đó: m là số câu vibebiz định hỏi theo phương pháp này, n là câu đang hỏi, còn phần sau dấu hai chấm nói bước này nhằm tìm ra điều gì. Ví dụ, "Bước 2/3: tìm gốc vấn đề" là câu thứ hai trong ba câu, để tìm nguyên nhân gốc. Tên phương pháp có thể nằm trong ngoặc ở cuối dòng, chỉ để bạn tham khảo; vibebiz không bao giờ bắt bạn chọn hay học một phương pháp nào. Một phương pháp chỉ được tính là đã dùng khi bạn đã trả lời ít nhất một câu hỏi của nó.
+Dòng "Bước n/m" cho bạn biết mình đang ở đâu trong phương pháp đó: m là số câu vibebiz định hỏi theo phương pháp này, n là câu đang hỏi, còn phần sau dấu hai chấm nói bước này nhằm tìm ra điều gì. Ví dụ, "Bước 2/3: tìm gốc vấn đề" là câu thứ hai trong ba câu, để tìm nguyên nhân gốc. Tên phương pháp có thể nằm trong ngoặc ở cuối dòng, chỉ để bạn tham khảo; vibebiz không bao giờ bắt bạn chọn hay học một phương pháp nào. Một phương pháp chỉ được tính là đã dùng khi bạn đã trả lời ít nhất một câu hỏi của nó. Trên bản trình bày, các trang nói kết quả bằng lời thường; tên các phương pháp đã dùng được ghi ở phụ lục.
 
 ---
 
 ### 20. Vì sao slide màu tím, tài liệu kỹ thuật màu xanh bạc hà? Tôi muốn dùng màu công ty.
 
-Khi chưa có màu của công ty, vibebiz dùng bộ màu mặc định: bản trình bày cho ban lãnh đạo màu tím, tài liệu cho đội kỹ thuật màu xanh bạc hà, để hai tài liệu không bị lẫn khi mở cạnh nhau. Các nhãn "chưa làm rõ", "chưa qua kỹ thuật thẩm định" và rủi ro luôn giữ màu riêng (vàng đất và hồng đỏ) để bạn nhận ra ngay.
+Khi chưa có màu của công ty, vibebiz dùng bộ màu mặc định: bản trình bày cho ban lãnh đạo màu tím, tài liệu yêu cầu chi tiết (nếu bạn chọn làm) màu xanh bạc hà, để hai tài liệu không bị lẫn khi mở cạnh nhau. Các nhãn "chưa làm rõ", "chưa qua kỹ thuật thẩm định" và rủi ro luôn giữ màu riêng (vàng đất và hồng đỏ) để bạn nhận ra ngay.
 
-Muốn dùng màu công ty, bạn gõ `/vibebiz:constitution` (hoặc nói "đổi màu công ty") rồi nói tên màu, gõ mã màu hoặc gửi ảnh logo. vibebiz đọc màu chính, hỏi lại cho chắc rồi mới lưu. Từ lần đóng gói sau, cả hai tài liệu dùng màu đó; vibebiz tự chỉnh màu đậm hơn hoặc nhạt hơn một chút nếu cần, để chữ luôn đủ rõ trên nền sáng, nền tối và khi in. Nếu bạn dùng plugin diagram-design có hồ sơ thương hiệu, màu và font trong hồ sơ đó được ưu tiên. vibebiz không đưa logo vào tài liệu.
+Muốn dùng màu công ty, bạn gõ `/vibebiz:constitution` (hoặc nói "đổi màu công ty") rồi nói tên màu, gõ mã màu hoặc gửi ảnh logo. vibebiz đọc màu chính, hỏi lại cho chắc rồi mới lưu. Từ lần đóng gói sau, các tài liệu dùng màu đó; vibebiz tự chỉnh màu đậm hơn hoặc nhạt hơn một chút nếu cần, để chữ luôn đủ rõ trên nền sáng, nền tối và khi in. Nếu bạn dùng plugin diagram-design có hồ sơ thương hiệu, màu và font trong hồ sơ đó được ưu tiên. vibebiz không đưa logo vào tài liệu.
 
 ---
 
@@ -272,7 +277,7 @@ Muốn dùng màu công ty, bạn gõ `/vibebiz:constitution` (hoặc nói "đ�
 Đó là một trang tóm tắt ý tưởng của bạn, lớn dần theo câu trả lời. Trang có ngay sau câu hỏi mở đầu (ý tưởng cũ chưa có trang thì có khi bạn làm tiếp hoặc đóng gói) và được cập nhật sau mỗi vòng, gồm: ý tưởng trong một câu, những điều đã chốt theo từng chủ đề, những chỗ còn "chưa làm rõ", các con số tới lúc này và bước tiếp theo. Dòng đầu trang có liên kết tới bước tiếp theo; trang có từ sáu mục trở lên thì liệt kê các mục ngay dưới câu ý tưởng.
 
 - **Trang nằm ở đâu, ai xem được**: trong Cowork và ứng dụng Claude, trang là một Artifact riêng tư, chỉ bạn mở được. Ở ứng dụng không có Artifact, trang là một tệp trong thư mục của ý tưởng, bạn mở bằng trình duyệt và tải lại để thấy phần mới; ai mở được thư mục đó thì mở được trang. Phiên nào không làm được cả hai, chẳng hạn chỉ có Google Drive mà không có Artifact, thì không có trang: vibebiz tóm tắt trong khung chat.
-- **Có phải bản để trình không**: không. Đó là trang đang làm. Bản cho ban lãnh đạo và đội kỹ thuật được làm khi bạn đóng gói.
+- **Có phải bản để trình không**: không. Đó là trang đang làm. Bản trình bày (và tài liệu yêu cầu chi tiết, nếu bạn chọn) được làm khi bạn đóng gói.
 - **Muốn dừng**: bạn nói "đừng cập nhật trang nữa". vibebiz ngừng cập nhật; trang đã có vẫn còn đó cho tới khi bạn tự xóa trong tài khoản Claude. Đổi ý thì nói "cập nhật lại trang ý tưởng".
 - **Bạn chia sẻ trang cho người khác**: vibebiz tạm ngừng cập nhật để họ không thấy các câu trả lời mới của bạn, và chỉ làm tiếp khi bạn đồng ý.
 - **Trang báo có phần chưa tải được**: bạn tải lại trang. Những phần còn lại vẫn đọc được, và câu trả lời của bạn vẫn nằm trong hồ sơ.

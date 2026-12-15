@@ -87,6 +87,23 @@ EXPECTED = {
         '("Cầu nối chi phí vận hành hàng năm") but items has 5 entries on the board and 3 in the tech copy; '
         'first difference at items[1]',
     ],
+    "invalid_bad_projection": [
+        "bad-projection: N-payback is projected and needs a basis",
+        "bad-projection: N-return-cost has a basis but is not projected",
+    ],
+    "invalid_false_review": ["false-review: idea.estimate_status is tech-reviewed"],
+    "invalid_record_id_on_slide": [
+        "record-id-on-slide: slide 8 message shows D-004",
+        "record-id-on-slide: slide 3 blocks[0].text shows Q-001",
+        "record-id-on-slide: board.closing actions[0].what shows A-002",
+    ],
+    "invalid_bad_kind": ["bad-kind: idea.kind 'retro'"],
+    "invalid_bad_order": ["bad-order: board.order repeats role 2", "bad-order: board.left_out[0] has no reason"],
+    "invalid_bad_period": ["bad-period: idea.period.from", "bad-period: idea.period.real_until"],
+    "invalid_unanswered_question": [
+        "unanswered-question: AQ-1 leads to slide 8, which the deck does not show",
+        "unanswered-question: AQ-2 is recorded in spec.md but not in board.questions",
+    ],
 }
 
 
@@ -193,6 +210,27 @@ class ValidFixtures(unittest.TestCase):
         slide["frameworks"][0]["name"] = "Invented method"
         self.assertTrue(any(p.startswith("framework-name-mismatch:") for p in package_check.check_data(data, spec)))
 
+    def test_board_frameworks_list_every_framework_the_slides_name(self):  # spec 011 FR-020
+        data = json.loads((EXAMPLE / "exports" / "data.json").read_text(encoding="utf-8"))
+        named = {e["id"] for s in data["board"]["slides"] for e in s["frameworks"]}
+        data["board"]["frameworks"] = [{"id": card, "name": "x", "origin": "y"} for card in sorted(named)]
+        self.assertEqual([p for p in package_check.check_data(data) if p.startswith("bad-frameworks")], [])
+        data["board"]["frameworks"] = [e for e in data["board"]["frameworks"] if e["id"] != "pre-mortem"]
+        data["board"]["frameworks"].append({"origin": "Gary Klein"})
+        problems = package_check.check_data(data)
+        self.assertIn("bad-frameworks: board.frameworks leaves out pre-mortem, which slide 8 names", problems)
+        self.assertTrue(any(p.startswith(f"bad-frameworks: board.frameworks[{len(named) - 1}] has no name")
+                            for p in problems), problems)
+
+    def test_plan_rows_and_closing_actions_need_no_owner(self):  # spec 011 FR-021
+        data = json.loads((FIX / "valid_deck_alone.json").read_text(encoding="utf-8"))
+        data["board"]["closing"] = {"decision": "Duyệt", "actions": [{"what": "Chọn cửa hàng", "when": "2026-03-01"}]}
+        next(s for s in data["board"]["slides"] if s["n"] == 9)["blocks"] = [
+            {"type": "timeline", "form": "steps", "items": [{"when": "Tuần 1", "what": "Chọn cửa hàng"}]}]
+        self.assertEqual(package_check.check_data(data), [])
+        data["board"]["closing"]["actions"][0]["owner"] = 7
+        self.assertTrue(any(p.startswith("bad-closing:") for p in package_check.check_data(data)))
+
     def test_both_views_display_the_weighed_items_and_refs(self):
         data = json.loads((EXAMPLE / "exports" / "data.json").read_text(encoding="utf-8"))
         appendix = next(s for s in data["board"]["slides"] if s["n"] == "appendix")
@@ -256,6 +294,11 @@ class ValidFixtures(unittest.TestCase):
     def test_example_folder_passes_package_check(self):
         example = HERE.parent.parent / "examples" / "000-giu-chan-khach-cu"
         self.assertEqual(package_check.check_path(example), [])
+
+    def test_review_example_passes_package_check_as_a_new_export(self):  # spec 011 T031
+        review = HERE.parent.parent / "examples" / "000-trinh-dien-cuoi-tuan"
+        self.assertEqual(package_check.check_path(review), [])
+        self.assertEqual(package_check.check_path(review, new_export=True), [])
 
     def test_hbar_accepts_bare_string_figure_ids(self):
         data = json.loads((FIX / "valid_wave1_blocks.json").read_text(encoding="utf-8"))
@@ -1154,6 +1197,20 @@ class InvalidFixtures(unittest.TestCase):
         self.assertEqual([p.split(":")[0] for p in problems], ["chart-no-period"])
         problems = package_check.check_path(_fixture("invalid_estimate_unlabelled"))
         self.assertEqual([p.split(":")[0] for p in problems], ["missing-estimate-label"])
+        # Ids in source_fields and on the appendix are not slide text (spec 011 FR-019).
+        problems = package_check.check_path(_fixture("invalid_record_id_on_slide"))
+        self.assertEqual([p.split(":")[0] for p in problems], ["record-id-on-slide"] * 3)
+
+    def test_an_earlier_version_may_cite_records_in_a_source_line(self):  # code review B1, FR-030
+        pre = HERE / "fixtures" / "workspace" / "pre-009-idea"
+        self.assertEqual(package_check.check_path(pre), [])
+        problems = package_check.check_path(pre, new_export=True)
+        self.assertEqual([p.split(":")[0] for p in problems], ["record-id-on-slide"] * 2, problems)
+        self.assertTrue(all("source" in p for p in problems), problems)
+
+    def test_a_place_or_product_code_is_not_a_record_id(self):
+        board = {"slides": [{"n": 2, "title": "Khu A-2 và mẫu D-15 bán chậm nhất"}]}
+        self.assertEqual(package_check.record_id_problems(board), [])
 
 
 class Cli(unittest.TestCase):
@@ -1273,6 +1330,257 @@ class ExportFiles(unittest.TestCase):
         with contextlib.redirect_stdout(out):
             self.assertEqual(package_check.main([str(self.idea)]), 1)
         self.assertIn("bad-export-file", out.getvalue())
+
+
+class DeckAlone(unittest.TestCase):  # spec 011 T003, T004
+    def _alone(self):
+        return json.loads((FIX / "valid_deck_alone.json").read_text(encoding="utf-8"))
+
+    def test_deck_without_tech_is_valid(self):
+        self.assertEqual(package_check.check_path(FIX / "valid_deck_alone.json"), [])
+
+    def test_deck_alone_needs_not_applicable(self):
+        for status in ("not-tech-reviewed", "tech-reviewed", None):
+            data = self._alone()
+            data["idea"]["estimate_status"] = status
+            with self.subTest(status=status):
+                self.assertTrue(any(p.startswith("bad-estimate-status:") for p in package_check.check_data(data)))
+
+    def test_not_applicable_with_tech_is_refused(self):
+        data = json.loads((FIX / "valid" / "exports" / "data.json").read_text(encoding="utf-8"))
+        data["idea"]["estimate_status"] = "not-applicable"
+        self.assertTrue(any(p.startswith("bad-estimate-status:") for p in package_check.check_data(data)))
+
+    def test_deck_alone_refuses_an_estimate_label(self):
+        data = self._alone()
+        data["board"]["slides"][0]["estimate_label"] = "not tech-reviewed"
+        self.assertTrue(any(p.startswith("stale-estimate-label:") and "no tech document" in p
+                            for p in package_check.check_data(data)))
+
+    def test_deck_alone_needs_no_sections_and_no_estimate_label(self):
+        data = self._alone()
+        for fig in data["numbers"]:
+            fig["estimate"] = True
+        self.assertEqual(package_check.check_data(data), [])
+
+    def test_tech_present_keeps_its_section_check(self):
+        data = json.loads((FIX / "valid" / "exports" / "data.json").read_text(encoding="utf-8"))
+        data["tech"]["sections"] = data["tech"]["sections"][1:]
+        self.assertTrue(any(p.startswith("missing-section:") for p in package_check.check_data(data)))
+
+    def test_every_label_is_accepted_and_others_refused(self):
+        for label in ("measured", "confirmed", "assumed"):
+            data = self._alone()
+            data["numbers"][0]["label"] = label
+            with self.subTest(label=label):
+                self.assertEqual(package_check.check_data(data), [])
+        data = self._alone()
+        data["numbers"][0]["label"] = "guessed"
+        self.assertTrue(any(p.startswith("figure-incomplete:") for p in package_check.check_data(data)))
+
+    def test_blank_basis_is_no_basis(self):
+        data = self._alone()
+        next(f for f in data["numbers"] if f["label"] == "projected")["basis"] = "  "
+        self.assertTrue(any(p.startswith("bad-projection:") for p in package_check.check_data(data)))
+
+    def test_recorded_tech_review_lets_the_state_stand(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            idea = Path(tmp) / "idea"
+            shutil.copytree(FIX / "invalid_false_review", idea)
+            with open(idea / "decisions.md", "a", encoding="utf-8") as f:
+                f.write("\n## D-002 — Kỹ thuật xem lại ước tính\n\n- date: 2026-11-20\n- type: tech-review\n"
+                        "- text: Nhóm kỹ thuật giữ nguyên các ước tính.\n- reason: Người dùng báo lại\n")
+            self.assertEqual(package_check.check_path(idea), [])
+
+    def test_a_tech_review_line_outside_a_decision_entry_is_no_record(self):  # security review B1, FR-023
+        with tempfile.TemporaryDirectory() as tmp:
+            idea = Path(tmp) / "idea"
+            shutil.copytree(FIX / "invalid_false_review", idea)
+            with open(idea / "decisions.md", "a", encoding="utf-8") as f:
+                f.write("\n## Ví dụ ghi chép\n\n- type: tech-review\n- text: Chỉ là ví dụ.\n")
+            self.assertTrue(any(p.startswith("false-review:") for p in package_check.check_path(idea)))
+
+    def test_a_tech_review_with_no_date_or_text_is_no_record(self):  # security re-review B1, FR-023
+        entry = "## D-002 — Xem lại\n\n- type: tech-review\n"
+        for lines, stands in (("", False), ("- date: 2026-11-20\n", False), ("- text: Giữ nguyên.\n", False),
+                              ("- date: 2026-11-20\n- text: Giữ nguyên.\n", True)):
+            with self.subTest(lines=lines):
+                self.assertEqual(package_check._records_tech_review(entry + lines), stands)
+
+    def test_without_the_document_no_tech_link_is_current(self):  # code review B3, FR-025b
+        data = self._alone()
+        data["links"]["tech_artifact"] = "https://claude.ai/artifacts/old-tech"
+        self.assertTrue(any(p.startswith("links-mismatch:") and "tech_artifact" in p
+                            for p in package_check.check_data(data)))
+
+    def test_tech_reviewed_data_alone_is_accepted_with_a_note(self):
+        notes = []
+        self.assertEqual(package_check.check_path(FIX / "valid_tech_reviewed.json", notes=notes), [])
+        self.assertTrue(any("tech-review" in n for n in notes), notes)
+
+
+class ReviewDeck(unittest.TestCase):  # spec 011 T018, T019, contracts/review-deck.md
+    def _review(self):
+        return json.loads((FIX / "valid_review" / "exports" / "data.json").read_text(encoding="utf-8"))
+
+    def _codes(self, data, code):
+        return [p for p in package_check.check_data(data) if p.startswith(code + ":")]
+
+    def test_review_folder_passes_as_a_new_export(self):
+        self.assertEqual(package_check.check_path(FIX / "valid_review", new_export=True), [])
+
+    def _copy_review(self, tmp):
+        idea = Path(tmp) / "idea"
+        shutil.copytree(FIX / "valid_review", idea)
+        return idea
+
+    def test_an_approver_question_inside_a_comment_is_not_a_record(self):  # code review B4
+        with tempfile.TemporaryDirectory() as tmp:
+            idea = self._copy_review(tmp)
+            with open(idea / "spec.md", "a", encoding="utf-8") as f:
+                f.write('\n<!--\n- AQ-9: "Ví dụ trong ghi chú" (Ai đó, undated)\n-->\n')
+            self.assertEqual(package_check.check_path(idea, new_export=True), [])
+
+    def test_a_slide_that_holds_only_a_gap_answers_no_question(self):  # code review B4, FR-016
+        data = self._review()
+        data["board"]["slides"] = [s for s in data["board"]["slides"] if s["n"] != 4]
+        data["gaps"] = [{"field": "Lợi nhuận thu về", "slide": 4}]
+        problems = self._codes(data, "unanswered-question")
+        self.assertTrue(any("AQ-1" in p for p in problems), problems)
+
+    def test_an_open_question_needs_its_row_text_and_owner_in_the_appendix(self):  # code review B4, FR-016
+        for field in ("owner", "text"):
+            with self.subTest(field=field):
+                data = self._review()
+                appendix = next(s for s in data["board"]["slides"] if s["n"] == "appendix")
+                next(b for b in appendix["blocks"] if b["type"] == "questions")["items"][0][field] = ""
+                problems = self._codes(data, "unanswered-question")
+                self.assertTrue(any("AQ-2" in p and "Q-001" in p for p in problems), problems)
+
+    def test_a_gap_on_a_left_out_role_is_refused(self):  # code review B5, FR-017
+        data = self._review()
+        data["gaps"] = [{"field": "Mốc xem lại", "slide": 8}]
+        self.assertTrue(any("slide 8" in p for p in self._codes(data, "bad-order")), self._codes(data, "bad-order"))
+
+    def test_ids_a_list_or_question_row_shows_are_checked(self):  # code review B6, FR-019
+        data = self._review()
+        slide = next(s for s in data["board"]["slides"] if s["n"] == 5)
+        slide["blocks"].append({"type": "list", "items": [{"id": "D-001", "text": "Giữ đội đứng quầy"}]})
+        slide["blocks"].append({"type": "questions", "items": [{"id": "Q-002", "text": "Ai trực?", "owner": "Cửa hàng"}]})
+        problems = self._codes(data, "record-id-on-slide")
+        self.assertEqual(sorted(p.split(" shows ")[1].split(";")[0] for p in problems), ["D-001", "Q-002"], problems)
+        self.assertEqual(self._codes(self._review(), "record-id-on-slide"), [], "the appendix may show ids")
+
+    def test_missing_kind_reads_as_build(self):
+        data = json.loads((FIX / "valid_deck_alone.json").read_text(encoding="utf-8"))
+        data["idea"]["kind"] = "build"
+        self.assertEqual(package_check.check_data(data), [])
+
+    def test_build_refuses_order_left_out_and_period(self):
+        data = json.loads((FIX / "valid_deck_alone.json").read_text(encoding="utf-8"))
+        data["board"]["order"] = [1, 2, 3, 4, 5, 6, 7, 8, 9, "appendix"]
+        data["board"]["left_out"] = []
+        data["idea"]["period"] = {"from": "2026-01", "to": "2026-12", "real_until": "2026-12-31"}
+        problems = package_check.check_data(data)
+        self.assertTrue(any(p.startswith("bad-order:") and "build" in p for p in problems), problems)
+        self.assertTrue(any(p.startswith("bad-period:") and "build" in p for p in problems), problems)
+
+    def test_review_needs_a_period(self):
+        data = self._review()
+        del data["idea"]["period"]
+        self.assertTrue(self._codes(data, "bad-period"))
+        data["idea"]["period"] = {"from": "2026-12", "to": "2026-01", "real_until": "2026-11-30"}
+        self.assertTrue(self._codes(data, "bad-period"))
+
+    def test_without_order_a_review_shows_every_role(self):
+        data = self._review()
+        del data["board"]["order"]
+        # Role 8 is then shown, so it cannot also be left out, and its slide is missing.
+        self.assertTrue(self._codes(data, "bad-order"))
+        data["board"]["left_out"] = []
+        self.assertTrue(any("slide 8" in p for p in self._codes(data, "missing-slide")))
+
+    def test_order_must_account_for_every_role(self):
+        for order, left in (([1, 2, 3, 4, 5, 6, 7, 9, "appendix"], []),            # 8 neither shown nor left out
+                            ([1, 2, 3, 4, 5, 6, 7, 8, 9, "appendix"], [{"n": 8, "reason": "x"}]),  # 8 both
+                            ([1, 2, 3, 4, 5, 6, 7, 8, "appendix"], [{"n": 9, "reason": "x"}]),     # proposal left out
+                            ([1, 2, 3, 4, 5, 6, 7, 9], [{"n": 8, "reason": "x"}]),                  # no appendix
+                            ([1, 2, 3, 4, 5, 6, 7, 9, "appendix", 10], [{"n": 8, "reason": "x"}]),  # unknown role
+                            ([1, 2, 3, 4, 5, 6, 7, 9, "appendix"], [{"n": "appendix", "reason": "x"}])):
+            data = self._review()
+            data["board"]["order"], data["board"]["left_out"] = order, left
+            with self.subTest(order=order, left=left):
+                self.assertTrue(self._codes(data, "bad-order"))
+
+    def test_a_slide_for_a_left_out_role_is_refused(self):
+        data = self._review()
+        extra = copy.deepcopy(data["board"]["slides"][0])
+        extra["n"] = 8
+        data["board"]["slides"].append(extra)
+        self.assertTrue(any("slide 8" in p for p in self._codes(data, "bad-order")))
+
+    def test_questions_take_one_of_two_forms(self):
+        for entry in ({"id": "AQ-1", "text": "x"}, {"id": "AQ-1", "text": "x", "slide": 4, "open_question": "Q-001"},
+                      {"id": "", "text": "x", "slide": 4}, {"id": "AQ-1", "text": " ", "slide": 4}):
+            data = self._review()
+            data["board"]["questions"] = [entry]
+            with self.subTest(entry=entry):
+                self.assertTrue(self._codes(data, "unanswered-question"))
+
+    def test_a_question_on_a_left_out_slide_is_unanswered_in_data_alone(self):
+        data = self._review()
+        data["board"]["questions"][0]["slide"] = 8
+        self.assertTrue(any("AQ-1" in p for p in self._codes(data, "unanswered-question")))
+
+    def test_open_question_must_be_on_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            idea = Path(tmp) / "idea"
+            shutil.copytree(FIX / "valid_review", idea)
+            data = json.loads((idea / "exports" / "data.json").read_text(encoding="utf-8"))
+            data["board"]["questions"][1]["open_question"] = "Q-009"
+            (idea / "exports" / "data.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            problems = package_check.check_path(idea)
+            self.assertTrue(any(p.startswith("unanswered-question:") and "Q-009" in p for p in problems), problems)
+
+    def test_a_build_deck_answers_recorded_approver_questions_too(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            idea = Path(tmp) / "idea"
+            shutil.copytree(EXAMPLE, idea)
+            spec = idea / "spec.md"
+            spec.write_text(spec.read_text(encoding="utf-8") + '\n- AQ-1: "Bao giờ hoàn vốn?" (giám đốc, undated)\n',
+                            encoding="utf-8")
+            problems = package_check.check_path(idea)
+            self.assertIn("unanswered-question: AQ-1 is recorded in spec.md but not in board.questions", problems)
+
+    def test_data_alone_skips_the_spec_comparison_with_a_note(self):
+        notes = []
+        path = FIX / "valid_review" / "exports" / "data.json"
+        data = self._review()
+        data["board"]["questions"] = data["board"]["questions"][:1]
+        with tempfile.TemporaryDirectory() as tmp:
+            alone = Path(tmp) / "data.json"
+            alone.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            self.assertEqual(package_check.check_path(alone, notes=notes), [])
+        self.assertTrue(any("approver questions" in n for n in notes), notes)
+        self.assertEqual(package_check.check_path(path, notes=[]), [])
+
+    def test_review_cards_follow_the_review_map(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            idea = Path(tmp) / "idea"
+            shutil.copytree(FIX / "valid_review", idea)
+            data = json.loads((idea / "exports" / "data.json").read_text(encoding="utf-8"))
+            appendix = next(s for s in data["board"]["slides"] if s["n"] == "appendix")
+            appendix["frameworks"] = []  # okr fills O, whose only role (8) is left out
+            data["board"]["frameworks"] = [f for f in data["board"]["frameworks"] if f["id"] != "okr"]
+            (idea / "exports" / "data.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            problems = package_check.check_path(idea)
+            self.assertIn("unnamed-applied-card: okr (category O) is applied but not named in frameworks[] of "
+                          "the appendix", problems)
+
+    def test_review_category_map_lives_beside_the_build_one(self):
+        self.assertEqual(package_check.REVIEW_CATEGORY_SLIDES, {
+            "E": {"1", "6"}, "C": {"2", "4"}, "M": {"3", "4", "7", "9"}, "D": {"3", "9"},
+            "A": {"5"}, "K": {"5", "8"}, "L": {"6"}, "O": {"8"}})
 
 
 class StoredAddresses(unittest.TestCase):

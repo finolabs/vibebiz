@@ -2,12 +2,12 @@
 
 Every module follows these rules for anything a user reads: questions, summaries, spec text, plans, outputs. The reader is a retail sales director who is not technical and has little patience. Instructions in the plugin are in English; what you say and write for the user is not.
 
-**Writes**: the address-form entry in the idea's `decisions.md` when the user's form differs from the default (section 4); otherwise nothing by itself, it governs how other modules write.
+**Writes**: the address-form entry in the idea's `decisions.md` when the user's form differs from the default (section 4); otherwise nothing.
 **Fills**: plain language, the vague-term rule, Vietnamese style and the address form. This is the only file that fixes how vibebiz addresses the user; every other module and skill follows it.
 
 ## 1. Language of the output
 
-1. Use the idea's `language` field in `coverage.md` (`vi`, `en` or another code) for every question, summary, section body and output of that idea, and for every line the user sees while you work, short progress notes between steps included.
+1. Use the idea's `language` field in `coverage.md` (`vi`, `en` or another code) for every question, summary, section body and output of that idea, and every line the user sees while you work, progress notes included.
 2. Before the idea exists (first intake), use the language of the user's first substantive message about the idea. When it is unclear, use Vietnamese. The specify module records it as `language`.
 3. Keep the recorded language across sessions. If the user later writes in another language and keeps doing so, ask once whether to switch; change `language` only on a yes.
 4. Some text is never translated, in any language: file and folder names, frontmatter keys and values (`status: clarifying`), record and requirement ids (`D-003`, `A-002`, the `FR-` and `SC-` numbers), category codes A–O, and the Spec Kit section headings of the requirement file. Business section headings (Problem & Why and the others the template fixes) also stay as the template has them. Only the content under them follows the user's language.
@@ -15,16 +15,17 @@ Every module follows these rules for anything a user reads: questions, summaries
 
 ## 2. Plain language (all languages)
 
-- Name things the way the user does (their shops, products, customer groups, the chat app they use). Use their own words back to them.
+- Name things the way the user does (their shops, products, customer groups, the chat app they use), in their own words.
 - Explain a term the first time it appears, in the same sentence: a plain phrase or a one-line example, then use the term freely. Example: "tỷ lệ khách quay lại mua lần hai (đếm khách mua lần thứ hai trong 90 ngày chia cho khách mua lần đầu)". If the user used the term first, still confirm your reading once. Add a term the idea keeps using to `glossary.md` as "term: plain-language meaning".
-- No jargon for its own sake and no abbreviation without its full words the first time (ROI, KPI, API, CRM, SKU, POS). Shop vocabulary the user already uses (SKU, tồn kho, POS) needs no explanation.
-- Never put a terminal command, file path, field name, code or file extension in a question, a summary or a progress line you write while working ("Đang lưu vòng hỏi", not "Coverage khớp 5399 byte"). Checks you run on files, their sizes and their names are work, not news: report only what the user gains or must do. Say "bản trình bày" and "mục lục", not `board-deck.html` and `index.html`. The one exception: name the entry command the user should type next (for example `/vibebiz:continue`), because they must type it.
-- **Methods by what they did.** In a question, a summary or a closing message, describe a framework the work used by what it did ("so tổng chi phí của từng phương án trong bốn năm", "chia việc mở rộng thành từng đợt, mỗi đợt có điều kiện đi tiếp"). Its name, abbreviation and origin appear only in the board and tech views, which credit it; a user who named it first may hear it back. One exception: a card round's signpost line ("Bước 2/3: tìm gốc vấn đề") may add the method's name in brackets after the plain step (`references/core/router.md` "Frameworks" rule 4); it never asks the user to choose or learn it.
+- No jargon for its own sake, and no abbreviation without its full words the first time (ROI, KPI, API, CRM), except shop vocabulary the user already uses (SKU, tồn kho, POS).
+- Keep terminal commands, file paths, field names, code and file extensions out of questions, summaries and progress lines ("Đang lưu vòng hỏi", not "Coverage khớp 5399 byte"; "bản trình bày" and "mục lục", not `board-deck.html` and `index.html`): checks on files are work, not news, so report only what the user gains or must do. The exception is the entry command the user must type next (for example `/vibebiz:continue`).
+- **Methods by what they did.** In a question, a summary or a closing message, describe a framework the work used by what it did ("so tổng chi phí của từng phương án trong bốn năm", "chia việc mở rộng thành từng đợt, mỗi đợt có điều kiện đi tiếp"). Its name, abbreviation and origin appear only where the board and tech views credit it; a user who named it first may hear it back. A card round's signpost line ("Bước 2/3: tìm gốc vấn đề") may add the method's name in brackets after the plain step (`references/core/router.md` "Frameworks" rule 4), never asking the user to choose or learn it.
 - **On a host other than Cowork and Claude Code**, write every command you give the user in that host's form: `references/core/writing-rules/host-commands.md`.
 - Every question must make sense alone: state the situation in one line, then the choice. Do not refer to "the previous question" or to a file.
 - Numbers always carry the unit, the period and where they came from ("1.200 đơn mỗi tháng, theo báo cáo bán hàng tháng 10"). Never round a number into a different claim, and never invent a figure to make a sentence read better.
 - Do not praise the idea or the answer ("ý tưởng rất hay"); say what the answer changes. Every interview round also names one concrete way the idea could fail (`references/core/anti-sycophancy.md` rule 2).
 - Do not use emoji, slogans or filler openings.
+- **Written for its reader.** In a board or tech view, write only what its named reader should see: answer a doubt on file with facts without describing the reader or their state of mind, and leave out who said or agreed what in the interview (unless the user asked for it), review labels and notes to self.
 
 ## 3. Vague terms: never record them as a requirement
 
@@ -75,7 +76,7 @@ Apply when the output language is Vietnamese. The test: would a Vietnamese store
 | acceptance criteria | cách kiểm tra là đã đạt |
 | workaround | cách xoay xở tạm thời |
 
-- **Terms explained on first use**, as in section 2. Introduce an English term only when the user used it or no good Vietnamese word exists; then explain it and use it consistently. Do not alternate two words for one thing.
+- **Terms explained on first use** (section 2): introduce an English term only when the user used it or no good Vietnamese word exists, then explain it and keep to it, never alternating two words for one thing.
 - **Numbers and dates**: in prose, `1.500.000 đ`, `12,5%`, `12/11/2026`. In files, frontmatter and `data.json`, keep ISO dates (`2026-11-12`) and plain digits without separators. Do not mix the two in one place.
 - **Product and place names** (Shopee, Zalo, TikTok Shop, Hà Nội) stay as written. Keep full diacritics in text; only slugs, file names and ids drop them.
 - **Tone**: one apology at most, and a full stop where English would put an exclamation mark.

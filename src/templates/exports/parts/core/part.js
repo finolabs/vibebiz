@@ -21,8 +21,14 @@
       estimateKey: "Ước tính chưa thẩm định",
       measured: "Số đo thực tế",
       assumed: "Giả định",
+      confirmed: "Người dùng xác nhận",
+      projected: "Dự phóng",
       kindMeasured: "đo thực tế",
       kindAssumed: "giả định",
+      kindConfirmed: "người dùng xác nhận",
+      kindProjected: "dự phóng",
+      basis: "Cơ sở",
+      listedTitle: "Số giả định và dự phóng",
       source: "Nguồn",
       period: "Kỳ",
       periodLower: "kỳ",
@@ -75,6 +81,10 @@
       slide8: "Rủi ro và điều kiện dừng",
       slide9: "Lộ trình thí điểm",
       slideAppendix: "Giả định và câu hỏi mở",
+      reviewRoles: "Đã làm được gì|Kết quả so với mốc so sánh|Tổng đầu tư|Hiệu quả thu về|Điều được, điều chưa được|Kế hoạch kỳ tới|Chi phí kỳ tới|Dấu hiệu cần xem lại|Đề xuất",
+      periodRange: "Tháng {a} đến tháng {b}",
+      monthYear: "{m}/{y}",
+      realUntil: "Số liệu thực tế tính đến {date}.",
       traceTitle: "Nguồn của từng trang",
       traceHeadline: "Mọi trang và mọi con số đều truy được về hồ sơ ý tưởng",
       traceSlide: "Trang",
@@ -108,7 +118,7 @@
       billion: "tỷ",
       kindEstimate: "ước tính",
       estimatesPending: "{n} ước tính chưa qua đội kỹ thuật",
-      frameworksShort: "Khung",
+      appFrameworks: "Khung đã dùng",
       target: "Mục tiêu",
       aboveTarget: "Vượt {label}",
       belowTarget: "Chưa tới {label}",
@@ -157,8 +167,14 @@
       estimateKey: "Estimate, not tech-reviewed",
       measured: "Measured",
       assumed: "Assumed",
+      confirmed: "Confirmed by the user",
+      projected: "Projected",
       kindMeasured: "measured",
       kindAssumed: "assumed",
+      kindConfirmed: "confirmed by the user",
+      kindProjected: "projected",
+      basis: "Basis",
+      listedTitle: "Assumed and projected figures",
       source: "Source",
       period: "Period",
       periodLower: "period",
@@ -211,6 +227,11 @@
       slide8: "Risks and kill criteria",
       slide9: "Pilot roadmap",
       slideAppendix: "Assumptions and open questions",
+      reviewRoles: "What was delivered|Result against the comparison|Total investment|Return|What worked, what did not|Next period's plan|Next period's cost|When to look again|Proposal",
+      periodRange: "{a} to {b}",
+      monthYear: "{m} {y}",
+      realUntil: "Figures are actual up to {date}.",
+      months: "January February March April May June July August September October November December",
       traceTitle: "Where each slide comes from",
       traceHeadline: "Every slide and every figure traces back to the idea folder",
       traceSlide: "Slide",
@@ -244,7 +265,7 @@
       billion: "billion",
       kindEstimate: "estimate",
       estimatesPending: "{n} estimates not tech-reviewed",
-      frameworksShort: "Frameworks",
+      appFrameworks: "Frameworks used",
       target: "Target",
       aboveTarget: "Above {label}",
       belowTarget: "Below {label}",
@@ -696,7 +717,9 @@
     }
   })(data.theme);
 
-  var estimatePending = idea.estimate_status !== "tech-reviewed";
+  // not-applicable: the package has no tech document (spec 011), so nothing speaks of a tech review.
+  var techOff = idea.estimate_status === "not-applicable";
+  var estimatePending = !techOff && idea.estimate_status !== "tech-reviewed";
 
   var FIG = {};
   var FIG_ORDER = [];
@@ -888,6 +911,8 @@
   function kindText(f) {
     if (f.label === "measured") return el("span", null, t("kindMeasured"));
     if (f.label === "assumed") return el("span", null, t("kindAssumed"));
+    if (f.label === "confirmed") return el("span", null, t("kindConfirmed"));
+    if (f.label === "projected") return el("span", null, t("kindProjected"));
     return el("span", "missing", t("noLabel"));
   }
 
@@ -1617,21 +1642,27 @@
     return node;
   }
 
-  function frameworksLine(list, ctx, short) {
+  // A weighed sentence ends in its record's code, "... (D-004)": [sentence, code], or null without one.
+  function trailingRef(text) {
+    var m = /^(.*?)\s*\(([A-Z]{1,3}-\d{1,4})\)\s*$/.exec(str(text));
+    return m ? [m[1], m[2]] : null;
+  }
+
+  function frameworksLine(list, ctx) {
     var items = arr(list).map(function (fw) {
       return typeof fw === "string" ? { name: fw } : (isObj(fw) ? fw : null);
     }).filter(function (fw) { return fw && (fw.name || fw.id); });
     if (!items.length) return null;
     var p = el("p", "frameworks");
-    p.appendChild(el("span", "line-label", t(short ? "frameworksShort" : "frameworks") + ": "));
+    p.appendChild(el("span", "line-label", t("frameworks") + ": "));
     items.forEach(function (fw, i) {
       if (i) p.appendChild(document.createTextNode("; "));
       p.appendChild(document.createTextNode(str(fw.name || fw.id)));
-      if (fw.result) {
-        // The result is its own span, so a board footer that does not fit can keep the credit alone.
+      var origin = str(fw.origin).trim();
+      if (fw.result || origin) {
         var res = el("span", "fw-result");
-        res.appendChild(document.createTextNode(" ("));
-        res.appendChild(richText(fw.result, ctx));
+        res.appendChild(document.createTextNode(" (" + origin + (origin && fw.result ? "; " : "")));
+        if (fw.result) res.appendChild(richText(fw.result, ctx));
         res.appendChild(document.createTextNode(")"));
         p.appendChild(res);
       }
@@ -1643,13 +1674,15 @@
     if (readError) { target.appendChild(el("p", "notice bad", t("readError"))); return; }
     if (idea.version) target.appendChild(el("p", "meta", t("version", { date: formatDate(str(idea.version)) })));
     if (idea.draft === true) target.appendChild(el("p", "notice draft", t("draft")));
-    var est = el("p", "notice");
-    if (estimatePending) { est.appendChild(estimateBadge()); est.appendChild(document.createTextNode(" ")); }
-    est.appendChild(document.createTextNode(estimatePending ? t("estimatePending") : t("estimateDone")));
-    target.appendChild(est);
+    if (!techOff) {
+      var est = el("p", "notice");
+      if (estimatePending) { est.appendChild(estimateBadge()); est.appendChild(document.createTextNode(" ")); }
+      est.appendChild(document.createTextNode(estimatePending ? t("estimatePending") : t("estimateDone")));
+      target.appendChild(est);
+    }
     var links = isObj(data.links) ? data.links : {};
     var ul = el("ul", "links");
-    ["board_artifact", "tech_artifact", "slides", "docs"].forEach(function (key) {
+    (techOff ? ["board_artifact", "slides"] : ["board_artifact", "tech_artifact", "slides", "docs"]).forEach(function (key) {
       var href = links[key];
       if (storedAddress(href)) {
         var li = el("li");
@@ -1665,8 +1698,9 @@
     }
   }
 
-  // The printed page of a numbered slide: the cover is page 1, so slide 1 prints as page 2.
-  function slidePage(n) { return String(Number(n) + 1); }
+  // The printed page of a numbered slide: the cover is page 1, so slide 1 prints as page 2 (a review: board.order).
+  var PAGE_ORDER = idea.kind === "review" ? arr(isObj(data.board) && data.board.order).map(String) : [];
+  function slidePage(n) { var i = PAGE_ORDER.indexOf(String(n)); return String(i < 0 ? +n + 1 : i + 2); }
 
   // A field listed for several slides or sections shows once, with every place it belongs to (each once).
   // inTech: the list stands outside the deck, so a page says whose page it is.

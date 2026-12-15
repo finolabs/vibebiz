@@ -10,11 +10,13 @@ Trang này viết tên lệnh như Cowork và Claude Code hiển thị. Ở ứn
 | Codex | dấu `$` rồi tên lệnh; riêng trợ giúp gõ `$vibebiz:help` | `$idea`, `$continue`, `$vibebiz:help` |
 | Antigravity | dấu `/` rồi tên lệnh | `/idea`, `/continue`; riêng trợ giúp thì hỏi bằng lời, vì `/help` mở trợ giúp của chính Antigravity |
 
-Hành trình của một ý tưởng trải qua các bước: khởi tạo với `/vibebiz:idea`, làm rõ và phản biện qua các vòng với `/vibebiz:continue`, đóng gói tài liệu với `/vibebiz:package`, và cập nhật kết quả thẩm định kỹ thuật hoặc quyết định của ban lãnh đạo.
+Hành trình của một ý tưởng trải qua các bước: khởi tạo với `/vibebiz:idea`, làm rõ và phản biện qua các vòng với `/vibebiz:continue`, đóng gói tài liệu với `/vibebiz:package`, rồi cập nhật quyết định của ban lãnh đạo (và kết quả thẩm định chi phí, nếu bạn đã chọn làm tài liệu yêu cầu chi tiết).
 
 ## /vibebiz:idea
 
 **Dùng khi**: bạn có một ý tưởng mới về hệ thống, cách dùng AI hoặc việc muốn tự động hóa. Nếu bạn đưa cả kế hoạch năm hay một danh sách nhiều việc, vibebiz đề nghị chọn một việc để làm trước hoặc tách thành nhiều ý tưởng. Ví dụ: "Tôi có ý tưởng", "Tôi muốn dùng AI nhắc khách cũ quay lại mua hàng", "Lên ý tưởng làm trợ lý tư vấn size".
+
+Lệnh này cũng dùng để **tổng kết một việc đang chạy**: bạn cần báo cáo việc đó đã làm được gì, tốn bao nhiêu, thu về bao nhiêu và đề xuất gì cho kỳ tới. Ví dụ: "Tổng kết một năm trình diễn sản phẩm cuối tuần", "Báo cáo chương trình khách thân thiết năm nay để xin ngân sách năm sau". Nếu chưa rõ bạn muốn làm mới hay tổng kết, vibebiz hỏi lại đúng một câu.
 
 **vibebiz sẽ làm gì**:
 
@@ -24,11 +26,13 @@ Hành trình của một ý tưởng trải qua các bước: khởi tạo với
 4. Tạo một thư mục riêng cho ý tưởng, viết bản nháp yêu cầu đầu tiên và cho bạn xem bảng những điểm đã rõ và còn thiếu.
 5. Dựng **trang ý tưởng** ngay sau câu mở đầu, gửi kèm câu hỏi đầu tiên, rồi cập nhật sau mỗi vòng: điều gì đã chốt, các con số tới lúc này, chỗ nào còn "chưa làm rõ" và bước tiếp theo. Ở ứng dụng có Artifact, đó là trang riêng tư chỉ mình bạn mở được; nếu không, đó là một trang trong thư mục của ý tưởng; phiên nào không làm được cả hai thì vibebiz tóm tắt trong khung chat. Đây là trang đang làm, chưa phải bản để trình ([câu hỏi 21](faq.md#21-trang-ý-tưởng-vibebiz-gửi-trong-lúc-hỏi-là-gì)).
 6. Hỏi từng vòng ngắn, mỗi vòng tối đa bốn câu, phần lớn là trắc nghiệm với phương án nên chọn đứng đầu. Vòng đầu luôn hỏi kết quả bạn muốn và cách đo, đồng thời nêu một lý do cụ thể khiến mục tiêu hay giải pháp bạn chọn có thể không đạt; vòng nào cũng nêu ít nhất một điều có thể sai. Vòng nào đi theo một phương pháp phân tích thì mở đầu bằng một dòng như "Bước 2/3: tìm gốc vấn đề" để bạn biết mình đang ở đâu; bạn chỉ cần trả lời, không phải chọn hay học phương pháp nào. Bạn có thể bỏ qua câu nào cũng được; câu bị bỏ qua không bị tính là đã đồng ý. Sau mỗi vòng, câu trả lời được ghi ngay vào tệp.
-7. Sau ba vòng, hoặc sớm hơn nếu phần còn lại phải chờ người khác trả lời, vibebiz hỏi bạn muốn hỏi tiếp, tạm dừng hay lấy bản nháp. Nếu bạn chọn bản nháp, vibebiz chuyển sang đóng gói, bắt đầu bằng vòng chốt (xem `/vibebiz:package`). Bản nháp yêu cầu, với các điểm còn thiếu được ghi rõ là "chưa làm rõ", luôn được lưu sẵn trong thư mục của ý tưởng.
+7. Ngay vòng đầu, vibebiz hỏi người sẽ duyệt đã đặt câu hỏi nào chưa, chẳng hạn "Bỏ ra chừng ấy tiền thì thu về được bao nhiêu?". Câu nào được ghi lại sẽ có trang trả lời trong bản trình bày, hoặc thành câu hỏi còn mở có người trả lời.
+8. Với một bản tổng kết, vibebiz hỏi thêm kỳ tổng kết (từ tháng nào tới tháng nào, số thật có tới ngày nào), những tháng chưa có số thì dự phóng theo cách nào, và so với cái gì trên cùng các tháng: kỳ trước, kế hoạch, hay một cách làm khác. Sau đó vibebiz hỏi việc đã làm được, tổng chi phí, khoản thu về và cách tính, điều được và chưa được, kế hoạch và chi phí kỳ tới, rồi đề xuất của bạn. Hành trình khách hàng, dữ liệu hay tích hợp hệ thống chỉ được hỏi khi bạn tự nhắc tới.
+9. Sau ba vòng, hoặc sớm hơn nếu phần còn lại phải chờ người khác trả lời, vibebiz hỏi bạn muốn hỏi tiếp, tạm dừng hay lấy bản nháp. Nếu bạn chọn bản nháp, vibebiz chuyển sang đóng gói, bắt đầu bằng vòng chốt (xem `/vibebiz:package`). Bản nháp yêu cầu, với các điểm còn thiếu được ghi rõ là "chưa làm rõ", luôn được lưu sẵn trong thư mục của ý tưởng.
 
 ## /vibebiz:continue
 
-**Dùng khi**: bạn muốn làm tiếp một ý tưởng đã bắt đầu trước đó, hoặc báo cho vibebiz biết chuyện gì đã xảy ra sau khi trình: ban lãnh đạo duyệt, không duyệt hay yêu cầu sửa, hoặc đội kỹ thuật đã thẩm định chi phí; hoặc bạn góp ý về bản trình bày hay tài liệu đã làm. Ví dụ: "Làm tiếp ý tưởng nhắc khách quay lại", "Ban lãnh đạo duyệt ý tưởng nhắc khách rồi", "Đội kỹ thuật đã xem lại chi phí".
+**Dùng khi**: bạn muốn làm tiếp một ý tưởng đã bắt đầu trước đó, hoặc báo cho vibebiz biết chuyện gì đã xảy ra sau khi trình: ban lãnh đạo duyệt, không duyệt hay yêu cầu sửa, hoặc đội kỹ thuật đã thẩm định chi phí của tài liệu yêu cầu bạn đã chọn làm; hoặc bạn góp ý về bản trình bày hay tài liệu đã làm. Ví dụ: "Làm tiếp ý tưởng nhắc khách quay lại", "Ban lãnh đạo duyệt ý tưởng nhắc khách rồi", "Đội kỹ thuật đã xem lại chi phí".
 
 **vibebiz sẽ làm gì khi bạn làm tiếp**:
 
@@ -37,6 +41,12 @@ Hành trình của một ý tưởng trải qua các bước: khởi tạo với
 3. Tóm tắt trong ba dòng: điều gì đã rõ, lần trước dừng ở đâu và câu hỏi tiếp theo là gì.
 4. Cập nhật trang ý tưởng nếu từ lần trước có gì thay đổi, rồi gửi lại liên kết.
 5. Tiếp tục hỏi từng vòng ngắn như lúc bắt đầu.
+
+**Khi bạn muốn sửa bản trình bày đã làm** (đổi thứ tự trang, sửa câu chữ, bỏ một trang):
+
+1. vibebiz ghi chỗ sửa vào hồ sơ ý tưởng trước, kèm lý do bạn đưa ra, rồi đóng gói lại thành phiên bản mới.
+2. Trang đã làm xong không bao giờ bị sửa tay. Nhờ vậy lần đóng gói sau vẫn giữ đúng chỗ bạn đã sửa.
+3. Với bản tổng kết, trang đề xuất ở cuối không bỏ được.
 
 **Khi bạn báo kết quả buổi trình ban lãnh đạo**:
 
@@ -54,18 +64,19 @@ Hành trình của một ý tưởng trải qua các bước: khởi tạo với
 
 ## /vibebiz:package
 
-**Dùng khi**: ý tưởng đã đủ rõ và bạn cần tài liệu để trình ban lãnh đạo và gửi đội kỹ thuật. Ví dụ: "Làm slide trình ý tưởng nhắc khách quay lại", "Viết PRD cho ý tưởng này", "Đóng gói ý tưởng", "Cho tôi bản PDF của bộ slide".
+**Dùng khi**: ý tưởng đã đủ rõ và bạn cần bản trình bày cho ban lãnh đạo, có thể kèm tài liệu yêu cầu chi tiết cho đội kỹ thuật. Ví dụ: "Làm slide trình ý tưởng nhắc khách quay lại", "Viết PRD cho ý tưởng này", "Đóng gói ý tưởng", "Cho tôi bản PDF của bộ slide".
 
 **vibebiz sẽ làm gì**:
 
 1. Kiểm tra ý tưởng đã đủ điều kiện chưa. Nếu còn thiếu, vibebiz liệt kê những điểm còn thiếu và để bạn chọn: trả lời thêm vài câu (nên chọn) hoặc lấy bản nháp, trong đó mọi chỗ thiếu ghi rõ là "chưa làm rõ".
+   Nếu chỉ còn thiếu một con số mà người ngoài mới trả lời được (báo giá nhà cung cấp, số của phòng ban khác), vibebiz hỏi trước con số đó có thật cần cho quyết định không, rồi khuyên đóng gói bản nháp, ghi con số đó thành câu hỏi còn mở có người trả lời, thay vì chờ.
    Trước khi xuất bất kỳ tài liệu nào, kể cả bản nháp, vibebiz hỏi một vòng chốt tối đa ba câu, chỉ về những điều chưa rõ: đo kết quả thế nào, lý do dễ khiến ý tưởng thất bại nhất, và có cách rẻ hơn không (không làm gì, sửa quy trình, mua phần mềm có sẵn). Cả ba điều đã rõ thì không có vòng này. Vòng chốt không tính vào giới hạn ba vòng. Nếu bạn bỏ qua cả vòng, vibebiz tạm dừng và nói rõ còn thiếu gì, chứ không xuất tài liệu.
-2. Lập kế hoạch thực hiện, rà xem ban lãnh đạo và đội kỹ thuật đã có đủ thông tin chưa, rồi soát xem các tệp có chỗ nào mâu thuẫn hay thiếu. Chỗ nào cần bạn quyết, vibebiz hỏi lại theo từng vòng ngắn như khi làm rõ ý tưởng.
-3. Hỏi bạn muốn nhận bản trình bày và tài liệu kỹ thuật dưới dạng nào. Tới bước này vibebiz mới hỏi định dạng. Lựa chọn đầu tiên là trang web: Artifact trên Claude, hoặc trang web trong thư mục ý tưởng trên máy ở ứng dụng không có Artifact. Ngoài ra có PDF, Google Slides và Google Docs khi ứng dụng đã nối Google, PowerPoint và Word trong Claude Code của ứng dụng Claude trên máy tính ([câu hỏi 22](faq.md#22-tôi-muốn-nhận-pdf-powerpoint-hoặc-word-được-không)). Nếu ý tưởng chỉ nằm trong Google Drive, PDF chỉ có khi ứng dụng in được, và ở ứng dụng không có Artifact thì Google Slides và Google Docs đứng đầu. Nếu bạn xin một định dạng mà ứng dụng chưa làm được, vibebiz nói rõ rồi đề nghị cách còn lại.
+2. Lập kế hoạch thực hiện, rà xem người đọc đã có đủ thông tin chưa, rồi soát xem các tệp có chỗ nào mâu thuẫn hay thiếu. Chỗ nào cần bạn quyết, vibebiz hỏi lại theo từng vòng ngắn như khi làm rõ ý tưởng.
+3. Hỏi bạn muốn nhận bản trình bày dưới dạng nào, và ngoài bản trình bày có cần thêm tài liệu yêu cầu chi tiết cho đội kỹ thuật không. Bỏ qua câu này thì bạn nhận bản trình bày. Câu này chỉ hỏi một lần cho mỗi ý tưởng; các lần đóng gói sau giữ lựa chọn cũ. Với bản tổng kết, vibebiz không hỏi câu này, trừ khi bạn tự nhắc tới tài liệu yêu cầu. Tới bước này vibebiz mới hỏi định dạng. Lựa chọn đầu tiên là trang web: Artifact trên Claude, hoặc trang web trong thư mục ý tưởng trên máy ở ứng dụng không có Artifact. Ngoài ra có PDF, Google Slides và Google Docs khi ứng dụng đã nối Google, PowerPoint và Word trong Claude Code của ứng dụng Claude trên máy tính ([câu hỏi 22](faq.md#22-tôi-muốn-nhận-pdf-powerpoint-hoặc-word-được-không)). Nếu ý tưởng chỉ nằm trong Google Drive, PDF chỉ có khi ứng dụng in được, và ở ứng dụng không có Artifact thì Google Slides và Google Docs đứng đầu. Nếu bạn xin một định dạng mà ứng dụng chưa làm được, vibebiz nói rõ rồi đề nghị cách còn lại.
 4. Tự vẽ các hình có bố cục cố định từ số liệu của bạn, chẳng hạn ma trận 2×2, biểu đồ cầu chi phí, dải kịch bản, lộ trình cần duyệt sau từng đợt, sơ đồ xương cá và cây chỉ số. Bạn không phải chọn kiểu hình. Sơ đồ vẽ tự do cần plugin diagram-design. Nếu chưa cài, chỗ đó hiện một bảng kèm ghi chú "chưa có sơ đồ", và lần đóng gói đầu tiên vibebiz hỏi một lần bạn có muốn cài plugin này không (câu hỏi 17 trong phần Câu hỏi thường gặp).
-5. Tạo bản trình bày cho ban lãnh đạo (theo phong cách infographic trực quan, mỗi trang một thông điệp cô đọng kèm một hình ảnh lớn), tài liệu cho đội kỹ thuật và một bản sao yêu cầu để đội kỹ thuật dùng trực tiếp với Spec Kit. Hai bản dùng chung số liệu gốc (bản trình bày có thể viết gọn), kèm nguồn, thời kỳ và ghi rõ là số đo được hay số giả định. Chi phí ước tính ghi "chưa qua kỹ thuật thẩm định" cho tới khi đội kỹ thuật xác nhận. Phụ lục bản trình bày và mục câu hỏi còn mở của tài liệu kỹ thuật có thêm mục “Những điều vibebiz đã cân nhắc”, gồm các rủi ro, cách làm ít tốn kém hơn, cách đo và giả định vibebiz đã nêu, kể cả rủi ro bạn chọn chấp nhận. Mỗi mục ghi mã hồ sơ hoặc chỉ rõ phiên phỏng vấn có câu trả lời hay quyết định tương ứng.
+5. Tạo bản trình bày cho ban lãnh đạo (theo phong cách infographic trực quan, mỗi trang một thông điệp cô đọng kèm một hình ảnh lớn, viết cho người duyệt). Bản trình bày cho một ý tưởng mới mở đầu bằng quyết định cần duyệt; bản tổng kết đi từ việc đã làm, kết quả, chi phí và khoản thu về tới đề xuất ở trang cuối. Tên các phương pháp đã dùng nằm ở phụ lục, không nằm trên từng trang. Nếu bạn chọn, vibebiz làm thêm tài liệu yêu cầu chi tiết cho đội kỹ thuật. Lần đóng gói nào cũng giữ một bản sao yêu cầu dùng trực tiếp được với Spec Kit. Mọi bản dùng chung số liệu gốc (bản trình bày có thể viết gọn), kèm nguồn, thời kỳ và ghi rõ là số đo được, số bạn xác nhận, số giả định hay số dự phóng (kèm cách tính). Khi có tài liệu yêu cầu chi tiết, chi phí ước tính ghi "chưa qua kỹ thuật thẩm định" cho tới khi đội kỹ thuật xác nhận; khi không có, trang nguồn liệt kê mọi con số giả định và dự phóng. Phụ lục bản trình bày có thêm mục “Những điều vibebiz đã cân nhắc”, gồm các rủi ro, cách làm ít tốn kém hơn, cách đo và giả định vibebiz đã nêu, kể cả rủi ro bạn chọn chấp nhận. Trên slide các mục này viết bằng lời thường; trang nguồn ghi mã hồ sơ hoặc phiên phỏng vấn có câu trả lời hay quyết định tương ứng.
 6. Khi đóng gói lại, vibebiz chuyển bản cũ vào thư mục lịch sử của ý tưởng và cập nhật Artifact ngay tại liên kết cũ; nếu ứng dụng không cập nhật được trang cũ, bạn nhận liên kết mới, còn liên kết cũ vẫn hiện phiên bản trước. Nếu ý tưởng nằm trong Google Drive, vibebiz chép bản cũ vào thư mục lịch sử, và hai bản xem dạng trang web không được lưu vào Drive: bạn xem chúng qua Artifact riêng tư, hoặc qua Google Slides và Docs nếu bạn chọn.
-7. Gửi bạn các liên kết và chỉ chỗ lưu các tệp. Artifact chỉ mình bạn mở được; tệp trong thư mục hay trong Google Drive thì ai mở được thư mục đó sẽ mở được. vibebiz không bao giờ tự chia sẻ hay để công khai. Bạn tự chia sẻ cho ban lãnh đạo hoặc đội kỹ thuật khi muốn.
+7. Gửi bạn các liên kết và chỉ chỗ lưu các tệp. Artifact chỉ mình bạn mở được; tệp trong thư mục hay trong Google Drive thì ai mở được thư mục đó sẽ mở được. vibebiz không bao giờ tự chia sẻ hay để công khai. Bạn tự chia sẻ cho người cần xem khi muốn.
 8. Đóng gói rồi mà cần thêm định dạng khác, bạn cứ nói, ví dụ "cho tôi thêm bản PDF". Nếu ý tưởng chưa đổi gì, vibebiz chỉ làm thêm định dạng đó từ đúng phiên bản đang có. Ý tưởng đã được duyệt hoặc bị từ chối thì cần mở lại bằng `/vibebiz:continue` trước khi đóng gói hay xin thêm định dạng.
 
 Cách đọc từng tài liệu: [Đọc các tài liệu vibebiz tạo ra](reading-outputs.md).
@@ -74,7 +85,7 @@ Cách đọc từng tài liệu: [Đọc các tài liệu vibebiz tạo ra](read
 
 **Dùng khi**: bạn muốn xem nhanh tất cả ý tưởng trong thư mục làm việc đang đến đâu. Ví dụ: "Các ý tưởng của tôi đến đâu rồi?", "Xem danh sách ý tưởng".
 
-**vibebiz sẽ làm gì**: liệt kê mọi ý tưởng với trạng thái, ước tính đã qua kỹ thuật thẩm định hay chưa, số điểm đã rõ trên 15 điểm, bước tiếp theo kèm lệnh cần gõ, liên kết tới tài liệu và ngày cập nhật. Lệnh này không sửa ý tưởng nào và không hỏi bạn câu nào. Nếu ý tưởng nằm trong thư mục trên máy, vibebiz cập nhật lại mục lục `index.html`; nếu nằm trong Google Drive, vibebiz không ghi gì. Ý tưởng nào có tệp tiến độ không đọc được vẫn có trong danh sách, kèm ghi chú. Ý tưởng mẫu (nếu có) nằm riêng và không tính vào danh sách này.
+**vibebiz sẽ làm gì**: liệt kê mọi ý tưởng với trạng thái, ước tính đã qua kỹ thuật thẩm định hay chưa (chỉ với ý tưởng có tài liệu yêu cầu chi tiết), số điểm đã rõ trên 15 điểm, bước tiếp theo kèm lệnh cần gõ, liên kết tới tài liệu và ngày cập nhật. Lệnh này không sửa ý tưởng nào và không hỏi bạn câu nào. Nếu ý tưởng nằm trong thư mục trên máy, vibebiz cập nhật lại mục lục `index.html`; nếu nằm trong Google Drive, vibebiz không ghi gì. Ý tưởng nào có tệp tiến độ không đọc được vẫn có trong danh sách, kèm ghi chú. Ý tưởng mẫu (nếu có) nằm riêng và không tính vào danh sách này.
 
 ## Trạng thái của một ý tưởng
 
@@ -87,12 +98,12 @@ Mỗi ý tưởng luôn ở một trong bảy trạng thái. Bạn thấy trạn
 | Đã đóng gói | Đã đóng gói xong nhưng chưa trình. Nếu phiên đó không hiển thị được bản trình bày và tài liệu, vibebiz chỉ bạn mở ở đâu để xem | Trình ban lãnh đạo rồi báo lại bằng `/vibebiz:continue` |
 | Đã trình ban lãnh đạo | Bạn báo đã trình, đang chờ quyết định | Báo quyết định bằng `/vibebiz:continue` |
 | Cần chỉnh sửa | Ban lãnh đạo yêu cầu sửa | `/vibebiz:continue`; ý tưởng quay về "Đang làm rõ" khi bạn bắt đầu sửa |
-| Được duyệt | Ban lãnh đạo đã duyệt | Gửi tài liệu cho đội kỹ thuật; muốn làm lại thì mở lại bằng `/vibebiz:continue` |
+| Được duyệt | Ban lãnh đạo đã duyệt | Bắt đầu làm theo kế hoạch (nếu bạn đã chọn làm tài liệu yêu cầu chi tiết, gửi tài liệu đó cho đội kỹ thuật); muốn làm lại thì mở lại bằng `/vibebiz:continue` |
 | Không được duyệt | Ban lãnh đạo không duyệt | Muốn làm lại thì mở lại bằng `/vibebiz:continue` |
 
 Xuất bản nháp không làm đổi trạng thái. Khi mở lại một ý tưởng đã được duyệt hoặc không được duyệt, ý tưởng quay về "Đang làm rõ" và mọi quyết định cũ vẫn còn nguyên trong hồ sơ.
 
-Bên cạnh trạng thái là nhãn ước tính: "Chưa qua kỹ thuật thẩm định" cho tới khi bạn báo đội kỹ thuật đã thẩm định, sau đó là "Đã qua kỹ thuật thẩm định".
+Với ý tưởng có tài liệu yêu cầu chi tiết, bên cạnh trạng thái là nhãn ước tính: "Chưa qua kỹ thuật thẩm định" cho tới khi bạn báo đội kỹ thuật đã thẩm định, sau đó là "Đã qua kỹ thuật thẩm định".
 
 ## /vibebiz:constitution
 
@@ -103,7 +114,7 @@ Bên cạnh trạng thái là nhãn ước tính: "Chưa qua kỹ thuật thẩm
 1. Chuẩn bị thư mục làm việc nếu chưa có, như khi bắt đầu ý tưởng mới. Bạn có thể ghi luật chung trước khi có ý tưởng nào.
 2. Hỏi một vòng tối đa bốn câu: ngành hàng của bạn, mức chi bạn được tự duyệt, những việc luôn cần người duyệt (ví dụ đổi giá bán, gửi tin cho khách, hoàn tiền, dùng dữ liệu cá nhân của khách) và hai, ba ưu tiên năm nay. Câu nào đã có câu trả lời trong lời bạn nói thì vibebiz không hỏi lại. Bạn bỏ qua câu nào thì luật đó giữ nguyên; bỏ qua cả vòng thì luật chung vẫn để sau.
 3. Nếu công ty đã có mục tiêu chiến lược theo bốn góc nhìn (tài chính, khách hàng, quy trình nội bộ, học hỏi và phát triển) hoặc OKR năm nay, bạn dán vào hoặc chỉ tài liệu; vibebiz ghi lại đúng như bạn đưa, không tự đặt thêm mục tiêu.
-4. Lần đầu ghi luật chung, vibebiz hỏi thêm một câu không bắt buộc: slide và tài liệu có dùng màu chủ đạo của công ty không. Bạn nói tên màu ("xanh navy"), gõ mã màu, hoặc gửi ảnh logo để vibebiz đọc màu chính rồi hỏi lại cho chắc; bạn có thể nói thêm tên font. Bỏ qua thì slide dùng màu tím, tài liệu kỹ thuật dùng màu xanh bạc hà của vibebiz. Muốn đổi sau, bạn chỉ cần nói "đổi màu công ty". vibebiz không đưa logo vào tài liệu.
+4. Lần đầu ghi luật chung, vibebiz hỏi thêm một câu không bắt buộc: slide và tài liệu có dùng màu chủ đạo của công ty không. Bạn nói tên màu ("xanh navy"), gõ mã màu, hoặc gửi ảnh logo để vibebiz đọc màu chính rồi hỏi lại cho chắc; bạn có thể nói thêm tên font. Bỏ qua thì slide dùng màu tím của vibebiz, còn tài liệu yêu cầu chi tiết (nếu có) dùng màu xanh bạc hà. Muốn đổi sau, bạn chỉ cần nói "đổi màu công ty". vibebiz không đưa logo vào tài liệu.
 5. Nếu bạn sửa luật đã ghi, vibebiz cho bạn xem phần thay đổi (trước và sau) và chỉ lưu khi bạn đồng ý.
 6. Lưu luật chung và cập nhật mục lục.
 
@@ -120,6 +131,6 @@ Trong Antigravity, bạn hỏi bằng lời (ví dụ "vibebiz dùng thế nào?
 1. **Khi bạn nêu một ý tưởng**: vibebiz không đi vào phỏng vấn ngay mà hướng dẫn bạn gõ `/vibebiz:idea` (hoặc `/vibebiz:continue` nếu ý tưởng đã có sẵn) để bắt đầu quy trình làm rõ bài bản.
 2. **Khi bạn mô tả tình huống**: vibebiz đối chiếu tình huống của bạn với bảng tình huống, đọc phần mô tả lệnh đó trong tài liệu này rồi giải thích ngắn gọn trong hai, ba câu lý do vì sao lệnh đó phù hợp và bước đầu tiên lệnh sẽ làm, sau đó dừng lại. vibebiz không tự ý chạy lệnh thay bạn.
 3. **Khi bạn hỏi về cách dùng hoặc thuật ngữ**: vibebiz chỉ trả lời dựa trên các tài liệu chính thức đi kèm, dẫn nguồn rõ ràng theo tên tài liệu và tiêu đề mục. Nếu tài liệu chưa đề cập, vibebiz nói thẳng là chưa có thông tin thay vì tự đoán hoặc bịa ra tính năng.
-4. **Khi bạn muốn xem ý tưởng mẫu**: vibebiz giới thiệu ý tưởng mẫu hoàn chỉnh trong thư mục `examples/` để bạn hình dung kết quả đầu ra thực tế trông như thế nào.
+4. **Khi bạn muốn xem ý tưởng mẫu**: vibebiz giới thiệu hai ý tưởng mẫu hoàn chỉnh trong thư mục `examples/` để bạn hình dung kết quả đầu ra thực tế trông như thế nào: một ý tưởng mới (nhắc khách cũ quay lại qua ứng dụng chat, có cả tài liệu yêu cầu chi tiết) và một bản tổng kết (một năm trình diễn sản phẩm cuối tuần ở một chuỗi điện máy, chỉ có bản trình bày).
 5. **Khi bạn hỏi về ứng dụng**: dùng được vibebiz trong ứng dụng nào, nối Google ở ứng dụng đang dùng ra sao, xem bản trình bày ở đâu. vibebiz trả lời theo ứng dụng bạn đang dùng, dựa trên [câu hỏi thường gặp](faq.md).
 6. **Không thay đổi tệp**: lệnh này hoàn toàn mang tính hướng dẫn và tra cứu; vibebiz không tạo, sửa đổi hay ghi đè bất kỳ tệp nào trong thư mục làm việc của bạn.

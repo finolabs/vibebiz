@@ -183,7 +183,8 @@
       });
     }
     applyWorkingTheme(data.theme);
-    estimatePending = idea.estimate_status !== "tech-reviewed";
+    techOff = idea.estimate_status === "not-applicable";
+    estimatePending = !techOff && idea.estimate_status !== "tech-reviewed";
     FIG = {};
     FIG_ORDER = [];
     arr(data.numbers).forEach(function (f) {

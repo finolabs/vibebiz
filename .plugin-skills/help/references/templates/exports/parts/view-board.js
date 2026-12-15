@@ -116,6 +116,23 @@
     if (!hasOwn.call(byN, key)) byN[key] = s;
   });
 
+  // A review: board.order, less left_out.
+  var isReview = idea.kind === "review", SHOWN = SLIDE_MAP;
+  if (isReview) {
+    var gone = {}, roles = t("reviewRoles").split("|");
+    arr(board.left_out).forEach(function (e) { if (isObj(e) && e.n != 9) gone[e.n] = 1; });
+    SHOWN = [];
+    (Array.isArray(board.order) ? board.order : [1, 2, 3, 4, 5, 6, 7, 8, 9, "appendix"]).forEach(function (n) {
+      var m = SLIDE_MAP[n === "appendix" ? 9 : n - 1];
+      if (m && m.n == n && !gone[n]) { gone[n] = 1; SHOWN.push({ n: m.n, label: roles[m.n - 1] || m.label }); }
+    });
+  }
+  function formatPeriod(p) {
+    var f = str(p && p.from), e = str(p && p.to), names = str(L.months).split(" ");
+    function m(x, y) { var k = names[x.slice(5) - 1] || +x.slice(5); return y ? t("monthYear", { m: k, y: x.slice(0, 4) }) : k; }
+    return !e ? "" : f === e ? m(e, 1) : t("periodRange", { a: m(f, f.slice(0, 4) !== e.slice(0, 4)), b: m(e, 1) });
+  }
+
   document.getElementById("idea-title").textContent = str(idea.title);
   if (idea.title) document.title = "vibebiz · " + str(idea.title);
   headerMeta(document.getElementById("deck-meta"));
@@ -124,7 +141,7 @@
   // The closing page shows only when the data records the board's decision (D1).
   var closing = isObj(board.closing) && str(board.closing.decision).trim() ? board.closing : null;
   // Page numbers count board pages: the cover, the slides and the appendix, the trace page and the closing page.
-  var total = 1 + SLIDE_MAP.length + 1 + (closing ? 1 : 0);
+  var total = 1 + SHOWN.length + 1 + (closing ? 1 : 0);
   var slideRefs = {};
 
   function pad2(n) { return n < 10 ? "0" + n : String(n); }
@@ -192,6 +209,67 @@
     return copy;
   }
 
+  // An appendix list item that ends in its record's code, "... (D-004)" (what vibebiz weighed), shows the sentence
+  // alone and the code beside it, as the tech view does (spec 011 US3).
+  function idsAside(b) {
+    if (!b || b.type !== "list") return b;
+    var split = false;
+    var items = arr(b.items).map(function (it) {
+      var o = isObj(it) ? it : { text: it };
+      var m = o.id ? null : trailingRef(o.text);
+      if (!m) return it;
+      split = true;
+      var copy = {};
+      Object.keys(o).forEach(function (k) { copy[k] = o[k]; });
+      copy.text = m[0];
+      copy.id = m[1];
+      return copy;
+    });
+    if (!split) return b;
+    var out = {};
+    Object.keys(b).forEach(function (k) { out[k] = b[k]; });
+    out.items = items;
+    return out;
+  }
+
+  // Frameworks used (spec 011 FR-020): `board.frameworks`, each once with its origin and result; data packed before
+  // it falls back to the slides' `frameworks[]`, each framework once. Null when there is none.
+  function appFrameworks(ctx) {
+    var list = arr(board.frameworks);
+    if (!hasOwn.call(board, "frameworks")) {
+      var seen = {};
+      list = [];
+      SHOWN.forEach(function (slot) {
+        arr((byN[String(slot.n)] || {}).frameworks).forEach(function (fw) {
+          var o = typeof fw === "string" ? { name: fw } : fw;
+          var key = isObj(o) ? str(o.id || o.name) : "";
+          if (!key || hasOwn.call(seen, key)) return;
+          seen[key] = true;
+          list.push(o);
+        });
+      });
+    }
+    var items = list.filter(function (fw) { return isObj(fw) && str(fw.name).trim(); });
+    if (!items.length) return null;
+    var box = el("p", "app-frameworks");
+    box.appendChild(el("span", "line-label", t("appFrameworks") + ": "));
+    items.forEach(function (fw, i) {
+      if (i) box.appendChild(document.createTextNode("; "));
+      var item = el("span", "fw-item");
+      item.appendChild(el("span", "fw-name", str(fw.name).trim()));
+      if (str(fw.origin).trim()) item.appendChild(el("span", "fw-origin", " (" + str(fw.origin).trim() + ")"));
+      // The result is its own span: an appendix that does not fit keeps names and origins (fitSlides).
+      if (str(fw.result).trim()) {
+        var res = el("span", "fw-result");
+        res.appendChild(document.createTextNode(": "));
+        res.appendChild(richText(fw.result, ctx));
+        item.appendChild(res);
+      }
+      box.appendChild(item);
+    });
+    return box;
+  }
+
   // Cover (D1, FR-009): built only from data already in the file: the idea's title, the decision slide 1 asks
   // for, the version, the draft state and the state of the estimates. No decoration without data.
   (function () {
@@ -205,7 +283,7 @@
     var h = el("h2", "cover-title");
     if (str(idea.title).trim()) h.appendChild(document.createTextNode(str(idea.title))); else h.appendChild(gapBadge());
     shell.head.appendChild(h);
-    var s1 = byN["1"];
+    var s1 = isReview ? null : byN["1"];
     if (s1 && str(s1.title).trim()) {
       var ask = el("div", "cover-ask");
       ask.appendChild(el("p", "cover-label", t("slide1")));
@@ -223,9 +301,10 @@
       d.appendChild(dd);
       side.appendChild(d);
     }
+    if (isReview) row(t("period"), formatPeriod(idea.period));
     if (str(idea.version).trim()) row(t("versionLabel"), formatDate(str(idea.version)));
     var estimates = FIG_ORDER.filter(function (id) { return FIG[id].estimate === true; }).length;
-    if (estimates) {
+    if (estimates && !techOff && !isReview) {
       var est = el("span", "cover-est");
       if (estimatePending) {
         var sw = el("i", "est-sw");
@@ -242,7 +321,7 @@
     deck.appendChild(shell.frame);
   })();
 
-  SLIDE_MAP.forEach(function (slot, index) {
+  SHOWN.forEach(function (slot, index) {
     index += 1;
     var s = byN[String(slot.n)] || null;
     var isAppendix = slot.n === "appendix";
@@ -275,7 +354,7 @@
       var cols = [el("div", "app-col app-status"), el("div", "app-col"), el("div", "app-col")];
       var signs = {};
       blocks.forEach(function (b) {
-        b = absorbGapItems(b, signs);
+        b = idsAside(absorbGapItems(b, signs));
         if (!b) return;
         var col = b.type === "meter" ? 0 : (b.type === "questions" ? 2 : 1);
         var role = b.type === "list" || b.type === "questions" ? "cards" : "aside";
@@ -285,6 +364,9 @@
       if (s && s.diagram) cols[1].appendChild(diagramSlot(s.diagram, C("aside")));
       body = el("div", "slide-body");
       cols.forEach(function (c) { if (c.childNodes.length) body.appendChild(c); });
+      // Frameworks used: one paragraph across the columns, under them.
+      var fwBox = appFrameworks(C("aside"));
+      if (fwBox) body.appendChild(fwBox);
     } else {
       var refsAtBody = refs.length;
       var hero = el("div", "hero");
@@ -382,11 +464,10 @@
       shell.lead.appendChild(gbox);
     }
 
-    // Footer, one line: figure sources and frameworks with their result; fit is measured on the render (FR-014).
-    var fw = s ? frameworksLine(s.frameworks, C("aside"), true) : null;
+    // Footer, one line: the figure sources; fit is measured on the render (FR-014). Frameworks are named in the
+    // appendix only (spec 011 FR-020).
     var src = sourcesLine({ refs: refs, sources: sources }, true);
     if (src) shell.lines.appendChild(src);
-    if (fw) shell.lines.appendChild(fw);
     slideRefs[String(slot.n)] = refs;
     shell.sec.appendChild(shell.foot);
     deck.appendChild(shell.frame);
@@ -395,7 +476,7 @@
   // Trace page: the figures by kind, which slide uses which source, and the
   // fields each slide came from. Built from numbers[] and the slides' refs.
   (function () {
-    var shell = slideShell(null, SLIDE_MAP.length + 1);
+    var shell = slideShell(null, SHOWN.length + 1);
     shell.frame.setAttribute("id", "slide-trace");
     shell.sec.className = "slide layout-trace";
     shell.sec.setAttribute("aria-label", t("traceTitle"));
@@ -403,13 +484,13 @@
     var body = el("div", "slide-body");
 
     function kindOf(f) {
-      if (f.estimate === true) return "estimate";
-      if (f.label === "measured") return "measured";
-      if (f.label === "assumed") return "assumed";
+      if (f.estimate === true && !techOff) return "estimate";
+      if (f.label === "measured" || f.label === "confirmed" || f.label === "assumed" || f.label === "projected") return f.label;
       return "unknown";
     }
-    var KINDS = [["measured", "kindMeasured"], ["assumed", "kindAssumed"], ["estimate", "kindEstimate"], ["unknown", "noLabel"]];
-    var count = { measured: 0, assumed: 0, estimate: 0, unknown: 0 };
+    var KINDS = [["measured", "kindMeasured"], ["confirmed", "kindConfirmed"], ["assumed", "kindAssumed"],
+      ["projected", "kindProjected"], ["estimate", "kindEstimate"], ["unknown", "noLabel"]];
+    var count = { measured: 0, confirmed: 0, assumed: 0, projected: 0, estimate: 0, unknown: 0 };
     FIG_ORDER.forEach(function (id) { count[kindOf(FIG[id])]++; });
 
     var top = el("div", "kind-wrap");
@@ -449,7 +530,7 @@
       var thead = el("thead");
       var hr = el("tr");
       hr.appendChild(el("th", "corner", t("traceCorner")));
-      SLIDE_MAP.forEach(function (slot) {
+      SHOWN.forEach(function (slot) {
         var th = el("th", null, slot.n === "appendix" ? t("appendixShort") : slidePage(slot.n));
         th.setAttribute("scope", "col");
         th.setAttribute("title", t(slot.label));
@@ -463,7 +544,7 @@
         var th = src ? el("th", null, src) : el("th", "missing", t("noSource"));
         th.setAttribute("scope", "row");
         tr.appendChild(th);
-        SLIDE_MAP.forEach(function (slot) {
+        SHOWN.forEach(function (slot) {
           var ids = arr(slideRefs[String(slot.n)]).filter(function (id) { var f = figOf(id); return f && str(f.source) === src; });
           var td = el("td");
           if (!ids.length) {
@@ -495,21 +576,44 @@
         item.appendChild(document.createTextNode(t(k[1]) + (k[0] === "estimate" && estimatePending ? ", " + t("notTechReviewed").toLowerCase() : "")));
         legend.appendChild(item);
       });
-      legend.appendChild(el("span", null, t("traceNote")));
+      if (!techOff) legend.appendChild(el("span", null, t("traceNote")));
+      // Until when a review's figures are real.
+      var per = idea.period || {}, ru = str(per.real_until), to = str(per.to);
+      if (ru && ru < to + "-" + new Date(+to.slice(0, 4), +to.slice(5), 0).getDate()) legend.appendChild(el("span", null, t("realUntil", { date: formatDate(ru) })));
       // The pending-estimates badge closes the legend row instead of taking a row of its own (16:9 budget).
       if (note) { legend.appendChild(note); note = null; }
       body.appendChild(legend);
     }
     if (note) top.appendChild(note);
 
+    // Projected figures with their basis, and assumed ones when no tech document holds the full table.
+    var listed = FIG_ORDER.filter(function (id) { return FIG[id].label === "projected" || (techOff && FIG[id].label === "assumed"); });
+    if (listed.length) {
+      var box = el("div", "trace-listed");
+      box.appendChild(el("p", "trace-listed-title", t(techOff ? "listedTitle" : "projected")));
+      var ul = el("ul");
+      listed.forEach(function (id) {
+        var f = FIG[id];
+        var li = el("li");
+        li.appendChild(el("span", "trace-listed-name", str(f.name).trim() ? str(f.name).trim() + " (" + id + ")" : id));
+        li.appendChild(document.createTextNode(": " + formatValue(f)));
+        if (f.label === "projected") {
+          li.appendChild(document.createTextNode(" (" + t("projected").toLowerCase() + "; " + t("basis").toLowerCase() + ": " + str(f.basis).trim() + ")"));
+        }
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+      body.appendChild(box);
+    }
 
     shell.sec.appendChild(body);
     shell.sec.appendChild(shell.foot);
     deck.appendChild(shell.frame);
   })();
 
-  // Closing page (D1, FR-010): only with board.closing; the decision as the title, then each action with
-  // who does it and by when. A missing owner or date shows the gap form in its cell.
+  // Closing page (D1, FR-010): only with board.closing; the decision as the title, then each action and by when,
+  // with who does it when any action names someone (spec 011 FR-021: an owner is optional, an empty cell stays
+  // empty). A missing date shows the gap form in its cell.
   if (closing) (function () {
     var shell = slideShell(t("closingSection"), total - 1);
     shell.frame.setAttribute("id", "slide-closing");
@@ -528,7 +632,9 @@
       var tbl = el("table", "closing-actions");
       var thead = el("thead");
       var hr = el("tr");
-      ["colAction", "colOwner", "colDue"].forEach(function (k) {
+      var owners = actions.some(function (a) { return str(a.owner).trim(); });
+      var cols = owners ? ["what", "owner", "when"] : ["what", "when"];
+      cols.map(function (k) { return { what: "colAction", owner: "colOwner", when: "colDue" }[k]; }).forEach(function (k) {
         var th = el("th", null, t(k));
         th.setAttribute("scope", "col");
         hr.appendChild(th);
@@ -538,11 +644,11 @@
       var tbody = el("tbody");
       actions.forEach(function (a) {
         var tr = el("tr");
-        ["what", "owner", "when"].forEach(function (k, i) {
+        cols.forEach(function (k, i) {
           var cell = el(i ? "td" : "th");
           if (!i) cell.setAttribute("scope", "row");
           var v = k === "when" && /^\d{4}-\d{2}-\d{2}$/.test(str(a[k])) ? formatDate(str(a[k])) : a[k];
-          if (str(v).trim()) cell.appendChild(richText(v, ctx)); else cell.appendChild(gapBadge());
+          if (str(v).trim()) cell.appendChild(richText(v, ctx)); else if (k !== "owner") cell.appendChild(gapBadge());
           tr.appendChild(cell);
         });
         tbody.appendChild(tr);
@@ -600,8 +706,7 @@
   });
 
   // Fit (spec 009 frame): at slide width every slide keeps to 720 of the 1280 design, and nothing is cut.
-  // A footer that does not fit keeps each framework's name and leaves its result to the slide and the tech
-  // view. A body that is too tall first lowers its tallest plots (each to no less than 60% of its height,
+  // An appendix too tall first shows its frameworks by name and origin only. A body that is too tall first lowers its tallest plots (each to no less than 60% of its height,
   // drawn smaller and centred), then steps its type down in even steps to 80%. A slide or footer that
   // still does not fit keeps the dashed outline and the render check reports it. A narrow frame (a
   // phone) grows taller instead and is never scaled.
@@ -622,17 +727,22 @@
         if (/(^| )slide-foot( |$)/.test(kid.className)) foot = kid;
       }
       sec.className = sec.className.replace(/ is-overfull/g, "");
-      if (foot) foot.className = foot.className.replace(/ is-(tight|over)/g, "");
+      if (foot) foot.className = foot.className.replace(/ is-over/g, "");
       var w = sec.getBoundingClientRect().width;
       if (!w || w < 900) return;
       if (foot) {
         var lines = foot.querySelector(".foot-lines");
-        if (lines && lines.scrollWidth > lines.clientWidth + 1 && foot.querySelector(".fw-result")) foot.className += " is-tight";
         if (lines && lines.scrollWidth > lines.clientWidth + 1) foot.className += " is-over";
       }
       if (!body) return;
       var want = w * 720 / 1280;
       var over = function () { return sec.getBoundingClientRect().height - want; };
+      // An appendix that does not fit first drops the frameworks' results and keeps their names and origins.
+      var fwBox = body.querySelector(".app-frameworks");
+      if (fwBox) {
+        fwBox.className = fwBox.className.replace(/ is-brief/g, "");
+        if (over() > 0.5 && fwBox.querySelector(".fw-result")) fwBox.className += " is-brief";
+      }
       shrinkBody(body, over);
       // A side column too narrow for its evidence (hero-side, focus-banner) that still does not fit takes the
       // even halves of split-50 when they fit; otherwise the slide keeps its own composition.

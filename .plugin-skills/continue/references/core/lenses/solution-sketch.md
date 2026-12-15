@@ -94,7 +94,7 @@ Run this for every idea, in this order, and stop at the first answer that reache
    - **Cost of an error**: what happens when the AI is wrong (a wrong size suggested, a message to a customer who already bought, a markdown too deep), who carries the cost, and how often an error is acceptable. Ask for the acceptable error as a number, never "chính xác".
    - **Human approval points**: where a person checks before the result reaches a customer or changes money, stock or prices. Include every step listed in the ground rules' `mandatory_approvals`. Recommend an approval point wherever an error reaches a customer or costs money and cannot be undone.
 
-When no pattern in the catalog matches, say so, use the three questions above without the catalog's figures, and add an open question for the tech team about data and cost. Never quote a pattern's cost as the user's cost: it is an estimate, labelled "not tech-reviewed".
+When no pattern in the catalog matches, say so, use the three questions above without the catalog's figures, and add an open question for whoever will build it about data and cost. Never quote a pattern's cost as the user's cost: it is an estimate, labelled "estimate".
 
 Example question when the files leave a real choice:
 

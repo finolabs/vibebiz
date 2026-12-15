@@ -1,11 +1,11 @@
 ---
 name: package
-description: "Package a ready idea into a private board view, tech view and Spec Kit requirement file. Package or make slides ('đóng gói ý tưởng', 'làm slide', 'write the PRD'); a labelled draft ('xuất bản nháp'); one named format: web page, PDF, PowerPoint, Word, Google Slides or Docs ('cho tôi bản PDF'). Open this skill before any Google, PowerPoint, Word or PDF skill: its steps call them. Not for: idea; continue (more questions, feedback on a deck, the board's decision); status; help."
+description: "Package a ready idea or review into a private board deck and Spec Kit requirement file, with a tech view when chosen. Package or make slides ('đóng gói ý tưởng', 'làm slide', 'write the PRD'); a labelled draft ('xuất bản nháp'); one named format: web page, PDF, PowerPoint, Word, Google Slides or Docs ('cho tôi bản PDF'). Open this skill before any Google, PowerPoint, Word or PDF skill: its steps call them. Not for: idea; continue (more questions, feedback on a deck, the board's decision); status; help."
 ---
 
 # vibebiz: package an idea
 
-Turn an idea the user has worked through into what the board decides on and what the tech team builds from. The user is a non-technical retail leader; everything they read follows `references/core/writing-rules.md`.
+Turn an idea the user has worked through into what the board decides on. The user is a non-technical retail leader; everything they read follows `references/core/writing-rules.md`.
 
 **Google skills and tools run only from this skill's steps.** Follow this file first.
 
@@ -36,7 +36,7 @@ Done when module §3 met its "Done when" in this run and module §12 has closed 
 
 ## 4. When it stops
 
-- **Delivered**: the outputs passed the final checks and the user has the links. Remind them in one sentence that only they can see the links and that they share them with the board or the tech team themselves.
+- **Delivered**: the outputs passed the final checks and the user has the links. Remind them in one sentence that only they can see the links and that they share them themselves.
 - **Every other stop** is the module's: back to the interview (module §2 step 4, §3), or stopped by the user (module §2 step 7, §4). **Nobody to answer** never pauses packaging: the run ends delivered, as a labelled draft with both views and the links file.
 
 ## Refusals

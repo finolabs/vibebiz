@@ -10,7 +10,8 @@
   (which file, what is missing) otherwise. An unchecked item returns the idea
   to the interview, or packaging continues only as a labelled draft.
   Item ids are CHK001, CHK002, ... in order. Headings and items stay in
-  English; inline notes are in the idea's language.
+  English; inline notes are in the idea's language. Unless the user chose
+  the document, only the Spec Kit compatibility items are judged.
 -->
 
 ## Readiness (FR-020)
@@ -43,7 +44,7 @@
 
 ## Evidence (FR-024)
 
-- [ ] CHK020 Every number has a source, a period and a measured or assumed label, and matches the board view's figure
+- [ ] CHK020 Every number has a source, a period and a label (measured, confirmed, assumed, or projected with its basis), and matches the board view's figure
 - [ ] CHK021 No section needs a fact that is not in the idea folder
 - [ ] CHK022 Every estimate is labelled "not tech-reviewed" unless a tech review is recorded in decisions.md
 - [ ] CHK023 Every field still empty is listed so it shows as "not yet clarified"

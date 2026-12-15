@@ -6,6 +6,7 @@ Help uses this map to route a situation the user describes to one entry skill, t
 |---|---|
 | Có một ý tưởng mới về hệ thống, cách dùng AI hoặc việc muốn tự động hóa ("tôi có ý tưởng", "lên ý tưởng", "tôi muốn làm một ứng dụng…") | /vibebiz:idea |
 | Mở một thư mục mới và muốn bắt đầu dùng vibebiz | /vibebiz:idea |
+| Muốn tổng kết một việc đang chạy để trình ban lãnh đạo và xin duyệt kỳ tới ("tổng kết chương trình năm nay", "báo cáo đợt thử nghiệm", "xin ngân sách năm sau cho việc đang làm") | /vibebiz:idea |
 | Muốn làm tiếp một ý tưởng đã bắt đầu ("làm tiếp ý tưởng hôm trước") | /vibebiz:continue |
 | Đã tạm dừng sau ba vòng câu hỏi và muốn trả lời tiếp | /vibebiz:continue |
 | Muốn có người phản biện một ý tưởng mới, chỉ ra điểm yếu trước khi trình ("ý tưởng này có ổn không", "tìm giúp chỗ dễ thất bại") | /vibebiz:idea |
@@ -13,7 +14,7 @@ Help uses this map to route a situation the user describes to one entry skill, t
 | Muốn dùng một phương pháp cụ thể cho ý tưởng đang làm ("phân tích SWOT giúp tôi", "dùng Balanced Scorecard", "hỏi 5 lần vì sao") | /vibebiz:continue |
 | Muốn biết vibebiz có những phương pháp nào và chúng nối với nhau thế nào ("có những phương pháp gì", "phương pháp nào dùng trước") | /vibebiz:help |
 | Tình hình của ý tưởng đang làm đã thay đổi và muốn vibebiz hỏi lại cho phù hợp ("sự cố đã xử lý xong", "hóa ra chi nhánh khác đã làm việc này rồi") | /vibebiz:continue |
-| Ý tưởng đã rõ và cần tài liệu trình ban lãnh đạo hoặc gửi đội kỹ thuật ("làm slide", "viết PRD", "đóng gói ý tưởng") | /vibebiz:package |
+| Ý tưởng đã rõ và cần bản trình bày cho ban lãnh đạo, có thể kèm tài liệu yêu cầu chi tiết cho đội kỹ thuật ("làm slide", "viết PRD", "đóng gói ý tưởng") | /vibebiz:package |
 | Muốn lấy bản nháp của ý tưởng dù còn chỗ chưa rõ ("xuất bản nháp") | /vibebiz:package |
 | Muốn nhận một định dạng cụ thể, hoặc thêm định dạng cho ý tưởng đã đóng gói ("cho tôi bản PDF", "xuất PowerPoint", "có file Word không") | /vibebiz:package |
 | Muốn dừng, mở lại hoặc hỏi về trang ý tưởng của một ý tưởng đang làm ("đừng cập nhật trang nữa", "gửi lại trang ý tưởng") | /vibebiz:continue |
@@ -38,9 +39,10 @@ Reported events about a packaged idea go to continue, which records them; help o
 |---|---|
 | Đã trình ban lãnh đạo và có quyết định ("sếp duyệt rồi", "ban lãnh đạo không duyệt", "ban giám đốc yêu cầu sửa phần chi phí") | /vibebiz:continue |
 | Đã trình nhưng ban lãnh đạo chưa trả lời ("trình rồi, đang chờ") | /vibebiz:continue |
-| Đội kỹ thuật đã xem lại chi phí, công sức hoặc lợi ích ước tính ("bên kỹ thuật thẩm định xong chi phí") | /vibebiz:continue |
+| Đã chọn làm tài liệu cho đội kỹ thuật, và đội kỹ thuật đã xem lại chi phí, công sức hoặc lợi ích ước tính ("bên kỹ thuật thẩm định xong chi phí") | /vibebiz:continue |
 | Muốn bỏ nhãn "chưa qua kỹ thuật thẩm định" khỏi tài liệu (cần báo kết quả thẩm định trước, rồi đóng gói lại) | /vibebiz:continue |
 | Muốn làm lại một ý tưởng đã được duyệt hoặc không được duyệt ("mở lại ý tưởng này") | /vibebiz:continue |
 | Góp ý về bản trình bày hoặc tài liệu đã làm ("slide khó theo dõi", "thiếu phần thử nghiệm") | /vibebiz:continue |
+| Muốn sửa bản trình bày đã làm: đổi thứ tự trang, sửa câu chữ, bỏ một trang ("đưa trang chi phí lên trước", "bỏ trang rủi ro") | /vibebiz:continue |
 | Muốn biết mỗi trạng thái của ý tưởng nghĩa là gì ("Cần chỉnh sửa nghĩa là gì") | /vibebiz:help |
 | Muốn xem ý tưởng nào đã được duyệt ("ý tưởng nào được duyệt rồi") | /vibebiz:status |

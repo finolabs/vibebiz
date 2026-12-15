@@ -6,9 +6,13 @@ slug: "{{slug}}"                  # from the title, no diacritics, lowercase, hy
 title: "{{Idea title}}"
 language: "{{vi}}"                # vi | en | other language code, set at intake
 vertical: "{{vertical}}"          # defaults to the ground rules' vertical
+kind: build                       # build | review; set at intake (specify §2), missing reads build
+# deck (optional, review only, core/review.md §4): {order: [n, ...], left_out: [{n, reason}]}
 cynefin: "{{complicated}}"        # clear | complicated | complex | chaotic; set by the router
 status: clarifying                # clarifying | ready | packaged | presented | approved | rejected | needs-changes
 estimate_status: not-tech-reviewed  # not-tech-reviewed | tech-reviewed; flips only on a recorded tech review
+# tech_view (optional, written by the package format round): true | false, whether the detailed
+#   requirements document was chosen; missing reads true when exports/data.json holds `tech`, else false
 budget_rounds_used: 0             # question rounds used this session; reset at session start
 latest_export: null               # date folder name under exports/ history, or null
 # view (optional, written only by the working-page module):

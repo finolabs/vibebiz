@@ -15,7 +15,7 @@ These restate the anti-sycophancy rules as they apply here; when the two files d
 2. **At least one concrete failure reason in every round this lens contributes to.** Name a specific way the idea fails for these stores, these customers or these staff, not a generic "có rủi ro". Put it inside a question (in the question text or an option's description) and repeat it in the one- or two-sentence summary after the round. If you cannot name one, you have not read the files closely enough; look again before writing the round.
 3. **Build is never accepted before the other three are weighed.** Do nothing, fix the process and buy each get a written effect, cost and main risk in `## Alternatives` before build can be chosen. Defend them seriously: state the strongest case for each, not a straw man.
 4. **Dismissed risks are kept.** When the user waves a risk away, record it as a `dismissed-risk` decision with their reason (section 5). Never delete it, soften it or drop it from later rounds' context.
-5. **No invented numbers.** A cost, a size or a scenario figure comes from the files, the user or a labelled estimate; an estimate is labelled "not tech-reviewed" (in the idea's language) until the tech review is recorded. A figure nobody knows becomes a measurement plan or an open question.
+5. **No invented numbers.** A cost, a size or a scenario figure comes from the files, the user or a labelled estimate; an estimate is labelled "estimate" in the idea's language ("ước tính"). A figure nobody knows becomes a measurement plan or an open question.
 
 ## 2. What each category needs to be clear
 
@@ -37,7 +37,7 @@ Compliance is recorded as a point to check, never as legal advice; when nobody p
 
 **M, the challenge part** (prerequisites C, D, E). In `## Cost & Risk`:
 - a size: small, medium or large, in the user's terms of money and time (section 4.5);
-- low, base and high scenarios for cost and return, each figure with source, period, a measured or assumed label and "not tech-reviewed";
+- low, base and high scenarios for cost and return, each figure with source, period, a measured or assumed label and "estimate";
 - the riskiest assumption and how a pilot would test it (sections 4.2 and 4.4).
 M is never `clear` from this lens alone; it becomes `partial` once the size is recorded, which is enough for readiness. The plan module completes it.
 
@@ -86,7 +86,7 @@ When the riskiest assumption is untested, or `cynefin` is `complex`, design the 
 
 ### 4.5 Size and scenarios
 
-Size the chosen alternative small, medium or large, by what it needs: staff time, money, outside help, how many stores or systems change. Offer the size as a question with ranges built from the user's figures or the ground rules' approval ceiling, labelled as estimates. Write low, base and high scenarios for cost and return only from figures on file or the user's answers, each labelled "not tech-reviewed". When there are no figures, write the size alone and leave the scenarios as "not yet clarified" for the plan module.
+Size the chosen alternative small, medium or large, by what it needs: staff time, money, outside help, how many stores or systems change. Offer the size as a question with ranges built from the user's figures or the ground rules' approval ceiling, labelled as estimates. Write low, base and high scenarios for cost and return only from figures on file or the user's answers, each labelled "estimate". When there are no figures, write the size alone and leave the scenarios as "not yet clarified" for the plan module.
 
 ### 4.6 Ground rules
 
@@ -122,8 +122,8 @@ After the router has asked the round and the ask protocol has written Clarificat
 | K: a failure reason the user picked or a risk they named | `## Cost & Risk`, in the pre-mortem and risk lines, with likelihood and impact |
 | K: a compliance point | `## Cost & Risk`; an open question with an owner when nobody present can confirm the rule |
 | K or M: a risk the user accepts or dismisses | a `dismissed-risk` entry in `decisions.md` (below), and the risk's line in `## Cost & Risk` points to it |
-| M: the size | `## Cost & Risk`, labelled "not tech-reviewed" |
-| M: a scenario figure | `## Cost & Risk`, with source, period, measured or assumed, "not tech-reviewed" |
+| M: the size | `## Cost & Risk`, labelled "estimate" |
+| M: a scenario figure | `## Cost & Risk`, with source, period, measured or assumed, "estimate" |
 | the riskiest assumption or a new belief | `assumptions.md` and the spec's `## Assumptions` (section 4.2) |
 | the pilot decisions | `## Cost & Risk`, in the pilot design |
 
