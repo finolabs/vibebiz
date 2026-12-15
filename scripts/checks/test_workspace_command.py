@@ -127,6 +127,35 @@ class Toc(_Workspace):
             {"label": "Trang ý tưởng (đang làm)", "href": "https://claude.ai/artifacts/page1"},
         ])
 
+    def set_tech_view(self, idea, value):
+        coverage = self.root / idea / "coverage.md"
+        text = re.sub(r"^tech_view: .*\n", "", coverage.read_text(encoding="utf-8"), flags=re.M)
+        if value is not None:
+            text = text.replace("budget_rounds_used:", f"tech_view: {value}\nbudget_rounds_used:", 1)
+        coverage.write_text(text, encoding="utf-8")
+
+    def test_document_and_review_state_only_with_tech_view(self):
+        self.set_tech_view(IDEA_001, "false")
+        self.assertEqual(run("toc", self.root).returncode, 0)
+        self.assertEqual(check_index(self.root / "index.html"), [])
+        first, second = self.block()["ideas"]
+        self.assertEqual(first["outputs"], [
+            {"label": "Bản trình bày cho ban lãnh đạo", "href": f"{IDEA_001}/exports/board-deck.html"},
+        ])
+        self.assertIsNone(first["estimate_status"])
+        self.assertIsNone(second["estimate_status"], "no tech_view and no export reads as false")
+
+    def test_missing_tech_view_follows_the_latest_export(self):
+        self.set_tech_view(IDEA_001, None)
+        data = self.root / IDEA_001 / "exports" / "data.json"
+        self.assertEqual(run("toc", self.root).returncode, 0)
+        self.assertIsNone(self.block()["ideas"][0]["estimate_status"])
+        data.write_text(json.dumps({"idea": {}, "tech": {"sections": []}}), encoding="utf-8")
+        self.assertEqual(run("toc", self.root).returncode, 0)
+        first = self.block()["ideas"][0]
+        self.assertEqual(first["estimate_status"], "not-tech-reviewed")
+        self.assertEqual(len(first["outputs"]), 2)
+
     def test_english_labels(self):
         coverage = self.root / IDEA_001 / "coverage.md"
         coverage.write_text(coverage.read_text(encoding="utf-8").replace("language: vi", "language: en", 1), encoding="utf-8")
@@ -153,6 +182,7 @@ class Toc(_Workspace):
         self.assertEqual(entry["status"], "clarifying")
         self.assertEqual(entry["coverage"], {"clear": 0, "total": 15})
         self.assertEqual(entry["title"], "bao cao ban hang tuan")
+        self.assertIsNone(entry["estimate_status"])
 
     def test_restores_a_deleted_index(self):
         (self.root / "index.html").unlink()
@@ -219,6 +249,8 @@ class Status(_Workspace):
         self.assertEqual(first["updated"], "2026-11-12")
         self.assertEqual(first["words"]["vi"], ["Đã đóng gói", "Chưa qua kỹ thuật thẩm định"])
         self.assertEqual(first["words"]["en"], ["packaged", "not tech-reviewed"])
+        self.assertIsNone(rows[1]["estimate_status"])
+        self.assertEqual(rows[1]["words"]["vi"], ["Đang làm rõ", None])
 
     def test_words_match_the_status_skill(self):
         skill = (REPO / "src" / "skills" / "status").glob("*.md")
