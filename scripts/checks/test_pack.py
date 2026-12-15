@@ -436,6 +436,23 @@ class VerifyPages(unittest.TestCase):  # spec 011 T028, FR-028: --verify finds a
             self.assertEqual(r.returncode, 0, r.stdout)
             self.assertEqual([line.split()[1] for line in r.stdout.splitlines()], ["board-deck"])
 
+    def test_an_earlier_version_packs_and_verifies_without_its_record_ids_on_show(self):  # code review B1, FR-030
+        with Idea(source=PRE_009) as idea:
+            self.assertEqual(run("--idea", idea.path).returncode, 0)
+            self.assertEqual(run("--verify", "--idea", idea.path).returncode, 0)
+            page = (idea.path / "exports" / "board-deck.html").read_text(encoding="utf-8")
+            self.assertNotIn("Cost &amp; Risk, D-003", page)
+            self.assertNotIn("Cost & Risk, D-003", page)
+            self.assertTrue(slide(idea.data(), 8)["source_fields"], "the trace fields stay")
+
+    def test_data_with_no_board_view_fails_verify(self):  # code review B7, FR-028
+        with Idea() as idea:
+            run("--idea", idea.path)
+            idea.data_path.write_text("{}\n", encoding="utf-8")
+            r = run("--verify", "--idea", idea.path)
+            self.assertEqual(r.returncode, 2, r.stdout)
+            self.assertRegex(r.stdout, r"(?m)^stop: .*board")
+
     def test_verify_needs_the_idea_and_takes_no_other_option(self):
         for args in (("--verify",), ("--verify", "--draft", "--idea", "x"),
                      ("--verify", "--view", "board-deck", "--data", "x", "--out", "y")):
@@ -646,6 +663,33 @@ class PackBoundedInput(unittest.TestCase):
                     r = run("--view", "board-deck", "--data", path, "--out", Path(tmp) / (name + ".html"))
                     self.assertEqual(r.returncode, 2, r.stdout)
                     self.assertFalse((Path(tmp) / (name + ".html")).exists())
+
+
+class ViewReviewClaim(unittest.TestCase):  # security review B1, FR-023: an archived set reissued keeps no false claim
+    ENTRY = ("\n## D-090 — Kỹ thuật xem lại ước tính\n\n- date: 2026-11-20\n- type: tech-review\n"
+             "- text: Nhóm kỹ thuật giữ nguyên các ước tính.\n- reason: Người dùng báo lại\n")
+
+    def archived(self, idea, decision):
+        data = idea.data()
+        data["idea"]["estimate_status"] = "tech-reviewed"
+        old = idea.path / "exports" / "history" / "2026-11-01"
+        old.mkdir(parents=True)
+        (old / "data.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        with open(idea.path / "decisions.md", "a", encoding="utf-8") as f:
+            f.write(decision)
+        return run("--view", "tech-prd", "--data", old / "data.json", "--out", idea.path / "scratch.html")
+
+    def test_a_claim_with_no_decision_entry_is_refused(self):
+        with Idea() as idea:
+            r = self.archived(idea, "\n## Ví dụ ghi chép\n\n- type: tech-review\n")
+            self.assertEqual(r.returncode, 2, r.stdout)
+            self.assertIn("false-review", r.stdout)
+            self.assertFalse((idea.path / "scratch.html").exists())
+
+    def test_a_claim_with_its_decision_is_reissued(self):
+        with Idea() as idea:
+            r = self.archived(idea, self.ENTRY)
+            self.assertEqual(r.returncode, 0, r.stdout)
 
 
 class PackStoredAddresses(unittest.TestCase):

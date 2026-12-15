@@ -255,11 +255,28 @@ def make_page(view, data_path, out):
         bad = checks().link_problems(json.loads(text))
         if bad:
             raise Stop("; ".join(bad))
+        if not review_on_file(json.loads(text), data_path):
+            raise Stop("false-review: the data claims a tech review, but the idea folder above it records no "
+                       "tech-review decision")
     page, _ = assemble(view, text)
     folder, name = os.path.split(os.path.abspath(out))
     with Folder(folder) as f:
         f.write(name, page)
     return len(page.encode("utf-8"))
+
+
+def review_on_file(data, data_path):
+    """Whether a tech-review claim in `data` stands (security review B1): none is made, or the idea folder holding the
+    `exports/` folder the data sits in (an archived set included) has the decision the package check asks for."""
+    idea = data.get("idea") if isinstance(data, dict) else None
+    if not (isinstance(idea, dict) and "tech" in data and idea.get("estimate_status") == "tech-reviewed"):
+        return True
+    parts = Path(os.path.abspath(data_path)).parts
+    if "exports" not in parts[:-1]:
+        return False
+    above = Path(*parts[:len(parts) - 2 - parts[:-1][::-1].index("exports")])
+    with Folder(str(above)) as root:
+        return exists("decisions.md", root) and checks()._records_tech_review(root.read("decisions.md"))
 
 
 # ---- The idea folder ----
@@ -508,6 +525,26 @@ def fill_board_frameworks(data, pc):
     return True
 
 
+def drop_legacy_citations(data, pc):
+    """Data an earlier version wrote (no `idea.kind`) may cite record ids in a block's `source` line on slides 1 to 9
+    (code review B1): drop them there, where the page would show them, and in a tech copy of such a block;
+    `source_fields` keeps the trace. Returns whether the data changed."""
+    idea, board, tech = data.get("idea"), data.get("board"), data.get("tech")
+    if not isinstance(idea, dict) or "kind" in idea or not isinstance(board, dict):
+        return False
+    cite = re.compile(r"[,;]?\s*" + pc._RECORD_ID.pattern)
+    places = [s for s in pc._dicts(board.get("slides")) if str(s.get("n")).lower() not in ("appendix", "10")]
+    places += [b for _, b in pc._walk(tech.get("sections") if isinstance(tech, dict) else [])
+               if isinstance(b, dict) and "mirror_of" in b]
+    changed = False
+    for place in places:
+        for _, node in pc._walk(place):
+            if isinstance(node, dict) and isinstance(node.get("source"), str) and pc._RECORD_ID.search(node["source"]):
+                node["source"] = cite.sub("", node["source"]).strip(" ,;")
+                changed = True
+    return changed
+
+
 def _name(entry):
     return entry.get("name") or entry.get("id") if isinstance(entry, dict) else entry
 
@@ -614,6 +651,8 @@ def verify_in(exports):
     data = load(text, "data.json")
     if not isinstance(data, dict):
         raise Stop("data.json is not an object")
+    if not isinstance(data.get("board"), dict):
+        raise Stop("data.json has no board view, so there is no page to compare; package again")
     lines, edited = [], False
     for view in VIEWS:
         if VIEWS[view][0] not in data:
@@ -653,6 +692,7 @@ def pack_in(root, exports, draft):
     variants = json.loads(read(HERE / "parts" / "manifest.json"))["variants"]
     changed, found = fill_from_map(data, pc, fmap, variants)
     changed = fill_board_frameworks(data, pc) or changed
+    changed = drop_legacy_citations(data, pc) or changed
     if draft and isinstance(data.get("idea"), dict) and data["idea"].get("draft") is not True:
         data["idea"]["draft"] = True
         changed = True
@@ -692,7 +732,7 @@ def exists(name, folder):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="vibebiz pack command", allow_abbrev=False)
-    parser.add_argument("--idea", help="the idea folder: map, check, write both views, estimate fit")
+    parser.add_argument("--idea", help="the idea folder: map, check, write the board view and the optional tech view, estimate fit")
     parser.add_argument("--draft", action="store_true", help="mark the set as a draft")
     parser.add_argument("--verify", action="store_true",
                         help="with --idea: compare the pages with what data.json makes; write nothing")
