@@ -20,11 +20,11 @@
 - [x] T004 [US4] In `scripts/checks/package_check.py`, accept the labels `measured`, `confirmed`, `assumed`, `projected`; refuse `bad-projection` (a projected figure without `basis`, or `basis` on another label) and `false-review` (`tech-reviewed` with no `tech-review` decision in `decisions.md`)
 - [x] T005 [US5] In `src/templates/exports/pack.py`, write and fit `tech-prd.html` only when `tech` is present; without it, remove no file and say in the summary that an older `tech-prd.html` is left over (tests in `test_pack.py`)
 - [x] T006 [US4] In `src/templates/exports/parts/core/part.js`, `view-board/part.js` and `view-working/part.js`, show no text about a tech review or tech document when the state is `not-applicable`; list every `assumed` and `projected` figure, with its basis, on the sources page; add the vi and en words for the two new labels
-- [ ] T007 [US5] Record the choice: `tech_view` in `templates/idea/coverage.md`, `templates/workspace/vibebiz_ws.py` and its consumers, and `core/workspace/table-of-contents.md`; read a missing value as `data-model.md` says
-- [ ] T008 [US5] Rewrite the format round and what depends on the choice in `core/package.md`, `core/package-branches.md`, `core/package/` and `core/export-guidelines.md` §1 and §3, following `contracts/package-forms.md`; `exports/spec.md` is always kept
-- [ ] T009 [US5] Sweep the remaining mentions of a tech team in `core/` and `src/skills/` against "Words" in `contracts/package-forms.md`: keep, move behind the choice, or reword; leave `docs/` to T030
-- [ ] T010 [US5] Add `scripts/checks/test_tech_mentions.py`: user-facing strings in `core/`, `src/skills/` and the template texts name a tech team only in the listed places
-- [ ] T011 Run `test_package_check` with `test_pack`, `test_templates` with `test_template_parts`, `test_budgets` with `test_tech_mentions`, and the tests of any workspace file changed in T007
+- [x] T007 [US5] Record the choice: `tech_view` in `templates/idea/coverage.md`, `templates/workspace/vibebiz_ws.py` and its consumers, and `core/workspace/table-of-contents.md`; read a missing value as `data-model.md` says
+- [x] T008 [US5] Rewrite the format round and what depends on the choice in `core/package.md`, `core/package-branches.md`, `core/package/` and `core/export-guidelines.md` §1 and §3, following `contracts/package-forms.md`; `exports/spec.md` is always kept
+- [x] T009 [US5] Sweep the remaining mentions of a tech team in `core/` and `src/skills/` against "Words" in `contracts/package-forms.md`: keep, move behind the choice, or reword; leave `docs/` to T030
+- [x] T010 [US5] Add `scripts/checks/test_tech_mentions.py`: user-facing strings in `core/`, `src/skills/` and the template texts name a tech team only in the listed places
+- [x] T011 Run `test_package_check` with `test_pack`, `test_templates` with `test_template_parts`, `test_budgets` with `test_tech_mentions`, and the tests of any workspace file changed in T007
 
 **Checkpoint**: a deck alone packages cleanly, and the worked example with its tech document packages as before.
 
