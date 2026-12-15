@@ -66,8 +66,8 @@
 
 ## Phase 6: Stage 5, docs and proof
 
-- [ ] T030 Update `docs/`, `help`'s situation map, `README.md` and `README.vi.md`, the contracts of specs 001 and 003, and `UPSTREAM.md` if touched; extend T010's check to `docs/`
-- [ ] T031 Add a fictional review example under `examples/` that passes the package and Spec Kit compatibility checks
+- [x] T030 Update `docs/`, `help`'s situation map, `README.md` and `README.vi.md`, the contracts of specs 001 and 003, and `UPSTREAM.md` if touched; extend T010's check to `docs/`
+- [x] T031 Add a fictional review example under `examples/` that passes the package and Spec Kit compatibility checks
 - [ ] T032 Write the three evals of quickstart 7 under `evals/`; run them only after Fio's yes to the cost
 - [ ] T033 Run quickstart 1 to 6 once on the final commit, then one review round (code and security) on the pull request
 - [ ] T034 Hand one real deck to Fio to read (SC-009)
