@@ -27,11 +27,11 @@ CHECKLISTS = ("board.md", "tech.md")
 EXPORT_FILES = ("board-deck.html", "tech-prd.html", "spec.md", "data.json", "links.md")
 # Spec 008: files packaging adds only for a format the user chose (core/package.md §9a, §9b);
 # package_check.py checks their type.
-OPTIONAL_EXPORT_FILES = ("board-deck.pdf", "tech-prd.pdf", "board-deck.pptx", "tech-prd.docx")
+OPTIONAL_EXPORT_FILES = ("deck.src.html", "board-deck.pdf", "tech-prd.pdf", "board-deck.pptx", "tech-prd.docx")
 # Drive mode (specs/002-drive-workspace/data-model.md "Drive workspace"): index.json replaces index.html,
 # and the two HTML views are never written to Drive.
 DRIVE_WORKSPACE_FILES = ("index.json", "constitution.md")
-DRIVE_EXPORT_FILES = ("spec.md", "data.json", "links.md")
+DRIVE_EXPORT_FILES = ("spec.md", "data.json", "links.md", "deck.src.html")
 GDOC_SUFFIX = ".gdoc"
 DUP_RE = re.compile(r"\.dup-[A-Za-z0-9_-]+$")
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")

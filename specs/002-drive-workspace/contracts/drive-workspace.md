@@ -12,7 +12,7 @@ Extends spec 001's [workspace-files.md](../../001-idea-to-prd/contracts/workspac
     checklists/board.md  checklists/tech.md
     diagrams/NN-<name>.brief.md  (+ rendered .svg when diagram-design ran)
     exports/
-      spec.md  data.json  links.md
+      spec.md  data.json  links.md  deck.src.html (optional, spec 012)
       history/YYYY-MM-DD/        copies of the previous export set
 ```
 
