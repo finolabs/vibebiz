@@ -64,6 +64,27 @@ def slide(data, n):
     return next(s for s in data["board"]["slides"] if s["n"] == n)
 
 
+def deck_alone(data):
+    """The example packaged without the tech document (spec 011): no tech key, the state not-applicable, no label;
+    a card named only in a tech section is named in the appendix instead."""
+    appendix = next(s for s in data["board"]["slides"] if s["n"] == "appendix")
+    for section in data.pop("tech")["sections"]:
+        for entry in section.get("frameworks") or ():
+            if entry not in appendix.setdefault("frameworks", []):
+                appendix["frameworks"].append(entry)
+    data["idea"]["estimate_status"] = "not-applicable"
+    for key in ("tech_artifact", "docs"):
+        data["links"].pop(key, None)
+    stack = [data]
+    while stack:
+        node = stack.pop()
+        if isinstance(node, dict):
+            node.pop("estimate_label", None)
+            stack.extend(node.values())
+        elif isinstance(node, list):
+            stack.extend(node)
+
+
 class Shipped(unittest.TestCase):
     def test_built_pack_is_the_source_with_the_checks_written_in(self):
         built = PACK.read_text(encoding="utf-8")
@@ -108,6 +129,27 @@ class PackIdea(unittest.TestCase):
                 page = (idea.path / "exports" / (view + ".html")).read_text(encoding="utf-8")
                 self.assertEqual(page, build_templates.assemble(view, before))
                 self.assertIn("ok %s %d" % (view, len(page.encode("utf-8"))), lines)
+
+    def test_deck_alone_writes_only_the_board_and_keeps_an_older_tech_page(self):  # spec 011 T005
+        with Idea(deck_alone) as idea:
+            old = idea.path / "exports" / "tech-prd.html"
+            before = old.read_bytes()
+            r = run("--idea", idea.path)
+            lines = r.stdout.splitlines()
+            self.assertTrue(all(SUMMARY_RE.match(line) for line in lines), lines)
+            self.assertEqual([line.split()[1] for line in lines if line.startswith("ok ")], ["board-deck"], lines)
+            self.assertIn("note: exports/tech-prd.html is left over from an earlier package; "
+                          "this package made no tech document", lines)
+            self.assertEqual(old.read_bytes(), before, "the older page is neither removed nor rewritten")
+            self.assertEqual(r.returncode, 1 if any(not line.startswith(("ok ", "note: ")) for line in lines) else 0)
+
+    def test_deck_alone_without_an_older_tech_page_says_nothing_of_it(self):  # spec 011 T005
+        with Idea(deck_alone) as idea:
+            (idea.path / "exports" / "tech-prd.html").unlink()
+            r = run("--idea", idea.path)
+            self.assertIn("ok board-deck", r.stdout)
+            self.assertNotIn("tech-prd", r.stdout)
+            self.assertFalse((idea.path / "exports" / "tech-prd.html").exists())
 
     def test_footer_that_may_not_fit_is_in_the_summary(self):
         def long_sources(data):

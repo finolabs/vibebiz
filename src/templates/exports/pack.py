@@ -9,8 +9,9 @@
      `framework` names, and a board slide's `composition` from the first of its frameworks the map places on
      that slide (parts/framework-map.json); with --draft it sets `idea.draft` to true;
   2. writes data.json back when step 1 changed it, then runs the package check on the idea folder;
-  3. when the check passes, writes exports/board-deck.html and exports/tech-prd.html from the parts and reads
-     each back (core/package.md section 7);
+  3. when the check passes, writes exports/board-deck.html, and exports/tech-prd.html only when the data has
+     `tech` (the user chose the tech document), from the parts and reads each back (core/package.md section 7);
+     it never removes a file: without `tech`, an older exports/tech-prd.html stays and a `note:` line says so;
   4. estimates fit: word limits of titles, messages and board tables, a footer that may not fit its line, and a
      slide body likely to run below the content area (slide_fit).
 It never writes content: a field the data leaves empty stays empty and shows as a gap.
@@ -18,7 +19,8 @@ It never writes content: a field the data leaves empty stays empty and shows as 
 --view makes one page, also the working page (core/working-page.md section 5), with the same link checks.
 
 Output, the pack summary: one line per finding, `<code>: <slide or section> <detail>`, then `ok <view> <bytes>`
-for every page written. Exit 0 with no finding, 1 with findings, 2 when the input cannot be used.
+for every page written, then any `note:` line, which is not a finding. Exit 0 with no finding, 1 with findings, 2
+when the input cannot be used.
 Python 3.10 standard library only. It opens the idea's folder (or, with --view, the page's folder) once and reads and
 writes only through that handle: plain files, never a link, each read within the package check's size and nesting
 limits, each page written beside its name and then moved over it. The pages show the data exactly as checked.
@@ -494,7 +496,7 @@ def fit(data, pc):
     found = []
     figures = {f.get("id"): f for f in data.get("numbers") or () if isinstance(f, dict)}
     idea = data.get("idea") if isinstance(data.get("idea"), dict) else {}
-    pending = idea.get("estimate_status") != "tech-reviewed"
+    pending = idea.get("estimate_status") not in ("tech-reviewed", "not-applicable")
     words = FOOT_WORDS["vi" if str(idea.get("language", "vi")).lower().startswith("vi") else "en"]
     board = (data.get("board") or {}).get("slides") if isinstance(data.get("board"), dict) else None
     for slide in board if isinstance(board, list) else ():
@@ -599,10 +601,24 @@ def pack_in(root, exports, draft):
         lines.append("stop: data.json fails the package check; no page written")
         return lines, 1
     for view in VIEWS:
+        if VIEWS[view][0] not in data:
+            continue
         page, _ = assemble(view, text)
         exports.write(view + ".html", page)
         lines.append("ok %s %d" % (view, len(page.encode("utf-8"))))
+    if "tech" not in data and exists("tech-prd.html", exports):
+        lines.append("note: exports/tech-prd.html is left over from an earlier package; this package made no tech "
+                     "document")
     return lines, 1 if found else 0
+
+
+def exists(name, folder):
+    """Whether `name` is an entry of the opened `folder`; a link counts and is not followed."""
+    try:
+        os.stat(name, dir_fd=folder.fd, follow_symlinks=False)
+    except FileNotFoundError:
+        return False
+    return True
 
 
 def main(argv=None):
