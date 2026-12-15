@@ -66,7 +66,7 @@ Run these steps in this order, each to its end, and keep what each hands back:
 
 1. **Choose the planning cards**, before the plan module and in drafts too. Open `references/packs/framework-index.md`; for each category that is `missing` or `partial` in `coverage.md`, list every row with lens `plan` under "By category". Open each listed card and check it against the conditions in `references/core/plan.md` section 6. For each card chosen, write to `coverage.md` now one English line keyed by the card id under the filled category's `framework_reasons`, in the form section 6 gives; the plan asks the card's questions in its round and adds the id to `frameworks` only when the user answered one of them. This step is done when every listed candidate either has its line in `coverage.md` or is dropped with a one-line reason you keep for yourself; with no open category, or no plan row for one, the list is empty and the step is done.
 2. **Plan** (`references/core/plan.md`): applies the cards step 1 chose, updates `plan.md`, may ask its one round, and reports the plan's gaps, ground-rule conflicts and `estimate_status`.
-3. **Checklist** (`references/core/checklist.md`): settle the document first (section 4, question 2, asked alone here while it applies), then write the two readiness checklists and report failed items with the categories to reopen.
+3. **Checklist** (`references/core/checklist.md`): first write `tech_view` where section 4 settles it without a question, then write the two readiness checklists and report failed items with the categories to reopen.
 4. **Analyze** (`references/core/analyze.md`): returns a verdict, findings and the gaps the outputs will show.
 
 Then decide:
@@ -87,7 +87,7 @@ This is the first moment any format is named. Ask one round, through the questio
 1. How to receive the board view: the Board view column below.
 2. Anything besides it, only while `tech_view` in `coverage.md` is missing, the previous `exports/data.json` holds no `tech` (it does: write `tech_view: true`) and, in a review, the user brought the document up: "Ngoài bản trình bày cho ban lãnh đạo, anh/chị có cần thêm gì không?", with "Chỉ bản trình bày (Đề xuất)": "Đủ để ban lãnh đạo xem và quyết định; cần thêm thì anh/chị nói lúc khác." and "Thêm tài liệu yêu cầu chi tiết": "Tài liệu riêng cho đội kỹ thuật hoặc người sẽ xây hệ thống, kèm các ước tính chờ họ thẩm định."
 
-Write the answer as `tech_view` (`true` or `false`) in `coverage.md` at once; later packages keep it and ask question 2 no more. Picked, ask the document's format next from the Tech view column; where `tech_view` is already true, the round's second question is that format instead. Skipped, or nobody to answer: the deck alone, `tech_view` left unwritten. A user who asked for the document by name ("PRD", "tài liệu cho đội kỹ thuật", "tài liệu yêu cầu") has chosen it: set `tech_view` to `true` and do not ask question 2. Without the document, `exports/spec.md` is still kept but never announced.
+Write the answer as `tech_view` (`true` or `false`) in `coverage.md` at once; later packages keep it and ask question 2 no more. Picked, judge `tech.md` in full (section 3, step 3, and its decisions), then ask the document's format from the Tech view column; where `tech_view` is already true, the round's second question is that format instead. Skipped, or nobody to answer: the deck alone, `tech_view` left unwritten. A user who asked for the document by name ("PRD", "tài liệu cho đội kỹ thuật", "tài liệu yêu cầu") has chosen it: set `tech_view` to `true` and do not ask question 2. Without the document, `exports/spec.md` is still kept but never announced.
 
 | Choice | Board view | Tech view | Offered when |
 |---|---|---|---|
@@ -236,7 +236,7 @@ When the format round chose them: `references/core/package-branches.md` §9b.
 
 Check the set against these rules, fix what fails, and check again. Never report a set as delivered while a rule fails. Check the files as written, not what you meant to write, on every host: with a shell the pack command runs rules 1 to 6, 9, 10 and 11 in code and prints what fails; without one, read `data.json` back and walk it element by element for every slide, the appendix and every tech section, and read each view back, before you report anything. Looking at how a view renders is not this check. Never close with a part of the set left unchecked.
 
-1. Every slide 1 to 9, the appendix and, with the document, every tech section listed in section 6 is present, or listed in `gaps`.
+1. Every slide shown (`references/core/package-branches.md` §9 step 1) and, with the document, every tech section listed in section 6 is present, or listed in `gaps`.
 2. Every figure referenced anywhere exists in `numbers[]` once, with source, period and a label by export guidelines §1 rule 4, never `measured` on a figure someone only stated; no figure value is typed into text.
 3. Every slide has a non-empty title that states the takeaway and one message of one sentence, within the export guidelines' word limits.
 4. Every chart names its source and period.

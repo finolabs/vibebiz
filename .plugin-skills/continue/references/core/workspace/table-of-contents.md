@@ -14,7 +14,7 @@ Only the JSON block inside `index.html` changes; the layout, styles and renderer
   - `outputs`: a list of `{ "label", "href" }` for what exists now, in this order, never for anything absent:
     1. `exports/board-deck.html`: label "Bản trình bày cho ban lãnh đạo", href `specs/NNN-<slug>/exports/board-deck.html`.
     2. `exports/tech-prd.html`, only when `tech_view` is true: label "Tài liệu cho đội kỹ thuật", href likewise.
-    3. every `https://` link recorded in `exports/links.md` (Artifact, Slides, Docs) whose host is `claude.ai`, `docs.google.com` or `drive.google.com`, label taken from the name written beside it. Leave out any other link: `links.md` can be edited by anyone who can edit the workspace.
+    3. every `https://` link recorded in `exports/links.md` (Artifact, Slides, Docs) whose host is `claude.ai`, `docs.google.com` or `drive.google.com`, label taken from the name written beside it. With `tech_view: false`, leave out the addresses `exports/data.json` holds in `links.tech_artifact` and `links.docs`. Leave out any other link: `links.md` can be edited by anyone who can edit the workspace.
 
     4. the working page, unless the `view` map's `state` in `coverage.md` is `stopped`: label "Trang ý tưởng (đang làm)", href its `artifact` address when the host is `claude.ai`, otherwise `specs/NNN-<slug>/view/index.html` when that file exists.
 

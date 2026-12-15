@@ -74,6 +74,8 @@ Which failures mean what, so packaging can decide:
 - A failed **content** or **evidence** item is a gap: it goes back to the interview through the router, or, in a labelled draft, shows as "not yet clarified".
 - A failed **Spec Kit headings** item is a repair of the requirement file, not a question for the user.
 
+In a review, CHK008 to CHK016 reopen the categories of their role's row (review module §4) instead.
+
 | File | Items | Categories to reopen |
 |---|---|---|
 | board | CHK001–CHK006 | A, C, D, E, F, M in order |

@@ -65,7 +65,7 @@ Build the roadmap from the pilot design the challenge lens wrote in `## Cost & R
 
 Rules:
 
-- Take the pilot design as written; do not redesign it. When no pilot design is on file, write the phases the files support, mark the pilot `chưa làm rõ`, and report the gap to the package module. When `cynefin` is `complex`, this gap is blocking: such an idea cannot be judged without a small test first.
+- Take the pilot design as written; do not redesign it. When no pilot design is on file, write the phases the files support, mark the pilot `chưa làm rõ`, and report the gap to the package module. When `cynefin` is `complex`, this gap is blocking: such an idea cannot be judged without a small test first. A review has no pilot: its next period's plan and its signals for looking again take that place, and no pilot gap is reported.
 - A pilot that only runs in a sale week or a holiday peak cannot prove the outcome; when the design says so, point it out in the review phase line and report it.
 - Rollout choices only the user can make (how many stores per wave, which region first, who decides at each checkpoint) are candidate questions (section 8).
 

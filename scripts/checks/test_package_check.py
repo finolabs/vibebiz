@@ -1400,6 +1400,13 @@ class DeckAlone(unittest.TestCase):  # spec 011 T003, T004
                 f.write("\n## Ví dụ ghi chép\n\n- type: tech-review\n- text: Chỉ là ví dụ.\n")
             self.assertTrue(any(p.startswith("false-review:") for p in package_check.check_path(idea)))
 
+    def test_a_tech_review_with_no_date_or_text_is_no_record(self):  # security re-review B1, FR-023
+        entry = "## D-002 — Xem lại\n\n- type: tech-review\n"
+        for lines, stands in (("", False), ("- date: 2026-11-20\n", False), ("- text: Giữ nguyên.\n", False),
+                              ("- date: 2026-11-20\n- text: Giữ nguyên.\n", True)):
+            with self.subTest(lines=lines):
+                self.assertEqual(package_check._records_tech_review(entry + lines), stands)
+
     def test_without_the_document_no_tech_link_is_current(self):  # code review B3, FR-025b
         data = self._alone()
         data["links"]["tech_artifact"] = "https://claude.ai/artifacts/old-tech"
@@ -1441,12 +1448,14 @@ class ReviewDeck(unittest.TestCase):  # spec 011 T018, T019, contracts/review-de
         problems = self._codes(data, "unanswered-question")
         self.assertTrue(any("AQ-1" in p for p in problems), problems)
 
-    def test_an_open_question_needs_its_row_and_owner_in_the_appendix(self):  # code review B4, FR-016
-        data = self._review()
-        appendix = next(s for s in data["board"]["slides"] if s["n"] == "appendix")
-        next(b for b in appendix["blocks"] if b["type"] == "questions")["items"][0]["owner"] = ""
-        problems = self._codes(data, "unanswered-question")
-        self.assertTrue(any("AQ-2" in p and "Q-001" in p for p in problems), problems)
+    def test_an_open_question_needs_its_row_text_and_owner_in_the_appendix(self):  # code review B4, FR-016
+        for field in ("owner", "text"):
+            with self.subTest(field=field):
+                data = self._review()
+                appendix = next(s for s in data["board"]["slides"] if s["n"] == "appendix")
+                next(b for b in appendix["blocks"] if b["type"] == "questions")["items"][0][field] = ""
+                problems = self._codes(data, "unanswered-question")
+                self.assertTrue(any("AQ-2" in p and "Q-001" in p for p in problems), problems)
 
     def test_a_gap_on_a_left_out_role_is_refused(self):  # code review B5, FR-017
         data = self._review()

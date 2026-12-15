@@ -1132,9 +1132,10 @@ def _records_no_action(decisions_md, decision, version):
 
 
 def _records_tech_review(decisions_md):
-    """Whether decisions.md holds a decision entry, its `## D-nnn` heading with a `type: tech-review` line under it
-    (core/outcomes/tech-review.md step 3); a type line under any other heading is no record."""
-    return any(re.match(r"D-\d{3}\b", e) and re.search(r"^-[ \t]*type:[ \t]*tech-review[ \t]*$", e, re.M)
+    """Whether decisions.md holds a decision entry, its `## D-nnn` heading with a `type: tech-review` line, a date and
+    a text under it (core/outcomes/tech-review.md step 3); a type line under any other heading is no record."""
+    lines = (r"type:[ \t]*tech-review[ \t]*$", r"date:[ \t]*\d{4}-\d{2}-\d{2}\b", r"text:[ \t]*\S")
+    return any(re.match(r"D-\d{3}\b", e) and all(re.search(r"^-[ \t]*" + line, e, re.M) for line in lines)
                for e in re.split(r"^##[ \t]", decisions_md, flags=re.M)[1:])
 
 
@@ -1273,8 +1274,9 @@ def question_problems(board, shown, approver_ids=None, open_ids=None):
     is given); each approver question in `approver_ids` is listed."""
     slides = _dicts(board.get("slides"))
     present = {str(s.get("n")).lower() for s in slides}
-    owned = {node["id"].strip() for s in slides if str(s.get("n")).lower() == "appendix" for _, node in _walk(s)
-             if isinstance(node, dict) and isinstance(node.get("id"), str) and not _blank(node.get("owner"))}
+    owned = {q["id"].strip() for s in slides if str(s.get("n")).lower() == "appendix" for _, node in _walk(s)
+             if isinstance(node, dict) and node.get("type") == "questions" for q in _dicts(node.get("items"))
+             if isinstance(q.get("id"), str) and not _blank(q.get("text")) and not _blank(q.get("owner"))}
     questions = board.get("questions", [])
     if not isinstance(questions, list):
         return ["unanswered-question: board.questions must be a list"]

@@ -66,7 +66,7 @@ Run every pass. Each pass has a letter used in finding ids.
 - a gap in a category readiness requires (problem, outcome, alternatives and scope; AI fit when AI is involved; at least a small, medium or large size for cost) is never acceptable, unless it is an open question owned by someone other than the user (for D, also a figure behind the chosen direction) that the section names: that is expected, report it as low only when the section does not name the question;
 - a gap in a category marked `deferred` with a reason is expected: report it as low only when the section does not say it is deferred;
 - an open question marked `blocking` with `status: open`, unless someone other than the user owns it: then it is expected, so it is no gap here, and the tech view still lists it as blocking; when its section does not name it, report it as low, as the first bullet does, whether it is blocking or not;
-- the riskiest assumption untested with no test in the plan's pilot.
+- the riskiest assumption untested with no test in the plan's pilot; in a review, with no signal for looking again that would show it wrong.
 
 **T: terminology drift.** Two words used for one thing across files ("khách quay lại" in Outcome, "khách trung thành" in the plan), or a glossary term used with another meaning.
 
