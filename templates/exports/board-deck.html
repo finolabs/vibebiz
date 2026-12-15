@@ -2877,10 +2877,14 @@
   .kind-sw.is-measured { background: var(--accent); }
   .kind-sw.is-assumed { background: var(--mark); }
   .kind-sw.is-estimate { background: repeating-linear-gradient(45deg, var(--mark) 0 3px, var(--tint) 3px 6px); border: 1px solid var(--mark); }
+  .kind-sw.is-confirmed { background: var(--accent-soft); border: 2px solid var(--accent); }
+  .kind-sw.is-projected { background: repeating-linear-gradient(45deg, var(--accent) 0 3px, var(--tint) 3px 6px); border: 1px solid var(--accent); }
   .kind-sw.is-unknown { border: 1px dashed var(--bad-ink); }
   .kind-seg.is-measured { background: var(--accent); color: var(--on-accent); }
   .kind-seg.is-assumed { background: var(--mark); color: var(--ink); }
   .kind-seg.is-estimate { background: repeating-linear-gradient(45deg, var(--mark) 0 6px, var(--tint) 6px 12px); color: var(--ink); }
+  .kind-seg.is-confirmed { background: var(--accent-soft); color: var(--ink); box-shadow: inset 0 0 0 2px var(--accent); }
+  .kind-seg.is-projected { background: repeating-linear-gradient(45deg, var(--accent-soft) 0 6px, var(--tint) 6px 12px); color: var(--ink); box-shadow: inset 0 0 0 1px var(--accent); }
   .kind-seg.is-unknown { border: 1px dashed var(--bad-ink); color: var(--bad-ink); }
   .kind-note { display: flex; justify-content: flex-end; margin-top: 0.6em; }
   .trace-matrix { font-size: max(1.1cqw, 12px); }
@@ -2894,11 +2898,18 @@
   .dot.is-measured { background: var(--accent); }
   .dot.is-assumed { background: var(--quiet); }
   .dot.is-estimate { border: 3px solid var(--quiet); }
+  .dot.is-confirmed { border: 3px solid var(--accent); }
+  .dot.is-projected { border: 2px dashed var(--quiet); }
   .dot.is-unknown { border: 2px dashed var(--bad-ink); }
   .trace-matrix td .dot + .sr-only + .dot { margin-left: 3px; }
   .trace-legend { display: flex; flex-wrap: wrap; gap: 0.4em 1.6em; align-items: center; color: var(--quiet); font-size: var(--fs-small); }
   .trace-legend > span { display: inline-flex; gap: 0.5em; align-items: center; }
   .trace-legend > .kind-note { margin: 0 0 0 auto; }
+  .trace-listed { font-size: var(--fs-small); color: var(--quiet); }
+  .trace-listed-title { margin: 0 0 0.2em; font-weight: 700; color: var(--ink); }
+  .trace-listed ul { margin: 0; padding: 0; list-style: none; columns: 2; column-gap: 2em; }
+  .trace-listed li { break-inside: avoid; }
+  .trace-listed-name { font-weight: 600; color: var(--ink); }
   .trace-based { margin: 0.3em 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.1em 2em; font-size: var(--fs-small); color: var(--quiet); }
   .trace-based > div { display: flex; gap: 0.5em; }
   .trace-based dt { font-weight: 700; color: var(--ink); white-space: nowrap; }
@@ -4220,8 +4231,14 @@
       estimateKey: "Ước tính chưa thẩm định",
       measured: "Số đo thực tế",
       assumed: "Giả định",
+      confirmed: "Người dùng xác nhận",
+      projected: "Dự phóng",
       kindMeasured: "đo thực tế",
       kindAssumed: "giả định",
+      kindConfirmed: "người dùng xác nhận",
+      kindProjected: "dự phóng",
+      basis: "Cơ sở",
+      listedTitle: "Số giả định và dự phóng",
       source: "Nguồn",
       period: "Kỳ",
       periodLower: "kỳ",
@@ -4356,8 +4373,14 @@
       estimateKey: "Estimate, not tech-reviewed",
       measured: "Measured",
       assumed: "Assumed",
+      confirmed: "Confirmed by the user",
+      projected: "Projected",
       kindMeasured: "measured",
       kindAssumed: "assumed",
+      kindConfirmed: "confirmed by the user",
+      kindProjected: "projected",
+      basis: "Basis",
+      listedTitle: "Assumed and projected figures",
       source: "Source",
       period: "Period",
       periodLower: "period",
@@ -4895,7 +4918,9 @@
     }
   })(data.theme);
 
-  var estimatePending = idea.estimate_status !== "tech-reviewed";
+  // not-applicable: the package has no tech document (spec 011), so nothing speaks of a tech review.
+  var techOff = idea.estimate_status === "not-applicable";
+  var estimatePending = !techOff && idea.estimate_status !== "tech-reviewed";
 
   var FIG = {};
   var FIG_ORDER = [];
@@ -5087,6 +5112,8 @@
   function kindText(f) {
     if (f.label === "measured") return el("span", null, t("kindMeasured"));
     if (f.label === "assumed") return el("span", null, t("kindAssumed"));
+    if (f.label === "confirmed") return el("span", null, t("kindConfirmed"));
+    if (f.label === "projected") return el("span", null, t("kindProjected"));
     return el("span", "missing", t("noLabel"));
   }
 
@@ -5842,13 +5869,15 @@
     if (readError) { target.appendChild(el("p", "notice bad", t("readError"))); return; }
     if (idea.version) target.appendChild(el("p", "meta", t("version", { date: formatDate(str(idea.version)) })));
     if (idea.draft === true) target.appendChild(el("p", "notice draft", t("draft")));
-    var est = el("p", "notice");
-    if (estimatePending) { est.appendChild(estimateBadge()); est.appendChild(document.createTextNode(" ")); }
-    est.appendChild(document.createTextNode(estimatePending ? t("estimatePending") : t("estimateDone")));
-    target.appendChild(est);
+    if (!techOff) {
+      var est = el("p", "notice");
+      if (estimatePending) { est.appendChild(estimateBadge()); est.appendChild(document.createTextNode(" ")); }
+      est.appendChild(document.createTextNode(estimatePending ? t("estimatePending") : t("estimateDone")));
+      target.appendChild(est);
+    }
     var links = isObj(data.links) ? data.links : {};
     var ul = el("ul", "links");
-    ["board_artifact", "tech_artifact", "slides", "docs"].forEach(function (key) {
+    (techOff ? ["board_artifact", "slides"] : ["board_artifact", "tech_artifact", "slides", "docs"]).forEach(function (key) {
       var href = links[key];
       if (storedAddress(href)) {
         var li = el("li");
@@ -12552,7 +12581,7 @@
     }
     if (str(idea.version).trim()) row(t("versionLabel"), formatDate(str(idea.version)));
     var estimates = FIG_ORDER.filter(function (id) { return FIG[id].estimate === true; }).length;
-    if (estimates) {
+    if (estimates && !techOff) {
       var est = el("span", "cover-est");
       if (estimatePending) {
         var sw = el("i", "est-sw");
@@ -12730,13 +12759,13 @@
     var body = el("div", "slide-body");
 
     function kindOf(f) {
-      if (f.estimate === true) return "estimate";
-      if (f.label === "measured") return "measured";
-      if (f.label === "assumed") return "assumed";
+      if (f.estimate === true && !techOff) return "estimate";
+      if (f.label === "measured" || f.label === "confirmed" || f.label === "assumed" || f.label === "projected") return f.label;
       return "unknown";
     }
-    var KINDS = [["measured", "kindMeasured"], ["assumed", "kindAssumed"], ["estimate", "kindEstimate"], ["unknown", "noLabel"]];
-    var count = { measured: 0, assumed: 0, estimate: 0, unknown: 0 };
+    var KINDS = [["measured", "kindMeasured"], ["confirmed", "kindConfirmed"], ["assumed", "kindAssumed"],
+      ["projected", "kindProjected"], ["estimate", "kindEstimate"], ["unknown", "noLabel"]];
+    var count = { measured: 0, confirmed: 0, assumed: 0, projected: 0, estimate: 0, unknown: 0 };
     FIG_ORDER.forEach(function (id) { count[kindOf(FIG[id])]++; });
 
     var top = el("div", "kind-wrap");
@@ -12822,13 +12851,32 @@
         item.appendChild(document.createTextNode(t(k[1]) + (k[0] === "estimate" && estimatePending ? ", " + t("notTechReviewed").toLowerCase() : "")));
         legend.appendChild(item);
       });
-      legend.appendChild(el("span", null, t("traceNote")));
+      if (!techOff) legend.appendChild(el("span", null, t("traceNote")));
       // The pending-estimates badge closes the legend row instead of taking a row of its own (16:9 budget).
       if (note) { legend.appendChild(note); note = null; }
       body.appendChild(legend);
     }
     if (note) top.appendChild(note);
 
+    // Every assumed and projected figure by name, a projection with its basis (spec 011); none, nothing said.
+    var listed = FIG_ORDER.filter(function (id) { return FIG[id].label === "assumed" || FIG[id].label === "projected"; });
+    if (listed.length) {
+      var box = el("div", "trace-listed");
+      box.appendChild(el("p", "trace-listed-title", t("listedTitle")));
+      var ul = el("ul");
+      listed.forEach(function (id) {
+        var f = FIG[id];
+        var li = el("li");
+        li.appendChild(el("span", "trace-listed-name", str(f.name).trim() ? str(f.name).trim() + " (" + id + ")" : id));
+        li.appendChild(document.createTextNode(": " + formatValue(f) + ", " + t(f.label)));
+        if (f.label === "projected" && str(f.basis).trim()) {
+          li.appendChild(document.createTextNode("; " + t("basis") + ": " + str(f.basis).trim()));
+        }
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+      body.appendChild(box);
+    }
 
     shell.sec.appendChild(body);
     shell.sec.appendChild(shell.foot);

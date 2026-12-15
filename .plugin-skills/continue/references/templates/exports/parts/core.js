@@ -22,8 +22,14 @@
       estimateKey: "Ước tính chưa thẩm định",
       measured: "Số đo thực tế",
       assumed: "Giả định",
+      confirmed: "Người dùng xác nhận",
+      projected: "Dự phóng",
       kindMeasured: "đo thực tế",
       kindAssumed: "giả định",
+      kindConfirmed: "người dùng xác nhận",
+      kindProjected: "dự phóng",
+      basis: "Cơ sở",
+      listedTitle: "Số giả định và dự phóng",
       source: "Nguồn",
       period: "Kỳ",
       periodLower: "kỳ",
@@ -158,8 +164,14 @@
       estimateKey: "Estimate, not tech-reviewed",
       measured: "Measured",
       assumed: "Assumed",
+      confirmed: "Confirmed by the user",
+      projected: "Projected",
       kindMeasured: "measured",
       kindAssumed: "assumed",
+      kindConfirmed: "confirmed by the user",
+      kindProjected: "projected",
+      basis: "Basis",
+      listedTitle: "Assumed and projected figures",
       source: "Source",
       period: "Period",
       periodLower: "period",
@@ -697,7 +709,9 @@
     }
   })(data.theme);
 
-  var estimatePending = idea.estimate_status !== "tech-reviewed";
+  // not-applicable: the package has no tech document (spec 011), so nothing speaks of a tech review.
+  var techOff = idea.estimate_status === "not-applicable";
+  var estimatePending = !techOff && idea.estimate_status !== "tech-reviewed";
 
   var FIG = {};
   var FIG_ORDER = [];
@@ -889,6 +903,8 @@
   function kindText(f) {
     if (f.label === "measured") return el("span", null, t("kindMeasured"));
     if (f.label === "assumed") return el("span", null, t("kindAssumed"));
+    if (f.label === "confirmed") return el("span", null, t("kindConfirmed"));
+    if (f.label === "projected") return el("span", null, t("kindProjected"));
     return el("span", "missing", t("noLabel"));
   }
 
@@ -1644,13 +1660,15 @@
     if (readError) { target.appendChild(el("p", "notice bad", t("readError"))); return; }
     if (idea.version) target.appendChild(el("p", "meta", t("version", { date: formatDate(str(idea.version)) })));
     if (idea.draft === true) target.appendChild(el("p", "notice draft", t("draft")));
-    var est = el("p", "notice");
-    if (estimatePending) { est.appendChild(estimateBadge()); est.appendChild(document.createTextNode(" ")); }
-    est.appendChild(document.createTextNode(estimatePending ? t("estimatePending") : t("estimateDone")));
-    target.appendChild(est);
+    if (!techOff) {
+      var est = el("p", "notice");
+      if (estimatePending) { est.appendChild(estimateBadge()); est.appendChild(document.createTextNode(" ")); }
+      est.appendChild(document.createTextNode(estimatePending ? t("estimatePending") : t("estimateDone")));
+      target.appendChild(est);
+    }
     var links = isObj(data.links) ? data.links : {};
     var ul = el("ul", "links");
-    ["board_artifact", "tech_artifact", "slides", "docs"].forEach(function (key) {
+    (techOff ? ["board_artifact", "slides"] : ["board_artifact", "tech_artifact", "slides", "docs"]).forEach(function (key) {
       var href = links[key];
       if (storedAddress(href)) {
         var li = el("li");

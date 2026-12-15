@@ -4409,5 +4409,59 @@ class StoredAddresses(unittest.TestCase):
                 self.assertEqual([h for h in hrefs if "evil" in h or "@" in h], [])
 
 
+class DeckAloneRender(unittest.TestCase):  # spec 011 T006
+    """A deck packaged without the tech document says nothing of a tech review, and every figure says what it is."""
+
+    TECH_WORDS = ("kỹ thuật", "tech-review", "tech review", "tech team", "tech document")
+
+    def _alone(self, language="vi"):
+        data = _load("valid_deck_alone.json")
+        data["idea"]["language"] = language
+        for fig in data["numbers"]:
+            fig["estimate"] = True  # an estimate flag means nothing without the tech document
+        return data
+
+    def test_no_text_about_a_tech_review_or_document(self):
+        for language in ("vi", "en"):
+            with self.subTest(language=language):
+                text = _text(render("board-deck", self._alone(language))["markup"]).lower()
+                for word in self.TECH_WORDS:
+                    self.assertNotIn(word, text)
+
+    def test_sources_page_lists_assumed_and_projected_figures_with_the_basis(self):
+        data = self._alone()
+        trace = _text(slide_markup(render("board-deck", data), "trace"))
+        self.assertIn("Dự phóng", trace)
+        self.assertIn("Chi phí thí điểm chia cho số đơn đổi trả giảm mỗi tháng", trace)
+        for fid in ("N-return-target", "N-budget", "N-payback"):
+            self.assertIn(fid, trace)
+        listed = trace[trace.index("Số giả định và dự phóng"):]
+        self.assertNotIn("N-return-cost", listed, "a measured figure is not listed")
+        self.assertNotIn("N-return-rate", listed, "a confirmed figure is not listed")
+
+    def test_new_labels_in_both_languages(self):
+        vi = _text(slide_markup(render("board-deck", self._alone()), "trace"))
+        self.assertIn("người dùng xác nhận", vi.lower())
+        en = _text(slide_markup(render("board-deck", self._alone("en")), "trace"))
+        self.assertIn("confirmed by the user", en.lower())
+        self.assertIn("Projected", en)
+        self.assertIn("Assumed and projected figures", en)
+
+    def test_no_assumed_or_projected_figure_says_nothing_of_it(self):
+        data = self._alone()
+        for fig in data["numbers"]:
+            fig["label"] = "measured"
+            fig.pop("basis", None)
+        trace = _text(slide_markup(render("board-deck", data), "trace"))
+        self.assertNotIn("Số giả định và dự phóng", trace)
+        self.assertNotIn("Cơ sở", trace)
+
+    def test_with_the_tech_document_the_review_state_and_pointer_stay(self):
+        board = _text(render("board-deck", _load("valid/exports/data.json"))["markup"])
+        self.assertIn("Chưa qua kỹ thuật thẩm định", board)
+        self.assertIn("Bảng số liệu đầy đủ nằm trong tài liệu cho đội kỹ thuật.", board)
+        self.assertIn("Số giả định và dự phóng", board)
+
+
 if __name__ == "__main__":
     unittest.main()

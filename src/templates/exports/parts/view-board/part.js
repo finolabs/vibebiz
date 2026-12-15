@@ -224,7 +224,7 @@
     }
     if (str(idea.version).trim()) row(t("versionLabel"), formatDate(str(idea.version)));
     var estimates = FIG_ORDER.filter(function (id) { return FIG[id].estimate === true; }).length;
-    if (estimates) {
+    if (estimates && !techOff) {
       var est = el("span", "cover-est");
       if (estimatePending) {
         var sw = el("i", "est-sw");
@@ -402,13 +402,13 @@
     var body = el("div", "slide-body");
 
     function kindOf(f) {
-      if (f.estimate === true) return "estimate";
-      if (f.label === "measured") return "measured";
-      if (f.label === "assumed") return "assumed";
+      if (f.estimate === true && !techOff) return "estimate";
+      if (f.label === "measured" || f.label === "confirmed" || f.label === "assumed" || f.label === "projected") return f.label;
       return "unknown";
     }
-    var KINDS = [["measured", "kindMeasured"], ["assumed", "kindAssumed"], ["estimate", "kindEstimate"], ["unknown", "noLabel"]];
-    var count = { measured: 0, assumed: 0, estimate: 0, unknown: 0 };
+    var KINDS = [["measured", "kindMeasured"], ["confirmed", "kindConfirmed"], ["assumed", "kindAssumed"],
+      ["projected", "kindProjected"], ["estimate", "kindEstimate"], ["unknown", "noLabel"]];
+    var count = { measured: 0, confirmed: 0, assumed: 0, projected: 0, estimate: 0, unknown: 0 };
     FIG_ORDER.forEach(function (id) { count[kindOf(FIG[id])]++; });
 
     var top = el("div", "kind-wrap");
@@ -494,13 +494,32 @@
         item.appendChild(document.createTextNode(t(k[1]) + (k[0] === "estimate" && estimatePending ? ", " + t("notTechReviewed").toLowerCase() : "")));
         legend.appendChild(item);
       });
-      legend.appendChild(el("span", null, t("traceNote")));
+      if (!techOff) legend.appendChild(el("span", null, t("traceNote")));
       // The pending-estimates badge closes the legend row instead of taking a row of its own (16:9 budget).
       if (note) { legend.appendChild(note); note = null; }
       body.appendChild(legend);
     }
     if (note) top.appendChild(note);
 
+    // Every assumed and projected figure by name, a projection with its basis (spec 011); none, nothing said.
+    var listed = FIG_ORDER.filter(function (id) { return FIG[id].label === "assumed" || FIG[id].label === "projected"; });
+    if (listed.length) {
+      var box = el("div", "trace-listed");
+      box.appendChild(el("p", "trace-listed-title", t("listedTitle")));
+      var ul = el("ul");
+      listed.forEach(function (id) {
+        var f = FIG[id];
+        var li = el("li");
+        li.appendChild(el("span", "trace-listed-name", str(f.name).trim() ? str(f.name).trim() + " (" + id + ")" : id));
+        li.appendChild(document.createTextNode(": " + formatValue(f) + ", " + t(f.label)));
+        if (f.label === "projected" && str(f.basis).trim()) {
+          li.appendChild(document.createTextNode("; " + t("basis") + ": " + str(f.basis).trim()));
+        }
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+      body.appendChild(box);
+    }
 
     shell.sec.appendChild(body);
     shell.sec.appendChild(shell.foot);

@@ -381,10 +381,14 @@
   .kind-sw.is-measured { background: var(--accent); }
   .kind-sw.is-assumed { background: var(--mark); }
   .kind-sw.is-estimate { background: repeating-linear-gradient(45deg, var(--mark) 0 3px, var(--tint) 3px 6px); border: 1px solid var(--mark); }
+  .kind-sw.is-confirmed { background: var(--accent-soft); border: 2px solid var(--accent); }
+  .kind-sw.is-projected { background: repeating-linear-gradient(45deg, var(--accent) 0 3px, var(--tint) 3px 6px); border: 1px solid var(--accent); }
   .kind-sw.is-unknown { border: 1px dashed var(--bad-ink); }
   .kind-seg.is-measured { background: var(--accent); color: var(--on-accent); }
   .kind-seg.is-assumed { background: var(--mark); color: var(--ink); }
   .kind-seg.is-estimate { background: repeating-linear-gradient(45deg, var(--mark) 0 6px, var(--tint) 6px 12px); color: var(--ink); }
+  .kind-seg.is-confirmed { background: var(--accent-soft); color: var(--ink); box-shadow: inset 0 0 0 2px var(--accent); }
+  .kind-seg.is-projected { background: repeating-linear-gradient(45deg, var(--accent-soft) 0 6px, var(--tint) 6px 12px); color: var(--ink); box-shadow: inset 0 0 0 1px var(--accent); }
   .kind-seg.is-unknown { border: 1px dashed var(--bad-ink); color: var(--bad-ink); }
   .kind-note { display: flex; justify-content: flex-end; margin-top: 0.6em; }
   .trace-matrix { font-size: max(1.1cqw, 12px); }
@@ -398,11 +402,18 @@
   .dot.is-measured { background: var(--accent); }
   .dot.is-assumed { background: var(--quiet); }
   .dot.is-estimate { border: 3px solid var(--quiet); }
+  .dot.is-confirmed { border: 3px solid var(--accent); }
+  .dot.is-projected { border: 2px dashed var(--quiet); }
   .dot.is-unknown { border: 2px dashed var(--bad-ink); }
   .trace-matrix td .dot + .sr-only + .dot { margin-left: 3px; }
   .trace-legend { display: flex; flex-wrap: wrap; gap: 0.4em 1.6em; align-items: center; color: var(--quiet); font-size: var(--fs-small); }
   .trace-legend > span { display: inline-flex; gap: 0.5em; align-items: center; }
   .trace-legend > .kind-note { margin: 0 0 0 auto; }
+  .trace-listed { font-size: var(--fs-small); color: var(--quiet); }
+  .trace-listed-title { margin: 0 0 0.2em; font-weight: 700; color: var(--ink); }
+  .trace-listed ul { margin: 0; padding: 0; list-style: none; columns: 2; column-gap: 2em; }
+  .trace-listed li { break-inside: avoid; }
+  .trace-listed-name { font-weight: 600; color: var(--ink); }
   .trace-based { margin: 0.3em 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.1em 2em; font-size: var(--fs-small); color: var(--quiet); }
   .trace-based > div { display: flex; gap: 0.5em; }
   .trace-based dt { font-weight: 700; color: var(--ink); white-space: nowrap; }
