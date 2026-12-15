@@ -1,0 +1,74 @@
+# Module: deck design
+
+Design the board deck for this idea, one composition per slide, as the art director of a top studio would for this client. `exports/data.json` is the content; this module decides how it looks. The bar: a stranger takes the deck for the work of a design studio, and each slide can be redrawn from memory after one look.
+
+The files: you write `exports/deck.src.html` (one `<style>` and the slides). `templates/exports/deck.py` turns it into `exports/board-deck.html`: it fills the figures, embeds the fonts, adds the page frame and keyboard navigation, and checks the result.
+
+## 1. Plan before any markup
+
+Read every slide's title, message, blocks and figures, then write the plan as a comment at the top of `deck.src.html`, one line per slide:
+
+`n | the claim, in at most 12 words | the shape that proves it | ground | the one loudest element`
+
+- **Claim.** The slide's title, cut for a large headline of one or two lines. Split or merge slides when a claim needs it; keep the order of the argument and every fact the decision rests on. Detail the claim does not need goes to the notes line or the appendix: after the argument, one slide with what is still open and who answers it, then one with the methods used and the matters weighed (export guidelines §2 "Frameworks"). They follow the same system, quieter.
+- **Shape.** The form the content already has. Find it by asking what one would draw on a whiteboard to convince someone: money in, money out; a gap closing; people leaving; weeks passing. §3 lists starting points. At least half of the slides carry a drawn shape made from their own figures.
+- **Motif.** Choose one visual idea out of the subject itself (one square per delivered item, one dot per customer, a shelf, a route, a receipt) and let the cover and at least one later slide share it. On the cover it is drawn from the idea's real figures, large, cropped by the edge.
+- **Ground.** White, the dark brand colour, or the loud accent, filling the whole slide or a whole side of it. Alternate them so that about a third of the slides are not white, and place the strongest change of ground on the turning point of the argument.
+
+Then read the plan as a critic: where two neighbouring slides have the same composition, or a line would fit any other company's deck, change it. Done when every line names a shape or a typographic composition of its own.
+
+## 2. The system
+
+Set these once, as CSS variables, and hold them on every slide.
+
+- **Colour: four roles.** Ink (near black, tinted to the brand), dark ground, one loud accent, one pale tint; greys are steps of the ink. Brand order is export guidelines §4. When the brand gives one colour, derive the rest from it; with no brand recorded, take the colours from the idea's subject, as a designer would for a new client. The accent means one thing through the whole deck (our proposal, this year, the gain) and lands on the element the claim is about. Text on every ground keeps 4.5:1.
+- **Type: two families, few sizes.** `"Be Vietnam Pro"` 600 for headlines and figures, `"VB Sans"` 400/600 for text; both are embedded. Cover 88–104 px; headline 44–48 px, line height 1.2, letter-spacing -0.028em; text 18–20 px; notes line 13–14 px. Words that are themselves the slide's content (names, a question, a short list) are set at 27–34 px, or at 56–72 px when they are the loudest element.
+- **Figures are pictures.** The figure the claim rests on is 110–240 px, letter-spacing -0.05em, with its unit at about a quarter of that size beside it. Everything else on the slide is at most a third of it: the jump in scale is the hierarchy.
+- **Frame.** 1280 × 720, margin 64. Headline top-left at y 52. Shapes may bleed off an edge; text stays inside the margin. Notes line at the bottom left: source, period, and which figures are assumed or projected; page number at the bottom right. On a split ground, colour each half of the line for the ground under it.
+- **Space.** Fill the width. Content starts about 48 px under the headline and reaches the notes line; what is left empty is one large area, not gaps spread between small blocks.
+- **Edges.** Square corners, flat fills, hairlines only where they separate rows. Groups are made by space, alignment and ground, so cards, shadows, gradients, icons, pills and small capitals above headings have no work to do here.
+
+## 3. Shapes to start from
+
+| The content says | Draw |
+|---|---|
+| A count of things | one mark per thing, grouped by time or type |
+| A versus B in size | two bars running across the slide from the left edge, the figure set inside each |
+| Change over time, two periods | two lines on one axis, the area between them filled, labels at the line ends; three or four values printed, not all |
+| Several measures before and after | one fan from a shared starting point indexed to 100, real values at the ends |
+| A return on money | coins or bars of equal size, one in, the rest out, the remainder cut to its true share |
+| A sum | the terms in one large line with their operators and brackets |
+| A target not yet reached | one long scale with today, the target and the gap named |
+| Alternatives | columns or rows of unequal weight, the recommended one on its own ground and larger |
+| A plan | lanes on a time axis, bars as long as the work, the decision date as a full-height line |
+| A process before and after | one path with its steps at true duration, the removed part ghosted |
+| Scope | two fields of unequal size: in, and later |
+| Risk and stop rules | the threshold as the largest figure of the slide, its condition beneath |
+| People or roles | one mark each, the one that changes drawn differently |
+| Only words | large type in two columns on a coloured ground, or two columns of ruled rows beside a full-height coloured side |
+
+A table stays a table when the reader must look values up: five rows at most, rows ruled, the column that matters in display size, the others quiet.
+
+Charts: one axis starting at zero for bars; every length, area and position computed from the figures, never by eye; series named at their ends instead of in a legend; a projected value drawn with a dashed edge or a dotted line, filled only when it is the claim.
+
+## 4. Write the source
+
+`deck.src.html` holds the plan comment, one `<style>`, then `<section class="slide" id="slide-1">…</section>` for the cover and each following slide. Position with CSS grid or absolute coordinates in px on the 1280 × 720 slide; draw with inline SVG or plain boxes. No script, no outside address.
+
+- A figure from the data is a token: `{{N-08}}` prints value and unit, `{{N-08|v}}` the value alone (to set the unit smaller), `{{N-08|tr}}` and `{{N-08|tỷ}}` the value in millions or billions. Typed digits are for dates, counts you can see on the slide and arithmetic you state on it.
+- The notes line is `<footer class="foot"><span>Nguồn: …</span><span class="page"></span></footer>`; the script numbers the page. The cover has none.
+- Add no fact, reason or adjective the data does not hold. Keep "dự kiến", "khoảng", "có thể" where the data has them.
+
+Run `python3 '…/templates/exports/deck.py' --idea '<idea folder>'` and clear every line it prints except `note`.
+
+## 5. Look, then fix
+
+Open `board-deck.html` in whatever this session can screenshot with, at 1280 × 720, and look at every slide as an image, not at the markup. `deckCheck()` in the page's console lists text that collides, leaves the margin, is too small or too faint for its ground; clear it first. Then ask of each image:
+
+1. Does the claim reach you in three seconds, from the shape alone?
+2. Is one element clearly the loudest, and is it the one the claim is about?
+3. Is there an empty third or a crowded corner? Enlarge the shape or move the weight.
+4. Does it look like its neighbour, or like a slide from any other deck? Recompose it.
+5. Is every label beside what it names, and every line of text whole, with no single word left on its own line?
+
+Then view all slides together on one sheet and judge the rhythm of grounds, scales and compositions. Redo the weakest two slides even when nothing is wrong with them. Done when a full pass over fresh images finds nothing to change; expect two or three passes.
