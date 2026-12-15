@@ -21,7 +21,8 @@ SLOT = '<span class="estimate"></span>'
 
 
 def drawn(figure):
-    return "%s=%s" % (figure["id"], json.dumps(figure["value"]))
+    unit = figure["unit"]
+    return "%s=%s%s%s" % (figure["id"], json.dumps(figure["value"]), "" if unit == "%" else " ", unit)
 
 
 def source(body, values="", style=".slide h2{font-size:46px}"):
@@ -95,6 +96,13 @@ class Designed(unittest.TestCase):
             digest = base64.b64encode(hashlib.sha256(script.encode("utf-8")).digest()).decode()
             self.assertEqual(policy, f"'sha256-{digest}'")
 
+    def test_the_page_check_defines_every_function_it_calls(self):
+        script = re.search(r'SCRIPT = """(.*?)"""', (EXPORTS / "deck.py").read_text(encoding="utf-8"), re.S)[1]
+        called = set(re.findall(r"(?<![.\w])([a-z]\w*)\(", script))
+        known = set(re.findall(r"function (\w+)\(", script)) | {"function", "for", "if", "while", "return"}
+        browser = {"addEventListener", "getComputedStyle", "parseFloat"}
+        self.assertEqual(called - known - browser, set())
+
     def test_a_value_changed_since_the_slide_was_drawn_stops(self):
         with Idea() as idea:
             figure = next(n for n in idea.data()["numbers"] if n["unit"] == "%")
@@ -103,6 +111,22 @@ class Designed(unittest.TestCase):
                           self.pack(idea, text)[0].stdout)
             old = source("Gấp đôi", drawn({**figure, "value": 99}))
             self.assertIn("deck-stale: slide 1 was drawn from %s=99" % figure["id"], self.pack(idea, old)[0].stdout)
+            unit = source("Gấp đôi", drawn({**figure, "unit": "‰"}))
+            self.assertIn("deck-stale: slide 1 was drawn from %s=" % figure["id"], self.pack(idea, unit)[0].stdout)
+
+    def test_a_figure_no_one_sees_is_not_printed(self):
+        with Idea() as idea:
+            figure = next(n for n in idea.data()["numbers"] if n["unit"] == "%")
+            hidden = "<svg><defs><text>{{%s}}</text></defs></svg>" % figure["id"]
+            result, _ = self.pack(idea, source(hidden))
+            self.assertRegex(result.stdout, r"note: left out.*\b%s\b" % figure["id"])
+            result, _ = self.pack(idea, source(hidden, drawn(figure)))
+            self.assertIn("note: drawn only, slide 1 names but does not print: " + figure["id"], result.stdout)
+
+    def test_a_figure_in_the_style_stops(self):
+        with Idea() as idea:
+            result, _ = self.pack(idea, source("Một", style='h2::after{content:"{{N-999}}"}'))
+            self.assertIn("deck-token: the style holds a figure", result.stdout)
 
     def test_a_rounded_value_is_listed(self):
         sys.path.insert(0, str(EXPORTS))
@@ -111,7 +135,7 @@ class Designed(unittest.TestCase):
         finally:
             sys.path.pop(0)
         raw = json.dumps({"idea": {"title": "x"}, "numbers": [{"id": "N-1", "value": 10.125, "unit": "%"}]})
-        page, stops, notes = deck.build(source("{{N-1}}", "N-1=10.125"), raw, "", ["N-1", "N-2"])
+        page, stops, notes = deck.build(source("{{N-1}}", "N-1=10.125%"), raw, "", ["N-1", "N-2"])
         self.assertEqual(stops, [])
         self.assertIn("10,13%", page)
         self.assertEqual(notes, ["note: rounded, slide 1 N-1 prints as 10,13",

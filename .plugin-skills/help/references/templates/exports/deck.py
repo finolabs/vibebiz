@@ -35,30 +35,43 @@ var pen=document.createElement('canvas').getContext('2d',{willReadFrequently:tru
 function rgb(c){if(known[c])return known[c];pen.clearRect(0,0,1,1);pen.fillStyle='#0000';pen.fillStyle=c||'#0000';pen.fillRect(0,0,1,1);
   var d=pen.getImageData(0,0,1,1).data;return known[c]=[d[0],d[1],d[2],d[3]/255];}
 function over(a,b,k){k*=a[3];return [0,1,2].map(function(i){return a[i]*k+b[i]*(1-k);});}
-function seen(e){for(var k=1;e&&e.nodeType===1;e=e.parentElement)k*=+getComputedStyle(e).opacity;return k;}
 function lum(c){var v=c.map(function(x){x/=255;return x<=0.03928?x/12.92:Math.pow((x+0.055)/1.055,2.4);});return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2];}
-function under(x,y){
-  var a=document.elementsFromPoint(x,y),on=[],i,c,svg,p,k;
-  for(i=0;i<a.length;i++){c=getComputedStyle(a[i]);svg=a[i].ownerSVGElement;
-    if(a[i].closest('text'))continue;
-    p=rgb(svg?c.fill:c.backgroundColor);k=seen(a[i])*(svg?+c.fillOpacity:1);on.push([p,k]);if(p[3]*k>0.99)break;}
-  return on.reduceRight(function(g,l){return over(l[0],g,l[1]);},[255,255,255]);}
+function mix(a,b,k){return a.map(function(v,i){return v*k+b[i]*(1-k);});}
+// [text colour, ground colour] as painted at a point: every group is composed first, then its opacity applied.
+function pair(e,ink,x,y){
+  var chain=[],all=document.elementsFromPoint(x,y).reverse(),p,top=all.indexOf(e);
+  for(p=e;p&&p.nodeType===1;p=p.parentElement)chain.unshift(p);
+  function coat(el,two,k){var c=getComputedStyle(el),svg=el.ownerSVGElement,f=rgb(svg?c.fill:c.backgroundColor);
+    return two.map(function(g){return over(f,g,k*(svg?+c.fillOpacity:1));});}
+  function paint(i,base){
+    var el=chain[i],two=[base,base],low=[],high=[];
+    if(!el.ownerSVGElement&&all.indexOf(el)>=0)two=coat(el,two,1);
+    all.forEach(function(o,n){if(o.closest('text')||chain.indexOf(o)>=0)return;
+      for(var k=1,q=o;q&&chain.indexOf(q)<0;q=q.parentElement)k*=+getComputedStyle(q).opacity;
+      if(q===el)(top>=0&&n>top?high:low).push([o,k]);});
+    low.forEach(function(l){two=coat(l[0],two,l[1]);});
+    two=i<chain.length-1?paint(i+1,two[1]):[over(ink,two[1],e.ownerSVGElement?+getComputedStyle(e).fillOpacity:1),two[1]];
+    high.forEach(function(l){two=coat(l[0],two,l[1]);});
+    var k=+getComputedStyle(el).opacity;return two.map(function(c){return mix(c,base,k);});}
+  return paint(0,[255,255,255]);}
 window.deckCheck=function(){
   var out=[];
   document.querySelectorAll('.slide').forEach(function(s){
     s.scrollIntoView({block:'center',behavior:'instant'});
     var b=s.getBoundingClientRect(),k=b.width/1280,boxes=[],w=document.createTreeWalker(s,NodeFilter.SHOW_TEXT),n;
+    s.querySelectorAll('.estimate>span,.draft-mark').forEach(function(m){
+      if(!m.getClientRects().length||parseFloat(getComputedStyle(m).fontSize)<13)out.push(s.id+' hidden label: '+m.textContent);});
     while((n=w.nextNode())){
       var t=n.textContent.trim();if(!t)continue;
       var r=document.createRange();r.selectNodeContents(n);
       var size=parseFloat(getComputedStyle(n.parentElement).fontSize);
       if(size<(n.parentElement.closest('.foot')?13:15))out.push(s.id+' small '+size+'px: '+t.slice(0,40));
-      var style=getComputedStyle(n.parentElement),svg=n.parentElement.ownerSVGElement,ink=rgb(svg?style.fill:style.color),k2=seen(n.parentElement)*(svg?+style.fillOpacity:1);
+      var style=getComputedStyle(n.parentElement),svg=n.parentElement.ownerSVGElement,ink=rgb(svg?style.fill:style.color);
       [].forEach.call(r.getClientRects(),function(q){
         if(q.width<1)return;
         [0.05,0.5,0.95].some(function(f){
-          var g=under(q.left+q.width*f,q.top+q.height/2);
-          var A=lum(over(ink,g,k2)),B=lum(g),c=(Math.max(A,B)+0.05)/(Math.min(A,B)+0.05);
+          var g=pair(n.parentElement,ink,q.left+q.width*f,q.top+q.height/2);
+          var A=lum(g[0]),B=lum(g[1]),c=(Math.max(A,B)+0.05)/(Math.min(A,B)+0.05);
           if(c<(size>=24?3:4.5)){out.push(s.id+' contrast '+c.toFixed(1)+': '+t.slice(0,40));return true;}return false;});
         var h=q.height/k,trim=Math.max(0,(h-size*0.72)/2);
         var x={l:(q.left-b.left)/k,r:(q.right-b.left)/k,t:(q.top-b.top)/k+trim,b:(q.bottom-b.top)/k-trim,s:t,n:n};
@@ -79,9 +92,11 @@ def number(value, lang):
     return (plain if lang == "en" else plain.translate(str.maketrans(",.", ".,"))), exact
 
 
-def drawn_value(value):
-    """A figure's value as `data-drawn` writes it."""
-    return " ".join(value.split()) if isinstance(value, str) else json.dumps(value)
+def drawn_value(fig):
+    """A figure's value and unit as `data-drawn` writes them: 14%, 12 tuần."""
+    value, unit = fig["value"], str(fig.get("unit") or "")
+    text = value if isinstance(value, str) else json.dumps(value)
+    return " ".join((text + ("" if unit == "%" else " ") + unit).split())
 
 
 # What a slide may hold. The page is written again from the parsed source, so nothing outside these lists reaches it.
@@ -97,6 +112,8 @@ ATTRS = set("class id style role lang width height colspan rowspan viewbox prese
             "lengthadjust startoffset patternunits patterncontentunits patterntransform gradientunits "
             "gradienttransform spreadmethod clippathunits maskunits maskcontentunits marker-start marker-mid "
             "marker-end markerwidth markerheight markerunits refx refy orient data-drawn".split())
+# Text in these is not on the slide by itself, so a figure there does not count as printed.
+UNSEEN = {"title", "desc", "defs", "symbol", "clippath", "mask", "pattern", "marker"}
 CSS_OUTSIDE = re.compile(r"<|@import|\b(?:image-set|src)\(|url\(\s*[\"']?\s*(?![\"'#\s]|data:image/)", re.I)
 FACES = re.compile(r"@font-face\s*\{[^}]*\}")
 DRAFT = {"vi": "Bản nháp", "en": "Draft"}
@@ -106,10 +123,15 @@ TYPED_LABEL = re.compile(r"chưa\s+qua\s+(?:đội\s+)?kỹ\s+thuật\s+thẩm\s
 SHOWN = "visibility:visible!important;opacity:1!important;"
 
 
-def outside(css):
-    """The part of a stylesheet or style value that reaches outside the page, with CSS escapes read first."""
-    css = re.sub(r"\\([0-9a-fA-F]{1,6})\s?|\\(.)",
+def plain_css(css):
+    """The CSS with its escapes read."""
+    return re.sub(r"\\([0-9a-fA-F]{1,6})\s?|\\(.)",
                  lambda m: m[2] or (chr(int(m[1], 16)) if 0 < int(m[1], 16) < 0x110000 else " "), css)
+
+
+def outside(css):
+    """The part of a stylesheet or style value that reaches outside the page."""
+    css = plain_css(css)
     hit = CSS_OUTSIDE.search(css)
     return hit and " ".join(css[hit.start():hit.start() + 40].split())
 
@@ -203,7 +225,7 @@ class Slides(HTMLParser):
             if text.strip():
                 self.stop("deck-markup", "has text outside its section")
             return
-        hidden = any(tag in ("title", "desc") for tag, _, _ in self.open)
+        hidden = any(tag in UNSEEN for tag, _, _ in self.open)
         if not hidden:
             self.words_on.append(TOKEN.sub(" ", text))
         done, at = [], 0
@@ -235,16 +257,20 @@ class Slides(HTMLParser):
         """Closes one slide: the values it was drawn from, the labels its state needs, the typed digits."""
         wrote = dict(re.findall(r"([A-Z]+-\d+)=(.*?)(?=\s+[A-Z]+-\d+=|\s*$)", self.drawn))
         for fid in sorted(wrote):
-            now = (self.figures.get(fid) or {}).get("value")
+            fig = self.figures.get(fid) or {}
+            now = None if fig.get("value") is None else drawn_value(fig)
             if now is None:
                 self.stop("deck-figure", f"{fid} in data-drawn has no value in data.json")
-            elif wrote[fid] != drawn_value(now):
-                self.stop("deck-stale", f"was drawn from {fid}={wrote[fid]}, now {drawn_value(now)}: check its title, "
+            elif wrote[fid] != now:
+                self.stop("deck-stale", f"was drawn from {fid}={wrote[fid]}, now {now}: check its title, "
                                         "words and shapes against the new value, then update data-drawn")
         missing = sorted(self.printed - set(wrote))
         if missing:
             self.stop("deck-drawn", "prints figures its data-drawn does not list: " + " ".join(
-                f"{fid}={drawn_value(self.figures[fid]['value'])}" for fid in missing))
+                f"{fid}={drawn_value(self.figures[fid])}" for fid in missing))
+        shapes = sorted(set(wrote) - self.printed)
+        if shapes:
+            self.notes.append(f"note: drawn only, {self.where} names but does not print: " + ", ".join(shapes))
         shown = self.printed | set(wrote)
         estimates = sorted(i for i in shown if (self.figures.get(i) or {}).get("estimate") is True)
         bare = " ".join(self.words_on)
@@ -285,6 +311,8 @@ def build(source, raw, shared_css, board_refs):
     bad = outside(style)
     if bad:
         stops.append("deck-outside: the style holds " + bad)
+    if "{{" in plain_css(style):
+        stops.append("deck-token: the style holds a figure: figures go in the text of a slide only")
     slides.feed(styles.sub("", source))
     slides.close()
     slides.flush()
