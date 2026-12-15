@@ -33,12 +33,12 @@
 **Goal**: a deck reads as if written for its reader.
 **Independent test**: both fixtures read by eye on screen.
 
-- [ ] T012 [US3] Refuse `record-id-on-slide` on slides 1 to 9 in `scripts/checks/package_check.py`, with a failing fixture
-- [ ] T013 [US3] Move framework credits off slides 1 to 9 into the appendix: `board.frameworks` in `src/templates/exports/parts/view-board/part.js`, `pack.py` and the check; `slides[].frameworks` stays as the trace
-- [ ] T014 [US3] Show what vibebiz weighed without record ids on the slides, and keep the ids on the sources page (`parts/view-board`, `parts/core`)
-- [ ] T015 [US3] Make plan rows valid without an owner in the check, the timeline part and its guide; open questions keep theirs
-- [ ] T016 [US3] Write the reader rule in `core/writing-rules.md` and point to it from `core/export-guidelines.md` §2 and packaging's last look in `core/package.md`
-- [ ] T017 [US3] Fit fixtures and the worked example to T012 to T015, then render both decks in the shared Chromium and read every slide
+- [x] T012 [US3] Refuse `record-id-on-slide` on slides 1 to 9 in `scripts/checks/package_check.py`, with a failing fixture
+- [x] T013 [US3] Move framework credits off slides 1 to 9 into the appendix: `board.frameworks` in `src/templates/exports/parts/view-board/part.js`, `pack.py` and the check; `slides[].frameworks` stays as the trace
+- [x] T014 [US3] Show what vibebiz weighed without record ids on the slides, and keep the ids on the sources page (`parts/view-board`, `parts/core`)
+- [x] T015 [US3] Make plan rows valid without an owner in the check, the timeline part and its guide; open questions keep theirs
+- [x] T016 [US3] Write the reader rule in `core/writing-rules.md` and point to it from `core/export-guidelines.md` §2 and packaging's last look in `core/package.md`
+- [x] T017 [US3] Fit fixtures and the worked example to T012 to T015, then render both decks in the shared Chromium and read every slide
 
 ## Phase 4: Stage 3, the review deck (US2)
 
