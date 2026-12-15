@@ -1633,6 +1633,12 @@
     return node;
   }
 
+  // A weighed sentence ends in its record's code, "... (D-004)": [sentence, code], or null without one.
+  function trailingRef(text) {
+    var m = /^(.*?)\s*\(([A-Z]{1,3}-\d{1,4})\)\s*$/.exec(str(text));
+    return m ? [m[1], m[2]] : null;
+  }
+
   function frameworksLine(list, ctx) {
     var items = arr(list).map(function (fw) {
       return typeof fw === "string" ? { name: fw } : (isObj(fw) ? fw : null);

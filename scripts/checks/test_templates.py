@@ -4394,7 +4394,13 @@ class TechViewStage3(unittest.TestCase):
         self.assertRegex(sec, r'<td class="q-blocks"[^>]*>Chặn tiến độ</td>')
         self.assertLess(sec.index("doc-questions"), sec.index("doc-weighed"))
         self.assertRegex(sec, r'<li><span class="item-id">D-004</span><span class="doc-weighed-text">')
-        order = [markup.index('id="%s"' % i) for i in ("sec-open-questions", "sec-snapshot", "sec-figures")]
+        # The board's appendix shows each weighed sentence alone and its record id beside it (spec 011 US3).
+        deck = render("board-deck", json.loads(shipped.read_text(encoding="utf-8")))
+        app = slide_markup(deck, "appendix")
+        self.assertRegex(app, r'quét mã cuối tuần vì tăng người hỗ trợ quầy giờ cao điểm đầu thí điểm\.</div>'
+                              r'<div class="vb-list-id">D-004</div>')
+        self.assertNotIn("(D-004)", app)
+        order =[markup.index('id="%s"' % i) for i in ("sec-open-questions", "sec-snapshot", "sec-figures")]
         self.assertEqual(order, sorted(order))
         snap = section_markup({"markup": markup}, "sec-snapshot")
         self.assertIn("<code>spec.md</code>", snap)

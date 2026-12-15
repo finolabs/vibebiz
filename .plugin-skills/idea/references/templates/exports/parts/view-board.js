@@ -192,6 +192,29 @@
     return copy;
   }
 
+  // An appendix list item that ends in its record's code, "... (D-004)" (what vibebiz weighed), shows the sentence
+  // alone and the code beside it, as the tech view does (spec 011 US3).
+  function idsAside(b) {
+    if (!b || b.type !== "list") return b;
+    var split = false;
+    var items = arr(b.items).map(function (it) {
+      var o = isObj(it) ? it : { text: it };
+      var m = o.id ? null : trailingRef(o.text);
+      if (!m) return it;
+      split = true;
+      var copy = {};
+      Object.keys(o).forEach(function (k) { copy[k] = o[k]; });
+      copy.text = m[0];
+      copy.id = m[1];
+      return copy;
+    });
+    if (!split) return b;
+    var out = {};
+    Object.keys(b).forEach(function (k) { out[k] = b[k]; });
+    out.items = items;
+    return out;
+  }
+
   // Frameworks used (spec 011 FR-020): `board.frameworks`, each once with its origin and result; data packed before
   // it falls back to the slides' `frameworks[]`, each framework once. Null when there is none.
   function appFrameworks(ctx) {
@@ -313,7 +336,7 @@
       var cols = [el("div", "app-col app-status"), el("div", "app-col"), el("div", "app-col")];
       var signs = {};
       blocks.forEach(function (b) {
-        b = absorbGapItems(b, signs);
+        b = idsAside(absorbGapItems(b, signs));
         if (!b) return;
         var col = b.type === "meter" ? 0 : (b.type === "questions" ? 2 : 1);
         var role = b.type === "list" || b.type === "questions" ? "cards" : "aside";
