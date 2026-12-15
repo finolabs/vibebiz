@@ -4,6 +4,10 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Changed
+
+- The plugin description and suggested prompts now say the idea is packaged as a board deck. They still promised a PRD, which since 0.2.0 is made only when you choose it.
+
 ## [0.2.0] - 2026-12-15
 
 ### Added
