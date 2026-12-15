@@ -1189,6 +1189,10 @@ class InvalidFixtures(unittest.TestCase):
         problems = package_check.check_path(_fixture("invalid_record_id_on_slide"))
         self.assertEqual([p.split(":")[0] for p in problems], ["record-id-on-slide"] * 3)
 
+    def test_a_place_or_product_code_is_not_a_record_id(self):
+        board = {"slides": [{"n": 2, "title": "Khu A-2 và mẫu D-15 bán chậm nhất"}]}
+        self.assertEqual(package_check.record_id_problems(board), [])
+
 
 class Cli(unittest.TestCase):
     def _run(self, arg):

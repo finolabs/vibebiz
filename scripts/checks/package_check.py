@@ -137,7 +137,8 @@ CATEGORY_SLIDES = {
 
 _FIG_TOKEN = re.compile(r"\{\{([A-Za-z0-9._-]+)\}\}")
 _SPEC_ID = re.compile(r"\b(?:FR|SC)-[A-Za-z0-9]+\b")
-_RECORD_ID = re.compile(r"\b(?:AQ|FR|SC|D|A|Q|N)-\d+")
+# Record ids have three digits, figures two or more, approver questions any; "Khu A-2" is the user's own word.
+_RECORD_ID = re.compile(r"\b(?:(?:FR|SC|D|A|Q)-\d{3,}|N-\d{2,}|AQ-\d+)\b")
 # Fields a board page never draws as text (spec 011 record-id-on-slide); `frameworks` is the trace kept for the appendix.
 _UNDRAWN_KEYS = {"source_fields", "id", "mirror_of", "diagram", "frameworks", "framework"}
 _CARD_TAG = re.compile(r"\[card:\s*([a-z0-9-]+)\s*\]")
