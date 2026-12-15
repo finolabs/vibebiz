@@ -187,7 +187,8 @@ def designed(raw, exports):
         return None
     mod = types.ModuleType("deck")
     exec(compile(read(HERE / "deck.py"), "deck.py", "exec"), mod.__dict__)
-    return mod.build(exports.read(DECK_SOURCE), raw, read(HERE / "parts" / "core.shared.css"))
+    refs = {fig for fig, _ in checks()._refs_in(json.loads(raw)["board"])}
+    return mod.build(exports.read(DECK_SOURCE), raw, read(HERE / "parts" / "core.shared.css"), refs)
 
 
 # ---- One page (core/package.md section 7 step 4) ----
@@ -261,7 +262,16 @@ def assemble(view, raw):
 
 
 def make_page(view, data_path, out):
-    text = page_text(view, data_path)
+    """(size, notes) of the one page written to `out`."""
+    design = None
+    if view == "board-deck":
+        folder, name = os.path.split(os.path.abspath(data_path))
+        with Folder(folder) as beside:
+            text = beside.read(name)
+            load(text, data_path)
+            design = designed(text, beside)
+    else:
+        text = page_text(view, data_path)
     if view in VIEWS:
         bad = checks().link_problems(json.loads(text))
         if bad:
@@ -269,18 +279,13 @@ def make_page(view, data_path, out):
         if not review_on_file(json.loads(text), data_path):
             raise Stop("false-review: the data claims a tech review, but the idea folder above it records no "
                        "tech-review decision")
-    page = None
-    if view == "board-deck":
-        with Folder(os.path.dirname(os.path.abspath(data_path))) as beside:
-            design = designed(text, beside)
-        if design and design[0] is None:
-            raise Stop("; ".join(design[1]))
-        page = design and design[0]
-    page = page or assemble(view, text)[0]
+    if design and design[0] is None:
+        raise Stop("; ".join(design[1]))
+    page = design[0] if design else assemble(view, text)[0]
     folder, name = os.path.split(os.path.abspath(out))
     with Folder(folder) as f:
         f.write(name, page)
-    return len(page.encode("utf-8"))
+    return len(page.encode("utf-8")), design[2] if design else []
 
 
 def review_on_file(data, data_path):
@@ -696,7 +701,7 @@ def verify_in(exports):
             lines.append("page-edited: %s exports/%s is not the page its data makes" % (view, name))
             edited = True
     if edited:
-        lines.append("stop: a page differs from what exports/data.json makes; record the change in the idea's files "
+        lines.append("stop: a page differs from what exports/data.json and, for a designed deck, exports/deck.src.html make; record the change in the idea's files "
                      "and package again")
     return lines, 1 if edited else 0
 
@@ -774,7 +779,8 @@ def main(argv=None):
         if args.view:
             if not (args.data and args.out) or args.idea or args.verify:
                 parser.error("--view needs --data and --out, and no --idea")
-            print("ok %s %d" % (args.view, make_page(args.view, args.data, args.out)))
+            size, notes = make_page(args.view, args.data, args.out)
+            print("\n".join(notes + ["ok %s %d" % (args.view, size)]))
             return 0
         if not args.idea:
             parser.error("give --idea, or --view with --data and --out")

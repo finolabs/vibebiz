@@ -33,3 +33,5 @@ Scripts stay optional (Principle V): without a shell or without images the fixed
 ## Files
 
 `core/deck-design.md`, `core/package.md` (§3 rules of the step, §7, §8, §11), `core/package-branches.md` (§7a, §9a), `core/package/drive-mode.md`, `core/export-guidelines.md`, `core/router/requests-for-outputs.md`, `core/review.md`, `src/templates/exports/deck.py`, `src/templates/exports/pack.py`, `scripts/build_templates.py`, `scripts/checks/test_deck.py`, `CLAUDE.md`, `THIRD_PARTY_LICENSES.md`, `README.md`, `README.vi.md`, `CHANGELOG.md`, `docs/`, both examples.
+
+**After the first review (16/12/2026)**: the command parses the slides and writes them again from a list of allowed elements and attributes; each slide lists the values it was made from in `data-drawn`, and a changed value stops the command until the slide is checked; the estimate label and the draft mark are written by the command.

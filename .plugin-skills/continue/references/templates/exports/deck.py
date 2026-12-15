@@ -2,12 +2,16 @@
 
 build() reads and writes no file: pack.py opens the idea folder and hands over the texts.
 """
+import base64
+import decimal
+import hashlib
 import html
 import json
 import re
+from html.parser import HTMLParser
 
 TOKEN = re.compile(r"\{\{\s*([A-Z]+-\d+)\s*(?:\|\s*(v|tr|tỷ)\s*)?\}\}")
-SCALE = {"tr": 1e6, "tỷ": 1e9}
+SCALE = {"tr": 10 ** 6, "tỷ": 10 ** 9}
 BASE = """*{box-sizing:border-box;margin:0;padding:0}
 html{background:#d9d9de;scroll-snap-type:y proximity}
 body{font-family:"VB Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
@@ -27,14 +31,18 @@ addEventListener('keydown',function(e){
   var f=[].slice.call(document.querySelectorAll('.frame')),at=0,best=1e9;
   f.forEach(function(x,i){var t=Math.abs(x.getBoundingClientRect().top);if(t<best){best=t;at=i;}});
   f[Math.max(0,Math.min(f.length-1,at+d))].scrollIntoView({block:'center'});});
-function rgb(c){var m=(c||'').match(/[\\d.]+/g);return m&&m.length>2&&(m.length<4||+m[3]>0.5)?m.slice(0,3).map(Number):null;}
+var pen=document.createElement('canvas').getContext('2d',{willReadFrequently:true}),known={};
+function rgb(c){if(known[c])return known[c];pen.clearRect(0,0,1,1);pen.fillStyle='#0000';pen.fillStyle=c||'#0000';pen.fillRect(0,0,1,1);
+  var d=pen.getImageData(0,0,1,1).data;return known[c]=[d[0],d[1],d[2],d[3]/255];}
+function over(a,b,k){k*=a[3];return [0,1,2].map(function(i){return a[i]*k+b[i]*(1-k);});}
+function seen(e){for(var k=1;e&&e.nodeType===1;e=e.parentElement)k*=+getComputedStyle(e).opacity;return k;}
 function lum(c){var v=c.map(function(x){x/=255;return x<=0.03928?x/12.92:Math.pow((x+0.055)/1.055,2.4);});return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2];}
 function under(x,y){
-  var a=document.elementsFromPoint(x,y);
-  for(var i=0;i<a.length;i++){var c=getComputedStyle(a[i]),svg=a[i].ownerSVGElement;
+  var a=document.elementsFromPoint(x,y),on=[],i,c,svg,p,k;
+  for(i=0;i<a.length;i++){c=getComputedStyle(a[i]);svg=a[i].ownerSVGElement;
     if(a[i].closest('text'))continue;
-    var p=rgb(svg?(+c.fillOpacity>0.5?c.fill:''):c.backgroundColor);if(p)return p;}
-  return [255,255,255];}
+    p=rgb(svg?c.fill:c.backgroundColor);k=seen(a[i])*(svg?+c.fillOpacity:1);on.push([p,k]);if(p[3]*k>0.99)break;}
+  return on.reduceRight(function(g,l){return over(l[0],g,l[1]);},[255,255,255]);}
 window.deckCheck=function(){
   var out=[];
   document.querySelectorAll('.slide').forEach(function(s){
@@ -45,12 +53,12 @@ window.deckCheck=function(){
       var r=document.createRange();r.selectNodeContents(n);
       var size=parseFloat(getComputedStyle(n.parentElement).fontSize);
       if(size<(n.parentElement.closest('.foot')?13:15))out.push(s.id+' small '+size+'px: '+t.slice(0,40));
-      var style=getComputedStyle(n.parentElement),ink=rgb(n.parentElement.ownerSVGElement?style.fill:style.color);
+      var style=getComputedStyle(n.parentElement),svg=n.parentElement.ownerSVGElement,ink=rgb(svg?style.fill:style.color),k2=seen(n.parentElement)*(svg?+style.fillOpacity:1);
       [].forEach.call(r.getClientRects(),function(q){
         if(q.width<1)return;
         [0.05,0.5,0.95].some(function(f){
-          var g=under(q.left+q.width*f,q.top+q.height/2);if(!ink)return false;
-          var A=lum(ink),B=lum(g),c=(Math.max(A,B)+0.05)/(Math.min(A,B)+0.05);
+          var g=under(q.left+q.width*f,q.top+q.height/2);
+          var A=lum(over(ink,g,k2)),B=lum(g),c=(Math.max(A,B)+0.05)/(Math.min(A,B)+0.05);
           if(c<(size>=24?3:4.5)){out.push(s.id+' contrast '+c.toFixed(1)+': '+t.slice(0,40));return true;}return false;});
         var h=q.height/k,trim=Math.max(0,(h-size*0.72)/2);
         var x={l:(q.left-b.left)/k,r:(q.right-b.left)/k,t:(q.top-b.top)/k+trim,b:(q.bottom-b.top)/k-trim,s:t,n:n};
@@ -63,96 +71,241 @@ window.deckCheck=function(){
 
 
 def number(value, lang):
-    text = f"{value:,.2f}".rstrip("0").rstrip(".") if isinstance(value, float) else f"{value:,}"
-    return text if lang == "en" else text.translate(str.maketrans(",.", ".,"))
+    """(text, exact): the value in the language's digits with at most two decimals, and whether nothing was rounded."""
+    with decimal.localcontext() as context:
+        context.prec, context.rounding = 60, decimal.ROUND_HALF_UP
+        plain = f"{value:,.2f}".rstrip("0").rstrip(".")
+        exact = decimal.Decimal(plain.replace(",", "")) == value
+    return (plain if lang == "en" else plain.translate(str.maketrans(",.", ".,"))), exact
 
 
-OUTSIDE = re.compile(r"<(?:script|iframe|link|meta|base|object|embed|form)\b|\son\w+\s*=|@import"
-                     r"|\b(?:src|href|srcset|poster|action|data)\s*=\s*[\"']?\s*(?![\"'#\s]|data:image/)"
-                     r"|url\(\s*[\"']?\s*(?![\"'#\s]|data:image/)", re.I)
+def drawn_value(value):
+    """A figure's value as `data-drawn` writes it."""
+    return " ".join(value.split()) if isinstance(value, str) else json.dumps(value)
+
+
+# What a slide may hold. The page is written again from the parsed source, so nothing outside these lists reaches it.
+TAGS = set("section div span p h1 h2 h3 h4 ul ol li dl dt dd b strong i em small sub sup br footer figure figcaption "
+           "table thead tbody tr th td".split())
+SVG_TAGS = set("svg g defs symbol use path rect circle ellipse line polyline polygon text tspan textpath pattern "
+               "lineargradient radialgradient stop clippath mask marker title desc".split())
+ATTRS = set("class id style role lang width height colspan rowspan viewbox preserveaspectratio x y x1 y1 x2 y2 cx cy r "
+            "rx ry fx fy d dx dy points transform transform-origin href xmlns pathlength fill fill-opacity fill-rule "
+            "clip-path clip-rule mask opacity offset stop-color stop-opacity stroke stroke-width stroke-opacity "
+            "stroke-dasharray stroke-dashoffset stroke-linecap stroke-linejoin stroke-miterlimit vector-effect "
+            "paint-order text-anchor dominant-baseline font-size font-weight letter-spacing rotate textlength "
+            "lengthadjust startoffset patternunits patterncontentunits patterntransform gradientunits "
+            "gradienttransform spreadmethod clippathunits maskunits maskcontentunits marker-start marker-mid "
+            "marker-end markerwidth markerheight markerunits refx refy orient data-drawn".split())
+CSS_OUTSIDE = re.compile(r"<|@import|\b(?:image-set|src)\(|url\(\s*[\"']?\s*(?![\"'#\s]|data:image/)", re.I)
 FACES = re.compile(r"@font-face\s*\{[^}]*\}")
 DRAFT = {"vi": "Bản nháp", "en": "Draft"}
 # The label a slide with an estimate carries while the tech view waits for its review (export guidelines section 1).
-PENDING = {"vi": re.compile(r"chưa[^.<]{0,40}thẩm định", re.I), "en": re.compile(r"not[^.<]{0,10}tech-reviewed", re.I)}
+LABEL = {"vi": "Ước tính chưa qua kỹ thuật thẩm định.", "en": "Estimates not tech-reviewed."}
+TYPED_LABEL = re.compile(r"chưa\s+qua\s+(?:đội\s+)?kỹ\s+thuật\s+thẩm\s+định|not\s+(?:yet\s+)?tech-reviewed", re.I)
+SHOWN = "visibility:visible!important;opacity:1!important;"
 
 
-def build(source, raw, shared_css):
-    """(page or None, stops, notes) for the designed `source`, the text `raw` of data.json and the plugin's CSS that
-    holds the embedded fonts."""
-    data = json.loads(raw)
-    idea = data["idea"]
-    lang = str(idea.get("language", "vi"))
-    words = "vi" if lang.lower().startswith("vi") else "en"
-    source = re.sub(r"<!--.*?-->", "", source, flags=re.S)
-    figures = {n["id"]: n for n in data["numbers"]}
-    stops, notes, used = [], [], set()
-    hit = OUTSIDE.search(source)
-    if hit:
-        stops.append("deck-outside: the source holds a script or an outside address: " + " ".join(hit[0].split()))
-    if "<!--" in source:
-        stops.append("deck-comment: a comment in the source is not closed")
-    style = "\n".join(re.findall(r"<style[^>]*>(.*?)</style>", source, re.S))
-    slides = re.findall(r"<section\b[^>]*\bclass=[\"'][^\"']*\bslide\b.*?</section>", source, re.S)
-    if not slides:
-        stops.append('deck-empty: no <section class="slide"> found')
+def outside(css):
+    """The part of a stylesheet or style value that reaches outside the page, with CSS escapes read first."""
+    css = re.sub(r"\\([0-9a-fA-F]{1,6})\s?|\\(.)",
+                 lambda m: m[2] or (chr(int(m[1], 16)) if 0 < int(m[1], 16) < 0x110000 else " "), css)
+    hit = CSS_OUTSIDE.search(css)
+    return hit and " ".join(css[hit.start():hit.start() + 40].split())
 
-    def fill(match, where):
-        fig, form = figures.get(match[1]), match[2]
+
+class Slides(HTMLParser):
+    """Reads the slides of the source and writes each one again from the allowed tags and attributes."""
+
+    def __init__(self, figures, lang, words, waiting, draft):
+        super().__init__(convert_charrefs=True)
+        self.figures, self.lang, self.words, self.waiting, self.draft = figures, lang, words, waiting, draft
+        self.stops, self.notes, self.pages, self.used = [], [], [], set()
+        self.open, self.text, self.out = [], "", []
+
+    @property
+    def where(self):
+        return f"slide {len(self.pages) + 1}"
+
+    def stop(self, code, words):
+        line = f"{code}: {self.where} {words}"
+        if line not in self.stops:
+            self.stops.append(line)
+
+    def handle_starttag(self, tag, attrs, closed=False):
+        self.flush()
+        attrs = [(k, v or "") for k, v in attrs]
+        classes = dict(attrs).get("class", "").split()
+        if tag not in TAGS | SVG_TAGS:
+            self.stop("deck-outside", f"holds <{tag}>, which a slide cannot hold")
+            return
+        if (tag == "section") != (not self.open) or (tag == "section" and "slide" not in classes):
+            self.stop("deck-markup", f'has <{tag}> in the wrong place: the source is one <section class="slide"> after another')
+            return
+        if tag == "section":
+            self.out, self.printed, self.words_on, self.has_label = [], set(), [], False
+            self.drawn = dict(attrs).get("data-drawn", "")
+        kept = []
+        for name, value in attrs:
+            bad = outside(value) if name == "style" or "(" in value else None
+            if not (name in ATTRS or re.fullmatch(r"aria-[a-z]+", name)) or bad or (
+                    name == "href" and not value.startswith("#")) or (name, value) == ("id", "vibebiz-data"):
+                self.stop("deck-outside", f"<{tag}> has {name}" + (f" with {bad}" if bad else "") +
+                          ", which a slide cannot hold")
+            elif "{{" in value:
+                self.stop("deck-token", f"<{tag}> has a figure in {name}: figures go in the text only")
+            elif name not in ("data-drawn", "xmlns"):
+                kept.append(f' {name}="{html.escape(value)}"')
+        if closed and tag in SVG_TAGS:
+            self.out.append(f"<{tag}{''.join(kept)}/>")
+            return
+        self.out.append(f"<{tag}{''.join(kept)}>")
+        if tag == "br":
+            return
+        role = next((c for c in ("page", "estimate") if tag == "span" and c in classes), None)
+        if role == "estimate":
+            self.has_label = True
+        self.open.append((tag, role, len(self.out)))
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs, closed=True)
+
+    def handle_endtag(self, tag):
+        self.flush()
+        if tag == "br" or tag not in TAGS | SVG_TAGS:
+            return
+        if not self.open or self.open[-1][0] != tag:
+            self.stop("deck-markup", f"closes <{tag}> where it is not the open element")
+            return
+        _, role, at = self.open.pop()
+        if role == "page" and not "".join(self.out[at:]).strip():
+            self.out.append(str(len(self.pages) + 1))
+        if role == "estimate":
+            if "".join(self.out[at:]).strip():
+                self.stop("deck-label", 'has words inside <span class="estimate">: leave it empty, the command fills it')
+            self.out.append("\0")
+        if tag == "section":
+            self.finish()
+        else:
+            self.out.append(f"</{tag}>")
+
+    def handle_data(self, data):
+        self.text += data
+
+    def handle_decl(self, decl):
+        self.stop("deck-outside", "holds a declaration")
+
+    unknown_decl = handle_pi = handle_decl
+
+    def flush(self):
+        text, self.text = self.text, ""
+        if not self.open:
+            if text.strip():
+                self.stop("deck-markup", "has text outside its section")
+            return
+        hidden = any(tag in ("title", "desc") for tag, _, _ in self.open)
+        if not hidden:
+            self.words_on.append(TOKEN.sub(" ", text))
+        done, at = [], 0
+        for match in TOKEN.finditer(text):
+            done += [text[at:match.start()], self.fill(match, hidden)]
+            at = match.end()
+        done.append(text[at:])
+        if "{{" in "".join(done[::2]):
+            self.stop("deck-token", "holds a token that names no figure")
+        self.out.append(html.escape("".join(done), quote=False))
+
+    def fill(self, match, hidden):
+        fig, form = self.figures.get(match[1]), match[2]
         if fig is None or fig.get("value") is None:
-            stops.append(f"deck-figure: {where} {match[1]} has no value in data.json")
-            return match[0]
-        used.add(match[1])
+            self.stop("deck-figure", f"{match[1]} has no value in data.json")
+            return ""
+        if not hidden:
+            self.printed.add(match[1])
         value = fig["value"]
         if isinstance(value, str):
-            return html.escape(value)
-        if form in SCALE:
-            scaled = round(value / SCALE[form], 2)
-            if abs(scaled * SCALE[form] - value) > 0.5:
-                notes.append(f"note: rounded, {where} {match[1]} prints as {number(scaled, lang)}")
-            return number(float(scaled), lang)
-        text, unit = number(value, lang), str(fig.get("unit") or "")
-        if form == "v" or not unit:
-            return text
-        return text + ("" if unit == "%" else " ") + html.escape(unit)
+            return value
+        text, exact = number(decimal.Decimal(str(value)) / SCALE.get(form, 1), self.lang)
+        if not exact:
+            self.notes.append(f"note: rounded, {self.where} {match[1]} prints as {text}")
+        unit = str(fig.get("unit") or "")
+        return text if form or not unit else text + ("" if unit == "%" else " ") + unit
 
-    waiting = "tech" in data and idea.get("estimate_status") == "not-tech-reviewed"
-    pages = []
-    for index, slide in enumerate(slides, 1):
-        where = f"slide {index}"
-        named = set(re.findall(r"\{\{\s*([A-Z]+-\d+)", slide))
-        if waiting and not PENDING[words].search(slide):
-            bare_ids = sorted(i for i in named if (figures.get(i) or {}).get("estimate") is True)
-            if bare_ids:
-                stops.append(f"deck-label: {where} prints {', '.join(bare_ids)} without the words that the estimate "
-                             "is not tech-reviewed")
-        bare = html.unescape(re.sub(r"<[^>]+>", " ", TOKEN.sub(" ", slide)))
+    def finish(self):
+        """Closes one slide: the values it was drawn from, the labels its state needs, the typed digits."""
+        wrote = dict(re.findall(r"([A-Z]+-\d+)=(.*?)(?=\s+[A-Z]+-\d+=|\s*$)", self.drawn))
+        for fid in sorted(wrote):
+            now = (self.figures.get(fid) or {}).get("value")
+            if now is None:
+                self.stop("deck-figure", f"{fid} in data-drawn has no value in data.json")
+            elif wrote[fid] != drawn_value(now):
+                self.stop("deck-stale", f"was drawn from {fid}={wrote[fid]}, now {drawn_value(now)}: check its title, "
+                                        "words and shapes against the new value, then update data-drawn")
+        missing = sorted(self.printed - set(wrote))
+        if missing:
+            self.stop("deck-drawn", "prints figures its data-drawn does not list: " + " ".join(
+                f"{fid}={drawn_value(self.figures[fid]['value'])}" for fid in missing))
+        shown = self.printed | set(wrote)
+        estimates = sorted(i for i in shown if (self.figures.get(i) or {}).get("estimate") is True)
+        bare = " ".join(self.words_on)
+        if TYPED_LABEL.search(bare):
+            self.stop("deck-label", 'types the estimate label: use an empty <span class="estimate"></span> instead')
+        if self.waiting and estimates and not self.has_label:
+            self.stop("deck-label", f"shows {', '.join(estimates)} without <span class=\"estimate\"></span>, where the "
+                                    "command writes that the estimate is not tech-reviewed")
         bare = re.sub(r"\b\d{1,2}[–-]\d{1,2}/\d{4}\b|\b\d{1,2}/\d{1,2}(?:/\d{4})?\b|\b\d{1,2}/\d{4}\b"
                       r"|\b(?:19|20)\d\d\b"
                       r"|(?i:quý|tháng|tuần|ngày|bước|[TQ])\s?\d+(?:\s?[–-]\s?\d+)?", " ", bare)
         loose = re.findall(r"\d+(?:[.,]\d+)*\s?\S{0,8}", bare)
         if loose:
-            notes.append(f"note: typed digits, {where}: " + "; ".join(x.strip() for x in loose))
-        slide = TOKEN.sub(lambda m: fill(m, where), slide)
-        if "{{" in slide:
-            stops.append(f"deck-token: {where} holds a token that names no figure")
-        slide = re.sub(r'(<span\b[^>]*\bclass="page"[^>]*>)\s*(</span>)', rf"\g<1>{index}\g<2>", slide)
-        if idea.get("draft") is True:
-            slide = slide[:-len("</section>")] + f'<span class="draft-mark">{DRAFT[words]}</span></section>'
-        pages.append(f'<div class="frame">{slide}</div>')
-    board = json.dumps(data["board"])
-    left = set(re.findall(r"\{\{\s*([A-Z]+-\d+)", board)) | set(re.findall(r'"ref": "([A-Z]+-\d+)"', board))
-    if left - used:
-        notes.append("note: left out, figures of the board data not on a slide: " + ", ".join(sorted(left - used)))
+            self.notes.append(f"note: typed digits, {self.where}: " + "; ".join(x.strip() for x in loose))
+        label = (f'<span style="display:inline!important;{SHOWN}">{LABEL[self.words]}</span>'
+                 if self.waiting and estimates else "")
+        mark = (f'<span class="draft-mark" style="display:block!important;z-index:99!important;{SHOWN}">'
+                f"{DRAFT[self.words]}</span>" if self.draft else "")
+        self.used |= shown
+        self.pages.append('<div class="frame">' + "".join(self.out).replace("\0", label) + mark + "</section></div>")
+
+
+def build(source, raw, shared_css, board_refs):
+    """(page or None, stops, notes) for the designed `source`, the text `raw` of data.json, the plugin's CSS that
+    holds the embedded fonts, and the ids of every figure the board data names."""
+    data = json.loads(raw)
+    idea = data["idea"]
+    lang = str(idea.get("language", "vi"))
+    words = "vi" if lang.lower().startswith("vi") else "en"
+    source = re.sub(r"<!--.*?-->", "", source, flags=re.S).replace("\0", "")
+    styles = re.compile(r"<style[^>]*>(.*?)</style>", re.S | re.I)
+    style = "\n".join(styles.findall(source))
+    slides = Slides({n["id"]: n for n in data["numbers"]}, lang, words,
+                    "tech" in data and idea.get("estimate_status") == "not-tech-reviewed", idea.get("draft") is True)
+    stops, notes = slides.stops, slides.notes
+    if "<!--" in source:
+        stops.append("deck-comment: a comment in the source is not closed")
+    bad = outside(style)
+    if bad:
+        stops.append("deck-outside: the style holds " + bad)
+    slides.feed(styles.sub("", source))
+    slides.close()
+    slides.flush()
+    if slides.open:
+        slides.stop("deck-markup", "does not close <%s>" % slides.open[-1][0])
+    if not slides.pages:
+        stops.append('deck-empty: no <section class="slide"> found')
+    left = sorted(set(board_refs) - slides.used)
+    if left:
+        notes.append("note: left out, figures of the board data neither printed nor in a data-drawn: " + ", ".join(left))
     if stops:
         return None, stops, notes
     fonts = "\n".join(FACES.findall(shared_css))
-    csp = ("default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:; "
+    own = base64.b64encode(hashlib.sha256(SCRIPT.encode("utf-8")).digest()).decode("ascii")
+    csp = (f"default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-{own}'; img-src data:; font-src data:; "
            "base-uri 'none'; form-action 'none'")
     block = raw.rstrip("\n").replace("<", "\\u003c")
     page = (f'<!DOCTYPE html>\n<html lang="{html.escape(lang)}">\n<head>\n<meta charset="utf-8">\n'
             f'<meta http-equiv="Content-Security-Policy" content="{csp}">\n'
             f'<meta name="viewport" content="width=device-width, initial-scale=1">\n'
             f'<title>{html.escape(str(idea["title"]))}</title>\n<style>\n{fonts}\n{BASE}\n{style}\n</style>\n</head>\n<body>\n'
-            + "\n".join(pages) + f'\n<script type="application/json" id="vibebiz-data">{block}</script>\n'
+            + "\n".join(slides.pages) + f'\n<script type="application/json" id="vibebiz-data">{block}</script>\n'
             f"<script>{SCRIPT}</script>\n</body>\n</html>\n")
     return page, stops, notes

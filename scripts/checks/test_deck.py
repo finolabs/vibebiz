@@ -5,19 +5,29 @@ Run: python3 -m unittest test_deck
 
 from __future__ import annotations
 
+import base64
+import hashlib
 import json
 import re
+import sys
 import unittest
+from pathlib import Path
 
 from test_pack import Idea, deck_alone, run
 
-LABEL = "Ước tính chưa qua đội kỹ thuật thẩm định."
+EXPORTS = Path(__file__).resolve().parents[2] / "templates" / "exports"
+LABEL = "Ước tính chưa qua kỹ thuật thẩm định."
+SLOT = '<span class="estimate"></span>'
 
 
-def source(body, style=".slide h2{font-size:46px}"):
+def drawn(figure):
+    return "%s=%s" % (figure["id"], json.dumps(figure["value"]))
+
+
+def source(body, values="", style=".slide h2{font-size:46px}"):
     return (f"<!-- 1 | plan -->\n<style>{style}</style>\n"
-            f'<section class="slide" id="slide-1"><h2>{body}</h2>'
-            f'<footer class="foot"><span>{LABEL}</span><span class="page"></span></footer></section>\n')
+            f'<section class="slide" id="slide-1" data-drawn="{values}"><h2>{body}</h2>'
+            f'<footer class="foot"><span>Nguồn. {SLOT}</span><span class="page"></span></footer></section>\n')
 
 
 class Designed(unittest.TestCase):
@@ -30,7 +40,7 @@ class Designed(unittest.TestCase):
     def test_figures_come_from_the_data(self):
         with Idea() as idea:
             figure = next(n for n in idea.data()["numbers"] if n["unit"] == "%")
-            result, page = self.pack(idea, source("Khách {{%s}} quay lại" % figure["id"]))
+            result, page = self.pack(idea, source("Khách {{%s}} quay lại" % figure["id"], drawn(figure)))
             self.assertEqual(result.returncode, 0, result.stdout)
             self.assertIn("%s%% quay lại" % str(figure["value"]).replace(".", ","), page)
             self.assertIn('<span class="page">1</span>', page)
@@ -60,6 +70,53 @@ class Designed(unittest.TestCase):
             good = '<svg><defs><pattern id="p"/></defs><rect fill="url(#p)"/><use href="#p"/></svg>'
             self.assertEqual(self.pack(idea, source(good))[0].returncode, 0)
 
+    def test_markup_a_browser_reads_differently_is_written_again_or_stops(self):
+        for bad in ("<a href='&#106;avascript:1'>x</a>", '<svg><use href="&#104;ttps://example.test/a"/></svg>',
+                    '<b style="background:u\\72l(https://example.test/a)">x</b>', "<b/onclick=1>x</b>",
+                    '<svg><animate/></svg>', "</div></section><p>x</p><section><div>"):
+            with self.subTest(bad), Idea() as idea:
+                self.assertEqual(self.pack(idea, source(bad))[0].returncode, 1)
+        with Idea() as idea:
+            result, page = self.pack(idea, source("1 < 2 &lt;b&gt;"))
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertIn("1 &lt; 2 &lt;b&gt;", page)
+
+    def test_a_figure_stays_text(self):
+        with Idea() as idea:
+            figure = idea.data()["numbers"][0]
+            result, _ = self.pack(idea, source("<b class={{%s}}>x</b>" % figure["id"], drawn(figure)))
+            self.assertIn("deck-token: slide 1 <b> has a figure in class", result.stdout)
+
+    def test_only_the_page_s_own_script_may_run(self):
+        with Idea() as idea:
+            _, page = self.pack(idea, source("Một"))
+            policy = re.search(r"script-src ([^;]+);", page)[1]
+            script = re.search(r"<script>(.*?)</script>", page, re.S)[1]
+            digest = base64.b64encode(hashlib.sha256(script.encode("utf-8")).digest()).decode()
+            self.assertEqual(policy, f"'sha256-{digest}'")
+
+    def test_a_value_changed_since_the_slide_was_drawn_stops(self):
+        with Idea() as idea:
+            figure = next(n for n in idea.data()["numbers"] if n["unit"] == "%")
+            text = source("{{%s}}" % figure["id"])
+            self.assertIn("deck-drawn: slide 1 prints figures its data-drawn does not list: " + drawn(figure),
+                          self.pack(idea, text)[0].stdout)
+            old = source("Gấp đôi", drawn({**figure, "value": 99}))
+            self.assertIn("deck-stale: slide 1 was drawn from %s=99" % figure["id"], self.pack(idea, old)[0].stdout)
+
+    def test_a_rounded_value_is_listed(self):
+        sys.path.insert(0, str(EXPORTS))
+        try:
+            import deck
+        finally:
+            sys.path.pop(0)
+        raw = json.dumps({"idea": {"title": "x"}, "numbers": [{"id": "N-1", "value": 10.125, "unit": "%"}]})
+        page, stops, notes = deck.build(source("{{N-1}}", "N-1=10.125"), raw, "", ["N-1", "N-2"])
+        self.assertEqual(stops, [])
+        self.assertIn("10,13%", page)
+        self.assertEqual(notes, ["note: rounded, slide 1 N-1 prints as 10,13",
+                                 "note: left out, figures of the board data neither printed nor in a data-drawn: N-2"])
+
     def test_typed_and_left_out_figures_are_listed(self):
         with Idea() as idea:
             result, _ = self.pack(idea, source("Tăng 37 cửa hàng từ 01–06/2026, quý 2"))
@@ -69,13 +126,18 @@ class Designed(unittest.TestCase):
 
     def test_an_estimate_carries_its_label_with_the_document(self):
         with Idea() as idea:
-            figure = next(n["id"] for n in idea.data()["numbers"] if n.get("estimate") is True)
-            text = source("{{%s}}" % figure)
-            self.assertEqual(self.pack(idea, text)[0].returncode, 0)
-            result, _ = self.pack(idea, text.replace(LABEL, "Nguồn"))
-            self.assertIn("deck-label: slide 1 prints %s" % figure, result.stdout)
+            figure = next(n for n in idea.data()["numbers"] if n.get("estimate") is True)
+            text = source("{{%s}}" % figure["id"], drawn(figure))
+            result, page = self.pack(idea, text)
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertEqual(page.count(LABEL), 1)
+            self.assertIn("deck-label: slide 1 shows %s" % figure["id"],
+                          self.pack(idea, text.replace(SLOT, ""))[0].stdout)
+            self.assertIn("deck-label: slide 1 types", self.pack(idea, text.replace("Nguồn.", LABEL))[0].stdout)
         with Idea(deck_alone) as idea:
-            self.assertEqual(self.pack(idea, text.replace(LABEL, "Nguồn"))[0].returncode, 0, "no document, no label")
+            result, page = self.pack(idea, text)
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertNotIn(LABEL, page, "no document, no label")
 
     def test_one_view_from_a_version_takes_its_design(self):
         with Idea() as idea:
@@ -83,6 +145,7 @@ class Designed(unittest.TestCase):
             out = idea.path / "again.html"
             result = run("--view", "board-deck", "--data", idea.data_path, "--out", out)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("note: left out", result.stdout)
             self.assertEqual(out.read_text(encoding="utf-8"), page)
 
     def test_a_styled_page_number_is_still_filled(self):
@@ -94,7 +157,7 @@ class Designed(unittest.TestCase):
         with Idea() as idea:
             text = source("Một") + source("Hai").split("</style>")[1]
             _, page = self.pack(idea, text, "--draft")
-            self.assertEqual(page.count('<span class="draft-mark">Bản nháp</span>'), 2)
+            self.assertEqual(len(re.findall(r'<span class="draft-mark" style="[^"]*!important[^"]*">Bản nháp</span>', page)), 2)
 
     def test_a_page_edited_by_hand_is_found(self):
         with Idea() as idea:
