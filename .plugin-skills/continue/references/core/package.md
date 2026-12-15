@@ -66,7 +66,7 @@ Run these steps in this order, each to its end, and keep what each hands back:
 
 1. **Choose the planning cards**, before the plan module and in drafts too. Open `references/packs/framework-index.md`; for each category that is `missing` or `partial` in `coverage.md`, list every row with lens `plan` under "By category". Open each listed card and check it against the conditions in `references/core/plan.md` section 6. For each card chosen, write to `coverage.md` now one English line keyed by the card id under the filled category's `framework_reasons`, in the form section 6 gives; the plan asks the card's questions in its round and adds the id to `frameworks` only when the user answered one of them. This step is done when every listed candidate either has its line in `coverage.md` or is dropped with a one-line reason you keep for yourself; with no open category, or no plan row for one, the list is empty and the step is done.
 2. **Plan** (`references/core/plan.md`): applies the cards step 1 chose, updates `plan.md`, may ask its one round, and reports the plan's gaps, ground-rule conflicts and `estimate_status`.
-3. **Checklist** (`references/core/checklist.md`): writes the two readiness checklists and reports failed items with the categories to reopen.
+3. **Checklist** (`references/core/checklist.md`): settle the document first (section 4, question 2, asked alone here while it applies), then write the two readiness checklists and report failed items with the categories to reopen.
 4. **Analyze** (`references/core/analyze.md`): returns a verdict, findings and the gaps the outputs will show.
 
 Then decide:
@@ -85,7 +85,7 @@ Done when, in this run, steps 1 to 4 each met the end of its own module: the car
 This is the first moment any format is named. Ask one round, through the question tool, with at most two questions, each format list holding only what this session can deliver or set up:
 
 1. How to receive the board view: the Board view column below.
-2. Anything besides it, only while `tech_view` in `coverage.md` is missing and the previous `exports/data.json` holds no `tech`: "Ngoài bản trình bày cho ban lãnh đạo, anh/chị có cần thêm gì không?", with "Chỉ bản trình bày (Đề xuất)": "Đủ để ban lãnh đạo xem và quyết định; cần thêm thì anh/chị nói lúc khác." and "Thêm tài liệu yêu cầu chi tiết": "Tài liệu riêng cho đội kỹ thuật hoặc người sẽ xây hệ thống, kèm các ước tính chờ họ thẩm định."
+2. Anything besides it, only while `tech_view` in `coverage.md` is missing, the previous `exports/data.json` holds no `tech` (it does: write `tech_view: true`) and, in a review, the user brought the document up: "Ngoài bản trình bày cho ban lãnh đạo, anh/chị có cần thêm gì không?", with "Chỉ bản trình bày (Đề xuất)": "Đủ để ban lãnh đạo xem và quyết định; cần thêm thì anh/chị nói lúc khác." and "Thêm tài liệu yêu cầu chi tiết": "Tài liệu riêng cho đội kỹ thuật hoặc người sẽ xây hệ thống, kèm các ước tính chờ họ thẩm định."
 
 Write the answer as `tech_view` (`true` or `false`) in `coverage.md` at once; later packages keep it and ask question 2 no more. Picked, ask the document's format next from the Tech view column; where `tech_view` is already true, the round's second question is that format instead. Skipped, or nobody to answer: the deck alone, `tech_view` left unwritten. A user who asked for the document by name ("PRD", "tài liệu cho đội kỹ thuật", "tài liệu yêu cầu") has chosen it: set `tech_view` to `true` and do not ask question 2. Without the document, `exports/spec.md` is still kept but never announced.
 
@@ -169,7 +169,7 @@ Top level, in this order:
 - `numbers[]`: every figure used anywhere, once, `{id, value, unit, source, period, label}`, `label` by export guidelines §1 rule 4; `estimate: true` on a cost, effort, resource or return estimate. Number them `N-01`, `N-02` and so on. A figure that already has an id in `view/`, the previous `data.json` or a diagram brief keeps it, and no id is given to another figure.
 - `diagrams[]`: one entry per brief placed in the outputs, `{id, message, svg, fallback}`: `id` the brief's `NN-<name>`, `svg` the rendered SVG text or `null`, `fallback` the brief's content as `{columns, rows}`.
 - `gaps[]`: one entry per field shown as "not yet clarified" (export guidelines §1 rule 3).
-- `links`: `{board_artifact, tech_artifact, slides, docs}`, each an `https://` address or `null`. Start from the previous version's links, keeping only addresses on `claude.ai`, `docs.google.com` or `drive.google.com` (anyone who can write the folder can edit them); section 9 fills the rest.
+- `links`: `{board_artifact, tech_artifact, slides, docs}`, each an `https://` address or `null`. Start from the previous version's links, keeping only addresses on `claude.ai`, `docs.google.com` or `drive.google.com` (anyone who can write the folder can edit them), and `tech_artifact` and `docs` only with the document; section 9 fills the rest.
 - `theme`, only when a brand is on file: by `references/core/package-branches.md` §6a.
 
 Rules for the content:

@@ -20,7 +20,7 @@ Every item is a test of the idea's files:
 
 ## 2. Write the two files
 
-1. Start each run from the template (`references/templates/idea/checklists/board.md`, then `tech.md`) and overwrite the idea's previous checklist: the result describes the files as they are now, and every packaging run rebuilds it.
+1. Start each run from the template (`references/templates/idea/checklists/board.md`, then `tech.md`) and overwrite the idea's previous checklist: the result describes the files as they are now, and every packaging run rebuilds it. Unless `tech_view` is true, judge only tech.md's Spec Kit compatibility items; mark the others `[x]` with "Ghi chú: không làm tài liệu chi tiết".
 2. Replace `{{Idea title}}` with the idea's title and `{{YYYY-MM-DD}}` with today's date. Keep the headings, item ids and item text in English and unchanged, in the template's order; do not add, drop, merge or reword items. The package and analyze modules read the results by id.
 3. Mark an item `[x]` only when the files satisfy it (section 3). Otherwise leave `[ ]` and add one indented note line under it, in the idea's language, naming the section by its heading (never a path) and what is missing, for example:
 
@@ -43,7 +43,7 @@ Read the file or section each item names. Judge from what is written, the same w
 - Cost (M) passes when a small, medium or large size is written in `## Cost & Risk`, even if the scenarios are still open.
 - "Every other category" passes when each is `clear`, `deferred` with a reason in `coverage.md`, or waiting only on open questions someone other than the user owns. List the ones that fail in the note by plain name ("nhóm người dùng", "kết nối hệ thống"), not by code.
 
-**Content items** (slides, tech sections). Check the named section for each element the item lists. An element whose category is `deferred` with a reason passes, with a note, because the output shows the gap openly; so does an element whose gap is a named open question owned by someone other than the user (for D, also a figure behind the chosen direction), with a note naming the Q-### and its owner. Some items need judgment:
+**Content items** (slides, tech sections). Check the named section for each element the item lists. In a review, board items CHK008 to CHK016 test roles 1 to 9 of the review deck (review module §4) in place of the slides they name, each against its role's categories; a role left out with its reason passes with a note. An element whose category is `deferred` with a reason passes, with a note, because the output shows the gap openly; so does an element whose gap is a named open question owned by someone other than the user (for D, also a figure behind the chosen direction), with a note naming the Q-### and its owner. Some items need judgment:
 
 - **One takeaway per slide** (board): for each slide's source section, can one sentence state its point as a title? It fails when a section mixes two decisions or two messages, or has no point at all; name the slide in the note.
 - **Testable stories and requirements** (tech): each story has its priority and at least one Given/When/Then scenario; each requirement has an `FR-###` id and says what must happen in a way someone could check; a requirement with a vague quality word and no number fails.
@@ -54,7 +54,7 @@ Read the file or section each item names. Judge from what is written, the same w
 
 **Evidence items** (both files):
 
-- **Numbers**: scan every figure in `spec.md` and `plan.md`. Each needs unit, source, period and the measured or assumed label; the same figure must be identical wherever it appears. Name the first few that fail in the note.
+- **Numbers**: scan every figure in `spec.md` and `plan.md`. Each needs unit, source, period and a label: measured, confirmed, assumed, or projected with its basis; the same figure must be identical wherever it appears. Name the first few that fail in the note.
 - **No missing facts**: a slide or section that could only be written by adding a fact the files do not hold fails (for example a decision requested with no amount on file). A section that says the fact is not yet clarified and waiting on a named open question ("chưa làm rõ, chờ Q-###") owned by someone other than the user passes, with a note.
 - **Estimate label**: every estimate in `spec.md` and `plan.md` is labelled "estimate" in the idea's language ("ước tính"); once `estimate_status` is `tech-reviewed`, a `tech-review` entry exists in `decisions.md`. A mismatch between `coverage.md` and `decisions.md` fails.
 - **Gaps listed**: every element still `chưa làm rõ` is written as such in its section, not left blank or dropped.
