@@ -26,6 +26,7 @@ import package_check  # noqa: E402
 
 PACK = ROOT / "templates" / "exports" / "pack.py"
 EXAMPLE = ROOT / "examples" / "000-giu-chan-khach-cu"
+REVIEW_EXAMPLE = ROOT / "examples" / "000-trinh-dien-cuoi-tuan"
 PRE_009 = HERE / "fixtures" / "workspace" / "pre-009-idea"
 PARTS = ROOT / "src" / "templates" / "exports" / "parts"
 SUMMARY_RE = re.compile(r"^(?:ok (?:board-deck|tech-prd) \d+|[a-z-]+: .+)$")
@@ -358,6 +359,26 @@ class PackIdea(unittest.TestCase):
     def test_runs_from_the_built_package_skill(self):
         shipped = ROOT / ".plugin-skills" / "package" / "references" / "templates" / "exports" / "pack.py"
         self.assertEqual(shipped.read_text(encoding="utf-8"), PACK.read_text(encoding="utf-8"))
+
+
+class ShippedExamples(unittest.TestCase):  # spec 011 T031: the committed pages are what their data makes
+    def test_committed_pages_match_their_data(self):
+        for example, views in ((EXAMPLE, ["board-deck", "tech-prd"]), (REVIEW_EXAMPLE, ["board-deck"])):
+            with self.subTest(example=example.name):
+                r = run("--verify", "--idea", example)
+                self.assertEqual(r.returncode, 0, r.stdout)
+                self.assertEqual([line.split()[1] for line in r.stdout.splitlines()], views)
+
+    def test_review_example_packs_with_no_finding_and_no_tech_page(self):
+        with Idea(source=REVIEW_EXAMPLE) as idea:
+            before = idea.data_path.read_text(encoding="utf-8")
+            r = run("--idea", idea.path)
+            lines = r.stdout.splitlines()
+            self.assertEqual(r.returncode, 0, lines)
+            self.assertEqual([line.split()[1] for line in lines], ["board-deck"], lines)
+            self.assertFalse(any(line.startswith(("stop:", "fit:")) for line in lines), lines)
+            self.assertEqual(idea.data_path.read_text(encoding="utf-8"), before, "nothing left to fill")
+            self.assertFalse((idea.path / "exports" / "tech-prd.html").exists())
 
 
 class VerifyPages(unittest.TestCase):  # spec 011 T028, FR-028: --verify finds a page edited after packaging

@@ -295,6 +295,11 @@ class ValidFixtures(unittest.TestCase):
         example = HERE.parent.parent / "examples" / "000-giu-chan-khach-cu"
         self.assertEqual(package_check.check_path(example), [])
 
+    def test_review_example_passes_package_check_as_a_new_export(self):  # spec 011 T031
+        review = HERE.parent.parent / "examples" / "000-trinh-dien-cuoi-tuan"
+        self.assertEqual(package_check.check_path(review), [])
+        self.assertEqual(package_check.check_path(review, new_export=True), [])
+
     def test_hbar_accepts_bare_string_figure_ids(self):
         data = json.loads((FIX / "valid_wave1_blocks.json").read_text(encoding="utf-8"))
         slide8 = next(s for s in data["board"]["slides"] if s["n"] == 8)
