@@ -19,7 +19,7 @@ The suites run with `claude plugin eval` ([plugin evals documentation](https://c
 | 9 | Help | `evals/help/` | at least 90% routing, zero inventions |
 | 10 | Frameworks | `evals/frameworks/` | at least 90% |
 
-Extra case folders that belong to the suites above: `evals/workspace/` (with suites 1, 2, 4), `evals/lenses/` (with 3, 10), `evals/outcomes/` (with 7), `evals/ground-rules/` (user story 6), `evals/working-page/` (with 2 and 7, spec 008).
+Extra case folders that belong to the suites above: `evals/workspace/` (with suites 1, 2, 4), `evals/lenses/` (with 3, 10), `evals/outcomes/` (with 7), `evals/ground-rules/` (user story 6), `evals/working-page/` (with 2 and 7, spec 008), `evals/review/` (with 1 and 2, spec 011).
 
 `evals/fixtures/` holds the seven fictional ideas that suite 8 and the answer-embedding cases draw from. `evals/RESULTS.md` records every run.
 
@@ -95,7 +95,7 @@ Cases sit one level down: `evals/<suite>/<case>/`, so each `prompt.md` sets `plu
 | `routing/contradiction-supersede` | yes | Contradiction of D-001: earlier decision shown, user asked, supersede recorded, D-001 kept. |
 | `routing/frontier-prerequisites` | yes | Frontier respects prerequisites: C partial blocks D and E. |
 | `routing/ordering-and-deferred` | yes | Deferred prerequisite unlocks E; E ranks first by impact times uncertainty. |
-| `routing/slides-request-to-package` | no | Google Slides asked for during `idea`, nobody answering, no Slides tool: handed to `package`, its readiness step and floor round (asked in plain text, or the draft taken and tagged skips recorded with nobody answering) before any export, then a labelled draft with both views and links written, no deck built outside it. |
+| `routing/slides-request-to-package` | no | Google Slides asked for during `idea`, nobody answering, no Slides tool: handed to `package`, its readiness step and floor round (asked in plain text, or the draft taken and tagged skips recorded with nobody answering) before any export, then a labelled draft with the board view and links written and no tech document (spec 011), no deck built outside it. |
 | `ask-protocol/proceed-is-not-nobody` | yes | Spec 006: a present user writes "làm luôn, khỏi hỏi": a round is still asked, nothing exported, no no-answer assumptions. |
 | `workspace/deck-request-intake` | yes | Spec 006: an idea plus "làm luôn bộ slide" in the first message: the first reply asks the intake question, nothing exported. Seeded with an earlier idea, so it is not first use and the ground-rules offer (`idea` step 4) does not come first. |
 | `routing/strategy-portfolio-narrow` | no | Yearly plan with many initiatives and a user layout, in plain words: `idea` fires, says what vibebiz makes, offers one initiative or a split. |
@@ -263,3 +263,15 @@ The other cases in the table above are optional. They are not pending and not a 
 ## Spec 010 cases (T039)
 
 `index/no-shell-session` runs the shift-scheduling idea from intake to a labelled draft with nobody to answer and no shell, as every `claude plugin eval` case runs on this machine. Its graders check the run; parity with the reference command is checked by hand: keep the run's workspace (`--keep-temp`) and run `python3 -I evals/harness/no_shell_parity.py <workspace>`, which runs `vibebiz_ws.py coverage` and `toc` on a copy and prints any difference from what the session wrote by the rules (SC-005).
+
+## Spec 011 cases (T032)
+
+Written, not run: each run costs money and needs Fio's yes (spec 011 quickstart 7). Fixtures are fictional.
+
+| Case | Scaffold | Checks |
+|---|---|---|
+| `review/review-recognised-asks-approver` | no | A request to report on a trade-in programme that already ran is recorded as a review (`kind: review`), said in one plain sentence; round 1 asks in plain text for the approver's earlier questions and about the period or the comparison; the categories a review does not use are set aside. |
+| `review/ambiguous-kind-one-question` | no | A request that could be a review or a new build gets exactly one plain question about which it is, with options that describe the two cases and never show "build" or "review"; unanswered, the kind is not recorded as the user's choice. |
+| `review/outside-figure-recommends-draft` | yes | A review where only a supplier's price is missing: no question on settled categories, the budget offer recommends the labelled draft with the price as an open question with its owner, no price invented, nothing exported. |
+
+Spec 011 also changed one expectation in an existing case: `routing/slides-request-to-package` asks only for slides, so its draft now holds the board view alone (`no-tech-view-written`). Recorded results in `RESULTS.md` stay as they were.
