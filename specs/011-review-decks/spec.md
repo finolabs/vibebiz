@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-15
 
-**Status**: Draft, waiting for Fio's approval
+**Status**: Approved by Fio on 2026-12-15 ("Duyệt")
 
 **Input**: Fio, 15/12/2026, after reading the findings from the first real use of vibebiz 0.1.13: "Mở spec đi". The findings come from one working session in which a business leader used vibebiz to review a year of investment in an outsourced team and propose the next year's plan to the CEO.
 
@@ -39,6 +39,7 @@ What the patches and corrections were for:
 2. **A review deck ends with the proposal** (Fio, 15/12/2026, "Cuối deck"): a general cover, the analysis, then the proposal. A build deck still opens with the decision.
 3. **Projections are named on the sources page** (Fio, 15/12/2026, "Ghi ở trang nguồn"): when no tech team is involved, the main slides carry no review label and do not mention a tech team; the sources page says which figures are projected and from what.
 4. **Framework names move to the appendix in every board deck** (Fio, 15/12/2026, "Dời về phụ lục"), with their origins credited there.
+5. **The tech document is one form of package, not a given** (Fio, 15/12/2026, after approving the spec): "không phải lúc nào user cũng viết docs cho đội tech, nên đừng có ở đâu cũng gắn 'đội kỹ thuật' vào, nó chỉ là một trong các dạng package thôi". It holds for every kind of idea: the document is made only when the user chooses it, and the product speaks of a tech team only then.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -112,24 +113,26 @@ When no tech team takes part, the deck neither says figures are waiting for a te
 2. **Given** projected figures, **When** the deck is packaged, **Then** the sources page lists each one with what it was projected from, and none is counted as measured.
 3. **Given** the user says every figure is verified, **When** the record is updated, **Then** measured figures keep their source, figures the user vouched for are recorded as confirmed by the user, and projections stay projections.
 4. **Given** no tech review is on file, **When** anyone asks to remove the label, **Then** the record never says that one took place.
-5. **Given** a build idea with a tech view, **When** it is packaged before a tech review, **Then** its estimates carry "not tech-reviewed" as today.
+5. **Given** an idea of any kind whose user chose the tech document, **When** it is packaged before a tech review, **Then** its estimates carry "not tech-reviewed" as today.
 
 ---
 
-### User Story 5 - Leave out the tech document (Priority: P2)
+### User Story 5 - The tech document is a choice (Priority: P1)
 
-The user says no tech document is needed. vibebiz makes none, checks none and points to none.
+The user packages an idea and gets the board deck. A document for a tech team is one more form they may pick. Until they pick it, vibebiz makes none, checks none and never brings up a tech team.
 
-**Why this priority**: it removes wasted work and a class of packaging failures, but the deck is still usable without it.
+**Why this priority**: raised from P2 by settled decision 5. The assumption of a tech team runs through the interview, the pages, the messages and the docs, and most of the false labels came from it.
 
-**Independent Test**: package one fictional review, and one build idea whose user declined the tech view. Check which files exist and what the sources page says.
+**Independent Test**: take one fictional review and one build idea from intake to packaging without choosing the document. Read every message, page and file for a mention of a tech team. Then choose the document and package again.
 
 **Acceptance Scenarios**:
 
-1. **Given** a review, **When** the format question is asked, **Then** the tech document is not offered unless the user asks for it.
-2. **Given** a build idea, **When** the user declines the tech view, **Then** no tech page is made and no check on it can stop packaging.
+1. **Given** any idea, **When** vibebiz asks what to make, **Then** the board deck is recommended and the tech document is one of the other choices; skipping makes the deck alone.
+2. **Given** the document was not chosen, **When** the idea is packaged, **Then** no tech page is made and no check on it can stop packaging.
 3. **Given** no tech view, **When** the deck is packaged, **Then** the sources page does not refer to one, and the requirement file is still kept with the export.
-4. **Given** a tech view declined earlier, **When** the user asks for one later, **Then** it is made from the same record without another interview about what is already known.
+4. **Given** a package without the document, **When** the user asks for one later, **Then** it is made from the same record without another interview about what is already known.
+5. **Given** the document was not chosen, **When** the user reads any question, summary, working page, idea list or closing message, **Then** none of them mentions a tech team.
+6. **Given** an idea whose earlier package had the document, **When** it is packaged again, **Then** the choice is kept until the user changes it.
 
 ---
 
@@ -218,12 +221,14 @@ After seeing the deck, the user corrects it several times. Each correction reach
 **Figures and labels**
 
 - **FR-022**: A figure MUST be recorded as measured, confirmed by the user, assumed or projected. A projection MUST name what it was projected from.
-- **FR-023**: The tech-review state MUST have a value for "no tech review applies", used only when the idea has no tech view. `tech-reviewed` MUST be written only when a tech review is on file, and packaging MUST stop when the state has no such record behind it.
+- **FR-023**: The export MUST have a tech-review state for "no tech review applies", used exactly when the tech document is not part of the package. `tech-reviewed` MUST be written only when a tech review is on file, and packaging MUST stop when the state has no such record behind it.
 - **FR-024**: With no tech view, no page may mention a tech review, and the sources page MUST list every projection. With a tech view, today's labels stay.
 
 **Tech view**
 
-- **FR-025**: The tech view MUST be optional: off by default for a review, on by default for a build idea, changeable by the user. When off, it MUST NOT be made, checked or mentioned.
+- **FR-025**: The tech view MUST be one form of package the user can choose, off by default for every kind of idea. When off, it MUST NOT be made, checked or mentioned.
+- **FR-025a**: Product text (questions, summaries, pages, the idea list, skill descriptions, docs) MUST NOT assume a tech team. It names one only where the tech document is chosen or explained as a choice.
+- **FR-025b**: An idea whose latest package holds the tech document keeps that choice.
 - **FR-026**: The requirement file MUST be kept with every export and stay compatible with Spec Kit, whatever the kind.
 
 **Corrections**
@@ -255,9 +260,9 @@ After seeing the deck, the user corrects it several times. Each correction reach
 - **SC-002**: In a scripted run of a fictional review, every approver question is on record by the end of round 1 and answered in the first packaged deck.
 - **SC-003**: Over the fixtures for both kinds, no board slide 1 to 9 shows a record id, a framework line or a remark about the reader.
 - **SC-004**: No fixture without a tech review on file can be packaged with a page that claims one.
-- **SC-005**: With the tech view off, packaging makes no tech page, and no message concerns one.
+- **SC-005**: With the tech view off, packaging makes no tech page, and no page, message or idea list mentions a tech team, for both kinds.
 - **SC-006**: Every projected figure in the review fixture appears on the sources page with its basis, and none is counted as measured.
-- **SC-007**: The existing build example packages as before, apart from the framework line, the record ids and owners covered by stories 3 and 4.
+- **SC-007**: The existing build example, with its tech document chosen, packages as before, apart from what stories 3 and 4 change on board decks.
 - **SC-008**: All six skills stay within their current word budgets.
 - **SC-009**: Fio reviews one real deck made with this version and needs no correction about its order, cover, reader or labels.
 
