@@ -33,6 +33,8 @@
   - Why now.
   - Users and stakeholders: who uses it, who is affected, who approves,
     who may resist.
+  - Approver questions (router "Round 1"), one line each:
+    AQ-1: "<their words>" (<who>, <date or "undated">)
 -->
 
 [Problem statement, most recent occurrence, who suffers, root cause, current cost, why now, stakeholders]
@@ -48,6 +50,8 @@
     a measurement plan where no baseline exists.
   - Guardrail metrics that must not get worse.
   - Kill criteria: the result that stops the idea.
+  - A review (core/review.md §3) adds "Review period: ..." and
+    "Comparisons: ..." lines.
   Measurable outcomes are repeated as SC-### under Success Criteria;
   testable acceptance (coverage O) goes into the user stories.
 -->

@@ -1,6 +1,6 @@
 ---
 name: idea
-description: "New business idea: interview the user until a vague idea for a system, an AI use or an automation is clear and measurable. A new idea ('tôi muốn dùng AI để nhắc khách quay lại'); a wish to brainstorm ('lên ý tưởng'); a yearly plan to narrow to one initiative ('chọn một việc trong kế hoạch năm'). Not for: continue, constitution, help."
+description: "New business idea or review: interview the user until a vague idea for a system, an AI use or an automation, or a look back at something already running, is clear and measurable. A new idea ('tôi muốn dùng AI để nhắc khách quay lại'); a review of results, cost or return ('tổng kết dịch vụ thuê ngoài năm nay'); a wish to brainstorm ('lên ý tưởng'); a yearly plan to narrow to one initiative ('chọn một việc trong kế hoạch năm'). Not for: continue, constitution, help."
 ---
 
 # vibebiz: new idea
@@ -39,7 +39,7 @@ Done when that file's "Done when" holds, or the workspace already held an idea.
 
 Follow `references/core/specify.md` from its first step to its last. Its one open intake question is asked whenever a person is present, even when the first message asks for a deck, slides, a document or "làm luôn" (specify §1).
 
-`cynefin` keeps the provisional value specify writes; the router owns it.
+Specify settles the kind, build or review (§2); `cynefin` keeps its provisional value, which the router owns.
 
 Done when specify §7 has handed the idea to the router.
 

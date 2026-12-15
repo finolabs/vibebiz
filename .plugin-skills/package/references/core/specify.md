@@ -21,9 +21,11 @@ Example in Vietnamese:
 - A request in the first message for a deck, slides, a document or a PRD, or "làm luôn", never waives this question while a person is present: ask it. The router handles the request after intake and the first round ("Requests for outputs").
 - If nobody can answer (`references/core/ask-protocol.md` §10), do not invent a situation: continue with the first message alone and record what is missing as `missing`.
 
-## 2. Set the language
+## 2. Set the language and the kind
 
 Set `language` from the user's first substantive message about the idea (a message that describes the idea, not a greeting or a command): `vi` for Vietnamese, `en` for English, otherwise its language code. When it is unclear or mixed, use `vi`. Use this language for every question and output of this idea from now on, in this session and in later ones.
+
+Set `kind` from the user's own words: `review` when they want to judge what something already running delivered, cost or returned, otherwise `build`. Say it in one plain sentence they can correct ("Em hiểu đây là tổng kết một việc đang chạy, không phải làm việc mới."). Only when both readings are plausible, ask one question in plain words through the question tool, whose options describe the two cases ("Đánh giá việc đang chạy", "Làm một việc mới") and never show the words build or review; it is not a question round. With nobody to answer, record the likelier kind as an assumption.
 
 ## 3. Name the idea and create its folder
 
@@ -39,6 +41,7 @@ Fill `coverage.md` frontmatter as follows:
 | `id`, `slug`, `title` | from step 3 |
 | `language` | from step 2 |
 | `vertical` | `vertical` from `constitution.md` when its status is `set`; otherwise the vertical the user named; otherwise `not yet clarified` in the idea's language |
+| `kind` | from step 2 |
 | `cynefin` | `complicated` as a provisional value; the router owns this field and revises it |
 | `status` | `clarifying` |
 | `estimate_status` | `not-tech-reviewed` |
@@ -69,7 +72,7 @@ For each category A–O (the elements are listed in the router's frontier table,
 - `partial`: the user supplied some elements, or supplied them all and an answered card is still required.
 - `missing`: nothing yet.
 
-Never set `deferred` at intake; it needs the user's own reason. Never mark a category `clear` because its answer seems obvious; obvious answers are where ideas go wrong. Typical intake results: A and B `partial`, sometimes C or E `partial`, the rest `missing`. Set `reason: null` for every category.
+For a review, read `references/core/review.md` and close the categories its §1 closes; no other category is `deferred` at intake, since that needs the user's own reason. Never mark a category `clear` because its answer seems obvious; obvious answers are where ideas go wrong. Typical intake results: A and B `partial`, sometimes C or E `partial`, the rest `missing`. Set `reason: null` for every category.
 
 Then rebuild the body table of `coverage.md` from the frontmatter and update the "Clear: N of 15" line. The body is in the idea's language; frontmatter keys and values stay in English.
 
