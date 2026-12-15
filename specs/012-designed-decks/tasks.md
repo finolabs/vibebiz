@@ -17,7 +17,7 @@
 ## Phase 3: What describes the product
 
 - [x] T007 `CLAUDE.md` two rules, `THIRD_PARTY_LICENSES.md`, `CHANGELOG.md`
-- [ ] T008 README pair, `docs/`, and both examples with their designed decks
+- [x] T008 README pair, `docs/`, and both examples with their designed decks
 - [ ] T009 Rebuild, targeted tests, draft pull request, one code and one security review
 
 ## Phase 4: Proof

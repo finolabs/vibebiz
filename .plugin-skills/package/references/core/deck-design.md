@@ -55,7 +55,7 @@ Charts: one axis starting at zero for bars; every length, area and position comp
 
 `deck.src.html` holds the plan comment, one `<style>`, then `<section class="slide" id="slide-1">…</section>` for the cover and each following slide. Position with CSS grid or absolute coordinates in px on the 1280 × 720 slide; draw with inline SVG or plain boxes. No script, no outside address.
 
-- A figure from the data is a token: `{{N-08}}` prints value and unit, `{{N-08|v}}` the value alone (to set the unit smaller), `{{N-08|tr}}` and `{{N-08|tỷ}}` the value in millions or billions. Typed digits are for dates, counts you can see on the slide and arithmetic you state on it.
+- A figure from the data is a token: `{{N-08}}` prints value and unit, `{{N-08|v}}` the value alone (to set the unit smaller), `{{N-08|tr}}` and `{{N-08|tỷ}}` the value in millions or billions, only for a figure whose value in the data is in single đồng. Typed digits are for dates, counts you can see on the slide, and a difference or share whose terms stand beside it as tokens.
 - The notes line is `<footer class="foot"><span>Nguồn: …</span><span class="page"></span></footer>`; the script numbers the page. The cover has none.
 - Add no fact, reason or adjective the data does not hold. Keep "dự kiến", "khoảng", "có thể" where the data has them.
 

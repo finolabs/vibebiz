@@ -85,6 +85,11 @@ class Designed(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertEqual(out.read_text(encoding="utf-8"), page)
 
+    def test_a_styled_page_number_is_still_filled(self):
+        with Idea() as idea:
+            text = source("Một").replace('<span class="page">', '<span class="page" style="color:#fff">')
+            self.assertIn('style="color:#fff">1</span>', self.pack(idea, text)[1])
+
     def test_a_draft_is_marked_on_every_slide(self):
         with Idea() as idea:
             text = source("Một") + source("Hai").split("</style>")[1]

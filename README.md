@@ -75,7 +75,11 @@ Founders and leaders of small and mid-sized businesses who are not technical, wh
 
 ## What the outputs look like
 
-Three fictional retail ideas, each as the two views vibebiz packages: a board deck and a requirements document. They are the current templates filled with made-up data and printed to PDF, not recordings of a vibebiz run. They show what to expect: slide titles that state the conclusion, every figure with its source, period and a measured or assumed label, estimates marked "not tech-reviewed" until the tech team has reviewed them (a label that appears only when the package includes the requirements document), and gaps marked "not yet clarified". vibebiz writes in the language the user speaks; these are the English versions, and the Vietnamese ones are in [README.vi.md](README.vi.md). Every company and figure in them is made up. Click an image to open the PDF.
+A board deck vibebiz designed on its own, in one run of `package` on a fictional review (a year of weekend product demos, in Vietnamese). The deck is the file [`board-deck.html`](https://github.com/finolabs/vibebiz/blob/main/examples/000-trinh-dien-cuoi-tuan/exports/board-deck.html) of the shipped example.
+
+[![A designed board deck, all twelve slides on one sheet](https://raw.githubusercontent.com/finolabs/vibebiz/main/assets/demos/designed-deck-vi.png)](https://raw.githubusercontent.com/finolabs/vibebiz/main/assets/demos/designed-deck-vi.png)
+
+Below are three fictional retail ideas in the fixed layouts: the requirements document, and the simple board deck vibebiz makes where a session cannot view a page. They are the current templates filled with made-up data and printed to PDF, not recordings of a vibebiz run. They show what to expect: slide titles that state the conclusion, every figure with its source, period and a measured or assumed label, estimates marked "not tech-reviewed" until the tech team has reviewed them (a label that appears only when the package includes the requirements document), and gaps marked "not yet clarified". vibebiz writes in the language the user speaks; these are the English versions, and the Vietnamese ones are in [README.vi.md](README.vi.md). Every company and figure in them is made up. Click an image to open the PDF.
 
 | Board deck | Requirements document |
 |---|---|

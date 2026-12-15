@@ -206,7 +206,7 @@ Rules for the content:
 
    Without a shell, or when the host itself blocks the command (a protected-file or policy block, with no question to the user), assemble the pages by `references/core/package-branches.md` §7a and run section 11 yourself.
 
-5. **Design the board deck.** The page step 4 wrote is the fixed layout. With a shell and a way to see a page as an image in this session (`references/core/deck-design.md` §5), tell the user in one sentence that the slides are now designed one by one and that this takes about 15 to 20 minutes, then follow that module: write `exports/deck.src.html`, run step 4's command again, which now makes `board-deck.html` from it, look and fix. Done when the module's last pass finds nothing to change and the command ends without a `deck-` or `stop` line.
+5. **Design the board deck.** The page step 4 wrote is the fixed layout. With a shell and a way to see a page as an image in this session (`references/core/deck-design.md` §5), tell the user in one sentence that the slides are now designed one by one and that this takes about 10 to 20 minutes, then follow that module: write `exports/deck.src.html`, run step 4's command again, which now makes `board-deck.html` from it, look and fix. Done when the module's last pass finds nothing to change and the command ends without a `deck-` or `stop` line.
    - **A later version** starts from the previous version's `deck.src.html`: copy it from `history/`, change only the slides that the new data or the user's correction concerns, and compare the other slides' images with the previous ones.
    - **No shell, or no way to see a page**: keep the fixed layout, and say in the closing message, in one sentence, that this version has the simple design and why.
 

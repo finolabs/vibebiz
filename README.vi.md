@@ -75,7 +75,11 @@ Nhà sáng lập và lãnh đạo doanh nghiệp vừa và nhỏ (không cần r
 
 ## Kết quả trông như thế nào
 
-Ba ý tưởng bán lẻ hư cấu, mỗi ý tưởng có đủ hai bản mà vibebiz đóng gói: bản trình bày cho ban lãnh đạo và tài liệu yêu cầu cho đội kỹ thuật. Đây là các mẫu trang hiện hành được điền dữ liệu hư cấu rồi in ra PDF, không chép lại từ một lần chạy vibebiz. Xem các bản này để biết kết quả ra sao: tiêu đề slide nêu thẳng kết luận, con số nào cũng ghi nguồn, kỳ và nhãn đo thực tế hay giả định, ước tính ghi "chưa qua kỹ thuật thẩm định" cho đến khi đội kỹ thuật xem lại (nhãn này chỉ có khi bộ tài liệu gồm cả tài liệu yêu cầu), và chỗ còn thiếu ghi "chưa làm rõ". Mọi công ty và con số đều là hư cấu. Bấm vào hình để mở bản PDF.
+Đây là một bản trình bày do vibebiz tự thiết kế trong một lần chạy `package`, từ một bản tổng kết hư cấu về một năm trình diễn sản phẩm cuối tuần. Bản này là tệp [`board-deck.html`](https://github.com/finolabs/vibebiz/blob/main/examples/000-trinh-dien-cuoi-tuan/exports/board-deck.html) trong ví dụ đi kèm.
+
+[![Bản trình bày do vibebiz thiết kế, đủ mười hai trang trên một ảnh](https://raw.githubusercontent.com/finolabs/vibebiz/main/assets/demos/designed-deck-vi.png)](https://raw.githubusercontent.com/finolabs/vibebiz/main/assets/demos/designed-deck-vi.png)
+
+Bên dưới là ba ý tưởng bán lẻ hư cấu ở các mẫu cố định: tài liệu yêu cầu cho đội kỹ thuật và bản trình bày đơn giản vibebiz dùng khi phiên làm việc không xem được trang. Đây là các mẫu trang hiện hành được điền dữ liệu hư cấu rồi in ra PDF, không chép lại từ một lần chạy vibebiz. Xem các bản này để biết kết quả ra sao: tiêu đề slide nêu thẳng kết luận, con số nào cũng ghi nguồn, kỳ và nhãn đo thực tế hay giả định, ước tính ghi "chưa qua kỹ thuật thẩm định" cho đến khi đội kỹ thuật xem lại (nhãn này chỉ có khi bộ tài liệu gồm cả tài liệu yêu cầu), và chỗ còn thiếu ghi "chưa làm rõ". Mọi công ty và con số đều là hư cấu. Bấm vào hình để mở bản PDF.
 
 | Bản trình bày | Tài liệu yêu cầu |
 |---|---|

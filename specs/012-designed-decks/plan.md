@@ -17,7 +17,7 @@ Scripts stay optional (Principle V): without a shell or without images the fixed
 ## Research: findings that decide the design
 
 - **Cowork can look at slides** (measured 16/12/2026 in one Cowork session on claude.ai): Ubuntu 24.04, Python 3.13, `/usr/bin/google-chrome`, Playwright for Python with Chromium in `/opt/pw-browsers`. A 1280 × 720 page was screenshot headless in about 5 seconds and viewed as an image, Vietnamese marks correct. Cowork's local VM was not measured; the fallback covers it.
-- **Cost**: about 210,000 to 235,000 tokens and 16 to 21 minutes a deck in two trials.
+- **Cost**: about 210,000 to 235,000 tokens and 16 to 21 minutes a deck in two trials on the module alone; 272,000 tokens and 7 minutes through the whole `package` flow (16/12/2026).
 - **Where the old page is checked**: `pack.py --verify` makes the page again in memory and compares bytes. A designed page made from two files (source and data) supports the same check.
 
 ## Design

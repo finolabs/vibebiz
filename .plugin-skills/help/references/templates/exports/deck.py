@@ -135,7 +135,7 @@ def build(source, raw, shared_css):
         slide = TOKEN.sub(lambda m: fill(m, where), slide)
         if "{{" in slide:
             stops.append(f"deck-token: {where} holds a token that names no figure")
-        slide = re.sub(r'(<span class="page">)\s*(</span>)', rf"\g<1>{index}\g<2>", slide)
+        slide = re.sub(r'(<span\b[^>]*\bclass="page"[^>]*>)\s*(</span>)', rf"\g<1>{index}\g<2>", slide)
         if idea.get("draft") is True:
             slide = slide[:-len("</section>")] + f'<span class="draft-mark">{DRAFT[words]}</span></section>'
         pages.append(f'<div class="frame">{slide}</div>')
