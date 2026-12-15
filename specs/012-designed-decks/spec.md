@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Draft, waiting for Fio's approval
+**Status**: Approved by Fio on 2026-12-16 ("Duyệt")
 
 **Input**: Fio, 15/12/2026, after reading a real deck: decks "phải đẹp phải chuyên nghiệp như những thiết kế hàng đầu thế giới"; "Đổi đi" to designing each deck instead of filling a fixed layout; and "thấy skill design nào là hiệu quả thì nên built-in trong vibebiz luôn".
 
