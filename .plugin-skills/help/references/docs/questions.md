@@ -54,6 +54,7 @@
 - Thuật ngữ về sản phẩm và tài liệu
 - PRD (Product Requirements Document — Tài liệu yêu cầu sản phẩm)
 - Bản trình bày cho ban lãnh đạo (Board deck)
+- Bản tổng kết (Review)
 - Tài liệu cho đội kỹ thuật (Tech view)
 - Bản sao yêu cầu tương thích Spec Kit (Snapshot)
 - Luật chung (Constitution / Ground rules)
@@ -97,7 +98,7 @@
 - Bản sao yêu cầu tương thích với Spec Kit
 - Các nhãn bạn sẽ gặp trong tài liệu
 - Tính nhất quán của con số
-- Trang ý tưởng khác hai tài liệu này thế nào?
+- Trang ý tưởng khác các tài liệu đóng gói thế nào?
 - Định dạng xuất bản và quyền riêng tư
 - Các định dạng hỗ trợ
 - Bảo mật và quyền riêng tư
@@ -108,6 +109,7 @@
 ## workflow.md: vibebiz hỏi ý tưởng của bạn như thế nào
 
 - 15 điểm cần làm rõ của một ý tưởng
+- Khi bạn tổng kết một việc đang chạy
 - Vòng lặp định tuyến câu hỏi
 - Bốn góc nhìn tư duy
 - Phản biện thẳng thắn, không nịnh bợ

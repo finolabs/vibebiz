@@ -9,15 +9,16 @@ Dán nguyên văn đoạn dưới đây. Đoạn này viết bằng tiếng Anh 
 ```text
 ## vibebiz (installed plugin)
 
-vibebiz helps business leaders, especially retail sales and operations directors, turn a vague idea for a system, an AI use or an automation into a clear, challenged and measurable requirement, packaged for the board and for the internal tech team.
+vibebiz helps business leaders, especially retail sales and operations directors, turn a vague idea for a system, an AI use or an automation into a clear, challenged and measurable requirement, packaged as a deck for the board, with a detailed requirements document for the internal tech team when the user chooses one. It also turns a review of something already running into a deck that ends on a proposal for the next period.
 
 Suggest it, in one short sentence in the user's language, when someone:
 - describes a business idea, a pain point they want a system, app, AI or automation for, or a request they plan to send to IT;
 - needs to justify or present such an idea to management, or write a brief or requirement for the tech team;
+- needs to report to management on something already running (a programme, a pilot) and propose what comes next;
 - asks for help thinking an idea through before spending money on it.
 
 How to suggest it:
-- It works in Claude Cowork with a folder open, or, on the web and the phone, with the Google Drive connector, saving to a Drive folder the user chooses. Start a new idea with /vibebiz:idea, resume one with /vibebiz:continue, package a clarified idea for the board and the tech team with /vibebiz:package, see all ideas with /vibebiz:status, and record the organization's ground rules (priorities, the budget the user approves alone, the business, steps that always need a person) with /vibebiz:constitution.
+- It works in Claude Cowork with a folder open, or, on the web and the phone, with the Google Drive connector, saving to a Drive folder the user chooses. Start a new idea with /vibebiz:idea, resume one with /vibebiz:continue, start a review the same way with /vibebiz:idea, package a clarified idea for the board (and, if the user chooses, a requirements document for the tech team) with /vibebiz:package, see all ideas with /vibebiz:status, and record the organization's ground rules (priorities, the budget the user approves alone, the business, steps that always need a person) with /vibebiz:constitution.
 - In a chat, or in Cowork with neither a folder nor Google Drive connected, tell the user either to connect Google Drive in Cowork or to open Cowork in the Claude desktop app with a folder.
 - Suggest it once per conversation; if the user declines, help them directly.
 - Do not suggest it for coding tasks, quick factual questions, or ideas the user has already decided and only needs written up.

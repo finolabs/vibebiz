@@ -7,8 +7,13 @@ tech review the user reports, and docs and `help` explaining the choice.
 
 Plain text search, no parser: every quoted string ("…", “…”, and '…' in code)
 in the scanned files is a user-facing candidate; one that names a tech team
-must match an entry of ALLOWED for its file. docs/ and README are a later
-stage (T030). Run: python3 -m unittest test_tech_mentions (from scripts/checks).
+must match an entry of ALLOWED for its file.
+
+docs/ (T030) is prose a person reads, so every line counts, not only quoted
+strings: a line that names a tech team must sit under a heading listed in
+ALLOWED_DOCS for its file, a section that explains the choice, the document,
+its label or the tech review the user reports. README is reviewed by hand at
+release. Run: python3 -m unittest test_tech_mentions (from scripts/checks).
 """
 
 import re
@@ -74,6 +79,63 @@ ALLOWED = (
 )
 
 
+# (file under docs/, text of the nearest heading above the line, reason). A
+# docs line naming a tech team is allowed when its file matches and its nearest
+# heading contains the text.
+ALLOWED_DOCS = (
+    ("docs/admin-setup.md", "vibebiz (installed plugin)", "the admin snippet explains the optional document"),
+    ("docs/commands.md", "/vibebiz:continue", "recording a tech review the user reports, only with the document"),
+    ("docs/commands.md", "/vibebiz:package", "the packaging question and the document once chosen"),
+    ("docs/commands.md", "/vibebiz:status", "the review state, shown only with the document"),
+    ("docs/commands.md", "Trạng thái của một ý tưởng", "the next step after approval and the estimate label, only with the document"),
+    ("docs/commands.md", "/vibebiz:help", "an example question about the estimate label"),
+    ("docs/faq.md", "1. vibebiz là gì", "what vibebiz delivers, naming the document as an option"),
+    ("docs/faq.md", "8. Nhãn", "the estimate label, only with the document"),
+    ("docs/faq.md", "20. Vì sao slide màu tím", "the colour of the document, made only when chosen"),
+    ("docs/framework-map.md", "Các phương pháp nối với nhau thế nào",
+     "generated from the cards: a recorded tech review re-runs a card"),
+    ("docs/glossary.md", "Tài liệu cho đội kỹ thuật", "defines the optional document"),
+    ("docs/glossary.md", "Bản sao yêu cầu tương thích Spec Kit", "the snapshot, kept with or without the document"),
+    ("docs/glossary.md", "Chưa qua kỹ thuật thẩm định", "defines the estimate label, only with the document"),
+    ("docs/questions.md", "faq.md", "generated list of the FAQ headings"),
+    ("docs/questions.md", "glossary.md", "generated list of the glossary headings"),
+    ("docs/questions.md", "reading-outputs.md", "generated list of the reading-outputs headings"),
+    ("docs/quick-start.md", "5. Xem tổng quan", "the review state, shown only with the document"),
+    ("docs/quick-start.md", "6. Đóng gói", "the packaging question and the document once chosen"),
+    ("docs/quick-start.md", "7. Báo cáo kết quả", "reporting a tech review, only with the document"),
+    ("docs/reading-outputs.md", "Đọc các tài liệu vibebiz tạo ra", "introduces the deck and the optional document"),
+    ("docs/reading-outputs.md", "Bản trình bày cho ban lãnh đạo", "how the deck's pictures show in the document, when chosen"),
+    ("docs/reading-outputs.md", "Tài liệu cho đội kỹ thuật", "the document itself"),
+    ("docs/reading-outputs.md", "Bản sao yêu cầu tương thích với Spec Kit", "the snapshot, kept with or without the document"),
+    ("docs/reading-outputs.md", "Các nhãn bạn sẽ gặp", "the estimate label, only with the document"),
+    ("docs/reading-outputs.md", "Tính nhất quán của con số", "figures shared with the document, when chosen"),
+    ("docs/reading-outputs.md", "Trang ý tưởng khác", "the working page against the packaged views"),
+    ("docs/reading-outputs.md", "Các định dạng hỗ trợ", "formats of the document, when chosen"),
+    ("docs/reading-outputs.md", "Cập nhật kết quả sau buổi trình", "reporting a tech review, only with the document"),
+    ("docs/reading-outputs.md", "Trang mục lục ý tưởng", "the review state and link, only with the document"),
+    ("docs/workflow.md", "vibebiz hỏi ý tưởng của bạn như thế nào", "the journey, naming the tech review as conditional"),
+    ("docs/workflow.md", "Các phương pháp quản trị có sẵn", "where framework names show, the document when chosen"),
+)
+
+
+def doc_hits():
+    """(relative path, line number, nearest heading) for every docs line naming a tech team."""
+    found = []
+    for path in sorted((ROOT / "docs").rglob("*.md")):
+        rel = path.relative_to(ROOT).as_posix()
+        heading = ""
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if line.startswith("#"):
+                heading = line.lstrip("#").strip()
+            if TECH.search(line):
+                found.append((rel, number, heading))
+    return found
+
+
+def doc_allowed(rel, heading):
+    return [entry for entry in ALLOWED_DOCS if entry[0] == rel and entry[1] in heading]
+
+
 def files():
     seen = set()
     for base, pattern in SCANNED:
@@ -114,6 +176,19 @@ class TechMentions(unittest.TestCase):
 
     def test_every_entry_has_a_reason(self):
         for rel, _, reason in ALLOWED:
+            self.assertTrue(reason.strip(), rel)
+            self.assertTrue((ROOT / rel).is_file(), rel)
+
+    def test_docs_mention_only_in_allowed_sections(self):
+        stray = [f"{rel}:{n} under '{heading}'" for rel, n, heading in doc_hits() if not doc_allowed(rel, heading)]
+        self.assertEqual(stray, [], "docs name a tech team outside a section that explains the choice "
+                         "(reword to 'người triển khai', move it behind the choice, or add an entry with its reason)")
+
+    def test_every_allowed_docs_entry_is_used(self):
+        used = {entry for rel, _, heading in doc_hits() for entry in doc_allowed(rel, heading)}
+        unused = [f"{f}: {h}" for f, h, _ in ALLOWED_DOCS if (f, h, _) not in used]
+        self.assertEqual(unused, [], "allowed docs entries that match nothing any more")
+        for rel, _, reason in ALLOWED_DOCS:
             self.assertTrue(reason.strip(), rel)
             self.assertTrue((ROOT / rel).is_file(), rel)
 

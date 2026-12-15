@@ -4,7 +4,7 @@ Trang này giải thích cặn kẽ cách vibebiz đào sâu một ý tưởng: 
 
 Bạn không bắt buộc phải đọc trang này để sử dụng vibebiz. Khi bắt đầu bằng `/vibebiz:idea` hoặc tiếp tục bằng `/vibebiz:continue`, vibebiz sẽ tự động tính toán và chọn câu hỏi thích hợp nhất. Trang này dành cho lúc bạn muốn hiểu nguyên lý vì sao vibebiz lại đặt ra những câu hỏi đó.
 
-Hành trình toàn diện của một ý tưởng từ khởi tạo, các vòng phỏng vấn làm rõ, đóng gói tài liệu đến cập nhật kết quả thẩm định và phê duyệt của ban lãnh đạo.
+Hành trình toàn diện của một ý tưởng từ khởi tạo, các vòng phỏng vấn làm rõ, đóng gói tài liệu đến cập nhật phê duyệt của ban lãnh đạo (và kết quả thẩm định chi phí, khi bạn chọn làm tài liệu cho đội kỹ thuật).
 
 ---
 
@@ -31,6 +31,24 @@ Cây phụ thuộc giữa 15 điểm từ A đến O: các điểm nền tảng 
 | M | Chi phí, nguồn lực và lợi ích: quy mô S/M/L, ba kịch bản thấp - cơ sở - cao | C, D, E | Phản biện & Kế hoạch |
 | N | Thuật ngữ: các từ ngữ đặc thù trong doanh nghiệp cần định nghĩa thống nhất | Không cần | Hỏi trực tiếp |
 | O | Dấu hiệu hoàn thành: các tiêu chí chấp nhận cụ thể, kiểm tra được bằng con số | C, E | Kết quả |
+
+Ngay vòng đầu, với mọi ý tưởng, vibebiz hỏi người sẽ duyệt đã đặt câu hỏi nào chưa. Mỗi câu được ghi lại nguyên lời, kèm người hỏi và ngày hỏi, rồi phải có trang trả lời trong bản trình bày, hoặc thành câu hỏi còn mở có người trả lời.
+
+---
+
+## Khi bạn tổng kết một việc đang chạy
+
+Không phải ý tưởng nào cũng là làm mới. Khi bạn cần nhìn lại một việc đang chạy (một chương trình, một đợt thử) để xin duyệt cho kỳ tới, vibebiz ghi đó là một **bản tổng kết** ngay từ đầu. Nếu chưa rõ bạn muốn làm mới hay tổng kết, vibebiz hỏi lại đúng một câu. Bạn đổi ý lúc nào cũng được; câu trả lời đã có vẫn giữ nguyên.
+
+Với bản tổng kết, 15 điểm trên được hỏi theo hướng nhìn lại:
+
+- **Kỳ tổng kết trước tiên**: từ tháng nào tới tháng nào, số thật có tới ngày nào. Tháng nào chưa có số thì được dự phóng, kèm cách tính, ví dụ "tháng 12 lấy trung bình tháng 9 đến tháng 11".
+- **So sánh trên cùng các tháng**: so với kỳ trước, với kế hoạch, hay với một cách làm khác. Nếu hồ sơ không so được trên cùng các tháng, trang đó ghi rõ điều này.
+- **Sau đó**: việc đã làm được, tổng chi phí, chi phí nếu làm cùng việc đó theo cách khác, khoản thu về và cách tính, điều được và chưa được, kế hoạch và chi phí kỳ tới, dấu hiệu để xem lại, rồi đề xuất: duyệt gì, bao nhiêu, trước ngày nào, so với các phương án khác.
+- **Vẫn phản biện**: dù bạn đã có sẵn kết luận muốn chứng minh, vòng nào cũng có một con số hay một sự việc có thể đi ngược kết luận đó, và phương án dừng lại luôn được đặt cạnh đề xuất.
+- **Không hỏi những gì không cần**: có cần AI hay không (F), dữ liệu (G), kết nối hệ thống (H), yêu cầu vận hành (I) và tình huống ngoại lệ (J) được tạm hoãn với lý do "không thuộc phần tổng kết". Bạn tự nhắc tới thì vibebiz hỏi lại điểm đó.
+
+Nếu bản tổng kết đề xuất làm một việc mới, việc mới đó được bắt đầu thành một ý tưởng riêng bằng `/vibebiz:idea`.
 
 ---
 
@@ -91,7 +109,7 @@ Kể cả khi bạn đã nói muốn dùng AI, vibebiz vẫn so sánh với các
 
 vibebiz có sẵn 41 phương pháp quản trị, mỗi phương pháp kèm câu hỏi và ví dụ cho ngành bán lẻ thời trang. vibebiz tự chọn phương pháp, bạn không phải chọn. Một phương pháp chỉ được dùng khi nó hợp với một điểm còn thiếu đã tới lượt hỏi, và mỗi vòng chỉ thêm tối đa một phương pháp mới cho mỗi điểm. Các phương pháp lập kế hoạch được chọn lúc đóng gói và cũng đặt câu hỏi cho bạn. Phần kế hoạch nào chỉ dựa vào hồ sơ mà chưa được bạn trả lời thì được ghi là giả định. Một phương pháp chỉ được tính là đã dùng khi bạn đã trả lời ít nhất một câu hỏi của nó. Với ý tưởng ở cấp Cần phân tích hoặc Khó đoán trước (xem mục "Hỏi nhanh hay hỏi sâu"), một điểm do bốn góc nhìn phụ trách chỉ được coi là rõ khi đã đi qua một phương pháp như vậy, còn điểm Kết quả mong muốn (C) thì lúc nào cũng phải đi qua một phương pháp.
 
-Bạn không cần học thuộc các phương pháp này: vibebiz đặt câu hỏi bằng ngôn ngữ kinh doanh thông thường. Vòng nào đi theo một phương pháp thì mở đầu bằng một dòng như "Bước 2/3: tìm gốc vấn đề", cho biết bạn đang ở câu thứ mấy và bước đó nhằm tìm ra điều gì; tên phương pháp có thể nằm trong ngoặc ở cuối dòng này. Ngoài dòng đó, tên và nguồn gốc của phương pháp chỉ xuất hiện trong bản trình ban lãnh đạo và tài liệu cho đội kỹ thuật, nơi phương pháp được ghi công.
+Bạn không cần học thuộc các phương pháp này: vibebiz đặt câu hỏi bằng ngôn ngữ kinh doanh thông thường. Vòng nào đi theo một phương pháp thì mở đầu bằng một dòng như "Bước 2/3: tìm gốc vấn đề", cho biết bạn đang ở câu thứ mấy và bước đó nhằm tìm ra điều gì; tên phương pháp có thể nằm trong ngoặc ở cuối dòng này. Ngoài dòng đó, tên và nguồn gốc của phương pháp chỉ xuất hiện ở phụ lục bản trình bày, và trong tài liệu cho đội kỹ thuật nếu bạn chọn làm, nơi phương pháp được ghi công.
 
 | Góc nhìn | Phương pháp |
 |---|---|
@@ -128,7 +146,7 @@ Không phải ý tưởng nào cũng cần hỏi kỹ như nhau. vibebiz phân l
 
 ## Tiêu chuẩn sẵn sàng đóng gói (Definition of Ready)
 
-Thiếu thông tin không có nghĩa là ý tưởng phải dừng lại. Điều gì bạn tự quyết được thì vibebiz hỏi bạn; điều gì phải chờ người khác trả lời (nhà cung cấp báo giá, đội kỹ thuật ước lượng, bộ phận pháp chế xác nhận) thì được ghi thành câu hỏi mở kèm tên người trả lời, đưa vào bộ tài liệu, rồi bổ sung sau bằng `/vibebiz:continue`.
+Thiếu thông tin không có nghĩa là ý tưởng phải dừng lại. Điều gì bạn tự quyết được thì vibebiz hỏi bạn; điều gì phải chờ người khác trả lời (nhà cung cấp báo giá, người triển khai ước lượng, bộ phận pháp chế xác nhận) thì được ghi thành câu hỏi mở kèm tên người trả lời, đưa vào bộ tài liệu, rồi bổ sung sau bằng `/vibebiz:continue`. Khi chỉ còn thiếu một con số mà người ngoài mới trả lời được, vibebiz hỏi trước con số đó có thật cần cho quyết định không, rồi khuyên đóng gói bản nháp với con số đó là câu hỏi còn mở, thay vì chờ. Con số nào vibebiz tự tính ra từ các số khác đều được ghi rõ là do vibebiz tính.
 
 Một điểm được coi là **đã chốt** khi nó đã Rõ ràng, được Tạm hoãn có ghi rõ lý do, hoặc chỉ còn chờ câu hỏi mở của người khác. Riêng Phương án cân nhắc (D): khi bạn đã chọn hướng đi, các con số đằng sau hướng đó (ví dụ giá của nhà cung cấp) có thể bổ sung sau.
 
