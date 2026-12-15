@@ -4,9 +4,9 @@
 
 **Created**: 2026-12-15
 
-**Status**: Approved by Fio on 2026-12-15 ("Duyệt")
+**Status**: Approved by Fio on 2026-12-15
 
-**Input**: Fio, 15/12/2026: "Mở spec đi", for what vibebiz 0.1.13 could not do when an idea is a review of something already running, with a proposal for the next period.
+**Input**: Fio, 15/12/2026: a spec for what vibebiz 0.1.13 could not do when an idea is a review of something already running, with a proposal for the next period.
 
 This document describes the gaps in general terms. It holds no names, figures, counts or quotes from any working session.
 
@@ -26,11 +26,11 @@ A review deck made with 0.1.13 reaches a usable standard only after hand work on
 
 ## Settled Decisions
 
-1. **Reviews become a kind of idea of their own** (Fio, 15/12/2026, "Thêm loại bài tổng kết"): vibebiz recognises a review at intake, asks what a review needs and packages it into its own set of slides. Reordering the build deck was rejected.
-2. **A review deck ends with the proposal** (Fio, 15/12/2026, "Cuối deck"): a general cover, the analysis, then the proposal. A build deck still opens with the decision.
-3. **Projections are named on the sources page** (Fio, 15/12/2026, "Ghi ở trang nguồn"): when no tech team is involved, the main slides carry no review label and do not mention a tech team; the sources page says which figures are projected and from what.
-4. **Framework names move to the appendix in every board deck** (Fio, 15/12/2026, "Dời về phụ lục"), with their origins credited there.
-5. **The tech document is one form of package, not a given** (Fio, 15/12/2026, after approving the spec): "không phải lúc nào user cũng viết docs cho đội tech, nên đừng có ở đâu cũng gắn 'đội kỹ thuật' vào, nó chỉ là một trong các dạng package thôi". It holds for every kind of idea: the document is made only when the user chooses it, and the product speaks of a tech team only then.
+1. **Reviews become a kind of idea of their own** (Fio, 15/12/2026): vibebiz recognises a review at intake, asks what a review needs and packages it into its own set of slides. Reordering the build deck was rejected.
+2. **A review deck ends with the proposal** (Fio, 15/12/2026): a general cover, the analysis, then the proposal. A build deck still opens with the decision.
+3. **Projections are named on the sources page** (Fio, 15/12/2026): when no tech team is involved, the main slides carry no review label and do not mention a tech team; the sources page says which figures are projected and from what.
+4. **Framework names move to the appendix in every board deck** (Fio, 15/12/2026), with their origins credited there.
+5. **The tech document is one form of package, not a given** (Fio, 15/12/2026, after approving the spec): many users never write a document for a tech team, so nothing assumes one. It holds for every kind of idea: the document is made only when the user chooses it, and the product speaks of a tech team only then.
 
 ## User Scenarios & Testing *(mandatory)*
 
