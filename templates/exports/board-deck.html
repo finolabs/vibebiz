@@ -12956,8 +12956,9 @@
     deck.appendChild(shell.frame);
   })();
 
-  // Closing page (D1, FR-010): only with board.closing; the decision as the title, then each action with
-  // who does it and by when. A missing owner or date shows the gap form in its cell.
+  // Closing page (D1, FR-010): only with board.closing; the decision as the title, then each action and by when,
+  // with who does it when any action names someone (spec 011 FR-021: an owner is optional, an empty cell stays
+  // empty). A missing date shows the gap form in its cell.
   if (closing) (function () {
     var shell = slideShell(t("closingSection"), total - 1);
     shell.frame.setAttribute("id", "slide-closing");
@@ -12976,7 +12977,9 @@
       var tbl = el("table", "closing-actions");
       var thead = el("thead");
       var hr = el("tr");
-      ["colAction", "colOwner", "colDue"].forEach(function (k) {
+      var owners = actions.some(function (a) { return str(a.owner).trim(); });
+      var cols = owners ? ["what", "owner", "when"] : ["what", "when"];
+      cols.map(function (k) { return { what: "colAction", owner: "colOwner", when: "colDue" }[k]; }).forEach(function (k) {
         var th = el("th", null, t(k));
         th.setAttribute("scope", "col");
         hr.appendChild(th);
@@ -12986,11 +12989,11 @@
       var tbody = el("tbody");
       actions.forEach(function (a) {
         var tr = el("tr");
-        ["what", "owner", "when"].forEach(function (k, i) {
+        cols.forEach(function (k, i) {
           var cell = el(i ? "td" : "th");
           if (!i) cell.setAttribute("scope", "row");
           var v = k === "when" && /^\d{4}-\d{2}-\d{2}$/.test(str(a[k])) ? formatDate(str(a[k])) : a[k];
-          if (str(v).trim()) cell.appendChild(richText(v, ctx)); else cell.appendChild(gapBadge());
+          if (str(v).trim()) cell.appendChild(richText(v, ctx)); else if (k !== "owner") cell.appendChild(gapBadge());
           tr.appendChild(cell);
         });
         tbody.appendChild(tr);

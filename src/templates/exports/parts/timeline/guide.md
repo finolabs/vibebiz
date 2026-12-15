@@ -8,6 +8,7 @@ Block `timeline`. Every figure is an id from `numbers[]` (`ref`, a `*_ref` field
 - `gantt` adds `axis_label`, `span_ref` and `lanes: [{label, ref, emphasis, bars: [{from, to, text, emphasis, gap}]}]`; `from`, `to`, `at` are whole positions from 1 with from <= to (a 12-week pilot is 1 to 12).
 - `decision` marks a decision point; put each condition on its own line with "\n".
 - `source`.
+- Rows carry no owner: a lane's `label` names the group or phase, and a step names who does it only when the user gave that for the deck.
 
 ## Variants
 

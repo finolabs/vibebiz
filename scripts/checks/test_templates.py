@@ -3634,12 +3634,19 @@ class Spec009Stage2a(unittest.TestCase):
         self.assertIn('<span class="pageno">%02d / %02d</span>' % (len(frames), len(frames)),
                       slide_markup(without, frames[-1]))
 
-    # A closing action with no owner or date shows the gap form in that cell.
+    # A closing action with no date shows the gap form there; an owner is optional (spec 011 FR-021): with none on
+    # any action there is no owner column, and an action without one leaves its cell empty.
     def test_closing_gap_cells(self):
         data = self._sample()
         data["board"]["closing"] = {"decision": "Duyệt", "actions": [{"what": "Chọn cửa hàng", "owner": "", "when": ""}]}
         closing = slide_markup(render("board-deck", data), "closing")
-        self.assertEqual(closing.count('class="tag-gap"'), 2)
+        self.assertEqual(closing.count('class="tag-gap"'), 1)
+        self.assertNotIn("Người làm", closing)
+        data["board"]["closing"]["actions"].append({"what": "Gửi tin", "owner": "Cửa hàng trưởng", "when": "2026-03-01"})
+        closing = slide_markup(render("board-deck", data), "closing")
+        self.assertEqual(closing.count('class="tag-gap"'), 1)
+        self.assertIn("Người làm", closing)
+        self.assertIn("Cửa hàng trưởng", closing)
 
     # FR-012: the strip drops a figure the body shows by id, and keeps one whose value only equals a shown one.
     def test_strip_dedupes_by_figure_id_not_value(self):

@@ -215,6 +215,15 @@ class ValidFixtures(unittest.TestCase):
         self.assertTrue(any(p.startswith(f"bad-frameworks: board.frameworks[{len(named) - 1}] has no name")
                             for p in problems), problems)
 
+    def test_plan_rows_and_closing_actions_need_no_owner(self):  # spec 011 FR-021
+        data = json.loads((FIX / "valid_deck_alone.json").read_text(encoding="utf-8"))
+        data["board"]["closing"] = {"decision": "Duyệt", "actions": [{"what": "Chọn cửa hàng", "when": "2026-03-01"}]}
+        next(s for s in data["board"]["slides"] if s["n"] == 9)["blocks"] = [
+            {"type": "timeline", "form": "steps", "items": [{"when": "Tuần 1", "what": "Chọn cửa hàng"}]}]
+        self.assertEqual(package_check.check_data(data), [])
+        data["board"]["closing"]["actions"][0]["owner"] = 7
+        self.assertTrue(any(p.startswith("bad-closing:") for p in package_check.check_data(data)))
+
     def test_both_views_display_the_weighed_items_and_refs(self):
         data = json.loads((EXAMPLE / "exports" / "data.json").read_text(encoding="utf-8"))
         appendix = next(s for s in data["board"]["slides"] if s["n"] == "appendix")
