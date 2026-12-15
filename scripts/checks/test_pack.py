@@ -242,6 +242,36 @@ class PackIdea(unittest.TestCase):
             self.assertNotIn("composition", slide(data, 1))
             self.assertNotIn("composition", slide(data, 4))
 
+    def test_a_review_places_cards_by_role(self):  # spec 011 T021
+        def edit(data):
+            four = slide(data, 4)
+            del four["composition"]
+            # cost-of-inaction sits on build slide 4 but not on review role 4; smart is on review role 4.
+            four["frameworks"] = [{"id": "cost-of-inaction", "name": "Cost of inaction"},
+                                  {"id": "smart", "name": "SMART goals"}]
+            four["blocks"] = [{"type": "chart", "kind": "waterfall", "source": "x", "period": "2026",
+                               "items": [{"ref": "N-17", "caption": "a"}, {"ref": "N-19", "caption": "b"}]},
+                              {"type": "chart", "kind": "bullet", "source": "x", "period": "2026",
+                               "items": [{"label": "c", "actual_ref": "N-15", "target_ref": "N-16"}]}]
+            five = slide(data, 5)
+            del five["composition"]
+            # swot has no review role: it falls back to the appendix and lays out nothing on a review slide.
+            five["frameworks"] = [{"id": "swot", "name": "SWOT"}]
+            five["blocks"].append({"type": "matrix", "form": "quadrant", "quadrants": ["a", "b", "c", "d"]})
+            five["blocks"].append({"type": "text", "text": "e"})
+        with Idea(edit, source=HERE / "fixtures" / "package" / "valid_review") as idea:
+            run("--idea", idea.path)
+            data = idea.data()
+            self.assertEqual(slide(data, 4)["composition"], "hero-side")
+            self.assertNotIn("composition", slide(data, 5))
+
+    def test_review_fixture_packs_its_board_alone(self):  # spec 011 T018
+        with Idea(source=HERE / "fixtures" / "package" / "valid_review") as idea:
+            r = run("--idea", idea.path)
+            self.assertNotIn("stop:", r.stdout)
+            self.assertEqual([line.split()[1] for line in r.stdout.splitlines() if line.startswith("ok ")],
+                             ["board-deck"])
+
     def test_slide_likely_to_overflow_is_in_the_summary(self):
         def crowd(data):
             two = slide(data, 2)

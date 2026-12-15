@@ -7,7 +7,8 @@
 --idea reads <idea>/exports/data.json as the model wrote it and:
   1. fills, only where the data leaves them out, a block's `type` and its form or kind from the card its
      `framework` names, and a board slide's `composition` from the first of its frameworks the map places on
-     that slide (parts/framework-map.json), and `board.frameworks` from the slides' `frameworks[]` (spec 011);
+     that slide (parts/framework-map.json; for a review, the card's `review_slides`, a card without them placing
+     nothing), and `board.frameworks` from the slides' `frameworks[]` (spec 011);
      with --draft it sets `idea.draft` to true;
   2. writes data.json back when step 1 changed it, then runs the package check on the idea folder;
   3. when the check passes, writes exports/board-deck.html, and exports/tech-prd.html only when the data has
@@ -424,6 +425,7 @@ def fill_from_map(data, pc, fmap, variants):
     changed, found = False, []
     board = (data.get("board") or {}).get("slides") if isinstance(data.get("board"), dict) else None
     tech = (data.get("tech") or {}).get("sections") if isinstance(data.get("tech"), dict) else None
+    review = pc.idea_kind(data) == "review"
 
     def fill_block(block, where):
         nonlocal changed
@@ -454,10 +456,12 @@ def fill_from_map(data, pc, fmap, variants):
                              if isinstance(slide.get("frameworks"), list)) if c]
         named = [e for e in slide.get("frameworks") or () if card_of(e, pc, fmap) is None] \
             if isinstance(slide.get("frameworks"), list) else []
-        here = [c for c in cards if slide.get("n") in fmap[c]["slides"]]
+        # A review places cards by role (`review_slides`); a card with none falls back to the appendix (spec 011).
+        placed = [c for c in cards if not review or "review_slides" in fmap[c]]
+        here = [c for c in placed if slide.get("n") in fmap[c]["review_slides" if review else "slides"]]
         blocks = [b for b in slide.get("blocks") or () if isinstance(b, dict)] \
             if isinstance(slide.get("blocks"), list) else []
-        fits = [c for c in here + [c for c in cards if c not in here] if shape_fits(fmap[c], blocks)]
+        fits = [c for c in here + [c for c in placed if c not in here] if shape_fits(fmap[c], blocks)]
         # When no card's layout fits the slide's blocks, the template lays the slide out from its hero.
         if fits:
             slide["composition"] = fmap[fits[0]]["composition"]

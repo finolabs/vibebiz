@@ -594,9 +594,16 @@ def framework_map_text(src_dir: Path, manifest: dict) -> str:
         raise PartError(f"{FRAMEWORK_MAP}: an object of card ids")
     problems = []
     for cid, entry in entries.items():
-        if not isinstance(entry, dict) or sorted(entry) != ["block", "composition", "slides", "tech"]:
-            problems.append(f"{FRAMEWORK_MAP}: {cid} needs exactly block, composition, slides and tech")
+        # `review_slides` (spec 011), optional: the review roles the card lays out.
+        if not isinstance(entry, dict) or sorted(k for k in entry if k != "review_slides") != [
+                "block", "composition", "slides", "tech"]:
+            problems.append(f"{FRAMEWORK_MAP}: {cid} needs exactly block, composition, slides and tech, "
+                            "and may add review_slides")
             continue
+        roles = entry.get("review_slides", [])
+        if not (isinstance(roles, list) and all(isinstance(n, int) and not isinstance(n, bool) and 1 <= n <= 9
+                                                for n in roles)):
+            problems.append(f"{FRAMEWORK_MAP}: {cid} review_slides must list roles from 1 to 9")
         if entry["block"] not in manifest["blocks"]:
             problems.append(f"{FRAMEWORK_MAP}: {cid} names unregistered block {entry['block']!r}")
         if entry["composition"] not in LAYOUTS:
