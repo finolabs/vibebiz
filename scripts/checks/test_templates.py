@@ -4431,8 +4431,7 @@ class DeckAloneRender(unittest.TestCase):  # spec 011 T006
     def test_sources_page_lists_assumed_and_projected_figures_with_the_basis(self):
         data = self._alone()
         trace = _text(slide_markup(render("board-deck", data), "trace"))
-        self.assertIn("Dự phóng", trace)
-        self.assertIn("Chi phí thí điểm chia cho số đơn đổi trả giảm mỗi tháng", trace)
+        self.assertIn("(dự phóng; cơ sở: Chi phí thí điểm chia cho số đơn đổi trả giảm mỗi tháng)", trace)
         for fid in ("N-return-target", "N-budget", "N-payback"):
             self.assertIn(fid, trace)
         listed = trace[trace.index("Số giả định và dự phóng"):]
@@ -4444,7 +4443,7 @@ class DeckAloneRender(unittest.TestCase):  # spec 011 T006
         self.assertIn("người dùng xác nhận", vi.lower())
         en = _text(slide_markup(render("board-deck", self._alone("en")), "trace"))
         self.assertIn("confirmed by the user", en.lower())
-        self.assertIn("Projected", en)
+        self.assertIn("(projected; basis: ", en)
         self.assertIn("Assumed and projected figures", en)
 
     def test_no_assumed_or_projected_figure_says_nothing_of_it(self):
@@ -4454,13 +4453,24 @@ class DeckAloneRender(unittest.TestCase):  # spec 011 T006
             fig.pop("basis", None)
         trace = _text(slide_markup(render("board-deck", data), "trace"))
         self.assertNotIn("Số giả định và dự phóng", trace)
-        self.assertNotIn("Cơ sở", trace)
+        self.assertNotIn("cơ sở:", trace)
 
     def test_with_the_tech_document_the_review_state_and_pointer_stay(self):
         board = _text(render("board-deck", _load("valid/exports/data.json"))["markup"])
         self.assertIn("Chưa qua kỹ thuật thẩm định", board)
         self.assertIn("Bảng số liệu đầy đủ nằm trong tài liệu cho đội kỹ thuật.", board)
-        self.assertIn("Số giả định và dự phóng", board)
+        self.assertNotIn("Số giả định và dự phóng", board)
+
+    def test_with_the_tech_document_only_projected_figures_are_listed(self):
+        data = _load("valid/exports/data.json")
+        before = _text(slide_markup(render("board-deck", data), "trace"))
+        self.assertNotIn("cơ sở:", before)
+        fig, other = [f for f in data["numbers"] if f["label"] == "assumed"][:2]
+        fig.update(label="projected", basis="Chín tháng đầu năm")
+        trace = _text(slide_markup(render("board-deck", data), "trace"))
+        listed = trace[trace.index("(dự phóng; cơ sở: Chín tháng đầu năm)") - 120:]
+        self.assertIn(fig["id"], listed)
+        self.assertNotIn(other["id"] + ":", listed)
 
 
 if __name__ == "__main__":

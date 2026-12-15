@@ -460,7 +460,7 @@
   .trace-legend > .kind-note { margin: 0 0 0 auto; }
   .trace-listed { font-size: var(--fs-small); color: var(--quiet); }
   .trace-listed-title { margin: 0 0 0.2em; font-weight: 700; color: var(--ink); }
-  .trace-listed ul { margin: 0; padding: 0; list-style: none; columns: 2; column-gap: 2em; }
+  .trace-listed ul { margin: 0; padding: 0; list-style: none; columns: 3; column-gap: 2em; }
   .trace-listed li { break-inside: avoid; }
   .trace-listed-name { font-weight: 600; color: var(--ink); }
   .trace-based { margin: 0.3em 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.1em 2em; font-size: var(--fs-small); color: var(--quiet); }

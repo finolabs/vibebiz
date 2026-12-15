@@ -16,7 +16,7 @@ Skipped, or nobody to answer: the deck alone.
 | `exports/tech-prd.html`, its Artifact, Docs or Word | not made | made |
 | Checks on the document and its copied blocks | not run | run |
 | "Not tech-reviewed" labels | none | as today |
-| Sources page | lists projected and assumed figures | the same, plus the pointer to the document |
+| Sources page | lists projected and assumed figures | lists projected figures; the document holds the full table |
 | Closing message, `links.md`, idea list, working page | the deck only | both |
 | `exports/spec.md` | kept, not announced | kept |
 

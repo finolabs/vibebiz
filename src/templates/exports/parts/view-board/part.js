@@ -501,19 +501,20 @@
     }
     if (note) top.appendChild(note);
 
-    // Every assumed and projected figure by name, a projection with its basis (spec 011); none, nothing said.
-    var listed = FIG_ORDER.filter(function (id) { return FIG[id].label === "assumed" || FIG[id].label === "projected"; });
+    // Every projected figure by name with its basis, and every assumed one when no tech document holds the full
+    // table (spec 011); none, nothing said.
+    var listed = FIG_ORDER.filter(function (id) { return FIG[id].label === "projected" || (techOff && FIG[id].label === "assumed"); });
     if (listed.length) {
       var box = el("div", "trace-listed");
-      box.appendChild(el("p", "trace-listed-title", t("listedTitle")));
+      box.appendChild(el("p", "trace-listed-title", t(techOff ? "listedTitle" : "projected")));
       var ul = el("ul");
       listed.forEach(function (id) {
         var f = FIG[id];
         var li = el("li");
         li.appendChild(el("span", "trace-listed-name", str(f.name).trim() ? str(f.name).trim() + " (" + id + ")" : id));
-        li.appendChild(document.createTextNode(": " + formatValue(f) + ", " + t(f.label)));
-        if (f.label === "projected" && str(f.basis).trim()) {
-          li.appendChild(document.createTextNode("; " + t("basis") + ": " + str(f.basis).trim()));
+        li.appendChild(document.createTextNode(": " + formatValue(f)));
+        if (f.label === "projected") {
+          li.appendChild(document.createTextNode(" (" + t("projected").toLowerCase() + "; " + t("basis").toLowerCase() + ": " + str(f.basis).trim() + ")"));
         }
         ul.appendChild(li);
       });

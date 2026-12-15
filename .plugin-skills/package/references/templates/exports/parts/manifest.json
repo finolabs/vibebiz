@@ -960,13 +960,13 @@
     "view-board": {
       "js": {
         "file": "view-board.js",
-        "bytes": 37496,
-        "sha256": "29764b82228d3ec21b955e3f7c9a6ee67457651ad0df2de7b23e814320915ede"
+        "bytes": 37595,
+        "sha256": "a9b2be38f05c946219f6fc1f08ea080c03e769de4a12065fbb97f00a4a5dadff"
       },
       "board": {
         "file": "view-board.board.css",
         "bytes": 35765,
-        "sha256": "e2a7d8a788cf9857ceda55eb6e8c14c8c812957555c53a842e98b8c1a2b55adf"
+        "sha256": "6951f15cd66a31ee4b196b817e1d3f7627daf0f922b15edca51d80329fb867e7"
       }
     },
     "view-tech": {
@@ -994,5 +994,5 @@
       }
     }
   },
-  "build": "e3a37063476da38d8f200a70a7c5606c2b4213fc9e097fd569de716260c91c78"
+  "build": "2d5404816274e503df5a2cda87b5dd19ee6f1435c763eeb20623b6ce521dc7b2"
 }

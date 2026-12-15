@@ -2907,7 +2907,7 @@
   .trace-legend > .kind-note { margin: 0 0 0 auto; }
   .trace-listed { font-size: var(--fs-small); color: var(--quiet); }
   .trace-listed-title { margin: 0 0 0.2em; font-weight: 700; color: var(--ink); }
-  .trace-listed ul { margin: 0; padding: 0; list-style: none; columns: 2; column-gap: 2em; }
+  .trace-listed ul { margin: 0; padding: 0; list-style: none; columns: 3; column-gap: 2em; }
   .trace-listed li { break-inside: avoid; }
   .trace-listed-name { font-weight: 600; color: var(--ink); }
   .trace-based { margin: 0.3em 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.1em 2em; font-size: var(--fs-small); color: var(--quiet); }
@@ -12858,19 +12858,20 @@
     }
     if (note) top.appendChild(note);
 
-    // Every assumed and projected figure by name, a projection with its basis (spec 011); none, nothing said.
-    var listed = FIG_ORDER.filter(function (id) { return FIG[id].label === "assumed" || FIG[id].label === "projected"; });
+    // Every projected figure by name with its basis, and every assumed one when no tech document holds the full
+    // table (spec 011); none, nothing said.
+    var listed = FIG_ORDER.filter(function (id) { return FIG[id].label === "projected" || (techOff && FIG[id].label === "assumed"); });
     if (listed.length) {
       var box = el("div", "trace-listed");
-      box.appendChild(el("p", "trace-listed-title", t("listedTitle")));
+      box.appendChild(el("p", "trace-listed-title", t(techOff ? "listedTitle" : "projected")));
       var ul = el("ul");
       listed.forEach(function (id) {
         var f = FIG[id];
         var li = el("li");
         li.appendChild(el("span", "trace-listed-name", str(f.name).trim() ? str(f.name).trim() + " (" + id + ")" : id));
-        li.appendChild(document.createTextNode(": " + formatValue(f) + ", " + t(f.label)));
-        if (f.label === "projected" && str(f.basis).trim()) {
-          li.appendChild(document.createTextNode("; " + t("basis") + ": " + str(f.basis).trim()));
+        li.appendChild(document.createTextNode(": " + formatValue(f)));
+        if (f.label === "projected") {
+          li.appendChild(document.createTextNode(" (" + t("projected").toLowerCase() + "; " + t("basis").toLowerCase() + ": " + str(f.basis).trim() + ")"));
         }
         ul.appendChild(li);
       });
