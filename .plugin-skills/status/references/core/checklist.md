@@ -56,7 +56,7 @@ Read the file or section each item names. Judge from what is written, the same w
 
 - **Numbers**: scan every figure in `spec.md` and `plan.md`. Each needs unit, source, period and the measured or assumed label; the same figure must be identical wherever it appears. Name the first few that fail in the note.
 - **No missing facts**: a slide or section that could only be written by adding a fact the files do not hold fails (for example a decision requested with no amount on file). A section that says the fact is not yet clarified and waiting on a named open question ("chưa làm rõ, chờ Q-###") owned by someone other than the user passes, with a note.
-- **Tech-review label**: while `estimate_status` is `not-tech-reviewed`, every estimate in `spec.md` and `plan.md` carries the "not tech-reviewed" label in the idea's language; once it is `tech-reviewed`, a `tech-review` entry exists in `decisions.md` and no estimate still carries the label. A mismatch between `coverage.md` and `decisions.md` fails.
+- **Estimate label**: every estimate in `spec.md` and `plan.md` is labelled "estimate" in the idea's language ("ước tính"); once `estimate_status` is `tech-reviewed`, a `tech-review` entry exists in `decisions.md`. A mismatch between `coverage.md` and `decisions.md` fails.
 - **Gaps listed**: every element still `chưa làm rõ` is written as such in its section, not left blank or dropped.
 - **Dismissed risks** (board): each `dismissed-risk` entry in `decisions.md` also appears in `## Cost & Risk`.
 - **Ground rules** (board): passes when the plan's ground-rules section cites each current `ground-rule-conflict` D-###, or says the plan fits, or, when `constitution.md` has `status: deferred`, says the ground rules are not set. A conflict found in the files that has no decision entry fails.
@@ -102,4 +102,4 @@ Which failures mean what, so packaging can decide:
 
 Leave the idea's `status` and every coverage status as they are; the package module and the router act on the result.
 
-Tell the user in one or two plain sentences what is ready and what is missing, by what it means for the board or the tech team, without item ids, file names or paths, for example: "Phần trình ban lãnh đạo còn thiếu hai điểm: mức hiện tại của chỉ số cần cải thiện và thời hạn cần quyết. Phần cho đội kỹ thuật đã đủ."
+Tell the user in one or two plain sentences what is ready and what is missing, by what it means for the board, without item ids, file names or paths, for example: "Phần trình ban lãnh đạo còn thiếu hai điểm: mức hiện tại của chỉ số cần cải thiện và thời hạn cần quyết. Các phần còn lại đã đủ."

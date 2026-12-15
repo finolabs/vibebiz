@@ -287,6 +287,24 @@ def in_sub(folder, sub, name):
         return inner.is_file(name)
 
 
+def tech_view(folder, meta):
+    """Whether the tech document was chosen (specs/011-review-decks/data-model.md).
+
+    Missing from coverage.md: true when the latest exports/data.json holds `tech`.
+    """
+    value = meta.get("tech_view")
+    if isinstance(value, bool):
+        return value
+    if not in_sub(folder, "exports", "data.json"):
+        return False
+    with folder.sub("exports") as exports:
+        try:
+            data = json.loads(exports.read("data.json"))
+        except ValueError:
+            return False
+    return isinstance(data, dict) and "tech" in data
+
+
 def working_page(folder, meta, words, https_only):
     view = meta.get("view")
     if not isinstance(view, dict) or view.get("state") == "stopped":
@@ -312,8 +330,9 @@ def entry(root, sub, name, https_only=False):
             cats = categories(meta)
             words = LABELS["en" if meta.get("language") == "en" else "vi"]
             outputs = []
+            chosen = tech_view(folder, meta)
             if not https_only:
-                for key, file in (("board", "board-deck.html"), ("tech", "tech-prd.html")):
+                for key, file in (("board", "board-deck.html"), ("tech", "tech-prd.html"))[: 1 + chosen]:
                     if in_sub(folder, "exports", file):
                         outputs.append({"label": words[key], "href": folder.path(f"exports/{file}")})
             outputs += links(folder) + working_page(folder, meta, words, https_only)
@@ -321,7 +340,7 @@ def entry(root, sub, name, https_only=False):
         words = LABELS["vi"]
         return {
             "id": ident, "title": slug.replace("-", " "),
-            "status": "clarifying", "estimate_status": "not-tech-reviewed",
+            "status": "clarifying", "estimate_status": None,
             "coverage": {"clear": 0, "total": 15}, "next_step": words["repair"],
             "outputs": [], "updated": date.today().isoformat(),
         }, None, True
@@ -330,7 +349,7 @@ def entry(root, sub, name, https_only=False):
         "id": ident,
         "title": str(meta.get("title") or slug.replace("-", " ")),
         "status": meta.get("status"),
-        "estimate_status": meta.get("estimate_status"),
+        "estimate_status": meta.get("estimate_status") if chosen else None,
         "coverage": {"clear": sum(1 for c in cats.values() if c.get("status") == "clear"), "total": 15},
         "next_step": next_step if isinstance(next_step, str) and next_step.strip() else "/vibebiz:continue",
         "outputs": outputs,

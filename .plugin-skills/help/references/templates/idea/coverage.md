@@ -9,6 +9,8 @@ vertical: "{{vertical}}"          # defaults to the ground rules' vertical
 cynefin: "{{complicated}}"        # clear | complicated | complex | chaotic; set by the router
 status: clarifying                # clarifying | ready | packaged | presented | approved | rejected | needs-changes
 estimate_status: not-tech-reviewed  # not-tech-reviewed | tech-reviewed; flips only on a recorded tech review
+# tech_view (optional, written by the package format round): true | false, whether the detailed
+#   requirements document was chosen; missing reads true when exports/data.json holds `tech`, else false
 budget_rounds_used: 0             # question rounds used this session; reset at session start
 latest_export: null               # date folder name under exports/ history, or null
 # view (optional, written only by the working-page module):

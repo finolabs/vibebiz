@@ -43,7 +43,7 @@ Show one table, ideas ordered by number (in Drive mode with several workspaces, 
 |---|---|
 | Ý tưởng | `title` |
 | Trạng thái | the status word (§2) |
-| Ước tính | the estimate word (§2) |
+| Ước tính | the estimate word (§2), empty without one |
 | Mức rõ | clear categories, as "9/15" |
 | Bước tiếp theo | `next_step`, as written, then the command to type for it (§2) in code style |
 | Tài liệu | each kept link as a Markdown link named by its label; "Chưa có" when there is none |
@@ -51,6 +51,6 @@ Show one table, ideas ordered by number (in Drive mode with several workspaces, 
 
 Show only `https://` links: the documents inside the working folder are reached from the table of contents page, and a file path means nothing to the user.
 
-After the table, add two short sentences: to work on an idea, type `/vibebiz:continue` and name it; to report what the board decided or what the tech team concluded, say it in plain words, for example "ban lãnh đạo đã duyệt ý tưởng nhắc khách quay lại". Then say that the table of contents page in the working folder ("Mục lục ý tưởng") shows the same list with buttons to copy each command and links to every document; in Drive mode, give the private Artifact link of the table of contents instead, or say that the table above is the table of contents when there is none. Then stop.
+After the table, add two short sentences: to work on an idea, type `/vibebiz:continue` and name it; to report what the board decided, say it in plain words, for example "ban lãnh đạo đã duyệt ý tưởng nhắc khách quay lại". Then say that the table of contents page in the working folder ("Mục lục ý tưởng") shows the same list with buttons to copy each command and links to every document; in Drive mode, give the private Artifact link of the table of contents instead, or say that the table above is the table of contents when there is none. Then stop.
 
 Done when every idea folder under `specs/` has one row, every link shown passed the checks in §2, and nothing but the table of contents was written.

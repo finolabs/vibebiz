@@ -89,8 +89,7 @@
   resources and return); filled by the challenge and solution-sketch lenses
   and the plan module.
   - Size: S, M or L, then cost, resources and return in low, base and high
-    scenarios. Every estimate is labelled "not tech-reviewed" until the tech
-    review is recorded in decisions.md.
+    scenarios. Every estimate is labelled "estimate" ("ước tính").
   - Pre-mortem: the most likely reason this failed six months from now.
   - Risks with likelihood and impact; dismissed risks stay in decisions.md.
   - Compliance: personal-data law, promotion registration, labor rules.

@@ -53,7 +53,7 @@ Run every pass. Each pass has a letter used in finding ids.
 - the same figure with different values, units or periods in two places (spec and plan, spec and a diagram brief, a scenario table and Cost & Risk);
 - a figure with no source, no period or no measured or assumed label;
 - a derived figure (a total, a payback, a percentage change) that does not follow from the figures it names;
-- while `estimate_status` is `not-tech-reviewed`, an estimate without the "not tech-reviewed" label; once `tech-reviewed`, an estimate that still carries it;
+- an estimate not labelled "estimate" ("ước tính");
 - a baseline presented as measured whose source is the user's guess, or an assumed figure presented as a fact.
 
 **A: requirements without acceptance.**

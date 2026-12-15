@@ -12,6 +12,6 @@ Opened when a model of the wording helps. The rules are in `references/core/rout
 
 - "Trả lời 3 câu hỏi về cách đo kết quả"
 - "Chọn giữa phương án cũ và câu trả lời mới về số cửa hàng thử nghiệm"
-- "Đóng gói ý tưởng thành bản trình bày và tài liệu cho đội kỹ thuật"
+- "Đóng gói ý tưởng thành bản trình bày cho ban lãnh đạo"
 - "Hỏi bộ phận kho số đơn trả hàng mỗi tháng" (when the next step waits on someone else)
 - "Sửa phần chi phí theo góp ý của ban lãnh đạo" (while working on the board's changes)

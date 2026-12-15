@@ -41,7 +41,7 @@
 
 - [ ] CHK019 Every number has a source, a period and a measured or assumed label
 - [ ] CHK020 No slide needs a fact that is not in the idea folder
-- [ ] CHK021 Every estimate is labelled "not tech-reviewed" unless a tech review is recorded in decisions.md
+- [ ] CHK021 Every estimate is labelled as an estimate, and a tech review counts only when recorded in decisions.md
 - [ ] CHK022 Every field still empty is listed so it shows as "not yet clarified"
 - [ ] CHK023 Dismissed risks appear in decisions.md and in the risk slide
 - [ ] CHK024 Conflicts with the ground rules are recorded as decisions, or the ground rules are deferred and the plan says so

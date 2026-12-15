@@ -23,7 +23,7 @@ When the `view` map's `state` is `stopped` or `paused`, every call ends here, wi
 
 1. **Facts on file only.** Every sentence and value comes from the idea's files after the write. A hand edit in `view/` is not a fact and is replaced.
 2. **Figures once.** A figure goes into `figures.json` first, in the shape of `numbers[]`: value, unit, source, period, `label`, and `estimate: true` only on a cost, effort, resource or return estimate (§3 has an example); plus `name`, what it measures in a few plain words ("Tỷ lệ khách quay lại trong 90 ngày"), which the page shows in place of the id. Blocks name it by id and never type its value or its unit: `{{N-01}}` shows both. A number in an answer with no unit, source or period on file becomes an open point naming what is missing, with the number in the user's words; it never disappears.
-3. **Gaps and labels.** What nobody has settled is "chưa làm rõ". Every block showing an estimate carries `estimate_label: "not tech-reviewed"` until the tech review is on file. A contradiction that reopens a point shows it as open, and its old value appears nowhere.
+3. **Gaps and labels.** What nobody has settled is "chưa làm rõ". While `tech_view` is true, every block showing an estimate carries `estimate_label: "not tech-reviewed"` until the tech review is on file; otherwise none does. A contradiction that reopens a point shows it as open, and its old value appears nowhere.
 4. **The page in plain words.** Topic names from `references/core/specify.md` §6. No category code, file name, command, card name the user did not answer, or address-form decision.
 
 ## 2. Where it is shown
@@ -56,7 +56,7 @@ view/page.json  view/figures.json  view/blocks/<topic>-<n>.json  view/index.html
 `page.json`:
 
 ```json
-{"idea": {"id": "001", "title": "…", "language": "vi", "updated": "2026-12-03", "estimate_status": "not-tech-reviewed",
+{"idea": {"id": "001", "title": "…", "language": "vi", "updated": "2026-12-03", "estimate_status": "not-applicable",
           "sentence": "the idea in one sentence"},
  "topics": [{"id": "problem", "heading": "Vấn đề và lý do", "state": "open", "blocks": ["problem-1"]}],
  "open": [{"text": "Mỗi tháng có bao nhiêu khách cũ quay lại", "owner": "bộ phận chăm sóc khách hàng"}],
@@ -67,11 +67,12 @@ view/page.json  view/figures.json  view/blocks/<topic>-<n>.json  view/index.html
 - `topics`: one entry per category that has a fact on file, in the order A to O; `state` is `settled` for `clear` and `open` otherwise. Topic ids: `problem`, `people`, `outcome`, `alternatives`, `scope`, `ai`, `data`, `systems`, `operations`, `exceptions`, `risk`, `change`, `cost`, `terms`, `done`.
 - `open`: each "chưa làm rõ" point of the started topics, and one line per topic with nothing on file; `owner` is the person or team from the open question, `null` when it is the user.
 - `next`: `next_step`, without any command in it.
+- `idea.estimate_status`: `not-applicable` unless `tech_view` is true, then `coverage.md`'s value.
 - What the page draws from these (spec 009): its first line links to the next step, which stays the last section; from six sections (the topics, the open points, the figures) it lists them under the idea's sentence; a `state` other than `settled` or `open` shows as "Chưa rõ trạng thái"; with no topic it says so in one sentence. Write the files only; the page does the rest.
 - `theme`: as `data.json` `theme`, only when a brand is on file (`references/core/package.md` §6).
 - `build` and `parts`: what the page shown last was made of (§5 step 4). `build` is `null` while the page shown may be older than these files (§5 step 5).
 
-`figures.json`, a list; `label` is `measured` or `assumed`, and a number the user gave from memory is `assumed`:
+`figures.json`, a list; `label` is `measured`, `confirmed` (the user vouches for it), `assumed` or `projected` (with `basis`), and a number the user gave from memory is `assumed`:
 
 ```json
 [{"id": "N-01", "name": "Số đơn đổi trả mỗi tháng", "value": 320, "unit": "đơn", "source": "Giám đốc bán hàng", "period": "10/2026", "label": "assumed"}]

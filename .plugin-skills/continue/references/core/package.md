@@ -1,9 +1,9 @@
 # Module: package
 
-Turn one ready idea into what the board decides on and what the tech team builds from: a board view, a tech view and a copy of the requirement, all rendered from one data file, published private, with the previous version kept. Used by the `package` entry skill.
+Turn one ready idea into what the board decides on: a board view and a copy of the requirement and, only when the user chooses it (section 4), a detailed requirements document (the tech view), all rendered from one data file, published private, with the previous version kept. Used by the `package` entry skill.
 
 - **Reads**: the idea's `coverage.md`, `spec.md`, `plan.md`, `decisions.md`, `assumptions.md`, `open-questions.md`, `glossary.md`, `checklists/`, `diagrams/`, `exports/` (the previous set, when there is one); `view/` (its blocks and figure ids, when there is one); the workspace `constitution.md`; the page shells, template parts, their manifest, part guides and framework map in `references/templates/exports/`; the framework cards in `references/packs/frameworks/`.
-- **Writes**: diagram briefs and rendered diagrams in `diagrams/`; `exports/data.json`, `exports/board-deck.html`, `exports/tech-prd.html`, `exports/spec.md`, `exports/links.md`, and the PDF, PowerPoint or Word files the user chose; `exports/history/<date>/`; `coverage.md` (`status`, `latest_export`, `next_step`, `updated`, and the `framework_reasons` lines of the planning cards chosen in section 3 step 1); the table of contents; `companions` in the workspace `constitution.md` (`references/core/companions.md`), nothing else there. In Drive mode, no HTML file in Drive (`references/core/package/drive-mode.md`). Outside the workspace: private Artifacts, and the Google Slides and Docs files the user chose, in the user's own Drive.
+- **Writes**: diagram briefs and rendered diagrams in `diagrams/`; `exports/data.json`, `exports/board-deck.html`, `exports/tech-prd.html` when chosen, `exports/spec.md`, `exports/links.md`, and the PDF, PowerPoint or Word files the user chose; `exports/history/<date>/`; `coverage.md` (`status`, `tech_view`, `latest_export`, `next_step`, `updated`, and the `framework_reasons` lines of the planning cards chosen in section 3 step 1); the table of contents; `companions` in the workspace `constitution.md` (`references/core/companions.md`), nothing else there. In Drive mode, no HTML file in Drive (`references/core/package/drive-mode.md`). Outside the workspace: private Artifacts, and the Google Slides and Docs files the user chose, in the user's own Drive.
 - **Asks through**: `references/core/ask-protocol.md` §§0, 2, 3, 5, 5a, 6, 7, 9 and 10; §8 only when the plan's round finds the question budget used up. The floor round (section 2, step 7) and the format round (section 4) are not counted against the question budget.
 - **Router, only these parts**: "Who fills what" and "Frontier" in `references/core/router.md`, and `references/core/router/readiness.md`, for section 2.
 - **Card index, only** its "By category" table (`references/packs/framework-index.md`), for sections 3 and 12.
@@ -15,7 +15,7 @@ Turn one ready idea into what the board decides on and what the tech team builds
 
 Follow `references/core/writing-rules.md` for everything the user reads, `references/core/anti-sycophancy.md` §§1, 2 and 4 for the floor round and every summary.
 **When** writing the outputs, follow `references/core/export-guidelines.md` for everything in them.
-The outputs use the idea's `language`; only the requirement copy keeps its Spec Kit headings in English, because the tech team's tools find sections by those headings.
+The outputs use the idea's `language`; only the requirement copy keeps its Spec Kit headings in English, because Spec Kit-compatible tools find sections by those headings.
 
 **In Drive mode** (`references/core/workspace.md` §1a), every read and write in the workspace goes through `references/core/drive-workspace.md`, and `references/core/package/drive-mode.md` changes sections 4 and 6 to 12.
 
@@ -26,7 +26,7 @@ The outputs use the idea's `language`; only the requirement copy keeps its Spec 
 3. **Ask only through the ask protocol, and never invent an answer.** With nobody to answer (only the case `references/core/ask-protocol.md` §10 defines, wherever this module says it), choose the recommended option where a step says so, ask nothing else, and record nothing as decided. Packaging then never pauses for a question, a thin idea or a missing Google tool: it goes on as a labelled draft to section 12, with the web pages in the idea folder when there is no Artifact tool.
 4. **Leave the address form out.** The "Cách xưng hô" decision in `decisions.md` is a working note about how vibebiz talks to the user, not a business decision (the writing rules say so): it appears in neither view, in no slide, section, appendix or decision list.
 5. **Write only what this module owns.** Never edit an idea file to make the outputs look complete. A repair the earlier modules ask for is theirs to make; a gap stays a gap.
-6. **Name the outputs plainly**, as writing-rules §2 asks: "bản trình bày cho ban lãnh đạo", "tài liệu cho đội kỹ thuật", "thư mục của ý tưởng".
+6. **Name the outputs plainly**, as writing-rules §2 asks: "bản trình bày cho ban lãnh đạo", "thư mục của ý tưởng", and "tài liệu cho đội kỹ thuật" only once the document is chosen. Elsewhere say "bản trình bày", "hồ sơ ý tưởng" or "người triển khai", whichever is true.
 
 ## 2. Readiness and the draft path
 
@@ -39,7 +39,7 @@ A request for one more format of an idea already packaged goes to section 4, "On
 
    "Ý tưởng còn thiếu ba điểm trước khi trình: cách đo kết quả, so sánh với việc sửa quy trình hiện tại, và quy mô chi phí. Anh/chị muốn làm gì tiếp?"
    - "Hỏi tiếp (Đề xuất)": "Trả lời vài câu nữa để bản trình bày đủ căn cứ cho ban lãnh đạo."
-   - "Xuất bản nháp": "Có ngay bản trình bày và tài liệu, mọi chỗ thiếu ghi rõ là “chưa làm rõ”."
+   - "Xuất bản nháp": "Có ngay bản trình bày, mọi chỗ thiếu ghi rõ là “chưa làm rõ”."
 
    On "Hỏi tiếp", hand the idea to the router's loop and stop packaging; the router offers packaging again at readiness. On "Xuất bản nháp", continue with `draft` set to `true`. Skipped, or nobody to answer: take the labelled draft path, because it changes no decision and every gap stays visible.
 5. When the user arrived asking for a draft (the router's or ask protocol's "Xuất bản nháp", or they said so), skip the question and take the draft path.
@@ -81,7 +81,12 @@ Done when, in this run, steps 1 to 4 each met the end of its own module: the car
 
 ## 4. The format round
 
-This is the first moment any format is named. Ask one round, through the question tool, with two questions, each listing only what this session can deliver or set up:
+This is the first moment any format is named. Ask one round, through the question tool, with at most two questions, each format list holding only what this session can deliver or set up:
+
+1. How to receive the board view: the Board view column below.
+2. Anything besides it, only while `tech_view` in `coverage.md` is missing and the previous `exports/data.json` holds no `tech`: "Ngoài bản trình bày cho ban lãnh đạo, anh/chị có cần thêm gì không?", with "Chỉ bản trình bày (Đề xuất)": "Đủ để ban lãnh đạo xem và quyết định; cần thêm thì anh/chị nói lúc khác." and "Thêm tài liệu yêu cầu chi tiết": "Tài liệu riêng cho đội kỹ thuật hoặc người sẽ xây hệ thống, kèm các ước tính chờ họ thẩm định."
+
+Write the answer as `tech_view` (`true` or `false`) in `coverage.md` at once; later packages keep it and ask question 2 no more. Picked, ask the document's format next from the Tech view column; where `tech_view` is already true, the round's second question is that format instead. Skipped, or nobody to answer: the deck alone, `tech_view` left unwritten. A user who asked for the document by name ("PRD", "tài liệu cho đội kỹ thuật", "tài liệu yêu cầu") has chosen it: set `tech_view` to `true` and do not ask question 2. Without the document, `exports/spec.md` is still kept but never announced.
 
 | Choice | Board view | Tech view | Offered when |
 |---|---|---|---|
@@ -90,7 +95,7 @@ This is the first moment any format is named. Ask one round, through the questio
 | PowerPoint, Word | "PowerPoint" | "Word" | `references/core/companions.md` §3 for `pptx` or `docx` says so |
 | Google | "Google Slides" | "Google Docs" | this session has a tool or skill that creates that Google file (Cowork's or Claude's connector, Codex's Google Drive plugin, Antigravity's Google Slides or Docs skill) |
 
-Write each option's description so it stands alone: the Artifact opens in Claude and is updated at the same link next time; the web page stays in the idea folder; the PDF is the web page printed and is kept beside it; PowerPoint and Word are made by another tool of this app, so the user should look through the file; the Google file is created in the user's own Drive. The Artifact and the Google file are private until the user shares them; a file in the idea folder has that folder's access. On a re-package, recommend the formats the previous version used (from its links and files). Skipped, or nobody to answer: the first option for both. Where the question tool takes fewer options than the list holds, keep the order above and say in the question that another format can be typed.
+Write each option's description so it stands alone: the Artifact opens in Claude and is updated at the same link next time; the web page stays in the idea folder; the PDF is the web page printed and is kept beside it; PowerPoint and Word are made by another tool of this app, so the user should look through the file; the Google file is created in the user's own Drive. The Artifact and the Google file are private until the user shares them; a file in the idea folder has that folder's access. On a re-package, recommend the formats the previous version used (from its links and files). Skipped, or nobody to answer: the first option. Where the question tool takes fewer options than the list holds, keep the order above and say in the question that another format can be typed.
 
 When the user already named a format in their own words, take it as the answer for that view and ask only what is left.
 
@@ -103,6 +108,8 @@ The web views are always made, whatever the answer: the other formats are made f
 - Call only the tools this session has.
 
 **One more format for a version already packaged.** When the user asks for another format and the idea was packaged before, compare first: the idea's `spec.md` against `exports/spec.md`, the copy taken at that packaging, and the figures, decisions, assumptions and open questions in the other idea files against `exports/data.json`. Something counts as changed in two cases. It contradicts the packaged data, whatever its date. Or its whole record is missing from that data and the packaged `spec.md`, and it is dated on or after that version's day, or has no date. A record is there when the data names its id or holds its substance: a detail the views shortened away is no change. Nor is an older record they left out, or a Clarifications line that only records the board's decision. A file's own `updated` date decides nothing.
+
+Asking for the document of a version packaged without it is a new packaging with `tech_view` set to `true`.
 
 - **Nothing changed**: make only that format from the current set (sections 9 to 9b; a PDF is printed from a page assembled again in scratch space, section 9a step 1, in Drive mode too), add its address to `links` (section 10) when it has one, and close by section 12 step 3. No new version, no history, no question about the idea.
 - **Something changed, or you cannot tell**: say what changed in one line and offer, in one question, packaging again with that format (recommended) or the format from the packaged version as it is. With nobody to answer, make it from the packaged version and name what changed since.
@@ -154,10 +161,10 @@ Build the data in memory first; section 7 writes it after the previous set is mo
 Top level, in this order:
 
 - `framework_trace`: `true` on every export or re-export, after checking the answered-card traces in rule 4. Packages without the field predate that trace check.
-- `idea`: `id`, `title`, `language` from `coverage.md`; `version` today's date (`YYYY-MM-DD`); `draft` (`true` on the draft path, otherwise `false`); `estimate_status` from `coverage.md`.
+- `idea`: `id`, `title`, `language` from `coverage.md`; `version` today's date (`YYYY-MM-DD`); `draft` (`true` on the draft path, otherwise `false`); `estimate_status` from `coverage.md` when `tech_view` is true, otherwise `not-applicable`.
 - `board.slides[]`: the nine slides and the appendix of the export guidelines' slide map, in order, `n` 1 to 9 then `"appendix"`, each `{n, title, message, layout, composition, source_fields, blocks, diagram, frameworks}` (`layout` and `composition` optional).
-- `tech.sections[]`: in order, with the tech template's section ids (`business-context`, `user-stories`, `requirements`, `key-entities`, `success-criteria`, `assumptions` when the requirement has any, `ai-fit`, `non-functional`, `glossary`, `open-questions`), each `{id, heading, source_fields, content}`. Open questions are one section, each question marked by `blocking`.
-- `numbers[]`: every figure used anywhere, once, `{id, value, unit, source, period, label}`: `label` `measured` when the files name the report or count it comes from, `assumed` when someone stated or estimated it or it is marked as not verified (`references/core/plan.md` §1 rule 3); `estimate: true` on a cost, effort, resource or return estimate. Number them `N-01`, `N-02` and so on. A figure that already has an id in `view/`, the previous `data.json` or a diagram brief keeps it, and no id is given to another figure.
+- `tech.sections[]`, only when `tech_view` is true (otherwise no `tech` key at all): in order, with the tech template's section ids (`business-context`, `user-stories`, `requirements`, `key-entities`, `success-criteria`, `assumptions` when the requirement has any, `ai-fit`, `non-functional`, `glossary`, `open-questions`), each `{id, heading, source_fields, content}`. Open questions are one section, each question marked by `blocking`.
+- `numbers[]`: every figure used anywhere, once, `{id, value, unit, source, period, label}`, `label` by export guidelines §1 rule 4; `estimate: true` on a cost, effort, resource or return estimate. Number them `N-01`, `N-02` and so on. A figure that already has an id in `view/`, the previous `data.json` or a diagram brief keeps it, and no id is given to another figure.
 - `diagrams[]`: one entry per brief placed in the outputs, `{id, message, svg, fallback}`: `id` the brief's `NN-<name>`, `svg` the rendered SVG text or `null`, `fallback` the brief's content as `{columns, rows}`.
 - `gaps[]`: one entry per field shown as "not yet clarified" (export guidelines §1 rule 3).
 - `links`: `{board_artifact, tech_artifact, slides, docs}`, each an `https://` address or `null`. Start from the previous version's links, keeping only addresses on `claude.ai`, `docs.google.com` or `drive.google.com` (anyone who can write the folder can edit them); section 9 fills the rest.
@@ -166,9 +173,9 @@ Top level, in this order:
 Rules for the content:
 
 1. **Figures by id only**: export guidelines §1 rule 4.
-2. **Estimates labelled**: export guidelines §1 rule 5, for every element that refers to an estimate, nested refs and `tree.children` included.
+2. **Estimates labelled**, with the document only: export guidelines §1 rule 5, for every element that refers to an estimate, nested refs and `tree.children` included.
 3. **Charts**: export guidelines §5 rule 2.
-4. **Trace frameworks and what vibebiz weighed.** For each card applied in `coverage.md` or by the plan, add `{id, name, result}` to `frameworks[]` on the slide its category feeds or, if it feeds no slide, in the corresponding tech section. Use the card's name and credit its origin in the result. Every named framework needs an answered Clarifications line tagged `[card: <id>]`.
+4. **Trace frameworks and what vibebiz weighed.** For each card applied in `coverage.md` or by the plan, add `{id, name, result}` to `frameworks[]` on the slide its category feeds or, if it feeds no slide, in the corresponding tech section, or the appendix without the document. Use the card's name and credit its origin in the result. Every named framework needs an answered Clarifications line tagged `[card: <id>]`.
    - Add a top-level `weighed[]` when there are recorded items to show: the risks, cheaper options, measures and assumptions vibebiz raised, dismissed risks and deferred items with their recorded reasons included. Write each as `{kind, text, ref}`, kind `risk`, `cheaper-option`, `measure` or `assumption`: `text` one plain sentence in the user's language from facts on file, `ref` the full Clarifications answer or skip line, or the id of a decision, assumption or open question, kept in `ref` alone. Both views show the sentence followed by the short reference of the export guidelines, so `{"kind": "cheaper-option", "text": "Đã xét sửa quy trình trước khi mua công cụ.", "ref": "D-001"}` reads "Đã xét sửa quy trình trước khi mua công cụ. (D-001)".
 5. **Gaps shown**: export guidelines §1 rule 3.
 6. **Sources named**: export guidelines §1 rule 1.
@@ -192,17 +199,17 @@ Rules for the content:
    python3 '…/references/templates/exports/pack.py' --idea '…/<idea folder>'
    ```
 
-   It fills the block forms and layouts the map gives (rule 8 of section 6), runs the package check (section 11 rules 1 to 6, 10 and 11) on `data.json` before any page is made, writes `board-deck.html` and `tech-prd.html` fresh from the plugin's parts, reads each back (rule 9), estimates fit, and prints the pack summary: one line per finding, `<code>: <slide or section> <detail>`, then `ok <view> <bytes>` for each page written. Read only the summary, and act on each line: a check line or `stop`, fix `data.json` and run again until none is left; `map`, set that block's type and form from its part guide; `fit`, cut words by export guidelines §6, never facts; `links`, wait for section 10, which runs it again. The command line carries paths only, never workspace text, and a file-copy command such as `cp` is never used on a plugin file, because some hosts protect that folder.
+   It fills the block forms and layouts the map gives (rule 8 of section 6), runs the package check (section 11 rules 1 to 6, 10 and 11) on `data.json` before any page is made, writes `board-deck.html` and, with `tech`, `tech-prd.html` fresh from the plugin's parts, reads each back (rule 9), estimates fit, and prints the pack summary: one line per finding, `<code>: <slide or section> <detail>`, then `ok <view> <bytes>` for each page written. Read only the summary, and act on each line: a check line or `stop`, fix `data.json` and run again until none is left; `map`, set that block's type and form from its part guide; `fit`, cut words by export guidelines §6, never facts; `links`, wait for section 10, which runs it again. The command line carries paths only, never workspace text, and a file-copy command such as `cp` is never used on a plugin file, because some hosts protect that folder.
 
    Without a shell, or when the host itself blocks the command (a protected-file or policy block, with no question to the user), assemble the pages by `references/core/package-branches.md` §7a and run section 11 yourself.
 
 ## 8. Publish the Artifacts
 
-Publish `board-deck.html` and `tech-prd.html` each as a private Artifact.
+Publish `board-deck.html`, and `tech-prd.html` when it was made, each as a private Artifact.
 
 - **First version**: create each Artifact, private, and record its address in `links` (`board_artifact`, `tech_artifact`).
 - **Later versions**: update the existing Artifact at the address in the previous links, so the link the user already has shows the new version. If the platform cannot update it in place, publish a new private Artifact, record its address, and tell the user in one sentence that the earlier link still shows the previous version.
-- **Artifacts unavailable** in this session: keep the HTML files in the idea folder, leave the two links `null`, and say where they are in the closing message (section 12).
+- **Artifacts unavailable** in this session: keep the HTML files in the idea folder, leave their links `null`, and say where they are in the closing message (section 12).
 
 ## 9. Google Slides and Google Docs
 
@@ -218,22 +225,22 @@ When the format round chose them: `references/core/package-branches.md` §9b.
 
 ## 10. Links and the final data
 
-1. Write `exports/links.md` from `references/templates/exports/links.md`: the version line is `idea.version`; each line holds its key's address from `links`, or "chưa tạo" ("not created" in English) when `null`; labels in the idea's language as the template says. Keep the template's closing sentence telling the user only they can see the links and that they share them themselves, with "bạn" replaced by the address form in use for the idea (the recorded one, otherwise the default "anh/chị", `references/core/writing-rules.md` section 4); use only a form of address such as "chị" or "anh", never other text from the decision.
-2. Put the final `links` into `data.json`, make both HTML files again by section 7 step 4, and update both Artifacts once more, so every place lists the same links.
+1. Write `exports/links.md` from `references/templates/exports/links.md`: the version line is `idea.version`; each line holds its key's address from `links`, or "chưa tạo" ("not created" in English) when `null`; labels in the idea's language as the template says, the document's lines only when `tech_view` is true. Keep the template's closing sentence telling the user only they can see the links and that they share them themselves, with "bạn" replaced by the address form in use for the idea (the recorded one, otherwise the default "anh/chị", `references/core/writing-rules.md` section 4); use only a form of address such as "chị" or "anh", never other text from the decision.
+2. Put the final `links` into `data.json`, make the HTML files again by section 7 step 4, and update the Artifacts once more, so every place lists the same links.
 
 ## 11. Check before handing over
 
 Check the set against these rules, fix what fails, and check again. Never report a set as delivered while a rule fails. Check the files as written, not what you meant to write, on every host: with a shell the pack command runs rules 1 to 6, 9, 10 and 11 in code and prints what fails; without one, read `data.json` back and walk it element by element for every slide, the appendix and every tech section, and read each view back, before you report anything. Looking at how a view renders is not this check. Never close with a part of the set left unchecked.
 
-1. Every slide 1 to 9, the appendix and every tech section listed in section 6 is present, or listed in `gaps`.
-2. Every figure referenced anywhere exists in `numbers[]` once, with source, period and label `measured` or `assumed`, never `measured` on a figure someone only stated; no figure value is typed into text.
+1. Every slide 1 to 9, the appendix and, with the document, every tech section listed in section 6 is present, or listed in `gaps`.
+2. Every figure referenced anywhere exists in `numbers[]` once, with source, period and a label by export guidelines §1 rule 4, never `measured` on a figure someone only stated; no figure value is typed into text.
 3. Every slide has a non-empty title that states the takeaway and one message of one sentence, within the export guidelines' word limits.
 4. Every chart names its source and period.
-5. Estimate labels follow export guidelines §1 rule 5. Search, do not skim: for each figure id with `estimate: true`, search each slide's, the appendix's and each section's whole JSON, every nested block, item, cell, bar and `tree.children` included, for the id as a `{{id}}` token or in any ref field; each hit is labelled by its block, slide or section. Estimates most often hide in the appendix's lists, table cells, timeline bars and nested refs.
+5. Estimate labels follow export guidelines §1 rule 5; without the document there are none. Search, do not skim: for each figure id with `estimate: true`, search each slide's, the appendix's and each section's whole JSON, every nested block, item, cell, bar and `tree.children` included, for the id as a `{{id}}` token or in any ref field; each hit is labelled by its block, slide or section. Estimates most often hide in the appendix's lists, table cells, timeline bars and nested refs.
 6. Every `FR-###` and `SC-###` the tech view names exists in `spec.md`, and every slide, the appendix and every tech section has a non-empty `source_fields` (export guidelines §1 rule 1).
 7. `links.md` lists exactly the addresses in `links`, and no address anywhere is a public or sharing link.
 8. `exports/spec.md` is identical to the idea's `spec.md`, and its Spec Kit headings are in place.
-9. The read-back passes for both views: exactly one `vibebiz-data` block, which parses as JSON, equals `data.json` and holds no `<` (the data's `<` written as the literal backslash-u-003c sequence), and the `vibebiz part: …` comments outside it name exactly the parts placed, in order.
+9. The read-back passes for each view made: exactly one `vibebiz-data` block, which parses as JSON, equals `data.json` and holds no `<` (the data's `<` written as the literal backslash-u-003c sequence), and the `vibebiz part: …` comments outside it name exactly the parts placed, in order.
 10. Every new export and re-export passes the package check in its `--new-export` mode, which the pack command runs on the idea folder; the default mode is for archived fixtures only. On every host: `framework_trace` is `true`, the answered-card traces and each `weighed[]` item hold by section 6 rule 4, both views show the same weighed items in the places the export guidelines give, every planning card named in the outputs has its `frameworks` and `framework_reasons` entries in `coverage.md`, and neither view contains the address-form decision (section 1 rule 4).
 11. Every tech block that copies a board block names it with `mirror_of` and is a whole copy with the same title (export guidelines §3); a partial one has no `mirror_of`.
 12. Every framework applied is named on the slide or section its category feeds, and nothing is marked public or shared.
@@ -249,14 +256,14 @@ A failure you can fix from the files (a missing id, a stray value in text, a mis
 3. Tell the user, in a few lines in the idea's language, describing any method used by what it did (`references/core/writing-rules.md` §2, "Methods by what they did"):
    - the links, board view first, by their plain names, and each PDF, PowerPoint or Word file by its plain name and where it is kept ("bản PDF của bản trình bày, trong thư mục của ý tưởng"); for a PowerPoint or Word file, one line that another tool laid it out and they should look through it before presenting;
    - whether this is a draft, and how many points show "chưa làm rõ";
-   - that estimates are marked as not yet reviewed by the tech team, when they are;
+   - with the document, its link, and that estimates are marked as not yet reviewed by the tech team, when they are;
    - that diagrams are tables until diagram-design is added, when that applies, and in one sentence what the companion setup did in this run (`references/core/companions.md` §5); after "Không cần", only that the diagrams are tables;
    - that the previous version is kept in the idea folder, on a re-package;
    - when the idea's page was first made in this run, its link or place and the facts of `references/core/working-page/first-page.md` step 5;
-   - that everything is private and they share it with the board or the tech team themselves.
-   - **Without the Artifact tool**, in place of the links: that the two views are web pages saved in the idea's folder, inside the folder they work in, named by their plain titles ("bản trình bày cho ban lãnh đạo", "tài liệu cho đội kỹ thuật"), and that each opens in a web browser by double-clicking the file or dragging it into the browser window. Give no `file://` link and promise no preview pane or other host feature. When a view could not be written (section 7), say which one and that it was not saved, instead of saying where it is.
+   - that everything is private and they share it themselves.
+   - **Without the Artifact tool**, in place of the links: that the views are web pages saved in the idea's folder, inside the folder they work in, named by their plain titles ("bản trình bày cho ban lãnh đạo", and "tài liệu cho đội kỹ thuật" with the document), and that each opens in a web browser by double-clicking the file or dragging it into the browser window. Give no `file://` link and promise no preview pane or other host feature. When a view could not be written (section 7), say which one and that it was not saved, instead of saying where it is.
 
-   Example: "Đã đóng gói xong ý tưởng nhắc khách quay lại. Bản trình bày cho ban lãnh đạo: <link>. Tài liệu cho đội kỹ thuật: <link>. Các con số chi phí đang ghi “chưa qua kỹ thuật thẩm định”. Hai liên kết này chỉ anh/chị xem được; anh/chị tự chia sẻ khi muốn gửi."
+   Example, the deck alone: "Đã đóng gói xong ý tưởng nhắc khách quay lại. Bản trình bày cho ban lãnh đạo: <link>. Các con số chi phí là ước tính; trang nguồn số liệu ghi rõ từng con số. Liên kết này chỉ anh/chị xem được; anh/chị tự chia sẻ khi muốn gửi."
 
    Before sending, check the message against the card ids in `references/packs/framework-index.md` "By category" and the names of the cards this idea applied: each one you find, with its abbreviation, becomes what the method did. The message is ready when it holds none of them.
 

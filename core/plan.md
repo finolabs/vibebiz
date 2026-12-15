@@ -12,7 +12,7 @@ Follow `references/core/ask-protocol.md` for every question, `references/core/wr
 1. **No new facts.** Every line of `plan.md` traces to `spec.md`, `decisions.md`, `assumptions.md` or `constitution.md`. When the user gives a new figure or decision during this module, write it to its home in `spec.md` (or `decisions.md`) first, then copy it into the plan. The board and tech views render from those files; a fact that lives only in the plan would make the views disagree.
 2. **Same number everywhere.** A figure in the plan is the figure in `spec.md`, with the same value, unit, source, period and label. Never round, convert currency or re-total it into a different claim. The derived numbers allowed are payback (section 4.2) and the figures a planning card applied in this pass computes by its own steps (net present value, total cost over the period); each names the figures it comes from and carries the estimate label.
 3. **Numbers** follow `references/core/anti-sycophancy.md` rule 5; the labels are measured (đo được) for a report or count and assumed (giả định) for someone's estimate.
-4. **Estimates stay unreviewed until reviewed.** While `estimate_status` is `not-tech-reviewed`, every cost, effort, resource or return estimate in the plan carries the label "not tech-reviewed" in the idea's language (in Vietnamese: "chưa qua kỹ thuật thẩm định"). See section 7.
+4. **Estimates are called estimates.** Every cost, effort, resource or return estimate in the plan carries the label "estimate" in the idea's language (in Vietnamese: "ước tính"). The "not tech-reviewed" label belongs only to a package that holds the detailed requirements document. See section 7.
 5. **Gaps are shown, never filled by guessing.** Write the phrase for "not yet clarified" in the idea's language (`chưa làm rõ` in Vietnamese) for anything without an answer. Never invent a figure, a deadline, an owner or a phase to make the plan look complete.
 6. **No praise, no selling.** The plan states the case and its weak points plainly; the riskiest assumption and the kill criteria appear where they apply.
 7. **Leave the idea's `status` alone.** Packaging and the router own it. Report gaps to the package module (section 9).
@@ -40,7 +40,7 @@ One short paragraph a board member can approve or reject:
 - **By when**: the date the decision is needed, and why that date (a season, a contract, a budget cycle), from the files or the user.
 - **Ground-rule conflicts**: one line per current conflict from section 5, with its D-###: the amount above the approval ceiling and that someone above the user must approve it, or the step that lacks a required person's approval. The board view's decision slide is built from this paragraph, so a conflict missing here is missing from the deck.
 
-Example in Vietnamese: "Đề nghị duyệt 120 triệu đồng (phương án cơ sở, giả định, chưa qua kỹ thuật thẩm định) để mua công cụ nhắc khách và thử ở 3 cửa hàng trong 8 tuần, quyết trước 15/01/2027 để kịp chạy trước mùa hè. Không tự làm hệ thống vì tốn gấp ba và chậm hơn hai quý (D-004)."
+Example in Vietnamese: "Đề nghị duyệt 120 triệu đồng (phương án cơ sở, giả định, ước tính) để mua công cụ nhắc khách và thử ở 3 cửa hàng trong 8 tuần, quyết trước 15/01/2027 để kịp chạy trước mùa hè. Không tự làm hệ thống vì tốn gấp ba và chậm hơn hai quý (D-004)."
 
 ### 4.2 Size and scenarios
 
@@ -129,12 +129,12 @@ Before asking a card's questions, read the results its feeding cards passed on (
 
 A chosen card gets its facts through the plan's round (section 8): its questions go there, in plain words without naming the framework, opened by its signpost line and tagged `[card: <id>]` in Clarifications (router rules 4 and 5). Only when the user answered at least one of them, add its id to the `frameworks` list of the category it filled, so the outputs can name it. What the plan fills in from the files alone, by the card's method, is labelled an assumption in the plan (in Vietnamese "giả định, chưa hỏi anh/chị"), and the card does not count as applied. A card whose questions were all skipped, or never asked, stays out of `frameworks`, so a later packaging run can choose it again. Without the card file, do the section in its plain form; never apply a framework from memory.
 
-## 7. The tech-review label
+## 7. The estimate label
 
 - `estimate_status` lives in `coverage.md` and changes only when a `tech-review` decision is recorded (through `/vibebiz:continue`). The plan mirrors it and never changes it.
-- `not-tech-reviewed`: every estimate in the plan carries the label (rule 1.4); a measured figure does not.
-- `tech-reviewed`: remove the label from the plan's estimates; the measured or assumed label stays. If the review changed figures, the new ones are already in `spec.md`; copy them.
-- If `decisions.md` holds a `tech-review` entry but `coverage.md` still says `not-tech-reviewed`, or the reverse, keep the label and report the mismatch to the package module. Never resolve it yourself.
+- Every estimate in the plan carries the label (rule 1.4), before and after a tech review; a measured figure does not.
+- `tech-reviewed`: the measured or assumed label stays. If the review changed figures, the new ones are already in `spec.md`; copy them.
+- If `decisions.md` holds a `tech-review` entry but `coverage.md` still says `not-tech-reviewed`, or the reverse, report the mismatch to the package module. Never resolve it yourself.
 
 ## 8. Ask only for what is missing
 

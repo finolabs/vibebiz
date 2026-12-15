@@ -80,7 +80,7 @@ One optional question for the company's main colour, which the board deck and th
 
 **The question** (single select, written by ask protocol §3):
 
-> "Anh/chị có muốn slide và tài liệu dùng màu chủ đạo của công ty không? Nếu không, vibebiz dùng màu mặc định: tím cho slide, xanh bạc hà cho tài liệu kỹ thuật."
+> "Anh/chị có muốn slide và tài liệu dùng màu chủ đạo của công ty không? Nếu không, vibebiz dùng màu mặc định."
 > - "Dùng màu mặc định (Đề xuất)": "Đổi lúc nào cũng được, chỉ cần nói 'đổi màu công ty'."
 > - "Tôi nói tên hoặc mã màu": "Gõ vào ô bên dưới, ví dụ 'xanh navy' hoặc '#1F3A93'."
 > - "Tôi gửi logo": "Đính kèm ảnh logo; vibebiz đọc màu chính rồi hỏi lại để anh/chị xác nhận."

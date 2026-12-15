@@ -3,8 +3,9 @@
 <!--
   Written by the package step after it publishes or updates the outputs, from
   the "links" object in exports/data.json; the two must match. Rules:
-  - Exactly the four lines below, in this order, with these labels. Each label
-    maps to one key in data.json "links":
+  - The four lines below, in this order, with these labels; the two document
+    lines (tech_artifact, docs) only when the user chose the document
+    (coverage.md tech_view true). Each label maps to one key in data.json "links":
       Bản trình bày cho ban lãnh đạo (Artifact)  -> board_artifact
       Tài liệu cho đội kỹ thuật (Artifact)        -> tech_artifact
       Bản trình bày trên Google Slides            -> slides
@@ -36,4 +37,4 @@ Phiên bản: {{YYYY-MM-DD}}
 - Bản trình bày trên Google Slides: {{slides URL or "chưa tạo"}}
 - Tài liệu trên Google Docs: {{docs URL or "chưa tạo"}}
 
-Các liên kết này chỉ mình bạn xem được. Muốn ban lãnh đạo hoặc đội kỹ thuật xem, bạn tự chia sẻ từ Claude hoặc Google Drive.
+Các liên kết này chỉ mình bạn xem được. Muốn người khác xem, bạn tự chia sẻ từ Claude hoặc Google Drive.
