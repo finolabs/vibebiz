@@ -22,7 +22,22 @@ conventions" lists them.
   is `bad-estimate-status`. Without `tech`, no tech section, copied block,
   tech list of weighed items or estimate label is required, and an
   `estimate_label` anywhere is `stale-estimate-label`.
-* Required board slides: `n` = 1..9 and "appendix". Required tech sections,
+* Kind (spec 011, contracts/review-deck.md): `idea.kind` is `build` (also when
+  missing) or `review`; anything else is `bad-kind`. A review carries
+  `idea.period` `{from, to, real_until}` (`YYYY-MM`, `YYYY-MM`, `YYYY-MM-DD`,
+  from <= to); a build idea carries none (`bad-period`). In a review `n` names
+  the slide's role; `board.order` lists the roles shown, each once, then
+  `appendix` (default: 1 to 9, then appendix), and `board.left_out`
+  (`[{n, reason}]`) the rest: together all nine roles, each once, never 9 or
+  the appendix, and no slide for a role left out. A build deck with `order`
+  or `left_out`, or anything else, is `bad-order`.
+* `board.questions`, `[{id, text, slide}]` or `[{id, text, open_question}]`:
+  `slide` names a role the deck shows; `open_question` names a `Q-nnn` that
+  open-questions.md holds, in an idea folder. In a review checked as an idea
+  folder, every `AQ-n:` line of spec.md is listed. Otherwise
+  `unanswered-question`. A data.json checked by itself cannot compare with
+  spec.md; that part is skipped with a note.
+* Required board slides: `n` = 1..9 and "appendix", or a review's shown roles. Required tech sections,
   when `tech` is present: the ids in TECH_SECTIONS. A required slide or
   section that is not present
   must be listed in `gaps` as `{field, slide}` or `{field, section}`. A gap
@@ -80,7 +95,8 @@ conventions" lists them.
 * Applied cards (spec 004 SC-004): when the idea folder holds `coverage.md`,
   every card id in a category's `frameworks` is named in `frameworks[]` of a
   slide that category feeds (CATEGORY_SLIDES, from the export guidelines'
-  slide map), or of the appendix; a category that feeds no slide names it in
+  slide map; REVIEW_CATEGORY_SLIDES for a review), or of the appendix; a review category whose every role is
+  left out names it in the appendix; a category that feeds no slide names it in
   a tech section, or without `tech` in the appendix. An entry names a card by its `id`, its shipped name, or
   a legacy name whose lower-case words start with the id's words
   ("Driver tree (KPI tree)" names `driver-tree`).
@@ -134,6 +150,16 @@ CATEGORY_SLIDES = {
     "A": {"2"}, "B": {"2"}, "C": {"3"}, "O": {"3"}, "D": {"4"}, "E": {"5", "6"},
     "F": {"5"}, "K": {"8"}, "M": {"1", "7", "8"}, "L": {"9"},
 }
+# The same for a review, by role (specs/011-review-decks/contracts/review-deck.md "Roles and default order").
+REVIEW_CATEGORY_SLIDES = {
+    "E": {"1", "6"}, "C": {"2", "4"}, "M": {"3", "4", "7", "9"}, "D": {"3", "9"},
+    "A": {"5"}, "K": {"5", "8"}, "L": {"6"}, "O": {"8"},
+}
+KINDS = ("build", "review")
+REVIEW_KEPT = ("9", "appendix")  # the proposal and the appendix are never left out
+_MONTH = re.compile(r"\d{4}-(?:0[1-9]|1[0-2])")
+_APPROVER_QUESTION = re.compile(r"^[ \t]*(?:[-*][ \t]+)?(AQ-\d+):", re.MULTILINE)
+_OPEN_QUESTION = re.compile(r"Q-\d{3}")
 
 _FIG_TOKEN = re.compile(r"\{\{([A-Za-z0-9._-]+)\}\}")
 _SPEC_ID = re.compile(r"\b(?:FR|SC)-[A-Za-z0-9]+\b")
@@ -1138,7 +1164,130 @@ def record_id_problems(board):
     return out
 
 
-def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_export=False, decisions_md=None):
+def _role(value):
+    """A board.order or left_out entry as a role: "1" to "9", "appendix", or None."""
+    if isinstance(value, bool) or not isinstance(value, (int, str)):
+        return None
+    value = str(value)
+    return value if value in SLIDES else None
+
+
+def idea_kind(data):
+    """`idea.kind`; missing reads as build."""
+    idea = data.get("idea") if isinstance(data, dict) and isinstance(data.get("idea"), dict) else {}
+    return idea.get("kind", "build")
+
+
+def left_out_roles(board):
+    """The roles `board.left_out` names, valid or not checked here."""
+    return {_role(e.get("n")) for e in _dicts(board.get("left_out"))} - {None}
+
+
+def deck_problems(data, slides):
+    """bad-kind, bad-period and bad-order (spec 011, contracts/review-deck.md). Returns (problems, required), where
+    `required` lists the slides the deck shows, in order: SLIDES for a build deck."""
+    idea = data.get("idea") if isinstance(data.get("idea"), dict) else {}
+    board = data.get("board") if isinstance(data.get("board"), dict) else {}
+    out = []
+    kind = idea.get("kind", "build")
+    if kind not in KINDS:
+        out.append(f"bad-kind: idea.kind {kind!r} is neither build nor review")
+    if kind != "review":
+        if "period" in idea:
+            out.append("bad-period: idea.period belongs to a review; a build idea has none")
+        for key in ("order", "left_out"):
+            if key in board:
+                out.append(f"bad-order: board.{key} belongs to a review; a build deck keeps its order")
+        return out, list(SLIDES)
+    period = idea.get("period")
+    if not isinstance(period, dict):
+        out.append("bad-period: a review needs idea.period {from, to, real_until}")
+    else:
+        months = {}
+        for key in ("from", "to"):
+            if isinstance(period.get(key), str) and _MONTH.fullmatch(period[key]):
+                months[key] = period[key]
+            else:
+                out.append(f"bad-period: idea.period.{key} must be a month, YYYY-MM")
+        if not _valid_date(period.get("real_until")):
+            out.append("bad-period: idea.period.real_until must be a date, YYYY-MM-DD")
+        if len(months) == 2 and months["from"] > months["to"]:
+            out.append("bad-period: idea.period.from comes after idea.period.to")
+    order = board.get("order", SLIDES)
+    if not isinstance(order, list):
+        out.append("bad-order: board.order must be a list of roles ending with appendix")
+        order = []
+    shown = []
+    for i, entry in enumerate(order):
+        role = _role(entry)
+        if role is None:
+            out.append(f"bad-order: board.order[{i}] {entry!r} is not a role (1 to 9 or appendix)")
+        elif role in shown:
+            out.append(f"bad-order: board.order repeats role {role}")
+        else:
+            shown.append(role)
+    if not order or _role(order[-1]) != "appendix":
+        out.append("bad-order: board.order must end with appendix")
+    left = board.get("left_out", [])
+    if not isinstance(left, list):
+        out.append("bad-order: board.left_out must be a list of {n, reason}")
+        left = []
+    gone = []
+    for i, entry in enumerate(left):
+        role = _role(entry.get("n")) if isinstance(entry, dict) else None
+        if role is None:
+            out.append(f"bad-order: board.left_out[{i}] must be {{n, reason}} with n from 1 to 8")
+            continue
+        if role in REVIEW_KEPT:
+            out.append(f"bad-order: board.left_out[{i}] leaves out {role}, which every review shows")
+        elif role in gone:
+            out.append(f"bad-order: board.left_out repeats role {role}")
+        elif role in shown:
+            out.append(f"bad-order: role {role} is both shown and left out")
+        if _blank(entry.get("reason")):
+            out.append(f"bad-order: board.left_out[{i}] has no reason")
+        gone.append(role)
+    for role in SLIDES:
+        if role not in shown and role not in gone:
+            out.append(f"bad-order: role {role} is neither shown nor left out with a reason")
+    for slide in slides:
+        n = str(slide.get("n")).lower()
+        if n in gone and n not in shown:
+            out.append(f"bad-order: slide {n} is present, but board.left_out leaves role {n} out")
+    return out, shown
+
+
+def question_problems(board, shown, approver_ids=None, open_ids=None):
+    """unanswered-question (spec 011 FR-016): each `board.questions` entry leads to a slide the deck shows or to an
+    open question (on file, when `open_ids` is given); each approver question in `approver_ids` is listed."""
+    questions = board.get("questions", [])
+    if not isinstance(questions, list):
+        return ["unanswered-question: board.questions must be a list"]
+    out, listed = [], set()
+    for i, q in enumerate(questions):
+        if not isinstance(q, dict) or _blank(q.get("id")) or _blank(q.get("text")):
+            out.append(f"unanswered-question: board.questions[{i}] needs an id and a text")
+            continue
+        qid = q["id"].strip()
+        listed.add(qid)
+        if ("slide" in q) == ("open_question" in q):
+            out.append(f"unanswered-question: {qid} needs either a slide or an open_question")
+        elif "slide" in q:
+            if _role(q["slide"]) not in shown:
+                out.append(f"unanswered-question: {qid} leads to slide {q['slide']}, which the deck does not show")
+        else:
+            oq = q["open_question"]
+            if not isinstance(oq, str) or not _OPEN_QUESTION.fullmatch(oq.strip()):
+                out.append(f"unanswered-question: {qid} open_question must name a Q-nnn record")
+            elif open_ids is not None and oq.strip() not in open_ids:
+                out.append(f"unanswered-question: {qid} leads to {oq.strip()}, which open-questions.md does not hold")
+    for aq in sorted((approver_ids or set()) - listed, key=lambda a: int(a[3:])):
+        out.append(f"unanswered-question: {aq} is recorded in spec.md but not in board.questions")
+    return out
+
+
+def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_export=False, decisions_md=None,
+               open_question_ids=None):
     """Return the list of problems in a parsed data.json (empty when valid).
 
     `spec_text` (the idea's spec.md) enables the spec id lookup; `links_md`
@@ -1250,9 +1399,16 @@ def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_expo
                 if fid not in figures:
                     add(f"unknown-figure: board.closing references {fid}, which is not in numbers")
 
+    # Kind, period and order (spec 011); a review requires only the slides it shows.
+    deck, required = deck_problems(data, slides)
+    problems.extend(deck)
+    approver_ids = (set(_APPROVER_QUESTION.findall(spec_text))
+                    if spec_text is not None and idea_kind(data) == "review" else None)
+    problems.extend(question_problems(board, required, approver_ids, open_question_ids))
+
     # Required slides and sections: present or listed in gaps.
     seen_slides = {str(s.get("n")).lower(): s for s in slides}
-    for n in SLIDES:
+    for n in required:
         if n not in seen_slides and f"slide:{n}" not in gaps:
             add(f"missing-slide: slide {n} is neither present nor listed in gaps")
     seen_sections = {s.get("id"): s for s in sections}
@@ -1426,11 +1582,17 @@ def check_applied_cards(data, coverage):
     tech = data.get("tech") if isinstance(data.get("tech"), dict) else {}
     slides = {str(s.get("n")).lower(): s for s in board.get("slides") or [] if isinstance(s, dict)}
     sections = [s for s in tech.get("sections") or [] if isinstance(s, dict)]
+    feeds = REVIEW_CATEGORY_SLIDES if idea_kind(data) == "review" else CATEGORY_SLIDES
+    gone = left_out_roles(board) if feeds is REVIEW_CATEGORY_SLIDES else set()
     for code, category in categories.items():
         cards = category.get("frameworks") if isinstance(category, dict) else None
         for card in cards if isinstance(cards, list) else []:
-            if code in CATEGORY_SLIDES:
-                places = [slides.get(n) for n in sorted(CATEGORY_SLIDES[code] | {"appendix"})]
+            if code in feeds and feeds[code] <= gone:
+                # Every role the category feeds is left out: its cards are named in the appendix.
+                places = [slides.get("appendix")]
+                where = "the appendix"
+            elif code in feeds:
+                places = [slides.get(n) for n in sorted(feeds[code] | {"appendix"})]
                 where = "its slide"
             elif "tech" in data:
                 places = sections
@@ -1834,7 +1996,7 @@ def _check_data_path(path, handles, *, new_export=False, data_text=None, notes=N
         return [f"unreadable: {data_path} nests too deeply to read"]
     except (OSError, ValueError) as err:
         return [f"unreadable: {data_path} is not valid JSON ({err})"]
-    spec_text = links_md = record_ids = decisions_md = None
+    spec_text = links_md = record_ids = decisions_md = open_ids = None
     if handles is not None:
         record_ids = set()
 
@@ -1857,9 +2019,15 @@ def _check_data_path(path, handles, *, new_export=False, data_text=None, notes=N
                     if records is not None:
                         record_ids.update(re.findall(rf"^##[ \t]+({prefix}-[0-9]{{3}})(?=[ \t]|$)",
                                                      records, re.MULTILINE))
+            board = data.get("board") if isinstance(data, dict) else None
+            if isinstance(board, dict) and isinstance(board.get("questions"), list) and board["questions"]:
+                # An approver question left to an open question needs that record on file (spec 011 FR-016).
+                current = path / "open-questions.md"
+                records = text(fd, "open-questions.md", current) or ""
+                open_ids = set(re.findall(r"^##[ \t]+(Q-[0-9]{3})(?=[ \t]|$)", records, re.MULTILINE))
             if links_md is None:
                 return (check_data(data, spec_text, record_ids=record_ids, new_export=new_export,
-                                   decisions_md=decisions_md)
+                                   decisions_md=decisions_md, open_question_ids=open_ids)
                         + ["links-mismatch: exports/links.md is missing"])
             current = path / "coverage.md"
             coverage_text = text(fd, "coverage.md", current)
@@ -1875,7 +2043,7 @@ def _check_data_path(path, handles, *, new_export=False, data_text=None, notes=N
             except frontmatter.FrontmatterError as err:
                 return [f"unreadable: {path / 'coverage.md'} has bad frontmatter ({err})"]
             return (check_data(data, spec_text, links_md, record_ids=record_ids, new_export=new_export,
-                               decisions_md=decisions_md)
+                               decisions_md=decisions_md, open_question_ids=open_ids)
                     + check_applied_cards(data, coverage))
     board = data.get("board") if isinstance(data, dict) else None
     closing = board.get("closing") if isinstance(board, dict) else None
@@ -1887,8 +2055,12 @@ def _check_data_path(path, handles, *, new_export=False, data_text=None, notes=N
     if handles is None and notes is not None and isinstance(closing, dict) and closing.get("actions") == []:
         notes.append("note: board.closing.actions is empty; data.json checked by itself has no decisions.md to "
                      "confirm actions: none, so it is accepted; check the idea folder to confirm it")
+    if handles is None and notes is not None and idea_kind(data) == "review":
+        notes.append("note: the idea is a review; data.json checked by itself has no spec.md or open-questions.md, "
+                     "so the approver questions are not compared with the record; check the idea folder to compare "
+                     "them")
     return check_data(data, spec_text, links_md, record_ids=record_ids, new_export=new_export,
-                      decisions_md=decisions_md)
+                      decisions_md=decisions_md, open_question_ids=open_ids)
 
 
 def main(argv=None):

@@ -97,6 +97,13 @@ EXPECTED = {
         "record-id-on-slide: slide 3 blocks[0].text shows Q-001",
         "record-id-on-slide: board.closing actions[0].what shows A-002",
     ],
+    "invalid_bad_kind": ["bad-kind: idea.kind 'retro'"],
+    "invalid_bad_order": ["bad-order: board.order repeats role 2", "bad-order: board.left_out[0] has no reason"],
+    "invalid_bad_period": ["bad-period: idea.period.from", "bad-period: idea.period.real_until"],
+    "invalid_unanswered_question": [
+        "unanswered-question: AQ-1 leads to slide 8, which the deck does not show",
+        "unanswered-question: AQ-2 is recorded in spec.md but not in board.questions",
+    ],
 }
 
 
@@ -1377,6 +1384,118 @@ class DeckAlone(unittest.TestCase):  # spec 011 T003, T004
         notes = []
         self.assertEqual(package_check.check_path(FIX / "valid_tech_reviewed.json", notes=notes), [])
         self.assertTrue(any("tech-review" in n for n in notes), notes)
+
+
+class ReviewDeck(unittest.TestCase):  # spec 011 T018, T019, contracts/review-deck.md
+    def _review(self):
+        return json.loads((FIX / "valid_review" / "exports" / "data.json").read_text(encoding="utf-8"))
+
+    def _codes(self, data, code):
+        return [p for p in package_check.check_data(data) if p.startswith(code + ":")]
+
+    def test_review_folder_passes_as_a_new_export(self):
+        self.assertEqual(package_check.check_path(FIX / "valid_review", new_export=True), [])
+
+    def test_missing_kind_reads_as_build(self):
+        data = json.loads((FIX / "valid_deck_alone.json").read_text(encoding="utf-8"))
+        data["idea"]["kind"] = "build"
+        self.assertEqual(package_check.check_data(data), [])
+
+    def test_build_refuses_order_left_out_and_period(self):
+        data = json.loads((FIX / "valid_deck_alone.json").read_text(encoding="utf-8"))
+        data["board"]["order"] = [1, 2, 3, 4, 5, 6, 7, 8, 9, "appendix"]
+        data["board"]["left_out"] = []
+        data["idea"]["period"] = {"from": "2026-01", "to": "2026-12", "real_until": "2026-12-31"}
+        problems = package_check.check_data(data)
+        self.assertTrue(any(p.startswith("bad-order:") and "build" in p for p in problems), problems)
+        self.assertTrue(any(p.startswith("bad-period:") and "build" in p for p in problems), problems)
+
+    def test_review_needs_a_period(self):
+        data = self._review()
+        del data["idea"]["period"]
+        self.assertTrue(self._codes(data, "bad-period"))
+        data["idea"]["period"] = {"from": "2026-12", "to": "2026-01", "real_until": "2026-11-30"}
+        self.assertTrue(self._codes(data, "bad-period"))
+
+    def test_without_order_a_review_shows_every_role(self):
+        data = self._review()
+        del data["board"]["order"]
+        # Role 8 is then shown, so it cannot also be left out, and its slide is missing.
+        self.assertTrue(self._codes(data, "bad-order"))
+        data["board"]["left_out"] = []
+        self.assertTrue(any("slide 8" in p for p in self._codes(data, "missing-slide")))
+
+    def test_order_must_account_for_every_role(self):
+        for order, left in (([1, 2, 3, 4, 5, 6, 7, 9, "appendix"], []),            # 8 neither shown nor left out
+                            ([1, 2, 3, 4, 5, 6, 7, 8, 9, "appendix"], [{"n": 8, "reason": "x"}]),  # 8 both
+                            ([1, 2, 3, 4, 5, 6, 7, 8, "appendix"], [{"n": 9, "reason": "x"}]),     # proposal left out
+                            ([1, 2, 3, 4, 5, 6, 7, 9], [{"n": 8, "reason": "x"}]),                  # no appendix
+                            ([1, 2, 3, 4, 5, 6, 7, 9, "appendix", 10], [{"n": 8, "reason": "x"}]),  # unknown role
+                            ([1, 2, 3, 4, 5, 6, 7, 9, "appendix"], [{"n": "appendix", "reason": "x"}])):
+            data = self._review()
+            data["board"]["order"], data["board"]["left_out"] = order, left
+            with self.subTest(order=order, left=left):
+                self.assertTrue(self._codes(data, "bad-order"))
+
+    def test_a_slide_for_a_left_out_role_is_refused(self):
+        data = self._review()
+        extra = copy.deepcopy(data["board"]["slides"][0])
+        extra["n"] = 8
+        data["board"]["slides"].append(extra)
+        self.assertTrue(any("slide 8" in p for p in self._codes(data, "bad-order")))
+
+    def test_questions_take_one_of_two_forms(self):
+        for entry in ({"id": "AQ-1", "text": "x"}, {"id": "AQ-1", "text": "x", "slide": 4, "open_question": "Q-001"},
+                      {"id": "", "text": "x", "slide": 4}, {"id": "AQ-1", "text": " ", "slide": 4}):
+            data = self._review()
+            data["board"]["questions"] = [entry]
+            with self.subTest(entry=entry):
+                self.assertTrue(self._codes(data, "unanswered-question"))
+
+    def test_a_question_on_a_left_out_slide_is_unanswered_in_data_alone(self):
+        data = self._review()
+        data["board"]["questions"][0]["slide"] = 8
+        self.assertTrue(any("AQ-1" in p for p in self._codes(data, "unanswered-question")))
+
+    def test_open_question_must_be_on_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            idea = Path(tmp) / "idea"
+            shutil.copytree(FIX / "valid_review", idea)
+            data = json.loads((idea / "exports" / "data.json").read_text(encoding="utf-8"))
+            data["board"]["questions"][1]["open_question"] = "Q-009"
+            (idea / "exports" / "data.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            problems = package_check.check_path(idea)
+            self.assertTrue(any(p.startswith("unanswered-question:") and "Q-009" in p for p in problems), problems)
+
+    def test_data_alone_skips_the_spec_comparison_with_a_note(self):
+        notes = []
+        path = FIX / "valid_review" / "exports" / "data.json"
+        data = self._review()
+        data["board"]["questions"] = data["board"]["questions"][:1]
+        with tempfile.TemporaryDirectory() as tmp:
+            alone = Path(tmp) / "data.json"
+            alone.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            self.assertEqual(package_check.check_path(alone, notes=notes), [])
+        self.assertTrue(any("approver questions" in n for n in notes), notes)
+        self.assertEqual(package_check.check_path(path, notes=[]), [])
+
+    def test_review_cards_follow_the_review_map(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            idea = Path(tmp) / "idea"
+            shutil.copytree(FIX / "valid_review", idea)
+            data = json.loads((idea / "exports" / "data.json").read_text(encoding="utf-8"))
+            appendix = next(s for s in data["board"]["slides"] if s["n"] == "appendix")
+            appendix["frameworks"] = []  # okr fills O, whose only role (8) is left out
+            data["board"]["frameworks"] = [f for f in data["board"]["frameworks"] if f["id"] != "okr"]
+            (idea / "exports" / "data.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            problems = package_check.check_path(idea)
+            self.assertIn("unnamed-applied-card: okr (category O) is applied but not named in frameworks[] of "
+                          "the appendix", problems)
+
+    def test_review_category_map_lives_beside_the_build_one(self):
+        self.assertEqual(package_check.REVIEW_CATEGORY_SLIDES, {
+            "E": {"1", "6"}, "C": {"2", "4"}, "M": {"3", "4", "7", "9"}, "D": {"3", "9"},
+            "A": {"5"}, "K": {"5", "8"}, "L": {"6"}, "O": {"8"}})
 
 
 class StoredAddresses(unittest.TestCase):
