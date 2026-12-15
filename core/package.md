@@ -267,4 +267,4 @@ A failure you can fix from the files (a missing id, a stray value in text, a mis
 
    Before sending, check the message against the card ids in `references/packs/framework-index.md` "By category" and the names of the cards this idea applied: each one you find, with its abbreviation, becomes what the method did. The message is ready when it holds none of them.
 
-Before sending the closing message, read it once against `references/core/writing-rules.md` §2 and fix it in place. On every host, the run is done only when this last look and section 11 both pass.
+Before sending the closing message, read it once against `references/core/writing-rules.md` §2, and every slide's text against its "Written for its reader" rule, and fix both in place (a slide fixed packs again by section 7). On every host, the run is done only when this last look and section 11 both pass.
