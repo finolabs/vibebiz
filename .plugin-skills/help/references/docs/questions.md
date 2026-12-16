@@ -41,7 +41,7 @@
 - 17. vibebiz hỏi tôi có muốn cài thêm phần đi kèm. Đó là gì, và cài thế nào?
 - 18. Tôi muốn có bộ slide ngay, sao vibebiz vẫn hỏi trước?
 - 19. Dòng "Bước 2/3: …" ở đầu một vòng hỏi nghĩa là gì?
-- 20. Vì sao slide màu tím, tài liệu kỹ thuật màu xanh bạc hà? Tôi muốn dùng màu công ty.
+- 20. Vì sao mỗi bản trình bày một màu? Tôi muốn dùng màu công ty.
 - 21. Trang ý tưởng vibebiz gửi trong lúc hỏi là gì?
 - 22. Tôi muốn nhận PDF, PowerPoint hoặc Word được không?
 - 23. Tôi vừa cập nhật vibebiz mà cuộc trò chuyện cũ vẫn chạy như trước. Vì sao?

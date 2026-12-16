@@ -4,6 +4,8 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-16
+
 ### Changed
 
 - The board deck is now designed for its own content: each slide gets a composition of its own, drawn from your figures, and vibebiz looks at every slide as an image and fixes it before handing over. This takes about 10 to 20 minutes. Where the session cannot view a page, the deck keeps the earlier fixed layout and vibebiz says so.
@@ -16,6 +18,11 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 - The README shows ten designed board decks with their PDFs; the gallery now shows only the requirements document's blocks.
 - `exports/` holds one more optional file, `deck.src.html`, the deck's design; a later version starts from it, so slides you did not ask to change keep their look. When a figure changes later, vibebiz names the slides made from the old value so their shapes and words are checked again.
 - The plugin description and suggested prompts now say the idea is packaged as a board deck. They still promised a PRD, which since 0.2.0 is made only when you choose it.
+
+### Known gaps
+
+- One trial on claude.ai with a mid-range model made a full designed deck. In its process diagram one connector crossed a shape and one label touched a box: the guide forbids both, but the deck's own check reads text only.
+- The plugin has not been installed from this build in the Cowork app, and the one-line reminder about the add-ons at a later packaging has not been seen. The two evals on the add-on offer are written and not run.
 
 ## [0.2.0] - 2026-12-15
 
