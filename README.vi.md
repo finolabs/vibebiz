@@ -61,7 +61,7 @@ Mọi công ty và con số đều là hư cấu. Các bản này được dựn
 
 ## Có gì trong bản phát hành
 
-vibebiz có sáu lệnh. Bạn cũng có thể chỉ cần nói điều mình muốn bằng lời thường.
+vibebiz có sáu lệnh. Bạn cũng có thể nói thẳng mình muốn làm gì.
 
 | Lệnh | Dùng để |
 |---|---|
@@ -102,8 +102,8 @@ Nếu gặp trục trặc, xem phần [Cài đặt](#cài-đặt).
 
 ## vibebiz làm việc thế nào
 
-1. **Bạn trả lời từng vòng ngắn.** Mỗi vòng có tối đa bốn câu hỏi dễ hiểu. vibebiz tự chọn phương pháp phân tích cho từng vòng (hiện có 41 phương pháp, từ 5 Whys đến NPV), nên bạn không cần biết lý thuyết.
-2. **vibebiz phản biện ý tưởng.** Vòng nào cũng nêu ra một điều có thể sai, và các cách ít tốn kém hơn, kể cả không làm gì, luôn được cân nhắc. Mục tiêu nào cũng cần có mốc hiện tại, mức đích và cách đo.
+1. **Bạn trả lời từng vòng ngắn.** Mỗi vòng có tối đa bốn câu hỏi dễ hiểu. Khi cần, vibebiz chọn phương pháp phù hợp trong bộ 41 phương pháp phân tích.
+2. **vibebiz phản biện ý tưởng.** Mỗi vòng phỏng vấn nêu một rủi ro cụ thể, và trước khi đề xuất xây giải pháp, vibebiz cân nhắc các phương án ít tốn kém hơn, kể cả không làm gì. Mỗi mục tiêu cần có mức cần đạt, cách đo và số liệu ban đầu hoặc kế hoạch đo để có số liệu đó.
 3. **vibebiz đóng gói kết quả.** Bạn nhận bản trình bày cho ban lãnh đạo và, chỉ khi bạn chọn, tài liệu yêu cầu chi tiết cho người sẽ làm. Số liệu có ghi nguồn; chỗ còn thiếu được đánh dấu chứ không tự điền.
 
 ![Quy trình vibebiz, từ ý tưởng hay bài tổng kết đến bộ trình ban lãnh đạo](assets/diagrams/workflow.vi.png)
@@ -134,12 +134,12 @@ vibebiz dùng được ở mọi nơi ứng dụng của nó chạy: Cowork trê
 | | Cowork | Claude Code | Codex | Antigravity |
 |---|---|---|---|---|
 | Nơi lưu ý tưởng | thư mục hoặc Google Drive | thư mục hoặc Google Drive | thư mục hoặc Google Drive | thư mục hoặc Google Drive |
-| Nơi xem bản trình bày | Artifact riêng tư | Artifact riêng tư, hoặc trang web trong thư mục | trang web trong thư mục | trang web trong thư mục |
-| PDF | có | có | có | có |
-| Google Slides và Docs | có | có | có | có |
-| PowerPoint và Word | tải xuống từ Google Slides và Docs | có trong ứng dụng Claude trên máy tính | tải xuống từ Google Slides và Docs | tải xuống từ Google Slides và Docs |
+| Nơi xem bản trình bày | Artifact riêng tư nếu có, hoặc trang web khi dùng thư mục trên máy | Artifact riêng tư nếu có, hoặc trang web khi dùng thư mục trên máy | trang web khi dùng thư mục trên máy | trang web khi dùng thư mục trên máy |
+| PDF khi dùng thư mục trên máy | in từ trang web | in từ trang web | in từ trang web | in từ trang web |
+| Google Slides và Docs | khi có công cụ Google tương ứng | khi có công cụ Google tương ứng | khi có công cụ Google tương ứng | khi có công cụ Google tương ứng |
+| PowerPoint và Word | tải xuống từ Google Slides hoặc Docs | xuất trực tiếp trong ứng dụng Claude trên máy tính khi mở thư mục trên máy và bật skill tương ứng | tải xuống từ Google Slides hoặc Docs | tải xuống từ Google Slides hoặc Docs |
 
-Những gì liên quan đến Google đều cần bạn nối tài khoản Google trong ứng dụng trước; riêng trên Codex, phần này chưa được chạy thử với tài khoản Google thật. Nếu ứng dụng không tự in được PDF, vibebiz đưa trang để bạn tự in. Ứng dụng ChatGPT trên máy tính dùng được như cột Codex; ChatGPT trên web hoặc điện thoại không chạy được plugin.
+Khi chỉ dùng Google Drive để lưu ý tưởng, các định dạng có thể xuất tùy vào phiên làm việc (xem [câu hỏi 14 và 22](docs/faq.md)). Tích hợp Google trên Codex chưa được thử với tài khoản thật. Ứng dụng ChatGPT trên máy tính dùng được như cột Codex.
 
 ## Cài đặt
 
@@ -163,11 +163,11 @@ Muốn xem trợ giúp, hãy gõ `$vibebiz:help`, vì `$help` có thể mở tr�
 
 ### Plugin đi kèm, không bắt buộc
 
-vibebiz tự thiết kế bản trình bày và tự vẽ biểu đồ. Khi đóng gói, vibebiz hỏi một lần bạn có muốn cài thêm hai plugin miễn phí không: [diagram-design](https://github.com/cathrynlavery/diagram-design) để vẽ sơ đồ tự do và, trừ Antigravity, [frontend-design](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/frontend-design) của Anthropic để có thêm hướng dẫn thiết kế ([câu hỏi 17](docs/faq.md)).
+Khi đóng gói, vibebiz có thể hỏi bạn có muốn cài `diagram-design` để vẽ sơ đồ tự do hoặc `frontend-design` để có thêm hướng dẫn thiết kế. Mỗi plugin chỉ được đề xuất một lần cho mỗi thư mục làm việc, riêng `frontend-design` chỉ được đề xuất trong Cowork, Claude Code và Codex (xem [câu hỏi 17](docs/faq.md)).
 
 ## Quyền riêng tư
 
-Dữ liệu kinh doanh của bạn chỉ nằm trong thư mục của bạn, Google Drive của bạn và, ở ứng dụng có Artifact, các trang riêng tư trong tài khoản Claude của bạn. vibebiz không gửi dữ liệu đi đâu khác, không chia sẻ và không công khai tệp nào. Chi tiết: [PRIVACY.md](PRIVACY.md).
+vibebiz lưu tệp làm việc trong thư mục của bạn hoặc trên Google Drive và đăng Artifact ở chế độ riêng tư. Tệp làm việc trên Drive kế thừa quyền truy cập của thư mục, và quá trình đóng gói có thể dùng bản sao tạm thời. Ứng dụng bạn dùng cùng các tích hợp và công cụ đi kèm đã bật xử lý nội dung mà chúng nhận được (xem [PRIVACY.md](PRIVACY.md)).
 
 ## Đóng góp và bảo mật
 
@@ -177,8 +177,8 @@ Dữ liệu kinh doanh của bạn chỉ nằm trong thư mục của bạn, Goo
 
 vibebiz là phần mềm **công khai mã nguồn có điều kiện (source-available)** theo [PolyForm Noncommercial License 1.0.0](LICENSE), kèm một [giấy phép thương mại](COMMERCIAL-LICENSE.md) riêng.
 
-- **Miễn phí**: dùng cho cá nhân và các mục đích phi thương mại khác; doanh nghiệp dưới 100 người và dưới 1 triệu USD mỗi năm, tính gộp công ty mẹ và liên kết, tự dùng nội bộ.
-- **Cần giấy phép thương mại bằng văn bản**: doanh nghiệp lớn hơn, và mọi doanh nghiệp dùng vibebiz để làm dịch vụ cho khách hàng, đưa vào sản phẩm thương mại hoặc tạo sản phẩm cạnh tranh.
+- **Miễn phí** cho mục đích cá nhân và các mục đích phi thương mại khác, cũng như cho doanh nghiệp chỉ dùng nội bộ nếu có tổng cộng dưới 100 nhân viên, người làm theo hợp đồng và chủ sở hữu, đồng thời tổng doanh thu gộp, vốn huy động và các dòng tiền vào khác trong 12 tháng liền trước dưới 1 triệu USD, tính cả các công ty liên kết.
+- Doanh nghiệp lớn hơn, việc cung cấp dịch vụ có thu phí cho khách hàng và việc đóng gói hoặc phân phối lại vibebiz trong sản phẩm hay dịch vụ thương mại đều cần giấy phép bằng văn bản, còn việc dùng vibebiz để xây dựng hoặc cung cấp sản phẩm hay dịch vụ cạnh tranh bị cấm.
 
 Người đóng góp đồng ý với [CLA](CLA.md). Xem thêm [TERMS.md](TERMS.md).
 

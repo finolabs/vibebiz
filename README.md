@@ -102,8 +102,8 @@ If something does not work, see [Install](#install).
 
 ## How it works
 
-1. **You answer, in short rounds.** At most four plain questions at a time. vibebiz picks the management framework behind each round (41 ship today, from 5 Whys to NPV), so you need no theory.
-2. **It challenges the idea.** Every round names something that could be wrong, and cheaper options, including doing nothing, stay on the table. Every goal needs a baseline, a target and a way to measure it.
+1. **You answer, in short rounds.** At most four plain questions at a time. vibebiz has 41 frameworks to draw on when one fits.
+2. **It challenges the idea.** Each interview round raises a concrete risk, and vibebiz weighs cheaper options, including doing nothing, before recommending a build. Each goal needs a target, a way to measure it, and a baseline or a plan to establish one.
 3. **It packages the result.** A deck for the board and, only if you choose it, a requirements document for the people who will build it. Figures carry their source, and gaps are marked instead of filled in.
 
 ![vibebiz workflow, from an idea or a review to the package for the board](assets/diagrams/workflow.en.png)
@@ -134,12 +134,12 @@ vibebiz runs wherever its app runs: Cowork on macOS, Windows, the web and phones
 | | Cowork | Claude Code | Codex | Antigravity |
 |---|---|---|---|---|
 | Ideas are kept in | a folder or Google Drive | a folder or Google Drive | a folder or Google Drive | a folder or Google Drive |
-| The deck opens as | a private Artifact | a private Artifact, or a web page in the folder | a web page in the folder | a web page in the folder |
-| PDF | yes | yes | yes | yes |
-| Google Slides and Docs | yes | yes | yes | yes |
-| PowerPoint and Word | through Google Slides and Docs | in the Claude desktop app | through Google Slides and Docs | through Google Slides and Docs |
+| The deck opens as | a private Artifact if available, or a web page with a local folder | a private Artifact if available, or a web page with a local folder | a web page with a local folder | a web page with a local folder |
+| PDF with a local folder | print from the web page | print from the web page | print from the web page | print from the web page |
+| Google Slides and Docs | with the relevant Google tools | with the relevant Google tools | with the relevant Google tools | with the relevant Google tools |
+| PowerPoint and Word | download from Google Slides or Docs | native export in Claude desktop with a local folder and the relevant skill enabled | download from Google Slides or Docs | download from Google Slides or Docs |
 
-Anything involving Google needs your Google account connected in that app first; on Codex, this has not yet been tried with a real Google account. Where the app cannot print a PDF itself, vibebiz gives you the page to print. The ChatGPT desktop app follows the Codex column; ChatGPT on the web or a phone cannot run plugins.
+With a Drive-only workspace, available formats depend on the session (see [FAQ 14 and 22](docs/faq.md)). The Google integration in Codex has yet to be tried with a real account. The ChatGPT desktop app follows the Codex column.
 
 ## Install
 
@@ -163,11 +163,11 @@ For help type `$vibebiz:help`, since `$help` may open another plugin's help.
 
 ### Optional companions
 
-vibebiz designs decks and draws their charts on its own. When you package, it offers once to add two free plugins: [diagram-design](https://github.com/cathrynlavery/diagram-design) for free-form diagrams and, except in Antigravity, Anthropic's [frontend-design](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/frontend-design) for more design guidance ([FAQ 17](docs/faq.md)).
+During packaging, vibebiz may offer to set up `diagram-design` for free-form diagrams or `frontend-design` for extra design guidance. It offers each once per workspace and offers `frontend-design` only in Cowork, Claude Code and Codex (see [FAQ 17](docs/faq.md)).
 
 ## Privacy
 
-Your business data stays in your folder, your own Google Drive and, in apps with Artifacts, private pages in your Claude account. vibebiz sends it nowhere else, and never shares a file or makes one public. Details: [PRIVACY.md](PRIVACY.md).
+vibebiz saves workspace files in your folder or Google Drive and publishes Artifacts privately. Drive workspace files inherit folder access, and packaging may use temporary copies. Your app, enabled integrations and companion tools process the content they receive (see [PRIVACY.md](PRIVACY.md)).
 
 ## Contributing and security
 
@@ -177,8 +177,8 @@ Your business data stays in your folder, your own Google Drive and, in apps with
 
 vibebiz is **source-available** under the [PolyForm Noncommercial License 1.0.0](LICENSE), with a separate [commercial license](COMMERCIAL-LICENSE.md).
 
-- **Free**: personal and other noncommercial use, and strictly internal use by a business with fewer than 100 people and under US$1M a year, affiliates included.
-- **Needs a written commercial license**: larger businesses, and any business that uses vibebiz for client services, inside a commercial product, or to build a competing one.
+- **Free** for personal and other noncommercial use, plus strictly internal use by businesses with fewer than 100 employees, contractors and owners combined and under US$1M in gross revenue, funding and other inflows over the preceding 12 months, including affiliates.
+- Larger businesses, paid client services and packaging or redistributing vibebiz as part of a commercial product or service require a written grant, and using vibebiz to build or offer a competing product or service is prohibited.
 
 Contributors agree to the [CLA](CLA.md). See also [TERMS.md](TERMS.md).
 
