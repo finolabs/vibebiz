@@ -1,0 +1,47 @@
+{
+  "id": "problem-3",
+  "topic": "problem",
+  "block": {
+    "type": "chart",
+    "kind": "line",
+    "title": "Tỷ lệ quay lại trong 90 ngày, theo tháng",
+    "source": "Báo cáo khách thân thiết (hư cấu)",
+    "period": "01/2026 đến 06/2026",
+    "items": [
+      {
+        "ref": "N-10",
+        "caption": "T1"
+      },
+      {
+        "ref": "N-11",
+        "caption": "T2"
+      },
+      {
+        "ref": "N-12",
+        "caption": "T3"
+      },
+      {
+        "ref": "N-13",
+        "caption": "T4"
+      },
+      {
+        "ref": "N-14",
+        "caption": "T5"
+      },
+      {
+        "ref": "N-15",
+        "caption": "T6"
+      }
+    ],
+    "target": {
+      "ref": "N-02",
+      "label": "Mục tiêu"
+    }
+  },
+  "from": [
+    {
+      "field": "spec.md: Vấn đề và lý do",
+      "text": "Tỷ lệ quay lại từng tháng từ 16% đến 20%."
+    }
+  ]
+}

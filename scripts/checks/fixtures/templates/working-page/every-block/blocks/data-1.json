@@ -1,0 +1,17 @@
+{
+  "id": "data-1",
+  "topic": "data",
+  "block": {
+    "type": "meter",
+    "form": "donut",
+    "ref": "N-16",
+    "label": "Khách có số điện thoại hợp lệ",
+    "source": "Phần mềm bán hàng (hư cấu)"
+  },
+  "from": [
+    {
+      "field": "spec.md: Dữ liệu",
+      "text": "62% khách có số điện thoại hợp lệ."
+    }
+  ]
+}

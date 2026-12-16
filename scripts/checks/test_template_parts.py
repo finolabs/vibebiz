@@ -1438,7 +1438,7 @@ class Drift(unittest.TestCase):
 
 # ---- The working page (plan-2-working-page.md, "Checks and evals") ----
 
-STAGES = ("after-intake", "after-round")
+STAGES = ("after-intake", "after-round", "every-block")
 NOT_LOADED_VI = "Không tải được phần này của trang."
 FIGURES_LOST_VI = "Không tải được bảng số liệu"
 BADGE_EST = 'class="badge-est"'
@@ -1512,6 +1512,57 @@ def section_of(markup, heading):
     """The markup of the topic section headed `heading`, without its heading."""
     m = re.search(r'<section class="doc-section"(?: id="[^"]*")?><h2>%s</h2>(.*?)</section>' % re.escape(heading), markup, re.S)
     return m.group(1) if m else None
+
+
+WORKING_PAGE_MD = ROOT / "core" / "working-page.md"
+
+
+def module_block_names(text):
+    """The blocks core/working-page.md §3 lets a working page hold, as (type, kind or None): every backticked
+    name in its "`block` is a block of the views" paragraph that is not a topic id; `chart-<kind>` is a chart."""
+    para = next(p for p in text.split("\n\n") if p.startswith("`block` is a block of the views"))
+    topics = set(re.findall(r"`([a-z]+)`", re.search(r"Topic ids: (.*)", text).group(1)))
+    names = set()
+    for name in re.findall(r"`([a-z-]+)`", para):
+        if name == "block" or name in topics:
+            continue
+        typ, _, kind = name.partition("-")
+        names.add((typ, kind or None))
+    return names
+
+
+def guide_variants(part):
+    """The values the `## Variants` section of a part's guide lists; none for "none" or a type with no part of its
+    own name (`chart`, whose kinds are parts)."""
+    guide = ROOT / "src" / "templates" / "exports" / "parts" / part / "guide.md"
+    if not guide.is_file():
+        return set()
+    text = guide.read_text(encoding="utf-8")
+    section = re.search(r"^## Variants\n(.*?)(?=^## )", text, re.S | re.M).group(1)
+    return set(re.findall(r"`([a-z-]+)`", section))
+
+
+class EveryBlockFixture(unittest.TestCase):
+    """The working-page fixture `every-block` holds every block and variant the module names (spec 013 T013)."""
+
+    def test_holds_every_block_and_variant_the_module_names(self):
+        names = module_block_names(WORKING_PAGE_MD.read_text(encoding="utf-8"))
+        self.assertIn(("chart", "line"), names)
+        self.assertIn(("meter", None), names)
+        data = json.loads(working_text(WORKING / "every-block"))
+        held = {(b["block"]["type"], b["block"].get("kind")) for b in data["blocks"].values()}
+        forms = {(b["block"]["type"], b["block"].get("form")) for b in data["blocks"].values()}
+        for typ, kind in sorted(names, key=str):
+            if kind:
+                self.assertIn((typ, kind), held)
+                continue
+            self.assertIn(typ, {t for t, _ in held}, typ)
+            for form in guide_variants(typ):
+                self.assertIn((typ, form), forms, "%s form %s" % (typ, form))
+        # Wrong input: a module naming one more block is not covered.
+        self.assertIn(("radar", None), module_block_names(
+            WORKING_PAGE_MD.read_text(encoding="utf-8").replace("`tree`", "`tree` or `radar`")))
+        self.assertNotIn("radar", {t for t, _ in held})
 
 
 @unittest.skipUnless(tt.NODE, "node is required to run the renderers")

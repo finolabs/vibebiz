@@ -1,0 +1,186 @@
+[
+  {
+    "id": "N-01",
+    "name": "Tỷ lệ khách quay lại trong 90 ngày",
+    "value": 18,
+    "unit": "%",
+    "source": "Báo cáo khách thân thiết (hư cấu)",
+    "period": "01–06/2026",
+    "label": "measured"
+  },
+  {
+    "id": "N-02",
+    "name": "Mục tiêu tỷ lệ khách quay lại",
+    "value": 24,
+    "unit": "%",
+    "source": "Giám đốc bán hàng",
+    "period": "12 tuần thí điểm",
+    "label": "assumed"
+  },
+  {
+    "id": "N-03",
+    "name": "Chi phí thí điểm",
+    "value": 180000000,
+    "unit": "đ",
+    "source": "Ước tính trong kế hoạch (hư cấu)",
+    "period": "12 tuần thí điểm",
+    "label": "assumed",
+    "estimate": true
+  },
+  {
+    "id": "N-04",
+    "name": "Lợi nhuận gộp tăng thêm, kịch bản thấp",
+    "value": 120000000,
+    "unit": "đ",
+    "source": "Ước tính trong kế hoạch (hư cấu)",
+    "period": "năm đầu sau thí điểm",
+    "label": "projected",
+    "basis": "Tỷ lệ quay lại tăng 3 điểm",
+    "estimate": true
+  },
+  {
+    "id": "N-05",
+    "name": "Lợi nhuận gộp tăng thêm, kịch bản cơ sở",
+    "value": 240000000,
+    "unit": "đ",
+    "source": "Ước tính trong kế hoạch (hư cấu)",
+    "period": "năm đầu sau thí điểm",
+    "label": "projected",
+    "basis": "Tỷ lệ quay lại tăng 6 điểm",
+    "estimate": true
+  },
+  {
+    "id": "N-06",
+    "name": "Lợi nhuận gộp tăng thêm, kịch bản cao",
+    "value": 360000000,
+    "unit": "đ",
+    "source": "Ước tính trong kế hoạch (hư cấu)",
+    "period": "năm đầu sau thí điểm",
+    "label": "projected",
+    "basis": "Tỷ lệ quay lại tăng 9 điểm",
+    "estimate": true
+  },
+  {
+    "id": "N-07",
+    "name": "Số cửa hàng thí điểm",
+    "value": 5,
+    "unit": "cửa hàng",
+    "source": "Giám đốc bán hàng",
+    "period": "12 tuần thí điểm",
+    "label": "confirmed"
+  },
+  {
+    "id": "N-08",
+    "name": "Thời gian thí điểm",
+    "value": 12,
+    "unit": "tuần",
+    "source": "Giám đốc bán hàng",
+    "period": "12 tuần thí điểm",
+    "label": "confirmed"
+  },
+  {
+    "id": "N-09",
+    "name": "Ngưỡng khách hủy nhận tin mỗi tháng",
+    "value": 3,
+    "unit": "%",
+    "source": "Giám đốc bán hàng",
+    "period": "mỗi tháng thí điểm",
+    "label": "assumed"
+  },
+  {
+    "id": "N-10",
+    "name": "Tỷ lệ quay lại tháng 1",
+    "value": 16,
+    "unit": "%",
+    "source": "Báo cáo khách thân thiết (hư cấu)",
+    "period": "01/2026",
+    "label": "measured"
+  },
+  {
+    "id": "N-11",
+    "name": "Tỷ lệ quay lại tháng 2",
+    "value": 17,
+    "unit": "%",
+    "source": "Báo cáo khách thân thiết (hư cấu)",
+    "period": "02/2026",
+    "label": "measured"
+  },
+  {
+    "id": "N-12",
+    "name": "Tỷ lệ quay lại tháng 3",
+    "value": 19,
+    "unit": "%",
+    "source": "Báo cáo khách thân thiết (hư cấu)",
+    "period": "03/2026",
+    "label": "measured"
+  },
+  {
+    "id": "N-13",
+    "name": "Tỷ lệ quay lại tháng 4",
+    "value": 18,
+    "unit": "%",
+    "source": "Báo cáo khách thân thiết (hư cấu)",
+    "period": "04/2026",
+    "label": "measured"
+  },
+  {
+    "id": "N-14",
+    "name": "Tỷ lệ quay lại tháng 5",
+    "value": 17,
+    "unit": "%",
+    "source": "Báo cáo khách thân thiết (hư cấu)",
+    "period": "05/2026",
+    "label": "measured"
+  },
+  {
+    "id": "N-15",
+    "name": "Tỷ lệ quay lại tháng 6",
+    "value": 20,
+    "unit": "%",
+    "source": "Báo cáo khách thân thiết (hư cấu)",
+    "period": "06/2026",
+    "label": "measured"
+  },
+  {
+    "id": "N-16",
+    "name": "Tỷ lệ khách có số điện thoại hợp lệ",
+    "value": 62,
+    "unit": "%",
+    "source": "Phần mềm bán hàng (hư cấu)",
+    "period": "06/2026",
+    "label": "measured"
+  },
+  {
+    "id": "N-17",
+    "name": "Thời gian đến khi chạy được, công cụ có sẵn",
+    "value": 4,
+    "unit": "tuần",
+    "source": "Ước tính trong kế hoạch (hư cấu)",
+    "period": "trước thí điểm",
+    "label": "projected",
+    "basis": "Báo giá của nhà cung cấp",
+    "estimate": true
+  },
+  {
+    "id": "N-18",
+    "name": "Thời gian tự xây, mức thấp",
+    "value": 12,
+    "unit": "tuần",
+    "source": "Ước tính trong kế hoạch (hư cấu)",
+    "period": "trước thí điểm",
+    "label": "projected",
+    "basis": "Ước lượng của đội kỹ thuật",
+    "estimate": true
+  },
+  {
+    "id": "N-19",
+    "name": "Thời gian tự xây, mức cao",
+    "value": 20,
+    "unit": "tuần",
+    "source": "Ước tính trong kế hoạch (hư cấu)",
+    "period": "trước thí điểm",
+    "label": "projected",
+    "basis": "Ước lượng của đội kỹ thuật",
+    "estimate": true
+  }
+]
