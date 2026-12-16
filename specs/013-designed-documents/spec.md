@@ -6,7 +6,7 @@
 
 **Status**: Draft, waiting for Fio's approval
 
-**Input**: Fio, 16/12/2026: vibebiz gives "a beautiful, professional deck and a beautiful, professional document", and "cứ tạo một bộ template rồi generate ai cũng giống ai thì không được"; "Bỏ hẳn" to removing the fixed layout from the product, fallback included; and figures in a calculation align right, as in a spreadsheet.
+**Input**: Fio, 16/12/2026: vibebiz gives "a beautiful, professional deck and a beautiful, professional document", and "cứ tạo một bộ template rồi generate ai cũng giống ai thì không được"; "Bỏ hẳn" to removing the fixed layout from the product, fallback included; figures in a calculation align right, as in a spreadsheet; and "cái dạng deck cũng cho cuộn tự do nhé, đừng ép theo slide".
 
 ## Why
 
@@ -31,6 +31,8 @@ Answered by Fio through the question tool on 16/12/2026:
 8. **Without the diagram-design companion, the document draws its own flows, trees and matrices**, as the deck does ("Tự vẽ như deck").
 9. **The document is one continuous page** that prints cleanly on A4 ("Một trang cuộn").
 10. **The rule changes listed under "Rules this changes" are approved** ("Đồng ý"), to be made in the same pull request as the behaviour.
+11. **The board deck scrolls freely** ("đừng ép theo slide"). It stays a stack of separate 16:9 slides that the reader scrolls past ("Vẫn là slide, cuộn qua").
+12. **Presenting slide by slide is something the presenter turns on** ("Có, tự bật"). The deck always opens in free scrolling.
 
 No decision is open.
 
@@ -115,6 +117,23 @@ The reader never meets an arrow that runs through a box or a word.
 1. **Given** a connector that crosses a shape it does not join, or a word, **When** the page is checked, **Then** the check names the page and the connector.
 2. **Given** connectors that only touch the shapes they join, **When** the page is checked, **Then** nothing is reported.
 
+---
+
+### User Story 6 - A deck that scrolls like any page (Priority: P2)
+
+The reader scrolls the deck at their own pace and stops wherever they like. Someone presenting to the board turns on a slide-by-slide view.
+
+**Why this priority**: Fio asked for it. Today the page pulls the reader to each slide and takes over the arrow, page and space keys.
+
+**Independent Test**: open a sample deck, stop between two slides, use the keys, then turn the slide-by-slide view on and off.
+
+**Acceptance Scenarios**:
+
+1. **Given** an open deck, **When** the reader stops scrolling between two slides, **Then** the page stays there.
+2. **Given** an open deck, **When** the reader presses an arrow, Page Up, Page Down or space, **Then** the page scrolls as any web page does.
+3. **Given** the slide-by-slide view is turned on, **When** the presenter presses a next or previous key, **Then** one whole slide shows at a time, and leaving the view returns to free scrolling at the same slide.
+4. **Given** the deck is printed, **When** the PDF is opened, **Then** it has one slide per page and no trace of the control that turns the view on.
+
 ### Edge Cases
 
 - A session with no shell, or where the app blocks the command: the agent writes the same designed page from the same source by file tools and checks each figure, id and label against the data itself. It is the same path without the command's help, not a second look.
@@ -147,6 +166,12 @@ The reader never meets an arrow that runs through a box or a word.
 - **FR-011**: The document MUST keep what the deck's page guarantees: one self-contained file, no outside address, no script from the source, embedded fonts, the draft mark, the estimate label, and recognition of a hand-edited page before publishing.
 - **FR-012**: On checked data without a designed source, the command MUST report that the data passes and which source is missing, and MUST write no page. With one source present and the other missing, it makes the page it can and names the other.
 - **FR-013**: Data files written by earlier versions MUST stay readable. Fields that only arranged the fixed layout (`layout`, `composition`) are no longer asked for and are ignored when present.
+
+**The deck's page**
+
+- **FR-021**: The deck MUST open in free scrolling: nothing pulls the page to a slide, and no key is taken from the browser's own scrolling. Slides stay separate 1280 × 720 frames.
+- **FR-022**: The page MUST offer a slide-by-slide view that is off at opening, turned on and left by a small control and by the keyboard. The control MUST cover no slide content, MUST NOT print, and MUST be reachable by keyboard and named for screen readers.
+- **FR-023**: Where the app showing the page does not allow full screen, the slide-by-slide view MUST still work inside the window.
 
 **Checks on diagrams**
 
@@ -217,12 +242,14 @@ None of these is edited before this spec is approved. They change in the same pu
 - **SC-006**: The drawing code in the parts folder falls from 12,618 lines to at most 4,600.
 - **SC-007**: A correction to one section of the document leaves the other sections looking the same.
 - **SC-008**: The check reports the crossed arrow of the trial deck when it is rebuilt as a test page, and reports nothing on the ten sample decks in the README.
+- **SC-009**: On a sample deck, free scrolling stops anywhere and every key scrolls normally. The slide-by-slide view reaches every slide in order, and the PDF still has one slide per page.
 
 ## Assumptions
 
 - The order of work is: the guide and the pack command for the document, the sample for Fio, then the removal. If Fio rejects the sample, the fixed document is still there while the guide is reworked.
 - The document takes extra time and tokens at packaging, like the deck. The cost is not known; it is measured on the sample and told to Fio. Only a user who chose the document pays it.
 - The text of requirements is not rewritten by the designer. What reads badly is corrected in the idea's files and packaged again.
+- Free scrolling replaces the keyboard navigation of spec 012 FR-005; `core/deck-design.md` is updated to say so. The slides of existing decks do not change: a deck gets the new page when it is next made.
 - Out of scope: the look of Google Slides, Google Docs, PowerPoint and Word versions, which are still written from the data or by their companion; the look of the working page; any change to the interview or to what the document says.
 - Google versions do not use the fixed layouts: they are native tables, lists and headings. They still look alike from one user to the next, which stays a known limit after this spec.
 - Proof is by targeted tests on the pack command, the page check and the working page, and by looking at the sample. Paid evals run only on Fio's word; cases that describe the fixed pages are updated, not run.
