@@ -275,7 +275,7 @@ Dòng "Bước n/m" cho bạn biết mình đang ở đâu trong phương pháp 
 
 ---
 
-### 20. Vì sao slide màu tím, tài liệu kỹ thuật màu xanh bạc hà? Tôi muốn dùng màu công ty.
+### 20. Vì sao mỗi bản trình bày một màu? Tôi muốn dùng màu công ty.
 
 Khi chưa có màu của công ty, bản trình bày cho ban lãnh đạo lấy màu theo chủ đề của ý tưởng, còn tài liệu yêu cầu chi tiết (nếu bạn chọn làm) dùng màu xanh bạc hà. Bản trình bày theo mẫu đơn giản có màu tím. Các nhãn "chưa làm rõ", "chưa qua kỹ thuật thẩm định" và rủi ro luôn giữ màu riêng (vàng đất và hồng đỏ) để bạn nhận ra ngay.
 

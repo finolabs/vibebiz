@@ -91,7 +91,7 @@ ALLOWED_DOCS = (
     ("docs/commands.md", "/vibebiz:help", "an example question about the estimate label"),
     ("docs/faq.md", "1. vibebiz là gì", "what vibebiz delivers, naming the document as an option"),
     ("docs/faq.md", "8. Nhãn", "the estimate label, only with the document"),
-    ("docs/faq.md", "20. Vì sao slide màu tím", "the colour of the document, made only when chosen"),
+    ("docs/faq.md", "20. Vì sao mỗi bản trình bày một màu", "the colour of the document, made only when chosen"),
     ("docs/framework-map.md", "Các phương pháp nối với nhau thế nào",
      "generated from the cards: a recorded tech review re-runs a card"),
     ("docs/glossary.md", "Tài liệu cho đội kỹ thuật", "defines the optional document"),
