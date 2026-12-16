@@ -7,7 +7,7 @@
 
 <h1 align="center">vibebiz</h1>
 
-<p align="center"><strong>You think business. vibebiz writes it like a product owner.</strong></p>
+<p align="center"><strong>You think business. vibebiz writes it like a strategist.</strong></p>
 
 <p align="center">A plugin for Claude Cowork, Claude Code, Codex and Antigravity. It interviews you until a business idea, a proposal or a yearly report is clear, challenged and measurable, then designs a board deck for it.</p>
 
