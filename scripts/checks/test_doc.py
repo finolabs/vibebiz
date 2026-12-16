@@ -115,6 +115,16 @@ class Designed(unittest.TestCase):
             self.assertIn("<p>chủ ý tưởng</p>", page)
             self.assertIn("<p>Gửi khi 1 &lt; 2 &lt;i&gt;x&lt;/i&gt;</p>", page)
 
+    def test_a_file_name_is_listed_and_an_id_is_not(self):  # spec 013 FR-026
+        def edit(data):
+            section = next(s for s in data["tech"]["sections"] if s["id"] == "requirements")
+            section["content"][0]["items"][0]["text"] = "Ghi lại trong decisions.md"
+        with Idea(edit) as idea:
+            result, _ = self.pack(idea, doc(idea.data(), body="<p>Xem D-001 và spec.md</p>"))
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertEqual(re.findall(r"^note: internal name.*$", result.stdout, re.M),
+                             ["note: internal name, section requirements: decisions.md, spec.md"])
+
     def test_a_missing_item_stops(self):
         with Idea() as idea:
             data = idea.data()

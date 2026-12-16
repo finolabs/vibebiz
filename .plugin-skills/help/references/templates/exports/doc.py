@@ -139,6 +139,7 @@ class Document(deck.Slides):
     """Reads the parts of the document (a header, the contents, the sections) and writes each one again as the deck's
     reader writes a slide, filling text tokens with the recorded wording."""
     KIND, NOUN, ROLES, TOKEN, VOID = "doc", "the document", ("estimate",), TOKEN, {"br", "col"}
+    IDS = False
     TAGS = deck.TAGS | {"header", "nav", "main", "aside", "h5", "h6", "caption", "colgroup", "col", "a"}
     SHAPE = "the source is a <header>, a <nav> and one <section> after another"
 

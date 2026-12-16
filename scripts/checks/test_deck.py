@@ -261,6 +261,19 @@ console.log(JSON.stringify([
         self.assertEqual(notes, ["note: rounded, slide 1 N-1 prints as 10,13",
                                  "note: left out, figures of the board data neither printed nor in a data-drawn: N-2"])
 
+    def test_an_internal_name_on_a_slide_is_listed(self):  # spec 013 FR-026
+        sys.path.insert(0, str(EXPORTS))
+        try:
+            import deck
+        finally:
+            sys.path.pop(0)
+        raw = json.dumps({"idea": {"title": "x"}, "numbers": [{"id": "N-1", "value": "xem assumptions.md", "unit": ""}]})
+        page, stops, notes = deck.build(source("Chốt D-003, COVID-19, {{N-1}}", "N-1='xem assumptions.md'"), raw, "",
+                                        ["N-1"])
+        self.assertEqual(stops, [])
+        self.assertEqual([n for n in notes if n.startswith("note: internal name")],
+                         ["note: internal name, slide 1: D-003, assumptions.md"])
+
     def test_typed_and_left_out_figures_are_listed(self):
         with Idea() as idea:
             result, _ = self.pack(idea, source("Tăng 37 cửa hàng từ 01–06/2026, quý 2"))
