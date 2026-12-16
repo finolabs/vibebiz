@@ -10,7 +10,7 @@ Turn an idea the user has worked through into what the board decides on. The use
 
 **Google skills and tools run only from this skill's steps.** Follow this file first.
 
-Only when a step below or a module it loads names it (`references/core/package.md` §9, `references/core/drive-workspace.md`), open a Google Slides, Docs or Drive skill or tool. The board view and the tech view come only from the fixed templates and the Google tools named there: leave a host's own deck or document builder unused, except the PowerPoint or Word companion when `references/core/package.md` §9b calls it.
+Only when a step below or a module it loads names it (`references/core/package.md` §9, `references/core/drive-workspace.md`), open a Google Slides, Docs or Drive skill or tool. The board view and the tech view come only from the design modules and the Google tools named there: leave a host's own deck or document builder unused, except the PowerPoint or Word companion when `references/core/package.md` §9b calls it.
 
 Load each module a step names, from this skill's own folder, when that step starts, and follow it exactly.
 
@@ -23,7 +23,7 @@ Run the storage check (`references/core/workspace.md` §1) first; when it stops,
 1. **An idea exists.** If the folder holds no idea folder under `specs/` (the fictional examples in `examples/` never count and are never packaged here), say in one sentence that there is no idea to package yet and that `/vibebiz:idea` starts one, and stop. If the table of contents is missing, restore it by the workspace module's rules before going on.
 2. **Pick the idea** by `references/core/workspace/pick-an-idea.md`, with these filters: the one idea whose `status` is `ready`, then the one open idea; the options are the open ideas, `ready` ones first.
 3. **Closed ideas.** If the chosen idea is `approved` or `rejected`, say plainly that this version of vibebiz packages only open ideas, and stop; its status stays as it is.
-4. **If** `references/templates/exports/parts/manifest.json` or a shell in `references/templates/exports/shell/` cannot be read, tell the user in plain words that the plugin looks incomplete and ask them to reinstall it; write nothing, and leave every template as the plugin shipped it.
+4. **If** `references/templates/exports/pack.py` or `references/templates/exports/parts/framework-map.json` cannot be read, tell the user in plain words that the plugin looks incomplete and ask them to reinstall it; write nothing, and leave every template as the plugin shipped it.
 
 Done when one open idea is picked and the plugin's templates read, or the user was told in one sentence why packaging stops.
 

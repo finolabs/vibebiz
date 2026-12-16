@@ -27,8 +27,8 @@ MANIFEST = {
     "variants": {"chart": "kind", "matrix": "form"},
     "defaults": {"chart": "chart/bar"},
 }
-FMAP = {"ansoff": {"block": "matrix/quadrant", "composition": "hero-side", "slides": [4], "tech": "business-context"},
-        "kpi": {"block": "chart/bar", "composition": "bento", "slides": [3], "tech": "success-criteria"}}
+FMAP = {"ansoff": {"block": "matrix/quadrant", "slides": [4], "tech": "business-context"},
+        "kpi": {"block": "chart/bar", "slides": [3], "tech": "success-criteria"}}
 GUIDE = "Shared rules.\n"
 
 
@@ -59,8 +59,8 @@ class MapParsing(unittest.TestCase):
         self.assertEqual(cov.keys_named('`text` or `chart` (`kind: "line"`)', MANIFEST), {"text", "chart/line"})
 
     def test_rows_are_the_map_entries(self):
-        self.assertEqual([(r["id"], r["block"], r["layout"]) for r in cov.map_rows(json.dumps(FMAP))],
-                         [("ansoff", "matrix/quadrant", "hero-side"), ("kpi", "chart/bar", "bento")])
+        self.assertEqual([(r["id"], r["block"]) for r in cov.map_rows(json.dumps(FMAP))],
+                         [("ansoff", "matrix/quadrant"), ("kpi", "chart/bar")])
         self.assertEqual(cov.map_rows("not json"), [])
 
 
@@ -74,13 +74,10 @@ class Report(unittest.TestCase):
         self.assertIsNone(rep["chart/bar"], "a map entry without a guide is a gap")
         self.assertIsNone(rep["text"], "an empty Use when is a gap")
 
-    def test_layouts_pages_and_fields(self):
+    def test_pages_and_fields(self):
         package = "## 5. Before\n`board.closing` here does not count.\n## 6. Build\nWrite `numbers[].name` when known.\n## 7. After\n"
         guidance = GUIDE + "Use `statement` for one sentence. The cover page shows the title. Write `board.closing` when decided.\n"
         rep = cov.report(workspace({}, guidance, package))
-        self.assertEqual(rep["layouts"]["hero-side"], "map: ansoff")
-        self.assertEqual(rep["layouts"]["statement"], "rule")
-        self.assertIsNone(rep["layouts"]["title-rail"])
         self.assertEqual(rep["pages"], {"cover": "rule", "closing": "rule"})
         self.assertEqual(rep["fields"]["numbers[].name"], "package §6")
         self.assertIsNone(rep["fields"]["board.closing"], "only package §6 counts for a field")
@@ -88,22 +85,19 @@ class Report(unittest.TestCase):
     def test_every_gap_is_listed(self):
         found = cov.gaps(cov.report(workspace({})))
         self.assertIn("block chart/bar: no case in the guidance", found)
-        self.assertIn("field board.slides[].composition: no case in the guidance", found)  # code review B4
         for name in cov.NEW_ELEMENTS:
             self.assertIn(f"element {name}: no case in the guidance", found)
-        self.assertIn("layout title-rail: no case in the guidance", found)
         self.assertIn("field board.slides[].section: no case in the guidance", found)
 
 
 class Repository(unittest.TestCase):
-    def test_every_registered_block_layout_page_and_field_is_listed(self):
+    def test_every_registered_block_page_and_field_is_listed(self):
         rep = cov.report(ROOT)
         manifest = json.loads((ROOT / "templates/exports/parts/manifest.json").read_text(encoding="utf-8"))
         self.assertEqual(sorted(rep["blocks"]), sorted(manifest["blocks"]))
-        self.assertEqual(len(rep["layouts"]), 9)
         self.assertEqual(sorted(rep["pages"]), ["closing", "cover"])
-        self.assertEqual(len(rep["fields"]), 6)
-        self.assertIn("board.slides[].composition", rep["fields"])
+        self.assertEqual(len(rep["fields"]), 5)
+        self.assertNotIn("layouts", rep)  # spec 013 FR-013: no slide layout to cover
 
     def test_the_new_tech_and_working_page_elements_are_listed(self):  # code review B4, FR-017 to FR-020
         names = set(cov.report(ROOT)["elements"])

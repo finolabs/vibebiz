@@ -60,7 +60,7 @@ A review deck has its own roles; `n` names the role, not the position:
 | 9 | Proposal: what to approve, how much, by when, against the alternatives | D, M |
 | appendix | Assumptions, open questions, frameworks used, what vibebiz weighed | all |
 
-The default order is 1 to 9, then the appendix. The cover shows the title, the period and the version, never the decision; the template draws it.
+The default order is 1 to 9, then the appendix. The cover shows the title, the period and the version, never the decision.
 
 - **The user's order and slides left out.** Record the change in Clarifications first, then in `coverage.md` as `deck: {order: [n, …], left_out: [{n, reason}]}` with the user's reason. Role 9 and the appendix are never left out. Every later packaging applies `deck` until the user changes it.
 - **Data fields** (`references/core/package.md` §6): `idea.kind: "review"`; `idea.period: {from, to, real_until}` from the review period line; one `board.slides[]` entry per role shown, with its `n`; with a `deck` on file, `board.order` (the roles shown, each once, then `"appendix"`) and `board.left_out` copied from it, together all nine roles. A shown role with nothing on file is a gap, as for any slide.

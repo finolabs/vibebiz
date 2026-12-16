@@ -1,6 +1,16 @@
 <!--
 Sync Impact Report
-Version change: 1.8.1 → 1.9.0 (MINOR)
+Version change: 1.9.0 → 1.10.0 (MINOR)
+Modified sections: Principle V: without diagram-design, a designed deck or document draws the
+diagrams its content needs, and a Google version shows a table. Principle VII: the Finolabs
+palette stays in the working page's template and in sample outputs of fictional ideas only.
+Added sections: none
+Removed sections: none
+Version level: MINOR, materially changed guidance. Approved by Fio on 16/12/2026 ("Đồng ý",
+"Duyệt"; `specs/013-designed-documents/amendments.md`).
+Follow-up: CLAUDE.md, `core/`, the templates and the docs through
+`specs/013-designed-documents/tasks.md`, in the same pull request.
+Earlier on 15/12/2026, 1.8.1 → 1.9.0 (MINOR):
 Modified sections: Principle IV: four figure labels, a projection names its basis, the "not
 tech-reviewed" label applies only with the tech view, and no output claims a review that did not
 happen. Runtime and Distribution Constraints: the board view is the default export and the tech
@@ -189,7 +199,8 @@ through its own tools.
   and the script MUST use only the language's standard library and make no network call.
 - The plugin MUST NOT depend on, import or reference `finolabs-vibecode` or any of its skills.
 - `diagram-design` is a companion plugin and MUST NOT be copied into this repository. When it is
-  absent, exports MUST show a table with a "no diagram" note instead of a substitute drawing.
+  absent, a designed deck or document draws the diagrams its content needs, by vibebiz's own
+  design guides; a Google version shows a table in their place.
   PowerPoint and Word files are made only by a companion plugin or skill the user's app has, from
   the official source vibebiz names for that host. vibebiz MUST NOT ship or write a generator for
   them, and without the companion there is no such file.
@@ -217,8 +228,8 @@ Rationale: prompt behavior drifts silently; only a failing case proves a fix and
 - The repository MUST NOT contain internal data: no real people, companies, customers or figures,
   and no organization's constitution or brand. Examples, vertical packs and eval fixtures MUST be
   fictional or built from public knowledge. The one exception is vibebiz's own default identity:
-  the export templates MAY carry the Finolabs palette as their default colours, with a line naming
-  its source. A user's brand comes from their own workspace or companion at run time and never
+  the working page's template, and sample outputs of fictional ideas, MAY carry the Finolabs
+  palette, with a line naming its source. A user's brand comes from their own workspace or companion at run time and never
   enters the repository.
 - vibebiz is source-available under PolyForm Noncommercial 1.0.0 with a separate commercial
   license; it MUST NOT be called open source. Contributions MUST be covered by the CLA.
@@ -297,4 +308,4 @@ Rationale: users learn vibebiz from its docs and `help`; stale docs teach the wr
 - Reviews and plans check compliance; a justified exception is recorded in the plan's Complexity
   Tracking with its reason.
 
-**Version**: 1.9.0 | **Ratified**: 2026-11-12 | **Last Amended**: 2026-12-15
+**Version**: 1.10.0 | **Ratified**: 2026-11-12 | **Last Amended**: 2026-12-16

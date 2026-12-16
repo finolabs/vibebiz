@@ -29,9 +29,6 @@ PARTS = "parts"
 SHELL = "shell"
 MANIFEST = "manifest.json"
 FRAMEWORK_MAP = "framework-map.json"
-# The nine slide layouts (spec 009 data-model, `board.slides[].composition`).
-LAYOUTS = ("hero-side", "hero-full", "split-50", "top-kpi-strip", "bento", "focus-banner",
-           "annotated", "title-rail", "statement")
 
 # The core part's shared styles keep their address, src/templates/exports/shared.css (contract, "Source part").
 # fonts.css holds the embedded font subsets; --fonts writes it and it is tracked (spec 009 T042).
@@ -583,8 +580,8 @@ def generate(src_dir: Path = SRC_DIR) -> tuple:
 
 
 def framework_map_text(src_dir: Path, manifest: dict) -> str:
-    """The framework map (spec 009 data-model), copied as it is once every entry names a registered block key and
-    one of the nine layouts; scripts/checks/test_framework_map.py checks it against the card ids."""
+    """The framework map (spec 009 data-model), copied as it is once every entry names a registered block key;
+    scripts/checks/test_framework_map.py checks it against the card ids."""
     raw = _read(src_dir / PARTS / FRAMEWORK_MAP)
     try:
         entries = json.loads(raw)
@@ -596,9 +593,8 @@ def framework_map_text(src_dir: Path, manifest: dict) -> str:
     for cid, entry in entries.items():
         # `review_slides` (spec 011), optional: the review roles the card lays out.
         if not isinstance(entry, dict) or sorted(k for k in entry if k != "review_slides") != [
-                "block", "composition", "slides", "tech"]:
-            problems.append(f"{FRAMEWORK_MAP}: {cid} needs exactly block, composition, slides and tech, "
-                            "and may add review_slides")
+                "block", "slides", "tech"]:
+            problems.append(f"{FRAMEWORK_MAP}: {cid} needs exactly block, slides and tech, and may add review_slides")
             continue
         roles = entry.get("review_slides", [])
         if not (isinstance(roles, list) and all(isinstance(n, int) and not isinstance(n, bool) and 1 <= n <= 9
@@ -606,8 +602,6 @@ def framework_map_text(src_dir: Path, manifest: dict) -> str:
             problems.append(f"{FRAMEWORK_MAP}: {cid} review_slides must list roles from 1 to 9")
         if entry["block"] not in manifest["blocks"]:
             problems.append(f"{FRAMEWORK_MAP}: {cid} names unregistered block {entry['block']!r}")
-        if entry["composition"] not in LAYOUTS:
-            problems.append(f"{FRAMEWORK_MAP}: {cid} names unknown composition {entry['composition']!r}")
     if problems:
         raise PartError("\n".join(problems))
     return raw

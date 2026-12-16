@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
 """Coverage check (spec 009, FR-027a, SC-011, research R4): every template element has a case in the guidance.
 
-Lists each registered block key, the nine layouts, the cover and closing pages, the optional fields and the new
+Lists each registered block key, the cover and closing pages, the optional fields and the new
 tech-view and working-page elements, with the case in the packaging guidance that makes the agent produce it,
 and reports the ones without a case:
 
 - a block key: a guide beside its part (src/templates/exports/parts/<part>/guide.md) and either an entry of the
   framework map (src/templates/exports/parts/framework-map.json) or a "Use when" section in that guide;
-- a layout: a framework-map entry or a rule in the guidance naming it;
 - the cover or closing page: a rule in the guidance naming it;
 - an optional field: a line in core/package.md §6 naming it;
 - a new tech or working element: its rule in the module NEW_ELEMENTS names.
@@ -28,11 +27,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 
-# Spec 009 data-model "exports/data.json additions" and FR-011: the approved layouts, pages and fields.
-LAYOUTS = ["hero-side", "bento", "hero-full", "top-kpi-strip", "focus-banner", "split-50",
-           "annotated", "title-rail", "statement"]
+# Spec 009 data-model "exports/data.json additions" and FR-011: the approved pages and fields. The slide layouts
+# and `board.slides[].composition` went with the fixed deck (spec 013 FR-013).
 PAGES = {"cover": r"\bcover (page|slide)\b|\btrang bìa\b", "closing": r"`board\.closing`"}
-FIELDS = ["board.slides[].section", "board.slides[].composition", "board.closing", "numbers[].name",
+FIELDS = ["board.slides[].section", "board.closing", "numbers[].name",
           "numbers[].publication", "numbers[].locator"]
 # New tech-view and working-page elements (User Stories 3 and 4, FR-017 to FR-020): the module whose rule makes the
 # agent write what each one draws from, and that rule's words.
@@ -61,12 +59,12 @@ def _read(root: Path, rel: str) -> str:
 
 
 def map_rows(text: str) -> list[dict]:
-    """The framework map's entries (parts/framework-map.json): id, block key and layout."""
+    """The framework map's entries (parts/framework-map.json): id and block key."""
     try:
         entries = json.loads(text) if text.strip() else {}
     except ValueError:
         return []
-    return [{"id": cid, "block": e.get("block"), "layout": e.get("composition")}
+    return [{"id": cid, "block": e.get("block")}
             for cid, e in entries.items() if isinstance(e, dict)] if isinstance(entries, dict) else []
 
 
@@ -101,13 +99,13 @@ def _has_use(guide: str) -> bool:
 
 
 def report(root: Path = ROOT) -> dict:
-    """Every element with its case or None: {"blocks": {key: case}, "layouts": ..., "pages": ..., ...}."""
+    """Every element with its case or None: {"blocks": {key: case}, "pages": ..., ...}."""
     manifest_path = root / "templates" / "exports" / "parts" / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.is_file() else {}
     guidance = "\n".join(_read(root, rel) for rel in GUIDANCE)
     rows = map_rows(_read(root, MAP_FILE))
     fields_text = _section(_read(root, PACKAGE_FILE), FIELDS_SECTION)
-    out: dict[str, dict[str, str | None]] = {"blocks": {}, "layouts": {}, "pages": {}, "fields": {}, "elements": {}}
+    out: dict[str, dict[str, str | None]] = {"blocks": {}, "pages": {}, "fields": {}, "elements": {}}
 
     for key, parts in sorted(manifest.get("blocks", {}).items()):
         part = parts[-1] if parts else key.replace("/", "-")
@@ -122,13 +120,6 @@ def report(root: Path = ROOT) -> dict:
             out["blocks"][key] = f"{guide_rel}: When to use"
         else:
             out["blocks"][key] = None
-
-    for name in LAYOUTS:
-        mapped = [r["id"] for r in rows if r["layout"] == name]
-        if mapped:
-            out["layouts"][name] = "map: " + ", ".join(mapped)
-        else:
-            out["layouts"][name] = "rule" if f"`{name}`" in guidance else None
 
     for page, pattern in PAGES.items():
         out["pages"][page] = "rule" if re.search(pattern, guidance, re.I) else None

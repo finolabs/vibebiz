@@ -75,7 +75,7 @@ vibebiz luôn yêu cầu cân nhắc 4 phương án:
 
 ### 8. Nhãn "chưa qua kỹ thuật thẩm định" là gì và làm sao để gỡ bỏ?
 
-Nhãn này chỉ có khi bạn chọn làm thêm tài liệu yêu cầu chi tiết cho đội kỹ thuật. Khi bạn đóng gói ý tưởng lần đầu, các con số về chi phí, nguồn lực và thời gian mới chỉ là con số ước tính từ góc nhìn kinh doanh. vibebiz gắn nhãn **"chưa qua kỹ thuật thẩm định"** để ban lãnh đạo hiểu rõ đây là số liệu sơ bộ. Nếu bạn chỉ lấy bản trình bày, không có nhãn này: trang nguồn ở cuối bản trình bày liệt kê mọi con số giả định và dự phóng, kèm cách tính.
+Nhãn này chỉ có khi bạn chọn làm thêm tài liệu yêu cầu chi tiết cho đội kỹ thuật. Khi bạn đóng gói ý tưởng lần đầu, các con số về chi phí, nguồn lực và thời gian mới chỉ là con số ước tính từ góc nhìn kinh doanh. vibebiz gắn nhãn **"chưa qua kỹ thuật thẩm định"** để ban lãnh đạo hiểu rõ đây là số liệu sơ bộ. Nếu bạn chỉ lấy bản trình bày, không có nhãn này: chân trang hoặc trang nguồn của bản trình bày nêu rõ các con số giả định và dự phóng.
 
 Để gỡ bỏ nhãn này:
 1. Bạn gửi tài liệu yêu cầu chi tiết cho đội ngũ kỹ sư hoặc trưởng nhóm IT để họ rà soát.
@@ -101,9 +101,9 @@ Nếu chỉ cần sửa bản trình bày (đổi thứ tự trang, sửa câu c
 
 ### 10. Làm sao để có các sơ đồ trực quan trong bản trình bày?
 
-Phần lớn hình trong bản trình bày do chính vibebiz vẽ từ số liệu của bạn, như ma trận 2×2, bảng phân công, biểu đồ cầu chi phí, dải kịch bản, biểu đồ radar, lộ trình cần duyệt sau từng đợt, sơ đồ xương cá và cây chỉ số nhiều tầng. vibebiz tự chọn hình theo phương pháp đã dùng cho ý tưởng của bạn. Bạn không cần chọn hình hay cài thêm gì.
+Hình trong bản trình bày và trong tài liệu yêu cầu chi tiết do chính vibebiz vẽ từ số liệu của bạn, như ma trận 2×2, bảng phân công, biểu đồ cầu chi phí, dải kịch bản, biểu đồ radar, lộ trình cần duyệt sau từng đợt, sơ đồ xương cá và cây chỉ số nhiều tầng. vibebiz tự chọn hình theo phương pháp đã dùng cho ý tưởng của bạn. Bạn không cần chọn hình hay cài thêm gì.
 
-Với những sơ đồ không có bố cục sẵn, vibebiz viết bản mô tả để plugin đi kèm miễn phí **`diagram-design`** vẽ thành hình theo màu trong hồ sơ thương hiệu của plugin đó (không kèm logo). Nếu chưa cài plugin này, chỗ sơ đồ đó hiện một bảng đủ thông tin kèm ghi chú "chưa có sơ đồ". Lần đầu đóng gói, vibebiz hỏi bạn có muốn cài không. Cách cài ở từng ứng dụng nằm ở câu hỏi 17.
+Nếu bạn cài plugin đi kèm miễn phí **`diagram-design`**, vibebiz giao các sơ đồ cho plugin này vẽ theo màu trong hồ sơ thương hiệu của nó (không kèm logo). Chưa cài thì vibebiz tự vẽ. Riêng bản Google Slides và Google Docs hiện bảng thay cho sơ đồ. Lần đầu đóng gói, vibebiz hỏi bạn có muốn cài không. Cách cài ở từng ứng dụng nằm ở câu hỏi 17.
 
 ---
 
@@ -213,8 +213,8 @@ Nếu sau này bản cũ quay lại, bạn gỡ và cài lại theo đúng cách
 
 vibebiz dùng được ngay, nhưng có bốn phần đi kèm giúp tài liệu tốt hơn:
 
-- **Phần vẽ sơ đồ** (plugin `diagram-design`): các sơ đồ hiện thành hình theo màu của công ty, thay cho bảng "chưa có sơ đồ".
-- **Hướng dẫn thiết kế của Anthropic** (plugin `frontend-design`): vibebiz dùng thêm hướng dẫn này khi thiết kế bản trình bày, để bản trình bày có nét riêng hơn. Không cài thì vibebiz vẫn thiết kế theo hướng dẫn có sẵn. Hiện vibebiz đề xuất phần này ở Cowork, Claude Code và Codex.
+- **Phần vẽ sơ đồ** (plugin `diagram-design`): một công cụ chuyên vẽ sơ đồ, theo màu trong hồ sơ thương hiệu của bạn. Không cài thì vibebiz vẫn tự vẽ.
+- **Hướng dẫn thiết kế của Anthropic** (plugin `frontend-design`): vibebiz dùng thêm hướng dẫn này khi thiết kế bản trình bày và tài liệu yêu cầu chi tiết, để chúng có nét riêng hơn. Không cài thì vibebiz vẫn thiết kế theo hướng dẫn có sẵn. Hiện vibebiz đề xuất phần này ở Cowork, Claude Code và Codex.
 - **Kết nối Google Slides và Google Docs**: bản trình bày (và tài liệu yêu cầu chi tiết, nếu bạn chọn) được tạo thành tệp Google trong Drive của bạn.
 - **Công cụ PowerPoint và Word của Claude**: có sẵn trong ứng dụng Claude trên máy tính, bạn chỉ cần bật; vibebiz dùng được khi bạn mở Claude Code trong ứng dụng đó (câu hỏi 22).
 
@@ -224,9 +224,9 @@ Khi đóng gói mà thiếu hướng dẫn thiết kế, thiếu phần vẽ cho
 
 - **Cài giúp tôi**: ở Claude Code, Codex và Antigravity, vibebiz tự chạy lệnh cài; ứng dụng có thể hỏi bạn cho phép. Ở Cowork, vibebiz chỉ bạn từng bước ngắn để tự bấm (lựa chọn khi đó tên là "Hướng dẫn tôi cài").
 - **Để sau**: lần đóng gói sau vibebiz nhắc một dòng, không hỏi lại.
-- **Không cần**: vibebiz không hỏi lại nữa; tài liệu vẫn dùng bảng.
+- **Không cần**: vibebiz không hỏi lại nữa, và vẫn tự thiết kế, tự vẽ sơ đồ.
 
-Lựa chọn của bạn được ghi trong thư mục làm việc, nên các lần sau vibebiz không hỏi lại. Nếu lần cài trước chưa xong, lần đóng gói sau vibebiz nói rõ một lần là chưa xong và vì sao; vibebiz chỉ báo đã cài khi thật sự thấy phần đó. Dù chọn gì, lần đóng gói đó vẫn chạy xong bằng bảng hoặc bằng cách xem còn lại. Phần vừa cài chỉ có tác dụng ở phiên mới (ở Cowork là một tác vụ mới): bạn mở phiên mới rồi đóng gói lại. Đổi ý lúc nào cũng được: khi đóng gói, bạn chỉ cần nói "cài phần vẽ sơ đồ giúp tôi".
+Lựa chọn của bạn được ghi trong thư mục làm việc, nên các lần sau vibebiz không hỏi lại. Nếu lần cài trước chưa xong, lần đóng gói sau vibebiz nói rõ một lần là chưa xong và vì sao; vibebiz chỉ báo đã cài khi thật sự thấy phần đó. Dù chọn gì, lần đóng gói đó vẫn chạy xong, hoặc dùng cách xem còn lại. Phần vừa cài chỉ có tác dụng ở phiên mới (ở Cowork là một tác vụ mới): bạn mở phiên mới rồi đóng gói lại. Đổi ý lúc nào cũng được: khi đóng gói, bạn chỉ cần nói "cài phần vẽ sơ đồ giúp tôi".
 
 vibebiz chỉ cài đúng phần bạn đồng ý, chỉ từ nguồn chính thức (kho `cathrynlavery/diagram-design` và `anthropics/claude-plugins-official` trên GitHub, danh mục Google chính thức của từng ứng dụng), không cài thêm gì khác và không đổi cài đặt nào của ứng dụng. Nếu ứng dụng đã đăng ký một nguồn khác cùng tên, vibebiz không cài và cho bạn biết nguồn đó. Với Google, bạn luôn tự đăng nhập tài khoản của mình; vibebiz không bao giờ nhập mật khẩu hay mã xác minh.
 
@@ -277,7 +277,7 @@ Dòng "Bước n/m" cho bạn biết mình đang ở đâu trong phương pháp 
 
 ### 20. Vì sao mỗi bản trình bày một màu? Tôi muốn dùng màu công ty.
 
-Khi chưa có màu của công ty, bản trình bày cho ban lãnh đạo lấy màu theo chủ đề của ý tưởng, còn tài liệu yêu cầu chi tiết (nếu bạn chọn làm) dùng màu xanh bạc hà. Bản trình bày theo mẫu đơn giản có màu tím. Các nhãn "chưa làm rõ", "chưa qua kỹ thuật thẩm định" và rủi ro luôn giữ màu riêng (vàng đất và hồng đỏ) để bạn nhận ra ngay.
+Khi chưa có màu của công ty, bản trình bày cho ban lãnh đạo lấy màu theo chủ đề của ý tưởng, và tài liệu yêu cầu chi tiết (nếu bạn chọn làm) dùng cùng bộ màu đó. Các nhãn "chưa làm rõ", "chưa qua kỹ thuật thẩm định" và rủi ro luôn được làm nổi lên để bạn nhận ra ngay.
 
 Muốn dùng màu công ty, bạn gõ `/vibebiz:constitution` (hoặc nói "đổi màu công ty") rồi nói tên màu, gõ mã màu hoặc gửi ảnh logo. vibebiz đọc màu chính, hỏi lại cho chắc rồi mới lưu. Từ lần đóng gói sau, các tài liệu dùng màu đó; vibebiz tự chỉnh màu đậm hơn hoặc nhạt hơn một chút nếu cần, để chữ luôn đủ rõ trên nền sáng, nền tối và khi in. Nếu bạn dùng plugin diagram-design có hồ sơ thương hiệu, màu và font trong hồ sơ đó được ưu tiên. vibebiz không đưa logo vào tài liệu.
 

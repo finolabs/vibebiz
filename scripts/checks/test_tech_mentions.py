@@ -104,7 +104,6 @@ ALLOWED_DOCS = (
     ("docs/quick-start.md", "6. Đóng gói", "the packaging question and the document once chosen"),
     ("docs/quick-start.md", "7. Báo cáo kết quả", "reporting a tech review, only with the document"),
     ("docs/reading-outputs.md", "Đọc các tài liệu vibebiz tạo ra", "introduces the deck and the optional document"),
-    ("docs/reading-outputs.md", "Bản trình bày cho ban lãnh đạo", "how the deck's pictures show in the document, when chosen"),
     ("docs/reading-outputs.md", "Tài liệu cho đội kỹ thuật", "the document itself"),
     ("docs/reading-outputs.md", "Bản sao yêu cầu tương thích với Spec Kit", "the snapshot, kept with or without the document"),
     ("docs/reading-outputs.md", "Các nhãn bạn sẽ gặp", "the estimate label, only with the document"),
