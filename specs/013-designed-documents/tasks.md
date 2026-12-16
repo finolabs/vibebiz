@@ -8,16 +8,16 @@
 
 **Goal**: the pack command makes a document from a designed source (FR-008 to FR-011). The fixed layouts still work until phase 4.
 
-- [ ] T001 [US2] worker: write `scripts/checks/test_doc.py`, failing first: figures and text tokens filled; each stop of the contract; estimate label; draft mark; hand edit found by `--verify`
-- [ ] T002 [US2] worker: split the page script of `src/templates/exports/deck.py` into a shared part and a deck part, with the deck's behaviour unchanged (`scripts/checks/test_deck.py` passes)
-- [ ] T003 [US2] worker: `src/templates/exports/doc.py`: the reader, text tokens, section and contents checks, A4 print rules, `docCheck()` with `figures` and `wide`
-- [ ] T004 [US2] worker: call it from `src/templates/exports/pack.py` for `--idea`, `--verify` and `--view` when `exports/doc.src.html` exists, and print the `item:` list; ship it through `scripts/build_templates.py`
+- [x] T001 [US2] worker: write `scripts/checks/test_doc.py`, failing first: figures and text tokens filled; each stop of the contract; estimate label; draft mark; hand edit found by `--verify`
+- [x] T002 [US2] worker: split the page script of `src/templates/exports/deck.py` into a shared part and a deck part, with the deck's behaviour unchanged (`scripts/checks/test_deck.py` passes)
+- [x] T003 [US2] worker: `src/templates/exports/doc.py`: the reader, text tokens, section and contents checks, A4 print rules, `docCheck()` with `figures` and `wide`
+- [x] T004 [US2] worker: call it from `src/templates/exports/pack.py` for `--idea`, `--verify` and `--view` when `exports/doc.src.html` exists, and print the `item:` list; ship it through `scripts/build_templates.py`
 
 **Checkpoint**: quickstart 3 and 4 pass on a small test source.
 
 ## Phase 2: The guide and the sample (US1) — stop for Fio
 
-- [ ] T005 [US1] coordinator: write `core/document-design.md` with `writing-for-agents`, by FR-001 to FR-007
+- [x] T005 [US1] coordinator: write `core/document-design.md` with `writing-for-agents`, by FR-001 to FR-007
 - [ ] T006 [US1] a fresh agent that has seen no earlier document designs `examples/000-giu-chan-khach-cu/exports/doc.src.html` from the guide alone; record its time and tokens in `research.md` R8
 - [ ] T007 [US1] coordinator: look at the page at 1280 px and 390 px and at every A4 sheet; run `docCheck()`; compare every item with the data (SC-002, SC-003); move what the agent lacked into the guide, then fix the sample
 - [ ] T008 [US1] **Fio looks at the sample**, web page and PDF (SC-001). Phase 4 waits for his yes
