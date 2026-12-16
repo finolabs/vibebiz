@@ -1,0 +1,336 @@
+{
+  "idea": {
+    "id": "bao-cao-quy-3-may-tra",
+    "title": "Báo cáo kinh doanh quý 3/2026 của chuỗi Mây Trà",
+    "language": "vi",
+    "version": "2026-10-14",
+    "draft": false,
+    "estimate_status": "not-applicable"
+  },
+  "board": {
+    "frameworks": [
+      {"id": "balanced-scorecard", "name": "Thẻ điểm cân bằng (Balanced Scorecard)", "origin": "Robert S. Kaplan và David P. Norton, 1992", "result": "Tám chỉ số ở bốn góc nhìn: ba trượt, hai sát, ba đạt"},
+      {"id": "traffic-light", "name": "Đèn trạng thái có lý do", "origin": "Thực hành báo cáo dự án phổ biến (đỏ, vàng, xanh)", "result": "Mỗi chỉ số trượt hay sát đều kèm lý do"},
+      {"id": "variance-waterfall", "name": "Cầu nối kế hoạch – thực tế (biểu đồ thác nước)", "origin": "Phân tích chênh lệch trong kế toán quản trị", "result": "Mưa bão và cửa hàng mở trễ là hai phần thiếu lớn nhất"},
+      {"id": "control-chart", "name": "Biểu đồ kiểm soát", "origin": "Walter A. Shewhart, thập niên 1920", "result": "Chỉ hai tuần mưa bão nằm ngoài giới hạn; các tuần khác ổn định"},
+      {"id": "pareto", "name": "Biểu đồ Pareto", "origin": "Vilfredo Pareto; Joseph M. Juran đưa vào quản lý chất lượng", "result": "Ba món làm ra hơn nửa doanh thu đồ uống"},
+      {"id": "bcg-matrix", "name": "Ma trận tăng trưởng – thị phần (BCG)", "origin": "Bruce Henderson, Boston Consulting Group, 1970", "result": "Trà trái cây là ngôi sao; trà ủ lạnh là dấu hỏi"},
+      {"id": "cohort-retention", "name": "Tỷ lệ quay lại theo nhóm khách (cohort)", "origin": "Phân tích theo nhóm từ dịch tễ học, dùng rộng trong bán lẻ", "result": "Khách mới tháng 7 và 8 quay lại ít hơn khách mới tháng 4"},
+      {"id": "three-scenarios", "name": "Ba kịch bản", "origin": "Lập kế hoạch theo kịch bản, Herman Kahn, thập niên 1950", "result": "Quý 4 chỉ đạt kế hoạch trong trường hợp cao"}
+    ],
+    "slides": [
+      {
+        "n": 1,
+        "title": "Doanh thu quý 3 đạt {{N-02}}, thiếu {{N-04}} so với kế hoạch",
+        "message": "Quý 3 đạt {{N-03}} kế hoạch {{N-01}}; báo cáo xin ban điều hành quyết ba việc cho quý 4.",
+        "composition": "statement",
+        "source_fields": ["Kết quả quý", "Kế hoạch năm 2026"],
+        "frameworks": [],
+        "blocks": [
+          {"type": "figures", "items": [
+            {"ref": "N-04", "caption": "Thiếu so với kế hoạch", "highlight": true},
+            {"ref": "N-01", "caption": "Kế hoạch quý 3"},
+            {"ref": "N-02", "caption": "Thực tế quý 3"},
+            {"ref": "N-03", "caption": "Tỷ lệ đạt"}
+          ]}
+        ]
+      },
+      {
+        "n": 2,
+        "title": "Tám chỉ số: ba trượt, hai sát, ba đạt",
+        "message": "Doanh thu, khách quay lại và mở cửa hàng mới trượt kế hoạch; chất lượng phục vụ và nhân sự giữ vững.",
+        "composition": "bento",
+        "layout": "pillars",
+        "source_fields": ["Thẻ điểm quý 3"],
+        "frameworks": ["Thẻ điểm cân bằng (Balanced Scorecard)", "Đèn trạng thái có lý do"],
+        "blocks": [
+          {"type": "pillars", "id": "s2-bsc", "title": "Thẻ điểm quý 3", "source": "Báo cáo quý 3 các phòng", "items": [
+            {"label": "Tài chính", "rows": [
+              {"text": "Doanh thu", "refs": ["N-02", "N-01"], "status": "missed", "reason": "Mưa bão, bốn cửa hàng mở trễ"},
+              {"text": "Biên lợi nhuận cửa hàng", "refs": ["N-57", "N-58"], "status": "watch", "reason": "Giảm giá vượt ngân sách"}
+            ]},
+            {"label": "Khách hàng", "rows": [
+              {"text": "Khách mới tháng 8 quay lại tháng sau", "refs": ["N-55", "N-56"], "status": "missed", "reason": "Khách vào nhờ giảm giá đơn đầu"},
+              {"text": "Điểm đánh giá trên app", "refs": ["N-59", "N-60"], "status": "met", "reason": "Đổi sang đá viên lớn, ít phàn nàn"}
+            ]},
+            {"label": "Quy trình nội bộ", "rows": [
+              {"text": "Cửa hàng mới mở", "refs": ["N-11", "N-12"], "status": "missed", "reason": "Giấy phép xây dựng chậm"},
+              {"text": "Thời gian ra món", "refs": ["N-61", "N-62"], "status": "met", "reason": "Quầy pha chia làm hai tuyến"}
+            ]},
+            {"label": "Học hỏi và phát triển", "rows": [
+              {"text": "Cửa hàng trưởng học xong khóa pha chế mới", "refs": ["N-65", "N-66"], "status": "watch", "reason": "Khóa dời sang tháng 9"},
+              {"text": "Nhân viên nghỉ việc", "refs": ["N-63", "N-64"], "status": "met", "reason": "Thêm ca ngắn cho sinh viên"}
+            ]}
+          ], "rule_ref": "N-67"}
+        ]
+      },
+      {
+        "n": 3,
+        "title": "Mưa bão và bốn cửa hàng mở trễ lấy đi {{N-05}} và {{N-06}}; trà ủ lạnh bù {{N-07}}",
+        "message": "Từ kế hoạch {{N-01}} xuống thực tế {{N-02}} qua bốn khoản chênh lệch.",
+        "composition": "hero-full",
+        "layout": "chart",
+        "source_fields": ["Chênh lệch kế hoạch"],
+        "frameworks": ["Cầu nối kế hoạch – thực tế (biểu đồ thác nước)"],
+        "blocks": [
+          {"type": "chart", "kind": "waterfall", "id": "s3-bridge", "title": "Từ kế hoạch đến thực tế", "source": "Phòng tài chính", "period": "2026-Q3",
+           "refs": ["N-01", "N-05", "N-06", "N-07", "N-08", "N-02"]}
+        ]
+      },
+      {
+        "n": 4,
+        "title": "Chỉ hai tuần mưa bão rơi ngoài giới hạn; mười một tuần còn lại ổn định",
+        "message": "Số ly bán mỗi cửa hàng mỗi ngày dao động quanh {{N-95}}, trừ tuần 9 và 10.",
+        "composition": "hero-full",
+        "layout": "chart",
+        "source_fields": ["Số ly theo tuần"],
+        "frameworks": ["Biểu đồ kiểm soát"],
+        "blocks": [
+          {"type": "chart", "kind": "line", "id": "s4-control", "title": "Số ly bán mỗi cửa hàng mỗi ngày, theo tuần", "source": "Báo cáo bán hàng theo tuần", "period": "2026-Q3",
+           "refs": ["N-82", "N-83", "N-84", "N-85", "N-86", "N-87", "N-88", "N-89", "N-90", "N-91", "N-92", "N-93", "N-94"], "band_refs": ["N-98", "N-95", "N-99"]}
+        ]
+      },
+      {
+        "n": 5,
+        "title": "{{N-14}} vượt kế hoạch, {{N-17}} dưới 80%",
+        "message": "Hồ Tây đạt {{N-18}} kế hoạch; Thủ Đức 2 chỉ đạt {{N-19}}.",
+        "composition": "hero-full",
+        "source_fields": ["Kết quả theo cửa hàng"],
+        "frameworks": [],
+        "blocks": [
+          {"type": "figures", "items": [
+            {"ref": "N-14", "caption": "Từ 100% kế hoạch"},
+            {"ref": "N-15", "caption": "Từ 90% đến dưới 100%"},
+            {"ref": "N-16", "caption": "Từ 80% đến dưới 90%"},
+            {"ref": "N-17", "caption": "Dưới 80%", "highlight": true}
+          ]},
+          {"type": "list", "title": "Sáu cửa hàng dưới 80%", "items": [
+            {"text": "Thủ Đức 2", "ref": "N-19"},
+            {"text": "Long Biên 3", "ref": "N-100"},
+            {"text": "Hà Đông 1", "ref": "N-101"},
+            {"text": "Biên Hòa", "ref": "N-102"},
+            {"text": "Gò Vấp 4", "ref": "N-103"},
+            {"text": "Cầu Giấy 2", "ref": "N-104"}
+          ]}
+        ]
+      },
+      {
+        "n": 6,
+        "title": "Ba món làm ra {{N-32}} doanh thu đồ uống",
+        "message": "Trà vải hoa hồng, trà đào cam sả và trà chanh giã tay gánh quý; mười một món cuối cộng lại chỉ {{N-31}}.",
+        "composition": "hero-full",
+        "layout": "chart",
+        "source_fields": ["Doanh thu theo món"],
+        "frameworks": ["Biểu đồ Pareto"],
+        "blocks": [
+          {"type": "chart", "kind": "pareto", "id": "s6-pareto", "title": "Phần doanh thu đồ uống theo món", "source": "Báo cáo bán hàng theo món", "period": "2026-Q3",
+           "refs": ["N-22", "N-23", "N-24", "N-25", "N-26", "N-27", "N-28", "N-29", "N-30", "N-31"], "base_ref": "N-20"}
+        ]
+      },
+      {
+        "n": 7,
+        "title": "Trà trái cây là ngôi sao; trà ủ lạnh tăng nhanh nhưng thị phần còn nhỏ",
+        "message": "Trà trái cây giữ {{N-41}} doanh thu đồ uống trong thị trường tăng {{N-33}}.",
+        "composition": "hero-side",
+        "layout": "matrix",
+        "source_fields": ["Danh mục đồ uống"],
+        "frameworks": ["Ma trận tăng trưởng – thị phần (BCG)"],
+        "blocks": [
+          {"type": "matrix", "form": "scatter", "id": "s7-bcg", "title": "Bốn dòng đồ uống", "source": "Khảo sát thị trường của phòng marketing; báo cáo bán hàng", "period": "2026-Q3",
+           "x": "Thị phần so với chuỗi dẫn đầu cùng dòng", "y": "Tăng trưởng thị trường", "split_refs": ["N-106", "N-107"],
+           "items": [
+             {"label": "Trà trái cây", "x_ref": "N-34", "y_ref": "N-33", "size_ref": "N-41", "highlight": true},
+             {"label": "Trà chanh", "x_ref": "N-36", "y_ref": "N-35", "size_ref": "N-42"},
+             {"label": "Trà sữa", "x_ref": "N-38", "y_ref": "N-37", "size_ref": "N-43"},
+             {"label": "Trà ủ lạnh", "x_ref": "N-40", "y_ref": "N-39", "size_ref": "N-30"}
+           ]}
+        ]
+      },
+      {
+        "n": 8,
+        "title": "Khách mới tháng 8 chỉ {{N-55}} quay lại tháng sau, tháng 4 là {{N-44}}",
+        "message": "Khách mới tháng 7 và 8 vào nhờ ưu đãi giảm {{N-78}} đơn đầu trên app và quay lại ít hơn.",
+        "composition": "split-50",
+        "layout": "matrix",
+        "source_fields": ["Khách thành viên theo tháng"],
+        "frameworks": ["Tỷ lệ quay lại theo nhóm khách (cohort)"],
+        "blocks": [
+          {"type": "matrix", "form": "heatmap", "id": "s8-cohort", "title": "Phần khách mới mua lại, theo tháng gia nhập", "source": "Hệ thống thành viên trên app", "period": "2026-04 đến 2026-09",
+           "rows": ["Tháng 4", "Tháng 5", "Tháng 6", "Tháng 7", "Tháng 8"],
+           "columns": ["Tháng thứ nhất sau", "Tháng thứ hai sau", "Tháng thứ ba sau"],
+           "cell_refs": [["N-44", "N-45", "N-46"], ["N-47", "N-48", "N-49"], ["N-50", "N-51", "N-52"], ["N-53", "N-54", null], ["N-55", null, null]]},
+          {"type": "callout", "tone": "risk", "label": "Mục tiêu", "text": "Khách mới quay lại tháng sau: {{N-56}}"}
+        ]
+      },
+      {
+        "n": 9,
+        "title": "Quý 4 chỉ chạm kế hoạch {{N-68}} trong trường hợp cao",
+        "message": "Trường hợp cơ sở cho {{N-74}}; trường hợp thấp {{N-71}}.",
+        "composition": "hero-full",
+        "layout": "chart",
+        "source_fields": ["Kịch bản quý 4"],
+        "frameworks": ["Ba kịch bản"],
+        "blocks": [
+          {"type": "chart", "kind": "bar", "id": "s9-cases", "title": "Doanh thu quý 4 theo ba trường hợp", "source": "Phòng tài chính", "period": "2026-Q4",
+           "refs": ["N-71", "N-74", "N-77"], "target_ref": "N-68", "highlight": "N-74"},
+          {"type": "table", "rows": [
+            ["Thấp", "Rét sớm từ tháng 11, bốn cửa hàng mở sang tháng 12", "N-69", "N-70"],
+            ["Cơ sở", "Thời tiết như quý 4/2025, bốn cửa hàng mở trong tháng 10 và 11", "N-72", "N-73"],
+            ["Cao", "Trà ủ lạnh và món nóng mới bán như dự kiến", "N-75", "N-76"]
+          ]}
+        ]
+      },
+      {
+        "n": 10,
+        "title": "Xin ban điều hành quyết ba việc cho quý 4, trước 31/10/2026",
+        "message": "Mục tiêu quý 4, ưu đãi khách mới và hai cửa hàng yếu nhất.",
+        "composition": "title-rail",
+        "source_fields": ["Đề xuất"],
+        "frameworks": [],
+        "blocks": [
+          {"type": "list", "title": "Việc cần quyết", "items": [
+            {"text": "Lấy trường hợp cơ sở {{N-74}} làm mục tiêu quý 4, thay cho {{N-68}}", "owner": "Giám đốc tài chính đề xuất"},
+            {"text": "Thay ưu đãi giảm {{N-78}} đơn đầu bằng tặng ly thứ hai trong {{N-105}}, thử ở {{N-79}}", "owner": "Giám đốc marketing đề xuất"},
+            {"text": "Đóng {{N-80}} dưới {{N-81}} kế hoạch ba quý liền: Thủ Đức 2 và Long Biên 3", "owner": "Giám đốc phát triển cửa hàng đề xuất"}
+          ]},
+          {"type": "deadline", "date": "2026-10-31", "text": "Hạn quyết định"}
+        ]
+      },
+      {
+        "n": "appendix",
+        "title": "Còn hai câu hỏi mở; tám phương pháp đứng sau báo cáo",
+        "message": "Câu hỏi về mặt bằng chặn việc đóng hai cửa hàng.",
+        "source_fields": ["open-questions.md", "Phương pháp"],
+        "frameworks": [],
+        "blocks": [
+          {"type": "questions", "items": [
+            {"text": "Chủ nhà Thủ Đức 2 và Long Biên 3 có cho trả mặt bằng trước hạn hợp đồng không?", "owner": "Giám đốc phát triển cửa hàng", "blocking": true},
+            {"text": "Trà ủ lạnh có giữ doanh số khi trời lạnh không? Chưa có số tháng 10.", "owner": "Giám đốc sản phẩm", "blocking": false}
+          ]},
+          {"type": "list", "title": "Những điều đã cân nhắc", "items": [
+            {"text": "Không lùi kế hoạch cả năm, chỉ đặt lại mục tiêu quý 4 (D-003)"},
+            {"text": "Tách phần mất do mưa khỏi phần mất do giá bằng số ly cùng ngày năm trước (D-005)"}
+          ]}
+        ]
+      }
+    ]
+  },
+  "numbers": [
+    {"id": "N-01", "value": 60, "unit": "tỷ đ", "source": "Kế hoạch năm 2026 đã duyệt, phần quý 3", "period": "2026-Q3", "label": "confirmed"},
+    {"id": "N-02", "value": 54.6, "unit": "tỷ đ", "source": "Báo cáo bán hàng quý 3", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-03", "value": 91, "unit": "%", "source": "Tính từ kế hoạch và báo cáo bán hàng", "period": "2026-Q3", "label": "projected", "basis": "N-02 chia N-01: 54,6 tỷ đ trên 60 tỷ đ"},
+    {"id": "N-04", "value": 5.4, "unit": "tỷ đ", "source": "Tính từ kế hoạch và báo cáo bán hàng", "period": "2026-Q3", "label": "projected", "basis": "N-01 trừ N-02; bằng N-05 + N-06 − N-07 + N-08"},
+    {"id": "N-05", "value": 3.2, "unit": "tỷ đ", "source": "Phòng tài chính, số ly mất trong ngày mưa bão so với cùng ngày năm trước", "period": "2026-Q3", "label": "assumed"},
+    {"id": "N-06", "value": 2.6, "unit": "tỷ đ", "source": "Kế hoạch doanh thu quý 3 của bốn cửa hàng chưa mở", "period": "2026-Q3", "label": "confirmed"},
+    {"id": "N-07", "value": 2.1, "unit": "tỷ đ", "source": "Báo cáo bán hàng, trà ủ lạnh, món chưa có trong kế hoạch", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-08", "value": 1.7, "unit": "tỷ đ", "source": "Báo cáo khuyến mãi, giảm giá vượt ngân sách", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-09", "value": 48, "unit": "cửa hàng", "source": "Danh sách cửa hàng đang mở", "period": "2026-09-30", "label": "measured"},
+    {"id": "N-10", "value": 52, "unit": "cửa hàng", "source": "Kế hoạch năm 2026, số cửa hàng cuối quý 3", "period": "2026-09-30", "label": "confirmed"},
+    {"id": "N-11", "value": 2, "unit": "cửa hàng", "source": "Danh sách cửa hàng mở trong quý", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-12", "value": 6, "unit": "cửa hàng", "source": "Kế hoạch năm 2026, cửa hàng mở trong quý 3", "period": "2026-Q3", "label": "confirmed"},
+    {"id": "N-13", "value": 4, "unit": "cửa hàng", "source": "Tính từ kế hoạch và danh sách cửa hàng", "period": "2026-Q3", "label": "projected", "basis": "N-12 trừ N-11"},
+    {"id": "N-14", "value": 14, "unit": "cửa hàng", "source": "Báo cáo doanh thu theo cửa hàng, đạt từ 100% kế hoạch", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-15", "value": 17, "unit": "cửa hàng", "source": "Báo cáo doanh thu theo cửa hàng, đạt từ 90% đến dưới 100%", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-16", "value": 11, "unit": "cửa hàng", "source": "Báo cáo doanh thu theo cửa hàng, đạt từ 80% đến dưới 90%", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-17", "value": 6, "unit": "cửa hàng", "source": "Báo cáo doanh thu theo cửa hàng, đạt dưới 80%", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-18", "value": 131, "unit": "%", "source": "Báo cáo doanh thu theo cửa hàng, Hồ Tây", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-19", "value": 64, "unit": "%", "source": "Báo cáo doanh thu theo cửa hàng, Thủ Đức 2", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-20", "value": 52.5, "unit": "tỷ đ", "source": "Báo cáo bán hàng, đồ uống", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-21", "value": 2.1, "unit": "tỷ đ", "source": "Báo cáo bán hàng, đồ ăn kèm", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-22", "value": 22, "unit": "%", "source": "Báo cáo bán hàng theo món, trà vải hoa hồng, phần doanh thu đồ uống", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-23", "value": 17, "unit": "%", "source": "Báo cáo bán hàng theo món, trà đào cam sả", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-24", "value": 13, "unit": "%", "source": "Báo cáo bán hàng theo món, trà chanh giã tay", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-25", "value": 10, "unit": "%", "source": "Báo cáo bán hàng theo món, trà sữa trân châu", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-26", "value": 8, "unit": "%", "source": "Báo cáo bán hàng theo món, trà xoài chanh dây", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-27", "value": 7, "unit": "%", "source": "Báo cáo bán hàng theo món, trà ổi hồng", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-28", "value": 6, "unit": "%", "source": "Báo cáo bán hàng theo món, trà nhài sữa", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-29", "value": 5, "unit": "%", "source": "Báo cáo bán hàng theo món, trà tắc mật ong", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-30", "value": 4, "unit": "%", "source": "Báo cáo bán hàng theo món, trà ủ lạnh không đường", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-31", "value": 8, "unit": "%", "source": "Báo cáo bán hàng theo món, mười một món còn lại", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-32", "value": 52, "unit": "%", "source": "Tính từ báo cáo bán hàng theo món", "period": "2026-Q3", "label": "projected", "basis": "N-22 + N-23 + N-24"},
+    {"id": "N-33", "value": 18, "unit": "%", "source": "Khảo sát thị trường đồ uống của phòng marketing, trà trái cây, so với cùng kỳ", "period": "2026-Q3", "label": "assumed"},
+    {"id": "N-34", "value": 1.4, "unit": "lần", "source": "Khảo sát thị trường của phòng marketing, thị phần trà trái cây so với chuỗi dẫn đầu dòng này", "period": "2026-Q3", "label": "assumed"},
+    {"id": "N-35", "value": 4, "unit": "%", "source": "Khảo sát thị trường của phòng marketing, trà chanh", "period": "2026-Q3", "label": "assumed"},
+    {"id": "N-36", "value": 1.8, "unit": "lần", "source": "Khảo sát thị trường của phòng marketing, trà chanh", "period": "2026-Q3", "label": "assumed"},
+    {"id": "N-37", "value": 3, "unit": "%", "source": "Khảo sát thị trường của phòng marketing, trà sữa", "period": "2026-Q3", "label": "assumed"},
+    {"id": "N-38", "value": 0.4, "unit": "lần", "source": "Khảo sát thị trường của phòng marketing, trà sữa", "period": "2026-Q3", "label": "assumed"},
+    {"id": "N-39", "value": 26, "unit": "%", "source": "Khảo sát thị trường của phòng marketing, trà ủ lạnh", "period": "2026-Q3", "label": "assumed"},
+    {"id": "N-40", "value": 0.3, "unit": "lần", "source": "Khảo sát thị trường của phòng marketing, trà ủ lạnh", "period": "2026-Q3", "label": "assumed"},
+    {"id": "N-41", "value": 54, "unit": "%", "source": "Tính từ báo cáo bán hàng theo món", "period": "2026-Q3", "label": "projected", "basis": "Trà trái cây: N-22 + N-23 + N-26 + N-27"},
+    {"id": "N-42", "value": 18, "unit": "%", "source": "Tính từ báo cáo bán hàng theo món", "period": "2026-Q3", "label": "projected", "basis": "Trà chanh: N-24 + N-29"},
+    {"id": "N-43", "value": 16, "unit": "%", "source": "Tính từ báo cáo bán hàng theo món", "period": "2026-Q3", "label": "projected", "basis": "Trà sữa: N-25 + N-28"},
+    {"id": "N-44", "value": 42, "unit": "%", "source": "Hệ thống thành viên, khách mới tháng 4 mua lại trong tháng thứ nhất sau", "period": "2026-05", "label": "measured"},
+    {"id": "N-45", "value": 31, "unit": "%", "source": "Hệ thống thành viên, khách mới tháng 4, tháng thứ hai sau", "period": "2026-06", "label": "measured"},
+    {"id": "N-46", "value": 27, "unit": "%", "source": "Hệ thống thành viên, khách mới tháng 4, tháng thứ ba sau", "period": "2026-07", "label": "measured"},
+    {"id": "N-47", "value": 41, "unit": "%", "source": "Hệ thống thành viên, khách mới tháng 5, tháng thứ nhất sau", "period": "2026-06", "label": "measured"},
+    {"id": "N-48", "value": 30, "unit": "%", "source": "Hệ thống thành viên, khách mới tháng 5, tháng thứ hai sau", "period": "2026-07", "label": "measured"},
+    {"id": "N-49", "value": 26, "unit": "%", "source": "Hệ thống thành viên, khách mới tháng 5, tháng thứ ba sau", "period": "2026-08", "label": "measured"},
+    {"id": "N-50", "value": 40, "unit": "%", "source": "Hệ thống thành viên, khách mới tháng 6, tháng thứ nhất sau", "period": "2026-07", "label": "measured"},
+    {"id": "N-51", "value": 29, "unit": "%", "source": "Hệ thống thành viên, khách mới tháng 6, tháng thứ hai sau", "period": "2026-08", "label": "measured"},
+    {"id": "N-52", "value": 25, "unit": "%", "source": "Hệ thống thành viên, khách mới tháng 6, tháng thứ ba sau", "period": "2026-09", "label": "measured"},
+    {"id": "N-53", "value": 36, "unit": "%", "source": "Hệ thống thành viên, khách mới tháng 7, tháng thứ nhất sau", "period": "2026-08", "label": "measured"},
+    {"id": "N-54", "value": 26, "unit": "%", "source": "Hệ thống thành viên, khách mới tháng 7, tháng thứ hai sau", "period": "2026-09", "label": "measured"},
+    {"id": "N-55", "value": 33, "unit": "%", "source": "Hệ thống thành viên, khách mới tháng 8, tháng thứ nhất sau", "period": "2026-09", "label": "measured"},
+    {"id": "N-56", "value": 40, "unit": "%", "source": "Kế hoạch năm 2026, mục tiêu khách mới quay lại tháng sau", "period": "2026", "label": "confirmed"},
+    {"id": "N-57", "value": 19, "unit": "%", "source": "Báo cáo lãi lỗ cửa hàng, biên lợi nhuận trước chi phí chung", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-58", "value": 20, "unit": "%", "source": "Kế hoạch năm 2026", "period": "2026-Q3", "label": "confirmed"},
+    {"id": "N-59", "value": 4.6, "unit": "điểm", "source": "Đánh giá trên app, trung bình trên thang 5", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-60", "value": 4.5, "unit": "điểm", "source": "Kế hoạch năm 2026", "period": "2026-Q3", "label": "confirmed"},
+    {"id": "N-61", "value": 3.4, "unit": "phút", "source": "Máy bán hàng, từ lúc thu tiền đến lúc gọi món, trung bình", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-62", "value": 4, "unit": "phút", "source": "Kế hoạch năm 2026, mức tối đa", "period": "2026-Q3", "label": "confirmed"},
+    {"id": "N-63", "value": 9, "unit": "%", "source": "Báo cáo nhân sự, nhân viên nghỉ việc trong quý", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-64", "value": 10, "unit": "%", "source": "Kế hoạch năm 2026, mức tối đa", "period": "2026-Q3", "label": "confirmed"},
+    {"id": "N-65", "value": 86, "unit": "%", "source": "Báo cáo đào tạo, cửa hàng trưởng học xong khóa pha chế mới", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-66", "value": 90, "unit": "%", "source": "Kế hoạch năm 2026", "period": "2026-Q3", "label": "confirmed"},
+    {"id": "N-67", "value": 95, "unit": "%", "source": "Quy ước báo cáo: đạt từ mức này của mục tiêu là sát, dưới mức này là trượt", "period": "2026", "label": "confirmed"},
+    {"id": "N-68", "value": 50, "unit": "tỷ đ", "source": "Kế hoạch năm 2026 đã duyệt, phần quý 4", "period": "2026-Q4", "label": "confirmed"},
+    {"id": "N-69", "value": 4500, "unit": "ngày-cửa hàng", "source": "Phòng phát triển cửa hàng, trường hợp thấp", "period": "2026-Q4", "label": "assumed"},
+    {"id": "N-70", "value": 9.8, "unit": "triệu đ", "source": "Phòng tài chính, doanh thu mỗi cửa hàng mỗi ngày, trường hợp thấp", "period": "2026-Q4", "label": "assumed"},
+    {"id": "N-71", "value": 44.1, "unit": "tỷ đ", "source": "Phòng tài chính", "period": "2026-Q4", "label": "projected", "basis": "N-69 × N-70: 4.500 × 9,8 triệu đ"},
+    {"id": "N-72", "value": 4600, "unit": "ngày-cửa hàng", "source": "Phòng phát triển cửa hàng, trường hợp cơ sở", "period": "2026-Q4", "label": "assumed"},
+    {"id": "N-73", "value": 10.5, "unit": "triệu đ", "source": "Phòng tài chính, trường hợp cơ sở", "period": "2026-Q4", "label": "assumed"},
+    {"id": "N-74", "value": 48.3, "unit": "tỷ đ", "source": "Phòng tài chính", "period": "2026-Q4", "label": "projected", "basis": "N-72 × N-73: 4.600 × 10,5 triệu đ"},
+    {"id": "N-75", "value": 4700, "unit": "ngày-cửa hàng", "source": "Phòng phát triển cửa hàng, trường hợp cao", "period": "2026-Q4", "label": "assumed"},
+    {"id": "N-76", "value": 11, "unit": "triệu đ", "source": "Phòng tài chính, trường hợp cao", "period": "2026-Q4", "label": "assumed"},
+    {"id": "N-77", "value": 51.7, "unit": "tỷ đ", "source": "Phòng tài chính", "period": "2026-Q4", "label": "projected", "basis": "N-75 × N-76: 4.700 × 11 triệu đ"},
+    {"id": "N-78", "value": 30, "unit": "%", "source": "Chương trình ưu đãi khách mới trên app", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-79", "value": 10, "unit": "cửa hàng", "source": "Đề xuất của phòng marketing", "period": "2026-Q4", "label": "assumed"},
+    {"id": "N-80", "value": 2, "unit": "cửa hàng", "source": "Đề xuất của phòng phát triển cửa hàng", "period": "2026-Q4", "label": "assumed"},
+    {"id": "N-81", "value": 70, "unit": "%", "source": "Đề xuất của phòng phát triển cửa hàng, ngưỡng đóng cửa hàng", "period": "2026-Q4", "label": "assumed"},
+    {"id": "N-82", "value": 405, "unit": "ly", "source": "Báo cáo bán hàng theo tuần, ly mỗi cửa hàng mỗi ngày", "period": "2026-Q3 tuần 1", "label": "measured"},
+    {"id": "N-83", "value": 420, "unit": "ly", "source": "Báo cáo bán hàng theo tuần", "period": "2026-Q3 tuần 2", "label": "measured"},
+    {"id": "N-84", "value": 431, "unit": "ly", "source": "Báo cáo bán hàng theo tuần", "period": "2026-Q3 tuần 3", "label": "measured"},
+    {"id": "N-85", "value": 418, "unit": "ly", "source": "Báo cáo bán hàng theo tuần", "period": "2026-Q3 tuần 4", "label": "measured"},
+    {"id": "N-86", "value": 426, "unit": "ly", "source": "Báo cáo bán hàng theo tuần", "period": "2026-Q3 tuần 5", "label": "measured"},
+    {"id": "N-87", "value": 440, "unit": "ly", "source": "Báo cáo bán hàng theo tuần", "period": "2026-Q3 tuần 6", "label": "measured"},
+    {"id": "N-88", "value": 437, "unit": "ly", "source": "Báo cáo bán hàng theo tuần", "period": "2026-Q3 tuần 7", "label": "measured"},
+    {"id": "N-89", "value": 429, "unit": "ly", "source": "Báo cáo bán hàng theo tuần", "period": "2026-Q3 tuần 8", "label": "measured"},
+    {"id": "N-90", "value": 331, "unit": "ly", "source": "Báo cáo bán hàng theo tuần, tuần mưa bão", "period": "2026-Q3 tuần 9", "label": "measured"},
+    {"id": "N-91", "value": 342, "unit": "ly", "source": "Báo cáo bán hàng theo tuần, tuần mưa bão", "period": "2026-Q3 tuần 10", "label": "measured"},
+    {"id": "N-92", "value": 415, "unit": "ly", "source": "Báo cáo bán hàng theo tuần", "period": "2026-Q3 tuần 11", "label": "measured"},
+    {"id": "N-93", "value": 432, "unit": "ly", "source": "Báo cáo bán hàng theo tuần", "period": "2026-Q3 tuần 12", "label": "measured"},
+    {"id": "N-94", "value": 430, "unit": "ly", "source": "Báo cáo bán hàng theo tuần", "period": "2026-Q3 tuần 13", "label": "measured"},
+    {"id": "N-95", "value": 412, "unit": "ly", "source": "Tính từ báo cáo bán hàng theo tuần", "period": "2026-Q3", "label": "projected", "basis": "Trung bình N-82 đến N-94: 5.356 ly chia 13 tuần"},
+    {"id": "N-96", "value": 58, "unit": "ly", "source": "Ba lần độ lệch chuẩn, tính từ 26 tuần quý 1 và quý 2", "period": "2026-H1", "label": "projected", "basis": "Ba lần độ lệch chuẩn của số ly theo tuần, nửa đầu 2026"},
+    {"id": "N-98", "value": 470, "unit": "ly", "source": "Giới hạn kiểm soát trên", "period": "2026-Q3", "label": "projected", "basis": "N-95 + N-96"},
+    {"id": "N-99", "value": 354, "unit": "ly", "source": "Giới hạn kiểm soát dưới", "period": "2026-Q3", "label": "projected", "basis": "N-95 − N-96"},
+    {"id": "N-100", "value": 68, "unit": "%", "source": "Báo cáo doanh thu theo cửa hàng, Long Biên 3", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-101", "value": 71, "unit": "%", "source": "Báo cáo doanh thu theo cửa hàng, Hà Đông 1", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-102", "value": 74, "unit": "%", "source": "Báo cáo doanh thu theo cửa hàng, Biên Hòa", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-103", "value": 76, "unit": "%", "source": "Báo cáo doanh thu theo cửa hàng, Gò Vấp 4", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-104", "value": 79, "unit": "%", "source": "Báo cáo doanh thu theo cửa hàng, Cầu Giấy 2", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-105", "value": 14, "unit": "ngày", "source": "Đề xuất của phòng marketing", "period": "2026-Q4", "label": "assumed"},
+    {"id": "N-106", "value": 1, "unit": "lần", "source": "Ranh giới chuẩn của ma trận: ngang bằng chuỗi dẫn đầu", "period": "2026-Q3", "label": "confirmed"},
+    {"id": "N-107", "value": 10, "unit": "%", "source": "Ranh giới tăng trưởng do phòng marketing chọn", "period": "2026-Q3", "label": "assumed"}
+  ],
+  "gaps": [
+    {"field": "Chủ nhà Thủ Đức 2 và Long Biên 3 có cho trả mặt bằng trước hạn không (open-questions.md)", "slide": 10},
+    {"field": "Doanh số trà ủ lạnh khi trời lạnh, chưa có số tháng 10 (open-questions.md)", "slide": 9}
+  ],
+  "links": {
+    "board_artifact": null,
+    "tech_artifact": null,
+    "slides": null,
+    "docs": null
+  }
+}

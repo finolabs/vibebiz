@@ -1,0 +1,462 @@
+<!--
+Plan. Motif: the leaf. One leaf is one percent of what a store orders in a day (10 triệu đ); the six that fall are the 6% thrown away at closing.
+Colour: fresh mint and white. Headlines and large figures deep green; ink only for small running text. No full deep slide.
+Deep panels only on slide 4 (the root) and slide 9 (the chosen option). Violet once: the months that are profit (slide 8).
+1 | Bớt bỏ đi hàng tươi lúc đóng cửa | 100 leaves, 6 holes, 6 white leaves fallen past the bottom edge | mint | the leaf field
+2 | Duyệt 900 triệu đ, 10 cửa hàng, 12 tuần | giant 900 over a three-part budget bar | tint | 900
+3 | Mỗi năm bỏ đi 13,14 tỷ đ | driver tree: root panel, three factors, the 6% lever lit | white + mint panel | 13,14
+4 | Gốc rễ: không có số dự báo | five whys as a descending stair into the root panel | white + deep panel | the root and 68%
+5 | Ngày mưa hủy gấp nhiều lần | the week as seven piles of leaves across the slide, rainy days deep | tint | the rainy-day pile
+6 | Máy gợi ý, cửa hàng trưởng duyệt | the nightly loop of four stations, then 40 vs 10 minutes at true length | mint (turn) | the 21:00 station
+7 | Thí điểm có đối chứng, dừng ở tuần 6 | two lanes on a 12-week axis, split at week 6 + threshold panel | white + mint panel | 1 điểm %
+8 | Hoàn vốn sau 8 tháng | the sum 4,38 − 1,08 = 3,3, then twelve month tiles, eight pay back | tint | 8 tháng
+9 | Thuê bằng tự xây, một phần ba chi phí | four columns of unequal weight, rows aligned, chosen one on deep | white | chosen column
+10 | Cửa hàng trưởng giữ quyền duyệt | RACI grid, A cells on deep | mint | the A cells
+11 | Hai câu hỏi mở | two open cards pinned to their deadlines on the pilot weeks, three untested figures | tint | question 1
+12 | Phương pháp và loại số | ruled method rows, one leaf per figure by kind, weighed panel | white + tint panel | the leaf row
+-->
+<style>
+.slide{--ink:#0B0B17;--deep:#084639;--d2:#156B58;--mid:#50A995;--mint:#7FE2CE;--tint:#D9F6EE;--vio:#AB72D3;--vio-d:#793CA5;color:var(--ink);font-family:"VB Sans",sans-serif}
+.g-mint{background:var(--mint)}
+.g-tint{background:var(--tint)}
+.a{position:absolute}
+.h{position:absolute;left:64px;top:52px;width:1152px;font-family:"Be Vietnam Pro";font-weight:600;font-size:46px;line-height:1.2;letter-spacing:-0.028em;color:var(--deep)}
+.hn{width:660px;font-size:44px}
+.f{font-family:"Be Vietnam Pro";font-weight:600;letter-spacing:-0.05em;line-height:0.9;color:var(--deep)}
+.d{font-family:"Be Vietnam Pro";font-weight:600;letter-spacing:-0.02em;color:var(--deep)}
+.u{font-family:"Be Vietnam Pro";font-weight:600;letter-spacing:-0.02em;color:var(--deep)}
+.t17{font-size:17px;line-height:1.35}
+.t18{font-size:18px;line-height:1.35}
+.t20{font-size:20px;line-height:1.35}
+.t22{font-size:22px;line-height:1.35}
+.c-mint{color:var(--mint)}
+.c-tint{color:var(--tint)}
+.c-d2{color:var(--d2)}
+.c-deep{color:var(--deep)}
+.c-vio{color:var(--vio-d)}
+.on-deep{color:#fff}
+.on-deep .f,.on-deep .d,.on-deep .u{color:#fff}
+.on-deep .c-mint{color:var(--mint)}
+.on-deep .c-tint{color:var(--tint)}
+.g-mint .c-d2{color:var(--deep)}
+.foot{color:var(--d2)}
+.g-mint .foot{color:var(--deep)}
+.foot .src{max-width:1000px}
+.split .foot .src{max-width:640px}
+.split .foot .page{color:var(--tint)}
+.split-m .foot .page{color:var(--deep)}
+.panel{position:absolute;border-radius:24px}
+.blk{position:absolute;border-radius:18px}
+.rule{border-top:1px solid rgba(11,11,23,.22)}
+.on-deep .rule{border-top:1px solid rgba(217,246,238,.3)}
+.cell{position:absolute;width:186px;height:76px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-family:"Be Vietnam Pro";font-weight:600;font-size:40px;letter-spacing:-0.02em;color:var(--deep)}
+.lab{background:#fff;padding:0 8px}
+</style>
+
+<section class="slide g-mint" id="slide-1" data-drawn="N-03=6%">
+  <svg class="a" style="left:0;top:0" width="1280" height="720" viewBox="0 0 1280 720" aria-hidden="true">
+    <defs>
+      <symbol id="leaf" viewBox="0 0 100 100">
+        <path d="M12 88 C12 44 44 12 88 12 C88 56 56 88 12 88 Z" stroke-width="9" stroke-linejoin="round"/>
+        <path d="M22 78 L66 34" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="5" stroke-linecap="round"/>
+      </symbol>
+      <pattern id="leafgrid" patternUnits="userSpaceOnUse" x="664" y="20" width="62" height="62">
+        <use href="#leaf" x="0" y="0" width="50" height="50" fill="#084639" stroke="#084639" style="color:#ffffff"/>
+      </pattern>
+    </defs>
+    <rect x="664" y="20" width="620" height="620" fill="url(#leafgrid)"/>
+    <g fill="#7FE2CE">
+      <rect x="660" y="574" width="58" height="58"/>
+      <rect x="846" y="574" width="58" height="58"/>
+      <rect x="1094" y="574" width="58" height="58"/>
+      <rect x="970" y="512" width="58" height="58"/>
+      <rect x="1156" y="512" width="58" height="58"/>
+      <rect x="784" y="450" width="58" height="58"/>
+    </g>
+    <g fill="none" stroke="#156B58" stroke-dasharray="7 9" stroke-linecap="round">
+      <use href="#leaf" x="664" y="578" width="50" height="50"/>
+      <use href="#leaf" x="850" y="578" width="50" height="50"/>
+      <use href="#leaf" x="1098" y="578" width="50" height="50"/>
+      <use href="#leaf" x="974" y="516" width="50" height="50"/>
+      <use href="#leaf" x="1160" y="516" width="50" height="50"/>
+      <use href="#leaf" x="788" y="454" width="50" height="50"/>
+    </g>
+    <g fill="#ffffff" stroke="#ffffff" style="color:#084639">
+      <g transform="rotate(100 735 687)"><use href="#leaf" x="710" y="662" width="50" height="50"/></g>
+      <g transform="rotate(200 875 701)"><use href="#leaf" x="850" y="676" width="50" height="50"/></g>
+      <g transform="rotate(60 965 680)"><use href="#leaf" x="940" y="655" width="50" height="50"/></g>
+      <g transform="rotate(150 1085 707)"><use href="#leaf" x="1060" y="682" width="50" height="50"/></g>
+      <g transform="rotate(-30 1175 685)"><use href="#leaf" x="1150" y="660" width="50" height="50"/></g>
+      <g transform="rotate(120 1250 712)"><use href="#leaf" x="1225" y="687" width="50" height="50"/></g>
+    </g>
+  </svg>
+  <div class="a c-deep" style="left:64px;top:60px;width:570px;font-family:'Be Vietnam Pro';font-weight:600;font-size:84px;line-height:1.06;letter-spacing:-0.035em">Bớt bỏ đi hàng tươi lúc đóng cửa</div>
+  <div class="a u" style="left:64px;top:440px;width:520px;font-size:28px;line-height:1.3">Mỗi tối máy gợi ý số đặt hàng tươi cho từng cửa hàng</div>
+  <div class="a c-deep t18" style="left:64px;top:572px;width:540px">Mỗi chiếc lá là một phần trăm hàng tươi một cửa hàng đặt trong ngày; {{N-03}} rơi lại lúc đóng cửa.</div>
+  <div class="a c-deep" style="left:64px;top:646px;width:540px;font-size:15px;line-height:1.4">Đề nghị duyệt thí điểm · Bản 16/12/2026</div>
+</section>
+
+<section class="slide g-tint" id="slide-2" data-drawn="N-20=900 triệu đ N-24=10 cửa hàng N-26=12 tuần N-03=6% N-29=4% N-31=1 điểm % N-21=300 triệu đ N-22=360 triệu đ N-23=240 triệu đ">
+  <div class="h">Duyệt {{N-20}} để thử đặt hàng theo dự báo ở {{N-24}} trong {{N-26}}</div>
+  <div class="a" style="left:64px;top:206px;white-space:nowrap"><span class="f" style="font-size:230px">{{N-20|v}}</span><span class="u" style="font-size:52px;margin-left:16px">triệu đ</span></div>
+  <div class="a" style="left:812px;top:200px;width:404px">
+    <div class="rule" style="padding:14px 0 16px"><div class="t17">Mục tiêu tỷ lệ hủy</div><div class="d" style="font-size:30px;line-height:1.25">{{N-03}} → {{N-29}}</div></div>
+    <div class="rule" style="padding:14px 0 16px"><div class="t17">Điều kiện dừng ở tuần 6</div><div class="d" style="font-size:30px;line-height:1.25">Hủy giảm chưa tới {{N-31}}</div></div>
+    <div class="rule" style="padding:14px 0 16px"><div class="t17">Hạn quyết định</div><div class="d" style="font-size:30px;line-height:1.25">Trước 15/01/2027</div></div>
+  </div>
+  <div class="blk on-deep" style="left:64px;top:508px;width:384px;height:104px;background:var(--deep);border-radius:18px 0 0 18px;padding:18px 24px"><div class="d" style="font-size:32px;line-height:1.1">{{N-21}}</div><div class="t17" style="margin-top:6px">Thuê phần mềm dự báo, cài mô hình</div></div>
+  <div class="blk on-deep" style="left:448px;top:508px;width:461px;height:104px;background:var(--d2);border-radius:0;padding:18px 24px"><div class="d" style="font-size:32px;line-height:1.1">{{N-22}}</div><div class="t17" style="margin-top:6px">Kết nối dữ liệu bán hàng, kho, nhà cung cấp</div></div>
+  <div class="blk" style="left:909px;top:508px;width:307px;height:104px;background:var(--mint);border-radius:0 18px 18px 0;padding:18px 24px"><div class="d" style="font-size:32px;line-height:1.1">{{N-23}}</div><div class="t17 c-deep" style="margin-top:6px">Đào tạo, một người theo dõi</div></div>
+  <footer class="foot"><span class="src">Nguồn: dự toán thí điểm quý 1/2027, báo giá phần mềm, ước tính của phòng công nghệ và vận hành (giả định); tỷ lệ hủy hiện nay tính từ báo cáo quý 3/2026.</span><span class="page"></span></footer>
+</section>
+
+<section class="slide" id="slide-3" data-drawn="N-06=13.14 tỷ đ N-04=600 nghìn đ N-01=60 cửa hàng N-05=365 ngày N-02=10 triệu đ N-03=6% N-29=4%">
+  <div class="h">Mỗi năm chuỗi bỏ đi {{N-06}} hàng tươi lúc đóng cửa</div>
+  <svg class="a" style="left:0;top:0" width="1280" height="720" viewBox="0 0 1280 720" aria-hidden="true">
+    <g fill="none" stroke="#50A995" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M544 404 C584 404 584 242 624 242"/>
+      <path d="M544 404 L624 404"/>
+      <path d="M544 404 C584 404 584 566 624 566"/>
+      <path d="M872 242 L952 242"/>
+      <path d="M872 242 C912 242 912 418 952 418"/>
+    </g>
+  </svg>
+  <div class="panel" style="left:64px;top:176px;width:480px;height:456px;background:var(--mint);padding:36px 36px">
+    <div class="t20 c-deep">Hàng tươi bỏ đi mỗi năm</div>
+    <div class="f" style="font-size:128px;margin-top:104px">{{N-06|v}}</div>
+    <div class="u" style="font-size:40px;margin-top:10px">tỷ đ</div>
+    <div class="t18 c-deep" style="position:absolute;left:36px;bottom:32px;width:400px">Hủy mỗi ngày × số cửa hàng × số ngày mở cửa</div>
+  </div>
+  <div class="blk" style="left:624px;top:176px;width:248px;height:132px;background:var(--tint);padding:22px 24px"><div class="d" style="font-size:44px;line-height:1.1">{{N-04|v}}<span style="font-size:20px;margin-left:6px">nghìn đ</span></div><div class="t17 c-d2" style="margin-top:8px">hủy mỗi cửa hàng mỗi ngày</div></div>
+  <div class="a d c-d2" style="left:624px;top:306px;width:248px;text-align:center;font-size:30px;line-height:34px">×</div>
+  <div class="blk" style="left:624px;top:338px;width:248px;height:132px;background:var(--tint);padding:22px 24px"><div class="d" style="font-size:44px;line-height:1.1">{{N-01|v}}<span style="font-size:20px;margin-left:6px">cửa hàng</span></div><div class="t17 c-d2" style="margin-top:8px">đang mở</div></div>
+  <div class="a d c-d2" style="left:624px;top:468px;width:248px;text-align:center;font-size:30px;line-height:34px">×</div>
+  <div class="blk" style="left:624px;top:500px;width:248px;height:132px;background:var(--tint);padding:22px 24px"><div class="d" style="font-size:44px;line-height:1.1">{{N-05|v}}<span style="font-size:20px;margin-left:6px">ngày</span></div><div class="t17 c-d2" style="margin-top:8px">mở cửa mỗi năm</div></div>
+  <div class="blk" style="left:952px;top:176px;width:264px;height:132px;background:var(--tint);padding:22px 24px"><div class="d" style="font-size:44px;line-height:1.1">{{N-02|v}}<span style="font-size:20px;margin-left:6px">triệu đ</span></div><div class="t17 c-d2" style="margin-top:8px">hàng tươi đặt mỗi ngày</div></div>
+  <div class="a d c-d2" style="left:952px;top:306px;width:264px;text-align:center;font-size:30px;line-height:34px">×</div>
+  <div class="blk" style="left:952px;top:338px;width:264px;height:160px;background:var(--mint);padding:22px 24px"><div class="f" style="font-size:76px">{{N-03}}</div><div class="t18 c-deep" style="margin-top:12px">tỷ lệ hủy</div></div>
+  <div class="a t18 c-d2" style="left:952px;top:522px;width:264px">Đề xuất chỉ thay đổi con số này: từ {{N-03}} xuống {{N-29}}.</div>
+  <footer class="foot"><span class="src">Nguồn: báo cáo hủy hàng và báo cáo đặt hàng tươi, giá vốn, quý 3/2026 (số đo); danh sách cửa hàng 12/2026. Tỷ lệ hủy và tổng năm là số tính ra; mục tiêu là giả định.</span><span class="page"></span></footer>
+</section>
+
+<section class="slide split" id="slide-4" data-drawn="N-03=6% N-08=40 phút N-09=240 mặt hàng N-07=68%">
+  <div class="panel" style="left:776px;top:24px;width:480px;height:672px;background:var(--deep)"></div>
+  <div class="h hn">Gốc rễ: đặt hàng không có số dự báo để dựa vào</div>
+  <svg class="a" style="left:0;top:0" width="1280" height="720" viewBox="0 0 1280 720" aria-hidden="true">
+    <path d="M76 196 L76 282 L98 282 L98 368 L120 368 L120 454 L142 454 L142 540 L164 540" fill="none" stroke="#50A995" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M700 565 L776 565" fill="none" stroke="#50A995" stroke-width="3" stroke-linecap="round"/>
+    <g fill="#156B58">
+      <circle cx="76" cy="196" r="8"/>
+      <circle cx="98" cy="282" r="8"/>
+      <circle cx="120" cy="368" r="8"/>
+      <circle cx="142" cy="454" r="8"/>
+      <circle cx="164" cy="540" r="8"/>
+    </g>
+  </svg>
+  <div class="a" style="left:100px;top:182px;width:640px"><div class="t17 c-d2">Hiện tượng</div><div class="d" style="font-size:24px;line-height:1.3">{{N-03}} hàng tươi bị bỏ đi lúc đóng cửa</div></div>
+  <div class="a" style="left:122px;top:268px;width:620px"><div class="t17 c-d2">Vì sao?</div><div class="t22">Mỗi ngày đặt nhiều hơn số bán được</div></div>
+  <div class="a" style="left:144px;top:354px;width:600px"><div class="t17 c-d2">Vì sao?</div><div class="t22">Ngày mưa, ngày vắng khách bán ít mà đơn không giảm</div></div>
+  <div class="a" style="left:166px;top:440px;width:580px"><div class="t17 c-d2">Vì sao?</div><div class="t22">Đơn ngày mai chép lại đúng số hôm nay</div></div>
+  <div class="a" style="left:188px;top:526px;width:496px"><div class="t17 c-d2">Vì sao?</div><div class="t22">Cửa hàng trưởng có {{N-08}} cho {{N-09}}, không kịp tính từng dòng</div></div>
+  <div class="a on-deep" style="left:816px;top:64px;width:400px">
+    <div class="t20 c-mint">Vì sao? Gốc rễ</div>
+    <div class="d" style="font-size:32px;line-height:1.25;margin-top:12px">Không có số dự báo theo thời tiết, ngày trong tuần, khuyến mãi để dựa vào</div>
+    <div class="f c-mint" style="font-size:168px;margin-top:44px">{{N-07|v}}<span class="u c-mint" style="font-size:48px;letter-spacing:0">%</span></div>
+    <div class="t20 c-tint" style="margin-top:16px">dòng hàng tươi được đặt đúng bằng số hôm trước</div>
+  </div>
+  <footer class="foot"><span class="src">Nguồn: nhật ký đặt hàng và báo cáo hủy hàng quý 3/2026; khảo sát cửa hàng trưởng 11/2026 (số đo). Tỷ lệ hủy là số tính ra.</span><span class="page"></span></footer>
+</section>
+
+<section class="slide g-tint" id="slide-5" data-drawn="N-10=0.4 triệu đ N-11=0.3 triệu đ N-12=1.4 triệu đ N-13=0.5 triệu đ N-14=0.4 triệu đ N-15=0.1 triệu đ N-16=1.1 triệu đ N-17=4.2 triệu đ N-18=70 triệu đ N-03=6% N-02=10 triệu đ">
+  <div class="h">Ngày mưa hủy gấp nhiều lần ngày nắng, vì đơn đặt cả tuần không đổi</div>
+  <svg class="a" style="left:0;top:0" width="1280" height="720" viewBox="0 0 1280 720" aria-hidden="true">
+    <g fill="#50A995" stroke="#50A995" style="color:#084639">
+      <use href="#leaf" x="64" y="552" width="40" height="40"/><use href="#leaf" x="112" y="552" width="40" height="40"/><use href="#leaf" x="160" y="552" width="40" height="40"/>
+      <use href="#leaf" x="64" y="504" width="40" height="40"/>
+      <use href="#leaf" x="232" y="552" width="40" height="40"/><use href="#leaf" x="280" y="552" width="40" height="40"/><use href="#leaf" x="328" y="552" width="40" height="40"/>
+      <use href="#leaf" x="568" y="552" width="40" height="40"/><use href="#leaf" x="616" y="552" width="40" height="40"/><use href="#leaf" x="664" y="552" width="40" height="40"/>
+      <use href="#leaf" x="568" y="504" width="40" height="40"/><use href="#leaf" x="616" y="504" width="40" height="40"/>
+      <use href="#leaf" x="736" y="552" width="40" height="40"/><use href="#leaf" x="784" y="552" width="40" height="40"/><use href="#leaf" x="832" y="552" width="40" height="40"/>
+      <use href="#leaf" x="736" y="504" width="40" height="40"/>
+      <use href="#leaf" x="904" y="552" width="40" height="40"/>
+    </g>
+    <g fill="#084639" stroke="#084639" style="color:#ffffff">
+      <use href="#leaf" x="400" y="552" width="40" height="40"/><use href="#leaf" x="448" y="552" width="40" height="40"/><use href="#leaf" x="496" y="552" width="40" height="40"/>
+      <use href="#leaf" x="400" y="504" width="40" height="40"/><use href="#leaf" x="448" y="504" width="40" height="40"/><use href="#leaf" x="496" y="504" width="40" height="40"/>
+      <use href="#leaf" x="400" y="456" width="40" height="40"/><use href="#leaf" x="448" y="456" width="40" height="40"/><use href="#leaf" x="496" y="456" width="40" height="40"/>
+      <use href="#leaf" x="400" y="408" width="40" height="40"/><use href="#leaf" x="448" y="408" width="40" height="40"/><use href="#leaf" x="496" y="408" width="40" height="40"/>
+      <use href="#leaf" x="400" y="360" width="40" height="40"/><use href="#leaf" x="448" y="360" width="40" height="40"/>
+      <use href="#leaf" x="1072" y="552" width="40" height="40"/><use href="#leaf" x="1120" y="552" width="40" height="40"/><use href="#leaf" x="1168" y="552" width="40" height="40"/>
+      <use href="#leaf" x="1072" y="504" width="40" height="40"/><use href="#leaf" x="1120" y="504" width="40" height="40"/><use href="#leaf" x="1168" y="504" width="40" height="40"/>
+      <use href="#leaf" x="1072" y="456" width="40" height="40"/><use href="#leaf" x="1120" y="456" width="40" height="40"/><use href="#leaf" x="1168" y="456" width="40" height="40"/>
+      <use href="#leaf" x="1072" y="408" width="40" height="40"/><use href="#leaf" x="1120" y="408" width="40" height="40"/>
+    </g>
+    <path d="M64 604 L1216 604" stroke="#50A995" stroke-width="2" stroke-linecap="round"/>
+  </svg>
+  <div class="a" style="left:348px;top:262px;width:240px;text-align:center;white-space:nowrap"><span class="f" style="font-size:84px">{{N-12|v}}</span><span class="u" style="font-size:22px;margin-left:6px">triệu đ</span></div>
+  <div class="a" style="left:976px;top:310px;width:240px;text-align:right;white-space:nowrap"><span class="f" style="font-size:84px">{{N-16|v}}</span><span class="u" style="font-size:22px;margin-left:6px">triệu đ</span></div>
+  <div class="a t20 c-d2" style="left:64px;top:614px;width:136px;text-align:center">T2</div>
+  <div class="a t20 c-d2" style="left:232px;top:614px;width:136px;text-align:center">T3</div>
+  <div class="a t20 d" style="left:400px;top:614px;width:136px;text-align:center">T4 · mưa</div>
+  <div class="a t20 c-d2" style="left:568px;top:614px;width:136px;text-align:center">T5</div>
+  <div class="a t20 c-d2" style="left:736px;top:614px;width:136px;text-align:center">T6</div>
+  <div class="a t20 c-d2" style="left:904px;top:614px;width:136px;text-align:center">T7</div>
+  <div class="a t20 d" style="left:1072px;top:614px;width:144px;text-align:center">CN · mưa</div>
+  <div class="a" style="left:64px;top:200px;width:270px">
+    <div class="t18">Cả tuần ở một cửa hàng mẫu</div>
+    <div class="d" style="font-size:40px;line-height:1.15;margin-top:6px">{{N-17}}</div>
+    <div class="t18" style="margin-top:6px">hủy, bằng {{N-03}} của {{N-18}} hàng đặt</div>
+  </div>
+  <div class="a" style="left:640px;top:200px;width:330px">
+    <div class="d" style="font-size:24px;line-height:1.3">Đơn đặt giữ nguyên {{N-02}} mỗi ngày, mưa hay nắng</div>
+    <div class="t17 c-d2" style="margin-top:14px">Mỗi chiếc lá là một phần trăm đơn đặt trong ngày</div>
+  </div>
+  <footer class="foot"><span class="src">Nguồn: báo cáo hủy hàng và đặt hàng của một cửa hàng mẫu, tuần 12–18/10/2026, giá vốn (số đo). Tổng tuần và tỷ lệ là số tính ra.</span><span class="page"></span></footer>
+</section>
+
+<section class="slide g-mint" id="slide-6" data-drawn="N-27=10 phút N-09=240 mặt hàng N-28=24 tháng N-08=40 phút">
+  <div class="h">Mỗi tối máy gợi ý số đặt, cửa hàng trưởng sửa và duyệt trong {{N-27}}</div>
+  <svg class="a" style="left:0;top:0" width="1280" height="720" viewBox="0 0 1280 720" aria-hidden="true">
+    <path d="M1081 420 L1081 446 L199 446 L199 428" fill="none" stroke="#084639" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M190 434 L199 424 L208 434" fill="none" stroke="#084639" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="510" y="572" width="570" height="56" rx="18" fill="none" stroke="#084639" stroke-opacity="0.55" stroke-width="2" stroke-dasharray="6 7"/>
+  </svg>
+  <div class="blk" style="left:64px;top:192px;width:270px;height:224px;background:#fff;padding:22px 24px"><div class="f" style="font-size:44px">20:00</div><div class="t18" style="margin-top:14px">Máy gợi ý số đặt cho {{N-09}}, dựa vào {{N-28}} bán hàng, thời tiết, khuyến mãi</div></div>
+  <div class="blk on-deep" style="left:358px;top:192px;width:270px;height:224px;background:var(--deep);padding:22px 24px"><div class="f c-mint" style="font-size:44px">21:00</div><div class="t18" style="margin-top:14px">Cửa hàng trưởng sửa dòng lệch, duyệt rồi gửi nhà cung cấp</div></div>
+  <div class="blk" style="left:652px;top:192px;width:270px;height:224px;background:#fff;padding:22px 24px"><div class="f" style="font-size:44px">05:00</div><div class="t18" style="margin-top:14px">Hàng về cửa hàng</div></div>
+  <div class="blk" style="left:946px;top:192px;width:270px;height:224px;background:#fff;padding:22px 24px"><div class="f" style="font-size:44px">22:00</div><div class="t18" style="margin-top:14px">Đếm hàng hủy; máy học lại cho hôm sau</div></div>
+  <div class="a t17 c-deep" style="left:560px;top:456px;width:160px;text-align:center">mỗi ngày</div>
+  <div class="a" style="left:64px;top:490px;width:240px"><div class="d" style="font-size:22px">Hiện nay</div><div class="t17">chép đơn hôm qua</div></div>
+  <div class="blk on-deep" style="left:320px;top:488px;width:760px;height:56px;background:var(--d2);border-radius:0 18px 18px 0;padding:0 22px;display:flex;align-items:center;justify-content:flex-end"><span class="d" style="font-size:26px">{{N-08}}</span></div>
+  <div class="a" style="left:64px;top:574px;width:240px"><div class="d" style="font-size:22px">Có gợi ý</div><div class="t17">xem và sửa dòng lệch</div></div>
+  <div class="blk on-deep" style="left:320px;top:572px;width:190px;height:56px;background:var(--deep);border-radius:0 18px 18px 0;padding:0 20px;display:flex;align-items:center;justify-content:flex-end"><span class="d" style="font-size:26px">{{N-27}}</span></div>
+  <div class="a t17" style="left:536px;top:588px;width:520px">phần việc máy làm thay</div>
+  <footer class="foot"><span class="src">Nguồn: hồ sơ giải pháp; khảo sát cửa hàng trưởng 11/2026 (số đo); thời gian duyệt khi có gợi ý là ước tính của nhà cung cấp, chưa đo tại cửa hàng (giả định).</span><span class="page"></span></footer>
+</section>
+
+<section class="slide split split-m" id="slide-7" data-drawn="N-26=12 tuần N-24=10 cửa hàng N-25=10 cửa hàng đối chứng N-31=1 điểm % N-41=24 tháng N-33=12% N-32=9%">
+  <div class="panel" style="left:776px;top:24px;width:480px;height:672px;background:var(--mint)"></div>
+  <div class="h hn">Thí điểm có đối chứng, dừng ở tuần 6 nếu chưa đạt</div>
+  <svg class="a" style="left:0;top:0" width="1280" height="720" viewBox="0 0 1280 720" aria-hidden="true">
+    <g stroke="#084639" stroke-width="2" stroke-linecap="round">
+      <line x1="388" y1="224" x2="388" y2="500"/>
+      <line x1="712" y1="224" x2="712" y2="500"/>
+    </g>
+    <g fill="#7FE2CE">
+      <rect x="64" y="252" width="18" height="18" rx="4"/><rect x="90" y="252" width="18" height="18" rx="4"/><rect x="116" y="252" width="18" height="18" rx="4"/><rect x="142" y="252" width="18" height="18" rx="4"/><rect x="168" y="252" width="18" height="18" rx="4"/>
+      <rect x="194" y="252" width="18" height="18" rx="4"/><rect x="220" y="252" width="18" height="18" rx="4"/><rect x="246" y="252" width="18" height="18" rx="4"/><rect x="272" y="252" width="18" height="18" rx="4"/><rect x="298" y="252" width="18" height="18" rx="4"/>
+    </g>
+    <g fill="none" stroke="#156B58" stroke-width="2">
+      <rect x="65" y="401" width="16" height="16" rx="4"/><rect x="91" y="401" width="16" height="16" rx="4"/><rect x="117" y="401" width="16" height="16" rx="4"/><rect x="143" y="401" width="16" height="16" rx="4"/><rect x="169" y="401" width="16" height="16" rx="4"/>
+      <rect x="195" y="401" width="16" height="16" rx="4"/><rect x="221" y="401" width="16" height="16" rx="4"/><rect x="247" y="401" width="16" height="16" rx="4"/><rect x="273" y="401" width="16" height="16" rx="4"/><rect x="299" y="401" width="16" height="16" rx="4"/>
+    </g>
+  </svg>
+  <div class="a t17 d" style="left:64px;top:190px;width:200px">Tuần 1</div>
+  <div class="a t17 d" style="left:396px;top:190px;width:212px">Tuần 6: dừng hay đi tiếp</div>
+  <div class="a t17 d" style="left:612px;top:190px;width:100px;text-align:right">Tuần 12</div>
+  <div class="a t20 d" style="left:324px;top:246px;white-space:nowrap"><span class="lab">{{N-24}} dùng gợi ý</span></div>
+  <div class="blk" style="left:64px;top:284px;width:108px;height:52px;background:var(--tint);border-radius:18px 0 0 18px"></div>
+  <div class="blk on-deep" style="left:172px;top:284px;width:212px;height:52px;background:var(--deep);border-radius:0 8px 8px 0;padding:0 18px;display:flex;align-items:center"><span class="t17">Theo gợi ý của máy</span></div>
+  <div class="blk on-deep" style="left:392px;top:284px;width:320px;height:52px;background:var(--deep);border-radius:8px 18px 18px 8px;padding:0 18px;display:flex;align-items:center"><span class="t17">Chạy tiếp, đo so với đối chứng</span></div>
+  <div class="a t20 d" style="left:324px;top:395px;white-space:nowrap"><span class="lab">{{N-25}}</span></div>
+  <div class="blk" style="left:64px;top:432px;width:320px;height:52px;background:var(--tint);border-radius:18px 8px 8px 18px;padding:0 22px;display:flex;align-items:center"><span class="t17 c-d2">Đặt hàng như hiện nay</span></div>
+  <div class="blk" style="left:392px;top:432px;width:320px;height:52px;background:var(--tint);border-radius:8px 18px 18px 8px"></div>
+  <div class="a t17 c-d2" style="left:64px;top:528px;width:300px">Tuần 1–2: kết nối dữ liệu, đào tạo cửa hàng trưởng</div>
+  <div class="a t17 c-d2" style="left:420px;top:528px;width:292px;text-align:right">Tuần 12: ban điều hành quyết mở toàn chuỗi</div>
+  <div class="a t17 c-d2" style="left:64px;top:594px;width:640px">Cả hai nhóm đo trong cùng {{N-26}}, cùng mùa, cùng nhà cung cấp.</div>
+  <div class="a" style="left:816px;top:60px;width:400px">
+    <div class="t22 c-deep">Tuần 6, hủy ở cửa hàng thí điểm phải thấp hơn nhóm đối chứng ít nhất</div>
+    <div style="margin-top:20px;white-space:nowrap"><span class="f" style="font-size:210px">{{N-31|v}}</span><span class="u" style="font-size:44px;margin-left:12px">điểm %</span></div>
+    <div class="t20" style="margin-top:20px">Dưới ngưỡng này, toàn chuỗi phải hơn {{N-41}} mới hoàn vốn: dừng.</div>
+    <div class="rule" style="margin-top:28px;padding-top:20px"><div class="t20">Hết hàng trước 19 giờ vượt {{N-33}} hai tuần liền cũng dừng; nay là {{N-32}}.</div></div>
+  </div>
+  <footer class="foot"><span class="src">Nguồn: kế hoạch thí điểm quý 1/2027 (giả định); báo cáo hết hàng quý 3/2026 (số đo); thời gian hoàn vốn là số tính ra.</span><span class="page"></span></footer>
+</section>
+
+<section class="slide g-tint" id="slide-8" data-drawn="N-38=2.2 tỷ đ N-40=8 tháng N-06=13.14 tỷ đ N-43=8.76 tỷ đ N-34=4.38 tỷ đ N-35=1.08 tỷ đ N-36=3.3 tỷ đ N-20=900 triệu đ N-37=1.3 tỷ đ N-39=275 triệu đ">
+  <div class="h">Mở toàn chuỗi: chi {{N-38}}, hoàn vốn sau {{N-40}}</div>
+  <div class="a" style="left:64px;top:150px;white-space:nowrap"><span class="f" style="font-size:230px">{{N-40|v}}</span><span class="u" style="font-size:52px;margin-left:14px">tháng</span></div>
+  <div class="a" style="left:470px;top:176px;width:746px">
+    <div class="t20 c-d2">Hàng hủy mỗi năm</div>
+    <div class="d" style="font-size:30px;line-height:1.3">{{N-06}} → {{N-43}}</div>
+    <div style="display:flex;align-items:flex-start;gap:22px;margin-top:22px">
+      <div><div class="f" style="font-size:64px">{{N-34|v}}</div><div class="t17 c-d2" style="margin-top:10px">bớt hủy</div></div>
+      <div class="d c-d2" style="font-size:48px;line-height:58px">−</div>
+      <div><div class="f" style="font-size:64px">{{N-35|v}}</div><div class="t17 c-d2" style="margin-top:10px">phí phần mềm</div></div>
+      <div class="d c-d2" style="font-size:48px;line-height:58px">=</div>
+      <div><div class="f" style="font-size:64px">{{N-36|v}}<span class="u" style="font-size:26px;letter-spacing:0;margin-left:8px">tỷ đ</span></div><div class="t17 c-d2" style="margin-top:10px">giữ lại mỗi năm</div></div>
+    </div>
+  </div>
+  <div class="a t17" style="left:64px;top:432px;width:752px">Tháng 1 đến tháng 8 trả lại {{N-38}}: thí điểm {{N-20}} và mở rộng {{N-37}}</div>
+  <div class="a t17 c-vio d" style="left:832px;top:432px;width:376px">Từ tháng 9: phần giữ lại là lãi</div>
+  <svg class="a" style="left:0;top:0" width="1280" height="720" viewBox="0 0 1280 720" aria-hidden="true">
+    <g fill="#084639">
+      <rect x="64" y="470" width="88" height="110" rx="18"/><rect x="160" y="470" width="88" height="110" rx="18"/><rect x="256" y="470" width="88" height="110" rx="18"/><rect x="352" y="470" width="88" height="110" rx="18"/>
+      <rect x="448" y="470" width="88" height="110" rx="18"/><rect x="544" y="470" width="88" height="110" rx="18"/><rect x="640" y="470" width="88" height="110" rx="18"/><rect x="736" y="470" width="88" height="110" rx="18"/>
+    </g>
+    <g fill="#AB72D3">
+      <rect x="832" y="470" width="88" height="110" rx="18"/><rect x="928" y="470" width="88" height="110" rx="18"/><rect x="1024" y="470" width="88" height="110" rx="18"/><rect x="1120" y="470" width="88" height="110" rx="18"/>
+    </g>
+  </svg>
+  <div class="a t17 c-d2" style="left:64px;top:594px;width:600px">Mỗi ô là {{N-39}} giữ lại trong một tháng</div>
+  <div class="a t17 c-d2" style="left:1008px;top:594px;width:200px;text-align:right">Tháng 12</div>
+  <footer class="foot"><span class="src">Nguồn: ước tính của phòng tài chính và báo giá phần mềm cho năm 2027. Mọi số trên trang là giả định hoặc tính ra từ mục tiêu giảm hủy, trừ hàng hủy hiện nay.</span><span class="page"></span></footer>
+</section>
+
+<section class="slide" id="slide-9" data-drawn="N-06=13.14 tỷ đ N-44=0.5 điểm % N-45=120 triệu đ N-48=4 tuần N-30=2 điểm % N-38=2.2 tỷ đ N-26=12 tuần N-46=6.5 tỷ đ N-47=9 tháng">
+  <div class="h">Thuê phần mềm dự báo giảm hủy như tự xây, với khoảng một phần ba chi phí</div>
+  <svg class="a" style="left:0;top:0;z-index:2" width="1280" height="720" viewBox="0 0 1280 720" aria-hidden="true">
+    <rect x="318" y="328" width="40" height="12" rx="6" fill="#50A995"/>
+    <rect x="576" y="328" width="160" height="12" rx="6" fill="#7FE2CE"/>
+    <rect x="1000" y="328" width="160" height="12" rx="6" fill="#50A995"/>
+  </svg>
+  <div class="blk" style="left:64px;top:196px;width:206px;height:440px;background:var(--tint);padding:24px">
+    <div class="d" style="font-size:24px;line-height:1.25">Giữ nguyên</div>
+    <div class="t17 c-d2" style="position:absolute;top:104px;left:24px">Giảm hủy</div>
+    <div class="d" style="position:absolute;top:150px;left:24px;font-size:28px">Không</div>
+    <div class="t17 c-d2" style="position:absolute;top:220px;left:24px">Chi phí</div>
+    <div class="d" style="position:absolute;top:246px;left:24px;font-size:28px">Không</div>
+    <div class="t17 c-d2" style="position:absolute;top:316px;left:24px;width:150px">Mỗi năm vẫn bỏ đi</div>
+    <div class="d" style="position:absolute;top:342px;left:24px;font-size:28px;white-space:nowrap">{{N-06}}</div>
+  </div>
+  <div class="blk" style="left:294px;top:196px;width:234px;height:440px;background:var(--tint);padding:24px">
+    <div class="d" style="font-size:22px;line-height:1.25">Bảng hệ số theo ngày trong tuần</div>
+    <div class="t17 c-d2" style="position:absolute;top:104px;left:24px">Giảm hủy</div>
+    <div class="d" style="position:absolute;top:150px;left:24px;font-size:28px">{{N-44}}</div>
+    <div class="t17 c-d2" style="position:absolute;top:220px;left:24px">Chi phí</div>
+    <div class="d" style="position:absolute;top:246px;left:24px;font-size:28px">{{N-45}}</div>
+    <div class="t17 c-d2" style="position:absolute;top:316px;left:24px">Chạy được sau</div>
+    <div class="d" style="position:absolute;top:342px;left:24px;font-size:28px">{{N-48}}</div>
+  </div>
+  <div class="panel on-deep" style="left:552px;top:176px;width:400px;height:480px;background:var(--deep);padding:24px">
+    <div class="d" style="font-size:30px;line-height:1.25">Thuê phần mềm dự báo</div>
+    <div class="t17 c-tint" style="position:absolute;top:124px;left:24px">Giảm hủy</div>
+    <div class="f c-mint" style="position:absolute;top:172px;left:24px;font-size:56px">{{N-30}}</div>
+    <div class="t17 c-tint" style="position:absolute;top:240px;left:24px">Chi phí, gồm thí điểm và mở rộng</div>
+    <div class="f c-mint" style="position:absolute;top:268px;left:24px;font-size:56px">{{N-38}}</div>
+    <div class="t17 c-tint" style="position:absolute;top:336px;left:24px">Chạy được sau</div>
+    <div class="d" style="position:absolute;top:362px;left:24px;font-size:28px">{{N-26}} thí điểm</div>
+  </div>
+  <div class="blk" style="left:976px;top:196px;width:240px;height:440px;background:var(--tint);padding:24px">
+    <div class="d" style="font-size:24px;line-height:1.25">Tự xây mô hình</div>
+    <div class="t17 c-d2" style="position:absolute;top:104px;left:24px">Giảm hủy</div>
+    <div class="d" style="position:absolute;top:150px;left:24px;font-size:28px">{{N-30}}</div>
+    <div class="t17 c-d2" style="position:absolute;top:220px;left:24px">Chi phí</div>
+    <div class="d" style="position:absolute;top:246px;left:24px;font-size:28px">{{N-46}}</div>
+    <div class="t17 c-d2" style="position:absolute;top:316px;left:24px">Chạy được sau</div>
+    <div class="d" style="position:absolute;top:342px;left:24px;font-size:28px">{{N-47}}</div>
+    <div class="t17" style="position:absolute;top:384px;left:24px;width:192px">Cần tuyển đội dữ liệu</div>
+  </div>
+  <footer class="foot"><span class="src">Nguồn: ước tính của phòng mua hàng, phòng công nghệ và phòng tài chính cho năm 2027; báo giá phần mềm. Mức giảm và chi phí đều là giả định hoặc tính ra.</span><span class="page"></span></footer>
+</section>
+
+<section class="slide g-mint" id="slide-10" data-drawn="N-20=900 triệu đ N-38=2.2 tỷ đ">
+  <div class="h">Cửa hàng trưởng vẫn duyệt từng đơn; ban điều hành quyết hai lần</div>
+  <div class="a t18 d" style="left:424px;top:200px;width:186px;text-align:center">Ban điều hành</div>
+  <div class="a t18 d" style="left:626px;top:200px;width:186px;text-align:center">Giám đốc vận hành</div>
+  <div class="a t18 d" style="left:828px;top:200px;width:186px;text-align:center">Phòng mua hàng</div>
+  <div class="a t18 d" style="left:1030px;top:200px;width:186px;text-align:center">Cửa hàng trưởng</div>
+  <div class="a" style="left:64px;top:246px;width:340px"><div class="d" style="font-size:22px">Duyệt ngân sách thí điểm</div><div class="t17 c-d2">Hôm nay, {{N-20}}</div></div>
+  <div class="a" style="left:64px;top:334px;width:340px"><div class="d" style="font-size:22px">Duyệt đơn mỗi tối</div><div class="t17 c-d2">Tại từng cửa hàng</div></div>
+  <div class="a" style="left:64px;top:422px;width:340px"><div class="d" style="font-size:22px">Dừng hay đi tiếp</div><div class="t17 c-d2">Ở tuần 6</div></div>
+  <div class="a" style="left:64px;top:510px;width:340px"><div class="d" style="font-size:22px">Mở toàn chuỗi</div><div class="t17 c-d2">Ở tuần 12, {{N-38}}</div></div>
+  <div class="cell" style="left:424px;top:240px;background:var(--deep);color:#fff">A</div>
+  <div class="cell" style="left:626px;top:240px;background:var(--mid)">R</div>
+  <div class="cell" style="left:828px;top:240px;background:var(--tint)">C</div>
+  <div class="cell" style="left:1030px;top:240px;font-weight:400">I</div>
+  <div class="cell" style="left:626px;top:328px;font-weight:400">I</div>
+  <div class="cell" style="left:828px;top:328px;background:var(--tint)">C</div>
+  <div class="cell" style="left:1030px;top:328px;background:var(--deep);color:#fff">A</div>
+  <div class="cell" style="left:424px;top:416px;font-weight:400">I</div>
+  <div class="cell" style="left:626px;top:416px;background:var(--deep);color:#fff">A</div>
+  <div class="cell" style="left:828px;top:416px;background:var(--tint)">C</div>
+  <div class="cell" style="left:1030px;top:416px;background:var(--tint)">C</div>
+  <div class="cell" style="left:424px;top:504px;background:var(--deep);color:#fff">A</div>
+  <div class="cell" style="left:626px;top:504px;background:var(--mid)">R</div>
+  <div class="cell" style="left:828px;top:504px;background:var(--tint)">C</div>
+  <div class="cell" style="left:1030px;top:504px;font-weight:400">I</div>
+  <div class="a t17" style="left:424px;top:604px;width:792px">A: quyết và chịu trách nhiệm cuối · R: người làm · C: được hỏi ý kiến · I: được báo kết quả</div>
+  <footer class="foot"><span class="src">Nguồn: kế hoạch thí điểm quý 1/2027; ngân sách là giả định, tổng chi mở rộng là số tính ra.</span><span class="page"></span></footer>
+</section>
+
+<section class="slide g-tint" id="slide-11" data-drawn="N-30=2 điểm % N-27=10 phút N-35=1.08 tỷ đ">
+  <div class="h">Còn hai câu hỏi mở, một câu chặn ngày bắt đầu</div>
+  <svg class="a" style="left:0;top:0" width="1280" height="720" viewBox="0 0 1280 720" aria-hidden="true">
+    <rect x="65" y="177" width="526" height="238" rx="24" fill="#ffffff" stroke="#084639" stroke-width="2" stroke-dasharray="8 9" stroke-linecap="round"/>
+    <rect x="617" y="177" width="598" height="238" rx="24" fill="none" stroke="#156B58" stroke-width="2" stroke-dasharray="8 9" stroke-linecap="round"/>
+    <path d="M88 418 L88 456" stroke="#084639" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <path d="M640 418 L640 456" stroke="#156B58" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <rect x="88" y="452" width="1104" height="8" rx="4" fill="#50A995"/>
+    <circle cx="88" cy="456" r="11" fill="#084639"/>
+    <circle cx="640" cy="456" r="11" fill="#156B58"/>
+    <circle cx="1192" cy="456" r="7" fill="#50A995"/>
+    <g fill="none" stroke="#156B58" stroke-width="2" stroke-dasharray="6 7" stroke-linecap="round">
+      <rect x="313" y="537" width="286" height="90" rx="18"/>
+      <rect x="621" y="537" width="286" height="90" rx="18"/>
+      <rect x="929" y="537" width="286" height="90" rx="18"/>
+    </g>
+  </svg>
+  <div class="a" style="left:96px;top:204px;width:464px">
+    <div class="t18 c-d2">Chặn ngày bắt đầu · chưa làm rõ</div>
+    <div class="d" style="font-size:28px;line-height:1.25;margin-top:10px">Nhà cung cấp rau, trái cây có nhận đơn đổi số lượng mỗi tối, chốt lúc 21:00, không?</div>
+    <div class="t18" style="margin-top:14px">Người trả lời: Giám đốc mua hàng</div>
+  </div>
+  <div class="a" style="left:648px;top:204px;width:536px">
+    <div class="t18 c-d2">Cần trước tuần 6 · chưa làm rõ</div>
+    <div class="d" style="font-size:28px;line-height:1.25;margin-top:10px">Hàng giảm giá lúc 20:00 tính là bán được hay hủy khi đo kết quả?</div>
+    <div class="t18" style="margin-top:14px">Người trả lời: Giám đốc tài chính</div>
+  </div>
+  <div class="a t17 d" style="left:64px;top:478px;width:300px">Tuần 1: ngày bắt đầu</div>
+  <div class="a t17 d" style="left:616px;top:478px;width:300px">Tuần 6: dừng hay đi tiếp</div>
+  <div class="a t17 d" style="left:916px;top:478px;width:300px;text-align:right">Tuần 12</div>
+  <div class="a d" style="left:64px;top:548px;width:220px;font-size:22px;line-height:1.3">Giả định chưa kiểm chứng</div>
+  <div class="a" style="left:336px;top:552px;width:250px"><div class="d" style="font-size:32px;line-height:1.1">{{N-30}}</div><div class="t17 c-d2" style="margin-top:6px">mức giảm hủy</div></div>
+  <div class="a" style="left:644px;top:552px;width:250px"><div class="d" style="font-size:32px;line-height:1.1">{{N-27}}</div><div class="t17 c-d2" style="margin-top:6px">duyệt đơn mỗi tối</div></div>
+  <div class="a" style="left:952px;top:552px;width:250px"><div class="d" style="font-size:32px;line-height:1.1">{{N-35}}</div><div class="t17 c-d2" style="margin-top:6px">phí phần mềm mỗi năm</div></div>
+  <footer class="foot"><span class="src">Nguồn: câu hỏi mở và giả định của ý tưởng, bản 16/12/2026.</span><span class="page"></span></footer>
+</section>
+
+<section class="slide" id="slide-12" data-drawn="N-46=6.5 tỷ đ N-47=9 tháng">
+  <div class="panel" style="left:840px;top:24px;width:416px;height:672px;background:var(--tint)"></div>
+  <div class="h" style="width:740px;font-size:44px">Sáu phương pháp đã dùng, và số nào là số đo</div>
+  <div class="a" style="left:64px;top:176px;width:740px;display:grid;grid-template-columns:352px 352px;column-gap:36px">
+    <div class="rule" style="padding:10px 0 12px"><div class="d" style="font-size:20px">Cây chỉ số (Driver tree)</div><div class="t17 c-d2">Tách hàng hủy mỗi năm thành từng thừa số; gốc từ mô hình DuPont</div></div>
+    <div class="rule" style="padding:10px 0 12px"><div class="d" style="font-size:20px">Năm lần hỏi vì sao (Five Whys)</div><div class="t17 c-d2">Lần từ hàng hủy về gốc rễ; Sakichi Toyoda, Toyota</div></div>
+    <div class="rule" style="padding:10px 0 12px"><div class="d" style="font-size:20px">Giữ nguyên, sửa, thuê hay tự xây</div><div class="t17 c-d2">So bốn cách theo mức giảm hủy, chi phí, thời gian</div></div>
+    <div class="rule" style="padding:10px 0 12px"><div class="d" style="font-size:20px">Thí điểm có nhóm đối chứng</div><div class="t17 c-d2">So cửa hàng dùng gợi ý với cửa hàng giữ cách cũ; R. A. Fisher</div></div>
+    <div class="rule" style="padding:10px 0 12px"><div class="d" style="font-size:20px">Thời gian hoàn vốn</div><div class="t17 c-d2">Chia tổng chi cho phần tiền giữ lại mỗi tháng</div></div>
+    <div class="rule" style="padding:10px 0 12px"><div class="d" style="font-size:20px">Ma trận trách nhiệm (RACI)</div><div class="t17 c-d2">Ghi ai làm, ai quyết, ai được hỏi, ai được báo</div></div>
+  </div>
+  <div class="a t17" style="left:64px;top:476px;width:740px">Mỗi chiếc lá là một con số của bản trình bày, xếp theo loại</div>
+  <svg class="a" style="left:0;top:0" width="1280" height="720" viewBox="0 0 1280 720" aria-hidden="true">
+    <g fill="#084639" stroke="#084639" style="color:#ffffff">
+      <use href="#leaf" x="64" y="510" width="24" height="24"/><use href="#leaf" x="94" y="510" width="24" height="24"/><use href="#leaf" x="124" y="510" width="24" height="24"/><use href="#leaf" x="154" y="510" width="24" height="24"/>
+      <use href="#leaf" x="184" y="510" width="24" height="24"/><use href="#leaf" x="214" y="510" width="24" height="24"/><use href="#leaf" x="244" y="510" width="24" height="24"/><use href="#leaf" x="274" y="510" width="24" height="24"/>
+      <use href="#leaf" x="304" y="510" width="24" height="24"/><use href="#leaf" x="334" y="510" width="24" height="24"/><use href="#leaf" x="364" y="510" width="24" height="24"/><use href="#leaf" x="394" y="510" width="24" height="24"/>
+      <use href="#leaf" x="424" y="510" width="24" height="24"/><use href="#leaf" x="454" y="510" width="24" height="24"/><use href="#leaf" x="484" y="510" width="24" height="24"/><use href="#leaf" x="514" y="510" width="24" height="24"/>
+    </g>
+    <g fill="#156B58" stroke="#156B58" style="color:#ffffff"><use href="#leaf" x="544" y="510" width="24" height="24"/></g>
+    <g fill="#7FE2CE" stroke="#7FE2CE" style="color:#084639">
+      <use href="#leaf" x="64" y="548" width="24" height="24"/><use href="#leaf" x="94" y="548" width="24" height="24"/><use href="#leaf" x="124" y="548" width="24" height="24"/><use href="#leaf" x="154" y="548" width="24" height="24"/>
+      <use href="#leaf" x="184" y="548" width="24" height="24"/><use href="#leaf" x="214" y="548" width="24" height="24"/><use href="#leaf" x="244" y="548" width="24" height="24"/><use href="#leaf" x="274" y="548" width="24" height="24"/>
+      <use href="#leaf" x="304" y="548" width="24" height="24"/><use href="#leaf" x="334" y="548" width="24" height="24"/><use href="#leaf" x="364" y="548" width="24" height="24"/><use href="#leaf" x="394" y="548" width="24" height="24"/>
+    </g>
+    <g fill="none" stroke="#156B58" stroke-width="1.5" style="color:#156B58">
+      <use href="#leaf" x="64" y="586" width="24" height="24"/><use href="#leaf" x="94" y="586" width="24" height="24"/><use href="#leaf" x="124" y="586" width="24" height="24"/><use href="#leaf" x="154" y="586" width="24" height="24"/>
+      <use href="#leaf" x="184" y="586" width="24" height="24"/><use href="#leaf" x="214" y="586" width="24" height="24"/><use href="#leaf" x="244" y="586" width="24" height="24"/><use href="#leaf" x="274" y="586" width="24" height="24"/>
+      <use href="#leaf" x="304" y="586" width="24" height="24"/><use href="#leaf" x="334" y="586" width="24" height="24"/><use href="#leaf" x="364" y="586" width="24" height="24"/><use href="#leaf" x="394" y="586" width="24" height="24"/>
+      <use href="#leaf" x="424" y="586" width="24" height="24"/><use href="#leaf" x="454" y="586" width="24" height="24"/><use href="#leaf" x="484" y="586" width="24" height="24"/><use href="#leaf" x="514" y="586" width="24" height="24"/>
+      <use href="#leaf" x="544" y="586" width="24" height="24"/>
+    </g>
+  </svg>
+  <div class="a t17" style="left:600px;top:510px;width:236px;white-space:nowrap"><span style="display:inline-block;width:26px;text-align:right;font-variant-numeric:tabular-nums;margin-right:10px">16</span>số đo, 1 số xác nhận</div>
+  <div class="a t17" style="left:600px;top:548px;width:236px;white-space:nowrap"><span style="display:inline-block;width:26px;text-align:right;font-variant-numeric:tabular-nums;margin-right:10px">12</span>số tính ra</div>
+  <div class="a t17" style="left:600px;top:586px;width:236px;white-space:nowrap"><span style="display:inline-block;width:26px;text-align:right;font-variant-numeric:tabular-nums;margin-right:10px">17</span>giả định</div>
+  <div class="a" style="left:880px;top:64px;width:336px;height:576px;display:flex;flex-direction:column;justify-content:space-between">
+    <div class="d" style="font-size:30px;line-height:1.25">Những điều vibebiz đã cân nhắc giúp anh/chị</div>
+    <div class="rule" style="padding-top:18px"><div class="d" style="font-size:24px;line-height:1.3">Không tự xây mô hình</div><div class="t18" style="margin-top:6px">Chưa có đội dữ liệu; tốn {{N-46}} và {{N-47}} mới chạy</div></div>
+    <div class="rule" style="padding-top:18px"><div class="d" style="font-size:24px;line-height:1.3">Cửa hàng trưởng duyệt cuối</div><div class="t18" style="margin-top:6px">Để số gợi ý sai không thành đơn sai</div></div>
+    <div class="rule" style="padding-top:18px"><div class="d" style="font-size:24px;line-height:1.3">Giới hạn hết hàng trước 19 giờ</div><div class="t18" style="margin-top:6px">Để không đổi hàng hủy lấy kệ trống</div></div>
+  </div>
+  <footer class="foot"><span class="src">Nguồn: hồ sơ ý tưởng, bản 16/12/2026; bảng số liệu của bản trình bày này.</span><span class="page"></span></footer>
+</section>

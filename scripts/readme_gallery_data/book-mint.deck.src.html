@@ -1,0 +1,541 @@
+<!--
+Motif: book spines on a shelf, a spine's height is the figure; one violet ribbon bookmark marks the proposal (the reading membership) from the cover to the last slide.
+Colour (round 3): two hues only. Grounds mint #7FE2CE, tint #D9F6EE, white; shapes #7FE2CE, #5CCDB8, #A9EBDD, white on mint. Type, large figures, axes and thin lines deep violet #3D1466, small grey text #5A3A7E (5.8:1 on mint, 4.6:1 on #5CCDB8). Living violet #793CA5 filled with white type marks only the membership; no green darker than #5CCDB8.
+1 | Từ nơi bán sách thành nơi đến đọc | five spines, book revenue 2022–2026, height = revenue, cut by the bottom edge; ribbon out of the 2026 spine | mint | the shrinking shelf
+2 | Duyệt 6 tỷ đ thử thẻ đọc ở 4 cửa hàng | three books lying in a stack, thickness = each cost; ribbon out of the stack | tint | 6 tỷ đ in violet
+3 | Khách vẫn đến, doanh thu sách mất 72 tỷ đ | two lines indexed to 100, the gap between them filled | white | 72 tỷ đ
+4 | Bên ngoài ép bán sách, mở đường cho chỗ đọc | PESTEL: six pillars, a ribbon on each one that favours the membership, the legal pillar dashed | tint | the six letters
+5 | Khách đến để tìm cuốn đáng đọc | JTBD four forces, arrow thickness = share of answers, the pull in violet | white | the violet pull and the new way
+6 | Chuỗi đứng riêng ở chỗ đọc, gợi ý, sự kiện | strategy canvas, three value curves, the membership curve violet | mint (turning point) | the violet curve rising on the right
+7 | Thẻ đọc kiếm tiền từ người đến đọc | Business Model Canvas, nine boxes, the value box violet | white | the violet value box
+8 | Hoàn vốn góc đọc sau 20 tháng | the sum as a ledger on a mint panel; twenty spines, one per month of contribution, ribbon at the twentieth | mint panel left + white | 20 tháng
+9 | Kịch bản giữa 10,8 tỷ đ, bù 60% | three scenarios as bars against the lost margin line, the middle one violet | tint | the violet bar and 60%
+10 | Thử 6 tháng, dưới 200 thì dừng | lanes on 2027, decision line in October; the threshold as the largest figure on a mint panel | white + mint panel right | 200
+11 | Còn hai câu hỏi | two dashed question blocks; a shelf with two empty dashed slots | tint | the blocking question
+12 | Năm phương pháp | five methods, each with a thumbnail of the graphic it drew; figure kinds on a tint panel with the closing ribbon | white + tint panel | the method names
+-->
+<style>
+.slide{--ink:#0B0B17;--deep:#3D1466;--d2:#5A3A7E;--mid:#5CCDB8;--mint:#7FE2CE;--tint:#D9F6EE;--vio:#793CA5;--vio2:#AB72D3;--grey:#5A3A7E;font-family:"VB Sans",sans-serif;color:var(--deep)}
+.slide div,.slide p{position:absolute}
+.slide .flow div,.slide .flow p,.slide .flow span{position:static}
+.h{left:64px;top:52px;font:600 46px/1.2 "Be Vietnam Pro";letter-spacing:-.028em;color:var(--deep);text-wrap:balance}
+.fig{font-family:"Be Vietnam Pro";font-weight:600;letter-spacing:-.05em;line-height:1;white-space:nowrap}
+.u{font-size:.26em;letter-spacing:-.01em;margin-left:.14em}
+.t{font-size:19px;line-height:1.4}
+.s{font-size:16px;line-height:1.4}
+.b{font-weight:600}
+.foot{color:var(--grey)}
+.lab{font-size:16px;line-height:1.3;font-weight:600;color:var(--d2)}
+.vio{color:var(--vio)}
+
+/* 1 cover */
+#slide-1{background:var(--mint)}
+#slide-1 .title{left:64px;top:56px;width:690px;font:600 88px/1.06 "Be Vietnam Pro";letter-spacing:-.035em;text-wrap:balance}
+#slide-1 .req{left:64px;top:376px;width:640px;font:600 27px/1.3 "Be Vietnam Pro";letter-spacing:-.015em;color:var(--vio)}
+#slide-1 .leg{left:64px;top:596px;width:600px;font-size:18px;line-height:1.4}
+#slide-1 .sp{width:86px;text-align:center}
+#slide-1 .sp .fig{position:static;font-size:40px;color:var(--deep);letter-spacing:-.04em}
+#slide-1 .sp .uu{position:static;margin-top:6px;font-size:16px;color:var(--grey)}
+#slide-1 .yr{width:86px;text-align:center;top:648px;font:600 20px/1 "Be Vietnam Pro";color:var(--deep)}
+
+/* 2 request */
+#slide-2{background:var(--tint)}
+#slide-2 .h{width:600px}
+#slide-2 .big{left:66px;top:196px;font-size:236px;color:var(--vio)}
+#slide-2 .rows{left:64px;top:452px;width:580px}
+#slide-2 .row{display:flex;align-items:baseline;gap:18px;padding:13px 0 14px;border-top:1px solid rgba(61,20,102,.28)}
+#slide-2 .row .d{width:184px;flex:none;white-space:nowrap;font:600 22px/1.2 "Be Vietnam Pro";letter-spacing:-.01em}
+#slide-2 .bk{left:740px;display:grid;grid-template-columns:112px 48px auto;column-gap:12px;align-items:baseline}
+#slide-2 .bk .fig{text-align:right;font-variant-numeric:tabular-nums}
+#slide-2 .bk .un{font:600 22px/1 "Be Vietnam Pro";letter-spacing:-.01em}
+
+/* 3 problem */
+#slide-3 .h{width:1000px}
+#slide-3 .yl{left:64px;width:48px;font-size:15px;color:var(--grey);text-align:right}
+#slide-3 .yx{width:80px;top:598px;text-align:center;font-size:16px;color:var(--grey)}
+#slide-3 .end{left:584px;display:flex;align-items:baseline;gap:10px}
+#slide-3 .end .fig{width:84px;text-align:right;font-variant-numeric:tabular-nums}
+#slide-3 .pair{display:grid;grid-template-columns:58px 30px 62px 80px auto;column-gap:10px;align-items:baseline;padding:12px 0 13px;border-top:1px solid rgba(61,20,102,.25)}
+#slide-3 .pair .fig{font-size:30px;text-align:right;font-variant-numeric:tabular-nums}
+#slide-3 .pair .ar{text-align:center}
+
+/* 4 pestel */
+#slide-4{background:var(--tint)}
+#slide-4 .h{width:1000px}
+.col{top:200px;width:177px;height:420px;border-radius:18px;background:#fff}
+.col .k{left:20px;top:18px;font:600 80px/1 "Be Vietnam Pro";letter-spacing:-.04em}
+.col .nm{left:20px;top:112px;font-size:20px;font-weight:600;line-height:1.2}
+.col .fig{left:18px;top:160px;font-size:64px}
+.col .cap{left:20px;top:238px;width:140px;font-size:17px;line-height:1.35}
+.col .tag{left:20px;top:366px;width:140px;font-size:17px;line-height:1.3;font-weight:600}
+.col.open{background:transparent;border:2px dashed var(--d2)}
+
+/* 5 jtbd */
+#slide-5 .h{width:1000px}
+#slide-5 .job{left:64px;top:212px;width:1130px;font:600 28px/1.32 "Be Vietnam Pro";letter-spacing:-.015em;color:var(--deep)}
+.box{top:320px;width:280px;height:330px;border-radius:18px}
+.box .lab{left:24px;top:22px}
+.box .w{left:24px;top:52px;width:236px;font:600 26px/1.25 "Be Vietnam Pro";letter-spacing:-.015em}
+.fl{display:flex;align-items:baseline;gap:12px;height:30px;line-height:30px;white-space:nowrap}
+.fl .fig{font-size:26px;letter-spacing:-.03em;width:54px;flex:none;text-align:right;font-variant-numeric:tabular-nums}
+.fl span{font-size:17px}
+
+/* 6 canvas */
+#slide-6{background:var(--mint)}
+#slide-6 .h{width:1000px}
+#slide-6 .fx{top:540px;width:150px;text-align:center;font-size:18px;line-height:1.25;font-weight:600}
+#slide-6 .yl{left:64px;width:40px;text-align:right;font-size:16px}
+#slide-6 .el{left:1004px;font-size:20px;font-weight:600;line-height:1.2;white-space:nowrap}
+
+/* 7 bmc */
+#slide-7 .h{width:1100px}
+.c{border-radius:18px;background:var(--tint)}
+.c .lab{left:18px;top:16px}
+.c .it{left:18px;top:46px;right:18px}
+.c .it p{font-size:18px;line-height:1.3;margin:0 0 9px}
+
+/* 8 payback */
+#slide-8 .side{left:24px;top:24px;width:576px;height:672px;background:var(--mint);border-radius:24px}
+#slide-8 .h{width:500px}
+#slide-8 .led{left:64px;top:252px;width:500px}
+#slide-8 .lr{display:grid;grid-template-columns:20px 225px 22px auto;column-gap:8px;align-items:baseline;padding:6px 0}
+#slide-8 .lr .sg{font:600 30px/1 "Be Vietnam Pro";text-align:center}
+#slide-8 .lr .fig{font-size:36px;text-align:right;font-variant-numeric:tabular-nums}
+#slide-8 .lr .un{font:600 18px/1.2 "Be Vietnam Pro";white-space:nowrap}
+#slide-8 .lr .s{font-size:16px;line-height:1.3;white-space:nowrap}
+#slide-8 .lr.tot .fig,#slide-8 .lr.tot .un{font-weight:700}
+#slide-8 .rule{height:0;border-top:2px solid var(--deep);margin:4px 0}
+#slide-8 .mn{top:602px;width:40px;text-align:center;font-size:15px;color:var(--grey)}
+#slide-8 .foot{bottom:44px}
+#slide-8 .foot .src{max-width:520px}
+
+/* 9 scenarios */
+#slide-9{background:var(--tint)}
+#slide-9 .h{width:1060px}
+.sc{left:64px;width:270px}
+.sc .n{font:600 30px/1.1 "Be Vietnam Pro";letter-spacing:-.02em}
+.sc .s{margin-top:6px;font-size:16px;line-height:1.35}
+.bv{left:374px;width:200px;text-align:right;font-size:40px;font-variant-numeric:tabular-nums}
+
+/* 10 plan */
+#slide-10 .side{left:816px;top:24px;width:440px;height:672px;background:var(--mint);border-radius:24px}
+#slide-10 .h{width:720px}
+#slide-10 .ln{left:64px;width:236px;font-size:17px;line-height:1.3;font-weight:600}
+#slide-10 .mo{top:198px;width:38px;text-align:center;font-size:15px;color:var(--grey)}
+#slide-10 .foot{bottom:44px}
+#slide-10 .foot .src{max-width:720px}
+
+/* 11 open */
+#slide-11{background:var(--tint)}
+#slide-11 .h{width:720px}
+.oq{left:64px;width:696px;border-radius:24px;border:2px dashed var(--d2)}
+.oq .lab{left:30px;top:26px}
+.oq .qq{left:30px;top:56px;width:630px;font:600 30px/1.27 "Be Vietnam Pro";letter-spacing:-.02em;text-wrap:balance}
+.oq .who{left:30px;font-size:18px;line-height:1.4}
+
+/* 12 methods */
+#slide-12 .h{width:760px}
+#slide-12 .side{left:856px;top:24px;width:400px;height:672px;background:var(--tint);border-radius:24px}
+.m{left:64px;width:736px;height:92px;border-top:1px solid rgba(61,20,102,.22)}
+.m svg{position:absolute;left:0;top:16px}
+.m .n{left:96px;top:12px;width:640px;font-size:18px;line-height:1.3;font-weight:600}
+.m .o{left:96px;top:37px;width:640px;font-size:15px;line-height:1.3;color:var(--grey)}
+.m .r{left:96px;top:59px;width:640px;font-size:16px;line-height:1.35;color:var(--ink)}
+#slide-12 .pk{left:888px;top:126px;width:290px}
+#slide-12 .pk .g{padding:18px 0 20px;border-top:1px solid rgba(61,20,102,.25)}
+#slide-12 .pk .lab{font-size:18px}
+#slide-12 .pk .s{margin-top:6px;font-size:17px;line-height:1.4;color:var(--ink)}
+#slide-12 .foot{bottom:44px}
+</style>
+
+<section class="slide" id="slide-1" data-drawn="N-10=300 tỷ đ N-11=284 tỷ đ N-12=266 tỷ đ N-13=247 tỷ đ N-14=228 tỷ đ N-01=6 tỷ đ N-06=4 cửa hàng">
+  <svg width="1280" height="720" viewBox="0 0 1280 720" style="position:absolute;left:0;top:0" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="762" y="180" width="86" height="580" rx="14" fill="#FFFFFF"/>
+    <rect x="856" y="208.8" width="86" height="551.2" rx="14" fill="#A9EBDD"/>
+    <rect x="950" y="241.2" width="86" height="518.8" rx="14" fill="#FFFFFF"/>
+    <rect x="1044" y="275.4" width="86" height="484.6" rx="14" fill="#A9EBDD"/>
+    <rect x="1138" y="309.6" width="86" height="450.4" rx="14" fill="#FFFFFF"/>
+    <g stroke="#5CCDB8" stroke-width="3">
+      <line x1="778" y1="290" x2="832" y2="290"/><line x1="778" y1="300" x2="832" y2="300"/>
+      <line x1="872" y1="318.8" x2="926" y2="318.8"/><line x1="872" y1="328.8" x2="926" y2="328.8"/>
+      <line x1="966" y1="351.2" x2="1020" y2="351.2"/><line x1="966" y1="361.2" x2="1020" y2="361.2"/>
+      <line x1="1060" y1="385.4" x2="1114" y2="385.4"/><line x1="1060" y1="395.4" x2="1114" y2="395.4"/>
+      <line x1="1154" y1="442" x2="1208" y2="442"/><line x1="1154" y1="452" x2="1208" y2="452"/>
+      <line x1="778" y1="600" x2="832" y2="600"/><line x1="872" y1="600" x2="926" y2="600"/><line x1="966" y1="600" x2="1020" y2="600"/><line x1="1060" y1="600" x2="1114" y2="600"/><line x1="1154" y1="600" x2="1208" y2="600"/>
+    </g>
+    <path d="M1194 318 C1198 288 1238 286 1240 330 V506" fill="none" stroke="#793CA5" stroke-width="20"/>
+    <path d="M1230 500 H1250 V560 L1240 546 L1230 560 Z" fill="#793CA5" stroke="#793CA5" stroke-width="3"/>
+  </svg>
+  <div class="title">Từ nơi bán sách thành nơi đến đọc</div>
+  <div class="req">Đề nghị duyệt {{N-01}} để thử thẻ đọc tháng ở {{N-06}}, quyết định trước 25/01/2027.</div>
+  <div class="leg">Mỗi gáy sách là doanh thu bán sách một năm, cao bằng con số. Ruy băng tím đánh dấu đề xuất. Bản 16/12/2026.</div>
+  <div class="sp" style="left:762px;top:200px"><div class="fig">{{N-10|v}}</div><div class="uu">tỷ đ</div></div>
+  <div class="sp" style="left:856px;top:228.8px"><div class="fig">{{N-11|v}}</div><div class="uu">tỷ đ</div></div>
+  <div class="sp" style="left:950px;top:261.2px"><div class="fig">{{N-12|v}}</div><div class="uu">tỷ đ</div></div>
+  <div class="sp" style="left:1044px;top:295.4px"><div class="fig">{{N-13|v}}</div><div class="uu">tỷ đ</div></div>
+  <div class="sp" style="left:1138px;top:356px"><div class="fig">{{N-14|v}}</div><div class="uu">tỷ đ</div></div>
+  <div class="yr" style="left:762px">2022</div>
+  <div class="yr" style="left:856px">2023</div>
+  <div class="yr" style="left:950px">2024</div>
+  <div class="yr" style="left:1044px">2025</div>
+  <div class="yr" style="left:1138px">2026</div>
+</section>
+
+<section class="slide" id="slide-2" data-drawn="N-01=6 tỷ đ N-02=3.6 tỷ đ N-03=1.4 tỷ đ N-04=1 tỷ đ N-05=0.9 tỷ đ N-06=4 cửa hàng N-08=6 tháng N-09=16 cửa hàng">
+  <div class="h">Duyệt {{N-01}} để thử thẻ đọc tháng ở {{N-06}}</div>
+  <div class="fig big">{{N-01|v}}<span class="u" style="font-size:60px">tỷ đ</span></div>
+  <div class="rows flow">
+    <div class="row"><span class="d">25/01/2027</span><span class="t">Ban điều hành duyệt vốn thử nghiệm</span></div>
+    <div class="row"><span class="d">04–09/2027</span><span class="t">Mở thẻ đọc ở {{N-06}}, trong {{N-08}}</span></div>
+    <div class="row"><span class="d">10/2027</span><span class="t">Xét ngưỡng dừng, quyết định mở rộng ra {{N-09}} còn lại</span></div>
+  </div>
+  <svg width="1280" height="720" viewBox="0 0 1280 720" style="position:absolute;left:0;top:0" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="716" y="208" width="500" height="70" rx="18" fill="#5CCDB8"/>
+    <rect x="716" y="284" width="500" height="98" rx="18" fill="#A9EBDD"/>
+    <rect x="716" y="388" width="500" height="252" rx="18" fill="#7FE2CE"/>
+    <rect x="1160" y="216" width="44" height="54" rx="8" fill="#FFFFFF"/>
+    <rect x="1160" y="292" width="44" height="82" rx="8" fill="#FFFFFF"/>
+    <rect x="1160" y="396" width="44" height="236" rx="8" fill="#FFFFFF"/>
+    <g stroke="#5CCDB8" stroke-width="3"><line x1="1132" y1="404" x2="1132" y2="624"/><line x1="1142" y1="404" x2="1142" y2="624"/></g>
+    <path d="M1172 190 H1192 V352 L1182 340 L1172 352 Z" fill="#793CA5" stroke="#793CA5" stroke-width="3"/>
+  </svg>
+  <div class="bk" style="top:222px"><span class="fig" style="font-size:36px">{{N-04|v}}</span><span class="un">tỷ đ</span><span class="t">người dẫn đọc, sự kiện</span></div>
+  <div class="bk" style="top:312px"><span class="fig" style="font-size:44px">{{N-03|v}}</span><span class="un">tỷ đ</span><span class="t">hệ thống thẻ</span></div>
+  <div class="bk" style="top:416px"><span class="fig" style="font-size:72px">{{N-02|v}}</span><span class="un">tỷ đ</span></div>
+  <div class="t" style="left:744px;top:508px;width:360px">dựng góc đọc ở {{N-06}}: ghế, kệ, sách cho mượn, {{N-05}} mỗi nơi</div>
+  <footer class="foot"><span>Nguồn: dự toán thử nghiệm của phòng tài chính, 2027; báo giá hệ thống. Đều là giả định; mỗi cuốn sách dày bằng khoản chi.</span><span class="page"></span></footer>
+</section>
+
+<section class="slide" id="slide-3" data-drawn="N-15=72 tỷ đ N-16=24% N-22=82% N-23=76% N-10=300 tỷ đ N-11=284 tỷ đ N-12=266 tỷ đ N-13=247 tỷ đ N-14=228 tỷ đ N-17=5.0 triệu lượt N-18=4.8 triệu lượt N-19=4.6 triệu lượt N-20=4.3 triệu lượt N-21=4.1 triệu lượt N-07=20 cửa hàng">
+  <div class="h">Khách vẫn đến, nhưng doanh thu sách mất {{N-15}} trong bốn năm</div>
+  <svg width="1280" height="720" viewBox="0 0 1280 720" style="position:absolute;left:0;top:0" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#3D1466" stroke-opacity=".18" stroke-width="1.5"><line x1="124" y1="220" x2="570" y2="220"/><line x1="124" y1="340" x2="570" y2="340"/><line x1="124" y1="460" x2="570" y2="460"/><line x1="124" y1="580" x2="570" y2="580"/></g>
+    <polygon points="140,220 245,268 350,316 455,388 560,436 560,508 455,432 350,356 245,284" fill="#A9EBDD"/>
+    <polyline points="140,220 245,268 350,316 455,388 560,436" fill="none" stroke="#5CCDB8" stroke-width="6"/>
+    <polyline points="140,220 245,284 350,356 455,432 560,508" fill="none" stroke="#3D1466" stroke-width="8"/>
+    <circle cx="140" cy="220" r="9" fill="#3D1466"/><circle cx="560" cy="436" r="9" fill="#5CCDB8"/><circle cx="560" cy="508" r="10" fill="#3D1466"/>
+  </svg>
+  <div class="yl" style="top:210px">100%</div>
+  <div class="yl" style="top:330px">90%</div>
+  <div class="yl" style="top:450px">80%</div>
+  <div class="yl" style="top:570px">70%</div>
+  <div class="yx" style="left:100px">2022</div>
+  <div class="yx" style="left:205px">2023</div>
+  <div class="yx" style="left:310px">2024</div>
+  <div class="yx" style="left:415px">2025</div>
+  <div class="yx" style="left:520px">2026</div>
+  <div class="end" style="top:414px"><span class="fig" style="font-size:40px;color:var(--d2)">{{N-22}}</span><span class="t">lượt khách</span></div>
+  <div class="end" style="top:486px"><span class="fig" style="font-size:40px">{{N-23}}</span><span class="t b">doanh thu sách</span></div>
+  <div class="fig" style="left:812px;top:196px;font-size:220px">{{N-15|v}}<span class="u" style="font-size:56px">tỷ đ</span></div>
+  <div class="t" style="left:820px;top:430px;width:390px;font-size:20px">doanh thu sách mất đi so với năm 2022, bằng {{N-16}}</div>
+  <div class="flow" style="left:820px;top:520px;width:396px">
+    <div class="pair"><span class="fig">{{N-10|v}}</span><span class="fig ar">→</span><span class="fig">{{N-14|v}}</span><span class="s">tỷ đ</span><span class="s">doanh thu sách</span></div>
+    <div class="pair"><span class="fig" style="color:var(--d2)">{{N-17|v}}</span><span class="fig ar" style="color:var(--d2)">→</span><span class="fig" style="color:var(--d2)">{{N-21|v}}</span><span class="s">triệu lượt</span><span class="s">lượt khách</span></div>
+  </div>
+  <footer class="foot"><span>Nguồn: báo cáo bán hàng; đếm lượt khách tại cửa, {{N-07}}. Năm 2026 là 12/2025–11/2026. Đều là số đo; {{N-15}}, {{N-16}} và hai chỉ số so với 2022 là số tính ra.</span><span class="page"></span></footer>
+</section>
+
+<section class="slide" id="slide-4" data-drawn="N-24=31 trường N-25=22% N-26=58% N-27=46% N-28=38% N-29=1500 phiếu">
+  <div class="h">Bên ngoài ép việc bán sách, nhưng mở đường cho chỗ đọc</div>
+  <svg width="1280" height="720" viewBox="0 0 1280 720" style="position:absolute;left:0;top:0;z-index:1;pointer-events:none" stroke-linejoin="round">
+    <path d="M197 186 H219 V290 L208 276 L197 290 Z" fill="#793CA5" stroke="#793CA5" stroke-width="3"/>
+    <path d="M587 186 H609 V290 L598 276 L587 290 Z" fill="#793CA5" stroke="#793CA5" stroke-width="3"/>
+    <path d="M977 186 H999 V290 L988 276 L977 290 Z" fill="#793CA5" stroke="#793CA5" stroke-width="3"/>
+  </svg>
+  <div class="col" style="left:64px">
+    <div class="k">P</div><div class="nm">Chính sách</div>
+    <div class="fig">{{N-24|v}}<span class="u" style="font-size:20px">trường</span></div>
+    <div class="cap">quanh cửa hàng ngỏ ý tổ chức buổi đọc</div>
+    <div class="tag vio">có lợi cho thẻ đọc</div>
+  </div>
+  <div class="col" style="left:259px">
+    <div class="k">E</div><div class="nm">Kinh tế</div>
+    <div class="fig">{{N-25}}</div>
+    <div class="cap">sàn trực tuyến bán rẻ hơn giá tại quầy</div>
+    <div class="tag" style="color:var(--d2)">ép việc bán sách</div>
+  </div>
+  <div class="col" style="left:454px">
+    <div class="k">S</div><div class="nm">Xã hội</div>
+    <div class="fig">{{N-26}}</div>
+    <div class="cap">phụ huynh muốn con đọc sách giấy nhiều hơn</div>
+    <div class="tag vio">có lợi cho thẻ đọc</div>
+  </div>
+  <div class="col" style="left:649px">
+    <div class="k">T</div><div class="nm">Công nghệ</div>
+    <div class="fig">{{N-27}}</div>
+    <div class="cap">khách mua sách lần gần nhất trên điện thoại</div>
+    <div class="tag" style="color:var(--d2)">ép việc bán sách</div>
+  </div>
+  <div class="col" style="left:844px">
+    <div class="k">E</div><div class="nm">Môi trường</div>
+    <div class="fig">{{N-28}}</div>
+    <div class="cap">khách muốn dùng lại sách đã đọc</div>
+    <div class="tag vio">có lợi cho thẻ đọc</div>
+  </div>
+  <div class="col open" style="left:1039px">
+    <div class="k">L</div><div class="nm">Pháp lý</div>
+    <div class="fig" style="font-size:30px;top:162px;letter-spacing:-.02em;white-space:normal;width:130px;line-height:1.1">chưa làm rõ</div>
+    <div class="cap" style="top:248px">cho mượn sách trong gói thu phí có cần thỏa thuận với nhà xuất bản</div>
+    <div class="tag" style="color:var(--d2)">trưởng phòng pháp chế trả lời</div>
+  </div>
+  <footer class="foot"><span>Nguồn: sổ liên hệ của cửa hàng, 2026; so giá 300 đầu sách bán chạy, 11/2026; khảo sát {{N-29}} tại cửa hàng, 10/2026. Đều là số đo.</span><span class="page"></span></footer>
+</section>
+
+<section class="slide" id="slide-5" data-drawn="N-30=61% N-31=44% N-32=35% N-33=52% N-34=41 phút N-29=1500 phiếu">
+  <div class="h">Khách đến để tìm một cuốn đáng đọc, không chỉ để mua</div>
+  <div class="lab" style="left:64px;top:184px">Việc khách cần làm</div>
+  <div class="job">Khi có một buổi rảnh, tôi muốn tìm và đọc một cuốn đáng đọc ở nơi yên tĩnh, để thấy thời gian của mình có ích.</div>
+  <div class="box" style="left:64px;background:var(--tint)">
+    <div class="lab">Cách cũ</div>
+    <div class="w">Mua về rồi mới biết hay dở</div>
+  </div>
+  <div class="box" style="left:936px;background:var(--vio);color:#fff">
+    <div class="lab" style="color:#fff">Cách mới</div>
+    <div class="w">Đọc tại cửa hàng, mượn về bằng thẻ đọc tháng</div>
+    <div class="s" style="left:24px;top:246px;width:236px;font-size:17px">Hôm nay khách đã ở lại {{N-34}} mỗi lần</div>
+  </div>
+  <svg width="1280" height="720" viewBox="0 0 1280 720" style="position:absolute;left:0;top:0" stroke-linejoin="round">
+    <rect x="364" y="331.5" width="520" height="61" rx="12" fill="#5CCDB8"/>
+    <polygon points="872,320 914,362 872,404" fill="#5CCDB8" stroke="#5CCDB8" stroke-width="6"/>
+    <rect x="364" y="430" width="520" height="44" rx="12" fill="#793CA5"/>
+    <polygon points="872,418 908,452 872,486" fill="#793CA5" stroke="#793CA5" stroke-width="6"/>
+    <rect x="396" y="522.5" width="520" height="35" rx="10" fill="#A9EBDD"/>
+    <polygon points="408,511 372,540 408,569" fill="#A9EBDD" stroke="#A9EBDD" stroke-width="6"/>
+    <rect x="396" y="596" width="520" height="52" rx="12" fill="#A9EBDD"/>
+    <polygon points="408,584 368,622 408,660" fill="#A9EBDD" stroke="#A9EBDD" stroke-width="6"/>
+  </svg>
+  <div class="fl" style="left:386px;top:347px"><span class="fig">{{N-30}}</span><span><b>Lực đẩy:</b> mua về rồi bỏ dở</span></div>
+  <div class="fl" style="left:386px;top:437px;color:#fff"><span class="fig">{{N-31}}</span><span><b>Lực kéo:</b> sẽ ngồi lại đọc nếu có chỗ</span></div>
+  <div class="fl" style="left:428px;top:525px"><span class="fig">{{N-32}}</span><span><b>Nỗi lo:</b> ngại trả phí tháng khi không chắc có thời gian</span></div>
+  <div class="fl" style="left:428px;top:607px"><span class="fig">{{N-33}}</span><span><b>Thói quen:</b> mua trên mạng khi đã biết tên sách</span></div>
+  <footer class="foot"><span>Nguồn: khảo sát {{N-29}} tại cửa hàng, 10/2026; đếm thời gian ở lại tại bốn cửa hàng, 10/2026. Đều là số đo; độ dày mũi tên bằng tỷ lệ khách trả lời.</span><span class="page"></span></footer>
+</section>
+
+<section class="slide" id="slide-6" data-drawn="N-35=5 điểm N-36=5 điểm N-37=5 điểm N-38=0 điểm N-39=1 điểm N-40=0 điểm N-41=2 điểm N-42=1 điểm N-43=3 điểm N-44=1 điểm N-45=2 điểm N-46=1 điểm N-47=2 điểm N-48=1 điểm N-49=3 điểm N-50=5 điểm N-51=4 điểm N-52=4 điểm N-53=5 điểm">
+  <div class="h">Chuỗi đứng riêng ở chỗ ngồi đọc, người gợi ý sách và sự kiện</div>
+  <svg width="1280" height="720" viewBox="0 0 1280 720" style="position:absolute;left:0;top:0" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#3D1466" stroke-opacity=".22" stroke-width="1.5"><line x1="120" y1="196" x2="1000" y2="196"/><line x1="120" y1="260.8" x2="1000" y2="260.8"/><line x1="120" y1="325.6" x2="1000" y2="325.6"/><line x1="120" y1="390.4" x2="1000" y2="390.4"/><line x1="120" y1="455.2" x2="1000" y2="455.2"/><line x1="120" y1="520" x2="1000" y2="520"/></g>
+    <polyline points="160,196 324,196 488,196 652,520 816,455.2 980,520" fill="none" stroke="#FFFFFF" stroke-width="6"/>
+    <polyline points="160,390.4 324,455.2 488,325.6 652,455.2 816,390.4 980,455.2" fill="none" stroke="#3D1466" stroke-width="4" stroke-dasharray="2 12"/>
+    <polyline points="160,390.4 324,455.2 488,325.6 652,196 816,260.8 980,260.8" fill="none" stroke="#793CA5" stroke-width="9"/>
+    <g fill="#FFFFFF"><circle cx="160" cy="196" r="8"/><circle cx="324" cy="196" r="8"/><circle cx="488" cy="196" r="8"/><circle cx="652" cy="520" r="8"/><circle cx="816" cy="455.2" r="8"/><circle cx="980" cy="520" r="8"/></g>
+    <g fill="#3D1466"><circle cx="652" cy="455.2" r="6"/><circle cx="816" cy="390.4" r="6"/><circle cx="980" cy="455.2" r="6"/></g>
+    <g fill="#793CA5"><circle cx="160" cy="390.4" r="10"/><circle cx="324" cy="455.2" r="10"/><circle cx="488" cy="325.6" r="10"/><circle cx="652" cy="196" r="12"/><circle cx="816" cy="260.8" r="12"/><circle cx="980" cy="260.8" r="12"/></g>
+    <path d="M104 604 V612 H548 V604" fill="none" stroke="#3D1466" stroke-width="2"/>
+    <path d="M592 604 V612 H1040 V604" fill="none" stroke="#793CA5" stroke-width="4"/>
+  </svg>
+  <div class="yl" style="top:185px">5</div>
+  <div class="yl" style="top:509px">0</div>
+  <div class="el vio" style="top:248px">Chuỗi với thẻ đọc</div>
+  <div class="el" style="top:430px">Chuỗi hôm nay</div>
+  <div class="el" style="top:508px">Sàn trực tuyến</div>
+  <div class="fx" style="left:85px">Giá thấp</div>
+  <div class="fx" style="left:249px">Giao tận nhà</div>
+  <div class="fx" style="left:413px">Nhiều đầu sách</div>
+  <div class="fx" style="left:577px">Chỗ ngồi đọc</div>
+  <div class="fx" style="left:741px">Người gợi ý sách</div>
+  <div class="fx" style="left:905px">Sự kiện đọc</div>
+  <div class="t" style="left:104px;top:622px;width:444px;text-align:center">Không đua giá và giao hàng với sàn</div>
+  <div class="t b vio" style="left:592px;top:620px;width:448px;text-align:center;font-size:21px">Nâng lên: nơi chuỗi đứng riêng</div>
+  <footer class="foot"><span>Nguồn: đánh giá của ban chiến lược, 12/2026, giả định. Thang {{N-38|v}} đến {{N-53}}: {{N-38|v}} là không đầu tư. Ba yếu tố đầu, chuỗi hôm nay và chuỗi với thẻ đọc trùng nhau.</span><span class="page"></span></footer>
+</section>
+
+<section class="slide" id="slide-7" data-drawn="N-54=150000 đ N-55=50000 đ N-56=3000 cuốn N-57=2 sự kiện N-58=2 cuốn N-05=0.9 tỷ đ N-07=20 cửa hàng">
+  <div class="h">Thẻ đọc kiếm tiền từ người đến đọc, không từ từng cuốn bán ra</div>
+  <div class="c" style="left:64px;top:190px;width:221px;height:330px"><div class="lab">Đối tác chính</div><div class="it flow"><p>Nhà xuất bản</p><p>Trường học quanh cửa hàng</p><p>Tác giả, người dẫn đọc khách mời</p></div></div>
+  <div class="c" style="left:297px;top:190px;width:221px;height:159px"><div class="lab">Hoạt động chính</div><div class="it flow"><p>Chọn sách cho mượn</p><p>Dẫn đọc, tổ chức sự kiện</p></div></div>
+  <div class="c" style="left:297px;top:361px;width:221px;height:159px"><div class="lab">Nguồn lực chính</div><div class="it flow"><p>{{N-56}} cho mượn mỗi cửa hàng</p><p>{{N-07}}</p></div></div>
+  <div class="c" style="left:530px;top:190px;width:221px;height:330px;background:var(--vio);color:#fff"><div class="lab" style="color:#fff">Giá trị mang lại</div><div class="it flow"><p style="font:600 23px/1.28 'Be Vietnam Pro';letter-spacing:-.015em;margin-bottom:16px">Đọc tại chỗ, không giới hạn</p><p style="font:600 23px/1.28 'Be Vietnam Pro';letter-spacing:-.015em;margin-bottom:16px">Mượn {{N-58}} cùng lúc</p><p style="font:600 23px/1.28 'Be Vietnam Pro';letter-spacing:-.015em">{{N-57}} mỗi tháng</p></div></div>
+  <div class="c" style="left:763px;top:190px;width:221px;height:159px"><div class="lab">Quan hệ khách hàng</div><div class="it flow"><p>Người dẫn đọc biết tên thành viên</p></div></div>
+  <div class="c" style="left:763px;top:361px;width:221px;height:159px"><div class="lab">Kênh</div><div class="it flow"><p>Cửa hàng, ứng dụng thành viên</p></div></div>
+  <div class="c" style="left:996px;top:190px;width:220px;height:330px"><div class="lab">Nhóm khách hàng</div><div class="it flow"><p>Người đi làm muốn có giờ đọc</p><p>Phụ huynh có con tuổi tiểu học</p></div></div>
+  <div class="c" style="left:64px;top:532px;width:570px;height:120px">
+    <div class="lab">Cơ cấu chi phí</div>
+    <div class="fig" style="left:18px;top:52px;font-size:36px">{{N-05}}</div><div class="s" style="left:18px;top:92px;font-size:16px">dựng góc đọc mỗi cửa hàng</div>
+    <div class="fig" style="left:300px;top:52px;font-size:36px">{{N-55}}</div><div class="s" style="left:300px;top:92px;font-size:16px">vận hành mỗi thành viên mỗi tháng</div>
+  </div>
+  <div class="c" style="left:646px;top:532px;width:570px;height:120px;background:var(--mint)">
+    <div class="lab" style="color:var(--deep)">Dòng doanh thu</div>
+    <div class="fig" style="left:18px;top:50px;font-size:52px">{{N-54}}</div>
+    <div class="t" style="left:300px;top:58px;width:250px;font-size:18px">phí mỗi thành viên mỗi tháng</div>
+  </div>
+  <footer class="foot"><span>Nguồn: kế hoạch kinh doanh thẻ đọc và dự toán góc đọc, 2027; danh sách cửa hàng 11/2026. Phí, chi phí, số sách và sự kiện là giả định.</span><span class="page"></span></footer>
+</section>
+
+<section class="slide" id="slide-8" data-drawn="N-62=20 tháng N-54=150000 đ N-55=50000 đ N-59=100000 đ N-60=450 thành viên N-61=45000000 đ N-05=0.9 tỷ đ">
+  <div class="side"></div>
+  <div class="h">Mỗi cửa hàng hoàn vốn góc đọc sau {{N-62}}</div>
+  <div class="led flow">
+    <div class="lr"><span class="sg"></span><span class="fig">{{N-54|v}}</span><span class="un">đ</span><span class="s">phí mỗi tháng</span></div>
+    <div class="lr"><span class="sg">−</span><span class="fig">{{N-55|v}}</span><span class="un">đ</span><span class="s">chi phí vận hành</span></div>
+    <div class="rule"></div>
+    <div class="lr"><span class="sg"></span><span class="fig">{{N-59|v}}</span><span class="un">đ</span><span class="s">mỗi thành viên góp</span></div>
+    <div class="lr"><span class="sg">×</span><span class="fig">{{N-60|v}}</span><span class="un"></span><span class="s">thành viên, kịch bản giữa</span></div>
+    <div class="rule"></div>
+    <div class="lr tot"><span class="sg"></span><span class="fig">{{N-61|v}}</span><span class="un">đ</span><span class="s b">mỗi cửa hàng mỗi tháng</span></div>
+  </div>
+  <div class="fig" style="left:630px;top:40px;font-size:220px">{{N-62|v}}<span class="u" style="font-size:56px">tháng</span></div>
+  <div class="t" style="left:640px;top:262px;width:560px;color:var(--grey)">tính từ khi cửa hàng đủ {{N-60}}</div>
+  <div class="t" style="left:640px;top:316px;width:576px">{{N-05}} vốn góc đọc = {{N-62|v}} tháng × {{N-61|tr}} triệu đ</div>
+  <svg width="1280" height="720" viewBox="0 0 1280 720" style="position:absolute;left:0;top:0" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M641 380 V368 H1210 V380" fill="none" stroke="#3D1466" stroke-width="2"/>
+    <g>
+      <rect x="640" y="396" width="24" height="182" rx="5" fill="#5CCDB8"/><rect x="668.8" y="396" width="24" height="182" rx="5" fill="#A9EBDD"/><rect x="697.6" y="396" width="24" height="182" rx="5" fill="#7FE2CE"/><rect x="726.4" y="396" width="24" height="182" rx="5" fill="#A9EBDD"/>
+      <rect x="755.2" y="396" width="24" height="182" rx="5" fill="#5CCDB8"/><rect x="784" y="396" width="24" height="182" rx="5" fill="#A9EBDD"/><rect x="812.8" y="396" width="24" height="182" rx="5" fill="#7FE2CE"/><rect x="841.6" y="396" width="24" height="182" rx="5" fill="#A9EBDD"/>
+      <rect x="870.4" y="396" width="24" height="182" rx="5" fill="#5CCDB8"/><rect x="899.2" y="396" width="24" height="182" rx="5" fill="#A9EBDD"/><rect x="928" y="396" width="24" height="182" rx="5" fill="#7FE2CE"/><rect x="956.8" y="396" width="24" height="182" rx="5" fill="#A9EBDD"/>
+      <rect x="985.6" y="396" width="24" height="182" rx="5" fill="#5CCDB8"/><rect x="1014.4" y="396" width="24" height="182" rx="5" fill="#A9EBDD"/><rect x="1043.2" y="396" width="24" height="182" rx="5" fill="#7FE2CE"/><rect x="1072" y="396" width="24" height="182" rx="5" fill="#A9EBDD"/>
+      <rect x="1100.8" y="396" width="24" height="182" rx="5" fill="#5CCDB8"/><rect x="1129.6" y="396" width="24" height="182" rx="5" fill="#A9EBDD"/><rect x="1158.4" y="396" width="24" height="182" rx="5" fill="#7FE2CE"/><rect x="1187.2" y="396" width="24" height="182" rx="5" fill="#A9EBDD"/>
+    </g>
+    <rect x="632" y="580" width="588" height="12" rx="6" fill="#3D1466"/>
+    <path d="M1192 380 H1206 V542 L1199 532 L1192 542 Z" fill="#793CA5" stroke="#793CA5" stroke-width="3"/>
+  </svg>
+  <div class="mn" style="left:632px">1</div>
+  <div class="mn" style="left:747.2px">5</div>
+  <div class="mn" style="left:891.2px">10</div>
+  <div class="mn" style="left:1035.2px">15</div>
+  <div class="mn" style="left:1179.2px">20</div>
+  <footer class="foot"><span class="src">Nguồn: kế hoạch thẻ đọc, 2027. Giả định: phí, chi phí, {{N-60}}.</span><span class="page"></span></footer>
+</section>
+
+<section class="slide" id="slide-9" data-drawn="N-68=10.8 tỷ đ N-72=60% N-67=7.2 tỷ đ N-69=14.4 tỷ đ N-63=300 thành viên N-60=450 thành viên N-64=600 thành viên N-65=30 tháng N-62=20 tháng N-66=15 tháng N-71=18 tỷ đ N-07=20 cửa hàng N-59=100000 đ N-15=72 tỷ đ N-70=25%">
+  <div class="h">Kịch bản giữa góp {{N-68}} mỗi năm, bù {{N-72}} lãi gộp sách đã mất</div>
+  <svg width="1280" height="720" viewBox="0 0 1280 720" style="position:absolute;left:0;top:0" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M350 200 H652 Q670 200 670 218 V298 Q670 316 652 316 H350 Z" fill="#7FE2CE"/>
+    <path d="M350 352 H812 Q830 352 830 370 V450 Q830 468 812 468 H350 Z" fill="#793CA5"/>
+    <path d="M350 504 H972 Q990 504 990 522 V602 Q990 620 972 620 H350 Z" fill="#5CCDB8"/>
+    <line x1="350" y1="186" x2="350" y2="634" stroke="#3D1466" stroke-width="2"/>
+    <line x1="1150" y1="186" x2="1150" y2="634" stroke="#3D1466" stroke-width="3" stroke-dasharray="2 10"/>
+  </svg>
+  <div class="sc flow" style="top:214px"><div class="n">Thấp</div><div class="s">{{N-63}} mỗi cửa hàng<br>hoàn vốn sau {{N-65}}</div></div>
+  <div class="sc flow" style="top:366px"><div class="n vio">Giữa</div><div class="s">{{N-60}} mỗi cửa hàng<br>hoàn vốn sau {{N-62}}</div></div>
+  <div class="sc flow" style="top:518px"><div class="n">Cao</div><div class="s">{{N-64}} mỗi cửa hàng<br>hoàn vốn sau {{N-66}}</div></div>
+  <div class="fig bv" style="top:238px">{{N-67}}</div>
+  <div class="fig bv" style="top:390px;color:#fff">{{N-68}}</div>
+  <div class="fig bv" style="top:542px">{{N-69}}</div>
+  <div class="fig vio" style="left:852px;top:370px;font-size:52px">bù {{N-72}}</div>
+  <div class="s" style="left:856px;top:428px;width:270px;font-size:17px">lãi gộp sách đã mất mỗi năm</div>
+  <div class="fig" style="left:734px;top:212px;width:396px;text-align:right;font-size:40px">{{N-71}}</div>
+  <div class="s" style="left:734px;top:258px;width:396px;text-align:right;font-size:17px">lãi gộp sách mất mỗi năm, so với 2022</div>
+  <footer class="foot"><span>Nguồn: kế hoạch thẻ đọc, {{N-07}}, góp {{N-59}} mỗi thành viên mỗi tháng (giả định). Lãi gộp mất = {{N-15}} × {{N-70}}.</span><span class="page"></span></footer>
+</section>
+
+<section class="slide" id="slide-10" data-drawn="N-08=6 tháng N-06=4 cửa hàng N-75=200 thành viên N-76=300 thành viên N-77=50% N-09=16 cửa hàng">
+  <div class="side"></div>
+  <div class="h">Thử {{N-08}} ở {{N-06}}, dưới ngưỡng thì dừng</div>
+  <div class="lab" style="left:64px;top:198px;font-size:15px;color:var(--grey)">Tháng, năm 2027</div>
+  <div class="mo" style="left:310.4px">1</div><div class="mo" style="left:349.2px">2</div><div class="mo" style="left:388px">3</div><div class="mo" style="left:426.9px">4</div><div class="mo" style="left:465.7px">5</div><div class="mo" style="left:504.5px">6</div><div class="mo" style="left:543.4px">7</div><div class="mo" style="left:582.2px">8</div><div class="mo" style="left:621px">9</div><div class="mo" style="left:659.9px">10</div><div class="mo" style="left:698.7px">11</div><div class="mo" style="left:737.5px">12</div>
+  <svg width="1280" height="720" viewBox="0 0 1280 720" style="position:absolute;left:0;top:0" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#3D1466" stroke-opacity=".14" stroke-width="1.5"><line x1="64" y1="293" x2="776" y2="293"/><line x1="64" y1="359" x2="776" y2="359"/><line x1="64" y1="425" x2="776" y2="425"/><line x1="64" y1="491" x2="776" y2="491"/></g>
+    <line x1="679.4" y1="228" x2="679.4" y2="588" stroke="#3D1466" stroke-width="3"/>
+    <circle cx="340" cy="260" r="11" fill="#3D1466"/>
+    <rect x="348.8" y="311" width="77.7" height="30" rx="8" fill="#5CCDB8"/>
+    <rect x="426.5" y="377" width="233" height="30" rx="8" fill="#793CA5"/>
+    <circle cx="679.4" cy="458" r="13" fill="#3D1466"/>
+    <rect x="699.3" y="509" width="76.7" height="30" rx="8" fill="#D9F6EE" stroke="#5A3A7E" stroke-width="2" stroke-dasharray="6 6"/>
+  </svg>
+  <div class="ln" style="top:249px">Ban điều hành duyệt vốn</div>
+  <div class="s" style="left:358px;top:248px;color:var(--grey)">25/01</div>
+  <div class="ln" style="top:315px">Dựng góc đọc ở {{N-06}}</div>
+  <div class="ln vio" style="top:381px">Mở thẻ đọc</div>
+  <div class="ln" style="top:447px">Xét ngưỡng dừng</div>
+  <div class="ln" style="top:504px">Mở rộng ra {{N-09}} nếu đạt</div>
+  <div class="s b" style="left:368px;top:566px;width:296px;text-align:right">10/2027: quyết định mở rộng</div>
+  <div class="lab" style="left:856px;top:64px;font-size:22px;color:var(--deep)">Ngưỡng dừng</div>
+  <div class="fig" style="left:848px;top:110px;font-size:172px">{{N-75|v}}</div>
+  <div class="t" style="left:856px;top:300px;width:360px;font-size:20px">thành viên mỗi cửa hàng vào tháng thứ sáu, 09/2027</div>
+  <svg width="1280" height="720" viewBox="0 0 1280 720" style="position:absolute;left:0;top:0" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="856" y="410" width="360" height="18" rx="9" fill="#FFFFFF"/>
+    <path d="M865 410 H1096 V428 H865 Q856 428 856 419 Q856 410 865 410 Z" fill="#5CCDB8"/>
+    <line x1="1096" y1="398" x2="1096" y2="440" stroke="#3D1466" stroke-width="3"/>
+    <circle cx="1204" cy="419" r="12" fill="#793CA5"/>
+  </svg>
+  <div class="s" style="left:856px;top:440px;font-size:16px">dừng</div>
+  <div class="s b" style="left:1076px;top:440px;font-size:16px">{{N-75|v}}</div>
+  <div class="s b vio" style="left:1016px;top:466px;width:200px;text-align:right;font-size:17px">mục tiêu {{N-76}}</div>
+  <div style="left:856px;top:524px;width:360px;border-top:1px solid rgba(61,20,102,.35)"></div>
+  <div style="left:856px;top:540px;width:360px;font:600 26px/1.25 'Be Vietnam Pro';letter-spacing:-.015em">Gia hạn tháng thứ hai dưới {{N-77}} cũng dừng</div>
+  <footer class="foot"><span class="src">Nguồn: kế hoạch thử nghiệm; ngưỡng do phòng tài chính, mục tiêu do giám đốc kinh doanh đặt. Đều là giả định.</span><span class="page"></span></footer>
+</section>
+
+<section class="slide" id="slide-11" data-drawn="">
+  <div class="h">Còn hai câu hỏi, một câu chặn ngày mở thẻ</div>
+  <div class="oq" style="top:196px;height:226px">
+    <div class="lab">Chặn ngày mở thẻ, 04/2027</div>
+    <div class="qq">Cho mượn sách trong gói thu phí có cần thỏa thuận với nhà xuất bản không?</div>
+    <div class="who" style="top:166px">Trưởng phòng pháp chế trả lời.</div>
+  </div>
+  <div class="oq" style="top:446px;height:204px;border-color:rgba(61,20,102,.45)">
+    <div class="lab">Không chặn, đo trong lúc thử</div>
+    <div class="qq">Thành viên mượn sách có mua ít sách hơn tại cửa hàng thử không?</div>
+    <div class="who" style="top:146px">Giám đốc kinh doanh trả lời.</div>
+  </div>
+  <svg width="1280" height="720" viewBox="0 0 1280 720" style="position:absolute;left:0;top:0" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="802" y="250" width="64" height="340" rx="12" fill="#5CCDB8"/>
+    <rect x="874" y="300" width="70" height="290" rx="13" fill="none" stroke="#5A3A7E" stroke-width="3" stroke-dasharray="8 9"/>
+    <rect x="952" y="190" width="58" height="400" rx="11" fill="#7FE2CE"/>
+    <rect x="1018" y="270" width="52" height="320" rx="10" fill="#FFFFFF"/>
+    <rect x="1078" y="350" width="72" height="240" rx="13" fill="none" stroke="#5A3A7E" stroke-width="3" stroke-dasharray="8 9"/>
+    <rect x="1158" y="230" width="58" height="360" rx="11" fill="#A9EBDD"/>
+    <g stroke-width="3">
+      <g stroke="#FFFFFF"><line x1="816" y1="290" x2="852" y2="290"/><line x1="816" y1="300" x2="852" y2="300"/><line x1="816" y1="552" x2="852" y2="552"/><line x1="966" y1="230" x2="996" y2="230"/><line x1="966" y1="240" x2="996" y2="240"/><line x1="966" y1="552" x2="996" y2="552"/><line x1="1172" y1="270" x2="1202" y2="270"/><line x1="1172" y1="280" x2="1202" y2="280"/><line x1="1172" y1="552" x2="1202" y2="552"/></g>
+      <g stroke="#7FE2CE"><line x1="1030" y1="310" x2="1058" y2="310"/><line x1="1030" y1="320" x2="1058" y2="320"/><line x1="1030" y1="552" x2="1058" y2="552"/></g>
+    </g>
+    <rect x="794" y="594" width="430" height="12" rx="6" fill="#3D1466"/>
+  </svg>
+  <div class="s" style="left:802px;top:620px;width:414px;font-size:17px">Hai chỗ trống trên kệ: hai câu hỏi đang chờ trả lời.</div>
+  <footer class="foot"><span>Nguồn: danh sách câu hỏi mở của ý tưởng, 16/12/2026.</span><span class="page"></span></footer>
+</section>
+
+<section class="slide" id="slide-12" data-drawn="N-70=25% N-29=1500 phiếu N-15=72 tỷ đ N-62=20 tháng N-68=10.8 tỷ đ N-72=60% N-65=30 tháng N-66=15 tháng">
+  <div class="side"></div>
+  <div class="h">Năm phương pháp dẫn tới một đề xuất: thẻ đọc tháng</div>
+  <div class="m" style="top:192px">
+    <svg width="72" height="56" viewBox="0 0 72 56"><g fill="#5CCDB8"><rect x="0" y="4" width="9" height="48" rx="3"/><rect x="12.6" y="4" width="9" height="48" rx="3"/><rect x="25.2" y="4" width="9" height="48" rx="3"/><rect x="37.8" y="4" width="9" height="48" rx="3"/><rect x="50.4" y="4" width="9" height="48" rx="3"/></g><rect x="63.5" y="5" width="7.5" height="46" rx="3" fill="none" stroke="#5A3A7E" stroke-width="1.5" stroke-dasharray="3 3"/><g fill="#793CA5"><rect x="2" y="0" width="5" height="16" rx="1.5"/><rect x="27.2" y="0" width="5" height="16" rx="1.5"/><rect x="52.4" y="0" width="5" height="16" rx="1.5"/></g></svg>
+    <div class="n">Sáu nhóm yếu tố bên ngoài (PESTEL)</div>
+    <div class="o">Francis J. Aguilar, 1967, sau mở rộng thành sáu nhóm</div>
+    <div class="r">Giá và điện thoại ép bán sách; trường học, phụ huynh mở đường cho chỗ đọc.</div>
+  </div>
+  <div class="m" style="top:284px">
+    <svg width="72" height="56" viewBox="0 0 72 56" stroke-linejoin="round"><rect x="0" y="2" width="60" height="12" rx="4" fill="#5CCDB8"/><path d="M58 -1 L70 8 L58 17 Z" fill="#5CCDB8"/><rect x="0" y="18" width="60" height="9" rx="3" fill="#793CA5"/><path d="M58 15 L69 22.5 L58 30 Z" fill="#793CA5"/><rect x="12" y="32" width="60" height="7" rx="3" fill="#A9EBDD"/><path d="M14 29 L3 35.5 L14 42 Z" fill="#A9EBDD"/><rect x="12" y="44" width="60" height="11" rx="4" fill="#A9EBDD"/><path d="M14 41 L2 49.5 L14 58 Z" fill="#A9EBDD"/></svg>
+    <div class="n">Việc khách cần làm và bốn lực (Jobs to be Done)</div>
+    <div class="o">Clayton M. Christensen; bốn lực của Bob Moesta và Chris Spiek</div>
+    <div class="r">Khách đến để tìm và đọc một cuốn đáng đọc; lực kéo là chỗ ngồi đọc.</div>
+  </div>
+  <div class="m" style="top:376px">
+    <svg width="72" height="56" viewBox="0 0 72 56" stroke-linecap="round" stroke-linejoin="round"><polyline points="4,6 18,6 32,6 46,52 58,44 70,52" fill="none" stroke="#5CCDB8" stroke-width="2.5"/><polyline points="4,32 18,42 32,22 46,6 58,16 70,16" fill="none" stroke="#793CA5" stroke-width="4"/></svg>
+    <div class="n">Bản đồ chiến lược Đại dương xanh (Strategy Canvas)</div>
+    <div class="o">W. Chan Kim và Renée Mauborgne, 2005</div>
+    <div class="r">Không đua giá và giao hàng; nâng chỗ ngồi đọc, người gợi ý sách và sự kiện.</div>
+  </div>
+  <div class="m" style="top:468px">
+    <svg width="72" height="56" viewBox="0 0 72 56"><g fill="#D9F6EE"><rect x="0" y="0" width="13" height="38" rx="3"/><rect x="15" y="0" width="13" height="18" rx="3"/><rect x="15" y="20" width="13" height="18" rx="3"/><rect x="44" y="0" width="13" height="18" rx="3"/><rect x="44" y="20" width="13" height="18" rx="3"/><rect x="59" y="0" width="13" height="38" rx="3"/><rect x="0" y="40" width="35" height="16" rx="3"/></g><rect x="37" y="40" width="35" height="16" rx="3" fill="#7FE2CE"/><rect x="30" y="0" width="12" height="38" rx="3" fill="#793CA5"/></svg>
+    <div class="n">Mô hình kinh doanh trên một trang (Business Model Canvas)</div>
+    <div class="o">Alexander Osterwalder và Yves Pigneur, 2010</div>
+    <div class="r">Thu phí tháng từ người đến đọc; chi chính là góc đọc, người dẫn.</div>
+  </div>
+  <div class="m" style="top:560px">
+    <svg width="72" height="56" viewBox="0 0 72 56"><rect x="0" y="4" width="32" height="12" rx="4" fill="#7FE2CE"/><rect x="0" y="22" width="48" height="12" rx="4" fill="#793CA5"/><rect x="0" y="40" width="64" height="12" rx="4" fill="#5CCDB8"/></svg>
+    <div class="n">Lập ba kịch bản</div>
+    <div class="o">Herman Kahn, thập niên 1950</div>
+    <div class="r">Mỗi cửa hàng hoàn vốn sau {{N-66|v}} đến {{N-65}}, tùy số thành viên.</div>
+  </div>
+  <svg width="1280" height="720" viewBox="0 0 1280 720" style="position:absolute;left:0;top:0" stroke-linejoin="round">
+    <path d="M1196 -4 H1218 V150 L1207 136 L1196 150 Z" fill="#793CA5" stroke="#793CA5" stroke-width="3"/>
+  </svg>
+  <div class="lab" style="left:888px;top:62px;font-size:22px;color:var(--deep);width:290px">Loại số trong đề xuất</div>
+  <div class="pk flow">
+   <div class="g">
+    <div class="lab">Đo được</div>
+    <div class="s">Doanh thu sách và lượt khách 2022–2026, biên lãi gộp {{N-70}}, khảo sát {{N-29}}, so giá, số cửa hàng.</div>
+   </div>
+   <div class="g">
+    <div class="lab">Giả định</div>
+    <div class="s">Vốn thử nghiệm, phí và chi phí của thẻ, số thành viên trong ba kịch bản, ngưỡng dừng, điểm trên bản đồ chiến lược.</div>
+   </div>
+   <div class="g">
+    <div class="lab">Tính ra</div>
+    <div class="s">Doanh thu sách mất {{N-15}}, phần góp mỗi thành viên, hoàn vốn {{N-62}}, {{N-68}} mỗi năm ở kịch bản giữa, bù {{N-72}}.</div>
+   </div>
+  </div>
+  <footer class="foot"><span>Nguồn: hồ sơ ý tưởng, 16/12/2026. Mọi công ty, con số và khảo sát trong đề xuất này là hư cấu.</span><span class="page"></span></footer>
+</section>

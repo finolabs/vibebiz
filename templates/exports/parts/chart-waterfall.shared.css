@@ -1,27 +1,27 @@
 /* vibebiz part: chart-waterfall */
-  .vb-wf-doc td:nth-child(2), .vb-wf-doc td:last-child { white-space: nowrap; }
-  .vb-wf-doc td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }
-  .vb-wf-conn { stroke: var(--mark); stroke-width: 1.5; stroke-dasharray: 3 3; }
-  .vb-wf-bar.is-start, .vb-wf-bar.is-total { fill: var(--ink-2); }
-  .vb-wf-bar.is-pos, .vb-wf-bar.is-neg, .vb-wf-bar.is-gap { fill: var(--mark-2); }
-  .vb-wf-bar.is-hl { fill: var(--accent); }
-  .vb-wf-svg .vb-chart-val { font-size: 16px; font-weight: 600; fill: var(--ink); font-variant-numeric: tabular-nums; }
-  .vb-wf-svg .is-hl > .vb-chart-val { fill: var(--acc-ink); }
-  .vb-wf-svg .is-in > .vb-chart-val, .vb-wf-svg .vb-wf-kind.is-in { fill: var(--surface); }
-  .vb-wf-svg .is-in.is-hl > .vb-chart-val { fill: var(--on-accent); }
-  .vb-wf-svg .is-in > .vb-chart-val { stroke: none; }
-  .vb-wf-svg .vb-wf-kind { font-size: 14px; }
-  .vb-wf-kind {
-    fill: var(--ink-2);
-    font-weight: 700;
-  }
-  .vb-wf-kind.is-in {
-    fill: var(--surface);
-  }
-  span.vb-wf-kind {
-    display: inline-block;
-    margin-left: 0.4em;
-    font-size: 0.85em;
-    font-weight: 600;
-    color: var(--ink-2);
-  }
+.vb-wf-doc td:nth-child(2), .vb-wf-doc td:last-child { white-space: nowrap; }
+.vb-wf-doc td.num-cell .badge-est { display: table; margin: 0.3em 0 0; }
+.vb-wf-conn { stroke: var(--mark); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.vb-wf-bar.is-start, .vb-wf-bar.is-total { fill: var(--ink-2); }
+.vb-wf-bar.is-pos, .vb-wf-bar.is-neg, .vb-wf-bar.is-gap { fill: var(--mark-2); }
+.vb-wf-bar.is-hl { fill: var(--accent); }
+.vb-wf-svg .vb-chart-val { font-size: 16px; font-weight: 600; fill: var(--ink); font-variant-numeric: tabular-nums; }
+.vb-wf-svg .is-hl > .vb-chart-val { fill: var(--acc-ink); }
+.vb-wf-svg .is-in > .vb-chart-val, .vb-wf-svg .vb-wf-kind.is-in { fill: var(--surface); }
+.vb-wf-svg .is-in.is-hl > .vb-chart-val { fill: var(--on-accent); }
+.vb-wf-svg .is-in > .vb-chart-val { stroke: none; }
+.vb-wf-svg .vb-wf-kind { font-size: 14px; }
+.vb-wf-kind {
+fill: var(--ink-2);
+font-weight: 700;
+}
+.vb-wf-kind.is-in {
+fill: var(--surface);
+}
+span.vb-wf-kind {
+display: inline-block;
+margin-left: 0.4em;
+font-size: 0.85em;
+font-weight: 600;
+color: var(--ink-2);
+}

@@ -18,6 +18,7 @@
   .donut-svg { display: block; width: min(100%, 17cqw); height: auto; }
   .donut-track { fill: none; stroke: var(--rule); stroke-width: 26; }
   .donut-arc { fill: none; stroke: var(--accent); stroke-width: 26; }
+  .donut-arc.is-part { fill: var(--accent); stroke: none; }
   .donut-label { fill: var(--quiet); }
   @container slide (max-width: 680px) {
     /* Charts: full width, values above their bars (never clipped), labels at least the small text size. */

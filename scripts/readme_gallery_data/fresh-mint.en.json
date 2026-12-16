@@ -1,0 +1,286 @@
+{
+  "idea": {
+    "id": "dat-hang-tuoi-theo-du-bao",
+    "title": "Order fresh food by forecast to throw less away at closing",
+    "language": "en",
+    "version": "2026-12-16",
+    "draft": false,
+    "estimate_status": "not-applicable"
+  },
+  "board": {
+    "frameworks": [
+      {"id": "driver-tree", "name": "Driver tree", "origin": "Breaking a financial measure into its factors, as in the DuPont model", "result": "The waste rate is the only factor this proposal changes"},
+      {"id": "five-whys", "name": "Five Whys", "origin": "Sakichi Toyoda, Toyota Production System", "result": "Root cause: store managers have no forecast to order from"},
+      {"id": "build-buy-partner-roi", "name": "Keep, fix the process, rent or build", "origin": "Make-or-buy comparison in operations management", "result": "Renting forecast software cuts waste as much as building, for about a third of the cost"},
+      {"id": "test-and-control-pilot", "name": "Pilot with a control group", "origin": "R. A. Fisher's design of experiments", "result": "Ten pilot stores against ten that keep the old way, stopped at week 6 if short"},
+      {"id": "payback", "name": "Payback period", "origin": "Basic investment appraisal", "result": "Pays back in 8 months across the chain"},
+      {"id": "raci", "name": "Responsibility matrix (RACI)", "origin": "Common project management practice", "result": "Store managers keep the approval of every order"}
+    ],
+    "slides": [
+      {
+        "n": 1,
+        "title": "Approve {{N-20}} to try forecast ordering in {{N-24}} for {{N-26}}",
+        "message": "The goal is to bring fresh-food waste from {{N-03}} to {{N-29}}; decision by 15/01/2027.",
+        "composition": "statement",
+        "source_fields": ["Decision requested", "Cost & Risk"],
+        "frameworks": [],
+        "blocks": [
+          {"type": "figures", "items": [
+            {"ref": "N-20", "caption": "Pilot budget", "highlight": true},
+            {"ref": "N-29", "caption": "Target waste rate"},
+            {"ref": "N-31", "caption": "Stop threshold at week 6"}
+          ]},
+          {"type": "list", "title": "The budget covers", "items": [
+            {"text": "Forecast software and model set-up", "ref": "N-21"},
+            {"text": "Links to sales, stock and supplier data", "ref": "N-22"},
+            {"text": "Training and one person to follow up", "ref": "N-23"}
+          ]},
+          {"type": "deadline", "date": "2027-01-15", "text": "Decision on the pilot"}
+        ]
+      },
+      {
+        "n": 2,
+        "title": "The chain throws away {{N-06}} of fresh food at closing every year",
+        "message": "Tomorrow's order copies today's, so on rainy and quiet days the surplus is thrown away.",
+        "composition": "hero-full",
+        "layout": "tree",
+        "source_fields": ["Problem & Why"],
+        "frameworks": ["Driver tree", "Five Whys"],
+        "blocks": [
+          {"type": "tree", "id": "s2-tree", "title": "Yearly waste split into its factors", "source": "End-of-day waste report", "root": {"label": "Fresh food thrown away each year", "ref": "N-06"},
+           "nodes": [
+             {"label": "Waste per store per day", "ref": "N-04", "children": [
+               {"label": "Fresh food ordered per day", "ref": "N-02"},
+               {"label": "Waste rate", "ref": "N-03", "highlight": true}
+             ]},
+             {"label": "Stores", "ref": "N-01"},
+             {"label": "Trading days a year", "ref": "N-05"}
+           ]},
+          {"type": "cause", "form": "whys", "id": "s2-whys", "title": "Why fresh food is thrown away", "source": "Order log, store manager survey", "symptom": "{{N-03}} of fresh food is thrown away at closing every day",
+           "steps": [
+             {"level": 1, "text": "Every day we order more than we sell"},
+             {"level": 2, "text": "On rainy and quiet days sales drop but orders do not", "ref": "N-12"},
+             {"level": 3, "text": "Tomorrow's order copies today's numbers", "ref": "N-07"},
+             {"level": 4, "text": "Store managers have a few minutes for many items", "ref": "N-08"},
+             {"level": 5, "text": "No forecast by weather, weekday or promotion", "root": true}
+           ]},
+          {"type": "chart", "kind": "bar", "id": "s2-week", "title": "Daily waste in one sample store: rainy days jump", "source": "Waste report of one sample store", "period": "12–18/10/2026",
+           "refs": ["N-10", "N-11", "N-12", "N-13", "N-14", "N-15", "N-16"], "target_ref": "N-02"}
+        ]
+      },
+      {
+        "n": 3,
+        "title": "Bring waste from {{N-03}} to {{N-29}} without emptier shelves",
+        "message": "Cut waste by {{N-30}} while early stock-outs stay at or under {{N-33}}.",
+        "composition": "split-50",
+        "source_fields": ["Outcome", "Success Criteria"],
+        "frameworks": [],
+        "blocks": [
+          {"type": "compare", "form": "bars", "items": [
+            {"label": "Today", "ref": "N-03"},
+            {"label": "Target", "ref": "N-29", "highlight": true}
+          ]},
+          {"type": "callout", "tone": "risk", "label": "Safety limit", "text": "Stock-outs before 7 pm stay at or under {{N-33}}, now {{N-32}}"}
+        ]
+      },
+      {
+        "n": 4,
+        "title": "Renting forecast software cuts waste as much as building, for about a third of the cost",
+        "message": "A manual fix is cheap but cuts little; building is costly and slow.",
+        "composition": "bento",
+        "layout": "options",
+        "source_fields": ["Alternatives"],
+        "frameworks": ["Keep, fix the process, rent or build"],
+        "blocks": [
+          {"type": "options", "measure": "Waste cut, cost, time to run", "items": [
+            {"label": "Keep as is", "summary": "No waste cut, no extra cost"},
+            {"label": "Weekday factor table", "refs": ["N-44", "N-45", "N-48"]},
+            {"label": "Rent forecast software", "refs": ["N-30", "N-38", "N-26"], "highlight": true},
+            {"label": "Build our own model", "refs": ["N-30", "N-46", "N-47"]}
+          ]}
+        ]
+      },
+      {
+        "n": 5,
+        "title": "Each evening the system suggests the order; the manager edits and approves it in {{N-27}}",
+        "message": "The store manager keeps the last word; the system only replaces copying yesterday's order.",
+        "composition": "hero-full",
+        "layout": "journey",
+        "source_fields": ["Alternatives (chosen)", "User Story 1", "AI-fit"],
+        "frameworks": [],
+        "blocks": [
+          {"type": "journey", "title": "One ordering loop a day", "source": "Solution file", "steps": [
+            {"when": "20:00", "what": "The system suggests a quantity for every item", "ref": "N-09"},
+            {"when": "21:00", "what": "The store manager edits, approves and sends to suppliers", "ref": "N-27"},
+            {"when": "05:00", "what": "Goods arrive at the store"},
+            {"when": "22:00", "what": "Waste is counted; the system learns for the next day"}
+          ]},
+          {"type": "compare", "form": "bars", "items": [
+            {"label": "Today: copy yesterday's order", "ref": "N-08"},
+            {"label": "With suggestions: review the outliers", "ref": "N-27", "highlight": true}
+          ]},
+          {"type": "list", "title": "The system uses", "items": [
+            {"text": "Sales history", "ref": "N-28"},
+            {"text": "Tomorrow's weather forecast"},
+            {"text": "Promotion calendar"}
+          ]}
+        ]
+      },
+      {
+        "n": 6,
+        "title": "The first release covers fresh food in {{N-24}} only",
+        "message": "The pilot covers all {{N-09}} of fresh food per store; dry goods come later.",
+        "composition": "split-50",
+        "source_fields": ["User Scenarios & Testing", "Requirements (out of scope)"],
+        "frameworks": [],
+        "blocks": [
+          {"type": "compare", "form": "cards", "emphasis": 0, "items": [
+            {"label": "Now", "summary": "Fresh food in the pilot stores", "refs": ["N-24", "N-09"]},
+            {"label": "Later", "summary": "Dry goods, frozen food, central warehouse"}
+          ]}
+        ]
+      },
+      {
+        "n": 7,
+        "title": "Across the chain: spend {{N-38}}, pay back in {{N-40}}",
+        "message": "Waste falls by {{N-34}} a year; less {{N-35}} in software fees leaves {{N-36}}.",
+        "composition": "top-kpi-strip",
+        "source_fields": ["Size and scenarios", "Cost & Risk"],
+        "frameworks": ["Payback period"],
+        "blocks": [
+          {"type": "chart", "kind": "waterfall", "id": "s7-bridge", "title": "Money kept each year across the chain", "source": "Finance team estimate", "period": "2027", "refs": ["N-34", "N-35", "N-36"]},
+          {"type": "figures", "items": [
+            {"ref": "N-38", "caption": "Total spend: pilot and roll-out"},
+            {"ref": "N-39", "caption": "Money kept each month"},
+            {"ref": "N-40", "caption": "Payback", "highlight": true}
+          ]},
+          {"type": "list", "title": "Total spend covers", "items": [
+            {"text": "Pilot", "ref": "N-20"},
+            {"text": "Roll-out to the other stores", "ref": "N-37"}
+          ]},
+          {"type": "figures", "items": [
+            {"ref": "N-43", "caption": "Yearly waste once the target is met"}
+          ]}
+        ]
+      },
+      {
+        "n": 8,
+        "title": "Stop at week 6 if waste falls less than {{N-31}} against the control group",
+        "message": "Below that, the chain would need more than {{N-41}} to pay back.",
+        "composition": "annotated",
+        "layout": "meter",
+        "source_fields": ["Cost & Risk", "Outcome (kill criteria)"],
+        "frameworks": ["Pilot with a control group"],
+        "blocks": [
+          {"type": "meter", "form": "gauge", "ref": "N-31", "title": "Stop threshold at week 6"},
+          {"type": "controls", "items": [
+            {"text": "Pilot waste beats control by less than {{N-31}}: stop", "stop": true},
+            {"text": "Stock-outs before 7 pm above {{N-33}} two weeks running: stop", "stop": true},
+            {"text": "Store managers can change every suggested number"}
+          ]}
+        ]
+      },
+      {
+        "n": 9,
+        "title": "A {{N-26}} pilot: {{N-24}} against {{N-25}}, two decisions",
+        "message": "The head of operations decides on stopping at week 6; the board decides on roll-out at week 12.",
+        "composition": "hero-side",
+        "layout": "timeline",
+        "source_fields": ["Pilot roadmap", "Organizational change"],
+        "frameworks": ["Pilot with a control group", "Responsibility matrix (RACI)"],
+        "blocks": [
+          {"type": "timeline", "form": "gantt", "title": "Pilot milestones", "source": "Pilot plan", "items": [
+            {"when": "Weeks 1–2", "what": "Connect data, train store managers"},
+            {"when": "Weeks 3–6", "what": "Order from suggestions", "decision": "Week 6: stop or go on"},
+            {"when": "Weeks 7–12", "what": "Keep running, measure against control", "decision": "Week 12: roll out or not"}
+          ]},
+          {"type": "matrix", "form": "heatmap", "id": "s9-raci", "title": "Who decides what", "source": "Pilot plan",
+           "rows": ["Approve the pilot budget", "Approve each evening's order", "Stop or go on at week 6", "Roll out at week 12"],
+           "columns": ["Board", "Head of operations", "Buying team", "Store manager"],
+           "cells": [["A", "R", "C", "I"], ["I", "I", "C", "A"], ["I", "A", "C", "C"], ["A", "R", "C", "I"]]}
+        ]
+      },
+      {
+        "n": "appendix",
+        "title": "Two questions are open, one blocks the start date",
+        "message": "Suppliers must accept a changing order every evening before the pilot runs.",
+        "source_fields": ["Assumptions", "Open questions"],
+        "frameworks": [],
+        "blocks": [
+          {"type": "questions", "items": [
+            {"text": "Will vegetable and fruit suppliers accept quantities that change every evening, closing at 21:00?", "owner": "Head of buying", "blocking": true},
+            {"text": "When we measure results, does food marked down at 20:00 count as sold or as waste?", "owner": "Head of finance", "blocking": false}
+          ]},
+          {"type": "list", "title": "Untested assumptions", "items": [
+            {"text": "Target waste cut", "ref": "N-30"},
+            {"text": "Time to approve an order with suggestions", "ref": "N-27"},
+            {"text": "Software quote for the whole chain", "ref": "N-35"}
+          ]},
+          {"type": "list", "title": "What vibebiz weighed for you", "items": [
+            {"text": "Building our own model: no data team yet, costlier and slower (Alternatives)"},
+            {"text": "Store managers keep the final approval so a wrong suggestion never becomes a wrong order (D-004)"},
+            {"text": "A stock-out limit so we do not trade waste for empty shelves (Outcome)"}
+          ]}
+        ]
+      }
+    ]
+  },
+  "numbers": [
+    {"id": "N-01", "value": 60, "unit": "stores", "source": "List of open stores", "period": "2026-12", "label": "measured"},
+    {"id": "N-02", "value": 10, "unit": "million ₫", "source": "Fresh-food order report, at cost, average per store per day", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-03", "value": 6, "unit": "%", "source": "Worked out from the waste and order reports", "period": "2026-Q3", "label": "projected", "basis": "N-04 divided by N-02: 600 thousand ₫ over 10 million ₫"},
+    {"id": "N-04", "value": 600, "unit": "thousand ₫", "source": "End-of-day waste report, at cost, average per store per day", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-05", "value": 365, "unit": "days", "source": "Chain trading calendar", "period": "2026", "label": "confirmed"},
+    {"id": "N-06", "value": 13.14, "unit": "billion ₫", "source": "Worked out from the waste report", "period": "2026", "label": "projected", "basis": "N-04 × N-01 × N-05: 600 thousand ₫ × 60 stores × 365 days"},
+    {"id": "N-07", "value": 68, "unit": "%", "source": "Order log, share of fresh lines ordered at exactly the previous day's quantity", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-08", "value": 40, "unit": "min", "source": "Store manager survey, evening ordering time", "period": "2026-11", "label": "measured"},
+    {"id": "N-09", "value": 240, "unit": "items", "source": "Fresh-food range per store", "period": "2026-12", "label": "measured"},
+    {"id": "N-10", "value": 0.4, "unit": "million ₫", "source": "Waste report of one sample store, Monday", "period": "2026-10-12", "label": "measured"},
+    {"id": "N-11", "value": 0.3, "unit": "million ₫", "source": "Waste report of one sample store, Tuesday", "period": "2026-10-13", "label": "measured"},
+    {"id": "N-12", "value": 1.4, "unit": "million ₫", "source": "Waste report of one sample store, Wednesday, rain", "period": "2026-10-14", "label": "measured"},
+    {"id": "N-13", "value": 0.5, "unit": "million ₫", "source": "Waste report of one sample store, Thursday", "period": "2026-10-15", "label": "measured"},
+    {"id": "N-14", "value": 0.4, "unit": "million ₫", "source": "Waste report of one sample store, Friday", "period": "2026-10-16", "label": "measured"},
+    {"id": "N-15", "value": 0.1, "unit": "million ₫", "source": "Waste report of one sample store, Saturday", "period": "2026-10-17", "label": "measured"},
+    {"id": "N-16", "value": 1.1, "unit": "million ₫", "source": "Waste report of one sample store, Sunday, rain", "period": "2026-10-18", "label": "measured"},
+    {"id": "N-17", "value": 4.2, "unit": "million ₫", "source": "Waste report of one sample store", "period": "12–18/10/2026", "label": "projected", "basis": "Sum of N-10 to N-16"},
+    {"id": "N-18", "value": 70, "unit": "million ₫", "source": "Order report of one sample store", "period": "12–18/10/2026", "label": "measured"},
+    {"id": "N-20", "value": 900, "unit": "million ₫", "source": "Pilot budget", "period": "2027-Q1", "label": "projected", "basis": "N-21 + N-22 + N-23", "estimate": true},
+    {"id": "N-21", "value": 300, "unit": "million ₫", "source": "Forecast software vendor quote", "period": "2027-Q1", "label": "assumed", "estimate": true},
+    {"id": "N-22", "value": 360, "unit": "million ₫", "source": "Technology team estimate", "period": "2027-Q1", "label": "assumed", "estimate": true},
+    {"id": "N-23", "value": 240, "unit": "million ₫", "source": "Operations team estimate", "period": "2027-Q1", "label": "assumed", "estimate": true},
+    {"id": "N-24", "value": 10, "unit": "stores", "source": "Pilot plan, stores using suggestions", "period": "2027-Q1", "label": "assumed"},
+    {"id": "N-25", "value": 10, "unit": "control stores", "source": "Pilot plan, stores keeping the old way", "period": "2027-Q1", "label": "assumed"},
+    {"id": "N-26", "value": 12, "unit": "weeks", "source": "Pilot plan", "period": "2027-Q1", "label": "assumed"},
+    {"id": "N-27", "value": 10, "unit": "min", "source": "Software vendor estimate, not yet timed in stores", "period": "2027-Q1", "label": "assumed", "estimate": true},
+    {"id": "N-28", "value": 24, "unit": "months", "source": "Sales data warehouse", "period": "2025-01 to 2026-12", "label": "measured"},
+    {"id": "N-29", "value": 4, "unit": "%", "source": "Target set by the head of operations", "period": "2027-Q1", "label": "assumed"},
+    {"id": "N-30", "value": 2, "unit": "pts", "source": "Worked out from today's rate and the target", "period": "2027", "label": "projected", "basis": "N-03 minus N-29"},
+    {"id": "N-31", "value": 1, "unit": "pts", "source": "Pilot plan, stop rule", "period": "2027-Q1", "label": "assumed"},
+    {"id": "N-32", "value": 9, "unit": "%", "source": "Fresh stock-out report before 7 pm, share of lines", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-33", "value": 12, "unit": "%", "source": "Pilot plan, safety limit", "period": "2027-Q1", "label": "assumed"},
+    {"id": "N-34", "value": 4.38, "unit": "billion ₫", "source": "Finance team estimate", "period": "2027", "label": "projected", "basis": "N-30 × N-02 × N-01 × N-05: 2% × 10 million ₫ × 60 × 365", "estimate": true},
+    {"id": "N-35", "value": 1.08, "unit": "billion ₫", "source": "Forecast software vendor quote, whole chain per year", "period": "2027", "label": "assumed", "estimate": true},
+    {"id": "N-36", "value": 3.3, "unit": "billion ₫", "source": "Finance team estimate", "period": "2027", "label": "projected", "basis": "N-34 minus N-35", "estimate": true},
+    {"id": "N-37", "value": 1.3, "unit": "billion ₫", "source": "Technology team estimate, roll-out to the other 50 stores", "period": "2027", "label": "assumed", "estimate": true},
+    {"id": "N-38", "value": 2.2, "unit": "billion ₫", "source": "Finance team estimate", "period": "2027", "label": "projected", "basis": "N-20 + N-37: 0.9 billion ₫ + 1.3 billion ₫", "estimate": true},
+    {"id": "N-39", "value": 275, "unit": "million ₫", "source": "Finance team estimate", "period": "2027", "label": "projected", "basis": "N-36 divided by 12 months", "estimate": true},
+    {"id": "N-40", "value": 8, "unit": "months", "source": "Finance team estimate", "period": "2027", "label": "projected", "basis": "N-38 divided by N-39: 2.2 billion ₫ over 275 million ₫", "estimate": true},
+    {"id": "N-41", "value": 24, "unit": "months", "source": "Finance team estimate", "period": "2027", "label": "projected", "basis": "A 1-point cut saves 2.19 billion ₫, less 1.08 billion ₫ in fees leaves 1.11 billion ₫ a year; 2.2 over 1.11 is 23.8 months, rounded", "estimate": true},
+    {"id": "N-43", "value": 8.76, "unit": "billion ₫", "source": "Finance team estimate", "period": "2027", "label": "projected", "basis": "N-06 minus N-34", "estimate": true},
+    {"id": "N-44", "value": 0.5, "unit": "pts", "source": "Buying team estimate", "period": "2027", "label": "assumed", "estimate": true},
+    {"id": "N-45", "value": 120, "unit": "million ₫", "source": "Buying team estimate", "period": "2027", "label": "assumed", "estimate": true},
+    {"id": "N-46", "value": 6.5, "unit": "billion ₫", "source": "Technology team estimate, including hiring a data team", "period": "2027", "label": "assumed", "estimate": true},
+    {"id": "N-47", "value": 9, "unit": "months", "source": "Technology team estimate", "period": "2027", "label": "assumed", "estimate": true},
+    {"id": "N-48", "value": 4, "unit": "weeks", "source": "Buying team estimate", "period": "2027", "label": "assumed", "estimate": true}
+  ],
+  "gaps": [
+    {"field": "Whether suppliers accept a changing order every evening (open-questions.md)", "slide": 9},
+    {"field": "How end-of-day markdowns count when measuring results (open-questions.md)", "slide": 3}
+  ],
+  "links": {
+    "board_artifact": null,
+    "tech_artifact": null,
+    "slides": null,
+    "docs": null
+  }
+}

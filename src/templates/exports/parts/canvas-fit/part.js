@@ -147,8 +147,9 @@
     var zones = W3_FIT_ZONES[kind];
     var shape = el("div", "vb-fit-shape is-" + kind);
     var lines = svgEl("svg", { viewBox: "0 0 100 100", preserveAspectRatio: "none", "aria-hidden": "true", focusable: "false", "class": "vb-fit-lines" });
+    // The square's two slants start on its rounded corners (24 of 512 x 272), not outside them.
     var segs = kind === "value" ?
-      [[0, 0, 55, 50], [0, 100, 55, 50], [55, 50, 100, 50]] :
+      [[1.9, 1.73, 55, 50], [1.9, 98.27, 55, 50], [55, 50, 100, 50]] :
       [[0, 50, 50, 50], [50, 50, 85.36, 14.64], [50, 50, 85.36, 85.36]];
     segs.forEach(function (sg) {
       lines.appendChild(svgEl("line", { x1: sg[0], y1: sg[1], x2: sg[2], y2: sg[3], "vector-effect": "non-scaling-stroke" }));

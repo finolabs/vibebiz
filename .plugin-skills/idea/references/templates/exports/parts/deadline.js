@@ -21,8 +21,8 @@
       : "Calendar " + mm + "/" + day.y + ", " + (lab || "deadline") + " " + dd + "/" + mm;
     var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "dl-sheet", preserveAspectRatio: "xMinYMin meet", role: "img", "aria-label": aria,
       "data-days": days, "data-offset": offset });
-    svg.appendChild(svgEl("rect", { x: 0.5, y: 12.5, width: W - 1, height: H - 13, rx: 12, "class": "dl-paper" }));
-    svg.appendChild(svgEl("path", { d: "M0.5 48 V24.5 a12 12 0 0 1 12 -12 h" + (W - 25) + " a12 12 0 0 1 12 12 V48 Z", "class": "dl-band" }));
+    svg.appendChild(svgEl("rect", { x: 0.5, y: 12.5, width: W - 1, height: H - 13, rx: 18, "class": "dl-paper" }));
+    svg.appendChild(svgEl("path", { d: "M0.5 48 V30.5 a18 18 0 0 1 18 -18 h" + (W - 37) + " a18 18 0 0 1 18 18 V48 Z", "class": "dl-band" }));
     [80, W - 92].forEach(function (x) { svg.appendChild(svgEl("rect", { x: x, y: 0, width: 12, height: 26, rx: 6, "class": "dl-ring" })); });
     var mt = svgEl("text", { x: 32, y: 37, "class": "dl-month" });
     mt.textContent = (isVi ? "Tháng " : "") + mm + "/" + day.y;
@@ -35,7 +35,7 @@
     for (var n = 1; n <= days; n++) {
       var cell = offset + n - 1, cx = 32 + (cell % 7) * 64, ry = top + Math.floor(cell / 7) * pitch;
       var on = n === day.d;
-      if (on) svg.appendChild(svgEl("rect", { x: cx - 26, y: ry + 1, width: 52, height: pitch - 2, rx: 6, "class": "dl-on" }));
+      if (on) svg.appendChild(svgEl("rect", { x: cx - 26, y: ry + 1, width: 52, height: pitch - 2, rx: 8, "class": "dl-on" }));
       var dt = svgEl("text", { x: cx, y: ry + pitch / 2 + 6, "class": "dl-day" + (on ? " is-on" : "") });
       dt.textContent = String(n);
       svg.appendChild(dt);

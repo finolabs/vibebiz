@@ -206,7 +206,9 @@
         if (!isNum(bf)) { prevX = null; return; }
         var endX = px(bf.value);
         if (prevX !== null && endX - prevX > 2) {
-          var r = svgEl("rect", { x: (prevX + (bi ? 1 : 0)).toFixed(1), y: T + 32, width: (endX - prevX - (bi ? 1 : 0) - 1).toFixed(1), height: 40, rx: 6,
+          // The bands meet straight; the row is round only at its free end, the last band's or the tail's.
+          var end = PR - endX <= 5 && !rd.bandFs.slice(bi + 1).some(isNum);
+          var r = svgEl("path", { d: vcBar(+(prevX + (bi ? 1 : 0)).toFixed(1), T + 32, +(endX - prevX - (bi ? 1 : 0) - 1).toFixed(1), 40, "right", end ? 8 : 0),
             "class": "vb-bullet-band " + bandCls[bi] + " " + bandFill[bi] });
           svg.appendChild(r);
           var nm = bi === 0 ? w3t("kém dưới ", "poor under ") + figParts(bf, true).num : (bi === 1 ? w3t("đạt", "fair") : w3t("tốt", "good"));
@@ -217,13 +219,14 @@
       });
       var lastX = ticks[ticks.length - 1][0];
       if (rd.bandFs.length && PR - lastX > 5) {
-        svg.appendChild(svgEl("rect", { x: (lastX + 3).toFixed(1), y: T + 33, width: (PR - lastX - 4).toFixed(1), height: 38, rx: 6, "class": "vb-bullet-tail" }));
+        svg.appendChild(svgEl("path", { d: vcBar(+(lastX + 3).toFixed(1), T + 33, +(PR - lastX - 4).toFixed(1), 38, "right"), "class": "vb-bullet-tail" }));
         if (vcTW(tailName, 14, true) <= PR - lastX - 16) names.push([lastX + 8, tailName, PR - lastX - 16, 3]);
         else tail = true;
       }
       if (isNum(rd.af)) {
-        var ax = px(rd.af.value);
-        svg.appendChild(svgEl("rect", { x: LX, y: T + 40, width: Math.max(16, ax - LX).toFixed(1), height: 16, rx: 8, "class": "vb-bullet-actual" + (hl ? " is-hl" : "") }));
+        // The fill is as long as its value, never longer: a short one shrinks its corners, a zero draws none.
+        var aw = +(px(rd.af.value) - LX).toFixed(1);
+        if (aw > 0) svg.appendChild(svgEl("path", { d: vcBar(LX, T + 40, aw, 16, "right"), "class": "vb-bullet-actual" + (hl ? " is-hl" : "") }));
       }
       names.forEach(function (nm) {
         if (vcTW(nm[1], 14, true) <= nm[2]) vcT(svg, nm[0], T + 70, "vb-bullet-bname" + (nm[3] === 0 ? " is-b1" : ""), nm[1]);

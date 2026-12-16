@@ -231,6 +231,33 @@ def at_rule_css(html, prelude):
         start = j
 
 
+def top_level_css(html):
+    """The style text of a page outside every at-rule block (container and media queries), whatever its indentation."""
+    css = "\n".join(re.findall(r"<style[^>]*>(.*?)</style>", html, re.S))
+    out, i, depth, n = [], 0, 0, len(css)
+    while i < n:
+        ch = css[i]
+        if ch == "@" and depth == 0:
+            j = i
+            while j < n and css[j] not in "{;":
+                j += 1
+            if j < n and css[j] == "{":
+                d = 0
+                while j < n:
+                    d += {"{": 1, "}": -1}.get(css[j], 0)
+                    j += 1
+                    if not d:
+                        break
+            else:
+                j += 1
+            i = j
+            continue
+        depth += {"{": 1, "}": -1}.get(ch, 0)
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
 def css_rules_with(css, needle):
     """The rules of `css` (no nested blocks) whose selector holds `needle`, joined."""
     return "\n".join(m.group(0) for m in re.finditer(r"[^{}]*\{[^{}]*\}", css) if needle in m.group(0).split("{")[0])
@@ -937,6 +964,23 @@ class UiReviewRound3(unittest.TestCase):
         self.assertIn("Tốt 85 đơn hàng mỗi ngày – 98 đơn hàng mỗi ngày ; Trên 98 đơn hàng mỗi ngày: chưa xếp dải "
                       "100 đơn hàng mỗi ngày", tech)
         self.assertIn("Tốt 85 đơn hàng mỗi ngày – 98 đơn hàng mỗi ngày", _text(board.split("vb-phone-only", 1)[1]))
+
+    # PR 96 review: an actual of zero draws no fill, and a short actual is never drawn longer than its value.
+    def test_bullet_actual_is_never_longer_than_its_value(self):
+        data = _load("valid_wave3_blocks.json")
+        for f in data["numbers"]:
+            if f["id"] == "N-w3-bl-1a":
+                f["value"] = 0
+            if f["id"] == "N-w3-bl-2a":
+                f["value"] = 1
+        board = slide_markup(render("board-deck", data), 7).split("vb-phone-only")[0]
+        bars = re.findall(r'<path d="M([0-9.]+) [0-9.]+H([0-9.]+)a([0-9.]+) [^"]*" class="vb-bullet-actual', board)
+        self.assertEqual(len(bars), 2)  # three rows; the zero row draws none
+        x, h, r = (float(v) for v in bars[0])
+        width = h + r - x
+        self.assertGreater(width, 0)
+        self.assertLess(width, 16)
+        self.assertLessEqual(r, width / 2)
 
     # Low: radar ticks sit above the series with a backing halo.
     def test_radar_ticks_draw_over_the_series(self):
@@ -2952,7 +2996,7 @@ class UiReviewRound9(unittest.TestCase):
         html = (build_templates.OUT_DIR / "board-deck.html").read_text(encoding="utf-8")
         phone = html[html.index("@container slide (max-width: 680px) {"):]
         self.assertIn(".vb-phone-pair:has(> .vb-phone-only.is-extra) svg text { display: none; }", phone)
-        self.assertIn(".vb-phone-only { display: block; }\n    .vb-wide-only { display: none; }", html)
+        self.assertRegex(html, r"\.vb-phone-only \{ display: block; \}\n[ \t]*\.vb-wide-only \{ display: none; \}")
         width = 390 - 2 * 20  # the phone slide's body at 390 css px, generously wide
         seen = 0
         for name in ("valid_wave1_blocks.json", "valid_wave2_blocks.json", "valid_wave3_blocks.json"):
@@ -3092,8 +3136,8 @@ class UiReviewRound9(unittest.TestCase):
         tech = (build_templates.OUT_DIR / "tech-prd.html").read_text(encoding="utf-8")
         phone = tech[tech.index("@container section (max-width: 560px)"):]
         for rule in (".vb-forces-doc tbody { gap: 0; }",
-                     ".vb-forces-doc tbody tr:first-child td { border-top: 1px solid var(--rule); border-radius: 8px 8px 0 0; }",
-                     ".vb-forces-doc tbody tr:last-child td { border-bottom: 1px solid var(--rule); border-radius: 0 0 8px 8px; }",
+                     ".vb-forces-doc tbody tr:first-child td { border-top: 1px solid var(--rule); border-radius: var(--r-md) var(--r-md) 0 0; }",
+                     ".vb-forces-doc tbody tr:last-child td { border-bottom: 1px solid var(--rule); border-radius: 0 0 var(--r-md) var(--r-md); }",
                      ".vb-forces-doc tbody tr:last-child td:first-child { margin-bottom: 0.6em; }",
                      ".vb-forces-doc > .block-title { text-wrap: balance; }"):
             self.assertIn(rule, phone)
@@ -3200,9 +3244,10 @@ class UiReviewRound10(unittest.TestCase):
         self.assertIn(".vb-phone-pair:has(> .vb-phone-only.is-extra) svg text.vb-radar-vnum { display: inline; }", phone)
         self.assertNotIn("vb-radar-tick-guide", html)  # part 1 v4 (2c): the scale has no guides to hide
         self.assertIn(".vb-phone-pair > .vb-phone-only.is-extra.vb-radar-doc .vb-axis-num {", phone)
-        # The hiding rules sit at the top level (two-space indent), outside every container query.
-        self.assertRegex(html, r"\n  \.vb-radar-vnum \{\s*display: none;")
-        self.assertIn("\n  .vb-axis-num { display: none; }", html)
+        # The hiding rules sit at the top level, outside every container query.
+        top = top_level_css(html)
+        self.assertRegex(top, r"(?m)^[ \t]*\.vb-radar-vnum \{\s*display: none;")
+        self.assertRegex(top, r"(?m)^[ \t]*\.vb-axis-num \{ display: none; \}")
         data = _load("valid_wave2_blocks.json")
         radar = slide_markup(render("board-deck", data), 4)
         svg = re.search(r'<svg[^>]*viewBox="0 0 ([0-9.]+) [0-9.]+"[^>]*vb-radar-svg.*?</svg>', radar, re.S)
@@ -4346,9 +4391,8 @@ class ExampleTechOnAPhone(unittest.TestCase):
         # The example's board deck was 421 px wide at 390 px: hero-side kept its 2fr/1fr columns, squeezing the
         # three-layer controls band into a third of the slide.
         css = (build_templates.OUT_DIR / "parts" / "view-board.board.css").read_text(encoding="utf-8")
-        narrow = re.findall(r"@container slide \(max-width: 680px\) \{(.*?)\n  \}", css, re.S)
-        self.assertTrue(any(re.search(r"\.comp-hero-side \.slide-body\.split \{ grid-template-columns: minmax\(0, 1fr\); \}", n)
-                            for n in narrow))
+        narrow = at_rule_css(css, "@container slide (max-width: 680px)")
+        self.assertRegex(narrow, r"\.comp-hero-side \.slide-body\.split \{ grid-template-columns: minmax\(0, 1fr\); \}")
 
     def test_option_cards_wrap_an_estimate_badge(self):
         css = (build_templates.OUT_DIR / "parts" / "options.tech.css").read_text(encoding="utf-8")

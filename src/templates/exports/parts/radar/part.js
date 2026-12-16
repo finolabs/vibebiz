@@ -154,7 +154,7 @@
   // Markers by series: circle, square, triangle; the angular ones a little larger, as the surface edge takes their corners.
   function radarMark(si, x, y, r, cls) {
     var p = function (v) { return v.toFixed(1); };
-    if (si === 1) return svgEl("rect", { x: p(x - r), y: p(y - r), width: p(r * 2), height: p(r * 2), "class": cls });
+    if (si === 1) return svgEl("rect", { x: p(x - r), y: p(y - r), width: p(r * 2), height: p(r * 2), rx: 1.5, "class": cls });
     if (si === 2) return svgEl("path", { d: "M" + p(x) + " " + p(y - r * 1.7) + "l" + p(r * 1.6) + " " + p(r * 2.7) + "h" + p(-r * 3.2) + "z", "class": cls });
     return svgEl("circle", { cx: p(x), cy: p(y), r: r, "class": cls });
   }

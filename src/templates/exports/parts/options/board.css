@@ -12,7 +12,7 @@
   .vb-opt.has-chosen .vb-opt-cell.is-wide { grid-column: span 2; }
   .vb-opt-cell {
     display: flex; flex-direction: column; gap: calc(var(--grid) * var(--u)); min-width: 0;
-    padding: calc(var(--grid) * 2 * var(--u)) calc(var(--grid) * 3 * var(--u)); border-radius: calc(16 * var(--u)); background: var(--tint);
+    padding: calc(var(--grid) * 2 * var(--u)) calc(var(--grid) * 3 * var(--u)); border-radius: var(--r-card); background: var(--tint);
   }
   .vb-opt-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 calc(var(--grid) * 2 * var(--u)); }
   .vb-opt-name { font-family: var(--font-display); font-weight: 700; font-size: max(calc(20 * var(--u)), 15px); line-height: 1.4; color: var(--ink); }
@@ -51,7 +51,7 @@
     position: absolute; top: 50%; width: calc(12 * var(--u)); height: calc(12 * var(--u));
     margin: calc(-6 * var(--u)) 0 0 calc(-6 * var(--u)); border-radius: 50%; background: var(--quiet);
   }
-  .vb-opt-mark.is-range { margin-left: 0; height: calc(8 * var(--u)); margin-top: calc(-4 * var(--u)); border-radius: calc(4 * var(--u)); min-width: calc(8 * var(--u)); }
+  .vb-opt-mark.is-range { margin-left: 0; height: calc(8 * var(--u)); margin-top: calc(-4 * var(--u)); border-radius: var(--r-xs); min-width: calc(8 * var(--u)); }
   .vb-opt-lane.is-chosen .vb-opt-mark { background: var(--ink); }
   .vb-opt-mark.is-est, .vb-opt-lane.is-chosen .vb-opt-mark.is-est { background: var(--hatch); box-shadow: inset 0 0 0 1.5px var(--hatch-ink); }
   .vb-opt-lane.is-chosen .vb-opt-mark.is-est { box-shadow: inset 0 0 0 2px var(--ink); }
@@ -72,7 +72,7 @@
     border-radius: 0; background: none; border-bottom: 1px solid var(--rule);
   }
   .vb-opt-cols { font-size: max(calc(14 * var(--u)), 11px); line-height: 1.4; color: var(--quiet); padding-top: 0; }
-  .vb-opt.is-compact .vb-opt-cell.is-chosen { background: var(--accent-soft); }
+  .vb-opt.is-compact .vb-opt-cell.is-chosen { background: var(--accent-soft); border-radius: var(--r-md); border-bottom-color: transparent; }
   .vb-opt.is-compact .vb-opt-cell > * { grid-column: 2; }
   .vb-opt.is-compact .vb-opt-cell { row-gap: 0; }
   .vb-opt.is-compact .vb-opt-head { grid-column: 1; grid-row: 1 / span 2; display: grid; justify-content: start; }

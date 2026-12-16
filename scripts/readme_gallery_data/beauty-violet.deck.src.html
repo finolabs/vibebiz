@@ -1,0 +1,496 @@
+<!--
+Motif: one lipstick per candidate direction, twisted up as far as its RICE score; the chosen one in mint. Cover, Ansoff, RICE, choice, stop rule (the first batch as ten lipsticks), open question (the empty case).
+Colour (round 2): living violet #793CA5 leads the grounds; white and the tints carry most slides; deep violet only in small shapes; mint only for the chosen direction.
+1 | Một ưu tiên cho năm 2027 | five upright lipsticks rising left to right, length = score, cut by the bottom edge | violet | the tall mint lipstick
+2 | Dồn 2027 cho nhãn riêng, duyệt 9,3 tỷ đ | the sum as one stacked bar of three costs under the figure | pale + violet panel right | 9,3 tỷ đ
+3 | Khách, hãng lớn và người bán trên sàn ép biên lãi | Five Forces cross over the whole slide, arrow width = pressure, rivalry the violet core | white | the violet centre and three heavy arrows
+4 | Khách tin chuỗi, nhưng hàng giống mọi nơi | SWOT 2x2 of unequal weight, weakness on violet | white | 91%
+5 | Chỉ sản phẩm mới chữa được biên lãi | Ansoff 2x2, each candidate a lying lipstick as long as its score | tint | the violet cell with the mint lipstick
+6 | Nhãn riêng 18 điểm, hướng thứ hai 12,5 | five lipsticks from one baseline, length = score, inputs beside | white | the mint lipstick and 18
+7 | Chọn một hướng | statement + one tall upright mint lipstick | violet (turning point) | the statement
+8 | Bỏ 9,3 thu 12,4 | the sum in one line; twelve month blocks under one capital bar, nine repay, three gain | white | 12,4
+9 | Một mục tiêu, bốn kết quả | OKR: the objective as large type, four key-result tiles below | pale | the objective
+10 | Bán chậm thì dừng | the threshold as the largest figure; the first batch as ten lipsticks, the stop line after six | violet panel left + white | 60%
+11 | Còn hai câu hỏi | two dashed question blocks; an empty lipstick case waiting for its maker | tint | the blocking question
+12 | Sáu phương pháp | six methods with a thumbnail of the graphic each drew, figure kinds on a pale panel | white + pale panel | the method names
+-->
+<style>
+.slide{--ink:#0B0B17;--deep:#340B55;--d2:#4B1E73;--mid:#793CA5;--bright:#AB72D3;--tint:#E1CAF5;--pale:#F0E1FD;--mint:#7FE2CE;--grey:#5B5670;font-family:"VB Sans",sans-serif;color:var(--ink)}
+.slide div,.slide p{position:absolute}
+.slide .flow div,.slide .flow p{position:static}
+.h{left:64px;top:52px;font:600 46px/1.2 "Be Vietnam Pro";letter-spacing:-.028em;color:var(--d2);text-wrap:balance}
+.fig{font-family:"Be Vietnam Pro";font-weight:600;letter-spacing:-.05em;line-height:1;white-space:nowrap}
+.u{font-size:.26em;letter-spacing:-.01em;margin-left:.12em}
+.t{font-size:19px;line-height:1.4}
+.s{font-size:16px;line-height:1.4}
+.b{font-weight:600}
+.dsp{font-family:"Be Vietnam Pro";font-weight:600;letter-spacing:-.02em}
+.foot{color:var(--grey)}
+.on-v{color:#fff}
+.on-v .foot{color:var(--pale)}
+
+/* 1 cover */
+#slide-1{background:var(--mid);color:#fff}
+#slide-1 .title{left:64px;top:52px;width:700px;font:600 88px/1.06 "Be Vietnam Pro";letter-spacing:-.035em}
+#slide-1 .sub{left:64px;top:256px;width:640px;font:600 26px/1.25 "Be Vietnam Pro";letter-spacing:-.015em;color:var(--pale)}
+#slide-1 .meta{left:64px;top:342px;width:660px;font-size:17px;line-height:1.4;color:var(--pale)}
+#slide-1 .cs{width:148px}
+#slide-1 .cs .fig{position:static;font-size:44px}
+#slide-1 .cs .nm{position:static;margin-top:6px;font:600 22px/1.2 "VB Sans",sans-serif;color:var(--pale)}
+
+/* 2 request */
+#slide-2{background:var(--pale)}
+#slide-2 .h{width:620px}
+#slide-2 .rows{left:64px;top:244px;width:620px}
+#slide-2 .row{position:static;display:flex;align-items:baseline;gap:20px;padding:18px 0 20px;border-top:1px solid rgba(75,30,115,.25)}
+#slide-2 .row .fig{font-size:52px;width:210px;color:var(--d2);flex:none}
+#slide-2 .when{left:64px;top:600px;font:600 24px/1.3 "Be Vietnam Pro";color:var(--d2)}
+#slide-2 .side{left:744px;top:24px;width:512px;height:672px;background:var(--mid);border-radius:24px;color:#fff}
+#slide-2 .foot{bottom:44px}
+#slide-2 .foot .page{color:#fff}
+
+/* 3 five forces */
+#slide-3 .h{width:1152px}
+.nm{font-size:22px;line-height:1.25;font-weight:600;color:var(--d2)}
+.cap{font-size:16px;line-height:1.35;color:var(--ink)}
+
+/* 4 swot */
+#slide-4 .h{width:860px}
+.q{border-radius:24px}
+.q .k{left:28px;top:24px;font:600 24px/1.2 "Be Vietnam Pro";color:var(--d2)}
+
+/* 5 ansoff */
+#slide-5{background:var(--tint)}
+#slide-5 .h{width:1152px}
+.ax{font-size:18px;line-height:1.3;font-weight:600;color:var(--d2)}
+.cell{border-radius:24px;width:480px;height:208px;background:#fff}
+.cell .k{left:28px;top:24px;font:600 24px/1.2 "Be Vietnam Pro";color:var(--d2)}
+.cell .why{left:28px;top:60px;width:430px;font-size:16px;line-height:1.35;color:var(--grey)}
+.cell .cl{width:424px;display:flex;justify-content:space-between;font-size:18px;line-height:1.3;white-space:nowrap;color:var(--d2)}
+.cell .cl b{font-family:"Be Vietnam Pro";font-weight:600;margin-left:12px;text-align:right;font-variant-numeric:tabular-nums}
+
+/* 6 rice */
+#slide-6 .h{width:760px}
+#slide-6 .nm2{left:64px;width:250px}
+#slide-6 .nm2 .nm{position:static;font-size:20px}
+#slide-6 .nm2 .s{position:static;font-size:15px;color:var(--grey)}
+
+/* 7 choice */
+#slide-7{background:var(--mid);color:#fff}
+#slide-7 .h{color:var(--pale);width:760px}
+#slide-7 .st{left:64px;top:132px;width:780px;font:600 60px/1.14 "Be Vietnam Pro";letter-spacing:-.03em;text-wrap:balance}
+#slide-7 .why{left:64px;top:318px;width:740px}
+#slide-7 .why .r{position:static;display:flex;gap:24px;align-items:baseline;padding:15px 0 17px;border-top:1px solid rgba(255,255,255,.4)}
+#slide-7 .why .tag{width:200px;flex:none;font-size:16px;color:var(--pale)}
+#slide-7 .why .tx{font:600 25px/1.3 "Be Vietnam Pro";letter-spacing:-.015em}
+#slide-7 .foot,#slide-7 .foot .page{color:var(--pale)}
+#slide-7 .later{left:64px;top:596px;width:760px;font-size:17px;line-height:1.4;color:var(--pale)}
+
+/* 8 money */
+#slide-8 .h{width:820px}
+#slide-8 .eq{left:640px;top:212px;display:flex;gap:12px;align-items:flex-start}
+#slide-8 .term{display:flex;flex-direction:column;gap:10px}
+#slide-8 .term .fig{font-size:44px;color:var(--d2)}
+#slide-8 .term .s{font-size:15px;color:var(--grey);white-space:nowrap}
+#slide-8 .op{font:600 44px/1 "Be Vietnam Pro";color:var(--bright)}
+#slide-8 .mo{left:64px;top:610px;width:1152px;display:flex;justify-content:space-between;color:var(--grey);font-size:15px}
+#slide-8 .mo span{width:88px;text-align:center}
+
+/* 9 okr */
+#slide-9{background:var(--pale)}
+#slide-9 .h{width:780px}
+.tile{width:270px;height:292px;top:350px;background:#fff;border-radius:18px}
+.tile .fig{left:24px;top:26px;font-size:60px;color:var(--d2)}
+.tile .nm{left:24px;top:106px;width:222px;font-size:19px}
+.tile .s{left:24px;top:162px;width:222px;color:var(--grey)}
+
+/* 10 risks */
+#slide-10 .side{left:24px;top:24px;width:688px;height:672px;background:var(--mid);border-radius:24px}
+#slide-10 .h{color:#fff;width:600px}
+.rk{left:752px;width:464px}
+.rk .flow .t{margin-top:8px}
+#slide-10 .foot{bottom:44px}
+#slide-10 .foot .src{color:var(--pale);max-width:600px}
+
+/* 11 open */
+#slide-11{background:var(--tint)}
+#slide-11 .h{width:720px}
+.oq{left:64px;width:680px;border-radius:24px;border:2px dashed var(--mid)}
+.oq .tag{left:30px;top:26px;font-size:16px;font-weight:600;color:var(--d2)}
+.oq .qq{left:30px;top:58px;width:610px;font:600 32px/1.25 "Be Vietnam Pro";letter-spacing:-.02em;color:var(--d2);text-wrap:balance}
+.oq .who{left:30px;font-size:18px;line-height:1.4;color:var(--d2)}
+
+/* 12 methods */
+#slide-12 .h{width:760px}
+#slide-12 .side{left:856px;top:24px;width:400px;height:672px;background:var(--pale);border-radius:24px}
+.m{width:372px;height:148px;border-top:1px solid rgba(75,30,115,.25)}
+.m svg{position:absolute;left:0;top:20px}
+.m .n{left:84px;top:16px;width:288px;font-size:18px;line-height:1.3;font-weight:600;color:var(--d2)}
+.m .o{left:84px;top:42px;width:288px;font-size:15px;line-height:1.35;color:var(--grey)}
+.m .r{left:84px;top:68px;width:288px;font-size:16px;line-height:1.35}
+#slide-12 .foot{bottom:44px}
+</style>
+
+<section class="slide" id="slide-1" data-drawn="N-31=18 điểm N-36=12.5 điểm N-41=6 điểm N-46=4.5 điểm N-51=2.4 điểm N-01=9.3 tỷ đ">
+  <svg width="1280" height="720" viewBox="0 0 1280 720" style="position:absolute;left:0;top:0" stroke-linecap="round">
+    <g fill="#4B1E73"><rect x="104" y="560" width="168" height="200" rx="24"/><rect x="324" y="560" width="168" height="200" rx="24"/><rect x="544" y="560" width="168" height="200" rx="24"/><rect x="764" y="560" width="168" height="200" rx="24"/><rect x="984" y="560" width="168" height="200" rx="24"/></g>
+    <g fill="#AB72D3"><rect x="130" y="540" width="116" height="20" rx="6"/><rect x="350" y="540" width="116" height="20" rx="6"/><rect x="570" y="540" width="116" height="20" rx="6"/><rect x="790" y="540" width="116" height="20" rx="6"/><rect x="1010" y="540" width="116" height="20" rx="6"/></g>
+    <path d="M136 540 V489.6 Q136 477.6 147.5 481.1 L228.5 506.1 Q240 509.6 240 521.6 V540 Z" fill="#E1CAF5"/>
+    <path d="M356 540 V435 Q356 423 367.5 426.5 L448.5 451.5 Q460 455 460 467 V540 Z" fill="#E1CAF5"/>
+    <path d="M576 540 V396 Q576 384 587.5 387.5 L668.5 412.5 Q680 416 680 428 V540 Z" fill="#E1CAF5"/>
+    <path d="M796 540 V227 Q796 215 807.5 218.5 L888.5 243.5 Q900 247 900 259 V540 Z" fill="#E1CAF5"/>
+    <path d="M1016 540 V84 Q1016 72 1027.5 75.5 L1108.5 100.5 Q1120 104 1120 116 V540 Z" fill="#7FE2CE"/>
+    <g stroke="#F0E1FD" stroke-width="7"><line x1="154" y1="512" x2="154" y2="526"/><line x1="374" y1="457" x2="374" y2="526"/><line x1="594" y1="418" x2="594" y2="526"/><line x1="814" y1="249" x2="814" y2="526"/></g>
+    <line x1="1034" y1="106" x2="1034" y2="526" stroke="#D9F6EE" stroke-width="7"/>
+  </svg>
+  <div class="title">Một ưu tiên cho năm 2027</div>
+  <div class="sub">Đề nghị chọn dòng dưỡng da nhãn riêng, duyệt {{N-01}} trước 20/01/2027</div>
+  <div class="meta">Báo cáo chiến lược, bản 16/12/2026. Mỗi thỏi son là một hướng, dài bằng điểm chấm.</div>
+  <div class="cs" style="left:114px;top:574px"><div class="fig">{{N-51|v}}</div><div class="nm">Spa chăm sóc da</div></div>
+  <div class="cs" style="left:334px;top:574px"><div class="fig">{{N-46|v}}</div><div class="nm">Mở cửa hàng ở tỉnh</div></div>
+  <div class="cs" style="left:554px;top:574px"><div class="fig">{{N-41|v}}</div><div class="nm">Giao trong 2 giờ</div></div>
+  <div class="cs" style="left:774px;top:574px"><div class="fig">{{N-36|v}}</div><div class="nm">Livestream bán hàng</div></div>
+  <div class="cs" style="left:994px;top:574px"><div class="fig" style="color:var(--mint)">{{N-31|v}}</div><div class="nm" style="color:#fff">Dưỡng da nhãn riêng</div></div>
+</section>
+
+<section class="slide" id="slide-2" data-drawn="N-01=9.3 tỷ đ N-02=3.0 tỷ đ N-03=4.8 tỷ đ N-04=1.5 tỷ đ N-05=40 tỷ đ N-06=55% N-07=24% N-09=9 tháng">
+  <div class="h">Dồn năm 2027 cho dòng dưỡng da nhãn riêng</div>
+  <div class="rows">
+    <div class="row"><span class="fig"><span style="display:inline-block;width:80px;text-align:right;font-variant-numeric:tabular-nums">{{N-05|v}}</span><span style="font-size:26px;letter-spacing:0;margin-left:12px">tỷ đ</span></span><span class="t">doanh thu 12 tháng đầu, bán từ tháng 4/2027</span></div>
+    <div class="row"><span class="fig"><span style="display:inline-block;width:80px;text-align:right;font-variant-numeric:tabular-nums">{{N-06|v}}</span><span style="font-size:26px;letter-spacing:0;margin-left:12px">%</span></span><span class="t">biên lãi gộp, so với {{N-07}} của hàng hãng</span></div>
+    <div class="row"><span class="fig"><span style="display:inline-block;width:80px;text-align:right;font-variant-numeric:tabular-nums">{{N-09|v}}</span><span style="font-size:26px;letter-spacing:0;margin-left:12px">tháng</span></span><span class="t">để lãi gộp tăng thêm bù đủ vốn</span></div>
+  </div>
+  <div class="when">Cần quyết định trước 20/01/2027</div>
+  <div class="side">
+    <div class="t" style="left:40px;top:40px;color:var(--pale)">Vốn cần duyệt cho năm đầu</div>
+    <div class="fig" style="left:30px;top:100px;font-size:212px">{{N-01|v}}<span class="u" style="font-size:56px">tỷ đ</span></div>
+    <svg width="432" height="56" viewBox="0 0 432 56" style="position:absolute;left:40px;top:404px">
+      <path d="M18 0 H137.4 V56 H18 Q0 56 0 38 V18 Q0 0 18 0 Z" fill="#F0E1FD"/>
+      <rect x="139.4" y="0" width="222.9" height="56" fill="#AB72D3"/>
+      <path d="M364.3 0 H414 Q432 0 432 18 V38 Q432 56 414 56 H364.3 Z" fill="#4B1E73"/>
+    </svg>
+    <div style="left:40px;top:484px;width:132px"><div class="fig" style="position:static;font-size:40px">{{N-02|v}}<span class="u" style="font-size:20px">tỷ đ</span></div><div class="s" style="position:static;margin-top:10px;color:var(--pale)">phát triển công thức, kiểm nghiệm</div></div>
+    <div style="left:180px;top:484px;width:180px"><div class="fig" style="position:static;font-size:40px">+ {{N-03|v}}</div><div class="s" style="position:static;margin-top:10px;color:var(--pale)">lô hàng đầu</div></div>
+    <div style="left:362px;top:484px;width:110px;text-align:right"><div class="fig" style="position:static;font-size:40px">+ {{N-04|v}}</div><div class="s" style="position:static;margin-top:10px;color:var(--pale)">ra mắt</div></div>
+  </div>
+  <footer class="foot"><span style="max-width:640px">Nguồn: dự toán tài chính 2027; báo cáo tài chính 12/2025–11/2026. Giả định: vốn, doanh thu, biên {{N-06}}.</span><span class="page"></span></footer>
+</section>
+
+<section class="slide" id="slide-3" data-drawn="N-16=63% N-17=58% N-18=15% N-21=5 điểm N-22=4 điểm N-23=4 điểm N-24=4 điểm N-25=2 điểm N-26=5 điểm">
+  <div class="h">Khách, hãng lớn và sàn cùng ép biên lãi</div>
+  <svg width="1280" height="720" viewBox="0 0 1280 720" style="position:absolute;left:0;top:0" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="496" y="140" width="288" height="236" rx="18" fill="#E1CAF5"/>
+    <rect x="64" y="354" width="288" height="236" rx="18" fill="#E1CAF5"/>
+    <rect x="928" y="354" width="288" height="236" rx="18" fill="#E1CAF5"/>
+    <rect x="496" y="572" width="288" height="84" rx="18" fill="#F0E1FD"/>
+    <rect x="412" y="404" width="456" height="136" rx="18" fill="#793CA5"/>
+    <g stroke="#4B1E73" fill="#4B1E73">
+      <line x1="640" y1="382" x2="640" y2="384" stroke-width="20"/><polygon points="620,386 660,386 640,398" stroke-width="6"/>
+      <line x1="360" y1="472" x2="382" y2="472" stroke-width="20"/><polygon points="384,450 384,494 404,472" stroke-width="6"/>
+      <line x1="920" y1="472" x2="898" y2="472" stroke-width="20"/><polygon points="896,450 896,494 876,472" stroke-width="6"/>
+    </g>
+    <line x1="640" y1="566" x2="640" y2="558" stroke="#AB72D3" stroke-width="10"/><polygon points="628,556 652,556 640,546" fill="#AB72D3" stroke="#AB72D3" stroke-width="5"/>
+    <g fill="#4B1E73"><rect x="520" y="200" width="20" height="20" rx="5"/><rect x="546" y="200" width="20" height="20" rx="5"/><rect x="572" y="200" width="20" height="20" rx="5"/><rect x="598" y="200" width="20" height="20" rx="5"/></g><rect x="624" y="200" width="20" height="20" rx="5" fill="#fff"/>
+    <g fill="#4B1E73"><rect x="88" y="414" width="20" height="20" rx="5"/><rect x="114" y="414" width="20" height="20" rx="5"/><rect x="140" y="414" width="20" height="20" rx="5"/><rect x="166" y="414" width="20" height="20" rx="5"/></g><rect x="192" y="414" width="20" height="20" rx="5" fill="#fff"/>
+    <g fill="#4B1E73"><rect x="952" y="414" width="20" height="20" rx="5"/><rect x="978" y="414" width="20" height="20" rx="5"/><rect x="1004" y="414" width="20" height="20" rx="5"/><rect x="1030" y="414" width="20" height="20" rx="5"/></g><rect x="1056" y="414" width="20" height="20" rx="5" fill="#fff"/>
+    <g fill="#fff"><rect x="436" y="466" width="26" height="26" rx="6"/><rect x="470" y="466" width="26" height="26" rx="6"/><rect x="504" y="466" width="26" height="26" rx="6"/><rect x="538" y="466" width="26" height="26" rx="6"/><rect x="572" y="466" width="26" height="26" rx="6"/></g>
+    <g fill="#AB72D3"><rect x="520" y="624" width="20" height="20" rx="5"/><rect x="546" y="624" width="20" height="20" rx="5"/></g>
+    <g fill="#fff"><rect x="572" y="624" width="20" height="20" rx="5"/><rect x="598" y="624" width="20" height="20" rx="5"/><rect x="624" y="624" width="20" height="20" rx="5"/></g>
+  </svg>
+  <div class="nm" style="left:520px;top:160px;font-size:20px">Người bán mới trên sàn</div>
+  <div class="s" style="left:656px;top:199px;color:var(--d2)">{{N-24}}</div>
+  <div class="fig" style="left:516px;top:236px;font-size:64px;color:var(--d2)">{{N-18}}</div>
+  <div class="cap" style="left:520px;top:310px;width:240px">sàn bán rẻ hơn chuỗi, cùng mã hàng</div>
+
+  <div class="nm" style="left:88px;top:374px;font-size:20px">Nhà cung cấp</div>
+  <div class="s" style="left:224px;top:413px;color:var(--d2)">{{N-23}}</div>
+  <div class="fig" style="left:84px;top:450px;font-size:64px;color:var(--d2)">{{N-17}}</div>
+  <div class="cap" style="left:88px;top:524px;width:240px">doanh thu đến từ năm hãng lớn nhất</div>
+
+  <div class="nm" style="left:952px;top:374px;font-size:20px">Khách hàng</div>
+  <div class="s" style="left:1088px;top:413px;color:var(--d2)">{{N-22}}</div>
+  <div class="fig" style="left:948px;top:450px;font-size:64px;color:var(--d2)">{{N-16}}</div>
+  <div class="cap" style="left:952px;top:524px;width:240px">khách xem giá trên sàn trước khi mua</div>
+
+  <div class="nm" style="left:436px;top:422px;color:#fff;font-size:26px">Cạnh tranh giữa các chuỗi</div>
+  <div class="s" style="left:436px;top:504px;color:var(--pale)">{{N-21}} trên thang {{N-26}}, mạnh nhất</div>
+  <div class="fig" style="left:786px;top:416px;font-size:104px;color:#fff">{{N-21|v}}</div>
+
+  <div class="nm" style="left:520px;top:588px;font-size:20px">Sản phẩm thay thế</div>
+  <div class="s" style="left:656px;top:623px;color:var(--d2)">{{N-25}}</div>
+  <footer class="foot"><span>Nguồn: điểm sức ép do ban chiến lược chấm, 11/2026 (giả định); khảo sát tại quầy 10/2026; so giá 200 mã bán chạy 11/2026; bán hàng theo nhãn 12/2025–11/2026.</span><span class="page"></span></footer>
+</section>
+
+<section class="slide" id="slide-4" data-drawn="N-12=410 nghìn khách N-14=68 chuyên viên N-07=24% N-15=91% N-19=47% N-20=3 trên 5 hãng lớn">
+  <div class="h">Khách thành viên tin chuỗi, nhưng chuỗi bán cùng hàng như mọi nơi</div>
+  <div class="q" style="left:64px;top:184px;width:496px;height:256px;background:var(--tint)">
+    <div class="k">Điểm mạnh</div>
+    <div class="fig" style="left:28px;top:84px;font-size:76px;color:var(--d2)">{{N-12|v}}</div>
+    <div class="cap" style="left:28px;top:176px;width:200px;font-size:17px">nghìn khách thành viên</div>
+    <div class="fig" style="left:268px;top:84px;font-size:76px;color:var(--d2)">{{N-14|v}}</div>
+    <div class="cap" style="left:268px;top:176px;width:200px;font-size:17px">chuyên viên tư vấn da</div>
+  </div>
+  <div class="q" style="left:576px;top:184px;width:640px;height:256px;background:var(--mid);color:#fff">
+    <div class="k" style="color:#fff">Điểm yếu</div>
+    <div class="fig" style="left:22px;top:66px;font-size:140px">{{N-15}}</div>
+    <div class="cap" style="left:28px;top:214px;width:400px;font-size:17px;color:#fff">doanh thu là hàng hãng mà sàn cũng bán</div>
+    <div class="fig" style="left:440px;top:94px;font-size:64px">{{N-07}}</div>
+    <div class="cap" style="left:442px;top:168px;width:170px;font-size:17px;color:var(--pale)">biên lãi gộp, 12 tháng qua</div>
+  </div>
+  <div class="q" style="left:64px;top:456px;width:496px;height:192px;background:var(--pale)">
+    <div class="k">Cơ hội</div>
+    <div class="fig" style="left:28px;top:80px;font-size:76px;color:var(--d2)">{{N-19}}</div>
+    <div class="cap" style="left:212px;top:92px;width:260px;font-size:17px">khách hỏi tìm dưỡng da hợp da dầu và trời nóng ẩm</div>
+  </div>
+  <div class="q" style="left:576px;top:456px;width:640px;height:192px;background:var(--pale)">
+    <div class="k">Thách thức</div>
+    <div class="fig" style="left:28px;top:80px;font-size:76px;color:var(--d2)">{{N-20|v}}<span class="u" style="font-size:24px">trên 5 hãng lớn</span></div>
+    <div class="cap" style="left:300px;top:92px;width:300px;font-size:17px">đã tự mở gian hàng chính hãng trên sàn</div>
+  </div>
+  <footer class="foot"><span>Nguồn: hệ thống thành viên và nhân sự 11/2026; báo cáo tài chính, bán hàng theo nhãn 12/2025–11/2026; khảo sát tại quầy 10/2026; rà soát sàn 11/2026. Đều là số đo.</span><span class="page"></span></footer>
+</section>
+
+<section class="slide" id="slide-5" data-drawn="N-07=24% N-41=6 điểm N-36=12.5 điểm N-46=4.5 điểm N-31=18 điểm N-51=2.4 điểm">
+  <div class="h">Chỉ sản phẩm mới chữa được biên lãi</div>
+  <div class="ax" style="left:240px;top:138px;width:480px">Hàng đang bán</div>
+  <div class="ax" style="left:736px;top:138px;width:480px">Sản phẩm mới</div>
+  <div class="ax" style="left:64px;top:262px;width:150px">Khách đã có</div>
+  <div class="ax" style="left:64px;top:506px;width:150px">Khách mới</div>
+  <div class="s" style="left:64px;top:570px;width:150px;color:var(--d2)">Mỗi thỏi son dài bằng điểm chấm của hướng đó.</div>
+  <div class="cell" style="left:240px;top:170px;height:232px">
+    <div class="k">Thâm nhập thị trường</div>
+    <div class="why" style="top:58px">Vẫn bán hàng hãng, biên lãi {{N-07}}</div>
+    <div class="cl" style="left:28px;top:92px">Giao trong 2 giờ<b>{{N-41}}</b></div>
+  </div>
+  <div class="cell" style="left:736px;top:170px;height:232px;background:var(--mid)">
+    <div class="k" style="color:#fff">Phát triển sản phẩm</div>
+    <div class="why" style="top:58px;color:var(--pale)">Hàng mới mang tên chuỗi, sàn không có để so giá</div>
+    <div class="cl" style="left:28px;top:90px;color:#fff;font-size:20px">Dưỡng da nhãn riêng<b style="color:#fff">{{N-31}}</b></div>
+  </div>
+  <div class="cell" style="left:240px;top:414px;height:232px">
+    <div class="k">Phát triển thị trường</div>
+    <div class="why" style="top:58px">Vẫn bán hàng hãng, cho khách mới</div>
+    <div class="cl" style="left:28px;top:92px">Livestream bán hàng<b>{{N-36}}</b></div>
+    <div class="cl" style="left:28px;top:162px">Mở cửa hàng ở tỉnh<b>{{N-46}}</b></div>
+  </div>
+  <div class="cell" style="left:736px;top:414px;height:232px">
+    <div class="k">Đa dạng hóa</div>
+    <div class="why" style="top:58px">Việc mới hẳn, cho khách mới</div>
+    <div class="cl" style="left:28px;top:92px">Spa chăm sóc da<b>{{N-51}}</b></div>
+  </div>
+  <svg width="1280" height="720" viewBox="0 0 1280 720" style="position:absolute;left:0;top:0">
+    <g fill="#4B1E73"><rect x="268" y="292" width="22" height="26" rx="5"/><rect x="268" y="536" width="22" height="26" rx="5"/><rect x="268" y="606" width="22" height="26" rx="5"/><rect x="764" y="536" width="22" height="26" rx="5"/></g>
+    <rect x="764" y="292" width="22" height="26" rx="5" fill="#E1CAF5"/>
+    <g fill="#AB72D3"><rect x="290" y="295" width="4" height="20" rx="2"/><rect x="290" y="539" width="4" height="20" rx="2"/><rect x="290" y="609" width="4" height="20" rx="2"/><rect x="786" y="539" width="4" height="20" rx="2"/></g>
+    <rect x="786" y="295" width="4" height="20" rx="2" fill="#4B1E73"/>
+    <path d="M294 296 H350 Q354 296 352.7 299.8 L349.3 310.2 Q348 314 344 314 H294 Z" fill="#AB72D3"/>
+    <path d="M790 296 H966 Q970 296 968.7 299.8 L965.3 310.2 Q964 314 960 314 H790 Z" fill="#7FE2CE"/>
+    <path d="M294 540 H415 Q419 540 417.7 543.8 L414.3 554.2 Q413 558 409 558 H294 Z" fill="#AB72D3"/>
+    <path d="M294 610 H335 Q339 610 337.7 613.8 L334.3 624.2 Q333 628 329 628 H294 Z" fill="#AB72D3"/>
+    <path d="M790 540 H810 Q814 540 812.7 543.8 L809.3 554.2 Q808 558 804 558 H790 Z" fill="#AB72D3"/>
+  </svg>
+  <footer class="foot"><span style="color:var(--d2)">Nguồn: danh sách hướng và chấm điểm của ban chiến lược, 12/2026 (điểm là số tính ra); báo cáo tài chính 12/2025–11/2026.</span><span class="page" style="color:var(--d2)"></span></footer>
+</section>
+
+<section class="slide" id="slide-6" data-drawn="N-13=180 nghìn khách N-28=2 N-29=70% N-30=14 người-tháng N-31=18 điểm N-32=300 nghìn khách N-33=1 N-34=50% N-35=12 người-tháng N-36=12.5 điểm N-37=120 nghìn khách N-38=1 N-39=80% N-40=16 người-tháng N-41=6 điểm N-42=90 nghìn khách N-43=2 N-44=60% N-45=24 người-tháng N-46=4.5 điểm N-47=40 nghìn khách N-48=3 N-49=40% N-50=20 người-tháng N-51=2.4 điểm">
+  <div class="h">Nhãn riêng được {{N-31}}, hướng thứ hai được {{N-36}}</div>
+  <div class="t" style="left:64px;top:184px;color:var(--grey)">Điểm = số khách với tới × tác động × độ chắc chắn ÷ công sức</div>
+  <svg width="1280" height="720" viewBox="0 0 1280 720" style="position:absolute;left:0;top:0" stroke-linecap="round">
+    <g fill="#4B1E73"><rect x="330" y="237" width="80" height="62" rx="12"/><rect x="330" y="319" width="80" height="62" rx="12"/><rect x="330" y="401" width="80" height="62" rx="12"/><rect x="330" y="483" width="80" height="62" rx="12"/><rect x="330" y="565" width="80" height="62" rx="12"/></g>
+    <g fill="#AB72D3"><rect x="410" y="242" width="12" height="52" rx="4"/><rect x="410" y="324" width="12" height="52" rx="4"/><rect x="410" y="406" width="12" height="52" rx="4"/><rect x="410" y="488" width="12" height="52" rx="4"/><rect x="410" y="570" width="12" height="52" rx="4"/></g>
+    <path d="M422 245 H1012 Q1022 245 1016.5 253.4 L997.5 282.6 Q992 291 982 291 H422 Z" fill="#7FE2CE"/>
+    <path d="M422 327 H828.7 Q838.7 327 833.2 335.4 L814.2 364.6 Q808.7 373 798.7 373 H422 Z" fill="#AB72D3"/>
+    <path d="M422 409 H612 Q622 409 616.5 417.4 L597.5 446.6 Q592 455 582 455 H422 Z" fill="#AB72D3"/>
+    <path d="M422 491 H562 Q572 491 566.5 499.4 L547.5 528.6 Q542 537 532 537 H422 Z" fill="#AB72D3"/>
+    <path d="M422 573 H492 Q502 573 496.5 581.4 L477.5 610.6 Q472 619 462 619 H422 Z" fill="#AB72D3"/>
+    <line x1="440" y1="256" x2="990" y2="256" stroke="#D9F6EE" stroke-width="5"/>
+    <g stroke="#E1CAF5" stroke-width="5"><line x1="440" y1="338" x2="806" y2="338"/><line x1="440" y1="420" x2="590" y2="420"/><line x1="440" y1="502" x2="540" y2="502"/><line x1="440" y1="584" x2="470" y2="584"/></g>
+  </svg>
+  <div class="nm2" style="top:236px"><div class="nm">Dưỡng da nhãn riêng</div><div class="s">{{N-13}} × {{N-28}} × {{N-29}} ÷ {{N-30}}</div></div>
+  <div class="nm2" style="top:318px"><div class="nm">Livestream bán hàng</div><div class="s">{{N-32}} × {{N-33}} × {{N-34}} ÷ {{N-35}}</div></div>
+  <div class="nm2" style="top:400px"><div class="nm">Giao trong 2 giờ</div><div class="s">{{N-37}} × {{N-38}} × {{N-39}} ÷ {{N-40}}</div></div>
+  <div class="nm2" style="top:482px"><div class="nm">Mở cửa hàng ở tỉnh</div><div class="s">{{N-42}} × {{N-43}} × {{N-44}} ÷ {{N-45}}</div></div>
+  <div class="nm2" style="top:564px"><div class="nm">Spa chăm sóc da</div><div class="s">{{N-47}} × {{N-48}} × {{N-49}} ÷ {{N-50}}</div></div>
+  <div class="fig" style="left:1044px;top:226px;font-size:88px;color:var(--d2)">{{N-31|v}}<span class="u" style="font-size:24px">điểm</span></div>
+  <div class="fig" style="left:858px;top:330px;font-size:40px;color:var(--d2)">{{N-36|v}}</div>
+  <div class="fig" style="left:642px;top:412px;font-size:40px;color:var(--d2)">{{N-41|v}}</div>
+  <div class="fig" style="left:592px;top:494px;font-size:40px;color:var(--d2)">{{N-46|v}}</div>
+  <div class="fig" style="left:522px;top:576px;font-size:40px;color:var(--d2)">{{N-51|v}}</div>
+  <footer class="foot"><span>Nguồn: chấm điểm của ban chiến lược, 12/2026. Đầu vào là giả định, điểm là số tính ra. Tác động chấm từ 0,5 đến 3; công sức tính bằng người-tháng.</span><span class="page"></span></footer>
+</section>
+
+<section class="slide" id="slide-7" data-drawn="N-06=55% N-07=24% N-13=180 nghìn khách N-31=18 điểm">
+  <div class="h">Chọn một hướng cho năm 2027</div>
+  <div class="st">Dưỡng da mang tên chuỗi, bán cho khách thành viên</div>
+  <div class="why">
+    <div class="r"><span class="tag">Năm lực cạnh tranh</span><span class="tx">Sàn không có hàng này để so giá</span></div>
+    <div class="r"><span class="tag">Điểm mạnh, điểm yếu</span><span class="tx">Biên lãi gộp {{N-06}} thay vì {{N-07}}</span></div>
+    <div class="r"><span class="tag">Ma trận tăng trưởng</span><span class="tx">Bán cho {{N-13}} đã mua trong năm</span></div>
+  </div>
+  <div class="later">Gác lại năm 2027: livestream bán hàng, giao trong 2 giờ, mở cửa hàng ở tỉnh, spa chăm sóc da.</div>
+  <svg width="1280" height="720" viewBox="0 0 1280 720" style="position:absolute;left:0;top:0" stroke-linecap="round">
+    <rect x="880" y="520" width="200" height="240" rx="24" fill="#4B1E73"/>
+    <rect x="892" y="500" width="176" height="20" rx="6" fill="#AB72D3"/>
+    <path d="M900 500 V208 Q900 196 911.5 199.5 L1048.5 240.6 Q1060 244 1060 256 V500 Z" fill="#7FE2CE"/>
+    <line x1="926" y1="232" x2="926" y2="484" stroke="#D9F6EE" stroke-width="9"/>
+  </svg>
+  <div class="fig" style="left:1090px;top:186px;font-size:72px;color:var(--mint)">{{N-31|v}}</div>
+  <div class="s" style="left:1092px;top:266px;width:124px;color:#fff">điểm, cao nhất trong năm hướng</div>
+  <footer class="foot"><span>Nguồn: các trang 3 đến 6. Biên lãi nhãn riêng là giả định; điểm là số tính ra.</span><span class="page"></span></footer>
+</section>
+
+<section class="slide" id="slide-8" data-drawn="N-01=9.3 tỷ đ N-05=40 tỷ đ N-06=55% N-07=24% N-08=12.4 tỷ đ N-09=9 tháng">
+  <div class="h">Bỏ {{N-01}}, lãi gộp tăng thêm {{N-08}} trong 12 tháng đầu</div>
+  <div class="fig" style="left:62px;top:190px;font-size:180px;color:var(--d2)">{{N-08|v}}<span class="u" style="font-size:46px">tỷ đ</span></div>
+  <div class="t" style="left:64px;top:382px;width:520px;color:var(--grey)">lãi gộp tăng thêm trong 12 tháng đầu, từ tháng 4/2027</div>
+  <div class="eq">
+    <span class="term"><span class="fig">{{N-05}}</span><span class="s">doanh thu</span></span>
+    <span class="op">×</span><span class="op">(</span>
+    <span class="term"><span class="fig">{{N-06}}</span><span class="s">biên nhãn riêng</span></span>
+    <span class="op">−</span>
+    <span class="term"><span class="fig">{{N-07}}</span><span class="s">biên hàng hãng</span></span>
+    <span class="op">)</span>
+  </div>
+  <div class="s" style="left:640px;top:310px;width:560px;color:var(--grey)">Coi doanh thu nhãn riêng thay cho doanh thu hàng hãng: phần lãi thêm là chênh lệch biên lãi.</div>
+  <svg width="1280" height="720" viewBox="0 0 1280 720" style="position:absolute;left:0;top:0">
+    <path d="M64 468 H914 Q926 468 926 480 V492 Q926 504 914 504 H64 Z" fill="#793CA5"/>
+    <g fill="#AB72D3">
+      <rect x="64" y="516" width="88.67" height="84" rx="18"/><rect x="160.67" y="516" width="88.67" height="84" rx="18"/><rect x="257.33" y="516" width="88.67" height="84" rx="18"/><rect x="354" y="516" width="88.67" height="84" rx="18"/><rect x="450.67" y="516" width="88.67" height="84" rx="18"/><rect x="547.33" y="516" width="88.67" height="84" rx="18"/><rect x="644" y="516" width="88.67" height="84" rx="18"/><rect x="740.67" y="516" width="88.67" height="84" rx="18"/><rect x="837.33" y="516" width="88.67" height="84" rx="18"/>
+    </g>
+    <g fill="#7FE2CE"><rect x="934" y="516" width="88.67" height="84" rx="18"/><rect x="1030.67" y="516" width="88.67" height="84" rx="18"/><rect x="1127.33" y="516" width="88.67" height="84" rx="18"/></g>
+    <line x1="930" y1="430" x2="930" y2="640" stroke="#4B1E73" stroke-width="3" stroke-linecap="round"/>
+  </svg>
+  <div class="s" style="left:84px;top:474px;color:#fff;font-size:17px;font-weight:600">Vốn {{N-01}}, bù bằng chín tháng lãi thêm</div>
+  <div class="s" style="left:946px;top:428px;font-size:19px;font-weight:600;color:var(--d2)">Hoàn vốn sau {{N-09}}</div>
+  <div class="s" style="left:946px;top:458px;width:270px;font-size:16px;color:var(--grey)">Ba tháng cuối là lãi đã trừ vốn</div>
+  <div class="mo"><span>Tháng 1</span><span>Tháng 2</span><span>Tháng 3</span><span>Tháng 4</span><span>Tháng 5</span><span>Tháng 6</span><span>Tháng 7</span><span>Tháng 8</span><span>Tháng 9</span><span>Tháng 10</span><span>Tháng 11</span><span>Tháng 12</span></div>
+  <footer class="foot"><span>Nguồn: kế hoạch kinh doanh nhãn riêng, dự toán tài chính 2027. Doanh thu, vốn, biên nhãn riêng là giả định; lãi thêm và hoàn vốn tính ra, chia đều 12 tháng.</span><span class="page"></span></footer>
+</section>
+
+<section class="slide" id="slide-9" data-drawn="N-05=40 tỷ đ N-52=45 nghìn khách N-53=25% N-13=180 nghìn khách N-54=35% N-55=22% N-56=0.5%">
+  <div class="h">Một mục tiêu, bốn kết quả đo được vào cuối 12 tháng đầu</div>
+  <div class="s" style="left:64px;top:188px;font-weight:600;color:var(--d2)">Mục tiêu năm đầu</div>
+  <div class="dsp" style="left:64px;top:216px;width:1120px;font-size:38px;line-height:1.2;color:var(--mid);text-wrap:balance">Khách thành viên chọn dưỡng da mang tên chuỗi vì hợp da và đáng tiền</div>
+  <div class="tile" style="left:64px">
+    <div class="fig">{{N-05|v}}<span class="u" style="font-size:20px">tỷ đ</span></div>
+    <div class="nm">Doanh thu nhãn riêng</div>
+    <div class="s">Hôm nay chưa có sản phẩm nào</div>
+  </div>
+  <div class="tile" style="left:358px">
+    <div class="fig">{{N-52|v}}<span class="u" style="font-size:20px">nghìn khách</span></div>
+    <div class="nm">Khách thành viên mua ít nhất một lần</div>
+    <div class="s">{{N-53}} của {{N-13}} đã mua trong năm</div>
+    <svg width="222" height="12" viewBox="0 0 222 12" style="position:absolute;left:24px;top:250px"><rect x="0" y="0" width="222" height="12" rx="6" fill="#F0E1FD"/><path d="M6 0 H55.5 V12 H6 Q0 12 0 6 Q0 0 6 0 Z" fill="#793CA5"/></svg>
+  </div>
+  <div class="tile" style="left:652px">
+    <div class="fig">{{N-54}}</div>
+    <div class="nm">Khách mua lại trong 90 ngày</div>
+    <div class="s">Dưỡng da hàng hãng hôm nay: {{N-55}}</div>
+    <svg width="222" height="12" viewBox="0 0 222 12" style="position:absolute;left:24px;top:250px"><rect x="0" y="0" width="222" height="12" rx="6" fill="#F0E1FD"/><path d="M6 0 H48.8 V12 H6 Q0 12 0 6 Q0 0 6 0 Z" fill="#AB72D3"/><line x1="54" y1="6" x2="72" y2="6" stroke="#793CA5" stroke-width="4" stroke-dasharray="1 7" stroke-linecap="round"/><circle cx="77.7" cy="6" r="6" fill="#793CA5"/></svg>
+  </div>
+  <div class="tile" style="left:946px">
+    <div class="fig">≤ {{N-56}}</div>
+    <div class="nm">Phản ánh kích ứng da trên số đơn</div>
+    <div class="s">Giới hạn an toàn: vượt mức này thì ngừng bán mã đó</div>
+  </div>
+  <footer class="foot"><span>Nguồn: mục tiêu do giám đốc kinh doanh và chất lượng đặt (giả định); hệ thống thành viên 12/2025–11/2026. Số khách mục tiêu tính ra. Thanh: 0 đến 100%.</span><span class="page"></span></footer>
+</section>
+
+<section class="slide" id="slide-10" data-drawn="N-57=60% N-27=300 khách N-56=0.5%">
+  <div class="side">
+    <div class="fig" style="left:40px;top:178px;font-size:200px;color:#fff">{{N-57|v}}<span class="u" style="font-size:64px">%</span></div>
+    <div class="t" style="left:40px;top:384px;width:620px;font-size:23px;color:#fff;font-weight:600">lô hàng đầu phải bán được sau 90 ngày</div>
+    <div class="t" style="left:40px;top:420px;width:620px;color:var(--pale)">Dưới ngưỡng này thì không đặt lô hai. Mỗi thỏi là một phần mười lô đầu.</div>
+    <svg width="620" height="140" viewBox="0 0 620 140" style="position:absolute;left:40px;top:476px" stroke-linecap="round">
+      <g fill="#4B1E73"><rect x="-6" y="84" width="52" height="40" rx="10"/><rect x="56" y="84" width="52" height="40" rx="10"/><rect x="118" y="84" width="52" height="40" rx="10"/><rect x="180" y="84" width="52" height="40" rx="10"/><rect x="242" y="84" width="52" height="40" rx="10"/><rect x="304" y="84" width="52" height="40" rx="10"/><rect x="366" y="84" width="52" height="40" rx="10"/><rect x="428" y="84" width="52" height="40" rx="10"/><rect x="490" y="84" width="52" height="40" rx="10"/><rect x="552" y="84" width="52" height="40" rx="10"/></g>
+      <g fill="#F0E1FD">
+        <path d="M0 80 V26 Q0 18 7.7 20.3 L32.3 27.7 Q40 30 40 38 V80 Z"/><path d="M62 80 V26 Q62 18 69.7 20.3 L94.3 27.7 Q102 30 102 38 V80 Z"/><path d="M124 80 V26 Q124 18 131.7 20.3 L156.3 27.7 Q164 30 164 38 V80 Z"/><path d="M186 80 V26 Q186 18 193.7 20.3 L218.3 27.7 Q226 30 226 38 V80 Z"/><path d="M248 80 V26 Q248 18 255.7 20.3 L280.3 27.7 Q288 30 288 38 V80 Z"/><path d="M310 80 V26 Q310 18 317.7 20.3 L342.3 27.7 Q350 30 350 38 V80 Z"/>
+      </g>
+      <g fill="none" stroke="#E1CAF5" stroke-width="2.5" stroke-dasharray="2 6">
+        <path d="M372 80 V26 Q372 18 379.7 20.3 L404.3 27.7 Q412 30 412 38 V80 Z"/><path d="M434 80 V26 Q434 18 441.7 20.3 L466.3 27.7 Q474 30 474 38 V80 Z"/><path d="M496 80 V26 Q496 18 503.7 20.3 L528.3 27.7 Q536 30 536 38 V80 Z"/><path d="M558 80 V26 Q558 18 565.7 20.3 L590.3 27.7 Q598 30 598 38 V80 Z"/>
+      </g>
+      <line x1="361" y1="4" x2="361" y2="132" stroke="#fff" stroke-width="4"/>
+    </svg>
+  </div>
+  <div class="h">Bán chậm thì dừng, không đặt thêm hàng</div>
+  <div class="rk" style="top:52px;height:226px;border-top:1px solid rgba(75,30,115,.25)">
+    <div class="dsp" style="left:0;top:22px;font-size:26px;color:var(--d2)">Khách bị kích ứng da</div>
+    <div class="fig" style="left:0;top:74px;font-size:76px;color:var(--mid)">{{N-56|v}}<span class="u" style="font-size:28px">%</span></div>
+    <div class="t" style="left:206px;top:80px;width:258px;font-size:18px;color:var(--d2)">phản ánh trên số đơn: vượt mức này thì ngừng bán mã đó</div>
+    <div class="t" style="left:0;top:176px;width:464px">Trước khi bán: {{N-27}} dùng thử, 01–03/2027.</div>
+  </div>
+  <div class="rk" style="top:294px;height:150px;border-top:1px solid rgba(75,30,115,.25)">
+    <div class="dsp" style="left:0;top:22px;font-size:26px;color:var(--d2)">Hàng tồn lô đầu</div>
+    <div class="t" style="left:0;top:66px;width:464px">Lô đầu nhỏ, đặt lại theo tốc độ bán.</div>
+    <div class="t b" style="left:0;top:100px;width:464px;color:var(--mid)">Dừng theo ngưỡng {{N-57}} bên trái.</div>
+  </div>
+  <div class="rk" style="top:462px;height:186px;border:2px dashed var(--mid);border-radius:18px;box-sizing:border-box">
+    <div class="s b" style="left:26px;top:20px;color:var(--mid)">Chưa làm rõ</div>
+    <div class="dsp" style="left:26px;top:50px;width:410px;font-size:26px;line-height:1.25;color:var(--d2);text-wrap:balance">Hãng lớn có giảm chiết khấu khi chuỗi bán nhãn riêng không?</div>
+    <div class="t" style="left:26px;top:134px;width:410px;color:var(--grey)">Giám đốc thương mại trả lời.</div>
+  </div>
+  <footer class="foot"><span class="src">Nguồn: ngưỡng do tài chính và chất lượng đặt; dùng thử 01–03/2027. Đều là giả định.</span><span class="page"></span></footer>
+</section>
+
+<section class="slide" id="slide-11" data-drawn="">
+  <div class="h">Còn hai câu hỏi, một câu chặn ngày ra mắt</div>
+  <div class="oq" style="top:196px;height:228px;background:#fff">
+    <div class="tag" style="color:var(--mid)">Chặn ngày ra mắt</div>
+    <div class="qq" style="font-size:34px">Chọn nhà gia công nào trong hai đơn vị đã báo giá?</div>
+    <div class="who" style="top:160px">Giám đốc mua hàng trả lời, trước 20/01/2027.</div>
+  </div>
+  <div class="oq" style="top:444px;height:200px">
+    <div class="tag">Không chặn, theo dõi sau</div>
+    <div class="qq" style="font-size:28px">Hãng lớn có giảm chiết khấu khi chuỗi bán nhãn riêng không?</div>
+    <div class="who" style="top:140px">Giám đốc thương mại trả lời.</div>
+  </div>
+  <svg width="1280" height="720" viewBox="0 0 1280 720" style="position:absolute;left:0;top:0" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="880" y="470" width="220" height="290" rx="24" fill="#F0E1FD"/>
+    <rect x="894" y="448" width="192" height="22" rx="6" fill="#AB72D3"/>
+    <path d="M902 448 V174 Q902 160 915.4 164 L1070.6 210 Q1084 214 1084 228 V448" fill="none" stroke="#793CA5" stroke-width="3" stroke-dasharray="2 10"/>
+  </svg>
+  <div class="s" style="left:904px;top:494px;width:172px;font-size:17px;color:var(--d2)">Thỏi son còn trống: lô đầu chờ chọn nhà gia công.</div>
+  <footer class="foot"><span style="color:var(--d2)">Nguồn: danh sách câu hỏi mở của ý tưởng, 16/12/2026.</span><span class="page" style="color:var(--d2)"></span></footer>
+</section>
+
+<section class="slide" id="slide-12" data-drawn="N-07=24% N-08=12.4 tỷ đ N-09=9 tháng N-10=42 cửa hàng N-11=760 tỷ đ N-12=410 nghìn khách N-52=45 nghìn khách">
+  <div class="h">Sáu phương pháp dẫn tới một lựa chọn</div>
+  <div class="m" style="left:64px;top:184px">
+    <svg width="64" height="56" viewBox="0 0 64 56"><rect x="22" y="0" width="20" height="14" rx="4" fill="#E1CAF5"/><rect x="0" y="20" width="16" height="16" rx="4" fill="#E1CAF5"/><rect x="48" y="20" width="16" height="16" rx="4" fill="#E1CAF5"/><rect x="20" y="18" width="24" height="20" rx="5" fill="#793CA5"/><rect x="22" y="42" width="20" height="12" rx="4" fill="#F0E1FD"/></svg>
+    <div class="n">Năm lực cạnh tranh</div><div class="o">Michael E. Porter, 1979</div><div class="r">Khách so giá, hãng lớn và người bán trên sàn cùng ép biên lãi.</div>
+  </div>
+  <div class="m" style="left:64px;top:332px">
+    <svg width="64" height="56" viewBox="0 0 64 56"><rect x="0" y="0" width="28" height="26" rx="6" fill="#E1CAF5"/><rect x="32" y="0" width="32" height="26" rx="6" fill="#793CA5"/><rect x="0" y="30" width="28" height="26" rx="6" fill="#F0E1FD"/><rect x="32" y="30" width="32" height="26" rx="6" fill="#F0E1FD"/></svg>
+    <div class="n">Điểm mạnh, điểm yếu, cơ hội, thách thức (SWOT)</div><div class="o" style="top:66px">Các nhóm hoạch định Mỹ, thập niên 1960</div><div class="r" style="top:92px">Mạnh ở khách thành viên, yếu vì bán cùng hàng.</div>
+  </div>
+  <div class="m" style="left:64px;top:480px">
+    <svg width="64" height="56" viewBox="0 0 64 56"><rect x="0" y="0" width="30" height="26" rx="6" fill="#F0E1FD"/><rect x="34" y="0" width="30" height="26" rx="6" fill="#793CA5"/><rect x="0" y="30" width="30" height="26" rx="6" fill="#F0E1FD"/><rect x="34" y="30" width="30" height="26" rx="6" fill="#F0E1FD"/><rect x="40" y="10" width="18" height="6" rx="3" fill="#7FE2CE"/></svg>
+    <div class="n">Ma trận tăng trưởng Ansoff</div><div class="o">H. Igor Ansoff, 1957</div><div class="r">Nhãn riêng là sản phẩm mới cho khách sẵn có.</div>
+  </div>
+  <div class="m" style="left:460px;top:184px">
+    <svg width="64" height="56" viewBox="0 0 64 56"><rect x="0" y="0" width="64" height="8" rx="4" fill="#7FE2CE"/><rect x="0" y="12" width="45" height="8" rx="4" fill="#AB72D3"/><rect x="0" y="24" width="21" height="8" rx="4" fill="#AB72D3"/><rect x="0" y="36" width="16" height="8" rx="4" fill="#AB72D3"/><rect x="0" y="48" width="9" height="8" rx="4" fill="#AB72D3"/></svg>
+    <div class="n">Chấm điểm RICE</div><div class="o">Sean McBride, nhóm sản phẩm Intercom</div><div class="r">Nhãn riêng dẫn đầu năm hướng.</div>
+  </div>
+  <div class="m" style="left:460px;top:332px">
+    <svg width="64" height="56" viewBox="0 0 64 56"><rect x="0" y="0" width="64" height="20" rx="6" fill="#793CA5"/><rect x="0" y="26" width="13" height="30" rx="4" fill="#E1CAF5"/><rect x="17" y="26" width="13" height="30" rx="4" fill="#E1CAF5"/><rect x="34" y="26" width="13" height="30" rx="4" fill="#E1CAF5"/><rect x="51" y="26" width="13" height="30" rx="4" fill="#E1CAF5"/></svg>
+    <div class="n">Mục tiêu và kết quả then chốt</div><div class="o">Andy Grove tại Intel; John Doerr phổ biến</div><div class="r">Một mục tiêu, bốn kết quả, một giới hạn an toàn.</div>
+  </div>
+  <div class="m" style="left:460px;top:480px">
+    <svg width="64" height="56" viewBox="0 0 64 56"><rect x="0" y="22" width="64" height="12" rx="6" fill="#F0E1FD"/><path d="M6 22 H38 V34 H6 Q0 34 0 28 Q0 22 6 22 Z" fill="#AB72D3"/><line x1="38" y1="10" x2="38" y2="46" stroke="#793CA5" stroke-width="4" stroke-linecap="round"/></svg>
+    <div class="n">Giả định đã thất bại</div><div class="o">Gary Klein, 2007</div><div class="r">Ba cách có thể hỏng, hai ngưỡng dừng.</div>
+  </div>
+  <div class="side">
+    <div class="dsp" style="left:36px;top:40px;font-size:26px;color:var(--d2)">Loại số trong báo cáo</div>
+    <div class="flow" style="position:absolute;left:36px;top:100px;width:328px">
+      <div class="t" style="font-size:18px;font-weight:600;color:var(--mid)">Đo được</div>
+      <div class="t" style="font-size:18px;margin-bottom:26px">Chuỗi {{N-10}}, doanh thu {{N-11}}, biên lãi {{N-07}}, {{N-12}} thành viên, khảo sát khách, so giá.</div>
+      <div class="t" style="font-size:18px;font-weight:600;color:var(--mid)">Giả định</div>
+      <div class="t" style="font-size:18px;margin-bottom:26px">Vốn, doanh thu và biên lãi nhãn riêng; điểm sức ép; đầu vào chấm điểm; mục tiêu và ngưỡng dừng.</div>
+      <div class="t" style="font-size:18px;font-weight:600;color:var(--mid)">Tính ra</div>
+      <div class="t" style="font-size:18px;margin-bottom:26px">Lãi gộp tăng thêm {{N-08}}, hoàn vốn {{N-09}}, điểm của năm hướng, {{N-52}} mục tiêu.</div>
+      <div class="t" style="font-size:18px;font-weight:600;color:var(--mid)">Chưa làm rõ</div>
+      <div class="t" style="font-size:18px">Chọn nhà gia công nào; hãng lớn có giảm chiết khấu không.</div>
+    </div>
+  </div>
+  <footer class="foot"><span>Nguồn: hồ sơ ý tưởng, 16/12/2026. Mọi công ty, con số và khảo sát trong báo cáo này là hư cấu.</span><span class="page"></span></footer>
+</section>

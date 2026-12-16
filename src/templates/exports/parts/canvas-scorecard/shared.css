@@ -91,3 +91,8 @@
       print-color-adjust: exact;
     }
   }
+  /* On a phone the fluid ground would cut into the words: a plain round card instead. */
+  @container slide (max-width: 680px) {
+    .vb-canvas-scorecard .vb-sc-card, .vb-canvas-scorecard.is-many .vb-sc-card { padding: 12px 16px; border-radius: var(--r-card); background: var(--accent-soft); }
+    .vb-sc-ground { display: none; }
+  }

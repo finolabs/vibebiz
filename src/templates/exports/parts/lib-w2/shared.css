@@ -2,3 +2,4 @@
   .vb-cause-doc li.is-hl {
     background: var(--accent-soft);
   }
+  .vb-cause-doc li.is-hl { border-radius: var(--r-sm); }

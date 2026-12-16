@@ -1,99 +1,99 @@
 /* vibebiz part: pillars */
-  .vb-pillars {
-    display: grid;
-    grid-template-columns: repeat(var(--pillar-cols, 3), minmax(0, 1fr));
-    grid-template-rows: repeat(4, auto);
-    gap: 0 var(--sp-2);
-  }
-  .vb-pillar {
-    grid-row: span 4;
-    display: grid;
-    grid-template-rows: subgrid;
-    row-gap: 0.6em;
-    align-content: start;
-    min-width: 0;
-    padding: var(--sp-3);
-    border-radius: var(--radius);
-  }
-  .vb-pillar.is-hl {
-    background: var(--deep);
-    color: var(--on-deep);
-    --ink: var(--on-deep); --ink-2: var(--on-deep); --quiet: var(--on-deep-quiet); --rule: var(--rule-on-deep);
-    --acc-ink: var(--on-deep); --accent: var(--on-deep); --mark: var(--rule-on-deep); --mark-2: var(--on-deep-quiet);
-    --hatch-ink: var(--on-deep-quiet);
-    --hatch: repeating-linear-gradient(-45deg, var(--hatch-ink) 0 1.5px, transparent 1.5px 4px);
-  }
-  .vb-pillar.is-num { background: var(--accent-soft); }
-  .vb-pillar.is-open { background: var(--surface); box-shadow: inset 0 0 0 1px var(--rule); }
-  .vb-pillar-label {
-    font-weight: 700;
-    color: var(--ink);
-    line-height: 1.25;
-  }
-  .vb-pillar-num {
-    font-family: var(--font-display);
-    font-weight: 700;
-    color: var(--acc-ink);
-    line-height: 1.1;
-    padding-bottom: 0.15em;
-    font-variant-numeric: tabular-nums;
-  }
-  .vb-pillars-total { margin: var(--sp-3) 0 0; font-weight: 600; color: var(--ink); }
-  .vb-pillars-total-num { font-family: var(--font-display); font-weight: 700; color: var(--acc-ink); font-variant-numeric: tabular-nums; }
-  .vb-pillar-num .tag-gap {
-    font-family: var(--font-text);
-    font-size: var(--fs-small);
-    font-weight: 400;
-    line-height: 1.35;
-  }
-  .vb-pillar-summary {
-    font-size: var(--fs-small);
-    color: var(--ink-2);
-    line-height: 1.35;
-  }
-  .vb-pillar-points {
-    margin: 0;
-    padding-left: 1.1em;
-    display: grid;
-    gap: 0.35em;
-    align-content: start;
-    font-size: var(--fs-small);
-    color: var(--ink-2);
-    line-height: 1.35;
-  }
-  .vb-pillar-points:empty { display: block; padding: 0; }
-  .vb-pillar-points li.is-hl {
-    color: var(--ink);
-    font-weight: 700;
-  }
-  @container slide (min-width: 681px) {
-    .slide .vb-pillars {
-      grid-template-columns: repeat(var(--pillar-cols, 3), minmax(0, var(--pillar-col, 1fr)));
-      column-gap: var(--pillar-gutter, var(--sp-2));
-      margin-inline: -2.7778%;
-    }
-    .slide .vb-pillar { padding: var(--sp-2) var(--pillar-pad, var(--sp-3)); row-gap: 0.45em; }
-    .slide .vb-pillar-points { gap: 0.2em; padding-left: 0; }    .slide .vb-pillar-label { font-size: max(1.48cqw, 16px); }
-    .slide .vb-pillar-num { font-size: max(2.5cqw, 24px); font-variant-numeric: tabular-nums; }
-    .slide .vb-pillar-summary, .slide .vb-pillar-points { font-size: max(1.17cqw, 13px); }
-  }
-  .vb-pillars-doc tr.is-hl td {
-    background: var(--accent-soft);
-  }
+.vb-pillars {
+display: grid;
+grid-template-columns: repeat(var(--pillar-cols, 3), minmax(0, 1fr));
+grid-template-rows: repeat(4, auto);
+gap: 0 var(--sp-2);
+}
+.vb-pillar {
+grid-row: span 4;
+display: grid;
+grid-template-rows: subgrid;
+row-gap: 0.6em;
+align-content: start;
+min-width: 0;
+padding: var(--sp-3);
+border-radius: var(--r-card);
+}
+.vb-pillar.is-hl {
+background: var(--deep);
+color: var(--on-deep);
+--ink: var(--on-deep); --ink-2: var(--on-deep); --quiet: var(--on-deep-quiet); --rule: var(--rule-on-deep);
+--acc-ink: var(--on-deep); --accent: var(--on-deep); --mark: var(--rule-on-deep); --mark-2: var(--on-deep-quiet);
+--hatch-ink: var(--on-deep-quiet);
+--hatch: repeating-linear-gradient(-45deg, var(--hatch-ink) 0 1.5px, transparent 1.5px 4px);
+}
+.vb-pillar.is-num { background: var(--accent-soft); }
+.vb-pillar.is-open { background: var(--surface); box-shadow: inset 0 0 0 1px var(--rule); }
+.vb-pillar-label {
+font-weight: 700;
+color: var(--ink);
+line-height: 1.25;
+}
+.vb-pillar-num {
+font-family: var(--font-display);
+font-weight: 700;
+color: var(--acc-ink);
+line-height: 1.1;
+padding-bottom: 0.15em;
+font-variant-numeric: tabular-nums;
+}
+.vb-pillars-total { margin: var(--sp-3) 0 0; font-weight: 600; color: var(--ink); }
+.vb-pillars-total-num { font-family: var(--font-display); font-weight: 700; color: var(--acc-ink); font-variant-numeric: tabular-nums; }
+.vb-pillar-num .tag-gap {
+font-family: var(--font-text);
+font-size: var(--fs-small);
+font-weight: 400;
+line-height: 1.35;
+}
+.vb-pillar-summary {
+font-size: var(--fs-small);
+color: var(--ink-2);
+line-height: 1.35;
+}
+.vb-pillar-points {
+margin: 0;
+padding-left: 1.1em;
+display: grid;
+gap: 0.35em;
+align-content: start;
+font-size: var(--fs-small);
+color: var(--ink-2);
+line-height: 1.35;
+}
+.vb-pillar-points:empty { display: block; padding: 0; }
+.vb-pillar-points li.is-hl {
+color: var(--ink);
+font-weight: 700;
+}
+@container slide (min-width: 681px) {
+.slide .vb-pillars {
+grid-template-columns: repeat(var(--pillar-cols, 3), minmax(0, var(--pillar-col, 1fr)));
+column-gap: var(--pillar-gutter, var(--sp-2));
+margin-inline: -2.7778%;
+}
+.slide .vb-pillar { padding: var(--sp-2) var(--pillar-pad, var(--sp-3)); row-gap: 0.45em; }
+.slide .vb-pillar-points { gap: 0.2em; padding-left: 0; }    .slide .vb-pillar-label { font-size: max(1.48cqw, 16px); }
+.slide .vb-pillar-num { font-size: max(2.5cqw, 24px); font-variant-numeric: tabular-nums; }
+.slide .vb-pillar-summary, .slide .vb-pillar-points { font-size: max(1.17cqw, 13px); }
+}
+.vb-pillars-doc tr.is-hl td {
+background: var(--accent-soft);
+}
 
-  @container slide (max-width: 680px) {
-    .vb-pillars { grid-template-columns: minmax(0, 1fr); }
-  }
-  @container section (max-width: 560px) {
-    .vb-pillars { grid-template-columns: minmax(0, 1fr); }
-  }
-  @media print {
-    .vb-pillar {
-      break-inside: avoid;
-      page-break-inside: avoid;
-    }
-    .vb-pillar {
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
-    }
-  }
+@container slide (max-width: 680px) {
+.vb-pillars { grid-template-columns: minmax(0, 1fr); }
+}
+@container section (max-width: 560px) {
+.vb-pillars { grid-template-columns: minmax(0, 1fr); }
+}
+@media print {
+.vb-pillar {
+break-inside: avoid;
+page-break-inside: avoid;
+}
+.vb-pillar {
+-webkit-print-color-adjust: exact;
+print-color-adjust: exact;
+}
+}

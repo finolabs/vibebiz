@@ -1,0 +1,263 @@
+{
+  "idea": {
+    "id": "uu-tien-2027-duong-da-nhan-rieng",
+    "title": "The cosmetics chain's 2027 priority: an own-brand skincare line",
+    "language": "en",
+    "version": "2026-12-16",
+    "draft": false,
+    "estimate_status": "not-applicable"
+  },
+  "board": {
+    "frameworks": [
+      {"id": "five-forces", "name": "Five Forces", "origin": "Michael E. Porter, 1979", "result": "Price-checking shoppers, big brands and marketplace sellers all squeeze the margin."},
+      {"id": "swot", "name": "Strengths, weaknesses, opportunities, threats (SWOT)", "origin": "Spread by US corporate planning teams in the 1960s", "result": "Strong in loyalty members, weak because it sells the same goods as everyone else."},
+      {"id": "ansoff", "name": "Ansoff growth matrix", "origin": "H. Igor Ansoff, 1957", "result": "The five directions fall into four cells; the own brand is a new product for existing customers."},
+      {"id": "rice-ice", "name": "RICE scoring", "origin": "Sean McBride and the Intercom product team", "result": "Own brand 18 points, livestream 12.5, the other three below 7."},
+      {"id": "okr", "name": "Objectives and key results (OKR)", "origin": "Andy Grove at Intel, popularised by John Doerr", "result": "One objective, four measurable results, one safety limit."},
+      {"id": "pre-mortem", "name": "Pre-mortem", "origin": "Gary Klein, 2007", "result": "Three ways it could fail, two stop thresholds."}
+    ],
+    "slides": [
+      {
+        "n": 1,
+        "title": "Put 2027 into an own-brand skincare line: approve {{N-01}}",
+        "message": "It brings back {{N-08}} of extra gross profit in the first 12 months and pays back after {{N-09}}.",
+        "composition": "statement",
+        "source_fields": ["Decision requested", "Cost & Risk"],
+        "frameworks": [],
+        "blocks": [
+          {"type": "figures", "items": [
+            {"ref": "N-01", "caption": "First-year capital", "highlight": true},
+            {"ref": "N-05", "caption": "Revenue, first 12 months"},
+            {"ref": "N-09", "caption": "Payback"}
+          ]},
+          {"type": "text", "text": "The capital is {{N-02}} for formulation, {{N-03}} for the first batch and {{N-04}} for the launch."},
+          {"type": "deadline", "date": "2027-01-20", "text": "The leadership team decides by this date"}
+        ]
+      },
+      {
+        "n": 2,
+        "title": "Price-checking shoppers, big brands and marketplace sellers all squeeze the margin",
+        "message": "Four of the five forces score {{N-22}} or more on a scale of {{N-26}}.",
+        "composition": "hero-side",
+        "layout": "radar",
+        "source_fields": ["Problem & Why"],
+        "frameworks": ["five-forces"],
+        "blocks": [
+          {"type": "radar", "id": "s2-forces", "title": "Pressure of the five forces (scale of 5)", "source": "Strategy team's assessment", "period": "2026-11",
+           "max_ref": "N-26",
+           "axes": [
+             {"id": "rivalry", "label": "Rivalry between chains", "ref": "N-21"},
+             {"id": "buyers", "label": "Shoppers", "ref": "N-22", "evidence_ref": "N-16"},
+             {"id": "suppliers", "label": "Suppliers", "ref": "N-23", "evidence_ref": "N-17"},
+             {"id": "entrants", "label": "New marketplace sellers", "ref": "N-24", "evidence_ref": "N-18"},
+             {"id": "substitutes", "label": "Substitutes", "ref": "N-25"}
+           ]}
+        ]
+      },
+      {
+        "n": 3,
+        "title": "Members trust the chain, but it sells the same goods as everyone else",
+        "message": "{{N-15}} of revenue is branded goods the marketplaces also sell, so the gross margin is only {{N-07}}.",
+        "composition": "split-50",
+        "layout": "matrix",
+        "source_fields": ["Problem & Why", "Assumptions"],
+        "frameworks": ["swot"],
+        "blocks": [
+          {"type": "matrix", "form": "quadrant", "id": "s3-swot", "title": "Strengths, weaknesses, opportunities, threats",
+           "cells": [
+             {"key": "S", "items": [{"text": "Loyalty members", "ref": "N-12"}, {"text": "Skin advisers", "ref": "N-14"}]},
+             {"key": "W", "items": [{"text": "Gross margin", "ref": "N-07"}, {"text": "Revenue from goods the marketplaces also sell", "ref": "N-15"}]},
+             {"key": "O", "items": [{"text": "Shoppers want skincare for oily skin in hot, humid weather", "ref": "N-19"}]},
+             {"key": "T", "items": [{"text": "Big brands open their own official stores on the marketplaces", "ref": "N-20"}]}
+           ]}
+        ]
+      },
+      {
+        "n": 4,
+        "title": "Of the four growth directions, only a new product fixes the margin",
+        "message": "The five candidates sit in four cells; the own brand is a new product for existing customers.",
+        "composition": "hero-side",
+        "layout": "matrix",
+        "source_fields": ["Alternatives"],
+        "frameworks": ["ansoff"],
+        "blocks": [
+          {"type": "matrix", "form": "quadrant", "id": "s4-ansoff", "title": "Products and markets",
+           "x_axis": ["Existing products", "New products"], "y_axis": ["Existing markets", "New markets"],
+           "points": [
+             {"label": "2-hour delivery", "cell": "penetration"},
+             {"label": "Livestream selling", "cell": "market-development"},
+             {"label": "Provincial stores", "cell": "market-development"},
+             {"label": "Own-brand skincare", "cell": "product-development", "highlight": true},
+             {"label": "Skincare spa", "cell": "diversification"}
+           ]}
+        ]
+      },
+      {
+        "n": 5,
+        "title": "The own brand scores {{N-31}}, the runner-up {{N-36}}",
+        "message": "The score is customers reached times impact and confidence, divided by effort.",
+        "composition": "hero-full",
+        "layout": "chart",
+        "source_fields": ["Alternatives"],
+        "frameworks": ["rice-ice"],
+        "blocks": [
+          {"type": "chart", "kind": "hbar", "id": "s5-rice", "title": "RICE scores of the five directions", "source": "Strategy team's scoring", "period": "2026-12",
+           "rows": [
+             {"label": "Own-brand skincare", "refs": ["N-13", "N-28", "N-29", "N-30"], "score_ref": "N-31", "highlight": true},
+             {"label": "Livestream selling", "refs": ["N-32", "N-33", "N-34", "N-35"], "score_ref": "N-36"},
+             {"label": "2-hour delivery", "refs": ["N-37", "N-38", "N-39", "N-40"], "score_ref": "N-41"},
+             {"label": "Provincial stores", "refs": ["N-42", "N-43", "N-44", "N-45"], "score_ref": "N-46"},
+             {"label": "Skincare spa", "refs": ["N-47", "N-48", "N-49", "N-50"], "score_ref": "N-51"}
+           ]}
+        ]
+      },
+      {
+        "n": 6,
+        "title": "One direction: skincare under the chain's own name, sold to members",
+        "message": "It escapes price comparison, lifts the margin and sells to customers the chain already has.",
+        "composition": "statement",
+        "source_fields": ["Alternatives (chosen)"],
+        "frameworks": [],
+        "blocks": [
+          {"type": "list", "items": [
+            {"text": "The marketplaces cannot price-check it"},
+            {"text": "Gross margin {{N-06}} instead of {{N-07}}"},
+            {"text": "Sold to {{N-13}} who bought this year"}
+          ]},
+          {"type": "list", "title": "Parked for 2027", "items": ["Livestream selling", "2-hour delivery", "Provincial stores", "Skincare spa"]}
+        ]
+      },
+      {
+        "n": 7,
+        "title": "Put in {{N-01}}, earn {{N-08}} more gross profit in the first 12 months",
+        "message": "The extra gross profit is the same each month; by month {{N-09}} it has covered the capital.",
+        "composition": "top-kpi-strip",
+        "layout": "chart",
+        "source_fields": ["Cost & Risk"],
+        "frameworks": [],
+        "blocks": [
+          {"type": "figures", "items": [{"ref": "N-08", "highlight": true}, {"ref": "N-01"}, {"ref": "N-09"}]},
+          {"type": "text", "text": "{{N-05}} × ({{N-06}} − {{N-07}}) = {{N-08}}"}
+        ]
+      },
+      {
+        "n": 8,
+        "title": "One objective, four results measured at the end of the first 12 months",
+        "message": "Revenue, members who buy, repeat purchase and a safety limit on skin reactions.",
+        "composition": "bento",
+        "layout": "canvas",
+        "source_fields": ["Outcome", "Success Criteria"],
+        "frameworks": ["okr"],
+        "blocks": [
+          {"type": "canvas", "form": "scorecard", "id": "s8-okr", "objective": "Members choose the chain's own skincare because it suits their skin and is worth the price",
+           "key_results": [
+             {"text": "Revenue, first 12 months", "ref": "N-05"},
+             {"text": "Members who buy at least once", "ref": "N-52", "share_ref": "N-53"},
+             {"text": "Repeat purchase within 90 days", "ref": "N-54", "baseline_ref": "N-55"},
+             {"text": "Skin reaction complaints, safety limit", "ref": "N-56", "guardrail": true}
+           ]}
+        ]
+      },
+      {
+        "n": 9,
+        "title": "If it sells slowly, stop: below {{N-57}} of the first batch after 90 days, no second order",
+        "message": "Three ways the project could fail and the stop threshold for each.",
+        "composition": "hero-side",
+        "layout": "meter",
+        "source_fields": ["Cost & Risk", "Outcome"],
+        "frameworks": ["pre-mortem"],
+        "blocks": [
+          {"type": "meter", "form": "gauge", "ref": "N-57", "text": "Selling below this after 90 days means no second order"},
+          {"type": "controls", "items": [
+            {"risk": "Shoppers react to a product", "control": "{{N-27}} test it before launch", "stop": "Above {{N-56}} reaction complaints, stop selling that item", "ref": "N-56"},
+            {"risk": "First-batch stock left over", "control": "A small first batch, reordered at the selling pace", "stop": "Below {{N-57}} after 90 days", "ref": "N-57"},
+            {"risk": "Big brands cut their discounts", "control": "Not yet clarified", "gap": true}
+          ]}
+        ]
+      },
+      {
+        "n": "appendix",
+        "title": "Two questions remain, one blocks the launch date",
+        "message": "Choose the manufacturer before the decision date; watch the big brands' response later.",
+        "source_fields": ["Assumptions", "Open questions"],
+        "frameworks": [],
+        "blocks": [
+          {"type": "questions", "items": [
+            {"text": "Which of the two manufacturers that quoted do we choose?", "blocking": true, "owner": "Purchasing director"},
+            {"text": "Will big brands cut their discounts when the chain sells its own brand?", "blocking": false, "owner": "Commercial director"}
+          ]},
+          {"type": "list", "title": "Assumed and projected figures", "items": ["N-01", "N-05", "N-06", "N-08", "N-09"]}
+        ]
+      }
+    ]
+  },
+  "numbers": [
+    {"id": "N-01", "value": 9.3, "unit": "bn VND", "source": "Finance department budget, sum of N-02 + N-03 + N-04", "period": "2027", "label": "assumed", "estimate": true},
+    {"id": "N-02", "value": 3.0, "unit": "bn VND", "source": "Formulation and testing budget", "period": "2027", "label": "assumed", "estimate": true},
+    {"id": "N-03", "value": 4.8, "unit": "bn VND", "source": "First-batch quotes from two manufacturers", "period": "2027", "label": "assumed", "estimate": true},
+    {"id": "N-04", "value": 1.5, "unit": "bn VND", "source": "Marketing department launch plan", "period": "2027", "label": "assumed", "estimate": true},
+    {"id": "N-05", "value": 40, "unit": "bn VND", "source": "Own-brand business plan", "period": "12 months from 04/2027", "label": "assumed", "estimate": true},
+    {"id": "N-06", "value": 55, "unit": "%", "source": "Quotes from two manufacturers, planned selling price", "period": "2027", "label": "assumed", "estimate": true},
+    {"id": "N-07", "value": 24, "unit": "%", "source": "Financial statements", "period": "12/2025–11/2026", "label": "measured"},
+    {"id": "N-08", "value": 12.4, "unit": "bn VND", "source": "Worked out from N-05, N-06, N-07", "period": "12 months from 04/2027", "label": "projected", "basis": "N-05 × (N-06 − N-07) = 40 × 31%, taking own-brand revenue as replacing branded revenue", "estimate": true},
+    {"id": "N-09", "value": 9, "unit": "months", "source": "Worked out from N-01 and N-08", "period": "12 months from 04/2027", "label": "projected", "basis": "N-01 ÷ (N-08 ÷ 12) = 9.3 ÷ 1.0333…", "estimate": true},
+    {"id": "N-10", "value": 42, "unit": "stores", "source": "Store list", "period": "11/2026", "label": "measured"},
+    {"id": "N-11", "value": 760, "unit": "bn VND", "source": "Financial statements", "period": "12/2025–11/2026", "label": "measured"},
+    {"id": "N-12", "value": 410, "unit": "thousand members", "source": "Loyalty system", "period": "11/2026", "label": "measured"},
+    {"id": "N-13", "value": 180, "unit": "thousand members", "source": "Loyalty system, members who bought in the last 12 months", "period": "12/2025–11/2026", "label": "measured"},
+    {"id": "N-14", "value": 68, "unit": "advisers", "source": "Skin adviser staff list", "period": "11/2026", "label": "measured"},
+    {"id": "N-15", "value": 91, "unit": "%", "source": "Sales report by brand", "period": "12/2025–11/2026", "label": "measured"},
+    {"id": "N-16", "value": 63, "unit": "%", "source": "In-store shopper survey, 1,200 forms", "period": "10/2026", "label": "measured"},
+    {"id": "N-17", "value": 58, "unit": "%", "source": "Sales report by brand, five largest brands", "period": "12/2025–11/2026", "label": "measured"},
+    {"id": "N-18", "value": 15, "unit": "%", "source": "Price check of 200 best-selling items against the marketplaces", "period": "11/2026", "label": "measured"},
+    {"id": "N-19", "value": 47, "unit": "%", "source": "In-store shopper survey, 1,200 forms", "period": "10/2026", "label": "measured"},
+    {"id": "N-20", "value": 3, "unit": "of 5 big brands", "source": "Review of official brand stores on the marketplaces", "period": "11/2026", "label": "measured"},
+    {"id": "N-21", "value": 5, "unit": "points", "source": "Strategy team's assessment", "period": "11/2026", "label": "assumed"},
+    {"id": "N-22", "value": 4, "unit": "points", "source": "Strategy team's assessment", "period": "11/2026", "label": "assumed"},
+    {"id": "N-23", "value": 4, "unit": "points", "source": "Strategy team's assessment", "period": "11/2026", "label": "assumed"},
+    {"id": "N-24", "value": 4, "unit": "points", "source": "Strategy team's assessment", "period": "11/2026", "label": "assumed"},
+    {"id": "N-25", "value": 2, "unit": "points", "source": "Strategy team's assessment", "period": "11/2026", "label": "assumed"},
+    {"id": "N-26", "value": 5, "unit": "points", "source": "Pressure scale, 1 lowest, 5 highest", "period": "11/2026", "label": "assumed"},
+    {"id": "N-28", "value": 2, "unit": "", "source": "Strategy team's scoring, scale 0.5–3", "period": "12/2026", "label": "assumed"},
+    {"id": "N-29", "value": 70, "unit": "%", "source": "Strategy team's scoring", "period": "12/2026", "label": "assumed"},
+    {"id": "N-30", "value": 14, "unit": "person-months", "source": "Strategy team's scoring", "period": "12/2026", "label": "assumed", "estimate": true},
+    {"id": "N-31", "value": 18, "unit": "points", "source": "Worked out from N-13, N-28, N-29, N-30", "period": "12/2026", "label": "projected", "basis": "180 × 2 × 70% ÷ 14"},
+    {"id": "N-32", "value": 300, "unit": "thousand shoppers", "source": "Strategy team's scoring", "period": "12/2026", "label": "assumed"},
+    {"id": "N-33", "value": 1, "unit": "", "source": "Strategy team's scoring, scale 0.5–3", "period": "12/2026", "label": "assumed"},
+    {"id": "N-34", "value": 50, "unit": "%", "source": "Strategy team's scoring", "period": "12/2026", "label": "assumed"},
+    {"id": "N-35", "value": 12, "unit": "person-months", "source": "Strategy team's scoring", "period": "12/2026", "label": "assumed", "estimate": true},
+    {"id": "N-36", "value": 12.5, "unit": "points", "source": "Worked out from N-32 to N-35", "period": "12/2026", "label": "projected", "basis": "300 × 1 × 50% ÷ 12"},
+    {"id": "N-37", "value": 120, "unit": "thousand shoppers", "source": "Strategy team's scoring", "period": "12/2026", "label": "assumed"},
+    {"id": "N-38", "value": 1, "unit": "", "source": "Strategy team's scoring, scale 0.5–3", "period": "12/2026", "label": "assumed"},
+    {"id": "N-39", "value": 80, "unit": "%", "source": "Strategy team's scoring", "period": "12/2026", "label": "assumed"},
+    {"id": "N-40", "value": 16, "unit": "person-months", "source": "Strategy team's scoring", "period": "12/2026", "label": "assumed", "estimate": true},
+    {"id": "N-41", "value": 6, "unit": "points", "source": "Worked out from N-37 to N-40", "period": "12/2026", "label": "projected", "basis": "120 × 1 × 80% ÷ 16"},
+    {"id": "N-42", "value": 90, "unit": "thousand shoppers", "source": "Strategy team's scoring", "period": "12/2026", "label": "assumed"},
+    {"id": "N-43", "value": 2, "unit": "", "source": "Strategy team's scoring, scale 0.5–3", "period": "12/2026", "label": "assumed"},
+    {"id": "N-44", "value": 60, "unit": "%", "source": "Strategy team's scoring", "period": "12/2026", "label": "assumed"},
+    {"id": "N-45", "value": 24, "unit": "person-months", "source": "Strategy team's scoring", "period": "12/2026", "label": "assumed", "estimate": true},
+    {"id": "N-46", "value": 4.5, "unit": "points", "source": "Worked out from N-42 to N-45", "period": "12/2026", "label": "projected", "basis": "90 × 2 × 60% ÷ 24"},
+    {"id": "N-47", "value": 40, "unit": "thousand shoppers", "source": "Strategy team's scoring", "period": "12/2026", "label": "assumed"},
+    {"id": "N-48", "value": 3, "unit": "", "source": "Strategy team's scoring, scale 0.5–3", "period": "12/2026", "label": "assumed"},
+    {"id": "N-49", "value": 40, "unit": "%", "source": "Strategy team's scoring", "period": "12/2026", "label": "assumed"},
+    {"id": "N-50", "value": 20, "unit": "person-months", "source": "Strategy team's scoring", "period": "12/2026", "label": "assumed", "estimate": true},
+    {"id": "N-51", "value": 2.4, "unit": "points", "source": "Worked out from N-47 to N-50", "period": "12/2026", "label": "projected", "basis": "40 × 3 × 40% ÷ 20"},
+    {"id": "N-52", "value": 45, "unit": "thousand members", "source": "Worked out from N-13 and N-53", "period": "12 months from 04/2027", "label": "projected", "basis": "N-13 × N-53 = 180 × 25%"},
+    {"id": "N-53", "value": 25, "unit": "%", "source": "Target set by the sales director", "period": "12 months from 04/2027", "label": "assumed"},
+    {"id": "N-54", "value": 35, "unit": "%", "source": "Target set by the sales director", "period": "12 months from 04/2027", "label": "assumed"},
+    {"id": "N-55", "value": 22, "unit": "%", "source": "Loyalty system, branded skincare", "period": "12/2025–11/2026", "label": "measured"},
+    {"id": "N-56", "value": 0.5, "unit": "%", "source": "Threshold set by the quality director, share of orders", "period": "12 months from 04/2027", "label": "assumed"},
+    {"id": "N-57", "value": 60, "unit": "%", "source": "Threshold set by the finance department, share of the first batch", "period": "90 days after launch", "label": "assumed"},
+    {"id": "N-27", "value": 300, "unit": "shoppers", "source": "Quality department's trial plan", "period": "01–03/2027", "label": "assumed"}
+  ],
+  "gaps": [
+    {"field": "open-questions.md: manufacturer chosen", "slide": "appendix"},
+    {"field": "open-questions.md: big brands' discount response", "slide": 9}
+  ],
+  "links": {
+    "board_artifact": null,
+    "tech_artifact": null,
+    "slides": null,
+    "docs": null
+  }
+}

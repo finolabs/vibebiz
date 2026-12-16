@@ -1,0 +1,336 @@
+{
+  "idea": {
+    "id": "bao-cao-quy-3-may-tra",
+    "title": "Q3 2026 business report of the May Tra chain",
+    "language": "en",
+    "version": "2026-10-14",
+    "draft": false,
+    "estimate_status": "not-applicable"
+  },
+  "board": {
+    "frameworks": [
+      {"id": "balanced-scorecard", "name": "Balanced Scorecard", "origin": "Robert S. Kaplan and David P. Norton, 1992", "result": "Eight measures in four perspectives: three missed, two close, three met"},
+      {"id": "traffic-light", "name": "Status lights with reasons", "origin": "Common project reporting practice (red, amber, green)", "result": "Every missed or close measure carries its reason"},
+      {"id": "variance-waterfall", "name": "Plan-to-actual bridge (waterfall)", "origin": "Variance analysis in management accounting", "result": "Storms and late shop openings are the two largest gaps"},
+      {"id": "control-chart", "name": "Control chart", "origin": "Walter A. Shewhart, 1920s", "result": "Only the two storm weeks fall outside the limits; the other weeks are stable"},
+      {"id": "pareto", "name": "Pareto chart", "origin": "Vilfredo Pareto; brought into quality management by Joseph M. Juran", "result": "Three drinks make more than half of drink sales"},
+      {"id": "bcg-matrix", "name": "Growth-share matrix (BCG)", "origin": "Bruce Henderson, Boston Consulting Group, 1970", "result": "Fruit tea is the star; cold brew is a question mark"},
+      {"id": "cohort-retention", "name": "Cohort retention", "origin": "Cohort analysis from epidemiology, widely used in retail", "result": "New customers from July and August return less than those from April"},
+      {"id": "three-scenarios", "name": "Three scenarios", "origin": "Scenario planning, Herman Kahn, 1950s", "result": "Q4 reaches plan only in the high case"}
+    ],
+    "slides": [
+      {
+        "n": 1,
+        "title": "Q3 sales reached {{N-02}}, {{N-04}} short of plan",
+        "message": "Q3 reached {{N-03}} of the {{N-01}} plan; the report asks the board to settle three matters for Q4.",
+        "composition": "statement",
+        "source_fields": ["Quarter result", "2026 plan"],
+        "frameworks": [],
+        "blocks": [
+          {"type": "figures", "items": [
+            {"ref": "N-04", "caption": "Short of plan", "highlight": true},
+            {"ref": "N-01", "caption": "Q3 plan"},
+            {"ref": "N-02", "caption": "Q3 actual"},
+            {"ref": "N-03", "caption": "Share of plan reached"}
+          ]}
+        ]
+      },
+      {
+        "n": 2,
+        "title": "Eight measures: three missed, two close, three met",
+        "message": "Sales, returning customers and new shop openings missed plan; service quality and staffing held.",
+        "composition": "bento",
+        "layout": "pillars",
+        "source_fields": ["Q3 scorecard"],
+        "frameworks": ["Balanced Scorecard", "Status lights with reasons"],
+        "blocks": [
+          {"type": "pillars", "id": "s2-bsc", "title": "Q3 scorecard", "source": "Q3 reports of the departments", "items": [
+            {"label": "Financial", "rows": [
+              {"text": "Sales", "refs": ["N-02", "N-01"], "status": "missed", "reason": "Storms, four shops opened late"},
+              {"text": "Shop profit margin", "refs": ["N-57", "N-58"], "status": "watch", "reason": "Discounts over budget"}
+            ]},
+            {"label": "Customer", "rows": [
+              {"text": "August new customers returning next month", "refs": ["N-55", "N-56"], "status": "missed", "reason": "They came for a first-order discount"},
+              {"text": "App rating", "refs": ["N-59", "N-60"], "status": "met", "reason": "Switched to large ice cubes, fewer complaints"}
+            ]},
+            {"label": "Internal process", "rows": [
+              {"text": "New shops opened", "refs": ["N-11", "N-12"], "status": "missed", "reason": "Building permits were slow"},
+              {"text": "Time to serve", "refs": ["N-61", "N-62"], "status": "met", "reason": "Bar split into two lines"}
+            ]},
+            {"label": "Learning and growth", "rows": [
+              {"text": "Shop managers through the new brewing course", "refs": ["N-65", "N-66"], "status": "watch", "reason": "Course moved to September"},
+              {"text": "Staff turnover", "refs": ["N-63", "N-64"], "status": "met", "reason": "Short shifts added for students"}
+            ]}
+          ], "rule_ref": "N-67"}
+        ]
+      },
+      {
+        "n": 3,
+        "title": "Storms and four late shops took {{N-05}} and {{N-06}}; cold brew added {{N-07}}",
+        "message": "From the {{N-01}} plan down to {{N-02}} actual through four variances.",
+        "composition": "hero-full",
+        "layout": "chart",
+        "source_fields": ["Plan variance"],
+        "frameworks": ["Plan-to-actual bridge (waterfall)"],
+        "blocks": [
+          {"type": "chart", "kind": "waterfall", "id": "s3-bridge", "title": "From plan to actual", "source": "Finance department", "period": "2026-Q3",
+           "refs": ["N-01", "N-05", "N-06", "N-07", "N-08", "N-02"]}
+        ]
+      },
+      {
+        "n": 4,
+        "title": "Only the two storm weeks fell outside the limits; eleven weeks stayed stable",
+        "message": "Cups per shop per day vary around {{N-95}}, except in weeks 9 and 10.",
+        "composition": "hero-full",
+        "layout": "chart",
+        "source_fields": ["Cups by week"],
+        "frameworks": ["Control chart"],
+        "blocks": [
+          {"type": "chart", "kind": "line", "id": "s4-control", "title": "Cups per shop per day, by week", "source": "Weekly sales report", "period": "2026-Q3",
+           "refs": ["N-82", "N-83", "N-84", "N-85", "N-86", "N-87", "N-88", "N-89", "N-90", "N-91", "N-92", "N-93", "N-94"], "band_refs": ["N-98", "N-95", "N-99"]}
+        ]
+      },
+      {
+        "n": 5,
+        "title": "{{N-14}} beat plan, {{N-17}} below 80%",
+        "message": "Ho Tay reached {{N-18}} of plan; Thu Duc 2 only {{N-19}}.",
+        "composition": "hero-full",
+        "source_fields": ["Results by shop"],
+        "frameworks": [],
+        "blocks": [
+          {"type": "figures", "items": [
+            {"ref": "N-14", "caption": "At 100% of plan or more"},
+            {"ref": "N-15", "caption": "From 90% to under 100%"},
+            {"ref": "N-16", "caption": "From 80% to under 90%"},
+            {"ref": "N-17", "caption": "Under 80%", "highlight": true}
+          ]},
+          {"type": "list", "title": "Six shops under 80%", "items": [
+            {"text": "Thu Duc 2", "ref": "N-19"},
+            {"text": "Long Bien 3", "ref": "N-100"},
+            {"text": "Ha Dong 1", "ref": "N-101"},
+            {"text": "Bien Hoa", "ref": "N-102"},
+            {"text": "Go Vap 4", "ref": "N-103"},
+            {"text": "Cau Giay 2", "ref": "N-104"}
+          ]}
+        ]
+      },
+      {
+        "n": 6,
+        "title": "Three drinks make {{N-32}} of drink sales",
+        "message": "Lychee rose tea, peach lemongrass tea and hand-pressed lemon tea carry the quarter; the last eleven drinks together make only {{N-31}}.",
+        "composition": "hero-full",
+        "layout": "chart",
+        "source_fields": ["Sales by drink"],
+        "frameworks": ["Pareto chart"],
+        "blocks": [
+          {"type": "chart", "kind": "pareto", "id": "s6-pareto", "title": "Share of drink sales by drink", "source": "Sales report by drink", "period": "2026-Q3",
+           "refs": ["N-22", "N-23", "N-24", "N-25", "N-26", "N-27", "N-28", "N-29", "N-30", "N-31"], "base_ref": "N-20"}
+        ]
+      },
+      {
+        "n": 7,
+        "title": "Fruit tea is the star; cold brew grows fast but its share is small",
+        "message": "Fruit tea holds {{N-41}} of drink sales in a market growing {{N-33}}.",
+        "composition": "hero-side",
+        "layout": "matrix",
+        "source_fields": ["Drink portfolio"],
+        "frameworks": ["Growth-share matrix (BCG)"],
+        "blocks": [
+          {"type": "matrix", "form": "scatter", "id": "s7-bcg", "title": "Four drink lines", "source": "Marketing market survey; sales report", "period": "2026-Q3",
+           "x": "Share relative to the leading chain in the line", "y": "Market growth", "split_refs": ["N-106", "N-107"],
+           "items": [
+             {"label": "Fruit tea", "x_ref": "N-34", "y_ref": "N-33", "size_ref": "N-41", "highlight": true},
+             {"label": "Lemon tea", "x_ref": "N-36", "y_ref": "N-35", "size_ref": "N-42"},
+             {"label": "Milk tea", "x_ref": "N-38", "y_ref": "N-37", "size_ref": "N-43"},
+             {"label": "Cold brew", "x_ref": "N-40", "y_ref": "N-39", "size_ref": "N-30"}
+           ]}
+        ]
+      },
+      {
+        "n": 8,
+        "title": "Only {{N-55}} of August's new customers came back, against {{N-44}} in April",
+        "message": "New customers in July and August came for a {{N-78}} first-order discount on the app and returned less.",
+        "composition": "split-50",
+        "layout": "matrix",
+        "source_fields": ["Members by month"],
+        "frameworks": ["Cohort retention"],
+        "blocks": [
+          {"type": "matrix", "form": "heatmap", "id": "s8-cohort", "title": "Share of new customers buying again, by joining month", "source": "App membership system", "period": "2026-04 to 2026-09",
+           "rows": ["April", "May", "June", "July", "August"],
+           "columns": ["First month after", "Second month after", "Third month after"],
+           "cell_refs": [["N-44", "N-45", "N-46"], ["N-47", "N-48", "N-49"], ["N-50", "N-51", "N-52"], ["N-53", "N-54", null], ["N-55", null, null]]},
+          {"type": "callout", "tone": "risk", "label": "Target", "text": "New customers returning the next month: {{N-56}}"}
+        ]
+      },
+      {
+        "n": 9,
+        "title": "Q4 reaches its {{N-68}} plan only in the high case",
+        "message": "The base case gives {{N-74}}; the low case {{N-71}}.",
+        "composition": "hero-full",
+        "layout": "chart",
+        "source_fields": ["Q4 scenarios"],
+        "frameworks": ["Three scenarios"],
+        "blocks": [
+          {"type": "chart", "kind": "bar", "id": "s9-cases", "title": "Q4 sales in three cases", "source": "Finance department", "period": "2026-Q4",
+           "refs": ["N-71", "N-74", "N-77"], "target_ref": "N-68", "highlight": "N-74"},
+          {"type": "table", "rows": [
+            ["Low", "Early cold from November, four shops open in December", "N-69", "N-70"],
+            ["Base", "Weather as in Q4 2025, four shops open in October and November", "N-72", "N-73"],
+            ["High", "Cold brew and the new hot drinks sell as expected", "N-75", "N-76"]
+          ]}
+        ]
+      },
+      {
+        "n": 10,
+        "title": "We ask the board to settle three matters for Q4 by 31/10/2026",
+        "message": "The Q4 target, the new-customer offer and the two weakest shops.",
+        "composition": "title-rail",
+        "source_fields": ["Proposals"],
+        "frameworks": [],
+        "blocks": [
+          {"type": "list", "title": "To decide", "items": [
+            {"text": "Make the base case {{N-74}} the Q4 target, instead of {{N-68}}", "owner": "Proposed by the finance director"},
+            {"text": "Replace the {{N-78}} first-order discount with a free second cup within {{N-105}}, tested in {{N-79}}", "owner": "Proposed by the marketing director"},
+            {"text": "Close {{N-80}} below {{N-81}} of plan for three quarters running: Thu Duc 2 and Long Bien 3", "owner": "Proposed by the shop development director"}
+          ]},
+          {"type": "deadline", "date": "2026-10-31", "text": "Decision deadline"}
+        ]
+      },
+      {
+        "n": "appendix",
+        "title": "Two open questions and the eight methods used",
+        "message": "The lease question blocks closing the two shops.",
+        "source_fields": ["open-questions.md", "Methods"],
+        "frameworks": [],
+        "blocks": [
+          {"type": "questions", "items": [
+            {"text": "Will the landlords of Thu Duc 2 and Long Bien 3 let us end the leases early?", "owner": "Shop development director", "blocking": true},
+            {"text": "Will cold brew keep selling in cold weather? October figures are not in yet.", "owner": "Product director", "blocking": false}
+          ]},
+          {"type": "list", "title": "Matters weighed", "items": [
+            {"text": "Keep the full-year plan and reset only the Q4 target"},
+            {"text": "Separate the storm loss from the price loss using cups sold on the same days last year"}
+          ]}
+        ]
+      }
+    ]
+  },
+  "numbers": [
+    {"id": "N-01", "value": 60, "unit": "billion ₫", "source": "Approved 2026 plan, Q3 share", "period": "2026-Q3", "label": "confirmed"},
+    {"id": "N-02", "value": 54.6, "unit": "billion ₫", "source": "Q3 sales report", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-03", "value": 91, "unit": "%", "source": "Calculated from the plan and the sales report", "period": "2026-Q3", "label": "projected", "basis": "N-02 divided by N-01: 54.6 billion ₫ over 60 billion ₫"},
+    {"id": "N-04", "value": 5.4, "unit": "billion ₫", "source": "Calculated from the plan and the sales report", "period": "2026-Q3", "label": "projected", "basis": "N-01 minus N-02; equals N-05 + N-06 − N-07 + N-08"},
+    {"id": "N-05", "value": 3.2, "unit": "billion ₫", "source": "Finance department, cups lost on storm days against the same days last year", "period": "2026-Q3", "label": "assumed"},
+    {"id": "N-06", "value": 2.6, "unit": "billion ₫", "source": "Q3 sales plan of the four shops not yet open", "period": "2026-Q3", "label": "confirmed"},
+    {"id": "N-07", "value": 2.1, "unit": "billion ₫", "source": "Sales report, cold brew, a drink not in the plan", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-08", "value": 1.7, "unit": "billion ₫", "source": "Promotion report, discounts over budget", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-09", "value": 48, "unit": "shops", "source": "List of open shops", "period": "2026-09-30", "label": "measured"},
+    {"id": "N-10", "value": 52, "unit": "shops", "source": "2026 plan, shops at the end of Q3", "period": "2026-09-30", "label": "confirmed"},
+    {"id": "N-11", "value": 2, "unit": "shops", "source": "List of shops opened in the quarter", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-12", "value": 6, "unit": "shops", "source": "2026 plan, shops to open in Q3", "period": "2026-Q3", "label": "confirmed"},
+    {"id": "N-13", "value": 4, "unit": "shops", "source": "Calculated from the plan and the shop list", "period": "2026-Q3", "label": "projected", "basis": "N-12 minus N-11"},
+    {"id": "N-14", "value": 14, "unit": "shops", "source": "Sales report by shop, at 100% of plan or more", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-15", "value": 17, "unit": "shops", "source": "Sales report by shop, from 90% to under 100%", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-16", "value": 11, "unit": "shops", "source": "Sales report by shop, from 80% to under 90%", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-17", "value": 6, "unit": "shops", "source": "Sales report by shop, under 80%", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-18", "value": 131, "unit": "%", "source": "Sales report by shop, Ho Tay", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-19", "value": 64, "unit": "%", "source": "Sales report by shop, Thu Duc 2", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-20", "value": 52.5, "unit": "billion ₫", "source": "Sales report, drinks", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-21", "value": 2.1, "unit": "billion ₫", "source": "Sales report, snacks", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-22", "value": 22, "unit": "%", "source": "Sales report by drink, lychee rose tea, share of drink sales", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-23", "value": 17, "unit": "%", "source": "Sales report by drink, peach lemongrass tea", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-24", "value": 13, "unit": "%", "source": "Sales report by drink, hand-pressed lemon tea", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-25", "value": 10, "unit": "%", "source": "Sales report by drink, pearl milk tea", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-26", "value": 8, "unit": "%", "source": "Sales report by drink, mango passion fruit tea", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-27", "value": 7, "unit": "%", "source": "Sales report by drink, pink guava tea", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-28", "value": 6, "unit": "%", "source": "Sales report by drink, jasmine milk tea", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-29", "value": 5, "unit": "%", "source": "Sales report by drink, kumquat honey tea", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-30", "value": 4, "unit": "%", "source": "Sales report by drink, unsweetened cold brew", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-31", "value": 8, "unit": "%", "source": "Sales report by drink, the other eleven drinks", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-32", "value": 52, "unit": "%", "source": "Calculated from the sales report by drink", "period": "2026-Q3", "label": "projected", "basis": "N-22 + N-23 + N-24"},
+    {"id": "N-33", "value": 18, "unit": "%", "source": "Marketing drink market survey, fruit tea, year on year", "period": "2026-Q3", "label": "assumed"},
+    {"id": "N-34", "value": 1.4, "unit": "×", "source": "Marketing market survey, fruit tea share relative to the line's leading chain", "period": "2026-Q3", "label": "assumed"},
+    {"id": "N-35", "value": 4, "unit": "%", "source": "Marketing market survey, lemon tea", "period": "2026-Q3", "label": "assumed"},
+    {"id": "N-36", "value": 1.8, "unit": "×", "source": "Marketing market survey, lemon tea", "period": "2026-Q3", "label": "assumed"},
+    {"id": "N-37", "value": 3, "unit": "%", "source": "Marketing market survey, milk tea", "period": "2026-Q3", "label": "assumed"},
+    {"id": "N-38", "value": 0.4, "unit": "×", "source": "Marketing market survey, milk tea", "period": "2026-Q3", "label": "assumed"},
+    {"id": "N-39", "value": 26, "unit": "%", "source": "Marketing market survey, cold brew", "period": "2026-Q3", "label": "assumed"},
+    {"id": "N-40", "value": 0.3, "unit": "×", "source": "Marketing market survey, cold brew", "period": "2026-Q3", "label": "assumed"},
+    {"id": "N-41", "value": 54, "unit": "%", "source": "Calculated from the sales report by drink", "period": "2026-Q3", "label": "projected", "basis": "Fruit tea: N-22 + N-23 + N-26 + N-27"},
+    {"id": "N-42", "value": 18, "unit": "%", "source": "Calculated from the sales report by drink", "period": "2026-Q3", "label": "projected", "basis": "Lemon tea: N-24 + N-29"},
+    {"id": "N-43", "value": 16, "unit": "%", "source": "Calculated from the sales report by drink", "period": "2026-Q3", "label": "projected", "basis": "Milk tea: N-25 + N-28"},
+    {"id": "N-44", "value": 42, "unit": "%", "source": "Membership system, April new customers buying again in the first month after", "period": "2026-05", "label": "measured"},
+    {"id": "N-45", "value": 31, "unit": "%", "source": "Membership system, April new customers, second month after", "period": "2026-06", "label": "measured"},
+    {"id": "N-46", "value": 27, "unit": "%", "source": "Membership system, April new customers, third month after", "period": "2026-07", "label": "measured"},
+    {"id": "N-47", "value": 41, "unit": "%", "source": "Membership system, May new customers, first month after", "period": "2026-06", "label": "measured"},
+    {"id": "N-48", "value": 30, "unit": "%", "source": "Membership system, May new customers, second month after", "period": "2026-07", "label": "measured"},
+    {"id": "N-49", "value": 26, "unit": "%", "source": "Membership system, May new customers, third month after", "period": "2026-08", "label": "measured"},
+    {"id": "N-50", "value": 40, "unit": "%", "source": "Membership system, June new customers, first month after", "period": "2026-07", "label": "measured"},
+    {"id": "N-51", "value": 29, "unit": "%", "source": "Membership system, June new customers, second month after", "period": "2026-08", "label": "measured"},
+    {"id": "N-52", "value": 25, "unit": "%", "source": "Membership system, June new customers, third month after", "period": "2026-09", "label": "measured"},
+    {"id": "N-53", "value": 36, "unit": "%", "source": "Membership system, July new customers, first month after", "period": "2026-08", "label": "measured"},
+    {"id": "N-54", "value": 26, "unit": "%", "source": "Membership system, July new customers, second month after", "period": "2026-09", "label": "measured"},
+    {"id": "N-55", "value": 33, "unit": "%", "source": "Membership system, August new customers, first month after", "period": "2026-09", "label": "measured"},
+    {"id": "N-56", "value": 40, "unit": "%", "source": "2026 plan, target for new customers returning the next month", "period": "2026", "label": "confirmed"},
+    {"id": "N-57", "value": 19, "unit": "%", "source": "Shop profit and loss report, margin before overheads", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-58", "value": 20, "unit": "%", "source": "2026 plan", "period": "2026-Q3", "label": "confirmed"},
+    {"id": "N-59", "value": 4.6, "unit": "points", "source": "App ratings, average on a 5-point scale", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-60", "value": 4.5, "unit": "points", "source": "2026 plan", "period": "2026-Q3", "label": "confirmed"},
+    {"id": "N-61", "value": 3.4, "unit": "min", "source": "Till system, from payment to order called, average", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-62", "value": 4, "unit": "min", "source": "2026 plan, maximum", "period": "2026-Q3", "label": "confirmed"},
+    {"id": "N-63", "value": 9, "unit": "%", "source": "HR report, staff who left in the quarter", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-64", "value": 10, "unit": "%", "source": "2026 plan, maximum", "period": "2026-Q3", "label": "confirmed"},
+    {"id": "N-65", "value": 86, "unit": "%", "source": "Training report, shop managers through the new brewing course", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-66", "value": 90, "unit": "%", "source": "2026 plan", "period": "2026-Q3", "label": "confirmed"},
+    {"id": "N-67", "value": 95, "unit": "%", "source": "Reporting rule: from this share of target a measure is close, under it missed", "period": "2026", "label": "confirmed"},
+    {"id": "N-68", "value": 50, "unit": "billion ₫", "source": "Approved 2026 plan, Q4 share", "period": "2026-Q4", "label": "confirmed"},
+    {"id": "N-69", "value": 4500, "unit": "shop-days", "source": "Shop development department, low case", "period": "2026-Q4", "label": "assumed"},
+    {"id": "N-70", "value": 9.8, "unit": "million ₫", "source": "Finance department, sales per shop per day, low case", "period": "2026-Q4", "label": "assumed"},
+    {"id": "N-71", "value": 44.1, "unit": "billion ₫", "source": "Finance department", "period": "2026-Q4", "label": "projected", "basis": "N-69 × N-70: 4,500 × 9.8 million ₫"},
+    {"id": "N-72", "value": 4600, "unit": "shop-days", "source": "Shop development department, base case", "period": "2026-Q4", "label": "assumed"},
+    {"id": "N-73", "value": 10.5, "unit": "million ₫", "source": "Finance department, base case", "period": "2026-Q4", "label": "assumed"},
+    {"id": "N-74", "value": 48.3, "unit": "billion ₫", "source": "Finance department", "period": "2026-Q4", "label": "projected", "basis": "N-72 × N-73: 4,600 × 10.5 million ₫"},
+    {"id": "N-75", "value": 4700, "unit": "shop-days", "source": "Shop development department, high case", "period": "2026-Q4", "label": "assumed"},
+    {"id": "N-76", "value": 11, "unit": "million ₫", "source": "Finance department, high case", "period": "2026-Q4", "label": "assumed"},
+    {"id": "N-77", "value": 51.7, "unit": "billion ₫", "source": "Finance department", "period": "2026-Q4", "label": "projected", "basis": "N-75 × N-76: 4,700 × 11 million ₫"},
+    {"id": "N-78", "value": 30, "unit": "%", "source": "New-customer offer on the app", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-79", "value": 10, "unit": "shops", "source": "Marketing department proposal", "period": "2026-Q4", "label": "assumed"},
+    {"id": "N-80", "value": 2, "unit": "shops", "source": "Shop development department proposal", "period": "2026-Q4", "label": "assumed"},
+    {"id": "N-81", "value": 70, "unit": "%", "source": "Shop development department proposal, closing threshold", "period": "2026-Q4", "label": "assumed"},
+    {"id": "N-82", "value": 405, "unit": "cups", "source": "Weekly sales report, cups per shop per day", "period": "2026-Q3 week 1", "label": "measured"},
+    {"id": "N-83", "value": 420, "unit": "cups", "source": "Weekly sales report", "period": "2026-Q3 week 2", "label": "measured"},
+    {"id": "N-84", "value": 431, "unit": "cups", "source": "Weekly sales report", "period": "2026-Q3 week 3", "label": "measured"},
+    {"id": "N-85", "value": 418, "unit": "cups", "source": "Weekly sales report", "period": "2026-Q3 week 4", "label": "measured"},
+    {"id": "N-86", "value": 426, "unit": "cups", "source": "Weekly sales report", "period": "2026-Q3 week 5", "label": "measured"},
+    {"id": "N-87", "value": 440, "unit": "cups", "source": "Weekly sales report", "period": "2026-Q3 week 6", "label": "measured"},
+    {"id": "N-88", "value": 437, "unit": "cups", "source": "Weekly sales report", "period": "2026-Q3 week 7", "label": "measured"},
+    {"id": "N-89", "value": 429, "unit": "cups", "source": "Weekly sales report", "period": "2026-Q3 week 8", "label": "measured"},
+    {"id": "N-90", "value": 331, "unit": "cups", "source": "Weekly sales report, storm week", "period": "2026-Q3 week 9", "label": "measured"},
+    {"id": "N-91", "value": 342, "unit": "cups", "source": "Weekly sales report, storm week", "period": "2026-Q3 week 10", "label": "measured"},
+    {"id": "N-92", "value": 415, "unit": "cups", "source": "Weekly sales report", "period": "2026-Q3 week 11", "label": "measured"},
+    {"id": "N-93", "value": 432, "unit": "cups", "source": "Weekly sales report", "period": "2026-Q3 week 12", "label": "measured"},
+    {"id": "N-94", "value": 430, "unit": "cups", "source": "Weekly sales report", "period": "2026-Q3 week 13", "label": "measured"},
+    {"id": "N-95", "value": 412, "unit": "cups", "source": "Calculated from the weekly sales report", "period": "2026-Q3", "label": "projected", "basis": "Mean of N-82 to N-94: 5,356 cups over 13 weeks"},
+    {"id": "N-96", "value": 58, "unit": "cups", "source": "Three standard deviations, from the 26 weeks of Q1 and Q2", "period": "2026-H1", "label": "projected", "basis": "Three standard deviations of weekly cups, first half of 2026"},
+    {"id": "N-98", "value": 470, "unit": "cups", "source": "Upper control limit", "period": "2026-Q3", "label": "projected", "basis": "N-95 + N-96"},
+    {"id": "N-99", "value": 354, "unit": "cups", "source": "Lower control limit", "period": "2026-Q3", "label": "projected", "basis": "N-95 − N-96"},
+    {"id": "N-100", "value": 68, "unit": "%", "source": "Sales report by shop, Long Bien 3", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-101", "value": 71, "unit": "%", "source": "Sales report by shop, Ha Dong 1", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-102", "value": 74, "unit": "%", "source": "Sales report by shop, Bien Hoa", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-103", "value": 76, "unit": "%", "source": "Sales report by shop, Go Vap 4", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-104", "value": 79, "unit": "%", "source": "Sales report by shop, Cau Giay 2", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-105", "value": 14, "unit": "days", "source": "Marketing department proposal", "period": "2026-Q4", "label": "assumed"},
+    {"id": "N-106", "value": 1, "unit": "×", "source": "Standard matrix boundary: level with the leading chain", "period": "2026-Q3", "label": "confirmed"},
+    {"id": "N-107", "value": 10, "unit": "%", "source": "Growth boundary chosen by the marketing department", "period": "2026-Q3", "label": "assumed"}
+  ],
+  "gaps": [
+    {"field": "Whether the landlords of Thu Duc 2 and Long Bien 3 will end the leases early (open-questions.md)", "slide": 10},
+    {"field": "Cold brew sales in cold weather; no October figures yet (open-questions.md)", "slide": 9}
+  ],
+  "links": {
+    "board_artifact": null,
+    "tech_artifact": null,
+    "slides": null,
+    "docs": null
+  }
+}

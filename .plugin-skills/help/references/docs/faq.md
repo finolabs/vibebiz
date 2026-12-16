@@ -211,13 +211,16 @@ Nếu sau này bản cũ quay lại, bạn gỡ và cài lại theo đúng cách
 
 ### 17. vibebiz hỏi tôi có muốn cài thêm phần đi kèm. Đó là gì, và cài thế nào?
 
-vibebiz dùng được ngay, nhưng có ba phần đi kèm giúp tài liệu tốt hơn:
+vibebiz dùng được ngay, nhưng có bốn phần đi kèm giúp tài liệu tốt hơn:
 
 - **Phần vẽ sơ đồ** (plugin `diagram-design`): các sơ đồ hiện thành hình theo màu của công ty, thay cho bảng "chưa có sơ đồ".
+- **Hướng dẫn thiết kế của Anthropic** (plugin `frontend-design`): vibebiz dùng thêm hướng dẫn này khi thiết kế bản trình bày, để bản trình bày có nét riêng hơn. Không cài thì vibebiz vẫn thiết kế theo hướng dẫn có sẵn. Hiện vibebiz đề xuất phần này ở Cowork, Claude Code và Codex.
 - **Kết nối Google Slides và Google Docs**: bản trình bày (và tài liệu yêu cầu chi tiết, nếu bạn chọn) được tạo thành tệp Google trong Drive của bạn.
 - **Công cụ PowerPoint và Word của Claude**: có sẵn trong ứng dụng Claude trên máy tính, bạn chỉ cần bật; vibebiz dùng được khi bạn mở Claude Code trong ứng dụng đó (câu hỏi 22).
 
-Khi đóng gói mà thiếu phần vẽ cho một sơ đồ cần vẽ, hoặc thiếu công cụ cho định dạng bạn vừa xin (Google; PowerPoint và Word chỉ trong Claude Code của ứng dụng Claude trên máy tính), vibebiz hỏi bạn một lần, với ba lựa chọn:
+**Có an toàn để cài không?** Có, khi cài từ nguồn chính thức. `frontend-design` do Anthropic, hãng làm ra Claude, phát hành và chỉ gồm hướng dẫn bằng chữ, không có chương trình nào. `diagram-design` là mã nguồn mở (giấy phép MIT), ai cũng xem được toàn bộ mã. Cả hai miễn phí và bạn gỡ được bất cứ lúc nào.
+
+Khi đóng gói mà thiếu hướng dẫn thiết kế, thiếu phần vẽ cho một sơ đồ cần vẽ, hoặc thiếu công cụ cho định dạng bạn vừa xin (Google; PowerPoint và Word chỉ trong Claude Code của ứng dụng Claude trên máy tính), vibebiz hỏi bạn một lần, với ba lựa chọn:
 
 - **Cài giúp tôi**: ở Claude Code, Codex và Antigravity, vibebiz tự chạy lệnh cài; ứng dụng có thể hỏi bạn cho phép. Ở Cowork, vibebiz chỉ bạn từng bước ngắn để tự bấm (lựa chọn khi đó tên là "Hướng dẫn tôi cài").
 - **Để sau**: lần đóng gói sau vibebiz nhắc một dòng, không hỏi lại.
@@ -225,7 +228,7 @@ Khi đóng gói mà thiếu phần vẽ cho một sơ đồ cần vẽ, hoặc t
 
 Lựa chọn của bạn được ghi trong thư mục làm việc, nên các lần sau vibebiz không hỏi lại. Nếu lần cài trước chưa xong, lần đóng gói sau vibebiz nói rõ một lần là chưa xong và vì sao; vibebiz chỉ báo đã cài khi thật sự thấy phần đó. Dù chọn gì, lần đóng gói đó vẫn chạy xong bằng bảng hoặc bằng cách xem còn lại. Phần vừa cài chỉ có tác dụng ở phiên mới (ở Cowork là một tác vụ mới): bạn mở phiên mới rồi đóng gói lại. Đổi ý lúc nào cũng được: khi đóng gói, bạn chỉ cần nói "cài phần vẽ sơ đồ giúp tôi".
 
-vibebiz chỉ cài đúng phần bạn đồng ý, chỉ từ nguồn chính thức (kho `cathrynlavery/diagram-design` trên GitHub, danh mục Google chính thức của từng ứng dụng), không cài thêm gì khác và không đổi cài đặt nào của ứng dụng. Nếu ứng dụng đã đăng ký một nguồn khác cùng tên, vibebiz không cài và cho bạn biết nguồn đó. Với Google, bạn luôn tự đăng nhập tài khoản của mình; vibebiz không bao giờ nhập mật khẩu hay mã xác minh.
+vibebiz chỉ cài đúng phần bạn đồng ý, chỉ từ nguồn chính thức (kho `cathrynlavery/diagram-design` và `anthropics/claude-plugins-official` trên GitHub, danh mục Google chính thức của từng ứng dụng), không cài thêm gì khác và không đổi cài đặt nào của ứng dụng. Nếu ứng dụng đã đăng ký một nguồn khác cùng tên, vibebiz không cài và cho bạn biết nguồn đó. Với Google, bạn luôn tự đăng nhập tài khoản của mình; vibebiz không bao giờ nhập mật khẩu hay mã xác minh.
 
 **Cài phần vẽ sơ đồ theo từng ứng dụng**
 
@@ -235,6 +238,14 @@ vibebiz chỉ cài đúng phần bạn đồng ý, chỉ từ nguồn chính th�
 | Claude Code | `claude plugin marketplace add cathrynlavery/diagram-design` rồi `claude plugin install diagram-design@diagram-design` |
 | Codex | `codex plugin marketplace add cathrynlavery/diagram-design` rồi `codex plugin add diagram-design@diagram-design` |
 | Antigravity | `agy plugin install https://github.com/cathrynlavery/diagram-design` |
+
+**Cài hướng dẫn thiết kế theo từng ứng dụng**
+
+| Ứng dụng | Cách cài |
+|---|---|
+| Cowork | Mở Customize ở thanh bên, chọn Plugins, tìm Frontend Design của Anthropic rồi bấm Install. Nếu không thấy, chọn Add marketplace và nhập `anthropics/claude-plugins-official`. Nếu tổ chức không cho thêm danh mục, hãy nhờ quản trị viên |
+| Claude Code | `claude plugin marketplace add anthropics/claude-plugins-official` rồi `claude plugin install frontend-design@claude-plugins-official` |
+| Codex | `codex plugin marketplace add anthropics/claude-plugins-official` rồi `codex plugin add frontend-design@claude-plugins-official` |
 
 Để bật PowerPoint và Word, bạn mở cài đặt của ứng dụng Claude, tìm phần kỹ năng (Skills) rồi bật PowerPoint (pptx) hoặc Word (docx). Nếu tổ chức tắt phần này, hãy nhờ quản trị viên.
 

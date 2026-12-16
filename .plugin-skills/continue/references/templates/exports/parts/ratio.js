@@ -25,7 +25,7 @@
       for (var i = 0; i < 100; i++) {
         var row = Math.floor(i / 10), col = i % 10;
         var y = row * (cell + gap) + (group ? Math.floor(row / group) * (band - gap) : 0);
-        svg.appendChild(svgEl("rect", { x: col * (cell + gap), y: y, width: cell, height: cell, rx: 2,
+        svg.appendChild(svgEl("rect", { x: col * (cell + gap), y: y, width: cell, height: cell, rx: 4,
           "class": i < on ? "ratio-cell is-on" : "ratio-cell" }));
       }
       fig.appendChild(svg);

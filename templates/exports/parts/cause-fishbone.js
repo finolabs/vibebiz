@@ -86,7 +86,7 @@
     vcLine(svg, 0, spineY, E - 10, spineY, "vb-fishbone-spine");
     svg.appendChild(svgEl("polygon", { points: E + "," + spineY + " " + (E - 12) + "," + (spineY - 6) + " " + (E - 12) + "," + (spineY + 6), "class": "vb-fishbone-arrow" }));
     var hx = W - headW;
-    svg.appendChild(svgEl("rect", { x: hx + 0.75, y: spineY - headH / 2, width: headW - 1.5, height: headH, rx: 6, "class": "vb-fishbone-head" }));
+    svg.appendChild(svgEl("rect", { x: hx + 0.75, y: spineY - headH / 2, width: headW - 1.5, height: headH, rx: 18, "class": "vb-fishbone-head" }));
     var prob = resolveTokens(b.problem, ctx, figs), pmax = prob.length > 16 ? Math.ceil(prob.length / 2) + 1 : 18;
     vcWrap(svg, prob, hx + headW / 2, spineY + 7 - (vcLines(prob, pmax).length - 1) * 12, pmax, 24, "vb-fishbone-head-label", "middle");
     branches.forEach(function (br, i) {

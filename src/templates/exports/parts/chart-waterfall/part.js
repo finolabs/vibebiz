@@ -102,7 +102,7 @@
     }
 
     // Board v4 (part 1 mock chart-waterfall): columns 128 wide on a 1.5 px zero line, start and end rooted at 0
-    // and rounded at the free end, steps floating with rx 6 and thin connectors at each running level; colour
+    // and rounded at the free end, steps floating with rx 8 and thin connectors at each running level; colour
     // by role (ends --ink-2, steps --mark-2) and accent only where the data marks an item; the signed value
     // 16/600 on the column's left edge above it (inside when the dashed ceiling would cross it); unit once.
     var unit = vcUnit(figs);
@@ -140,7 +140,7 @@
       }
       // A step whose position is unknown draws no bar, only its label.
       if (known) {
-        var shape = br.role === "delta" ? svgEl("rect", { x: bx.toFixed(1), y: topY.toFixed(1), width: barW, height: bh.toFixed(1), rx: Math.min(6, bh / 2) })
+        var shape = br.role === "delta" ? svgEl("rect", { x: bx.toFixed(1), y: topY.toFixed(1), width: barW, height: bh.toFixed(1), rx: Math.min(8, bh / 2) })
           : svgEl("path", { d: vcBar(bx, topY, barW, bh, "up") });
         shape.setAttribute("class", "vb-wf-bar is-" + br.tone + (hl ? " is-hl" : ""));
         if (br.role !== "delta") shape.setAttribute("width", String(barW));
