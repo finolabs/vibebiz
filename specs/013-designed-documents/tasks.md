@@ -20,7 +20,7 @@
 - [x] T005 [US1] coordinator: write `core/document-design.md` with `writing-for-agents`, by FR-001 to FR-007
 - [x] T006 [US1] a fresh agent that has seen no earlier document designs `examples/000-giu-chan-khach-cu/exports/doc.src.html` from the guide alone; record its time and tokens in `research.md` R8
 - [x] T007 [US1] coordinator: look at the page at 1280 px and 390 px and at every A4 sheet; run `docCheck()`; compare every item with the data (SC-002, SC-003); move what the agent lacked into the guide, then fix the sample
-- [ ] T008 [US1] **Fio looks at the sample**, web page and PDF (SC-001). Phase 4 waits for his yes
+- [x] T008 [US1] **Fio looks at the sample**, web page and PDF (SC-001). Phase 4 waits for his yes
 
 ## Phase 3: The deck's page (US5, US6)
 
