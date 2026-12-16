@@ -13,7 +13,7 @@ from html.parser import HTMLParser
 TOKEN = re.compile(r"\{\{\s*([A-Z]+-\d+)\s*(?:\|\s*(v|tr|tỷ)\s*)?\}\}")
 SCALE = {"tr": 10 ** 6, "tỷ": 10 ** 9}
 BASE = """*{box-sizing:border-box;margin:0;padding:0}
-html{background:#d9d9de;scroll-snap-type:y proximity}
+html{background:#d9d9de;scroll-snap-type:y proximity;scrollbar-width:none}
 body{font-family:"VB Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .frame{width:calc(1280px*var(--z,1));height:calc(720px*var(--z,1));margin:0 auto 24px;overflow:hidden;scroll-snap-align:center}
 .slide{position:relative;width:1280px;height:720px;overflow:hidden;background:#fff;transform:scale(var(--z,1));transform-origin:0 0}

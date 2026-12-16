@@ -22,7 +22,7 @@ Then read the plan as a critic: where two neighbouring slides have the same comp
 Set these once, as CSS variables, and hold them on every slide.
 
 - **Colour: four roles.** Ink (near black, tinted to the brand), dark ground, one loud accent, one pale tint; greys are steps of the ink. Brand order is export guidelines §4. When the brand gives one colour, derive the rest from it; with no brand recorded, take the colours from the idea's subject, as a designer would for a new client. The accent means one thing through the whole deck (our proposal, this year, the gain) and lands on the element the claim is about. Text on every ground keeps 4.5:1: try the accent as text on each ground first, and where it fails, use it there only as a fill.
-- **Type: two families, few sizes.** `"Be Vietnam Pro"` 600 for headlines and figures, `"VB Sans"` 400/600 for text; both are embedded. Cover 88–104 px; headline 44–48 px, line height 1.2, letter-spacing -0.028em; text 18–20 px; notes line 13–14 px. Words that are themselves the slide's content (names, a question, a short list) are set at 27–34 px, or at 56–72 px when they are the loudest element.
+- **Type: two families, few sizes.** `"Be Vietnam Pro"` 600 for headlines and figures, `"VB Sans"` 400/600 for text; both are embedded. Cover 88–104 px, down to 76 px for a long title; headline 44–48 px, line height 1.2, letter-spacing -0.028em; text 18–20 px; notes line 13–14 px. Words that are themselves the slide's content (names, a question, a short list) are set at 27–34 px, or at 56–72 px when they are the loudest element.
 - **Figures are pictures.** The figure the claim rests on is 110–240 px, letter-spacing -0.05em, with its unit at about a quarter of that size beside it. Everything else on the slide is at most a third of it: the jump in scale is the hierarchy.
 - **Frame.** 1280 × 720, margin 64. Headline top-left at y 52. Shapes may bleed off an edge; text stays inside the margin. Notes line at the bottom left: source, period, and which figures are assumed or projected; page number at the bottom right. On a split ground, colour each half of the line for the ground under it.
 - **Space.** Fill the width. Content starts about 48 px under the headline and reaches the notes line; what is left empty is one large area, not gaps spread between small blocks.
@@ -72,7 +72,7 @@ Look at every slide as an image, at 1280 × 720, with the first of these this se
 1. Does the claim reach you in three seconds, from the shape alone?
 2. Is one element clearly the loudest, and is it the one the claim is about?
 3. Is there an empty third or a crowded corner? Enlarge the shape or move the weight.
-4. Does it look like its neighbour, or like a slide from any other deck? Recompose it.
+4. Does it look like its neighbour, or like a slide from any other deck? Recompose it; a named framework keeps its standard graphic and changes in ground, scale and place.
 5. Is every label beside what it names, and every line of text whole, with no single word left on its own line?
 
 Then view all slides together on one sheet and judge the rhythm of grounds, scales and compositions. Redo the weakest two slides even when nothing is wrong with them. Done when a full pass over fresh images finds nothing to change; expect two or three passes.
