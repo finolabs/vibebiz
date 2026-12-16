@@ -114,10 +114,40 @@ class Designed(unittest.TestCase):
             unit = source("Gấp đôi", drawn({**figure, "unit": "‰"}))
             self.assertIn("deck-stale: slide 1 was drawn from %s=" % figure["id"], self.pack(idea, unit)[0].stdout)
 
+    def test_a_value_that_becomes_text_is_stale(self):
+        with Idea() as idea:
+            data = idea.data()
+            figure = {**next(n for n in data["numbers"] if n["unit"] == "%"), "id": "N-90"}
+            data["numbers"].append(figure)
+            old = source("{{%s|v}}%%" % figure["id"], drawn(figure))
+            figure.update(value="%s%%" % figure["value"], unit="")
+            (idea.path / "exports" / "data.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            self.assertIn("deck-stale: slide 1 was drawn from %s=" % figure["id"], self.pack(idea, old)[0].stdout)
+
+    def test_a_figure_in_a_shape_definition_stops(self):
+        with Idea() as idea:
+            figure = next(n for n in idea.data()["numbers"] if n["unit"] == "%")
+            body = '<svg><defs><text id="rate">{{%s}}</text></defs><use href="#rate"/></svg>' % figure["id"]
+            self.assertIn("deck-token: slide 1 has %s in a shape definition" % figure["id"],
+                          self.pack(idea, source(body, drawn(figure)))[0].stdout)
+            shown = '<svg><text id="rate">{{%s}}</text></svg><svg><use href="#rate"/></svg>' % figure["id"]
+            self.assertIn("deck-markup: slide 1 has <use> of #rate", self.pack(idea, source(shown, drawn(figure)))[0].stdout)
+
+    def test_words_in_the_style_stop(self):
+        for bad in ('"{\\\n{N-999}}"', '"{" "{N-999}}"', '"14%"', "attr(id)", "var(--words)"):
+            with self.subTest(bad), Idea() as idea:
+                result, _ = self.pack(idea, source("Một", style="h2::after{content:%s}" % bad))
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("deck-token: the style", result.stdout)
+        for good in ('""', "''", "none", '"•"', '"\\2022"'):
+            with self.subTest(good), Idea() as idea:
+                style = "h2::after{content:%s;color:red}h2{align-content:center;justify-content:space-between}" % good
+                self.assertEqual(self.pack(idea, source("Một", style=style))[0].returncode, 0)
+
     def test_a_figure_no_one_sees_is_not_printed(self):
         with Idea() as idea:
             figure = next(n for n in idea.data()["numbers"] if n["unit"] == "%")
-            hidden = "<svg><defs><text>{{%s}}</text></defs></svg>" % figure["id"]
+            hidden = "<svg><title>{{%s}}</title></svg>" % figure["id"]
             result, _ = self.pack(idea, source(hidden))
             self.assertRegex(result.stdout, r"note: left out.*\b%s\b" % figure["id"])
             result, _ = self.pack(idea, source(hidden, drawn(figure)))
