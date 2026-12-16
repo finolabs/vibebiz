@@ -97,7 +97,12 @@ class Designed(unittest.TestCase):
             self.assertEqual(policy, f"'sha256-{digest}'")
 
     def test_the_page_check_defines_every_function_it_calls(self):
-        script = re.search(r'SCRIPT = """(.*?)"""', (EXPORTS / "deck.py").read_text(encoding="utf-8"), re.S)[1]
+        sys.path.insert(0, str(EXPORTS))
+        try:
+            import deck
+        finally:
+            sys.path.pop(0)
+        script = deck.SCRIPT
         called = set(re.findall(r"(?<![.\w])([a-z]\w*)\(", script))
         known = set(re.findall(r"function (\w+)\(", script)) | {"function", "for", "if", "while", "return"}
         browser = {"addEventListener", "getComputedStyle", "parseFloat"}

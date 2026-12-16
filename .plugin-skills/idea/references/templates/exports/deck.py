@@ -22,8 +22,8 @@ svg{display:block;overflow:visible}
 .draft-mark{position:absolute;top:20px;right:64px;padding:2px 10px;background:#111;color:#fff;font-size:15px;line-height:22px;font-weight:600}
 @media print{@page{size:1280px 720px;margin:0}html{background:none}.frame{margin:0;width:1280px;height:720px;break-after:page}.slide{transform:none}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 """
-SCRIPT = """(function(){
-var R=document.documentElement;
+# The page script: the deck's keys, the measures both pages share (doc.py uses them), then deckCheck().
+DECK_KEYS = """var R=document.documentElement;
 function fit(){R.style.setProperty('--z',Math.min(innerWidth/1280,innerHeight/720));}
 fit();addEventListener('resize',fit);
 addEventListener('keydown',function(e){
@@ -31,7 +31,8 @@ addEventListener('keydown',function(e){
   var f=[].slice.call(document.querySelectorAll('.frame')),at=0,best=1e9;
   f.forEach(function(x,i){var t=Math.abs(x.getBoundingClientRect().top);if(t<best){best=t;at=i;}});
   f[Math.max(0,Math.min(f.length-1,at+d))].scrollIntoView({block:'center'});});
-var pen=document.createElement('canvas').getContext('2d',{willReadFrequently:true}),known={};
+"""
+SHARED_SCRIPT = """var pen=document.createElement('canvas').getContext('2d',{willReadFrequently:true}),known={};
 function rgb(c){if(known[c])return known[c];pen.clearRect(0,0,1,1);pen.fillStyle='#0000';pen.fillStyle=c||'#0000';pen.fillRect(0,0,1,1);
   var d=pen.getImageData(0,0,1,1).data;return known[c]=[d[0],d[1],d[2],d[3]/255];}
 function over(a,b,k){k*=a[3];return [0,1,2].map(function(i){return a[i]*k+b[i]*(1-k);});}
@@ -61,7 +62,8 @@ function seen(e,k){
   var m=e.ownerSVGElement&&e.getScreenCTM(),b=e.getBoundingClientRect(),w=e.offsetWidth,h=e.offsetHeight;
   var by=m?Math.sqrt(Math.abs(m.a*m.d-m.b*m.c)):!w||!h?0:Math.abs(b.width/k-w)<=0.5&&Math.abs(b.height/k-h)<=0.5?k:Math.sqrt(b.width*b.height/w/h);
   return Math.round(parseFloat(getComputedStyle(e).fontSize)*by/k*10)/10;}
-window.deckCheck=function(){
+"""
+DECK_CHECK = """window.deckCheck=function(){
   var out=[];
   document.querySelectorAll('.slide').forEach(function(s){
     s.scrollIntoView({block:'center',behavior:'instant'});
@@ -87,7 +89,8 @@ window.deckCheck=function(){
         boxes.push(x);});
     }});
   return out.length?out.join('\\n'):'ok';};
-})();"""
+"""
+SCRIPT = "(function(){\n" + DECK_KEYS + SHARED_SCRIPT + DECK_CHECK + "})();"
 
 
 def number(value, lang):
@@ -149,7 +152,10 @@ def outside(css):
 
 
 class Slides(HTMLParser):
-    """Reads the slides of the source and writes each one again from the allowed tags and attributes."""
+    """Reads the slides of the source and writes each one again from the allowed tags and attributes. doc.py reads the
+    document's parts with a subclass that sets the class attributes below."""
+    KIND, NOUN, TAGS, VOID, ROLES, TOKEN = "deck", "a slide", TAGS, {"br"}, ("page", "estimate"), TOKEN
+    SHAPE = 'the source is one <section class="slide"> after another'
 
     def __init__(self, figures, lang, words, waiting, draft):
         super().__init__(convert_charrefs=True)
@@ -171,17 +177,17 @@ class Slides(HTMLParser):
         self.flush()
         attrs = [(k, v or "") for k, v in attrs]
         classes = dict(attrs).get("class", "").split()
-        if tag not in TAGS | SVG_TAGS:
-            self.stop("deck-outside", f"holds <{tag}>, which a slide cannot hold")
+        if tag not in self.TAGS | SVG_TAGS:
+            self.stop("deck-outside", f"holds <{tag}>, which {self.NOUN} cannot hold")
             return
-        if (tag == "section") != (not self.open) or (tag == "section" and "slide" not in classes):
-            self.stop("deck-markup", f'has <{tag}> in the wrong place: the source is one <section class="slide"> after another')
+        if not self.top(tag, classes):
+            self.stop("deck-markup", f"has <{tag}> in the wrong place: {self.SHAPE}")
             return
-        if tag == "section":
+        if not self.open:
             self.out, self.printed, self.words_on, self.has_label = [], set(), [], False
             self.drawn = dict(attrs).get("data-drawn", "")
         if tag == "use":
-            self.uses.append((len(self.pages) + 1, dict(attrs).get("href", "")[1:]))
+            self.uses.append((self.where, dict(attrs).get("href", "")[1:]))
         elif tag in DEFINED or any(t in DEFINED for t, _, _ in self.open):
             self.defined.add(dict(attrs).get("id"))
         kept = []
@@ -190,7 +196,7 @@ class Slides(HTMLParser):
             if not (name in ATTRS or re.fullmatch(r"aria-[a-z]+", name)) or bad or (
                     name == "href" and not value.startswith("#")) or (name, value) == ("id", "vibebiz-data"):
                 self.stop("deck-outside", f"<{tag}> has {name}" + (f" with {bad}" if bad else "") +
-                          ", which a slide cannot hold")
+                          f", which {self.NOUN} cannot hold")
             elif "{{" in value:
                 self.stop("deck-token", f"<{tag}> has a figure in {name}: figures go in the text only")
             elif name not in ("data-drawn", "xmlns"):
@@ -199,9 +205,9 @@ class Slides(HTMLParser):
             self.out.append(f"<{tag}{''.join(kept)}/>")
             return
         self.out.append(f"<{tag}{''.join(kept)}>")
-        if tag == "br":
+        if tag in self.VOID:
             return
-        role = next((c for c in ("page", "estimate") if tag == "span" and c in classes), None)
+        role = next((c for c in self.ROLES if tag == "span" and c in classes), None)
         if role == "estimate":
             self.has_label = True
         self.open.append((tag, role, len(self.out)))
@@ -211,7 +217,7 @@ class Slides(HTMLParser):
 
     def handle_endtag(self, tag):
         self.flush()
-        if tag == "br" or tag not in TAGS | SVG_TAGS:
+        if tag in self.VOID or tag not in self.TAGS | SVG_TAGS:
             return
         if not self.open or self.open[-1][0] != tag:
             self.stop("deck-markup", f"closes <{tag}> where it is not the open element")
@@ -223,7 +229,7 @@ class Slides(HTMLParser):
             if "".join(self.out[at:]).strip():
                 self.stop("deck-label", 'has words inside <span class="estimate">: leave it empty, the command fills it')
             self.out.append("\0")
-        if tag == "section":
+        if not self.open:
             self.finish()
         else:
             self.out.append(f"</{tag}>")
@@ -244,9 +250,9 @@ class Slides(HTMLParser):
             return
         hidden = any(tag in UNSEEN for tag, _, _ in self.open)
         if not hidden:
-            self.words_on.append(TOKEN.sub(" ", text))
+            self.words_on.append(self.TOKEN.sub(" ", text))
         done, at = [], 0
-        for match in TOKEN.finditer(text):
+        for match in self.TOKEN.finditer(text):
             if any(tag in DEFINED for tag, _, _ in self.open):
                 self.stop("deck-token", f"has {match[1]} in a shape definition: write it in the slide's own text")
             done += [text[at:match.start()], self.fill(match, hidden)]
@@ -309,7 +315,59 @@ class Slides(HTMLParser):
         mark = (f'<span class="draft-mark" style="display:block!important;z-index:99!important;{SHOWN}">'
                 f"{DRAFT[self.words]}</span>" if self.draft else "")
         self.used |= shown
-        self.pages.append('<div class="frame">' + "".join(self.out).replace("\0", label) + mark + "</section></div>")
+        self.pages.append(self.wrap("".join(self.out).replace("\0", label), mark))
+
+    def top(self, tag, classes):
+        """Whether <tag> may stand where it is: a slide at the top, and no section inside one."""
+        return (tag == "section") == (not self.open) and (tag != "section" or "slide" in classes)
+
+    def wrap(self, body, mark):
+        return '<div class="frame">' + body + mark + "</section></div>"
+
+
+def read(parser, source):
+    """The style of the designed `source`, after `parser` has read the rest; its stops go to parser.stops."""
+    kind, stops = parser.KIND, parser.stops
+    source = re.sub(r"<!--.*?-->", "", source, flags=re.S).replace("\0", "")
+    styles = re.compile(r"<style[^>]*>(.*?)</style>", re.S | re.I)
+    style = "\n".join(styles.findall(source))
+    if "<!--" in source:
+        stops.append(f"{kind}-comment: a comment in the source is not closed")
+    bad = outside(style)
+    if bad:
+        stops.append(f"{kind}-outside: the style holds " + bad)
+    if "{{" in plain_css(style):
+        stops.append(f"{kind}-token: the style holds a figure: figures go in the text of {parser.NOUN} only")
+    said = CSS_WORDS.search(re.sub(r"/\*.*?\*/", "", plain_css(style), flags=re.S))
+    if said:
+        stops.append(f"{kind}-token: the style writes words on {parser.NOUN} with {' '.join(said[0].split())[:60]}: "
+                     f"put them in {parser.NOUN.replace('a ', 'the ', 1)}'s own text")
+    parser.feed(styles.sub("", source))
+    parser.close()
+    parser.flush()
+    if parser.open:
+        parser.stop(f"{kind}-markup", "does not close <%s>" % parser.open[-1][0])
+    for where, name in parser.uses:
+        if name not in parser.defined:
+            stops.append(f"{kind}-markup: {where} has <use> of #{name}, which is not in a <defs> or <symbol>")
+    return style
+
+
+def write(raw, shared_css, base, style, body, script):
+    """The finished page: the fonts, the command's base CSS and the source's style, `body`, the data block and the one
+    script the content policy allows."""
+    idea = json.loads(raw)["idea"]
+    fonts = "\n".join(FACES.findall(shared_css))
+    own = base64.b64encode(hashlib.sha256(script.encode("utf-8")).digest()).decode("ascii")
+    csp = (f"default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-{own}'; img-src data:; font-src data:; "
+           "base-uri 'none'; form-action 'none'")
+    block = raw.rstrip("\n").replace("<", "\\u003c")
+    return (f'<!DOCTYPE html>\n<html lang="{html.escape(str(idea.get("language", "vi")))}">\n<head>\n<meta charset="utf-8">\n'
+            f'<meta http-equiv="Content-Security-Policy" content="{csp}">\n'
+            f'<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+            f'<title>{html.escape(str(idea["title"]))}</title>\n<style>\n{fonts}\n{base}\n{style}\n</style>\n</head>\n<body>\n'
+            + body + f'\n<script type="application/json" id="vibebiz-data">{block}</script>\n'
+            f"<script>{script}</script>\n</body>\n</html>\n")
 
 
 def build(source, raw, shared_css, board_refs):
@@ -319,31 +377,10 @@ def build(source, raw, shared_css, board_refs):
     idea = data["idea"]
     lang = str(idea.get("language", "vi"))
     words = "vi" if lang.lower().startswith("vi") else "en"
-    source = re.sub(r"<!--.*?-->", "", source, flags=re.S).replace("\0", "")
-    styles = re.compile(r"<style[^>]*>(.*?)</style>", re.S | re.I)
-    style = "\n".join(styles.findall(source))
     slides = Slides({n["id"]: n for n in data["numbers"]}, lang, words,
                     "tech" in data and idea.get("estimate_status") == "not-tech-reviewed", idea.get("draft") is True)
     stops, notes = slides.stops, slides.notes
-    if "<!--" in source:
-        stops.append("deck-comment: a comment in the source is not closed")
-    bad = outside(style)
-    if bad:
-        stops.append("deck-outside: the style holds " + bad)
-    if "{{" in plain_css(style):
-        stops.append("deck-token: the style holds a figure: figures go in the text of a slide only")
-    said = CSS_WORDS.search(re.sub(r"/\*.*?\*/", "", plain_css(style), flags=re.S))
-    if said:
-        stops.append(f"deck-token: the style writes words on a slide with {' '.join(said[0].split())[:60]}: "
-                     "put them in the slide's own text")
-    slides.feed(styles.sub("", source))
-    slides.close()
-    slides.flush()
-    if slides.open:
-        slides.stop("deck-markup", "does not close <%s>" % slides.open[-1][0])
-    for page, name in slides.uses:
-        if name not in slides.defined:
-            stops.append(f"deck-markup: slide {page} has <use> of #{name}, which is not in a <defs> or <symbol>")
+    style = read(slides, source)
     if not slides.pages:
         stops.append('deck-empty: no <section class="slide"> found')
     left = sorted(set(board_refs) - slides.used)
@@ -351,15 +388,4 @@ def build(source, raw, shared_css, board_refs):
         notes.append("note: left out, figures of the board data neither printed nor in a data-drawn: " + ", ".join(left))
     if stops:
         return None, stops, notes
-    fonts = "\n".join(FACES.findall(shared_css))
-    own = base64.b64encode(hashlib.sha256(SCRIPT.encode("utf-8")).digest()).decode("ascii")
-    csp = (f"default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-{own}'; img-src data:; font-src data:; "
-           "base-uri 'none'; form-action 'none'")
-    block = raw.rstrip("\n").replace("<", "\\u003c")
-    page = (f'<!DOCTYPE html>\n<html lang="{html.escape(lang)}">\n<head>\n<meta charset="utf-8">\n'
-            f'<meta http-equiv="Content-Security-Policy" content="{csp}">\n'
-            f'<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-            f'<title>{html.escape(str(idea["title"]))}</title>\n<style>\n{fonts}\n{BASE}\n{style}\n</style>\n</head>\n<body>\n'
-            + "\n".join(slides.pages) + f'\n<script type="application/json" id="vibebiz-data">{block}</script>\n'
-            f"<script>{SCRIPT}</script>\n</body>\n</html>\n")
-    return page, stops, notes
+    return write(raw, shared_css, BASE, style, "\n".join(slides.pages), SCRIPT), stops, notes
