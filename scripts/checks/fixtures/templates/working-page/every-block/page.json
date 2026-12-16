@@ -136,7 +136,6 @@
   "build": "3d741e0dc0bb621003752a4fa4cf49ff346c8fae60e38efa66a6058a79ba6962",
   "parts": [
     "core",
-    "lib-w1",
     "lib-w3",
     "callout",
     "chart-bar",
