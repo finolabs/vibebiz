@@ -26,7 +26,7 @@ Then read the plan as a critic: cover the titles and ask whether the list of for
 - **Ids hang.** An id (`FR-001`, `SC-001`, `Q-001`) stands in its own narrow column to the left of its text, in tabular figures, so a run of them scans as a list. The text starts on one edge for the whole section.
 - **Contents.** The `<nav>` names every section in the document's own language. It stays in view while reading on a wide screen and stands in the flow on a phone and in print.
 - **Opening.** The idea's title at 56–84 px, the result it aims for in one sentence, two to four figures that frame the work, the version and the state of the estimates. The deck's motif is drawn here from real figures, large, and whole inside the page's width. It fits one screen and one printed sheet together with the start of the contents.
-- **Grounds.** White or the pale tint for reading. The dark ground and the accent are for the loud places only; the accent keeps the meaning the deck gave it.
+- **Grounds.** White or the pale tint for reading. The dark ground and the accent are for the loud places only; the accent keeps the meaning the deck gave it. All text, labels and notes included, keeps the deck's contrast of 4.5:1 against the ground it stands on.
 - **Phone, 390 px.** One column, margins 20 px, nothing that scrolls sideways. A row of a wide table becomes a small block with its headings repeated as words; a wide drawing gets a second, upright version for this width, its words never below 13 px. Write these rules under `@media screen and (max-width: …)`: an A4 sheet is narrow too, and without `screen` it prints the phone's layout.
 - **Print, A4.** The text width is 178 mm, about 670 px, so write `@media print` rules: one column plus the id column, contents in the flow, nothing sticky, large figures and drawings a step smaller. The opening and a panel keep their ground; a ground behind a whole section, or a panel that holds nearly all of one, turns white, since it would fill the rest of a sheet. Keep a story, a question, a drawing with its title, and a table row whole with `break-inside: avoid`; let long sections flow on. Where the two conflict, the whole block wins: no heading stands alone at the foot of a sheet, no table leaves one row behind, and a sheet two thirds full is fine.
 
@@ -60,6 +60,7 @@ Diagrams follow the deck's diagram standard. When the session has diagram-design
 - **Recorded wording is a token**, so it reads exactly as agreed: `{{FR-001}}` prints the requirement's text, `{{US-1.title}}`, `{{US-1.why}}` and `{{US-1.2.given}}` the first story and its second scenario, `{{Q-001}}` and `{{Q-001.owner}}` a question and its owner, `{{E-1.term}}`, `{{T-1.meaning}}` an entity or a term, `{{NF-1}}` a need in use. Write the id itself beside its text: `<b>FR-001</b> {{FR-001}}`.
 - **Figures** are tokens as in the deck: `{{N-08}}`, `{{N-08|v}}`, `{{N-08|tr}}`, `{{N-08|tỷ}}`. The opening and each section name theirs in `data-drawn`, also where the only figure stands inside recorded wording; the command prints the list to copy.
 - Your own words are headings, the sentences that join the data's facts, and labels. They add no fact, reason or adjective the data does not hold, and keep its "dự kiến", "khoảng", "có thể".
+- An id stands only beside the item it names on this page. Anywhere else, and for every source, say it in words, as on the deck: no bare record id, file name or field name.
 - An open point or a missing figure is set as open, with its words ("chưa làm rõ"): also a measure with no figure for today, and a figure the data names but does not hold.
 - A thin section may take facts and figures from the board's slides in the same data, with their source, when the builder needs them to understand it.
 - A section that shows an estimate holds one empty `<span class="estimate"></span>` near the figures; the command writes there that the estimate is not tech-reviewed, until it is.
@@ -77,6 +78,7 @@ Look at the finished page as images, in the way the deck was looked at: at 1280 
 5. Does each line of a diagram start and end at the side of a shape, through the gap left for its label, crossing nothing on the way?
 6. Is any paragraph wider than 75 characters, any heading apart from its text, any single word alone on its line?
 7. In print: is any row, story or drawing cut by a sheet's edge, any sheet less than half full before the last, any dark ground too heavy to print?
-8. Beside the deck: the same family? Beside any other document: could they be told apart with the words covered?
+8. Is the palest text easy to read on its own ground, does each shape match its figure when worked out again, and does every source read in plain words?
+9. Beside the deck: the same family? Beside any other document: could they be told apart with the words covered?
 
 Rework the weakest section even when nothing is wrong with it. Done when a full pass over fresh images, at both widths and in print, finds nothing to change; expect two or three passes.

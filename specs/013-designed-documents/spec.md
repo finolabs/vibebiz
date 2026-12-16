@@ -178,6 +178,16 @@ The reader scrolls the deck at their own pace and stops wherever they like. Some
 - **FR-014**: The page check MUST report a connector that crosses a shape it does not join, or a word, on the deck and on the document.
 - **FR-015**: Both guides' self-review MUST hold one question about diagrams: does every line start and end at the edge of what it joins, and cross nothing on the way?
 
+**What a reader can read** (added 2026-12-17, Fio: "Đưa vào 013 luôn")
+
+A deck made with version 0.2.1 in ChatGPT on the web, for a made-up chain of 12 shoe shops, showed five faults. That app gives the skill's files to the agent only as text, so the pack command could not run and the agent put the page together by itself.
+
+- **FR-024**: Both guides MUST ask for a contrast of at least 4.5:1 between every text and the ground it stands on, small labels, subtitles and the notes line included, and their self-review MUST ask about the palest text.
+- **FR-025**: Both guides MUST ask that every length, area and angle that stands for a figure is worked out from it, and their self-review MUST ask for it again.
+- **FR-026**: A slide MUST show no record id, file name or field name of the idea's files; a document shows an id only beside the item it names. A source is named as the reader knows it. The pack command prints a note when a designed deck shows a record id or a file name, and when a document shows a file name.
+- **FR-027**: A page written without the pack command MUST show figures as the command writes them (`40.000` in Vietnamese, never `40000`). The likely cause of the fault: the written path said to put in "its value from `data.json`", which holds plain digits.
+- **FR-028**: The path without a shell MUST also cover a session whose shell cannot open the skill's files. It says what the shell is still used for, what the agent checks by hand in place of `deckCheck()` and `docCheck()`, and what the user is told was not checked automatically.
+
 **The removal**
 
 - **FR-016**: The fixed deck and document layouts MUST be removed from the source, the built plugin and every instruction, together with the checks that only served them. No text shown to a user may mention a simple design or a fixed layout.
@@ -245,6 +255,7 @@ They change in the same pull request as the behaviour.
 - **SC-007**: A correction to one section of the document leaves the other sections looking the same.
 - **SC-008**: The check reports the crossed arrow of the trial deck when it is rebuilt as a test page, and reports nothing on the ten sample decks in the README.
 - **SC-009**: On a sample deck, free scrolling stops anywhere and every key scrolls normally. The slide-by-slide view reaches every slide in order, and the PDF still has one slide per page.
+- **SC-010**: In the sample decks and documents, every text passes the page check's contrast test, and no slide shows a record id or a file name.
 
 ## Assumptions
 

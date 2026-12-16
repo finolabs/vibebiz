@@ -1,6 +1,6 @@
 # Module: package branches
 
-The steps of packaging that only some runs take: a brand theme (6a), pages without a shell (the working page 7a, the designed pages 7b), and Google Slides and Docs (9), PDF (9a), PowerPoint and Word (9b), opened only when the format round (section 4) chose that format. The section numbers are those of the package module; "section N" without a file name means a section of `references/core/package.md`.
+The steps of packaging that only some runs take: a brand theme (6a), pages without a shell (the working page 7a, the designed pages 7b), and Google Slides and Docs (9), PDF (9a), PowerPoint and Word (9b), opened only when the format round (section 4) chose that format. "Without a shell" covers every session that cannot run the plugin's commands: no shell, a shell that cannot open this skill's files, or a host that blocks the command. The section numbers are those of the package module; "section N" without a file name means a section of `references/core/package.md`.
 
 - **Used by**: package, sections 6a, 7b, 9, 9a and 9b; working-page §5 for 7a.
 - **Reads** and **writes**: as `references/core/package.md` lists for these formats.
@@ -34,11 +34,13 @@ Done when the page passes the read-back.
 Used when `references/core/package.md` §7 step 4 cannot run the pack command. The design is the same work (§7 step 5 there); you do by file tools what the command would do. With `estimate_status` `tech-reviewed`, go on only when `decisions.md` holds the `tech-review` decision with its date and text.
 
 1. Write the source first, `exports/deck.src.html` or `exports/doc.src.html`, by its design module, tokens included.
-2. Write the page from it, `exports/board-deck.html` or `exports/tech-prd.html`: one complete HTML file holding the source's style and content, with each token replaced by its value or recorded wording from `data.json`, the estimate label filled in and, in a draft, the draft mark in sight on every slide or sheet. It keeps the frames of the design module (slides of 1280 × 720 one under another, or A4 sheets in print), names system fonts after the two brand fonts, and holds no script and no outside address.
+2. Write the page from it, `exports/board-deck.html` or `exports/tech-prd.html`: one complete HTML file holding the source's style and content, with each token replaced by its recorded wording from `data.json` or by its value written for the reader: digits grouped and at most two decimals, `40.000` and `2,5` in Vietnamese, `40,000` and `2.5` in English, never the bare `40000` the data holds, the estimate label filled in and, in a draft, the draft mark in sight on every slide or sheet. It keeps the frames of the design module (slides of 1280 × 720 one under another, or A4 sheets in print), names system fonts after the two brand fonts, and holds no script and no outside address.
 3. End the body with the data block, `<script type="application/json" id="vibebiz-data">`: the text of `data.json` in which every `<` is written as the six characters backslash, `u`, `0`, `0`, `3`, `c`.
-4. Read the page back beside `data.json`, item by item: every figure with its value, unit and label, every recorded wording word for word, every id the document must hold, every gap and estimate label. Fix and read again until nothing differs.
+4. **With a shell that only lacks the skill's files**, use it for the exact work: a short script of your own fills the tokens, writes the data block and compares the page with `data.json`, and a browser already in the sandbox makes the images. Never retype the plugin's commands or parts from the text you read.
+5. The page has no `deckCheck()` or `docCheck()`, so do their work on each slide or section: work out the contrast of every pair of text colour and ground, and look in the images for text that collides, leaves the margin or is cut, and for lines that cross a shape or a word. With no way to make images, go through the source for the same points.
+6. Read the page back beside `data.json`, item by item: every figure with its value, unit and label, every recorded wording word for word, every id the document must hold, every gap and estimate label. Fix and read again until nothing differs.
 
-The rules of §7a on where a page is written, links to somewhere else and a declined write hold here too. Done when each page passes step 4 and section 11 of the package module passes, checked by hand.
+The rules of §7a on where a page is written, links to somewhere else and a declined write hold here too. Done when each page passes steps 5 and 6 and section 11 of the package module passes, checked by hand. In the closing message, say in one plain sentence that the automatic check could not run in this app and what you checked instead, and, when no image was made, that nobody has looked at the pages yet and the user should look through them before presenting. The deck made this way scrolls and has no Present button.
 
 ## 9. Google Slides and Google Docs
 

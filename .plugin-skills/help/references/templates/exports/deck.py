@@ -202,6 +202,8 @@ ATTRS = set("class id style role lang width height colspan rowspan viewbox prese
 DEFINED = {"defs", "symbol", "clippath", "mask", "pattern", "marker"}
 # Text in these is not on the slide by itself, so a figure there does not count as printed.
 UNSEEN = DEFINED | {"title", "desc"}
+# The names of vibebiz's own records a reader should not meet (spec 013 FR-026): a record id, then a file name.
+INTERNAL = re.compile(r"\b(?:FR|SC|US|AQ|NF|N|D|Q|A)-\d{1,3}\b|[\w.-]+\.(?:md|json|html)\b")
 # CSS that puts words on a slide, where no check of figures, digits or labels reads them.
 CSS_WORDS = re.compile(r"""(?<![\w-])content\s*:(?!\s*(?:none|normal|(["'])[^\w"'{}]{0,3}\1)\s*(?:!|;|\}|$))[^;}]*""", re.I)
 CSS_OUTSIDE = re.compile(r"<|@import|\b(?:image-set|src)\(|url\(\s*[\"']?\s*(?![\"'#\s]|data:image/)", re.I)
@@ -232,6 +234,7 @@ class Slides(HTMLParser):
     """Reads the slides of the source and writes each one again from the allowed tags and attributes. doc.py reads the
     document's parts with a subclass that sets the class attributes below."""
     KIND, NOUN, TAGS, VOID, ROLES, TOKEN = "deck", "a slide", TAGS, {"br"}, ("page", "estimate"), TOKEN
+    IDS = True  # whether a record id shown is noted; the document shows them on purpose
     SHAPE = 'the source is one <section class="slide"> after another'
 
     def __init__(self, figures, lang, words, waiting, draft):
@@ -261,7 +264,7 @@ class Slides(HTMLParser):
             self.stop("deck-markup", f"has <{tag}> in the wrong place: {self.SHAPE}")
             return
         if not self.open:
-            self.out, self.printed, self.words_on, self.has_label = [], set(), [], False
+            self.out, self.printed, self.words_on, self.has_label, self.said = [], set(), [], False, []
             self.drawn = dict(attrs).get("data-drawn", "")
         if tag == "use":
             self.uses.append((self.where, dict(attrs).get("href", "")[1:]))
@@ -335,6 +338,8 @@ class Slides(HTMLParser):
             done += [text[at:match.start()], self.fill(match, hidden)]
             at = match.end()
         done.append(text[at:])
+        if not hidden:
+            self.said.append("".join(done))
         if "{{" in "".join(done[::2]):
             self.stop("deck-token", "holds a token that names no figure")
         self.out.append(html.escape("".join(done), quote=False))
@@ -387,6 +392,9 @@ class Slides(HTMLParser):
         loose = re.findall(r"\d+(?:[.,]\d+)*\s?\S{0,8}", bare)
         if loose:
             self.notes.append(f"note: typed digits, {self.where}: " + "; ".join(x.strip() for x in loose))
+        named = [m[0] for m in INTERNAL.finditer(" ".join(self.said)) if self.IDS or "." in m[0]]
+        if named:
+            self.notes.append(f"note: internal name, {self.where}: " + ", ".join(dict.fromkeys(named)))
         label = (f'<span style="display:inline!important;{SHOWN}">{LABEL[self.words]}</span>'
                  if self.waiting and estimates else "")
         mark = (f'<span class="draft-mark" style="display:block!important;z-index:99!important;{SHOWN}">'

@@ -34,7 +34,7 @@ Cấu trúc các trang trong bản trình bày cho một ý tưởng mới:
 | **7** | **Bài toán kinh tế**: chi phí đầu tư, nguồn lực và lợi tức kỳ vọng theo ba kịch bản (thấp, cơ sở, cao) |
 | **8** | **Rủi ro và biện pháp phòng ngừa**: những cách ý tưởng có thể gặp trục trặc và kế hoạch đối phó |
 | **9** | **Lộ trình thử nghiệm và các mốc quyết định**: các giai đoạn triển khai thí điểm và tiêu chí đánh giá |
-| **Phụ lục** | **Giả định, câu hỏi còn mở và những điều vibebiz đã cân nhắc**: các điểm đang chờ kiểm chứng hoặc chờ người phụ trách trả lời, cùng các rủi ro, cách làm ít tốn kém hơn, cách đo và giả định mà vibebiz đã nêu cho bạn, viết bằng lời thường, kèm mã hồ sơ hoặc phiên phỏng vấn có câu trả lời hay quyết định tương ứng, và tên các phương pháp đã dùng |
+| **Phụ lục** | **Giả định, câu hỏi còn mở và những điều vibebiz đã cân nhắc**: các điểm đang chờ kiểm chứng hoặc chờ người phụ trách trả lời, cùng các rủi ro, cách làm ít tốn kém hơn, cách đo và giả định mà vibebiz đã nêu cho bạn, viết bằng lời thường, mỗi điều chỉ là một câu, và tên các phương pháp đã dùng; mã hồ sơ hoặc phiên phỏng vấn có câu trả lời hay quyết định tương ứng nằm trong dữ liệu và trong tài liệu yêu cầu |
 
 Nếu trong quá trình phản biện, bạn và vibebiz thống nhất rằng phương án tối ưu là sửa quy trình hoặc mua phần mềm có sẵn thay vì tự xây dựng hệ thống mới, bản trình bày vẫn giữ nguyên cấu trúc chặt chẽ trên nhưng đề xuất chính xác phương án đó cho ban lãnh đạo.
 
@@ -74,7 +74,7 @@ Tài liệu này chỉ có khi bạn chọn lúc đóng gói. Giống bản trì
 7. **Đánh giá mức độ phù hợp với AI**: làm rõ liệu bài toán chỉ cần quy tắc (rules), tự động hóa (automation) hay bắt buộc cần AI; chi phí thiệt hại khi AI đưa ra kết quả sai; và các điểm chốt chặn bắt buộc phải có con người phê duyệt.
 8. **Yêu cầu vận hành phi chức năng**: quy mô người dùng, lưu lượng giờ cao điểm, chất lượng mạng tại cửa hàng, loại thiết bị hỗ trợ.
 9. **Bảng thuật ngữ**: giải thích các từ ngữ nghiệp vụ đặc thù của công ty.
-10. **Các câu hỏi còn mở**: một bảng gồm mã, câu hỏi, người trả lời và câu đó có chặn tiến độ hay không, rồi danh sách “Những điều vibebiz đã cân nhắc” giống phụ lục bản trình bày, mỗi mục có mã hồ sơ ở đầu dòng.
+10. **Các câu hỏi còn mở**: một bảng gồm mã, câu hỏi, người trả lời và câu đó có chặn tiến độ hay không, rồi danh sách “Những điều vibebiz đã cân nhắc” với cùng các điều như phụ lục bản trình bày, nhưng mỗi mục có mã hồ sơ ở đầu dòng.
 
 Tên các mục theo ngôn ngữ của ý tưởng, nên ý tưởng tiếng Việt có tên mục tiếng Việt; tên tiếng Anh theo chuẩn Spec Kit nằm trong tệp `spec.md`. Danh sách mục lục giúp bạn nhảy thẳng tới phần cần đọc, và mỗi yêu cầu, tiêu chí, câu hỏi giữ mã riêng để tra cứu. Chỗ nào chưa có thông tin thì ghi "chưa làm rõ". Tài liệu đọc được trên máy tính, trên điện thoại và khi in ra khổ A4.
 

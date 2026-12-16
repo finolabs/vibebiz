@@ -17,6 +17,8 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 - Without diagram-design, the document also draws the diagrams its content needs. Only a Google Slides or Docs version shows a table in their place.
 - The README's gallery of fixed blocks gives way to sample documents designed for their ideas.
 - The plugin now describes itself as a strategist, replacing product owner.
+- Decks and documents are checked for three more things before they reach you: the palest text is readable on its own background, every ring, bar and area matches its figure, and no internal code or file name shows.
+- In an app that cannot run vibebiz's own commands, such as ChatGPT on the web, vibebiz follows a written path: figures keep their thousands separators, it checks each page by hand, and it tells you what was not checked automatically.
 
 ### Removed
 
