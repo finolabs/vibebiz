@@ -66,16 +66,19 @@ class Designed(unittest.TestCase):
         for name, old in before.items():
             self.assertEqual((idea.path / "exports" / name).read_bytes(), old, "no page written: " + name)
 
-    def test_without_a_source_the_items_are_listed_and_the_fixed_document_made(self):
+    def test_without_a_source_the_items_are_listed_and_no_document_made(self):  # spec 013 FR-012
         with Idea() as idea:
+            page = idea.path / "exports" / "tech-prd.html"
+            before = page.read_bytes()
             result = run("--idea", idea.path)
             self.assertEqual(result.returncode, 0, result.stdout)
             self.assertIn("design: exports/doc.src.html is not written yet\n", result.stdout)
             self.assertEqual(re.findall(r"^item: \{\{(.+)\}\}$", result.stdout, re.M), TOKENS)
-            self.assertIn("vibebiz part:", (idea.path / "exports" / "tech-prd.html").read_text(encoding="utf-8"))
+            self.assertNotIn("ok tech-prd", result.stdout)
+            self.assertEqual(page.read_bytes(), before, "an older page is neither removed nor rewritten")
 
     def test_text_and_figures_come_from_the_data(self):
-        with Idea() as idea:
+        with Idea(sources=("deck.src.html",)) as idea:  # --verify asks for both sources (spec 013 FR-012)
             data = idea.data()
             result, page = self.pack(idea, doc(data))
             self.assertEqual(result.returncode, 0, result.stdout)

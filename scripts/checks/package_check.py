@@ -229,8 +229,6 @@ _REF_KEY = re.compile(r"^(?:ref|figure_id|ref_high|[a-z]+(?:_[a-z]+)*_ref)$")
 _REF_LIST_KEYS = ("refs", "figure_ids", "band_refs")
 # Blocks whose `items` may be bare figure ids (the templates read them as {ref: id}).
 _STRING_ITEM_TYPES = ("figures", "chart")
-VALID_COMPOSITIONS = ("hero-side", "hero-full", "split-50", "top-kpi-strip", "bento", "focus-banner",
-                      "annotated", "title-rail", "statement")
 # Budgets (spec 005 SEC-02/SEC-03): the input size, the nesting depth, and the
 # entries of any one list inside a block. The templates draw at most
 # MAX_BLOCK_ITEMS entries per list and say so in the block.
@@ -1459,11 +1457,6 @@ def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_expo
             if "section" in element and (not isinstance(element["section"], str) or _blank(element["section"])
                                          or len(element["section"]) > 24):
                 add(f"bad-field: {where} section must be a string of at most 24 characters")
-            comp = element.get("composition")
-            if comp is not None and name in ("appendix", "10"):
-                add(f"bad-composition: {where} keeps its fixed three-column layout; drop composition")
-            elif comp is not None and comp not in VALID_COMPOSITIONS:
-                add(f"bad-composition: {where} unknown composition {comp!r}")
         elif _blank(element.get("heading")):
             add(f"empty-title: {where} has no heading")
         sources = element.get("source_fields")

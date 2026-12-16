@@ -1043,11 +1043,6 @@ def run_reference(command, view, data_path, workdir):
     return out.read_text(encoding="utf-8")
 
 
-def _lines(page):
-    """A page's lines without blank lines or trailing spaces: how parts are joined is not fixed."""
-    return [line.rstrip() for line in page.splitlines() if line.strip()]
-
-
 def generated_file_problems(out=OUT):
     """Files in parts/ and shell/ that the manifest (or the framework map) does not account for, or listed files that
     differ from it."""
@@ -1411,19 +1406,6 @@ class EmbeddedFonts(unittest.TestCase):  # spec 009 T042, T043 (FR-021, SC-005, 
         with mock.patch.object(build_templates.shutil, "which", return_value=None), contextlib.redirect_stderr(err):
             self.assertEqual(build_templates.subset_fonts(Path(tempfile.mkdtemp())), 0)
         self.assertIn("pyftsubset (fontTools) is not installed; skipped", err.getvalue())
-
-
-class ReferenceCommand(unittest.TestCase):
-    def test_reference_command_makes_the_builds_page(self):
-        commands = reference_commands(PACKAGE_MD.read_text(encoding="utf-8"))
-        self.assertEqual(len(commands), 1, "core/package.md section 7 needs one reference command block")
-        data_text = tt.SHIPPED_EXAMPLE.read_text(encoding="utf-8")
-        for view in VIEWS:
-            with tempfile.TemporaryDirectory(dir=TMP) as work:
-                got = _lines(run_reference(commands[0], view, tt.SHIPPED_EXAMPLE, work))
-            want = _lines(assemble(view, data_text))
-            at = next((i for i, (a, b) in enumerate(zip(want, got)) if a != b), min(len(want), len(got)))
-            self.assertEqual(got, want, "%s differs at line %d: %r" % (view, at, (got[at:at + 1], want[at:at + 1])))
 
 
 class Drift(unittest.TestCase):

@@ -41,7 +41,7 @@ class Designed(unittest.TestCase):
         return result, page.read_text(encoding="utf-8") if page.is_file() else ""
 
     def test_figures_come_from_the_data(self):
-        with Idea() as idea:
+        with Idea(sources=("doc.src.html",)) as idea:  # --verify asks for both sources (spec 013 FR-012)
             figure = next(n for n in idea.data()["numbers"] if n["unit"] == "%")
             result, page = self.pack(idea, source("Khách {{%s}} quay lại" % figure["id"], drawn(figure)))
             self.assertEqual(result.returncode, 0, result.stdout)
@@ -315,11 +315,15 @@ console.log(JSON.stringify([
             if result.returncode == 0:
                 self.assertNotIn("</title><b>", page)
 
-    def test_without_a_source_the_fixed_layout_is_made(self):
+    def test_without_a_source_no_deck_is_made(self):  # spec 013 FR-012
         with Idea() as idea:
-            self.assertEqual(run("--idea", idea.path).returncode, 0)
-            page = (idea.path / "exports" / "board-deck.html").read_text(encoding="utf-8")
-            self.assertIn("vibebiz part:", page)
+            page = idea.path / "exports" / "board-deck.html"
+            before = page.read_bytes()
+            result = run("--idea", idea.path)
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertIn("design: exports/deck.src.html is not written yet\n", result.stdout)
+            self.assertNotIn("ok board-deck", result.stdout)
+            self.assertEqual(page.read_bytes(), before, "an older page is neither removed nor rewritten")
 
 
 if __name__ == "__main__":

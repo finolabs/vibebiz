@@ -7,27 +7,24 @@
 
 --idea reads <idea>/exports/data.json as the model wrote it and:
   1. fills, only where the data leaves them out, a block's `type` and its form or kind from the card its
-     `framework` names, and a board slide's `composition` from the first of its frameworks the map places on
-     that slide (parts/framework-map.json; for a review, the card's `review_slides`, a card without them placing
-     nothing), and `board.frameworks` from the slides' `frameworks[]` (spec 011);
-     with --draft it sets `idea.draft` to true;
+     `framework` names (parts/framework-map.json), and `board.frameworks` from the slides' `frameworks[]` (spec 011);
+     with --draft it sets `idea.draft` to true; `layout` and `composition` are left as they are (spec 013 FR-013);
   2. writes data.json back when step 1 changed it, then runs the package check on the idea folder;
-  3. when the check passes, writes exports/board-deck.html, and exports/tech-prd.html only when the data has
-     `tech` (the user chose the tech document), from the parts and reads each back (core/package.md section 7);
-     a page whose designed source stands beside data.json (exports/deck.src.html by deck.py, exports/doc.src.html
-     by doc.py) is made from it instead, and a stop in either source writes neither page; with `tech` and no
-     exports/doc.src.html, a `design:` line and one `item:` line per text token ask for the document's design;
-     it never removes a file: without `tech`, an older exports/tech-prd.html stays and a `note:` line says so;
-  4. estimates fit: word limits of titles, messages and board tables, a footer that may not fit its line, and a
-     slide body likely to run below the content area (slide_fit).
+  3. when the check passes, makes exports/board-deck.html from exports/deck.src.html (deck.py), and, only when the
+     data has `tech` (the user chose the tech document), exports/tech-prd.html from exports/doc.src.html (doc.py),
+     and reads each back (core/package.md section 7); a stop in either source writes neither page. A page whose
+     source is missing is not written: a `design:` line names the source, and for the document one `item:` line per
+     text token follows (spec 013 FR-012); these lines are not findings. It never removes a file: an older page
+     stays, and without `tech` an older exports/tech-prd.html stays and a `note:` line says so.
 It never writes content: a field the data leaves empty stays empty and shows as a gap.
 
---verify --idea writes nothing: it makes each page again in memory from exports/data.json (and its designed source,
-when one is there) as it stands and compares
-it with the page on disk (core/package.md section 8). A page that differs or is missing is `page-edited: <view> ...`
-and a `stop:` line, exit 1; pages that match are `ok <view> <bytes>`, exit 0.
+--verify --idea writes nothing: it makes each page again in memory from exports/data.json and its designed source as
+they stand and compares it with the page on disk (core/package.md section 8). A page that differs or is missing is
+`page-edited: <view> ...`, a missing source is its `design:` line, and either ends with a `stop:` line, exit 1; pages
+that match are `ok <view> <bytes>`, exit 0.
 
---view makes one page, also the working page (core/working-page.md section 5), with the same link checks.
+--view makes one page, also the working page (core/working-page.md section 5), with the same link checks; the board
+deck and the tech document only from their source beside the data, else a `design:` line, nothing written, exit 1.
 
 Output, the pack summary: one line per finding, `<code>: <slide or section> <detail>`, then `ok <view> <bytes>`
 for every page written, then any `note:` line, which is not a finding. Exit 0 with no finding, 1 with findings, 2
@@ -56,15 +53,8 @@ WORKING = ("working-page", "working-page-files")
 DECK_SOURCE = "deck.src.html"
 DOC_SOURCE = "doc.src.html"
 LOADED = {}
-TOKEN_RE = re.compile(r"\{\{([A-Za-z0-9._-]+)\}\}")
 BLOCK_ID_RE = re.compile(r"[a-z]+-[0-9]+")
 DATA_RE = re.compile(r'<script type="application/json" id="vibebiz-data">(.*?)</script>', re.S)
-# Word limits (core/export-guidelines.md "Word limits"): the hard ceilings.
-TITLE_MAX, MESSAGE_MAX, TABLE_ROWS, TABLE_COLS = 20, 35, 5, 4
-# Footer estimate (board.css: one 12/16 line, 1087 px beside the page number at the 1280 design): an average
-# advance of 6 px a character and 30 px for each key swatch and its gap. The render measures it exactly.
-FOOT_WIDTH, CHAR_PX, KEY_PX = 1087, 6.0, 30
-FOOT_WORDS = {"vi": ("Nguồn", "Ước tính chưa thẩm định"), "en": ("Source", "Estimate, not tech-reviewed")}
 
 
 class Stop(Exception):
@@ -201,7 +191,7 @@ def module(name):
 
 def designed(raw, exports):
     """(page or None, stops, notes) for the board deck designed in exports/deck.src.html (core/deck-design.md), or
-    None when this version has no designed source and the fixed layout is used."""
+    None when that source is not written yet."""
     if not exists(DECK_SOURCE, exports):
         return None
     refs = {fig for fig, _ in checks()._refs_in(json.loads(raw)["board"])}
@@ -210,7 +200,7 @@ def designed(raw, exports):
 
 def documented(raw, exports):
     """(page or None, stops, notes) for the document designed in exports/doc.src.html (spec 013), or None when the
-    data has no tech view or the version has no designed document, and the fixed layout is used."""
+    data has no tech view or that source is not written yet."""
     data = json.loads(raw)
     if "tech" not in data or not exists(DOC_SOURCE, exports):
         return None
@@ -218,12 +208,15 @@ def documented(raw, exports):
     return module("doc").build(exports.read(DOC_SOURCE), raw, read(HERE / "parts" / "core.shared.css"), refs)
 
 
-def to_design(raw):
-    """The lines that ask for the document's design: the `design:` line and one `item:` line per text token."""
-    data = json.loads(raw)
-    words = "vi" if str(data["idea"].get("language", "vi")).lower().startswith("vi") else "en"
-    return (["design: exports/%s is not written yet" % DOC_SOURCE] +
-            ["item: {{%s}}" % key for key in module("doc").records(data["tech"], words)])
+def to_design(raw, source, items=True):
+    """The lines that ask for the design of the page made from `source`: its `design:` line and, for the document
+    and when `items`, one `item:` line per text token it must place."""
+    lines = ["design: exports/%s is not written yet" % source]
+    if source == DOC_SOURCE and items:
+        data = json.loads(raw)
+        words = "vi" if str(data["idea"].get("language", "vi")).lower().startswith("vi") else "en"
+        lines += ["item: {{%s}}" % key for key in module("doc").records(data["tech"], words)]
+    return lines
 
 
 # ---- One page (core/package.md section 7 step 4) ----
@@ -297,13 +290,16 @@ def assemble(view, raw):
 
 
 def make_page(view, data_path, out):
-    """(size, notes) of the one page written to `out`."""
+    """(size, notes) of the one page written to `out`; size None when the page's designed source is not written
+    yet, nothing is written, and notes are its `design:` line."""
     design = None
     if view in VIEWS:
         folder, name = os.path.split(os.path.abspath(data_path))
         with Folder(folder) as beside:
             text = beside.read(name)
-            load(text, data_path)
+            data = load(text, data_path)
+            if not isinstance(data, dict) or VIEWS[view][0] not in data:
+                raise Stop("data.json has no %s view, so there is no %s page to make" % (VIEWS[view][0], view))
             design = (designed if view == "board-deck" else documented)(text, beside)
     else:
         text = page_text(view, data_path)
@@ -314,6 +310,8 @@ def make_page(view, data_path, out):
         if not review_on_file(json.loads(text), data_path):
             raise Stop("false-review: the data claims a tech review, but the idea folder above it records no "
                        "tech-review decision")
+        if design is None:
+            return None, to_design(text, DECK_SOURCE if view == "board-deck" else DOC_SOURCE, items=False)
     if design and design[0] is None:
         raise Stop("; ".join(design[1]))
     page = design[0] if design else assemble(view, text)[0]
@@ -351,158 +349,11 @@ def card_of(entry, pc, fmap):
     return card if card in fmap else None
 
 
-# ---- Slide shapes (parts/view-board: the nine layouts and how a slide's blocks fill them) ----
-
-# The hero: the block the slide's `layout` names, else the first block of this order (view-board LAYOUT_BLOCK, AUTO_ORDER).
-HINT_TYPE = {"number": "figures", "bars": "chart", "line": "chart", "waterfall": "chart", "hbar": "chart",
-             "stacked": "chart", "range": "chart", "slope": "chart", "bullet": "chart"}
-HERO_ORDER = ["journey", "matrix", "flow", "radar", "pillars", "hub", "cause", "canvas", "compare", "options", "timeline",
-              "chart", "ratio", "figures", "meter", "tree", "table", "controls", "list"]
-# Body height at the 1280 design: 344 px (y 304 to 648), 568 beside the title rail; the template lowers plots and
-# steps type down to 80% before a slide overflows, so a body is likely to fit up to its height / 0.8, and measured
-# bodies up to about 40 px more fit once their plots are lowered.
-BODY_PX, RAIL_PX, FIT_ZOOM, FIT_SLACK, GAP_PX = 344, 568, 0.8, 40, 28
-# Column widths of the 1152 px body per layout: (hero, side); a slide with nothing beside the hero uses 1152.
-COLUMNS = {"hero-side": (747, 373), "focus-banner": (736, 373), "bento": (647, 543), "split-50": (544, 544),
-           "top-kpi-strip": (560, 560), "title-rail": (768, 768)}
-STACKED = ("hero-full", "annotated", "statement")
-
-
-def _hero(slide, blocks):
-    hint = str(slide.get("layout") or "")
-    want = HINT_TYPE.get(hint, hint)
-    for i, b in enumerate(blocks):
-        if b.get("type") == want and (want != "chart" or hint not in HINT_TYPE or _chart_kind(b) == hint):
-            return i
-    for kind in HERO_ORDER:
-        for i, b in enumerate(blocks):
-            if b.get("type") == kind:
-                return i
-    return 0 if blocks else -1
-
-
-def _chart_kind(b):
-    k = str(b.get("kind") or "")
-    return k if k in HINT_TYPE and k not in ("number", "bars") else "bars"
-
-
-def shape_fits(card, blocks):
-    """Whether a card's layout has a slot for each of the slide's blocks (FR-031: pack chooses among shapes only).
-
-    The card's own block must be on the slide, since its layout is drawn for that block; split-50 and bento need a
-    block beside the hero, and title-rail, one column beside the title, holds the hero and one more block."""
-    typ, _, form = card["block"].partition("/")
-    if not any(b.get("type") == typ and (not form or form in (b.get("form"), b.get("kind"))) for b in blocks):
-        return False
-    comp = card["composition"]
-    beside = [b for b in blocks if b.get("place") != "hero" and not (b.get("type") == "list" and b.get("form") == "chips")]
-    if comp in ("split-50", "bento") and len(beside) < 2:
-        return False
-    return not (comp == "title-rail" and len(blocks) > 2)
-
-
-def _lines(text, width, px=13):
-    return max(1, -(-len(str(text)) * px // max(width, 1)))
-
-
-def block_px(b, width, short=False, alone=False):
-    """(height, plot share that may be lowered) of one block at a column width, in design px. A coarse estimate
-    measured on the shipped parts; the render is the exact measure."""
-    typ, form = b.get("type"), str(b.get("form") or b.get("kind") or "")
-    narrow, items = width < 520, len(b.get("items") or b.get("rows") or b.get("steps") or ())
-    if typ == "chart":
-        h = 48 + 112 * max(items, 1) if form == "bullet" else (264 if short else 328)
-        return h, 0.4 * (h - 48)
-    if typ in ("flow", "matrix", "radar", "hub"):
-        h = {"heatmap": 216, "quadrant": 288, "scatter": 288}.get(form, 344 if typ == "flow" else 300)
-        return h, 0.4 * (h - 48)
-    if typ == "figures":
-        return (62 * max(items, 1) if width < 1000 else 136), 0
-    if typ == "callout":
-        return 48 + 44 * _lines(b.get("text") or "", width - 64, 12) + (24 if b.get("label") else 0), 0
-    if typ == "tree":
-        deep = any(isinstance(c, dict) and c.get("children") for c in b.get("children") or ())
-        return ((469 if narrow else 447 if width < 1000 else 320) if deep else (305 if narrow else 274)), 0
-    if typ == "cause":
-        if form == "whys":
-            return 56 + 48 * (1 + items), 0
-        return (336 if form == "fishbone" else 330 if narrow else 264), 0
-    if typ == "options":
-        return (380 if width >= 1000 else 40 + 110 * items), 0
-    if typ == "timeline":
-        return (340 if form == "gantt" else 24 + 45 * items), 0
-    if typ == "deadline":
-        return (240 if alone else 24), 0
-    if typ == "list":
-        return (24 if not narrow else 24 + 32 * -(-items // 2)) if form == "chips" else 32 + 32 * items, 0
-    if typ in ("table", "controls", "questions", "defs"):
-        return 60 + 48 * items, 0
-    if typ == "text":
-        return 32 * _lines(b.get("text") or "", width, 10), 0
-    return {"journey": 216, "canvas": 330, "compare": 360, "ratio": 223, "meter": 262}.get(typ, 240), 0
-
-
-def body_px(slide, comp):
-    """(estimated body height, the height that body may take) for one slide in one layout."""
-    blocks = [b for b in slide.get("blocks") or () if isinstance(b, dict)] if isinstance(slide.get("blocks"), list) else []
-    hero = _hero(slide, blocks)
-    if hero < 0:
-        return 0, BODY_PX / FIT_ZOOM + FIT_SLACK
-    strip = [b for i, b in enumerate(blocks) if i != hero and comp == "top-kpi-strip" and b.get("type") == "figures"]
-    under = [b for i, b in enumerate(blocks) if i != hero and b not in strip and b.get("place") == "hero"]
-    side = [b for i, b in enumerate(blocks) if i != hero and b not in strip and b not in under]
-    room = (RAIL_PX if comp == "title-rail" else BODY_PX) / FIT_ZOOM + FIT_SLACK
-
-    def stack(items, width, short=False, alone=False):
-        sizes = [block_px(b, width, short, alone) for b in items]
-        return sum(h for h, _ in sizes) + GAP_PX * max(len(sizes) - 1, 0), sum(cut for _, cut in sizes)
-    two = bool(side) and comp in COLUMNS and comp != "title-rail"
-    hero_w, side_w = COLUMNS[comp] if two or comp == "title-rail" else (736 if comp == "focus-banner" else 1152, 1152)
-    shorter = bool(under) or (comp in STACKED and len(blocks) > 1) or comp == "title-rail"
-    first, cut1 = stack([blocks[hero]] + under, hero_w, short=shorter)
-    if two:
-        second, cut2 = stack(side, side_w, short=len(side) > 1, alone=len(side) == 1)
-        height, cut = (first, cut1) if first - cut1 >= second - cut2 else (second, cut2)
-    elif comp == "title-rail":
-        second, cut2 = stack(side, hero_w, short=True)
-        height, cut = first + (GAP_PX + second if side else 0), cut1 + cut2
-    else:
-        # A row of the supporting blocks under the hero, each in an equal share of the body's width.
-        share = (1152 - 24 * (len(side) - 1)) / len(side) if side else 1152
-        row = [block_px(b, share, short=True) for b in side]
-        height = first + (GAP_PX + max(h for h, _ in row) if row else 0)
-        cut = cut1 + (max(c for _, c in row) if row else 0)
-    for b in strip:
-        height += 62 + GAP_PX
-    return height - cut, room
-
-
-def slide_fit(slide):
-    """The finding for a slide whose body is likely to run below the content area, or None."""
-    comp = slide.get("composition")
-    if comp not in COLUMNS and comp not in STACKED:
-        # The template's own choice: a side column beside most heroes, the supporting row under a wide one.
-        blocks = [b for b in slide.get("blocks") or () if isinstance(b, dict)] \
-            if isinstance(slide.get("blocks"), list) else []
-        hero = _hero(slide, blocks)
-        wide = hero >= 0 and blocks[hero].get("type") in ("journey", "canvas", "pillars", "options", "timeline", "flow")
-        comp = "hero-full" if wide else "hero-side"
-    height, room = body_px(slide, comp)
-    if comp in ("hero-side", "focus-banner"):
-        # The template gives a side column too narrow for its evidence the even halves when they fit.
-        height = min(height, body_px(slide, "split-50")[0])
-    if height <= room:
-        return None
-    return ("fit: slide %s body may run below the content area (y 304 to 648), about %d px too tall at 80%% type; "
-            "move a block to the appendix or another slide" % (slide.get("n"), round((height - room) * FIT_ZOOM)))
-
-
 def fill_from_map(data, pc, fmap, variants):
-    """Fill left-out type, form or kind, and composition, from the map. Returns (changed, findings)."""
+    """Fill a block's left-out type, and form or kind, from the map. Returns (changed, findings)."""
     changed, found = False, []
     board = (data.get("board") or {}).get("slides") if isinstance(data.get("board"), dict) else None
     tech = (data.get("tech") or {}).get("sections") if isinstance(data.get("tech"), dict) else None
-    review = pc.idea_kind(data) == "review"
 
     def fill_block(block, where):
         nonlocal changed
@@ -524,32 +375,8 @@ def fill_from_map(data, pc, fmap, variants):
     for slide in board if isinstance(board, list) else ():
         if not isinstance(slide, dict):
             continue
-        where = "slide %s" % slide.get("n")
         for block in slide.get("blocks") or () if isinstance(slide.get("blocks"), list) else ():
-            fill_block(block, where)
-        if slide.get("n") == "appendix" or "composition" in slide:
-            continue
-        cards = [c for c in (card_of(e, pc, fmap) for e in slide.get("frameworks") or ()
-                             if isinstance(slide.get("frameworks"), list)) if c]
-        named = [e for e in slide.get("frameworks") or () if card_of(e, pc, fmap) is None] \
-            if isinstance(slide.get("frameworks"), list) else []
-        # A review places cards by role (`review_slides`); a card with none falls back to the appendix (spec 011).
-        placed = [c for c in cards if not review or "review_slides" in fmap[c]]
-        here = [c for c in placed if slide.get("n") in fmap[c]["review_slides" if review else "slides"]]
-        blocks = [b for b in slide.get("blocks") or () if isinstance(b, dict)] \
-            if isinstance(slide.get("blocks"), list) else []
-        fits = [c for c in here + [c for c in placed if c not in here] if shape_fits(fmap[c], blocks)]
-        # When no card's layout fits the slide's blocks, the template lays the slide out from its hero.
-        if fits:
-            slide["composition"] = fmap[fits[0]]["composition"]
-            changed = True
-        elif named and not cards:
-            found.append("map: %s %r has no framework-map entry; the layout follows the hero" % (where, _name(named[0])))
-        # Options beside another block (a proposal with its deadline) fit only as columns with a side column.
-        if len(blocks) > 1 and any(b.get("type") == "options" for b in blocks) \
-                and slide.get("composition") in (None, "bento", "hero-full"):
-            slide["composition"] = "hero-side"
-            changed = True
+            fill_block(block, "slide %s" % slide.get("n"))
     for section in tech if isinstance(tech, list) else ():
         if isinstance(section, dict) and isinstance(section.get("content"), list):
             for block in section["content"]:
@@ -607,84 +434,6 @@ def _name(entry):
     return entry.get("name") or entry.get("id") if isinstance(entry, dict) else entry
 
 
-def _words(text):
-    return len(TOKEN_RE.sub("N", str(text)).split())
-
-
-def _refs(node, pc):
-    out = [fid for fid, _ in pc._refs_in(node)]
-
-    def tokens(value):
-        if isinstance(value, str):
-            out.extend(TOKEN_RE.findall(value))
-        elif isinstance(value, dict):
-            for v in value.values():
-                tokens(v)
-        elif isinstance(value, list):
-            for v in value:
-                tokens(v)
-    tokens(node)
-    return out
-
-
-def fit(data, pc):
-    """Fit findings that need no render: word limits, board tables, and a footer that may not fit one line."""
-    found = []
-    figures = {f.get("id"): f for f in data.get("numbers") or () if isinstance(f, dict)}
-    idea = data.get("idea") if isinstance(data.get("idea"), dict) else {}
-    pending = idea.get("estimate_status") not in ("tech-reviewed", "not-applicable")
-    words = FOOT_WORDS["vi" if str(idea.get("language", "vi")).lower().startswith("vi") else "en"]
-    board = (data.get("board") or {}).get("slides") if isinstance(data.get("board"), dict) else None
-    for slide in board if isinstance(board, list) else ():
-        if not isinstance(slide, dict):
-            continue
-        where = "slide %s" % slide.get("n")
-        if slide.get("n") != "appendix":
-            if _words(slide.get("title", "")) > TITLE_MAX:
-                found.append("fit: %s title has %d words, at most %d" % (where, _words(slide["title"]), TITLE_MAX))
-            message = str(slide.get("message", ""))
-            if _words(message) > MESSAGE_MAX or "\n" in message:
-                found.append("fit: %s message has %d words or a line break; one sentence, at most %d words"
-                             % (where, _words(message), MESSAGE_MAX))
-            for block in slide.get("blocks") or () if isinstance(slide.get("blocks"), list) else ():
-                if isinstance(block, dict) and block.get("type") == "table":
-                    rows, cols = block.get("rows") or [], block.get("columns") or []
-                    if len(rows) > TABLE_ROWS or len(cols) > TABLE_COLS:
-                        found.append("fit: %s table is %d rows by %d columns, at most %d by %d; move it to the appendix"
-                                     % (where, len(rows), len(cols), TABLE_ROWS, TABLE_COLS))
-            tall = slide_fit(slide)
-            if tall:
-                found.append(tall)
-        refs = _refs(slide, pc)
-        # The footer names a publication once with its locators after it, as the board template does.
-        sources, locators, raw = [], {}, set()
-        for fid in refs:
-            fig = figures.get(fid) or {}
-            raw.add(str(fig.get("source") or ""))
-            pub = str(fig.get("publication") or "")
-            src = pub if pub.strip() else str(fig.get("source") or "")
-            if src.strip() and src not in sources:
-                sources.append(src)
-                locators[src] = []
-            loc = str(fig.get("locator") or "").strip() if pub.strip() else ""
-            if loc and loc not in locators.get(src, []):
-                locators[src].append(loc)
-        for block in slide.get("blocks") or () if isinstance(slide.get("blocks"), list) else ():
-            src = str(block.get("source") or "") if isinstance(block, dict) else ""
-            if src.strip() and src not in sources and src not in raw:
-                sources.append(src)
-        sources = [s + " (" + ", ".join(locators[s]) + ")" if locators.get(s) else s for s in sources]
-        # Frameworks are named in the appendix, never in a footer (spec 011).
-        line = words[0] + ": " + "; ".join(sources) if sources else ""
-        px = len(line) * CHAR_PX
-        if pending and any((figures.get(fid) or {}).get("estimate") is True for fid in refs):
-            px += len(words[1]) * CHAR_PX + KEY_PX
-        if px > FOOT_WIDTH:
-            found.append("fit: %s footer may run past its one line, about %d px over; shorten a source or group "
-                         "sources by publication" % (where, px - FOOT_WIDTH))
-    return found
-
-
 def pack(idea, draft=False, verify=False):
     """The summary lines and the exit code for one idea folder. The folder is opened from the workspace that holds it
     (the folder above `specs/`, or the idea's own parent elsewhere, as for a scratch idea folder), one level at a time
@@ -716,8 +465,12 @@ def verify_in(exports):
         if VIEWS[view][0] not in data:
             continue
         design = (designed if view == "board-deck" else documented)(text, exports)
-        page = design[0] if design else assemble(view, text)[0]
         name = view + ".html"
+        if design is None:
+            lines += to_design(text, DECK_SOURCE if view == "board-deck" else DOC_SOURCE, items=False)
+            edited = True
+            continue
+        page = design[0]
         if page is None:
             lines += design[1]
             edited = True
@@ -736,8 +489,8 @@ def verify_in(exports):
             lines.append("page-edited: %s exports/%s is not the page its data makes" % (view, name))
             edited = True
     if edited:
-        lines.append("stop: a page differs from what exports/data.json and, for a designed page, its source in exports/ "
-                     "make; record the change in the idea's files and package again")
+        lines.append("stop: a page differs from what exports/data.json and its source in exports/ make, or its source "
+                     "is not written yet; record the change in the idea's files and package again")
     return lines, 1 if edited else 0
 
 
@@ -769,8 +522,7 @@ def pack_in(root, exports, draft):
         found.append("links: exports/links.md is not written yet; run pack again after section 10 writes it")
     design = None if problems else designed(text, exports)
     document = None if problems else documented(text, exports)
-    # A designed deck is judged on its images, so the fixed slides' estimates of fit do not apply to it.
-    found += problems + (design[1] if design else fit(data, pc)) + (document[1] if document else [])
+    found += problems + (design[1] if design else []) + (document[1] if document else [])
     lines = list(found)
     if problems:
         lines.append("stop: data.json fails the package check; no page written")
@@ -778,19 +530,19 @@ def pack_in(root, exports, draft):
     sources = ((design, DECK_SOURCE, "board deck"), (document, DOC_SOURCE, "tech document"))
     for made, _, _ in sources:
         lines += made[2] if made else []
+    # A page whose source is not written yet is asked for, not made (spec 013 FR-012); asking is not a finding.
+    if not design:
+        lines += to_design(text, DECK_SOURCE)
     if "tech" in data and not document:
-        lines += to_design(text)
+        lines += to_design(text, DOC_SOURCE)
     stopped = [(source, what) for made, source, what in sources if made and made[0] is None]
     if stopped:
         lines += ["stop: exports/%s cannot be made into the %s; no page written" % s for s in stopped]
         return lines, 1
-    pages = {"board-deck": design, "tech-prd": document}
-    for view in VIEWS:
-        if VIEWS[view][0] not in data:
-            continue
-        page = pages[view][0] if pages[view] else assemble(view, text)[0]
-        exports.write(view + ".html", page)
-        lines.append("ok %s %d" % (view, len(page.encode("utf-8"))))
+    for view, made in (("board-deck", design), ("tech-prd", document)):
+        if made:
+            exports.write(view + ".html", made[0])
+            lines.append("ok %s %d" % (view, len(made[0].encode("utf-8"))))
     if "tech" not in data and exists("tech-prd.html", exports):
         lines.append("note: exports/tech-prd.html is left over from an earlier package; this package made no tech "
                      "document")
@@ -821,6 +573,9 @@ def main(argv=None):
             if not (args.data and args.out) or args.idea or args.verify:
                 parser.error("--view needs --data and --out, and no --idea")
             size, notes = make_page(args.view, args.data, args.out)
+            if size is None:
+                print("\n".join(notes))
+                return 1
             print("\n".join(notes + ["ok %s %d" % (args.view, size)]))
             return 0
         if not args.idea:

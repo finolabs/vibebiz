@@ -108,7 +108,8 @@
             ],
             "estimate_label": "not tech-reviewed"
           }
-        ]
+        ],
+        "layout": "hero-side"
       },
       {
         "n": 3,
@@ -542,7 +543,8 @@
           "Open questions"
         ],
         "frameworks": [],
-        "blocks": []
+        "blocks": [],
+        "composition": "bento"
       }
     ]
   },
