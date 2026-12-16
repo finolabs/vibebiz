@@ -33,25 +33,31 @@ Needs T002. It can run while Fio looks at the sample.
 
 ## Phase 4: The removal (US3, US4) — after Fio's yes on T008
 
-- [ ] T013 [US4] worker: a working page that holds every block its module names, kept as a test fixture; its images taken before anything is removed
-- [ ] T014 [US3] worker: tests first, then `src/templates/exports/pack.py` writes no page without a source, prints `design:`, and loses the layout filling and the fit estimates; `scripts/checks/package_check.py` ignores `layout` and `composition` (FR-012, FR-013)
-- [ ] T015 [US3] worker: remove the 29 parts' drawing code, the `board.css` files, deck-only code in the kept parts, both `.tpl.html` files and the generated full pages; `scripts/build_templates.py` builds the working page only; guides and `framework-map.json` stay without layout hints (FR-016 to FR-018)
-- [ ] T016 [US3] worker: remove the tests and fixtures that only served the fixed layouts from `test_templates.py`, `test_template_parts.py`, `test_theme.py` and `test_pack.py`; list each removed class with its reason in the report
-- [ ] T017 [US4] coordinator: compare the working page's images before and after (SC-005) and count the lines left (SC-006)
-- [ ] T018 [US3] coordinator: one path in `core/package.md`, `core/package-branches.md`, `core/package/drive-mode.md`, `core/export-guidelines.md`, `core/review.md`, `core/companions.md`, `core/router/feedback-on-outputs.md`, `core/router/requests-for-outputs.md`, `core/router/two-ideas-in-one.md` and `src/skills/package/SKILL.md`, the no-shell path included
+- [x] T013 [US4] worker: a working page that holds every block its module names, kept as a test fixture; its images taken before anything is removed
+- [x] T014 [US3] worker: tests first, then `src/templates/exports/pack.py` writes no page without a source, prints `design:`, and loses the layout filling and the fit estimates; `scripts/checks/package_check.py` ignores `layout` and `composition` (FR-012, FR-013)
+- [x] T015 [US3] worker: remove the 29 parts' drawing code, the `board.css` files, deck-only code in the kept parts, both `.tpl.html` files and the generated full pages; `scripts/build_templates.py` builds the working page only; guides and `framework-map.json` stay without layout hints (FR-016 to FR-018)
+- [x] T016 [US3] worker: remove the tests and fixtures that only served the fixed layouts from `test_templates.py`, `test_template_parts.py`, `test_theme.py` and `test_pack.py`; list each removed class with its reason in the report
+- [x] T017 [US4] coordinator: compare the working page's images before and after (SC-005) and count the lines left (SC-006)
+- [x] T018 [US3] coordinator: one path in `core/package.md`, `core/package-branches.md`, `core/package/drive-mode.md`, `core/export-guidelines.md`, `core/review.md`, `core/companions.md`, `core/router/feedback-on-outputs.md`, `core/router/requests-for-outputs.md`, `core/router/two-ideas-in-one.md` and `src/skills/package/SKILL.md`, the no-shell path included
 
 ## Phase 5: What describes the product
 
-- [ ] T019 coordinator: `CLAUDE.md` and the constitution, by [amendments.md](amendments.md)
-- [ ] T020 [P] a fresh agent designs the `stock-sync` document in both languages; the coordinator looks at it beside the sample (US1 scenario 2, FR-019)
-- [ ] T021 worker: `scripts/readme_demos.py` prints designed documents; remove `scripts/readme_gallery.py`, `scripts/readme_gallery_shoot.sh`, the images in `assets/demos/layouts/` and the three fixed sample documents
-- [ ] T022 coordinator: README pair, `docs/`, `help`, the contracts of specs 001, 002, 008 and 009, `CHANGELOG.md`; edit the Vietnamese for natural wording (FR-020)
-- [ ] T023 worker: update the eval cases that describe fixed pages (`evals/package/`, `evals/routing/strategy-portfolio-narrow/`); run none
+- [x] T019 coordinator: `CLAUDE.md` and the constitution, by [amendments.md](amendments.md)
+- [x] T020 [P] a fresh agent designs the `stock-sync` document in both languages; the coordinator looks at it beside the sample (US1 scenario 2, FR-019)
+- [x] T021 worker: `scripts/readme_demos.py` prints designed documents; remove `scripts/readme_gallery.py`, `scripts/readme_gallery_shoot.sh`, the images in `assets/demos/layouts/` and the three fixed sample documents
+- [x] T022 coordinator: README pair, `docs/`, `help`, the contracts of specs 001, 002, 008 and 009, `CHANGELOG.md`; edit the Vietnamese for natural wording (FR-020)
+- [x] T023 worker: update the eval cases that describe fixed pages (`evals/package/`, `evals/routing/strategy-portfolio-narrow/`); run none
+
+## Phase 5b: What the ChatGPT trial showed (added 2026-12-17)
+
+- [x] T028 coordinator: the guidance for FR-024 to FR-028 in `core/deck-design.md`, `core/document-design.md`, `core/export-guidelines.md`, `core/package.md` and `core/package-branches.md`, and `CHANGELOG.md`
+- [x] T029 worker: apply it, take the record ids out of the second example's deck, add the pack command's note (FR-026) with its test, rebuild, trace the changed rules
+- [ ] T030 coordinator: look at the changed slide, read the build's test output
 
 ## Phase 6: Proof and handover
 
-- [ ] T024 coordinator: build, quickstart 1 to 10, then targeted tests for every changed module
-- [ ] T025 [US1] change one section of the sample's source and compare the images of the others (SC-007)
+- [x] T024 coordinator: build, quickstart 1 to 10, then targeted tests for every changed module
+- [x] T025 [US1] change one section of the sample's source and compare the images of the others (SC-007)
 - [ ] T026 one code and one security review of the pull request, one re-review at most; a UI review if Fio asks for one
 - [ ] T027 Fio's word on the merge; then both main checkouts are brought up to date
 
@@ -60,6 +66,6 @@ Needs T002. It can run while Fio looks at the sample.
 - T001 → T002 → T003 → T004 → T005 → T006 → T007 → T008.
 - T009 → T010 → T011 → T012 may run beside T005 to T008: they touch `deck.py` and the shared script, not `doc.py`.
 - T013 → T014 → T015 → T016 → T017, after T008 and T012. T018 goes beside T014.
-- Phase 5 after phase 4, except T020, which needs only T008.
+- Phase 5 after phase 4, except T020, which needs only T008. Phase 5b after phase 5, and before T026.
 
 **Smallest useful result**: phases 1 and 2, a designed document in one example, with nothing removed yet.
