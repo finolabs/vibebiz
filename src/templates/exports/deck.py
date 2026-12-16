@@ -15,7 +15,7 @@ SCALE = {"tr": 10 ** 6, "tỷ": 10 ** 9}
 BASE = """*{box-sizing:border-box;margin:0;padding:0}
 html{background:#d9d9de}
 body{font-family:"VB Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-.deck-bar{width:calc(1280px*var(--z,1));margin:0 auto;padding:16px 0}
+.deck-bar{width:calc(1280px*var(--z,1));max-width:calc(100% - 32px);margin:0 auto;padding:16px 0}
 .deck-bar button{font:600 15px/22px "VB Sans",system-ui,sans-serif;color:#fff;background:#1f1f23;border:0;border-radius:6px;padding:8px 20px;cursor:pointer}
 .deck-bar button:focus-visible{outline:3px solid #1f1f23;outline-offset:3px}
 .frame{width:calc(1280px*var(--z,1));height:calc(720px*var(--z,1));margin:0 auto 40px;overflow:hidden}

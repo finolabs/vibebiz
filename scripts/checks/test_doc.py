@@ -247,6 +247,21 @@ console.log(JSON.stringify([
         self.assertEqual(out.returncode, 0, out.stderr)
         self.assertEqual(json.loads(out.stdout), [False, True, True, False, False])
 
+    @unittest.skipUnless(shutil.which("node"), "needs Node")
+    def test_a_wide_element_is_named_by_its_id_or_class(self):
+        named = re.search(r"^function named\(e\)\{.*\}$", self.script(), re.M)[0]
+
+        def element(tag, ident, cls, svg):
+            # An SVG element's className is an object (SVGAnimatedString); its class attribute is the text.
+            name = "{baseVal: %s}" % json.dumps(cls) if svg else json.dumps(cls)
+            return ("{tagName: %s, id: %s, className: %s, getAttribute: function(a){return a === 'class' ? %s : null;}}"
+                    % (json.dumps(tag), json.dumps(ident), name, json.dumps(cls or None)))
+        probe = named + "\nconsole.log(JSON.stringify([%s]));" % ", ".join("named(%s)" % element(*e) for e in (
+            ("svg", "", "flow wide", True), ("svg", "map", "", True), ("svg", "", "", True), ("TABLE", "", "costs", False)))
+        out = subprocess.run(["node", "-e", probe], capture_output=True, text=True, timeout=60)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertEqual(json.loads(out.stdout), ["svg.flow.wide", "svg#map", "svg", "table.costs"])
+
 
 if __name__ == "__main__":
     unittest.main()

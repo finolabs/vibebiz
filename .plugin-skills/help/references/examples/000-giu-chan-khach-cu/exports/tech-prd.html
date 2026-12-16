@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-GOwmr25OJLyldCy7wQqwTIx32wENi2zW4ls+BmV8XgQ='; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-J3QFLiJOIK9ixlkqHckyB/qEJFjijpWKMrqcHTQaIdI='; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nhắc khách quay lại cửa hàng qua ứng dụng chat</title>
 <style>
@@ -2469,7 +2469,7 @@ function mostly(texts){var t=texts.filter(function(x){return x&&!/^[—–-]$/.t
 function ragged(edges){return Math.max.apply(null,edges)-Math.min.apply(null,edges)>1;}
 // end figures
 function right(d){var r=document.createRange();r.selectNodeContents(d);return r.getBoundingClientRect().right;}
-function named(e){var c=typeof e.className=='string'?e.className.trim():'';return e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(c?'.'+c.split(/\s+/).join('.'):'');}
+function named(e){var c=(e.getAttribute('class')||'').trim();return e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(c?'.'+c.split(/\s+/).join('.'):'');}
 window.docCheck=function(){
   var out=[],W=document.documentElement.clientWidth;
   document.querySelectorAll('.estimate>span,.draft-mark').forEach(function(m){

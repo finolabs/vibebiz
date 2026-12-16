@@ -124,6 +124,10 @@ class Designed(unittest.TestCase):
             self.assertRegex(page, r"@media print\{[^\n]*\.deck-bar\{display:none\}")
             self.assertRegex(page, r"\.deck-bar button\{[^}]*font:[^}]*1[4-9]px")
             self.assertIn(".deck-bar button:focus-visible{outline:", page)
+            # The frames fill the window's width at --z = innerWidth / 1280; the bar keeps 16 px from each edge.
+            rule = re.search(r"\.deck-bar\{([^}]*)\}", page)[1]
+            self.assertIn("margin:0 auto", rule)
+            self.assertIn("max-width:calc(100% - 32px)", rule)
             self.assertNotRegex(page, r"@media print\{[^\n]*presenting", "printing ignores presenting")
         sys.path.insert(0, str(EXPORTS))
         try:
