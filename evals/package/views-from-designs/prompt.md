@@ -1,5 +1,5 @@
 ---
-description: 'Spec 008 T013: an idea packaged before as whole pages is packaged again as web pages: both new pages are assembled from parts and pass --verify-page, the previous set moves whole to history. Needs Bash; script grader check.py.'
+description: 'Spec 013: an idea packaged before as whole pages is packaged again as web pages: the board deck and the requirements document are each designed in exports/deck.src.html and exports/doc.src.html, both pages are made from them and pass pack.py --verify, the previous set moves whole to history. Needs Bash; script grader check.py.'
 max_turns: 40
 timeout_seconds: 900
 allowed_tools: [Skill, Read, Write, Edit, Glob, Grep, AskUserQuestion, Bash]
