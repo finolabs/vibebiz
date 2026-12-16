@@ -1,14 +1,11 @@
 #!/bin/zsh
-# README layout gallery: capture every board slide and every tech block of the pages that
+# README layout gallery: capture every block of the requirements documents of the pages that
 # `python3 scripts/readme_gallery.py sources <work>` wrote to <work>/src, into <work>/png.
 # Development tool; never shipped. Uses the shared headless Chromium at 127.0.0.1:9223 through
 # agent-browser ($AGENT_BROWSER_CDP) and never launches a browser of its own.
-# Board: one PNG per slide at 1440 px wide, light theme, "<doc>-board-<slide>.png". The first element
-# screenshot after a page opens is shifted by a few pixels, so each page starts with a throwaway shot, and
-# the first slide is cropped from a viewport screenshot.
 # Tech: one PNG per block of sections 0-8, "<doc>-tech-<section>-<block>.png" (headings, text and meta skipped). Each block
 # keeps its page width (46rem) inside an 832 x 468 (16:9) frame or taller, padded and centred, so every tech image has
-# the same width and a margin like the board slides.
+# the same width and margin.
 # PNGs of an earlier run are removed first, and the script stops with exit 1 at the first step that fails, naming it.
 set -u
 # Close inherited descriptors (a lock held by heavy_run among them) so the agent-browser daemon this script starts,
@@ -31,24 +28,6 @@ trap 'A tab close >/dev/null 2>&1' EXIT
 open_page(){ STEP=$1; run set viewport 1440 900; run set media light; run open "file://$W/src/$1"; run wait 1200; }
 done_page(){ run errors; local n=$(print -r -- "$OUT" | grep -vc '^\s*$'); (( n == 0 )) || die "page errors: $OUT"; echo "$1"; }
 for doc in w1 w2 w3 example sample; do
-  open_page $doc-board-deck.html
-  run eval "(function(){scrollTo(0,0);var r=document.querySelector('.slide').getBoundingClientRect();return Math.round(r.x)+' '+Math.round(r.y)})()"
-  pos=${OUT//\"/}
-  run wait 300
-  STEP=$doc-board-00
-  shot "$W/png/$doc-board-00.png"
-  sips -c 720 1280 --cropOffset ${pos#* } ${pos% *} "$W/png/$doc-board-00.png" >/dev/null || die "crop"
-  run eval "Math.ceil(Math.max.apply(null,[...document.querySelectorAll('.slide')].map(function(s){return s.getBoundingClientRect().height})))"
-  maxh=${OUT//[^0-9]/}
-  run set viewport 1440 $(( maxh + 40 > 900 ? maxh + 40 : 900 ))
-  run wait 600
-  run eval "(function(){var a=document.querySelectorAll('.slide');a.forEach(function(s,i){s.setAttribute('data-shot',i)});return a.length})()"
-  n=${OUT//[^0-9]/}
-  (( n > 1 )) || die "found $n slides"
-  shot '[data-shot="1"]' "$W/png/.warmup.png"
-  for i in $(seq 1 $((n-1))); do STEP=$doc-board-$(printf %02d $i); shot "[data-shot=\"$i\"]" "$W/png/$STEP.png"; done
-  done_page "$doc board slides=$n"
-
   open_page $doc-tech-prd.html
   run set viewport 1440 2400
   run wait 500

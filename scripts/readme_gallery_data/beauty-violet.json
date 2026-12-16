@@ -1,0 +1,263 @@
+{
+  "idea": {
+    "id": "uu-tien-2027-duong-da-nhan-rieng",
+    "title": "Ưu tiên 2027 của chuỗi mỹ phẩm: dòng dưỡng da nhãn riêng",
+    "language": "vi",
+    "version": "2026-12-16",
+    "draft": false,
+    "estimate_status": "not-applicable"
+  },
+  "board": {
+    "frameworks": [
+      {"id": "five-forces", "name": "Năm lực cạnh tranh (Five Forces)", "origin": "Michael E. Porter, 1979", "result": "Khách so giá, hãng lớn và người bán trên sàn cùng ép biên lãi."},
+      {"id": "swot", "name": "Điểm mạnh, điểm yếu, cơ hội, thách thức (SWOT)", "origin": "Phổ biến từ các nhóm hoạch định doanh nghiệp Mỹ thập niên 1960", "result": "Mạnh ở khách thành viên, yếu ở việc bán cùng hàng như mọi nơi."},
+      {"id": "ansoff", "name": "Ma trận tăng trưởng Ansoff", "origin": "H. Igor Ansoff, 1957", "result": "Năm hướng rơi vào bốn ô; nhãn riêng là sản phẩm mới cho khách sẵn có."},
+      {"id": "rice-ice", "name": "Chấm điểm RICE", "origin": "Sean McBride và nhóm sản phẩm Intercom", "result": "Nhãn riêng 18 điểm, livestream 12,5, ba hướng còn lại dưới 7."},
+      {"id": "okr", "name": "Mục tiêu và kết quả then chốt (OKR)", "origin": "Andy Grove tại Intel, John Doerr phổ biến", "result": "Một mục tiêu, bốn kết quả đo được, một giới hạn an toàn."},
+      {"id": "pre-mortem", "name": "Giả định đã thất bại (Pre-mortem)", "origin": "Gary Klein, 2007", "result": "Ba cách có thể hỏng, hai ngưỡng dừng."}
+    ],
+    "slides": [
+      {
+        "n": 1,
+        "title": "Dồn năm 2027 cho dòng dưỡng da nhãn riêng: duyệt {{N-01}}",
+        "message": "Thu lại {{N-08}} lãi gộp tăng thêm trong 12 tháng đầu, hoàn vốn sau {{N-09}}.",
+        "composition": "statement",
+        "source_fields": ["Decision requested", "Cost & Risk"],
+        "frameworks": [],
+        "blocks": [
+          {"type": "figures", "items": [
+            {"ref": "N-01", "caption": "Vốn năm đầu", "highlight": true},
+            {"ref": "N-05", "caption": "Doanh thu 12 tháng đầu"},
+            {"ref": "N-09", "caption": "Hoàn vốn"}
+          ]},
+          {"type": "text", "text": "Vốn gồm {{N-02}} phát triển công thức, {{N-03}} lô hàng đầu và {{N-04}} ra mắt."},
+          {"type": "deadline", "date": "2027-01-20", "text": "Ban điều hành quyết định trước ngày này"}
+        ]
+      },
+      {
+        "n": 2,
+        "title": "Khách so giá, hãng lớn và người bán trên sàn cùng ép biên lãi",
+        "message": "Bốn trong năm lực ở mức {{N-22}} trở lên trên thang {{N-26}}.",
+        "composition": "hero-side",
+        "layout": "radar",
+        "source_fields": ["Problem & Why"],
+        "frameworks": ["five-forces"],
+        "blocks": [
+          {"type": "radar", "id": "s2-forces", "title": "Sức ép của năm lực (thang 5)", "source": "Đánh giá của ban chiến lược", "period": "2026-11",
+           "max_ref": "N-26",
+           "axes": [
+             {"id": "rivalry", "label": "Cạnh tranh giữa các chuỗi", "ref": "N-21"},
+             {"id": "buyers", "label": "Khách hàng", "ref": "N-22", "evidence_ref": "N-16"},
+             {"id": "suppliers", "label": "Nhà cung cấp", "ref": "N-23", "evidence_ref": "N-17"},
+             {"id": "entrants", "label": "Người bán mới trên sàn", "ref": "N-24", "evidence_ref": "N-18"},
+             {"id": "substitutes", "label": "Sản phẩm thay thế", "ref": "N-25"}
+           ]}
+        ]
+      },
+      {
+        "n": 3,
+        "title": "Khách thành viên tin chuỗi, nhưng chuỗi bán cùng hàng như mọi nơi",
+        "message": "{{N-15}} doanh thu là hàng hãng mà sàn cũng bán, nên biên lãi gộp chỉ {{N-07}}.",
+        "composition": "split-50",
+        "layout": "matrix",
+        "source_fields": ["Problem & Why", "Assumptions"],
+        "frameworks": ["swot"],
+        "blocks": [
+          {"type": "matrix", "form": "quadrant", "id": "s3-swot", "title": "Điểm mạnh, điểm yếu, cơ hội, thách thức",
+           "cells": [
+             {"key": "S", "items": [{"text": "Khách thành viên", "ref": "N-12"}, {"text": "Chuyên viên tư vấn da", "ref": "N-14"}]},
+             {"key": "W", "items": [{"text": "Biên lãi gộp", "ref": "N-07"}, {"text": "Doanh thu từ hàng sàn cũng bán", "ref": "N-15"}]},
+             {"key": "O", "items": [{"text": "Khách muốn dưỡng da hợp da dầu, trời nóng ẩm", "ref": "N-19"}]},
+             {"key": "T", "items": [{"text": "Hãng lớn tự mở gian hàng chính hãng trên sàn", "ref": "N-20"}]}
+           ]}
+        ]
+      },
+      {
+        "n": 4,
+        "title": "Trong bốn hướng tăng trưởng, chỉ sản phẩm mới chữa được biên lãi",
+        "message": "Năm ứng viên nằm ở bốn ô; nhãn riêng là sản phẩm mới bán cho khách sẵn có.",
+        "composition": "hero-side",
+        "layout": "matrix",
+        "source_fields": ["Alternatives"],
+        "frameworks": ["ansoff"],
+        "blocks": [
+          {"type": "matrix", "form": "quadrant", "id": "s4-ansoff", "title": "Sản phẩm và thị trường",
+           "x_axis": ["Sản phẩm hiện có", "Sản phẩm mới"], "y_axis": ["Thị trường hiện có", "Thị trường mới"],
+           "points": [
+             {"label": "Giao trong 2 giờ", "cell": "penetration"},
+             {"label": "Livestream bán hàng", "cell": "market-development"},
+             {"label": "Mở cửa hàng ở tỉnh", "cell": "market-development"},
+             {"label": "Dưỡng da nhãn riêng", "cell": "product-development", "highlight": true},
+             {"label": "Spa chăm sóc da", "cell": "diversification"}
+           ]}
+        ]
+      },
+      {
+        "n": 5,
+        "title": "Nhãn riêng được {{N-31}}, hướng thứ hai được {{N-36}}",
+        "message": "Điểm bằng số khách với tới nhân tác động và độ chắc, chia cho công sức.",
+        "composition": "hero-full",
+        "layout": "chart",
+        "source_fields": ["Alternatives"],
+        "frameworks": ["rice-ice"],
+        "blocks": [
+          {"type": "chart", "kind": "hbar", "id": "s5-rice", "title": "Điểm RICE của năm hướng", "source": "Chấm điểm của ban chiến lược", "period": "2026-12",
+           "rows": [
+             {"label": "Dưỡng da nhãn riêng", "refs": ["N-13", "N-28", "N-29", "N-30"], "score_ref": "N-31", "highlight": true},
+             {"label": "Livestream bán hàng", "refs": ["N-32", "N-33", "N-34", "N-35"], "score_ref": "N-36"},
+             {"label": "Giao trong 2 giờ", "refs": ["N-37", "N-38", "N-39", "N-40"], "score_ref": "N-41"},
+             {"label": "Mở cửa hàng ở tỉnh", "refs": ["N-42", "N-43", "N-44", "N-45"], "score_ref": "N-46"},
+             {"label": "Spa chăm sóc da", "refs": ["N-47", "N-48", "N-49", "N-50"], "score_ref": "N-51"}
+           ]}
+        ]
+      },
+      {
+        "n": 6,
+        "title": "Chọn một hướng: dưỡng da mang tên chuỗi, bán cho khách thành viên",
+        "message": "Hướng này tránh được so giá, nâng biên lãi và bán cho khách đã có.",
+        "composition": "statement",
+        "source_fields": ["Alternatives (chosen)"],
+        "frameworks": [],
+        "blocks": [
+          {"type": "list", "items": [
+            {"text": "Sàn không có hàng này để so giá"},
+            {"text": "Biên lãi gộp {{N-06}} thay vì {{N-07}}"},
+            {"text": "Bán cho {{N-13}} đã mua trong năm"}
+          ]},
+          {"type": "list", "title": "Gác lại năm 2027", "items": ["Livestream bán hàng", "Giao trong 2 giờ", "Mở cửa hàng ở tỉnh", "Spa chăm sóc da"]}
+        ]
+      },
+      {
+        "n": 7,
+        "title": "Bỏ {{N-01}}, lãi gộp tăng thêm {{N-08}} trong 12 tháng đầu",
+        "message": "Mỗi tháng lãi gộp tăng thêm như nhau; đến tháng thứ {{N-09}} đã bù đủ vốn.",
+        "composition": "top-kpi-strip",
+        "layout": "chart",
+        "source_fields": ["Cost & Risk"],
+        "frameworks": [],
+        "blocks": [
+          {"type": "figures", "items": [{"ref": "N-08", "highlight": true}, {"ref": "N-01"}, {"ref": "N-09"}]},
+          {"type": "text", "text": "{{N-05}} × ({{N-06}} − {{N-07}}) = {{N-08}}"}
+        ]
+      },
+      {
+        "n": 8,
+        "title": "Một mục tiêu, bốn kết quả đo được vào cuối 12 tháng đầu",
+        "message": "Doanh thu, số khách mua, tỷ lệ mua lại và một giới hạn an toàn về kích ứng.",
+        "composition": "bento",
+        "layout": "canvas",
+        "source_fields": ["Outcome", "Success Criteria"],
+        "frameworks": ["okr"],
+        "blocks": [
+          {"type": "canvas", "form": "scorecard", "id": "s8-okr", "objective": "Khách thành viên chọn dưỡng da mang tên chuỗi vì hợp da và đáng tiền",
+           "key_results": [
+             {"text": "Doanh thu 12 tháng đầu", "ref": "N-05"},
+             {"text": "Khách thành viên mua ít nhất một lần", "ref": "N-52", "share_ref": "N-53"},
+             {"text": "Mua lại trong 90 ngày", "ref": "N-54", "baseline_ref": "N-55"},
+             {"text": "Phản ánh kích ứng da, giới hạn an toàn", "ref": "N-56", "guardrail": true}
+           ]}
+        ]
+      },
+      {
+        "n": 9,
+        "title": "Bán chậm thì dừng: dưới {{N-57}} lô đầu sau 90 ngày, không đặt lô hai",
+        "message": "Ba cách dự án có thể hỏng và ngưỡng dừng của từng cách.",
+        "composition": "hero-side",
+        "layout": "meter",
+        "source_fields": ["Cost & Risk", "Outcome"],
+        "frameworks": ["pre-mortem"],
+        "blocks": [
+          {"type": "meter", "form": "gauge", "ref": "N-57", "text": "Bán dưới ngưỡng này sau 90 ngày thì không đặt lô hai"},
+          {"type": "controls", "items": [
+            {"risk": "Khách bị kích ứng da", "control": "Cho {{N-27}} dùng thử trước khi bán", "stop": "Phản ánh kích ứng vượt {{N-56}} thì ngừng bán mã đó", "ref": "N-56"},
+            {"risk": "Hàng tồn lô đầu", "control": "Lô đầu nhỏ, đặt lại theo tốc độ bán", "stop": "Dưới {{N-57}} sau 90 ngày", "ref": "N-57"},
+            {"risk": "Hãng lớn giảm chiết khấu", "control": "Chưa làm rõ", "gap": true}
+          ]}
+        ]
+      },
+      {
+        "n": "appendix",
+        "title": "Còn hai câu hỏi, một câu chặn ngày ra mắt",
+        "message": "Chọn nhà gia công trước ngày quyết định; phản ứng của hãng lớn theo dõi sau.",
+        "source_fields": ["Assumptions", "Open questions"],
+        "frameworks": [],
+        "blocks": [
+          {"type": "questions", "items": [
+            {"text": "Chọn nhà gia công nào trong hai đơn vị đã báo giá?", "blocking": true, "owner": "Giám đốc mua hàng"},
+            {"text": "Hãng lớn có giảm chiết khấu khi chuỗi bán nhãn riêng không?", "blocking": false, "owner": "Giám đốc thương mại"}
+          ]},
+          {"type": "list", "title": "Số giả định và số tính ra", "items": ["N-01", "N-05", "N-06", "N-08", "N-09"]}
+        ]
+      }
+    ]
+  },
+  "numbers": [
+    {"id": "N-01", "value": 9.3, "unit": "tỷ đ", "source": "Dự toán của phòng tài chính, tổng N-02 + N-03 + N-04", "period": "2027", "label": "assumed", "estimate": true},
+    {"id": "N-02", "value": 3.0, "unit": "tỷ đ", "source": "Dự toán phát triển công thức và kiểm nghiệm", "period": "2027", "label": "assumed", "estimate": true},
+    {"id": "N-03", "value": 4.8, "unit": "tỷ đ", "source": "Báo giá lô hàng đầu của hai nhà gia công", "period": "2027", "label": "assumed", "estimate": true},
+    {"id": "N-04", "value": 1.5, "unit": "tỷ đ", "source": "Kế hoạch ra mắt của phòng marketing", "period": "2027", "label": "assumed", "estimate": true},
+    {"id": "N-05", "value": 40, "unit": "tỷ đ", "source": "Kế hoạch kinh doanh nhãn riêng", "period": "12 tháng từ 04/2027", "label": "assumed", "estimate": true},
+    {"id": "N-06", "value": 55, "unit": "%", "source": "Báo giá của hai nhà gia công, giá bán dự kiến", "period": "2027", "label": "assumed", "estimate": true},
+    {"id": "N-07", "value": 24, "unit": "%", "source": "Báo cáo tài chính", "period": "12/2025–11/2026", "label": "measured"},
+    {"id": "N-08", "value": 12.4, "unit": "tỷ đ", "source": "Tính từ N-05, N-06, N-07", "period": "12 tháng từ 04/2027", "label": "projected", "basis": "N-05 × (N-06 − N-07) = 40 × 31%, coi doanh thu nhãn riêng thay cho doanh thu hàng hãng", "estimate": true},
+    {"id": "N-09", "value": 9, "unit": "tháng", "source": "Tính từ N-01 và N-08", "period": "12 tháng từ 04/2027", "label": "projected", "basis": "N-01 ÷ (N-08 ÷ 12) = 9,3 ÷ 1,0333…", "estimate": true},
+    {"id": "N-10", "value": 42, "unit": "cửa hàng", "source": "Danh sách cửa hàng", "period": "11/2026", "label": "measured"},
+    {"id": "N-11", "value": 760, "unit": "tỷ đ", "source": "Báo cáo tài chính", "period": "12/2025–11/2026", "label": "measured"},
+    {"id": "N-12", "value": 410, "unit": "nghìn khách", "source": "Hệ thống thành viên", "period": "11/2026", "label": "measured"},
+    {"id": "N-13", "value": 180, "unit": "nghìn khách", "source": "Hệ thống thành viên, khách mua trong 12 tháng", "period": "12/2025–11/2026", "label": "measured"},
+    {"id": "N-14", "value": 68, "unit": "chuyên viên", "source": "Danh sách nhân sự tư vấn da", "period": "11/2026", "label": "measured"},
+    {"id": "N-15", "value": 91, "unit": "%", "source": "Báo cáo bán hàng theo nhãn", "period": "12/2025–11/2026", "label": "measured"},
+    {"id": "N-16", "value": 63, "unit": "%", "source": "Khảo sát khách tại quầy, 1.200 phiếu", "period": "10/2026", "label": "measured"},
+    {"id": "N-17", "value": 58, "unit": "%", "source": "Báo cáo bán hàng theo nhãn, năm hãng lớn nhất", "period": "12/2025–11/2026", "label": "measured"},
+    {"id": "N-18", "value": 15, "unit": "%", "source": "So giá 200 mã bán chạy với sàn thương mại điện tử", "period": "11/2026", "label": "measured"},
+    {"id": "N-19", "value": 47, "unit": "%", "source": "Khảo sát khách tại quầy, 1.200 phiếu", "period": "10/2026", "label": "measured"},
+    {"id": "N-20", "value": 3, "unit": "trên 5 hãng lớn", "source": "Rà soát gian hàng chính hãng trên sàn", "period": "11/2026", "label": "measured"},
+    {"id": "N-21", "value": 5, "unit": "điểm", "source": "Đánh giá của ban chiến lược", "period": "11/2026", "label": "assumed"},
+    {"id": "N-22", "value": 4, "unit": "điểm", "source": "Đánh giá của ban chiến lược", "period": "11/2026", "label": "assumed"},
+    {"id": "N-23", "value": 4, "unit": "điểm", "source": "Đánh giá của ban chiến lược", "period": "11/2026", "label": "assumed"},
+    {"id": "N-24", "value": 4, "unit": "điểm", "source": "Đánh giá của ban chiến lược", "period": "11/2026", "label": "assumed"},
+    {"id": "N-25", "value": 2, "unit": "điểm", "source": "Đánh giá của ban chiến lược", "period": "11/2026", "label": "assumed"},
+    {"id": "N-26", "value": 5, "unit": "điểm", "source": "Thang chấm sức ép, 1 thấp nhất, 5 cao nhất", "period": "11/2026", "label": "assumed"},
+    {"id": "N-28", "value": 2, "unit": "", "source": "Chấm điểm của ban chiến lược, thang 0,5–3", "period": "12/2026", "label": "assumed"},
+    {"id": "N-29", "value": 70, "unit": "%", "source": "Chấm điểm của ban chiến lược", "period": "12/2026", "label": "assumed"},
+    {"id": "N-30", "value": 14, "unit": "người-tháng", "source": "Chấm điểm của ban chiến lược", "period": "12/2026", "label": "assumed", "estimate": true},
+    {"id": "N-31", "value": 18, "unit": "điểm", "source": "Tính từ N-13, N-28, N-29, N-30", "period": "12/2026", "label": "projected", "basis": "180 × 2 × 70% ÷ 14"},
+    {"id": "N-32", "value": 300, "unit": "nghìn khách", "source": "Chấm điểm của ban chiến lược", "period": "12/2026", "label": "assumed"},
+    {"id": "N-33", "value": 1, "unit": "", "source": "Chấm điểm của ban chiến lược, thang 0,5–3", "period": "12/2026", "label": "assumed"},
+    {"id": "N-34", "value": 50, "unit": "%", "source": "Chấm điểm của ban chiến lược", "period": "12/2026", "label": "assumed"},
+    {"id": "N-35", "value": 12, "unit": "người-tháng", "source": "Chấm điểm của ban chiến lược", "period": "12/2026", "label": "assumed", "estimate": true},
+    {"id": "N-36", "value": 12.5, "unit": "điểm", "source": "Tính từ N-32 đến N-35", "period": "12/2026", "label": "projected", "basis": "300 × 1 × 50% ÷ 12"},
+    {"id": "N-37", "value": 120, "unit": "nghìn khách", "source": "Chấm điểm của ban chiến lược", "period": "12/2026", "label": "assumed"},
+    {"id": "N-38", "value": 1, "unit": "", "source": "Chấm điểm của ban chiến lược, thang 0,5–3", "period": "12/2026", "label": "assumed"},
+    {"id": "N-39", "value": 80, "unit": "%", "source": "Chấm điểm của ban chiến lược", "period": "12/2026", "label": "assumed"},
+    {"id": "N-40", "value": 16, "unit": "người-tháng", "source": "Chấm điểm của ban chiến lược", "period": "12/2026", "label": "assumed", "estimate": true},
+    {"id": "N-41", "value": 6, "unit": "điểm", "source": "Tính từ N-37 đến N-40", "period": "12/2026", "label": "projected", "basis": "120 × 1 × 80% ÷ 16"},
+    {"id": "N-42", "value": 90, "unit": "nghìn khách", "source": "Chấm điểm của ban chiến lược", "period": "12/2026", "label": "assumed"},
+    {"id": "N-43", "value": 2, "unit": "", "source": "Chấm điểm của ban chiến lược, thang 0,5–3", "period": "12/2026", "label": "assumed"},
+    {"id": "N-44", "value": 60, "unit": "%", "source": "Chấm điểm của ban chiến lược", "period": "12/2026", "label": "assumed"},
+    {"id": "N-45", "value": 24, "unit": "người-tháng", "source": "Chấm điểm của ban chiến lược", "period": "12/2026", "label": "assumed", "estimate": true},
+    {"id": "N-46", "value": 4.5, "unit": "điểm", "source": "Tính từ N-42 đến N-45", "period": "12/2026", "label": "projected", "basis": "90 × 2 × 60% ÷ 24"},
+    {"id": "N-47", "value": 40, "unit": "nghìn khách", "source": "Chấm điểm của ban chiến lược", "period": "12/2026", "label": "assumed"},
+    {"id": "N-48", "value": 3, "unit": "", "source": "Chấm điểm của ban chiến lược, thang 0,5–3", "period": "12/2026", "label": "assumed"},
+    {"id": "N-49", "value": 40, "unit": "%", "source": "Chấm điểm của ban chiến lược", "period": "12/2026", "label": "assumed"},
+    {"id": "N-50", "value": 20, "unit": "người-tháng", "source": "Chấm điểm của ban chiến lược", "period": "12/2026", "label": "assumed", "estimate": true},
+    {"id": "N-51", "value": 2.4, "unit": "điểm", "source": "Tính từ N-47 đến N-50", "period": "12/2026", "label": "projected", "basis": "40 × 3 × 40% ÷ 20"},
+    {"id": "N-52", "value": 45, "unit": "nghìn khách", "source": "Tính từ N-13 và N-53", "period": "12 tháng từ 04/2027", "label": "projected", "basis": "N-13 × N-53 = 180 × 25%"},
+    {"id": "N-53", "value": 25, "unit": "%", "source": "Mục tiêu do giám đốc kinh doanh đặt", "period": "12 tháng từ 04/2027", "label": "assumed"},
+    {"id": "N-54", "value": 35, "unit": "%", "source": "Mục tiêu do giám đốc kinh doanh đặt", "period": "12 tháng từ 04/2027", "label": "assumed"},
+    {"id": "N-55", "value": 22, "unit": "%", "source": "Hệ thống thành viên, dưỡng da hàng hãng", "period": "12/2025–11/2026", "label": "measured"},
+    {"id": "N-56", "value": 0.5, "unit": "%", "source": "Ngưỡng do giám đốc chất lượng đặt, trên số đơn", "period": "12 tháng từ 04/2027", "label": "assumed"},
+    {"id": "N-57", "value": 60, "unit": "%", "source": "Ngưỡng do phòng tài chính đặt, trên số hàng lô đầu", "period": "90 ngày sau ra mắt", "label": "assumed"},
+    {"id": "N-27", "value": 300, "unit": "khách", "source": "Kế hoạch dùng thử của phòng chất lượng", "period": "01–03/2027", "label": "assumed"}
+  ],
+  "gaps": [
+    {"field": "open-questions.md: nhà gia công được chọn", "slide": "appendix"},
+    {"field": "open-questions.md: phản ứng chiết khấu của hãng lớn", "slide": 9}
+  ],
+  "links": {
+    "board_artifact": null,
+    "tech_artifact": null,
+    "slides": null,
+    "docs": null
+  }
+}

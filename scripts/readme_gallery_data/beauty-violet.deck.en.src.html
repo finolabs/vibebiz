@@ -1,0 +1,494 @@
+<!--
+Motif: one lipstick per candidate direction, twisted up as far as its RICE score; the chosen one in mint. Cover, Ansoff, RICE, choice, stop rule (the first batch as ten lipsticks), open question (the empty case).
+Colour: living violet #793CA5 leads the grounds; white and the tints carry most slides; deep violet only in small shapes; mint only for the chosen direction.
+1 | One priority for 2027 | five upright lipsticks rising left to right, length = score, cut by the bottom edge | violet | the tall mint lipstick
+2 | Put 2027 into own-brand skincare, approve 9.3 bn VND | the sum as one stacked bar of three costs under the figure | pale + violet panel right | 9.3
+3 | Shoppers, brands and marketplaces squeeze margins | Five Forces cross, four equal outer boxes, rivalry the violet core | white | the violet centre
+4 | Members trust the chain, but the goods are the same everywhere | SWOT 2x2 of unequal weight, weakness on violet | white | 91%
+5 | Only a new product fixes the margin | Ansoff 2x2, each candidate a lying lipstick as long as its score | tint | the violet cell with the mint lipstick
+6 | Own brand 18 points, runner-up 12.5 | five lipsticks from one baseline, length = score, inputs beside | white | the mint lipstick and 18
+7 | One direction | statement + one tall upright mint lipstick | violet (turning point) | the statement
+8 | Put in 9.3, earn 12.4 | the sum in one line; twelve month blocks under one capital bar, nine repay, three gain | white | 12.4
+9 | One objective, four results | OKR: the objective as large type, four key-result tiles below | pale | the objective
+10 | Slow sales mean stop | the threshold as the largest figure; the first batch as ten lipsticks, the stop line after six | violet panel left + white | 60%
+11 | Two questions remain | two dashed question blocks; an empty lipstick case waiting for its maker | tint | the blocking question
+12 | Six methods | six methods with a thumbnail of the graphic each drew, figure kinds on a pale panel | white + pale panel | the method names
+-->
+<style>
+.slide{--ink:#0B0B17;--deep:#340B55;--d2:#4B1E73;--mid:#793CA5;--bright:#AB72D3;--tint:#E1CAF5;--pale:#F0E1FD;--mint:#7FE2CE;--grey:#5B5670;font-family:"VB Sans",sans-serif;color:var(--ink)}
+.slide div,.slide p{position:absolute}
+.slide .flow div,.slide .flow p{position:static}
+.h{left:64px;top:52px;font:600 46px/1.2 "Be Vietnam Pro";letter-spacing:-.028em;color:var(--d2);text-wrap:balance}
+.fig{font-family:"Be Vietnam Pro";font-weight:600;letter-spacing:-.05em;line-height:1;white-space:nowrap}
+.u{font-size:.26em;letter-spacing:-.01em;margin-left:.12em}
+.t{font-size:19px;line-height:1.4}
+.s{font-size:16px;line-height:1.4}
+.b{font-weight:600}
+.dsp{font-family:"Be Vietnam Pro";font-weight:600;letter-spacing:-.02em}
+.foot{color:var(--grey)}
+
+/* 1 cover */
+#slide-1{background:var(--mid);color:#fff}
+#slide-1 .title{left:64px;top:52px;width:700px;font:600 88px/1.06 "Be Vietnam Pro";letter-spacing:-.035em}
+#slide-1 .sub{left:64px;top:256px;width:640px;font:600 26px/1.25 "Be Vietnam Pro";letter-spacing:-.015em;color:var(--pale)}
+#slide-1 .meta{left:64px;top:342px;width:660px;font-size:17px;line-height:1.4;color:var(--pale)}
+#slide-1 .cs{width:148px}
+#slide-1 .cs .fig{position:static;font-size:44px}
+#slide-1 .cs .nm{position:static;margin-top:6px;font:600 22px/1.2 "VB Sans",sans-serif;color:var(--pale)}
+
+/* 2 request */
+#slide-2{background:var(--pale)}
+#slide-2 .h{width:620px}
+#slide-2 .rows{left:64px;top:244px;width:620px}
+#slide-2 .row{position:static;display:flex;align-items:baseline;gap:20px;padding:18px 0 20px;border-top:1px solid rgba(75,30,115,.25)}
+#slide-2 .row .fig{font-size:52px;width:220px;color:var(--d2);flex:none}
+#slide-2 .when{left:64px;top:600px;font:600 24px/1.3 "Be Vietnam Pro";color:var(--d2)}
+#slide-2 .side{left:744px;top:24px;width:512px;height:672px;background:var(--mid);border-radius:28px;color:#fff}
+#slide-2 .foot{bottom:44px}
+#slide-2 .foot .page{color:#fff}
+
+/* 3 five forces */
+#slide-3 .h{width:1152px}
+.nm{font-size:22px;line-height:1.25;font-weight:600;color:var(--d2)}
+.cap{font-size:16px;line-height:1.35;color:var(--ink)}
+
+/* 4 swot */
+#slide-4 .h{width:860px}
+.q{border-radius:24px}
+.q .k{left:28px;top:24px;font:600 24px/1.2 "Be Vietnam Pro";color:var(--d2)}
+
+/* 5 ansoff */
+#slide-5{background:var(--tint)}
+#slide-5 .h{width:1152px}
+.ax{font-size:18px;line-height:1.3;font-weight:600;color:var(--d2)}
+.cell{border-radius:24px;width:480px;height:232px;background:#fff}
+.cell .k{left:28px;top:24px;font:600 24px/1.2 "Be Vietnam Pro";color:var(--d2)}
+.cell .why{left:28px;top:58px;width:430px;font-size:16px;line-height:1.35;color:var(--grey)}
+.cell .cl{width:424px;display:flex;justify-content:space-between;font-size:18px;line-height:1.3;white-space:nowrap;color:var(--d2)}
+.cell .cl b{font-family:"Be Vietnam Pro";font-weight:600;margin-left:12px;text-align:right;font-variant-numeric:tabular-nums}
+
+/* 6 rice */
+#slide-6 .h{width:760px}
+#slide-6 .nm2{left:64px;width:250px}
+#slide-6 .nm2 .nm{position:static;font-size:20px}
+#slide-6 .nm2 .s{position:static;font-size:15px;line-height:1.3;color:var(--grey)}
+
+/* 7 choice */
+#slide-7{background:var(--mid);color:#fff}
+#slide-7 .h{color:var(--pale);width:760px}
+#slide-7 .st{left:64px;top:132px;width:780px;font:600 60px/1.14 "Be Vietnam Pro";letter-spacing:-.03em;text-wrap:balance}
+#slide-7 .why{left:64px;top:318px;width:740px}
+#slide-7 .why .r{position:static;display:flex;gap:24px;align-items:baseline;padding:15px 0 17px;border-top:1px solid rgba(255,255,255,.4)}
+#slide-7 .why .tag{width:160px;flex:none;font-size:16px;color:var(--pale)}
+#slide-7 .why .tx{font:600 25px/1.3 "Be Vietnam Pro";letter-spacing:-.015em}
+#slide-7 .foot,#slide-7 .foot .page{color:var(--pale)}
+#slide-7 .later{left:64px;top:600px;width:760px;font-size:17px;line-height:1.4;color:var(--pale)}
+
+/* 8 money */
+#slide-8 .h{width:820px}
+#slide-8 .eq{left:640px;top:212px;display:flex;gap:12px;align-items:flex-start}
+#slide-8 .term{display:flex;flex-direction:column;gap:10px}
+#slide-8 .term .fig{font-size:44px;color:var(--d2)}
+#slide-8 .term .s{font-size:15px;color:var(--grey);white-space:nowrap}
+#slide-8 .op{font:600 44px/1 "Be Vietnam Pro";color:var(--bright)}
+#slide-8 .mo{left:64px;top:610px;width:1152px;display:flex;justify-content:space-between;color:var(--grey);font-size:15px}
+#slide-8 .mo span{width:88px;text-align:center}
+
+/* 9 okr */
+#slide-9{background:var(--pale)}
+#slide-9 .h{width:860px}
+.tile{width:270px;height:292px;top:350px;background:#fff;border-radius:16px}
+.tile .fig{left:24px;top:26px;font-size:60px;color:var(--d2)}
+.tile .nm{left:24px;top:106px;width:222px;font-size:19px}
+.tile .s{left:24px;top:162px;width:222px;color:var(--grey)}
+
+/* 10 risks */
+#slide-10 .side{left:24px;top:24px;width:688px;height:672px;background:var(--mid);border-radius:28px}
+#slide-10 .h{color:#fff;width:600px}
+.rk{left:752px;width:464px}
+#slide-10 .foot{bottom:44px}
+#slide-10 .foot .src{color:var(--pale);max-width:600px}
+
+/* 11 open */
+#slide-11{background:var(--tint)}
+#slide-11 .h{width:720px}
+.oq{left:64px;width:680px;border-radius:28px;border:2px dashed var(--mid)}
+.oq .tag{left:30px;top:26px;font-size:16px;font-weight:600;color:var(--d2)}
+.oq .qq{left:30px;top:58px;width:610px;font:600 32px/1.25 "Be Vietnam Pro";letter-spacing:-.02em;color:var(--d2);text-wrap:balance}
+.oq .who{left:30px;font-size:18px;line-height:1.4;color:var(--d2)}
+
+/* 12 methods */
+#slide-12 .h{width:760px}
+#slide-12 .side{left:856px;top:24px;width:400px;height:672px;background:var(--pale);border-radius:28px}
+.m{width:372px;height:148px;border-top:1px solid rgba(75,30,115,.25)}
+.m svg{position:absolute;left:0;top:20px}
+.m .n{left:84px;top:16px;width:288px;font-size:18px;line-height:1.3;font-weight:600;color:var(--d2)}
+.m .o{left:84px;top:42px;width:288px;font-size:15px;line-height:1.35;color:var(--grey)}
+.m .r{left:84px;top:68px;width:288px;font-size:16px;line-height:1.35}
+#slide-12 .foot{bottom:44px}
+</style>
+
+<section class="slide" id="slide-1" data-drawn="N-31=18 points N-36=12.5 points N-41=6 points N-46=4.5 points N-51=2.4 points N-01=9.3 bn VND">
+  <svg width="1280" height="720" viewBox="0 0 1280 720" style="position:absolute;left:0;top:0" stroke-linecap="round">
+    <g fill="#4B1E73"><rect x="104" y="560" width="168" height="200" rx="24"/><rect x="324" y="560" width="168" height="200" rx="24"/><rect x="544" y="560" width="168" height="200" rx="24"/><rect x="764" y="560" width="168" height="200" rx="24"/><rect x="984" y="560" width="168" height="200" rx="24"/></g>
+    <g fill="#AB72D3"><rect x="130" y="540" width="116" height="20" rx="6"/><rect x="350" y="540" width="116" height="20" rx="6"/><rect x="570" y="540" width="116" height="20" rx="6"/><rect x="790" y="540" width="116" height="20" rx="6"/><rect x="1010" y="540" width="116" height="20" rx="6"/></g>
+    <path d="M136 540 V489.6 Q136 477.6 147.5 481.1 L228.5 506.1 Q240 509.6 240 521.6 V540 Z" fill="#E1CAF5"/>
+    <path d="M356 540 V435 Q356 423 367.5 426.5 L448.5 451.5 Q460 455 460 467 V540 Z" fill="#E1CAF5"/>
+    <path d="M576 540 V396 Q576 384 587.5 387.5 L668.5 412.5 Q680 416 680 428 V540 Z" fill="#E1CAF5"/>
+    <path d="M796 540 V227 Q796 215 807.5 218.5 L888.5 243.5 Q900 247 900 259 V540 Z" fill="#E1CAF5"/>
+    <path d="M1016 540 V84 Q1016 72 1027.5 75.5 L1108.5 100.5 Q1120 104 1120 116 V540 Z" fill="#7FE2CE"/>
+    <g stroke="#F0E1FD" stroke-width="7"><line x1="154" y1="512" x2="154" y2="526"/><line x1="374" y1="457" x2="374" y2="526"/><line x1="594" y1="418" x2="594" y2="526"/><line x1="814" y1="249" x2="814" y2="526"/></g>
+    <line x1="1034" y1="106" x2="1034" y2="526" stroke="#D9F6EE" stroke-width="7"/>
+  </svg>
+  <div class="title">One priority for 2027</div>
+  <div class="sub">We propose the own-brand skincare line: approve {{N-01}} by 20 January 2027</div>
+  <div class="meta">Strategy report, 16 December 2026. Each lipstick is one direction, as tall as its score.</div>
+  <div class="cs" style="left:114px;top:574px"><div class="fig">{{N-51|v}}</div><div class="nm">Skincare spa</div></div>
+  <div class="cs" style="left:334px;top:574px"><div class="fig">{{N-46|v}}</div><div class="nm">Provincial stores</div></div>
+  <div class="cs" style="left:554px;top:574px"><div class="fig">{{N-41|v}}</div><div class="nm">2-hour delivery</div></div>
+  <div class="cs" style="left:774px;top:574px"><div class="fig">{{N-36|v}}</div><div class="nm">Livestream selling</div></div>
+  <div class="cs" style="left:994px;top:574px"><div class="fig" style="color:var(--mint)">{{N-31|v}}</div><div class="nm" style="color:#fff">Own-brand skincare</div></div>
+</section>
+
+<section class="slide" id="slide-2" data-drawn="N-01=9.3 bn VND N-02=3.0 bn VND N-03=4.8 bn VND N-04=1.5 bn VND N-05=40 bn VND N-06=55% N-07=24% N-09=9 months">
+  <div class="h">Put 2027 into an own-brand skincare line</div>
+  <div class="rows">
+    <div class="row"><span class="fig"><span style="display:inline-block;width:80px;text-align:right;font-variant-numeric:tabular-nums">{{N-05|v}}</span><span style="font-size:26px;letter-spacing:0;margin-left:12px">bn VND</span></span><span class="t">revenue in the first 12 months, on sale from April 2027</span></div>
+    <div class="row"><span class="fig"><span style="display:inline-block;width:80px;text-align:right;font-variant-numeric:tabular-nums">{{N-06|v}}</span><span style="font-size:26px;letter-spacing:0;margin-left:12px">%</span></span><span class="t">gross margin, against {{N-07}} on branded goods</span></div>
+    <div class="row"><span class="fig"><span style="display:inline-block;width:80px;text-align:right;font-variant-numeric:tabular-nums">{{N-09|v}}</span><span style="font-size:26px;letter-spacing:0;margin-left:12px">months</span></span><span class="t">for the extra gross profit to repay the capital</span></div>
+  </div>
+  <div class="when">Decision needed by 20 January 2027</div>
+  <div class="side">
+    <div class="t" style="left:40px;top:40px;color:var(--pale)">Capital to approve for year one</div>
+    <div class="fig" style="left:30px;top:96px;font-size:212px">{{N-01|v}}</div>
+    <div class="dsp" style="left:40px;top:316px;font-size:40px;color:var(--pale)">bn VND</div>
+    <svg width="432" height="56" viewBox="0 0 432 56" style="position:absolute;left:40px;top:404px">
+      <path d="M16 0 H137.4 V56 H16 Q0 56 0 40 V16 Q0 0 16 0 Z" fill="#F0E1FD"/>
+      <rect x="139.4" y="0" width="222.9" height="56" fill="#AB72D3"/>
+      <path d="M364.3 0 H416 Q432 0 432 16 V40 Q432 56 416 56 H364.3 Z" fill="#4B1E73"/>
+    </svg>
+    <div style="left:40px;top:484px;width:132px"><div class="fig" style="position:static;font-size:40px">{{N-02|v}}<span class="u" style="font-size:18px">bn VND</span></div><div class="s" style="position:static;margin-top:10px;color:var(--pale)">formulation and testing</div></div>
+    <div style="left:180px;top:484px;width:180px"><div class="fig" style="position:static;font-size:40px">+ {{N-03|v}}</div><div class="s" style="position:static;margin-top:10px;color:var(--pale)">first batch</div></div>
+    <div style="left:362px;top:484px;width:110px;text-align:right"><div class="fig" style="position:static;font-size:40px">+ {{N-04|v}}</div><div class="s" style="position:static;margin-top:10px;color:var(--pale)">launch</div></div>
+  </div>
+  <footer class="foot"><span style="max-width:640px">Source: 2027 finance budget; financial statements 12/2025–11/2026. Assumed: capital, revenue, the {{N-06}} margin.</span><span class="page"></span></footer>
+</section>
+
+<section class="slide" id="slide-3" data-drawn="N-16=63% N-17=58% N-18=15% N-21=5 points N-22=4 points N-23=4 points N-24=4 points N-25=2 points N-26=5 points">
+  <div class="h">Every force squeezes the margin</div>
+  <svg width="1280" height="720" viewBox="0 0 1280 720" style="position:absolute;left:0;top:0" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="496" y="140" width="288" height="236" rx="16" fill="#E1CAF5"/>
+    <rect x="64" y="354" width="288" height="236" rx="16" fill="#E1CAF5"/>
+    <rect x="928" y="354" width="288" height="236" rx="16" fill="#E1CAF5"/>
+    <rect x="496" y="572" width="288" height="84" rx="16" fill="#F0E1FD"/>
+    <rect x="412" y="404" width="456" height="136" rx="16" fill="#793CA5"/>
+    <g stroke="#4B1E73" fill="#4B1E73">
+      <line x1="640" y1="382" x2="640" y2="384" stroke-width="20"/><polygon points="620,386 660,386 640,398" stroke-width="6"/>
+      <line x1="360" y1="472" x2="382" y2="472" stroke-width="20"/><polygon points="384,450 384,494 404,472" stroke-width="6"/>
+      <line x1="920" y1="472" x2="898" y2="472" stroke-width="20"/><polygon points="896,450 896,494 876,472" stroke-width="6"/>
+    </g>
+    <line x1="640" y1="566" x2="640" y2="558" stroke="#AB72D3" stroke-width="10"/><polygon points="628,556 652,556 640,546" fill="#AB72D3" stroke="#AB72D3" stroke-width="5"/>
+    <g fill="#4B1E73"><rect x="520" y="200" width="20" height="20" rx="5"/><rect x="546" y="200" width="20" height="20" rx="5"/><rect x="572" y="200" width="20" height="20" rx="5"/><rect x="598" y="200" width="20" height="20" rx="5"/></g><rect x="624" y="200" width="20" height="20" rx="5" fill="#fff"/>
+    <g fill="#4B1E73"><rect x="88" y="414" width="20" height="20" rx="5"/><rect x="114" y="414" width="20" height="20" rx="5"/><rect x="140" y="414" width="20" height="20" rx="5"/><rect x="166" y="414" width="20" height="20" rx="5"/></g><rect x="192" y="414" width="20" height="20" rx="5" fill="#fff"/>
+    <g fill="#4B1E73"><rect x="952" y="414" width="20" height="20" rx="5"/><rect x="978" y="414" width="20" height="20" rx="5"/><rect x="1004" y="414" width="20" height="20" rx="5"/><rect x="1030" y="414" width="20" height="20" rx="5"/></g><rect x="1056" y="414" width="20" height="20" rx="5" fill="#fff"/>
+    <g fill="#fff"><rect x="436" y="466" width="26" height="26" rx="6"/><rect x="470" y="466" width="26" height="26" rx="6"/><rect x="504" y="466" width="26" height="26" rx="6"/><rect x="538" y="466" width="26" height="26" rx="6"/><rect x="572" y="466" width="26" height="26" rx="6"/></g>
+    <g fill="#AB72D3"><rect x="520" y="624" width="20" height="20" rx="5"/><rect x="546" y="624" width="20" height="20" rx="5"/></g>
+    <g fill="#fff"><rect x="572" y="624" width="20" height="20" rx="5"/><rect x="598" y="624" width="20" height="20" rx="5"/><rect x="624" y="624" width="20" height="20" rx="5"/></g>
+  </svg>
+  <div class="nm" style="left:520px;top:160px;font-size:20px">Marketplace sellers</div>
+  <div class="s" style="left:656px;top:199px;color:var(--d2)">{{N-24}}</div>
+  <div class="fig" style="left:516px;top:236px;font-size:64px;color:var(--d2)">{{N-18}}</div>
+  <div class="cap" style="left:520px;top:310px;width:240px">cheaper online than in the chain, same item</div>
+
+  <div class="nm" style="left:88px;top:374px;font-size:20px">Suppliers</div>
+  <div class="s" style="left:224px;top:413px;color:var(--d2)">{{N-23}}</div>
+  <div class="fig" style="left:84px;top:450px;font-size:64px;color:var(--d2)">{{N-17}}</div>
+  <div class="cap" style="left:88px;top:524px;width:240px">of revenue comes from the five largest brands</div>
+
+  <div class="nm" style="left:952px;top:374px;font-size:20px">Shoppers</div>
+  <div class="s" style="left:1088px;top:413px;color:var(--d2)">{{N-22}}</div>
+  <div class="fig" style="left:948px;top:450px;font-size:64px;color:var(--d2)">{{N-16}}</div>
+  <div class="cap" style="left:952px;top:524px;width:240px">of shoppers check marketplace prices before buying</div>
+
+  <div class="nm" style="left:436px;top:422px;color:#fff;font-size:26px">Rivalry between chains</div>
+  <div class="s" style="left:436px;top:504px;color:var(--pale)">{{N-21}} on a scale of {{N-26}}, the strongest</div>
+  <div class="fig" style="left:786px;top:416px;font-size:104px;color:#fff">{{N-21|v}}</div>
+
+  <div class="nm" style="left:520px;top:588px;font-size:20px">Substitutes</div>
+  <div class="s" style="left:656px;top:623px;color:var(--d2)">{{N-25}}</div>
+  <footer class="foot"><span>Source: pressure scores by the strategy team, 11/2026 (assumed); in-store survey 10/2026; price check of 200 best sellers 11/2026; sales by brand 12/2025–11/2026.</span><span class="page"></span></footer>
+</section>
+
+<section class="slide" id="slide-4" data-drawn="N-12=410 thousand members N-14=68 advisers N-07=24% N-15=91% N-19=47% N-20=3 of 5 big brands">
+  <div class="h">Members trust the chain, but it sells the same goods as everyone else</div>
+  <div class="q" style="left:64px;top:184px;width:496px;height:256px;background:var(--tint)">
+    <div class="k">Strengths</div>
+    <div class="fig" style="left:28px;top:84px;font-size:76px;color:var(--d2)">{{N-12|v}}</div>
+    <div class="cap" style="left:28px;top:176px;width:200px;font-size:17px">thousand loyalty members</div>
+    <div class="fig" style="left:268px;top:84px;font-size:76px;color:var(--d2)">{{N-14|v}}</div>
+    <div class="cap" style="left:268px;top:176px;width:200px;font-size:17px">skin advisers in the stores</div>
+  </div>
+  <div class="q" style="left:576px;top:184px;width:640px;height:256px;background:var(--mid);color:#fff">
+    <div class="k" style="color:#fff">Weaknesses</div>
+    <div class="fig" style="left:22px;top:66px;font-size:140px">{{N-15}}</div>
+    <div class="cap" style="left:28px;top:214px;width:400px;font-size:17px;color:#fff">of revenue is brands marketplaces also sell</div>
+    <div class="fig" style="left:440px;top:94px;font-size:64px">{{N-07}}</div>
+    <div class="cap" style="left:442px;top:168px;width:170px;font-size:17px;color:var(--pale)">gross margin, last 12 months</div>
+  </div>
+  <div class="q" style="left:64px;top:456px;width:496px;height:192px;background:var(--pale)">
+    <div class="k">Opportunities</div>
+    <div class="fig" style="left:28px;top:80px;font-size:76px;color:var(--d2)">{{N-19}}</div>
+    <div class="cap" style="left:212px;top:84px;width:260px;font-size:17px">of shoppers ask for skincare for oily skin and hot, humid weather</div>
+  </div>
+  <div class="q" style="left:576px;top:456px;width:640px;height:192px;background:var(--pale)">
+    <div class="k">Threats</div>
+    <div class="fig" style="left:28px;top:80px;font-size:76px;color:var(--d2)">{{N-20|v}}<span class="u" style="font-size:24px">of 5 big brands</span></div>
+    <div class="cap" style="left:310px;top:92px;width:300px;font-size:17px">have opened their own official stores on the marketplaces</div>
+  </div>
+  <footer class="foot"><span>Source: loyalty and staff systems 11/2026; financial statements, sales by brand 12/2025–11/2026; in-store survey 10/2026; marketplace review 11/2026. All measured.</span><span class="page"></span></footer>
+</section>
+
+<section class="slide" id="slide-5" data-drawn="N-07=24% N-41=6 points N-36=12.5 points N-46=4.5 points N-31=18 points N-51=2.4 points">
+  <div class="h">Only a new product fixes the margin</div>
+  <div class="ax" style="left:240px;top:138px;width:480px">Current products</div>
+  <div class="ax" style="left:736px;top:138px;width:480px">New products</div>
+  <div class="ax" style="left:64px;top:262px;width:150px">Existing customers</div>
+  <div class="ax" style="left:64px;top:506px;width:150px">New customers</div>
+  <div class="s" style="left:64px;top:570px;width:150px;color:var(--d2)">Each lipstick is as long as the direction's score.</div>
+  <div class="cell" style="left:240px;top:170px">
+    <div class="k">Market penetration</div>
+    <div class="why">Still branded goods, margin {{N-07}}</div>
+    <div class="cl" style="left:28px;top:92px">2-hour delivery<b>{{N-41}}</b></div>
+  </div>
+  <div class="cell" style="left:736px;top:170px;background:var(--mid)">
+    <div class="k" style="color:#fff">Product development</div>
+    <div class="why" style="color:var(--pale)">Own-name goods, no price to check online</div>
+    <div class="cl" style="left:28px;top:90px;color:#fff;font-size:20px">Own-brand skincare<b style="color:#fff">{{N-31}}</b></div>
+  </div>
+  <div class="cell" style="left:240px;top:414px">
+    <div class="k">Market development</div>
+    <div class="why">Still branded goods, for new customers</div>
+    <div class="cl" style="left:28px;top:92px">Livestream selling<b>{{N-36}}</b></div>
+    <div class="cl" style="left:28px;top:162px">Provincial stores<b>{{N-46}}</b></div>
+  </div>
+  <div class="cell" style="left:736px;top:414px">
+    <div class="k">Diversification</div>
+    <div class="why">An entirely new business, for new customers</div>
+    <div class="cl" style="left:28px;top:92px">Skincare spa<b>{{N-51}}</b></div>
+  </div>
+  <svg width="1280" height="720" viewBox="0 0 1280 720" style="position:absolute;left:0;top:0">
+    <g fill="#4B1E73"><rect x="268" y="292" width="22" height="26" rx="5"/><rect x="268" y="536" width="22" height="26" rx="5"/><rect x="268" y="606" width="22" height="26" rx="5"/><rect x="764" y="536" width="22" height="26" rx="5"/></g>
+    <rect x="764" y="292" width="22" height="26" rx="5" fill="#E1CAF5"/>
+    <g fill="#AB72D3"><rect x="290" y="295" width="4" height="20" rx="2"/><rect x="290" y="539" width="4" height="20" rx="2"/><rect x="290" y="609" width="4" height="20" rx="2"/><rect x="786" y="539" width="4" height="20" rx="2"/></g>
+    <rect x="786" y="295" width="4" height="20" rx="2" fill="#4B1E73"/>
+    <path d="M294 296 H350 Q354 296 352.7 299.8 L349.3 310.2 Q348 314 344 314 H294 Z" fill="#AB72D3"/>
+    <path d="M790 296 H966 Q970 296 968.7 299.8 L965.3 310.2 Q964 314 960 314 H790 Z" fill="#7FE2CE"/>
+    <path d="M294 540 H415 Q419 540 417.7 543.8 L414.3 554.2 Q413 558 409 558 H294 Z" fill="#AB72D3"/>
+    <path d="M294 610 H335 Q339 610 337.7 613.8 L334.3 624.2 Q333 628 329 628 H294 Z" fill="#AB72D3"/>
+    <path d="M790 540 H810 Q814 540 812.7 543.8 L809.3 554.2 Q808 558 804 558 H790 Z" fill="#AB72D3"/>
+  </svg>
+  <footer class="foot"><span style="color:var(--d2)">Source: list of directions and scores by the strategy team, 12/2026 (scores are projected); financial statements 12/2025–11/2026.</span><span class="page" style="color:var(--d2)"></span></footer>
+</section>
+
+<section class="slide" id="slide-6" data-drawn="N-13=180 thousand members N-28=2 N-29=70% N-30=14 person-months N-31=18 points N-32=300 thousand shoppers N-33=1 N-34=50% N-35=12 person-months N-36=12.5 points N-37=120 thousand shoppers N-38=1 N-39=80% N-40=16 person-months N-41=6 points N-42=90 thousand shoppers N-43=2 N-44=60% N-45=24 person-months N-46=4.5 points N-47=40 thousand shoppers N-48=3 N-49=40% N-50=20 person-months N-51=2.4 points">
+  <div class="h">The own brand scores {{N-31}}, the runner-up {{N-36}}</div>
+  <div class="t" style="left:64px;top:184px;color:var(--grey)">Score = customers reached × impact × confidence ÷ effort</div>
+  <svg width="1280" height="720" viewBox="0 0 1280 720" style="position:absolute;left:0;top:0" stroke-linecap="round">
+    <g fill="#4B1E73"><rect x="330" y="237" width="80" height="62" rx="12"/><rect x="330" y="319" width="80" height="62" rx="12"/><rect x="330" y="401" width="80" height="62" rx="12"/><rect x="330" y="483" width="80" height="62" rx="12"/><rect x="330" y="565" width="80" height="62" rx="12"/></g>
+    <g fill="#AB72D3"><rect x="410" y="242" width="12" height="52" rx="4"/><rect x="410" y="324" width="12" height="52" rx="4"/><rect x="410" y="406" width="12" height="52" rx="4"/><rect x="410" y="488" width="12" height="52" rx="4"/><rect x="410" y="570" width="12" height="52" rx="4"/></g>
+    <path d="M422 245 H1012 Q1022 245 1016.5 253.4 L997.5 282.6 Q992 291 982 291 H422 Z" fill="#7FE2CE"/>
+    <path d="M422 327 H828.7 Q838.7 327 833.2 335.4 L814.2 364.6 Q808.7 373 798.7 373 H422 Z" fill="#AB72D3"/>
+    <path d="M422 409 H612 Q622 409 616.5 417.4 L597.5 446.6 Q592 455 582 455 H422 Z" fill="#AB72D3"/>
+    <path d="M422 491 H562 Q572 491 566.5 499.4 L547.5 528.6 Q542 537 532 537 H422 Z" fill="#AB72D3"/>
+    <path d="M422 573 H492 Q502 573 496.5 581.4 L477.5 610.6 Q472 619 462 619 H422 Z" fill="#AB72D3"/>
+    <line x1="440" y1="256" x2="990" y2="256" stroke="#D9F6EE" stroke-width="5"/>
+    <g stroke="#E1CAF5" stroke-width="5"><line x1="440" y1="338" x2="806" y2="338"/><line x1="440" y1="420" x2="590" y2="420"/><line x1="440" y1="502" x2="540" y2="502"/><line x1="440" y1="584" x2="470" y2="584"/></g>
+  </svg>
+  <div class="nm2" style="top:234px"><div class="nm">Own-brand skincare</div><div class="s">{{N-13}} × {{N-28}} × {{N-29}} ÷ {{N-30}}</div></div>
+  <div class="nm2" style="top:316px"><div class="nm">Livestream selling</div><div class="s">{{N-32}} × {{N-33}} × {{N-34}} ÷ {{N-35}}</div></div>
+  <div class="nm2" style="top:398px"><div class="nm">2-hour delivery</div><div class="s">{{N-37}} × {{N-38}} × {{N-39}} ÷ {{N-40}}</div></div>
+  <div class="nm2" style="top:480px"><div class="nm">Provincial stores</div><div class="s">{{N-42}} × {{N-43}} × {{N-44}} ÷ {{N-45}}</div></div>
+  <div class="nm2" style="top:562px"><div class="nm">Skincare spa</div><div class="s">{{N-47}} × {{N-48}} × {{N-49}} ÷ {{N-50}}</div></div>
+  <div class="fig" style="left:1044px;top:226px;font-size:88px;color:var(--d2)">{{N-31|v}}<span class="u" style="font-size:24px">points</span></div>
+  <div class="fig" style="left:858px;top:330px;font-size:40px;color:var(--d2)">{{N-36|v}}</div>
+  <div class="fig" style="left:642px;top:412px;font-size:40px;color:var(--d2)">{{N-41|v}}</div>
+  <div class="fig" style="left:592px;top:494px;font-size:40px;color:var(--d2)">{{N-46|v}}</div>
+  <div class="fig" style="left:522px;top:576px;font-size:40px;color:var(--d2)">{{N-51|v}}</div>
+  <footer class="foot"><span>Source: strategy team's scoring, 12/2026. Inputs are assumed, scores projected. Impact is scored 0.5 to 3; effort is in person-months.</span><span class="page"></span></footer>
+</section>
+
+<section class="slide" id="slide-7" data-drawn="N-06=55% N-07=24% N-13=180 thousand members N-31=18 points">
+  <div class="h">One direction for 2027</div>
+  <div class="st">Own-name skincare, sold to members</div>
+  <div class="why">
+    <div class="r"><span class="tag">Five Forces</span><span class="tx">Marketplaces cannot price-check it</span></div>
+    <div class="r"><span class="tag">SWOT</span><span class="tx">Gross margin {{N-06}} instead of {{N-07}}</span></div>
+    <div class="r"><span class="tag">Ansoff matrix</span><span class="tx">Sold to {{N-13}} who bought this year</span></div>
+  </div>
+  <div class="later">Parked for 2027: livestream selling, 2-hour delivery, provincial stores, skincare spa.</div>
+  <svg width="1280" height="720" viewBox="0 0 1280 720" style="position:absolute;left:0;top:0" stroke-linecap="round">
+    <rect x="880" y="520" width="200" height="240" rx="28" fill="#4B1E73"/>
+    <rect x="892" y="500" width="176" height="20" rx="6" fill="#AB72D3"/>
+    <path d="M900 500 V208 Q900 196 911.5 199.5 L1048.5 240.6 Q1060 244 1060 256 V500 Z" fill="#7FE2CE"/>
+    <line x1="926" y1="232" x2="926" y2="484" stroke="#D9F6EE" stroke-width="9"/>
+  </svg>
+  <div class="fig" style="left:1090px;top:186px;font-size:72px;color:var(--mint)">{{N-31|v}}</div>
+  <div class="s" style="left:1092px;top:266px;width:124px;color:#fff">points, the highest of five directions</div>
+  <footer class="foot"><span>Source: pages 3 to 6. The own-brand margin is assumed; scores are projected.</span><span class="page"></span></footer>
+</section>
+
+<section class="slide" id="slide-8" data-drawn="N-01=9.3 bn VND N-05=40 bn VND N-06=55% N-07=24% N-08=12.4 bn VND N-09=9 months">
+  <div class="h">Put in {{N-01}}, earn {{N-08}} more gross profit in year one</div>
+  <div class="fig" style="left:62px;top:190px;font-size:180px;color:var(--d2)">{{N-08|v}}<span class="u" style="font-size:46px">bn VND</span></div>
+  <div class="t" style="left:64px;top:382px;width:520px;color:var(--grey)">extra gross profit in the first 12 months, from April 2027</div>
+  <div class="eq">
+    <span class="term"><span class="fig">{{N-05|v}}<span class="u" style="font-size:18px">bn VND</span></span><span class="s">revenue</span></span>
+    <span class="op">×</span><span class="op">(</span>
+    <span class="term"><span class="fig">{{N-06}}</span><span class="s">own-brand margin</span></span>
+    <span class="op">−</span>
+    <span class="term"><span class="fig">{{N-07}}</span><span class="s">branded margin</span></span>
+    <span class="op">)</span>
+  </div>
+  <div class="s" style="left:640px;top:310px;width:560px;color:var(--grey)">Own-brand sales replace branded sales, so the extra profit is the gap between the margins.</div>
+  <svg width="1280" height="720" viewBox="0 0 1280 720" style="position:absolute;left:0;top:0">
+    <path d="M80 468 H926 V504 H80 Q64 504 64 488 V484 Q64 468 80 468 Z" fill="#793CA5"/>
+    <g fill="#AB72D3">
+      <rect x="64" y="516" width="88.67" height="84" rx="16"/><rect x="160.67" y="516" width="88.67" height="84" rx="16"/><rect x="257.33" y="516" width="88.67" height="84" rx="16"/><rect x="354" y="516" width="88.67" height="84" rx="16"/><rect x="450.67" y="516" width="88.67" height="84" rx="16"/><rect x="547.33" y="516" width="88.67" height="84" rx="16"/><rect x="644" y="516" width="88.67" height="84" rx="16"/><rect x="740.67" y="516" width="88.67" height="84" rx="16"/><rect x="837.33" y="516" width="88.67" height="84" rx="16"/>
+    </g>
+    <g fill="#7FE2CE"><rect x="934" y="516" width="88.67" height="84" rx="16"/><rect x="1030.67" y="516" width="88.67" height="84" rx="16"/><rect x="1127.33" y="516" width="88.67" height="84" rx="16"/></g>
+    <line x1="930" y1="430" x2="930" y2="640" stroke="#4B1E73" stroke-width="3" stroke-linecap="round"/>
+  </svg>
+  <div class="s" style="left:84px;top:474px;color:#fff;font-size:17px;font-weight:600">Capital {{N-01}}, repaid by nine months of extra profit</div>
+  <div class="s" style="left:946px;top:428px;font-size:19px;font-weight:600;color:var(--d2)">Payback after {{N-09}}</div>
+  <div class="s" style="left:946px;top:458px;width:270px;font-size:16px;color:var(--grey)">The last three months are profit after capital</div>
+  <div class="mo"><span>Month 1</span><span>Month 2</span><span>Month 3</span><span>Month 4</span><span>Month 5</span><span>Month 6</span><span>Month 7</span><span>Month 8</span><span>Month 9</span><span>Month 10</span><span>Month 11</span><span>Month 12</span></div>
+  <footer class="foot"><span>Source: own-brand business plan, 2027 finance budget. Revenue, capital and own-brand margin are assumed; extra profit and payback are projected, spread evenly over 12 months.</span><span class="page"></span></footer>
+</section>
+
+<section class="slide" id="slide-9" data-drawn="N-05=40 bn VND N-52=45 thousand members N-53=25% N-13=180 thousand members N-54=35% N-55=22% N-56=0.5%">
+  <div class="h">One objective, four results measured after the first 12 months</div>
+  <div class="s" style="left:64px;top:188px;font-weight:600;color:var(--d2)">Objective for year one</div>
+  <div class="dsp" style="left:64px;top:216px;width:1120px;font-size:38px;line-height:1.2;color:var(--mid);text-wrap:balance">Members choose the chain's own skincare because it suits their skin and is worth the price</div>
+  <div class="tile" style="left:64px">
+    <div class="fig">{{N-05|v}}<span class="u" style="font-size:20px">bn VND</span></div>
+    <div class="nm">Own-brand revenue</div>
+    <div class="s">No such product today</div>
+  </div>
+  <div class="tile" style="left:358px">
+    <div class="fig">{{N-52|v}}<span class="u" style="font-size:20px">thousand</span></div>
+    <div class="nm">Members who buy at least once</div>
+    <div class="s">{{N-53}} of the {{N-13}} who bought this year</div>
+    <svg width="222" height="12" viewBox="0 0 222 12" style="position:absolute;left:24px;top:256px"><rect x="0" y="0" width="222" height="12" rx="6" fill="#F0E1FD"/><path d="M6 0 H55.5 V12 H6 Q0 12 0 6 Q0 0 6 0 Z" fill="#793CA5"/></svg>
+  </div>
+  <div class="tile" style="left:652px">
+    <div class="fig">{{N-54}}</div>
+    <div class="nm">Repeat purchase within 90 days</div>
+    <div class="s">Branded skincare today: {{N-55}}</div>
+    <svg width="222" height="12" viewBox="0 0 222 12" style="position:absolute;left:24px;top:256px"><rect x="0" y="0" width="222" height="12" rx="6" fill="#F0E1FD"/><path d="M6 0 H48.8 V12 H6 Q0 12 0 6 Q0 0 6 0 Z" fill="#AB72D3"/><line x1="54" y1="6" x2="72" y2="6" stroke="#793CA5" stroke-width="4" stroke-dasharray="1 7" stroke-linecap="round"/><circle cx="77.7" cy="6" r="6" fill="#793CA5"/></svg>
+  </div>
+  <div class="tile" style="left:946px">
+    <div class="fig">≤ {{N-56}}</div>
+    <div class="nm">Orders with a skin reaction complaint</div>
+    <div class="s">Safety limit: above it, stop selling that item</div>
+  </div>
+  <footer class="foot"><span>Source: targets set by the sales and quality directors (assumed); loyalty system 12/2025–11/2026. Target member count is projected. Bars: 0 to 100%.</span><span class="page"></span></footer>
+</section>
+
+<section class="slide" id="slide-10" data-drawn="N-57=60% N-27=300 shoppers N-56=0.5%">
+  <div class="side">
+    <div class="fig" style="left:40px;top:178px;font-size:200px;color:#fff">{{N-57|v}}<span class="u" style="font-size:64px">%</span></div>
+    <div class="t" style="left:40px;top:384px;width:620px;font-size:23px;color:#fff;font-weight:600">of the first batch must sell within 90 days</div>
+    <div class="t" style="left:40px;top:420px;width:620px;color:var(--pale)">Below this, no second order. Each lipstick is a tenth of the first batch.</div>
+    <svg width="620" height="140" viewBox="0 0 620 140" style="position:absolute;left:40px;top:476px" stroke-linecap="round">
+      <g fill="#4B1E73"><rect x="-6" y="84" width="52" height="40" rx="10"/><rect x="56" y="84" width="52" height="40" rx="10"/><rect x="118" y="84" width="52" height="40" rx="10"/><rect x="180" y="84" width="52" height="40" rx="10"/><rect x="242" y="84" width="52" height="40" rx="10"/><rect x="304" y="84" width="52" height="40" rx="10"/><rect x="366" y="84" width="52" height="40" rx="10"/><rect x="428" y="84" width="52" height="40" rx="10"/><rect x="490" y="84" width="52" height="40" rx="10"/><rect x="552" y="84" width="52" height="40" rx="10"/></g>
+      <g fill="#F0E1FD">
+        <path d="M0 80 V26 Q0 18 7.7 20.3 L32.3 27.7 Q40 30 40 38 V80 Z"/><path d="M62 80 V26 Q62 18 69.7 20.3 L94.3 27.7 Q102 30 102 38 V80 Z"/><path d="M124 80 V26 Q124 18 131.7 20.3 L156.3 27.7 Q164 30 164 38 V80 Z"/><path d="M186 80 V26 Q186 18 193.7 20.3 L218.3 27.7 Q226 30 226 38 V80 Z"/><path d="M248 80 V26 Q248 18 255.7 20.3 L280.3 27.7 Q288 30 288 38 V80 Z"/><path d="M310 80 V26 Q310 18 317.7 20.3 L342.3 27.7 Q350 30 350 38 V80 Z"/>
+      </g>
+      <g fill="none" stroke="#E1CAF5" stroke-width="2.5" stroke-dasharray="2 6">
+        <path d="M372 80 V26 Q372 18 379.7 20.3 L404.3 27.7 Q412 30 412 38 V80 Z"/><path d="M434 80 V26 Q434 18 441.7 20.3 L466.3 27.7 Q474 30 474 38 V80 Z"/><path d="M496 80 V26 Q496 18 503.7 20.3 L528.3 27.7 Q536 30 536 38 V80 Z"/><path d="M558 80 V26 Q558 18 565.7 20.3 L590.3 27.7 Q598 30 598 38 V80 Z"/>
+      </g>
+      <line x1="361" y1="4" x2="361" y2="132" stroke="#fff" stroke-width="4"/>
+    </svg>
+  </div>
+  <div class="h">If it sells slowly, we stop ordering</div>
+  <div class="rk" style="top:52px;height:226px;border-top:1px solid rgba(75,30,115,.25)">
+    <div class="dsp" style="left:0;top:22px;font-size:26px;color:var(--d2)">Skin reactions</div>
+    <div class="fig" style="left:0;top:74px;font-size:76px;color:var(--mid)">{{N-56|v}}<span class="u" style="font-size:28px">%</span></div>
+    <div class="t" style="left:206px;top:80px;width:258px;font-size:18px;color:var(--d2)">of orders with a complaint: above this, stop selling that item</div>
+    <div class="t" style="left:0;top:176px;width:464px">Before launch: {{N-27}} test it, 01–03/2027.</div>
+  </div>
+  <div class="rk" style="top:294px;height:150px;border-top:1px solid rgba(75,30,115,.25)">
+    <div class="dsp" style="left:0;top:22px;font-size:26px;color:var(--d2)">First-batch stock left over</div>
+    <div class="t" style="left:0;top:66px;width:464px">A small first batch, reordered at the selling pace.</div>
+    <div class="t b" style="left:0;top:100px;width:464px;color:var(--mid)">Stop at the {{N-57}} threshold on the left.</div>
+  </div>
+  <div class="rk" style="top:462px;height:186px;border:2px dashed var(--mid);border-radius:16px;box-sizing:border-box">
+    <div class="s b" style="left:26px;top:20px;color:var(--mid)">Not yet clarified</div>
+    <div class="dsp" style="left:26px;top:50px;width:410px;font-size:26px;line-height:1.25;color:var(--d2);text-wrap:balance">Will big brands cut our discounts?</div>
+    <div class="t" style="left:26px;top:134px;width:410px;color:var(--grey)">The commercial director answers.</div>
+  </div>
+  <footer class="foot"><span class="src">Source: thresholds set by finance and quality; trial 01–03/2027. All assumed.</span><span class="page"></span></footer>
+</section>
+
+<section class="slide" id="slide-11" data-drawn="">
+  <div class="h">Two questions remain, one blocks the launch</div>
+  <div class="oq" style="top:196px;height:228px;background:#fff">
+    <div class="tag" style="color:var(--mid)">Blocks the launch date</div>
+    <div class="qq" style="font-size:34px">Which of the two manufacturers that quoted do we choose?</div>
+    <div class="who" style="top:160px">The purchasing director answers, by 20 January 2027.</div>
+  </div>
+  <div class="oq" style="top:444px;height:200px">
+    <div class="tag">Does not block, follow up later</div>
+    <div class="qq" style="font-size:28px">Will big brands cut their discounts when the chain sells its own brand?</div>
+    <div class="who" style="top:140px">The commercial director answers.</div>
+  </div>
+  <svg width="1280" height="720" viewBox="0 0 1280 720" style="position:absolute;left:0;top:0" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="880" y="470" width="220" height="290" rx="28" fill="#F0E1FD"/>
+    <rect x="894" y="448" width="192" height="22" rx="6" fill="#AB72D3"/>
+    <path d="M902 448 V174 Q902 160 915.4 164 L1070.6 210 Q1084 214 1084 228 V448" fill="none" stroke="#793CA5" stroke-width="3" stroke-dasharray="2 10"/>
+  </svg>
+  <div class="s" style="left:904px;top:494px;width:172px;font-size:17px;color:var(--d2)">An empty lipstick: the first batch waits for its maker.</div>
+  <footer class="foot"><span style="color:var(--d2)">Source: the idea's open questions, 16/12/2026.</span><span class="page" style="color:var(--d2)"></span></footer>
+</section>
+
+<section class="slide" id="slide-12" data-drawn="N-07=24% N-08=12.4 bn VND N-09=9 months N-10=42 stores N-11=760 bn VND N-12=410 thousand members N-52=45 thousand members">
+  <div class="h">Six methods led to one choice</div>
+  <div class="m" style="left:64px;top:184px">
+    <svg width="64" height="56" viewBox="0 0 64 56"><rect x="22" y="0" width="20" height="14" rx="4" fill="#E1CAF5"/><rect x="0" y="20" width="16" height="16" rx="4" fill="#E1CAF5"/><rect x="48" y="20" width="16" height="16" rx="4" fill="#E1CAF5"/><rect x="20" y="18" width="24" height="20" rx="5" fill="#793CA5"/><rect x="22" y="42" width="20" height="12" rx="4" fill="#F0E1FD"/></svg>
+    <div class="n">Five Forces</div><div class="o">Michael E. Porter, 1979</div><div class="r">Shoppers, big brands and marketplace sellers all squeeze the margin.</div>
+  </div>
+  <div class="m" style="left:64px;top:332px">
+    <svg width="64" height="56" viewBox="0 0 64 56"><rect x="0" y="0" width="28" height="26" rx="6" fill="#E1CAF5"/><rect x="32" y="0" width="32" height="26" rx="6" fill="#793CA5"/><rect x="0" y="30" width="28" height="26" rx="6" fill="#F0E1FD"/><rect x="32" y="30" width="32" height="26" rx="6" fill="#F0E1FD"/></svg>
+    <div class="n">Strengths, weaknesses, opportunities, threats (SWOT)</div><div class="o" style="top:66px">US corporate planners, 1960s</div><div class="r" style="top:92px">Strong in members, weak in selling the same goods.</div>
+  </div>
+  <div class="m" style="left:64px;top:480px">
+    <svg width="64" height="56" viewBox="0 0 64 56"><rect x="0" y="0" width="30" height="26" rx="6" fill="#F0E1FD"/><rect x="34" y="0" width="30" height="26" rx="6" fill="#793CA5"/><rect x="0" y="30" width="30" height="26" rx="6" fill="#F0E1FD"/><rect x="34" y="30" width="30" height="26" rx="6" fill="#F0E1FD"/><rect x="40" y="10" width="18" height="6" rx="3" fill="#7FE2CE"/></svg>
+    <div class="n">Ansoff growth matrix</div><div class="o">H. Igor Ansoff, 1957</div><div class="r">The own brand is a new product for existing customers.</div>
+  </div>
+  <div class="m" style="left:460px;top:184px">
+    <svg width="64" height="56" viewBox="0 0 64 56"><rect x="0" y="0" width="64" height="8" rx="4" fill="#7FE2CE"/><rect x="0" y="12" width="45" height="8" rx="4" fill="#AB72D3"/><rect x="0" y="24" width="21" height="8" rx="4" fill="#AB72D3"/><rect x="0" y="36" width="16" height="8" rx="4" fill="#AB72D3"/><rect x="0" y="48" width="9" height="8" rx="4" fill="#AB72D3"/></svg>
+    <div class="n">RICE scoring</div><div class="o">Sean McBride, Intercom product team</div><div class="r">The own brand leads the five directions.</div>
+  </div>
+  <div class="m" style="left:460px;top:332px">
+    <svg width="64" height="56" viewBox="0 0 64 56"><rect x="0" y="0" width="64" height="20" rx="6" fill="#793CA5"/><rect x="0" y="26" width="13" height="30" rx="4" fill="#E1CAF5"/><rect x="17" y="26" width="13" height="30" rx="4" fill="#E1CAF5"/><rect x="34" y="26" width="13" height="30" rx="4" fill="#E1CAF5"/><rect x="51" y="26" width="13" height="30" rx="4" fill="#E1CAF5"/></svg>
+    <div class="n">Objectives and key results</div><div class="o">Andy Grove at Intel; John Doerr</div><div class="r">One objective, four results, one safety limit.</div>
+  </div>
+  <div class="m" style="left:460px;top:480px">
+    <svg width="64" height="56" viewBox="0 0 64 56"><rect x="0" y="22" width="64" height="12" rx="6" fill="#F0E1FD"/><path d="M6 22 H38 V34 H6 Q0 34 0 28 Q0 22 6 22 Z" fill="#AB72D3"/><line x1="38" y1="10" x2="38" y2="46" stroke="#793CA5" stroke-width="4" stroke-linecap="round"/></svg>
+    <div class="n">Pre-mortem</div><div class="o">Gary Klein, 2007</div><div class="r">Three ways it could fail, two stop thresholds.</div>
+  </div>
+  <div class="side">
+    <div class="dsp" style="left:36px;top:40px;font-size:26px;color:var(--d2)">Kinds of figures</div>
+    <div class="flow" style="position:absolute;left:36px;top:100px;width:328px">
+      <div class="t" style="font-size:18px;font-weight:600;color:var(--mid)">Measured</div>
+      <div class="t" style="font-size:18px;margin-bottom:26px">The chain's {{N-10}}, revenue {{N-11}}, margin {{N-07}}, {{N-12}}, the shopper survey, the price check.</div>
+      <div class="t" style="font-size:18px;font-weight:600;color:var(--mid)">Assumed</div>
+      <div class="t" style="font-size:18px;margin-bottom:26px">Own-brand capital, revenue and margin; pressure scores; scoring inputs; targets and stop thresholds.</div>
+      <div class="t" style="font-size:18px;font-weight:600;color:var(--mid)">Projected</div>
+      <div class="t" style="font-size:18px;margin-bottom:26px">Extra gross profit {{N-08}}, payback {{N-09}}, the five scores, the {{N-52}} target.</div>
+      <div class="t" style="font-size:18px;font-weight:600;color:var(--mid)">Not yet clarified</div>
+      <div class="t" style="font-size:18px">Which manufacturer; whether big brands cut their discounts.</div>
+    </div>
+  </div>
+  <footer class="foot"><span>Source: the idea record, 16/12/2026. Every company, figure and survey in this report is fictional.</span><span class="page"></span></footer>
+</section>

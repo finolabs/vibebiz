@@ -1,0 +1,462 @@
+<!--
+Plan. Motif: the leaf. One leaf is one percent of what a store orders in a day (10 million ₫); the six that fall are the 6% thrown away at closing.
+Colour: fresh mint and white. Headlines and large figures deep green; ink only for small running text. No full deep slide.
+Deep panels only on slide 4 (the root) and slide 9 (the chosen option). Violet once: the months that are profit (slide 8).
+1 | Throw less fresh food away at closing | 100 leaves, 6 holes, 6 white leaves fallen past the bottom edge | mint | the leaf field
+2 | Approve 900 million ₫, 10 stores, 12 weeks | giant 900 over a three-part budget bar | tint | 900
+3 | 13.14 billion ₫ thrown away a year | driver tree: root panel, three factors, the 6% lever lit | white + mint panel | 13.14
+4 | Root cause: no forecast | five whys as a descending stair into the root panel | white + deep panel | the root and 68%
+5 | Rainy days waste several times more | the week as seven piles of leaves across the slide, rainy days deep | tint | the rainy-day pile
+6 | System suggests, manager approves | the nightly loop of four stations, then 40 vs 10 minutes at true length | mint (turn) | the 21:00 station
+7 | Controlled pilot, stop at week 6 | two lanes on a 12-week axis, split at week 6 + threshold panel | white + mint panel | 1 point
+8 | Repaid in 8 months | the sum 4.38 − 1.08 = 3.3, then twelve month tiles, eight pay back | tint | 8 months
+9 | Renting matches building at a third of the cost | four columns of unequal weight, rows aligned, chosen one on deep | white | chosen column
+10 | Managers keep approval | RACI grid, A cells on deep | mint | the A cells
+11 | Two open questions | two open cards pinned to their deadlines on the pilot weeks, three untested figures | tint | question 1
+12 | Methods and kinds of figure | ruled method rows, one leaf per figure by kind, weighed panel | white + tint panel | the leaf row
+-->
+<style>
+.slide{--ink:#0B0B17;--deep:#084639;--d2:#156B58;--mid:#50A995;--mint:#7FE2CE;--tint:#D9F6EE;--vio:#AB72D3;--vio-d:#793CA5;color:var(--ink);font-family:"VB Sans",sans-serif}
+.g-mint{background:var(--mint)}
+.g-tint{background:var(--tint)}
+.a{position:absolute}
+.h{position:absolute;left:64px;top:52px;width:1152px;font-family:"Be Vietnam Pro";font-weight:600;font-size:46px;line-height:1.2;letter-spacing:-0.028em;color:var(--deep)}
+.hn{width:660px;font-size:44px}
+.f{font-family:"Be Vietnam Pro";font-weight:600;letter-spacing:-0.05em;line-height:0.9;color:var(--deep)}
+.d{font-family:"Be Vietnam Pro";font-weight:600;letter-spacing:-0.02em;color:var(--deep)}
+.u{font-family:"Be Vietnam Pro";font-weight:600;letter-spacing:-0.02em;color:var(--deep)}
+.t17{font-size:17px;line-height:1.35}
+.t18{font-size:18px;line-height:1.35}
+.t20{font-size:20px;line-height:1.35}
+.t22{font-size:22px;line-height:1.35}
+.c-mint{color:var(--mint)}
+.c-tint{color:var(--tint)}
+.c-d2{color:var(--d2)}
+.c-deep{color:var(--deep)}
+.c-vio{color:var(--vio-d)}
+.on-deep{color:#fff}
+.on-deep .f,.on-deep .d,.on-deep .u{color:#fff}
+.on-deep .c-mint{color:var(--mint)}
+.on-deep .c-tint{color:var(--tint)}
+.g-mint .c-d2{color:var(--deep)}
+.foot{color:var(--d2)}
+.g-mint .foot{color:var(--deep)}
+.foot .src{max-width:1000px}
+.split .foot .src{max-width:640px}
+.split .foot .page{color:var(--tint)}
+.split-m .foot .page{color:var(--deep)}
+.panel{position:absolute;border-radius:28px}
+.blk{position:absolute;border-radius:16px}
+.rule{border-top:1px solid rgba(11,11,23,.22)}
+.on-deep .rule{border-top:1px solid rgba(217,246,238,.3)}
+.cell{position:absolute;width:186px;height:76px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-family:"Be Vietnam Pro";font-weight:600;font-size:40px;letter-spacing:-0.02em;color:var(--deep)}
+.lab{background:#fff;padding:0 8px}
+</style>
+
+<section class="slide g-mint" id="slide-1" data-drawn="N-03=6%">
+  <svg class="a" style="left:0;top:0" width="1280" height="720" viewBox="0 0 1280 720" aria-hidden="true">
+    <defs>
+      <symbol id="leaf" viewBox="0 0 100 100">
+        <path d="M12 88 C12 44 44 12 88 12 C88 56 56 88 12 88 Z" stroke-width="9" stroke-linejoin="round"/>
+        <path d="M22 78 L66 34" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="5" stroke-linecap="round"/>
+      </symbol>
+      <pattern id="leafgrid" patternUnits="userSpaceOnUse" x="664" y="20" width="62" height="62">
+        <use href="#leaf" x="0" y="0" width="50" height="50" fill="#084639" stroke="#084639" style="color:#ffffff"/>
+      </pattern>
+    </defs>
+    <rect x="664" y="20" width="620" height="620" fill="url(#leafgrid)"/>
+    <g fill="#7FE2CE">
+      <rect x="660" y="574" width="58" height="58"/>
+      <rect x="846" y="574" width="58" height="58"/>
+      <rect x="1094" y="574" width="58" height="58"/>
+      <rect x="970" y="512" width="58" height="58"/>
+      <rect x="1156" y="512" width="58" height="58"/>
+      <rect x="784" y="450" width="58" height="58"/>
+    </g>
+    <g fill="none" stroke="#156B58" stroke-dasharray="7 9" stroke-linecap="round">
+      <use href="#leaf" x="664" y="578" width="50" height="50"/>
+      <use href="#leaf" x="850" y="578" width="50" height="50"/>
+      <use href="#leaf" x="1098" y="578" width="50" height="50"/>
+      <use href="#leaf" x="974" y="516" width="50" height="50"/>
+      <use href="#leaf" x="1160" y="516" width="50" height="50"/>
+      <use href="#leaf" x="788" y="454" width="50" height="50"/>
+    </g>
+    <g fill="#ffffff" stroke="#ffffff" style="color:#084639">
+      <g transform="rotate(100 735 687)"><use href="#leaf" x="710" y="662" width="50" height="50"/></g>
+      <g transform="rotate(200 875 701)"><use href="#leaf" x="850" y="676" width="50" height="50"/></g>
+      <g transform="rotate(60 965 680)"><use href="#leaf" x="940" y="655" width="50" height="50"/></g>
+      <g transform="rotate(150 1085 707)"><use href="#leaf" x="1060" y="682" width="50" height="50"/></g>
+      <g transform="rotate(-30 1175 685)"><use href="#leaf" x="1150" y="660" width="50" height="50"/></g>
+      <g transform="rotate(120 1250 712)"><use href="#leaf" x="1225" y="687" width="50" height="50"/></g>
+    </g>
+  </svg>
+  <div class="a c-deep" style="left:64px;top:60px;width:570px;font-family:'Be Vietnam Pro';font-weight:600;font-size:84px;line-height:1.06;letter-spacing:-0.035em">Throw less fresh food away at closing</div>
+  <div class="a u" style="left:64px;top:440px;width:520px;font-size:28px;line-height:1.3">Each evening the system suggests every store's fresh order</div>
+  <div class="a c-deep t18" style="left:64px;top:572px;width:540px">Each leaf is one percent of the fresh food a store orders in a day; {{N-03}} falls at closing.</div>
+  <div class="a c-deep" style="left:64px;top:646px;width:540px;font-size:15px;line-height:1.4">Pilot approval request · Version 16/12/2026</div>
+</section>
+
+<section class="slide g-tint" id="slide-2" data-drawn="N-20=900 million ₫ N-24=10 stores N-26=12 weeks N-03=6% N-29=4% N-31=1 pts N-21=300 million ₫ N-22=360 million ₫ N-23=240 million ₫">
+  <div class="h">Approve {{N-20}} to try forecast ordering in {{N-24}} for {{N-26}}</div>
+  <div class="a" style="left:64px;top:206px;white-space:nowrap"><span class="f" style="font-size:230px">{{N-20|v}}</span><span class="u" style="font-size:48px;margin-left:16px">million ₫</span></div>
+  <div class="a" style="left:852px;top:200px;width:364px">
+    <div class="rule" style="padding:14px 0 16px"><div class="t17">Target waste rate</div><div class="d" style="font-size:30px;line-height:1.25">{{N-03}} → {{N-29}}</div></div>
+    <div class="rule" style="padding:14px 0 16px"><div class="t17">Stop at week 6 if waste falls</div><div class="d" style="font-size:30px;line-height:1.25">Under {{N-31|v}} point</div></div>
+    <div class="rule" style="padding:14px 0 16px"><div class="t17">Decision needed</div><div class="d" style="font-size:30px;line-height:1.25">By 15/01/2027</div></div>
+  </div>
+  <div class="blk on-deep" style="left:64px;top:508px;width:384px;height:104px;background:var(--deep);border-radius:16px 0 0 16px;padding:18px 24px"><div class="d" style="font-size:32px;line-height:1.1">{{N-21}}</div><div class="t17" style="margin-top:6px">Forecast software, model set-up</div></div>
+  <div class="blk on-deep" style="left:448px;top:508px;width:461px;height:104px;background:var(--d2);border-radius:0;padding:18px 24px"><div class="d" style="font-size:32px;line-height:1.1">{{N-22}}</div><div class="t17" style="margin-top:6px">Links to sales, stock and supplier data</div></div>
+  <div class="blk" style="left:909px;top:508px;width:307px;height:104px;background:var(--mint);border-radius:0 16px 16px 0;padding:18px 24px"><div class="d" style="font-size:32px;line-height:1.1">{{N-23}}</div><div class="t17 c-deep" style="margin-top:6px">Training, one person to follow up</div></div>
+  <footer class="foot"><span class="src">Source: pilot budget Q1 2027, software quote, technology and operations estimates (assumed); today's waste rate worked out from Q3 2026 reports.</span><span class="page"></span></footer>
+</section>
+
+<section class="slide" id="slide-3" data-drawn="N-06=13.14 billion ₫ N-04=600 thousand ₫ N-01=60 stores N-05=365 days N-02=10 million ₫ N-03=6% N-29=4%">
+  <div class="h">Fresh food thrown away: {{N-06}} a year</div>
+  <svg class="a" style="left:0;top:0" width="1280" height="720" viewBox="0 0 1280 720" aria-hidden="true">
+    <g fill="none" stroke="#50A995" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M544 404 C584 404 584 242 624 242"/>
+      <path d="M544 404 L624 404"/>
+      <path d="M544 404 C584 404 584 566 624 566"/>
+      <path d="M872 242 L952 242"/>
+      <path d="M872 242 C912 242 912 418 952 418"/>
+    </g>
+  </svg>
+  <div class="panel" style="left:64px;top:176px;width:480px;height:456px;background:var(--mint);padding:36px 36px">
+    <div class="t20 c-deep">Fresh food thrown away each year</div>
+    <div class="f" style="font-size:128px;margin-top:104px">{{N-06|v}}</div>
+    <div class="u" style="font-size:40px;margin-top:10px">billion ₫</div>
+    <div class="t18 c-deep" style="position:absolute;left:36px;bottom:32px;width:400px">Daily waste × stores × trading days</div>
+  </div>
+  <div class="blk" style="left:624px;top:176px;width:248px;height:132px;background:var(--tint);padding:22px 24px"><div class="d" style="font-size:44px;line-height:1.1">{{N-04|v}}<span style="font-size:20px;margin-left:6px">thousand ₫</span></div><div class="t17 c-d2" style="margin-top:8px">waste per store per day</div></div>
+  <div class="a d c-d2" style="left:624px;top:306px;width:248px;text-align:center;font-size:30px;line-height:34px">×</div>
+  <div class="blk" style="left:624px;top:338px;width:248px;height:132px;background:var(--tint);padding:22px 24px"><div class="d" style="font-size:44px;line-height:1.1">{{N-01|v}}<span style="font-size:20px;margin-left:6px">stores</span></div><div class="t17 c-d2" style="margin-top:8px">open today</div></div>
+  <div class="a d c-d2" style="left:624px;top:468px;width:248px;text-align:center;font-size:30px;line-height:34px">×</div>
+  <div class="blk" style="left:624px;top:500px;width:248px;height:132px;background:var(--tint);padding:22px 24px"><div class="d" style="font-size:44px;line-height:1.1">{{N-05|v}}<span style="font-size:20px;margin-left:6px">days</span></div><div class="t17 c-d2" style="margin-top:8px">open each year</div></div>
+  <div class="blk" style="left:952px;top:176px;width:264px;height:132px;background:var(--tint);padding:22px 24px"><div class="d" style="font-size:44px;line-height:1.1">{{N-02|v}}<span style="font-size:20px;margin-left:6px">million ₫</span></div><div class="t17 c-d2" style="margin-top:8px">fresh food ordered a day</div></div>
+  <div class="a d c-d2" style="left:952px;top:306px;width:264px;text-align:center;font-size:30px;line-height:34px">×</div>
+  <div class="blk" style="left:952px;top:338px;width:264px;height:160px;background:var(--mint);padding:22px 24px"><div class="f" style="font-size:76px">{{N-03}}</div><div class="t18 c-deep" style="margin-top:12px">waste rate</div></div>
+  <div class="a t18 c-d2" style="left:952px;top:522px;width:264px">This proposal changes only this number: from {{N-03}} to {{N-29}}.</div>
+  <footer class="foot"><span class="src">Source: waste and fresh-order reports at cost, Q3 2026 (measured); store list 12/2026. Waste rate and yearly total are worked out; the target is assumed.</span><span class="page"></span></footer>
+</section>
+
+<section class="slide split" id="slide-4" data-drawn="N-03=6% N-08=40 min N-09=240 items N-07=68%">
+  <div class="panel" style="left:776px;top:24px;width:480px;height:672px;background:var(--deep)"></div>
+  <div class="h hn">Root cause: orders are placed with no forecast to go on</div>
+  <svg class="a" style="left:0;top:0" width="1280" height="720" viewBox="0 0 1280 720" aria-hidden="true">
+    <path d="M76 196 L76 282 L98 282 L98 368 L120 368 L120 454 L142 454 L142 540 L164 540" fill="none" stroke="#50A995" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M700 565 L776 565" fill="none" stroke="#50A995" stroke-width="3" stroke-linecap="round"/>
+    <g fill="#156B58">
+      <circle cx="76" cy="196" r="8"/>
+      <circle cx="98" cy="282" r="8"/>
+      <circle cx="120" cy="368" r="8"/>
+      <circle cx="142" cy="454" r="8"/>
+      <circle cx="164" cy="540" r="8"/>
+    </g>
+  </svg>
+  <div class="a" style="left:100px;top:182px;width:640px"><div class="t17 c-d2">What we see</div><div class="d" style="font-size:24px;line-height:1.3">{{N-03}} of fresh food is thrown away at closing</div></div>
+  <div class="a" style="left:122px;top:268px;width:620px"><div class="t17 c-d2">Why?</div><div class="t22">Every day we order more than we sell</div></div>
+  <div class="a" style="left:144px;top:354px;width:600px"><div class="t17 c-d2">Why?</div><div class="t22">On rainy and quiet days sales drop, but orders do not</div></div>
+  <div class="a" style="left:166px;top:440px;width:580px"><div class="t17 c-d2">Why?</div><div class="t22">Tomorrow's order copies today's numbers</div></div>
+  <div class="a" style="left:188px;top:526px;width:496px"><div class="t17 c-d2">Why?</div><div class="t22">A manager has {{N-08}} for {{N-09}}, too little to work out each line</div></div>
+  <div class="a on-deep" style="left:816px;top:64px;width:400px">
+    <div class="t20 c-mint">Why? The root cause</div>
+    <div class="d" style="font-size:32px;line-height:1.25;margin-top:12px">No forecast by weather, weekday or promotion to order from</div>
+    <div class="f c-mint" style="font-size:168px;margin-top:44px">{{N-07|v}}<span class="u c-mint" style="font-size:48px;letter-spacing:0">%</span></div>
+    <div class="t20 c-tint" style="margin-top:16px">of fresh lines are ordered at exactly the previous day's quantity</div>
+  </div>
+  <footer class="foot"><span class="src">Source: order log and waste report Q3 2026; store manager survey 11/2026 (measured). The waste rate is worked out.</span><span class="page"></span></footer>
+</section>
+
+<section class="slide g-tint" id="slide-5" data-drawn="N-10=0.4 million ₫ N-11=0.3 million ₫ N-12=1.4 million ₫ N-13=0.5 million ₫ N-14=0.4 million ₫ N-15=0.1 million ₫ N-16=1.1 million ₫ N-17=4.2 million ₫ N-18=70 million ₫ N-03=6% N-02=10 million ₫">
+  <div class="h">Rainy days waste several times more than dry ones, because the order never changes</div>
+  <svg class="a" style="left:0;top:0" width="1280" height="720" viewBox="0 0 1280 720" aria-hidden="true">
+    <g fill="#50A995" stroke="#50A995" style="color:#084639">
+      <use href="#leaf" x="64" y="552" width="40" height="40"/><use href="#leaf" x="112" y="552" width="40" height="40"/><use href="#leaf" x="160" y="552" width="40" height="40"/>
+      <use href="#leaf" x="64" y="504" width="40" height="40"/>
+      <use href="#leaf" x="232" y="552" width="40" height="40"/><use href="#leaf" x="280" y="552" width="40" height="40"/><use href="#leaf" x="328" y="552" width="40" height="40"/>
+      <use href="#leaf" x="568" y="552" width="40" height="40"/><use href="#leaf" x="616" y="552" width="40" height="40"/><use href="#leaf" x="664" y="552" width="40" height="40"/>
+      <use href="#leaf" x="568" y="504" width="40" height="40"/><use href="#leaf" x="616" y="504" width="40" height="40"/>
+      <use href="#leaf" x="736" y="552" width="40" height="40"/><use href="#leaf" x="784" y="552" width="40" height="40"/><use href="#leaf" x="832" y="552" width="40" height="40"/>
+      <use href="#leaf" x="736" y="504" width="40" height="40"/>
+      <use href="#leaf" x="904" y="552" width="40" height="40"/>
+    </g>
+    <g fill="#084639" stroke="#084639" style="color:#ffffff">
+      <use href="#leaf" x="400" y="552" width="40" height="40"/><use href="#leaf" x="448" y="552" width="40" height="40"/><use href="#leaf" x="496" y="552" width="40" height="40"/>
+      <use href="#leaf" x="400" y="504" width="40" height="40"/><use href="#leaf" x="448" y="504" width="40" height="40"/><use href="#leaf" x="496" y="504" width="40" height="40"/>
+      <use href="#leaf" x="400" y="456" width="40" height="40"/><use href="#leaf" x="448" y="456" width="40" height="40"/><use href="#leaf" x="496" y="456" width="40" height="40"/>
+      <use href="#leaf" x="400" y="408" width="40" height="40"/><use href="#leaf" x="448" y="408" width="40" height="40"/><use href="#leaf" x="496" y="408" width="40" height="40"/>
+      <use href="#leaf" x="400" y="360" width="40" height="40"/><use href="#leaf" x="448" y="360" width="40" height="40"/>
+      <use href="#leaf" x="1072" y="552" width="40" height="40"/><use href="#leaf" x="1120" y="552" width="40" height="40"/><use href="#leaf" x="1168" y="552" width="40" height="40"/>
+      <use href="#leaf" x="1072" y="504" width="40" height="40"/><use href="#leaf" x="1120" y="504" width="40" height="40"/><use href="#leaf" x="1168" y="504" width="40" height="40"/>
+      <use href="#leaf" x="1072" y="456" width="40" height="40"/><use href="#leaf" x="1120" y="456" width="40" height="40"/><use href="#leaf" x="1168" y="456" width="40" height="40"/>
+      <use href="#leaf" x="1072" y="408" width="40" height="40"/><use href="#leaf" x="1120" y="408" width="40" height="40"/>
+    </g>
+    <path d="M64 604 L1216 604" stroke="#50A995" stroke-width="2" stroke-linecap="round"/>
+  </svg>
+  <div class="a" style="left:338px;top:262px;width:260px;text-align:center;white-space:nowrap"><span class="f" style="font-size:84px">{{N-12|v}}</span><span class="u" style="font-size:22px;margin-left:6px">million ₫</span></div>
+  <div class="a" style="left:956px;top:310px;width:260px;text-align:right;white-space:nowrap"><span class="f" style="font-size:84px">{{N-16|v}}</span><span class="u" style="font-size:22px;margin-left:6px">million ₫</span></div>
+  <div class="a t20 c-d2" style="left:64px;top:614px;width:136px;text-align:center">Mon</div>
+  <div class="a t20 c-d2" style="left:232px;top:614px;width:136px;text-align:center">Tue</div>
+  <div class="a t20 d" style="left:400px;top:614px;width:136px;text-align:center">Wed · rain</div>
+  <div class="a t20 c-d2" style="left:568px;top:614px;width:136px;text-align:center">Thu</div>
+  <div class="a t20 c-d2" style="left:736px;top:614px;width:136px;text-align:center">Fri</div>
+  <div class="a t20 c-d2" style="left:904px;top:614px;width:136px;text-align:center">Sat</div>
+  <div class="a t20 d" style="left:1072px;top:614px;width:144px;text-align:center">Sun · rain</div>
+  <div class="a" style="left:64px;top:200px;width:260px">
+    <div class="t18">The whole week in one sample store</div>
+    <div class="d" style="font-size:40px;line-height:1.15;margin-top:6px">{{N-17}}</div>
+    <div class="t18" style="margin-top:6px">thrown away, {{N-03}} of {{N-18}} ordered</div>
+  </div>
+  <div class="a" style="left:640px;top:200px;width:330px">
+    <div class="d" style="font-size:24px;line-height:1.3">The order stays at {{N-02}} a day, rain or shine</div>
+    <div class="t17 c-d2" style="margin-top:14px">Each leaf is one percent of the day's order</div>
+  </div>
+  <footer class="foot"><span class="src">Source: waste and order reports of one sample store, week of 12–18/10/2026, at cost (measured). Weekly total and rate are worked out.</span><span class="page"></span></footer>
+</section>
+
+<section class="slide g-mint" id="slide-6" data-drawn="N-27=10 min N-09=240 items N-28=24 months N-08=40 min">
+  <div class="h">Each evening the system suggests the order; the manager edits and approves it in {{N-27}}</div>
+  <svg class="a" style="left:0;top:0" width="1280" height="720" viewBox="0 0 1280 720" aria-hidden="true">
+    <path d="M1081 420 L1081 446 L199 446 L199 428" fill="none" stroke="#084639" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M190 434 L199 424 L208 434" fill="none" stroke="#084639" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="510" y="572" width="570" height="56" rx="16" fill="none" stroke="#084639" stroke-opacity="0.55" stroke-width="2" stroke-dasharray="6 7"/>
+  </svg>
+  <div class="blk" style="left:64px;top:192px;width:270px;height:224px;background:#fff;padding:22px 24px"><div class="f" style="font-size:44px">20:00</div><div class="t18" style="margin-top:14px">The system suggests quantities for {{N-09}}, from {{N-28}} of sales, weather and promotions</div></div>
+  <div class="blk on-deep" style="left:358px;top:192px;width:270px;height:224px;background:var(--deep);padding:22px 24px"><div class="f c-mint" style="font-size:44px">21:00</div><div class="t18" style="margin-top:14px">The store manager fixes the outliers, approves and sends to suppliers</div></div>
+  <div class="blk" style="left:652px;top:192px;width:270px;height:224px;background:#fff;padding:22px 24px"><div class="f" style="font-size:44px">05:00</div><div class="t18" style="margin-top:14px">Goods arrive at the store</div></div>
+  <div class="blk" style="left:946px;top:192px;width:270px;height:224px;background:#fff;padding:22px 24px"><div class="f" style="font-size:44px">22:00</div><div class="t18" style="margin-top:14px">Waste is counted; the system learns for the next day</div></div>
+  <div class="a t17 c-deep" style="left:560px;top:456px;width:160px;text-align:center">every day</div>
+  <div class="a" style="left:64px;top:490px;width:240px"><div class="d" style="font-size:22px">Today</div><div class="t17">copy yesterday's order</div></div>
+  <div class="blk on-deep" style="left:320px;top:488px;width:760px;height:56px;background:var(--d2);padding:0 22px;display:flex;align-items:center;justify-content:flex-end"><span class="d" style="font-size:26px">{{N-08}}</span></div>
+  <div class="a" style="left:64px;top:574px;width:240px"><div class="d" style="font-size:22px">With suggestions</div><div class="t17">review the outliers</div></div>
+  <div class="blk on-deep" style="left:320px;top:572px;width:190px;height:56px;background:var(--deep);padding:0 20px;display:flex;align-items:center;justify-content:flex-end"><span class="d" style="font-size:26px">{{N-27}}</span></div>
+  <div class="a t17" style="left:536px;top:588px;width:520px">the part the system takes over</div>
+  <footer class="foot"><span class="src">Source: solution file; store manager survey 11/2026 (measured); approval time with suggestions is the vendor's estimate, not yet timed in stores (assumed).</span><span class="page"></span></footer>
+</section>
+
+<section class="slide split split-m" id="slide-7" data-drawn="N-26=12 weeks N-24=10 stores N-25=10 control stores N-31=1 pts N-41=24 months N-33=12% N-32=9%">
+  <div class="panel" style="left:776px;top:24px;width:480px;height:672px;background:var(--mint)"></div>
+  <div class="h hn">A controlled pilot that stops at week 6 if short</div>
+  <svg class="a" style="left:0;top:0" width="1280" height="720" viewBox="0 0 1280 720" aria-hidden="true">
+    <g stroke="#084639" stroke-width="2" stroke-linecap="round">
+      <line x1="388" y1="224" x2="388" y2="500"/>
+      <line x1="712" y1="224" x2="712" y2="500"/>
+    </g>
+    <g fill="#7FE2CE">
+      <rect x="64" y="252" width="18" height="18" rx="4"/><rect x="90" y="252" width="18" height="18" rx="4"/><rect x="116" y="252" width="18" height="18" rx="4"/><rect x="142" y="252" width="18" height="18" rx="4"/><rect x="168" y="252" width="18" height="18" rx="4"/>
+      <rect x="194" y="252" width="18" height="18" rx="4"/><rect x="220" y="252" width="18" height="18" rx="4"/><rect x="246" y="252" width="18" height="18" rx="4"/><rect x="272" y="252" width="18" height="18" rx="4"/><rect x="298" y="252" width="18" height="18" rx="4"/>
+    </g>
+    <g fill="none" stroke="#156B58" stroke-width="2">
+      <rect x="65" y="401" width="16" height="16" rx="4"/><rect x="91" y="401" width="16" height="16" rx="4"/><rect x="117" y="401" width="16" height="16" rx="4"/><rect x="143" y="401" width="16" height="16" rx="4"/><rect x="169" y="401" width="16" height="16" rx="4"/>
+      <rect x="195" y="401" width="16" height="16" rx="4"/><rect x="221" y="401" width="16" height="16" rx="4"/><rect x="247" y="401" width="16" height="16" rx="4"/><rect x="273" y="401" width="16" height="16" rx="4"/><rect x="299" y="401" width="16" height="16" rx="4"/>
+    </g>
+  </svg>
+  <div class="a t17 d" style="left:64px;top:190px;width:200px">Week 1</div>
+  <div class="a t17 d" style="left:396px;top:190px;width:212px">Week 6: stop or go on</div>
+  <div class="a t17 d" style="left:612px;top:190px;width:100px;text-align:right">Week 12</div>
+  <div class="a t20 d" style="left:324px;top:246px;white-space:nowrap"><span class="lab">{{N-24}} use suggestions</span></div>
+  <div class="blk" style="left:64px;top:284px;width:108px;height:52px;background:var(--tint);border-radius:16px 0 0 16px"></div>
+  <div class="blk on-deep" style="left:172px;top:284px;width:212px;height:52px;background:var(--deep);border-radius:0 8px 8px 0;padding:0 18px;display:flex;align-items:center"><span class="t17">On suggestions</span></div>
+  <div class="blk on-deep" style="left:392px;top:284px;width:320px;height:52px;background:var(--deep);border-radius:8px 16px 16px 8px;padding:0 18px;display:flex;align-items:center"><span class="t17">Run on, measure against control</span></div>
+  <div class="a t20 d" style="left:324px;top:395px;white-space:nowrap"><span class="lab">{{N-25}}</span></div>
+  <div class="blk" style="left:64px;top:432px;width:320px;height:52px;background:var(--tint);border-radius:16px 8px 8px 16px;padding:0 22px;display:flex;align-items:center"><span class="t17 c-d2">Order as today</span></div>
+  <div class="blk" style="left:392px;top:432px;width:320px;height:52px;background:var(--tint);border-radius:8px 16px 16px 8px"></div>
+  <div class="a t17 c-d2" style="left:64px;top:528px;width:300px">Weeks 1–2: connect data, train store managers</div>
+  <div class="a t17 c-d2" style="left:420px;top:528px;width:292px;text-align:right">Week 12: the board decides on roll-out</div>
+  <div class="a t17 c-d2" style="left:64px;top:594px;width:640px">Both groups are measured over the same {{N-26}}, season and suppliers.</div>
+  <div class="a" style="left:816px;top:60px;width:400px">
+    <div class="t22 c-deep">At week 6, pilot stores must waste less than the control group by at least</div>
+    <div style="margin-top:20px;white-space:nowrap"><span class="f" style="font-size:210px">{{N-31|v}}</span><span class="u" style="font-size:44px;margin-left:12px">point</span></div>
+    <div class="t20" style="margin-top:20px">Below that, the chain would need more than {{N-41}} to pay back: we stop.</div>
+    <div class="rule" style="margin-top:28px;padding-top:20px"><div class="t20">We also stop if stock-outs before 7 pm pass {{N-33}} two weeks running; today they are {{N-32}}.</div></div>
+  </div>
+  <footer class="foot"><span class="src">Source: pilot plan Q1 2027 (assumed); stock-out report Q3 2026 (measured); payback is worked out.</span><span class="page"></span></footer>
+</section>
+
+<section class="slide g-tint" id="slide-8" data-drawn="N-38=2.2 billion ₫ N-40=8 months N-06=13.14 billion ₫ N-43=8.76 billion ₫ N-34=4.38 billion ₫ N-35=1.08 billion ₫ N-36=3.3 billion ₫ N-20=900 million ₫ N-37=1.3 billion ₫ N-39=275 million ₫">
+  <div class="h">Roll-out: {{N-38}}, repaid in {{N-40}}</div>
+  <div class="a" style="left:64px;top:150px;white-space:nowrap"><span class="f" style="font-size:230px">{{N-40|v}}</span><span class="u" style="font-size:52px;margin-left:14px">months</span></div>
+  <div class="a" style="left:470px;top:176px;width:746px">
+    <div class="t20 c-d2">Fresh food thrown away each year</div>
+    <div class="d" style="font-size:30px;line-height:1.3">{{N-06}} → {{N-43}}</div>
+    <div style="display:flex;align-items:flex-start;gap:22px;margin-top:22px">
+      <div><div class="f" style="font-size:64px">{{N-34|v}}</div><div class="t17 c-d2" style="margin-top:10px">less waste</div></div>
+      <div class="d c-d2" style="font-size:48px;line-height:58px">−</div>
+      <div><div class="f" style="font-size:64px">{{N-35|v}}</div><div class="t17 c-d2" style="margin-top:10px">software fees</div></div>
+      <div class="d c-d2" style="font-size:48px;line-height:58px">=</div>
+      <div><div class="f" style="font-size:64px">{{N-36|v}}<span class="u" style="font-size:26px;letter-spacing:0;margin-left:8px">billion ₫</span></div><div class="t17 c-d2" style="margin-top:10px">kept each year</div></div>
+    </div>
+  </div>
+  <div class="a t17" style="left:64px;top:432px;width:752px">Months 1 to 8 repay {{N-38}}: the pilot, {{N-20}}, and roll-out, {{N-37}}</div>
+  <div class="a t17 c-vio d" style="left:832px;top:432px;width:376px">From month 9 the money kept is profit</div>
+  <svg class="a" style="left:0;top:0" width="1280" height="720" viewBox="0 0 1280 720" aria-hidden="true">
+    <g fill="#084639">
+      <rect x="64" y="470" width="88" height="110" rx="16"/><rect x="160" y="470" width="88" height="110" rx="16"/><rect x="256" y="470" width="88" height="110" rx="16"/><rect x="352" y="470" width="88" height="110" rx="16"/>
+      <rect x="448" y="470" width="88" height="110" rx="16"/><rect x="544" y="470" width="88" height="110" rx="16"/><rect x="640" y="470" width="88" height="110" rx="16"/><rect x="736" y="470" width="88" height="110" rx="16"/>
+    </g>
+    <g fill="#AB72D3">
+      <rect x="832" y="470" width="88" height="110" rx="16"/><rect x="928" y="470" width="88" height="110" rx="16"/><rect x="1024" y="470" width="88" height="110" rx="16"/><rect x="1120" y="470" width="88" height="110" rx="16"/>
+    </g>
+  </svg>
+  <div class="a t17 c-d2" style="left:64px;top:594px;width:600px">Each tile is {{N-39}} kept in one month</div>
+  <div class="a t17 c-d2" style="left:1008px;top:594px;width:200px;text-align:right">Month 12</div>
+  <footer class="foot"><span class="src">Source: finance team estimate and software quote for 2027. Every figure here is assumed or worked out from the waste target, except today's waste.</span><span class="page"></span></footer>
+</section>
+
+<section class="slide" id="slide-9" data-drawn="N-06=13.14 billion ₫ N-44=0.5 pts N-45=120 million ₫ N-48=4 weeks N-30=2 pts N-38=2.2 billion ₫ N-26=12 weeks N-46=6.5 billion ₫ N-47=9 months">
+  <div class="h">Renting forecast software cuts waste as much as building, for about a third of the cost</div>
+  <svg class="a" style="left:0;top:0;z-index:2" width="1280" height="720" viewBox="0 0 1280 720" aria-hidden="true">
+    <rect x="318" y="328" width="40" height="12" rx="6" fill="#50A995"/>
+    <rect x="576" y="328" width="160" height="12" rx="6" fill="#7FE2CE"/>
+    <rect x="1000" y="328" width="160" height="12" rx="6" fill="#50A995"/>
+  </svg>
+  <div class="blk" style="left:64px;top:196px;width:206px;height:440px;background:var(--tint);padding:24px">
+    <div class="d" style="font-size:24px;line-height:1.25">Keep as is</div>
+    <div class="t17 c-d2" style="position:absolute;top:104px;left:24px">Waste cut</div>
+    <div class="d" style="position:absolute;top:150px;left:24px;font-size:28px">None</div>
+    <div class="t17 c-d2" style="position:absolute;top:220px;left:24px">Cost</div>
+    <div class="d" style="position:absolute;top:246px;left:24px;font-size:28px">None</div>
+    <div class="t17 c-d2" style="position:absolute;top:316px;left:24px;width:160px">Wasted a year</div>
+    <div class="d" style="position:absolute;top:342px;left:24px;font-size:28px;white-space:nowrap">{{N-06|v}}<span style="font-size:17px;margin-left:5px">billion ₫</span></div>
+  </div>
+  <div class="blk" style="left:294px;top:196px;width:234px;height:440px;background:var(--tint);padding:24px">
+    <div class="d" style="font-size:22px;line-height:1.25">Weekday factor table</div>
+    <div class="t17 c-d2" style="position:absolute;top:104px;left:24px">Waste cut</div>
+    <div class="d" style="position:absolute;top:150px;left:24px;font-size:28px">{{N-44}}</div>
+    <div class="t17 c-d2" style="position:absolute;top:220px;left:24px">Cost</div>
+    <div class="d" style="position:absolute;top:246px;left:24px;font-size:28px">{{N-45}}</div>
+    <div class="t17 c-d2" style="position:absolute;top:316px;left:24px">Running after</div>
+    <div class="d" style="position:absolute;top:342px;left:24px;font-size:28px">{{N-48}}</div>
+  </div>
+  <div class="panel on-deep" style="left:552px;top:176px;width:400px;height:480px;background:var(--deep);padding:24px">
+    <div class="d" style="font-size:30px;line-height:1.25">Rent forecast software</div>
+    <div class="t17 c-tint" style="position:absolute;top:124px;left:24px">Waste cut</div>
+    <div class="f c-mint" style="position:absolute;top:172px;left:24px;font-size:56px">{{N-30}}</div>
+    <div class="t17 c-tint" style="position:absolute;top:240px;left:24px">Cost, pilot and roll-out</div>
+    <div class="f c-mint" style="position:absolute;top:268px;left:24px;font-size:56px">{{N-38}}</div>
+    <div class="t17 c-tint" style="position:absolute;top:336px;left:24px">Running after</div>
+    <div class="d" style="position:absolute;top:362px;left:24px;font-size:28px">a {{N-26}} pilot</div>
+  </div>
+  <div class="blk" style="left:976px;top:196px;width:240px;height:440px;background:var(--tint);padding:24px">
+    <div class="d" style="font-size:24px;line-height:1.25">Build our own</div>
+    <div class="t17 c-d2" style="position:absolute;top:104px;left:24px">Waste cut</div>
+    <div class="d" style="position:absolute;top:150px;left:24px;font-size:28px">{{N-30}}</div>
+    <div class="t17 c-d2" style="position:absolute;top:220px;left:24px">Cost</div>
+    <div class="d" style="position:absolute;top:246px;left:24px;font-size:28px">{{N-46}}</div>
+    <div class="t17 c-d2" style="position:absolute;top:316px;left:24px">Running after</div>
+    <div class="d" style="position:absolute;top:342px;left:24px;font-size:28px">{{N-47}}</div>
+    <div class="t17" style="position:absolute;top:384px;left:24px;width:192px">Needs a data team</div>
+  </div>
+  <footer class="foot"><span class="src">Source: buying, technology and finance team estimates for 2027; software quote. Waste cuts and costs are all assumed or worked out.</span><span class="page"></span></footer>
+</section>
+
+<section class="slide g-mint" id="slide-10" data-drawn="N-20=900 million ₫ N-38=2.2 billion ₫">
+  <div class="h">Store managers still approve every order; the board decides twice</div>
+  <div class="a t18 d" style="left:424px;top:200px;width:186px;text-align:center">Board</div>
+  <div class="a t18 d" style="left:626px;top:200px;width:186px;text-align:center">Head of operations</div>
+  <div class="a t18 d" style="left:828px;top:200px;width:186px;text-align:center">Buying team</div>
+  <div class="a t18 d" style="left:1030px;top:200px;width:186px;text-align:center">Store manager</div>
+  <div class="a" style="left:64px;top:246px;width:340px"><div class="d" style="font-size:22px">Approve the pilot budget</div><div class="t17 c-d2">Today, {{N-20}}</div></div>
+  <div class="a" style="left:64px;top:334px;width:340px"><div class="d" style="font-size:22px">Approve each evening's order</div><div class="t17 c-d2">In every store</div></div>
+  <div class="a" style="left:64px;top:422px;width:340px"><div class="d" style="font-size:22px">Stop or go on</div><div class="t17 c-d2">At week 6</div></div>
+  <div class="a" style="left:64px;top:510px;width:340px"><div class="d" style="font-size:22px">Roll out to the chain</div><div class="t17 c-d2">At week 12, {{N-38}}</div></div>
+  <div class="cell" style="left:424px;top:240px;background:var(--deep);color:#fff">A</div>
+  <div class="cell" style="left:626px;top:240px;background:var(--mid)">R</div>
+  <div class="cell" style="left:828px;top:240px;background:var(--tint)">C</div>
+  <div class="cell" style="left:1030px;top:240px;font-weight:400">I</div>
+  <div class="cell" style="left:626px;top:328px;font-weight:400">I</div>
+  <div class="cell" style="left:828px;top:328px;background:var(--tint)">C</div>
+  <div class="cell" style="left:1030px;top:328px;background:var(--deep);color:#fff">A</div>
+  <div class="cell" style="left:424px;top:416px;font-weight:400">I</div>
+  <div class="cell" style="left:626px;top:416px;background:var(--deep);color:#fff">A</div>
+  <div class="cell" style="left:828px;top:416px;background:var(--tint)">C</div>
+  <div class="cell" style="left:1030px;top:416px;background:var(--tint)">C</div>
+  <div class="cell" style="left:424px;top:504px;background:var(--deep);color:#fff">A</div>
+  <div class="cell" style="left:626px;top:504px;background:var(--mid)">R</div>
+  <div class="cell" style="left:828px;top:504px;background:var(--tint)">C</div>
+  <div class="cell" style="left:1030px;top:504px;font-weight:400">I</div>
+  <div class="a t17" style="left:424px;top:604px;width:792px">A: decides and answers for it · R: does the work · C: is consulted · I: is informed</div>
+  <footer class="foot"><span class="src">Source: pilot plan Q1 2027; the budget is assumed, the roll-out total is worked out.</span><span class="page"></span></footer>
+</section>
+
+<section class="slide g-tint" id="slide-11" data-drawn="N-30=2 pts N-27=10 min N-35=1.08 billion ₫">
+  <div class="h">Two questions open; one blocks the start date</div>
+  <svg class="a" style="left:0;top:0" width="1280" height="720" viewBox="0 0 1280 720" aria-hidden="true">
+    <rect x="65" y="177" width="526" height="238" rx="28" fill="#ffffff" stroke="#084639" stroke-width="2" stroke-dasharray="8 9" stroke-linecap="round"/>
+    <rect x="617" y="177" width="598" height="238" rx="28" fill="none" stroke="#156B58" stroke-width="2" stroke-dasharray="8 9" stroke-linecap="round"/>
+    <path d="M88 418 L88 456" stroke="#084639" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <path d="M640 418 L640 456" stroke="#156B58" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <rect x="88" y="452" width="1104" height="8" rx="4" fill="#50A995"/>
+    <circle cx="88" cy="456" r="11" fill="#084639"/>
+    <circle cx="640" cy="456" r="11" fill="#156B58"/>
+    <circle cx="1192" cy="456" r="7" fill="#50A995"/>
+    <g fill="none" stroke="#156B58" stroke-width="2" stroke-dasharray="6 7" stroke-linecap="round">
+      <rect x="313" y="537" width="286" height="90" rx="16"/>
+      <rect x="621" y="537" width="286" height="90" rx="16"/>
+      <rect x="929" y="537" width="286" height="90" rx="16"/>
+    </g>
+  </svg>
+  <div class="a" style="left:96px;top:204px;width:464px">
+    <div class="t18 c-d2">Blocks the start date · not yet clarified</div>
+    <div class="d" style="font-size:26px;line-height:1.25;margin-top:10px">Will vegetable and fruit suppliers accept quantities that change every evening, closing at 21:00?</div>
+    <div class="t18" style="margin-top:14px">To answer: head of buying</div>
+  </div>
+  <div class="a" style="left:648px;top:204px;width:536px">
+    <div class="t18 c-d2">Needed before week 6 · not yet clarified</div>
+    <div class="d" style="font-size:28px;line-height:1.25;margin-top:10px">Does food marked down at 20:00 count as sold or as waste when we measure?</div>
+    <div class="t18" style="margin-top:14px">To answer: head of finance</div>
+  </div>
+  <div class="a t17 d" style="left:64px;top:478px;width:300px">Week 1: start date</div>
+  <div class="a t17 d" style="left:616px;top:478px;width:300px">Week 6: stop or go on</div>
+  <div class="a t17 d" style="left:916px;top:478px;width:300px;text-align:right">Week 12</div>
+  <div class="a d" style="left:64px;top:548px;width:220px;font-size:22px;line-height:1.3">Untested assumptions</div>
+  <div class="a" style="left:336px;top:552px;width:250px"><div class="d" style="font-size:32px;line-height:1.1">{{N-30}}</div><div class="t17 c-d2" style="margin-top:6px">waste cut</div></div>
+  <div class="a" style="left:644px;top:552px;width:250px"><div class="d" style="font-size:32px;line-height:1.1">{{N-27}}</div><div class="t17 c-d2" style="margin-top:6px">to approve each evening</div></div>
+  <div class="a" style="left:952px;top:552px;width:250px"><div class="d" style="font-size:32px;line-height:1.1">{{N-35}}</div><div class="t17 c-d2" style="margin-top:6px">software fees a year</div></div>
+  <footer class="foot"><span class="src">Source: the idea's open questions and assumptions, version 16/12/2026.</span><span class="page"></span></footer>
+</section>
+
+<section class="slide" id="slide-12" data-drawn="N-46=6.5 billion ₫ N-47=9 months">
+  <div class="panel" style="left:840px;top:24px;width:416px;height:672px;background:var(--tint)"></div>
+  <div class="h" style="width:740px;font-size:44px">Six methods used, and which figures are measured</div>
+  <div class="a" style="left:64px;top:176px;width:740px;display:grid;grid-template-columns:352px 352px;column-gap:36px">
+    <div class="rule" style="padding:10px 0 12px"><div class="d" style="font-size:20px">Driver tree</div><div class="t17 c-d2">Split yearly waste into its factors; from the DuPont model</div></div>
+    <div class="rule" style="padding:10px 0 12px"><div class="d" style="font-size:20px">Five Whys</div><div class="t17 c-d2">Traced waste back to its root cause; Sakichi Toyoda, Toyota</div></div>
+    <div class="rule" style="padding:10px 0 12px"><div class="d" style="font-size:20px">Keep, fix, rent or build</div><div class="t17 c-d2">Compared four ways by waste cut, cost and time</div></div>
+    <div class="rule" style="padding:10px 0 12px"><div class="d" style="font-size:20px">Pilot with a control group</div><div class="t17 c-d2">Pilot stores against stores that keep the old way; R. A. Fisher</div></div>
+    <div class="rule" style="padding:10px 0 12px"><div class="d" style="font-size:20px">Payback period</div><div class="t17 c-d2">Total spend divided by the money kept each month</div></div>
+    <div class="rule" style="padding:10px 0 12px"><div class="d" style="font-size:20px">Responsibility matrix (RACI)</div><div class="t17 c-d2">Who does, decides, is consulted, is informed</div></div>
+  </div>
+  <div class="a t17" style="left:64px;top:476px;width:740px">Each leaf is one figure in this deck, sorted by kind</div>
+  <svg class="a" style="left:0;top:0" width="1280" height="720" viewBox="0 0 1280 720" aria-hidden="true">
+    <g fill="#084639" stroke="#084639" style="color:#ffffff">
+      <use href="#leaf" x="64" y="510" width="24" height="24"/><use href="#leaf" x="94" y="510" width="24" height="24"/><use href="#leaf" x="124" y="510" width="24" height="24"/><use href="#leaf" x="154" y="510" width="24" height="24"/>
+      <use href="#leaf" x="184" y="510" width="24" height="24"/><use href="#leaf" x="214" y="510" width="24" height="24"/><use href="#leaf" x="244" y="510" width="24" height="24"/><use href="#leaf" x="274" y="510" width="24" height="24"/>
+      <use href="#leaf" x="304" y="510" width="24" height="24"/><use href="#leaf" x="334" y="510" width="24" height="24"/><use href="#leaf" x="364" y="510" width="24" height="24"/><use href="#leaf" x="394" y="510" width="24" height="24"/>
+      <use href="#leaf" x="424" y="510" width="24" height="24"/><use href="#leaf" x="454" y="510" width="24" height="24"/><use href="#leaf" x="484" y="510" width="24" height="24"/><use href="#leaf" x="514" y="510" width="24" height="24"/>
+    </g>
+    <g fill="#156B58" stroke="#156B58" style="color:#ffffff"><use href="#leaf" x="544" y="510" width="24" height="24"/></g>
+    <g fill="#7FE2CE" stroke="#7FE2CE" style="color:#084639">
+      <use href="#leaf" x="64" y="548" width="24" height="24"/><use href="#leaf" x="94" y="548" width="24" height="24"/><use href="#leaf" x="124" y="548" width="24" height="24"/><use href="#leaf" x="154" y="548" width="24" height="24"/>
+      <use href="#leaf" x="184" y="548" width="24" height="24"/><use href="#leaf" x="214" y="548" width="24" height="24"/><use href="#leaf" x="244" y="548" width="24" height="24"/><use href="#leaf" x="274" y="548" width="24" height="24"/>
+      <use href="#leaf" x="304" y="548" width="24" height="24"/><use href="#leaf" x="334" y="548" width="24" height="24"/><use href="#leaf" x="364" y="548" width="24" height="24"/><use href="#leaf" x="394" y="548" width="24" height="24"/>
+    </g>
+    <g fill="none" stroke="#156B58" stroke-width="1.5" style="color:#156B58">
+      <use href="#leaf" x="64" y="586" width="24" height="24"/><use href="#leaf" x="94" y="586" width="24" height="24"/><use href="#leaf" x="124" y="586" width="24" height="24"/><use href="#leaf" x="154" y="586" width="24" height="24"/>
+      <use href="#leaf" x="184" y="586" width="24" height="24"/><use href="#leaf" x="214" y="586" width="24" height="24"/><use href="#leaf" x="244" y="586" width="24" height="24"/><use href="#leaf" x="274" y="586" width="24" height="24"/>
+      <use href="#leaf" x="304" y="586" width="24" height="24"/><use href="#leaf" x="334" y="586" width="24" height="24"/><use href="#leaf" x="364" y="586" width="24" height="24"/><use href="#leaf" x="394" y="586" width="24" height="24"/>
+      <use href="#leaf" x="424" y="586" width="24" height="24"/><use href="#leaf" x="454" y="586" width="24" height="24"/><use href="#leaf" x="484" y="586" width="24" height="24"/><use href="#leaf" x="514" y="586" width="24" height="24"/>
+      <use href="#leaf" x="544" y="586" width="24" height="24"/>
+    </g>
+  </svg>
+  <div class="a t17" style="left:600px;top:510px;width:236px;white-space:nowrap"><span style="display:inline-block;width:26px;text-align:right;font-variant-numeric:tabular-nums;margin-right:10px">16</span>measured, 1 confirmed</div>
+  <div class="a t17" style="left:600px;top:548px;width:236px;white-space:nowrap"><span style="display:inline-block;width:26px;text-align:right;font-variant-numeric:tabular-nums;margin-right:10px">12</span>worked out</div>
+  <div class="a t17" style="left:600px;top:586px;width:236px;white-space:nowrap"><span style="display:inline-block;width:26px;text-align:right;font-variant-numeric:tabular-nums;margin-right:10px">17</span>assumed</div>
+  <div class="a" style="left:880px;top:64px;width:336px;height:576px;display:flex;flex-direction:column;justify-content:space-between">
+    <div class="d" style="font-size:30px;line-height:1.25">What vibebiz weighed for you</div>
+    <div class="rule" style="padding-top:18px"><div class="d" style="font-size:24px;line-height:1.3">No in-house model</div><div class="t18" style="margin-top:6px">No data team yet; {{N-46}} and {{N-47}} before it runs</div></div>
+    <div class="rule" style="padding-top:18px"><div class="d" style="font-size:24px;line-height:1.3">Managers approve last</div><div class="t18" style="margin-top:6px">So a wrong suggestion never becomes a wrong order</div></div>
+    <div class="rule" style="padding-top:18px"><div class="d" style="font-size:24px;line-height:1.3">A cap on stock-outs before 7 pm</div><div class="t18" style="margin-top:6px">So we do not trade waste for empty shelves</div></div>
+  </div>
+  <footer class="foot"><span class="src">Source: the idea file, version 16/12/2026; this deck's table of figures.</span><span class="page"></span></footer>
+</section>

@@ -1,0 +1,292 @@
+{
+  "idea": {
+    "id": "the-doc-thang-chuoi-nha-sach",
+    "title": "A bookshop chain becomes a place to read: the monthly reading membership",
+    "language": "en",
+    "version": "2026-12-16",
+    "draft": false,
+    "estimate_status": "not-applicable"
+  },
+  "board": {
+    "frameworks": [
+      {"id": "pestel", "name": "PESTEL", "origin": "Francis J. Aguilar, 1967, later widened to six groups", "result": "Prices and phone shopping squeeze book sales; schools, parents and reuse open the way to a reading place."},
+      {"id": "jobs-to-be-done", "name": "Jobs to be Done and the four forces", "origin": "Clayton M. Christensen; the four forces by Bob Moesta and Chris Spiek", "result": "Customers come to find and read a book worth reading; the pull is a seat, the hold is the habit of buying online."},
+      {"id": "strategy-canvas", "name": "Blue Ocean strategy canvas", "origin": "W. Chan Kim and Renée Mauborgne, 2005", "result": "No race on price or delivery; raise seats, people who recommend books, and events."},
+      {"id": "business-model-canvas", "name": "Business Model Canvas", "origin": "Alexander Osterwalder and Yves Pigneur, 2010", "result": "The membership earns a monthly fee from people who come to read; its main costs are the reading corner and the reading hosts."},
+      {"id": "scenarios", "name": "Three scenarios", "origin": "Herman Kahn, 1950s", "result": "Each shop pays back in 15 to 30 months, depending on members."}
+    ],
+    "slides": [
+      {
+        "n": 1,
+        "title": "Approve {{N-01}} to trial a monthly reading membership in {{N-06}}",
+        "message": "Trial for {{N-08}} from April 2027; in October 2027 decide whether to extend it to the other {{N-09}}.",
+        "composition": "statement",
+        "source_fields": ["Decision requested", "Cost & Risk"],
+        "frameworks": [],
+        "blocks": [
+          {"type": "figures", "items": [
+            {"ref": "N-01", "caption": "Trial budget", "highlight": true},
+            {"ref": "N-06", "caption": "Trial shops"},
+            {"ref": "N-08", "caption": "Trial length"}
+          ]},
+          {"type": "text", "text": "The budget is {{N-02}} for reading corners, {{N-03}} for the membership and lending system, {{N-04}} for reading hosts and events."},
+          {"type": "deadline", "date": "2027-01-25", "text": "The board decides by this date"}
+        ]
+      },
+      {
+        "n": 2,
+        "title": "Customers still come, but book sales lost {{N-15}} in four years",
+        "message": "Visits are at {{N-22}} of 2022, book sales at only {{N-23}}.",
+        "composition": "hero-full",
+        "layout": "chart",
+        "source_fields": ["Problem & Why"],
+        "frameworks": [],
+        "blocks": [
+          {"type": "chart", "kind": "line", "id": "s2-line", "title": "Visits and book sales, 2022 = 100%", "source": "Sales reports; door counts", "period": "2022–2026",
+           "series": [
+             {"label": "Visits", "refs": ["N-17", "N-18", "N-19", "N-20", "N-21"]},
+             {"label": "Book sales", "refs": ["N-10", "N-11", "N-12", "N-13", "N-14"], "highlight": true}
+           ]}
+        ]
+      },
+      {
+        "n": 3,
+        "title": "The outside world squeezes book sales but opens the way to reading",
+        "message": "Two groups squeeze book sales, three favour the membership, and the legal group is not yet clarified.",
+        "composition": "bento",
+        "layout": "pillars",
+        "source_fields": ["Problem & Why", "Assumptions"],
+        "frameworks": ["pestel"],
+        "blocks": [
+          {"type": "pillars", "id": "s3-pestel", "title": "Six outside forces",
+           "items": [
+             {"key": "P", "label": "Political", "text": "Schools near our shops offered to host reading sessions", "ref": "N-24", "tone": "for"},
+             {"key": "E", "label": "Economic", "text": "Online marketplaces sell below shelf price", "ref": "N-25", "tone": "against"},
+             {"key": "S", "label": "Social", "text": "Parents want children to read more paper books", "ref": "N-26", "tone": "for"},
+             {"key": "T", "label": "Technological", "text": "Customers bought their last book on a phone", "ref": "N-27", "tone": "against"},
+             {"key": "E", "label": "Environmental", "text": "Customers want to reuse books they have read", "ref": "N-28", "tone": "for"},
+             {"key": "L", "label": "Legal", "text": "Lending books inside a paid plan: not yet clarified", "gap": true}
+           ]}
+        ]
+      },
+      {
+        "n": 4,
+        "title": "Customers come to find a book worth reading, not only to buy",
+        "message": "The pull is a seat to read; the hold is the habit of buying online once the title is known.",
+        "composition": "split-50",
+        "layout": "cause",
+        "source_fields": ["Problem & Why", "User Story 1"],
+        "frameworks": ["jobs-to-be-done"],
+        "blocks": [
+          {"type": "cause", "form": "forces", "id": "s4-jtbd", "title": "Four forces around switching to the membership",
+           "job": "When I have a free hour, I want to find and read a book worth reading somewhere quiet, so the time feels well spent.",
+           "forces": [
+             {"kind": "push", "text": "Buy a book, then give up on it", "ref": "N-30"},
+             {"kind": "pull", "text": "Would stay to read if there were a seat", "ref": "N-31", "highlight": true},
+             {"kind": "anxiety", "text": "Wary of a monthly fee without sure free time", "ref": "N-32"},
+             {"kind": "habit", "text": "Used to buying online once the title is known", "ref": "N-33"}
+           ]},
+          {"type": "figures", "items": [{"ref": "N-34", "caption": "Time customers stay in a shop"}, {"ref": "N-29", "caption": "Survey answers"}]}
+        ]
+      },
+      {
+        "n": 5,
+        "title": "The chain stands apart on seats, book advice and events",
+        "message": "No race on price or delivery with the marketplaces; raise three factors they cannot offer.",
+        "composition": "hero-full",
+        "layout": "chart",
+        "source_fields": ["Alternatives (chosen)"],
+        "frameworks": ["strategy-canvas"],
+        "blocks": [
+          {"type": "chart", "kind": "line", "id": "s5-canvas", "title": "Investment in six factors customers compare (0 to 5)", "source": "Strategy team assessment", "period": "2026-12", "max_ref": "N-53",
+           "x": ["Low price", "Home delivery", "Range of titles", "Seats to read", "Book advice", "Reading events"],
+           "series": [
+             {"label": "Online marketplaces", "refs": ["N-35", "N-36", "N-37", "N-38", "N-39", "N-40"]},
+             {"label": "The chain today", "refs": ["N-41", "N-42", "N-43", "N-44", "N-45", "N-46"]},
+             {"label": "The chain with membership", "refs": ["N-47", "N-48", "N-49", "N-50", "N-51", "N-52"], "highlight": true}
+           ]}
+        ]
+      },
+      {
+        "n": 6,
+        "title": "The membership earns from people who come to read, not from each book sold",
+        "message": "Each member pays {{N-54}} a month to read in the shop, borrow books and join events.",
+        "composition": "hero-full",
+        "layout": "canvas",
+        "source_fields": ["Alternatives (chosen)", "Cost & Risk"],
+        "frameworks": ["business-model-canvas"],
+        "blocks": [
+          {"type": "canvas", "form": "business-model", "id": "s6-bmc", "title": "The membership's business model",
+           "cells": [
+             {"key": "partners", "items": [{"text": "Publishers"}, {"text": "Schools near our shops"}, {"text": "Authors and guest hosts"}]},
+             {"key": "activities", "items": [{"text": "Choosing books for the lending shelf"}, {"text": "Hosting readings and events"}]},
+             {"key": "resources", "items": [{"text": "Lending books per shop", "ref": "N-56"}, {"text": "Shops", "ref": "N-07"}]},
+             {"key": "value", "highlight": true, "items": [{"text": "Read in the shop, no limit"}, {"text": "Borrow at a time", "ref": "N-58"}, {"text": "Events every month", "ref": "N-57"}]},
+             {"key": "relationships", "items": [{"text": "Reading hosts know members by name"}]},
+             {"key": "channels", "items": [{"text": "Shops, the member app"}]},
+             {"key": "segments", "items": [{"text": "Working people who want reading time"}, {"text": "Parents of primary-school children"}]},
+             {"key": "costs", "items": [{"text": "Reading corner per shop", "ref": "N-05"}, {"text": "Running cost per member per month", "ref": "N-55"}]},
+             {"key": "revenue", "items": [{"text": "Monthly member fee", "ref": "N-54"}]}
+           ]}
+        ]
+      },
+      {
+        "n": 7,
+        "title": "Each shop pays back its reading corner in {{N-62}}",
+        "message": "Each member contributes {{N-59}} a month; {{N-60}} in a shop contribute {{N-61}} a month.",
+        "composition": "split-50",
+        "layout": "chart",
+        "source_fields": ["Cost & Risk", "plan.md Size and scenarios"],
+        "frameworks": ["scenarios"],
+        "blocks": [
+          {"type": "text", "text": "({{N-54}} − {{N-55}}) × {{N-60}} = {{N-61}}; {{N-05}} ÷ {{N-61}} = {{N-62}}"},
+          {"type": "chart", "kind": "bar", "id": "s7-scen", "title": "Yearly contribution of the whole chain in three scenarios", "source": "Membership business plan", "period": "a full year of members",
+           "bars": [
+             {"label": "Low", "ref": "N-67", "members_ref": "N-63", "payback_ref": "N-65"},
+             {"label": "Middle", "ref": "N-68", "members_ref": "N-60", "payback_ref": "N-62", "highlight": true},
+             {"label": "High", "ref": "N-69", "members_ref": "N-64", "payback_ref": "N-66"}
+           ],
+           "target_ref": "N-71"}
+        ]
+      },
+      {
+        "n": 8,
+        "title": "Below {{N-75}} per shop in month six, we stop",
+        "message": "Two stop rules: members per shop, and renewal in the second month.",
+        "composition": "hero-side",
+        "layout": "meter",
+        "source_fields": ["Cost & Risk", "Outcome"],
+        "frameworks": [],
+        "blocks": [
+          {"type": "meter", "form": "gauge", "ref": "N-75", "target_ref": "N-76", "text": "Below this, no extension"},
+          {"type": "controls", "items": [
+            {"risk": "Too few sign-ups", "control": "Target {{N-76}} per shop in month six", "stop": "Below {{N-75}}, stop", "ref": "N-75"},
+            {"risk": "Members join, then leave", "control": "Measure second-month renewal", "stop": "Renewal below {{N-77}}, stop", "ref": "N-77"},
+            {"risk": "Borrowing cuts book sales", "control": "Not yet clarified", "gap": true}
+          ]}
+        ]
+      },
+      {
+        "n": 9,
+        "title": "Trial from April to September 2027, decide on extending in October",
+        "message": "Two months to build the corners, six months of membership, then the stop rules before any extension.",
+        "composition": "hero-full",
+        "layout": "timeline",
+        "source_fields": ["plan.md Pilot roadmap"],
+        "frameworks": [],
+        "blocks": [
+          {"type": "timeline", "form": "gantt", "lanes": [
+            {"label": "Board approves", "start": "2027-01", "end": "2027-01"},
+            {"label": "Build reading corners in 4 shops", "start": "2027-02", "end": "2027-03"},
+            {"label": "Membership open", "start": "2027-04", "end": "2027-09", "highlight": true},
+            {"label": "Check stop rules, decide on extending", "start": "2027-10", "end": "2027-10"},
+            {"label": "Extend if passed", "start": "2027-11", "end": "2027-12", "ref": "N-09"}
+          ]}
+        ]
+      },
+      {
+        "n": "appendix",
+        "title": "Two questions remain, one blocks the launch date",
+        "message": "The right to lend books must be clear before April 2027; the effect on book sales is measured during the trial.",
+        "source_fields": ["Assumptions", "Open questions"],
+        "frameworks": [],
+        "blocks": [
+          {"type": "questions", "items": [
+            {"text": "Does lending books inside a paid plan need an agreement with publishers?", "blocking": true, "owner": "Head of legal"},
+            {"text": "Do members who borrow buy fewer books in the trial shops?", "blocking": false, "owner": "Sales director"}
+          ]},
+          {"type": "list", "title": "Assumed and worked-out figures", "items": ["N-01", "N-05", "N-54", "N-55", "N-60", "N-62", "N-68"]}
+        ]
+      }
+    ]
+  },
+  "numbers": [
+    {"id": "N-01", "value": 6, "unit": "billion ₫", "source": "Finance department trial budget, sum of N-02 + N-03 + N-04", "period": "01–09/2027", "label": "assumed", "estimate": true},
+    {"id": "N-02", "value": 3.6, "unit": "billion ₫", "source": "Worked out from N-05 and N-06", "period": "02–03/2027", "label": "projected", "basis": "N-05 × N-06 = 0.9 × 4", "estimate": true},
+    {"id": "N-03", "value": 1.4, "unit": "billion ₫", "source": "Quote for the membership and lending system", "period": "2027", "label": "assumed", "estimate": true},
+    {"id": "N-04", "value": 1, "unit": "billion ₫", "source": "Operations budget for reading hosts and events", "period": "04–09/2027", "label": "assumed", "estimate": true},
+    {"id": "N-05", "value": 0.9, "unit": "billion ₫", "source": "Budget for one reading corner: seats, shelves, lending books", "period": "2027", "label": "assumed", "estimate": true},
+    {"id": "N-06", "value": 4, "unit": "shops", "source": "Trial plan", "period": "04–09/2027", "label": "assumed"},
+    {"id": "N-07", "value": 20, "unit": "shops", "source": "Shop list", "period": "11/2026", "label": "measured"},
+    {"id": "N-08", "value": 6, "unit": "months", "source": "Trial plan", "period": "04–09/2027", "label": "assumed"},
+    {"id": "N-09", "value": 16, "unit": "shops", "source": "Worked out from N-07 and N-06", "period": "from 11/2027", "label": "projected", "basis": "N-07 − N-06 = 20 − 4"},
+    {"id": "N-10", "value": 300, "unit": "billion ₫", "source": "Sales report, book sales", "period": "2022", "label": "measured"},
+    {"id": "N-11", "value": 284, "unit": "billion ₫", "source": "Sales report, book sales", "period": "2023", "label": "measured"},
+    {"id": "N-12", "value": 266, "unit": "billion ₫", "source": "Sales report, book sales", "period": "2024", "label": "measured"},
+    {"id": "N-13", "value": 247, "unit": "billion ₫", "source": "Sales report, book sales", "period": "2025", "label": "measured"},
+    {"id": "N-14", "value": 228, "unit": "billion ₫", "source": "Sales report, book sales", "period": "12/2025–11/2026", "label": "measured"},
+    {"id": "N-15", "value": 72, "unit": "billion ₫", "source": "Worked out from N-10 and N-14", "period": "2022 to 12/2025–11/2026", "label": "projected", "basis": "N-10 − N-14 = 300 − 228"},
+    {"id": "N-16", "value": 24, "unit": "%", "source": "Worked out from N-15 and N-10", "period": "2022 to 12/2025–11/2026", "label": "projected", "basis": "N-15 ÷ N-10 = 72 ÷ 300"},
+    {"id": "N-17", "value": 5.0, "unit": "million visits", "source": "Door counts, 20 shops", "period": "2022", "label": "measured"},
+    {"id": "N-18", "value": 4.8, "unit": "million visits", "source": "Door counts, 20 shops", "period": "2023", "label": "measured"},
+    {"id": "N-19", "value": 4.6, "unit": "million visits", "source": "Door counts, 20 shops", "period": "2024", "label": "measured"},
+    {"id": "N-20", "value": 4.3, "unit": "million visits", "source": "Door counts, 20 shops", "period": "2025", "label": "measured"},
+    {"id": "N-21", "value": 4.1, "unit": "million visits", "source": "Door counts, 20 shops", "period": "12/2025–11/2026", "label": "measured"},
+    {"id": "N-22", "value": 82, "unit": "%", "source": "Worked out from N-21 and N-17", "period": "2022 to 12/2025–11/2026", "label": "projected", "basis": "N-21 ÷ N-17 = 4.1 ÷ 5.0"},
+    {"id": "N-23", "value": 76, "unit": "%", "source": "Worked out from N-14 and N-10", "period": "2022 to 12/2025–11/2026", "label": "projected", "basis": "N-14 ÷ N-10 = 228 ÷ 300"},
+    {"id": "N-24", "value": 31, "unit": "schools", "source": "Shop contact logs", "period": "2026", "label": "measured"},
+    {"id": "N-25", "value": 22, "unit": "%", "source": "Price check of 300 best-selling titles against online marketplaces", "period": "11/2026", "label": "measured"},
+    {"id": "N-26", "value": 58, "unit": "%", "source": "In-shop customer survey, answers from parents", "period": "10/2026", "label": "measured"},
+    {"id": "N-27", "value": 46, "unit": "%", "source": "In-shop customer survey", "period": "10/2026", "label": "measured"},
+    {"id": "N-28", "value": 38, "unit": "%", "source": "In-shop customer survey", "period": "10/2026", "label": "measured"},
+    {"id": "N-29", "value": 1500, "unit": "answers", "source": "In-shop customer survey", "period": "10/2026", "label": "measured"},
+    {"id": "N-30", "value": 61, "unit": "%", "source": "In-shop customer survey", "period": "10/2026", "label": "measured"},
+    {"id": "N-31", "value": 44, "unit": "%", "source": "In-shop customer survey", "period": "10/2026", "label": "measured"},
+    {"id": "N-32", "value": 35, "unit": "%", "source": "In-shop customer survey", "period": "10/2026", "label": "measured"},
+    {"id": "N-33", "value": 52, "unit": "%", "source": "In-shop customer survey", "period": "10/2026", "label": "measured"},
+    {"id": "N-34", "value": 41, "unit": "min", "source": "Time-in-shop count at 4 shops", "period": "10/2026", "label": "measured"},
+    {"id": "N-35", "value": 5, "unit": "points", "source": "Strategy team assessment: online marketplaces, low price", "period": "12/2026", "label": "assumed"},
+    {"id": "N-36", "value": 5, "unit": "points", "source": "Strategy team assessment: online marketplaces, home delivery", "period": "12/2026", "label": "assumed"},
+    {"id": "N-37", "value": 5, "unit": "points", "source": "Strategy team assessment: online marketplaces, range of titles", "period": "12/2026", "label": "assumed"},
+    {"id": "N-38", "value": 0, "unit": "points", "source": "Strategy team assessment: online marketplaces, seats to read", "period": "12/2026", "label": "assumed"},
+    {"id": "N-39", "value": 1, "unit": "points", "source": "Strategy team assessment: online marketplaces, book advice", "period": "12/2026", "label": "assumed"},
+    {"id": "N-40", "value": 0, "unit": "points", "source": "Strategy team assessment: online marketplaces, reading events", "period": "12/2026", "label": "assumed"},
+    {"id": "N-41", "value": 2, "unit": "points", "source": "Strategy team assessment: the chain today, low price", "period": "12/2026", "label": "assumed"},
+    {"id": "N-42", "value": 1, "unit": "points", "source": "Strategy team assessment: the chain today, home delivery", "period": "12/2026", "label": "assumed"},
+    {"id": "N-43", "value": 3, "unit": "points", "source": "Strategy team assessment: the chain today, range of titles", "period": "12/2026", "label": "assumed"},
+    {"id": "N-44", "value": 1, "unit": "points", "source": "Strategy team assessment: the chain today, seats to read", "period": "12/2026", "label": "assumed"},
+    {"id": "N-45", "value": 2, "unit": "points", "source": "Strategy team assessment: the chain today, book advice", "period": "12/2026", "label": "assumed"},
+    {"id": "N-46", "value": 1, "unit": "points", "source": "Strategy team assessment: the chain today, reading events", "period": "12/2026", "label": "assumed"},
+    {"id": "N-47", "value": 2, "unit": "points", "source": "Strategy team assessment: the chain with membership, low price", "period": "12/2026", "label": "assumed"},
+    {"id": "N-48", "value": 1, "unit": "points", "source": "Strategy team assessment: the chain with membership, home delivery", "period": "12/2026", "label": "assumed"},
+    {"id": "N-49", "value": 3, "unit": "points", "source": "Strategy team assessment: the chain with membership, range of titles", "period": "12/2026", "label": "assumed"},
+    {"id": "N-50", "value": 5, "unit": "points", "source": "Strategy team assessment: the chain with membership, seats to read", "period": "12/2026", "label": "assumed"},
+    {"id": "N-51", "value": 4, "unit": "points", "source": "Strategy team assessment: the chain with membership, book advice", "period": "12/2026", "label": "assumed"},
+    {"id": "N-52", "value": 4, "unit": "points", "source": "Strategy team assessment: the chain with membership, reading events", "period": "12/2026", "label": "assumed"},
+    {"id": "N-53", "value": 5, "unit": "points", "source": "Assessment scale, 0 is no investment, 5 the highest", "period": "12/2026", "label": "assumed"},
+    {"id": "N-54", "value": 150000, "unit": "₫", "source": "Membership business plan, monthly fee", "period": "2027", "label": "assumed", "estimate": true},
+    {"id": "N-55", "value": 50000, "unit": "₫", "source": "Running budget: reading hosts, events, book wear, per member per month", "period": "2027", "label": "assumed", "estimate": true},
+    {"id": "N-56", "value": 3000, "unit": "books", "source": "Reading corner budget", "period": "2027", "label": "assumed"},
+    {"id": "N-57", "value": 2, "unit": "events", "source": "Membership business plan, per shop per month", "period": "2027", "label": "assumed"},
+    {"id": "N-58", "value": 2, "unit": "books", "source": "Membership business plan", "period": "2027", "label": "assumed"},
+    {"id": "N-59", "value": 100000, "unit": "₫", "source": "Worked out from N-54 and N-55", "period": "2027", "label": "projected", "basis": "N-54 − N-55 = 150,000 − 50,000, per member per month", "estimate": true},
+    {"id": "N-60", "value": 450, "unit": "members", "source": "Membership business plan, middle scenario, per shop", "period": "a full year of members", "label": "assumed", "estimate": true},
+    {"id": "N-61", "value": 45000000, "unit": "₫", "source": "Worked out from N-59 and N-60", "period": "per month, at full membership", "label": "projected", "basis": "N-59 × N-60 = 100,000 × 450", "estimate": true},
+    {"id": "N-62", "value": 20, "unit": "months", "source": "Worked out from N-05 and N-61", "period": "counted from the month a shop reaches 450 members", "label": "projected", "basis": "N-05 ÷ N-61 = 900 ÷ 45 million ₫", "estimate": true},
+    {"id": "N-63", "value": 300, "unit": "members", "source": "Membership business plan, low scenario, per shop", "period": "a full year of members", "label": "assumed", "estimate": true},
+    {"id": "N-64", "value": 600, "unit": "members", "source": "Membership business plan, high scenario, per shop", "period": "a full year of members", "label": "assumed", "estimate": true},
+    {"id": "N-65", "value": 30, "unit": "months", "source": "Worked out from N-05, N-59 and N-63", "period": "low scenario", "label": "projected", "basis": "N-05 ÷ (N-59 × N-63) = 900 ÷ 30 million ₫", "estimate": true},
+    {"id": "N-66", "value": 15, "unit": "months", "source": "Worked out from N-05, N-59 and N-64", "period": "high scenario", "label": "projected", "basis": "N-05 ÷ (N-59 × N-64) = 900 ÷ 60 million ₫", "estimate": true},
+    {"id": "N-67", "value": 7.2, "unit": "billion ₫", "source": "Worked out from N-63, N-07 and N-59", "period": "a full year of members", "label": "projected", "basis": "N-63 × N-07 × N-59 × 12 = 300 × 20 × 100,000 × 12", "estimate": true},
+    {"id": "N-68", "value": 10.8, "unit": "billion ₫", "source": "Worked out from N-60, N-07 and N-59", "period": "a full year of members", "label": "projected", "basis": "N-60 × N-07 × N-59 × 12 = 450 × 20 × 100,000 × 12", "estimate": true},
+    {"id": "N-69", "value": 14.4, "unit": "billion ₫", "source": "Worked out from N-64, N-07 and N-59", "period": "a full year of members", "label": "projected", "basis": "N-64 × N-07 × N-59 × 12 = 600 × 20 × 100,000 × 12", "estimate": true},
+    {"id": "N-70", "value": 25, "unit": "%", "source": "Financial statements, gross margin on books", "period": "12/2025–11/2026", "label": "measured"},
+    {"id": "N-71", "value": 18, "unit": "billion ₫", "source": "Worked out from N-15 and N-70", "period": "per year, against 2022", "label": "projected", "basis": "N-15 × N-70 = 72 × 25%"},
+    {"id": "N-72", "value": 60, "unit": "%", "source": "Worked out from N-68 and N-71", "period": "a full year of members", "label": "projected", "basis": "N-68 ÷ N-71 = 10.8 ÷ 18", "estimate": true},
+    {"id": "N-73", "value": 9000, "unit": "members", "source": "Worked out from N-60 and N-07", "period": "a full year of members", "label": "projected", "basis": "N-60 × N-07 = 450 × 20", "estimate": true},
+    {"id": "N-74", "value": 16.2, "unit": "billion ₫", "source": "Worked out from N-73 and N-54", "period": "a full year of members", "label": "projected", "basis": "N-73 × N-54 × 12 = 9,000 × 150,000 × 12", "estimate": true},
+    {"id": "N-75", "value": 200, "unit": "members", "source": "Stop threshold set by the finance department, per shop", "period": "month six of the trial, 09/2027", "label": "assumed"},
+    {"id": "N-76", "value": 300, "unit": "members", "source": "Trial target set by the sales director, per shop", "period": "month six of the trial, 09/2027", "label": "assumed"},
+    {"id": "N-77", "value": 50, "unit": "%", "source": "Stop threshold set by the finance department, members renewing in month two", "period": "04–09/2027", "label": "assumed"}
+  ],
+  "gaps": [
+    {"field": "open-questions.md: the right to lend books inside a paid plan", "slide": 3},
+    {"field": "open-questions.md: the effect of borrowing on book sales", "slide": 8}
+  ],
+  "links": {
+    "board_artifact": null,
+    "tech_artifact": null,
+    "slides": null,
+    "docs": null
+  }
+}

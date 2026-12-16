@@ -1,0 +1,292 @@
+{
+  "idea": {
+    "id": "the-doc-thang-chuoi-nha-sach",
+    "title": "Chuỗi nhà sách thành nơi đến đọc: thẻ đọc tháng",
+    "language": "vi",
+    "version": "2026-12-16",
+    "draft": false,
+    "estimate_status": "not-applicable"
+  },
+  "board": {
+    "frameworks": [
+      {"id": "pestel", "name": "Sáu nhóm yếu tố bên ngoài (PESTEL)", "origin": "Francis J. Aguilar, 1967, sau mở rộng thành sáu nhóm", "result": "Giá và thói quen mua trên điện thoại ép việc bán sách; trường học, phụ huynh và việc dùng lại sách mở đường cho chỗ đọc."},
+      {"id": "jobs-to-be-done", "name": "Việc khách cần làm (Jobs to be Done) và bốn lực", "origin": "Clayton M. Christensen; bốn lực của Bob Moesta và Chris Spiek", "result": "Khách đến để tìm và đọc một cuốn đáng đọc; lực kéo là chỗ ngồi, lực giữ là thói quen mua trên mạng."},
+      {"id": "strategy-canvas", "name": "Bản đồ chiến lược Đại dương xanh (Strategy Canvas)", "origin": "W. Chan Kim và Renée Mauborgne, 2005", "result": "Không đua giá và giao hàng; nâng chỗ ngồi đọc, người gợi ý sách và sự kiện."},
+      {"id": "business-model-canvas", "name": "Mô hình kinh doanh trên một trang (Business Model Canvas)", "origin": "Alexander Osterwalder và Yves Pigneur, 2010", "result": "Thẻ đọc thu phí tháng từ người đến đọc, chi phí chính là góc đọc và người dẫn đọc."},
+      {"id": "scenarios", "name": "Lập ba kịch bản", "origin": "Herman Kahn, thập niên 1950", "result": "Hoàn vốn mỗi cửa hàng sau 15 đến 30 tháng tùy số thành viên."}
+    ],
+    "slides": [
+      {
+        "n": 1,
+        "title": "Duyệt {{N-01}} để thử thẻ đọc tháng ở {{N-06}}",
+        "message": "Thử {{N-08}} từ tháng 4/2027; tháng 10/2027 quyết định có mở rộng ra {{N-09}} còn lại hay không.",
+        "composition": "statement",
+        "source_fields": ["Decision requested", "Cost & Risk"],
+        "frameworks": [],
+        "blocks": [
+          {"type": "figures", "items": [
+            {"ref": "N-01", "caption": "Vốn thử nghiệm", "highlight": true},
+            {"ref": "N-06", "caption": "Cửa hàng thử"},
+            {"ref": "N-08", "caption": "Thời gian thử"}
+          ]},
+          {"type": "text", "text": "Vốn gồm {{N-02}} dựng góc đọc, {{N-03}} hệ thống thẻ và mượn sách, {{N-04}} người dẫn đọc và sự kiện."},
+          {"type": "deadline", "date": "2027-01-25", "text": "Ban điều hành quyết định trước ngày này"}
+        ]
+      },
+      {
+        "n": 2,
+        "title": "Khách vẫn đến, nhưng doanh thu sách mất {{N-15}} trong bốn năm",
+        "message": "Lượt khách còn {{N-22}} so với năm 2022, doanh thu sách chỉ còn {{N-23}}.",
+        "composition": "hero-full",
+        "layout": "chart",
+        "source_fields": ["Problem & Why"],
+        "frameworks": [],
+        "blocks": [
+          {"type": "chart", "kind": "line", "id": "s2-line", "title": "Lượt khách và doanh thu sách, năm 2022 = 100%", "source": "Báo cáo bán hàng; đếm lượt khách tại cửa", "period": "2022–2026",
+           "series": [
+             {"label": "Lượt khách", "refs": ["N-17", "N-18", "N-19", "N-20", "N-21"]},
+             {"label": "Doanh thu sách", "refs": ["N-10", "N-11", "N-12", "N-13", "N-14"], "highlight": true}
+           ]}
+        ]
+      },
+      {
+        "n": 3,
+        "title": "Bên ngoài ép việc bán sách, nhưng mở đường cho chỗ đọc",
+        "message": "Hai nhóm yếu tố ép bán sách, ba nhóm có lợi cho thẻ đọc, nhóm pháp lý chưa làm rõ.",
+        "composition": "bento",
+        "layout": "pillars",
+        "source_fields": ["Problem & Why", "Assumptions"],
+        "frameworks": ["pestel"],
+        "blocks": [
+          {"type": "pillars", "id": "s3-pestel", "title": "Sáu nhóm yếu tố bên ngoài",
+           "items": [
+             {"key": "P", "label": "Chính sách", "text": "Trường quanh cửa hàng ngỏ ý tổ chức buổi đọc", "ref": "N-24", "tone": "for"},
+             {"key": "E", "label": "Kinh tế", "text": "Sàn trực tuyến bán rẻ hơn giá tại quầy", "ref": "N-25", "tone": "against"},
+             {"key": "S", "label": "Xã hội", "text": "Phụ huynh muốn con đọc sách giấy nhiều hơn", "ref": "N-26", "tone": "for"},
+             {"key": "T", "label": "Công nghệ", "text": "Khách mua lần gần nhất trên điện thoại", "ref": "N-27", "tone": "against"},
+             {"key": "E", "label": "Môi trường", "text": "Khách muốn dùng lại sách đã đọc", "ref": "N-28", "tone": "for"},
+             {"key": "L", "label": "Pháp lý", "text": "Cho mượn sách trong gói thu phí: chưa làm rõ", "gap": true}
+           ]}
+        ]
+      },
+      {
+        "n": 4,
+        "title": "Khách đến để tìm một cuốn đáng đọc, không chỉ để mua",
+        "message": "Lực kéo là chỗ ngồi đọc; lực giữ chân là thói quen mua trên mạng khi đã biết tên sách.",
+        "composition": "split-50",
+        "layout": "cause",
+        "source_fields": ["Problem & Why", "User Story 1"],
+        "frameworks": ["jobs-to-be-done"],
+        "blocks": [
+          {"type": "cause", "form": "forces", "id": "s4-jtbd", "title": "Bốn lực quanh việc đổi sang thẻ đọc",
+           "job": "Khi có một buổi rảnh, tôi muốn tìm và đọc một cuốn đáng đọc ở nơi yên tĩnh, để thấy thời gian của mình có ích.",
+           "forces": [
+             {"kind": "push", "text": "Mua về rồi bỏ dở", "ref": "N-30"},
+             {"kind": "pull", "text": "Sẽ ngồi lại đọc nếu có chỗ", "ref": "N-31", "highlight": true},
+             {"kind": "anxiety", "text": "Ngại trả phí tháng khi không chắc có thời gian", "ref": "N-32"},
+             {"kind": "habit", "text": "Quen mua trên mạng khi đã biết tên sách", "ref": "N-33"}
+           ]},
+          {"type": "figures", "items": [{"ref": "N-34", "caption": "Thời gian khách ở lại cửa hàng"}, {"ref": "N-29", "caption": "Phiếu khảo sát"}]}
+        ]
+      },
+      {
+        "n": 5,
+        "title": "Chuỗi đứng riêng ở chỗ ngồi đọc, người gợi ý sách và sự kiện",
+        "message": "Không đua giá và giao hàng với sàn; nâng ba yếu tố mà sàn không làm được.",
+        "composition": "hero-full",
+        "layout": "chart",
+        "source_fields": ["Alternatives (chosen)"],
+        "frameworks": ["strategy-canvas"],
+        "blocks": [
+          {"type": "chart", "kind": "line", "id": "s5-canvas", "title": "Mức đầu tư vào sáu yếu tố khách so sánh (0 đến 5)", "source": "Đánh giá của ban chiến lược", "period": "2026-12", "max_ref": "N-53",
+           "x": ["Giá thấp", "Giao tận nhà", "Nhiều đầu sách", "Chỗ ngồi đọc", "Người gợi ý sách", "Sự kiện đọc"],
+           "series": [
+             {"label": "Sàn trực tuyến", "refs": ["N-35", "N-36", "N-37", "N-38", "N-39", "N-40"]},
+             {"label": "Chuỗi hôm nay", "refs": ["N-41", "N-42", "N-43", "N-44", "N-45", "N-46"]},
+             {"label": "Chuỗi với thẻ đọc", "refs": ["N-47", "N-48", "N-49", "N-50", "N-51", "N-52"], "highlight": true}
+           ]}
+        ]
+      },
+      {
+        "n": 6,
+        "title": "Thẻ đọc kiếm tiền từ người đến đọc, không từ từng cuốn bán ra",
+        "message": "Mỗi thành viên trả {{N-54}} mỗi tháng để đọc tại chỗ, mượn sách và dự sự kiện.",
+        "composition": "hero-full",
+        "layout": "canvas",
+        "source_fields": ["Alternatives (chosen)", "Cost & Risk"],
+        "frameworks": ["business-model-canvas"],
+        "blocks": [
+          {"type": "canvas", "form": "business-model", "id": "s6-bmc", "title": "Mô hình kinh doanh của thẻ đọc",
+           "cells": [
+             {"key": "partners", "items": [{"text": "Nhà xuất bản"}, {"text": "Trường học quanh cửa hàng"}, {"text": "Tác giả, người dẫn đọc khách mời"}]},
+             {"key": "activities", "items": [{"text": "Chọn sách cho kệ mượn"}, {"text": "Dẫn buổi đọc, tổ chức sự kiện"}]},
+             {"key": "resources", "items": [{"text": "Sách cho mượn mỗi cửa hàng", "ref": "N-56"}, {"text": "Cửa hàng", "ref": "N-07"}]},
+             {"key": "value", "highlight": true, "items": [{"text": "Đọc tại chỗ, không giới hạn"}, {"text": "Mượn cùng lúc", "ref": "N-58"}, {"text": "Sự kiện mỗi tháng", "ref": "N-57"}]},
+             {"key": "relationships", "items": [{"text": "Người dẫn đọc biết tên thành viên"}]},
+             {"key": "channels", "items": [{"text": "Cửa hàng, ứng dụng thành viên"}]},
+             {"key": "segments", "items": [{"text": "Người đi làm muốn có giờ đọc"}, {"text": "Phụ huynh có con tuổi tiểu học"}]},
+             {"key": "costs", "items": [{"text": "Dựng góc đọc mỗi cửa hàng", "ref": "N-05"}, {"text": "Vận hành mỗi thành viên mỗi tháng", "ref": "N-55"}]},
+             {"key": "revenue", "items": [{"text": "Phí thành viên mỗi tháng", "ref": "N-54"}]}
+           ]}
+        ]
+      },
+      {
+        "n": 7,
+        "title": "Mỗi cửa hàng hoàn vốn góc đọc sau {{N-62}}",
+        "message": "Mỗi thành viên góp {{N-59}} mỗi tháng; {{N-60}} một cửa hàng góp {{N-61}} mỗi tháng.",
+        "composition": "split-50",
+        "layout": "chart",
+        "source_fields": ["Cost & Risk", "plan.md Size and scenarios"],
+        "frameworks": ["scenarios"],
+        "blocks": [
+          {"type": "text", "text": "({{N-54}} − {{N-55}}) × {{N-60}} = {{N-61}}; {{N-05}} ÷ {{N-61}} = {{N-62}}"},
+          {"type": "chart", "kind": "bar", "id": "s7-scen", "title": "Đóng góp mỗi năm của cả chuỗi theo ba kịch bản", "source": "Kế hoạch kinh doanh thẻ đọc", "period": "năm đủ thành viên",
+           "bars": [
+             {"label": "Thấp", "ref": "N-67", "members_ref": "N-63", "payback_ref": "N-65"},
+             {"label": "Giữa", "ref": "N-68", "members_ref": "N-60", "payback_ref": "N-62", "highlight": true},
+             {"label": "Cao", "ref": "N-69", "members_ref": "N-64", "payback_ref": "N-66"}
+           ],
+           "target_ref": "N-71"}
+        ]
+      },
+      {
+        "n": 8,
+        "title": "Dưới {{N-75}} mỗi cửa hàng vào tháng thứ sáu thì dừng",
+        "message": "Hai ngưỡng dừng: số thành viên và tỷ lệ gia hạn tháng thứ hai.",
+        "composition": "hero-side",
+        "layout": "meter",
+        "source_fields": ["Cost & Risk", "Outcome"],
+        "frameworks": [],
+        "blocks": [
+          {"type": "meter", "form": "gauge", "ref": "N-75", "target_ref": "N-76", "text": "Dưới ngưỡng này thì không mở rộng"},
+          {"type": "controls", "items": [
+            {"risk": "Ít người đăng ký", "control": "Mục tiêu {{N-76}} mỗi cửa hàng vào tháng thứ sáu", "stop": "Dưới {{N-75}} thì dừng", "ref": "N-75"},
+            {"risk": "Đăng ký rồi bỏ", "control": "Đo gia hạn tháng thứ hai", "stop": "Gia hạn dưới {{N-77}} thì dừng", "ref": "N-77"},
+            {"risk": "Mượn sách làm giảm sách bán ra", "control": "Chưa làm rõ", "gap": true}
+          ]}
+        ]
+      },
+      {
+        "n": 9,
+        "title": "Thử từ tháng 4 đến tháng 9/2027, quyết định mở rộng tháng 10",
+        "message": "Dựng góc đọc hai tháng, mở thẻ sáu tháng, rồi xét ngưỡng dừng trước khi mở rộng.",
+        "composition": "hero-full",
+        "layout": "timeline",
+        "source_fields": ["plan.md Pilot roadmap"],
+        "frameworks": [],
+        "blocks": [
+          {"type": "timeline", "form": "gantt", "lanes": [
+            {"label": "Ban điều hành duyệt", "start": "2027-01", "end": "2027-01"},
+            {"label": "Dựng góc đọc ở 4 cửa hàng", "start": "2027-02", "end": "2027-03"},
+            {"label": "Mở thẻ đọc", "start": "2027-04", "end": "2027-09", "highlight": true},
+            {"label": "Xét ngưỡng dừng, quyết định mở rộng", "start": "2027-10", "end": "2027-10"},
+            {"label": "Mở rộng nếu đạt", "start": "2027-11", "end": "2027-12", "ref": "N-09"}
+          ]}
+        ]
+      },
+      {
+        "n": "appendix",
+        "title": "Còn hai câu hỏi, một câu chặn ngày mở thẻ",
+        "message": "Quyền cho mượn sách phải rõ trước tháng 4/2027; ảnh hưởng tới sách bán ra đo trong lúc thử.",
+        "source_fields": ["Assumptions", "Open questions"],
+        "frameworks": [],
+        "blocks": [
+          {"type": "questions", "items": [
+            {"text": "Cho mượn sách trong gói thu phí có cần thỏa thuận với nhà xuất bản không?", "blocking": true, "owner": "Trưởng phòng pháp chế"},
+            {"text": "Thành viên mượn sách có mua ít sách hơn tại cửa hàng thử không?", "blocking": false, "owner": "Giám đốc kinh doanh"}
+          ]},
+          {"type": "list", "title": "Số giả định và số tính ra", "items": ["N-01", "N-05", "N-54", "N-55", "N-60", "N-62", "N-68"]}
+        ]
+      }
+    ]
+  },
+  "numbers": [
+    {"id": "N-01", "value": 6, "unit": "tỷ đ", "source": "Dự toán thử nghiệm của phòng tài chính, tổng N-02 + N-03 + N-04", "period": "01–09/2027", "label": "assumed", "estimate": true},
+    {"id": "N-02", "value": 3.6, "unit": "tỷ đ", "source": "Tính từ N-05 và N-06", "period": "02–03/2027", "label": "projected", "basis": "N-05 × N-06 = 0,9 × 4", "estimate": true},
+    {"id": "N-03", "value": 1.4, "unit": "tỷ đ", "source": "Báo giá hệ thống thẻ thành viên và mượn sách", "period": "2027", "label": "assumed", "estimate": true},
+    {"id": "N-04", "value": 1, "unit": "tỷ đ", "source": "Dự toán người dẫn đọc và sự kiện của phòng vận hành", "period": "04–09/2027", "label": "assumed", "estimate": true},
+    {"id": "N-05", "value": 0.9, "unit": "tỷ đ", "source": "Dự toán dựng một góc đọc: ghế, kệ, sách cho mượn", "period": "2027", "label": "assumed", "estimate": true},
+    {"id": "N-06", "value": 4, "unit": "cửa hàng", "source": "Kế hoạch thử nghiệm", "period": "04–09/2027", "label": "assumed"},
+    {"id": "N-07", "value": 20, "unit": "cửa hàng", "source": "Danh sách cửa hàng", "period": "11/2026", "label": "measured"},
+    {"id": "N-08", "value": 6, "unit": "tháng", "source": "Kế hoạch thử nghiệm", "period": "04–09/2027", "label": "assumed"},
+    {"id": "N-09", "value": 16, "unit": "cửa hàng", "source": "Tính từ N-07 và N-06", "period": "từ 11/2027", "label": "projected", "basis": "N-07 − N-06 = 20 − 4"},
+    {"id": "N-10", "value": 300, "unit": "tỷ đ", "source": "Báo cáo bán hàng, doanh thu sách", "period": "2022", "label": "measured"},
+    {"id": "N-11", "value": 284, "unit": "tỷ đ", "source": "Báo cáo bán hàng, doanh thu sách", "period": "2023", "label": "measured"},
+    {"id": "N-12", "value": 266, "unit": "tỷ đ", "source": "Báo cáo bán hàng, doanh thu sách", "period": "2024", "label": "measured"},
+    {"id": "N-13", "value": 247, "unit": "tỷ đ", "source": "Báo cáo bán hàng, doanh thu sách", "period": "2025", "label": "measured"},
+    {"id": "N-14", "value": 228, "unit": "tỷ đ", "source": "Báo cáo bán hàng, doanh thu sách", "period": "12/2025–11/2026", "label": "measured"},
+    {"id": "N-15", "value": 72, "unit": "tỷ đ", "source": "Tính từ N-10 và N-14", "period": "2022 đến 12/2025–11/2026", "label": "projected", "basis": "N-10 − N-14 = 300 − 228"},
+    {"id": "N-16", "value": 24, "unit": "%", "source": "Tính từ N-15 và N-10", "period": "2022 đến 12/2025–11/2026", "label": "projected", "basis": "N-15 ÷ N-10 = 72 ÷ 300"},
+    {"id": "N-17", "value": 5.0, "unit": "triệu lượt", "source": "Đếm lượt khách tại cửa, 20 cửa hàng", "period": "2022", "label": "measured"},
+    {"id": "N-18", "value": 4.8, "unit": "triệu lượt", "source": "Đếm lượt khách tại cửa, 20 cửa hàng", "period": "2023", "label": "measured"},
+    {"id": "N-19", "value": 4.6, "unit": "triệu lượt", "source": "Đếm lượt khách tại cửa, 20 cửa hàng", "period": "2024", "label": "measured"},
+    {"id": "N-20", "value": 4.3, "unit": "triệu lượt", "source": "Đếm lượt khách tại cửa, 20 cửa hàng", "period": "2025", "label": "measured"},
+    {"id": "N-21", "value": 4.1, "unit": "triệu lượt", "source": "Đếm lượt khách tại cửa, 20 cửa hàng", "period": "12/2025–11/2026", "label": "measured"},
+    {"id": "N-22", "value": 82, "unit": "%", "source": "Tính từ N-21 và N-17", "period": "2022 đến 12/2025–11/2026", "label": "projected", "basis": "N-21 ÷ N-17 = 4,1 ÷ 5,0"},
+    {"id": "N-23", "value": 76, "unit": "%", "source": "Tính từ N-14 và N-10", "period": "2022 đến 12/2025–11/2026", "label": "projected", "basis": "N-14 ÷ N-10 = 228 ÷ 300"},
+    {"id": "N-24", "value": 31, "unit": "trường", "source": "Sổ liên hệ của các cửa hàng", "period": "2026", "label": "measured"},
+    {"id": "N-25", "value": 22, "unit": "%", "source": "So giá 300 đầu sách bán chạy với sàn trực tuyến", "period": "11/2026", "label": "measured"},
+    {"id": "N-26", "value": 58, "unit": "%", "source": "Khảo sát khách tại cửa hàng, phụ huynh trả lời", "period": "10/2026", "label": "measured"},
+    {"id": "N-27", "value": 46, "unit": "%", "source": "Khảo sát khách tại cửa hàng", "period": "10/2026", "label": "measured"},
+    {"id": "N-28", "value": 38, "unit": "%", "source": "Khảo sát khách tại cửa hàng", "period": "10/2026", "label": "measured"},
+    {"id": "N-29", "value": 1500, "unit": "phiếu", "source": "Khảo sát khách tại cửa hàng", "period": "10/2026", "label": "measured"},
+    {"id": "N-30", "value": 61, "unit": "%", "source": "Khảo sát khách tại cửa hàng", "period": "10/2026", "label": "measured"},
+    {"id": "N-31", "value": 44, "unit": "%", "source": "Khảo sát khách tại cửa hàng", "period": "10/2026", "label": "measured"},
+    {"id": "N-32", "value": 35, "unit": "%", "source": "Khảo sát khách tại cửa hàng", "period": "10/2026", "label": "measured"},
+    {"id": "N-33", "value": 52, "unit": "%", "source": "Khảo sát khách tại cửa hàng", "period": "10/2026", "label": "measured"},
+    {"id": "N-34", "value": 41, "unit": "phút", "source": "Đếm thời gian ở lại tại 4 cửa hàng", "period": "10/2026", "label": "measured"},
+    {"id": "N-35", "value": 5, "unit": "điểm", "source": "Đánh giá của ban chiến lược: sàn trực tuyến, giá thấp", "period": "12/2026", "label": "assumed"},
+    {"id": "N-36", "value": 5, "unit": "điểm", "source": "Đánh giá của ban chiến lược: sàn trực tuyến, giao tận nhà", "period": "12/2026", "label": "assumed"},
+    {"id": "N-37", "value": 5, "unit": "điểm", "source": "Đánh giá của ban chiến lược: sàn trực tuyến, nhiều đầu sách", "period": "12/2026", "label": "assumed"},
+    {"id": "N-38", "value": 0, "unit": "điểm", "source": "Đánh giá của ban chiến lược: sàn trực tuyến, chỗ ngồi đọc", "period": "12/2026", "label": "assumed"},
+    {"id": "N-39", "value": 1, "unit": "điểm", "source": "Đánh giá của ban chiến lược: sàn trực tuyến, người gợi ý sách", "period": "12/2026", "label": "assumed"},
+    {"id": "N-40", "value": 0, "unit": "điểm", "source": "Đánh giá của ban chiến lược: sàn trực tuyến, sự kiện đọc", "period": "12/2026", "label": "assumed"},
+    {"id": "N-41", "value": 2, "unit": "điểm", "source": "Đánh giá của ban chiến lược: chuỗi hôm nay, giá thấp", "period": "12/2026", "label": "assumed"},
+    {"id": "N-42", "value": 1, "unit": "điểm", "source": "Đánh giá của ban chiến lược: chuỗi hôm nay, giao tận nhà", "period": "12/2026", "label": "assumed"},
+    {"id": "N-43", "value": 3, "unit": "điểm", "source": "Đánh giá của ban chiến lược: chuỗi hôm nay, nhiều đầu sách", "period": "12/2026", "label": "assumed"},
+    {"id": "N-44", "value": 1, "unit": "điểm", "source": "Đánh giá của ban chiến lược: chuỗi hôm nay, chỗ ngồi đọc", "period": "12/2026", "label": "assumed"},
+    {"id": "N-45", "value": 2, "unit": "điểm", "source": "Đánh giá của ban chiến lược: chuỗi hôm nay, người gợi ý sách", "period": "12/2026", "label": "assumed"},
+    {"id": "N-46", "value": 1, "unit": "điểm", "source": "Đánh giá của ban chiến lược: chuỗi hôm nay, sự kiện đọc", "period": "12/2026", "label": "assumed"},
+    {"id": "N-47", "value": 2, "unit": "điểm", "source": "Đánh giá của ban chiến lược: chuỗi với thẻ đọc, giá thấp", "period": "12/2026", "label": "assumed"},
+    {"id": "N-48", "value": 1, "unit": "điểm", "source": "Đánh giá của ban chiến lược: chuỗi với thẻ đọc, giao tận nhà", "period": "12/2026", "label": "assumed"},
+    {"id": "N-49", "value": 3, "unit": "điểm", "source": "Đánh giá của ban chiến lược: chuỗi với thẻ đọc, nhiều đầu sách", "period": "12/2026", "label": "assumed"},
+    {"id": "N-50", "value": 5, "unit": "điểm", "source": "Đánh giá của ban chiến lược: chuỗi với thẻ đọc, chỗ ngồi đọc", "period": "12/2026", "label": "assumed"},
+    {"id": "N-51", "value": 4, "unit": "điểm", "source": "Đánh giá của ban chiến lược: chuỗi với thẻ đọc, người gợi ý sách", "period": "12/2026", "label": "assumed"},
+    {"id": "N-52", "value": 4, "unit": "điểm", "source": "Đánh giá của ban chiến lược: chuỗi với thẻ đọc, sự kiện đọc", "period": "12/2026", "label": "assumed"},
+    {"id": "N-53", "value": 5, "unit": "điểm", "source": "Thang đánh giá, 0 là không đầu tư, 5 là cao nhất", "period": "12/2026", "label": "assumed"},
+    {"id": "N-54", "value": 150000, "unit": "đ", "source": "Kế hoạch kinh doanh thẻ đọc, phí mỗi tháng", "period": "2027", "label": "assumed", "estimate": true},
+    {"id": "N-55", "value": 50000, "unit": "đ", "source": "Dự toán vận hành: người dẫn đọc, sự kiện, hao mòn sách, mỗi thành viên mỗi tháng", "period": "2027", "label": "assumed", "estimate": true},
+    {"id": "N-56", "value": 3000, "unit": "cuốn", "source": "Dự toán góc đọc", "period": "2027", "label": "assumed"},
+    {"id": "N-57", "value": 2, "unit": "sự kiện", "source": "Kế hoạch kinh doanh thẻ đọc, mỗi cửa hàng mỗi tháng", "period": "2027", "label": "assumed"},
+    {"id": "N-58", "value": 2, "unit": "cuốn", "source": "Kế hoạch kinh doanh thẻ đọc", "period": "2027", "label": "assumed"},
+    {"id": "N-59", "value": 100000, "unit": "đ", "source": "Tính từ N-54 và N-55", "period": "2027", "label": "projected", "basis": "N-54 − N-55 = 150.000 − 50.000, mỗi thành viên mỗi tháng", "estimate": true},
+    {"id": "N-60", "value": 450, "unit": "thành viên", "source": "Kế hoạch kinh doanh thẻ đọc, kịch bản giữa, mỗi cửa hàng", "period": "năm đủ thành viên", "label": "assumed", "estimate": true},
+    {"id": "N-61", "value": 45000000, "unit": "đ", "source": "Tính từ N-59 và N-60", "period": "mỗi tháng, khi đủ thành viên", "label": "projected", "basis": "N-59 × N-60 = 100.000 × 450", "estimate": true},
+    {"id": "N-62", "value": 20, "unit": "tháng", "source": "Tính từ N-05 và N-61", "period": "tính từ khi cửa hàng đủ 450 thành viên", "label": "projected", "basis": "N-05 ÷ N-61 = 900 ÷ 45 triệu đ", "estimate": true},
+    {"id": "N-63", "value": 300, "unit": "thành viên", "source": "Kế hoạch kinh doanh thẻ đọc, kịch bản thấp, mỗi cửa hàng", "period": "năm đủ thành viên", "label": "assumed", "estimate": true},
+    {"id": "N-64", "value": 600, "unit": "thành viên", "source": "Kế hoạch kinh doanh thẻ đọc, kịch bản cao, mỗi cửa hàng", "period": "năm đủ thành viên", "label": "assumed", "estimate": true},
+    {"id": "N-65", "value": 30, "unit": "tháng", "source": "Tính từ N-05, N-59 và N-63", "period": "kịch bản thấp", "label": "projected", "basis": "N-05 ÷ (N-59 × N-63) = 900 ÷ 30 triệu đ", "estimate": true},
+    {"id": "N-66", "value": 15, "unit": "tháng", "source": "Tính từ N-05, N-59 và N-64", "period": "kịch bản cao", "label": "projected", "basis": "N-05 ÷ (N-59 × N-64) = 900 ÷ 60 triệu đ", "estimate": true},
+    {"id": "N-67", "value": 7.2, "unit": "tỷ đ", "source": "Tính từ N-63, N-07 và N-59", "period": "một năm đủ thành viên", "label": "projected", "basis": "N-63 × N-07 × N-59 × 12 = 300 × 20 × 100.000 × 12", "estimate": true},
+    {"id": "N-68", "value": 10.8, "unit": "tỷ đ", "source": "Tính từ N-60, N-07 và N-59", "period": "một năm đủ thành viên", "label": "projected", "basis": "N-60 × N-07 × N-59 × 12 = 450 × 20 × 100.000 × 12", "estimate": true},
+    {"id": "N-69", "value": 14.4, "unit": "tỷ đ", "source": "Tính từ N-64, N-07 và N-59", "period": "một năm đủ thành viên", "label": "projected", "basis": "N-64 × N-07 × N-59 × 12 = 600 × 20 × 100.000 × 12", "estimate": true},
+    {"id": "N-70", "value": 25, "unit": "%", "source": "Báo cáo tài chính, biên lãi gộp sách", "period": "12/2025–11/2026", "label": "measured"},
+    {"id": "N-71", "value": 18, "unit": "tỷ đ", "source": "Tính từ N-15 và N-70", "period": "mỗi năm, so với 2022", "label": "projected", "basis": "N-15 × N-70 = 72 × 25%"},
+    {"id": "N-72", "value": 60, "unit": "%", "source": "Tính từ N-68 và N-71", "period": "một năm đủ thành viên", "label": "projected", "basis": "N-68 ÷ N-71 = 10,8 ÷ 18", "estimate": true},
+    {"id": "N-73", "value": 9000, "unit": "thành viên", "source": "Tính từ N-60 và N-07", "period": "năm đủ thành viên", "label": "projected", "basis": "N-60 × N-07 = 450 × 20", "estimate": true},
+    {"id": "N-74", "value": 16.2, "unit": "tỷ đ", "source": "Tính từ N-73 và N-54", "period": "một năm đủ thành viên", "label": "projected", "basis": "N-73 × N-54 × 12 = 9.000 × 150.000 × 12", "estimate": true},
+    {"id": "N-75", "value": 200, "unit": "thành viên", "source": "Ngưỡng dừng do phòng tài chính đặt, mỗi cửa hàng", "period": "tháng thứ 6 của thử nghiệm, 09/2027", "label": "assumed"},
+    {"id": "N-76", "value": 300, "unit": "thành viên", "source": "Mục tiêu thử nghiệm do giám đốc kinh doanh đặt, mỗi cửa hàng", "period": "tháng thứ 6 của thử nghiệm, 09/2027", "label": "assumed"},
+    {"id": "N-77", "value": 50, "unit": "%", "source": "Ngưỡng dừng do phòng tài chính đặt, thành viên gia hạn tháng thứ hai", "period": "04–09/2027", "label": "assumed"}
+  ],
+  "gaps": [
+    {"field": "open-questions.md: quyền cho mượn sách trong gói thu phí", "slide": 3},
+    {"field": "open-questions.md: ảnh hưởng của việc mượn sách tới sách bán ra", "slide": 8}
+  ],
+  "links": {
+    "board_artifact": null,
+    "tech_artifact": null,
+    "slides": null,
+    "docs": null
+  }
+}

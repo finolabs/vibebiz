@@ -2,15 +2,18 @@
 # requires-python = ">=3.10"
 # dependencies = ["pillow==11.3.0", "websockets==15.0.1"]
 # ///
-"""README demos: the three gallery ideas as whole board decks and requirements documents, Vietnamese and English.
+"""README demos: ten designed board decks, Vietnamese and English, and the requirements documents of three of them.
 
 Development tool; never shipped. Run from the repository root, with poppler's pdfinfo and pdftoppm installed:
 
   python3 scripts/build_templates.py && uv run scripts/readme_demos.py <work>
 
-The board decks are designed ones: scripts/readme_gallery_data/<idea>.deck[.en].src.html, written by hand along
-core/deck-design.md and made into pages by the plugin's deck.py with the figures of w{1,2,3}.json. The requirements
-documents are the built template filled with the same data. en.json translates the data for the English set. Each page
+The ten decks are the three gallery ideas (stock-sync, after-sales, size-restock), the second design of stock-sync
+(stock-tags), the four lead decks (fresh-mint, beauty-violet, book-mint, tea-sky) and the two worked examples
+(win-back, weekend-demo; Vietnamese only). The board decks are designed ones: scripts/readme_gallery_data/<idea>.deck[.en].src.html,
+written by hand along core/deck-design.md and made into pages by the plugin's deck.py with the figures of w{1,2,3}.json
+(the lead decks: <idea>.json and <idea>.en.json). Only the three gallery ideas also have a requirements document: the built
+template filled with the same data. en.json translates the data for the English set. Each page
 is printed through the shared Chromium at 127.0.0.1:9223 (it never launches a browser) into one PDF, with one PNG for
 the README: four slides of a deck, the top of a document. It stops when a board PDF has more pages than slides.
 """
@@ -32,6 +35,11 @@ OUT = ROOT / "assets" / "demos"
 EXPORTS = ROOT / "templates" / "exports"
 # data file -> (output name, the four slides shown in the README)
 IDEAS = {"w1": ("stock-sync", (1, 3, 5, 10)), "w2": ("after-sales", (1, 2, 6, 11)), "w3": ("size-restock", (1, 6, 5, 9))}
+# A second design of the same idea, board deck only, and the decks of the shipped examples, Vietnamese only.
+SECOND = {"w1": ("stock-tags", (1, 2, 3, 5))}
+# Lead decks with data of their own in both languages (<idea>.json, <idea>.en.json), board deck only.
+LEADS = {"fresh-mint": (1, 3, 5, 8), "beauty-violet": (1, 3, 6, 7), "book-mint": (1, 5, 6, 8), "tea-sky": (1, 6, 10, 3)}
+EXAMPLES = {"000-giu-chan-khach-cu": ("win-back", (1, 2, 4, 9)), "000-trinh-dien-cuoi-tuan": ("weekend-demo", (1, 2, 4, 7))}
 sys.path.insert(0, str(EXPORTS))
 import deck  # noqa: E402  the plugin's own page maker
 
@@ -52,10 +60,11 @@ def document(data):
     return html[:start] + "\n" + payload + "\n" + html[end:]
 
 
-def designed(data, name, suffix):
-    """The designed deck, with the gallery's own figure ids numbered N-01, N-02 as a real idea has them."""
+def designed(data, name, suffix, renumber=True):
+    """The designed deck, with the gallery's own figure ids numbered N-01, N-02 as a real idea has them
+    (the lead decks already carry them)."""
     raw = json.dumps(data, ensure_ascii=False, indent=1)
-    for at, figure in enumerate(data["numbers"], 1):
+    for at, figure in enumerate(data["numbers"] if renumber else [], 1):
         raw = raw.replace(json.dumps(figure["id"]), '"N-%02d"' % at)
     refs = set(re.findall(r'"(N-\d+)"', json.dumps(json.loads(raw)["board"])))
     source = (DATA / f"{name}.deck{suffix.replace('-', '.')}.src.html").read_text(encoding="utf-8")
@@ -132,6 +141,21 @@ def main(work):
                 source.write_text(designed(content, name, suffix) if short == "board" else document(content),
                                   encoding="utf-8")
                 jobs.append((source, OUT / f"{name}-{short}{suffix}.pdf", short, shown))
+            if doc in SECOND:
+                other, slides = SECOND[doc]
+                source = work / f"{other}-board{suffix}.html"
+                source.write_text(designed(content, other, suffix), encoding="utf-8")
+                jobs.append((source, OUT / f"{other}-board{suffix}.pdf", "board", slides))
+    for name, slides in LEADS.items():
+        for suffix in ("", "-en"):
+            data = json.loads((DATA / f"{name}{suffix.replace('-', '.')}.json").read_text(encoding="utf-8"))
+            data.pop("links", None)
+            source = work / f"{name}-board{suffix}.html"
+            source.write_text(designed(data, name, suffix, renumber=False), encoding="utf-8")
+            jobs.append((source, OUT / f"{name}-board{suffix}.pdf", "board", slides))
+    for folder, (name, slides) in EXAMPLES.items():
+        source = ROOT / "examples" / folder / "exports" / "board-deck.html"
+        jobs.append((source, OUT / f"{name}-board.pdf", "board", slides))
     asyncio.run(print_pages([job[:2] for job in jobs]))
     for source, pdf, short, shown in jobs:
         info = subprocess.run(["pdfinfo", pdf], check=True, capture_output=True, text=True).stdout

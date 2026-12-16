@@ -1,0 +1,286 @@
+{
+  "idea": {
+    "id": "dat-hang-tuoi-theo-du-bao",
+    "title": "Đặt hàng tươi theo dự báo để bớt bỏ đi lúc đóng cửa",
+    "language": "vi",
+    "version": "2026-12-16",
+    "draft": false,
+    "estimate_status": "not-applicable"
+  },
+  "board": {
+    "frameworks": [
+      {"id": "driver-tree", "name": "Cây chỉ số (Driver tree)", "origin": "Cách phân rã chỉ số tài chính quen dùng từ mô hình DuPont", "result": "Tỷ lệ hủy là con số duy nhất đề xuất này thay đổi"},
+      {"id": "five-whys", "name": "Năm lần hỏi vì sao (5 Whys)", "origin": "Sakichi Toyoda, hệ thống sản xuất Toyota", "result": "Gốc rễ: không có số dự báo để cửa hàng trưởng dựa vào khi đặt hàng"},
+      {"id": "build-buy-partner-roi", "name": "Giữ nguyên, sửa quy trình, thuê hay tự xây", "origin": "So sánh phương án mua và tự làm trong quản trị vận hành", "result": "Thuê phần mềm giảm hủy như tự xây với khoảng một phần ba chi phí"},
+      {"id": "test-and-control-pilot", "name": "Thí điểm có nhóm đối chứng", "origin": "Thiết kế thí nghiệm của R. A. Fisher", "result": "Mười cửa hàng thí điểm so với mười cửa hàng giữ cách cũ, dừng ở tuần 6 nếu chưa đạt"},
+      {"id": "payback", "name": "Thời gian hoàn vốn", "origin": "Phương pháp đánh giá đầu tư cơ bản", "result": "Hoàn vốn sau 8 tháng khi mở toàn chuỗi"},
+      {"id": "raci", "name": "Ma trận trách nhiệm (RACI)", "origin": "Thực hành quản lý dự án phổ biến", "result": "Cửa hàng trưởng giữ quyền duyệt từng đơn"}
+    ],
+    "slides": [
+      {
+        "n": 1,
+        "title": "Duyệt {{N-20}} để thử đặt hàng theo dự báo ở {{N-24}} trong {{N-26}}",
+        "message": "Mục tiêu đưa tỷ lệ hủy hàng tươi từ {{N-03}} xuống {{N-29}}; quyết định trước 15/01/2027.",
+        "composition": "statement",
+        "source_fields": ["Decision requested", "Cost & Risk"],
+        "frameworks": [],
+        "blocks": [
+          {"type": "figures", "items": [
+            {"ref": "N-20", "caption": "Ngân sách thí điểm", "highlight": true},
+            {"ref": "N-29", "caption": "Mục tiêu tỷ lệ hủy"},
+            {"ref": "N-31", "caption": "Ngưỡng dừng ở tuần 6"}
+          ]},
+          {"type": "list", "title": "Ngân sách gồm", "items": [
+            {"text": "Thuê phần mềm dự báo, cài mô hình", "ref": "N-21"},
+            {"text": "Kết nối dữ liệu bán hàng, kho, nhà cung cấp", "ref": "N-22"},
+            {"text": "Đào tạo và một người theo dõi", "ref": "N-23"}
+          ]},
+          {"type": "deadline", "date": "2027-01-15", "text": "Quyết định duyệt thí điểm"}
+        ]
+      },
+      {
+        "n": 2,
+        "title": "Mỗi năm chuỗi bỏ đi {{N-06}} hàng tươi lúc đóng cửa",
+        "message": "Đơn ngày mai chép lại đơn hôm nay nên ngày mưa, ngày vắng khách hàng dư bị bỏ đi.",
+        "composition": "hero-full",
+        "layout": "tree",
+        "source_fields": ["Problem & Why"],
+        "frameworks": ["Cây chỉ số (Driver tree)", "Năm lần hỏi vì sao (5 Whys)"],
+        "blocks": [
+          {"type": "tree", "id": "s2-tree", "title": "Hàng hủy mỗi năm tách thành các thừa số", "source": "Báo cáo hủy hàng cuối ngày", "root": {"label": "Hàng tươi bỏ đi mỗi năm", "ref": "N-06"},
+           "nodes": [
+             {"label": "Hủy mỗi cửa hàng mỗi ngày", "ref": "N-04", "children": [
+               {"label": "Hàng tươi đặt mỗi ngày", "ref": "N-02"},
+               {"label": "Tỷ lệ hủy", "ref": "N-03", "highlight": true}
+             ]},
+             {"label": "Số cửa hàng", "ref": "N-01"},
+             {"label": "Ngày mở cửa mỗi năm", "ref": "N-05"}
+           ]},
+          {"type": "cause", "form": "whys", "id": "s2-whys", "title": "Vì sao hàng tươi bị bỏ đi", "source": "Nhật ký đặt hàng, khảo sát cửa hàng trưởng", "symptom": "Mỗi ngày {{N-03}} hàng tươi bị bỏ đi lúc đóng cửa",
+           "steps": [
+             {"level": 1, "text": "Mỗi ngày đặt nhiều hơn số bán được"},
+             {"level": 2, "text": "Ngày mưa, ngày vắng khách bán ít mà đơn không giảm", "ref": "N-12"},
+             {"level": 3, "text": "Đơn ngày mai chép lại đúng số hôm nay", "ref": "N-07"},
+             {"level": 4, "text": "Cửa hàng trưởng có ít phút cho rất nhiều mặt hàng", "ref": "N-08"},
+             {"level": 5, "text": "Không có số dự báo theo thời tiết, ngày trong tuần, khuyến mãi", "root": true}
+           ]},
+          {"type": "chart", "kind": "bar", "id": "s2-week", "title": "Hủy theo ngày ở một cửa hàng mẫu: ngày mưa cao vọt", "source": "Báo cáo hủy hàng của một cửa hàng mẫu", "period": "12–18/10/2026",
+           "refs": ["N-10", "N-11", "N-12", "N-13", "N-14", "N-15", "N-16"], "target_ref": "N-02"}
+        ]
+      },
+      {
+        "n": 3,
+        "title": "Đưa tỷ lệ hủy từ {{N-03}} xuống {{N-29}} mà không để kệ trống sớm hơn",
+        "message": "Bớt {{N-30}} hàng hủy, giữ tỷ lệ hết hàng trước 19 giờ không quá {{N-33}}.",
+        "composition": "split-50",
+        "source_fields": ["Outcome", "Success Criteria"],
+        "frameworks": [],
+        "blocks": [
+          {"type": "compare", "form": "bars", "items": [
+            {"label": "Hiện nay", "ref": "N-03"},
+            {"label": "Mục tiêu", "ref": "N-29", "highlight": true}
+          ]},
+          {"type": "callout", "tone": "risk", "label": "Giới hạn an toàn", "text": "Hết hàng trước 19 giờ không vượt {{N-33}}, nay là {{N-32}}"}
+        ]
+      },
+      {
+        "n": 4,
+        "title": "Thuê phần mềm dự báo giảm hủy như tự xây, với khoảng một phần ba chi phí",
+        "message": "Sửa quy trình bằng tay rẻ nhưng giảm ít; tự xây đắt và lâu.",
+        "composition": "bento",
+        "layout": "options",
+        "source_fields": ["Alternatives"],
+        "frameworks": ["Giữ nguyên, sửa quy trình, thuê hay tự xây"],
+        "blocks": [
+          {"type": "options", "measure": "Giảm hủy, chi phí, thời gian đến khi chạy", "items": [
+            {"label": "Giữ nguyên", "summary": "Không giảm hủy, không tốn thêm"},
+            {"label": "Bảng hệ số theo ngày trong tuần", "refs": ["N-44", "N-45", "N-48"]},
+            {"label": "Thuê phần mềm dự báo", "refs": ["N-30", "N-38", "N-26"], "highlight": true},
+            {"label": "Tự xây mô hình", "refs": ["N-30", "N-46", "N-47"]}
+          ]}
+        ]
+      },
+      {
+        "n": 5,
+        "title": "Mỗi tối máy gợi ý số đặt, cửa hàng trưởng sửa và duyệt trong {{N-27}}",
+        "message": "Cửa hàng trưởng vẫn quyết định cuối; máy chỉ thay việc chép lại đơn hôm qua.",
+        "composition": "hero-full",
+        "layout": "journey",
+        "source_fields": ["Alternatives (chosen)", "User Story 1", "AI-fit"],
+        "frameworks": [],
+        "blocks": [
+          {"type": "journey", "title": "Một vòng đặt hàng mỗi ngày", "source": "Hồ sơ giải pháp", "steps": [
+            {"when": "20:00", "what": "Máy gợi ý số lượng cho từng mặt hàng", "ref": "N-09"},
+            {"when": "21:00", "what": "Cửa hàng trưởng sửa, duyệt, gửi nhà cung cấp", "ref": "N-27"},
+            {"when": "05:00", "what": "Hàng về cửa hàng"},
+            {"when": "22:00", "what": "Đếm hàng hủy, máy học lại cho hôm sau"}
+          ]},
+          {"type": "compare", "form": "bars", "items": [
+            {"label": "Hiện nay: chép đơn hôm qua", "ref": "N-08"},
+            {"label": "Có gợi ý: xem và sửa dòng lệch", "ref": "N-27", "highlight": true}
+          ]},
+          {"type": "list", "title": "Máy dựa vào", "items": [
+            {"text": "Lịch sử bán hàng", "ref": "N-28"},
+            {"text": "Dự báo thời tiết ngày mai"},
+            {"text": "Lịch khuyến mãi"}
+          ]}
+        ]
+      },
+      {
+        "n": 6,
+        "title": "Bản đầu chỉ làm hàng tươi ở {{N-24}}",
+        "message": "Thí điểm phủ toàn bộ {{N-09}} tươi mỗi cửa hàng; hàng khô để sau.",
+        "composition": "split-50",
+        "source_fields": ["User Scenarios & Testing", "Requirements (out of scope)"],
+        "frameworks": [],
+        "blocks": [
+          {"type": "compare", "form": "cards", "emphasis": 0, "items": [
+            {"label": "Lần này", "summary": "Hàng tươi ở các cửa hàng thí điểm", "refs": ["N-24", "N-09"]},
+            {"label": "Để sau", "summary": "Hàng khô, đồ đông lạnh, kho tổng"}
+          ]}
+        ]
+      },
+      {
+        "n": 7,
+        "title": "Mở toàn chuỗi: chi {{N-38}}, hoàn vốn sau {{N-40}}",
+        "message": "Bớt hủy {{N-34}} mỗi năm, trừ phí phần mềm {{N-35}}, còn {{N-36}}.",
+        "composition": "top-kpi-strip",
+        "source_fields": ["Size and scenarios", "Cost & Risk"],
+        "frameworks": ["Thời gian hoàn vốn"],
+        "blocks": [
+          {"type": "chart", "kind": "waterfall", "id": "s7-bridge", "title": "Tiền giữ lại mỗi năm khi mở toàn chuỗi", "source": "Ước tính của phòng tài chính", "period": "2027", "refs": ["N-34", "N-35", "N-36"]},
+          {"type": "figures", "items": [
+            {"ref": "N-38", "caption": "Tổng chi: thí điểm và mở rộng"},
+            {"ref": "N-39", "caption": "Tiền giữ lại mỗi tháng"},
+            {"ref": "N-40", "caption": "Hoàn vốn", "highlight": true}
+          ]},
+          {"type": "list", "title": "Tổng chi gồm", "items": [
+            {"text": "Thí điểm", "ref": "N-20"},
+            {"text": "Mở rộng ra các cửa hàng còn lại", "ref": "N-37"}
+          ]},
+          {"type": "figures", "items": [
+            {"ref": "N-43", "caption": "Hàng hủy mỗi năm sau khi đạt mục tiêu"}
+          ]}
+        ]
+      },
+      {
+        "n": 8,
+        "title": "Dừng ở tuần 6 nếu hủy giảm chưa tới {{N-31}} so với nhóm đối chứng",
+        "message": "Dưới ngưỡng này, toàn chuỗi phải hơn {{N-41}} mới hoàn vốn.",
+        "composition": "annotated",
+        "layout": "meter",
+        "source_fields": ["Cost & Risk", "Outcome (kill criteria)"],
+        "frameworks": ["Thí điểm có nhóm đối chứng"],
+        "blocks": [
+          {"type": "meter", "form": "gauge", "ref": "N-31", "title": "Ngưỡng dừng ở tuần 6"},
+          {"type": "controls", "items": [
+            {"text": "Hủy ở cửa hàng thí điểm thấp hơn đối chứng chưa tới {{N-31}}: dừng", "stop": true},
+            {"text": "Hết hàng trước 19 giờ vượt {{N-33}} hai tuần liền: dừng", "stop": true},
+            {"text": "Cửa hàng trưởng sửa được mọi số gợi ý"}
+          ]}
+        ]
+      },
+      {
+        "n": 9,
+        "title": "Thí điểm {{N-26}}: {{N-24}} so với {{N-25}}, hai lần quyết định",
+        "message": "Giám đốc vận hành quyết dừng ở tuần 6; ban điều hành quyết mở rộng ở tuần 12.",
+        "composition": "hero-side",
+        "layout": "timeline",
+        "source_fields": ["Pilot roadmap", "Organizational change"],
+        "frameworks": ["Thí điểm có nhóm đối chứng", "Ma trận trách nhiệm (RACI)"],
+        "blocks": [
+          {"type": "timeline", "form": "gantt", "title": "Các mốc thí điểm", "source": "Kế hoạch thí điểm", "items": [
+            {"when": "Tuần 1–2", "what": "Kết nối dữ liệu, đào tạo cửa hàng trưởng"},
+            {"when": "Tuần 3–6", "what": "Đặt hàng theo gợi ý", "decision": "Tuần 6: dừng hay đi tiếp"},
+            {"when": "Tuần 7–12", "what": "Chạy tiếp, đo so với đối chứng", "decision": "Tuần 12: mở toàn chuỗi hay không"}
+          ]},
+          {"type": "matrix", "form": "heatmap", "id": "s9-raci", "title": "Ai quyết định gì", "source": "Kế hoạch thí điểm",
+           "rows": ["Duyệt ngân sách thí điểm", "Duyệt đơn mỗi tối", "Dừng hay đi tiếp ở tuần 6", "Mở toàn chuỗi ở tuần 12"],
+           "columns": ["Ban điều hành", "Giám đốc vận hành", "Phòng mua hàng", "Cửa hàng trưởng"],
+           "cells": [["A", "R", "C", "I"], ["I", "I", "C", "A"], ["I", "A", "C", "C"], ["A", "R", "C", "I"]]}
+        ]
+      },
+      {
+        "n": "appendix",
+        "title": "Còn hai câu hỏi mở, một câu chặn ngày bắt đầu",
+        "message": "Nhà cung cấp phải nhận đơn đổi số mỗi tối trước khi thí điểm chạy.",
+        "source_fields": ["Assumptions", "Open questions"],
+        "frameworks": [],
+        "blocks": [
+          {"type": "questions", "items": [
+            {"text": "Nhà cung cấp rau và trái cây có nhận đơn đổi số lượng mỗi tối, chốt lúc 21:00, không?", "owner": "Giám đốc mua hàng", "blocking": true},
+            {"text": "Hàng giảm giá lúc 20:00 tính là bán được hay hủy khi đo kết quả?", "owner": "Giám đốc tài chính", "blocking": false}
+          ]},
+          {"type": "list", "title": "Giả định chưa kiểm chứng", "items": [
+            {"text": "Mức giảm hủy mục tiêu", "ref": "N-30"},
+            {"text": "Thời gian duyệt đơn khi có gợi ý", "ref": "N-27"},
+            {"text": "Báo giá phần mềm toàn chuỗi", "ref": "N-35"}
+          ]},
+          {"type": "list", "title": "Những điều đã cân nhắc", "items": [
+            {"text": "Tự xây mô hình: chưa có đội dữ liệu, đắt và lâu hơn (Alternatives)"},
+            {"text": "Cửa hàng trưởng giữ quyền duyệt cuối để số gợi ý sai không thành đơn sai (D-004)"},
+            {"text": "Đặt giới hạn hết hàng để không đổi hàng hủy lấy kệ trống (Outcome)"}
+          ]}
+        ]
+      }
+    ]
+  },
+  "numbers": [
+    {"id": "N-01", "value": 60, "unit": "cửa hàng", "source": "Danh sách cửa hàng đang mở", "period": "2026-12", "label": "measured"},
+    {"id": "N-02", "value": 10, "unit": "triệu đ", "source": "Báo cáo đặt hàng tươi, giá vốn, trung bình mỗi cửa hàng mỗi ngày", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-03", "value": 6, "unit": "%", "source": "Tính từ báo cáo hủy hàng và báo cáo đặt hàng", "period": "2026-Q3", "label": "projected", "basis": "N-04 chia N-02: 600 nghìn đ trên 10 triệu đ"},
+    {"id": "N-04", "value": 600, "unit": "nghìn đ", "source": "Báo cáo hủy hàng cuối ngày, giá vốn, trung bình mỗi cửa hàng mỗi ngày", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-05", "value": 365, "unit": "ngày", "source": "Lịch mở cửa của chuỗi", "period": "2026", "label": "confirmed"},
+    {"id": "N-06", "value": 13.14, "unit": "tỷ đ", "source": "Tính từ báo cáo hủy hàng", "period": "2026", "label": "projected", "basis": "N-04 × N-01 × N-05: 600 nghìn đ × 60 cửa hàng × 365 ngày"},
+    {"id": "N-07", "value": 68, "unit": "%", "source": "Nhật ký đặt hàng, tỷ lệ dòng hàng tươi đặt đúng bằng số hôm trước", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-08", "value": 40, "unit": "phút", "source": "Khảo sát cửa hàng trưởng, thời gian đặt hàng mỗi tối", "period": "2026-11", "label": "measured"},
+    {"id": "N-09", "value": 240, "unit": "mặt hàng", "source": "Danh mục hàng tươi mỗi cửa hàng", "period": "2026-12", "label": "measured"},
+    {"id": "N-10", "value": 0.4, "unit": "triệu đ", "source": "Báo cáo hủy hàng của một cửa hàng mẫu, thứ Hai", "period": "2026-10-12", "label": "measured"},
+    {"id": "N-11", "value": 0.3, "unit": "triệu đ", "source": "Báo cáo hủy hàng của một cửa hàng mẫu, thứ Ba", "period": "2026-10-13", "label": "measured"},
+    {"id": "N-12", "value": 1.4, "unit": "triệu đ", "source": "Báo cáo hủy hàng của một cửa hàng mẫu, thứ Tư, trời mưa", "period": "2026-10-14", "label": "measured"},
+    {"id": "N-13", "value": 0.5, "unit": "triệu đ", "source": "Báo cáo hủy hàng của một cửa hàng mẫu, thứ Năm", "period": "2026-10-15", "label": "measured"},
+    {"id": "N-14", "value": 0.4, "unit": "triệu đ", "source": "Báo cáo hủy hàng của một cửa hàng mẫu, thứ Sáu", "period": "2026-10-16", "label": "measured"},
+    {"id": "N-15", "value": 0.1, "unit": "triệu đ", "source": "Báo cáo hủy hàng của một cửa hàng mẫu, thứ Bảy", "period": "2026-10-17", "label": "measured"},
+    {"id": "N-16", "value": 1.1, "unit": "triệu đ", "source": "Báo cáo hủy hàng của một cửa hàng mẫu, Chủ nhật, trời mưa", "period": "2026-10-18", "label": "measured"},
+    {"id": "N-17", "value": 4.2, "unit": "triệu đ", "source": "Báo cáo hủy hàng của một cửa hàng mẫu", "period": "12–18/10/2026", "label": "projected", "basis": "Tổng N-10 đến N-16"},
+    {"id": "N-18", "value": 70, "unit": "triệu đ", "source": "Báo cáo đặt hàng của một cửa hàng mẫu", "period": "12–18/10/2026", "label": "measured"},
+    {"id": "N-20", "value": 900, "unit": "triệu đ", "source": "Dự toán thí điểm", "period": "2027-Q1", "label": "projected", "basis": "N-21 + N-22 + N-23", "estimate": true},
+    {"id": "N-21", "value": 300, "unit": "triệu đ", "source": "Báo giá của nhà cung cấp phần mềm dự báo", "period": "2027-Q1", "label": "assumed", "estimate": true},
+    {"id": "N-22", "value": 360, "unit": "triệu đ", "source": "Ước tính của phòng công nghệ", "period": "2027-Q1", "label": "assumed", "estimate": true},
+    {"id": "N-23", "value": 240, "unit": "triệu đ", "source": "Ước tính của phòng vận hành", "period": "2027-Q1", "label": "assumed", "estimate": true},
+    {"id": "N-24", "value": 10, "unit": "cửa hàng", "source": "Kế hoạch thí điểm, cửa hàng dùng gợi ý", "period": "2027-Q1", "label": "assumed"},
+    {"id": "N-25", "value": 10, "unit": "cửa hàng đối chứng", "source": "Kế hoạch thí điểm, cửa hàng giữ cách đặt cũ", "period": "2027-Q1", "label": "assumed"},
+    {"id": "N-26", "value": 12, "unit": "tuần", "source": "Kế hoạch thí điểm", "period": "2027-Q1", "label": "assumed"},
+    {"id": "N-27", "value": 10, "unit": "phút", "source": "Ước tính của nhà cung cấp phần mềm, chưa đo tại cửa hàng", "period": "2027-Q1", "label": "assumed", "estimate": true},
+    {"id": "N-28", "value": 24, "unit": "tháng", "source": "Kho dữ liệu bán hàng", "period": "2025-01 đến 2026-12", "label": "measured"},
+    {"id": "N-29", "value": 4, "unit": "%", "source": "Mục tiêu do giám đốc vận hành đặt", "period": "2027-Q1", "label": "assumed"},
+    {"id": "N-30", "value": 2, "unit": "điểm %", "source": "Tính từ mức hiện nay và mục tiêu", "period": "2027", "label": "projected", "basis": "N-03 trừ N-29"},
+    {"id": "N-31", "value": 1, "unit": "điểm %", "source": "Kế hoạch thí điểm, điều kiện dừng", "period": "2027-Q1", "label": "assumed"},
+    {"id": "N-32", "value": 9, "unit": "%", "source": "Báo cáo hết hàng tươi trước 19 giờ, tỷ lệ dòng hàng", "period": "2026-Q3", "label": "measured"},
+    {"id": "N-33", "value": 12, "unit": "%", "source": "Kế hoạch thí điểm, giới hạn an toàn", "period": "2027-Q1", "label": "assumed"},
+    {"id": "N-34", "value": 4.38, "unit": "tỷ đ", "source": "Ước tính của phòng tài chính", "period": "2027", "label": "projected", "basis": "N-30 × N-02 × N-01 × N-05: 2% × 10 triệu đ × 60 × 365", "estimate": true},
+    {"id": "N-35", "value": 1.08, "unit": "tỷ đ", "source": "Báo giá của nhà cung cấp phần mềm dự báo, toàn chuỗi mỗi năm", "period": "2027", "label": "assumed", "estimate": true},
+    {"id": "N-36", "value": 3.3, "unit": "tỷ đ", "source": "Ước tính của phòng tài chính", "period": "2027", "label": "projected", "basis": "N-34 trừ N-35", "estimate": true},
+    {"id": "N-37", "value": 1.3, "unit": "tỷ đ", "source": "Ước tính của phòng công nghệ, mở rộng ra 50 cửa hàng còn lại", "period": "2027", "label": "assumed", "estimate": true},
+    {"id": "N-38", "value": 2.2, "unit": "tỷ đ", "source": "Ước tính của phòng tài chính", "period": "2027", "label": "projected", "basis": "N-20 + N-37: 0,9 tỷ đ + 1,3 tỷ đ", "estimate": true},
+    {"id": "N-39", "value": 275, "unit": "triệu đ", "source": "Ước tính của phòng tài chính", "period": "2027", "label": "projected", "basis": "N-36 chia 12 tháng", "estimate": true},
+    {"id": "N-40", "value": 8, "unit": "tháng", "source": "Ước tính của phòng tài chính", "period": "2027", "label": "projected", "basis": "N-38 chia N-39: 2,2 tỷ đ chia 275 triệu đ", "estimate": true},
+    {"id": "N-41", "value": 24, "unit": "tháng", "source": "Ước tính của phòng tài chính", "period": "2027", "label": "projected", "basis": "Giảm 1 điểm %: bớt hủy 2,19 tỷ đ, trừ phí 1,08 tỷ đ còn 1,11 tỷ đ mỗi năm; 2,2 tỷ đ chia 1,11 tỷ đ là 23,8 tháng, làm tròn", "estimate": true},
+    {"id": "N-43", "value": 8.76, "unit": "tỷ đ", "source": "Ước tính của phòng tài chính", "period": "2027", "label": "projected", "basis": "N-06 trừ N-34", "estimate": true},
+    {"id": "N-44", "value": 0.5, "unit": "điểm %", "source": "Ước tính của phòng mua hàng", "period": "2027", "label": "assumed", "estimate": true},
+    {"id": "N-45", "value": 120, "unit": "triệu đ", "source": "Ước tính của phòng mua hàng", "period": "2027", "label": "assumed", "estimate": true},
+    {"id": "N-46", "value": 6.5, "unit": "tỷ đ", "source": "Ước tính của phòng công nghệ, gồm tuyển đội dữ liệu", "period": "2027", "label": "assumed", "estimate": true},
+    {"id": "N-47", "value": 9, "unit": "tháng", "source": "Ước tính của phòng công nghệ", "period": "2027", "label": "assumed", "estimate": true},
+    {"id": "N-48", "value": 4, "unit": "tuần", "source": "Ước tính của phòng mua hàng", "period": "2027", "label": "assumed", "estimate": true}
+  ],
+  "gaps": [
+    {"field": "Nhà cung cấp có nhận đơn đổi số lượng mỗi tối không (open-questions.md)", "slide": 9},
+    {"field": "Cách tính hàng giảm giá cuối ngày khi đo kết quả (open-questions.md)", "slide": 3}
+  ],
+  "links": {
+    "board_artifact": null,
+    "tech_artifact": null,
+    "slides": null,
+    "docs": null
+  }
+}
