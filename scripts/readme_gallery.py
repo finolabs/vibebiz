@@ -162,22 +162,30 @@ BLOCKS = [
 TEXT = {
     "en": dict(
         file="README.md", next="## Install at a glance", h="## Layout gallery",
-        intro="Every slide arrangement and page the board deck and the requirements document draw, and every picture block except plain text and the gap marker, which can appear on any slide. "
-              "Each one is drawn from `exports/data.json` in a fixed template, with every value from the data. "
-              "The screens come from fictional retail data in Vietnamese (`scripts/readme_gallery_data/`, the worked "
-              "example and the templates' sample data); every company and figure is made up. In the requirements document the same block is drawn "
-              "as a table or a simpler diagram. Click an image to open it at full size.",
+        intro="The board deck is designed slide by slide for each idea. The gallery below shows the fixed layouts: "
+              "the requirements document, the working page, and the simple deck vibebiz makes where a session "
+              "cannot view a page. It covers every slide arrangement and page they draw, and every picture block "
+              "except plain text and the gap marker, which can appear on any slide. Each one is drawn from "
+              "`exports/data.json` in a fixed template, with every value from the data. The screens come from "
+              "fictional retail data in Vietnamese (`scripts/readme_gallery_data/`, the worked example and the "
+              "templates' sample data); every company and figure is made up. In the requirements document the same "
+              "block is drawn as a table or a simpler diagram. Click an image to open it at full size.",
+        fold="Show the fixed layouts",
         h1="### Slide arrangements and pages", h2="### Picture blocks", th1="| Arrangement or page | Board deck |",
         th2="| Block | Board deck | Requirements document |",
         none="The example data puts this block on the board deck only.",
         noboard="The example data puts this block in the requirements document only.", board="board deck", tech="requirements document"),
     "vi": dict(
         file="README.vi.md", next="## Cài nhanh", h="## Bộ sưu tập bố cục",
-        intro="Mọi kiểu sắp xếp slide và trang mà bản trình bày và tài liệu yêu cầu vẽ được, cùng mọi khối hình trừ đoạn chữ thường và dấu \"chưa làm rõ\", vốn có thể xuất hiện trên bất kỳ slide nào. Mỗi khối "
-              "được vẽ từ `exports/data.json` trong một mẫu cố định, mọi giá trị đều lấy từ dữ liệu. Ảnh chụp từ dữ liệu "
-              "bán lẻ giả định bằng tiếng Việt (`scripts/readme_gallery_data/`, ví dụ mẫu và dữ liệu mẫu của các mẫu "
-              "trang); mọi công ty và con số trong đó đều hư cấu. Trong tài liệu yêu cầu, cùng khối đó được vẽ thành bảng hoặc hình đơn giản hơn. "
-              "Bấm vào ảnh để xem cỡ đầy đủ.",
+        intro="Bản trình bày được thiết kế riêng từng trang cho mỗi ý tưởng. Bộ sưu tập dưới đây là các mẫu cố "
+              "định, dùng cho tài liệu yêu cầu, trang đang làm và bản trình bày đơn giản khi phiên làm việc không "
+              "xem được trang. Gồm mọi kiểu sắp xếp slide và trang mà các mẫu này vẽ được, cùng mọi khối hình trừ "
+              'đoạn chữ thường và dấu "chưa làm rõ", vốn có thể xuất hiện trên bất kỳ slide nào. Mỗi khối được vẽ '
+              "từ `exports/data.json` trong một mẫu cố định, mọi giá trị đều lấy từ dữ liệu. Ảnh chụp từ dữ liệu "
+              "bán lẻ giả định bằng tiếng Việt (`scripts/readme_gallery_data/`, ví dụ mẫu và dữ liệu mẫu của các "
+              "mẫu trang); mọi công ty và con số trong đó đều hư cấu. Trong tài liệu yêu cầu, cùng khối đó được vẽ "
+              "thành bảng hoặc hình đơn giản hơn. Bấm vào ảnh để xem cỡ đầy đủ.",
+        fold="Xem các mẫu cố định",
         h1="### Các kiểu sắp xếp slide và các trang", h2="### Các khối hình", th1="| Kiểu sắp xếp hoặc trang | Bản trình bày |",
         th2="| Khối | Bản trình bày | Tài liệu yêu cầu |",
         none="Dữ liệu mẫu chỉ đặt khối này trên bản trình bày.",
@@ -312,7 +320,7 @@ def link(name, alt):
 def section(lang):
     t = TEXT[lang]
     i = 2 if lang == "en" else 4
-    lines = [t["h"], "", t["intro"], "", t["h1"], "", t["th1"], "|---|---|"]
+    lines = [t["h"], "", t["intro"], "", "<details>", f"<summary>{t['fold']}</summary>", "", t["h1"], "", t["th1"], "|---|---|"]
     arr, blk = rows()
     for row in arr:
         name, cap = row[i + 1], row[i + 2]
@@ -323,7 +331,7 @@ def section(lang):
         tech_cell = link(file_for(tech), name + " — " + t["tech"]) if tech else t["none"]
         board_cell = link(file_for(board), name + " — " + t["board"]) if board else t["noboard"]
         lines.append(f"| **{name}**<br>{cap} | {board_cell} | {tech_cell} |")
-    return "\n".join(lines) + "\n\n"
+    return "\n".join(lines) + "\n\n</details>\n\n"
 
 
 def readme():

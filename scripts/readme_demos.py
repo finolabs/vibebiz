@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["websockets==15.0.1"]
+# dependencies = ["pillow==11.3.0", "websockets==15.0.1"]
 # ///
 """README demos: the three gallery ideas as whole board decks and requirements documents, Vietnamese and English.
 
@@ -8,9 +8,11 @@ Development tool; never shipped. Run from the repository root, with poppler's pd
 
   python3 scripts/build_templates.py && uv run scripts/readme_demos.py <work>
 
-It fills the built templates with scripts/readme_gallery_data/w{1,2,3}.json, translating every text through en.json for
-the English set, prints each page through the shared Chromium at 127.0.0.1:9223 (it never launches a browser), and
-writes one PDF and one cover PNG per page set to assets/demos/. It stops when a board PDF has more pages than slides.
+The board decks are designed ones: scripts/readme_gallery_data/<idea>.deck[.en].src.html, written by hand along
+core/deck-design.md and made into pages by the plugin's deck.py with the figures of w{1,2,3}.json. The requirements
+documents are the built template filled with the same data. en.json translates the data for the English set. Each page
+is printed through the shared Chromium at 127.0.0.1:9223 (it never launches a browser) into one PDF, with one PNG for
+the README: four slides of a deck, the top of a document. It stops when a board PDF has more pages than slides.
 """
 import asyncio
 import base64
@@ -22,13 +24,16 @@ import urllib.request
 from pathlib import Path
 
 import websockets
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "scripts" / "readme_gallery_data"
 OUT = ROOT / "assets" / "demos"
-# data file -> (output name, board page shown in the README)
-IDEAS = {"w1": ("stock-sync", 3), "w2": ("after-sales", 9), "w3": ("size-restock", 3)}
-VIEWS = {"board": "board-deck", "tech": "tech-prd"}
+EXPORTS = ROOT / "templates" / "exports"
+# data file -> (output name, the four slides shown in the README)
+IDEAS = {"w1": ("stock-sync", (1, 3, 5, 10)), "w2": ("after-sales", (1, 2, 6, 11)), "w3": ("size-restock", (1, 6, 5, 9))}
+sys.path.insert(0, str(EXPORTS))
+import deck  # noqa: E402  the plugin's own page maker
 
 
 def translated(value, words):
@@ -39,12 +44,38 @@ def translated(value, words):
     return words.get(value, value) if isinstance(value, str) else value
 
 
-def page(view, data):
-    html = (ROOT / "templates" / "exports" / f"{view}.html").read_text(encoding="utf-8")
+def document(data):
+    html = (EXPORTS / "tech-prd.html").read_text(encoding="utf-8")
     start = html.index(">", html.index('<script type="application/json" id="vibebiz-data">')) + 1
     end = html.index("</script>", start)
     payload = json.dumps(data, ensure_ascii=False, indent=1).replace("<", "\\u003c")
     return html[:start] + "\n" + payload + "\n" + html[end:]
+
+
+def designed(data, name, suffix):
+    """The designed deck, with the gallery's own figure ids numbered N-01, N-02 as a real idea has them."""
+    raw = json.dumps(data, ensure_ascii=False, indent=1)
+    for at, figure in enumerate(data["numbers"], 1):
+        raw = raw.replace(json.dumps(figure["id"]), '"N-%02d"' % at)
+    refs = set(re.findall(r'"(N-\d+)"', json.dumps(json.loads(raw)["board"])))
+    source = (DATA / f"{name}.deck{suffix.replace('-', '.')}.src.html").read_text(encoding="utf-8")
+    html, stops, notes = deck.build(source, raw, (EXPORTS / "parts" / "core.shared.css").read_text(encoding="utf-8"), refs)
+    print(*(f"{name}{suffix}: {line}" for line in stops + notes), sep="\n")
+    return html or sys.exit(1)
+
+
+def sheet(pdf, slides):
+    """Four slides of the deck, two by two."""
+    out = Image.new("RGB", (1296, 732), "white")
+    for at, number in enumerate(slides):
+        one = pdf.with_name(f"{pdf.stem}-slide")
+        subprocess.run(["pdftoppm", "-png", "-singlefile", "-f", str(number), "-l", str(number), "-scale-to-x", "640",
+                        "-scale-to-y", "360", pdf, one], check=True)
+        shot = one.with_suffix(".png")
+        with Image.open(shot) as image:
+            out.paste(image, (at % 2 * 656, at // 2 * 372))
+        shot.unlink()
+    out.quantize(256).save(pdf.with_suffix(".png"), optimize=True)
 
 
 async def print_pages(jobs):
@@ -96,24 +127,24 @@ def main(work):
         english = translated(data, words)
         english["idea"]["language"] = "en"
         for suffix, content in (("", data), ("-en", english)):
-            for short, view in VIEWS.items():
+            for short in ("board", "tech"):
                 source = work / f"{name}-{short}{suffix}.html"
-                source.write_text(page(view, content), encoding="utf-8")
+                source.write_text(designed(content, name, suffix) if short == "board" else document(content),
+                                  encoding="utf-8")
                 jobs.append((source, OUT / f"{name}-{short}{suffix}.pdf", short, shown))
     asyncio.run(print_pages([job[:2] for job in jobs]))
     for source, pdf, short, shown in jobs:
         info = subprocess.run(["pdfinfo", pdf], check=True, capture_output=True, text=True).stdout
         pages = int(re.search(r"^Pages:\s+(\d+)", info, re.M)[1])
         if short == "board":
-            text = subprocess.run(["pdftotext", pdf, "-"], check=True, capture_output=True, text=True).stdout
-            slides = int(re.findall(r"\d+ / (\d+)", text)[-1])
+            slides = source.read_text(encoding="utf-8").count('<div class="frame">')
             if pages != slides:
                 sys.exit(f"{pdf.name}: {pages} pages for {slides} slides")
-            size = ["-f", str(shown), "-l", str(shown), "-scale-to-x", "1280", "-scale-to-y", "720"]
+            sheet(pdf, shown)
         else:
-            # The top of the first page, 4:3, at the size of the board images' row.
-            size = ["-f", "1", "-l", "1", "-scale-to-x", "960", "-scale-to-y", "1358", "-W", "960", "-H", "720"]
-        subprocess.run(["pdftoppm", "-png", "-singlefile", *size, pdf, pdf.with_suffix("")], check=True)
+            # The top of the first page, 4:3.
+            subprocess.run(["pdftoppm", "-png", "-singlefile", "-f", "1", "-l", "1", "-scale-to-x", "960", "-scale-to-y",
+                            "1358", "-W", "960", "-H", "720", pdf, pdf.with_suffix("")], check=True)
         print(f"{pdf.name}: {pages} pages")
 
 
