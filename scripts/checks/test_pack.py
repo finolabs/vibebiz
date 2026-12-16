@@ -45,7 +45,7 @@ class Idea:
         self.tmp = tempfile.TemporaryDirectory()
         self.path = Path(self.tmp.name) / "idea"
         # The fixed layout is under test here; test_deck covers the designed deck.
-        shutil.copytree(source, self.path, ignore=shutil.ignore_patterns("deck.src.html"))
+        shutil.copytree(source, self.path, ignore=shutil.ignore_patterns("deck.src.html", "doc.src.html"))
         self.data_path = self.path / "exports" / "data.json"
         if edit:
             data = json.loads(self.data_path.read_text(encoding="utf-8"))
