@@ -776,6 +776,7 @@ def render_view(view: dict, src_dir: Path = SRC_DIR) -> str:
 # reader it needs written into it, because the plugin carries templates/ but never scripts/.
 PACK = "pack.py"
 DECK = "deck.py"  # the designed board deck, run by pack.py (spec 012)
+DOC = "doc.py"  # the designed document, run by pack.py with deck.py (spec 013)
 PACK_EMBED_RE = re.compile(r"^EMBEDDED = \{\}$", re.M)
 CHECKS_DIR = ROOT / "scripts" / "checks"
 
@@ -803,8 +804,9 @@ def expected_files(src_dir: Path = SRC_DIR) -> dict:
     files.update(guide_files(src_dir))
     if (src_dir / PACK).is_file():
         files[PACK] = pack_text(src_dir)
-    if (src_dir / DECK).is_file():
-        files[DECK] = _read(src_dir / DECK)
+    for name in (DECK, DOC):
+        if (src_dir / name).is_file():
+            files[name] = _read(src_dir / name)
     return files
 
 

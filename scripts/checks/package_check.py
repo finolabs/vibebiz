@@ -105,6 +105,7 @@ conventions" lists them.
 * Export files (spec 008, core/package.md §7 step 1): in an idea folder,
   `exports/` holds the five files of a set, `history/`, and only these
   optional files: `deck.src.html` (the designed deck's source, spec 012),
+  `doc.src.html` (the designed document's source, spec 013),
   `board-deck.pdf`, `tech-prd.pdf` (PDF header and end
   marker), `board-deck.pptx` and `tech-prd.docx` (a zip holding
   `[Content_Types].xml` and the type's main part). Each must be a regular,
@@ -1894,6 +1895,7 @@ EXPORT_FILES = ("board-deck.html", "tech-prd.html", "spec.md", "data.json", "lin
 # Optional files of a set: "text", "pdf", or the main part a PowerPoint or Word zip must hold.
 OPTIONAL_EXPORTS = {
     "deck.src.html": "text",
+    "doc.src.html": "text",
     "board-deck.pdf": "pdf",
     "tech-prd.pdf": "pdf",
     "board-deck.pptx": "ppt/presentation.xml",

@@ -14,12 +14,16 @@
   2. writes data.json back when step 1 changed it, then runs the package check on the idea folder;
   3. when the check passes, writes exports/board-deck.html, and exports/tech-prd.html only when the data has
      `tech` (the user chose the tech document), from the parts and reads each back (core/package.md section 7);
+     a page whose designed source stands beside data.json (exports/deck.src.html by deck.py, exports/doc.src.html
+     by doc.py) is made from it instead, and a stop in either source writes neither page; with `tech` and no
+     exports/doc.src.html, a `design:` line and one `item:` line per text token ask for the document's design;
      it never removes a file: without `tech`, an older exports/tech-prd.html stays and a `note:` line says so;
   4. estimates fit: word limits of titles, messages and board tables, a footer that may not fit its line, and a
      slide body likely to run below the content area (slide_fit).
 It never writes content: a field the data leaves empty stays empty and shows as a gap.
 
---verify --idea writes nothing: it makes each page again in memory from exports/data.json as it stands and compares
+--verify --idea writes nothing: it makes each page again in memory from exports/data.json (and its designed source,
+when one is there) as it stands and compares
 it with the page on disk (core/package.md section 8). A page that differs or is missing is `page-edited: <view> ...`
 and a `stop:` line, exit 1; pages that match are `ok <view> <bytes>`, exit 0.
 
@@ -50,6 +54,8 @@ EMBEDDED = {}
 VIEWS = {"board-deck": ("board", "slides"), "tech-prd": ("tech", "sections")}
 WORKING = ("working-page", "working-page-files")
 DECK_SOURCE = "deck.src.html"
+DOC_SOURCE = "doc.src.html"
+LOADED = {}
 TOKEN_RE = re.compile(r"\{\{([A-Za-z0-9._-]+)\}\}")
 BLOCK_ID_RE = re.compile(r"[a-z]+-[0-9]+")
 DATA_RE = re.compile(r'<script type="application/json" id="vibebiz-data">(.*?)</script>', re.S)
@@ -180,15 +186,44 @@ def checks():
     raise Stop("the package check is missing; the plugin looks incomplete")
 
 
+def module(name):
+    """deck.py or doc.py beside this command, loaded once and kept in sys.modules, where doc.py's `import deck` finds
+    the deck's module."""
+    if name not in LOADED:
+        if name == "doc":
+            module("deck")
+        mod = types.ModuleType(name)
+        sys.modules[name] = mod
+        exec(compile(read(HERE / (name + ".py")), name + ".py", "exec"), mod.__dict__)
+        LOADED[name] = mod
+    return LOADED[name]
+
+
 def designed(raw, exports):
     """(page or None, stops, notes) for the board deck designed in exports/deck.src.html (core/deck-design.md), or
     None when this version has no designed source and the fixed layout is used."""
     if not exists(DECK_SOURCE, exports):
         return None
-    mod = types.ModuleType("deck")
-    exec(compile(read(HERE / "deck.py"), "deck.py", "exec"), mod.__dict__)
     refs = {fig for fig, _ in checks()._refs_in(json.loads(raw)["board"])}
-    return mod.build(exports.read(DECK_SOURCE), raw, read(HERE / "parts" / "core.shared.css"), refs)
+    return module("deck").build(exports.read(DECK_SOURCE), raw, read(HERE / "parts" / "core.shared.css"), refs)
+
+
+def documented(raw, exports):
+    """(page or None, stops, notes) for the document designed in exports/doc.src.html (spec 013), or None when the
+    data has no tech view or the version has no designed document, and the fixed layout is used."""
+    data = json.loads(raw)
+    if "tech" not in data or not exists(DOC_SOURCE, exports):
+        return None
+    refs = {fig for fig, _ in checks()._refs_in(data["tech"])}
+    return module("doc").build(exports.read(DOC_SOURCE), raw, read(HERE / "parts" / "core.shared.css"), refs)
+
+
+def to_design(raw):
+    """The lines that ask for the document's design: the `design:` line and one `item:` line per text token."""
+    data = json.loads(raw)
+    words = "vi" if str(data["idea"].get("language", "vi")).lower().startswith("vi") else "en"
+    return (["design: exports/%s is not written yet" % DOC_SOURCE] +
+            ["item: {{%s}}" % key for key in module("doc").records(data["tech"], words)])
 
 
 # ---- One page (core/package.md section 7 step 4) ----
@@ -264,12 +299,12 @@ def assemble(view, raw):
 def make_page(view, data_path, out):
     """(size, notes) of the one page written to `out`."""
     design = None
-    if view == "board-deck":
+    if view in VIEWS:
         folder, name = os.path.split(os.path.abspath(data_path))
         with Folder(folder) as beside:
             text = beside.read(name)
             load(text, data_path)
-            design = designed(text, beside)
+            design = (designed if view == "board-deck" else documented)(text, beside)
     else:
         text = page_text(view, data_path)
     if view in VIEWS:
@@ -680,7 +715,7 @@ def verify_in(exports):
     for view in VIEWS:
         if VIEWS[view][0] not in data:
             continue
-        design = designed(text, exports) if view == "board-deck" else None
+        design = (designed if view == "board-deck" else documented)(text, exports)
         page = design[0] if design else assemble(view, text)[0]
         name = view + ".html"
         if page is None:
@@ -701,8 +736,8 @@ def verify_in(exports):
             lines.append("page-edited: %s exports/%s is not the page its data makes" % (view, name))
             edited = True
     if edited:
-        lines.append("stop: a page differs from what exports/data.json and, for a designed deck, exports/deck.src.html make; record the change in the idea's files "
-                     "and package again")
+        lines.append("stop: a page differs from what exports/data.json and, for a designed page, its source in exports/ "
+                     "make; record the change in the idea's files and package again")
     return lines, 1 if edited else 0
 
 
@@ -733,21 +768,27 @@ def pack_in(root, exports, draft):
         problems = [p for p in problems if p != waiting]
         found.append("links: exports/links.md is not written yet; run pack again after section 10 writes it")
     design = None if problems else designed(text, exports)
+    document = None if problems else documented(text, exports)
     # A designed deck is judged on its images, so the fixed slides' estimates of fit do not apply to it.
-    found += problems + (design[1] if design else fit(data, pc))
+    found += problems + (design[1] if design else fit(data, pc)) + (document[1] if document else [])
     lines = list(found)
     if problems:
         lines.append("stop: data.json fails the package check; no page written")
         return lines, 1
-    if design:
-        lines += design[2]
-        if design[0] is None:
-            lines.append("stop: exports/deck.src.html cannot be made into the board deck; no page written")
-            return lines, 1
+    sources = ((design, DECK_SOURCE, "board deck"), (document, DOC_SOURCE, "tech document"))
+    for made, _, _ in sources:
+        lines += made[2] if made else []
+    if "tech" in data and not document:
+        lines += to_design(text)
+    stopped = [(source, what) for made, source, what in sources if made and made[0] is None]
+    if stopped:
+        lines += ["stop: exports/%s cannot be made into the %s; no page written" % s for s in stopped]
+        return lines, 1
+    pages = {"board-deck": design, "tech-prd": document}
     for view in VIEWS:
         if VIEWS[view][0] not in data:
             continue
-        page = design[0] if design and view == "board-deck" else assemble(view, text)[0]
+        page = pages[view][0] if pages[view] else assemble(view, text)[0]
         exports.write(view + ".html", page)
         lines.append("ok %s %d" % (view, len(page.encode("utf-8"))))
     if "tech" not in data and exists("tech-prd.html", exports):
