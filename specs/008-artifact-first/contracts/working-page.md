@@ -4,6 +4,8 @@
 
 The behaviour here is the contract. File names inside the plugin are the plan's to settle; names in the user's workspace are fixed here.
 
+> **Since spec 013 (16/12/2026)**: unchanged for the working page. The board and tech views are no longer assembled from parts, so the parity check against the template built at a48ee14 no longer exists; the working page is checked by its own fixtures.
+
 ## 1. Parts in the plugin
 
 - **Part**: one block variant (for example a waterfall chart), one shared piece (figures, labels, theme, source trace) or the styles of either.

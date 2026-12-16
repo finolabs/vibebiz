@@ -195,13 +195,15 @@ Counted on 16/12/2026 at `0678be74`. The folder holds 12,618 lines of drawing co
 
 | Group | Parts | Drawing code | Fate |
 |---|---|---|---|
-| Used by the working page | `core`, `view-working`, `lib-w1`, `lib-w3`, `callout`, `chart-bar`, `chart-line`, `compare`, `controls`, `figures`, `gap`, `journey`, `list`, `meter`, `options`, `questions`, `ratio`, `stories`, `text`, `timeline`, `tree` (21) | 4,547 lines | Stays |
+| Used by the working page | `core`, `view-working`, `lib-w3`, `callout`, `chart-bar`, `chart-line`, `compare`, `controls`, `figures`, `gap`, `journey`, `list`, `meter`, `options`, `questions`, `ratio`, `stories`, `text`, `timeline`, `tree` (20) | 4,547 lines | Stays |
 | Deck styles inside those parts | their `board.css` files | 618 lines | Goes |
 | The two fixed layouts | `view-board`, `view-tech` (2) | 1,965 lines | Goes |
 | Blocks only the fixed layouts draw | `canvas-*` (3), `cause-*` (3), `chart-bullet`, `chart-hbar`, `chart-range`, `chart-slope`, `chart-stacked`, `chart-waterfall`, `flow-*` (5), `matrix-*` (3), `deadline`, `defs`, `hub`, `lib-w2`, `pillars`, `radar`, `table` (27) | 5,488 lines | Goes |
 | Guides and data | every `guide.md`, `framework-map.json` | none | Stays (FR-018) |
 
 About 8,070 of the 12,618 lines go (64%). The working page keeps the blocks its module names today (`core/working-page.md` §3), plus `gap`. Deck-only code inside `core` and the other kept parts goes too where nothing else uses it; that amount is not counted here. The generated full pages `templates/exports/board-deck.html` and `templates/exports/tech-prd.html` (24,845 lines) go with their sources.
+
+**Result (16/12/2026)**: 2,636 lines of drawing code are left, in 20 parts. `lib-w1` was counted as used at first, but the working page reaches none of it, so it went too.
 
 ### Rules this changes, approved by Fio on 2026-12-16
 

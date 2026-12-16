@@ -4,6 +4,8 @@
 
 Extends `specs/008-artifact-first/contracts/template-parts.md`; part folders, manifest and assembly rules there are unchanged.
 
+> **Since spec 013 (16/12/2026)**: the slide frame and the nine layouts are removed with the fixed deck. The shared rules below still bind the parts the working page draws; a designed deck follows `core/deck-design.md`.
+
 ## Frame (FR-001, FR-002)
 
 | Slot | Top (px) | Type | Notes |

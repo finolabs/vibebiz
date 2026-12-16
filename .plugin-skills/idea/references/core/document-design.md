@@ -8,7 +8,7 @@ Read `references/core/deck-design.md` §2 and §3 first when this session has no
 
 ## 1. Plan before any markup
 
-Read every section of `tech` in the data and any wish for the looks in `decisions.md`, then write the plan as a comment at the top of `doc.src.html`, one line per section:
+Read every section of `tech` in the data and any wish for the looks in `decisions.md`, then write the plan as a comment at the top of `doc.src.html`, the opening first, then one line per section:
 
 `section id | what the builder does with it | its form | loud or quiet`
 
@@ -28,7 +28,7 @@ Then read the plan as a critic: cover the titles and ask whether the list of for
 - **Opening.** The idea's title at 56–84 px, the result it aims for in one sentence, two to four figures that frame the work, the version and the state of the estimates. The deck's motif is drawn here from real figures, large, and whole inside the page's width. It fits one screen and one printed sheet together with the start of the contents.
 - **Grounds.** White or the pale tint for reading. The dark ground and the accent are for the loud places only; the accent keeps the meaning the deck gave it.
 - **Phone, 390 px.** One column, margins 20 px, nothing that scrolls sideways. A row of a wide table becomes a small block with its headings repeated as words; a wide drawing gets a second, upright version for this width, its words never below 13 px. Write these rules under `@media screen and (max-width: …)`: an A4 sheet is narrow too, and without `screen` it prints the phone's layout.
-- **Print, A4.** The text width is 178 mm, about 670 px, so write `@media print` rules: one column plus the id column, contents in the flow, nothing sticky, large figures and drawings a step smaller. The opening and a panel keep their ground; a ground behind a whole section turns white, since it would fill the rest of a sheet. Keep a story, a question, a drawing with its title, and a table row whole with `break-inside: avoid`; let long sections flow on. Where the two conflict, the whole block wins: no heading stands alone at the foot of a sheet, no table leaves one row behind, and a sheet two thirds full is fine.
+- **Print, A4.** The text width is 178 mm, about 670 px, so write `@media print` rules: one column plus the id column, contents in the flow, nothing sticky, large figures and drawings a step smaller. The opening and a panel keep their ground; a ground behind a whole section, or a panel that holds nearly all of one, turns white, since it would fill the rest of a sheet. Keep a story, a question, a drawing with its title, and a table row whole with `break-inside: avoid`; let long sections flow on. Where the two conflict, the whole block wins: no heading stands alone at the foot of a sheet, no table leaves one row behind, and a sheet two thirds full is fine.
 
 ## 3. Forms to start from
 
@@ -60,7 +60,8 @@ Diagrams follow the deck's diagram standard. When the session has diagram-design
 - **Recorded wording is a token**, so it reads exactly as agreed: `{{FR-001}}` prints the requirement's text, `{{US-1.title}}`, `{{US-1.why}}` and `{{US-1.2.given}}` the first story and its second scenario, `{{Q-001}}` and `{{Q-001.owner}}` a question and its owner, `{{E-1.term}}`, `{{T-1.meaning}}` an entity or a term, `{{NF-1}}` a need in use. Write the id itself beside its text: `<b>FR-001</b> {{FR-001}}`.
 - **Figures** are tokens as in the deck: `{{N-08}}`, `{{N-08|v}}`, `{{N-08|tr}}`, `{{N-08|tỷ}}`. The opening and each section name theirs in `data-drawn`, also where the only figure stands inside recorded wording; the command prints the list to copy.
 - Your own words are headings, the sentences that join the data's facts, and labels. They add no fact, reason or adjective the data does not hold, and keep its "dự kiến", "khoảng", "có thể".
-- An open point or a missing figure is set as open, with its words ("chưa làm rõ").
+- An open point or a missing figure is set as open, with its words ("chưa làm rõ"): also a measure with no figure for today, and a figure the data names but does not hold.
+- A thin section may take facts and figures from the board's slides in the same data, with their source, when the builder needs them to understand it.
 - A section that shows an estimate holds one empty `<span class="estimate"></span>` near the figures; the command writes there that the estimate is not tech-reviewed, until it is.
 
 Run the command and act on its lines: `doc-…` and `stop` are mistakes to clear, and the `note:` lines mean what they mean for the deck.

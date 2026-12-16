@@ -57,6 +57,15 @@ Each deck is designed for its own content, not poured into a template. Click one
 
 </details>
 
+Two of these ideas also have a requirements document, for the people who will build it. It is designed for its idea too, and shares the look of that idea's deck.
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="https://github.com/finolabs/vibebiz/blob/main/assets/demos/stock-sync-tech-en.pdf"><img src="https://raw.githubusercontent.com/finolabs/vibebiz/main/assets/demos/stock-sync-tech-en.png" alt="Stock sync requirements document: its first two pages" width="100%"></a><br><strong>Stock sync</strong>: the barcode of its deck, drawn from its own orders.</td>
+<td width="50%" valign="top"><a href="https://github.com/finolabs/vibebiz/blob/main/assets/demos/win-back-tech.pdf"><img src="https://raw.githubusercontent.com/finolabs/vibebiz/main/assets/demos/win-back-tech.png" alt="Win-back requirements document: its first two pages" width="100%"></a><br><strong>Winning customers back</strong>: the shipped example, in Vietnamese.</td>
+</tr>
+</table>
+
 Every company and figure is made up. The decks were made as samples with vibebiz's own [design guide](core/deck-design.md), not recorded from a run; four of them (One priority for 2027, Stock sync in the barcode design, After-sales care, Size restocking) also used the design skills `frontend-design` and `dataviz`.
 
 ## What ships
