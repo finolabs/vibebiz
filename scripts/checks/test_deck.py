@@ -9,6 +9,8 @@ import base64
 import hashlib
 import json
 import re
+import shutil
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -104,9 +106,53 @@ class Designed(unittest.TestCase):
             sys.path.pop(0)
         script = deck.SCRIPT
         called = set(re.findall(r"(?<![.\w])([a-z]\w*)\(", script))
-        known = set(re.findall(r"function (\w+)\(", script)) | {"function", "for", "if", "while", "return"}
+        known = set(re.findall(r"function (\w+)\(", script)) | {"function", "for", "if", "while", "return", "catch"}
         browser = {"addEventListener", "getComputedStyle", "parseFloat"}
         self.assertEqual(called - known - browser, set())
+
+    def test_the_deck_scrolls_freely_and_presenting_is_turned_on(self):
+        with Idea() as idea:
+            _, page = self.pack(idea, source("Một") + source("Hai").split("</style>")[1])
+            self.assertNotIn("scroll-snap", page)
+            self.assertNotIn("scrollbar-width:none", page)
+            bar = re.search(r'<div class="deck-bar"><button type="button"[^>]*>Trình chiếu</button></div>', page)
+            self.assertIsNotNone(bar)
+            self.assertLess(bar.start(), page.index('class="frame"'), "the line stands above the first slide")
+            self.assertNotRegex(page, r"<[^>]+\son[a-z]+=", "no inline handler")
+            self.assertRegex(page, r"@media print\{[^\n]*\.deck-bar\{display:none\}")
+            self.assertRegex(page, r"\.deck-bar button\{[^}]*font:[^}]*1[4-9]px")
+            self.assertIn(".deck-bar button:focus-visible{outline:", page)
+            self.assertNotRegex(page, r"@media print\{[^\n]*presenting", "printing ignores presenting")
+        sys.path.insert(0, str(EXPORTS))
+        try:
+            import deck
+        finally:
+            sys.path.pop(0)
+        raw = json.dumps({"idea": {"title": "x", "language": "en"}, "numbers": []})
+        self.assertIn(">Present</button>", deck.build(source("One"), raw, "", [])[0])
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node")
+    def test_keys_while_presenting(self):
+        probe = self.functions("keys") + """
+console.log(JSON.stringify([
+  step('ArrowRight', 1, 4), step(' ', 3, 4), step('PageDown', 0, 4), step('ArrowDown', 0, 4),
+  step('ArrowLeft', 0, 4), step('PageUp', 2, 4), step('ArrowUp', 2, 4), step('Home', 2, 4), step('End', 0, 4),
+  step('Escape', 2, 4), step('a', 2, 4),
+  nearest([[-500, 220], [240, 960], [980, 1700]], 400), nearest([[-900, -180], [-120, 600]], 400)]));"""
+        self.assertEqual(self.node(probe), [2, 3, 1, 1, 0, 1, 1, 0, 3, -1, None, 1, 1])
+
+    def functions(self, name):
+        sys.path.insert(0, str(EXPORTS))
+        try:
+            import deck
+        finally:
+            sys.path.pop(0)
+        return re.search(r"(// %s:.*?)\n// end %s" % (name, name), deck.SCRIPT, re.S)[1]
+
+    def node(self, probe):
+        out = subprocess.run(["node", "-e", probe], capture_output=True, text=True, timeout=60)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        return json.loads(out.stdout)
 
     def test_a_value_changed_since_the_slide_was_drawn_stops(self):
         with Idea() as idea:

@@ -13,24 +13,46 @@ from html.parser import HTMLParser
 TOKEN = re.compile(r"\{\{\s*([A-Z]+-\d+)\s*(?:\|\s*(v|tr|tỷ)\s*)?\}\}")
 SCALE = {"tr": 10 ** 6, "tỷ": 10 ** 9}
 BASE = """*{box-sizing:border-box;margin:0;padding:0}
-html{background:#d9d9de;scroll-snap-type:y proximity;scrollbar-width:none}
+html{background:#d9d9de}
 body{font-family:"VB Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-.frame{width:calc(1280px*var(--z,1));height:calc(720px*var(--z,1));margin:0 auto 24px;overflow:hidden;scroll-snap-align:center}
+.deck-bar{width:calc(1280px*var(--z,1));margin:0 auto;padding:16px 0}
+.deck-bar button{font:600 15px/22px "VB Sans",system-ui,sans-serif;color:#fff;background:#1f1f23;border:0;border-radius:6px;padding:8px 20px;cursor:pointer}
+.deck-bar button:focus-visible{outline:3px solid #1f1f23;outline-offset:3px}
+.frame{width:calc(1280px*var(--z,1));height:calc(720px*var(--z,1));margin:0 auto 40px;overflow:hidden}
+@media screen{html.presenting{background:#111;overflow:hidden}html.presenting body>*{display:none}html.presenting .frame.on{display:block;position:fixed;left:50%;top:50%;margin:0;transform:translate(-50%,-50%)}}
 .slide{position:relative;width:1280px;height:720px;overflow:hidden;background:#fff;transform:scale(var(--z,1));transform-origin:0 0}
 .foot{position:absolute;left:64px;right:64px;bottom:28px;display:flex;justify-content:space-between;gap:32px;font-size:13px;line-height:18px}
 svg{display:block;overflow:visible}
 .draft-mark{position:absolute;top:20px;right:64px;padding:2px 10px;background:#111;color:#fff;font-size:15px;line-height:22px;font-weight:600}
-@media print{@page{size:1280px 720px;margin:0}html{background:none}.frame{margin:0;width:1280px;height:720px;break-after:page}.slide{transform:none}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+@media print{@page{size:1280px 720px;margin:0}html{background:none}.deck-bar{display:none}.frame{margin:0;width:1280px;height:720px;break-after:page}.slide{transform:none}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 """
-# The page script: the deck's keys, the measures both pages share (doc.py uses them), then deckCheck().
-DECK_KEYS = """var R=document.documentElement;
+# The page script: the deck's scaling and presenting, the measures both pages share (doc.py uses them), then
+# deckCheck(). The page scrolls freely; keys are taken only while presenting, and P starts it.
+DECK_KEYS = """var R=document.documentElement,on=-1,last=-1;
 function fit(){R.style.setProperty('--z',Math.min(innerWidth/1280,innerHeight/720));}
 fit();addEventListener('resize',fit);
+// keys: what a key does while presenting, and the slide nearest the middle, on plain numbers.
+function step(k,at,n){var d={ArrowRight:1,ArrowDown:1,PageDown:1,' ':1,ArrowLeft:-1,ArrowUp:-1,PageUp:-1}[k];
+  return k==='Escape'?-1:k==='Home'?0:k==='End'?n-1:d?Math.max(0,Math.min(n-1,at+d)):null;}
+function nearest(spans,mid){var at=0,best=1e9;spans.forEach(function(s,i){var d=Math.abs((s[0]+s[1])/2-mid);if(d<best){best=d;at=i;}});return at;}
+// end keys
+function frames(){return [].slice.call(document.querySelectorAll('.frame'));}
+function show(i){on=i;frames().forEach(function(f,j){f.classList.toggle('on',j===i);});}
+function quietly(p){if(p&&p.catch)p.catch(function(){});}
+function back(){var f=frames()[last];if(f)f.scrollIntoView({block:'center',behavior:'instant'});}
+function present(){var f=frames();if(on>=0||!f.length)return;
+  show(nearest(f.map(function(x){var b=x.getBoundingClientRect();return [b.top,b.bottom];}),innerHeight/2));
+  R.classList.add('presenting');try{quietly(R.requestFullscreen&&R.requestFullscreen());}catch(e){}}
+function leave(){if(on<0)return;last=on;show(-1);R.classList.remove('presenting');
+  if(document.fullscreenElement){try{quietly(document.exitFullscreen());}catch(e){back();}}else back();}
+addEventListener('fullscreenchange',function(){
+  if(document.fullscreenElement){if(on<0)try{quietly(document.exitFullscreen());}catch(e){}}else if(on>=0)leave();else back();});
+var button=document.querySelector('.deck-bar button');if(button)button.addEventListener('click',present);
+addEventListener('click',function(e){if(on>=0&&e.target.closest&&e.target.closest('.frame'))show(step('ArrowRight',on,frames().length));});
 addEventListener('keydown',function(e){
-  var d={ArrowRight:1,ArrowDown:1,PageDown:1,' ':1,ArrowLeft:-1,ArrowUp:-1,PageUp:-1}[e.key];if(!d)return;e.preventDefault();
-  var f=[].slice.call(document.querySelectorAll('.frame')),at=0,best=1e9;
-  f.forEach(function(x,i){var t=Math.abs(x.getBoundingClientRect().top);if(t<best){best=t;at=i;}});
-  f[Math.max(0,Math.min(f.length-1,at+d))].scrollIntoView({block:'center'});});
+  var t=e.target;if(e.ctrlKey||e.altKey||e.metaKey||e.defaultPrevented||t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;
+  if(on<0){if(e.key==='p'||e.key==='P'){e.preventDefault();present();}return;}
+  var i=step(e.key,on,frames().length);if(i===null)return;e.preventDefault();if(i<0)leave();else show(i);});
 """
 SHARED_SCRIPT = """var pen=document.createElement('canvas').getContext('2d',{willReadFrequently:true}),known={};
 function rgb(c){if(known[c])return known[c];pen.clearRect(0,0,1,1);pen.fillStyle='#0000';pen.fillStyle=c||'#0000';pen.fillRect(0,0,1,1);
@@ -64,7 +86,7 @@ function seen(e,k){
   return Math.round(parseFloat(getComputedStyle(e).fontSize)*by/k*10)/10;}
 """
 DECK_CHECK = """window.deckCheck=function(){
-  var out=[];
+  var out=[],was=R.classList.contains('presenting');R.classList.remove('presenting');
   document.querySelectorAll('.slide').forEach(function(s){
     s.scrollIntoView({block:'center',behavior:'instant'});
     var b=s.getBoundingClientRect(),k=b.width/1280,boxes=[],w=document.createTreeWalker(s,NodeFilter.SHOW_TEXT),n;
@@ -88,6 +110,7 @@ DECK_CHECK = """window.deckCheck=function(){
         boxes.forEach(function(y){if(y.n!==n&&Math.min(x.r,y.r)-Math.max(x.l,y.l)>2&&Math.min(x.b,y.b)-Math.max(x.t,y.t)>2)out.push(s.id+' overlap: '+y.s.slice(0,30)+' / '+t.slice(0,30));});
         boxes.push(x);});
     }});
+  if(was)R.classList.add('presenting');
   return out.length?out.join('\\n'):'ok';};
 """
 SCRIPT = "(function(){\n" + DECK_KEYS + SHARED_SCRIPT + DECK_CHECK + "})();"
@@ -133,6 +156,7 @@ FACES = re.compile(r"@font-face\s*\{[^}]*\}")
 DRAFT = {"vi": "Bản nháp", "en": "Draft"}
 # The label a slide with an estimate carries while the tech view waits for its review (export guidelines section 1).
 LABEL = {"vi": "Ước tính chưa qua kỹ thuật thẩm định.", "en": "Estimates not tech-reviewed."}
+PRESENT = {"vi": "Trình chiếu", "en": "Present"}
 TYPED_LABEL = re.compile(r"chưa\s+qua\s+(?:đội\s+)?kỹ\s+thuật\s+thẩm\s+định|not\s+(?:yet\s+)?tech-reviewed", re.I)
 SHOWN = "visibility:visible!important;opacity:1!important;"
 
@@ -388,4 +412,5 @@ def build(source, raw, shared_css, board_refs):
         notes.append("note: left out, figures of the board data neither printed nor in a data-drawn: " + ", ".join(left))
     if stops:
         return None, stops, notes
-    return write(raw, shared_css, BASE, style, "\n".join(slides.pages), SCRIPT), stops, notes
+    bar = f'<div class="deck-bar"><button type="button" aria-keyshortcuts="P">{PRESENT[words]}</button></div>\n'
+    return write(raw, shared_css, BASE, style, bar + "\n".join(slides.pages), SCRIPT), stops, notes
