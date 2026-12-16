@@ -1,0 +1,567 @@
+<!--
+Colours, type and motif are the deck's: blue is stock that matches and the sync that makes it match, yellow is the mismatch and what is still missing. Motif: the barcode, one bar per 100 orders.
+section id | what the builder does with it | its form | loud or quiet
+opening | understand the problem in one look | title and aim beside the loss falling from 920 to 540; under them the deck's barcode drawn whole, 68 bars, the 42 cancelled ones yellow; link to the three open points | loud
+business-context | understand why sync, and why this way | the argument in two paragraphs beside the loss drawn as rows: each row a bar on one scale from zero, the ceiling as one line through them, figures in a right column; under it the chosen way at full size and manual counting in a quieter row with why it lost | loud
+user-stories | build from the one story | the story as one large sentence, nothing beside it | quiet
+requirements | build from and check against who owns what | FR-001 hanging beside a grid of rounded cells, one per role and task, the empty Finance cell in yellow and linked to its question | quiet
+key-entities | look up where each record lives | a ruled register, the record that does not exist yet set as new | quiet
+success-criteria | check the result against | one row per measure on a pale ground: what is measured, today, the target, where it is read; figures in right columns, the missing target set as open | loud
+ai-fit | understand that no AI is built | the rule as one sentence in display type | quiet
+non-functional | check when customers may come in | a twelve-week track, each stage as long as its weeks, the week-4 gate as a full-height line with its threshold and stop rule | quiet
+glossary | look up a term | term and meaning pairs, two columns on screen, one in print | quiet
+open-questions | answer before real customers come in | the three points on the yellow ground, each with its owner still open | loud
+Order: the data's. The opening names the open points and links to them, since they must be settled before the pilot opens to real customers.
+-->
+<style>
+:root {
+  --ink: #0B1340;
+  --blue: #1A36DE;
+  --yel: #FFD500;
+  --pale: #E8ECFE;
+  --mut: #4B5480;
+  --soft: #CFD7FF;
+  --mid: #93A3F7;
+  --paper: #fff;
+}
+html { background: var(--paper); }
+body {
+  color: var(--ink);
+  font: 400 17px/1.6 "VB Sans", sans-serif;
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  column-gap: 56px;
+  align-items: start;
+  max-width: 1184px;
+  margin: 0 auto;
+  padding: 32px 32px 72px;
+}
+h1, h2, h3, .fig, .id, .say { font-family: "Be Vietnam Pro", sans-serif; font-weight: 600; }
+h1, h2, h3, .say { text-wrap: balance; }
+h2 { font-size: 36px; line-height: 1.18; letter-spacing: -.028em; margin: 0 0 20px; }
+h3 { font-size: 20px; line-height: 1.3; letter-spacing: -.015em; }
+p, dd, td, th { text-wrap: pretty; }
+p { max-width: 66ch; }
+a { color: inherit; text-underline-offset: .18em; }
+a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 4px; }
+.fig { font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.note { font-size: 14px; line-height: 1.45; color: var(--mut); margin-top: 10px; }
+.open { color: var(--mut); font-style: italic; }
+
+/* Opening */
+.doc-head {
+  grid-column: 1 / -1;
+  background: var(--blue);
+  color: var(--paper);
+  border-radius: 24px;
+  padding: 44px 48px 36px;
+  margin-bottom: 48px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  column-gap: 48px;
+}
+.doc-head .meta { font-size: 14px; color: var(--soft); }
+.doc-head h1 { font-size: 76px; line-height: 1.06; letter-spacing: -.04em; margin: 10px 0 18px; }
+.doc-head .aim { font-size: 20px; line-height: 1.45; max-width: 40ch; }
+.doc-head .go { display: inline-block; margin-top: 18px; font-weight: 600; }
+.loss { align-self: end; }
+.loss-lab { font-size: 15px; color: var(--soft); margin-bottom: 8px; }
+.loss-pair { display: flex; align-items: flex-start; gap: 16px; }
+.loss-pair .fig { display: block; font-size: 64px; line-height: 1; letter-spacing: -.05em; }
+.loss-pair .from { color: var(--soft); }
+.loss-pair .arrow { font-size: 40px; color: var(--yel); line-height: 1.5; letter-spacing: 0; }
+.loss-pair small { display: block; font-size: 14px; margin-top: 6px; color: var(--soft); }
+.code { grid-column: 1 / -1; margin-top: 36px; }
+.code svg { display: block; width: 100%; height: auto; }
+.code .ok { fill: var(--soft); }
+.code .no { fill: var(--yel); }
+.code-key { display: grid; grid-template-columns: 26fr 22fr 20fr; column-gap: 16px; margin-top: 12px; align-items: end; }
+.code-key .all { text-align: right; }
+.code-key .cut-key { padding-bottom: 1px; }
+.code-key .fig { font-size: 34px; line-height: 1.1; display: block; }
+.code-key p { font-size: 15px; line-height: 1.4; }
+.code-key .sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+.code .src { font-size: 14px; color: var(--soft); margin-top: 14px; max-width: none; }
+
+/* Contents */
+.doc-nav { position: sticky; top: 28px; border-top: 2px solid var(--ink); padding-top: 12px; }
+.doc-nav h2 { font-size: 19px; margin-bottom: 6px; }
+.doc-nav ul { list-style: none; }
+.doc-nav li + li { border-top: 1px solid var(--soft); }
+.doc-nav a { display: block; padding: 8px 0; font-size: 15px; line-height: 1.3; text-decoration: none; }
+.doc-nav a:hover { color: var(--blue); text-decoration: underline; }
+
+.doc-section { grid-column: 2; min-width: 0; padding-bottom: 44px; scroll-margin-top: 24px; }
+.doc-section + .doc-section { border-top: 1px solid var(--soft); padding-top: 32px; }
+
+/* Why */
+.why { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; align-items: start; }
+.why .argue p + p { margin-top: 14px; }
+.drop h3, .ways h3 { margin-bottom: 14px; }
+.drop-rows { position: relative; }
+.row { display: grid; grid-template-columns: 150px minmax(0, 1fr) 52px; column-gap: 14px; align-items: center; min-height: 40px; }
+.row .lab { font-size: 15px; line-height: 1.3; }
+.row .fig { text-align: right; font-size: 17px; }
+.track { position: relative; height: 22px; }
+.bar { position: absolute; top: 0; height: 22px; border-radius: 8px; }
+.bar.loss-b { background: var(--yel); }
+.bar.fee { background: var(--ink); }
+.bar.cut { background: var(--mid); }
+.bar.cut.main { background: var(--blue); }
+.row.total { border-top: 1px solid var(--ink); margin-top: 6px; padding-top: 6px; }
+.row.total .lab, .row.total .fig { font-weight: 600; }
+.row.total .fig { font-size: 21px; }
+.ceil { position: absolute; left: 59.41%; top: -9px; bottom: -9px; border-left: 2px dashed var(--ink); }
+.row.total .ceil { top: -16px; bottom: -12px; }
+.ceil-mark { position: absolute; top: 0; }
+.ceil-lab { font-size: 14px; margin-top: 10px; min-height: 22px; display: grid; grid-template-columns: 150px minmax(0, 1fr) 52px; column-gap: 14px; }
+.ceil-lab span { position: relative; }
+.ceil-lab b { position: absolute; white-space: nowrap; transform: translateX(-50%); }
+.ways { margin-top: 40px; }
+.ways table { width: 100%; border-collapse: collapse; }
+.ways th, .ways td { padding: 10px 12px; text-align: left; vertical-align: baseline; }
+.ways thead th { font-size: 14px; color: var(--mut); font-weight: 600; border-bottom: 1px solid var(--mut); }
+.ways .num { text-align: right; width: 120px; }
+.ways tbody th { white-space: nowrap; }
+.ways .pick { background: var(--pale); }
+.ways .pick th, .ways .pick td { font-size: 19px; }
+.ways .pick .fig { font-size: 28px; color: var(--blue); }
+.ways .pick > :first-child { border-radius: 12px 0 0 12px; }
+.ways .pick > :last-child { border-radius: 0 12px 12px 0; }
+.ways .other th, .ways .other td { color: var(--mut); font-weight: 400; }
+.ways .other .fig { font-size: 19px; }
+.ways td.why-cell { font-size: 15px; width: 250px; text-wrap: balance; }
+
+/* Story */
+.say { font-size: 30px; line-height: 1.3; letter-spacing: -.02em; max-width: 26ch; }
+
+/* Requirements */
+.hang { display: grid; grid-template-columns: 84px minmax(0, 1fr); column-gap: 16px; align-items: baseline; }
+.id { font-size: 15px; color: var(--blue); font-variant-numeric: tabular-nums; }
+.raci { display: grid; grid-template-columns: minmax(0, 1.25fr) repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+.raci .head { font-size: 14px; color: var(--mut); font-weight: 600; padding: 0 4px; }
+.raci .task { font-weight: 600; align-self: center; padding-right: 8px; }
+.cell { border-radius: 12px; padding: 12px 14px; min-height: 76px; }
+.cell b { display: block; font-family: "Be Vietnam Pro", sans-serif; font-size: 24px; line-height: 1.1; }
+.cell span { font-size: 15px; line-height: 1.35; display: block; margin-top: 4px; }
+.cell .cell-role { display: none; }
+.cell.strong { background: var(--blue); color: var(--paper); }
+.cell.medium { background: var(--soft); }
+.cell.low { background: var(--pale); }
+.cell.risk { background: var(--yel); }
+.key { font-size: 14px; color: var(--mut); margin-top: 12px; }
+
+/* Entities */
+.register { width: 100%; border-collapse: collapse; }
+.register th, .register td { text-align: left; padding: 10px 12px 10px 0; vertical-align: baseline; }
+.register thead th { font-size: 14px; color: var(--mut); border-bottom: 1px solid var(--mut); }
+.register tbody tr + tr { border-top: 1px solid var(--soft); }
+.register tbody th { font-weight: 600; width: 30%; }
+.register .new { color: var(--blue); font-weight: 600; }
+.lbl { display: none; }
+
+/* Measures */
+.measures { background: var(--pale); border-radius: 24px; padding: 28px 32px 24px; }
+.measures table { width: 100%; border-collapse: collapse; }
+.measures th, .measures td { text-align: left; padding: 14px 12px 14px 0; vertical-align: baseline; }
+.measures thead th { font-size: 14px; color: var(--mut); border-bottom: 1px solid var(--mut); padding-top: 0; }
+.measures tbody tr + tr td:not(.sc) { border-top: 1px solid var(--soft); }
+.measures .num { text-align: right; padding-right: 24px; }
+.measures td.num .fig { font-size: 40px; line-height: 1; letter-spacing: -.04em; display: block; }
+.measures td.num .unit { font-size: 14px; color: var(--mut); display: block; margin-top: 4px; }
+.measures .sc { width: 84px; }
+.measures .what { width: 27%; }
+.measures td.num { width: 24%; }
+.measures .what b { font-weight: 600; display: block; line-height: 1.35; }
+.measures .read { font-size: 14px; color: var(--mut); }
+.measures .open { font-size: 15px; }
+.measures .now .fig { color: var(--ink); }
+.measures .goal .fig { color: var(--blue); }
+
+/* Gate */
+.weeks { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 4px; margin-top: 20px; position: relative; }
+.weeks .wk { font-size: 13px; color: var(--mut); text-align: center; font-variant-numeric: tabular-nums; }
+.stage { height: 40px; border-radius: 12px; margin-top: 6px; }
+.stage.trial { grid-column: 1 / 5; background: var(--mid); }
+.stage.live { grid-column: 5 / 13; background: var(--blue); }
+.gate-line { position: absolute; left: calc((100% - 44px) / 3 + 13px); top: -4px; bottom: -16px; border-left: 3px solid var(--ink); }
+.gate-text { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 4px; margin-top: 16px; }
+.gate-text > div:first-child { grid-column: 1 / 5; }
+.gate-text .gate { grid-column: 5 / 13; }
+.gate-text > div { padding-right: 20px; }
+.gate-text .gate { padding-left: 20px; border-left: 3px solid var(--ink); margin-left: -3px; }
+.gate-text h3 { font-size: 19px; }
+.gate-text p { font-size: 16px; margin-top: 4px; }
+.gate-text .span { font-size: 14px; color: var(--mut); }
+.stop { display: inline-block; margin-top: 8px; background: var(--yel); border-radius: 8px; padding: 2px 8px; font-weight: 600; }
+
+/* Terms */
+.terms { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 40px; }
+.terms dt { font-weight: 600; font-size: 19px; font-family: "Be Vietnam Pro", sans-serif; }
+.terms dd { margin-top: 4px; }
+
+/* Questions */
+.asks { background: var(--yel); border-radius: 24px; padding: 32px 36px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 32px; }
+.asks h2 { margin-bottom: 10px; }
+.asks ol { list-style: none; }
+.asks li { padding: 14px 0; }
+.asks li:first-child { padding-top: 0; }
+.asks li + li { border-top: 1px solid var(--ink); }
+.asks .who { font-size: 14px; margin-top: 4px; }
+
+@media screen and (max-width: 860px) {
+  body { display: block; padding: 20px 20px 40px; }
+  .doc-head { display: block; padding: 26px 22px 22px; margin-bottom: 28px; }
+  .doc-head h1 { font-size: 52px; }
+  .doc-head .aim { font-size: 18px; }
+  .loss { margin-top: 24px; }
+  .code { margin-top: 24px; }
+  .code-key .fig { font-size: 26px; }
+  .code svg { height: 96px; }
+  .code-key { grid-template-columns: 1fr 1fr; row-gap: 10px; }
+  .code-key .all { grid-column: 1 / -1; text-align: left; }
+  .loss-pair .fig { font-size: 48px; }
+  .doc-nav { position: static; margin-bottom: 32px; }
+  .doc-section { padding-bottom: 32px; }
+  .doc-section + .doc-section { padding-top: 24px; }
+  h2 { font-size: 30px; }
+  .why { display: block; }
+  .drop { margin-top: 28px; }
+  .row, .ceil-lab { grid-template-columns: 104px minmax(0, 1fr) 44px; column-gap: 10px; }
+  .row .lab { font-size: 14px; }
+  .ways .num { width: auto; }
+  .say { font-size: 25px; }
+  .hang { grid-template-columns: 1fr; }
+  .measures { padding: 20px; }
+  .terms { grid-template-columns: 1fr; }
+  .asks { grid-template-columns: 1fr; gap: 12px; padding: 24px 22px; }
+}
+@media screen and (max-width: 560px) {
+  .raci { grid-template-columns: 1fr 1fr 1fr; }
+  .raci .head { display: none; }
+  .raci .task { grid-column: 1 / -1; margin-top: 8px; }
+  .cell { min-height: 0; padding: 10px; }
+  .cell .cell-role { display: block; font-size: 13px; margin: 0 0 2px; }
+  .ways table, .ways tbody, .measures table, .measures tbody, .register, .register tbody { display: block; }
+  .ways thead, .measures thead, .register thead { display: none; }
+  .ways tr, .measures tr, .register tr { display: block; padding: 10px 12px; }
+  .ways tr.pick { border-radius: 12px; }
+  .ways th, .ways td, .measures th, .measures td, .register th, .register td { display: block; padding: 2px 0; width: auto; text-align: left; }
+  .ways td.num, .measures td.num { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .measures td.num .fig { font-size: 30px; }
+  .measures tr { padding: 12px 0; }
+  .measures tbody tr + tr td:not(.sc) { border-top: 0; }
+  .measures tbody tr + tr { border-top: 1px solid var(--soft); }
+  .measures td.sc:empty { display: none; }
+  .measures .lbl { display: block; margin: 6px 0 0; }
+  .measures td.num { display: block; text-align: left; }
+  .register tbody th, .measures .what, .measures td.num, .measures .sc, .ways .num { width: auto; }
+  .register tr { padding: 10px 0; }
+  .lbl { display: inline; font-size: 13px; color: var(--mut); margin-right: 6px; }
+  .gate-text { display: block; }
+  .gate-text .gate { padding-left: 0; margin: 14px 0 0; border-left: 0; }
+  .gate-line { display: none; }
+}
+@media print {
+  body { display: block; max-width: none; padding: 0; font-size: 15.5px; line-height: 1.5; }
+  .doc-head { padding: 26px 28px 22px; margin-bottom: 18px; break-inside: avoid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+  .doc-head h1 { font-size: 54px; }
+  .doc-head .aim { font-size: 17px; }
+  .loss-pair .fig { font-size: 46px; }
+  .loss-pair .arrow { font-size: 30px; }
+  .code { margin-top: 20px; }
+  .code-key .fig { font-size: 26px; }
+  .doc-nav { position: static; margin-bottom: 18px; break-inside: avoid; }
+  .doc-nav ul { display: grid; grid-auto-flow: column; grid-template: repeat(4, auto) / repeat(3, 1fr); column-gap: 16px; }
+  .doc-nav li + li { border-top: 0; }
+  .doc-nav li { border-bottom: 1px solid var(--soft); }
+  .doc-nav a { padding: 3px 0; font-size: 14px; }
+  .doc-section { padding-bottom: 20px; }
+  .doc-section + .doc-section { padding-top: 16px; }
+  h2 { font-size: 30px; margin-bottom: 12px; break-after: avoid; }
+  .why { display: block; }
+  .drop { margin-top: 18px; break-inside: avoid; }
+  .ways { margin-top: 22px; break-inside: avoid; }
+  .say { font-size: 25px; }
+  .raci, .register tr, .measures tr, .gatewrap, .terms div, .asks, #user-stories, #ai-fit { break-inside: avoid; }
+  .measures { background: none; padding: 0; border-radius: 0; }
+  .measures .sc { width: 72px; }
+  .measures .id { white-space: nowrap; }
+  .measures th, .measures td { padding-top: 9px; padding-bottom: 9px; }
+  .cell { min-height: 56px; padding: 8px 12px; }
+  .raci { margin-top: 10px; }
+  .register th, .register td { padding-top: 6px; padding-bottom: 6px; }
+  .measures .what { width: 30%; }
+  .measures td.num { width: 21%; }
+  .measures { padding: 18px 22px; }
+  .measures td.num .fig { font-size: 32px; }
+  .terms { grid-template-columns: 1fr; gap: 10px; }
+  .asks { padding: 22px 24px; }
+}
+</style>
+<header class="doc-head" data-drawn="N-10=6800 đơn N-12=2600 đơn N-03=920 triệu đ N-07=540 triệu đ">
+  <div>
+    <p class="meta">Tài liệu yêu cầu · bản ngày 29/11/2026 · ước tính đã qua kỹ thuật thẩm định</p>
+    <h1>Đồng bộ tồn kho</h1>
+    <p class="aim">Giảm đơn hủy và đổi trả do lệch tồn kho giữa cửa hàng, kho và kênh online.</p>
+    <a class="go" href="#open-questions">Ba điểm phải chốt trước khi mở cho khách thật</a>
+  </div>
+  <div class="loss">
+    <p class="loss-lab">Thiệt hại mỗi năm vì lệch tồn kho, triệu đồng</p>
+    <div class="loss-pair"><span><span class="fig from">{{N-03|v}}</span><small>hiện nay</small></span><span class="fig arrow" aria-hidden="true">→</span><span><span class="fig">{{N-07|v}}</span><small>dự kiến sau dự án</small></span></div>
+  </div>
+  <figure class="code">
+    <svg viewBox="0 0 1088 132" preserveAspectRatio="none" role="img" aria-label="68 vạch, mỗi vạch 100 đơn giao từ cửa hàng; 26 vạch được xác nhận còn hàng, 42 vạch bị hủy">
+      <rect class="ok" x="5.5" y="0" width="5" height="132" rx="2.5"/>
+      <rect class="ok" x="19.5" y="0" width="9" height="132" rx="4.5"/>
+      <rect class="ok" x="38" y="0" width="4" height="132" rx="2"/>
+      <rect class="ok" x="50.5" y="0" width="11" height="132" rx="5.5"/>
+      <rect class="ok" x="69" y="0" width="6" height="132" rx="3"/>
+      <rect class="ok" x="84" y="0" width="8" height="132" rx="4"/>
+      <rect class="ok" x="102.5" y="0" width="3" height="132" rx="1.5"/>
+      <rect class="ok" x="115" y="0" width="10" height="132" rx="5"/>
+      <rect class="ok" x="132.5" y="0" width="7" height="132" rx="3.5"/>
+      <rect class="ok" x="149.5" y="0" width="5" height="132" rx="2.5"/>
+      <rect class="ok" x="162" y="0" width="12" height="132" rx="6"/>
+      <rect class="ok" x="182" y="0" width="4" height="132" rx="2"/>
+      <rect class="ok" x="196" y="0" width="8" height="132" rx="4"/>
+      <rect class="ok" x="213" y="0" width="6" height="132" rx="3"/>
+      <rect class="ok" x="229.5" y="0" width="5" height="132" rx="2.5"/>
+      <rect class="ok" x="243.5" y="0" width="9" height="132" rx="4.5"/>
+      <rect class="ok" x="262" y="0" width="4" height="132" rx="2"/>
+      <rect class="ok" x="274.5" y="0" width="11" height="132" rx="5.5"/>
+      <rect class="ok" x="293" y="0" width="6" height="132" rx="3"/>
+      <rect class="ok" x="308" y="0" width="8" height="132" rx="4"/>
+      <rect class="ok" x="326.5" y="0" width="3" height="132" rx="1.5"/>
+      <rect class="ok" x="339" y="0" width="10" height="132" rx="5"/>
+      <rect class="ok" x="356.5" y="0" width="7" height="132" rx="3.5"/>
+      <rect class="ok" x="373.5" y="0" width="5" height="132" rx="2.5"/>
+      <rect class="ok" x="386" y="0" width="12" height="132" rx="6"/>
+      <rect class="ok" x="406" y="0" width="4" height="132" rx="2"/>
+      <rect class="no" x="420" y="0" width="8" height="132" rx="4"/>
+      <rect class="no" x="437" y="0" width="6" height="132" rx="3"/>
+      <rect class="no" x="453.5" y="0" width="5" height="132" rx="2.5"/>
+      <rect class="no" x="467.5" y="0" width="9" height="132" rx="4.5"/>
+      <rect class="no" x="486" y="0" width="4" height="132" rx="2"/>
+      <rect class="no" x="498.5" y="0" width="11" height="132" rx="5.5"/>
+      <rect class="no" x="517" y="0" width="6" height="132" rx="3"/>
+      <rect class="no" x="532" y="0" width="8" height="132" rx="4"/>
+      <rect class="no" x="550.5" y="0" width="3" height="132" rx="1.5"/>
+      <rect class="no" x="563" y="0" width="10" height="132" rx="5"/>
+      <rect class="no" x="580.5" y="0" width="7" height="132" rx="3.5"/>
+      <rect class="no" x="597.5" y="0" width="5" height="132" rx="2.5"/>
+      <rect class="no" x="610" y="0" width="12" height="132" rx="6"/>
+      <rect class="no" x="630" y="0" width="4" height="132" rx="2"/>
+      <rect class="no" x="644" y="0" width="8" height="132" rx="4"/>
+      <rect class="no" x="661" y="0" width="6" height="132" rx="3"/>
+      <rect class="no" x="677.5" y="0" width="5" height="132" rx="2.5"/>
+      <rect class="no" x="691.5" y="0" width="9" height="132" rx="4.5"/>
+      <rect class="no" x="710" y="0" width="4" height="132" rx="2"/>
+      <rect class="no" x="722.5" y="0" width="11" height="132" rx="5.5"/>
+      <rect class="no" x="741" y="0" width="6" height="132" rx="3"/>
+      <rect class="no" x="756" y="0" width="8" height="132" rx="4"/>
+      <rect class="no" x="774.5" y="0" width="3" height="132" rx="1.5"/>
+      <rect class="no" x="787" y="0" width="10" height="132" rx="5"/>
+      <rect class="no" x="804.5" y="0" width="7" height="132" rx="3.5"/>
+      <rect class="no" x="821.5" y="0" width="5" height="132" rx="2.5"/>
+      <rect class="no" x="834" y="0" width="12" height="132" rx="6"/>
+      <rect class="no" x="854" y="0" width="4" height="132" rx="2"/>
+      <rect class="no" x="868" y="0" width="8" height="132" rx="4"/>
+      <rect class="no" x="885" y="0" width="6" height="132" rx="3"/>
+      <rect class="no" x="901.5" y="0" width="5" height="132" rx="2.5"/>
+      <rect class="no" x="915.5" y="0" width="9" height="132" rx="4.5"/>
+      <rect class="no" x="934" y="0" width="4" height="132" rx="2"/>
+      <rect class="no" x="946.5" y="0" width="11" height="132" rx="5.5"/>
+      <rect class="no" x="965" y="0" width="6" height="132" rx="3"/>
+      <rect class="no" x="980" y="0" width="8" height="132" rx="4"/>
+      <rect class="no" x="998.5" y="0" width="3" height="132" rx="1.5"/>
+      <rect class="no" x="1011" y="0" width="10" height="132" rx="5"/>
+      <rect class="no" x="1028.5" y="0" width="7" height="132" rx="3.5"/>
+      <rect class="no" x="1045.5" y="0" width="5" height="132" rx="2.5"/>
+      <rect class="no" x="1058" y="0" width="12" height="132" rx="6"/>
+      <rect class="no" x="1078" y="0" width="4" height="132" rx="2"/>
+    </svg>
+    <figcaption>
+      <div class="code-key">
+        <p><span class="fig">{{N-12|v}}</span><span class="sw" style="background:var(--soft)"></span>đơn được cửa hàng xác nhận còn hàng</p>
+        <p class="cut-key"><span class="sw" style="background:var(--yel)"></span>Đơn bị hủy vì cửa hàng báo hết hàng</p>
+        <p class="all"><span class="fig">{{N-10|v}}</span>đơn online giao từ cửa hàng gần</p>
+      </div>
+      <p class="src">Mỗi vạch là 100 đơn. Báo cáo đơn hàng online, quý 3/2026, số đo thực tế.</p>
+    </figcaption>
+  </figure>
+</header>
+<nav class="doc-nav" aria-label="Mục lục">
+  <h2>Mục lục</h2>
+  <ul>
+    <li><a href="#business-context">Vì sao đồng bộ tồn kho</a></li>
+    <li><a href="#user-stories">Câu chuyện người dùng</a></li>
+    <li><a href="#requirements">Ai làm, ai chịu trách nhiệm</a></li>
+    <li><a href="#key-entities">Dữ liệu chính</a></li>
+    <li><a href="#success-criteria">Tiêu chí thành công</a></li>
+    <li><a href="#ai-fit">Mức phù hợp của AI</a></li>
+    <li><a href="#non-functional">Điều kiện mở cho khách thật</a></li>
+    <li><a href="#glossary">Thuật ngữ</a></li>
+    <li><a href="#open-questions">Câu hỏi mở</a></li>
+  </ul>
+</nav>
+<section class="doc-section" id="business-context" data-drawn="N-10=6800 đơn N-12=2600 đơn N-41=750 đơn N-40=350 đơn N-03=920 triệu đ N-04=90 triệu đ N-05=340 triệu đ N-06=130 triệu đ N-07=540 triệu đ N-08=600 triệu đ N-23=180 triệu đ N-24=180 triệu đ N-25=4 tuần N-26=250 triệu đ N-27=470 triệu đ N-28=8 tuần">
+  <h2>Vì sao đồng bộ tồn kho</h2>
+  <div class="why">
+    <div class="argue">
+      <p>Quý 3/2026 có {{N-10}} online được giao từ cửa hàng gần, nhưng chỉ {{N-12}} được cửa hàng xác nhận còn hàng. Số còn lại bị hủy vì tồn trên web sai.</p>
+      <p>Nguyên nhân lớn nhất là tồn kho trên web cập nhật chậm: {{N-41}} bị hủy mỗi tháng, gấp hơn hai lần ngưỡng chấp nhận {{N-40}}.</p>
+      <p>Đồng bộ tồn kho dự kiến đưa thiệt hại mỗi năm từ {{N-03}} xuống {{N-07}}, dưới mức trần {{N-08}}. Phần lớn khoản giảm đến từ việc bớt đơn online bị hủy.</p>
+    </div>
+    <figure class="drop">
+      <h3>Thiệt hại mỗi năm do đơn hủy và đổi trả vì lệch tồn</h3>
+      <div class="drop-rows" role="table" aria-label="Thiệt hại mỗi năm, triệu đồng">
+        <div class="row"><span class="lab">Thiệt hại hiện nay</span><span class="track"><span class="bar loss-b" style="left:0;width:91.09%"></span><span class="ceil"></span></span><span class="fig">{{N-03|v}}</span></div>
+        <div class="row"><span class="lab">Phí đồng bộ tồn kho</span><span class="track"><span class="bar fee" style="left:91.09%;width:8.91%"></span><span class="ceil"></span></span><span class="fig">+{{N-04|v}}</span></div>
+        <div class="row"><span class="lab">Bớt đơn bị hủy</span><span class="track"><span class="bar cut main" style="left:66.34%;width:33.66%"></span><span class="ceil"></span></span><span class="fig">−{{N-05|v}}</span></div>
+        <div class="row"><span class="lab">Bớt đơn đổi trả</span><span class="track"><span class="bar cut" style="left:53.47%;width:12.87%"></span><span class="ceil"></span></span><span class="fig">−{{N-06|v}}</span></div>
+        <div class="row total"><span class="lab">Thiệt hại sau dự án</span><span class="track"><span class="bar loss-b" style="left:0;width:53.47%"></span><span class="ceil"></span></span><span class="fig">{{N-07|v}}</span></div>
+      </div>
+      <div class="ceil-lab"><span></span><span><span class="ceil-mark" style="left:59.41%"><b>Mức trần cho phép {{N-08|v}}</b></span></span><span></span></div>
+      <p class="note">Triệu đồng. Báo cáo tài chính nội bộ, quý 3/2026: thiệt hại hiện nay là số đo, phí đồng bộ là giả định. Phần giảm và thiệt hại sau dự án là ước tính của phòng vận hành cho năm 2027; mức trần do ban giám đốc đặt.</p>
+      <span class="estimate"></span>
+    </figure>
+  </div>
+  <div class="ways">
+    <h3>Cách làm được chọn, và cách còn lại</h3>
+    <table>
+      <thead><tr><th>Cách làm</th><th class="num">Chi phí</th><th class="num">Lợi ích mỗi năm</th><th class="num">Số tuần</th><th>Vì sao</th></tr></thead>
+      <tbody>
+        <tr class="pick"><th>Đồng bộ tự động</th><td class="num"><span class="lbl">Chi phí</span><span class="fig">{{N-26|v}}</span></td><td class="num"><span class="lbl">Lợi ích mỗi năm</span><span class="fig">{{N-27|v}}</span></td><td class="num"><span class="lbl">Số tuần</span><span class="fig">{{N-28|v}}</span></td><td class="why-cell">Chọn làm: tốn hơn nhưng tiết kiệm gấp hơn hai lần</td></tr>
+        <tr class="other"><th>Kiểm kho bằng tay</th><td class="num"><span class="lbl">Chi phí</span><span class="fig">{{N-23|v}}</span></td><td class="num"><span class="lbl">Lợi ích mỗi năm</span><span class="fig">{{N-24|v}}</span></td><td class="num"><span class="lbl">Số tuần</span><span class="fig">{{N-25|v}}</span></td><td class="why-cell">Tốn giờ công</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Chi phí và lợi ích tính bằng triệu đồng. Đánh giá phương án của phòng vận hành, quý 4/2026; số của đồng bộ tự động là ước tính.</p>
+  </div>
+</section>
+<section class="doc-section" id="user-stories">
+  <h2>Câu chuyện người dùng</h2>
+  <p class="say">Khách đặt online chỉ thấy số tồn đã khớp với hàng trên kệ của cửa hàng sẽ giao.</p>
+</section>
+<section class="doc-section" id="requirements" data-drawn="N-29=120 giờ">
+  <h2>Ai làm, ai chịu trách nhiệm</h2>
+  <div class="hang">
+    <b class="id">FR-001</b>
+    <div>
+      <h3>Ai làm, ai chịu trách nhiệm ở bản đầu</h3>
+      <div class="raci" role="table" aria-label="Ai làm, ai chịu trách nhiệm ở bản đầu">
+        <span></span><span class="head">Vận hành</span><span class="head">Kỹ thuật</span><span class="head">Tài chính</span>
+        <span class="task">Đồng bộ tồn kho</span>
+        <div class="cell medium"><span class="cell-role">Vận hành</span><b>C</b><span>Góp ý quy trình</span></div>
+        <div class="cell strong"><span class="cell-role">Kỹ thuật</span><b>R/A</b><span>{{N-29}}</span></div>
+        <div class="cell low"><span class="cell-role">Tài chính</span><b>I</b></div>
+        <span class="task">Duyệt hoàn tiền đơn hủy</span>
+        <div class="cell strong"><span class="cell-role">Vận hành</span><b>R</b></div>
+        <div class="cell medium"><span class="cell-role">Kỹ thuật</span><b>C</b></div>
+        <div class="cell risk"><span class="cell-role">Tài chính</span><b>A</b><span><a href="#q-refund">Người duyệt chưa làm rõ</a></span></div>
+      </div>
+      <p class="key">R làm, A chịu trách nhiệm cuối, C góp ý, I được báo. Quy chế dự án; số giờ là ước lượng của đội kỹ thuật, quý 4/2026.</p>
+      <span class="estimate"></span>
+    </div>
+  </div>
+</section>
+<section class="doc-section" id="key-entities">
+  <h2>Dữ liệu chính</h2>
+  <table class="register">
+    <thead><tr><th>Dữ liệu</th><th>Nằm ở đâu</th><th>Ai cập nhật</th></tr></thead>
+    <tbody>
+      <tr><th>Đơn hàng</th><td><span class="lbl">Nằm ở đâu</span>Phần mềm bán hàng</td><td><span class="lbl">Ai cập nhật</span>Thu ngân và kênh online</td></tr>
+      <tr><th>Tồn kho theo cửa hàng</th><td><span class="lbl">Nằm ở đâu</span>Phần mềm kho</td><td><span class="lbl">Ai cập nhật</span>Quản lý kho</td></tr>
+      <tr><th>Lịch sử đồng bộ</th><td><span class="lbl">Nằm ở đâu</span><span class="new">Chưa có, cần ghi mới</span></td><td><span class="lbl">Ai cập nhật</span>Hệ thống đồng bộ</td></tr>
+      <tr><th>Phiếu hoàn tiền</th><td><span class="lbl">Nằm ở đâu</span>Phần mềm bán hàng</td><td><span class="lbl">Ai cập nhật</span>Chăm sóc khách hàng</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Phỏng vấn trưởng cửa hàng (hư cấu).</p>
+</section>
+<section class="doc-section" id="success-criteria" data-drawn="N-13=38% N-14=2100 đơn N-15=81% N-49=95%">
+  <h2>Tiêu chí thành công</h2>
+  <div class="measures">
+    <table>
+      <thead><tr><th class="sc"></th><th>Đo gì</th><th class="num">Hôm nay</th><th class="num">Mục tiêu</th><th>Đọc ở đâu</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="sc"><span class="id">SC-001</span></td>
+          <td class="what"><b>Đơn online bị hủy vì hết hàng giảm rõ so với trước</b></td>
+          <td class="num now"><span class="lbl">Hôm nay</span><span><span class="fig">{{N-13}}</span><span class="unit">đơn giao từ cửa hàng được xác nhận còn hàng</span></span></td>
+          <td class="num goal"><span class="lbl">Mục tiêu</span><span><span class="open">Chưa làm rõ</span><span class="unit">mức giảm so với trước</span></span></td>
+          <td class="read"><span class="lbl">Đọc ở đâu</span>Báo cáo đơn hàng online, quý 3/2026</td>
+        </tr>
+        <tr>
+          <td class="sc"></td>
+          <td class="what"><b>Tồn kho trên hệ thống khớp với hàng trên kệ</b></td>
+          <td class="num now"><span class="lbl">Hôm nay</span><span class="open">Chưa làm rõ</span></td>
+          <td class="num goal"><span class="lbl">Mục tiêu</span><span><span class="open">Chưa làm rõ</span><span class="unit">ngưỡng để mở cho khách thật: {{N-49}}</span></span></td>
+          <td class="read"><span class="lbl">Đọc ở đâu</span>Kế hoạch kiểm soát rủi ro, quý 1/2027</td>
+        </tr>
+        <tr>
+          <td class="sc"></td>
+          <td class="what"><b>Đơn giao thành công</b></td>
+          <td class="num now"><span class="lbl">Hôm nay</span><span class="open">Chưa làm rõ</span></td>
+          <td class="num goal"><span class="lbl">Mục tiêu</span><span><span class="fig">{{N-15}}</span><span class="unit">tức {{N-14}}, thí điểm quý 1/2027</span></span></td>
+          <td class="read"><span class="lbl">Đọc ở đâu</span>Mục tiêu thí điểm</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="note">Hôm nay là số đo thực tế; mục tiêu giao thành công là giả định.</p>
+    <span class="estimate"></span>
+  </div>
+</section>
+<section class="doc-section" id="ai-fit">
+  <h2>Mức phù hợp của AI</h2>
+  <p class="say">Bản đầu không cần AI; đồng bộ tồn kho theo quy tắc rõ ràng là đủ.</p>
+</section>
+<section class="doc-section" id="non-functional" data-drawn="N-48=30 nhân viên N-49=95% N-50=20%">
+  <h2>Điều kiện mở cho khách thật</h2>
+  <div class="gatewrap">
+  <p>Chỉ mở cho khách thật khi tồn kho trên hệ thống khớp với hàng trên kệ.</p>
+  <div class="weeks" role="img" aria-label="Mười hai tuần: tuần 1 đến 4 chạy thử với nhân viên, duyệt cuối tuần 4, tuần 5 đến 12 mở cho khách thật">
+    <span class="wk">1</span><span class="wk">2</span><span class="wk">3</span><span class="wk">4</span><span class="wk">5</span><span class="wk">6</span><span class="wk">7</span><span class="wk">8</span><span class="wk">9</span><span class="wk">10</span><span class="wk">11</span><span class="wk">12</span>
+    <span class="stage trial"></span><span class="stage live"></span>
+    <span class="gate-line"></span>
+  </div>
+  <div class="gate-text">
+    <div>
+      <p class="span">Tuần 1–4</p>
+      <h3>Chạy thử với nhân viên</h3>
+      <p>{{N-48}} đặt đơn thử.</p>
+    </div>
+    <div class="gate">
+      <p class="span">Duyệt cuối tuần 4</p>
+      <h3>Tồn kho khớp với hàng trên kệ: {{N-49}}</h3>
+      <p class="stop">Dừng nếu sai lệch &gt; 5%</p>
+      <div class="after-in">
+        <p class="span" style="margin-top:16px">Tuần 5–12</p>
+        <h3>Mở cho khách thật</h3>
+        <p>Mở dần cho {{N-50}} đơn online.</p>
+      </div>
+    </div>
+  </div>
+  </div>
+  <p class="note">Kế hoạch kiểm soát rủi ro, quý 1/2027. Các số là giả định.</p>
+  <span class="estimate"></span>
+</section>
+<section class="doc-section" id="glossary">
+  <h2>Thuật ngữ</h2>
+  <dl class="terms">
+    <div><dt>Tồn khả dụng</dt><dd>Số hàng thực có trên kệ trừ hàng đã giữ cho đơn khác.</dd></div>
+    <div><dt>Điểm duyệt</dt><dd>Lúc dừng lại để quyết định đi tiếp hay dừng hẳn.</dd></div>
+  </dl>
+</section>
+<section class="doc-section" id="open-questions">
+  <div class="asks">
+    <div>
+      <h2>Câu hỏi mở</h2>
+      <p>Còn ba điểm phải chốt trước khi mở cho khách thật.</p>
+    </div>
+    <ol>
+      <li id="q-feed"><h3>Nhận dữ liệu tồn kho từ đối tác giao vận bằng cách nào?</h3><p class="who">Người trả lời: chưa làm rõ.</p></li>
+      <li id="q-refund"><h3>Ai ở phòng Tài chính duyệt hoàn tiền đơn hủy?</h3><p class="who">Người trả lời: chưa làm rõ.</p></li>
+      <li id="q-scale"><h3>Điều kiện để mở rộng ra toàn chuỗi là gì?</h3><p class="who">Người trả lời: chưa làm rõ.</p></li>
+    </ol>
+  </div>
+</section>
