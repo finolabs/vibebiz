@@ -119,6 +119,16 @@ class Designed(unittest.TestCase):
             self.stops(idea, doc(data, tokens=[t for t in TOKENS if t != "Q-001.owner"]), "doc-missing: {{Q-001.owner}}")
             self.stops(idea, doc(data, ids=[i for i in mentioned(data) if i != "SC-002"]), "doc-missing: SC-002")
 
+    def test_an_id_only_in_the_trace_is_not_required_on_the_page(self):
+        def trace(data):
+            data["tech"]["sections"][0]["source_fields"] = ["FR-004"]
+        with Idea(trace) as idea:
+            data = idea.data()
+            ids = [i for i in mentioned(data) if i != "FR-004"]
+            result, _ = self.pack(idea, doc(data, ids=ids))
+            self.assertNotIn("doc-missing", result.stdout)
+            self.assertEqual(result.returncode, 0, result.stdout)
+
     def test_an_item_no_one_sees_is_missing(self):
         with Idea() as idea:
             text = doc(idea.data(), tokens=[t for t in TOKENS if t != "FR-002"],

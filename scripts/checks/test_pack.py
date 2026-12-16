@@ -125,7 +125,7 @@ class PackIdea(unittest.TestCase):
             lines = r.stdout.splitlines()
             self.assertTrue(all(SUMMARY_RE.match(line) for line in lines), lines)
             self.assertEqual([line.split()[1] for line in lines if line.startswith("ok ")], ["board-deck", "tech-prd"])
-            self.assertEqual(r.returncode, 1 if any(not line.startswith("ok ") for line in lines) else 0)
+            self.assertEqual(r.returncode, 1 if any(not line.startswith(("ok ", "design: ", "item: ")) for line in lines) else 0)
             self.assertEqual(idea.data_path.read_text(encoding="utf-8"), before, "nothing left to fill: data unchanged")
             for view in ("board-deck", "tech-prd"):
                 page = (idea.path / "exports" / (view + ".html")).read_text(encoding="utf-8")
@@ -180,7 +180,9 @@ class PackIdea(unittest.TestCase):
         with Idea(source=PRE_009) as idea:
             r = run("--idea", idea.path)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            self.assertEqual([line.split()[1] for line in r.stdout.splitlines()], ["board-deck", "tech-prd"])
+            lines = r.stdout.splitlines()
+            self.assertEqual([line.split()[1] for line in lines if line.startswith("ok ")], ["board-deck", "tech-prd"])
+            self.assertTrue(all(line.startswith(("ok ", "design: ", "item: ")) for line in lines), lines)
 
     def test_board_frameworks_come_from_the_slides_with_their_origins(self):  # spec 011 FR-020
         with Idea(lambda data: data["board"].pop("frameworks")) as idea:

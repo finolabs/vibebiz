@@ -127,7 +127,11 @@ def records(tech, words="vi"):
 
 def mentioned(tech):
     """The record ids the document's sections carry or mention, in order."""
-    return list(dict.fromkeys(RECORD.findall(json.dumps(tech, ensure_ascii=False))))
+    def bare(node):  # source_fields is a trace no reader sees
+        if isinstance(node, dict):
+            return {k: bare(v) for k, v in node.items() if k != "source_fields"}
+        return [bare(v) for v in node] if isinstance(node, list) else node
+    return list(dict.fromkeys(RECORD.findall(json.dumps(bare(tech), ensure_ascii=False))))
 
 
 class Document(deck.Slides):
