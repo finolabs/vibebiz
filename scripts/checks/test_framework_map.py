@@ -119,7 +119,7 @@ class VisualMap(unittest.TestCase):
             with self.subTest(card=cid):
                 self.assertEqual(sorted(k for k in entry if k != "review_slides"),
                                  ["block", "slides", "tech"])
-                self.assertIn(entry["block"], self.manifest["blocks"])
+                self.assertIn(entry["block"], set(self.manifest["blocks"]) | self.build.guide_blocks())
                 self.assertIn(entry["tech"], sections)
                 for key in ("slides", "review_slides"):
                     self.assertTrue(all(isinstance(n, int) and 1 <= n <= 9 for n in entry.get(key, [])))

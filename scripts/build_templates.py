@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""Build the export pages from the parts in src/templates/exports/parts/.
+"""Build the working page's parts and shells from src/templates/exports/parts/, and copy the pack command, the
+designed pages' modules, the part guides and the framework map beside them.
 
 Python 3.10+ standard library only. Development-only build script; everything it writes under
-templates/exports/ is tracked in git. The rules are in specs/008-artifact-first/contracts/template-parts.md.
+templates/exports/ is tracked in git. The rules are in specs/008-artifact-first/contracts/template-parts.md; since
+spec 013 the board deck and the document are designed (deck.py, doc.py) and only the working page uses parts.
 
 Usage:
-    python3 scripts/build_templates.py          # write the full pages, templates/exports/parts/ and shell/
+    python3 scripts/build_templates.py          # write templates/exports/parts/, shell/ and the copies
     python3 scripts/build_templates.py --check  # exit 1 if a written file is missing, changed or extra
                                                 # (and on a coverage gap)
-    python3 scripts/build_templates.py --assemble <page> --data <data.json> --view <board-deck|tech-prd>
-    python3 scripts/build_templates.py --verify-page <page> --data <data.json> --view <board-deck|tech-prd>
     python3 scripts/build_templates.py --assemble <page> --data <view folder> --view <working-page|working-page-files>
+    python3 scripts/build_templates.py --verify-page <page> --data <view folder> --view <working-page|working-page-files>
     python3 scripts/build_templates.py --fonts  # maintainer only: subset the fonts into src/.../fonts.css, then build
 """
 import argparse
@@ -125,12 +126,6 @@ def subset_fonts(src_dir: Path = None) -> int:
           "" if flavors == ["woff2"] else "; WOFF2 needs the brotli module in pyftsubset's Python"), file=sys.stderr)
     return 0
 
-VIEWS = [
-    {"name": "board-deck.html", "view": "board-deck", "tpl": "board-deck.tpl.html", "part": "view-board",
-     "style": "board", "root": ("board", "slides")},
-    {"name": "tech-prd.html", "view": "tech-prd", "tpl": "tech-prd.tpl.html", "part": "view-tech",
-     "style": "tech", "root": ("tech", "sections")},
-]
 # The working page (specs/008-artifact-first/plan-2-working-page.md): two shells made from one template, no full
 # page. Its data is a folder (page.json, figures.json, blocks/<id>.json), joined into {"page", "figures", "blocks"}.
 WORKING_TPL = "working-page.tpl.html"
@@ -138,7 +133,7 @@ WORKING_VIEWS = [
     {"view": "working-page", "part": "view-working", "style": "tech", "files": False},
     {"view": "working-page-files", "part": "view-working", "style": "tech", "files": True},
 ]
-VIEW_BY_NAME = {v["view"]: v for v in VIEWS + WORKING_VIEWS}
+VIEW_BY_NAME = {v["view"]: v for v in WORKING_VIEWS}
 BLOCK_ID_RE = re.compile(r"[a-z]+-[0-9]+")
 # What differs between the two shells: the files shell may connect to its own folder, holds null in its data
 # block, and its loader brings the data from that folder; the one-file shell draws its data block.
@@ -186,7 +181,7 @@ SHELL_FILL = {
 }
 
 LAYERS = ("core", "lib", "block", "view")
-KINDS = ("js", "shared", "board", "tech")
+KINDS = ("js", "shared", "tech")
 PLACEHOLDERS = ("SHARED_CSS", "VIEW_CSS", "SAMPLE_DATA", "SHARED_JS", "VIEW_JS")
 PART_ID_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 PART_FILE_RE = re.compile(r"[a-z0-9-]+(?:\.[a-z]+)?\.(?:js|css)")
@@ -401,12 +396,13 @@ def strip_css_comments(css: str) -> str:
 
 
 def load_parts(src_dir: Path = SRC_DIR) -> dict:
-    """Every part under src_dir/parts: {id: {"layer", "draws", "needs", "files": {kind: text}}}."""
+    """Every part under src_dir/parts: {id: {"layer", "draws", "needs", "files": {kind: text}}}. A folder that holds
+    only a guide (a block the fixed layouts drew, spec 013) is not a part."""
     root = src_dir / PARTS
     if not root.is_dir():
         raise SystemExit(f"missing template source: {root}")
     parts = {}
-    for folder in sorted(p for p in root.iterdir() if p.is_dir()):
+    for folder in sorted(p for p in root.iterdir() if p.is_dir() and (p / "part.json").is_file()):
         meta = json.loads(_read(folder / "part.json"))
         files = {}
         if (folder / "part.js").is_file():
@@ -546,7 +542,7 @@ def generate(src_dir: Path = SRC_DIR) -> tuple:
         "order": order,
         "core": core,
         "views": {v["view"]: {"parts": listed(v["part"]), "shell": f"{SHELL}/{v['view']}.html"}
-                  for v in VIEWS + WORKING_VIEWS},
+                  for v in WORKING_VIEWS},
         "variants": _js_object(core_js, "VARIANTS"),
         "blocks": {key: listed(pid) for pid in order for key in sorted(parts[pid]["draws"])},
         "defaults": _js_object(core_js, "DEFAULTS"),
@@ -554,14 +550,13 @@ def generate(src_dir: Path = SRC_DIR) -> tuple:
     }
     manifest["blocks"] = dict(sorted(manifest["blocks"].items()))
     shells = {}
-    for v in VIEWS + WORKING_VIEWS:
-        tpl = v.get("tpl", WORKING_TPL)
+    for v in WORKING_VIEWS:
+        tpl = WORKING_TPL
         shell = _read(src_dir / tpl)
-        if tpl == WORKING_TPL:
-            for marker, text in SHELL_FILL[v["files"]].items():
-                if shell.count(marker) != 1:
-                    raise PartError(f"{tpl}: {marker} occurs {shell.count(marker)} times, expected 1")
-                shell = shell.replace(marker, text)
+        for marker, text in SHELL_FILL[v["files"]].items():
+            if shell.count(marker) != 1:
+                raise PartError(f"{tpl}: {marker} occurs {shell.count(marker)} times, expected 1")
+            shell = shell.replace(marker, text)
         for name in PLACEHOLDERS:
             count = shell.count("{{" + name + "}}")
             if count != 1:
@@ -579,9 +574,22 @@ def generate(src_dir: Path = SRC_DIR) -> tuple:
     return manifest, files
 
 
+GUIDE_BLOCK_RE = re.compile(r'^Block `([a-z]+)`(?: with `(?:form|kind): "([a-z-]+)"`)?', re.M)
+
+
+def guide_blocks(src_dir: Path = SRC_DIR) -> set:
+    """The block keys the part guides describe (`Block `chart` with `kind: "bar"``), drawn or not (spec 013 FR-018)."""
+    keys = set()
+    for guide in (src_dir / PARTS).glob("*/guide.md"):
+        m = GUIDE_BLOCK_RE.search(_read(guide))
+        if m:
+            keys.add(f"{m.group(1)}/{m.group(2)}" if m.group(2) else m.group(1))
+    return keys
+
+
 def framework_map_text(src_dir: Path, manifest: dict) -> str:
-    """The framework map (spec 009 data-model), copied as it is once every entry names a registered block key;
-    scripts/checks/test_framework_map.py checks it against the card ids."""
+    """The framework map (spec 009 data-model), copied as it is once every entry names a block key a part guide
+    describes or the working page registers; scripts/checks/test_framework_map.py checks it against the card ids."""
     raw = _read(src_dir / PARTS / FRAMEWORK_MAP)
     try:
         entries = json.loads(raw)
@@ -590,6 +598,7 @@ def framework_map_text(src_dir: Path, manifest: dict) -> str:
     if not isinstance(entries, dict):
         raise PartError(f"{FRAMEWORK_MAP}: an object of card ids")
     problems = []
+    known = set(manifest["blocks"]) | guide_blocks(src_dir)
     for cid, entry in entries.items():
         # `review_slides` (spec 011), optional: the review roles the card lays out.
         if not isinstance(entry, dict) or sorted(k for k in entry if k != "review_slides") != [
@@ -600,7 +609,7 @@ def framework_map_text(src_dir: Path, manifest: dict) -> str:
         if not (isinstance(roles, list) and all(isinstance(n, int) and not isinstance(n, bool) and 1 <= n <= 9
                                                 for n in roles)):
             problems.append(f"{FRAMEWORK_MAP}: {cid} review_slides must list roles from 1 to 9")
-        if entry["block"] not in manifest["blocks"]:
+        if entry["block"] not in known:
             problems.append(f"{FRAMEWORK_MAP}: {cid} names unregistered block {entry['block']!r}")
     if problems:
         raise PartError("\n".join(problems))
@@ -623,29 +632,20 @@ def block_key(obj: dict, m: dict):
     return typ if typ in m["blocks"] else None
 
 
-def page_parts(view: str, data, m: dict, full: bool = False) -> list:
-    """Step 2: core, the lists of the blocks in the view's own data and the view's list, in `order`."""
+def page_parts(view: str, data, m: dict) -> list:
+    """Step 2: core, the lists of the blocks in the page's data and the view's list, in `order`."""
     ids = set(m["core"]) | set(m["views"][view]["parts"])
-    if full:
-        for lst in m["blocks"].values():
-            ids |= set(lst)
-    else:
-        if "root" in VIEW_BY_NAME[view]:
-            field, own_field = VIEW_BY_NAME[view]["root"]
-            root = data.get(field) if isinstance(data, dict) else None
-            stack = [root.get(own_field)] if isinstance(root, dict) else []
-        else:
-            stack = [data.get("blocks")] if isinstance(data, dict) else []
-        while stack:
-            node = stack.pop()
-            if isinstance(node, dict):
-                if isinstance(node.get("type"), str):
-                    key = block_key(node, m)
-                    if key:
-                        ids |= set(m["blocks"][key])
-                stack.extend(node.values())
-            elif isinstance(node, list):
-                stack.extend(node)
+    stack = [data.get("blocks")] if isinstance(data, dict) else []
+    while stack:
+        node = stack.pop()
+        if isinstance(node, dict):
+            if isinstance(node.get("type"), str):
+                key = block_key(node, m)
+                if key:
+                    ids |= set(m["blocks"][key])
+            stack.extend(node.values())
+        elif isinstance(node, list):
+            stack.extend(node)
     return [p for p in m["order"] if p in ids]
 
 
@@ -663,8 +663,8 @@ def _placed(view: str, ids: list, m: dict) -> list:
     return out
 
 
-def _assemble(view: str, data_text: str, m: dict, read, full: bool = False) -> str:
-    ids = page_parts(view, json.loads(data_text), m, full)
+def _assemble(view: str, data_text: str, m: dict, read) -> str:
+    ids = page_parts(view, json.loads(data_text), m)
     content = {name: [] for name in PLACEHOLDERS}
     for name, _, file in _placed(view, ids, m):
         content[name].append(read(f"{PARTS}/{file}").rstrip("\n"))
@@ -702,8 +702,8 @@ def working_data(folder: Path) -> str:
 
 
 def _data_text(view: str, data: Path) -> str:
-    """The data argument of the command form: a data.json, or the working page's folder."""
-    return working_data(data) if "root" not in VIEW_BY_NAME[view] else data.read_text(encoding="utf-8")
+    """The data argument of the command form: the working page's folder."""
+    return working_data(data)
 
 
 def _reader(out_dir: Path):
@@ -714,17 +714,17 @@ def load_manifest(out_dir: Path = OUT_DIR) -> dict:
     return json.loads((out_dir / PARTS / MANIFEST).read_text(encoding="utf-8"))
 
 
-def assemble(view: str, data_text: str, out_dir: Path = OUT_DIR, full: bool = False) -> str:
-    """The page of `view` for the text of a data.json (or of working_data()), from the written parts, read back."""
+def assemble(view: str, data_text: str, out_dir: Path = OUT_DIR) -> str:
+    """The page of `view` for the text of working_data(), from the written parts, read back."""
     m = load_manifest(out_dir)
-    page = _assemble(view, data_text, m, _reader(out_dir), full)
-    problems = verify_page(page, data_text, view, out_dir, full)
+    page = _assemble(view, data_text, m, _reader(out_dir))
+    problems = verify_page(page, data_text, view, out_dir)
     if problems:
         raise PartError(f"{view} read-back: " + "; ".join(problems))
     return page
 
 
-def verify_page(page: str, data_text: str, view: str, out_dir: Path = OUT_DIR, full: bool = False) -> list:
+def verify_page(page: str, data_text: str, view: str, out_dir: Path = OUT_DIR) -> list:
     """Step 4, the read-back: the reasons a page is wrong for this data, or an empty list."""
     m = load_manifest(out_dir)
     read = _reader(out_dir)
@@ -741,7 +741,7 @@ def verify_page(page: str, data_text: str, view: str, out_dir: Path = OUT_DIR, f
                 problems.append("the data block differs from the page's data")
         except ValueError as err:
             problems.append(f"the data block is not JSON: {err}")
-    placed = _placed(view, page_parts(view, json.loads(data_text), m, full), m)
+    placed = _placed(view, page_parts(view, json.loads(data_text), m), m)
     rest = DATA_SCRIPT_RE.sub("", page, count=1)
     comments = PART_COMMENT_RE.findall(rest)
     expected = [pid for _, pid, _ in placed]
@@ -758,13 +758,7 @@ def verify_page(page: str, data_text: str, view: str, out_dir: Path = OUT_DIR, f
     return problems
 
 
-# ---- Full pages and the written files ----
-
-def render_view(view: dict, src_dir: Path = SRC_DIR) -> str:
-    """The full page of `view` (an entry of VIEWS): every part, with the sample data."""
-    manifest, files = generate(src_dir)
-    return _assemble(view["view"], _read(src_dir / "sample-data.json"), manifest, files.__getitem__, full=True)
-
+# ---- The written files ----
 
 # The pack command (spec 009 T029-T030): shipped beside the parts with the package check and the frontmatter
 # reader it needs written into it, because the plugin carries templates/ but never scripts/.
@@ -792,9 +786,6 @@ def guide_files(src_dir: Path = SRC_DIR) -> dict:
 
 def expected_files(src_dir: Path = SRC_DIR) -> dict:
     manifest, files = generate(src_dir)
-    for view in VIEWS:
-        files[view["name"]] = _assemble(view["view"], _read(src_dir / "sample-data.json"), manifest,
-                                        files.__getitem__, full=True)
     files.update(guide_files(src_dir))
     if (src_dir / PACK).is_file():
         files[PACK] = pack_text(src_dir)
@@ -895,11 +886,11 @@ def coverage_gaps() -> list[str]:
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="Build the export pages from src/templates/exports/parts/.")
+    parser = argparse.ArgumentParser(description="Build the working page's parts and shells from src/templates/exports/parts/.")
     parser.add_argument("--check", action="store_true", help="Fail if templates/exports/ differs from a fresh build.")
     parser.add_argument("--assemble", type=Path, metavar="PAGE", help="Write the page for --data and --view to PAGE.")
     parser.add_argument("--verify-page", type=Path, metavar="PAGE", help="Read back PAGE against --data and --view.")
-    parser.add_argument("--data", type=Path, help="The data.json the page is for, or the working page's folder.")
+    parser.add_argument("--data", type=Path, help="The working page's folder.")
     parser.add_argument("--view", choices=sorted(VIEW_BY_NAME), help="The view of the page.")
     parser.add_argument("--fonts", action="store_true",
                         help="Maintainer only: subset the fonts into src/templates/exports/fonts.css, then build.")

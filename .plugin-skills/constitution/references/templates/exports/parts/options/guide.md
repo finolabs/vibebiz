@@ -17,7 +17,7 @@ Slide 4: do nothing, fix the process, buy, build; build/buy/partner return.
 
 When the record has a comparable time or cost figure for each alternative, set `measure` to what it measures and each row's `ref` (or `ref` to `ref_high` for a range), so the recommendation shows the comparison.
 
-Framework map: `build-buy-partner-roi` (bento).
+Framework map: `build-buy-partner-roi`.
 
 ## Fallback
 

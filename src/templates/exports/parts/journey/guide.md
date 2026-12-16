@@ -16,7 +16,7 @@ none
 
 Slide 5: the journey before and after, a "before" lane and an "after" lane with `emphasis`; a service blueprint.
 
-Framework map: `journey-map-service-blueprint` (hero-full).
+Framework map: `journey-map-service-blueprint`.
 
 ## Fallback
 

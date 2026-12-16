@@ -81,7 +81,7 @@
     --on-deep-quiet: #E1CAF5;          /* violet-200 */
     --rule-on-deep: #602B8B;           /* violet-800 */
     /* Slide frame (spec 009, core v4 A), in px of the 1280 x 720 design; a slide scales them
-       by its own width (board.css --u). Left-aligned text tops sit on the 8 px grid and
+       by its own width (--u). Left-aligned text tops sit on the 8 px grid and
        start at x on a 64 px major. */
     --grid: 8;
     --grid-major: 64;
@@ -117,7 +117,7 @@
     --sp-5: 40px;
     --sp-6: 64px;
     /* Corner steps (Finolabs design system): 4 label or swatch, 8 bar or row, 12 block, 18 card, 24 panel, full.
-       A slide scales them with its width (view-board). */
+       A slide scales them with its width. */
     --r-xs: 4px;
     --r-sm: 8px;
     --r-md: 12px;

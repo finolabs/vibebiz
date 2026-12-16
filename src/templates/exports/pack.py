@@ -243,15 +243,13 @@ def page_text(view, data_path):
 
 
 def assemble(view, raw):
-    """(page, part count) for one view: the shell filled with the parts its own blocks need."""
+    """(page, part count) for the working page: the shell filled with the parts its own blocks need."""
     root = HERE
     m = json.loads(read(root / "parts" / "manifest.json"))
     if view not in m["views"]:
         raise Stop("unknown view %s" % view)
     data = json.loads(raw)
     shown = None if view == "working-page-files" else data
-    look = "board" if view == "board-deck" else "tech"
-    own = VIEWS.get(view)
     keys = set()
 
     def walk(node):
@@ -266,7 +264,7 @@ def assemble(view, raw):
                     keys.add(key)
         for child in node.values() if isinstance(node, dict) else node if isinstance(node, list) else ():
             walk(child)
-    walk(((data.get(own[0]) or {}).get(own[1]) if own else data.get("blocks")) if isinstance(data, dict) else None)
+    walk(data.get("blocks") if isinstance(data, dict) else None)
     need = set(m["core"]) | set(m["views"][view]["parts"]).union(*(m["blocks"][k] for k in keys))
     parts, last, used = [p for p in m["order"] if p in need], m["views"][view]["parts"][-1], []
 
@@ -274,7 +272,7 @@ def assemble(view, raw):
         ids = [p for p in ids if kind in m["parts"][p]]
         used.extend(ids)
         return "\n".join(read(root / "parts" / m["parts"][p][kind]["file"]).rstrip("\n") for p in ids)
-    fill = {"SHARED_CSS": join(parts, "shared"), "VIEW_CSS": join(parts, look),
+    fill = {"SHARED_CSS": join(parts, "shared"), "VIEW_CSS": join(parts, "tech"),
             "SAMPLE_DATA": "null" if shown is None else raw.rstrip("\n").replace("<", "\\u003c"),
             "SHARED_JS": join([p for p in parts if p != last], "js"), "VIEW_JS": join([last], "js")}
     shell = read(root / m["views"][view]["shell"])
