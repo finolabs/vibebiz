@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "vibebiz",
   "displayName": "vibebiz",
-  "description": "A product owner for founders and business leaders: interviews you until a vague idea is clear, challenged and measurable, then packages it as a board deck.",
+  "description": "A strategist for founders and business leaders: interviews you until a vague idea is clear, challenged and measurable, then packages it as a board deck.",
   "logo": "assets/icon.svg",
   "version": "0.2.2-dev",
   "skills": "./.plugin-skills/",

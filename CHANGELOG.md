@@ -4,6 +4,10 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Changed
+
+- The plugin now describes itself as a strategist, replacing product owner.
+
 ## [0.2.1] - 2026-12-16
 
 ### Changed
