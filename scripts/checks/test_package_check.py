@@ -378,12 +378,12 @@ class TemplateForms(unittest.TestCase):
         self.assertTrue(any(p.startswith("unnamed-framework: slide 3") for p in package_check.check_data(data)))
 
 
-TEMPLATES = HERE.parent.parent / "templates" / "exports"
-_DATA_BLOCK = re.compile(r'<script type="application/json" id="vibebiz-data">\n(.*?)\n</script>', re.S)
 
 
 def _template_data(name):
-    return json.loads(_DATA_BLOCK.search((TEMPLATES / name).read_text(encoding="utf-8")).group(1))
+    """The fictional sample the fixed `name` page carried; both pages carried the same one, kept as a fixture when
+    spec 013 removed the pages."""
+    return json.loads((HERE / "fixtures" / "templates" / "sample-data.json").read_text(encoding="utf-8"))
 
 
 def _block(data, slide, btype):
@@ -393,7 +393,7 @@ def _block(data, slide, btype):
 
 
 class TemplateSamples(unittest.TestCase):
-    """The fictional sample inside each export template passes the check."""
+    """The fictional sample the export templates carried passes the check."""
 
     def test_board_deck_sample_is_valid(self):
         self.assertEqual(package_check.check_data(_template_data("board-deck.html")), [])
