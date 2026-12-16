@@ -26,10 +26,10 @@
 
 Needs T002. It can run while Fio looks at the sample.
 
-- [ ] T009 [US6] worker: tests first, then free scrolling and the slide-by-slide view in `src/templates/exports/deck.py` (FR-021 to FR-023)
-- [ ] T010 [US5] worker: tests first, then the connector check in the shared page script, with a test page that rebuilds the crossed arrow and one with correct arrows (FR-014)
-- [ ] T011 [US5] coordinator: `core/deck-design.md`: `class="link"`, the diagram question in §5, the scrolling page in the opening lines; the same question in `core/document-design.md` (FR-015)
-- [ ] T012 [US5] [US6] coordinator: quickstart 7 and 8 in the shared Chromium; correct any sample deck the check finds at fault (SC-008, SC-009)
+- [x] T009 [US6] worker: tests first, then free scrolling and the slide-by-slide view in `src/templates/exports/deck.py` (FR-021 to FR-023)
+- [x] T010 [US5] worker: tests first, then the connector check in the shared page script, with a test page that rebuilds the crossed arrow and one with correct arrows (FR-014)
+- [x] T011 [US5] coordinator: `core/deck-design.md`: `class="link"`, the diagram question in §5, the scrolling page in the opening lines; the same question in `core/document-design.md` (FR-015)
+- [x] T012 [US5] [US6] coordinator: quickstart 7 and 8 in the shared Chromium; correct any sample deck the check finds at fault (SC-008, SC-009)
 
 ## Phase 4: The removal (US3, US4) — after Fio's yes on T008
 

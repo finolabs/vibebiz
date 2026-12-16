@@ -44,4 +44,5 @@
 ## R8. Proof
 
 - **Decision**: unit tests for the command; Node tests for the geometry of the checks; rendered pages looked at by this session for the sample, the crossed arrow, free scrolling and the working page before and after. No paid eval is proposed.
-- **Open**: the cost of a document in time and tokens, measured on the sample.
+- **Cost, measured 16/12/2026** on the first sample run (Claude Opus 5.5, medium effort): about 15 minutes and 83,000 output tokens for one document of eleven sections, five passes over its images included.
+- **Browser check of the deck page, 16/12/2026** (shared Chromium): the check reports an arrow through a diamond and one ending in its middle, and is silent on one ending at its side, one beside it and one hidden under it, at 1280 px and 900 px. All ten sample decks, eight of them also in English, give `ok`. Reading keys stay the browser's; `P`, the button, `Esc`, and a refused full screen behave as R5 says.
