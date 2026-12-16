@@ -6,7 +6,7 @@ Trang này giải đáp các thắc mắc phổ biến nhất khi sử dụng vi
 
 ### 1. vibebiz là gì và khác gì so với việc trò chuyện thông thường với Claude?
 
-Khi bạn trò chuyện thông thường với Claude, Claude thường có xu hướng đồng thuận và trả lời chung chung theo những gì bạn gợi ý. Ngược lại, **vibebiz đóng vai trò như một Giám đốc sản phẩm (Product Owner) nội bộ**:
+Khi bạn trò chuyện thông thường với Claude, Claude thường có xu hướng đồng thuận và trả lời chung chung theo những gì bạn gợi ý. Ngược lại, **vibebiz đóng vai trò như một nhà chiến lược nội bộ**:
 - Có quy trình phỏng vấn chặt chẽ qua 15 điểm cốt lõi, không hỏi lan man.
 - Phản biện thẳng thắn, luôn tìm kiếm điểm yếu và rủi ro tiềm ẩn của ý tưởng.
 - Tự động lưu trữ câu trả lời vào các tệp có cấu trúc trên máy bạn sau mỗi vòng hỏi.

@@ -16,6 +16,7 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 - Without a company colour on file, the requirements document takes its colours from the idea's subject, like the deck.
 - Without diagram-design, the document also draws the diagrams its content needs. Only a Google Slides or Docs version shows a table in their place.
 - The README's gallery of fixed blocks gives way to sample documents designed for their ideas.
+- The plugin now describes itself as a strategist, replacing product owner.
 
 ### Removed
 
