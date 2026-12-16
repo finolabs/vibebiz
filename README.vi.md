@@ -79,7 +79,7 @@ Nhà sáng lập và lãnh đạo doanh nghiệp vừa và nhỏ (không cần r
 
 [![Bản trình bày do vibebiz thiết kế, đủ mười hai trang trên một ảnh](https://raw.githubusercontent.com/finolabs/vibebiz/main/assets/demos/designed-deck-vi.png)](https://raw.githubusercontent.com/finolabs/vibebiz/main/assets/demos/designed-deck-vi.png)
 
-Bên dưới là ba ý tưởng bán lẻ hư cấu khác, mỗi ý tưởng có một bản trình bày và một tài liệu yêu cầu. Các bản trình bày được thiết kế theo đúng hướng dẫn vibebiz dùng khi đóng gói (`core/deck-design.md`), mỗi bản lấy màu từ chủ đề của nó, mọi con số đều điền từ dữ liệu. Tài liệu yêu cầu là mẫu hiện hành điền cùng dữ liệu đó. Các bản này không chép lại từ một lần chạy vibebiz. Xem để biết kết quả ra sao: tiêu đề slide nêu thẳng kết luận, trang nào cũng ghi nguồn và kỳ của số liệu, có nhãn đo thực tế hay giả định, ước tính ghi "chưa qua kỹ thuật thẩm định" cho đến khi đội kỹ thuật xem lại (nhãn này chỉ có khi bộ tài liệu gồm cả tài liệu yêu cầu), và chỗ còn thiếu ghi "chưa làm rõ". Mọi công ty và con số đều là hư cấu. Bấm vào hình để mở trọn bản PDF.
+Bên dưới là ba ý tưởng bán lẻ hư cấu khác, mỗi ý tưởng có một bản trình bày và một tài liệu yêu cầu. Các bản trình bày được thiết kế theo đúng hướng dẫn vibebiz dùng khi đóng gói (`core/deck-design.md`), có dùng thêm hai skill thiết kế `frontend-design` và `dataviz`, mỗi bản lấy màu từ chủ đề của nó, mọi con số đều điền từ dữ liệu. Tài liệu yêu cầu là mẫu hiện hành điền cùng dữ liệu đó. Các bản này không chép lại từ một lần chạy vibebiz. Xem để biết kết quả ra sao: tiêu đề slide nêu thẳng kết luận, trang nào cũng ghi nguồn và kỳ của số liệu, có nhãn đo thực tế hay giả định, ước tính ghi "chưa qua kỹ thuật thẩm định" cho đến khi đội kỹ thuật xem lại (nhãn này chỉ có khi bộ tài liệu gồm cả tài liệu yêu cầu), và chỗ còn thiếu ghi "chưa làm rõ". Mọi công ty và con số đều là hư cấu. Bấm vào hình để mở trọn bản PDF.
 
 | Bản trình bày | Tài liệu yêu cầu |
 |---|---|
@@ -244,7 +244,7 @@ Nếu ý tưởng chỉ nằm trong Google Drive và phiên đó không có Arti
 
 Hãy chọn ứng dụng bạn đang dùng. Ở ứng dụng nào, vibebiz cũng có đủ sáu lệnh và tạo cùng một bộ tệp; ý tưởng bắt đầu ở ứng dụng này có thể làm tiếp ở ứng dụng khác, miễn là cả hai cùng mở một thư mục hoặc cùng một thư mục Google Drive.
 
-Cài thêm plugin đi kèm `diagram-design` nếu bạn muốn sơ đồ được vẽ tự động trong kết quả (xem bên dưới).
+Cài thêm plugin đi kèm `diagram-design` nếu bạn muốn sơ đồ được vẽ tự động trong kết quả, và `frontend-design` nếu bạn muốn vibebiz dùng thêm hướng dẫn thiết kế của Anthropic (xem bên dưới).
 
 Với gói Claude Team hoặc Enterprise, quản trị viên có thể thêm một đoạn hướng dẫn chung cho tổ chức để Claude gợi ý vibebiz khi nhân viên kể về một ý tưởng: [docs/admin-setup.md](docs/admin-setup.md).
 
@@ -280,9 +280,11 @@ agy plugin install https://github.com/finolabs/vibebiz
 
 Mở một thư mục làm việc trong Antigravity rồi gõ `/idea`, hoặc kể ý tưởng bằng lời thường. Antigravity hiện các lệnh không kèm phần `vibebiz:`: `/continue`, `/package`, v.v. Riêng phần trợ giúp thì khác: `/help` mở trợ giúp của chính Antigravity, nên bạn hãy hỏi bằng lời ("vibebiz dùng thế nào?"). Antigravity có thể đã tự chép một bản vibebiz cũ từ Claude Code sang; hãy gỡ bản đó trước khi cài ([câu hỏi 16](docs/faq.md)). Nếu cài từ địa chỉ web không được, hãy tải mã nguồn của [bản phát hành](https://github.com/finolabs/vibebiz/releases) mới nhất, giải nén, rồi cài thư mục vừa giải nén bằng lệnh `agy plugin install`, kèm đường dẫn tới thư mục đó.
 
-## Plugin đi kèm: diagram-design
+## Plugin đi kèm: diagram-design và frontend-design
 
 vibebiz tự thiết kế từng trang và tự vẽ các biểu đồ, ma trận, sơ đồ quy trình và cây chỉ số từ số liệu của bạn. Với sơ đồ vẽ tự do, vibebiz viết bản mô tả để plugin riêng [diagram-design](https://github.com/cathrynlavery/diagram-design) (MIT) vẽ thành hình. Nếu chưa cài plugin này, chỗ sơ đồ đó hiện một bảng kèm ghi chú "chưa có sơ đồ", và lần đóng gói đầu tiên trong một thư mục làm việc, vibebiz hỏi một lần bạn có muốn cài không; nếu đồng ý, vibebiz tự cài trong Claude Code, Codex và Antigravity, còn trong Cowork thì chỉ bạn từng bước ([FAQ 17](docs/faq.md)).
+
+vibebiz có sẵn hướng dẫn thiết kế bản trình bày, không cài thêm gì vẫn dùng được. Trong Cowork, Claude Code và Codex, vibebiz còn đề xuất [frontend-design](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/frontend-design) của Anthropic (Apache 2.0): một bộ hướng dẫn bằng chữ, không có chương trình nào, được dùng thêm khi thiết kế bản trình bày.
 
 ## Quyền riêng tư
 

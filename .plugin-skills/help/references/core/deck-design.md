@@ -4,6 +4,8 @@ Design the board deck for this idea, one composition per slide, as the art direc
 
 The files: you write `exports/deck.src.html` (one `<style>` and the slides). The pack command (`references/core/package.md` §7 step 4) turns it into `exports/board-deck.html`: it fills the figures, embeds the fonts, marks a draft, and adds the page frame and keyboard navigation.
 
+**Design skills in this session.** When the session lists `frontend-design` from Anthropic, load it before §1 and use it to question the plan: its eye for what looks generic, and for type and colour that belong to this subject. When it lists `dataviz`, load it before the first chart, for choosing the form and checking that colours stay apart. This module and the pack command decide wherever they differ: the 1280 × 720 frame, the two embedded fonts, figures only from `exports/data.json`, no script, hover or motion. Without them, this module is enough.
+
 ## 1. Plan before any markup
 
 Read every slide's title, message, blocks and figures, and any wish for the looks in `decisions.md`, then write the plan as a comment at the top of `deck.src.html`, one line per slide:
@@ -13,7 +15,7 @@ Read every slide's title, message, blocks and figures, and any wish for the look
 - **Claim.** The slide's title, cut for a large headline of one or two lines. Split or merge slides when a claim needs it; keep the order of the argument and every fact the decision rests on. Detail the claim does not need goes to the notes line or the appendix: after the argument, one slide with what is still open and who answers it, then one with the methods used and the matters weighed (export guidelines §2 "Frameworks"). They follow the same system, quieter.
 - **Shape.** The form the content already has. Find it by asking what one would draw on a whiteboard to convince someone: money in, money out; a gap closing; people leaving; weeks passing. §3 lists starting points. At least half of the slides carry a drawn shape made from their own figures.
 - **Motif.** Choose one visual idea out of the subject itself (one square per delivered item, one dot per customer, a shelf, a route, a receipt) and let the cover and at least one later slide share it. On the cover it is drawn from the idea's real figures, large, cropped by the edge.
-- **Ground.** White, the dark brand colour, or the loud accent, filling the whole slide or a whole side of it. Alternate them so that a third to a half of the slides are not white, never three white ones in a row, and place the strongest change of ground on the turning point of the argument.
+- **Ground.** White, the dark brand colour, the loud accent or the pale tint, filling the whole slide or a whole side of it. Alternate them so that a third to a half of the slides are not white, never three white ones in a row, and place the strongest change of ground on the turning point of the argument.
 
 Then read the plan as a critic: where two neighbouring slides have the same composition, or a line would fit any other company's deck, change it. Done when every line names a shape or a typographic composition of its own.
 
@@ -21,7 +23,7 @@ Then read the plan as a critic: where two neighbouring slides have the same comp
 
 Set these once, as CSS variables, and hold them on every slide.
 
-- **Colour: four roles.** Ink (near black, tinted to the brand), dark ground, one loud accent, one pale tint; greys are steps of the ink. Brand order is export guidelines §4. When the brand gives one colour, derive the rest from it; with no brand recorded, take the colours from the idea's subject, as a designer would for a new client. The accent means one thing through the whole deck (our proposal, this year, the gain) and lands on the element the claim is about. Text on every ground keeps 4.5:1: try the accent as text on each ground first, and where it fails, use it there only as a fill.
+- **Colour: four roles.** Ink (near black, tinted to the brand), dark ground, one loud accent, one pale tint; greys are steps of the ink. Brand order is export guidelines §4. When the brand gives one colour, derive the rest from it; with no brand recorded, take the colours from the idea's subject, as a designer would for a new client. The accent means one thing through the whole deck (our proposal, this year, the gain) and lands on the element the claim is about; where the claim is the problem and the accent means the gain, the ink or the dark ground carries that element. Text on every ground keeps 4.5:1: try the accent as text on each ground first, and where it fails, use it there only as a fill.
 - **Type: two families, few sizes.** `"Be Vietnam Pro"` 600 for headlines and figures, `"VB Sans"` 400/600 for text; both are embedded. Cover 88–104 px, down to 76 px for a long title; headline 44–48 px, line height 1.2, letter-spacing -0.028em; text 18–20 px; notes line 13–14 px. Words that are themselves the slide's content (names, a question, a short list) are set at 27–34 px, or at 56–72 px when they are the loudest element.
 - **Figures are pictures.** The figure the claim rests on is 110–240 px, letter-spacing -0.05em, with its unit at about a quarter of that size beside it. Everything else on the slide is at most a third of it: the jump in scale is the hierarchy.
 - **Frame.** 1280 × 720, margin 64. Headline top-left at y 52. Shapes may bleed off an edge; text stays inside the margin. Notes line at the bottom left: source, period, and which figures are assumed or projected; page number at the bottom right. On a split ground, colour each half of the line for the ground under it.
@@ -72,7 +74,7 @@ Look at every slide as an image, at 1280 × 720, with the first of these this se
 1. Does the claim reach you in three seconds, from the shape alone?
 2. Is one element clearly the loudest, and is it the one the claim is about?
 3. Is there an empty third or a crowded corner? Enlarge the shape or move the weight.
-4. Does it look like its neighbour, or like a slide from any other deck? Recompose it; a named framework keeps its standard graphic and changes in ground, scale and place.
+4. Does it look like its neighbour, or like a slide from any other deck? Recompose it; a named framework keeps its standard graphic (a scatter stays points on two axes, a Pareto keeps its cumulative line) and changes in ground, scale and place.
 5. Is every label beside what it names, and every line of text whole, with no single word left on its own line?
 
 Then view all slides together on one sheet and judge the rhythm of grounds, scales and compositions. Redo the weakest two slides even when nothing is wrong with them. Done when a full pass over fresh images finds nothing to change; expect two or three passes.

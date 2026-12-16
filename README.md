@@ -79,7 +79,7 @@ A board deck vibebiz designed on its own, in one run of `package` on a fictional
 
 [![A designed board deck, all twelve slides on one sheet](https://raw.githubusercontent.com/finolabs/vibebiz/main/assets/demos/designed-deck-vi.png)](https://raw.githubusercontent.com/finolabs/vibebiz/main/assets/demos/designed-deck-vi.png)
 
-Below are three more fictional retail ideas, each with a board deck and a requirements document. The decks were designed along the same guide vibebiz follows when it packages (`core/deck-design.md`), each in colours taken from its own subject, with every figure filled in from its data; the documents are the current template filled with the same data. None is a recording of a vibebiz run. They show what to expect: slide titles that state the conclusion, sources and periods on every slide, a measured or assumed label, estimates marked "not tech-reviewed" until the tech team has reviewed them (a label that appears only when the package includes the requirements document), and gaps marked "not yet clarified". These are the English versions, and the Vietnamese ones are in [README.vi.md](README.vi.md); vibebiz writes in the language the user speaks. Every company and figure is made up. Click an image to open the whole PDF.
+Below are three more fictional retail ideas, each with a board deck and a requirements document. The decks were designed along the same guide vibebiz follows when it packages (`core/deck-design.md`), with two design skills, `frontend-design` and `dataviz`, used beside it, each in colours taken from its own subject, with every figure filled in from its data; the documents are the current template filled with the same data. None is a recording of a vibebiz run. They show what to expect: slide titles that state the conclusion, sources and periods on every slide, a measured or assumed label, estimates marked "not tech-reviewed" until the tech team has reviewed them (a label that appears only when the package includes the requirements document), and gaps marked "not yet clarified". These are the English versions, and the Vietnamese ones are in [README.vi.md](README.vi.md); vibebiz writes in the language the user speaks. Every company and figure is made up. Click an image to open the whole PDF.
 
 | Board deck | Requirements document |
 |---|---|
@@ -244,7 +244,7 @@ In every app the files go only into your folder or your own Google Drive, with t
 
 Pick the app you already use. Each install gives you the same six commands and the same files; an idea started in one app continues in another when both reach the same folder or the same Google Drive folder.
 
-Install the companion plugin `diagram-design` if you want automatic diagram rendering in the outputs (see below).
+Install the companion plugin `diagram-design` if you want automatic diagram rendering in the outputs, and `frontend-design` if you want vibebiz to use Anthropic's design guidance as well (see below).
 
 On Claude Team or Enterprise, administrators can add a short organization instruction so Claude suggests vibebiz when an employee describes an idea: [docs/admin-setup.md](docs/admin-setup.md).
 
@@ -280,9 +280,11 @@ agy plugin install https://github.com/finolabs/vibebiz
 
 Open a workspace folder in Antigravity and type `/idea`, or describe your idea in plain words. Antigravity shows the commands without the `vibebiz:` part: `/continue`, `/package` and so on. The one exception is help: `/help` opens Antigravity's own help, so ask in words instead ("vibebiz, how do I use this?"). Antigravity may have copied an older vibebiz from Claude Code by itself; remove that copy before installing ([FAQ 16](docs/faq.md)). If installing from the web address fails, download the source of the latest [release](https://github.com/finolabs/vibebiz/releases), unzip it, and install the unzipped folder by giving its path to `agy plugin install`.
 
-## Companion: diagram-design
+## Companions: diagram-design and frontend-design
 
 vibebiz designs each slide and draws its charts, matrices, flows and trees itself from your figures. For a free-form diagram it writes a brief for the separate plugin [diagram-design](https://github.com/cathrynlavery/diagram-design) (MIT) to render. Without that plugin, a free-form diagram appears as a table with a "no diagram" note, and the first package in a workspace asks once whether to set it up; on a yes, vibebiz installs it in Claude Code, Codex and Antigravity and gives the steps in Cowork ([FAQ 17](docs/faq.md)).
+
+vibebiz carries its own deck design guide and needs nothing else. In Cowork, Claude Code and Codex it also offers Anthropic's [frontend-design](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/frontend-design) (Apache 2.0): written guidance with no program in it, used as well when the board deck is designed.
 
 ## Privacy
 

@@ -8,6 +8,7 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 
 - The board deck is now designed for its own content: each slide gets a composition of its own, drawn from your figures, and vibebiz looks at every slide as an image and fixes it before handing over. This takes about 10 to 20 minutes. Where the session cannot view a page, the deck keeps the earlier fixed layout and vibebiz says so.
 - With no company colour on file, a designed board deck takes its colours from the idea's subject. The requirements document and the fixed layout keep the violet and mint palette.
+- When packaging, vibebiz offers once to install two free design add-ons the app does not have yet: Anthropic's `frontend-design` (Cowork, Claude Code and Codex) and `diagram-design`. It says what each adds and why it is safe, installs only on your yes and only from the official source, and designs the deck either way.
 - `exports/` holds one more optional file, `deck.src.html`, the deck's design; a later version starts from it, so slides you did not ask to change keep their look. When a figure changes later, vibebiz names the slides made from the old value so their shapes and words are checked again.
 - The plugin description and suggested prompts now say the idea is packaged as a board deck. They still promised a PRD, which since 0.2.0 is made only when you choose it.
 
