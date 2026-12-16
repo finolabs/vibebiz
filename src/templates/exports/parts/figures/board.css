@@ -52,7 +52,7 @@
     letter-spacing: -0.03em; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink);
   }
   .fig-ba-col.is-assumed .fig-ba-num { color: var(--accent); }
-  .fig-ba-bar { width: 100%; height: calc(var(--ba-h) * var(--ba-v)); border-radius: 4px 4px 0 0; }
+  .fig-ba-bar { width: 100%; height: calc(var(--ba-h) * var(--ba-v)); border-radius: var(--r-sm) var(--r-sm) 0 0; }
   .fig-ba-col.is-measured .fig-ba-bar { background: var(--ink-2); }
   .fig-ba-col.is-assumed .fig-ba-bar { background: var(--accent-soft); border: 3px dashed var(--accent); border-bottom: 0; }
   .fig-ba-key { display: grid; font-size: var(--fs-label); color: var(--ink-2); line-height: 1.35; }

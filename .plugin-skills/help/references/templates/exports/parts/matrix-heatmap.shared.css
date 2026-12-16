@@ -1,6 +1,7 @@
 /* vibebiz part: matrix-heatmap */
   .vb-heatmap {
-    border-collapse: collapse;
+    border-collapse: separate;
+    border-spacing: 0;
     width: 100%;
   }
   .vb-heatmap th,
@@ -24,12 +25,13 @@
   }
   .vb-hm-cell {
     text-align: center;
-    border-radius: 4px;
   }
   .vb-hm-cell.is-tone-strong { background: var(--accent-soft); }
   .vb-hm-cell.is-tone-medium { background: var(--tint); background: color-mix(in srgb, var(--accent-soft) 50%, var(--surface)); }
   .vb-hm-cell.is-tone-low { background: transparent; }
   .vb-hm-cell.is-tone-risk { background: var(--risk-soft); }
+  .vb-heatmap .vb-hm-cell { border: 2px solid transparent; background-clip: padding-box; border-radius: calc(var(--r-sm) + 2px); }
+  .vb-heatmap .vb-hm-rowhead { border-bottom-color: transparent; }
   .vb-hm-cell-inner {
     display: inline-flex;
     flex-wrap: wrap;

@@ -128,7 +128,13 @@
     --sp-4: 24px;
     --sp-5: 40px;
     --sp-6: 64px;
-    --radius: 6px;
+    --r-xs: 4px;
+    --r-sm: 8px;
+    --r-md: 12px;
+    --r-lg: 18px;
+    --r-xl: 24px;
+    --r-full: 999px;
+    --r-card: var(--r-md);
     --tl-mark: 18px;
   }
   :root[data-view="tech"] {
@@ -237,7 +243,7 @@
   .badge-est {
     display: inline-block; vertical-align: middle; border-collapse: separate; border-spacing: 0;
     padding: 0 0.5em;
-    border: 1px solid var(--est-line); border-radius: 4px;
+    border: 1px solid var(--est-line); border-radius: var(--r-xs);
     color: var(--est-ink); font-size: var(--fs-badge); font-weight: 500;
     letter-spacing: 0; line-height: 1.6; white-space: nowrap;
   }
@@ -275,7 +281,7 @@
   .diagram figcaption { margin-top: 0.6em; font-size: var(--fs-small); color: var(--quiet); }
   .no-diagram { display: flex; gap: 0.45em; align-items: center; margin: 0 0 0.6em; color: var(--quiet); font-size: var(--fs-small); }
   @media (prefers-color-scheme: dark) {
-    .diagram-svg { background: #F7F7FB; border-radius: var(--radius); padding: 0.6em; }
+    .diagram-svg { background: #F7F7FB; border-radius: var(--r-card); padding: 0.6em; }
   }
   @media print { .diagram-svg { background: none; padding: 0; } }
 
@@ -307,7 +313,7 @@
   }
   .vb-fallback {
     border: 1px dashed var(--rule);
-    border-radius: var(--radius);
+    border-radius: var(--r-card);
     padding: var(--sp-3);
     background: var(--tint);
   }
@@ -347,7 +353,7 @@
     justify-content: center;
     min-width: 1.75em;
     padding: 0.1em 0.55em;
-    border-radius: 999px;
+    border-radius: var(--r-full);
     font-size: var(--fs-badge);
     font-weight: 700;
     line-height: 1.5;
@@ -394,7 +400,7 @@
   .vb-legend-swatch {
     width: 0.85em;
     height: 0.85em;
-    border-radius: 3px;
+    border-radius: var(--r-xs);
     flex: none;
   }
   .vb-t0 { --tone: var(--accent); --on-tone: var(--on-accent); }
@@ -414,6 +420,16 @@
   .vb-flow-doc tr.is-bottleneck td {
     background: var(--risk-soft);
   }
+  @container section (width > 560px) {
+    .doc tr:is(.is-hl, .is-bottleneck) { --rt: var(--r-sm); --rb: var(--r-sm); clip-path: inset(0 round var(--rt) var(--rt) var(--rb) var(--rb)); }
+    .doc tr.is-hl + tr.is-hl { --rt: 0px; }
+    .doc tr.is-hl:has(+ tr.is-hl) { --rb: 0px; }
+    .doc tr:is(.is-hl, .is-bottleneck):not(:has(+ tr.is-hl)) > *,
+    .doc tr:not(.is-hl):has(+ tr:is(.is-hl, .is-bottleneck)) > * { border-bottom-color: transparent; }
+    .doc .table-wrap:has(tr:is(.is-hl, .is-bottleneck)):not(:has(> .vb-sipoc-table)) { margin-left: calc(-1 * var(--r-sm)); }
+    .doc .table-wrap:has(tr:is(.is-hl, .is-bottleneck)) > table:not(.vb-sipoc-table) tr > :first-child { padding-left: var(--r-sm); }
+  }
+  @media print { .doc .table-wrap:has(tr:is(.is-hl, .is-bottleneck)):not(:has(> .vb-sipoc-table)) { margin-left: 0; } }
 
   .vb-chart-val, .vb-chart-target-label, .vb-axis-tick, .vb-chart-xlab, .vb-hbar-label, .vb-scatter-label,
   .vb-scatter-qlabel, .vb-funnel-label, .vb-radar-tick, .vb-radar-axis-label, .vb-slope-label-l, .vb-slope-label-r,
@@ -549,6 +565,7 @@
   .vb-cause-doc li.is-hl {
     background: var(--accent-soft);
   }
+  .vb-cause-doc li.is-hl { border-radius: var(--r-sm); }
 /* vibebiz part: lib-w3 */
   .vb-canvas-doc tr.is-hl td {
     background: var(--accent-soft);
@@ -571,7 +588,7 @@
     min-height: calc(var(--grid) * 36 * var(--u, 1px));
     padding: calc(var(--grid) * 3 * var(--u, 1px));
     border: 1.5px solid transparent;
-    border-radius: var(--r-card, var(--radius));
+    border-radius: var(--r-card);
     display: flex;
     flex-direction: column;
     gap: calc(var(--grid) * 2 * var(--u, 1px));
@@ -670,14 +687,14 @@
   .bar-value.bar-lane { justify-self: start; padding: 0; background: none; }
   .bar-label { color: var(--quiet); }
   .bar-track { display: flex; align-items: center; gap: 0.6em; min-width: 0; }
-  .bar-fill { display: block; flex: none; height: 1.6em; background: var(--mark-2); border-radius: 0 4px 4px 0; }
-  .bar-fill.is-neg { border-radius: 4px 0 0 4px; }
+  .bar-fill { display: block; flex: none; height: 1.6em; background: var(--mark-2); border-radius: 0 var(--r-sm) var(--r-sm) 0; }
+  .bar-fill.is-neg { border-radius: var(--r-sm) 0 0 var(--r-sm); }
   .bar-row-above .bar-fill, .chip-dot.is-above { background: var(--accent-2); background: color-mix(in srgb, var(--accent) 70%, var(--surface)); }
   .bar-row-hl .bar-fill, .chip-dot.is-above.is-hl { background: var(--accent); }
   .bar-row-below .bar-fill { background: var(--mark-2); }
   .bar-label.bar-row-hl { color: var(--ink); font-weight: 600; }
   .bar-value { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .bar-value { position: relative; z-index: 1; background: var(--surface); padding: 0 0.25em; border-radius: 3px; }
+  .bar-value { position: relative; z-index: 1; background: var(--surface); padding: 0 0.25em; border-radius: var(--r-xs); }
   .bar-value .badge-est { margin-left: 0.4em; }
   .bar-target { grid-column: 2; position: relative; align-self: stretch; pointer-events: none; }
   .bar-target-line { position: absolute; top: 0; bottom: 0; border-left: 2px dashed var(--target-ink); box-shadow: -2px 0 0 var(--surface), 2px 0 0 var(--surface); }  .bar-target-label { grid-row: 1; grid-column: 2; position: relative; z-index: 1; margin-left: calc(var(--at, 0) * 100% + 0.5em); color: var(--target-ink); font-weight: 700; font-size: var(--fs-small); }
@@ -700,12 +717,12 @@
   .vb-bullet-doc tr.vb-row-prov td { padding-top: 0; font-size: var(--fs-small); font-weight: 400; color: var(--quiet); }
   .vb-bullet-doc tr.vb-row-prov td::before { display: none; }
   @container slide (max-width: 680px) {
-    .vb-bullet-doc tr:has(+ tr.vb-row-prov) { border-bottom: 0; border-radius: 8px 8px 0 0; padding-bottom: 0.2em; }
-    .vb-bullet-doc tr.vb-row-prov { margin-top: 0; border-top: 0; border-radius: 0 0 8px 8px; padding-top: 0; }
+    .vb-bullet-doc tr:has(+ tr.vb-row-prov) { border-bottom: 0; border-radius: var(--r-md) var(--r-md) 0 0; padding-bottom: 0.2em; }
+    .vb-bullet-doc tr.vb-row-prov { margin-top: 0; border-top: 0; border-radius: 0 0 var(--r-md) var(--r-md); padding-top: 0; }
   }
   @container section (max-width: 560px) {
-    .vb-bullet-doc tr:has(+ tr.vb-row-prov) { border-bottom: 0; border-radius: 8px 8px 0 0; padding-bottom: 0.2em; }
-    .vb-bullet-doc tr.vb-row-prov { margin-top: 0; border-top: 0; border-radius: 0 0 8px 8px; padding-top: 0; }
+    .vb-bullet-doc tr:has(+ tr.vb-row-prov) { border-bottom: 0; border-radius: var(--r-md) var(--r-md) 0 0; padding-bottom: 0.2em; }
+    .vb-bullet-doc tr.vb-row-prov { margin-top: 0; border-top: 0; border-radius: 0 0 var(--r-md) var(--r-md); padding-top: 0; }
   }
 /* vibebiz part: chart-line */
   .line-target { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 6 6; }
@@ -756,7 +773,8 @@
   .list-ico .ico { color: var(--accent); width: 1.35em; height: 1.35em; margin-top: 0.05em; }
 /* vibebiz part: matrix-heatmap */
   .vb-heatmap {
-    border-collapse: collapse;
+    border-collapse: separate;
+    border-spacing: 0;
     width: 100%;
   }
   .vb-heatmap th,
@@ -780,12 +798,13 @@
   }
   .vb-hm-cell {
     text-align: center;
-    border-radius: 4px;
   }
   .vb-hm-cell.is-tone-strong { background: var(--accent-soft); }
   .vb-hm-cell.is-tone-medium { background: var(--tint); background: color-mix(in srgb, var(--accent-soft) 50%, var(--surface)); }
   .vb-hm-cell.is-tone-low { background: transparent; }
   .vb-hm-cell.is-tone-risk { background: var(--risk-soft); }
+  .vb-heatmap .vb-hm-cell { border: 2px solid transparent; background-clip: padding-box; border-radius: calc(var(--r-sm) + 2px); }
+  .vb-heatmap .vb-hm-rowhead { border-bottom-color: transparent; }
   .vb-hm-cell-inner {
     display: inline-flex;
     flex-wrap: wrap;
@@ -996,7 +1015,7 @@
   .vb-tree-op-inline {
     display: inline-block;
     padding: 0 0.4em;
-    border-radius: 4px;
+    border-radius: var(--r-xs);
     border: 1px solid var(--rule);
     background: var(--tint);
     color: var(--accent);
@@ -1016,16 +1035,16 @@
   @container section (max-width: 560px) {
     .vb-forces-doc tbody { display: grid; gap: 0.6em; }
     .vb-forces-doc tbody tr { display: contents; }
-    .vb-forces-doc tbody td { order: 2; border: 1px solid var(--rule); border-radius: 8px; padding: 0.5em 0.75em; font-weight: 400; }
+    .vb-forces-doc tbody td { order: 2; border: 1px solid var(--rule); border-radius: var(--r-md); padding: 0.5em 0.75em; font-weight: 400; }
     .vb-forces-doc tbody td:first-child { order: 1; }
     .vb-forces-doc tbody tr:not(:first-child) td::before { display: none; }
     .vb-forces-doc tbody tr:first-child td::before { margin: 0.4em 0 0.2em; font-size: var(--fs-body); color: var(--ink); }
     .vb-forces-doc tbody { gap: 0; }
     .vb-forces-doc tbody td { border-top: 0; border-bottom: 0; border-radius: 0; }
-    .vb-forces-doc tbody tr:first-child td { border-top: 1px solid var(--rule); border-radius: 8px 8px 0 0; }
+    .vb-forces-doc tbody tr:first-child td { border-top: 1px solid var(--rule); border-radius: var(--r-md) var(--r-md) 0 0; }
     .vb-forces-doc tbody tr + tr td { border-top: 1px dashed var(--rule); }
-    .vb-forces-doc tbody tr:last-child td { border-bottom: 1px solid var(--rule); border-radius: 0 0 8px 8px; }
-    .vb-forces-doc tbody tr:only-child td { border-radius: 8px; }
+    .vb-forces-doc tbody tr:last-child td { border-bottom: 1px solid var(--rule); border-radius: 0 0 var(--r-md) var(--r-md); }
+    .vb-forces-doc tbody tr:only-child td { border-radius: var(--r-md); }
     .vb-forces-doc tbody tr:last-child td:first-child { margin-bottom: 0.6em; }
     .vb-forces-doc > .block-title { text-wrap: balance; }
   }
@@ -1135,7 +1154,7 @@
     .compare:has(.side-list) { grid-template-columns: minmax(0, 1fr); }
     table, tbody, tr, td, tbody th { display: block; width: auto; }
     thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    tr { border: 1px solid var(--rule); border-radius: 8px; padding: 0.5em 0.75em; }
+    tr { border: 1px solid var(--rule); border-radius: var(--r-md); padding: 0.5em 0.75em; }
     tr + tr { margin-top: 0.6em; }
     td, tbody th { border: 0; padding: 0.2em 0; text-align: left; }
     tr > :first-child { font-weight: 700; color: var(--ink); }
@@ -5726,7 +5745,9 @@
         if (!isNum(bf)) { prevX = null; return; }
         var endX = px(bf.value);
         if (prevX !== null && endX - prevX > 2) {
-          var r = svgEl("rect", { x: (prevX + (bi ? 1 : 0)).toFixed(1), y: T + 32, width: (endX - prevX - (bi ? 1 : 0) - 1).toFixed(1), height: 40, rx: 6,
+          // The bands meet straight; the row is round only at its free end, the last band's or the tail's.
+          var end = PR - endX <= 5 && !rd.bandFs.slice(bi + 1).some(isNum);
+          var r = svgEl("path", { d: vcBar(+(prevX + (bi ? 1 : 0)).toFixed(1), T + 32, +(endX - prevX - (bi ? 1 : 0) - 1).toFixed(1), 40, "right", end ? 8 : 0),
             "class": "vb-bullet-band " + bandCls[bi] + " " + bandFill[bi] });
           svg.appendChild(r);
           var nm = bi === 0 ? w3t("kém dưới ", "poor under ") + figParts(bf, true).num : (bi === 1 ? w3t("đạt", "fair") : w3t("tốt", "good"));
@@ -5737,13 +5758,13 @@
       });
       var lastX = ticks[ticks.length - 1][0];
       if (rd.bandFs.length && PR - lastX > 5) {
-        svg.appendChild(svgEl("rect", { x: (lastX + 3).toFixed(1), y: T + 33, width: (PR - lastX - 4).toFixed(1), height: 38, rx: 6, "class": "vb-bullet-tail" }));
+        svg.appendChild(svgEl("path", { d: vcBar(+(lastX + 3).toFixed(1), T + 33, +(PR - lastX - 4).toFixed(1), 38, "right"), "class": "vb-bullet-tail" }));
         if (vcTW(tailName, 14, true) <= PR - lastX - 16) names.push([lastX + 8, tailName, PR - lastX - 16, 3]);
         else tail = true;
       }
       if (isNum(rd.af)) {
         var ax = px(rd.af.value);
-        svg.appendChild(svgEl("rect", { x: LX, y: T + 40, width: Math.max(16, ax - LX).toFixed(1), height: 16, rx: 8, "class": "vb-bullet-actual" + (hl ? " is-hl" : "") }));
+        svg.appendChild(svgEl("path", { d: vcBar(LX, T + 40, +Math.max(16, ax - LX).toFixed(1), 16, "right"), "class": "vb-bullet-actual" + (hl ? " is-hl" : "") }));
       }
       names.forEach(function (nm) {
         if (vcTW(nm[1], 14, true) <= nm[2]) vcT(svg, nm[0], T + 70, "vb-bullet-bname" + (nm[3] === 0 ? " is-b1" : ""), nm[1]);
@@ -6032,7 +6053,7 @@
     }
 
     // Board v4 (part 1 mock chart-waterfall): columns 128 wide on a 1.5 px zero line, start and end rooted at 0
-    // and rounded at the free end, steps floating with rx 6 and thin connectors at each running level; colour
+    // and rounded at the free end, steps floating with rx 8 and thin connectors at each running level; colour
     // by role (ends --ink-2, steps --mark-2) and accent only where the data marks an item; the signed value
     // 16/600 on the column's left edge above it (inside when the dashed ceiling would cross it); unit once.
     var unit = vcUnit(figs);
@@ -6070,7 +6091,7 @@
       }
       // A step whose position is unknown draws no bar, only its label.
       if (known) {
-        var shape = br.role === "delta" ? svgEl("rect", { x: bx.toFixed(1), y: topY.toFixed(1), width: barW, height: bh.toFixed(1), rx: Math.min(6, bh / 2) })
+        var shape = br.role === "delta" ? svgEl("rect", { x: bx.toFixed(1), y: topY.toFixed(1), width: barW, height: bh.toFixed(1), rx: Math.min(8, bh / 2) })
           : svgEl("path", { d: vcBar(bx, topY, barW, bh, "up") });
         shape.setAttribute("class", "vb-wf-bar is-" + br.tone + (hl ? " is-hl" : ""));
         if (br.role !== "delta") shape.setAttribute("width", String(barW));
@@ -6616,19 +6637,27 @@
     return wrap;
   }
 
+  // The ring's filled part, from 12 o'clock: straight at zero, its free end round and as long as the share.
+  function donutArc(pct) {
+    var end = 2 * Math.PI * pct, ro = 97, ri = 71, r = Math.min(8, end * ri / 2), big = function (a) { return a > Math.PI ? 1 : 0; };
+    var at = function (a, rad) { return (110 + rad * Math.sin(a)).toFixed(1) + " " + (110 - rad * Math.cos(a)).toFixed(1); };
+    return "M" + at(0, ro) + "A" + ro + " " + ro + " 0 " + big(end - r / ro) + " 1 " + at(end - r / ro, ro) + "Q" + at(end, ro) + " " + at(end, ro - r) +
+      "L" + at(end, ri + r) + "Q" + at(end, ri) + " " + at(end - r / ri, ri) + "A" + ri + " " + ri + " 0 " + big(end - r / ri) + " 0 " + at(0, ri) + "Z";
+  }
+
   // Donut: the share of ref in max_ref (or in 100 for a % figure).
   function meterDonut(b, ctx) {
     var fig = el("figure", "donut");
     var f = useFig(ctx, str(b.ref));
     var m = b.max_ref ? useFig(ctx, str(b.max_ref)) : null;
     var max = isNum(m) ? m.value : (f && str(f.unit) === "%" ? 100 : 0);
-    var C = 2 * Math.PI * 84;
     var svg = svgEl("svg", { viewBox: "0 0 220 220", "class": "donut-svg", role: "img" });
     svg.appendChild(svgEl("circle", { cx: 110, cy: 110, r: 84, "class": "donut-track" }));
     var text = f ? (m && str(f.unit) === str(m.unit) ? formatPlain(f) + "/" + formatPlain(m) : figText(f, true)) : t("missingFigure", { id: str(b.ref) });
     if (isNum(f) && max > 0) {
       var pct = clamp(f.value / max, 0, 1);
-      svg.appendChild(svgEl("circle", { cx: 110, cy: 110, r: 84, "class": "donut-arc", transform: "rotate(-90 110 110)", "stroke-dasharray": (pct * C).toFixed(1) + " " + C.toFixed(1) }));
+      if (pct >= 1) svg.appendChild(svgEl("circle", { cx: 110, cy: 110, r: 84, "class": "donut-arc" }));
+      else if (pct > 0) svg.appendChild(svgEl("path", { d: donutArc(pct), "class": "donut-arc is-part" }));
     }
     var v = svgEl("text", { x: 110, y: 118, "text-anchor": "middle", "font-size": text.length > 6 ? 34 : 44, "class": "donut-value" });
     v.textContent = text;
@@ -6668,9 +6697,9 @@
     var max = isNum(m) ? m.value : (f && str(f.unit) === "%" ? 100 : 0);
     if (isNum(f) && max > 0) {
       var pct = clamp((f.value / max) * 100, 0, 100);
-      var svg = svgEl("svg", { viewBox: "0 0 100 6", preserveAspectRatio: "none", "aria-hidden": "true", focusable: "false", "class": "meter-svg" });
-      svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 100, height: 6, "class": "meter-track" }));
-      svg.appendChild(svgEl("rect", { x: 0, y: 0, width: pct.toFixed(2), height: 6, "class": "meter-fill" }));
+      var svg = svgEl("svg", { "aria-hidden": "true", focusable: "false", "class": "meter-svg" });
+      svg.appendChild(svgEl("rect", { x: -8, y: 0, width: "100%", height: "100%", rx: 6, "class": "meter-track", style: "width:calc(100% + 8px)" }));
+      svg.appendChild(svgEl("rect", { x: -8, y: 0, width: pct.toFixed(2) + "%", height: "100%", rx: 6, "class": "meter-fill", style: "width:calc(" + pct.toFixed(2) + "% + 8px)" }));
       fig.appendChild(svg);
     }
     if (isEstimate(f) || isEstimate(m)) fig.appendChild(estimateBadge());
@@ -7033,7 +7062,7 @@
 
   function tlMark(kind) {
     var mark = svgEl("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", focusable: "false", "class": "tl-mark" });
-    if (kind === "decision") mark.appendChild(svgEl("path", { d: "M12 2.5 21.5 12 12 21.5 2.5 12z", "class": "tl-diamond" }));
+    if (kind === "decision") mark.appendChild(svgEl("path", { d: "M9.9 4.6Q12 2.5 14.1 4.6L19.4 9.9Q21.5 12 19.4 14.1L14.1 19.4Q12 21.5 9.9 19.4L4.6 14.1Q2.5 12 4.6 9.9Z", "class": "tl-diamond" }));
     else mark.appendChild(svgEl("circle", { cx: 12, cy: 12, r: 7.5, "class": "tl-dot" + (kind === "first" ? " is-first" : "") }));
     return mark;
   }

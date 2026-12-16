@@ -1,7 +1,7 @@
 
   function tlMark(kind) {
     var mark = svgEl("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", focusable: "false", "class": "tl-mark" });
-    if (kind === "decision") mark.appendChild(svgEl("path", { d: "M12 2.5 21.5 12 12 21.5 2.5 12z", "class": "tl-diamond" }));
+    if (kind === "decision") mark.appendChild(svgEl("path", { d: "M9.9 4.6Q12 2.5 14.1 4.6L19.4 9.9Q21.5 12 19.4 14.1L14.1 19.4Q12 21.5 9.9 19.4L4.6 14.1Q2.5 12 4.6 9.9Z", "class": "tl-diamond" }));
     else mark.appendChild(svgEl("circle", { cx: 12, cy: 12, r: 7.5, "class": "tl-dot" + (kind === "first" ? " is-first" : "") }));
     return mark;
   }

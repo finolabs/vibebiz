@@ -8,7 +8,7 @@
   .vb-list-item.is-later .vb-list-text { color: var(--quiet); }
   .vb-list-item.is-blocking {
     display: flex; flex-wrap: wrap; align-items: start; gap: calc(var(--grid) * var(--u)) calc(var(--grid) * 4 * var(--u));
-    background: var(--accent-soft); border-radius: calc(16 * var(--u)); padding: calc(var(--grid) * 3 * var(--u)) calc(var(--grid) * 4 * var(--u));
+    background: var(--accent-soft); border-radius: var(--r-card); padding: calc(var(--grid) * 3 * var(--u)) calc(var(--grid) * 4 * var(--u));
   }
   .vb-list-item.is-blocking .vb-list-text {
     font-family: var(--font-display); font-weight: 700; font-size: max(calc(24 * var(--u)), 16px); line-height: calc(32 / 24); text-wrap: balance;

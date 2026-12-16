@@ -1,7 +1,7 @@
   /* Callout (spec 009 v4): one soft fill for every tone. The box stays inside its column, so its fill never
      reaches past the slide's 64 px margin; label and sentence sit 32 px in. */
   .slide .callout, .slide .callout.is-risk {
-    display: block; background: var(--accent-soft); border-radius: calc(16 * var(--u));
+    display: block; background: var(--accent-soft); border-radius: var(--r-card);
     padding: calc(var(--grid) * 4 * var(--u)); margin: 0;
   }
   .callout.is-risk .callout-label { color: var(--risk-ink); }

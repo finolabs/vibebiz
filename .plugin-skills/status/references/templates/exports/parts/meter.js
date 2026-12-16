@@ -127,19 +127,27 @@
     return wrap;
   }
 
+  // The ring's filled part, from 12 o'clock: straight at zero, its free end round and as long as the share.
+  function donutArc(pct) {
+    var end = 2 * Math.PI * pct, ro = 97, ri = 71, r = Math.min(8, end * ri / 2), big = function (a) { return a > Math.PI ? 1 : 0; };
+    var at = function (a, rad) { return (110 + rad * Math.sin(a)).toFixed(1) + " " + (110 - rad * Math.cos(a)).toFixed(1); };
+    return "M" + at(0, ro) + "A" + ro + " " + ro + " 0 " + big(end - r / ro) + " 1 " + at(end - r / ro, ro) + "Q" + at(end, ro) + " " + at(end, ro - r) +
+      "L" + at(end, ri + r) + "Q" + at(end, ri) + " " + at(end - r / ri, ri) + "A" + ri + " " + ri + " 0 " + big(end - r / ri) + " 0 " + at(0, ri) + "Z";
+  }
+
   // Donut: the share of ref in max_ref (or in 100 for a % figure).
   function meterDonut(b, ctx) {
     var fig = el("figure", "donut");
     var f = useFig(ctx, str(b.ref));
     var m = b.max_ref ? useFig(ctx, str(b.max_ref)) : null;
     var max = isNum(m) ? m.value : (f && str(f.unit) === "%" ? 100 : 0);
-    var C = 2 * Math.PI * 84;
     var svg = svgEl("svg", { viewBox: "0 0 220 220", "class": "donut-svg", role: "img" });
     svg.appendChild(svgEl("circle", { cx: 110, cy: 110, r: 84, "class": "donut-track" }));
     var text = f ? (m && str(f.unit) === str(m.unit) ? formatPlain(f) + "/" + formatPlain(m) : figText(f, true)) : t("missingFigure", { id: str(b.ref) });
     if (isNum(f) && max > 0) {
       var pct = clamp(f.value / max, 0, 1);
-      svg.appendChild(svgEl("circle", { cx: 110, cy: 110, r: 84, "class": "donut-arc", transform: "rotate(-90 110 110)", "stroke-dasharray": (pct * C).toFixed(1) + " " + C.toFixed(1) }));
+      if (pct >= 1) svg.appendChild(svgEl("circle", { cx: 110, cy: 110, r: 84, "class": "donut-arc" }));
+      else if (pct > 0) svg.appendChild(svgEl("path", { d: donutArc(pct), "class": "donut-arc is-part" }));
     }
     var v = svgEl("text", { x: 110, y: 118, "text-anchor": "middle", "font-size": text.length > 6 ? 34 : 44, "class": "donut-value" });
     v.textContent = text;
@@ -179,9 +187,9 @@
     var max = isNum(m) ? m.value : (f && str(f.unit) === "%" ? 100 : 0);
     if (isNum(f) && max > 0) {
       var pct = clamp((f.value / max) * 100, 0, 100);
-      var svg = svgEl("svg", { viewBox: "0 0 100 6", preserveAspectRatio: "none", "aria-hidden": "true", focusable: "false", "class": "meter-svg" });
-      svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 100, height: 6, "class": "meter-track" }));
-      svg.appendChild(svgEl("rect", { x: 0, y: 0, width: pct.toFixed(2), height: 6, "class": "meter-fill" }));
+      var svg = svgEl("svg", { "aria-hidden": "true", focusable: "false", "class": "meter-svg" });
+      svg.appendChild(svgEl("rect", { x: -8, y: 0, width: "100%", height: "100%", rx: 6, "class": "meter-track", style: "width:calc(100% + 8px)" }));
+      svg.appendChild(svgEl("rect", { x: -8, y: 0, width: pct.toFixed(2) + "%", height: "100%", rx: 6, "class": "meter-fill", style: "width:calc(" + pct.toFixed(2) + "% + 8px)" }));
       fig.appendChild(svg);
     }
     if (isEstimate(f) || isEstimate(m)) fig.appendChild(estimateBadge());

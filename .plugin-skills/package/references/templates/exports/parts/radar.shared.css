@@ -3,3 +3,8 @@
   .vb-radar-doc td.is-hl {
     background: var(--accent-soft);
   }
+  @container section (width > 560px) {
+    .doc .vb-radar-doc :is(th, td).is-hl { padding-left: var(--r-sm); }
+    .doc .vb-radar-doc th.is-hl { clip-path: inset(0 round var(--r-sm) var(--r-sm) 0 0); }
+    .doc .vb-radar-doc tr:last-child > td.is-hl { clip-path: inset(0 round 0 0 var(--r-sm) var(--r-sm)); border-bottom-color: transparent; }
+  }

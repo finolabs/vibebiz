@@ -4,7 +4,7 @@
   .cbar { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: max(0.8cqw, 6px); height: 100%; width: max(9.4cqw, 72px); }
   .cbar-value { font-family: var(--font-display); font-weight: 700; font-size: max(3.1cqw, 24px); line-height: 1; color: var(--quiet); letter-spacing: -0.02em; }
   .cbar.is-emph .cbar-value { font-size: max(4cqw, 30px); color: var(--accent); }
-  .cbar-bar { width: 100%; background: var(--mark); border-radius: 8px 8px 0 0; }
+  .cbar-bar { width: 100%; background: var(--mark); border-radius: var(--r-sm) var(--r-sm) 0 0; }
   .cbar.is-emph .cbar-bar { background: var(--accent); }
   .cbar-labels { margin-top: 0.7em; color: var(--quiet); }
   .cbar-labels > div { width: max(9.4cqw, 72px); text-align: center; }
@@ -49,8 +49,9 @@
     }
     .vb-cmp:not(.aside *, .comp-bento *, .comp-split-50 *).is-flip .vb-cmp-side.is-in { padding-inline: calc(var(--grid) * 4 * var(--u)) calc(var(--grid-major) * var(--u)); }
     .vb-cmp:not(.aside *, .comp-bento *, .comp-split-50 *) .vb-cmp-side.is-in::before {
-      content: ""; position: absolute; z-index: -1; top: 50%; left: 0; right: 0; height: 150%;
-      transform: translateY(-50%); border-radius: 0 9999px 9999px 0; background: var(--deep);
+      --bulge: calc(96 * var(--u));
+      content: ""; position: absolute; z-index: -1; inset: 0; background: var(--deep);
+      border-radius: var(--r-xl) var(--bulge) var(--bulge) var(--r-xl) / var(--r-xl) 50% 50% var(--r-xl);
     }
-    .vb-cmp:not(.aside *, .comp-bento *, .comp-split-50 *).is-flip .vb-cmp-side.is-in::before { border-radius: 9999px 0 0 9999px; }
+    .vb-cmp:not(.aside *, .comp-bento *, .comp-split-50 *).is-flip .vb-cmp-side.is-in::before { border-radius: var(--bulge) var(--r-xl) var(--r-xl) var(--bulge) / 50% var(--r-xl) var(--r-xl) 50%; }
   }

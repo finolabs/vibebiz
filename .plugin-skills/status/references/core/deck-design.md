@@ -23,12 +23,17 @@ Then read the plan as a critic: where two neighbouring slides have the same comp
 
 Set these once, as CSS variables, and hold them on every slide.
 
-- **Colour: four roles.** Ink (near black, tinted to the brand), dark ground, one loud accent, one pale tint; greys are steps of the ink. Brand order is export guidelines §4. When the brand gives one colour, derive the rest from it; with no brand recorded, take the colours from the idea's subject, as a designer would for a new client. The accent means one thing through the whole deck (our proposal, this year, the gain) and lands on the element the claim is about; where the claim is the problem and the accent means the gain, the ink or the dark ground carries that element. Text on every ground keeps 4.5:1: try the accent as text on each ground first, and where it fails, use it there only as a fill.
+- **Colour: four roles.** Ink (near black, tinted to the brand), dark ground, one loud accent, one pale tint; greys are steps of the ink. Brand order is export guidelines §4. When the brand gives one colour, derive the rest from it; with no brand recorded, take the colours from the idea's subject, as a designer would for a new client. The accent means one thing through the whole deck (our proposal, this year, the gain) and lands on the element the claim is about; where the claim is the problem and the accent means the gain, the ink or the dark ground carries that element. Every strong fill comes from one hue family; the accent is the only other hue, since two deep hues side by side look muddy and two bright ones shout. Text on every ground keeps 4.5:1: try the accent as text on each ground first, and where it fails, use it there only as a fill.
 - **Type: two families, few sizes.** `"Be Vietnam Pro"` 600 for headlines and figures, `"VB Sans"` 400/600 for text; both are embedded. Cover 88–104 px, down to 76 px for a long title; headline 44–48 px, line height 1.2, letter-spacing -0.028em; text 18–20 px; notes line 13–14 px. Words that are themselves the slide's content (names, a question, a short list) are set at 27–34 px, or at 56–72 px when they are the loudest element.
 - **Figures are pictures.** The figure the claim rests on is 110–240 px, letter-spacing -0.05em, with its unit at about a quarter of that size beside it. Everything else on the slide is at most a third of it: the jump in scale is the hierarchy.
+- **Columns of figures read like a spreadsheet.** In a table, a sum or any list where figures stand under one another, align them right with `font-variant-numeric: tabular-nums`, the same number of decimals and one size, so units stand under units; the column's heading aligns right with them. The unit goes in the heading, or in its own left-aligned column after the figures; a plus, minus or times sign goes in a narrow column before them. Words align left. Figures in separate cards, and labels on a chart, are no column: each keeps the left edge of its own block.
 - **Frame.** 1280 × 720, margin 64. Headline top-left at y 52. Shapes may bleed off an edge; text stays inside the margin. Notes line at the bottom left: source, period, and which figures are assumed or projected; page number at the bottom right. On a split ground, colour each half of the line for the ground under it.
 - **Space.** Fill the width. Content starts about 48 px under the headline and reaches the notes line; what is left empty is one large area, not gaps spread between small blocks.
-- **Edges.** Square corners, flat fills, hairlines only where they separate rows. Groups are made by space, alignment and ground, so cards, shadows, gradients, icons, pills and small capitals above headings have no work to do here.
+- **Corners: rounded, everywhere.** The shape language is soft: every block, panel, bar, tile and drawn unit has round corners, in four steps held through the deck. 28 px: a panel or a ground that covers part of the slide. 16 px: a block, tile or bar 48 px thick or more. 8 px: a thinner bar, a table cell with a fill. A drawn unit (a tag, a box, a day): about a fifth of its short side, at least 4 px; a thin stroke or stitch has fully round ends. A block inside another takes the outer radius less the gap between them. Lines end and join round; arrowheads and chevrons have softened points; a marker is a circle or a rounded square.
+  - **A ground over part of the slide** is a panel 24 px in from the slide's edges with all four corners round, or bleeds off the edge and rounds the corners that stay inside; a full-height side ground has none inside, so it is a panel. A notes line on a panel sits at least 16 px above its bottom edge. A ground over the whole slide is plain.
+  - **Lengths stay true.** A bar or column is round at its free end and straight on its baseline; parts of one stacked bar meet straight, and only the outer ends are round. The figure is measured to the tip of the curve.
+  - A wish in `decisions.md` or a brand that is square on purpose wins.
+- **Edges.** Flat fills, hairlines only where they separate rows. Groups are made by space, alignment and ground, so outlined cards, shadows, gradients, icons, pills around labels and small capitals above headings have no work to do here.
 
 ## 3. Shapes to start from
 
@@ -47,7 +52,7 @@ Set these once, as CSS variables, and hold them on every slide.
 | Scope | two fields of unequal size: in, and later |
 | Risk and stop rules | the threshold as the largest figure of the slide, its condition beneath |
 | People or roles | one mark each, the one that changes drawn differently |
-| Only words | large type in two columns on a coloured ground, or two columns of ruled rows beside a full-height coloured side |
+| Only words | large type in two columns on a coloured ground, or two columns of ruled rows beside a coloured panel as tall as the slide allows |
 
 A table stays a table when the reader must look values up: five rows at most, rows ruled, the column that matters in display size, the others quiet.
 
@@ -75,6 +80,8 @@ Look at every slide as an image, at 1280 × 720, with the first of these this se
 2. Is one element clearly the loudest, and is it the one the claim is about?
 3. Is there an empty third or a crowded corner? Enlarge the shape or move the weight.
 4. Does it look like its neighbour, or like a slide from any other deck? Recompose it; a named framework keeps its standard graphic (a scatter stays points on two axes, a Pareto keeps its cumulative line) and changes in ground, scale and place.
-5. Is every label beside what it names, and every line of text whole, with no single word left on its own line?
+5. Is any hard corner left where §2 asks for a round one, and does a round corner cut into text or a figure?
+6. Do figures that stand under one another line up at the right, units under units?
+7. Is every label beside what it names, and every line of text whole, with no single word left on its own line?
 
 Then view all slides together on one sheet and judge the rhythm of grounds, scales and compositions. Redo the weakest two slides even when nothing is wrong with them. Done when a full pass over fresh images finds nothing to change; expect two or three passes.

@@ -43,7 +43,7 @@
   .vb-quad-card {
     background: var(--tint);
     border: 1px solid var(--rule);
-    border-radius: var(--radius);
+    border-radius: var(--r-card);
     padding: var(--sp-3);
     display: grid;
     gap: var(--sp-2);

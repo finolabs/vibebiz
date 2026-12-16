@@ -86,7 +86,7 @@
     .compare:has(.side-list) { grid-template-columns: minmax(0, 1fr); }
     table, tbody, tr, td, tbody th { display: block; width: auto; }
     thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    tr { border: 1px solid var(--rule); border-radius: 8px; padding: 0.5em 0.75em; }
+    tr { border: 1px solid var(--rule); border-radius: var(--r-md); padding: 0.5em 0.75em; }
     tr + tr { margin-top: 0.6em; }
     td, tbody th { border: 0; padding: 0.2em 0; text-align: left; }
     tr > :first-child { font-weight: 700; color: var(--ink); }

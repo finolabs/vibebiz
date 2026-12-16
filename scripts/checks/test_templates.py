@@ -3092,8 +3092,8 @@ class UiReviewRound9(unittest.TestCase):
         tech = (build_templates.OUT_DIR / "tech-prd.html").read_text(encoding="utf-8")
         phone = tech[tech.index("@container section (max-width: 560px)"):]
         for rule in (".vb-forces-doc tbody { gap: 0; }",
-                     ".vb-forces-doc tbody tr:first-child td { border-top: 1px solid var(--rule); border-radius: 8px 8px 0 0; }",
-                     ".vb-forces-doc tbody tr:last-child td { border-bottom: 1px solid var(--rule); border-radius: 0 0 8px 8px; }",
+                     ".vb-forces-doc tbody tr:first-child td { border-top: 1px solid var(--rule); border-radius: var(--r-md) var(--r-md) 0 0; }",
+                     ".vb-forces-doc tbody tr:last-child td { border-bottom: 1px solid var(--rule); border-radius: 0 0 var(--r-md) var(--r-md); }",
                      ".vb-forces-doc tbody tr:last-child td:first-child { margin-bottom: 0.6em; }",
                      ".vb-forces-doc > .block-title { text-wrap: balance; }"):
             self.assertIn(rule, phone)

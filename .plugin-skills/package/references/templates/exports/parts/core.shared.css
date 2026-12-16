@@ -78,7 +78,13 @@
     --sp-4: 24px;
     --sp-5: 40px;
     --sp-6: 64px;
-    --radius: 6px;
+    --r-xs: 4px;
+    --r-sm: 8px;
+    --r-md: 12px;
+    --r-lg: 18px;
+    --r-xl: 24px;
+    --r-full: 999px;
+    --r-card: var(--r-md);
     --tl-mark: 18px;
   }
   :root[data-view="tech"] {
@@ -187,7 +193,7 @@
   .badge-est {
     display: inline-block; vertical-align: middle; border-collapse: separate; border-spacing: 0;
     padding: 0 0.5em;
-    border: 1px solid var(--est-line); border-radius: 4px;
+    border: 1px solid var(--est-line); border-radius: var(--r-xs);
     color: var(--est-ink); font-size: var(--fs-badge); font-weight: 500;
     letter-spacing: 0; line-height: 1.6; white-space: nowrap;
   }
@@ -225,7 +231,7 @@
   .diagram figcaption { margin-top: 0.6em; font-size: var(--fs-small); color: var(--quiet); }
   .no-diagram { display: flex; gap: 0.45em; align-items: center; margin: 0 0 0.6em; color: var(--quiet); font-size: var(--fs-small); }
   @media (prefers-color-scheme: dark) {
-    .diagram-svg { background: #F7F7FB; border-radius: var(--radius); padding: 0.6em; }
+    .diagram-svg { background: #F7F7FB; border-radius: var(--r-card); padding: 0.6em; }
   }
   @media print { .diagram-svg { background: none; padding: 0; } }
 
@@ -257,7 +263,7 @@
   }
   .vb-fallback {
     border: 1px dashed var(--rule);
-    border-radius: var(--radius);
+    border-radius: var(--r-card);
     padding: var(--sp-3);
     background: var(--tint);
   }
@@ -297,7 +303,7 @@
     justify-content: center;
     min-width: 1.75em;
     padding: 0.1em 0.55em;
-    border-radius: 999px;
+    border-radius: var(--r-full);
     font-size: var(--fs-badge);
     font-weight: 700;
     line-height: 1.5;
@@ -344,7 +350,7 @@
   .vb-legend-swatch {
     width: 0.85em;
     height: 0.85em;
-    border-radius: 3px;
+    border-radius: var(--r-xs);
     flex: none;
   }
   .vb-t0 { --tone: var(--accent); --on-tone: var(--on-accent); }
@@ -364,6 +370,16 @@
   .vb-flow-doc tr.is-bottleneck td {
     background: var(--risk-soft);
   }
+  @container section (width > 560px) {
+    .doc tr:is(.is-hl, .is-bottleneck) { --rt: var(--r-sm); --rb: var(--r-sm); clip-path: inset(0 round var(--rt) var(--rt) var(--rb) var(--rb)); }
+    .doc tr.is-hl + tr.is-hl { --rt: 0px; }
+    .doc tr.is-hl:has(+ tr.is-hl) { --rb: 0px; }
+    .doc tr:is(.is-hl, .is-bottleneck):not(:has(+ tr.is-hl)) > *,
+    .doc tr:not(.is-hl):has(+ tr:is(.is-hl, .is-bottleneck)) > * { border-bottom-color: transparent; }
+    .doc .table-wrap:has(tr:is(.is-hl, .is-bottleneck)):not(:has(> .vb-sipoc-table)) { margin-left: calc(-1 * var(--r-sm)); }
+    .doc .table-wrap:has(tr:is(.is-hl, .is-bottleneck)) > table:not(.vb-sipoc-table) tr > :first-child { padding-left: var(--r-sm); }
+  }
+  @media print { .doc .table-wrap:has(tr:is(.is-hl, .is-bottleneck)):not(:has(> .vb-sipoc-table)) { margin-left: 0; } }
 
   .vb-chart-val, .vb-chart-target-label, .vb-axis-tick, .vb-chart-xlab, .vb-hbar-label, .vb-scatter-label,
   .vb-scatter-qlabel, .vb-funnel-label, .vb-radar-tick, .vb-radar-axis-label, .vb-slope-label-l, .vb-slope-label-r,

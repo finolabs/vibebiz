@@ -1,6 +1,6 @@
 /* vibebiz part: callout */
   .slide .callout, .slide .callout.is-risk {
-    display: block; background: var(--accent-soft); border-radius: calc(16 * var(--u));
+    display: block; background: var(--accent-soft); border-radius: var(--r-card);
     padding: calc(var(--grid) * 4 * var(--u)); margin: 0;
   }
   .callout.is-risk .callout-label { color: var(--risk-ink); }

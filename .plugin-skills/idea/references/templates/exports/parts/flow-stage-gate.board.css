@@ -13,7 +13,7 @@
   .slide .vb-sg-bar.is-end { margin-right: 0; }
   .slide .vb-sg-bar.after-gate { margin-left: calc(16 * var(--u)); }
   .slide .vb-sg-bar.is-hl { background: var(--accent); }
-  .slide .vb-gate-diamond { position: absolute; right: calc(-16 * var(--u)); top: 50%; width: calc(16 * var(--u)); height: calc(16 * var(--u)); background: var(--ink); transform: translate(50%, -50%) rotate(45deg); }
+  .slide .vb-gate-diamond { position: absolute; right: calc(-16 * var(--u)); top: 50%; width: calc(16 * var(--u)); height: calc(16 * var(--u)); border-radius: var(--r-xs); background: var(--ink); transform: translate(50%, -50%) rotate(45deg); }
   .slide .vb-sg-gate { position: relative; min-width: 0; margin-top: calc(36 * var(--u)); }
   .slide .vb-sg-gate::before { content: ""; position: absolute; left: 0; top: calc(-28 * var(--u)); height: calc(20 * var(--u)); border-left: 1.5px solid var(--ink-2); }
   .slide .vb-sg-gate.is-end::before { left: auto; right: 0; }

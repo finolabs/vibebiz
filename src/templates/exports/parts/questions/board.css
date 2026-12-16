@@ -4,7 +4,7 @@
   .vb-q-lanes { gap: calc(var(--grid) * 2 * var(--u)); }
   .vb-q-lane {
     display: grid; gap: calc(var(--grid) * var(--u)); min-width: 0;
-    padding: calc(var(--grid) * 2 * var(--u)) calc(var(--grid) * 3 * var(--u)); border-radius: calc(16 * var(--u)); background: var(--tint);
+    padding: calc(var(--grid) * 2 * var(--u)) calc(var(--grid) * 3 * var(--u)); border-radius: var(--r-card); background: var(--tint);
   }
   .vb-q-lane.is-blocking { background: var(--accent-soft); }
   .vb-q-who { display: grid; gap: 0; align-content: start; min-width: 0; }

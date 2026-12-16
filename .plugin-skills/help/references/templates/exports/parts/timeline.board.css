@@ -30,7 +30,7 @@
   .g-task { position: relative; z-index: 1; color: var(--ink-2); font-size: max(1.17cqw, 13px); line-height: var(--g-lh); padding-right: 0.8em; }
   .g-task.is-emph { color: var(--ink); }
   .g-bar {
-    position: relative; z-index: 1; height: max(1.56cqw, 16px); margin: 0 1px; border-radius: 4px;
+    position: relative; z-index: 1; height: max(1.56cqw, 16px); margin: 0 1px; border-radius: var(--r-sm);
     background: var(--mark);
   }
   .g-bar.in-emph { background: var(--tone-1); }
@@ -40,7 +40,7 @@
   .g-gapnote .tag-gap { background: var(--surface); padding-right: 0.4em; }
   .g-mark { justify-self: end; align-self: stretch; width: 0; margin-right: -1px; margin-bottom: calc(var(--grid) * 2 * var(--u, 1px)); border-right: 1.5px dashed var(--mark-2); pointer-events: none; z-index: 0; }
   .g-ms { position: relative; z-index: 2; height: 100%; display: flex; align-items: center; }
-  .g-diamond { position: absolute; left: var(--at); top: 50%; width: max(1.1cqw, 12px); height: max(1.1cqw, 12px); transform: translate(-50%, -50%) rotate(45deg); background: var(--acc-ink); }
+  .g-diamond { position: absolute; left: var(--at); top: 50%; width: max(1.1cqw, 12px); height: max(1.1cqw, 12px); transform: translate(-50%, -50%) rotate(45deg); border-radius: var(--r-xs); background: var(--acc-ink); }
   .g-ms-label { position: absolute; left: calc(var(--at) + max(1.4cqw, 14px)); white-space: nowrap; font-size: max(1.17cqw, 13px); line-height: var(--g-lh); color: var(--ink-2); background: var(--surface); padding: 0 0.3em; }
   .g-ms.is-late .g-ms-label { left: auto; right: calc(100% - var(--at) + max(1.4cqw, 14px)); }
   .g-when { font-weight: 700; color: var(--ink); }

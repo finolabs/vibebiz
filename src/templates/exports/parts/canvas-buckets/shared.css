@@ -17,7 +17,7 @@
     min-height: calc(var(--grid) * 36 * var(--u, 1px));
     padding: calc(var(--grid) * 3 * var(--u, 1px));
     border: 1.5px solid transparent;
-    border-radius: var(--r-card, var(--radius));
+    border-radius: var(--r-card);
     display: flex;
     flex-direction: column;
     gap: calc(var(--grid) * 2 * var(--u, 1px));

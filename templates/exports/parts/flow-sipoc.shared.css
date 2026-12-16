@@ -23,6 +23,7 @@
     background: var(--accent-soft);
     color: var(--ink);
   }
+  .doc .vb-sipoc-table thead tr { clip-path: inset(0 round var(--r-sm) var(--r-sm) 0 0); }
   @media print {
     .vb-sipoc-table tbody tr.is-hl td {
       -webkit-print-color-adjust: exact;

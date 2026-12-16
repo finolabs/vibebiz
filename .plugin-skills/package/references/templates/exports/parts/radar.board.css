@@ -2,7 +2,7 @@
   .slide .vb-radar-wrap.has-side { display: grid; grid-template-columns: calc(704 * var(--u)) calc(384 * var(--u)); column-gap: calc(64 * var(--u)); align-items: start; }
   .slide .vb-radar-wrap.has-side > .note, .slide .vb-radar-wrap.has-side > .missing { grid-column: 1 / -1; }
   .slide .vb-radar-main { min-width: 0; }
-  .vc .vb-radar-ring { fill: none; stroke: var(--rule); stroke-width: 1; }
+  .vc .vb-radar-ring { fill: none; stroke: var(--rule); stroke-width: 1; stroke-linejoin: round; }
   .vc .vb-radar-ring.is-outer { stroke: var(--mark); }
   .vc .vb-radar-spoke { stroke: var(--rule); stroke-width: 1; }
   .vc .vb-radar-poly { fill: none; stroke-linejoin: round; }
@@ -12,7 +12,7 @@
   .vb-radar-line.is-s2 { stroke-dasharray: 1.5 3; }
   .vb-radar-line.is-hl { stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: none; }
   .vc .vb-radar-poly.is-hl { fill: var(--accent); fill-opacity: 0.06; }  .vc .vb-radar-poly.is-open { fill: none; }
-  .vb-radar-pt-group .vb-radar-dot, .vb-radar-sw .vb-radar-dot { fill: var(--surface); stroke: var(--mark-2); stroke-width: 1.5; }
+  .vb-radar-pt-group .vb-radar-dot, .vb-radar-sw .vb-radar-dot { fill: var(--surface); stroke: var(--mark-2); stroke-width: 1.5; stroke-linejoin: round; }
   .vb-radar-pt-group.is-hl .vb-radar-dot, .vb-radar-sw .is-hl .vb-radar-dot { fill: var(--accent); stroke: var(--surface); }
   .vc .vb-radar-vk { font-weight: 700; fill: var(--acc-ink); }
   .vb-radar-vnum { display: none; fill: var(--ink-2); font-weight: 700; }
@@ -25,7 +25,7 @@
     .vb-phone-pair > .vb-phone-only.is-extra.vb-radar-doc .vb-radar-scale.is-chip-dup { display: none; }
     .vb-phone-pair:has(> .vb-phone-only.is-extra) svg text.vb-radar-vnum { display: inline; }
     .vb-phone-pair > .vb-phone-only.is-extra.vb-radar-doc .vb-axis-num {
-      display: inline-block; min-width: 1.6em; margin-right: 0.5em; padding: 0.05em 0; border-radius: 999px;
+      display: inline-block; min-width: 1.6em; margin-right: 0.5em; padding: 0.05em 0; border-radius: var(--r-full);
       background: var(--ink-2); color: var(--surface); font-size: var(--fs-small); font-weight: 700; text-align: center;
     }
     .vb-phone-only.vb-radar-doc tr:has(> td.num-cell:nth-child(4)) > td.num-cell { width: 33.3%; }

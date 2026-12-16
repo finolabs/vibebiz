@@ -25,7 +25,7 @@
   .vb-fit-shape.is-value {
     width: calc(var(--grid) * 64 * var(--fit-u));
     height: calc(var(--grid) * 34 * var(--fit-u));
-    border-radius: 0;
+    border-radius: var(--r-xl);
   }
   .vb-fit-shape.is-customer {
     width: calc(var(--grid) * 38 * var(--fit-u));
@@ -39,7 +39,7 @@
     height: 100%;
     overflow: visible;
   }
-  .vb-fit-lines line { stroke: var(--accent); stroke-width: 1.5; }
+  .vb-fit-lines line { stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; }
   .vb-fit-zone { position: absolute; display: grid; gap: calc(var(--grid) * 0.5 * var(--fit-u)); justify-items: start; }
   .vb-fit-shape.is-value .vb-fit-zone.is-products { left: calc(var(--grid) * 8 * var(--fit-u)); width: calc(var(--grid) * 18 * var(--fit-u)); top: 50%; transform: translateY(-50%); }
   .vb-fit-shape.is-value .vb-fit-zone.is-gains { left: calc(var(--grid) * 40 * var(--fit-u)); right: calc(var(--grid) * 2 * var(--fit-u)); top: 7%; }
@@ -70,7 +70,7 @@
     display: inline-block;
     margin-right: 0.45em;
     padding: 0.05em 0.45em;
-    border-radius: 4px;
+    border-radius: var(--r-xs);
     background: var(--tint);
     border: 1px solid var(--rule);
     color: var(--quiet);

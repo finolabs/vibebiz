@@ -26,8 +26,9 @@
     --fs-badge: max(0.94cqw, 10px);
     --big: max(8.1cqw, 48px);
     --tl-mark: max(1.45cqw, 14px);
-    --r-card: max(0.94cqw, 8px);
-    min-height: calc(var(--frame-h) * var(--u));
+    --r-xs: max(calc(4 * var(--u)), 3px); --r-sm: max(calc(8 * var(--u)), 6px); --r-md: max(calc(12 * var(--u)), 10px);
+    --r-lg: max(calc(18 * var(--u)), 12px); --r-xl: max(calc(24 * var(--u)), 16px);
+    --r-card: var(--r-lg); --r-edge: var(--r-sm);    min-height: calc(var(--frame-h) * var(--u));
     display: grid;
     grid-template-rows:
       minmax(calc((var(--frame-message-top) - 0) * var(--u)), auto)
@@ -37,7 +38,7 @@
     row-gap: 0;
     padding: 0 var(--pad-x) calc((var(--frame-h) - var(--frame-footer-top) - var(--lh-frame-footer)) * var(--u));
     background: var(--surface);
-    border-radius: var(--radius); box-shadow: inset 0 0 0 1px var(--rule);
+    border-radius: var(--r-edge); box-shadow: inset 0 0 0 1px var(--rule);
     font-size: var(--fs-body); font-weight: var(--fw-body); line-height: 1.38;
   }
   .slide > * { min-width: 0; }
@@ -141,7 +142,7 @@
   .comp-bento .slide-body > .aside.is-deep {
     background: var(--deep); color: var(--on-deep);
     margin-right: calc(-1 * var(--pad-x)); padding: calc(var(--grid) * 4 * var(--u));
-    border-radius: var(--r-card) 0 0 var(--r-card); align-self: stretch;
+    border-radius: var(--r-xl); align-self: stretch;
     grid-template-columns: minmax(0, 1fr);
   }
   .comp-bento .slide-body > .aside.is-deep, .slide.comp-statement {
@@ -156,7 +157,7 @@
     --acc-ink: var(--on-deep); --quiet: var(--on-deep-quiet);
     background: var(--deep); color: var(--on-deep);
     margin: 0 calc(-1 * var(--pad-x)); padding: 0 var(--pad-x);
-    border-radius: var(--radius) var(--radius) 0 0;
+    border-radius: var(--r-edge) var(--r-edge) var(--r-xl) var(--r-xl);
   }
   .comp-annotated .slide-body,
   .comp-annotated .slide-body.split { grid-template-columns: minmax(0, 1fr); gap: calc(var(--grid) * 3 * var(--u)); }
@@ -192,7 +193,7 @@
     grid-column: 2; grid-row: 1 / -1; align-self: stretch; align-content: start;
     margin-bottom: calc(-1 * (var(--frame-h) - var(--frame-footer-top) - var(--lh-frame-footer)) * var(--u));
     padding: calc(var(--frame-title-top) * var(--u)) var(--pad-x);
-    background: var(--deep); color: var(--on-deep); border-radius: 0 var(--radius) var(--radius) 0;
+    background: var(--deep); color: var(--on-deep); border-radius: var(--r-xl) var(--r-edge) var(--r-edge) var(--r-xl);
   }
   .cover-title {
     margin: 0; max-width: calc(640 * var(--u));
@@ -218,7 +219,7 @@
   @container slide (max-width: 680px) {
     .slide.is-cover { grid-template-columns: minmax(0, 1fr); padding-right: var(--pad-x); }
     .is-cover .slide-head, .is-cover .slide-lead, .is-cover .slide-body, .is-cover .slide-foot { grid-column: 1; grid-row: auto; }
-    .is-cover .slide-body { margin: calc(var(--grid) * 2 * var(--u)) calc(-1 * var(--pad-x)) 0; border-radius: 0; }
+    .is-cover .slide-body { margin: calc(var(--grid) * 2 * var(--u)) calc(-1 * var(--pad-x)) 0; border-radius: var(--r-xl); }
   }
 
   .closing-actions { width: 100%; border-collapse: collapse; font-size: max(calc(16 * var(--u)), 13px); line-height: 1.5; }
@@ -266,14 +267,14 @@
   .vc .vc-gt { font-size: 14px; fill: var(--gap-ink); }
   .slide .badge-est.vc-est-flag { position: absolute; width: 1px; height: 1px; box-shadow: none; clip-path: inset(50%); }
   .slide .vc-key-item { display: inline-flex; align-items: center; gap: calc(var(--grid) * var(--u)); }
-  .slide .vc-sw { display: inline-block; flex: none; width: calc(14 * var(--u)); height: calc(8 * var(--u)); border-radius: calc(4 * var(--u)); background: var(--mark-2); }
+  .slide .vc-sw { display: inline-block; flex: none; width: calc(14 * var(--u)); height: calc(8 * var(--u)); border-radius: var(--r-xs); background: var(--mark-2); }
   .slide .vc-sw.is-ac { background: var(--accent); }
   .slide .vc-sw.is-mk2 { background: var(--mark); }
   .slide .vc-sw.is-ink { background: var(--ink-2); }
   .slide .vc-sw.is-dot { width: calc(8 * var(--u)); height: calc(8 * var(--u)); border-radius: 50%; background: var(--ink-2); }
   .slide .vc-sw.is-tg { width: 0; height: calc(14 * var(--u)); border-radius: 0; background: none; border-left: 2px dashed var(--target-ink); }
   .slide .vc-sw.is-dash { height: 0; border-radius: 0; background: none; border-top: 2px dashed var(--ink-2); }
-  .slide .vc-sw.is-open { width: calc(14 * var(--u)); height: calc(14 * var(--u)); border-radius: calc(3 * var(--u)); background: none; border: 1.5px dashed var(--mark-2); }
+  .slide .vc-sw.is-open { width: calc(14 * var(--u)); height: calc(14 * var(--u)); border-radius: var(--r-xs); background: none; border: 1.5px dashed var(--mark-2); }
   .slide .bars { row-gap: max(1.4cqw, 10px); }
   .slide .cap { font-size: var(--fs-small); }
 
@@ -304,13 +305,33 @@
   .foot-key { display: inline-flex; gap: calc(var(--grid) * 2 * var(--u)); margin-left: calc(var(--grid) * 2 * var(--u)); }
   .foot-key, .slide-foot .vc-key-item { align-items: baseline; }
   .slide-foot .vc-sw.is-open { width: calc(10 * var(--u)); height: calc(10 * var(--u)); }
-  .slide .vc-sw.is-diamond { width: calc(8 * var(--u)); height: calc(8 * var(--u)); border-radius: 0; transform: rotate(45deg); background: var(--acc-ink); }
+  .slide .vc-sw.is-diamond { width: calc(8 * var(--u)); height: calc(8 * var(--u)); border-radius: calc(2 * var(--u)); transform: rotate(45deg); background: var(--acc-ink); }
   .slide .vc-sw.is-hard, .slide .vc-sw.is-soft { height: calc(10 * var(--u)); width: calc(10 * var(--u)); border-radius: 50%; border: 1.5px solid var(--accent); background: var(--surface); }
   .slide .vc-sw.is-hard { background: var(--accent-soft); }
   .est-key { display: inline-flex; align-items: baseline; gap: calc(var(--grid) * var(--u)); margin-left: calc(var(--grid) * 2 * var(--u)); }
   .num-value .unit, .tile-value .unit, .ratio-value .unit, .cbar-value .unit, .ccard-value .unit { font-size: 0.55em; letter-spacing: -0.01em; white-space: nowrap; }
 
   .ratio { margin: 0; display: grid; gap: max(2.2cqw, 14px); justify-items: start; }
+
+  .slide :where(.vb-chevron-label, .vb-sipoc-table th.is-step, .vb-ctl-layer, .vb-vc-margin) {
+    clip-path: polygon(0 0, calc(100% - var(--tr)) 0, 100% 50%, calc(100% - var(--tr)) 100%, 0 100%, var(--tl) 50%);
+  }
+  @supports (clip-path: shape(from 0 0, line to 1px 1px, close)) {
+    .slide :where(.vb-chevron-label, .vb-sipoc-table th.is-step, .vb-ctl-layer, .vb-vc-margin) {
+      clip-path: shape(from var(--cr) 0, hline to calc(100% - var(--tr) - var(--cr)),
+        curve to calc(100% - var(--tr) * (1 - var(--cs))) calc(50% * var(--cs)) with calc(100% - var(--tr)) 0,
+        line to calc(100% - var(--tr) * var(--cp)) calc(50% * (1 - var(--cp))),
+        curve to calc(100% - var(--tr) * var(--cp)) calc(50% * (1 + var(--cp))) with 100% 50%,
+        line to calc(100% - var(--tr) * (1 - var(--cs))) calc(50% * (2 - var(--cs))),
+        curve to calc(100% - var(--tr) - var(--cr)) 100% with calc(100% - var(--tr)) 100%,
+        hline to var(--cr),
+        curve to calc(var(--tl) * var(--cs)) calc(50% * (2 - var(--cs))) with 0 100%,
+        line to calc(var(--tl) * (1 - var(--cp))) calc(50% * (1 + var(--cp))),
+        curve to calc(var(--tl) * (1 - var(--cp))) calc(50% * (1 - var(--cp))) with var(--tl) 50%,
+        line to calc(var(--tl) * var(--cs)) calc(50% * var(--cs)),
+        curve to var(--cr) 0 with 0 0, close);
+    }
+  }
 
   .callout {
     border-radius: var(--r-card); padding: max(1.25cqw, 12px) max(1.4cqw, 14px);
@@ -351,7 +372,7 @@
   .app-col { display: grid; gap: max(1.1cqw, 10px); align-content: start; min-width: 0; }
   .app-status { justify-items: center; gap: max(1.4cqw, 12px); }
   .cards { display: grid; gap: max(1.1cqw, 10px); }
-  .card { border-radius: max(1.1cqw, 10px); background: var(--tint); padding: max(1.4cqw, 12px) max(1.56cqw, 14px); display: grid; gap: 0.6em; }
+  .card { border-radius: var(--r-card); background: var(--tint); padding: max(1.4cqw, 12px) max(1.56cqw, 14px); display: grid; gap: 0.6em; }
   .card-head { display: flex; gap: 0.6em; align-items: center; }
   .card.is-q .card-head { justify-content: space-between; }
   .card-id { font-size: var(--fs-label); font-weight: 700; color: var(--quiet); font-variant-numeric: tabular-nums; }
@@ -375,12 +396,12 @@
 
   .layout-trace .slide-body { align-content: start; align-items: stretch; gap: max(1.1cqw, 10px); }
   .layout-trace .slide-body > * { min-width: 0; }
-  .kind-bar { display: flex; min-height: max(3.1cqw, 30px); border-radius: 8px; overflow: hidden; }
+  .kind-bar { display: flex; min-height: max(3.1cqw, 30px); border-radius: var(--r-md); overflow: hidden; }
   .kind-seg { display: flex; flex: none; align-items: center; padding: 0 max(1.1cqw, 10px); font-weight: 700; font-size: max(1.17cqw, 12px); white-space: nowrap; min-width: 0; overflow: hidden; }
   .kind-seg.is-narrow { padding: 0; }
   .kind-legend { display: flex; flex-wrap: wrap; gap: 0.3em 1.2em; margin-top: 0.5em; font-weight: 700; font-size: max(1.17cqw, 12px); }
   .kind-key { display: inline-flex; align-items: center; gap: 0.4em; }
-  .kind-sw { display: inline-block; width: 1em; height: 1em; border-radius: 3px; }
+  .kind-sw { display: inline-block; width: 1em; height: 1em; border-radius: var(--r-xs); }
   .kind-sw.is-measured { background: var(--accent); }
   .kind-sw.is-assumed { background: var(--mark); }
   .kind-sw.is-estimate { background: repeating-linear-gradient(45deg, var(--mark) 0 3px, var(--tint) 3px 6px); border: 1px solid var(--mark); }
@@ -462,13 +483,13 @@
     .trace-matrix thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .trace-matrix tr { display: flex; flex-wrap: wrap; gap: 0.3em; padding: 0.5em 0; border-bottom: 1px solid var(--rule); }
     .trace-matrix th[scope="row"] { flex-basis: 100%; width: auto; padding: 0; }
-    .trace-matrix td { display: inline-flex; align-items: center; gap: 0.3em; padding: 0.1em 0.45em; border: 1px solid var(--rule); border-radius: 999px; }
+    .trace-matrix td { display: inline-flex; align-items: center; gap: 0.3em; padding: 0.1em 0.45em; border: 1px solid var(--rule); border-radius: var(--r-full); }
     .trace-matrix td[data-label]::before { content: attr(data-label); font-weight: 700; }
     .trace-matrix td:has(> .dot.is-none) { display: none; }
     .vb-sipoc-table, .vb-sipoc-table tbody, .vb-sipoc-table tr, .vb-sipoc-table td,
     .vb-phone-only table, .vb-phone-only tbody, .vb-phone-only tr, .vb-phone-only td { display: block; width: auto; }
     .vb-sipoc-table thead, .vb-phone-only thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    .vb-sipoc-table tr, .vb-phone-only tr { border: 1px solid var(--rule); border-radius: 8px; padding: 0.5em 0.75em; }
+    .vb-sipoc-table tr, .vb-phone-only tr { border: 1px solid var(--rule); border-radius: var(--r-md); padding: 0.5em 0.75em; }
     .vb-sipoc-table tr + tr, .vb-phone-only tr + tr { margin-top: 0.6em; }
     .vb-sipoc-table tbody td, .vb-phone-only tbody td { border: 0; padding: 0.2em 0; overflow-wrap: break-word; white-space: normal; }
     .vb-sipoc-table td[data-label]::before, .vb-phone-only td[data-label]::before { content: attr(data-label); display: block; font-size: var(--fs-small); font-weight: 600; color: var(--quiet); }
@@ -481,7 +502,7 @@
     .vb-phone-only td.num-cell { margin-right: 0.9em; }
     .vb-phone-only tr.is-hl { background: var(--accent-soft); }
     .vb-phone-only tr.is-hl td, .vb-phone-only td.is-hl { background: none; }
-    .vb-phone-only td.num-cell.is-hl .fig-inline { background: var(--accent-soft); border-radius: 4px; padding: 0 0.3em; }
+    .vb-phone-only td.num-cell.is-hl .fig-inline { background: var(--accent-soft); border-radius: var(--r-xs); padding: 0 0.3em; }
     .vb-phone-only tr.is-bottleneck { background: var(--risk-soft); }
     .vb-phone-only tr.is-bottleneck td { background: none; }
     .vb-phone-pair:has(> .vb-phone-only.is-extra) svg text { display: none; }
@@ -511,7 +532,7 @@
     .deck { display: block; padding: 0; }
     .frame { width: 338.67mm; max-width: none; break-after: page; page-break-after: always; break-inside: avoid; page-break-inside: avoid; }
     .frame:last-child { break-after: auto; page-break-after: auto; }
-    .slide { min-height: 190.5mm; box-shadow: none; border-radius: 0; }
+    .slide { min-height: 190.5mm; box-shadow: none; --r-edge: 0px; }
     .frame:has(.layout-trace), .frame:has(.layout-appendix) { break-inside: auto; page-break-inside: auto; }
     .layout-appendix .card { break-inside: avoid; }
     .table-wrap { overflow: visible; }

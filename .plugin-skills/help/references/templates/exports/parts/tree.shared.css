@@ -139,7 +139,7 @@
   .vb-tree-op-inline {
     display: inline-block;
     padding: 0 0.4em;
-    border-radius: 4px;
+    border-radius: var(--r-xs);
     border: 1px solid var(--rule);
     background: var(--tint);
     color: var(--accent);
