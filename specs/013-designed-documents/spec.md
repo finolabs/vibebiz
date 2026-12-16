@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Draft, waiting for Fio's approval
+**Status**: Approved by Fio on 2026-12-16 ("Duyệt")
 
 **Input**: Fio, 16/12/2026: vibebiz gives "a beautiful, professional deck and a beautiful, professional document", and "cứ tạo một bộ template rồi generate ai cũng giống ai thì không được"; "Bỏ hẳn" to removing the fixed layout from the product, fallback included; figures in a calculation align right, as in a spreadsheet; and "cái dạng deck cũng cho cuộn tự do nhé, đừng ép theo slide".
 
@@ -205,7 +205,7 @@ About 8,070 of the 12,618 lines go (64%). The working page keeps the blocks its 
 
 ### Rules this changes, approved by Fio on 2026-12-16
 
-None of these is edited before this spec is approved. They change in the same pull request as the behaviour.
+They change in the same pull request as the behaviour.
 
 **`CLAUDE.md`**
 
