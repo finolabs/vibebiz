@@ -75,7 +75,11 @@ Nhà sáng lập và lãnh đạo doanh nghiệp vừa và nhỏ (không cần r
 
 ## Kết quả trông như thế nào
 
-Ba ý tưởng bán lẻ hư cấu, mỗi ý tưởng có đủ hai bản mà vibebiz đóng gói: bản trình bày cho ban lãnh đạo và tài liệu yêu cầu cho đội kỹ thuật. Đây là các mẫu trang hiện hành được điền dữ liệu hư cấu rồi in ra PDF, không chép lại từ một lần chạy vibebiz. Xem các bản này để biết kết quả ra sao: tiêu đề slide nêu thẳng kết luận, con số nào cũng ghi nguồn, kỳ và nhãn đo thực tế hay giả định, ước tính ghi "chưa qua kỹ thuật thẩm định" cho đến khi đội kỹ thuật xem lại (nhãn này chỉ có khi bộ tài liệu gồm cả tài liệu yêu cầu), và chỗ còn thiếu ghi "chưa làm rõ". Mọi công ty và con số đều là hư cấu. Bấm vào hình để mở bản PDF.
+Đây là một bản trình bày do vibebiz tự thiết kế trong một lần chạy `package`, từ một bản tổng kết hư cấu về một năm trình diễn sản phẩm cuối tuần. Bản này là tệp [`board-deck.html`](https://github.com/finolabs/vibebiz/blob/main/examples/000-trinh-dien-cuoi-tuan/exports/board-deck.html) trong ví dụ đi kèm.
+
+[![Bản trình bày do vibebiz thiết kế, đủ mười hai trang trên một ảnh](https://raw.githubusercontent.com/finolabs/vibebiz/main/assets/demos/designed-deck-vi.png)](https://raw.githubusercontent.com/finolabs/vibebiz/main/assets/demos/designed-deck-vi.png)
+
+Bên dưới là ba ý tưởng bán lẻ hư cấu ở các mẫu cố định: tài liệu yêu cầu cho đội kỹ thuật và bản trình bày đơn giản vibebiz dùng khi phiên làm việc không xem được trang. Đây là các mẫu trang hiện hành được điền dữ liệu hư cấu rồi in ra PDF, không chép lại từ một lần chạy vibebiz. Xem các bản này để biết kết quả ra sao: tiêu đề slide nêu thẳng kết luận, con số nào cũng ghi nguồn, kỳ và nhãn đo thực tế hay giả định, ước tính ghi "chưa qua kỹ thuật thẩm định" cho đến khi đội kỹ thuật xem lại (nhãn này chỉ có khi bộ tài liệu gồm cả tài liệu yêu cầu), và chỗ còn thiếu ghi "chưa làm rõ". Mọi công ty và con số đều là hư cấu. Bấm vào hình để mở bản PDF.
 
 | Bản trình bày | Tài liệu yêu cầu |
 |---|---|
@@ -85,7 +89,7 @@ Ba ý tưởng bán lẻ hư cấu, mỗi ý tưởng có đủ hai bản mà vi
 
 ## Bộ sưu tập bố cục
 
-Mọi kiểu sắp xếp slide và trang mà bản trình bày và tài liệu yêu cầu vẽ được, cùng mọi khối hình trừ đoạn chữ thường và dấu "chưa làm rõ", vốn có thể xuất hiện trên bất kỳ slide nào. Mỗi khối được vẽ từ `exports/data.json` trong một mẫu cố định, mọi giá trị đều lấy từ dữ liệu. Ảnh chụp từ dữ liệu bán lẻ giả định bằng tiếng Việt (`scripts/readme_gallery_data/`, ví dụ mẫu và dữ liệu mẫu của các mẫu trang); mọi công ty và con số trong đó đều hư cấu. Trong tài liệu yêu cầu, cùng khối đó được vẽ thành bảng hoặc hình đơn giản hơn. Bấm vào ảnh để xem cỡ đầy đủ.
+Bản trình bày được thiết kế riêng từng trang cho mỗi ý tưởng. Bộ sưu tập dưới đây là các mẫu cố định, dùng cho tài liệu yêu cầu, trang đang làm và bản trình bày đơn giản khi phiên làm việc không xem được trang. Gồm mọi kiểu sắp xếp slide và trang mà các mẫu này vẽ được, cùng mọi khối hình trừ đoạn chữ thường và dấu "chưa làm rõ", vốn có thể xuất hiện trên bất kỳ slide nào. Mỗi khối được vẽ từ `exports/data.json` trong một mẫu cố định, mọi giá trị đều lấy từ dữ liệu. Ảnh chụp từ dữ liệu bán lẻ giả định bằng tiếng Việt (`scripts/readme_gallery_data/`, ví dụ mẫu và dữ liệu mẫu của các mẫu trang); mọi công ty và con số trong đó đều hư cấu. Trong tài liệu yêu cầu, cùng khối đó được vẽ thành bảng hoặc hình đơn giản hơn. Bấm vào ảnh để xem cỡ đầy đủ.
 
 ### Các kiểu sắp xếp slide và các trang
 
@@ -273,7 +277,7 @@ Mở một thư mục làm việc trong Antigravity rồi gõ `/idea`, hoặc k�
 
 ## Plugin đi kèm: diagram-design
 
-vibebiz tự vẽ các biểu đồ, ma trận, sơ đồ quy trình và cây chỉ số có bố cục cố định từ số liệu của bạn. Với sơ đồ vẽ tự do, vibebiz viết bản mô tả để plugin riêng [diagram-design](https://github.com/cathrynlavery/diagram-design) (MIT) vẽ thành hình. Nếu chưa cài plugin này, chỗ sơ đồ đó hiện một bảng kèm ghi chú "chưa có sơ đồ", và lần đóng gói đầu tiên trong một thư mục làm việc, vibebiz hỏi một lần bạn có muốn cài không; nếu đồng ý, vibebiz tự cài trong Claude Code, Codex và Antigravity, còn trong Cowork thì chỉ bạn từng bước ([FAQ 17](docs/faq.md)).
+vibebiz tự thiết kế từng trang và tự vẽ các biểu đồ, ma trận, sơ đồ quy trình và cây chỉ số từ số liệu của bạn. Với sơ đồ vẽ tự do, vibebiz viết bản mô tả để plugin riêng [diagram-design](https://github.com/cathrynlavery/diagram-design) (MIT) vẽ thành hình. Nếu chưa cài plugin này, chỗ sơ đồ đó hiện một bảng kèm ghi chú "chưa có sơ đồ", và lần đóng gói đầu tiên trong một thư mục làm việc, vibebiz hỏi một lần bạn có muốn cài không; nếu đồng ý, vibebiz tự cài trong Claude Code, Codex và Antigravity, còn trong Cowork thì chỉ bạn từng bước ([FAQ 17](docs/faq.md)).
 
 ## Quyền riêng tư
 

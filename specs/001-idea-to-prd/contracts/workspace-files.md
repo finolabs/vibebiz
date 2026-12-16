@@ -19,6 +19,7 @@ specs/NNN-<slug>/
   exports/
     board-deck.html  tech-prd.html  spec.md  data.json  links.md
                                  tech-prd.html only when the user chose the tech document (spec 011)
+    deck.src.html                    optional, the source of a designed board deck (spec 012)
     board-deck.pptx  tech-prd.docx   optional, made by a companion when the user chose them
     board-deck.pdf  tech-prd.pdf     optional, printed from the views by the agent when the user chose PDF
     history/YYYY-MM-DD/          previous export sets

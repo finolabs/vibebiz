@@ -53,6 +53,8 @@ Nine slides plus an appendix, in this order, `n` 1 to 9 then `"appendix"`. The c
 
 ### Blocks and layouts
 
+This section shapes the board data and the fixed layout. How a designed deck looks is `references/core/deck-design.md`'s to decide.
+
 Each slide is one infographic: an answer-first title, one hero visual, and at most two or three supporting blocks, from the slide map's row, with `layout` naming the hero. Fill a block only from figures and fields on file; when its content is missing, leave it out and show the gap instead of an empty shape. When content fits no row, use the plain blocks (`text`, `list`, `figures`, `table`) and the closest hero; never force content into a shape it does not have. Present third-party frameworks in vibebiz's own geometry and plain words, crediting each card's origin in `frameworks[]`.
 
 `slide.composition` sets the body layout of slides 1 to 9, one of nine: `hero-side`, `hero-full`, `split-50`, `top-kpi-strip`, `bento`, `focus-banner`, `annotated`, `title-rail`, `statement` (the tech view ignores it). Left out, the template infers it from the hero. The pack command fills it from the framework map; set it yourself only to override the map for a reason the record gives.

@@ -104,7 +104,8 @@ conventions" lists them.
   ("Driver tree (KPI tree)" names `driver-tree`).
 * Export files (spec 008, core/package.md §7 step 1): in an idea folder,
   `exports/` holds the five files of a set, `history/`, and only these
-  optional files: `board-deck.pdf`, `tech-prd.pdf` (PDF header and end
+  optional files: `deck.src.html` (the designed deck's source, spec 012),
+  `board-deck.pdf`, `tech-prd.pdf` (PDF header and end
   marker), `board-deck.pptx` and `tech-prd.docx` (a zip holding
   `[Content_Types].xml` and the type's main part). Each must be a regular,
   non-empty file of its type; any other name is `unexpected-export`. The
@@ -1890,8 +1891,9 @@ def _has(name, dir_fd):
 
 
 EXPORT_FILES = ("board-deck.html", "tech-prd.html", "spec.md", "data.json", "links.md")
-# Optional files of a set: "pdf", or the main part a PowerPoint or Word zip must hold.
+# Optional files of a set: "text", "pdf", or the main part a PowerPoint or Word zip must hold.
 OPTIONAL_EXPORTS = {
+    "deck.src.html": "text",
     "board-deck.pdf": "pdf",
     "tech-prd.pdf": "pdf",
     "board-deck.pptx": "ppt/presentation.xml",
@@ -1904,6 +1906,8 @@ def _export_type_problem(handle, kind):
     size = os.fstat(handle.fileno()).st_size
     if size == 0:
         return "is empty"
+    if kind == "text":
+        return None
     if kind == "pdf":
         head = handle.read(5)
         handle.seek(max(0, size - 1024))
