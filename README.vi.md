@@ -7,7 +7,7 @@
 
 <h1 align="center">vibebiz</h1>
 
-<p align="center"><strong>Bạn nghĩ chuyện kinh doanh, vibebiz viết lại như một người phụ trách sản phẩm.</strong></p>
+<p align="center"><strong>Bạn nghĩ chuyện kinh doanh, vibebiz viết lại như một nhà chiến lược.</strong></p>
 
 <p align="center">Plugin cho Claude Cowork, Claude Code, Codex và Antigravity. vibebiz phỏng vấn bạn cho tới khi một ý tưởng kinh doanh, một đề xuất hay một báo cáo năm đủ rõ, đã được phản biện và đo lường được, rồi thiết kế bản trình bày riêng cho nội dung đó để bạn trình ban lãnh đạo.</p>
 
