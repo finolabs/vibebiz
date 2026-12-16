@@ -227,7 +227,9 @@ class PageScript(unittest.TestCase):
     def test_the_page_check_defines_every_function_it_calls(self):
         script = self.script()
         called = set(re.findall(r"(?<![.\w])([a-z]\w*)\(", script))
+        params = re.findall(r"function \w*\(([^)]*)\)", script)
         known = set(re.findall(r"function (\w+)\(", script)) | {"function", "for", "if", "while", "return"}
+        known |= set(",".join(params).split(","))
         browser = {"addEventListener", "getComputedStyle", "parseFloat"}
         self.assertEqual(called - known - browser, set())
 

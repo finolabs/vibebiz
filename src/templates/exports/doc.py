@@ -58,7 +58,8 @@ window.docCheck=function(){
         var x={l:q.left+scrollX,r:q.right+scrollX,t:q.top+scrollY+trim,b:q.bottom+scrollY-trim,s:t,n:n};
         boxes.forEach(function(y){if(y.n!==n&&Math.min(x.r,y.r)-Math.max(x.l,y.l)>2&&Math.min(x.b,y.b)-Math.max(x.t,y.t)>2)out.push(where+' overlap: '+y.s.slice(0,30)+' / '+t.slice(0,30));});
         boxes.push(x);});
-    }});
+    }
+    crossings(s,1).forEach(function(c){out.push(where+c);});});
   // Cells laid out as blocks (a narrow screen) are not a column.
   [].forEach.call(document.querySelectorAll('table'),function(tb,ti){
     var rows=[].slice.call(tb.rows),cols=0;rows.forEach(function(r){cols=Math.max(cols,r.cells.length);});

@@ -106,7 +106,9 @@ class Designed(unittest.TestCase):
             sys.path.pop(0)
         script = deck.SCRIPT
         called = set(re.findall(r"(?<![.\w])([a-z]\w*)\(", script))
+        params = re.findall(r"function \w*\(([^)]*)\)", script)
         known = set(re.findall(r"function (\w+)\(", script)) | {"function", "for", "if", "while", "return", "catch"}
+        known |= set(",".join(params).split(","))
         browser = {"addEventListener", "getComputedStyle", "parseFloat"}
         self.assertEqual(called - known - browser, set())
 
@@ -140,6 +142,39 @@ console.log(JSON.stringify([
   step('Escape', 2, 4), step('a', 2, 4),
   nearest([[-500, 220], [240, 960], [980, 1700]], 400), nearest([[-900, -180], [-120, 600]], 400)]));"""
         self.assertEqual(self.node(probe), [2, 3, 1, 1, 0, 1, 1, 0, 3, -1, None, 1, 1])
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node")
+    def test_a_connector_through_a_shape_or_a_word_is_found(self):
+        probe = self.functions("crossing") + """
+function diamond(x, y) { return Math.abs(x - 100) / 40 + Math.abs(y - 100) / 30 <= 1; }
+function run(x0, y0, x1, y1, hidden) {
+  var p = [], n = 100;
+  for (var i = 0; i <= n; i++) { var x = x0 + (x1 - x0) * i / n, y = y0 + (y1 - y0) * i / n;
+    p.push([x, y, !(hidden && hidden(x, y))]); }
+  return p; }
+var label = {l: 90, r: 130, t: 92, b: 108}, panel = {l: 0, r: 300, t: 0, b: 200};
+function box(b) { return function (x, y) { return within(b, x, y); }; }
+console.log(JSON.stringify([
+  crosses(run(0, 100, 200, 100), diamond, 3),
+  crosses(run(0, 100, 100, 100), diamond, 3),
+  crosses(run(0, 100, 60, 100), diamond, 3),
+  crosses(run(40, 75, 80, 75), diamond, 3),
+  crosses(run(40, 75, 80, 75), box({l: 60, r: 140, t: 70, b: 130}), 3),
+  crosses(run(60, 100, 160, 100, box(label)), box(label), 0),
+  crosses(run(60, 100, 160, 100), box(label), 0),
+  crosses(run(10, 100, 200, 100), box(panel), 3)]));"""
+        self.assertEqual(self.node(probe), [True, True, False, False, True, False, True, False])
+
+    def test_both_checks_look_for_crossings(self):
+        sys.path.insert(0, str(EXPORTS))
+        try:
+            import deck
+            import doc
+        finally:
+            sys.path.pop(0)
+        self.assertIn("crossings(s,k)", deck.DECK_CHECK)
+        self.assertIn("crossings(s,1)", doc.CHECK)
+        self.assertIn("' crossing: '", deck.SHARED_SCRIPT)
 
     def functions(self, name):
         sys.path.insert(0, str(EXPORTS))

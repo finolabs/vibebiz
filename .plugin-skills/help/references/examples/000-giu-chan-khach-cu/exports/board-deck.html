@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-mbVeBDBnBy9IBYYrHnS0GBmjR9V6DvNvKEQDQG10Gk0='; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-JqGszVV9NkjMbG2pAF5MiksQKwWp2wo5PoGvt/g0OC8='; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nhắc khách quay lại cửa hàng qua ứng dụng chat</title>
 <style>
@@ -1947,6 +1947,58 @@ function seen(e,k){
   var m=e.ownerSVGElement&&e.getScreenCTM(),b=e.getBoundingClientRect(),w=e.offsetWidth,h=e.offsetHeight;
   var by=m?Math.sqrt(Math.abs(m.a*m.d-m.b*m.c)):!w||!h?0:Math.abs(b.width/k-w)<=0.5&&Math.abs(b.height/k-h)<=0.5?k:Math.sqrt(b.width*b.height/w/h);
   return Math.round(parseFloat(getComputedStyle(e).fontSize)*by/k*10)/10;}
+// crossing: the arithmetic of a connector's crossing, on plain numbers: points [x, y, visible] along one connector,
+// inside(x, y) of one shape, box or line of text, and how deep inside a visible point must lie. A shape that holds
+// every point is the line's ground.
+function within(b,x,y){return x>=b.l&&x<=b.r&&y>=b.t&&y<=b.b;}
+function deep(inside,x,y,r){for(var i=0;i<8;i++){var a=i*Math.PI/4;if(!inside(x+r*Math.cos(a),y+r*Math.sin(a)))return false;}return inside(x,y);}
+function crosses(points,inside,r){
+  if(points.every(function(p){return inside(p[0],p[1]);}))return false;
+  return points.some(function(p){return p[2]&&deep(inside,p[0],p[1],r);});}
+// end crossing
+var UNDRAWN='defs,marker,symbol,clipPath,mask,pattern',FILLED=/^(rect|circle|ellipse|polygon|path)$/;
+// Connectors: lines with class link, or inside a g with it, or with a marker.
+function links(root){return [].filter.call(root.querySelectorAll('path,line,polyline'),function(e){
+  if(e.closest(UNDRAWN)||!e.getClientRects().length)return false;var c=getComputedStyle(e);
+  return e.classList.contains('link')||!!e.closest('g.link')||[c.markerStart,c.markerMid,c.markerEnd].some(function(m){return m&&m!=='none';});});}
+// Shapes and boxes a connector may cross: drawn SVG shapes (a path only when filled or closed) and HTML boxes with a ground or a border.
+function shapes(root){return [].filter.call(root.querySelectorAll('*'),function(o){
+  var c=getComputedStyle(o),n=o.localName;
+  if(o.closest(UNDRAWN)||c.visibility!=='visible'||!o.getClientRects().length)return false;
+  if(o.ownerSVGElement)return FILLED.test(n)&&(n==='path'?c.fill!=='none'||/z$/i.test((o.getAttribute('d')||'').trim()):c.fill!=='none'||c.stroke!=='none');
+  return n!=='svg'&&(rgb(c.backgroundColor)[3]>0||['Top','Right','Bottom','Left'].some(function(s){
+    return parseFloat(c['border'+s+'Width'])>0&&rgb(c['border'+s+'Color'])[3]>0;}));});}
+// The lines of text, each trimmed to the band its letters fill.
+function words(root,k){var out=[],w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n;
+  while((n=w.nextNode())){var t=n.textContent.trim(),p=n.parentElement;
+    if(!t||p.closest(UNDRAWN)||getComputedStyle(p).visibility!=='visible')continue;
+    var r=document.createRange(),size=seen(p,k)*k;r.selectNodeContents(n);
+    [].forEach.call(r.getClientRects(),function(q){if(q.width<1)return;var trim=Math.max(0,(q.height-size*0.72)/2);
+      out.push({l:q.left,r:q.right,t:q.top+trim,b:q.bottom-trim,s:t});});}
+  return out;}
+// Whether an opaque shape or box painted after the connector hides it at a point.
+function solid(o){var c=getComputedStyle(o),svg=o.ownerSVGElement;
+  if(svg&&!FILLED.test(o.localName))return false;
+  return rgb(svg?c.fill:c.backgroundColor)[3]*(svg?+c.fillOpacity:1)*+c.opacity>=0.99;}
+function shown(e,x,y){return !document.elementsFromPoint(x,y).some(function(o){
+  return o!==e&&!o.contains(e)&&(e.compareDocumentPosition(o)&4)&&solid(o);});}
+// One line for each connector and what it crosses: points every 2 px in page coordinates, shapes by their own outline.
+function crossings(root,k){
+  var out=[],all=shapes(root);
+  links(root).forEach(function(e,i){
+    var b=e.getBoundingClientRect();if(b.top<0||b.bottom>innerHeight)e.scrollIntoView({block:'center',behavior:'instant'});
+    var m=e.getScreenCTM(),len=e.getTotalLength(),n=Math.max(2,Math.ceil(len*Math.sqrt(Math.abs(m.a*m.d-m.b*m.c))/2)),pts=[];
+    for(var j=0;j<=n;j++){var p=e.getPointAtLength(len*j/n).matrixTransform(m);pts.push([p.x,p.y,shown(e,p.x,p.y)]);}
+    var own=e.closest('g.link')||e,name=own.id||e.id||own.textContent.trim().slice(0,30)||e.localName+' '+(i+1);
+    function add(what){var line=' crossing: '+name+' / '+what;if(out.indexOf(line)<0)out.push(line);}
+    all.forEach(function(o){if(own.contains(o))return;
+      var r=o.getBoundingClientRect(),box={l:r.left,r:r.right,t:r.top,b:r.bottom},inv=o.ownerSVGElement&&o.getScreenCTM().inverse();
+      if(!pts.some(function(p){return within(box,p[0],p[1]);}))return;
+      if(crosses(pts,inv?function(x,y){return within(box,x,y)&&o.isPointInFill(new DOMPoint(x,y).matrixTransform(inv));}
+          :function(x,y){return within(box,x,y);},3*k))
+        add(o.id||(o.ownerSVGElement?o.parentNode:o).textContent.trim().slice(0,30)||o.localName);});
+    words(root,k).forEach(function(q){if(crosses(pts,function(x,y){return within(q,x,y);},0))add(q.s.slice(0,30));});});
+  return out;}
 window.deckCheck=function(){
   var out=[],was=R.classList.contains('presenting');R.classList.remove('presenting');
   document.querySelectorAll('.slide').forEach(function(s){
@@ -1971,7 +2023,8 @@ window.deckCheck=function(){
         if(x.l<56||x.r>1226||x.t<24||x.b>704)out.push(s.id+' outside: '+t.slice(0,40));
         boxes.forEach(function(y){if(y.n!==n&&Math.min(x.r,y.r)-Math.max(x.l,y.l)>2&&Math.min(x.b,y.b)-Math.max(x.t,y.t)>2)out.push(s.id+' overlap: '+y.s.slice(0,30)+' / '+t.slice(0,30));});
         boxes.push(x);});
-    }});
+    }
+    crossings(s,k).forEach(function(c){out.push(s.id+c);});});
   if(was)R.classList.add('presenting');
   return out.length?out.join('\n'):'ok';};
 })();</script>
