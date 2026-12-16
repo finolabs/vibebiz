@@ -1389,6 +1389,20 @@ class CoreGuardsOnTheWorkingPage(unittest.TestCase):
                      "24%"):
             self.assertIn(want, text)
 
+    def test_a_block_drawn_as_words_keeps_its_axis_words(self):
+        blocks = [
+            {"type": "matrix", "form": "quadrant", "title": "Ưu tiên",
+             "x_axis": {"label": "Công sức", "low": "Ít công", "high": "Nhiều công"},
+             "quadrants": [{"label": "Làm ngay"}, {"label": "Để sau"}, {"label": "Bỏ"}, {"label": "Xem lại"}]},
+            {"type": "matrix", "form": "quadrant", "title": "Rủi ro", "x_axis": {"low": "Hiếm khi", "high": "Thường xuyên"},
+             "quadrants": [{"label": "Theo dõi"}, {"label": "Chặn"}, {"label": "Chấp nhận"}, {"label": "Giảm"}]},
+        ]
+        r = self._render(blocks)
+        for want in ("Công sức", "Ít công", "Nhiều công", "Hiếm khi", "Thường xuyên"):
+            self.assertIn(want, r["text"])
+        drawn = r["markup"][r["markup"].index('class="vb-fallback"'):r["markup"].index('id="sec-open"')]
+        self.assertNotIn("tag-gap", drawn)
+
     def test_a_unit_written_after_its_figure_prints_once(self):
         cases = (("tuần thử nhỏ", " tuần, chưa rõ", "220 tuần thử nhỏ, chưa rõ"),
                  ("lượt mua mỗi tháng", " mỗi tháng.", "220 lượt mua mỗi tháng."),

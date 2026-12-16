@@ -324,7 +324,7 @@
   // block's text fields, its figures (value and estimate badge) and its gap
   // markers, then every list or object inside it as a nested list.
   var FB_TEXT = ["label", "text", "name", "title", "category", "summary", "symptom", "problem", "change", "root",
-    "supplier", "input", "process", "output", "customer", "note", "condition", "kill_rule"];
+    "supplier", "input", "process", "output", "customer", "note", "condition", "kill_rule", "low", "high"];
   var FB_REF = /^(?:ref|figure_id|ref_high|[a-z]+(?:_[a-z]+)*_ref)$/;
   var FB_REF_LISTS = { refs: 1, figure_ids: 1, band_refs: 1 };
 

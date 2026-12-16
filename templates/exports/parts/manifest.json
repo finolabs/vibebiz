@@ -106,8 +106,8 @@
     "core": {
       "js": {
         "file": "core.js",
-        "bytes": 56349,
-        "sha256": "329bb360873ddbf330077260802d648efa101810810e5f445da7a2351a868e01"
+        "bytes": 56364,
+        "sha256": "6a4d6beb772a95dd2193fbcfd9c9c0a288a8979501e11188d0766967f4cc6949"
       },
       "shared": {
         "file": "core.shared.css",
@@ -339,5 +339,5 @@
       }
     }
   },
-  "build": "3d741e0dc0bb621003752a4fa4cf49ff346c8fae60e38efa66a6058a79ba6962"
+  "build": "0e68c8ef39ff4d8057e75a8954e2a0134e651ce6cd248e7fc31769cbfc8bc11a"
 }
