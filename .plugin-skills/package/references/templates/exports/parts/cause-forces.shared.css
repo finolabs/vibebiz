@@ -1,19 +1,19 @@
 /* vibebiz part: cause-forces */
-  .vb-force-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.45em;
-    color: var(--ink-2);
-    line-height: 1.35;
-    font-size: var(--fs-small);
-  }
-  .vb-force-item.is-hl {
-    color: var(--ink);
-    font-weight: 650;
-  }
-  .vb-forces-doc-sub {
-    font-size: var(--fs-small);
-    font-weight: 700;
-    color: var(--quiet);
-    margin-bottom: 0.35em;
-  }
+.vb-force-item {
+display: flex;
+align-items: flex-start;
+gap: 0.45em;
+color: var(--ink-2);
+line-height: 1.35;
+font-size: var(--fs-small);
+}
+.vb-force-item.is-hl {
+color: var(--ink);
+font-weight: 650;
+}
+.vb-forces-doc-sub {
+font-size: var(--fs-small);
+font-weight: 700;
+color: var(--quiet);
+margin-bottom: 0.35em;
+}

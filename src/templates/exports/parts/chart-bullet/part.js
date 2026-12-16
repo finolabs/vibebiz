@@ -224,8 +224,9 @@
         else tail = true;
       }
       if (isNum(rd.af)) {
-        var ax = px(rd.af.value);
-        svg.appendChild(svgEl("path", { d: vcBar(LX, T + 40, +Math.max(16, ax - LX).toFixed(1), 16, "right"), "class": "vb-bullet-actual" + (hl ? " is-hl" : "") }));
+        // The fill is as long as its value, never longer: a short one shrinks its corners, a zero draws none.
+        var aw = +(px(rd.af.value) - LX).toFixed(1);
+        if (aw > 0) svg.appendChild(svgEl("path", { d: vcBar(LX, T + 40, aw, 16, "right"), "class": "vb-bullet-actual" + (hl ? " is-hl" : "") }));
       }
       names.forEach(function (nm) {
         if (vcTW(nm[1], 14, true) <= nm[2]) vcT(svg, nm[0], T + 70, "vb-bullet-bname" + (nm[3] === 0 ? " is-b1" : ""), nm[1]);

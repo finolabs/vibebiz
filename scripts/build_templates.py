@@ -399,8 +399,8 @@ CSS_COMMENT_RE = re.compile(r"[ \t]*/\*(?!!).*?\*/[ \t]*\n?", re.S)
 
 
 def strip_css_comments(css: str) -> str:
-    """Drop style comments from the built parts; a /*! comment (the palette's source line) ships."""
-    return CSS_COMMENT_RE.sub("", css)
+    """Drop style comments and indentation from the built parts; a /*! comment (the palette's source line) ships."""
+    return re.sub(r"(?m)^[ \t]+", "", CSS_COMMENT_RE.sub("", css))
 
 
 def load_parts(src_dir: Path = SRC_DIR) -> dict:

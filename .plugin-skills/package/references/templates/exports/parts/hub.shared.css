@@ -1,99 +1,99 @@
 /* vibebiz part: hub */
-  @container slide (min-width: 681px) {
-    .vb-hub-svg.is-7s { max-height: 24cqw; }
-  }
-  .vb-hub-line {
-    stroke: var(--mark);
-    stroke-width: 1.5;
-  }
-  .vb-hub-line.is-mesh {
-    stroke: var(--rule);
-    stroke-width: 1.25;
-  }
-  .vb-hub-line.is-hl {
-    stroke: var(--accent);
-    stroke-width: 2;
-  }
-  .vb-hub-line.is-gap {
-    stroke: var(--gap-ink);
-    stroke-width: 1.5;
-    stroke-dasharray: 4 4;
-  }
-  .vb-hub-core-box {
-    fill: var(--deep);
-  }
-  .vb-hub-core-label {
-    fill: var(--on-deep);
-    font-weight: 700;
-  }
-  .vb-hub-core-val {
-    fill: var(--on-deep);
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-  }
-  .vb-hub-core-sub, .vb-hub-core-s {
-    fill: var(--on-deep-quiet);
-  }
-  .vb-hub-node-dot {
-    fill: var(--surface);
-    stroke: var(--accent);
-    stroke-width: 1.5;
-  }
-  .vb-hub-node-dot.is-primary {
-    fill: var(--accent-soft);
-  }
-  .vb-hub-node-dot.is-neutral {
-    stroke: var(--mark-2);
-  }
-  .vb-hub-node-dot.is-hl {
-    fill: var(--accent);
-    stroke: var(--accent);
-  }
-  .vb-hub-node-dot.is-gap {
-    fill: var(--surface);
-    stroke: var(--gap-ink);
-    stroke-dasharray: 4 3;
-  }
-  .vb-hub-node-label {
-    fill: var(--ink);
-    font-weight: 700;
-  }
-  .vb-hub-node-val {
-    fill: var(--acc-ink);
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-  }
-  .vb-hub-node-val.is-missing {
-    fill: var(--bad-ink);
-  }
-  .vb-hub-node-sub, .vb-hub-node-s {
-    fill: var(--quiet);
-  }
-  .vb-hub-gap-text {
-    fill: var(--gap-ink);
-  }
-  .vb-hub-hatch-ink { stroke: var(--hatch-ink); stroke-width: 1.5; }
-  .vb-hub-hatch-ink.on-deep { stroke: var(--on-deep-quiet); }
-  .vb-hub-doc-core {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.5em;
-    padding: var(--sp-2) var(--sp-3);
-    background: var(--accent-soft);
-    border-radius: var(--r-sm);
-    margin-bottom: var(--sp-3);
-  }
-  .vb-hub-doc-group {
-    font-size: var(--fs-small);
-    color: var(--quiet);
-    margin: var(--sp-3) 0 var(--sp-1);
-  }
-  .vb-hub-doc-group.is-primary { color: var(--accent); }
-  .vb-hub-doc-list li.is-hl { font-weight: 650; }
-  @media print {
-    .vb-hub-doc-core {
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
-    }
-  }
+@container slide (min-width: 681px) {
+.vb-hub-svg.is-7s { max-height: 24cqw; }
+}
+.vb-hub-line {
+stroke: var(--mark);
+stroke-width: 1.5;
+}
+.vb-hub-line.is-mesh {
+stroke: var(--rule);
+stroke-width: 1.25;
+}
+.vb-hub-line.is-hl {
+stroke: var(--accent);
+stroke-width: 2;
+}
+.vb-hub-line.is-gap {
+stroke: var(--gap-ink);
+stroke-width: 1.5;
+stroke-dasharray: 4 4;
+}
+.vb-hub-core-box {
+fill: var(--deep);
+}
+.vb-hub-core-label {
+fill: var(--on-deep);
+font-weight: 700;
+}
+.vb-hub-core-val {
+fill: var(--on-deep);
+font-weight: 700;
+font-variant-numeric: tabular-nums;
+}
+.vb-hub-core-sub, .vb-hub-core-s {
+fill: var(--on-deep-quiet);
+}
+.vb-hub-node-dot {
+fill: var(--surface);
+stroke: var(--accent);
+stroke-width: 1.5;
+}
+.vb-hub-node-dot.is-primary {
+fill: var(--accent-soft);
+}
+.vb-hub-node-dot.is-neutral {
+stroke: var(--mark-2);
+}
+.vb-hub-node-dot.is-hl {
+fill: var(--accent);
+stroke: var(--accent);
+}
+.vb-hub-node-dot.is-gap {
+fill: var(--surface);
+stroke: var(--gap-ink);
+stroke-dasharray: 4 3;
+}
+.vb-hub-node-label {
+fill: var(--ink);
+font-weight: 700;
+}
+.vb-hub-node-val {
+fill: var(--acc-ink);
+font-weight: 700;
+font-variant-numeric: tabular-nums;
+}
+.vb-hub-node-val.is-missing {
+fill: var(--bad-ink);
+}
+.vb-hub-node-sub, .vb-hub-node-s {
+fill: var(--quiet);
+}
+.vb-hub-gap-text {
+fill: var(--gap-ink);
+}
+.vb-hub-hatch-ink { stroke: var(--hatch-ink); stroke-width: 1.5; }
+.vb-hub-hatch-ink.on-deep { stroke: var(--on-deep-quiet); }
+.vb-hub-doc-core {
+display: flex;
+flex-wrap: wrap;
+align-items: baseline;
+gap: 0.5em;
+padding: var(--sp-2) var(--sp-3);
+background: var(--accent-soft);
+border-radius: var(--r-sm);
+margin-bottom: var(--sp-3);
+}
+.vb-hub-doc-group {
+font-size: var(--fs-small);
+color: var(--quiet);
+margin: var(--sp-3) 0 var(--sp-1);
+}
+.vb-hub-doc-group.is-primary { color: var(--accent); }
+.vb-hub-doc-list li.is-hl { font-weight: 650; }
+@media print {
+.vb-hub-doc-core {
+-webkit-print-color-adjust: exact;
+print-color-adjust: exact;
+}
+}
