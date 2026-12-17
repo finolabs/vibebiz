@@ -9,7 +9,7 @@
 
 <p align="center"><strong>Bạn nghĩ chuyện kinh doanh, vibebiz viết lại như một nhà chiến lược.</strong></p>
 
-<p align="center">Dành cho chủ doanh nghiệp, nhà sáng lập và giám đốc. vibebiz phỏng vấn bạn cho tới khi một ý tưởng kinh doanh, một đề xuất hay một báo cáo năm đủ rõ, đã được phản biện và đo lường được, rồi thiết kế bản trình bày riêng cho nội dung đó để bạn trình ban lãnh đạo. vibebiz là plugin chạy trong Claude Cowork, Claude Code, Codex và Antigravity.</p>
+<p align="center">Dành cho chủ doanh nghiệp, nhà sáng lập và giám đốc. Vibebiz phỏng vấn bạn cho tới khi một ý tưởng kinh doanh, một đề xuất hay một báo cáo năm đủ rõ, đã được phản biện và đo lường được, rồi thiết kế bản trình bày riêng cho nội dung đó để bạn trình ban lãnh đạo. Vibebiz là plugin chạy trong Claude Cowork, Claude Code, Codex và Antigravity.</p>
 
 <p align="center">
   <a href="https://github.com/finolabs/vibebiz/releases/latest"><img src="https://img.shields.io/github/v/release/finolabs/vibebiz" alt="Bản phát hành mới nhất"></a>
@@ -20,7 +20,7 @@
   <a href="#antigravity"><img src="https://img.shields.io/badge/Antigravity-plugin-7FE2CE" alt="Plugin cho Antigravity"></a>
 </p>
 
-<p align="center"><a href="https://finolabs.io/vi/vibebiz/">vibebiz trên finolabs.io</a> · <a href="README.md">English</a></p>
+<p align="center"><a href="https://finolabs.io/vi/vibebiz/">Vibebiz trên finolabs.io</a> · <a href="README.md">English</a></p>
 
 ## Các bản trình bày mẫu
 
@@ -61,7 +61,7 @@ Mọi công ty và con số đều là hư cấu. Các bản này được dựn
 
 ## Có gì trong bản phát hành
 
-vibebiz có sáu lệnh. Bạn cũng có thể nói thẳng mình muốn làm gì.
+Vibebiz có sáu lệnh. Bạn cũng có thể nói thẳng mình muốn làm gì.
 
 | Lệnh | Dùng để |
 |---|---|
@@ -100,15 +100,15 @@ agy plugin install https://github.com/finolabs/vibebiz
 
 Nếu gặp trục trặc, xem phần [Cài đặt](#cài-đặt).
 
-## vibebiz làm việc thế nào
+## Vibebiz làm việc thế nào
 
 1. **Bạn trả lời từng vòng ngắn.** Mỗi vòng có tối đa bốn câu hỏi dễ hiểu. Khi cần, vibebiz chọn phương pháp phù hợp trong bộ 41 phương pháp phân tích.
-2. **vibebiz phản biện ý tưởng.** Mỗi vòng phỏng vấn nêu một rủi ro cụ thể, và trước khi khuyên bạn triển khai, vibebiz cân nhắc các phương án ít tốn kém hơn, kể cả không làm gì. Mỗi mục tiêu cần có mức cần đạt, cách đo và số liệu ban đầu hoặc kế hoạch đo để có số liệu đó.
-3. **vibebiz đóng gói kết quả.** Bạn nhận bản trình bày cho ban lãnh đạo và, chỉ khi bạn chọn, một tài liệu chi tiết đi kèm. Số liệu có ghi nguồn; chỗ còn thiếu được đánh dấu chứ không tự điền.
+2. **Vibebiz phản biện ý tưởng.** Mỗi vòng phỏng vấn nêu một rủi ro cụ thể, và trước khi khuyên bạn triển khai, vibebiz cân nhắc các phương án ít tốn kém hơn, kể cả không làm gì. Mỗi mục tiêu cần có mức cần đạt, cách đo và số liệu ban đầu hoặc kế hoạch đo để có số liệu đó.
+3. **Vibebiz đóng gói kết quả.** Bạn nhận bản trình bày cho ban lãnh đạo và, chỉ khi bạn chọn, một tài liệu chi tiết đi kèm. Số liệu có ghi nguồn; chỗ còn thiếu được đánh dấu chứ không tự điền.
 
 ![Quy trình vibebiz, từ ý tưởng hay bài tổng kết đến bộ trình ban lãnh đạo](assets/diagrams/workflow.vi.png)
 
-vibebiz dành cho chủ doanh nghiệp, nhà sáng lập và giám đốc. Bạn không cần rành kỹ thuật hay lý thuyết quản trị. Ví dụ và gói kiến thức đi kèm hiện tập trung vào ngành bán lẻ. vibebiz dùng ngôn ngữ bạn trao đổi, mặc định là tiếng Việt.
+Vibebiz dành cho chủ doanh nghiệp, nhà sáng lập và giám đốc. Bạn không cần rành kỹ thuật hay lý thuyết quản trị. Ví dụ và gói kiến thức đi kèm hiện tập trung vào ngành bán lẻ. Vibebiz dùng ngôn ngữ bạn trao đổi, mặc định là tiếng Việt.
 
 ## Bắt đầu từ đây
 
@@ -129,7 +129,7 @@ Xong khi danh sách chỉ có một bản `vibebiz` đang bật và người dù
 
 ## Nền tảng hỗ trợ
 
-vibebiz dùng được ở mọi nơi ứng dụng của nó chạy: Cowork trên macOS, Windows, web và điện thoại; Claude Code, Codex và Antigravity trên các hệ điều hành mà từng ứng dụng hỗ trợ.
+Vibebiz dùng được ở mọi nơi ứng dụng của nó chạy: Cowork trên macOS, Windows, web và điện thoại; Claude Code, Codex và Antigravity trên các hệ điều hành mà từng ứng dụng hỗ trợ.
 
 | | Cowork | Claude Code | Codex | Antigravity |
 |---|---|---|---|---|
@@ -167,7 +167,7 @@ Khi đóng gói, vibebiz có thể hỏi bạn có muốn cài `diagram-design` 
 
 ## Quyền riêng tư
 
-vibebiz lưu tệp làm việc trong thư mục của bạn hoặc trên Google Drive và đăng Artifact ở chế độ riêng tư. Tệp làm việc trên Drive kế thừa quyền truy cập của thư mục, và quá trình đóng gói có thể dùng bản sao tạm thời. Ứng dụng bạn dùng cùng các tích hợp và công cụ đi kèm đã bật xử lý nội dung mà chúng nhận được (xem [PRIVACY.md](PRIVACY.md)).
+Vibebiz lưu tệp làm việc trong thư mục của bạn hoặc trên Google Drive và đăng Artifact ở chế độ riêng tư. Tệp làm việc trên Drive kế thừa quyền truy cập của thư mục, và quá trình đóng gói có thể dùng bản sao tạm thời. Ứng dụng bạn dùng cùng các tích hợp và công cụ đi kèm đã bật xử lý nội dung mà chúng nhận được (xem [PRIVACY.md](PRIVACY.md)).
 
 ## Đóng góp và bảo mật
 
@@ -175,7 +175,7 @@ vibebiz lưu tệp làm việc trong thư mục của bạn hoặc trên Google 
 
 ## Giấy phép
 
-vibebiz là phần mềm **công khai mã nguồn có điều kiện (source-available)** theo [PolyForm Noncommercial License 1.0.0](LICENSE), kèm một [giấy phép thương mại](COMMERCIAL-LICENSE.md) riêng.
+Vibebiz là phần mềm **công khai mã nguồn có điều kiện (source-available)** theo [PolyForm Noncommercial License 1.0.0](LICENSE), kèm một [giấy phép thương mại](COMMERCIAL-LICENSE.md) riêng.
 
 - **Miễn phí** cho mục đích cá nhân và các mục đích phi thương mại khác, cũng như cho doanh nghiệp chỉ dùng nội bộ nếu có tổng cộng dưới 100 nhân viên, người làm theo hợp đồng và chủ sở hữu, đồng thời tổng doanh thu gộp, vốn huy động và các dòng tiền vào khác trong 12 tháng liền trước dưới 1 triệu USD, tính cả các công ty liên kết.
 - Doanh nghiệp lớn hơn, việc cung cấp dịch vụ có thu phí cho khách hàng và việc đóng gói hoặc phân phối lại vibebiz trong sản phẩm hay dịch vụ thương mại đều cần giấy phép bằng văn bản, còn việc dùng vibebiz để xây dựng hoặc cung cấp sản phẩm hay dịch vụ cạnh tranh bị cấm.
@@ -184,4 +184,4 @@ Người đóng góp đồng ý với [CLA](CLA.md). Xem thêm [TERMS.md](TERMS.
 
 ## Ghi nhận
 
-vibebiz tương thích với Spec Kit 1.4.0 ([những phần được chuyển từ đó](UPSTREAM.md)). Thông báo bên thứ ba: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+Vibebiz tương thích với Spec Kit 1.4.0 ([những phần được chuyển từ đó](UPSTREAM.md)). Thông báo bên thứ ba: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
