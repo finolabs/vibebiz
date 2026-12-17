@@ -13,9 +13,7 @@ Load each module a step names, from this skill's own folder, when that step star
 
 Run the storage check (`references/core/workspace.md` §1) first; when it stops, stop.
 
-If the folder holds no idea folder under `specs/` (the fictional examples in `examples/` never count), say in one sentence that there is no idea to continue yet and that `/vibebiz:idea` starts one, and stop. If the table of contents is missing, restore it by the workspace module's rules before going on.
-
-Done when the run has a workspace holding at least one idea, or the user was told in one sentence why it stops.
+Done when storage is selected or the storage check stopped.
 
 ## 2. Pick the idea and what the user wants
 
@@ -33,13 +31,19 @@ First decide which of these the user's message asks for, from its meaning, in an
 
 When one message reports two events (for example a board outcome and a tech review), handle them one after the other, board outcome first.
 
-Then pick the idea by `references/core/workspace/pick-an-idea.md`, with the intent's filter: for a board outcome or presented, an idea whose `status` is `packaged` or `presented`; for a tech review, any idea; for change the outputs, an open idea that has an export (`latest_export` set); for the idea page, an idea with a `view` map; for resume, an open idea. For a board outcome with no packaged idea, add that vibebiz records the board's decision only for a version it packaged, and that `/vibebiz:package` makes one.
+If the workspace holds no idea folder under `specs/` (ignore `examples/`), say in one sentence that no saved idea was found, naming the folder searched. In local mode with Google Drive tools available, add that an idea saved in Drive opens from a session without a local folder. For any intent except resume or change the outputs, stop. For those two, start `idea` with the user's request, relevant chat context and the same storage and workspace. If the host cannot start it, apply `references/core/workspace.md` §§3–5, then run `references/core/specify.md` §§0–7 and the router loop from this skill's own references. Do not ask for another command.
 
-From here on, speak in the idea's `language` from `coverage.md`. A resume of an `approved` or `rejected` idea is a reopen. For a board outcome, presented, tech review, reopen, change the outputs or idea page, run §3 and go on where it says. For resume, go to §4.
+If the table of contents is missing, restore it by the workspace module's rules before picking an idea.
+
+Then pick the idea by `references/core/workspace/pick-an-idea.md`, with the intent's filter: for a board outcome or presented, an idea whose `status` is `packaged` or `presented`; for a tech review, any idea; for change the outputs, an open idea with an export (`latest_export` set) or with intake still open (specify §0); for the idea page, an idea with a `view` map; for resume, an open idea. For a board outcome with no packaged idea, add that vibebiz records the board's decision only for a version it packaged, and that `/vibebiz:package` makes one.
+
+From here on, speak in the idea's `language` from `coverage.md`. A resume of an `approved` or `rejected` idea is a reopen.
+
+When resuming an idea or changing the outputs, check “Intake still open” in `references/core/specify.md` §0. If it holds, read the current files by §4, then run specify §§1–7 and hand over to §6, skipping the summary. Treat any new request to change a deck or document as further intake input (§4 of specify). Otherwise go to §4 for resume and §3 for the other intents.
 
 Slides, a document or a PRD asked for in any other intent: router "Requests for outputs", after §3.
 
-Done when every event in the message has an intent and one idea is picked, or the user was told in one sentence why there is nothing to pick.
+Done when every event in the message has an intent and one idea is picked, the new idea has been handed off, or the user was told in one sentence why there is nothing to pick.
 
 ## 3. Record what happened outside vibebiz
 
@@ -79,7 +83,9 @@ If the idea's `status` is `needs-changes`, set it to `clarifying` first, as `ref
 
 Hand the idea to the router and run its loop from the start of a session, without reordering, merging or skipping its steps.
 
-Stop when the router stops (its "Budget" and "Readiness" sections); it closes the run with the idea's page and the table of contents. Read its "Close the run" section before the last message; the run is done when that section's "Done when" holds.
+Stop when the router stops (its "Budget" and "Readiness" sections); it closes the run with the idea's page and the table of contents. Read its "Close the run" section before the last message; follow its last-message instructions.
+
+Done when the router’s “Close the run” check holds.
 
 ## Refusals
 

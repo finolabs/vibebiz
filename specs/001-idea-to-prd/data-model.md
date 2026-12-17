@@ -32,7 +32,7 @@ Path: the folder open in Cowork (or its `vibebiz/` subfolder).
 | Field | Type | Rule |
 |---|---|---|
 | id | `NNN` | matches the folder number |
-| slug, title | text | slug from title without diacritics |
+| slug, title | text | slug from the initial title without diacritics; title may change |
 | language | `vi` \| `en` \| other code | set at intake (R10) |
 | vertical | text | defaults to the ground rules' vertical |
 | cynefin | `clear` \| `complicated` \| `complex` \| `chaotic` | set by the router, revisable (R9) |
@@ -41,7 +41,7 @@ Path: the folder open in Cowork (or its `vibebiz/` subfolder).
 | budget_rounds_used | integer | per session counter, reset at session start |
 | latest_export | date or null | folder name under `exports/` history |
 | view | optional map `{artifact, state, updated}` | `state` `on`, `stopped`, `paused` or `shared`; written only by the working-page module (spec 008) |
-| next_step | text | short next action in the user's language, written by the router after every round; the table of contents copies it |
+| next_step | text | short next action in the user's language; set by `core/specify.md` §0 before intake, then updated by the router after every round; the table of contents copies it |
 | created, updated | date | |
 | categories | map A–O → category | see below |
 

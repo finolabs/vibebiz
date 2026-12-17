@@ -8,6 +8,10 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 
 - The plugin now describes itself as a strategist, replacing product owner.
 
+### Fixed
+
+- Vibebiz saves your idea before asking questions and picks up an unanswered opening question when you return. If the folder has no saved idea, you can still use `continue` to start from your request or bring an existing deck as a source for a new one.
+
 ## [0.2.1] - 2026-12-16
 
 ### Changed

@@ -174,7 +174,7 @@ Before or after the first idea, the user records their organization's ground rul
 
 - **FR-001**: vibebiz MUST offer six entry points the user can invoke: start a new idea, continue an idea, show status, package an idea, record ground rules, and help.
 - **FR-002**: Starting a new idea MUST set up the standard workspace when absent, restore only missing pieces when partial, and never overwrite an existing file.
-- **FR-003**: The workspace MUST follow the fixed layout and English file names defined in `CLAUDE.md`; only the idea folder's slug comes from the user's title, without diacritics.
+- **FR-003**: The workspace MUST follow the fixed layout and English file names defined in `CLAUDE.md`; only the idea folder's slug comes from the initial title, without diacritics.
 - **FR-004**: The table of contents MUST list every idea with status, coverage, next step, links to outputs and last update, and MUST be rebuilt after every change vibebiz makes.
 - **FR-005**: Every entry point that needs a workspace MUST detect a session without a working folder and tell the user to open Cowork with a folder instead of running partway.
 
@@ -320,8 +320,8 @@ Readiness to package: A, C, D and E settled, each of their listed elements recor
 
 **Session flow**:
 
-1. First use of `/vibebiz:idea`: scaffold the workspace; offer ground rules in one round (year priorities, approval ceiling, vertical, mandatory human approvals) or defer them; offer the fictional example.
-2. Intake: one open question about the situation behind the idea; create `specs/NNN-<slug>/`, a draft requirement with gaps marked, and the first coverage record; show a short table of what is clear and missing.
+1. First use of `/vibebiz:idea`: scaffold the workspace. Once the user describes an idea, save their words, the draft with gaps marked and its first coverage record in `specs/NNN-<slug>/`. Then offer ground rules (year priorities, approval ceiling, vertical, mandatory human approvals) or defer them, and mention the fictional example.
+2. Intake: ask one open question about the situation behind the idea, update the saved draft, and show a short table of what is clear and missing. Resume an unfinished intake by the test in `core/specify.md` §0.
 3. Router loop: compute the frontier, choose the lens (and framework, Appendix F), ask one round, write back, update coverage, rebuild the table of contents; at the budget, offer continue, pause or draft.
 4. `/vibebiz:continue`: read the coverage record, summarize in three lines (settled, where it stopped, next question), resume the loop. Also records tech review of estimates and board outcomes.
 5. At readiness: business plan, Definition of Ready checklists for the board and the tech team, consistency analysis; any gap returns to the loop.
@@ -432,7 +432,7 @@ OKR has no card in the first release: when the organization uses OKRs, they are 
 
 ## Appendix H - Workspace, Docs, Help and Example
 
-**Workspace** (fixed English names; slug from the idea title without diacritics):
+**Workspace** (fixed English names; slug from the initial title without diacritics):
 
 ```
 index.html

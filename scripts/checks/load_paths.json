@@ -34,6 +34,11 @@
           "references/packs/frameworks/jobs-to-be-done.md"
         ]
       },
+      "first_use": {
+        "adds": [
+          "references/core/workspace/first-use.md"
+        ]
+      },
       "review": {
         "adds": [
           "references/core/review.md"
@@ -66,6 +71,19 @@
       "board_outcome": {
         "adds": [
           "references/core/outcomes.md"
+        ]
+      },
+      "open_intake": {
+        "adds": [
+          "references/core/specify.md"
+        ]
+      },
+      "empty_workspace_without_skill_handoff": {
+        "adds": [
+          "references/core/specify.md",
+          "references/core/workspace/first-use.md",
+          "references/core/workspace/new-idea-folder.md",
+          "references/core/workspace/scaffold.md"
         ]
       },
       "review": {

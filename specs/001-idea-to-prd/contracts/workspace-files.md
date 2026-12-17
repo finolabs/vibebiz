@@ -29,7 +29,7 @@ examples/000-<slug>/             same layout as an idea
 
 **Rules**
 
-- File and folder names are fixed and English; only `<slug>` varies, derived from the idea title without diacritics, lowercase, hyphenated.
+- File and folder names are fixed and English; only `<slug>` varies, derived from the initial idea title without diacritics, lowercase, hyphenated. Keep the original folder number and slug when the title changes (`core/workspace/new-idea-folder.md`).
 - `idea` on a partial workspace creates only missing files and reports them; it never overwrites.
 - Hand edits by the user are authoritative: modules re-read files before writing and append rather than rewrite records.
 - Every write ends with a table-of-contents rebuild from frontmatter; the JSON block lists exactly the idea folders present.

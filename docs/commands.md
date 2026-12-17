@@ -21,9 +21,9 @@ Lệnh này cũng dùng để **tổng kết một việc đang chạy**: bạn 
 **vibebiz sẽ làm gì**:
 
 1. Chuẩn bị thư mục làm việc nếu chưa có. Nếu thư mục đã có tệp khác, vibebiz hỏi bạn muốn dùng thư mục này hay tạo một thư mục con riêng (nên chọn thư mục con để tách biệt với tệp cá nhân). vibebiz chỉ bổ sung phần còn thiếu và không bao giờ ghi đè tệp nào của bạn.
-2. Lần đầu dùng, vibebiz mời bạn ghi vài luật chung cho mọi ý tưởng (ưu tiên năm nay, mức chi bạn tự duyệt, ngành hàng, việc luôn cần người duyệt). Bạn có thể để sau và ghi bất cứ lúc nào bằng `/vibebiz:constitution`.
-3. Hỏi một câu mở về tình huống thật gần nhất đã khiến bạn nghĩ tới ý tưởng. Câu này vẫn được hỏi dù ngay trong tin nhắn đầu tiên bạn đã xin bộ slide hay nói "làm luôn"; vibebiz chỉ bỏ qua khi bạn đã kể sẵn một tình huống thật gần đây.
-4. Tạo một thư mục riêng cho ý tưởng, viết bản nháp yêu cầu đầu tiên và cho bạn xem bảng những điểm đã rõ và còn thiếu.
+2. Khi bạn mô tả ý tưởng, vibebiz lưu ngay lời bạn nói vào một bản nháp và đánh dấu những chỗ chưa rõ. Nếu bạn mới gõ lệnh mà chưa kể ý tưởng, vibebiz hỏi bạn muốn làm gì trước.
+3. Lần đầu dùng, vibebiz mời bạn ghi vài luật chung cho mọi ý tưởng (ưu tiên năm nay, mức chi bạn tự duyệt, ngành hàng, việc luôn cần người duyệt). Bạn có thể để sau và ghi bất cứ lúc nào bằng `/vibebiz:constitution`.
+4. Hỏi một câu mở về tình huống thật gần nhất khiến bạn nghĩ tới ý tưởng, kể cả khi bạn đã xin bộ slide hay nói "làm luôn". Khi bạn trả lời, vibebiz bổ sung bản nháp và cho bạn xem những điểm đã rõ và còn thiếu.
 5. Dựng **trang ý tưởng** ngay sau câu mở đầu, gửi kèm câu hỏi đầu tiên, rồi cập nhật sau mỗi vòng: điều gì đã chốt, các con số tới lúc này, chỗ nào còn "chưa làm rõ" và bước tiếp theo. Ở ứng dụng có Artifact, đó là trang riêng tư chỉ mình bạn mở được; nếu không, đó là một trang trong thư mục của ý tưởng; phiên nào không làm được cả hai thì vibebiz tóm tắt trong khung chat. Đây là trang đang làm, chưa phải bản để trình ([câu hỏi 21](faq.md#21-trang-ý-tưởng-vibebiz-gửi-trong-lúc-hỏi-là-gì)).
 6. Hỏi từng vòng ngắn, mỗi vòng tối đa bốn câu, phần lớn là trắc nghiệm với phương án nên chọn đứng đầu. Vòng đầu luôn hỏi kết quả bạn muốn và cách đo, đồng thời nêu một lý do cụ thể khiến mục tiêu hay giải pháp bạn chọn có thể không đạt; vòng nào cũng nêu ít nhất một điều có thể sai. Vòng nào đi theo một phương pháp phân tích thì mở đầu bằng một dòng như "Bước 2/3: tìm gốc vấn đề" để bạn biết mình đang ở đâu; bạn chỉ cần trả lời, không phải chọn hay học phương pháp nào. Bạn có thể bỏ qua câu nào cũng được; câu bị bỏ qua không bị tính là đã đồng ý. Sau mỗi vòng, câu trả lời được ghi ngay vào tệp.
 7. Ngay vòng đầu, vibebiz hỏi người sẽ duyệt đã đặt câu hỏi nào chưa, chẳng hạn "Bỏ ra chừng ấy tiền thì thu về được bao nhiêu?". Câu nào được ghi lại sẽ có trang trả lời trong bản trình bày, hoặc thành câu hỏi còn mở có người trả lời.
@@ -36,15 +36,15 @@ Lệnh này cũng dùng để **tổng kết một việc đang chạy**: bạn 
 
 **vibebiz sẽ làm gì khi bạn làm tiếp**:
 
-1. Chọn ý tưởng bạn nhắc tới. Nếu bạn có nhiều ý tưởng đang làm dở, vibebiz hỏi bạn chọn ý tưởng nào.
+1. Chọn ý tưởng bạn nhắc tới. Nếu có nhiều ý tưởng đang làm dở, vibebiz hỏi bạn chọn ý tưởng nào. Nếu thư mục chưa có ý tưởng nào và bạn muốn làm tiếp hoặc sửa tài liệu, vibebiz bắt đầu từ yêu cầu của bạn ngay trong cuộc trò chuyện.
 2. Đọc lại các tệp của ý tưởng như hiện tại. Nếu bạn đã tự sửa tệp bằng tay, vibebiz tôn trọng và giữ nguyên phần bạn sửa.
-3. Tóm tắt trong ba dòng: điều gì đã rõ, lần trước dừng ở đâu và câu hỏi tiếp theo là gì.
+3. Nếu bạn chưa trả lời câu mở đầu, vibebiz hỏi lại câu đó. Khi bạn đã qua phần mở đầu, vibebiz tóm tắt trong ba dòng: điều gì đã rõ, lần trước dừng ở đâu và câu hỏi tiếp theo là gì.
 4. Cập nhật trang ý tưởng nếu từ lần trước có gì thay đổi, rồi gửi lại liên kết.
 5. Tiếp tục hỏi từng vòng ngắn như lúc bắt đầu.
 
 **Khi bạn muốn sửa bản trình bày đã làm** (đổi thứ tự trang, sửa câu chữ, bỏ một trang):
 
-1. vibebiz ghi chỗ sửa vào hồ sơ ý tưởng trước, kèm lý do bạn đưa ra, rồi đóng gói lại thành phiên bản mới.
+1. Với bản đã làm trong vibebiz, chỗ sửa và lý do bạn đưa ra được lưu trước khi đóng gói lại. Nếu bạn mang sẵn một bản trình bày, vibebiz dùng bản đó và yêu cầu sửa của bạn để bắt đầu, rồi làm một bản mới. Tệp gốc vẫn giữ nguyên.
 2. Trang đã làm xong không bao giờ bị sửa tay. Nhờ vậy lần đóng gói sau vẫn giữ đúng chỗ bạn đã sửa.
 3. Với bản tổng kết, trang đề xuất ở cuối không bỏ được.
 
