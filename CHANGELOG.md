@@ -21,7 +21,7 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 ### Fixed
 
 - Vibebiz saves your idea before asking questions and resumes unfinished intake when you return. Use `continue` to start from a request in an empty workspace or bring a deck that has no matching idea as a source for a new one.
-- New workspaces start with an empty idea list. Before this release the table of contents came with a sample idea 001 about winning customers back. If you never created it, nothing is lost, and the row goes the next time Vibebiz updates the list.
+- New workspaces start with an empty idea list. Before this release the table of contents came with a sample idea 001 about winning customers back. If you never created it, nothing is lost, and the row goes the next time vibebiz updates the list.
 
 ## [0.2.1] - 2026-12-16
 
