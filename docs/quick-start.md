@@ -80,7 +80,7 @@ Khi quay lại sau vài giờ hoặc vài ngày, bạn không cần nhớ lần 
 
 hoặc nói: *"Làm tiếp ý tưởng nhắc khách quay lại"*.
 
-Vibebiz đọc lại toàn bộ tệp và giữ nguyên các phần bạn đã tự sửa. Nếu câu mở đầu còn bỏ ngỏ, vibebiz hỏi lại câu đó. Nếu thư mục chưa có ý tưởng nào, vibebiz báo tên thư mục rồi bắt đầu từ yêu cầu của bạn. Với ý tưởng đã qua câu mở đầu, vibebiz gửi **bản tóm tắt đúng 3 dòng**:
+Vibebiz đọc lại toàn bộ tệp và giữ nguyên các phần bạn đã tự sửa. Nếu phần mở đầu còn dang dở, vibebiz tiếp tục từ chỗ đã lưu. Nếu thư mục chưa có ý tưởng nào, vibebiz báo tên thư mục rồi bắt đầu từ yêu cầu của bạn. Khi phần mở đầu đã hoàn tất, vibebiz gửi **bản tóm tắt đúng 3 dòng**:
 1. **Đã rõ**: các điểm quan trọng đã thống nhất.
 2. **Dừng ở**: ngày làm việc gần nhất và việc còn dang dở.
 3. **Câu hỏi tiếp theo**: chủ đề vibebiz sẽ hỏi tiếp.

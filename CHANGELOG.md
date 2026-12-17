@@ -10,7 +10,7 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 
 ### Fixed
 
-- Vibebiz saves your idea before asking questions and picks up an unanswered opening question when you return. If the folder has no saved idea, you can still use `continue` to start from your request or bring an existing deck as a source for a new one.
+- Vibebiz saves your idea before asking questions and resumes unfinished intake when you return. Use `continue` to start from a request in an empty workspace or bring a deck that has no matching idea as a source for a new one.
 
 ## [0.2.1] - 2026-12-16
 

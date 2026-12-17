@@ -12,9 +12,9 @@ Load each module a step names, from this skill's own folder, when that step star
 
 ## 1. Check where the workspace lives
 
-Run the storage check (`references/core/workspace.md` §1) first; when it stops, stop.
+If the command is bare and earlier chat supplies no subject, use “Find the description” in `references/core/specify.md` §0 before workspace setup. Otherwise run the storage check (`references/core/workspace.md` §1); in local mode resolve the root and folder state (§§2–3) before picking an idea.
 
-Done when storage is selected or the storage check stopped.
+Done when storage is selected or the skill is waiting for an idea or stopped.
 
 ## 2. Pick the idea and what the user wants
 
@@ -32,15 +32,19 @@ First decide which of these the user's message asks for, from its meaning, in an
 
 When one message reports two events (for example a board outcome and a tech review), handle them one after the other, board outcome first.
 
-If the workspace holds no idea folder under `specs/` (ignore `examples/`), say in one sentence that no saved idea was found, naming the folder searched. In local mode with Google Drive tools available, add that an idea saved in Drive opens from a session without a local folder. For any intent except resume or change the outputs, stop. For those two, start `idea` with the user's request, relevant chat context and the same storage and workspace. If the host cannot start it, apply `references/core/workspace.md` §§3–5, then run `references/core/specify.md` §§0–7 and the router loop from this skill's own references. Do not ask for another command.
+For **change the outputs** naming a specific deck or document, restrict the picker to eligible ideas whose recorded export (path, link or ID) or title positively matches the source. A sole candidate is no match. If none matches, start intake from the source.
+
+If `specs/` holds no idea (ignore `examples/`), say in one sentence that no saved idea was found, naming the folder searched. In local mode with Drive tools available, add that a Drive idea opens from a session without a local folder. Stop unless the intent is resume or change the outputs.
+
+When starting intake, hand over to `idea` with the request, relevant chat, and the selected storage and workspace. If the host cannot start it, follow `references/core/specify.md` “Find the description”, then workspace §§3–5, specify §§0–7 and the router here. Do not ask for another command.
 
 If the table of contents is missing, restore it by the workspace module's rules before picking an idea.
 
-Then pick the idea by `references/core/workspace/pick-an-idea.md`, with the intent's filter: for a board outcome or presented, an idea whose `status` is `packaged` or `presented`; for a tech review, any idea; for change the outputs, an open idea with an export (`latest_export` set) or with intake still open (specify §0); for the idea page, an idea with a `view` map; for resume, an open idea. For a board outcome with no packaged idea, add that vibebiz records the board's decision only for a version it packaged, and that `/vibebiz:package` makes one.
+Then pick the idea by `references/core/workspace/pick-an-idea.md`: for board outcome or presented, `packaged` or `presented`; for tech review, any idea; for change the outputs, an open idea with an export or unfinished intake (named sources must already match as above); for idea page, an idea with a `view` map; for resume, an open idea. For a board outcome with no packaged idea, say vibebiz can record the decision for a version it packaged and `/vibebiz:package` makes one.
 
 From here on, speak in the idea's `language` from `coverage.md`. A resume of an `approved` or `rejected` idea is a reopen.
 
-When resuming an idea or changing the outputs, check “Intake still open” in `references/core/specify.md` §0. If it holds, read the current files by §4, then run specify §§1–7 and hand over to §6, skipping the summary. Treat any new request to change a deck or document as further intake input (§4 of specify). Otherwise go to §4 for resume and §3 for the other intents.
+When resuming or changing outputs, check “Intake still open” in `references/core/specify.md` §0. If it holds, read the files by §4, save any new change or output request in Input (specify §4), and follow the resume point in specify §0 before handing over to §6. Otherwise go to §4 for resume and §3 for other intents.
 
 Slides, a document or a PRD asked for in any other intent: router "Requests for outputs", after §3.
 

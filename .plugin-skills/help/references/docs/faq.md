@@ -48,7 +48,7 @@ Dữ liệu của bạn **không bao giờ bị mất**. Sau mỗi vòng câu h�
 /vibebiz:continue
 ```
 
-vibebiz sẽ tóm tắt đúng 3 dòng: điều gì đã thống nhất, lần trước dừng ở đâu và câu hỏi tiếp theo là gì, giúp bạn bắt nhịp lại ngay mà không cần nhớ lại phiên làm việc cũ.
+Nếu phần mở đầu còn dang dở, vibebiz làm tiếp từ chỗ đã lưu. Sau phần này, bạn nhận ba dòng về điều đã thống nhất, chỗ dừng và câu hỏi tiếp theo.
 
 ---
 

@@ -20,8 +20,8 @@ Lệnh này cũng dùng để **tổng kết một việc đang chạy**: bạn 
 
 **vibebiz sẽ làm gì**:
 
-1. Chuẩn bị thư mục làm việc nếu chưa có. Nếu thư mục đã có tệp khác, vibebiz hỏi bạn muốn dùng thư mục này hay tạo một thư mục con riêng (nên chọn thư mục con để tách biệt với tệp cá nhân). vibebiz chỉ bổ sung phần còn thiếu và không bao giờ ghi đè tệp nào của bạn.
-2. Khi bạn mô tả ý tưởng, vibebiz lưu ngay lời bạn nói vào một bản nháp và đánh dấu những chỗ chưa rõ. Nếu bạn mới gõ lệnh mà chưa kể ý tưởng, vibebiz hỏi bạn muốn làm gì trước.
+1. Nếu bạn mới gõ lệnh, vibebiz hỏi bạn muốn làm ý tưởng gì trước khi chuẩn bị chỗ lưu. Khi thư mục trên máy đã có tệp khác mà chưa có chỗ làm việc cho vibebiz, bản nháp được lưu trong thư mục con `vibebiz/`. Với Google Drive, vibebiz hỏi bạn chọn thư mục khi cần và kiểm tra quyền trước khi ghi.
+2. Khi bạn mô tả ý tưởng, vibebiz lưu bản nháp, đánh dấu những chỗ chưa rõ và báo nơi bản nháp lưu lời bạn, kể cả phần liên quan từ cuộc trò chuyện trước đó.
 3. Lần đầu dùng, vibebiz mời bạn ghi vài luật chung cho mọi ý tưởng (ưu tiên năm nay, mức chi bạn tự duyệt, ngành hàng, việc luôn cần người duyệt). Bạn có thể để sau và ghi bất cứ lúc nào bằng `/vibebiz:constitution`.
 4. Hỏi một câu mở về tình huống thật gần nhất khiến bạn nghĩ tới ý tưởng. Xin bộ slide hay nói "làm luôn" vẫn phải qua phần này, và vibebiz chỉ bỏ qua khi bạn đã kể sẵn một tình huống thật gần đây. Khi đã có tình huống, vibebiz ghi lại làm câu trả lời mở đầu trong bản nháp và cho bạn xem những điểm đã rõ và còn thiếu.
 5. Dựng **trang ý tưởng** ngay sau phần mở đầu, gửi kèm câu hỏi đầu tiên, rồi cập nhật sau mỗi vòng: điều gì đã chốt, các con số tới lúc này, chỗ nào còn "chưa làm rõ" và bước tiếp theo. Ở ứng dụng có Artifact, đó là trang riêng tư chỉ mình bạn mở được; nếu không, đó là một trang trong thư mục của ý tưởng; phiên nào không làm được cả hai thì vibebiz tóm tắt trong khung chat. Đây là trang đang làm, chưa phải bản để trình ([câu hỏi 21](faq.md#21-trang-ý-tưởng-vibebiz-gửi-trong-lúc-hỏi-là-gì)).
@@ -38,7 +38,7 @@ Lệnh này cũng dùng để **tổng kết một việc đang chạy**: bạn 
 
 1. Chọn ý tưởng bạn nhắc tới. Nếu có nhiều ý tưởng đang làm dở, vibebiz hỏi bạn chọn ý tưởng nào. Nếu thư mục chưa có ý tưởng nào và bạn muốn làm tiếp hoặc sửa tài liệu, vibebiz bắt đầu từ yêu cầu của bạn ngay trong cuộc trò chuyện.
 2. Đọc lại các tệp của ý tưởng như hiện tại. Nếu bạn đã tự sửa tệp bằng tay, vibebiz tôn trọng và giữ nguyên phần bạn sửa.
-3. Nếu bạn chưa trả lời câu mở đầu, vibebiz hỏi lại câu đó. Khi bạn đã qua phần mở đầu, vibebiz tóm tắt trong ba dòng: điều gì đã rõ, lần trước dừng ở đâu và câu hỏi tiếp theo là gì.
+3. Nếu phần mở đầu còn dang dở, vibebiz tiếp tục từ chỗ đã lưu, kể cả khi bạn đã trả lời câu mở đầu. Sau khi phần này hoàn tất, các lần quay lại bắt đầu bằng ba dòng tóm tắt về những gì đã rõ, chỗ dừng lần trước và câu hỏi tiếp theo.
 4. Cập nhật trang ý tưởng nếu từ lần trước có gì thay đổi, rồi gửi lại liên kết.
 5. Tiếp tục hỏi từng vòng ngắn như lúc bắt đầu.
 

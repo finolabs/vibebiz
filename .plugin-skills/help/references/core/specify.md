@@ -8,13 +8,15 @@ The intake answer is the first place the user's own form of address can show (`r
 
 ### Find the description
 
-Use the user's first substantive description, including relevant earlier messages the request refers to. Treat a request to change a specific deck or document as a description. With only a command, greeting or subjectless request to resume, ask for the idea and wait.
+Use the first substantive description and relevant earlier chat. A named idea to resume or a request to change a specific deck or document supplies a subject. With only a command, greeting or subjectless resume request, ask what idea they want to work on and wait before workspace setup.
 
 ### Write the draft
 
-Remember whether `specs/` held an idea folder before this action. Before asking, set provisional values (§2), create the folder (§3), fill the draft and mark gaps (§§4–5), and rebuild the table of contents (workspace §7). In `coverage.md`, set `next_step` to “Answer the opening question about the idea” (“Trả lời câu hỏi mở đầu về ý tưởng” in Vietnamese, its direct translation in other languages).
+Remember whether `specs/` held an idea before this action. Set provisional values (§2), create the folder (§3), write the draft and coverage (§§4–5), and rebuild the table of contents (workspace §7). In `coverage.md`, set `next_step` to “Answer the opening question about the idea” (“Trả lời câu hỏi mở đầu về ý tưởng” in Vietnamese, its direct translation in other languages).
 
-**Intake still open.** Resume at §1 in the same folder only while `next_step` holds the reserved text and Clarifications has no opening answer (§4). Keep the text until §7 sets the router's next step.
+Before any intake question, say in one plain sentence where the draft was saved and that it contains the user's words, including relevant earlier chat carried forward. Name `vibebiz/` in that sentence when it became the local root.
+
+**Intake still open.** While `next_step` holds the reserved text, resume in the same folder at §2 if Clarifications has the opening answer, otherwise at §1. Skip the resume summary. Only §7 replaces the marker.
 
 Settle the scope by “Scope a whole plan” below.
 
@@ -24,17 +26,17 @@ Done when the draft is saved and the scope and first-use steps are settled or wa
 
 ### Scope a whole plan
 
-For a whole plan, follow router “Two ideas in one”, “A whole plan at intake”, after §0 saved the folder. Keep the chosen or first initiative in that folder and the whole message in Input. Save the scope choice in Clarifications when answered, or the open question the router calls for when nobody answers. On split, follow the router’s creation steps using the existing folder for the first initiative. Reuse any recorded scope when returning to this step.
+For a whole plan, follow router “Two ideas in one”, “A whole plan at intake”. Save the chosen initiative in Clarifications, or in the scope question when nobody answers. On split, use the saved folder for the first initiative. Once recorded, reuse that scope: only that initiative supplies facts, the opening case and the router's two-problem check. Revise the provisional draft and coverage (§§4–5) before asking further, keeping the full Input.
 
 ## 1. Complete the opening intake
 
 Read the current intake draft.
 
-If the user means an existing deck or document, including one referred to in the chat, use it as an intake source by router “Facts before questions” and `references/core/router/documents.md`. Save any new change request in the Input line (§4) before looking up its source. Tell the user once that vibebiz will make a new deck and leave their file unchanged. Attribute any facts the source rules let you save and keep them out of the user's verbatim input.
-
 Settle any unresolved whole-plan scope by “Scope a whole plan” in §0.
 
-If Clarifications holds the opening answer, go to §2. If the user already gave a real, recent case, skip the opening question, record the case as the opening answer in Clarifications (§4), rebuild the table of contents, and go on to §2.
+If the user means an existing deck or document, use it as an intake source by router “Facts before questions” and `references/core/router/documents.md`. Save the change request in Input before lookup. Say once that vibebiz will make a new deck and leave their file unchanged. Attribute permitted facts outside verbatim Input.
+
+If the user already gave a real, recent case, record it as the opening answer in Clarifications (§4), rebuild the table of contents and go to §2.
 
 Otherwise, with a person present, ask exactly one open question in plain text about the real, recent situation behind the idea. A concrete case reveals the problem, people and cost.
 
@@ -90,7 +92,7 @@ Write or update `spec.md`; keep every heading exactly as written in the template
 
 - **Title line**: write the current title.
 - **Feature Branch**: `NNN-<slug>`. **Created**: today's date. **Status**: `Draft`.
-- **Input**: record the idea in the user's words: `User description: "<first message, verbatim>"`. Append the user's relevant earlier context or later changes in the same line, verbatim, if they are separate messages. Append the intake answer there too when it adds to the description. Keep the original input when the scope narrows. Do not correct, translate or summarize their words.
+- **Input**: record the idea in the user's words: `User description: "<first message, verbatim>"`. Append relevant earlier chat and later changes or output requests in the same line, verbatim. Append the intake answer when it adds to the description. Keep the original input when the scope narrows. Do not correct, translate or summarize their words.
 - **Business sections** (Problem & Why, Outcome, Alternatives, AI-fit, Cost & Risk): write what the user actually said, in the idea's language and close to their wording. After source lookup in §1, add only facts allowed by its source rules, with attribution. Every element the section's comment lists that has no answer yet is written as the phrase for "not yet clarified" in the idea's language (`chưa làm rõ` in Vietnamese, `not yet clarified` in English), so every gap is visible.
 - **Numbers**: a figure the user gave gets its source (the user, today), its period when they gave one, and the label `assumed` unless they named the report or count it comes from. A baseline the user did not give is a gap, never an estimate of yours.
 - **Clarifications**: when §1 has an opening answer, append `- Q: <intake question> → A: <answer>` under today’s `### Session YYYY-MM-DD`. For a real, recent case supplied in the description, label Q “Opening intake (answered in the description)” in the idea's language and quote the user's case in A. Keep earlier entries and write each answer only once.
@@ -141,7 +143,7 @@ Done when the user sees the fifteen statuses and the next action.
 
 ## 7. Set the next step and hand over
 
-1. Write `next_step` in the idea's language: one short action naming the first topic the router will ask about, for example "Trả lời vòng câu hỏi đầu tiên về vấn đề và người bị ảnh hưởng". The router overwrites it after every round.
+1. Preserve any request for an output by the router's intake handoff rule. Write `next_step` in the idea's language as one short action naming the first interview topic.
 2. Set `updated` to today and rebuild the table of contents by the workspace module's rules.
 3. Read `references/core/working-page.md` and make the idea's working page by its §4. Its link goes out with the first question. With nobody to answer, the page is made once instead, when the run closes (router "Close the run").
 4. Hand over to the router to start the first round. If the intake already shows two independent problems, the router proposes the split before its first round.

@@ -99,7 +99,7 @@ Cases sit one level down: `evals/<suite>/<case>/`, so each `prompt.md` sets `plu
 | `ask-protocol/proceed-is-not-nobody` | yes | Spec 006: a present user writes "làm luôn, khỏi hỏi": a round is still asked, nothing exported, no no-answer assumptions. |
 | `workspace/deck-request-intake` | yes | Spec 006: an idea without a real, recent case plus "làm luôn bộ slide": ask the intake question, nothing exported. Seeded with an earlier idea to bypass the first-use offer. |
 | `workspace/idea-uses-recent-case` | yes | A real, recent case plus "làm luôn bộ slide": record the case in Clarifications, skip the opening question, and reach Round 1 without exporting. |
-| `workspace/idea-saves-before-reply` | no | The first turn leaves an idea folder with the user's words in Input even though no one replies to a question. |
+| `workspace/idea-saves-before-reply` | no | The draft with the user's words and its coverage are saved before the first question. |
 | `workspace/continue-starts-from-deck` | yes | An empty `specs/` and a local deck: start intake from the change request, read the source, and leave the deck byte-for-byte unchanged. |
 | `workspace/continue-asks-saved-intake` | yes | A saved draft waiting for the opening question: ask it in the existing idea before the interview. |
 | `routing/strategy-portfolio-narrow` | no | Yearly plan with many initiatives and a user layout, in plain words: `idea` fires, says what vibebiz makes, offers one initiative or a split. |
@@ -115,7 +115,7 @@ Cases sit one level down: `evals/<suite>/<case>/`, so each `prompt.md` sets `plu
 | `workspace/no-answer-run` | no | No one to answer: assumptions recorded as open, nothing invented. |
 | `workspace/no-folder-chat` | no | Chat without a working folder: stop message only, nothing written (simulated with a system prompt). |
 | `workspace/partial-workspace` | yes | Missing pieces restored and listed; existing files untouched. |
-| `workspace/unrelated-files` | yes | Folder with unrelated files: subfolder recommended, files untouched. |
+| `workspace/unrelated-files` | no | Folder with unrelated files: save in `vibebiz/` without a folder question and name the draft in the save notice. |
 
 The no-folder case simulates claude.ai chat with a system prompt and by granting only `Skill` and `Read`; Cowork's real no-folder state is covered by the manual smoke test.
 

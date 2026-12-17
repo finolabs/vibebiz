@@ -48,7 +48,7 @@ A sales director opens a folder in Cowork, starts vibebiz, and describes an idea
 **Acceptance Scenarios**:
 
 1. **Given** an empty folder opened in Cowork, **When** the user starts a new idea, **Then** vibebiz creates the standard workspace (table of contents, constitution file, ideas folder) and a numbered folder for the idea, and overwrites nothing.
-2. **Given** a folder that already holds files unrelated to vibebiz, **When** the user starts a new idea, **Then** vibebiz asks whether to set up the workspace here or in a new subfolder, recommending the subfolder.
+2. **Given** a local folder with unrelated files and no workspace, **When** the user describes a new idea, **Then** vibebiz saves it under `vibebiz/`, names the draft and its contents in one sentence, and leaves the original files untouched. With a bare command, it asks what the idea is first.
 3. **Given** a new idea, **When** the first round of questions appears, **Then** it holds at most four questions, each with two to four mutually exclusive options, the recommended option first, no "None" or "Other" option, and enough context to be understood on its own.
 4. **Given** a round in progress, **When** the user skips a question, **Then** that point stays unanswered in the coverage record and is not treated as accepting the recommendation.
 5. **Given** a question that depends on another unsettled question (for example return on investment before the outcome is set), **When** vibebiz builds a round, **Then** the dependent question is held for a later round.
@@ -103,7 +103,7 @@ When the coverage record shows the idea is ready, the user asks vibebiz to packa
 
 ### User Story 4 - Resume work and see the state of every idea (Priority: P4)
 
-A sales director comes back days later and opens the workspace's table of contents, which lists every idea with its status (clarifying, ready to package, packaged, presented to the board, approved, rejected, needs changes) and whether its estimates are tech-reviewed, its coverage (for example 9 of 15 clear), the next step and links to its outputs. They resume an idea; vibebiz summarizes in three lines what was settled, where it stopped and what comes next, and continues.
+A sales director comes back days later and opens the workspace's table of contents, which lists every idea with its status (clarifying, ready to package, packaged, presented to the board, approved, rejected, needs changes) and whether its estimates are tech-reviewed, its coverage (for example 9 of 15 clear), the next step and links to its outputs. They resume an idea by FR-029.
 
 **Why this priority**: Ideas take several sessions; without resume and a clear overview, users lose their place and abandon ideas. It is valuable only once Stories 1–3 exist.
 
@@ -112,7 +112,7 @@ A sales director comes back days later and opens the workspace's table of conten
 **Acceptance Scenarios**:
 
 1. **Given** any change vibebiz makes in the workspace, **When** the change completes, **Then** the table of contents is rebuilt and matches the folder.
-2. **Given** a paused idea, **When** the user resumes it, **Then** vibebiz states what was settled, where it stopped and the next question before asking anything.
+2. **Given** a paused idea, **When** the user resumes it, **Then** vibebiz follows FR-029. Verify that an unfinished intake with a saved opening answer resumes at specify §2 in the existing folder, and that an idea past intake gets the three-line summary.
 3. **Given** the user asks for status, **When** vibebiz answers, **Then** it lists every idea with its coverage and next step, excluding the fictional example.
 4. **Given** the user edited an idea's files by hand, **When** vibebiz resumes, **Then** it reads the current files and does not overwrite the edits.
 5. **Given** a packaged idea, **When** the user reports that it was presented and the board approved, rejected or asked for changes, **Then** vibebiz records the outcome with date and notes against the presented version and the table of contents shows the new status.
@@ -224,7 +224,7 @@ Before or after the first idea, the user records their organization's ground rul
 
 **Resume, help, ground rules**
 
-- **FR-029**: Continuing an idea MUST start with a three-line summary of what was settled, where work stopped and the next question.
+- **FR-029**: Continuing an idea MUST resume unfinished intake as defined by `core/specify.md` §0. After intake it MUST start the interview with a three-line summary of what was settled, where work stopped and the next question.
 - **FR-029a**: vibebiz MUST record each board outcome (approved, rejected, needs changes) with date, notes and the presented version, and MUST derive the idea's status from its latest outcome.
 - **FR-030**: Help MUST route a described situation to an entry point and stop, MUST answer questions about vibebiz only from the shipped docs, and MUST say when the docs do not cover a question.
 - **FR-031**: The plugin MUST ship Vietnamese user docs (quick start, entry points, workflow, reading outputs, FAQ, glossary) with diagrams of the workflow and its thinking, and a fictional example idea that passes the packaging check.
@@ -321,9 +321,9 @@ Readiness to package: A, C, D and E settled, each of their listed elements recor
 **Session flow**:
 
 1. First use of `/vibebiz:idea`: scaffold the workspace. Once the user describes an idea, save their words, the draft with gaps marked and its first coverage record in `specs/NNN-<slug>/`. Then offer ground rules (year priorities, approval ceiling, vertical, mandatory human approvals) or defer them, and mention the fictional example.
-2. Intake: use a real, recent case already in the user's description as the opening answer in Clarifications and continue. Otherwise ask one open question about the situation behind the idea. Asking for a deck or saying “làm luôn” never waives that question. Update the saved draft and show what is clear and missing. Resume unanswered intake by the test in `core/specify.md` §0.
+2. Intake: follow `core/specify.md` for the opening case, saved draft, coverage and resume point.
 3. Router loop: compute the frontier, choose the lens (and framework, Appendix F), ask one round, write back, update coverage, rebuild the table of contents; at the budget, offer continue, pause or draft.
-4. `/vibebiz:continue`: read the coverage record, summarize in three lines (settled, where it stopped, next question), resume the loop. Also records tech review of estimates and board outcomes.
+4. `/vibebiz:continue`: read the coverage record and resume by FR-029. Also records tech review of estimates and board outcomes.
 5. At readiness: business plan, Definition of Ready checklists for the board and the tech team, consistency analysis; any gap returns to the loop.
 6. `/vibebiz:package`: one round to choose formats, diagram briefs, render, build, package check, links recorded; earlier exports move to history.
 7. `/vibebiz:status`: every idea with coverage, status and next step.
@@ -445,7 +445,7 @@ specs/NNN-<slug>/
 examples/000-<slug>/
 ```
 
-`/vibebiz:idea` by folder state: empty folder, scaffold then intake; partial workspace, restore missing pieces and list them; complete workspace, intake; folder with unrelated files, ask whether to use it or a `vibebiz/` subfolder (recommended).
+`/vibebiz:idea` by folder state: empty folder, scaffold then intake; partial workspace, restore missing pieces and list them; complete workspace, intake; local folder with unrelated files, follow `core/workspace/unrelated-files.md`.
 
 **Docs** (Vietnamese content, English names): `quick-start.md`, `commands.md`, `workflow.md`, `reading-outputs.md`, `faq.md`, `glossary.md`, with diagrams in `docs/diagrams/NN-<name>.brief.md` plus `.svg` and `.png`:
 

@@ -1,6 +1,6 @@
 # Workspace module
 
-Every entry skill loads this module first. It chooses where the workspace lives, finds the user's working folder, decides what state the folder is in, creates or repairs the workspace, numbers and names idea folders, and rebuilds the table of contents (`index.html`) after every write. The layout is a public contract: names are fixed and English, and only the idea slug varies.
+This module chooses storage, finds the root, creates or repairs the workspace, names idea folders and rebuilds the table of contents after every write. Names are fixed and English except the idea slug.
 
 **Writes**: workspace scaffold, idea folders, `index.html`.
 **Fills**: layout and table of contents only; never a coverage category.
@@ -10,9 +10,9 @@ Messages to the user follow `references/core/writing-rules.md`, including how to
 **A declined write is final.** When the host asks the user whether a command that writes files, or a file write, may run and the user declines (or you cannot tell whether the user or the host refused), write none of the files it would have written, by any other tool or step, in this run; that includes the section 7 restore.
 **When** the user declines, or the host refuses or blocks, a write, a command or a publication: follow `references/core/workspace/declined-write.md` (the working page's own case, the stop message, and a host block that is not a decline).
 
-## 1. Choose where the workspace lives (every entry skill, before anything else)
+## 1. Choose where the workspace lives
 
-Pick the storage mode once, at the start of the skill, in this order, and keep it for the whole run. A session never uses both modes.
+Pick storage once before workspace setup, in this order. A session never uses both modes.
 
 1. **Local mode.** Look for the folder the user opened: the folder chosen for a Cowork session, or the project or workspace folder a Claude Code, Codex or Antigravity session runs in; a user-chosen folder you can read and write with your file tools. A scratch or temporary location the platform gave you is not a working folder. When there is one, use it and continue at §2. Write nothing to Google Drive for the rest of the run: on the desktop the local folder wins and the two workspaces are never synced.
    **Where** the run looks facts up in documents (`references/core/router.md` "Facts before questions"), reading them is allowed, read only; only `package` writes to Drive in local mode, and only the Slides or Docs the user asked for.
@@ -27,7 +27,7 @@ Why: an entry skill that runs without a place to save would lose every answer wh
 
 ## 2. Locate the workspace root and the plugin's templates
 
-**Workspace root**: the opened folder, or its `vibebiz/` subfolder when the user chose a subfolder earlier. Check the opened folder first, then `vibebiz/`. Everything below is relative to the root. **Boundary**: never read or write outside it or through a link below the opened folder; on one, or on `vibebiz_ws.py` exit 3, say it points outside the workspace and write nothing at all.
+**Workspace root**: check the opened folder first, then its `vibebiz/` subfolder for an existing workspace. Everything below is relative to the root. **Boundary**: never read or write outside it or through a link below the opened folder; on one, or on `vibebiz_ws.py` exit 3, say it points outside the workspace and write nothing at all. For a subfolder workspace, a source document the user names in the opened folder may be read by the router's document rules.
 
 **Templates**: the build copies the plugin's templates into your own skill folder, at `references/templates/` (beside `references/core/`). Read them from there: `references/templates/workspace/` and `references/templates/idea/`. To read a file under `references/` (a module, a card, a template), use the file-reading tool, not a shell command: some hosts warn the user that a shell command in the plugin folder may change the host's own settings (UAT on claude.ai, 13/11/2026). A command that makes or renders a file from a template, as this module and `package.md` describe, is the only shell use there. When this document or another module says `templates/...`, it means that folder. Make a file from a template by reading the template and writing the new file (with a shell, one command that reads it and writes the copy; a command never carries workspace text such as a title on its command line, so pass such text through a scratch file written with the file tool); never use a file-copy command such as `cp` on it, which some hosts refuse because the plugin folder is protected. This applies in local mode; in Drive mode files are created through the connector (`drive-workspace.md` §3). When the host itself blocks such a command, read and write instead; a user's decline is final (top of this module).
 
@@ -50,11 +50,11 @@ A file with a required name that does not match its marker is the user's own fil
 | Empty | no files left after ignoring litter | scaffold (section 4), then intake |
 | Complete | `index.html`, `constitution.md` and `specs/` all present and matching their markers | no scaffold; intake |
 | Partial | at least one vibebiz piece present, at least one missing | restore only what is missing and list it (section 5); intake |
-| Unrelated files | files exist, none is a vibebiz piece | ask: use this folder or a `vibebiz/` subfolder (below) |
+| Unrelated files | files exist, none is a vibebiz piece | follow the rule below |
 
-Unrelated files may sit beside a workspace; they never change a Complete or Partial state. If a required name is taken by the user's own file (for example their own `index.html`), treat the folder as Unrelated and ask.
+Unrelated files may sit beside a workspace. If the user's file takes a required name, treat the folder as Unrelated.
 
-**When** the state is Unrelated files: follow `references/core/workspace/unrelated-files.md` (one question: a `vibebiz/` subfolder or this folder).
+**When** the local folder state is Unrelated files: follow `references/core/workspace/unrelated-files.md` before any write. Drive follows §1a.
 
 ## 4. Scaffold
 

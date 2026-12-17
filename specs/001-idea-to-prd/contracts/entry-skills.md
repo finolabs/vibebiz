@@ -9,6 +9,8 @@ The plugin's only user-facing interface: six skills invoked as `/vibebiz:<name>`
 | `status` | "/vibebiz:status", "where are my ideas" | workspace | List ideas with status, coverage, next step; excludes examples | nothing but the table of contents | after the list |
 | `package` | "/vibebiz:package", "make the slides / PRD" | an idea exists | Readiness check (offer draft below it); plan, checklists, analysis; one round for formats and whether to add the tech document (spec 011); diagram briefs and rendering; build exports from `data.json`; package check; move the previous set to history | plan, checklists, diagrams, exports, links | outputs delivered with links, or a failed check returned to the loop |
 | `constitution` | "/vibebiz:constitution", "set our ground rules" | workspace | One round of up to four questions; optional strategy map and OKRs | `constitution.md` | after the round; skippable (deferred) |
+
+`idea` and `continue` use specify §0 for a bare command and the workspace module for storage. `continue` applies its §2 match rule before routing a named source to packaged feedback.
 | `help` | "/vibebiz:help", "how do I use this", "what next", "what can vibebiz do" | none (works without a workspace for doc questions) | Route a situation to one entry skill and stop; answer from shipped docs with the section; say when docs do not cover it; offer the examples | `examples/` only when the user accepts an example | after the answer |
 
 **Routing boundary**: a description of an idea goes to `idea` (or `continue` when it matches an existing idea); a question about using vibebiz goes to `help`. Descriptions of the six skills must state this boundary so they do not trigger on each other's requests.

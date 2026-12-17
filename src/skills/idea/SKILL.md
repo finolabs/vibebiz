@@ -10,7 +10,9 @@ Take a sales director from a sentence about an idea to a first written requireme
 
 Load each module a step names, from this skill's own folder, when that step starts, and follow it exactly.
 
-## 1. Check where the workspace lives
+## 1. Get the idea and choose storage
+
+Follow “Find the description” in `references/core/specify.md` §0 before workspace setup. Wait if the idea is missing.
 
 Use the storage and workspace already selected when `continue` hands over. Otherwise run the storage check (`references/core/workspace.md` §1) first; when it stops, stop.
 
@@ -18,17 +20,15 @@ Done when the run has a local folder or a Drive workspace, or the check's stop m
 
 ## 2. Set up or repair the workspace
 
-Apply `references/core/workspace.md` §3–§5 to the folder (folder state, scaffold, repair). When the user picks a folder for a folder with unrelated files, work in it from now on.
+Apply `references/core/workspace.md` §§3–5.
 
 Done when the workspace is complete, with every restored piece named to the user in plain words.
 
 ## 3. Check for a matching idea
 
-Follow “Find the description” in `references/core/specify.md` §0.
+If the user's description clearly matches a saved idea (same problem in its `title` and `spec.md` Input), ask through the question tool whether to continue it (recommended, naming its title) or start separately. On continue, hand over to `continue`; otherwise tell them to type `/vibebiz:continue` with the title if the host cannot start it. Skip matching when `continue` handed over an unmatched source.
 
-If the user's description clearly matches an idea that already has a folder in `specs/` (same problem, judged from its `title` and the `Input` line of its `spec.md`), ask through the question tool whether to continue that idea or start a separate one; recommend continuing it, naming its title. On continue, hand over to the `continue` entry skill; if you cannot start it from here, tell the user in one sentence to type `/vibebiz:continue`, and stop. Ask this only when an idea matches.
-
-Done when the user chose to continue the matching idea, chose a separate one, there is no match, or the skill is waiting for a description.
+Done when the choice is settled, matching was skipped, or there is no match.
 
 ## 4. Save the idea
 
@@ -38,7 +38,7 @@ Done when its “Done when” holds. Wait if that step is waiting for the user.
 
 ## 5. Intake
 
-Follow `references/core/specify.md` §§1–7 with the saved idea. Use a real, recent case the user already gave as the opening answer in Clarifications and skip the opening question. A request for outputs or "làm luôn" never waives the question.
+Follow `references/core/specify.md` §§1–7 with the saved idea.
 
 Done when specify §7 has handed the idea to the router.
 
