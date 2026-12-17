@@ -1,6 +1,6 @@
 # Data Model: Idea to PRD
 
-All data lives in the user's workspace as Markdown with YAML frontmatter, plus `exports/data.json` and the JSON block inside `index.html` (research R3, R4). Ids are stable and never reused. Dates are ISO `YYYY-MM-DD`.
+All data lives in the user's workspace as Markdown with YAML frontmatter, plus `exports/data.json` and the JSON block inside `index.html` (research R3, R4). An existing idea keeps its ID. Dates are ISO `YYYY-MM-DD`.
 
 ## Workspace
 
@@ -101,4 +101,4 @@ Fashion: drivers, metrics with definitions, diagnostic traps, promotion patterns
 
 ## Table of contents data (`index.html` JSON block)
 
-`workspace` (`updated`, `ground_rules_status`), `ideas[]` (`id`, `title`, `status`, `estimate_status`, `coverage` `{clear, total}`, `next_step`, `outputs[]`, `updated`), `examples[]`. Rebuilt from frontmatter after every write. Retained entries without folders carry `missing_folder: true` and reserve their numbers.
+`workspace` (`updated`, `ground_rules_status`), `ideas[]` (`id`, `title`, `status`, `estimate_status`, `coverage` `{clear, total}`, `next_step`, `outputs[]`, `updated`), `examples[]`. Rebuilt from frontmatter, listing the folders present.

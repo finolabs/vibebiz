@@ -9,9 +9,7 @@ Follow `references/core/writing-rules.md` for the retail leader. Load each step�
 
 ## 1. Check where the workspace lives
 
-If the command is bare and earlier chat supplies no subject, use “Find the description” in `references/core/specify.md` §0 before workspace setup. Otherwise run the storage check (`references/core/workspace.md` §1); in local mode resolve the root and folder state (§§2–3) before picking an idea.
-
-When local storage has a table of contents, follow `references/core/workspace/missing-idea.md` before any rebuild.
+If the command is bare and earlier chat supplies no subject, use “Find the description” in `references/core/specify.md` §0 before workspace setup. Otherwise run the storage check (`references/core/workspace.md` §1). In local mode resolve the root and folder state (§§2–3) before picking an idea.
 
 Done when storage is selected or the skill is waiting for an idea or stopped.
 
@@ -31,13 +29,11 @@ First decide which of these the user's message asks for, from its meaning, in an
 
 Handle multiple reported events in order, board outcome first.
 
-When the request points to a missing idea, follow the matching and intake rules in `references/core/workspace/missing-idea.md` before the source filter or the empty-folder check.
-
-For **change the outputs** naming a specific deck or document, restrict the picker to eligible ideas whose recorded export (path, link or ID) or title positively matches the source. A sole candidate is no match. If none matches, start intake from the source.
+When there is a local index, read it before the empty-folder check by `references/core/workspace/missing-idea.md`. For **change the outputs** naming a deck or document, match by that module in either storage mode and use only matching eligible ideas. If none matches, start intake from the source.
 
 If no missing-idea path applies and `specs/` holds no idea (ignore `examples/`), say in one sentence that no saved idea was found, naming the folder searched. In local mode with Drive tools available, add that a Drive idea opens from a session without a local folder. Stop unless the intent is resume or change the outputs.
 
-When starting intake, hand over to `idea` with the request, relevant chat, any missing-idea sources, and the selected storage and workspace. If the host cannot start it, follow idea intake here: find the description (specify §0), set up the workspace (§§3–5), then save, complete intake and run the router (specify §§0–7). Do not ask for another command.
+When starting intake, hand over to `idea` with the request, relevant chat, any restart details, and the selected storage and workspace. If the host cannot start it, follow idea intake here: find the description (specify §0), set up the workspace (workspace §§3–5), then save, complete intake and run the router (specify §§0–7). Do not ask for another command.
 
 If the table of contents is missing, restore it by the workspace module's rules before picking an idea.
 

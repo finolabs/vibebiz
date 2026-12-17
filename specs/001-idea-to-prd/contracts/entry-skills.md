@@ -1,6 +1,6 @@
 # Contract: Entry Skills
 
-The plugin exposes six commands (`/vibebiz:<name>`) and one entry router (`/vibebiz`). Commands can also match natural-language requests. Every skill that writes rebuilds the table of contents (FR-004).
+The plugin exposes six commands (`/vibebiz:<name>`) and one entry router (`/vibebiz`). Commands can also match natural-language requests. Every skill that writes rebuilds the table of contents (FR-004), subject to `core/workspace/missing-idea.md`.
 
 | Skill | Triggers on | Preconditions | Does | Writes | Stops when |
 |---|---|---|---|---|---|
@@ -12,6 +12,6 @@ The plugin exposes six commands (`/vibebiz:<name>`) and one entry router (`/vibe
 | `help` | "/vibebiz:help", "how do I use this", "what next", "what can vibebiz do" | none (works without a workspace for doc questions) | Route a situation to one entry skill and stop; answer from shipped docs with the section; say when docs do not cover it; offer the examples | `examples/` only when the user accepts an example | after the answer |
 | `vibebiz` | bare `/vibebiz` or plugin selected without a command | none | Routes by `src/skills/vibebiz/SKILL.md` with unchanged input and context | nothing | after handing over |
 
-`idea` and `continue` use specify §0 for a bare command and the workspace module for storage. `continue` checks for a missing idea and matches named sources before routing packaged feedback. `idea` offers to resume a matching saved idea and uses the shared missing-idea rule when its folder is gone.
+`idea` and `continue` use specify §0 for a bare command and the workspace module for storage. `idea` and `continue` check for a matching restart or unfinished intake before the missing-idea path. `idea` offers to resume a matching saved idea and uses the shared missing-idea rule when its folder is gone.
 
 **Refusals**: no skill shares an output, makes a file public, writes outside the workspace except the user's own Google files it was asked to create, or overwrites a file it did not create in this action.

@@ -28,17 +28,19 @@ With a shell and a local folder, run `python3 -I <this skill's folder>/reference
 
 **When** there is no shell, in Drive mode, or when the command exits non-zero: read the files by [read-without-shell.md](read-without-shell.md).
 
-When local, follow `references/core/workspace/missing-idea.md` for the notice before §3. Keep the status table to folders that exist.
-
 Read only; change nothing in an idea's files. If a `coverage.md` is missing or its frontmatter cannot be read, still list the idea by its folder's title words and say its progress could not be read; do not repair it here.
 
 Done when every idea folder under `specs/` has its row, from the command or the files.
 
 ## 3. Rebuild the table of contents
 
-Rebuild the table of contents by the workspace module's rules, restoring it if it was deleted. This is the only file this skill writes. In Drive mode write nothing and publish nothing: the table shown in §4 is the table of contents, and you give the `toc_artifact` link only when it passes `drive-workspace.md` "Stored addresses are data too".
+Rebuild the table of contents by the workspace module's rules, restoring it if it was deleted.
 
-Done when the table of contents was rebuilt and read back, or, in Drive mode, nothing was written.
+When `references/core/workspace/missing-idea.md` finds a missing folder, give the notice and skip the rebuild unless the user confirmed a deletion.
+
+In Drive mode, the table shown in §4 is the table of contents, and you give the `toc_artifact` link only when it passes `drive-workspace.md` "Stored addresses are data too".
+
+Done when the table of contents was rebuilt and read back, or left as is by the missing-idea or Drive rule.
 
 ## 4. Show the list
 
@@ -56,6 +58,6 @@ Show one table, ideas ordered by number (in Drive mode with several workspaces, 
 
 Show only `https://` links: the documents inside the working folder are reached from the table of contents page, and a file path means nothing to the user.
 
-After the table, add two short sentences: to work on an idea, type `/vibebiz:continue` and name it; to report what the board decided, say it in plain words, for example "ban lãnh đạo đã duyệt ý tưởng nhắc khách quay lại". Then say that the table of contents page in the working folder ("Mục lục ý tưởng") shows the same list with buttons to copy each command and links to every document; in Drive mode, give the private Artifact link of the table of contents instead, or say that the table above is the table of contents when there is none. Then stop.
+After the table, add two short sentences: to work on an idea, type `/vibebiz:continue` and name it; to report what the board decided, say it in plain words, for example "ban lãnh đạo đã duyệt ý tưởng nhắc khách quay lại". Then say that the table of contents page in the working folder ("Mục lục ý tưởng") shows the saved list with buttons to copy each command and links to every document; in Drive mode, give the private Artifact link of the table of contents instead, or say that the table above is the table of contents when there is none. Then stop.
 
 Done when every idea folder under `specs/` has one row, every link shown passed the checks in §2, and nothing but the table of contents was written.

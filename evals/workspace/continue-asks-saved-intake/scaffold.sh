@@ -168,6 +168,8 @@ cat > 'specs/001-nhac-khach-quay-lai/spec.md' <<'VIBEBIZ_SEED_3'
 
 **Input**: User description: "Tôi muốn nhắc khách cũ quay lại mua lần hai."
 
+Source: quay-lai-slides.html
+
 ## Problem & Why
 
 Tôi muốn nhắc khách cũ quay lại mua lần hai. Tình huống gần nhất và chi phí: chưa làm rõ.
@@ -204,3 +206,7 @@ cat > 'specs/001-nhac-khach-quay-lai/checklists/tech.md' <<'VIBEBIZ_SEED_10'
 VIBEBIZ_SEED_10
 mkdir -p "$(dirname 'specs/001-nhac-khach-quay-lai/diagrams/.keep')"
 : > 'specs/001-nhac-khach-quay-lai/diagrams/.keep'
+cat > quay-lai-slides.html <<'DECK'
+<!doctype html><meta charset="utf-8"><title>Đề xuất bán lẻ tháng Mười</title>
+<section><h1>Khách mua lần đầu</h1><p>Thử mời khách quay lại.</p></section>
+DECK

@@ -12,7 +12,7 @@ python3 -I <skill>/references/templates/workspace/vibebiz_ws.py <subcommand> <op
 
 | Subcommand | Reads | Writes | Prints | Rule without a shell |
 |---|---|---|---|---|
-| `toc` | the old index block, every idea's `coverage.md` frontmatter, `exports/links.md`, the `view` map; `constitution.md` status | `index.html` data block (local mode) | `{"ok": true, "ideas": n}`, plus `missing` (IDs and titles) when it retains listed ideas whose folders are gone | `core/workspace/table-of-contents.md` |
+| `toc` | every idea's `coverage.md` frontmatter, `exports/links.md`, the `view` map; `constitution.md` status | `index.html` data block (local mode) | `{"ok": true, "ideas": n}` | `core/workspace/table-of-contents.md` |
 | `status` | the same, read only | nothing | the rows of `status` §4: title, status word, estimate word, clear of 15, next step and its command, kept links, updated date | `status` §2 and §4 |
 | `coverage <idea>` | the idea's `coverage.md` | its body table | `{"ok": true, "clear": n, "of": 15}` | clarify §6 short rule |
 | `frontier <idea>` | the idea's `coverage.md`, the build-time prerequisite table | nothing | askable codes with their status | router "Frontier" |

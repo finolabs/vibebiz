@@ -199,30 +199,6 @@ class Toc(_Workspace):
         self.assertEqual(run("toc", self.root).returncode, 0)
         self.assertEqual(check_index(self.root / "index.html"), [])
 
-    def test_retains_missing_idea_until_folder_returns(self):
-        old = self.block()["ideas"][0]
-        moved = self.tmp / "moved"
-        (self.root / IDEA_001).rename(moved)
-        for _ in range(2):
-            result = run("toc", self.root)
-            self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertEqual(summary(result)["missing"], [{"id": old["id"], "title": old["title"]}])
-            self.assertEqual(self.block()["ideas"][0], dict(old, missing_folder=True))
-            self.assertEqual(check_index(self.root / "index.html"), [])
-        moved.rename(self.root / IDEA_001)
-        result = run("toc", self.root)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertNotIn("missing", summary(result))
-        self.assertNotIn("missing_folder", self.block()["ideas"][0])
-        self.assertEqual(check_index(self.root / "index.html"), [])
-
-    def test_unreadable_index_is_left_alone(self):
-        path = self.root / "index.html"
-        html = '<script type="application/json" id="vibebiz-data">{"ideas": [</script>'
-        path.write_text(html, encoding="utf-8")
-        self.assertNotEqual(run("toc", self.root).returncode, 0)
-        self.assertEqual(path.read_text(encoding="utf-8"), html)
-
     def test_user_file_without_block_is_left_alone(self):
         own = "<!doctype html><p>my own page</p>\n"
         (self.root / "index.html").write_text(own, encoding="utf-8")

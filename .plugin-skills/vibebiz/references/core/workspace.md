@@ -41,7 +41,7 @@ Ignore hidden files and operating-system litter (`.DS_Store`, `Thumbs.db`). A fi
 |---|---|
 | `index.html` | contains the `<script type="application/json" id="vibebiz-data">` block |
 | `constitution.md` | frontmatter with `status` of `set` or `deferred` |
-| `specs/` | holds at least one folder named `NNN-<slug>` |
+| `specs/` | holds a folder named `NNN-<slug>`, or is empty beside a matching `index.html` or `constitution.md` |
 
 A file with a required name that does not match its marker is the user's own file. Never overwrite it, never rebuild it.
 
@@ -70,15 +70,15 @@ Unrelated files may sit beside a workspace. If the user's file takes a required 
 
 ## 7. Rebuild the table of contents after every write
 
-Run this as the last step of any action that wrote or changed a workspace file, including the scaffold, a round write-back, a status change and a package. It also runs when the user deleted `index.html` and you restored it. `status` writes nothing but this (in Drive mode, nothing at all).
+Run this as the last step of any action that wrote or changed a workspace file, including the scaffold, a round write-back, a status change and a package. It also runs when the user deleted `index.html` and you restored it.
+
+When rebuilding locally, apply the order and exceptions in `references/core/workspace/missing-idea.md`.
 
 With a shell, run `python3 -I <this skill's folder>/references/templates/workspace/vibebiz_ws.py toc <opened folder>` and read its one-line summary. Tell the user about `unreadable` ideas whose coverage needs repair, without command, path or field names.
 
-When the summary includes `missing`, the command kept those entries. Give any notices still due by `references/core/workspace/missing-idea.md`.
-
 **When** there is no shell, or the command exits non-zero other than 3: follow `references/core/workspace/table-of-contents.md`, which is also the rule the command implements.
 
-Done when the summary says `"ok": true`, or the rule's read-back passed.
+Done when the rebuild passed or the missing-idea rule kept the index as is.
 
 ## Contract boundaries
 

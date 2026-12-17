@@ -1,6 +1,6 @@
 ---
 name: package
-description: "Package a ready idea or review into a private board deck and Spec Kit requirement file, with a tech view when chosen. Package or make slides ('đóng gói ý tưởng', 'làm slide', 'write the PRD'); a labelled draft ('xuất bản nháp'); one named format: web page, PDF, PowerPoint, Word, Google Slides or Docs ('cho tôi bản PDF'). Open this skill before any Google, PowerPoint, Word or PDF skill: its steps call them. Not for: idea; continue (more questions, feedback on a deck, the board's decision); status; help."
+description: "Package a ready idea or review into a private board deck and Spec Kit requirement file, with a tech view when chosen. Package or make slides ('đóng gói ý tưởng', 'làm slide', 'write the PRD'); a labelled draft ('xuất bản nháp'); a named format ('cho tôi bản PDF', 'Google Slides'). Use before writing outputs. Not for: idea; continue (more questions, feedback on a deck, the board's decision); status; help."
 ---
 **Source copy, not for use.** Follow this plugin's `.plugin-skills/package/SKILL.md` instead: this file under `src/` lacks the `references/` folder it names.
 
@@ -8,9 +8,7 @@ description: "Package a ready idea or review into a private board deck and Spec 
 
 Turn an idea the user has worked through into what the board decides on. The user is a non-technical retail leader; everything they read follows `references/core/writing-rules.md`.
 
-**Google skills and tools run only from this skill's steps.** Follow this file first.
-
-Only when a step below or a module it loads names it (`references/core/package.md` §9, `references/core/drive-workspace.md`), open a Google Slides, Docs or Drive skill or tool. The board view and the tech view come only from the fixed templates and the Google tools named there: leave a host's own deck or document builder unused, except the PowerPoint or Word companion when `references/core/package.md` §9b calls it.
+**For making or changing an output, follow this skill first.** Use output tools or skills when a step calls them. Intake may use the host's read tools or skills for supplied files, including Google Slides and Docs. The board view and the tech view come only from the fixed templates and the Google tools named there: leave a host's own deck or document builder unused, except the PowerPoint or Word companion when `references/core/package.md` §9b calls it.
 
 Load each module a step names, from this skill's own folder, when that step starts, and follow it exactly.
 
@@ -19,6 +17,8 @@ Load each module a step names, from this skill's own folder, when that step star
 Run the storage check (`references/core/workspace.md` §1) first; when it stops, stop.
 
 ## 2. Preconditions
+
+When local, resolve the root (workspace §2) and apply `references/core/workspace/missing-idea.md` before the checks below. If the named idea is missing, name it and stop before picker defaults.
 
 1. **An idea exists.** If the folder holds no idea folder under `specs/` (the fictional examples in `examples/` never count and are never packaged here), say in one sentence that there is no idea to package yet and that `/vibebiz:idea` starts one, and stop. If the table of contents is missing, restore it by the workspace module's rules before going on.
 2. **Pick the idea** by `references/core/workspace/pick-an-idea.md`, with these filters: the one idea whose `status` is `ready`, then the one open idea; the options are the open ideas, `ready` ones first.

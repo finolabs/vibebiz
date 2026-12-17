@@ -12,7 +12,11 @@ Use the first substantive description and relevant earlier chat. A named idea to
 
 ### Write the draft
 
-Remember whether `specs/` held an idea before this action. Set provisional values (§2), create the folder (§3), write the draft and coverage (§§4–5), and rebuild the table of contents (workspace §7). In `coverage.md`, set `next_step` to “Answer the opening question about the idea” (“Trả lời câu hỏi mở đầu về ý tưởng” in Vietnamese, its direct translation in other languages).
+Remember whether `specs/` or the local index listed an idea before this action. Set provisional values (§2), create the folder (§3), and write the draft and coverage (§§4–5). In `coverage.md`, set `next_step` to “Answer the opening question about the idea” (“Trả lời câu hỏi mở đầu về ý tưởng” in Vietnamese, its direct translation in other languages).
+
+For a restart, record its origin by `references/core/workspace/missing-idea.md`.
+
+Rebuild the table of contents (workspace §7) and read any supplied deck or document by “Read the source” in §1.
 
 Before any intake question, say in one plain sentence where the draft was saved and that it contains the user's words, including relevant earlier chat carried forward. Name `vibebiz/` in that sentence when it became the local root.
 
@@ -20,7 +24,7 @@ Before any intake question, say in one plain sentence where the draft was saved 
 
 Settle the scope by “Scope a whole plan” below.
 
-When first use applies, follow `references/core/workspace/first-use.md` using the folder state remembered at the start of this action.
+When first use applies, follow `references/core/workspace/first-use.md` using the workspace state remembered at the start of this action.
 
 Done when the draft is saved and the scope and first-use steps are settled or waiting for a reply.
 
@@ -34,7 +38,7 @@ Read the current intake draft.
 
 Settle any unresolved whole-plan scope by “Scope a whole plan” in §0.
 
-If the user means an existing deck or document, use it as an intake source by router “Facts before questions” and `references/core/router/documents.md`. Save the change request in Input before lookup. Say once that vibebiz will make a new deck and leave their file unchanged. Attribute permitted facts outside verbatim Input.
+Use “Read the source” below if the source has yet to be read in this run. Attribute permitted facts within the settled scope outside verbatim Input.
 
 If the user already gave a real, recent case, record it as the opening answer in Clarifications (§4), rebuild the table of contents and go to §2.
 
@@ -52,6 +56,10 @@ Example in Vietnamese:
 On an answer, update Input and Clarifications by §4 and rebuild the table of contents before §2 asks anything further.
 
 Done when the question is waiting for an answer, the answer is saved, or the rule for nobody to answer applies.
+
+### Read the source
+
+For a supplied deck or document, save the change request and source reference in Input before lookup. Use the host's read tools or skills, including Google Slides and Docs, by router “Facts before questions” and `references/core/router/documents.md`. Say once that vibebiz will make a new deck and leave the supplied file unchanged.
 
 ## 2. Set the language and the kind
 
@@ -92,7 +100,7 @@ Write or update `spec.md`; keep every heading exactly as written in the template
 
 - **Title line**: write the current title.
 - **Feature Branch**: `NNN-<slug>`. **Created**: today's date. **Status**: `Draft`.
-- **Input**: record the idea in the user's words: `User description: "<first message, verbatim>"`. Append relevant earlier chat and later changes or output requests in the same line, verbatim. Append the intake answer when it adds to the description. Keep the original input when the scope narrows. Do not correct, translate or summarize their words.
+- **Input**: record the idea in the user's words: `User description: "<first message, verbatim>"`. Append relevant earlier chat and later changes or output requests in the same line, verbatim. Append the intake answer when it adds to the description. Keep the original input when the scope narrows. Do not correct, translate or summarize their words. In Input also record any supplied deck or document reference (title, filename, link or ID as supplied).
 - **Business sections** (Problem & Why, Outcome, Alternatives, AI-fit, Cost & Risk): write what the user actually said, in the idea's language and close to their wording. After source lookup in §1, add only facts allowed by its source rules, with attribution. Every element the section's comment lists that has no answer yet is written as the phrase for "not yet clarified" in the idea's language (`chưa làm rõ` in Vietnamese, `not yet clarified` in English), so every gap is visible.
 - **Numbers**: a figure the user gave gets its source (the user, today), its period when they gave one, and the label `assumed` unless they named the report or count it comes from. A baseline the user did not give is a gap, never an estimate of yours.
 - **Clarifications**: when §1 has an opening answer, append `- Q: <intake question> → A: <answer>` under today’s `### Session YYYY-MM-DD`. For a real, recent case supplied in the description, label Q “Opening intake (answered in the description)” in the idea's language and quote the user's case in A. Keep earlier entries and write each answer only once.

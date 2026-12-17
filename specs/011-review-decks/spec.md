@@ -254,7 +254,7 @@ After seeing the deck, the user corrects it several times. Each correction reach
 - **SC-005**: With the tech view off, packaging makes no tech page, and no page, message or idea list mentions a tech team, for both kinds.
 - **SC-006**: Every projected figure in the review fixture appears on the sources page with its basis, and none is counted as measured.
 - **SC-007**: The existing build example, with its tech document chosen, packages as before, apart from what stories 3 and 4 change on board decks.
-- **SC-008**: All six skills stay within their current word budgets.
+- **SC-008**: All seven skills stay within their current word budgets.
 - **SC-009**: Fio reviews one real deck made with this version and needs no correction about its order, cover, reader or labels.
 
 ## Assumptions

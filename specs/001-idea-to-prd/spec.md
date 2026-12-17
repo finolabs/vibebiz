@@ -175,7 +175,7 @@ Before or after the first idea, the user records their organization's ground rul
 - **FR-001**: vibebiz MUST offer six commands (idea, continue, status, package, constitution and help) and the bare `/vibebiz` entry router (entry skills contract).
 - **FR-002**: Starting a new idea MUST set up the standard workspace when absent, restore only missing pieces when partial, and never overwrite an existing file.
 - **FR-003**: The workspace MUST follow the fixed layout and English file names defined in `CLAUDE.md`; only the idea folder's slug comes from the initial title, without diacritics.
-- **FR-004**: The table of contents MUST list every idea with status, coverage, next step, links to outputs and last update, and MUST be rebuilt after every change vibebiz makes.
+- **FR-004**: The table of contents MUST list every idea with status, coverage, next step, links to outputs and last update, and MUST be rebuilt after every change vibebiz makes, subject to `core/workspace/missing-idea.md`.
 - **FR-005**: Every entry point that needs a workspace MUST detect a session without a working folder and tell the user to open Cowork with a folder instead of running partway.
 
 **Interview**

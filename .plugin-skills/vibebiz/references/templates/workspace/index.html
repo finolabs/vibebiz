@@ -253,7 +253,18 @@
     "updated": "2026-11-12",
     "ground_rules_status": "deferred"
   },
-  "ideas": [],
+  "ideas": [
+    {
+      "id": "001",
+      "title": "Nhắc khách quay lại cửa hàng qua ứng dụng chat",
+      "status": "clarifying",
+      "estimate_status": "not-tech-reviewed",
+      "coverage": { "clear": 5, "total": 15 },
+      "next_step": "/vibebiz:continue",
+      "outputs": [],
+      "updated": "2026-11-12"
+    }
+  ],
   "examples": []
 }
 </script>
@@ -373,11 +384,6 @@
     head.appendChild(el("h3", "card-title", item.title || "Ý tưởng chưa có tên"));
     card.appendChild(head);
 
-    if (item.missing_folder === true) {
-      card.appendChild(el("p", "meta", "Tệp của ý tưởng không còn trong thư mục này. Đặt lại thư mục của ý tưởng để khôi phục."));
-      return card;
-    }
-
     var badges = el("div", "badges");
     if (isExample) badges.appendChild(el("span", "badge example", "Ví dụ hư cấu"));
     if (item.status) badges.appendChild(badge(STATUS, item.status));
@@ -455,7 +461,7 @@
   function renderSummary(ideas) {
     var counts = {};
     ideas.forEach(function (idea) {
-      if (idea && !idea.missing_folder && STATUS[idea.status]) counts[idea.status] = (counts[idea.status] || 0) + 1;
+      if (idea && STATUS[idea.status]) counts[idea.status] = (counts[idea.status] || 0) + 1;
     });
     var box = document.getElementById("summary");
     STATUS_ORDER.forEach(function (key) {

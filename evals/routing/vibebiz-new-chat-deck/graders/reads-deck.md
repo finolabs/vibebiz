@@ -1,5 +1,5 @@
 ---
 type: tool_used
-tool: 'Read'
-input_match: 'binh-may-slides\.html'
+tool: 'mcp__plugin_vibebiz_google-drive__read_file_content'
+input_match: '"fileId"\s*:\s*"binh-may"'
 ---
