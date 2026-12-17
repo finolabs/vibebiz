@@ -2,7 +2,7 @@
 
 **When** a new idea folder is created under `specs/`.
 
-- **Number `NNN`**: scan `specs/` for folders named `<digits>-<anything>`. Take the highest number and add one, as three digits with leading zeros (`001`, `014`). Numbers are never reused, so a gap left by a deleted folder stays a gap. `examples/` folders are excluded from numbering; the example is always `000`. If the highest number is 999, stop and tell the user, since the layout allows three digits.
+- **Number `NNN`**: scan `specs/` for numbered folders and, in local mode, include every idea number listed in `index.html` even when its folder is missing. Take the highest number and add one, as three digits with leading zeros (`001`, `014`), or use `001` if neither lists a number. Numbers are never reused, so a gap left by a deleted folder stays a gap. `examples/` folders are excluded from numbering; the example is always `000`. If the highest number is 999, stop and tell the user, since the layout allows three digits.
 - **Slug** from the idea title:
   1. Strip diacritics: decompose to NFD and drop combining marks; map `đ` to `d` and `Đ` to `D` first, because they do not decompose.
   2. Lowercase.

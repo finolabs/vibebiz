@@ -92,7 +92,12 @@ def _check_keys(obj, keys, where):
 def _check_entry(item, where, example):
     if not isinstance(item, dict):
         return [f"{where}: must be an object"]
-    problems = _check_keys(item, IDEA_KEYS, where)
+    keys = IDEA_KEYS
+    if not example and "missing_folder" in item:
+        keys += ("missing_folder",)
+    problems = _check_keys(item, keys, where)
+    if "missing_folder" in keys and item["missing_folder"] is not True:
+        problems.append(f"{where}: missing_folder must be true when present")
     ident = item.get("id")
     if "id" in item:
         if not (isinstance(ident, str) and re.fullmatch(r"\d{3}", ident)):
@@ -174,8 +179,13 @@ def check_data(data, workspace=None):
         for ident, name in sorted(present.items()):
             if ident not in listed:
                 problems.append(f"ideas: folder specs/{name} is not listed")
-        for ident in listed:
-            if isinstance(ident, str) and ident not in present:
+        for item in ideas:
+            if not isinstance(item, dict) or not isinstance(item.get("id"), str):
+                continue
+            ident = item["id"]
+            if ident in present and item.get("missing_folder") is True:
+                problems.append(f"ideas: id {ident!r} is marked missing but its folder exists")
+            if ident not in present and item.get("missing_folder") is not True:
                 problems.append(f"ideas: id {ident!r} is listed but no specs/{ident}-<slug> folder exists")
         example_folders = [n for n in _folders(workspace, "examples") if FOLDER_RE.match(n)]
         if len(examples) != len(example_folders):

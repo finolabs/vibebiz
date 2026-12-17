@@ -373,10 +373,19 @@ def toc(path):
 
 
 def toc_in(root):
+    old_ideas = []
     if root.mode("index.html") is not None:
         html = root.read("index.html")
-        if not BLOCK.search(html):
+        match = BLOCK.search(html)
+        if not match:
             raise Failure("index.html has no vibebiz-data block; it is the user's own file and was left as is")
+        old_data = json.loads(match[2])
+        old_ideas = old_data.get("ideas", []) if isinstance(old_data, dict) else None
+        if not isinstance(old_ideas, list) or any(
+            not isinstance(item, dict) or not isinstance(item.get("id"), str)
+            or not re.fullmatch(r"[0-9]{3}", item["id"]) for item in old_ideas
+        ):
+            raise Failure("index.html has an unreadable ideas list and was left as is")
     else:
         html = (HERE / "index.html").read_text(encoding="utf-8")
     try:
@@ -389,6 +398,9 @@ def toc_in(root):
         ideas.append(item)
         if broken:
             unreadable.append(item["id"])
+    present = {item["id"] for item in ideas}
+    missing = [dict(item, missing_folder=True) for item in old_ideas if item["id"] not in present]
+    ideas = sorted(ideas + missing, key=lambda item: item["id"])
     examples = [entry(root, "examples", name)[0] for name in folders(root, "examples")]
     data = {
         "workspace": {"updated": date.today().isoformat(),
@@ -403,7 +415,9 @@ def toc_in(root):
     if len(back) != 1 or "<" in back[0][1] or json.loads(back[0][1]) != data:
         raise Failure("the rebuilt block did not read back")
     root.write("index.html", new)
-    out = {"ok": True, "ideas": len(ideas)}
+    out = {"ok": True, "ideas": len(present)}
+    if missing:
+        out["missing"] = [{"id": item["id"], "title": item.get("title")} for item in missing]
     if unreadable:
         out["unreadable"] = unreadable
     return out

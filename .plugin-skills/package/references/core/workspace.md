@@ -72,7 +72,9 @@ Unrelated files may sit beside a workspace. If the user's file takes a required 
 
 Run this as the last step of any action that wrote or changed a workspace file, including the scaffold, a round write-back, a status change and a package. It also runs when the user deleted `index.html` and you restored it. `status` writes nothing but this (in Drive mode, nothing at all).
 
-With a shell, run `python3 -I <this skill's folder>/references/templates/workspace/vibebiz_ws.py toc <opened folder>` and read its one-line summary. An `unreadable` list names ideas whose coverage record needs repair, which you tell the user in plain words. Show the user no command, path or field name.
+With a shell, run `python3 -I <this skill's folder>/references/templates/workspace/vibebiz_ws.py toc <opened folder>` and read its one-line summary. Tell the user about `unreadable` ideas whose coverage needs repair, without command, path or field names.
+
+When the summary includes `missing`, the command kept those entries. Give any notices still due by `references/core/workspace/missing-idea.md`.
 
 **When** there is no shell, or the command exits non-zero other than 3: follow `references/core/workspace/table-of-contents.md`, which is also the rule the command implements.
 

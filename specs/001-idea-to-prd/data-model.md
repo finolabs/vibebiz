@@ -101,4 +101,4 @@ Fashion: drivers, metrics with definitions, diagnostic traps, promotion patterns
 
 ## Table of contents data (`index.html` JSON block)
 
-`workspace` (`updated`, `ground_rules_status`), `ideas[]` (`id`, `title`, `status`, `estimate_status`, `coverage` `{clear, total}`, `next_step`, `outputs[]`, `updated`), `examples[]`. Rebuilt from the frontmatter after every write; integrity means it lists exactly the folders present.
+`workspace` (`updated`, `ground_rules_status`), `ideas[]` (`id`, `title`, `status`, `estimate_status`, `coverage` `{clear, total}`, `next_step`, `outputs[]`, `updated`), `examples[]`. Rebuilt from frontmatter after every write. Retained entries without folders carry `missing_folder: true` and reserve their numbers.

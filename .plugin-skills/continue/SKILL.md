@@ -5,13 +5,13 @@ description: "Resume an idea already started, or record what happened to it afte
 
 # vibebiz: continue an idea
 
-Bring the user back into an idea started earlier without making them remember anything. The user is a non-technical retail leader; everything they read follows `references/core/writing-rules.md`.
-
-Load each module a step names, from this skill's own folder, when that step starts, and follow it exactly.
+Follow `references/core/writing-rules.md` for the retail leader. Load each step’s modules from this skill’s folder as needed.
 
 ## 1. Check where the workspace lives
 
 If the command is bare and earlier chat supplies no subject, use “Find the description” in `references/core/specify.md` §0 before workspace setup. Otherwise run the storage check (`references/core/workspace.md` §1); in local mode resolve the root and folder state (§§2–3) before picking an idea.
+
+When local storage has a table of contents, follow `references/core/workspace/missing-idea.md` before any rebuild.
 
 Done when storage is selected or the skill is waiting for an idea or stopped.
 
@@ -29,13 +29,15 @@ First decide which of these the user's message asks for, from its meaning, in an
 | the idea's page (trang ý tưởng): stop it, bring it back, they shared it, go on updating it | **idea page** | "đừng cập nhật trang ý tưởng nữa", "tôi gửi trang đó cho chị Lan rồi", "cứ cập nhật tiếp trang đó" |
 | anything else about an existing idea | **resume** | "làm tiếp ý tưởng hôm trước" |
 
-When one message reports two events (for example a board outcome and a tech review), handle them one after the other, board outcome first.
+Handle multiple reported events in order, board outcome first.
+
+When the request points to a missing idea, follow the matching and intake rules in `references/core/workspace/missing-idea.md` before the source filter or the empty-folder check.
 
 For **change the outputs** naming a specific deck or document, restrict the picker to eligible ideas whose recorded export (path, link or ID) or title positively matches the source. A sole candidate is no match. If none matches, start intake from the source.
 
-If `specs/` holds no idea (ignore `examples/`), say in one sentence that no saved idea was found, naming the folder searched. In local mode with Drive tools available, add that a Drive idea opens from a session without a local folder. Stop unless the intent is resume or change the outputs.
+If no missing-idea path applies and `specs/` holds no idea (ignore `examples/`), say in one sentence that no saved idea was found, naming the folder searched. In local mode with Drive tools available, add that a Drive idea opens from a session without a local folder. Stop unless the intent is resume or change the outputs.
 
-When starting intake, hand over to `idea` with the request, relevant chat, and the selected storage and workspace. If the host cannot start it, follow `references/core/specify.md` “Find the description”, then workspace §§3–5, specify §§0–7 and the router here. Do not ask for another command.
+When starting intake, hand over to `idea` with the request, relevant chat, any missing-idea sources, and the selected storage and workspace. If the host cannot start it, follow idea intake here: find the description (specify §0), set up the workspace (§§3–5), then save, complete intake and run the router (specify §§0–7). Do not ask for another command.
 
 If the table of contents is missing, restore it by the workspace module's rules before picking an idea.
 
@@ -47,7 +49,7 @@ When resuming or changing outputs, check “Intake still open” in `references/
 
 Slides, a document or a PRD asked for in any other intent: router "Requests for outputs", after §3.
 
-Done when every event in the message has an intent and one idea is picked, the new idea has been handed off, or the user was told in one sentence why there is nothing to pick.
+Done when each event is routed, intake starts, or the user knows why no idea qualifies.
 
 ## 3. Record what happened outside vibebiz
 

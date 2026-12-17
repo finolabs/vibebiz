@@ -6,27 +6,31 @@ description: "New business idea or review: interview the user until a vague idea
 
 # vibebiz: new idea
 
-Take a sales director from a sentence about an idea to a first written requirement and the first rounds of questions. The user is a non-technical retail leader; everything they read follows `references/core/writing-rules.md`.
-
-Load each module a step names, from this skill's own folder, when that step starts, and follow it exactly.
+Follow `references/core/writing-rules.md` for the retail leader. Load each step’s modules from this skill’s folder as needed.
 
 ## 1. Get the idea and choose storage
 
 Follow “Find the description” in `references/core/specify.md` §0 before workspace setup. Wait if the idea is missing.
 
-Use the storage and workspace already selected when `continue` hands over. Otherwise run the storage check (`references/core/workspace.md` §1) first; when it stops, stop.
+Reuse storage from `continue` or run the storage check (`references/core/workspace.md` §1).
 
-Done when the run has a local folder or a Drive workspace, or the check's stop message was given and nothing was written.
+Done when storage is selected or the check stopped without writes.
 
 ## 2. Set up or repair the workspace
 
-Apply `references/core/workspace.md` §§3–5.
+Apply `references/core/workspace.md` §3.
+
+When the local workspace has a table of contents, follow `references/core/workspace/missing-idea.md` before any rebuild.
+
+Scaffold or repair as needed (workspace §§4–5).
 
 Done when the workspace is complete, with every restored piece named to the user in plain words.
 
 ## 3. Check for a matching idea
 
-If the user's description clearly matches a saved idea (same problem in its `title` and `spec.md` Input), ask through the question tool whether to continue it (recommended, naming its title) or start separately. On continue, hand over to `continue`; otherwise tell them to type `/vibebiz:continue` with the title if the host cannot start it. Skip matching when `continue` handed over an unmatched source.
+When the user means an idea listed without its folder, follow `references/core/workspace/missing-idea.md`. If `continue` already selected that path, carry its sources into intake.
+
+If the user's description clearly matches a saved idea (same problem in its `title` and `spec.md` Input), ask through the question tool whether to continue it (recommended, naming its title) or start separately. On continue, hand over to `continue`; otherwise tell them to type `/vibebiz:continue` with the title if the host cannot start it. Skip saved-idea matching when `continue` has ruled it out or selected a missing idea.
 
 Done when the choice is settled, matching was skipped, or there is no match.
 
@@ -46,7 +50,7 @@ Done when specify §7 has handed the idea to the router.
 
 Run the router loop from step 1 without reordering, merging or skipping its steps, including “Requests for outputs”. Follow “Close the run” before sending the last message.
 
-Done when the router’s “Close the run” check holds and the user has the page’s link or place, its recap, or the one-line failure notice, unless they stopped or shared the page. A page left for later is an unfinished run.
+Done when “Close the run” holds, including its working-page delivery check.
 
 ## Refusals
 
