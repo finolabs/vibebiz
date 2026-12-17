@@ -1,6 +1,8 @@
 # Các lệnh của vibebiz
 
-Mỗi lệnh trong số sáu lệnh là một kỹ năng (skill) cùng tên trong plugin vibebiz: `idea`, `continue`, `package`, `status`, `constitution`, và `help`. Bạn có thể gõ trực tiếp tên lệnh, hoặc chỉ cần nói điều mình muốn bằng lời thường, trợ lý sẽ tự nhận biết và chọn đúng lệnh phù hợp. Trừ `/vibebiz:help`, lệnh nào cũng cần một nơi để lưu: một thư mục làm việc đang mở trong ứng dụng, hoặc một thư mục trong Google Drive của bạn khi ứng dụng đã nối Drive (ví dụ Cowork trên web hay điện thoại). Nếu chưa có nơi nào, vibebiz chỉ ra hai cách đó cho bạn và không làm gì thêm.
+Mỗi lệnh trong số sáu lệnh là một kỹ năng (skill) cùng tên trong plugin vibebiz: `idea`, `continue`, `package`, `status`, `constitution`, và `help`. Trừ `/vibebiz:help`, lệnh nào cũng cần một nơi để lưu: một thư mục làm việc đang mở trong ứng dụng, hoặc một thư mục trong Google Drive của bạn khi ứng dụng đã nối Drive (ví dụ Cowork trên web hay điện thoại). Nếu chưa có nơi nào, vibebiz chỉ ra hai cách đó cho bạn và không làm gì thêm.
+
+Gõ `/vibebiz` và nói bạn muốn làm gì, vibebiz sẽ chọn lệnh phù hợp.
 
 Trang này viết tên lệnh như Cowork và Claude Code hiển thị. Ở ứng dụng khác, tên lệnh đổi như sau:
 

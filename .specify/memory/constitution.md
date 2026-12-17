@@ -1,5 +1,13 @@
 <!--
 Sync Impact Report
+Version change: 1.9.0 → 1.10.0 (MINOR)
+Modified sections: Runtime and Distribution Constraints: six commands and a seventh entry
+skill that routes a bare plugin call using the request and the conversation.
+Added sections: none
+Removed sections: none
+Version level: MINOR, materially expanded runtime guidance. Approved by Fio on 17/12/2026.
+Follow-up: CLAUDE.md, the entry and install contracts, build, checks, help, docs and evals.
+Earlier on 15/12/2026:
 Version change: 1.8.1 → 1.9.0 (MINOR)
 Modified sections: Principle IV: four figure labels, a projection names its basis, the "not
 tech-reviewed" label applies only with the tech view, and no output claims a review that did not
@@ -245,13 +253,15 @@ Rationale: users learn vibebiz from its docs and `help`; stale docs teach the wr
 - Primary runtime is Claude Cowork with its native question tool, Claude Artifacts, the Google
   Workspace connectors for Docs and Slides, and the Google Drive connector, which holds the
   workspace when a session has no local folder (Cowork on the web or a phone).
-- Claude Code, Codex and Antigravity are supported at parity with Cowork: the same six entry
-  skills and workspace, the local folder and the Google Drive workspace, Google Slides and Docs,
+- Claude Code, Codex and Antigravity are supported at parity with Cowork: the same six commands and workspace, the local folder and the Google Drive workspace, Google Slides and Docs,
   and the board and tech views in the host's preview, each through that host's own tools.
   vibebiz chooses every path by the tools present in the session, not by the host's name. Where
   a host has no equivalent (a private Claude Artifact), vibebiz uses its nearest one and says
   what differs; where a feature is not connected, it says how to connect it and offers the
   alternative.
+- A seventh entry skill, `vibebiz`, routes a bare plugin call. A clear request for status,
+  package, constitution or help takes precedence. Otherwise route to continue when the chat
+  already holds vibebiz work, and to idea in a new chat. The chosen command owns execution.
 - A release tag MUST install as a working plugin on every supported host with no build step on
   the user's side.
 - While an idea is being worked on, its working page is shown as a private Artifact or the host's
@@ -297,4 +307,4 @@ Rationale: users learn vibebiz from its docs and `help`; stale docs teach the wr
 - Reviews and plans check compliance; a justified exception is recorded in the plan's Complexity
   Tracking with its reason.
 
-**Version**: 1.9.0 | **Ratified**: 2026-11-12 | **Last Amended**: 2026-12-15
+**Version**: 1.10.0 | **Ratified**: 2026-11-12 | **Last Amended**: 2026-12-17

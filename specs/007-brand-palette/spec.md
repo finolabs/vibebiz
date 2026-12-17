@@ -91,7 +91,7 @@ A user with a diagram-design brand profile gets that profile's colours and fonts
 - **FR-006**: The renderer MUST derive `accent_soft` and `accent_2` from `accent` when they are absent and the five series tones always, and MUST darken (light mode) or lighten (dark mode) a brand `accent`, `accent_2`, `ink` and `quiet` until each meets 4.5:1 against the surface, the tint and the accent soft, and text on the accent and on the second shade meets 4.5:1.
 - **FR-007**: The renderer MUST ignore any `theme` value that is not a `#hex` colour or a plain font name, so no user text reaches CSS.
 - **FR-008**: No logo is read into the outputs, stored or drawn; a logo image only helps the user pick a colour.
-- **FR-009**: `data-model`, contracts, `core/export-guidelines.md`, `help`'s situation map and `docs/` MUST describe the new question and behaviour; the entry skills stay exactly six.
+- **FR-009**: `data-model`, contracts, `core/export-guidelines.md`, `help`'s situation map and `docs/` MUST describe the new question and behaviour; this feature adds no entry skill.
 
 ### Key Entities
 

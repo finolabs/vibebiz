@@ -1,6 +1,6 @@
 # Contract: Entry Skills
 
-The plugin's only user-facing interface: six skills invoked as `/vibebiz:<name>` or by matching user requests. Every entry skill first checks for a working folder (FR-005); without one it tells the user to open Cowork with a folder and stops. Every skill that writes rebuilds the table of contents (FR-004).
+The plugin exposes six commands (`/vibebiz:<name>`) and one entry router (`/vibebiz`). Commands can also match natural-language requests. Every skill that writes rebuilds the table of contents (FR-004).
 
 | Skill | Triggers on | Preconditions | Does | Writes | Stops when |
 |---|---|---|---|---|---|
@@ -9,10 +9,9 @@ The plugin's only user-facing interface: six skills invoked as `/vibebiz:<name>`
 | `status` | "/vibebiz:status", "where are my ideas" | workspace | List ideas with status, coverage, next step; excludes examples | nothing but the table of contents | after the list |
 | `package` | "/vibebiz:package", "make the slides / PRD" | an idea exists | Readiness check (offer draft below it); plan, checklists, analysis; one round for formats and whether to add the tech document (spec 011); diagram briefs and rendering; build exports from `data.json`; package check; move the previous set to history | plan, checklists, diagrams, exports, links | outputs delivered with links, or a failed check returned to the loop |
 | `constitution` | "/vibebiz:constitution", "set our ground rules" | workspace | One round of up to four questions; optional strategy map and OKRs | `constitution.md` | after the round; skippable (deferred) |
-
-`idea` and `continue` use specify §0 for a bare command and the workspace module for storage. `continue` applies its §2 match rule before routing a named source to packaged feedback.
 | `help` | "/vibebiz:help", "how do I use this", "what next", "what can vibebiz do" | none (works without a workspace for doc questions) | Route a situation to one entry skill and stop; answer from shipped docs with the section; say when docs do not cover it; offer the examples | `examples/` only when the user accepts an example | after the answer |
+| `vibebiz` | bare `/vibebiz` or plugin selected without a command | none | Routes by `src/skills/vibebiz/SKILL.md` with unchanged input and context | nothing | after handing over |
 
-**Routing boundary**: a description of an idea goes to `idea` (or `continue` when it matches an existing idea); a question about using vibebiz goes to `help`. Descriptions of the six skills must state this boundary so they do not trigger on each other's requests.
+`idea` and `continue` use specify §0 for a bare command and the workspace module for storage. `continue` checks for a missing idea and matches named sources before routing packaged feedback. `idea` offers to resume a matching saved idea and uses the shared missing-idea rule when its folder is gone.
 
 **Refusals**: no skill shares an output, makes a file public, writes outside the workspace except the user's own Google files it was asked to create, or overwrites a file it did not create in this action.

@@ -4,6 +4,10 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- Type `/vibebiz` and say what you want. The plugin picks the command.
+
 ### Changed
 
 - The plugin now describes itself as a strategist, replacing product owner.

@@ -1,0 +1,5 @@
+/* vibebiz part: chart-slope */
+@container section (width > 560px) {
+.vb-slope-doc table:has(th.vb-prov-col:nth-child(5):not(.vb-shared-prov)) td.vb-shared-prov:nth-child(5),
+.vb-slope-doc table:has(th.vb-prov-col:nth-child(6):not(.vb-shared-prov)) td.vb-shared-prov:nth-child(6) { display: table-cell; font-size: 0; }
+}

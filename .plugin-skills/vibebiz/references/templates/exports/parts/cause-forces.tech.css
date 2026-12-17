@@ -1,0 +1,17 @@
+/* vibebiz part: cause-forces */
+@container section (max-width: 560px) {
+.vb-forces-doc tbody { display: grid; gap: 0.6em; }
+.vb-forces-doc tbody tr { display: contents; }
+.vb-forces-doc tbody td { order: 2; border: 1px solid var(--rule); border-radius: var(--r-md); padding: 0.5em 0.75em; font-weight: 400; }
+.vb-forces-doc tbody td:first-child { order: 1; }
+.vb-forces-doc tbody tr:not(:first-child) td::before { display: none; }
+.vb-forces-doc tbody tr:first-child td::before { margin: 0.4em 0 0.2em; font-size: var(--fs-body); color: var(--ink); }
+.vb-forces-doc tbody { gap: 0; }
+.vb-forces-doc tbody td { border-top: 0; border-bottom: 0; border-radius: 0; }
+.vb-forces-doc tbody tr:first-child td { border-top: 1px solid var(--rule); border-radius: var(--r-md) var(--r-md) 0 0; }
+.vb-forces-doc tbody tr + tr td { border-top: 1px dashed var(--rule); }
+.vb-forces-doc tbody tr:last-child td { border-bottom: 1px solid var(--rule); border-radius: 0 0 var(--r-md) var(--r-md); }
+.vb-forces-doc tbody tr:only-child td { border-radius: var(--r-md); }
+.vb-forces-doc tbody tr:last-child td:first-child { margin-bottom: 0.6em; }
+.vb-forces-doc > .block-title { text-wrap: balance; }
+}

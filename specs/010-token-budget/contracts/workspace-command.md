@@ -1,6 +1,6 @@
 # Contract: the workspace reference command
 
-`templates/workspace/vibebiz_ws.py`, Python 3.10 standard library, no network, no third-party import. Built into every skill at `references/templates/workspace/vibebiz_ws.py`. Optional (constitution Principle V, 1.8.1 note): every subcommand has a rule the agent follows without a shell.
+`templates/workspace/vibebiz_ws.py`, Python 3.10 standard library, no network, no third-party import. Built into every command and the entry router at `references/templates/workspace/vibebiz_ws.py`. Optional (constitution Principle V, 1.8.1 note): every subcommand has a rule the agent follows without a shell.
 
 ## Invocation
 

@@ -10,7 +10,9 @@ Follow `references/core/writing-rules.md` for the retail leader. Load each step�
 
 ## 1. Get the idea and choose storage
 
-Follow “Find the description” in `references/core/specify.md` §0 before workspace setup. Wait if the idea is missing.
+When the chat has no description, check any open workspace read-only. If it holds unfinished ideas, mention in one sentence that `/vibebiz:continue` resumes them.
+
+Follow “Find the description” in `references/core/specify.md` §0 before workspace setup.
 
 Reuse storage from `continue` or run the storage check (`references/core/workspace.md` §1).
 
@@ -28,9 +30,9 @@ Done when the workspace is complete, with every restored piece named to the user
 
 ## 3. Check for a matching idea
 
-When the user means an idea listed without its folder, follow `references/core/workspace/missing-idea.md`. If `continue` already selected that path, carry its sources into intake.
+When the request matches a missing idea, resume by `references/core/workspace/missing-idea.md`, carrying any sources `continue` already selected.
 
-If the user's description clearly matches a saved idea (same problem in its `title` and `spec.md` Input), ask through the question tool whether to continue it (recommended, naming its title) or start separately. On continue, hand over to `continue`; otherwise tell them to type `/vibebiz:continue` with the title if the host cannot start it. Skip saved-idea matching when `continue` has ruled it out or selected a missing idea.
+If the described problem matches a saved idea’s title and Input, use the question tool to offer continuing it (recommended, name it) or starting separately. On continue, hand off to `continue` or name its command and the title if the host cannot start it. Skip this check when `continue` ruled out a match or selected a missing idea.
 
 Done when the choice is settled, matching was skipped, or there is no match.
 

@@ -178,7 +178,7 @@ After seeing the deck, the user corrects it several times. Each correction reach
 - **FR-001**: Each idea MUST have a kind, `build` or `review`, recorded at intake. A missing kind MUST read as `build`.
 - **FR-002**: vibebiz MUST settle the kind from the user's first message when it is clear, say it in one plain sentence, and ask one question only when it is not.
 - **FR-003**: The kind MUST be changeable later without losing answers.
-- **FR-004**: The six entry skills MUST stay six. A review starts through `idea`, and the skill's description MUST let a request for a review reach it.
+- **FR-004**: This feature MUST NOT add an entry skill. A review starts through `idea`, and the skill's description MUST let a request for a review reach it.
 
 **Interview for a review**
 

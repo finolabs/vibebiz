@@ -61,7 +61,9 @@ Every company and figure is made up. The decks were made as samples with vibebiz
 
 ## What ships
 
-Six commands. You can also just say what you want in plain words.
+Six commands.
+
+Type `/vibebiz` and say what you want, and vibebiz picks the command.
 
 | Command | What it does |
 |---|---|
@@ -123,7 +125,7 @@ Vibebiz is for business owners, founders and directors. You need no technical ba
 2. Confirm with the user that they want vibebiz installed there.
 3. Check for an existing copy with `claude plugin list`, `codex plugin list` or `agy plugin list`, and keep only one ([FAQ 13 and 16](docs/faq.md)).
 4. Install with that host's command in [Install at a glance](#install-at-a-glance). In Cowork, the user uploads `vibebiz.plugin` themselves.
-5. Run the list command again: `vibebiz` is enabled, with the skills `idea`, `continue`, `status`, `package`, `constitution` and `help`.
+5. Run the list command again: `vibebiz` is enabled, with the skills `idea`, `continue`, `status`, `package`, `constitution` and `help`, plus the `vibebiz` entry router.
 
 Done when the list shows one enabled `vibebiz` and the user knows the first command to type.
 

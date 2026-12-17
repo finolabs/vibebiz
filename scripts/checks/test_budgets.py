@@ -4,7 +4,7 @@ Counts the guidance words each entry skill loads, from the built tree
 `.plugin-skills/` and the manifest `load_paths.json`, and fails when:
 
 1. a path's words exceed its budget (each skill's typical `always` path, one
-   interview round, the six descriptions, the six `SKILL.md` files);
+   interview round, all seven descriptions and `SKILL.md` files);
 2. a `SKILL.md` or a module on a typical path names a `references/...` file in
    an unconditional load step (not a trigger pointer or a lookup table row)
    that the skill's typical path omits;
@@ -24,7 +24,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 BUILT = ROOT / ".plugin-skills"
 MANIFEST = HERE / "load_paths.json"
-SKILLS = ("idea", "continue", "status", "package", "constitution", "help")
+SKILLS = ("idea", "continue", "status", "package", "constitution", "help", "vibebiz")
 
 REF_RE = re.compile(r"references/[A-Za-z0-9_./-]+\.(?:md|html|json)")
 LOAD_VERB_RE = re.compile(r"\b(load|loads|read|reads|follow|open|opens|apply)\b", re.I)

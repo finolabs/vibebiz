@@ -21,7 +21,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS_SRC = Path("src") / "skills"
 PLUGIN_SKILLS = ".plugin-skills"
-SKILLS = ["idea", "continue", "status", "package", "constitution", "help"]
+COMMANDS = ["idea", "continue", "status", "package", "constitution", "help"]
+ROUTER = "vibebiz"
 CONTENT_DIRS = ["templates", "packs", "docs", "examples"]
 # Development folders (.specify, .claude, specs, evals, scripts) sit at the repository root and are never
 # copied; only these junk names are dropped at any depth, so nested content such as an example's specs/ ships.
@@ -62,8 +63,8 @@ def _strip_guard(doc: Path, skill: str) -> None:
 
 
 def lay_out_skills(dst: Path, root: Path = ROOT) -> None:
-    """Write the six built skills into `dst`: each SKILL.md with its own copy of what it reads."""
-    for skill in SKILLS:
+    """Write six commands and the plugin entry, each with its own references."""
+    for skill in COMMANDS:
         _copy_tree(root / SKILLS_SRC / skill, dst / skill)
         _strip_guard(dst / skill / "SKILL.md", skill)
         _copy_tree(root / "core", dst / skill / "references" / "core")
@@ -73,6 +74,19 @@ def lay_out_skills(dst: Path, root: Path = ROOT) -> None:
     # help answers only from the shipped docs and shows the example, so it carries its own copy of both.
     for shared in ("docs", "examples"):
         _copy_tree(root / shared, dst / "help" / "references" / shared)
+
+    router = dst / ROUTER
+    _copy_tree(root / SKILLS_SRC / ROUTER, router)
+    _strip_guard(router / "SKILL.md", ROUTER)
+    # All fallback entries share one copy of the support files, including help's docs and examples.
+    _copy_tree(dst / "help" / "references", router / "references")
+    for skill in COMMANDS:
+        fallback = router / "references" / "entry" / skill
+        _copy_tree(root / SKILLS_SRC / skill, fallback)
+        entry = fallback / "SKILL.md"
+        if entry.is_file():
+            _strip_guard(entry, skill)
+            entry.rename(fallback / "entry.md")
 
 
 def write_skills(dst: Path = None, root: Path = ROOT) -> Path:

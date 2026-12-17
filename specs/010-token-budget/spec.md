@@ -154,7 +154,7 @@ Each entry skill has a word budget for its always-loaded path and for its per-ro
 - **FR-005**: Sentences that do not change the model's behaviour against its default (findings F8) MUST be removed; a sentence that encodes a vibebiz decision (a word list, a threshold, an exact message) is not a no-op.
 - **FR-006**: A lens MUST name the card that owns a technique instead of restating it (findings F5).
 - **FR-007**: `help` MUST answer from a question index over the shipped docs and open only the answer it cites; the docs keep their content and their user-facing wording.
-- **FR-008**: The six skill descriptions MUST carry one trigger per branch and no restated identity, under the budget in SC-006.
+- **FR-008**: The skill descriptions MUST carry one trigger per branch and no restated identity, under the budget in SC-006.
 
 **Cards**
 
@@ -183,7 +183,7 @@ Each entry skill has a word budget for its always-loaded path and for its per-ro
 
 - **FR-019**: Every numbered step of an entry skill's `SKILL.md` MUST end on a checkable completion criterion ("Done when …").
 - **FR-020**: Each guardrail MUST be stated once, positively, where it binds, with the target behaviour named; a prohibition stays only where it cannot be phrased positively, and then beside its positive target. A skill's Refusals keep only what answers a user's out-of-scope request.
-- **FR-021**: The six `SKILL.md` (description and body) MUST total at most 6,300 words, against 9,899 today (−36 %), with completion criteria included.
+- **FR-021**: The `SKILL.md` files (description and body) MUST total at most 6,300 words, against 9,899 today (−36 %), with completion criteria included.
 
 ### Key Entities
 
@@ -204,7 +204,7 @@ Budgets approved by Fio on 2026-12-11 (Settled Decision 8); words are counted as
 - **SC-003**: An interview round opens at most one card per category and at most 4,000 new guidance words for a two-category round (from 6,000–7,500 in cards alone).
 - **SC-004**: With a shell, the model writes zero words of the table of contents, the `status` rows and the coverage table: the transcript shows only command summaries for them.
 - **SC-005**: Without a shell, the same session completes and writes files identical to the session with a shell.
-- **SC-006**: The six skill descriptions total at most 420 words (from 607).
+- **SC-006**: The skill descriptions total at most 420 words (from 607).
 - **SC-007**: The rule trace accounts for 100 % of rule-bearing lines removed, moved, merged or replaced; no rule is dropped without a disposition.
 - **SC-008**: Interview and packaging quality stay unchanged, **checked per cut**: each cut (one module split, one dedupe pass, one command) runs the eval suites that cover the modules it touches, and all of them run before merge, at the thresholds of spec 001 Appendix I: routing 100 %, question protocol 100 %, anti-sycophancy ≥ 90 % caught and ≤ 20 % false alarms, vague terms ≥ 95 %, Spec Kit compatibility with no manual edits, package check 100 %, table of contents 100 %, simulated sessions ≥ 85 % of key facts in four sessions or fewer, help ≥ 90 % routing with zero inventions, frameworks ≥ 90 %. A suite that drops below its threshold or below its baseline pass rate reverts the cut.
 - **SC-008a**: The strategic checks pass at the same rate before and after: framework trace (every clear lens category traced to an answered card question), the outcome and measure asked in round 1, a concrete failure reason in every round, open questions with owners, and the answer-first story order on the packaged views.

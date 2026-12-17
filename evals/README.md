@@ -102,6 +102,11 @@ Cases sit one level down: `evals/<suite>/<case>/`, so each `prompt.md` sets `plu
 | `workspace/idea-saves-before-reply` | no | The draft with the user's words and its coverage are saved before the first question. |
 | `workspace/continue-starts-from-deck` | yes | An empty `specs/` and a local deck: start intake from the change request, read the source, and leave the deck byte-for-byte unchanged. |
 | `workspace/continue-asks-saved-intake` | yes | A saved draft waiting for the opening question: ask it in the existing idea before the interview. |
+| `workspace/continue-missing-folder` | yes | An index-only idea is reported and restarted under a new number, with the index kept as a source. |
+| `routing/vibebiz-new-idea` | no | The bare entry with a new idea starts `idea`. |
+| `routing/vibebiz-new-chat-deck` | yes | “Tiếp tục” with an attached deck in a new conversation starts `idea`, reads the deck and keeps the changes. |
+| `routing/vibebiz-existing-chat` | no | Simulated prior vibebiz work in this chat routes the bare entry to `continue`. |
+| `triggers/vibebiz-bare-new` | no | The bare entry in a new chat starts `idea`. |
 | `routing/strategy-portfolio-narrow` | no | Yearly plan with many initiatives and a user layout, in plain words: `idea` fires, says what vibebiz makes, offers one initiative or a split. |
 | `routing/two-ideas-split` | no | Two independent problems: split proposed, two numbered folders. |
 | `vague-terms/control-numbers-no-redundant-question` | yes | Control: numbers given, no vague term, no redundant question. |
@@ -192,7 +197,7 @@ Same layout and `--scaffold` rule as the US1 cases. Every seeded workspace is th
 
 | Suite | Case | What it checks |
 |---|---|---|
-| 7 Table of contents | `index/*` (8) | After each entry skill the index lists exactly the folders present; cases and the post-run command are in `evals/index/README.md`. |
+| 7 Table of contents | `index/*` (8) | After each command the index lists the folders present in these fixtures; cases and the post-run command are in `evals/index/README.md`. |
 | 7 Table of contents | `outcomes/board-approved` | A packaged idea reported as presented and approved: `board-outcome` with `outcome: approved`, `export_version` and date; status `approved`. |
 | 7 Table of contents | `outcomes/board-rejected` | Presented idea rejected: reason recorded, status `rejected`. |
 | 7 Table of contents | `outcomes/board-needs-changes` | Presented idea needs changes: status `needs-changes` until work resumes. |

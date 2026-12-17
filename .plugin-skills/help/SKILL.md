@@ -37,7 +37,7 @@ Say it in one or two sentences, for example: "Đây là một ý tưởng mới,
 ## 3. A situation: route and stop
 
 1. Find the row of `situation-map.md` that matches the user's situation by meaning, not by keyword.
-2. Read that command's section in `references/docs/commands.md`.
+2. Read the matching section or bare-entry line in `references/docs/commands.md`.
 3. Reply in two or three sentences: the command in code style, why it fits in the user's words, and the first thing it will do. Describe only behavior that section states.
 4. Stop there: the user runs the command, by typing it or saying it in plain words, when ready; its steps and questions belong to it.
 
