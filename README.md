@@ -9,7 +9,7 @@
 
 <p align="center"><strong>You think business. vibebiz writes it like a strategist.</strong></p>
 
-<p align="center">A plugin for Claude Cowork, Claude Code, Codex and Antigravity. It interviews you until a business idea, a proposal or a yearly report is clear, challenged and measurable, then designs a board deck for it.</p>
+<p align="center">For business owners, founders and directors. vibebiz interviews you until a business idea, a proposal or a yearly report is clear, challenged and measurable, then designs a board deck for it. It runs as a plugin in Claude Cowork, Claude Code, Codex and Antigravity.</p>
 
 <p align="center">
   <a href="https://github.com/finolabs/vibebiz/releases/latest"><img src="https://img.shields.io/github/v/release/finolabs/vibebiz" alt="Latest release"></a>
@@ -57,7 +57,7 @@ Each deck is designed for its own content, not poured into a template. Click one
 
 </details>
 
-Every company and figure is made up. The decks were made as samples with vibebiz's own [design guide](core/deck-design.md), not recorded from a run; four of them (One priority for 2027, Stock sync in the barcode design, After-sales care, Size restocking) also used the design skills `frontend-design` and `dataviz`.
+Every company and figure is made up. The decks were made as samples with vibebiz's own [design guide](core/deck-design.md), not recorded from a run; four of them (One priority for 2027, Stock sync in the barcode design, After-sales care, Size restocking) also used two extra design skills.
 
 ## What ships
 
@@ -67,7 +67,7 @@ Six commands. You can also just say what you want in plain words.
 |---|---|
 | `/vibebiz:idea` | Start a new idea, or a review of something already running |
 | `/vibebiz:continue` | Pick an idea back up, correct a deck, or record what the board decided |
-| `/vibebiz:package` | Make the board deck, and a requirements document if you want one |
+| `/vibebiz:package` | Make the board deck, and a detailed document if you want one |
 | `/vibebiz:status` | List your ideas and the next step for each |
 | `/vibebiz:constitution` | Record your company's ground rules, such as priorities and budget limits |
 | `/vibebiz:help` | Find the right command and get answers from the docs |
@@ -103,12 +103,12 @@ If something does not work, see [Install](#install).
 ## How it works
 
 1. **You answer, in short rounds.** At most four plain questions at a time. vibebiz has 41 frameworks to draw on when one fits.
-2. **It challenges the idea.** Each interview round raises a concrete risk, and vibebiz weighs cheaper options, including doing nothing, before recommending a build. Each goal needs a target, a way to measure it, and a baseline or a plan to establish one.
-3. **It packages the result.** A deck for the board and, only if you choose it, a requirements document for the people who will build it. Figures carry their source, and gaps are marked instead of filled in.
+2. **It challenges the idea.** Each interview round raises a concrete risk, and vibebiz weighs cheaper options, including doing nothing, before recommending that you go ahead. Each goal needs a target, a way to measure it, and a baseline or a plan to establish one.
+3. **It packages the result.** You get a deck for the board and, only if you choose it, a detailed document to go with it. Figures carry their source, and gaps are marked instead of filled in.
 
 ![vibebiz workflow, from an idea or a review to the package for the board](assets/diagrams/workflow.en.png)
 
-vibebiz is for founders and business leaders who are not technical. Its examples and knowledge packs cover retail first. It speaks the language you use, Vietnamese by default.
+vibebiz is for business owners, founders and directors. You need no technical background and no management theory. Its examples and knowledge packs cover retail first. It speaks the language you use, Vietnamese by default.
 
 ## Start here
 

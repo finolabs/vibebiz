@@ -9,7 +9,7 @@
 
 <p align="center"><strong>Bạn nghĩ chuyện kinh doanh, vibebiz viết lại như một nhà chiến lược.</strong></p>
 
-<p align="center">Plugin cho Claude Cowork, Claude Code, Codex và Antigravity. vibebiz phỏng vấn bạn cho tới khi một ý tưởng kinh doanh, một đề xuất hay một báo cáo năm đủ rõ, đã được phản biện và đo lường được, rồi thiết kế bản trình bày riêng cho nội dung đó để bạn trình ban lãnh đạo.</p>
+<p align="center">Dành cho chủ doanh nghiệp, nhà sáng lập và giám đốc. vibebiz phỏng vấn bạn cho tới khi một ý tưởng kinh doanh, một đề xuất hay một báo cáo năm đủ rõ, đã được phản biện và đo lường được, rồi thiết kế bản trình bày riêng cho nội dung đó để bạn trình ban lãnh đạo. vibebiz là plugin chạy trong Claude Cowork, Claude Code, Codex và Antigravity.</p>
 
 <p align="center">
   <a href="https://github.com/finolabs/vibebiz/releases/latest"><img src="https://img.shields.io/github/v/release/finolabs/vibebiz" alt="Bản phát hành mới nhất"></a>
@@ -57,7 +57,7 @@ Mỗi bản được thiết kế riêng cho nội dung của nó, không đổ 
 
 </details>
 
-Mọi công ty và con số đều là hư cấu. Các bản này được dựng riêng để làm mẫu theo [hướng dẫn thiết kế](core/deck-design.md) của vibebiz, không chép lại từ một lần chạy thật. Bốn bản (Một ưu tiên cho năm 2027, Đồng bộ tồn kho hình mã vạch, Chăm sóc sau bán, Bổ sung đúng cỡ) có dùng thêm hai skill thiết kế `frontend-design` và `dataviz`.
+Mọi công ty và con số đều là hư cấu. Các bản này được dựng riêng để làm mẫu theo [hướng dẫn thiết kế](core/deck-design.md) của vibebiz, không chép lại từ một lần chạy thật. Bốn bản (Một ưu tiên cho năm 2027, Đồng bộ tồn kho hình mã vạch, Chăm sóc sau bán, Bổ sung đúng cỡ) có dùng thêm hai skill thiết kế khác.
 
 ## Có gì trong bản phát hành
 
@@ -67,7 +67,7 @@ vibebiz có sáu lệnh. Bạn cũng có thể nói thẳng mình muốn làm g�
 |---|---|
 | `/vibebiz:idea` | Bắt đầu một ý tưởng mới, hoặc tổng kết một việc đang chạy |
 | `/vibebiz:continue` | Làm tiếp một ý tưởng, sửa bản trình bày, hoặc ghi lại quyết định của ban lãnh đạo |
-| `/vibebiz:package` | Tạo bản trình bày, kèm tài liệu yêu cầu chi tiết nếu bạn cần |
+| `/vibebiz:package` | Tạo bản trình bày, kèm tài liệu chi tiết nếu bạn cần |
 | `/vibebiz:status` | Xem các ý tưởng đang có và bước tiếp theo của từng ý tưởng |
 | `/vibebiz:constitution` | Ghi luật chung của công ty, như ưu tiên trong năm và mức chi được tự duyệt |
 | `/vibebiz:help` | Tìm đúng lệnh cần dùng và hỏi đáp từ tài liệu đi kèm |
@@ -103,12 +103,12 @@ Nếu gặp trục trặc, xem phần [Cài đặt](#cài-đặt).
 ## vibebiz làm việc thế nào
 
 1. **Bạn trả lời từng vòng ngắn.** Mỗi vòng có tối đa bốn câu hỏi dễ hiểu. Khi cần, vibebiz chọn phương pháp phù hợp trong bộ 41 phương pháp phân tích.
-2. **vibebiz phản biện ý tưởng.** Mỗi vòng phỏng vấn nêu một rủi ro cụ thể, và trước khi đề xuất xây giải pháp, vibebiz cân nhắc các phương án ít tốn kém hơn, kể cả không làm gì. Mỗi mục tiêu cần có mức cần đạt, cách đo và số liệu ban đầu hoặc kế hoạch đo để có số liệu đó.
-3. **vibebiz đóng gói kết quả.** Bạn nhận bản trình bày cho ban lãnh đạo và, chỉ khi bạn chọn, tài liệu yêu cầu chi tiết cho người sẽ làm. Số liệu có ghi nguồn; chỗ còn thiếu được đánh dấu chứ không tự điền.
+2. **vibebiz phản biện ý tưởng.** Mỗi vòng phỏng vấn nêu một rủi ro cụ thể, và trước khi khuyên bạn triển khai, vibebiz cân nhắc các phương án ít tốn kém hơn, kể cả không làm gì. Mỗi mục tiêu cần có mức cần đạt, cách đo và số liệu ban đầu hoặc kế hoạch đo để có số liệu đó.
+3. **vibebiz đóng gói kết quả.** Bạn nhận bản trình bày cho ban lãnh đạo và, chỉ khi bạn chọn, một tài liệu chi tiết đi kèm. Số liệu có ghi nguồn; chỗ còn thiếu được đánh dấu chứ không tự điền.
 
 ![Quy trình vibebiz, từ ý tưởng hay bài tổng kết đến bộ trình ban lãnh đạo](assets/diagrams/workflow.vi.png)
 
-vibebiz dành cho nhà sáng lập và lãnh đạo doanh nghiệp không rành kỹ thuật. Ví dụ và gói kiến thức đi kèm hiện tập trung vào ngành bán lẻ. vibebiz dùng ngôn ngữ bạn trao đổi, mặc định là tiếng Việt.
+vibebiz dành cho chủ doanh nghiệp, nhà sáng lập và giám đốc. Bạn không cần rành kỹ thuật hay lý thuyết quản trị. Ví dụ và gói kiến thức đi kèm hiện tập trung vào ngành bán lẻ. vibebiz dùng ngôn ngữ bạn trao đổi, mặc định là tiếng Việt.
 
 ## Bắt đầu từ đây
 
