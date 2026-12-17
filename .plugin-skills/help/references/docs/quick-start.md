@@ -33,7 +33,9 @@ Trong cuộc trò chuyện ở Claude Cowork, bạn gõ:
 
 Claude Code cũng dùng đúng lệnh này. Trong Codex bạn gõ `$idea`, trong Antigravity gõ `/idea`; các lệnh khác trong hướng dẫn này cũng đổi theo cách đó (ví dụ `$continue` trong Codex, `/continue` trong Antigravity).
 
-hoặc chỉ cần nói bằng lời thường: *"Tôi có ý tưởng dùng AI nhắc khách cũ quay lại mua hàng"* hay *"Tôi muốn làm ứng dụng quản lý hàng tồn cho các cửa hàng"*.
+Nếu không nhớ tên lệnh, bạn gõ `/vibebiz` rồi kể ý tưởng, vibebiz sẽ chọn lệnh phù hợp.
+
+Bạn cũng có thể nói bằng lời thường: *"Tôi có ý tưởng dùng AI nhắc khách cũ quay lại mua hàng"* hay *"Tôi muốn làm ứng dụng quản lý hàng tồn cho các cửa hàng"*.
 
 Muốn tổng kết một việc đang chạy, bạn cũng gõ lệnh này, ví dụ *"Tổng kết một năm trình diễn sản phẩm cuối tuần để xin ngân sách năm sau"*. Nếu chưa rõ bạn muốn làm mới hay tổng kết, vibebiz hỏi lại đúng một câu.
 

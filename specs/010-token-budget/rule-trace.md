@@ -277,3 +277,4 @@ Every rule-bearing line removed, moved, merged or replaced by spec 010, against 
 | src/skills/continue/SKILL.md:46 | handle multiple reported events with the board outcome first | kept | src/skills/continue/SKILL.md §2, after the intent table | judgement | test_rule_trace |
 | src/skills/status/SKILL.md:22 | say there is no idea and stop when the folder has no workspace | kept | src/skills/status/SKILL.md §1, after resolving the local root | judgement | test_rule_trace |
 | src/skills/help/SKILL.md:57 | read the chosen command in the docs before answering | kept | src/skills/help/SKILL.md §3 step 2 also points to the bare-entry line | judgement | test_rule_trace |
+| docs/quick-start.md:36 | an idea can be described in ordinary language | kept | docs/quick-start.md §2 keeps both examples and introduces bare `/vibebiz` | mechanical | test_rule_trace |
