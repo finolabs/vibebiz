@@ -319,79 +319,12 @@
     for (var k in attrs) if (hasOwn.call(attrs, k)) node.setAttribute(k, String(attrs[k]));
     return node;
   }
-  // A gap inside a chart (D5): the dashed ring of the text form, set before a label of `size` px drawn at
-  // (x, y) with the given anchor; the words stay in the gap ink.
-  function svgGapRing(svg, x, y, size, anchor, text) {
-    var w = String(text).length * size * 0.55;
-    var r = size * 0.42;
-    var start = anchor === "middle" ? x - w / 2 : (anchor === "end" ? x - w : x);
-    var ring = svgEl("circle", { cx: (start - r - size * 0.35).toFixed(1), cy: (y - size * 0.35).toFixed(1), r: r.toFixed(1), "class": "vb-gap-ring" });
-    ring.setAttribute("aria-hidden", "true");
-    svg.appendChild(ring);
-  }
-
-  // The ramp step (1 lightest to 5 darkest) of series i of n, spaced as far apart as n allows; 0 is the
-  // accent itself, for a lone series.
-  function seriesTone(i, n) {
-    var steps = [[0], [0], [1, 5], [1, 3, 5], [1, 2, 4, 5]][n] || [1, 2, 3, 4, 5];
-    return steps[i % steps.length];
-  }
-
-  // Wrap Vietnamese/English SVG labels to at most 2 lines with clean ellipsis fallback.
-  function svgWrapText(parent, text, x, y, maxChars, lineHeight, attrs) {
-    var s = str(text).trim();
-    var max = maxChars || 18;
-    var lh = lineHeight || 14;
-    var words = s ? s.split(/\s+/) : [];
-    // A number and the word after it ("30 phút") wrap as one unit (UI round 9).
-    words = words.reduce(function (acc, w) {
-      var prev = acc[acc.length - 1];
-      if (prev !== undefined && /^[(\[]?[+\-\u2212]?\d[\d.,]*%?$/.test(prev) && !/^\d/.test(w)) acc[acc.length - 1] = prev + " " + w;
-      else acc.push(w);
-      return acc;
-    }, []);
-    var lines = [];
-    var cur = "";
-    for (var i = 0; i < words.length; i++) {
-      var w = words[i];
-      var next = cur ? cur + " " + w : w;
-      if (next.length <= max || !cur) {
-        cur = next;
-      } else {
-        // A first word longer than the line is cut too, not only the last line (code review R11-1, S11-1).
-        lines.push(cur.length > max ? cur.slice(0, Math.max(1, max - 1)) + "…" : cur);
-        cur = w;
-        if (lines.length === 1) {
-          var rest = words.slice(i).join(" ");
-          lines.push(rest.length > max ? rest.slice(0, Math.max(1, max - 1)) + "…" : rest);
-          cur = "";
-          break;
-        }
-      }
-    }
-    if (cur) lines.push(cur.length > max ? cur.slice(0, Math.max(1, max - 1)) + "…" : cur);
-    if (!lines.length) lines = [""];
-    var baseAttrs = { x: x, y: y };
-    if (isObj(attrs)) for (var k in attrs) if (hasOwn.call(attrs, k)) baseAttrs[k] = attrs[k];
-    var node = svgEl("text", baseAttrs);
-    if (lines.length === 1) {
-      node.textContent = lines[0];
-    } else {
-      lines.forEach(function (ln, idx) {
-        var ts = svgEl("tspan", { x: x, dy: idx === 0 ? 0 : lh });
-        ts.textContent = ln;
-        node.appendChild(ts);
-      });
-    }
-    if (parent) parent.appendChild(node);
-    return node;
-  }
 
   // The readable fallback for an unknown block type, form or kind (FR-014): the
   // block's text fields, its figures (value and estimate badge) and its gap
   // markers, then every list or object inside it as a nested list.
   var FB_TEXT = ["label", "text", "name", "title", "category", "summary", "symptom", "problem", "change", "root",
-    "supplier", "input", "process", "output", "customer", "note", "condition", "kill_rule"];
+    "supplier", "input", "process", "output", "customer", "note", "condition", "kill_rule", "low", "high"];
   var FB_REF = /^(?:ref|figure_id|ref_high|[a-z]+(?:_[a-z]+)*_ref)$/;
   var FB_REF_LISTS = { refs: 1, figure_ids: 1, band_refs: 1 };
 
@@ -738,10 +671,6 @@
     return typeof g === "string" ? { field: g } : (isObj(g) ? g : null);
   }).filter(Boolean);
 
-  function gapsFor(key, value) {
-    return GAPS.filter(function (g) { return g[key] !== undefined && String(g[key]) === String(value); });
-  }
-
   // ---- Icons: 24x24 stroke paths ----
   var ICONS = {
     target: "M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M7 12a5 5 0 1 0 10 0a5 5 0 1 0-10 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0",
@@ -787,24 +716,6 @@
   var EVERY_DIGIT = false; // the working page sets it, so a small correction is visible
   function digits(v) { return String(Math.abs(v)).replace(/e.*$/, "").replace(".", "").replace(/^0+/, "").length || 1; }
   function figFormat(v, places) { return EVERY_DIGIT ? { maximumSignificantDigits: digits(v) } : { maximumFractionDigits: places }; } // v: the stored value, also for a scaled number
-  // A number the page works out from stored ones. `was` is how the board and tech views do it. Where every digit
-  // shows, the stored decimals are added exactly; null ("—") when no number holds exactly the digits of the sum.
-  function calc(vals, was) {
-    if (!EVERY_DIGIT) return was;
-    if (vals.length === 1) return vals[0];
-    if (typeof BigInt !== "function") return null;
-    var parts = vals.map(decimal);
-    var e = Math.min.apply(null, parts.map(function (p) { return p.e; }));
-    var sum = String(parts.reduce(function (s, p) { return s + BigInt(p.n + "0".repeat(p.e - e)); }, BigInt(0)));
-    var n = Number(sum + "e" + e), back = decimal(n);
-    if (!back) return null;
-    var low = Math.min(e, back.e);
-    return BigInt(sum + "0".repeat(e - low)) === BigInt(back.n + "0".repeat(back.e - low)) ? n : null;
-  }
-  function decimal(v) { // 1.5e-7 as { n: "15", e: -8 }
-    var m = /^(-?\d+)(?:\.(\d+))?(?:e([+-]\d+))?$/.exec(String(v));
-    return m && { n: m[1] + (m[2] || ""), e: (+m[3] || 0) - (m[2] || "").length };
-  }
   function formatPlain(f) {
     var v = f.value;
     if (typeof v === "number" && isFinite(v)) {
@@ -888,26 +799,11 @@
   }
   function itemEstimate(it) { return isEstimate(figOf(str(it.ref))) || (!!it.to_ref && isEstimate(figOf(str(it.to_ref)))); }
 
-  // Where a block's own source goes: under it in the tech document; on a
-  // slide, into the footer source line (the slide footer already lists the
-  // source, period and kind of every figure shown).
-  function sourceNote(source, figs, ctx) {
-    if (ctx.role === "doc") return chartCaption(source, figs);
-    if (ctx.sources && str(source) && ctx.sources.indexOf(str(source)) < 0) ctx.sources.push(str(source));
-    return null;
-  }
+  // A block's own source goes under it.
+  function sourceNote(source, figs, ctx) { return chartCaption(source, figs); }
   function addNote(parent, node) { if (node) parent.appendChild(node); }
 
   function estimateBadge() { return el("span", "badge-est", t("notTechReviewed")); }
-  // The footer key for the estimate mark: a hatched swatch and what it means.
-  function estimateKey() {
-    var key = el("span", "est-key");
-    var sw = el("i", "est-sw");
-    sw.setAttribute("aria-hidden", "true");
-    key.appendChild(sw);
-    key.appendChild(document.createTextNode(t("estimateKey")));
-    return key;
-  }
 
   function kindText(f) {
     if (f.label === "measured") return el("span", null, t("kindMeasured"));
@@ -978,15 +874,6 @@
       if (figs) figs.push(f);
       return (f ? figText(f, !full) : t("missingFigure", { id: id })) + afterFigure(f, rest);
     });
-  }
-
-  // A signed change for display: "+18 điểm %" between two % figures (percentage
-  // points, never "%"), otherwise "-340 triệu đ".
-  function deltaText(v, unit, short) {
-    var u = str(unit);
-    var p = figParts({ value: Math.abs(v), unit: u === "%" ? "" : u }, short);
-    var body = (p.rest ? p.num + " " + p.rest : p.num) + (u === "%" ? " " + t("pctPoints") : "");
-    return (v > 0 ? "+" : (v < 0 ? "-" : "")) + body;
   }
 
   // The board reads plain words: drop a "file.Section: " prefix from a gap field.
@@ -1094,173 +981,6 @@
     figs.forEach(function (f) { if (f && f.period && periods.indexOf(str(f.period)) < 0) periods.push(str(f.period)); });
     if (periods.length) cap.appendChild(document.createTextNode("; " + t("periodLower") + ": " + periods.join(", ")));
     return cap;
-  }
-
-  // ---- Inline SVG ----
-  // Inline SVG is the one exception to text-only insertion. It is taken only
-  // from the dedicated field diagrams[].svg, parsed with DOMParser as
-  // image/svg+xml (never as HTML), and before insertion loses: <script>,
-  // <foreignObject>, animation elements (they can rewrite attributes later),
-  // embedding elements, any element outside the SVG namespace, every event
-  // handler attribute (on*), and every href / xlink:href / src that does not
-  // point inside the same SVG ("#id"). Markup that fails to parse, or whose
-  // root is not <svg>, is dropped and the "no diagram" table shows instead.
-  // Every id is prefixed per diagram (prefix + id) and every local reference
-  // (href="#id", url(#id), aria-labelledby) is rewritten to match, so a
-  // diagram can neither reuse an id of the page nor point at one. Inline
-  // style keeps only SVG presentation properties (SVG_STYLE_OK) whose value
-  // holds no url() other than url(#id); any other attribute holding a url()
-  // other than url(#id) is dropped, class is dropped on every element, and
-  // the root loses overflow, clip-path, transform and style.
-  // The Content Security Policy above blocks any load regardless.
-  var SVG_DROP = {
-    script: 1, foreignobject: 1, animate: 1, animatemotion: 1, animatetransform: 1,
-    set: 1, discard: 1, handler: 1, listener: 1, iframe: 1, embed: 1, object: 1,
-    audio: 1, video: 1, style: 1
-  };
-  var SVG_STYLE_OK = {
-    fill: 1, stroke: 1, "stroke-width": 1, "stroke-dasharray": 1, "stroke-linecap": 1, "stroke-linejoin": 1,
-    opacity: 1, "fill-opacity": 1, "stroke-opacity": 1, "font-family": 1, "font-size": 1, "font-weight": 1,
-    "font-style": 1, "text-anchor": 1, "dominant-baseline": 1, "letter-spacing": 1, color: 1, display: 1, visibility: 1
-  };
-  // The root <svg> also loses these, so it cannot paint outside its figure.
-  var SVG_ROOT_DROP = { overflow: 1, "clip-path": 1, transform: 1, style: 1 };
-  // aria-* attributes whose value is one or more element ids.
-  var SVG_ARIA_IDREFS = { "aria-labelledby": 1, "aria-describedby": 1, "aria-owns": 1, "aria-controls": 1,
-    "aria-activedescendant": 1, "aria-details": 1, "aria-errormessage": 1, "aria-flowto": 1, "aria-actions": 1 };
-  var DIAG_SEQ = 0;
-
-  function svgLocalRefs(value, prefix) {
-    return value.replace(/url\(\s*(["']?)#([A-Za-z0-9_.:-]+)\1\s*\)/gi, function (m, q, id) { return "url(#" + prefix + id + ")"; });
-  }
-
-  // A value holding url() keeps it only when every url() is a local #id,
-  // rewritten with the prefix; otherwise the value is dropped ("").
-  function svgUrlValue(value, prefix) {
-    var local = svgLocalRefs(value, prefix);
-    return /url\(/i.test(local.replace(/url\(#[A-Za-z0-9_.:-]+\)/g, "")) ? "" : local;
-  }
-
-  // CSS reads "\75 rl(" and "u\rl(" as url(: decode escapes (hex with one
-  // optional trailing space, or a backslash and any character) before testing.
-  function cssUnescape(value) {
-    return value.replace(/\\(?:([0-9a-fA-F]{1,6})(?:\r\n|[ \t\n\r\f])?|([\s\S]))/g, function (m, hex, ch) {
-      if (!hex) return ch;
-      var cp = parseInt(hex, 16);
-      return cp === 0 || cp > 0x10FFFF || (cp >= 0xD800 && cp <= 0xDFFF) ? "\uFFFD" : String.fromCodePoint(cp);
-    });
-  }
-
-  function svgStyle(value, prefix) {
-    return value.split(";").map(function (decl) {
-      var i = decl.indexOf(":");
-      if (i < 0) return "";
-      var prop = decl.slice(0, i).trim().toLowerCase();
-      var val = decl.slice(i + 1).trim();
-      if (!hasOwn.call(SVG_STYLE_OK, prop) || !val || /[\\<>{}@]|expression|attr\(/i.test(val)) return "";
-      var local = svgUrlValue(val, prefix);
-      return local ? prop + ": " + local : "";
-    }).filter(Boolean).join("; ");
-  }
-
-  function sanitizeSvg(markup, prefix) {
-    prefix = prefix || "vbd-";
-    if (typeof markup !== "string" || markup === "" || typeof DOMParser === "undefined") return null;
-    var doc;
-    try { doc = new DOMParser().parseFromString(markup, "image/svg+xml"); } catch (e) { return null; }
-    var root = doc && doc.documentElement;
-    if (!root || root.namespaceURI !== SVG_NS || String(root.localName).toLowerCase() !== "svg") return null;
-    if (doc.getElementsByTagName("parsererror").length) return null;
-    var nodes = [root].concat(Array.prototype.slice.call(root.getElementsByTagName("*")));
-    for (var i = 0; i < nodes.length; i++) {
-      var node = nodes[i];
-      var name = String(node.localName).toLowerCase();
-      if (node !== root && (node.namespaceURI !== SVG_NS || SVG_DROP[name])) {
-        if (node.parentNode) node.parentNode.removeChild(node);
-        continue;
-      }
-      for (var j = node.attributes.length - 1; j >= 0; j--) {
-        var attr = node.attributes[j];
-        var local = String(attr.localName).toLowerCase();
-        var value = String(attr.value).replace(/[\u0000- ]+/g, "");
-        var decoded = cssUnescape(String(attr.value));
-        // image-set() and src() take a URL as a quoted string, outside the url() rule;
-        // element() and -moz-element() paint a live copy of a page element.
-        var drop = local.indexOf("on") === 0 || local === "class" ||
-          (node === root && hasOwn.call(SVG_ROOT_DROP, local)) ||
-          ((local === "href" || local === "src") && !/^#[A-Za-z0-9_.:-]*$/.test(value)) ||
-          /javascript:|vbscript:/i.test(value) || /image-set\(|src\(|element\(/i.test(decoded);
-        if (drop) { node.removeAttributeNode(attr); continue; }
-        var aname = attr.name;
-        var next = null;
-        if (local === "id") next = prefix + String(attr.value).trim();
-        else if (local === "href") next = "#" + prefix + value.slice(1);
-        else if (local === "style") next = svgStyle(String(attr.value), prefix);
-        else if (hasOwn.call(SVG_ARIA_IDREFS, local)) {
-          next = String(attr.value).trim().split(/\s+/).map(function (id) { return prefix + id; }).join(" ");
-        } else if (/url\(/i.test(decoded)) {
-          // The decoded value is written back; a backslash left after decoding could hide another url(.
-          next = svgUrlValue(decoded, prefix);
-          if (next.indexOf("\\") >= 0) next = "";
-        }
-        if (next === null) continue;
-        if (!next && (local === "style" || /url\(/i.test(decoded))) { node.removeAttributeNode(attr); continue; }
-        if (attr.namespaceURI) node.setAttributeNS(attr.namespaceURI, aname, next);
-        else node.setAttribute(aname, next);
-      }
-    }
-    return document.importNode(root, true);
-  }
-
-  // A board figure plus its tech-view rendering of the same block, shown only on a phone-width slide.
-  // replace: the list stands in for the figure there; otherwise it follows the figure.
-  function withPhoneList(node, b, ctx, render, replace) {
-    if (/\bvb-fallback\b/.test(str(node.className))) return node;
-    var wrap = el("div", "vb-phone-pair");
-    if (replace) node.className = str(node.className) + " vb-wide-only";
-    wrap.appendChild(node);
-    // phone: the list stands beside its plot, so it follows the plot's order; seriesPeriod: a series value
-    // names its period, as on the tech page (UI round 9).
-    var list = render(b, { refs: ctx.refs, role: "doc", sources: ctx.sources, shownGaps: ctx.shownGaps, phone: true, seriesPeriod: true });
-    list.className = str(list.className) + " vb-phone-only" + (replace ? "" : " is-extra");
-    markSharedProvenance(list);
-    nameHiddenSource(list);
-    wrap.appendChild(list);
-    return wrap;
-  }
-
-  // A phone list hides a source column every row shares; when its note names another source (the block's own),
-  // the figures' source is added to the note, so it is said once rather than lost (code review R11-2, S11-2).
-  function nameHiddenSource(root) {
-    var cap = null;
-    Array.prototype.forEach.call(root.children, function (k) { if (/(^|\s)cap(\s|$)/.test(str(k.className))) cap = k; });
-    Array.prototype.forEach.call(root.querySelectorAll("table"), function (tbl) {
-      var heads = tbl.querySelectorAll("thead tr");
-      if (!heads.length) return;
-      var col = 0;
-      Array.prototype.forEach.call(heads[heads.length - 1].children, function (th) {
-        var ci = col;
-        col += Math.max(1, parseInt(th.getAttribute("colspan"), 10) || 1);
-        if (!/\bvb-shared-prov\b/.test(str(th.className)) || str(th.textContent).trim() !== t("source")) return;
-        var row = tbl.querySelector("tbody tr");
-        var cell = row ? cellAtColumn(row, ci) : null;
-        var value = cell ? str(cell.textContent).trim() : "";
-        // The note's sources are compared as exact entries of its "; " list, not as substrings, so "Kho POS"
-        // is not taken as named by "Kho POS miền Bắc" (code review N12-2, security S12-2).
-        // Literal prefixes, never a RegExp: a localised source label may hold regex metacharacters (S-FINAL-4).
-        var prefixes = [t("source") + ": ", (isVi ? "số liệu theo" : "figures from") + ": "];
-        var named = cap ? str(cap.textContent).split("; ").map(function (s) {
-          for (var pi = 0; pi < prefixes.length; pi++) {
-            if (s.indexOf(prefixes[pi]) === 0) return s.slice(prefixes[pi].length).trim();
-          }
-          return s.trim();
-        }) : [];
-        if (!value || named.indexOf(value) >= 0) return;
-        if (!cap) { cap = el("p", "cap"); root.appendChild(cap); }
-        else cap.appendChild(document.createTextNode("; "));
-        cap.appendChild(document.createTextNode((isVi ? "số liệu theo" : "figures from") + ": " + value));
-      });
-    });
   }
 
   // A source or period column that every row shares is shown once, in the block's source note, not on each
@@ -1377,29 +1097,6 @@
     return wrap;
   }
 
-  function diagramSlot(id, ctx) {
-    if (!id) return null;
-    var d = hasOwn.call(DIAG, id) ? DIAG[id] : null;
-    var fig = el("figure", "diagram");
-    var svg = d ? sanitizeSvg(d.svg, "vbd" + (++DIAG_SEQ) + "-") : null;
-    if (svg) {
-      svg.setAttribute("role", "img");
-      if (d.message) svg.setAttribute("aria-label", str(d.message));
-      var paper = el("div", "diagram-svg");
-      paper.appendChild(svg);
-      fig.appendChild(paper);
-      if (d.message) fig.appendChild(el("figcaption", null, str(d.message)));
-      return fig;
-    }
-    fig.className = "diagram none";
-    var note = el("p", "no-diagram");
-    note.appendChild(document.createTextNode(t("noDiagram")));
-    fig.appendChild(note);
-    if (d && d.fallback && isObj(d.fallback)) fig.appendChild(table(d.fallback.columns, d.fallback.rows, ctx));
-    if (d && d.message) fig.appendChild(el("figcaption", null, str(d.message)));
-    return fig;
-  }
-
   // ---- Blocks (board slides and tech sections share them) ----
   // ctx.role: "hero" (the slide's main element), "aside" (supporting blocks
   // on a slide), "cards" (appendix lists and questions as cards), "doc" (tech
@@ -1413,164 +1110,6 @@
   }
 
   function blockTitle(b, cls) { return b.title ? el("div", cls || "chart-title", str(b.title)) : null; }
-
-  // ---- Part 1 chart kit (spec 009 T020-T022, v4 part 1 mocks) ----
-  // A board plot is one SVG in design px (1 unit = 1 px of the 1280 x 720 slide at --u), as wide as the column
-  // the frame gives the block (ctx.w) and never wider; text in it keeps the mock's roles (value 16/600,
-  // label 16, tick 12, note 14). Above it the block head: its name 18/24 700, then one quiet line with the
-  // unit and period stated once, so marks carry bare numbers ("%" stays on the number).
-  // Plot height budget in design px: the content box (344) less the block head (64), or less again when other
-  // blocks sit under the plot.
-  function vcRoom(ctx) { return [280, 216, 168][Math.min(2, ctx.short || 0)]; }
-  function vcWidth(ctx) { return ctx.w || (ctx.wide ? 1152 : (ctx.role === "aside" ? 384 : 704)); }
-  function vcSvg(W, H, label) {
-    var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vc", role: "img", style: "--vc-w: " + W });
-    if (label) svg.setAttribute("aria-label", label);
-    return svg;
-  }
-  function vcT(parent, x, y, cls, text, anchor) {
-    var a = { x: (+x).toFixed(1), y: (+y).toFixed(1), "class": cls };
-    if (anchor && anchor !== "start") a["text-anchor"] = anchor;
-    var n = svgEl("text", a);
-    n.textContent = str(text);
-    parent.appendChild(n);
-    return n;
-  }
-  // Width of a short label at `size`, from its character count (no layout pass in the renderer).
-  function vcTW(text, size, bold) {
-    var s = str(text), w = 0;
-    for (var i = 0; i < s.length; i++) w += /[0-9]/.test(s[i]) ? 0.6 : (s[i] === " " ? 0.28 : (bold ? 0.53 : 0.5));
-    return w * size;
-  }
-  // A white backing under a label that sits on a line.
-  function vcBack(parent, x, y, w, h) { parent.appendChild(svgEl("rect", { x: (+x).toFixed(1), y: (+y).toFixed(1), width: (+w).toFixed(1), height: h, "class": "vc-bk" })); }
-  var vcSeq = 0;
-  // `on`: the mark on a dark fill (a value written inside a column), surface stripes on no ground.
-  function vcHatchId(svg, on) {
-    var key = on ? "__hzOn" : "__hz";
-    if (svg[key]) return svg[key];
-    var id = "vc-hz-" + String(++vcSeq);
-    var pat = svgEl("pattern", { id: id, width: 5, height: 5, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" });
-    if (!on) pat.appendChild(svgEl("rect", { width: 5, height: 5, "class": "vc-hz-bg" }));
-    pat.appendChild(svgEl("rect", { width: 2, height: 5, "class": on ? "vc-hz-on" : "vc-hz-ink" }));
-    svg.insertBefore(pat, svg.firstChild);
-    svg[key] = id;
-    return id;
-  }
-  // The estimate mark (FR-006) under a value whose baseline is y: a hatched strip 5 px under the number.
-  function vcHz(parent, svg, x, y, w, anchor, on) {
-    var x0 = anchor === "middle" ? x - w / 2 : (anchor === "end" ? x - w : x);
-    parent.appendChild(svgEl("rect", { x: x0.toFixed(1), y: (y + 4).toFixed(1), width: Math.max(12, w).toFixed(1), height: 5, rx: 1,
-      fill: "url(#" + vcHatchId(svg, on) + ")", "class": "vc-hz" }));
-  }
-  // An estimate drawn inside a plot still puts the key in the footer: the frame finds this hidden badge.
-  function vcEstFlag(fig) { fig.appendChild(el("span", "badge-est vc-est-flag", t("notTechReviewed"))); }
-  // A value bar from the baseline, fully rounded at its free end and square on the baseline.
-  function vcBar(x, y, w, h, dir, r) {
-    var rr = Math.max(0, Math.min(r === undefined ? 8 : r, w / 2, h / 2));
-    if (dir === "right") return "M" + x + " " + y + "H" + (x + w - rr) + "a" + rr + " " + rr + " 0 0 1 " + rr + " " + rr + "V" + (y + h - rr) + "a" + rr + " " + rr + " 0 0 1 " + (-rr) + " " + rr + "H" + x + "Z";
-    if (dir === "down") return "M" + x + " " + y + "V" + (y + h - rr) + "a" + rr + " " + rr + " 0 0 0 " + rr + " " + rr + "H" + (x + w - rr) + "a" + rr + " " + rr + " 0 0 0 " + rr + " " + (-rr) + "V" + y + "Z";
-    // up: y is the top of the bar, y + h its baseline
-    return "M" + x + " " + (y + h) + "V" + (y + rr) + "a" + rr + " " + rr + " 0 0 1 " + rr + " " + (-rr) + "H" + (x + w - rr) + "a" + rr + " " + rr + " 0 0 1 " + rr + " " + rr + "V" + (y + h) + "Z";
-  }
-  function vcPath(parent, d, cls) { var p = svgEl("path", { d: d, "class": cls }); parent.appendChild(p); return p; }
-  function vcLine(parent, x1, y1, x2, y2, cls) {
-    var l = svgEl("line", { x1: (+x1).toFixed(1), y1: (+y1).toFixed(1), x2: (+x2).toFixed(1), y2: (+y2).toFixed(1), "class": cls });
-    parent.appendChild(l);
-    return l;
-  }
-  // The gap form inside a plot (D5): a dashed ring, then the words in the gap ink.
-  function vcGap(parent, x, y, field, ctx) {
-    var f = typeof field === "string" ? field : "";
-    if (f && ctx && ctx.shownGaps && ctx.shownGaps.indexOf(f) < 0) ctx.shownGaps.push(f);
-    parent.appendChild(svgEl("circle", { cx: (x + 7).toFixed(1), cy: (y - 5).toFixed(1), r: 7, "class": "vc-gapr", "aria-hidden": "true" }));
-    return vcT(parent, x + 22, y, "vc-gt", f ? t("gapField", { field: gapText(f) }) : t("gap"));
-  }
-  // The unit shared by every figure, or null when they differ (then each mark keeps its own unit).
-  function vcUnit(figs) {
-    var u = null, ok = true;
-    figs.forEach(function (f) {
-      if (!isNum(f)) return;
-      var r = figParts(f, true).rest;
-      if (u === null) u = r; else if (u !== r) ok = false;
-    });
-    return ok ? u : null;
-  }
-  function vcNum(f, unit) {
-    if (!isNum(f)) return "";
-    var p = figParts(f, true);
-    return unit !== null && unit !== undefined && p.rest === unit ? p.num : figText(f, true);
-  }
-  function vcPeriods(figs, fallback) {
-    var seen = [];
-    figs.forEach(function (f) { if (f && f.period && seen.indexOf(str(f.period)) < 0) seen.push(str(f.period)); });
-    if (!seen.length && fallback) seen.push(str(fallback));
-    // A run of more than two periods (monthly points) reads as its first and last.
-    if (seen.length > 2) seen = [seen[0] + (isVi ? " đến " : " to ") + seen[seen.length - 1]];
-    return seen;
-  }
-  // Block head: name, then "Unit; period" (either may be absent; nothing is drawn for an empty line).
-  function vcHead(fig, b, unit, figs, extra) {
-    if (b.title) fig.appendChild(el("p", "vc-h", str(b.title)));
-    var parts = [];
-    if (unit) parts.push(unit.charAt(0).toLocaleUpperCase() + unit.slice(1));
-    var per = vcPeriods(figs || [], b.period);
-    if (per.length) parts.push(per.join(", "));
-    if (extra) parts.push(extra);
-    if (parts.length) fig.appendChild(el("p", "vc-u", parts.join("; ")));
-  }
-  // A legend on the slide (2a carry-over): a plain mark and its words, never a pill.
-  function vcKey(entries) {
-    var row = el("p", "vc-key");
-    entries.forEach(function (e) {
-      var item = el("span", "vc-key-item");
-      var sw = el("i", "vc-sw " + e[0]);
-      sw.setAttribute("aria-hidden", "true");
-      item.appendChild(sw);
-      item.appendChild(document.createTextNode(e[1]));
-      row.appendChild(item);
-    });
-    return row;
-  }
-  // A key for the slide's footer (spec 009 frame): the board moves it into the one-line footer after the
-  // sources, once per slide; any other view keeps it under the figure.
-  function footKey(fig, entries) {
-    if (!entries.length) return;
-    var row = vcKey(entries);
-    row.className += " vb-foot-key";
-    fig.appendChild(row);
-  }
-  // A label wrapped on words to lines of at most `max` characters, never cut; returns the line count.
-  function vcLines(text, max) {
-    var words = str(text).trim().split(/\s+/), lines = [], cur = "";
-    words.forEach(function (w) {
-      if (cur && (cur + " " + w).length > max) { lines.push(cur); cur = w; } else cur = cur ? cur + " " + w : w;
-    });
-    if (cur) lines.push(cur);
-    return lines;
-  }
-  function vcWrap(parent, text, x, y, max, lh, cls, anchor) {
-    var lines = vcLines(text, max);
-    var a = { x: (+x).toFixed(1), y: (+y).toFixed(1), "class": cls };
-    if (anchor && anchor !== "start") a["text-anchor"] = anchor;
-    var n = svgEl("text", a);
-    lines.forEach(function (ln, i) {
-      var ts = svgEl("tspan", { x: (+x).toFixed(1), dy: i ? lh : 0 });
-      ts.textContent = ln;
-      n.appendChild(ts);
-    });
-    parent.appendChild(n);
-    return lines.length;
-  }
-  // 1-2-5 ticks covering [lo, hi].
-  function vcTicks(lo, hi, want) {
-    var span = hi - lo || 1, raw = span / (want || 4), mag = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10));
-    var step = [1, 2, 5, 10].map(function (k) { return k * mag; }).filter(function (s) { return s >= raw; })[0] || 10 * mag;
-    var a = Math.floor(lo / step) * step, z = Math.ceil(hi / step) * step, out = [];
-    for (var v = a; v <= z + step / 1e6; v += step) out.push(Math.round(v / step) * step);
-    return out;
-  }
-  function vcFmt(v) { try { return Number(v).toLocaleString(isVi ? "vi-VN" : lang, { maximumFractionDigits: 2 }); } catch (e) { return String(v); } }
 
   // target: { ref, label } on a chart: a reference line (a goal, a cost).
   function targetOf(b, ctx) {
@@ -1643,34 +1182,6 @@
     return node;
   }
 
-  // A weighed sentence ends in its record's code, "... (D-004)": [sentence, code], or null without one.
-  function trailingRef(text) {
-    var m = /^(.*?)\s*\(([A-Z]{1,3}-\d{1,4})\)\s*$/.exec(str(text));
-    return m ? [m[1], m[2]] : null;
-  }
-
-  function frameworksLine(list, ctx) {
-    var items = arr(list).map(function (fw) {
-      return typeof fw === "string" ? { name: fw } : (isObj(fw) ? fw : null);
-    }).filter(function (fw) { return fw && (fw.name || fw.id); });
-    if (!items.length) return null;
-    var p = el("p", "frameworks");
-    p.appendChild(el("span", "line-label", t("frameworks") + ": "));
-    items.forEach(function (fw, i) {
-      if (i) p.appendChild(document.createTextNode("; "));
-      p.appendChild(document.createTextNode(str(fw.name || fw.id)));
-      var origin = str(fw.origin).trim();
-      if (fw.result || origin) {
-        var res = el("span", "fw-result");
-        res.appendChild(document.createTextNode(" (" + origin + (origin && fw.result ? "; " : "")));
-        if (fw.result) res.appendChild(richText(fw.result, ctx));
-        res.appendChild(document.createTextNode(")"));
-        p.appendChild(res);
-      }
-    });
-    return p;
-  }
-
   function headerMeta(target) {
     if (readError) { target.appendChild(el("p", "notice bad", t("readError"))); return; }
     if (idea.version) target.appendChild(el("p", "meta", t("version", { date: formatDate(str(idea.version)) })));
@@ -1697,33 +1208,4 @@
       wrap.appendChild(ul);
       target.appendChild(wrap);
     }
-  }
-
-  // The printed page of a numbered slide: the cover is page 1, so slide 1 prints as page 2 (a review: board.order).
-  var PAGE_ORDER = idea.kind === "review" ? arr(isObj(data.board) && data.board.order).map(String) : [];
-  function slidePage(n) { var i = PAGE_ORDER.indexOf(String(n)); return String(i < 0 ? +n + 1 : i + 2); }
-
-  // A field listed for several slides or sections shows once, with every place it belongs to (each once).
-  // inTech: the list stands outside the deck, so a page says whose page it is.
-  function gapGroups(inTech) {
-    var groups = [];
-    var byField = {};
-    GAPS.forEach(function (g) {
-      var key = "k" + str(g.field);
-      if (!hasOwn.call(byField, key)) { byField[key] = { g: g, at: [] }; groups.push(byField[key]); }
-      byField[key].at.push(g);
-    });
-    function gapPlace(g) {
-      if (g.slide !== undefined) return String(g.slide) === "appendix" ? t("appendix") : t(inTech ? "deckPage" : "page", { n: slidePage(g.slide) });
-      if (g.section !== undefined) {
-        var key = "sec_" + str(g.section).replace(/-/g, "_");
-        return hasOwn.call(L, key) ? t(key) : str(g.section);
-      }
-      return "";
-    }
-    // Every gap names where it shows, even in one place, so the appendix row points to its page (UI round 6).
-    groups.forEach(function (grp) {
-      grp.places = grp.at.map(gapPlace).filter(function (p, i, all) { return p && all.indexOf(p) === i; });
-    });
-    return groups;
   }

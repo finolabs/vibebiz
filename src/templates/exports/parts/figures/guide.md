@@ -13,7 +13,7 @@ Block `figures`. Every figure is an id from `numbers[]` (`ref`, a `*_ref` field,
 
 ## Use when
 
-Metric tiles: slide 1's amount to approve as the first item, then two to four tiles; the KPI strip of `top-kpi-strip`.
+Metric tiles: slide 1's amount to approve as the first item, then two to four tiles.
 
 ## Fallback
 

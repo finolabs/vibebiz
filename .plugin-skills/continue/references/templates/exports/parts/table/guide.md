@@ -16,7 +16,7 @@ When a table answers more plainly than a chart; on a board slide at most 5 rows 
 
 ## Fallback
 
-A slide whose content fits no hero uses `table`, `list`, `figures` or `text`. An entry the record leaves empty carries `gap: true` or `gap: "<field>"` and is listed in `gaps[]`.
+A slide whose content fits no other block uses `table`, `list`, `figures` or `text`. An entry the record leaves empty carries `gap: true` or `gap: "<field>"` and is listed in `gaps[]`.
 
 ## Example
 

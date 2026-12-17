@@ -15,7 +15,7 @@ none
 
 Root causes grouped by category behind one problem (slide 2).
 
-Framework map: `fishbone` (hero-full).
+Framework map: `fishbone`.
 
 ## Fallback
 

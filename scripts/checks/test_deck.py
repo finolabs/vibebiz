@@ -9,6 +9,8 @@ import base64
 import hashlib
 import json
 import re
+import shutil
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -39,7 +41,7 @@ class Designed(unittest.TestCase):
         return result, page.read_text(encoding="utf-8") if page.is_file() else ""
 
     def test_figures_come_from_the_data(self):
-        with Idea() as idea:
+        with Idea(sources=("doc.src.html",)) as idea:  # --verify asks for both sources (spec 013 FR-012)
             figure = next(n for n in idea.data()["numbers"] if n["unit"] == "%")
             result, page = self.pack(idea, source("Khách {{%s}} quay lại" % figure["id"], drawn(figure)))
             self.assertEqual(result.returncode, 0, result.stdout)
@@ -97,11 +99,99 @@ class Designed(unittest.TestCase):
             self.assertEqual(policy, f"'sha256-{digest}'")
 
     def test_the_page_check_defines_every_function_it_calls(self):
-        script = re.search(r'SCRIPT = """(.*?)"""', (EXPORTS / "deck.py").read_text(encoding="utf-8"), re.S)[1]
+        sys.path.insert(0, str(EXPORTS))
+        try:
+            import deck
+        finally:
+            sys.path.pop(0)
+        script = deck.SCRIPT
         called = set(re.findall(r"(?<![.\w])([a-z]\w*)\(", script))
-        known = set(re.findall(r"function (\w+)\(", script)) | {"function", "for", "if", "while", "return"}
+        params = re.findall(r"function \w*\(([^)]*)\)", script)
+        known = set(re.findall(r"function (\w+)\(", script)) | {"function", "for", "if", "while", "return", "catch"}
+        known |= set(",".join(params).split(","))
         browser = {"addEventListener", "getComputedStyle", "parseFloat"}
         self.assertEqual(called - known - browser, set())
+
+    def test_the_deck_scrolls_freely_and_presenting_is_turned_on(self):
+        with Idea() as idea:
+            _, page = self.pack(idea, source("Một") + source("Hai").split("</style>")[1])
+            self.assertNotIn("scroll-snap", page)
+            self.assertNotIn("scrollbar-width:none", page)
+            bar = re.search(r'<div class="deck-bar"><button type="button"[^>]*>Trình chiếu</button></div>', page)
+            self.assertIsNotNone(bar)
+            self.assertLess(bar.start(), page.index('class="frame"'), "the line stands above the first slide")
+            self.assertNotRegex(page, r"<[^>]+\son[a-z]+=", "no inline handler")
+            self.assertRegex(page, r"@media print\{[^\n]*\.deck-bar\{display:none\}")
+            self.assertRegex(page, r"\.deck-bar button\{[^}]*font:[^}]*1[4-9]px")
+            self.assertIn(".deck-bar button:focus-visible{outline:", page)
+            # The frames fill the window's width at --z = innerWidth / 1280; the bar keeps 16 px from each edge.
+            rule = re.search(r"\.deck-bar\{([^}]*)\}", page)[1]
+            self.assertIn("margin:0 auto", rule)
+            self.assertIn("max-width:calc(100% - 32px)", rule)
+            self.assertNotRegex(page, r"@media print\{[^\n]*presenting", "printing ignores presenting")
+        sys.path.insert(0, str(EXPORTS))
+        try:
+            import deck
+        finally:
+            sys.path.pop(0)
+        raw = json.dumps({"idea": {"title": "x", "language": "en"}, "numbers": []})
+        self.assertIn(">Present</button>", deck.build(source("One"), raw, "", [])[0])
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node")
+    def test_keys_while_presenting(self):
+        probe = self.functions("keys") + """
+console.log(JSON.stringify([
+  step('ArrowRight', 1, 4), step(' ', 3, 4), step('PageDown', 0, 4), step('ArrowDown', 0, 4),
+  step('ArrowLeft', 0, 4), step('PageUp', 2, 4), step('ArrowUp', 2, 4), step('Home', 2, 4), step('End', 0, 4),
+  step('Escape', 2, 4), step('a', 2, 4),
+  nearest([[-500, 220], [240, 960], [980, 1700]], 400), nearest([[-900, -180], [-120, 600]], 400)]));"""
+        self.assertEqual(self.node(probe), [2, 3, 1, 1, 0, 1, 1, 0, 3, -1, None, 1, 1])
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node")
+    def test_a_connector_through_a_shape_or_a_word_is_found(self):
+        probe = self.functions("crossing") + """
+function diamond(x, y) { return Math.abs(x - 100) / 40 + Math.abs(y - 100) / 30 <= 1; }
+function run(x0, y0, x1, y1, hidden) {
+  var p = [], n = 100;
+  for (var i = 0; i <= n; i++) { var x = x0 + (x1 - x0) * i / n, y = y0 + (y1 - y0) * i / n;
+    p.push([x, y, !(hidden && hidden(x, y))]); }
+  return p; }
+var label = {l: 90, r: 130, t: 92, b: 108}, panel = {l: 0, r: 300, t: 0, b: 200};
+function box(b) { return function (x, y) { return within(b, x, y); }; }
+console.log(JSON.stringify([
+  crosses(run(0, 100, 200, 100), diamond, 3),
+  crosses(run(0, 100, 100, 100), diamond, 3),
+  crosses(run(0, 100, 60, 100), diamond, 3),
+  crosses(run(40, 75, 80, 75), diamond, 3),
+  crosses(run(40, 75, 80, 75), box({l: 60, r: 140, t: 70, b: 130}), 3),
+  crosses(run(60, 100, 160, 100, box(label)), box(label), 0),
+  crosses(run(60, 100, 160, 100), box(label), 0),
+  crosses(run(10, 100, 200, 100), box(panel), 3)]));"""
+        self.assertEqual(self.node(probe), [True, True, False, False, True, False, True, False])
+
+    def test_both_checks_look_for_crossings(self):
+        sys.path.insert(0, str(EXPORTS))
+        try:
+            import deck
+            import doc
+        finally:
+            sys.path.pop(0)
+        self.assertIn("crossings(s,k)", deck.DECK_CHECK)
+        self.assertIn("crossings(s,1)", doc.CHECK)
+        self.assertIn("' crossing: '", deck.SHARED_SCRIPT)
+
+    def functions(self, name):
+        sys.path.insert(0, str(EXPORTS))
+        try:
+            import deck
+        finally:
+            sys.path.pop(0)
+        return re.search(r"(// %s:.*?)\n// end %s" % (name, name), deck.SCRIPT, re.S)[1]
+
+    def node(self, probe):
+        out = subprocess.run(["node", "-e", probe], capture_output=True, text=True, timeout=60)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        return json.loads(out.stdout)
 
     def test_a_value_changed_since_the_slide_was_drawn_stops(self):
         with Idea() as idea:
@@ -171,6 +261,19 @@ class Designed(unittest.TestCase):
         self.assertEqual(notes, ["note: rounded, slide 1 N-1 prints as 10,13",
                                  "note: left out, figures of the board data neither printed nor in a data-drawn: N-2"])
 
+    def test_an_internal_name_on_a_slide_is_listed(self):  # spec 013 FR-026
+        sys.path.insert(0, str(EXPORTS))
+        try:
+            import deck
+        finally:
+            sys.path.pop(0)
+        raw = json.dumps({"idea": {"title": "x"}, "numbers": [{"id": "N-1", "value": "xem assumptions.md", "unit": ""}]})
+        page, stops, notes = deck.build(source("Chốt D-003, COVID-19, {{N-1}}", "N-1='xem assumptions.md'"), raw, "",
+                                        ["N-1"])
+        self.assertEqual(stops, [])
+        self.assertEqual([n for n in notes if n.startswith("note: internal name")],
+                         ["note: internal name, slide 1: D-003, assumptions.md"])
+
     def test_typed_and_left_out_figures_are_listed(self):
         with Idea() as idea:
             result, _ = self.pack(idea, source("Tăng 37 cửa hàng từ 01–06/2026, quý 2"))
@@ -229,11 +332,15 @@ class Designed(unittest.TestCase):
             if result.returncode == 0:
                 self.assertNotIn("</title><b>", page)
 
-    def test_without_a_source_the_fixed_layout_is_made(self):
+    def test_without_a_source_no_deck_is_made(self):  # spec 013 FR-012
         with Idea() as idea:
-            self.assertEqual(run("--idea", idea.path).returncode, 0)
-            page = (idea.path / "exports" / "board-deck.html").read_text(encoding="utf-8")
-            self.assertIn("vibebiz part:", page)
+            page = idea.path / "exports" / "board-deck.html"
+            before = page.read_bytes()
+            result = run("--idea", idea.path)
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertIn("design: exports/deck.src.html is not written yet\n", result.stdout)
+            self.assertNotIn("ok board-deck", result.stdout)
+            self.assertEqual(page.read_bytes(), before, "an older page is neither removed nor rewritten")
 
 
 if __name__ == "__main__":

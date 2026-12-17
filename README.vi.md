@@ -57,6 +57,15 @@ Mỗi bản được thiết kế riêng cho nội dung của nó, không đổ 
 
 </details>
 
+Hai ý tưởng trong số này còn có tài liệu yêu cầu cho người sẽ làm. Tài liệu cũng được thiết kế riêng cho từng ý tưởng và cùng phong cách với bản trình bày của ý tưởng đó.
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="https://github.com/finolabs/vibebiz/blob/main/assets/demos/stock-sync-tech.pdf"><img src="https://raw.githubusercontent.com/finolabs/vibebiz/main/assets/demos/stock-sync-tech.png" alt="Tài liệu yêu cầu đồng bộ tồn kho: hai trang đầu" width="100%"></a><br><strong>Đồng bộ tồn kho</strong>: hình mã vạch của bản trình bày, vẽ từ chính số đơn hàng.</td>
+<td width="50%" valign="top"><a href="https://github.com/finolabs/vibebiz/blob/main/assets/demos/win-back-tech.pdf"><img src="https://raw.githubusercontent.com/finolabs/vibebiz/main/assets/demos/win-back-tech.png" alt="Tài liệu yêu cầu giữ chân khách cũ: hai trang đầu" width="100%"></a><br><strong>Giữ chân khách cũ</strong>: ví dụ đi kèm plugin.</td>
+</tr>
+</table>
+
 Mọi công ty và con số đều là hư cấu. Các bản này được dựng riêng để làm mẫu theo [hướng dẫn thiết kế](core/deck-design.md) của vibebiz, không chép lại từ một lần chạy thật. Bốn bản (Một ưu tiên cho năm 2027, Đồng bộ tồn kho hình mã vạch, Chăm sóc sau bán, Bổ sung đúng cỡ) có dùng thêm hai skill thiết kế `frontend-design` và `dataviz`.
 
 ## Có gì trong bản phát hành

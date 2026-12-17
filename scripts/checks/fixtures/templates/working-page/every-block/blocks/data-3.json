@@ -1,0 +1,14 @@
+{
+  "id": "data-3",
+  "topic": "data",
+  "block": {
+    "type": "gap",
+    "field": "Nơi lưu dữ liệu khách"
+  },
+  "from": [
+    {
+      "field": "spec.md: Dữ liệu",
+      "text": "Chưa rõ dữ liệu khách đang lưu ở đâu."
+    }
+  ]
+}

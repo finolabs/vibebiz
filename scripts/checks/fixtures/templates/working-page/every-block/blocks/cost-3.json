@@ -1,0 +1,24 @@
+{
+  "id": "cost-3",
+  "topic": "cost",
+  "block": {
+    "type": "figures",
+    "form": "all",
+    "items": [
+      {
+        "ref": "N-02",
+        "caption": "Khách quay lại đạt mục tiêu"
+      },
+      {
+        "ref": "N-09",
+        "caption": "Hủy nhận tin dưới ngưỡng"
+      }
+    ]
+  },
+  "from": [
+    {
+      "field": "plan.md: Điều kiện mở rộng",
+      "text": "Mở rộng khi đạt 24% khách quay lại và tỷ lệ hủy dưới 3%."
+    }
+  ]
+}

@@ -14,7 +14,7 @@ none
 
 Stages with go or stop gates between them (stage-gate, slides 7 and 9).
 
-Framework map: `stage-gate` (hero-full).
+Framework map: `stage-gate`.
 
 ## Fallback
 

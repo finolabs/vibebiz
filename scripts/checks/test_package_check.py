@@ -66,7 +66,6 @@ EXPECTED = {
         "missing-estimate-label: slide 5 block 1 shows estimate N-est-size",
         "missing-estimate-label: slide 7 block 1 shows estimate N-est-high",
     ],
-    "invalid_bad_composition": ["bad-composition: slide 1 unknown composition 'mystery-grid'"],
     "invalid_wave2_radar_hub": [
         "bad-block: slide 4 block 1 radar needs 4 to 7 labelled axes",
         "bad-block: slide 5 block 1 hub needs 4 to 8 labelled nodes",
@@ -379,12 +378,12 @@ class TemplateForms(unittest.TestCase):
         self.assertTrue(any(p.startswith("unnamed-framework: slide 3") for p in package_check.check_data(data)))
 
 
-TEMPLATES = HERE.parent.parent / "templates" / "exports"
-_DATA_BLOCK = re.compile(r'<script type="application/json" id="vibebiz-data">\n(.*?)\n</script>', re.S)
 
 
 def _template_data(name):
-    return json.loads(_DATA_BLOCK.search((TEMPLATES / name).read_text(encoding="utf-8")).group(1))
+    """The fictional sample the fixed `name` page carried; both pages carried the same one, kept as a fixture when
+    spec 013 removed the pages."""
+    return json.loads((HERE / "fixtures" / "templates" / "sample-data.json").read_text(encoding="utf-8"))
 
 
 def _block(data, slide, btype):
@@ -394,7 +393,7 @@ def _block(data, slide, btype):
 
 
 class TemplateSamples(unittest.TestCase):
-    """The fictional sample inside each export template passes the check."""
+    """The fictional sample the export templates carried passes the check."""
 
     def test_board_deck_sample_is_valid(self):
         self.assertEqual(package_check.check_data(_template_data("board-deck.html")), [])
@@ -684,12 +683,21 @@ class ReviewRound1(unittest.TestCase):
         _figure(d, block["categories"][0]["refs"][0])["value"] = -40
         self.assertProblem(d, "percent stacked chart cannot show a negative figure")
 
-    def test_nine_layouts_pass(self):  # spec 009 FR-011
-        for name in ("hero-side", "hero-full", "split-50", "top-kpi-strip", "bento", "focus-banner",
-                     "annotated", "title-rail", "statement"):
+    def test_layout_and_composition_are_ignored(self):  # spec 013 FR-013
+        plain = package_check.check_data(_wave(1))
+        for value in ("hero-side", "mystery-grid", "", 7, None, ["bento"], {"x": 1}):
             d = _wave(1)
-            next(s for s in d["board"]["slides"] if s["n"] == 2)["composition"] = name
-            self.assertFalse([p for p in package_check.check_data(d) if "bad-composition" in p], name)
+            for slide in d["board"]["slides"]:
+                slide["layout"] = slide["composition"] = value
+            for section in d["tech"]["sections"]:
+                section["layout"] = section["composition"] = value
+            self.assertEqual(package_check.check_data(d), plain, repr(value))
+        self.assertEqual(package_check.check_path(FIX / "valid_old_layout_fields.json"), [])
+        # Wrong input next to it: the same data with a fact broken is still caught.
+        d = _wave(1)
+        d["board"]["slides"][1]["composition"] = "mystery-grid"
+        d["board"]["slides"][1]["title"] = ""
+        self.assertProblem(d, "empty-title: slide")
 
     def test_closing_needs_a_decision_and_actions_with_what(self):  # spec 009 FR-010
         d = _wave(1)
@@ -824,11 +832,6 @@ class ReviewRound1(unittest.TestCase):
                 found = problems_after(load(), change)
                 self.assertTrue(any(needle in p for p in found), f"no problem containing {needle!r}; got {found}")
 
-    def test_appendix_keeps_its_fixed_layout(self):  # A07
-        d = _wave(1)
-        next(s for s in d["board"]["slides"] if s["n"] == "appendix")["composition"] = "bento"
-        self.assertProblem(d, "bad-composition: slide appendix keeps its fixed three-column layout")
-
     def test_lists_in_a_block_are_capped(self):  # SEC-03
         d = _wave(1)
         block = _board_block(d, 5)
@@ -941,11 +944,10 @@ class ReviewRound1(unittest.TestCase):
     def test_legacy_package_stays_valid(self):  # G1, FR-014
         self.assertEqual(package_check.check_path(FIX / "valid_legacy_compat.json"), [])
 
-    def test_unknown_type_passes_and_unknown_form_kind_composition_are_named(self):  # G1, SEC-07
+    def test_unknown_type_passes_and_unknown_form_kind_are_named(self):  # G1, SEC-07; spec 013 FR-013
         problems = package_check.check_path(FIX / "valid_unknown_fallbacks.json")
         self.assertEqual(sorted(problems), sorted([
             "bad-block: slide 4 block 3 flow needs form: chevron, stage-gate, funnel, sipoc, or value-chain",
-            "bad-composition: slide 5 unknown composition 'mystery-grid'",
             "bad-block: slide 7 block 3 chart has unknown kind 'pie3d'",
         ]))
 

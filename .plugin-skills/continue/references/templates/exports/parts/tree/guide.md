@@ -16,7 +16,7 @@ none
 
 Slide 3: the driver tree with the driver the idea moves `highlight`ed; issue trees; a North Star metric over its inputs.
 
-Framework map: `driver-tree` (hero-full), `issue-tree` (hero-full), `north-star-metric` (top-kpi-strip).
+Framework map: `driver-tree`, `issue-tree`, `north-star-metric`.
 
 ## Fallback
 

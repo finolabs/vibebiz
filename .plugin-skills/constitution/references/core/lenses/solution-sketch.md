@@ -145,7 +145,7 @@ rendered_with: none
 Lanes or steps, before and after, copied from the spec in the idea's language.
 ```
 
-- `rendered` and `rendered_with` stay `none` here. The package step asks the diagram-design companion to render the brief and then fills `rendered` with the file name and `rendered_with` with both versions, for example `vibebiz 0.1.0, diagram-design 1.0.0`. Without diagram-design both stay `none`, and the package module §5 "Without diagram-design" says which diagrams a designed deck draws itself and which show as a table.
+- `rendered` and `rendered_with` stay `none` here. The package step asks the diagram-design companion to render the brief and then fills `rendered` with the file name and `rendered_with` with both versions, for example `vibebiz 0.1.0, diagram-design 1.0.0`. Without diagram-design both stay `none`, and the package module §5 "Without diagram-design" says who draws them then.
 - When an answer changes a journey, update the brief's body and message in the same round and set `rendered` and `rendered_with` back to `none`, so the stale picture is redrawn.
 
 ## 7. Update coverage and hand back

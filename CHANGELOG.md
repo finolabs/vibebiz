@@ -4,9 +4,25 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- When you choose the requirements document, vibebiz now designs it for your idea, as it does the board deck: the same colours, type and motif, with a contents list, ids that are easy to look up, and a version for a phone and for A4 print. This adds about 15 minutes to packaging.
+- The board deck scrolls freely, one slide under another. A "Present" button above the first slide, or the key `P`, shows one slide at a time.
+- The check on each deck and document reports a connector that crosses a shape or a word, so vibebiz fixes it before handing over.
+- `exports/` holds one more optional file, `doc.src.html`, the document's design; a later version starts from it.
+
 ### Changed
 
+- Without a company colour on file, the requirements document takes its colours from the idea's subject, like the deck.
+- Without diagram-design, the document also draws the diagrams its content needs. Only a Google Slides or Docs version shows a table in their place.
+- The README's gallery of fixed blocks gives way to sample documents designed for their ideas.
 - The plugin now describes itself as a strategist, replacing product owner.
+- Decks and documents are checked for three more things before they reach you: the palest text is readable on its own background, every ring, bar and area matches its figure, and no internal code or file name shows.
+- In an app that cannot run vibebiz's own commands, such as ChatGPT on the web, vibebiz follows a written path: figures keep their thousands separators, it checks each page by hand, and it tells you what was not checked automatically.
+
+### Removed
+
+- The fixed layouts of the board deck and of the requirements document. Every deck and document is designed, in every session. Packages made earlier stay as they are, and their data still opens; its layout fields are ignored.
 
 ## [0.2.1] - 2026-12-16
 

@@ -1,0 +1,36 @@
+{
+  "id": "alternatives-1",
+  "topic": "alternatives",
+  "block": {
+    "type": "options",
+    "measure": "Thời gian đến khi chạy được",
+    "items": [
+      {
+        "name": "Giữ nguyên",
+        "pros": "Không tốn chi phí",
+        "cons": "Tỷ lệ quay lại đứng yên"
+      },
+      {
+        "name": "Mua công cụ có sẵn",
+        "ref": "N-17",
+        "pros": "Chạy được sau {{N-17}}",
+        "cons": "Phí thuê hằng tháng",
+        "chosen": true
+      },
+      {
+        "name": "Tự xây",
+        "ref": "N-18",
+        "ref_high": "N-19",
+        "pros": "Tùy biến hoàn toàn",
+        "cons": "Mất {{N-18}} đến {{N-19}}"
+      }
+    ],
+    "estimate_label": "not tech-reviewed"
+  },
+  "from": [
+    {
+      "field": "spec.md: Các phương án khác",
+      "text": "Giữ nguyên, mua công cụ có sẵn (4 tuần) hoặc tự xây (12 đến 20 tuần); chọn mua công cụ."
+    }
+  ]
+}

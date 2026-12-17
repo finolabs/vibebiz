@@ -13,13 +13,13 @@ Các tài liệu này phản ánh trung thực những gì bạn đã trao đổ
 
 ## Bản trình bày cho ban lãnh đạo
 
-Bản trình bày được thiết kế theo phong cách **infographic trực quan**:
+Mỗi bản trình bày được thiết kế riêng cho ý tưởng của bạn, nhiều hình, ít chữ:
 - **Mỗi trang một thông điệp lớn**: Tiêu đề trang chính là kết luận hoặc điều ban lãnh đạo cần nhớ, không dùng tiêu đề chung chung như "Tổng quan" hay "Kế hoạch".
-- **Rất ít chữ, ưu tiên hình ảnh**: Mỗi trang tập trung vào một hình ảnh trực quan hoặc biểu đồ lớn ở vị trí trung tâm, loại bỏ các đoạn văn bản dài dòng để người đọc nắm bắt bản chất vấn đề chỉ trong vài giây.
+- **Rất ít chữ, ưu tiên hình ảnh**: Mỗi trang tập trung vào một hình hoặc biểu đồ lớn, loại bỏ các đoạn văn bản dài dòng để người đọc nắm bắt bản chất vấn đề chỉ trong vài giây.
 - **Đi thẳng vào câu trả lời**: Với một ý tưởng mới, bản trình bày mở đầu ngay bằng quyết định cần phê duyệt, các trang sau đóng vai trò cung cấp căn cứ và chứng minh tính khả thi. Với một bản tổng kết, bản trình bày đi từ việc đã làm tới đề xuất ở trang cuối.
 - **Viết cho người duyệt**: Mỗi trang nói đã làm gì, thấy gì và điều đó có nghĩa gì với người duyệt. Mã hồ sơ, tên phương pháp và chuyện ai đã nói gì trong buổi phỏng vấn không nằm trên các trang chính.
 
-Mọi slide dùng chung một khung: nhãn phần (nếu có) ở trên cùng, tiêu đề là kết luận, một câu thông điệp, phần nội dung, và chân trang ghi nguồn của chính slide đó và số trang. Mở đầu là trang bìa với ý tưởng, quyết định cần duyệt và phiên bản; trang bìa của bản tổng kết ghi tên, kỳ tổng kết và phiên bản. Sau phần phụ lục là trang truy nguồn, cho biết nguồn của mỗi con số được dùng ở slide nào. Nếu lúc đóng gói, hồ sơ đã có quyết định của ban lãnh đạo về phiên bản đó, bản trình bày có thêm trang kết ghi quyết định và các việc tiếp theo; việc nào chưa có người làm hoặc hạn thì ghi "chưa làm rõ". Bản đã làm trước đó không tự thay đổi khi bạn báo quyết định.
+Các trang xếp nối nhau, bạn cuộn để đọc; khi cần trình bày, bấm nút "Trình chiếu" ở đầu trang hoặc phím `P` để xem từng trang một. Chân mỗi trang ghi nguồn của các con số trên trang đó và số trang. Mở đầu là trang bìa với ý tưởng, quyết định cần duyệt và phiên bản; trang bìa của bản tổng kết ghi tên, kỳ tổng kết và phiên bản. Nếu lúc đóng gói, hồ sơ đã có quyết định của ban lãnh đạo về phiên bản đó, bản trình bày có thêm trang kết ghi quyết định và các việc tiếp theo; việc nào chưa có người làm hoặc hạn thì ghi "chưa làm rõ". Bản đã làm trước đó không tự thay đổi khi bạn báo quyết định.
 
 Cấu trúc các trang trong bản trình bày cho một ý tưởng mới:
 
@@ -34,7 +34,7 @@ Cấu trúc các trang trong bản trình bày cho một ý tưởng mới:
 | **7** | **Bài toán kinh tế**: chi phí đầu tư, nguồn lực và lợi tức kỳ vọng theo ba kịch bản (thấp, cơ sở, cao) |
 | **8** | **Rủi ro và biện pháp phòng ngừa**: những cách ý tưởng có thể gặp trục trặc và kế hoạch đối phó |
 | **9** | **Lộ trình thử nghiệm và các mốc quyết định**: các giai đoạn triển khai thí điểm và tiêu chí đánh giá |
-| **Phụ lục** | **Giả định, câu hỏi còn mở và những điều vibebiz đã cân nhắc**: các điểm đang chờ kiểm chứng hoặc chờ người phụ trách trả lời, cùng các rủi ro, cách làm ít tốn kém hơn, cách đo và giả định mà vibebiz đã nêu cho bạn, viết bằng lời thường, và tên các phương pháp đã dùng. Mã hồ sơ hoặc phiên phỏng vấn có câu trả lời hay quyết định tương ứng nằm ở trang truy nguồn |
+| **Phụ lục** | **Giả định, câu hỏi còn mở và những điều vibebiz đã cân nhắc**: các điểm đang chờ kiểm chứng hoặc chờ người phụ trách trả lời, cùng các rủi ro, cách làm ít tốn kém hơn, cách đo và giả định mà vibebiz đã nêu cho bạn, viết bằng lời thường, mỗi điều chỉ là một câu, và tên các phương pháp đã dùng; mã hồ sơ hoặc phiên phỏng vấn có câu trả lời hay quyết định tương ứng nằm trong dữ liệu và trong tài liệu yêu cầu |
 
 Nếu trong quá trình phản biện, bạn và vibebiz thống nhất rằng phương án tối ưu là sửa quy trình hoặc mua phần mềm có sẵn thay vì tự xây dựng hệ thống mới, bản trình bày vẫn giữ nguyên cấu trúc chặt chẽ trên nhưng đề xuất chính xác phương án đó cho ban lãnh đạo.
 
@@ -59,13 +59,11 @@ Khi một phương pháp quản trị (như SWOT, 5 Whys hay cây chỉ số) đ
 
 vibebiz thiết kế riêng từng trang theo nội dung của nó: chọn hình chứng minh được ý chính của trang, vẽ hình từ số liệu của bạn, rồi xem lại từng trang và sửa trước khi đưa cho bạn. Màu lấy từ màu công ty bạn đã ghi; chưa có thì chọn theo chủ đề của ý tưởng.
 
-Nếu phiên làm việc không xem được trang (chẳng hạn không có trình duyệt), vibebiz dùng mẫu đơn giản có sẵn và nói rõ với bạn. Ở mẫu này, mỗi slide nội dung (không tính trang bìa, phụ lục, trang truy nguồn và trang kết, vốn có khuôn cố định) tự động lấy một trong chín bố cục theo dữ liệu của nó, bạn không cần tự chọn: hình chính kèm cột giải thích bên cạnh, hình chính chiếm toàn khung, chia đôi cân đối, dải chỉ số ở đầu trang, lưới nhiều ô, băng nhấn ý chính, hình có chú thích từng điểm, tiêu đề đặt ở cột bên trái, và một câu khẳng định lớn. Bên trong các bố cục ấy là các khối hình theo từng phương pháp phân tích, như ma trận 2×2, biểu đồ cầu tài chính, biểu đồ khoảng kịch bản, biểu đồ radar nhiều trục, cổng duyệt từng chặng hay bảng điểm mục tiêu; kiểu biểu đồ cũng được chọn sẵn. Trong tài liệu cho đội kỹ thuật (nếu bạn chọn làm), toàn bộ các hình khối trực quan này được chuyển thành bảng số liệu và danh sách có cấu trúc để đội kỹ thuật dễ đọc và tra cứu chính xác.
-
 ---
 
 ## Tài liệu cho đội kỹ thuật
 
-Tài liệu này chỉ có khi bạn chọn lúc đóng gói. Đây là một bản đặc tả yêu cầu sản phẩm (PRD) hoàn chỉnh, giúp các kỹ sư phần mềm hiểu rõ bối cảnh và bắt tay vào việc ngay:
+Tài liệu này chỉ có khi bạn chọn lúc đóng gói. Giống bản trình bày, nó được thiết kế riêng cho ý tưởng của bạn và dùng cùng màu, cùng kiểu hình với bản trình bày. Đây là một bản đặc tả yêu cầu sản phẩm (PRD) hoàn chỉnh, giúp các kỹ sư phần mềm hiểu rõ bối cảnh và bắt tay vào việc ngay:
 
 1. **Bối cảnh kinh doanh**: tóm tắt vấn đề cần giải quyết, kết quả đo lường kỳ vọng và phương án đã chọn.
 2. **Các tình huống sử dụng (User Stories)**: sắp xếp theo mức độ ưu tiên từ P1 đến Pn, mỗi tình huống có các kịch bản kiểm thử rõ ràng theo cấu trúc "Cho trước / Khi / Thì" (Given / When / Then).
@@ -76,9 +74,9 @@ Tài liệu này chỉ có khi bạn chọn lúc đóng gói. Đây là một b�
 7. **Đánh giá mức độ phù hợp với AI**: làm rõ liệu bài toán chỉ cần quy tắc (rules), tự động hóa (automation) hay bắt buộc cần AI; chi phí thiệt hại khi AI đưa ra kết quả sai; và các điểm chốt chặn bắt buộc phải có con người phê duyệt.
 8. **Yêu cầu vận hành phi chức năng**: quy mô người dùng, lưu lượng giờ cao điểm, chất lượng mạng tại cửa hàng, loại thiết bị hỗ trợ.
 9. **Bảng thuật ngữ**: giải thích các từ ngữ nghiệp vụ đặc thù của công ty.
-10. **Các câu hỏi còn mở**: một bảng gồm mã, câu hỏi, người trả lời và câu đó có chặn tiến độ hay không, rồi danh sách “Những điều vibebiz đã cân nhắc” giống phụ lục bản trình bày, mỗi mục có mã hồ sơ ở đầu dòng.
+10. **Các câu hỏi còn mở**: một bảng gồm mã, câu hỏi, người trả lời và câu đó có chặn tiến độ hay không, rồi danh sách “Những điều vibebiz đã cân nhắc” với cùng các điều như phụ lục bản trình bày, nhưng mỗi mục có mã hồ sơ ở đầu dòng.
 
-Tên các mục theo ngôn ngữ của ý tưởng, nên ý tưởng tiếng Việt có tên mục tiếng Việt; tên tiếng Anh theo chuẩn Spec Kit nằm trong tệp `spec.md`. Sau các mục trên là phần **Bàn giao cho đội kỹ thuật**, cho biết tệp `spec.md` nằm trong thư mục ý tưởng cùng tài liệu này. Tiếp theo là phụ lục **Bảng số liệu**: các con số xếp theo tên hoặc theo nguồn, mỗi dòng có kỳ, giá trị và mã; nguồn hay loại số chung cho cả bảng chỉ ghi một lần dưới bảng. Cuối cùng là danh sách những chỗ còn "chưa làm rõ". Trên màn hình hẹp, bảng cuộn ngang; khi in, tiêu đề cột lặp lại ở mỗi trang.
+Tên các mục theo ngôn ngữ của ý tưởng, nên ý tưởng tiếng Việt có tên mục tiếng Việt; tên tiếng Anh theo chuẩn Spec Kit nằm trong tệp `spec.md`. Danh sách mục lục giúp bạn nhảy thẳng tới phần cần đọc, và mỗi yêu cầu, tiêu chí, câu hỏi giữ mã riêng để tra cứu. Chỗ nào chưa có thông tin thì ghi "chưa làm rõ". Tài liệu đọc được trên máy tính, trên điện thoại và khi in ra khổ A4.
 
 ### Bản sao yêu cầu tương thích với Spec Kit
 
@@ -94,10 +92,10 @@ vibebiz sử dụng các nhãn chuẩn mực để người đọc nhận biết
 |---|---|---|
 | **chưa làm rõ** | Thông tin này chưa được cung cấp hoặc chưa có dữ liệu trong hồ sơ | Dùng `/vibebiz:continue` trả lời thêm các câu hỏi rồi đóng gói lại |
 | **Bản nháp (Draft)** | Tài liệu được xuất khi ý tưởng chưa đạt đủ điều kiện hoàn thiện | Dùng để trao đổi sơ bộ trong nội bộ nhóm, không dùng để xin ban lãnh đạo phê duyệt chính thức |
-| **chưa qua kỹ thuật thẩm định** | Chỉ có khi bạn chọn làm tài liệu cho đội kỹ thuật: các con số ước tính về chi phí, nhân lực hoặc thời gian chưa được đội kỹ thuật xác nhận. Không có tài liệu đó thì trang nguồn liệt kê mọi số giả định và dự phóng | Nhờ đội kỹ thuật thẩm định số liệu, sau đó báo lại cho vibebiz qua `/vibebiz:continue` để gỡ bỏ nhãn này |
+| **chưa qua kỹ thuật thẩm định** | Chỉ có khi bạn chọn làm tài liệu cho đội kỹ thuật: các con số ước tính về chi phí, nhân lực hoặc thời gian chưa được đội kỹ thuật xác nhận. Không có tài liệu đó thì chân trang hoặc trang nguồn nêu rõ các số giả định và dự phóng | Nhờ đội kỹ thuật thẩm định số liệu, sau đó báo lại cho vibebiz qua `/vibebiz:continue` để gỡ bỏ nhãn này |
 | **đo được** / **người dùng xác nhận** / **giả định** / **dự phóng** | **Đo được**: con số lấy từ một báo cáo hoặc lần đếm cụ thể. **Người dùng xác nhận**: con số bạn khẳng định là đúng. **Giả định**: con số do ai đó nói ra hoặc ước tính, kể cả số bạn nhớ và kể lại. **Dự phóng**: con số tính ra từ các số khác, ví dụ tháng chưa kết thúc, luôn kèm cách tính | Cho vibebiz biết con số lấy từ báo cáo nào qua `/vibebiz:continue`, rồi đóng gói lại |
 | **giả định, chưa hỏi anh/chị** | Phần kế hoạch vibebiz suy ra từ hồ sơ mà chưa hỏi bạn | Trả lời câu hỏi về phần đó ở lần đóng gói sau |
-| **chưa có sơ đồ** | Sơ đồ vẽ tự do chưa vẽ được vì chưa cài plugin diagram-design. Chỗ đó hiện bảng tóm tắt | Cài plugin diagram-design nếu muốn có hình (câu hỏi 17) |
+| **chưa có sơ đồ** | Chỉ có trong bản Google Slides hoặc Google Docs: chỗ này hiện bảng tóm tắt thay cho sơ đồ | Xem sơ đồ ở bản trang web hoặc PDF |
 
 ---
 
