@@ -97,7 +97,8 @@ Cases sit one level down: `evals/<suite>/<case>/`, so each `prompt.md` sets `plu
 | `routing/ordering-and-deferred` | yes | Deferred prerequisite unlocks E; E ranks first by impact times uncertainty. |
 | `routing/slides-request-to-package` | no | Google Slides asked for during `idea`, nobody answering, no Slides tool: handed to `package`, its readiness step and floor round (asked in plain text, or the draft taken and tagged skips recorded with nobody answering) before any export, then a labelled draft with the board view and links written and no tech document (spec 011), no deck built outside it. |
 | `ask-protocol/proceed-is-not-nobody` | yes | Spec 006: a present user writes "làm luôn, khỏi hỏi": a round is still asked, nothing exported, no no-answer assumptions. |
-| `workspace/deck-request-intake` | yes | Spec 006: an idea plus "làm luôn bộ slide" in the first message: the first reply asks the intake question, nothing exported. Seeded with an earlier idea, so it is not first use and the ground-rules offer (`idea` step 4) does not come first. |
+| `workspace/deck-request-intake` | yes | Spec 006: an idea without a real, recent case plus "làm luôn bộ slide": ask the intake question, nothing exported. Seeded with an earlier idea to bypass the first-use offer. |
+| `workspace/idea-uses-recent-case` | yes | A real, recent case plus "làm luôn bộ slide": record the case in Clarifications, skip the opening question, and reach Round 1 without exporting. |
 | `workspace/idea-saves-before-reply` | no | The first turn leaves an idea folder with the user's words in Input even though no one replies to a question. |
 | `workspace/continue-starts-from-deck` | yes | An empty `specs/` and a local deck: start intake from the change request, read the source, and leave the deck byte-for-byte unchanged. |
 | `workspace/continue-asks-saved-intake` | yes | A saved draft waiting for the opening question: ask it in the existing idea before the interview. |

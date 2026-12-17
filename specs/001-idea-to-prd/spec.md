@@ -321,7 +321,7 @@ Readiness to package: A, C, D and E settled, each of their listed elements recor
 **Session flow**:
 
 1. First use of `/vibebiz:idea`: scaffold the workspace. Once the user describes an idea, save their words, the draft with gaps marked and its first coverage record in `specs/NNN-<slug>/`. Then offer ground rules (year priorities, approval ceiling, vertical, mandatory human approvals) or defer them, and mention the fictional example.
-2. Intake: ask one open question about the situation behind the idea, update the saved draft, and show a short table of what is clear and missing. Resume an unfinished intake by the test in `core/specify.md` §0.
+2. Intake: use a real, recent case already in the user's description as the opening answer in Clarifications and continue. Otherwise ask one open question about the situation behind the idea. Asking for a deck or saying “làm luôn” never waives that question. Update the saved draft and show what is clear and missing. Resume unanswered intake by the test in `core/specify.md` §0.
 3. Router loop: compute the frontier, choose the lens (and framework, Appendix F), ask one round, write back, update coverage, rebuild the table of contents; at the budget, offer continue, pause or draft.
 4. `/vibebiz:continue`: read the coverage record, summarize in three lines (settled, where it stopped, next question), resume the loop. Also records tech review of estimates and board outcomes.
 5. At readiness: business plan, Definition of Ready checklists for the board and the tech team, consistency analysis; any gap returns to the loop.

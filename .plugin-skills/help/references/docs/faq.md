@@ -259,7 +259,7 @@ Muốn biết phiên này đã có những phần nào, bạn hỏi vibebiz *"đ
 
 vibebiz chỉ làm tài liệu từ câu trả lời của chính bạn. Nếu dựng slide ngay từ một câu mô tả, slide sẽ toàn những điều vibebiz tự đoán, và ban lãnh đạo sẽ hỏi đúng những điều chưa ai trả lời. Vì vậy, dù bạn nói "làm luôn" hay xin slide ngay trong tin nhắn đầu tiên, vibebiz vẫn:
 
-- hỏi một câu về tình huống thật gần nhất khiến bạn nghĩ tới ý tưởng;
+- hỏi một câu về tình huống thật gần nhất khiến bạn nghĩ tới ý tưởng, hoặc dùng ngay tình huống thật gần đây bạn đã kể làm câu trả lời mở đầu;
 - hỏi vòng đầu tiên, trong đó luôn có một câu về kết quả bạn muốn và cách đo kết quả đó, cùng một lý do cụ thể khiến mục tiêu hay giải pháp bạn chọn có thể không đạt;
 - trước khi xuất bất kỳ tài liệu nào, kể cả bản nháp, hỏi một **vòng chốt** ngắn, tối đa ba câu: đo kết quả thế nào, lý do dễ khiến ý tưởng thất bại nhất, và có cách nào rẻ hơn không (không làm gì, sửa quy trình, mua phần mềm có sẵn). Điều nào đã rõ từ trước thì vibebiz không hỏi lại. Vòng chốt không tính vào giới hạn ba vòng mỗi buổi.
 

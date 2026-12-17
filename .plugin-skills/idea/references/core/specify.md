@@ -14,7 +14,7 @@ Use the user's first substantive description, including relevant earlier message
 
 Remember whether `specs/` held an idea folder before this action. Before asking, set provisional values (§2), create the folder (§3), fill the draft and mark gaps (§§4–5), and rebuild the table of contents (workspace §7). In `coverage.md`, set `next_step` to “Answer the opening question about the idea” (“Trả lời câu hỏi mở đầu về ý tưởng” in Vietnamese, its direct translation in other languages).
 
-**Intake still open.** While `next_step` holds the reserved text in the idea's language, resume at §1 in the same folder. The opening question is unanswered when that text is still set and Clarifications contains no answer to the opening question. Keep the text until §7 sets the router's next step.
+**Intake still open.** Resume at §1 in the same folder only while `next_step` holds the reserved text and Clarifications has no opening answer (§4). Keep the text until §7 sets the router's next step.
 
 Settle the scope by “Scope a whole plan” below.
 
@@ -26,7 +26,7 @@ Done when the draft is saved and the scope and first-use steps are settled or wa
 
 For a whole plan, follow router “Two ideas in one”, “A whole plan at intake”, after §0 saved the folder. Keep the chosen or first initiative in that folder and the whole message in Input. Save the scope choice in Clarifications when answered, or the open question the router calls for when nobody answers. On split, follow the router’s creation steps using the existing folder for the first initiative. Reuse any recorded scope when returning to this step.
 
-## 1. Ask one open intake question
+## 1. Complete the opening intake
 
 Read the current intake draft.
 
@@ -34,7 +34,9 @@ If the user means an existing deck or document, including one referred to in the
 
 Settle any unresolved whole-plan scope by “Scope a whole plan” in §0.
 
-Ask exactly one open question, in plain text (not the question tool), about the situation behind the idea: what is happening today that made the user think of it. Ask for a real, recent case, not a hypothetical, because a concrete case reveals the problem, the people and the cost far better than a description of the solution.
+If Clarifications holds the opening answer, go to §2. If the user already gave a real, recent case, skip the opening question, record the case as the opening answer in Clarifications (§4), rebuild the table of contents, and go on to §2.
+
+Otherwise, with a person present, ask exactly one open question in plain text about the real, recent situation behind the idea. A concrete case reveals the problem, people and cost.
 
 Example in Vietnamese:
 
@@ -42,8 +44,7 @@ Example in Vietnamese:
 
 - Ask no other question with the open intake question.
 - The intake question is not a question round and does not count toward `budget_rounds_used`.
-- When the user already described a recent case, ask for their judgment or a detail still missing about that case. Reuse any opening answer identified in §0.
-- A request in the first message for a deck, slides, a document or a PRD, or "làm luôn", never waives this question while a person is present: ask it. The router handles the request after intake and the first round ("Requests for outputs").
+- A request for a deck, slides, a document or a PRD, or "làm luôn", never waives the opening question. The router handles the request after intake and the first round ("Requests for outputs").
 - If nobody can answer (`references/core/ask-protocol.md` §10), do not invent a situation: continue with what is on file and record what is missing as `missing`.
 
 On an answer, update Input and Clarifications by §4 and rebuild the table of contents before §2 asks anything further.
@@ -92,7 +93,7 @@ Write or update `spec.md`; keep every heading exactly as written in the template
 - **Input**: record the idea in the user's words: `User description: "<first message, verbatim>"`. Append the user's relevant earlier context or later changes in the same line, verbatim, if they are separate messages. Append the intake answer there too when it adds to the description. Keep the original input when the scope narrows. Do not correct, translate or summarize their words.
 - **Business sections** (Problem & Why, Outcome, Alternatives, AI-fit, Cost & Risk): write what the user actually said, in the idea's language and close to their wording. After source lookup in §1, add only facts allowed by its source rules, with attribution. Every element the section's comment lists that has no answer yet is written as the phrase for "not yet clarified" in the idea's language (`chưa làm rõ` in Vietnamese, `not yet clarified` in English), so every gap is visible.
 - **Numbers**: a figure the user gave gets its source (the user, today), its period when they gave one, and the label `assumed` unless they named the report or count it comes from. A baseline the user did not give is a gap, never an estimate of yours.
-- **Clarifications**: append `- Q: <intake question> → A: <answer>` under today’s `### Session YYYY-MM-DD` when the user answers. Keep earlier entries and write each answer only once.
+- **Clarifications**: when §1 has an opening answer, append `- Q: <intake question> → A: <answer>` under today’s `### Session YYYY-MM-DD`. For a real, recent case supplied in the description, label Q “Opening intake (answered in the description)” in the idea's language and quote the user's case in A. Keep earlier entries and write each answer only once.
 - **Spec Kit sections** (User Scenarios & Testing, Requirements, Success Criteria, Assumptions): replace the template's bracketed example placeholders with draft content or the "not yet clarified" phrase; keep the headings and subheading patterns (`### User Story 1 - <title> (Priority: P1)`, `### Edge Cases`, `### Functional Requirements`, `### Key Entities`, `### Measurable Outcomes`) and the `FR-###` and `SC-###` id formats. Draft User Story 1 from the situation the user described when they gave enough for it; otherwise leave its fields as "not yet clarified". Write a functional requirement only for behavior the user asked for; a vague quality word such as "nhanh", "thông minh" or "real-time" stays out of the requirement until the router has asked for a measurable value (`references/core/writing-rules.md`).
 - Leave the HTML comments in place; later modules follow them.
 

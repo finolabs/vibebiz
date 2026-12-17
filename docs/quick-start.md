@@ -41,11 +41,11 @@ Muốn tổng kết một việc đang chạy, bạn cũng gõ lệnh này, ví 
 - vibebiz tạo sẵn cấu trúc thư mục làm việc gồm mục lục (`index.html` trên máy tính, `index.json` trên Google Drive) và tệp luật chung `constitution.md`.
 - Ngay khi bạn mô tả ý tưởng, vibebiz lưu lời bạn nói vào một bản nháp riêng và đánh dấu những chỗ chưa rõ.
 - vibebiz mời bạn ghi vài luật chung (ngành hàng, mức chi bạn tự duyệt, việc luôn cần người duyệt). Bạn có thể chọn "Để sau" để đi thẳng vào ý tưởng; luật chung có thể bổ sung bất cứ lúc nào bằng lệnh `/vibebiz:constitution`.
-- vibebiz hỏi bạn một câu mở: tình huống thực tế gần nhất khiến bạn nảy ra ý tưởng này là gì.
+- vibebiz hỏi bạn một câu mở về tình huống thật gần nhất khiến bạn nảy ra ý tưởng. Nếu bạn đã kể sẵn một tình huống như vậy, vibebiz dùng ngay làm câu trả lời mở đầu.
 
-Nếu ngay câu đầu bạn đã xin bộ slide hay nói "làm luôn", vibebiz vẫn hỏi câu này và vòng đầu tiên trước khi làm tài liệu, vì câu trả lời của bạn tốt đến đâu thì tài liệu tốt đến đó (xem [câu hỏi 18](faq.md#18-tôi-muốn-có-bộ-slide-ngay-sao-vibebiz-vẫn-hỏi-trước)).
+Xin bộ slide ngay hay nói "làm luôn" không thay cho câu trả lời mở đầu. vibebiz vẫn hỏi vòng đầu tiên trước khi làm tài liệu (xem [câu hỏi 18](faq.md#18-tôi-muốn-có-bộ-slide-ngay-sao-vibebiz-vẫn-hỏi-trước)).
 
-Sau khi bạn trả lời, vibebiz bổ sung bản nháp đã lưu và bắt đầu các vòng phỏng vấn ngắn.
+Khi đã có câu trả lời mở đầu, vibebiz bổ sung bản nháp đã lưu và bắt đầu các vòng phỏng vấn ngắn.
 
 ---
 

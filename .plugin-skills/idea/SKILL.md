@@ -37,15 +37,15 @@ Done when its “Done when” holds. Wait if that step is waiting for the user.
 
 ## 5. Intake
 
-Follow `references/core/specify.md` §§1–7 with the saved idea.
+Follow `references/core/specify.md` §§1–7 with the saved idea. Use a real, recent case the user already gave as the opening answer in Clarifications and skip the opening question. A request for outputs or "làm luôn" never waives the question.
 
 Done when specify §7 has handed the idea to the router.
 
 ## 6. Start the router loop
 
-Run the router loop from step 1, including “Requests for outputs”. On pause, tell the user they can resume with `/vibebiz:continue`.
+Run the router loop from step 1 without reordering, merging or skipping its steps, including “Requests for outputs”. Follow “Close the run” before sending the last message.
 
-Done when the router’s “Close the run” check holds.
+Done when the router’s “Close the run” check holds and the user has the page’s link or place, its recap, or the one-line failure notice, unless they stopped or shared the page. A page left for later is an unfinished run.
 
 ## Refusals
 
