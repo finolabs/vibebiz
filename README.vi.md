@@ -61,7 +61,9 @@ Mọi công ty và con số đều là hư cấu. Các bản này được dựn
 
 ## Có gì trong bản phát hành
 
-Vibebiz có sáu lệnh. Bạn cũng có thể nói thẳng mình muốn làm gì.
+Vibebiz có sáu lệnh.
+
+Gõ `/vibebiz` và nói bạn muốn làm gì, vibebiz sẽ chọn lệnh phù hợp.
 
 | Lệnh | Dùng để |
 |---|---|
@@ -123,7 +125,7 @@ Vibebiz dành cho chủ doanh nghiệp, nhà sáng lập và giám đốc. Bạn
 2. Hỏi người dùng có muốn cài vibebiz vào ứng dụng đó không.
 3. Kiểm tra bản đã cài bằng `claude plugin list`, `codex plugin list` hoặc `agy plugin list`, và chỉ giữ một bản ([câu hỏi 13 và 16](docs/faq.md)).
 4. Cài bằng lệnh của ứng dụng đó trong phần [Cài nhanh](#cài-nhanh). Với Cowork, người dùng tự tải tệp `vibebiz.plugin` lên.
-5. Chạy lại lệnh liệt kê để xác nhận `vibebiz` đã bật, cùng các skill `idea`, `continue`, `status`, `package`, `constitution` và `help`.
+5. Chạy lại lệnh liệt kê để xác nhận `vibebiz` đã bật, cùng các skill `idea`, `continue`, `status`, `package`, `constitution` và `help`, cùng mục `vibebiz` để tự chọn lệnh.
 
 Xong khi danh sách chỉ có một bản `vibebiz` đang bật và người dùng biết lệnh đầu tiên cần gõ.
 

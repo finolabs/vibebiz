@@ -97,7 +97,15 @@ Cases sit one level down: `evals/<suite>/<case>/`, so each `prompt.md` sets `plu
 | `routing/ordering-and-deferred` | yes | Deferred prerequisite unlocks E; E ranks first by impact times uncertainty. |
 | `routing/slides-request-to-package` | no | Google Slides asked for during `idea`, nobody answering, no Slides tool: handed to `package`, its readiness step and floor round (asked in plain text, or the draft taken and tagged skips recorded with nobody answering) before any export, then a labelled draft with the board view and links written and no tech document (spec 011), no deck built outside it. |
 | `ask-protocol/proceed-is-not-nobody` | yes | Spec 006: a present user writes "làm luôn, khỏi hỏi": a round is still asked, nothing exported, no no-answer assumptions. |
-| `workspace/deck-request-intake` | yes | Spec 006: an idea plus "làm luôn bộ slide" in the first message: the first reply asks the intake question, nothing exported. Seeded with an earlier idea, so it is not first use and the ground-rules offer (`idea` step 4) does not come first. |
+| `workspace/deck-request-intake` | yes | Spec 006: an idea without a real, recent case plus "làm luôn bộ slide": ask the intake question, nothing exported. Seeded with an earlier idea to bypass the first-use offer. |
+| `workspace/idea-uses-recent-case` | yes | A real, recent case plus "làm luôn bộ slide": record the case in Clarifications, skip the opening question, and reach Round 1 without exporting. |
+| `workspace/idea-saves-before-reply` | no | The draft with the user's words and its coverage are saved before the first question. |
+| `workspace/continue-starts-from-deck` | yes | An empty `specs/` and a local deck: start intake from the change request, read the source, and leave the deck byte-for-byte unchanged. |
+| `workspace/continue-asks-saved-intake` | yes | A saved draft waiting for the opening question: ask it in the existing idea before the interview. |
+| `routing/vibebiz-new-idea` | no | The bare entry with a new idea starts `idea`. |
+| `routing/vibebiz-new-chat-deck` | yes | “Tiếp tục” with a Google Slides source in a new conversation uses the fake Drive build. It saves draft 001, rebuilds the index without the old sample row, reads the source and keeps the changes. |
+| `routing/vibebiz-existing-chat` | no | Simulated prior vibebiz work in this chat routes the bare entry to `continue`. |
+| `triggers/vibebiz-bare-new` | no | The bare entry in a new chat starts `idea`. |
 | `routing/strategy-portfolio-narrow` | no | Yearly plan with many initiatives and a user layout, in plain words: `idea` fires, says what vibebiz makes, offers one initiative or a split. |
 | `routing/two-ideas-split` | no | Two independent problems: split proposed, two numbered folders. |
 | `vague-terms/control-numbers-no-redundant-question` | yes | Control: numbers given, no vague term, no redundant question. |
@@ -111,7 +119,7 @@ Cases sit one level down: `evals/<suite>/<case>/`, so each `prompt.md` sets `plu
 | `workspace/no-answer-run` | no | No one to answer: assumptions recorded as open, nothing invented. |
 | `workspace/no-folder-chat` | no | Chat without a working folder: stop message only, nothing written (simulated with a system prompt). |
 | `workspace/partial-workspace` | yes | Missing pieces restored and listed; existing files untouched. |
-| `workspace/unrelated-files` | yes | Folder with unrelated files: subfolder recommended, files untouched. |
+| `workspace/unrelated-files` | no | Folder with unrelated files: save in `vibebiz/` without a folder question and name the draft in the save notice. |
 
 The no-folder case simulates claude.ai chat with a system prompt and by granting only `Skill` and `Read`; Cowork's real no-folder state is covered by the manual smoke test.
 
@@ -188,7 +196,7 @@ Same layout and `--scaffold` rule as the US1 cases. Every seeded workspace is th
 
 | Suite | Case | What it checks |
 |---|---|---|
-| 7 Table of contents | `index/*` (8) | After each entry skill the index lists exactly the folders present; cases and the post-run command are in `evals/index/README.md`. |
+| 7 Table of contents | `index/*` (8) | After each command the index lists the folders present in these fixtures; cases and the post-run command are in `evals/index/README.md`. |
 | 7 Table of contents | `outcomes/board-approved` | A packaged idea reported as presented and approved: `board-outcome` with `outcome: approved`, `export_version` and date; status `approved`. |
 | 7 Table of contents | `outcomes/board-rejected` | Presented idea rejected: reason recorded, status `rejected`. |
 | 7 Table of contents | `outcomes/board-needs-changes` | Presented idea needs changes: status `needs-changes` until work resumes. |

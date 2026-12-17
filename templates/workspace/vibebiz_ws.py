@@ -375,8 +375,13 @@ def toc(path):
 def toc_in(root):
     if root.mode("index.html") is not None:
         html = root.read("index.html")
-        if not BLOCK.search(html):
+        match = BLOCK.search(html)
+        if not match:
             raise Failure("index.html has no vibebiz-data block; it is the user's own file and was left as is")
+        try:
+            json.loads(match[2])
+        except ValueError as exc:
+            raise Failure("index.html has malformed vibebiz-data JSON and was left as is") from exc
     else:
         html = (HERE / "index.html").read_text(encoding="utf-8")
     try:

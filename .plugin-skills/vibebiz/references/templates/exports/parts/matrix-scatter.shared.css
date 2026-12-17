@@ -1,0 +1,6 @@
+/* vibebiz part: matrix-scatter */
+@container slide (max-width: 680px) {
+.vb-scatter-quads.is-key .vb-scatter-qhead { margin: 0 0 0.3em; font-weight: 600; }
+.vb-scatter-qgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px; }
+.vb-scatter-qcell { padding: 0.3em 0.6em; border: 1px solid var(--rule); border-radius: var(--r-sm); color: var(--ink-2); }
+}

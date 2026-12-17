@@ -292,13 +292,9 @@ class Fixtures(unittest.TestCase):
 
 
 class RepositoryContent(unittest.TestCase):
-    def test_workspace_template_block_parses(self):
+    def test_workspace_template_passes_on_an_empty_workspace(self):
         path = ROOT / "templates" / "workspace" / "index.html"
-        if not path.exists():
-            self.skipTest("templates/workspace/index.html does not exist yet")
-        data, problems = read_block(path)
-        self.assertEqual(problems, [])
-        self.assertIsNotNone(data)
+        self.assertEqual(check_index(path, workspace=FIXTURES), [])
 
 
 class DriveIndex(unittest.TestCase):

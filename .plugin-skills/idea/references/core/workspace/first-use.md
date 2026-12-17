@@ -1,10 +1,10 @@
 # Workspace: first use
 
-**When** the workspace held no idea folder in `specs/` before this action (the `idea` skill's first use):
+**When** specify §0 hands over with the workspace state from before the action:
 
 ## Ground rules
 
-First use means the workspace held no idea folder in `specs/` before this action. On first use, when `constitution.md` has `status: deferred`, offer the ground rules once; later ideas get no offer (the plan reminds the user while they stay deferred).
+Skip this module if the workspace already held an idea before this action. Otherwise, when `constitution.md` has `status: deferred`, offer the ground rules once; later ideas get no offer (the plan reminds the user while they stay deferred).
 
 Ask one question through the question tool, counted outside the question budget (ask protocol): record the ground rules now (four short questions) or later. Recommend "later", because the user came to work on their idea and every rule can be set at any time. Example:
 
@@ -20,4 +20,4 @@ On "now", hand over to the `constitution` entry skill, which owns the ground-rul
 
 On first use, mention the fictional example in one sentence ("Muốn xem một ý tưởng mẫu đã làm xong, hãy gõ `/vibebiz:help`."), ask nothing, and go on.
 
-Done when the ground-rules offer was made or skipped by the rule above, and the example was mentioned once.
+Done when the ground-rules offer was made or skipped by the rule above, and the example was mentioned once, or this was a later idea.

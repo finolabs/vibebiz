@@ -8,7 +8,7 @@ One skill on one branch: the files the agent opens, in order.
 
 | Field | Meaning |
 |---|---|
-| `skill` | `idea`, `continue`, `status`, `package`, `constitution`, `help` |
+| `skill` | `idea`, `continue`, `status`, `package`, `constitution`, `help`, `vibebiz` |
 | `branch` | `typical` (local folder, person present) or a branch name from FR-001 |
 | `always` | files every path of the skill opens (the `SKILL.md` and its main modules) |
 | `per_round` | files a two-category interview round adds (`idea`, `continue` only) |
@@ -28,8 +28,8 @@ Rule: `typical.always` contains every file a step of the skill loads uncondition
 | `help` (one question) | ≤ 4,500 | SC-001 |
 | first `idea` session, three rounds | ≤ 30,000 (≤ 46,000 before 009's guides) | SC-002 |
 | one two-category round | ≤ 4,000 new | SC-003 |
-| six descriptions | ≤ 420 | SC-006 |
-| six `SKILL.md` | ≤ 6,300 | FR-021 |
+| all skill descriptions | ≤ 420 | SC-006 |
+| all `SKILL.md` files | ≤ 6,300 | FR-021 |
 
 ## Branch reference
 

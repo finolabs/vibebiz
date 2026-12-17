@@ -6,59 +6,53 @@ description: "New business idea or review: interview the user until a vague idea
 
 # vibebiz: new idea
 
-Take a sales director from a sentence about an idea to a first written requirement and the first rounds of questions. The user is a non-technical retail leader; everything they read follows `references/core/writing-rules.md`.
+Follow `references/core/writing-rules.md` for the retail leader. Load each step’s modules from this skill’s folder as needed.
 
-Load each module a step names, from this skill's own folder, when that step starts, and follow it exactly.
+## 1. Get the idea and choose storage
 
-## 1. Check where the workspace lives
+When the chat has no description, check any open workspace read-only. If it holds unfinished ideas, mention in one sentence that `/vibebiz:continue` resumes them.
 
-Run the storage check (`references/core/workspace.md` §1) first; when it stops, stop.
+Follow “Find the description” in `references/core/specify.md` §0 before workspace setup.
 
-Done when the run has a local folder or a Drive workspace, or the check's stop message was given and nothing was written.
+Reuse storage from `continue` or run the storage check (`references/core/workspace.md` §1).
+
+Done when storage is selected or the check stopped without writes.
 
 ## 2. Set up or repair the workspace
 
-Apply `references/core/workspace.md` §3–§5 to the folder (folder state, scaffold, repair). When the user picks a folder for a folder with unrelated files, work in it from now on.
+Apply `references/core/workspace.md` §3.
+
+Scaffold or repair as needed (workspace §§4–5).
 
 Done when the workspace is complete, with every restored piece named to the user in plain words.
 
-## 3. One idea, and not one already started
+## 3. Check for a matching idea
 
-If the user's description clearly matches an idea that already has a folder in `specs/` (same problem, judged from its `title` and the `Input` line of its `spec.md`), ask through the question tool whether to continue that idea or start a separate one; recommend continuing it, naming its title. On continue, hand over to the `continue` entry skill; if you cannot start it from here, tell the user in one sentence to type `/vibebiz:continue`, and stop. Ask this only when an idea matches.
+Skip this section when `continue` is handing over to start intake.
 
-When the input is a whole plan rather than one idea (a yearly strategy, a portfolio of many initiatives, or a deck to build in a layout or style the user supplies), follow router "Two ideas in one", "A whole plan at intake", before §5.
+When a deck or document is named, follow “Named deck or document” in `references/core/workspace/pick-an-idea.md`. For a match, hand off to `continue` with the chosen idea and intent. If the host cannot start it, use its fallback guide when available. Otherwise save the request in Input and resume open intake by specify §0, or record packaged feedback by router “Feedback on the outputs”. With no match, go to §4.
 
-Done when the input is one new idea, or the user went to `continue`.
+For other requests, if the described problem matches a saved idea’s title and Input, use the question tool to offer continuing it (recommended, name it) or starting separately. On continue, hand off to `continue` or name its command and the title if the host cannot start it.
 
-## 4. First use
+Done when the choice is settled, matching was skipped, or there is no match.
 
-**When** the workspace held no idea folder in `specs/` before this action: follow `references/core/workspace/first-use.md` (the ground-rules offer, then the example in one sentence).
+## 4. Save the idea
 
-Done when that file's "Done when" holds, or the workspace already held an idea.
+Follow “Write the draft” in `references/core/specify.md` §0.
+
+Done when its “Done when” holds. Wait if that step is waiting for the user.
 
 ## 5. Intake
 
-Follow `references/core/specify.md` from its first step to its last. Its one open intake question is asked whenever a person is present, even when the first message asks for a deck, slides, a document or "làm luôn" (specify §1).
-
-Specify settles the kind, build or review (§2); `cynefin` keeps its provisional value, which the router owns.
+Follow `references/core/specify.md` §§1–7 with the saved idea.
 
 Done when specify §7 has handed the idea to the router.
 
 ## 6. Start the router loop
 
-Hand the new idea to the router and run its loop from the start of a session, without reordering, merging or skipping its steps.
+Run the router loop from step 1 without reordering, merging or skipping its steps, including “Requests for outputs”. Follow “Close the run” before sending the last message.
 
-A request for slides, a document or a PRD goes to `package` by the router's "Requests for outputs".
-
-Stop when the router stops:
-
-- **Budget reached**: the router offers continue, pause or draft; a draft goes to `package`. On pause, the user resumes later with `/vibebiz:continue`.
-- **Readiness met**: the router offers to package.
-- **Nobody to answer**: the router and the ask protocol record assumptions as open and stop at the budget; then build the idea's page, which needs no answer (`references/core/working-page.md`), and end with the list of points a person must confirm.
-
-The router closes the run with the idea's page and the table of contents: read its "Close the run" section before the last message.
-
-Done when that section's "Done when" holds: the user has the page's link or place, or its recap, or the one line that the attempt to make it failed, unless they stopped or shared it. A page left for later is an unfinished run.
+Done when “Close the run” holds, including its working-page delivery check.
 
 ## Refusals
 

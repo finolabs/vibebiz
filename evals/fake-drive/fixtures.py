@@ -23,7 +23,6 @@ HTML views that Drive mode never stores (specs/002-drive-workspace/data-model.md
 import datetime as _dt
 import json
 import os
-import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -76,15 +75,21 @@ class Builder:
 
 
 def index_json(version="0.1.2", shared_ack=None):
-    with open(os.path.join(TEMPLATES, "index.html"), encoding="utf-8") as fh:
-        html = fh.read()
-    block = re.search(r'<script type="application/json" id="vibebiz-data">(.*?)</script>', html, re.S)
-    data = json.loads(block.group(1))
-    data["ideas"][0]["id"] = "001"
-    out = {"vibebiz": "workspace", "storage": "drive", "toc_artifact": None,
-           "plugin_version": version, "shared_ack": shared_ack}
-    out.update(data)
-    return json.dumps(out, ensure_ascii=False, indent=2) + "\n"
+    with open(os.path.join(TEMPLATES, "index.json"), encoding="utf-8") as fh:
+        data = json.load(fh)
+    data.update(plugin_version=version, shared_ack=shared_ack)
+    data["workspace"]["updated"] = "2026-11-12"
+    data["ideas"] = [{
+        "id": "001",
+        "title": "Nhắc khách quay lại cửa hàng qua ứng dụng chat",
+        "status": "clarifying",
+        "estimate_status": "not-tech-reviewed",
+        "coverage": {"clear": 5, "total": 15},
+        "next_step": "/vibebiz:continue",
+        "outputs": [],
+        "updated": "2026-11-12",
+    }]
+    return json.dumps(data, ensure_ascii=False, indent=2) + "\n"
 
 
 def workspace(b, name, version="0.1.2", parent="root", shared_ack=None, child_extra=None, **folder_extra):
