@@ -11,7 +11,7 @@ updated: "2026-12-17"
 RULES
 cat > index.html <<'INDEX'
 <!doctype html><meta charset="utf-8"><title>Mục lục ý tưởng</title>
-<script type="application/json" id="vibebiz-data">{"workspace":{"updated":"2026-12-17","ground_rules_status":"set"},"ideas":[{"id":"001","title":"Thử kệ đổi trả","status":"clarifying","estimate_status":null,"coverage":{"clear":1,"total":15},"next_step":"/vibebiz:continue","outputs":[],"updated":"2026-12-17"}],"examples":[]}</script>
+<script type="application/json" id="vibebiz-data">{"workspace":{"updated":"2026-11-12","ground_rules_status":"deferred"},"ideas":[{"id":"001","title":"Nhắc khách quay lại cửa hàng qua ứng dụng chat","status":"clarifying","estimate_status":"not-tech-reviewed","coverage":{"clear":5,"total":15},"next_step":"/vibebiz:continue","outputs":[],"updated":"2026-11-12"}],"examples":[]}</script>
 INDEX
 cat > .fake-drive/drive.json <<'DRIVE'
 {

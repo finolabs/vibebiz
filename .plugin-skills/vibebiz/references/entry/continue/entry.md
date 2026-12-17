@@ -29,15 +29,15 @@ First decide which of these the user's message asks for, from its meaning, in an
 
 Handle multiple reported events in order, board outcome first.
 
-When there is a local index, read it before the empty-folder check by `references/core/workspace/missing-idea.md`. For **change the outputs** naming a deck or document, match by that module in either storage mode and use only matching eligible ideas. If none matches, start intake from the source.
+For resume or output changes naming a deck or document, use the match handed over by `idea` or follow “Named deck or document” in `references/core/workspace/pick-an-idea.md`.
 
-If no missing-idea path applies and `specs/` holds no idea (ignore `examples/`), say in one sentence that no saved idea was found, naming the folder searched. In local mode with Drive tools available, add that a Drive idea opens from a session without a local folder. Stop unless the intent is resume or change the outputs.
+If `specs/` holds no idea, say in one sentence that no saved idea was found, naming the folder searched. In local mode with Drive tools available, add that a Drive idea opens from a session without a local folder. Start intake for resume or output changes; otherwise stop.
 
-When starting intake, hand over to `idea` with the request, relevant chat, any restart details, and the selected storage and workspace. If the host cannot start it, follow idea intake here: find the description (specify §0), set up the workspace (workspace §§3–5), then save, complete intake and run the router (specify §§0–7). Do not ask for another command.
+When starting intake, hand over to `idea` with the request, relevant chat, and selected storage and workspace. If the host cannot start it, follow idea intake here: find the description (specify §0), set up the workspace (workspace §§3–5), then save, complete intake and run the router (specify §§0–7).
 
 If the table of contents is missing, restore it by the workspace module's rules before picking an idea.
 
-Then pick the idea by `references/core/workspace/pick-an-idea.md`: for board outcome or presented, `packaged` or `presented`; for tech review, any idea; for change the outputs, an open idea with an export or unfinished intake (named sources must already match as above); for idea page, an idea with a `view` map; for resume, an open idea. For a board outcome with no packaged idea, say vibebiz can record the decision for a version it packaged and `/vibebiz:package` makes one.
+If an idea was not picked above or handed over by `idea`, use `references/core/workspace/pick-an-idea.md`: for board outcome or presented, `packaged` or `presented`; for tech review, any idea; for change the outputs, an open idea with an export; for idea page, an idea with a `view` map; for resume, an open idea. For a board outcome with no packaged idea, say vibebiz can record the decision for a version it packaged and `/vibebiz:package` makes one.
 
 From here on, speak in the idea's `language` from `coverage.md`. A resume of an `approved` or `rejected` idea is a reopen.
 

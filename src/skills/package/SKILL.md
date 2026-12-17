@@ -18,7 +18,7 @@ Run the storage check (`references/core/workspace.md` §1) first; when it stops,
 
 ## 2. Preconditions
 
-When local, resolve the root (workspace §2) and apply `references/core/workspace/missing-idea.md` before the checks below. If the named idea is missing, name it and stop before picker defaults.
+When local, resolve the root (workspace §2) before the checks below.
 
 1. **An idea exists.** If the folder holds no idea folder under `specs/` (the fictional examples in `examples/` never count and are never packaged here), say in one sentence that there is no idea to package yet and that `/vibebiz:idea` starts one, and stop. If the table of contents is missing, restore it by the workspace module's rules before going on.
 2. **Pick the idea** by `references/core/workspace/pick-an-idea.md`, with these filters: the one idea whose `status` is `ready`, then the one open idea; the options are the open ideas, `ready` ones first.

@@ -12,9 +12,7 @@ Use the first substantive description and relevant earlier chat. A named idea to
 
 ### Write the draft
 
-Remember whether `specs/` or the local index listed an idea before this action. Set provisional values (§2), create the folder (§3), and write the draft and coverage (§§4–5). In `coverage.md`, set `next_step` to “Answer the opening question about the idea” (“Trả lời câu hỏi mở đầu về ý tưởng” in Vietnamese, its direct translation in other languages).
-
-For a restart, record its origin by `references/core/workspace/missing-idea.md`.
+Remember whether `specs/` held an idea before this action. Set provisional values (§2), create the folder (§3), and write the draft and coverage (§§4–5). In `coverage.md`, set `next_step` to “Answer the opening question about the idea” (“Trả lời câu hỏi mở đầu về ý tưởng” in Vietnamese, its direct translation in other languages).
 
 Rebuild the table of contents (workspace §7) and read any supplied deck or document by “Read the source” in §1.
 

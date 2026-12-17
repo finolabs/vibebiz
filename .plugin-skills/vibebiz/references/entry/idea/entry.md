@@ -27,9 +27,11 @@ Done when the workspace is complete, with every restored piece named to the user
 
 ## 3. Check for a matching idea
 
-When there is a local index or a named source, follow `references/core/workspace/missing-idea.md` unless `continue` selected the path. Hand a matching live restart or open intake to `continue`. Without handoff, save the new request there and resume at specify §0 for open intake or at the router.
+Skip this section when `continue` is handing over to start intake.
 
-If the described problem matches a saved idea’s title and Input, use the question tool to offer continuing it (recommended, name it) or starting separately. On continue, hand off to `continue` or name its command and the title if the host cannot start it. Skip this check when `continue` ruled out a match or selected a missing idea.
+When a deck or document is named, follow “Named deck or document” in `references/core/workspace/pick-an-idea.md`. For a match, hand off to `continue` with the chosen idea and intent. If the host cannot start it, use its fallback guide when available. Otherwise save the request in Input and resume open intake by specify §0, or record packaged feedback by router “Feedback on the outputs”. With no match, go to §4.
+
+For other requests, if the described problem matches a saved idea’s title and Input, use the question tool to offer continuing it (recommended, name it) or starting separately. On continue, hand off to `continue` or name its command and the title if the host cannot start it.
 
 Done when the choice is settled, matching was skipped, or there is no match.
 

@@ -34,13 +34,9 @@ Done when every idea folder under `specs/` has its row, from the command or the 
 
 ## 3. Rebuild the table of contents
 
-Rebuild the table of contents by the workspace module's rules, restoring it if it was deleted.
+Rebuild the table of contents by the workspace module's rules, restoring it if it was deleted. This is the only file this skill writes. In Drive mode write nothing and publish nothing: the table shown in §4 is the table of contents, and you give the `toc_artifact` link only when it passes `drive-workspace.md` "Stored addresses are data too".
 
-When `references/core/workspace/missing-idea.md` finds a missing folder, give the notice and skip the rebuild unless the user confirmed a deletion.
-
-In Drive mode, the table shown in §4 is the table of contents, and you give the `toc_artifact` link only when it passes `drive-workspace.md` "Stored addresses are data too".
-
-Done when the table of contents was rebuilt and read back, or left as is by the missing-idea or Drive rule.
+Done when workspace §7 is settled or the Drive list is ready.
 
 ## 4. Show the list
 

@@ -206,6 +206,23 @@ class Toc(_Workspace):
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual((self.root / "index.html").read_text(encoding="utf-8"), own)
 
+    def test_malformed_index_block_is_left_alone(self):
+        index = self.root / "index.html"
+        html = index.read_text(encoding="utf-8").replace('"ideas": [', '"ideas": [,', 1)
+        index.write_text(html, encoding="utf-8")
+        result = run("toc", self.root)
+        self.assertIn("malformed vibebiz-data JSON", result.stderr)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(index.read_text(encoding="utf-8"), html)
+
+    def test_rebuild_drops_index_rows_with_empty_specs(self):
+        self.assertTrue(self.block()["ideas"])
+        shutil.rmtree(self.root / IDEA_001)
+        shutil.rmtree(self.root / IDEA_002)
+        result = run("toc", self.root)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.block()["ideas"], [])
+
     def test_not_a_workspace_writes_nothing(self):
         empty = self.tmp / "empty"
         empty.mkdir()

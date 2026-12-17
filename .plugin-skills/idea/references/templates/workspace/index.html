@@ -253,18 +253,7 @@
     "updated": "2026-11-12",
     "ground_rules_status": "deferred"
   },
-  "ideas": [
-    {
-      "id": "001",
-      "title": "Nhắc khách quay lại cửa hàng qua ứng dụng chat",
-      "status": "clarifying",
-      "estimate_status": "not-tech-reviewed",
-      "coverage": { "clear": 5, "total": 15 },
-      "next_step": "/vibebiz:continue",
-      "outputs": [],
-      "updated": "2026-11-12"
-    }
-  ],
+  "ideas": [],
   "examples": []
 }
 </script>
@@ -479,7 +468,7 @@
     data = JSON.parse(document.getElementById("vibebiz-data").textContent) || {};
   } catch (e) {
     data = {};
-    document.getElementById("updated").textContent = "Không đọc được dữ liệu mục lục. Gõ /vibebiz:status để vibebiz dựng lại.";
+    document.getElementById("updated").textContent = "Không đọc được dữ liệu mục lục.";
   }
 
   var ws = data.workspace || {};

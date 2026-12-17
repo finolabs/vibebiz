@@ -45,6 +45,9 @@
           "references/core/workspace/first-use.md"
         ]
       },
+      "named_source": {
+        "adds": ["references/core/workspace/pick-an-idea.md#heading=Named deck or document"]
+      },
       "review": {
         "adds": [
           "references/core/review.md"

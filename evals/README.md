@@ -102,9 +102,8 @@ Cases sit one level down: `evals/<suite>/<case>/`, so each `prompt.md` sets `plu
 | `workspace/idea-saves-before-reply` | no | The draft with the user's words and its coverage are saved before the first question. |
 | `workspace/continue-starts-from-deck` | yes | An empty `specs/` and a local deck: start intake from the change request, read the source, and leave the deck byte-for-byte unchanged. |
 | `workspace/continue-asks-saved-intake` | yes | A saved draft waiting for the opening question: ask it in the existing idea before the interview. |
-| `workspace/continue-missing-folder` | yes | An index-only idea is reported and restarted under a new number, using the old index as a source before rebuilding it. |
 | `routing/vibebiz-new-idea` | no | The bare entry with a new idea starts `idea`. |
-| `routing/vibebiz-new-chat-deck` | yes | “Tiếp tục” with a Google Slides source in a new conversation uses the fake Drive build. It reports missing idea 001, saves separate draft 002 in the opened folder, reads the source and keeps the changes. |
+| `routing/vibebiz-new-chat-deck` | yes | “Tiếp tục” with a Google Slides source in a new conversation uses the fake Drive build. It saves draft 001, rebuilds the index without the old sample row, reads the source and keeps the changes. |
 | `routing/vibebiz-existing-chat` | no | Simulated prior vibebiz work in this chat routes the bare entry to `continue`. |
 | `triggers/vibebiz-bare-new` | no | The bare entry in a new chat starts `idea`. |
 | `routing/strategy-portfolio-narrow` | no | Yearly plan with many initiatives and a user layout, in plain words: `idea` fires, says what vibebiz makes, offers one initiative or a split. |

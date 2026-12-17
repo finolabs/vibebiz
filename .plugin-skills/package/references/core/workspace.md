@@ -72,13 +72,13 @@ Unrelated files may sit beside a workspace. If the user's file takes a required 
 
 Run this as the last step of any action that wrote or changed a workspace file, including the scaffold, a round write-back, a status change and a package. It also runs when the user deleted `index.html` and you restored it.
 
-When rebuilding locally, apply the order and exceptions in `references/core/workspace/missing-idea.md`.
+An idea exists only as a folder in `specs/`. The index is a derived list.
 
 With a shell, run `python3 -I <this skill's folder>/references/templates/workspace/vibebiz_ws.py toc <opened folder>` and read its one-line summary. Tell the user about `unreadable` ideas whose coverage needs repair, without command, path or field names.
 
 **When** there is no shell, or the command exits non-zero other than 3: follow `references/core/workspace/table-of-contents.md`, which is also the rule the command implements.
 
-Done when the rebuild passed or the missing-idea rule kept the index as is.
+Done when the rebuild passed or the user knows why the index could not be updated.
 
 ## Contract boundaries
 

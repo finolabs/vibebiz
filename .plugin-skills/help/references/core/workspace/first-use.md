@@ -4,7 +4,7 @@
 
 ## Ground rules
 
-Skip this module if the workspace already held or listed an idea before this action. Otherwise, when `constitution.md` has `status: deferred`, offer the ground rules once; later ideas get no offer (the plan reminds the user while they stay deferred).
+Skip this module if the workspace already held an idea before this action. Otherwise, when `constitution.md` has `status: deferred`, offer the ground rules once; later ideas get no offer (the plan reminds the user while they stay deferred).
 
 Ask one question through the question tool, counted outside the question budget (ask protocol): record the ground rules now (four short questions) or later. Recommend "later", because the user came to work on their idea and every rule can be set at any time. Example:
 

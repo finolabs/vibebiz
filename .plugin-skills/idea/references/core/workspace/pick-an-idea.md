@@ -1,11 +1,19 @@
 # Workspace: pick an idea
 
-**When** an entry skill must pick one idea for the user's intent. The skill gives the intent's filters, in order, and the order of its options.
+Use the entry skill's filters and option order.
 
-1. Read the frontmatter of every `specs/NNN-<slug>/coverage.md`. An idea is open unless its `status` is `approved` or `rejected`.
-2. If the user named or described an idea, take the one whose `title` or `spec.md` `Input` line matches it, whatever its status.
-3. Otherwise apply the skill's filters in order: the first filter that leaves exactly one idea picks it, without asking.
-4. Otherwise ask one question through the question tool (ask protocol; it does not count toward the question budget): one option per idea the last filter leaves, in the skill's order (most recently `updated` first unless the skill says otherwise), labelled with its title and described by its `next_step`. Recommend the first. With more than four, offer the first four; the free-text box takes any other title.
-5. If no idea qualifies, say so in one sentence and stop; the skill names what to add to that sentence.
+## Named deck or document
 
-Done when one idea is picked, or the user was told in one sentence that none qualifies.
+Route a named deck or document to packaged feedback only when it matches the title or a recorded export reference of an open idea with an export.
+
+Otherwise resume an unfinished intake (specify §0) whose `spec.md` Input names the source, or start intake.
+
+## Other requests
+
+1. Read every `specs/NNN-<slug>/coverage.md` frontmatter. Open means any status except `approved` or `rejected`.
+2. Pick an idea matching the user's description by `title` or `spec.md` Input, regardless of status.
+3. Otherwise take the first filter that yields exactly one idea.
+4. With multiple matches, ask one unbudgeted question through the question tool (ask protocol). Offer up to four ideas from the last filter, newest `updated` first unless the skill specifies another order. Use their titles and `next_step` descriptions. Recommend the first and accept other titles by free text.
+5. If no idea qualifies, say so in one sentence with any guidance from the skill, then stop.
+
+Done when an idea is picked or the stop message was given.
