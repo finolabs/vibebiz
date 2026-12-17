@@ -4,6 +4,12 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-17
+
+### Known gaps
+
+- The way each app handles a bare `/vibebiz` has not been tried in a live session, and the new evals for this release are written and not run.
+
 ### Added
 
 - Type `/vibebiz` and say what you want. The plugin picks the command.
@@ -15,7 +21,7 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 ### Fixed
 
 - Vibebiz saves your idea before asking questions and resumes unfinished intake when you return. Use `continue` to start from a request in an empty workspace or bring a deck that has no matching idea as a source for a new one.
-- New workspaces start with an empty idea list.
+- New workspaces start with an empty idea list. Before this release the table of contents came with a sample idea 001 about winning customers back. If you never created it, nothing is lost, and the row goes the next time Vibebiz updates the list.
 
 ## [0.2.1] - 2026-12-16
 
