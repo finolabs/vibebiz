@@ -1,6 +1,6 @@
 ---
 name: package
-description: "Package a ready idea or review into a private board deck and Spec Kit requirement file, with a tech view when chosen. Package or make slides ('đóng gói ý tưởng', 'làm slide', 'write the PRD'); a labelled draft ('xuất bản nháp'); a named format ('cho tôi bản PDF', 'Google Slides'). Use before writing outputs. Not for: idea; continue (more questions, feedback on a deck, the board's decision); status; help."
+description: "Package a ready idea or review into a private board deck and Spec Kit requirement file, with a tech view when chosen. Package or make slides ('đóng gói ý tưởng', 'làm slide', 'write the PRD'); a labelled draft ('xuất bản nháp'); one named format: web page, PDF, PowerPoint, Word, Google Slides or Docs ('cho tôi bản PDF'). Open this skill before any Google, PowerPoint, Word or PDF skill writes a file: its steps call them. Not for: idea; continue (more questions, feedback on a deck, the board's decision); status; help."
 ---
 **Source copy, not for use.** Follow this plugin's `.plugin-skills/package/SKILL.md` instead: this file under `src/` lacks the `references/` folder it names.
 
