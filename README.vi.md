@@ -63,7 +63,7 @@ Mọi công ty và con số đều là hư cấu. Các bản này được dựn
 
 Vibebiz có sáu lệnh.
 
-Gõ `/vibebiz` và nói bạn muốn làm gì, vibebiz sẽ chọn lệnh phù hợp.
+Gõ `/vibebiz` rồi nói bạn muốn làm gì, vibebiz sẽ chọn lệnh phù hợp.
 
 | Lệnh | Dùng để |
 |---|---|
