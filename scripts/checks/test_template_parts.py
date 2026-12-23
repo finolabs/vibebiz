@@ -1403,6 +1403,16 @@ class CoreGuardsOnTheWorkingPage(unittest.TestCase):
         drawn = r["markup"][r["markup"].index('class="vb-fallback"'):r["markup"].index('id="sec-open"')]
         self.assertNotIn("tag-gap", drawn)
 
+    def test_an_older_block_keeps_its_array_rows_and_a_caption_only_item_its_label(self):  # spec 013 C3
+        blocks = [
+            {"type": "ledger", "title": "Chi phí cũ", "rows": [["Phần mềm", "{{N-01}}"]]},
+            {"type": "chart", "kind": "hbar", "source": "Chấm điểm RICE", "period": "2026",
+             "items": [{"caption": "Nhắc mua lại", "ref": "N-01"}]},
+        ]
+        r = self._render(blocks)
+        for want in ("Phần mềm", "18%", "Nhắc mua lại", "Chấm điểm RICE"):
+            self.assertIn(want, r["text"])
+
     def test_a_unit_written_after_its_figure_prints_once(self):
         cases = (("tuần thử nhỏ", " tuần, chưa rõ", "220 tuần thử nhỏ, chưa rõ"),
                  ("lượt mua mỗi tháng", " mỗi tháng.", "220 lượt mua mỗi tháng."),
