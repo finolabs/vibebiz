@@ -10,7 +10,7 @@ import json
 import re
 from html.parser import HTMLParser
 
-TOKEN = re.compile(r"\{\{\s*([A-Z]+-\d+)\s*(?:\|\s*(v|tr|tỷ)\s*)?\}\}")
+TOKEN = re.compile(r"\{\{\s*([A-Za-z0-9._-]+)\s*(?:\|\s*(v|tr|tỷ)\s*)?\}\}")
 SCALE = {"tr": 10 ** 6, "tỷ": 10 ** 9}
 BASE = """*{box-sizing:border-box;margin:0;padding:0}
 html{background:#d9d9de}
@@ -353,16 +353,17 @@ class Slides(HTMLParser):
             self.printed.add(match[1])
         value = fig["value"]
         if isinstance(value, str):
-            return value
-        text, exact = number(decimal.Decimal(str(value)) / SCALE.get(form, 1), self.lang)
-        if not exact:
-            self.notes.append(f"note: rounded, {self.where} {match[1]} prints as {text}")
+            text = value
+        else:
+            text, exact = number(decimal.Decimal(str(value)) / SCALE.get(form, 1), self.words)
+            if not exact:
+                self.notes.append(f"note: rounded, {self.where} {match[1]} prints as {text}")
         unit = str(fig.get("unit") or "")
         return text if form or not unit else text + ("" if unit == "%" else " ") + unit
 
     def finish(self):
         """Closes one slide: the values it was drawn from, the labels its state needs, the typed digits."""
-        wrote = dict(re.findall(r"([A-Z]+-\d+)=(.*?)(?=\s+[A-Z]+-\d+=|\s*$)", self.drawn))
+        wrote = dict(re.findall(r"([A-Za-z0-9._-]+)=(.*?)(?=\s+[A-Za-z0-9._-]+=|\s*$)", self.drawn))
         for fid in sorted(wrote):
             fig = self.figures.get(fid) or {}
             now = None if fig.get("value") is None else drawn_value(fig)

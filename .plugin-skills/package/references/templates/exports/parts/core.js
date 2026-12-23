@@ -324,7 +324,7 @@
   // block's text fields, its figures (value and estimate badge) and its gap
   // markers, then every list or object inside it as a nested list.
   var FB_TEXT = ["label", "text", "name", "title", "category", "summary", "symptom", "problem", "change", "root",
-    "supplier", "input", "process", "output", "customer", "note", "condition", "kill_rule", "low", "high"];
+    "supplier", "input", "process", "output", "customer", "note", "condition", "kill_rule", "low", "high", "caption"];
   var FB_REF = /^(?:ref|figure_id|ref_high|[a-z]+(?:_[a-z]+)*_ref)$/;
   var FB_REF_LISTS = { refs: 1, figure_ids: 1, band_refs: 1 };
 
@@ -360,6 +360,9 @@
         var li = el("li");
         if (typeof it === "string" || typeof it === "number") {
           if (str(it)) li.appendChild(richText(str(it), ctx)); else li.appendChild(gapBadge());
+        } else if (Array.isArray(it)) {
+          var cells = it.map(str).filter(function (s) { return s; });
+          if (cells.length) li.appendChild(richText(cells.join("; "), ctx)); else li.appendChild(gapBadge());
         } else if (!isObj(it) || !fbParts(it, ctx, li, false)) {
           li.appendChild(gapBadge());
         }
@@ -381,6 +384,11 @@
     if (any) box.appendChild(p);
     var lists = fbLists(b, ctx, 1);
     if (lists) box.appendChild(lists);
+    if (str(b.source)) {
+      var src = el("p", "sources");
+      src.appendChild(document.createTextNode(t("source") + ": " + str(b.source)));
+      box.appendChild(src);
+    }
     if (!any && !lists) box.appendChild(gapBadge(str(b.type || "")));
     return box;
   }

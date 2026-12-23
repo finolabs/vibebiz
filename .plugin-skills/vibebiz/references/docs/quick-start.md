@@ -1,6 +1,6 @@
 # Bắt đầu nhanh với vibebiz
 
-Bạn có ý tưởng kinh doanh hay vận hành, nhưng chưa chắc mình viết được thành một tài liệu chuyên nghiệp? vibebiz chính là dành cho bạn.
+Bạn có ý tưởng kinh doanh hay vận hành, nhưng chưa chắc mình viết được thành một tài liệu chuyên nghiệp? Vibebiz chính là dành cho bạn.
 
 Hướng dẫn này giúp bạn làm quen với vibebiz trong vài phút: từ một câu ý tưởng ban đầu đến khi nhận bản trình bày hoàn chỉnh để trình ban lãnh đạo.
 
@@ -11,7 +11,7 @@ Quy trình tổng quan: từ ý tưởng ban đầu của giám đốc kinh doan
 ## 1. Chuẩn bị
 
 Bạn chỉ cần:
-- **Một ứng dụng có cài vibebiz.** Ứng dụng chính là **Claude Cowork** (trên máy tính, trên web hoặc điện thoại). vibebiz cũng chạy trong **Claude Code**, **Codex** và **Antigravity**. Cách cài cho từng ứng dụng nằm trong phần "Cài đặt" của tệp giới thiệu (README) trên trang GitHub của vibebiz:
+- **Một ứng dụng có cài vibebiz.** Ứng dụng chính là **Claude Cowork** (trên máy tính, trên web hoặc điện thoại). Vibebiz cũng chạy trong **Claude Code**, **Codex** và **Antigravity**. Cách cài cho từng ứng dụng nằm trong phần "Cài đặt" của tệp giới thiệu (README) trên trang GitHub của vibebiz:
   - Cowork: tải tệp `vibebiz.plugin` ở bản phát hành mới nhất, rồi vào Cài đặt › Plugin, chọn "Tải plugin lên".
   - Claude Code: gõ `claude plugin marketplace add finolabs/plugins` rồi `claude plugin install vibebiz@finolabs`. Nếu đang ở trong Claude Code và đã thêm danh mục plugin của FINOLABS, gõ `/plugin install vibebiz@finolabs` cũng được. Nếu danh mục chưa có vibebiz, lệnh cài sẽ báo không tìm thấy. Khi đó, hãy tải tệp `vibebiz.plugin` lên Claude như với Cowork; Claude Code sẽ tự nhận bản này với tên `vibebiz@synced`.
   - Codex: gõ `codex plugin marketplace add finolabs/plugins` rồi `codex plugin add vibebiz@finolabs`. Nếu danh mục chưa có vibebiz, lệnh cài sẽ báo không tìm thấy; hãy chờ đến khi vibebiz có trong danh mục.
@@ -40,12 +40,12 @@ Bạn cũng có thể nói bằng lời thường: *"Tôi có ý tưởng dùng 
 Muốn tổng kết một việc đang chạy, bạn cũng gõ lệnh này, ví dụ *"Tổng kết một năm trình diễn sản phẩm cuối tuần để xin ngân sách năm sau"*. Nếu chưa rõ bạn muốn làm mới hay tổng kết, vibebiz hỏi lại đúng một câu.
 
 **Lần đầu sử dụng**:
-- vibebiz tạo sẵn cấu trúc thư mục làm việc gồm mục lục (`index.html` trên máy tính, `index.json` trên Google Drive) và tệp luật chung `constitution.md`.
+- Vibebiz tạo sẵn cấu trúc thư mục làm việc gồm mục lục (`index.html` trên máy tính, `index.json` trên Google Drive) và tệp luật chung `constitution.md`.
 - Ngay khi bạn mô tả ý tưởng, vibebiz lưu lời bạn nói vào một bản nháp riêng và đánh dấu những chỗ chưa rõ.
-- vibebiz mời bạn ghi vài luật chung (ngành hàng, mức chi bạn tự duyệt, việc luôn cần người duyệt). Bạn có thể chọn "Để sau" để đi thẳng vào ý tưởng; luật chung có thể bổ sung bất cứ lúc nào bằng lệnh `/vibebiz:constitution`.
-- vibebiz hỏi bạn một câu mở về tình huống thật gần nhất khiến bạn nảy ra ý tưởng. Nếu bạn đã kể sẵn một tình huống như vậy, vibebiz dùng ngay làm câu trả lời mở đầu.
+- Vibebiz mời bạn ghi vài luật chung (ngành hàng, mức chi bạn tự duyệt, việc luôn cần người duyệt). Bạn có thể chọn "Để sau" để đi thẳng vào ý tưởng; luật chung có thể bổ sung bất cứ lúc nào bằng lệnh `/vibebiz:constitution`.
+- Vibebiz hỏi bạn một câu mở về tình huống thật gần nhất khiến bạn nảy ra ý tưởng. Nếu bạn đã kể sẵn một tình huống như vậy, vibebiz dùng ngay làm câu trả lời mở đầu.
 
-Xin bộ slide ngay hay nói "làm luôn" không thay cho câu trả lời mở đầu. vibebiz vẫn hỏi vòng đầu tiên trước khi làm tài liệu (xem [câu hỏi 18](faq.md#18-tôi-muốn-có-bộ-slide-ngay-sao-vibebiz-vẫn-hỏi-trước)).
+Xin bộ slide ngay hay nói "làm luôn" không thay cho câu trả lời mở đầu. Vibebiz vẫn hỏi vòng đầu tiên trước khi làm tài liệu (xem [câu hỏi 18](faq.md#18-tôi-muốn-có-bộ-slide-ngay-sao-vibebiz-vẫn-hỏi-trước)).
 
 Khi đã có câu trả lời mở đầu, vibebiz bổ sung bản nháp đã lưu và bắt đầu các vòng phỏng vấn ngắn.
 
@@ -53,7 +53,7 @@ Khi đã có câu trả lời mở đầu, vibebiz bổ sung bản nháp đã l�
 
 ## 3. Cách trả lời các vòng phỏng vấn
 
-vibebiz không hỏi lan man. Thay vào đó, vibebiz chia việc làm rõ ý tưởng thành từng vòng ngắn gọn:
+Vibebiz không hỏi lan man. Thay vào đó, vibebiz chia việc làm rõ ý tưởng thành từng vòng ngắn gọn:
 
 Mỗi vòng gồm tối đa bốn câu có ngữ cảnh độc lập, phần lớn là trắc nghiệm với phương án gợi ý đứng đầu, không có lựa chọn thừa, và câu trả lời được lưu ngay vào hồ sơ ý tưởng.
 
@@ -99,7 +99,7 @@ Bất cứ lúc nào, bạn có thể gõ:
 /vibebiz:status
 ```
 
-vibebiz hiển thị bảng danh sách mọi ý tưởng trong thư mục làm việc: trạng thái hiện tại, mức độ hoàn thành (ví dụ: `9/15 điểm đã rõ`), số liệu ước tính đã qua kỹ thuật thẩm định hay chưa (với ý tưởng có tài liệu cho đội kỹ thuật), và việc cần làm tiếp theo.
+Vibebiz hiển thị bảng danh sách mọi ý tưởng trong thư mục làm việc: trạng thái hiện tại, mức độ hoàn thành (ví dụ: `9/15 điểm đã rõ`), số liệu ước tính đã qua kỹ thuật thẩm định hay chưa (với ý tưởng có tài liệu cho đội kỹ thuật), và việc cần làm tiếp theo.
 
 Nếu lưu ý tưởng trên máy tính, bạn cũng có thể mở tệp `index.html` trong thư mục làm việc bằng trình duyệt web bất kỳ để xem bảng mục lục trực quan kèm nút sao chép lệnh tiện lợi.
 
@@ -113,7 +113,7 @@ Khi ý tưởng đã sẵn sàng (rõ bài toán, mục tiêu định lượng, 
 /vibebiz:package
 ```
 
-vibebiz sẽ:
+Vibebiz sẽ:
 1. Hỏi một **vòng chốt** ngắn trước khi xuất bất kỳ tài liệu nào, kể cả bản nháp: tối đa ba câu, chỉ hỏi điểm nào còn chưa rõ về cách đo kết quả, lý do dễ khiến ý tưởng thất bại nhất, và cách rẻ hơn (không làm gì, sửa quy trình, mua phần mềm có sẵn). Nếu bạn bỏ qua cả vòng, vibebiz tạm dừng và nói rõ còn thiếu gì, chứ không xuất tài liệu rỗng. Nếu chỉ còn thiếu một con số mà người ngoài mới trả lời được, vibebiz khuyên đóng gói bản nháp, ghi con số đó thành câu hỏi còn mở, thay vì chờ.
 2. Rà soát lại toàn bộ thông tin để đảm bảo không mâu thuẫn hay hổng logic.
 3. Hỏi bạn muốn nhận bản trình bày dưới dạng nào, và có cần thêm tài liệu yêu cầu chi tiết cho đội kỹ thuật không (bỏ qua thì chỉ có bản trình bày). **Trang web** đứng đầu: Artifact trên Claude (xem trực tiếp, riêng tư), hoặc trang web trong thư mục ý tưởng trên máy, mở bằng trình duyệt, ở ứng dụng không có Artifact. Ý tưởng chỉ nằm trong Google Drive mà ứng dụng không có Artifact thì Google Slides và Google Docs đứng đầu, khi đã nối. Bạn cũng có thể chọn **PDF**; **Google Slides / Google Docs** khi ứng dụng đã nối Google; **PowerPoint / Word** trong Claude Code của ứng dụng Claude trên máy tính (xem [câu hỏi 22](faq.md#22-tôi-muốn-nhận-pdf-powerpoint-hoặc-word-được-không)).
@@ -123,13 +123,13 @@ vibebiz sẽ:
    - **Tài liệu cho đội kỹ thuật (PRD)**, nếu bạn chọn: Đầy đủ tình huống sử dụng, yêu cầu chức năng và tiêu chí nghiệm thu để kỹ sư phần mềm có thể lên kế hoạch làm ngay mà không phải phỏng vấn lại bạn từ đầu.
    - **Tệp đặc tả tương thích chuẩn Spec Kit**: luôn được giữ kèm, dù bạn có chọn tài liệu cho đội kỹ thuật hay không.
 
-Nếu ý tưởng nằm trong Google Drive của bạn (khi dùng Cowork trên web hay điện thoại, hoặc khi ứng dụng đã nối Drive mà chưa mở thư mục nào), vibebiz lưu dữ liệu, bản sao yêu cầu và danh sách liên kết vào thư mục của ý tưởng trong Drive, còn bản trình bày (và tài liệu cho đội kỹ thuật, nếu bạn chọn) được đăng thành Artifact riêng tư (hoặc thành Google Slides và Docs nếu bạn chọn) chứ không lưu thành tệp trang web trong Drive. Ở ứng dụng không có Artifact, hãy chọn Google Slides và Docs để xem các bản này; nếu phiên đó cũng không in được PDF và chưa nối Google Slides, Docs, vibebiz đưa trang web để bạn tự in khi ứng dụng gửi được tệp. Nếu cả cách này cũng không có, vibebiz vẫn lưu đủ dữ liệu và chỉ bạn mở lại trong ứng dụng Claude để xem. vibebiz in được PDF thì lưu vào cùng thư mục ấy, hoặc đưa tệp ngay trong phiên nếu không lưu được vào Drive; không in được thì bạn tải bản Google Slides hoặc Docs xuống dạng PDF, khi có bản đó.
+Nếu ý tưởng nằm trong Google Drive của bạn (khi dùng Cowork trên web hay điện thoại, hoặc khi ứng dụng đã nối Drive mà chưa mở thư mục nào), vibebiz lưu dữ liệu, bản sao yêu cầu và danh sách liên kết vào thư mục của ý tưởng trong Drive, còn bản trình bày (và tài liệu cho đội kỹ thuật, nếu bạn chọn) được đăng thành Artifact riêng tư (hoặc thành Google Slides và Docs nếu bạn chọn) chứ không lưu thành tệp trang web trong Drive. Ở ứng dụng không có Artifact, hãy chọn Google Slides và Docs để xem các bản này; nếu phiên đó cũng không in được PDF và chưa nối Google Slides, Docs, vibebiz đưa trang web để bạn tự in khi ứng dụng gửi được tệp. Nếu cả cách này cũng không có, vibebiz vẫn lưu đủ dữ liệu và chỉ bạn mở lại trong ứng dụng Claude để xem. Vibebiz in được PDF thì lưu vào cùng thư mục ấy, hoặc đưa tệp ngay trong phiên nếu không lưu được vào Drive; không in được thì bạn tải bản Google Slides hoặc Docs xuống dạng PDF, khi có bản đó.
 
 ---
 
 ## 7. Báo cáo kết quả sau cuộc họp
 
-vibebiz không dự họp cùng bạn, nên bạn sẽ là người báo lại kết quả:
+Vibebiz không dự họp cùng bạn, nên bạn sẽ là người báo lại kết quả:
 - Nếu ban lãnh đạo duyệt: gõ `/vibebiz:continue` và nói *"Ban lãnh đạo đã duyệt ý tưởng"*.
 - Nếu ban lãnh đạo yêu cầu sửa: nói *"Sếp bảo giảm chi phí thử nghiệm"*, vibebiz sẽ ghi nhận ý kiến và hướng dẫn bạn sửa đúng các điểm đó để đóng gói lại.
 - Nếu muốn sửa bản trình bày (đổi thứ tự, sửa câu chữ, bỏ một trang): nói chỗ cần sửa, vibebiz ghi vào hồ sơ ý tưởng rồi đóng gói lại, không sửa tay trang đã làm xong.
@@ -145,6 +145,6 @@ Nếu chưa rõ nên gõ lệnh nào, muốn tìm hiểu một thuật ngữ ho�
 /vibebiz:help
 ```
 
-vibebiz sẽ giải thích ngắn gọn, dẫn nguồn từ tài liệu và chỉ đúng lệnh phù hợp với tình huống của bạn.
+Vibebiz sẽ giải thích ngắn gọn, dẫn nguồn từ tài liệu và chỉ đúng lệnh phù hợp với tình huống của bạn.
 
-Trong Codex (kể cả ứng dụng ChatGPT trên máy tính), bạn gõ `$vibebiz:help`; nếu chỉ gõ `$help`, Codex có thể chọn trợ giúp của plugin khác, khi đó hãy chọn "Vibebiz: Help". Trong Antigravity, `/help` mở trợ giúp của chính Antigravity, nên bạn hãy hỏi bằng lời, ví dụ: *"vibebiz dùng thế nào?"*.
+Trong Codex (kể cả ứng dụng ChatGPT trên máy tính), bạn gõ `$vibebiz:help`; nếu chỉ gõ `$help`, Codex có thể chọn trợ giúp của plugin khác, khi đó hãy chọn "Vibebiz: Help". Trong Antigravity, `/help` mở trợ giúp của chính Antigravity, nên bạn hãy hỏi bằng lời, ví dụ: *"Vibebiz dùng thế nào?"*.

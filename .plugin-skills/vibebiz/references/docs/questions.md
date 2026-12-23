@@ -22,7 +22,7 @@
 
 ## faq.md: Câu hỏi thường gặp (FAQ)
 
-- 1. vibebiz là gì và khác gì so với việc trò chuyện thông thường với Claude?
+- 1. Vibebiz là gì và khác gì so với việc trò chuyện thông thường với Claude?
 - 2. Tôi không có kiến thức kỹ thuật thì có dùng được vibebiz không?
 - 3. Dữ liệu kinh doanh của tôi có được bảo mật không?
 - 4. Tôi có thể dùng vibebiz cho các ngành bán lẻ khác ngoài thời trang không?
@@ -38,7 +38,7 @@
 - 14. Tôi dùng vibebiz trong Claude Code, Codex hoặc Antigravity được không?
 - 15. Nối Google trong Codex hoặc Antigravity, dữ liệu của tôi đi đâu?
 - 16. Antigravity đã có sẵn một bản vibebiz cũ dù tôi chưa cài. Phải làm sao?
-- 17. vibebiz hỏi tôi có muốn cài thêm phần đi kèm. Đó là gì, và cài thế nào?
+- 17. Vibebiz hỏi tôi có muốn cài thêm phần đi kèm. Đó là gì, và cài thế nào?
 - 18. Tôi muốn có bộ slide ngay, sao vibebiz vẫn hỏi trước?
 - 19. Dòng "Bước 2/3: …" ở đầu một vòng hỏi nghĩa là gì?
 - 20. Vì sao mỗi bản trình bày một màu? Tôi muốn dùng màu công ty.
@@ -106,7 +106,7 @@
 - Cập nhật kết quả sau buổi trình ban lãnh đạo
 - Trang mục lục ý tưởng
 
-## workflow.md: vibebiz hỏi ý tưởng của bạn như thế nào
+## workflow.md: Vibebiz hỏi ý tưởng của bạn như thế nào
 
 - 15 điểm cần làm rõ của một ý tưởng
 - Khi bạn tổng kết một việc đang chạy
