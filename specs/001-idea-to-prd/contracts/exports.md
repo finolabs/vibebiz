@@ -37,7 +37,7 @@ What `scripts/checks/package_check.py` and the pack command both rely on. Change
 - **Weighed.** Each item requires a `kind` of `risk`, `cheaper-option`, `measure` or `assumption`, a `text` sentence in the user's language drawn from the record, and a `ref` matching a full answer or skip line under `## Clarifications` or a record heading id in `decisions.md`, `assumptions.md` or `open-questions.md`. These references point to interview records.
 - **Links keys**: `links` has exactly `board_artifact`, `tech_artifact`, `slides`, `docs`; each is an https URL or `null`. `links.md` lists the same URLs.
 - **Labels**: `labels` is optional, `{ "<key>": "<text>" }`, and overrides the templates' built-in English text for non-Vietnamese ideas only; for Vietnamese ideas it is ignored.
-- **Diagrams**: `diagrams[]` entries are `{id, message, type, svg, fallback}`. `id` is the brief id named by `slide.diagram` or `section.diagram`; `svg` is rendered SVG markup or `null`; `fallback` is `{columns[], rows[][]}`, shown with a "no diagram" note when `svg` is `null`.
+- **Diagrams**: `diagrams[]` entries are `{id, message, type, svg, fallback}`. `id` is the brief id named by `slide.diagram` or `section.diagram`; `svg` is rendered SVG markup or `null`; `fallback` is `{columns[], rows[][]}`, shown with a "no diagram" note in a Google version when `svg` is `null`; a designed deck or document draws the diagrams its content needs (spec 013).
 - **Sharing**: no `public`, `shared` or similar flag, and no `visibility: public`, anywhere in the file.
 
 Optional presentation fields are listed by the part guides and the comment at the top of each template, not here.
