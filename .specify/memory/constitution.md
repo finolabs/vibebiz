@@ -4,7 +4,7 @@ Version change: 1.10.0 → 1.11.0 (MINOR)
 Modified sections: Principle V: without diagram-design, a designed deck or document draws the
 diagrams its content needs, and a Google version shows a table. Principle VII: the Finolabs
 palette stays in the working page's template and in sample outputs of fictional ideas only.
-Principle I: the audience is named as business owners, founders and directors (was founders and
+Principle II: the audience is named as business owners, founders and directors (was founders and
 business leaders); no rule changes.
 Added sections: none
 Removed sections: none
