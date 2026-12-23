@@ -16,7 +16,7 @@ none
 
 A bridge: TCO build-up, NPV cash flow, cost of inaction, build/buy/partner return.
 
-Framework map: `cost-of-inaction` (statement), `npv` (top-kpi-strip), `tco` (top-kpi-strip).
+Framework map: `cost-of-inaction`, `npv`, `tco`.
 
 ## Fallback
 

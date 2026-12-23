@@ -1,0 +1,16 @@
+{
+  "id": "risk-3",
+  "topic": "risk",
+  "block": {
+    "type": "callout",
+    "tone": "risk",
+    "label": "Nguyên nhân gốc",
+    "text": "Không có lịch nhắc khách cũ."
+  },
+  "from": [
+    {
+      "field": "spec.md: Rủi ro",
+      "text": "Nguyên nhân gốc: không có lịch nhắc khách cũ."
+    }
+  ]
+}

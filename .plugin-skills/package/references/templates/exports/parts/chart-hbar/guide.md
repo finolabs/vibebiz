@@ -16,7 +16,7 @@ none
 
 A ranking or long Vietnamese labels: RICE/ICE scores, top losses, Pareto causes.
 
-Framework map: `rice-ice` (hero-side).
+Framework map: `rice-ice`.
 
 ## Fallback
 

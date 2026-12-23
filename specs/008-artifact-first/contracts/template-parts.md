@@ -4,6 +4,8 @@
 
 Binds `scripts/build_templates.py`, `core/package.md` §7 and the checks.
 
+> **Since spec 013 (16/12/2026)**: only the working page is assembled from parts. The views `board-deck` and `tech-prd`, their shells, the parts only they used and every `board.css` are removed; the manifest holds the working page's view and blocks. What this contract says about those two views is kept as history, and the part, manifest and assembly rules bind the working page. The designed deck and document are in `specs/013-designed-documents/contracts/design-sources.md`.
+
 ## Source part
 
 `src/templates/exports/parts/<id>/part.json`:

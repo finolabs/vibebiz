@@ -16,7 +16,7 @@ none
 
 Before and after across several measures, or pilot against control (test-and-control pilot).
 
-Framework map: `test-and-control-pilot` (annotated).
+Framework map: `test-and-control-pilot`.
 
 ## Fallback
 

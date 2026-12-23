@@ -1,0 +1,24 @@
+{
+  "id": "outcome-1",
+  "topic": "outcome",
+  "block": {
+    "type": "compare",
+    "form": "bars",
+    "sides": [
+      {
+        "label": "Hiện nay",
+        "ref": "N-01"
+      },
+      {
+        "label": "Sau 12 tuần",
+        "ref": "N-02"
+      }
+    ]
+  },
+  "from": [
+    {
+      "field": "spec.md: Kết quả mong muốn",
+      "text": "Tăng tỷ lệ quay lại từ 18% lên 24% sau 12 tuần thí điểm."
+    }
+  ]
+}

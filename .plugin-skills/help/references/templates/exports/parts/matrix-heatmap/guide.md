@@ -15,7 +15,7 @@ none
 
 RACI and other grids of roles or ratings; a MoSCoW grid.
 
-Framework map: `raci` (hero-full).
+Framework map: `raci`.
 
 ## Fallback
 

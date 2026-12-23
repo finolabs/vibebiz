@@ -63,10 +63,14 @@ class BuildTest(unittest.TestCase):
             pack = (exports / "pack.py").read_text(encoding="utf-8")
             self.assertEqual(pack, (build_plugin.ROOT / "templates" / "exports" / "pack.py").read_text(encoding="utf-8"))
             self.assertIn("'package_check': ", pack, f"{where}: pack.py lacks the package check")
+            # Every guide ships, also those of blocks only a designed page draws now (spec 013 FR-018).
+            src_parts = build_plugin.ROOT / "src" / "templates" / "exports" / "parts"
             guides = {p.parent.name for p in (exports / "parts").glob("*/guide.md")}
-            blocks = {p.parent.name for p in (build_plugin.ROOT / "src" / "templates" / "exports" / "parts").glob("*/part.json")
+            self.assertEqual(guides, {p.parent.name for p in src_parts.glob("*/guide.md")},
+                             f"{where}: part guides differ from the source guides")
+            blocks = {p.parent.name for p in src_parts.glob("*/part.json")
                       if json.loads(p.read_text(encoding="utf-8")).get("layer") == "block"}
-            self.assertEqual(guides, blocks, f"{where}: part guides differ from the block parts")
+            self.assertLessEqual(blocks, guides, f"{where}: a block part lacks its guide")
 
     def test_exactly_seven_skills(self):
         names = {p.name for p in (self.plugin / "skills").iterdir() if p.is_dir()}

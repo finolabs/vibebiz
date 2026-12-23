@@ -16,7 +16,7 @@ none
 
 Scores on several axes compared: five forces.
 
-Framework map: `five-forces` (hero-side).
+Framework map: `five-forces`.
 
 ## Fallback
 

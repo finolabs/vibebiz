@@ -1,4 +1,4 @@
-# vibebiz hỏi ý tưởng của bạn như thế nào
+# Vibebiz hỏi ý tưởng của bạn như thế nào
 
 Trang này giải thích cặn kẽ cách vibebiz đào sâu một ý tưởng: 15 điểm cần làm rõ, cây phụ thuộc giữa các câu hỏi, bốn góc nhìn tư duy, các phương pháp quản trị có sẵn và cách vibebiz quyết định hỏi sâu hay hỏi nhanh.
 
@@ -59,7 +59,7 @@ Trong mỗi phiên làm việc, vibebiz vận hành theo một vòng lặp tự 
 Vòng lặp định tuyến của vibebiz: tính toán biên câu hỏi từ các điểm còn thiếu, chọn góc nhìn và phương pháp thích hợp, gửi vòng câu hỏi, rồi ghi nhận câu trả lời vào tệp ngay lập tức.
 
 1. **Rà soát độ phủ**: Kiểm tra xem trong 15 điểm, điểm nào đã rõ (`clear`), điểm nào mới rõ một phần (`partial`), điểm nào còn thiếu (`missing`) và điểm nào tạm hoãn (`deferred`). Nếu ý tưởng đã đủ rõ, vibebiz mời bạn đóng gói hoặc làm rõ thêm. Nếu câu trả lời mới mâu thuẫn với điều đã chốt, vibebiz hỏi lại chỗ đó trước.
-2. **Tính toán biên câu hỏi (Frontier)**: Lọc ra tập hợp các điểm chưa rõ nhưng *đã thỏa mãn toàn bộ điều kiện tiên quyết*. vibebiz không bao giờ hỏi về chi phí hay công nghệ khi bài toán kinh doanh hoặc kết quả đo lường còn chưa được xác định.
+2. **Tính toán biên câu hỏi (Frontier)**: Lọc ra tập hợp các điểm chưa rõ nhưng *đã thỏa mãn toàn bộ điều kiện tiên quyết*. Vibebiz không bao giờ hỏi về chi phí hay công nghệ khi bài toán kinh doanh hoặc kết quả đo lường còn chưa được xác định.
 3. **Xếp thứ tự ưu tiên**: Trong các điểm đủ điều kiện hỏi, điểm nào có điểm số **Mức độ tác động × Độ bất định** cao nhất sẽ được hỏi trước:
    - *Mức độ tác động* (1: thấp, 2: vừa, 3: cao): câu trả lời sẽ làm thay đổi phạm vi, ngân sách hay quyết định của ban lãnh đạo nhiều đến mức nào.
    - *Độ bất định* (1: đã rõ phần nào, 2: biết một phần, 3: hoàn toàn chưa rõ).
@@ -70,11 +70,11 @@ Vòng lặp định tuyến của vibebiz: tính toán biên câu hỏi từ cá
 
 ## Bốn góc nhìn tư duy
 
-vibebiz chia việc đào sâu ý tưởng thành bốn góc nhìn tư duy chuyên biệt, giúp người làm kinh doanh không bị thiên vị hay bỏ sót góc khuất:
+Vibebiz chia việc đào sâu ý tưởng thành bốn góc nhìn tư duy chuyên biệt, giúp người làm kinh doanh không bị thiên vị hay bỏ sót góc khuất:
 
 Mối liên hệ giữa bốn góc nhìn tư duy và các nhóm điểm cần làm rõ trong hồ sơ ý tưởng.
 
-| Góc nhìn | vibebiz tìm hiểu điều gì | Điểm phụ trách |
+| Góc nhìn | Vibebiz tìm hiểu điều gì | Điểm phụ trách |
 |---|---|---|
 | **Vấn đề** | Lần gần nhất chuyện này xảy ra, nguyên nhân gốc rễ, ai chịu ảnh hưởng, hiện tại đang tốn bao nhiêu tiền/giờ; gói gọn thành một câu nêu vấn đề duy nhất | A, B |
 | **Kết quả** | Biến mong muốn trừu tượng thành con số đo lường cụ thể: mốc hiện tại, mục tiêu kỳ vọng, thời hạn, các chỉ số không được phép suy giảm (guardrail), và ngưỡng dừng lỗ/dừng dự án (kill criteria). Nếu chưa có số đo hiện tại, vibebiz đề xuất sẵn một kế hoạch đo, trong đó ghi rõ đo gì, ở đâu và trong bao lâu | C, O |
@@ -84,9 +84,9 @@ Mối liên hệ giữa bốn góc nhìn tư duy và các nhóm điểm cần l�
 ### Phản biện thẳng thắn, không nịnh bợ
 
 Góc phản biện là đặc sản của vibebiz:
-- vibebiz **không bao giờ khen ngợi** ý tưởng để làm hài lòng người dùng.
+- Vibebiz **không bao giờ khen ngợi** ý tưởng để làm hài lòng người dùng.
 - Ngay từ vòng đầu tiên, vòng hỏi nào cũng đưa ra **ít nhất một lý do cụ thể vì sao ý tưởng có thể thất bại**. Vòng đầu tiên còn hỏi kết quả bạn muốn và cách đo, đồng thời nêu một lý do cụ thể khiến mục tiêu hay giải pháp bạn đang nghĩ có thể không đạt.
-- vibebiz luôn đặt lên bàn cân ba phương án thay thế trước khi chấp nhận phương án tự xây dựng:
+- Vibebiz luôn đặt lên bàn cân ba phương án thay thế trước khi chấp nhận phương án tự xây dựng:
   Bốn phương án cân nhắc trước khi quyết định tự làm: không làm gì, sửa quy trình thủ công, mua phần mềm có sẵn, hoặc tự xây dựng hệ thống mới.
 - Nếu bạn quyết định bỏ qua một rủi ro được cảnh báo, vibebiz tôn trọng quyết định của bạn nhưng sẽ **ghi lại rủi ro bị bỏ qua** kèm lý do của bạn vào tệp `decisions.md` để ban lãnh đạo nắm được khi xem xét.
 
@@ -101,13 +101,13 @@ Cây quyết định mức độ phù hợp với AI: phân biệt rõ ràng khi
 - Khi AI đưa ra kết quả sai (ảo giác, nhầm lẫn), chi phí thiệt hại là bao nhiêu?
 - Điểm chốt chặn nào bắt buộc phải có con người phê duyệt trước khi hành động được thực thi?
 
-Kể cả khi bạn đã nói muốn dùng AI, vibebiz vẫn so sánh với các cách dùng quy tắc và tự động hóa trước. vibebiz chỉ ghi AI là phương án được chọn sau khi bạn xem kết quả so sánh và chọn AI.
+Kể cả khi bạn đã nói muốn dùng AI, vibebiz vẫn so sánh với các cách dùng quy tắc và tự động hóa trước. Vibebiz chỉ ghi AI là phương án được chọn sau khi bạn xem kết quả so sánh và chọn AI.
 
 ---
 
 ## Các phương pháp quản trị có sẵn
 
-vibebiz có sẵn 41 phương pháp quản trị, mỗi phương pháp kèm câu hỏi và ví dụ cho ngành bán lẻ thời trang. vibebiz tự chọn phương pháp, bạn không phải chọn. Một phương pháp chỉ được dùng khi nó hợp với một điểm còn thiếu đã tới lượt hỏi, và mỗi vòng chỉ thêm tối đa một phương pháp mới cho mỗi điểm. Các phương pháp lập kế hoạch được chọn lúc đóng gói và cũng đặt câu hỏi cho bạn. Phần kế hoạch nào chỉ dựa vào hồ sơ mà chưa được bạn trả lời thì được ghi là giả định. Một phương pháp chỉ được tính là đã dùng khi bạn đã trả lời ít nhất một câu hỏi của nó. Với ý tưởng ở cấp Cần phân tích hoặc Khó đoán trước (xem mục "Hỏi nhanh hay hỏi sâu"), một điểm do bốn góc nhìn phụ trách chỉ được coi là rõ khi đã đi qua một phương pháp như vậy, còn điểm Kết quả mong muốn (C) thì lúc nào cũng phải đi qua một phương pháp.
+Vibebiz có sẵn 41 phương pháp quản trị, mỗi phương pháp kèm câu hỏi và ví dụ cho ngành bán lẻ thời trang. Vibebiz tự chọn phương pháp, bạn không phải chọn. Một phương pháp chỉ được dùng khi nó hợp với một điểm còn thiếu đã tới lượt hỏi, và mỗi vòng chỉ thêm tối đa một phương pháp mới cho mỗi điểm. Các phương pháp lập kế hoạch được chọn lúc đóng gói và cũng đặt câu hỏi cho bạn. Phần kế hoạch nào chỉ dựa vào hồ sơ mà chưa được bạn trả lời thì được ghi là giả định. Một phương pháp chỉ được tính là đã dùng khi bạn đã trả lời ít nhất một câu hỏi của nó. Với ý tưởng ở cấp Cần phân tích hoặc Khó đoán trước (xem mục "Hỏi nhanh hay hỏi sâu"), một điểm do bốn góc nhìn phụ trách chỉ được coi là rõ khi đã đi qua một phương pháp như vậy, còn điểm Kết quả mong muốn (C) thì lúc nào cũng phải đi qua một phương pháp.
 
 Bạn không cần học thuộc các phương pháp này: vibebiz đặt câu hỏi bằng ngôn ngữ kinh doanh thông thường. Vòng nào đi theo một phương pháp thì mở đầu bằng một dòng như "Bước 2/3: tìm gốc vấn đề", cho biết bạn đang ở câu thứ mấy và bước đó nhằm tìm ra điều gì; tên phương pháp có thể nằm trong ngoặc ở cuối dòng này. Ngoài dòng đó, tên và nguồn gốc của phương pháp chỉ xuất hiện ở phụ lục bản trình bày, và trong tài liệu cho đội kỹ thuật nếu bạn chọn làm, nơi phương pháp được ghi công.
 
@@ -133,7 +133,7 @@ Bạn hoàn toàn có thể yêu cầu: *"Phân tích SWOT cho ý tưởng này 
 
 ## Hỏi nhanh hay hỏi sâu (Khung Cynefin)
 
-Không phải ý tưởng nào cũng cần hỏi kỹ như nhau. vibebiz phân loại ý tưởng thành 4 cấp độ phức tạp để điều chỉnh độ sâu phỏng vấn:
+Không phải ý tưởng nào cũng cần hỏi kỹ như nhau. Vibebiz phân loại ý tưởng thành 4 cấp độ phức tạp để điều chỉnh độ sâu phỏng vấn:
 
 | Loại tình huống | Dấu hiệu nhận biết | Cách vibebiz xử lý |
 |---|---|---|
@@ -150,7 +150,7 @@ Thiếu thông tin không có nghĩa là ý tưởng phải dừng lại. Điề
 
 Một điểm được coi là **đã chốt** khi nó đã Rõ ràng, được Tạm hoãn có ghi rõ lý do, hoặc chỉ còn chờ câu hỏi mở của người khác. Riêng Phương án cân nhắc (D): khi bạn đã chọn hướng đi, các con số đằng sau hướng đó (ví dụ giá của nhà cung cấp) có thể bổ sung sau.
 
-vibebiz đề xuất đóng gói chính thức khi ý tưởng đạt chuẩn:
+Vibebiz đề xuất đóng gói chính thức khi ý tưởng đạt chuẩn:
 1. **Bốn điểm cốt lõi đã chốt**: Vấn đề (A), Kết quả mong muốn (C), Phương án cân nhắc (D), và Phạm vi giải pháp (E), mỗi ý cần có đều đã được trả lời hoặc ghi thành câu hỏi mở kèm người trả lời.
 2. **Nếu có AI**: Điểm phù hợp với AI (F) đã chốt.
 3. **Chi phí và nguồn lực (M)**: Ít nhất phải có ước lượng quy mô (S, M hoặc L).

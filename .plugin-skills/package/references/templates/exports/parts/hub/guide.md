@@ -16,7 +16,7 @@ none
 
 Elements around one centre: McKinsey 7S. The footer carries the hard and soft key.
 
-Framework map: `mckinsey-7s` (bento).
+Framework map: `mckinsey-7s`.
 
 ## Fallback
 

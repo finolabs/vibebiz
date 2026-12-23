@@ -14,7 +14,7 @@ none
 
 Drop-off between steps and the bottleneck: theory of constraints, STP. The rate reads against the step before.
 
-Framework map: `stp` (hero-side), `theory-of-constraints` (hero-side).
+Framework map: `stp`, `theory-of-constraints`.
 
 ## Fallback
 

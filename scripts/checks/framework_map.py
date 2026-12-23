@@ -96,7 +96,7 @@ def render(directory: Path = CARDS_DIR) -> str:
     lines = [
         "# Các phương pháp nối với nhau thế nào",
         "",
-        "vibebiz tự chọn phương pháp phân tích (framework) theo phần còn trống của ý tưởng; bạn không phải chọn. "
+        "Vibebiz tự chọn phương pháp phân tích (framework) theo phần còn trống của ý tưởng; bạn không phải chọn. "
         "Bảng này cho biết phương pháp nào cần có trước, kết quả của nó được dùng tiếp ở đâu, và khi nào nó được làm lại. "
         "Bảng được tạo tự động từ các thẻ phương pháp; đừng sửa tay.",
         "",

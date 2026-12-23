@@ -1,73 +1,30 @@
 {
   "order": [
     "core",
-    "lib-w1",
-    "lib-w2",
     "lib-w3",
     "callout",
-    "canvas-buckets",
-    "canvas-fit",
-    "canvas-scorecard",
-    "cause-fishbone",
-    "cause-forces",
-    "cause-whys",
     "chart-bar",
-    "chart-bullet",
-    "chart-hbar",
     "chart-line",
-    "chart-range",
-    "chart-slope",
-    "chart-stacked",
-    "chart-waterfall",
     "compare",
     "controls",
-    "deadline",
-    "defs",
     "figures",
-    "flow-chevron",
-    "flow-funnel",
-    "flow-sipoc",
-    "flow-stage-gate",
-    "flow-value-chain",
     "gap",
-    "hub",
     "journey",
     "list",
-    "matrix-heatmap",
-    "matrix-quadrant",
-    "matrix-scatter",
     "meter",
     "options",
-    "pillars",
     "questions",
-    "radar",
     "ratio",
     "stories",
-    "table",
     "text",
     "timeline",
     "tree",
-    "view-board",
-    "view-tech",
     "view-working"
   ],
   "core": [
     "core"
   ],
   "views": {
-    "board-deck": {
-      "parts": [
-        "view-board"
-      ],
-      "shell": "shell/board-deck.html"
-    },
-    "tech-prd": {
-      "parts": [
-        "text",
-        "view-tech"
-      ],
-      "shell": "shell/tech-prd.html"
-    },
     "working-page": {
       "parts": [
         "view-working"
@@ -92,59 +49,11 @@
     "callout": [
       "callout"
     ],
-    "canvas/buckets": [
-      "lib-w3",
-      "canvas-buckets"
-    ],
-    "canvas/fit": [
-      "lib-w3",
-      "canvas-fit"
-    ],
-    "canvas/scorecard": [
-      "lib-w3",
-      "canvas-scorecard"
-    ],
-    "cause/fishbone": [
-      "lib-w2",
-      "cause-fishbone"
-    ],
-    "cause/forces": [
-      "lib-w2",
-      "cause-forces"
-    ],
-    "cause/whys": [
-      "lib-w2",
-      "cause-whys"
-    ],
     "chart/bar": [
       "chart-bar"
     ],
-    "chart/bullet": [
-      "lib-w3",
-      "chart-bullet"
-    ],
-    "chart/hbar": [
-      "lib-w1",
-      "chart-hbar"
-    ],
     "chart/line": [
       "chart-line"
-    ],
-    "chart/range": [
-      "lib-w1",
-      "chart-range"
-    ],
-    "chart/slope": [
-      "lib-w3",
-      "chart-slope"
-    ],
-    "chart/stacked": [
-      "lib-w1",
-      "chart-stacked"
-    ],
-    "chart/waterfall": [
-      "lib-w1",
-      "chart-waterfall"
     ],
     "compare": [
       "compare"
@@ -152,41 +61,11 @@
     "controls": [
       "controls"
     ],
-    "deadline": [
-      "deadline"
-    ],
-    "defs": [
-      "defs"
-    ],
     "figures": [
       "figures"
     ],
-    "flow/chevron": [
-      "lib-w1",
-      "flow-chevron"
-    ],
-    "flow/funnel": [
-      "lib-w1",
-      "flow-funnel"
-    ],
-    "flow/sipoc": [
-      "lib-w3",
-      "flow-sipoc"
-    ],
-    "flow/stage-gate": [
-      "lib-w1",
-      "flow-stage-gate"
-    ],
-    "flow/value-chain": [
-      "lib-w3",
-      "flow-value-chain"
-    ],
     "gap": [
       "gap"
-    ],
-    "hub": [
-      "lib-w2",
-      "hub"
     ],
     "journey": [
       "journey"
@@ -194,44 +73,20 @@
     "list": [
       "list"
     ],
-    "matrix/heatmap": [
-      "lib-w1",
-      "matrix-heatmap"
-    ],
-    "matrix/quadrant": [
-      "lib-w1",
-      "matrix-quadrant"
-    ],
-    "matrix/scatter": [
-      "lib-w1",
-      "matrix-scatter"
-    ],
     "meter": [
-      "lib-w1",
       "meter"
     ],
     "options": [
       "options"
     ],
-    "pillars": [
-      "lib-w2",
-      "pillars"
-    ],
     "questions": [
       "questions"
-    ],
-    "radar": [
-      "lib-w2",
-      "radar"
     ],
     "ratio": [
       "ratio"
     ],
     "stories": [
       "stories"
-    ],
-    "table": [
-      "table"
     ],
     "text": [
       "text"
@@ -251,8 +106,8 @@
     "core": {
       "js": {
         "file": "core.js",
-        "bytes": 83362,
-        "sha256": "adec68e552a19f45c0ce4af343e0da7d3051613ed661decfbb9a2f9f0259ddd7"
+        "bytes": 56774,
+        "sha256": "a7caa0b5e46c7fa1e3c53af0f07dcc05714188a0d136fa5c06e993976ac4b798"
       },
       "shared": {
         "file": "core.shared.css",
@@ -260,45 +115,16 @@
         "sha256": "32190596e978c75830c43138cb80c1918373462277d5c1975e6e56113289e3ae"
       }
     },
-    "lib-w1": {
-      "js": {
-        "file": "lib-w1.js",
-        "bytes": 3842,
-        "sha256": "4f24ee2fb22ba56ae00938065a44e7e85ea8b7d937198eda751ef0c5e4fd2c14"
-      },
-      "shared": {
-        "file": "lib-w1.shared.css",
-        "bytes": 381,
-        "sha256": "5870906b4b0abdb934292b2c8bc8593cd8d87cd81c952e157ce8e4fe0acd601c"
-      }
-    },
-    "lib-w2": {
-      "js": {
-        "file": "lib-w2.js",
-        "bytes": 870,
-        "sha256": "42a007ad2553c3676057630135726fd159c8a62689f913b12967768d39180f5c"
-      },
-      "shared": {
-        "file": "lib-w2.shared.css",
-        "bytes": 168,
-        "sha256": "db15015308d04d94821b4f69229853f7ad8b7e024ab3335fb6fcea8ba8ea4729"
-      }
-    },
     "lib-w3": {
       "js": {
         "file": "lib-w3.js",
-        "bytes": 4551,
-        "sha256": "52885a015b327f9f7a00c86daa8215e19d38c16d4ac418d91323b38712365f46"
+        "bytes": 222,
+        "sha256": "901e2e8521acc0c6c17cf975baf423007a1e70e13b7cefc99ec6045c5f2563ed"
       },
       "shared": {
         "file": "lib-w3.shared.css",
         "bytes": 90,
         "sha256": "22db824cf0dcfdbaaf8fa8e84c9ac62a84604d0b5776ed66f3213365b104200c"
-      },
-      "board": {
-        "file": "lib-w3.board.css",
-        "bytes": 209,
-        "sha256": "bd5d75ae30401fd05221f084eaec68006026a410b92f8051ea00011cde649524"
       },
       "tech": {
         "file": "lib-w3.tech.css",
@@ -309,112 +135,15 @@
     "callout": {
       "js": {
         "file": "callout.js",
-        "bytes": 870,
-        "sha256": "1cba0b35c6f2c37a4ada254e257fa0e89e759c68d0d4fdde373c463027350c9d"
-      },
-      "board": {
-        "file": "callout.board.css",
-        "bytes": 924,
-        "sha256": "af5e4431d76ad2ed29095325ba1724c932bc5efd291a2678bec25b40174e0221"
-      }
-    },
-    "canvas-buckets": {
-      "js": {
-        "file": "canvas-buckets.js",
-        "bytes": 5014,
-        "sha256": "742f7f89c4d60934b7e51da0fde088d88f058b2a441b53e669e7f7ca4a083f14"
-      },
-      "shared": {
-        "file": "canvas-buckets.shared.css",
-        "bytes": 2756,
-        "sha256": "87c409dd4aae1c26e7f7687a090569322917836f90a4c0a42907248c1711a8de"
-      }
-    },
-    "canvas-fit": {
-      "js": {
-        "file": "canvas-fit.js",
-        "bytes": 9071,
-        "sha256": "4559648a074a60623c2389663c853ab4c493d72f5797895e40ed80291b443696"
-      },
-      "shared": {
-        "file": "canvas-fit.shared.css",
-        "bytes": 3330,
-        "sha256": "4c31525bef6872bc25c26895dee100b5bf8809340814becb735b38465e77a1c0"
-      }
-    },
-    "canvas-scorecard": {
-      "js": {
-        "file": "canvas-scorecard.js",
-        "bytes": 7472,
-        "sha256": "77fcad6ae0ee4eb6951e7d5e8aa8523ab00761acf969b03bb37d92df861caf03"
-      },
-      "shared": {
-        "file": "canvas-scorecard.shared.css",
-        "bytes": 2682,
-        "sha256": "680e3eca0cbbd1a665da48fb81f8c7c6d8584e7f14a4e3ec1109b47668393d82"
-      },
-      "tech": {
-        "file": "canvas-scorecard.tech.css",
-        "bytes": 162,
-        "sha256": "0c9ba968330e87338ff3ef45b699e6c4ad216271a042d6135413ae27552c317b"
-      }
-    },
-    "cause-fishbone": {
-      "js": {
-        "file": "cause-fishbone.js",
-        "bytes": 7358,
-        "sha256": "42a2572082ea09b1c81f784647b23bb2b69674dd913bc71d16816c1650a1a1f7"
-      },
-      "board": {
-        "file": "cause-fishbone.board.css",
-        "bytes": 829,
-        "sha256": "5a131582c483b0630b77937ecb6f189db67fef92044582e6783337f1c4fbded7"
-      }
-    },
-    "cause-forces": {
-      "js": {
-        "file": "cause-forces.js",
-        "bytes": 6532,
-        "sha256": "3e0320c076caffe700aad7211645a11f1a37b195cfe05068d56a13916706309b"
-      },
-      "shared": {
-        "file": "cause-forces.shared.css",
-        "bytes": 348,
-        "sha256": "907a6b2af957ec7eab294ec6f2d809dfeb9b84042823d0d79d1063cfe72b98a2"
-      },
-      "board": {
-        "file": "cause-forces.board.css",
-        "bytes": 1927,
-        "sha256": "302d51b82b52fd536eaaf35df2969e945b50465adf42440828df7b72f334777a"
-      },
-      "tech": {
-        "file": "cause-forces.tech.css",
-        "bytes": 1184,
-        "sha256": "9cc5a20080717f677e40140f27418f514dafd033664c14b7c56eedaa30213996"
-      }
-    },
-    "cause-whys": {
-      "js": {
-        "file": "cause-whys.js",
-        "bytes": 4022,
-        "sha256": "9e8b8d7bcfea35c370f1443acc196f81d7045e4d48af8ba8963f712fd2b53747"
-      },
-      "shared": {
-        "file": "cause-whys.shared.css",
-        "bytes": 82,
-        "sha256": "7275a03543a5511b6c7078d197177de57fc7f25e603d3246fb25f2ac783e40d1"
-      },
-      "board": {
-        "file": "cause-whys.board.css",
-        "bytes": 1800,
-        "sha256": "3f868c27539a25fe66b5f2729ad6bdb5eb6ef5203f085e6fd2f46029befd28f6"
+        "bytes": 277,
+        "sha256": "93733804704cb1c2d65a62a78cc4a6be2ca7d0bbc489944922e0aba78371caeb"
       }
     },
     "chart-bar": {
       "js": {
         "file": "chart-bar.js",
-        "bytes": 8886,
-        "sha256": "c06866fc27890eba89eaa1dbb26b0b8622f8562810a968d8dfba51f6416f0067"
+        "bytes": 5227,
+        "sha256": "6127b5458cdb5bb16ab949e4d7791b76b3a56b4f8d297858907e2c6397c174dc"
       },
       "shared": {
         "file": "chart-bar.shared.css",
@@ -422,35 +151,11 @@
         "sha256": "bf8378476b38b11cc11e50f3c63dfbe0cb6de1dcfe7b6d9f3a0bba484041c4e0"
       }
     },
-    "chart-bullet": {
-      "js": {
-        "file": "chart-bullet.js",
-        "bytes": 15362,
-        "sha256": "70d6a2af2c40eebb80a70c96702497c19326617eaa85eca3b28a32ff0b343332"
-      },
-      "shared": {
-        "file": "chart-bullet.shared.css",
-        "bytes": 1120,
-        "sha256": "7c8fa6b142554fdeacfe2219df9781d9950078fbde06e9769fda33c84528a822"
-      },
-      "board": {
-        "file": "chart-bullet.board.css",
-        "bytes": 734,
-        "sha256": "33ce8f043287d1cca32328d9e30b0830610343cfda26da9046256e15a59b621b"
-      }
-    },
-    "chart-hbar": {
-      "js": {
-        "file": "chart-hbar.js",
-        "bytes": 5491,
-        "sha256": "f0f56dd787e615c8da242fb4b8b8832adce355580d5d62373096efe1b7816b55"
-      }
-    },
     "chart-line": {
       "js": {
         "file": "chart-line.js",
-        "bytes": 8158,
-        "sha256": "f7406889b6066c9881736fd1af6fc7b154ab9f3e9aa66d594f6b52ebded917c6"
+        "bytes": 3999,
+        "sha256": "2c71ef31c029faabd4a7ac5e3995e1be41b9d9c768ca2b90cd016b6e29dc8fb7"
       },
       "shared": {
         "file": "chart-line.shared.css",
@@ -458,84 +163,16 @@
         "sha256": "f72de9b7a41c80b189a14d2f613dd9df89a70b9729b924e30afdfe2966ae6287"
       }
     },
-    "chart-range": {
-      "js": {
-        "file": "chart-range.js",
-        "bytes": 8129,
-        "sha256": "cef0f98440980d0facb3c7ffcfa7255abf7f46cee9f01bef1669abe62a132339"
-      },
-      "board": {
-        "file": "chart-range.board.css",
-        "bytes": 276,
-        "sha256": "1698946a0b4c8620daeaab0df4eaeb4c2fc03d2bb1011a6b74afba30cd20120c"
-      },
-      "tech": {
-        "file": "chart-range.tech.css",
-        "bytes": 108,
-        "sha256": "4dbd816fa1b0ce73383a98697703553a4312b00c7fbe470acaf7f51e1d880336"
-      }
-    },
-    "chart-slope": {
-      "js": {
-        "file": "chart-slope.js",
-        "bytes": 11416,
-        "sha256": "82955a6de81b17df31aeacdbf9902a934d7b401bd37cba2497864d048102a85c"
-      },
-      "board": {
-        "file": "chart-slope.board.css",
-        "bytes": 316,
-        "sha256": "3370c3c9d0fbe1b41bfe1840de84114a1c9e4980bff5cbbb6f97b6f7655a5f8f"
-      },
-      "tech": {
-        "file": "chart-slope.tech.css",
-        "bytes": 321,
-        "sha256": "e43bb02397d23364f5165da7e83657600488d9eb0074257b29db80d5ba5518c5"
-      }
-    },
-    "chart-stacked": {
-      "js": {
-        "file": "chart-stacked.js",
-        "bytes": 13312,
-        "sha256": "bf4d0903f2ecf390e64dc0f6f6743a89ce6adfebcfa61257c5a39dbf5d14d40e"
-      },
-      "shared": {
-        "file": "chart-stacked.shared.css",
-        "bytes": 586,
-        "sha256": "9f98180562d440997003391bd00c8cb5e6bab342e89b4c75df6ea14769aec71f"
-      },
-      "board": {
-        "file": "chart-stacked.board.css",
-        "bytes": 156,
-        "sha256": "ab2f2503775fd5ba30f31a102506a63168cd680b87da188efcdc997afe846a2c"
-      }
-    },
-    "chart-waterfall": {
-      "js": {
-        "file": "chart-waterfall.js",
-        "bytes": 10622,
-        "sha256": "0d440157b09a02768971da52777b1f536111a449e142da3fd8ae03568f9d434a"
-      },
-      "shared": {
-        "file": "chart-waterfall.shared.css",
-        "bytes": 1105,
-        "sha256": "2aba738f0a47f22aca368e10878960c63ab080bea0937a11099f3a47b15f72b7"
-      }
-    },
     "compare": {
       "js": {
         "file": "compare.js",
-        "bytes": 6576,
-        "sha256": "476d706ed0fc46cbbe609e00a3c682aa42dd6c9193c72b3a2c3fa2425985425f"
+        "bytes": 2355,
+        "sha256": "73a67775757d996575cb52dac6a1de5ef7311fb8200380650b04d3fcd0712615"
       },
       "shared": {
         "file": "compare.shared.css",
         "bytes": 820,
         "sha256": "dfadbeb966cd4f4ea9e77b1ba166c6e0f7f680f1a53b3798603447197ca3c0c5"
-      },
-      "board": {
-        "file": "compare.board.css",
-        "bytes": 4640,
-        "sha256": "d5f84be623f9faa2a26ceb0855a6c28d9bd09dbae7d3d4460fcde1def25d053a"
       },
       "tech": {
         "file": "compare.tech.css",
@@ -546,134 +183,25 @@
     "controls": {
       "js": {
         "file": "controls.js",
-        "bytes": 3542,
-        "sha256": "c0415166bf0471447b865718195d7189225993e36a7d113e0f2754a1fab53d23"
-      },
-      "board": {
-        "file": "controls.board.css",
-        "bytes": 2241,
-        "sha256": "0f10058f22c37c3eb5f6d8ea74d228fc95ac9379fe3e91743dbccf41964ea963"
-      }
-    },
-    "deadline": {
-      "js": {
-        "file": "deadline.js",
-        "bytes": 4347,
-        "sha256": "07c68f5bc8b983c3196a4fd3858931ae00cf0debe4f3f495b492b922fdf6217f"
-      },
-      "board": {
-        "file": "deadline.board.css",
-        "bytes": 877,
-        "sha256": "8cd66bcb7a86c0e9f32c182d73f5e2ee393cbab91848203b15b93ac47a8d60b2"
-      }
-    },
-    "defs": {
-      "js": {
-        "file": "defs.js",
-        "bytes": 1696,
-        "sha256": "21303e3877938e1c801b48372cd44c54901050ec02f5d6295a712a79e3a557c2"
-      },
-      "shared": {
-        "file": "defs.shared.css",
-        "bytes": 185,
-        "sha256": "904c025d75ba4048b92dbaa4418265e63ef1d91e7109ce3a1dfe3f32b618b7ab"
-      },
-      "board": {
-        "file": "defs.board.css",
-        "bytes": 1603,
-        "sha256": "7d4c19d2b592e9f1c044d1c439ba5187ea0700c21a6656c751f2f219a492b53f"
-      },
-      "tech": {
-        "file": "defs.tech.css",
-        "bytes": 151,
-        "sha256": "1022318fce30b54d53ee9c2b3c2001cec8125c4b8c137401df3c64c87b48627b"
+        "bytes": 1288,
+        "sha256": "3b7a418d7d86547fd85ca116645b0b41d4b43f4d79b99004f53947df3b68bf82"
       }
     },
     "figures": {
       "js": {
         "file": "figures.js",
-        "bytes": 6313,
-        "sha256": "07809257674d86442f558dfecc91422adb96708e9a5b90ac45ee6c0e831bb684"
+        "bytes": 1458,
+        "sha256": "15afa8bdecef92e8c0b6fbb342724a3ce0c8ca46df1aeb6341f0cad586b8834d"
       },
       "shared": {
         "file": "figures.shared.css",
         "bytes": 1076,
         "sha256": "e2e9371689e0a814243571edadf4119ce41dc5c19adb1ebf6b01328f60e8221a"
       },
-      "board": {
-        "file": "figures.board.css",
-        "bytes": 3704,
-        "sha256": "6722655ab1732328b4c4e58b641f5ad0cd8e667d80dfd600cd81d2b19d24ec06"
-      },
       "tech": {
         "file": "figures.tech.css",
         "bytes": 63,
         "sha256": "6768dadc097d616837f00ee59befc9f5986d874c8cee28ce4c02414691ad65e8"
-      }
-    },
-    "flow-chevron": {
-      "js": {
-        "file": "flow-chevron.js",
-        "bytes": 4407,
-        "sha256": "15e3d16b6274b6729467de8f1d7d7606682bbf11e67644eab6d2d04e6c5e5fad"
-      },
-      "board": {
-        "file": "flow-chevron.board.css",
-        "bytes": 2130,
-        "sha256": "28cc6a9958abdf23d85a53cecdaf59a78483246914c7de7bc6bef483448a1143"
-      }
-    },
-    "flow-funnel": {
-      "js": {
-        "file": "flow-funnel.js",
-        "bytes": 5841,
-        "sha256": "4f2252a03959beba2b2affb4fe6c8838c5e939d1896b2b8b87ed3bf1165ac25e"
-      },
-      "board": {
-        "file": "flow-funnel.board.css",
-        "bytes": 282,
-        "sha256": "b0cb4c7d13195a8e24a9a527bca6f93e863ba57b4ce42d6efe416402a298e4ad"
-      }
-    },
-    "flow-sipoc": {
-      "js": {
-        "file": "flow-sipoc.js",
-        "bytes": 2619,
-        "sha256": "121bfa6641971213f07b3d0b0679e961262ca1f4cc0e11831296eb0c0a10d2f7"
-      },
-      "shared": {
-        "file": "flow-sipoc.shared.css",
-        "bytes": 730,
-        "sha256": "7b3142cbb73c3f5b6355d9b4e20b7392426208e253ee963f77372c99d6aa1393"
-      },
-      "board": {
-        "file": "flow-sipoc.board.css",
-        "bytes": 2021,
-        "sha256": "0d3efe91cdd8bf66e9a4cb780675799f7d565ca1db7879602746ae0752ae79ef"
-      }
-    },
-    "flow-stage-gate": {
-      "js": {
-        "file": "flow-stage-gate.js",
-        "bytes": 7967,
-        "sha256": "1ecdda7173fdcbfb433f2989c19a8230d4f24806ab9f000102f555d0ed063e9c"
-      },
-      "board": {
-        "file": "flow-stage-gate.board.css",
-        "bytes": 3228,
-        "sha256": "765875bd20649fae5318e667ef03bd1e945c899b006ebc1fb2ab4ee48b9eb0cd"
-      }
-    },
-    "flow-value-chain": {
-      "js": {
-        "file": "flow-value-chain.js",
-        "bytes": 5893,
-        "sha256": "dbb724be8bd635bac5a40f69946b6854b40e9fd3a13403e03a55fa3c12bc4f13"
-      },
-      "board": {
-        "file": "flow-value-chain.board.css",
-        "bytes": 3335,
-        "sha256": "2b86d3a1d5b89d5f8421d5dd175fa2cfe9e93bed5e131061001600f66744ee84"
       }
     },
     "gap": {
@@ -683,130 +211,47 @@
         "sha256": "9ca9f6bbbed59c3c6f38de34387a1117cbd6c17fb16e09d8265be7dd209adbda"
       }
     },
-    "hub": {
-      "js": {
-        "file": "hub.js",
-        "bytes": 18605,
-        "sha256": "94aad957079a376307b4129def99e833eb75248c1dd03a92fcdf9897372bce95"
-      },
-      "shared": {
-        "file": "hub.shared.css",
-        "bytes": 1968,
-        "sha256": "977f3615e327356e5cbac1d5f966f61e197535ad130562c1665aefc3a18f17e2"
-      }
-    },
     "journey": {
       "js": {
         "file": "journey.js",
-        "bytes": 4033,
-        "sha256": "898ee86345a555040a99d01f5dc3b61ec2e42ed309958d98b9f51fca605d461d"
-      },
-      "board": {
-        "file": "journey.board.css",
-        "bytes": 2979,
-        "sha256": "4682cd1fe50a7c1470d80cdb2d14a655dffc16a263c738adfc6c8d9ec1c298d7"
+        "bytes": 1041,
+        "sha256": "3cd1891d77ad7b4a5530fb85a73a79272afad3fbb15788f0193ff50ebe40873a"
       }
     },
     "list": {
       "js": {
         "file": "list.js",
-        "bytes": 3655,
-        "sha256": "5cdc526e0d31e2b6c35a83bdcc78cc02d211b761d51098ff2d4065c8a5b56e09"
+        "bytes": 1196,
+        "sha256": "a00cdb4fb4fe72ade59169c7ae2301ba4a92cdb1f877b2753dc2adebca33628f"
       },
       "shared": {
         "file": "list.shared.css",
         "bytes": 276,
         "sha256": "e6d227f4c51f218b4543c13918189c53e58cd50ec75a9f3175ec117d7827e2b5"
-      },
-      "board": {
-        "file": "list.board.css",
-        "bytes": 1758,
-        "sha256": "b695ba8d242a9e6c9d66b983952048a633a89091a4ffa1f13101309b66ca4903"
-      }
-    },
-    "matrix-heatmap": {
-      "js": {
-        "file": "matrix-heatmap.js",
-        "bytes": 4545,
-        "sha256": "fc8ba6c1612c0797661be8b01c4f054d52fc6f36dedb7fa03870c67e75bf1c32"
-      },
-      "shared": {
-        "file": "matrix-heatmap.shared.css",
-        "bytes": 1351,
-        "sha256": "cff86f259b10496f079eca812530294f336e86c3bb9d414f778837ccd9f959ca"
-      },
-      "board": {
-        "file": "matrix-heatmap.board.css",
-        "bytes": 1169,
-        "sha256": "75441d5788e36092d5e3bbccc3a401c14e9c161703e6ab6173e8e0a15c33d06d"
-      }
-    },
-    "matrix-quadrant": {
-      "js": {
-        "file": "matrix-quadrant.js",
-        "bytes": 6844,
-        "sha256": "911035a276a8dc6058aaf334b34455d9b57314bfa86a2263d42e26d90920cccb"
-      },
-      "shared": {
-        "file": "matrix-quadrant.shared.css",
-        "bytes": 2459,
-        "sha256": "679d888e43bbe9a20633440f3c3064559982dd5fdd7bd954955e3aae84ec227b"
-      }
-    },
-    "matrix-scatter": {
-      "js": {
-        "file": "matrix-scatter.js",
-        "bytes": 19452,
-        "sha256": "cb03c589d896562268ee88da662e33c97fe3cbe2ac3a55732e2a750f73f5e377"
-      },
-      "shared": {
-        "file": "matrix-scatter.shared.css",
-        "bytes": 384,
-        "sha256": "b93f1824581466e710b25fafb7259e0d73dd3dded7aacea04a27689f83e027a4"
-      },
-      "board": {
-        "file": "matrix-scatter.board.css",
-        "bytes": 2425,
-        "sha256": "9f7b43af0065f93de2cc564a281b541f6204aa09991dd3778c1dfa37b152a934"
-      },
-      "tech": {
-        "file": "matrix-scatter.tech.css",
-        "bytes": 113,
-        "sha256": "62851b939bcc4cbb5ea62850ccb4f697847fef341bd71c2573c72bc74adb5133"
       }
     },
     "meter": {
       "js": {
         "file": "meter.js",
-        "bytes": 11915,
-        "sha256": "d5ce56f4ecde238f402e7894d15a9d08a3e5c102217fb7f777c8a90290a7bab2"
+        "bytes": 2313,
+        "sha256": "00d8410fb5da659709e842a0848a5e19046a42bedf7dff7a30057442eb207457"
       },
       "shared": {
         "file": "meter.shared.css",
         "bytes": 452,
         "sha256": "7d2a2bf24a87893d7f2dbcd3935fff87e856f4ee137136e79a8ec751b96c29f8"
-      },
-      "board": {
-        "file": "meter.board.css",
-        "bytes": 2569,
-        "sha256": "1e1b7ee19fa4401d0e76573480c1a8a0ad41646412e838661aa1ed9e25cf654f"
       }
     },
     "options": {
       "js": {
         "file": "options.js",
-        "bytes": 8199,
-        "sha256": "3188c7dceab1a80242024658e7e98b13d71c34a72ab912f82dda1b0a41a142e6"
+        "bytes": 1591,
+        "sha256": "73b09b93bbff69a862a4c9186ca300fd86f9a09c76f9629fa986965001527093"
       },
       "shared": {
         "file": "options.shared.css",
         "bytes": 686,
         "sha256": "3d54b7a81f48f198474bab10a3ab6dc7e2c36ce7b8857de732c895c820686d78"
-      },
-      "board": {
-        "file": "options.board.css",
-        "bytes": 7128,
-        "sha256": "16fde7d57bf1685df3024acf8e4f6d4adc4b70172f15e27f5bbf093024c4bfa2"
       },
       "tech": {
         "file": "options.tech.css",
@@ -814,101 +259,35 @@
         "sha256": "00f0ee31277f7b05e4a24cb84cfc19db7ee1198899f678793ce90135c649926e"
       }
     },
-    "pillars": {
-      "js": {
-        "file": "pillars.js",
-        "bytes": 6647,
-        "sha256": "e85e421ef59d9be88209a8d6dc0669d3bc7982b68c64f7b8dfacdadeba21e041"
-      },
-      "shared": {
-        "file": "pillars.shared.css",
-        "bytes": 2941,
-        "sha256": "22b829cf6b530d6422ad4c4814dff3cd1c4c08c3fd910857dc958081322adf50"
-      },
-      "board": {
-        "file": "pillars.board.css",
-        "bytes": 550,
-        "sha256": "db0a74a6002439f8b2e524571a06a421a6601f62773616d7c4174ee93ae11c51"
-      }
-    },
     "questions": {
       "js": {
         "file": "questions.js",
-        "bytes": 4521,
-        "sha256": "e8decf774d276697b0d8d2bd52946b24a0c04a8a91266270084ea668b509a328"
+        "bytes": 1138,
+        "sha256": "22a395d136454589cf07cf7768fe4b36224fac08bd6692a606be87f50ffa6144"
       },
       "shared": {
         "file": "questions.shared.css",
         "bytes": 207,
         "sha256": "25e840ba2b7053c6b6dd88ac38a7460ce43da98c3d3365974757e81dfe7654dc"
-      },
-      "board": {
-        "file": "questions.board.css",
-        "bytes": 3032,
-        "sha256": "88eb84d1140e6c7d9b89d9902e15ab672400facd3b26e26b4c2aebc42dd159c8"
-      }
-    },
-    "radar": {
-      "js": {
-        "file": "radar.js",
-        "bytes": 16413,
-        "sha256": "84441003ae5d3ab17d8628556a1c27926b8896887f998c951378220eb70e86c8"
-      },
-      "shared": {
-        "file": "radar.shared.css",
-        "bytes": 473,
-        "sha256": "e9a69e8b8ea9181ff40cf092ee59336db08ff2e2b101a2a799f988975a732852"
-      },
-      "board": {
-        "file": "radar.board.css",
-        "bytes": 2651,
-        "sha256": "6c0d253de7ac4ce8a3eb174458e2880e6c2bc51d0bdc3cba51fda5a5732eb01b"
-      },
-      "tech": {
-        "file": "radar.tech.css",
-        "bytes": 221,
-        "sha256": "ad2189801f6827df2096f87f26ba5ced04d83fdba871e6406f526e30fc71c48e"
       }
     },
     "ratio": {
       "js": {
         "file": "ratio.js",
-        "bytes": 3157,
-        "sha256": "6c21af537272d5742a79154938a5ad4eece100ad8575090acca34ac201272d84"
-      },
-      "board": {
-        "file": "ratio.board.css",
-        "bytes": 1013,
-        "sha256": "cf9910f7b6954d3f7969a57f979c4b0f869b698f246ec7da7c4057a0bd3dfd21"
+        "bytes": 853,
+        "sha256": "1718d89d0a680af25a1ee04a0d9dfeaad1871f721a117fe8298cd6da1f473a95"
       }
     },
     "stories": {
       "js": {
         "file": "stories.js",
-        "bytes": 3995,
-        "sha256": "387329e4bebca15db8dc43d181e9d839e023ae0b1d0fb2f05410762b59b89c34"
+        "bytes": 1265,
+        "sha256": "4ee54e98df65ee3f4dd1460edeebec49e0bc880e51057e1e03f0472609296695"
       },
       "shared": {
         "file": "stories.shared.css",
         "bytes": 484,
         "sha256": "1fbc55efba93c49880c858b480db46788fc980fe84d59d2b0af22cdf42d61d16"
-      },
-      "board": {
-        "file": "stories.board.css",
-        "bytes": 4895,
-        "sha256": "9faf1685ef7209013206d7ee55d336d8194d106389120e460fb1b2a41b7f85d7"
-      }
-    },
-    "table": {
-      "js": {
-        "file": "table.js",
-        "bytes": 3757,
-        "sha256": "a037d1e91b79eef7c35279d3628298cd1ef5ae17823cf774d8c4ff8f5e0424f2"
-      },
-      "board": {
-        "file": "table.board.css",
-        "bytes": 963,
-        "sha256": "bd73c2c56311fb8bb6c8c0e722035cd346370b8d7948c2f9a4d10262caa366c2"
       }
     },
     "text": {
@@ -921,18 +300,13 @@
     "timeline": {
       "js": {
         "file": "timeline.js",
-        "bytes": 9849,
-        "sha256": "4fda6c55ed873aa10cd9a79aa284ad0684568ae269fad8bbfa1a6db176acfbb1"
+        "bytes": 3803,
+        "sha256": "d8915314c19c8e27c9cc8a97caf27ea9fd96cf328de035a32317eb072c94c819"
       },
       "shared": {
         "file": "timeline.shared.css",
         "bytes": 975,
         "sha256": "0c91bb147d07b1060f5c96e5fbf58f4e7ad673025909694787375931859fb50a"
-      },
-      "board": {
-        "file": "timeline.board.css",
-        "bytes": 4967,
-        "sha256": "9a19dad52d197b819e0271a8fbdd60e726fdd6b0fdb07a7102eb9f07a9f12c8d"
       },
       "tech": {
         "file": "timeline.tech.css",
@@ -943,42 +317,13 @@
     "tree": {
       "js": {
         "file": "tree.js",
-        "bytes": 8832,
-        "sha256": "f11d1becb76ab946404b4088a597b474823a41820630b0d91695b6b97cfe3be3"
+        "bytes": 4125,
+        "sha256": "1a7d57ad73ac02968120c0e04b87954e69290569bda2c9997e7b4631d1512997"
       },
       "shared": {
         "file": "tree.shared.css",
         "bytes": 3762,
         "sha256": "c7cec2825c4a30c90b06498280c9184dcd9ea79aec77301912d78f73d8164506"
-      },
-      "board": {
-        "file": "tree.board.css",
-        "bytes": 2910,
-        "sha256": "272752924719e004d9f69b6b19541bfdca6d379538d001604c126cf9f6f07a93"
-      }
-    },
-    "view-board": {
-      "js": {
-        "file": "view-board.js",
-        "bytes": 41877,
-        "sha256": "0d7bef192c11f8a68473023d6fc85b06340adc74f45e395881554f2c26054dac"
-      },
-      "board": {
-        "file": "view-board.board.css",
-        "bytes": 36193,
-        "sha256": "7f1b333e21bffe118ffdc2f184ac8e869c38f057767250333e1141981b1e52ab"
-      }
-    },
-    "view-tech": {
-      "js": {
-        "file": "view-tech.js",
-        "bytes": 17067,
-        "sha256": "686a494823983d978109c127624ecd4e5b3181d4c036464456517ac9c5133640"
-      },
-      "tech": {
-        "file": "view-tech.tech.css",
-        "bytes": 9416,
-        "sha256": "725e4f8bb6c7a66645b5726f12b44014b3c1d6449283a75c5c3fa7304c0701b3"
       }
     },
     "view-working": {
@@ -994,5 +339,5 @@
       }
     }
   },
-  "build": "11d50cfb3a7be073251605fdebd04ce64482fcd00e93449e02350cc0688cd825"
+  "build": "3064c4057d48bd6ea8f0c65ca2f89d36bb34e01e7563606754990bdcb58f6a02"
 }

@@ -1,6 +1,6 @@
 # Các phương pháp nối với nhau thế nào
 
-vibebiz tự chọn phương pháp phân tích (framework) theo phần còn trống của ý tưởng; bạn không phải chọn. Bảng này cho biết phương pháp nào cần có trước, kết quả của nó được dùng tiếp ở đâu, và khi nào nó được làm lại. Bảng được tạo tự động từ các thẻ phương pháp; đừng sửa tay.
+Vibebiz tự chọn phương pháp phân tích (framework) theo phần còn trống của ý tưởng; bạn không phải chọn. Bảng này cho biết phương pháp nào cần có trước, kết quả của nó được dùng tiếp ở đâu, và khi nào nó được làm lại. Bảng được tạo tự động từ các thẻ phương pháp; đừng sửa tay.
 
 | Phương pháp | Cần có trước | Kết quả dùng tiếp cho | Chọn một trong | Làm lại khi |
 |---|---|---|---|---|
