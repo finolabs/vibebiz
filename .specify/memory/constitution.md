@@ -4,10 +4,13 @@ Version change: 1.10.0 → 1.11.0 (MINOR)
 Modified sections: Principle V: without diagram-design, a designed deck or document draws the
 diagrams its content needs, and a Google version shows a table. Principle VII: the Finolabs
 palette stays in the working page's template and in sample outputs of fictional ideas only.
+Principle I: the audience is named as business owners, founders and directors (was founders and
+business leaders); no rule changes.
 Added sections: none
 Removed sections: none
 Version level: MINOR, materially changed guidance. Approved by Fio on 16/12/2026 ("Đồng ý",
-"Duyệt"; `specs/013-designed-documents/amendments.md`).
+"Duyệt"; `specs/013-designed-documents/amendments.md`); the audience wording on 17/12/2026
+("Đổi đi"), in the same unreleased version.
 Follow-up: CLAUDE.md, `core/`, the templates and the docs through
 `specs/013-designed-documents/tasks.md`, in the same pull request.
 Earlier on 17/12/2026, 1.9.0 → 1.10.0 (MINOR):
@@ -130,7 +133,7 @@ reaches them only through the questions it makes them answer.
 
 ### II. Non-Technical User First
 
-vibebiz serves founders and business leaders who do not write code and never open a terminal;
+vibebiz serves business owners, founders and directors who do not write code and never open a terminal;
 retail is the first supported industry.
 
 - Everything a user reads (questions, outputs, docs, `README.vi.md`) MUST be plain Vietnamese.
