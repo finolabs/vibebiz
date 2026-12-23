@@ -52,7 +52,7 @@ Needs T002. It can run while Fio looks at the sample.
 
 - [x] T028 coordinator: the guidance for FR-024 to FR-028 in `core/deck-design.md`, `core/document-design.md`, `core/export-guidelines.md`, `core/package.md` and `core/package-branches.md`, and `CHANGELOG.md`
 - [x] T029 worker: apply it, take the record ids out of the second example's deck, add the pack command's note (FR-026) with its test, rebuild, trace the changed rules
-- [ ] T030 coordinator: look at the changed slide, read the build's test output
+- [x] T030 coordinator: look at the changed slide, read the build's test output
 
 ## Phase 6: Proof and handover
 

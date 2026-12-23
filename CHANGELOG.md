@@ -7,7 +7,7 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 ### Added
 
 - When you choose the requirements document, vibebiz now designs it for your idea, as it does the board deck: the same colours, type and motif, with a contents list, ids that are easy to look up, and a version for a phone and for A4 print. This adds about 15 minutes to packaging.
-- The board deck scrolls freely, one slide under another. A "Present" button above the first slide, or the key `P`, shows one slide at a time.
+- The board deck scrolls freely, one slide under another. A "Present" button above the first slide, or the key `P`, shows one slide at a time; a deck made in an app that cannot run the pack command only scrolls.
 - The check on each deck and document reports a connector that crosses a shape or a word, so vibebiz fixes it before handing over.
 - `exports/` holds one more optional file, `doc.src.html`, the document's design; a later version starts from it.
 

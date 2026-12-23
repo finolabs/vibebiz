@@ -89,7 +89,7 @@ ALLOWED_DOCS = (
     ("docs/commands.md", "/vibebiz:status", "the review state, shown only with the document"),
     ("docs/commands.md", "Trạng thái của một ý tưởng", "the next step after approval and the estimate label, only with the document"),
     ("docs/commands.md", "/vibebiz:help", "an example question about the estimate label"),
-    ("docs/faq.md", "1. vibebiz là gì", "what vibebiz delivers, naming the document as an option"),
+    ("docs/faq.md", "1. Vibebiz là gì", "what vibebiz delivers, naming the document as an option"),
     ("docs/faq.md", "8. Nhãn", "the estimate label, only with the document"),
     ("docs/faq.md", "20. Vì sao mỗi bản trình bày một màu", "the colour of the document, made only when chosen"),
     ("docs/framework-map.md", "Các phương pháp nối với nhau thế nào",
@@ -112,7 +112,7 @@ ALLOWED_DOCS = (
     ("docs/reading-outputs.md", "Các định dạng hỗ trợ", "formats of the document, when chosen"),
     ("docs/reading-outputs.md", "Cập nhật kết quả sau buổi trình", "reporting a tech review, only with the document"),
     ("docs/reading-outputs.md", "Trang mục lục ý tưởng", "the review state and link, only with the document"),
-    ("docs/workflow.md", "vibebiz hỏi ý tưởng của bạn như thế nào", "the journey, naming the tech review as conditional"),
+    ("docs/workflow.md", "Vibebiz hỏi ý tưởng của bạn như thế nào", "the journey, naming the tech review as conditional"),
     ("docs/workflow.md", "Các phương pháp quản trị có sẵn", "where framework names show, the document when chosen"),
 )
 

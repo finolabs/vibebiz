@@ -19,7 +19,7 @@ Mỗi bản trình bày được thiết kế riêng cho ý tưởng của bạn
 - **Đi thẳng vào câu trả lời**: Với một ý tưởng mới, bản trình bày mở đầu ngay bằng quyết định cần phê duyệt, các trang sau đóng vai trò cung cấp căn cứ và chứng minh tính khả thi. Với một bản tổng kết, bản trình bày đi từ việc đã làm tới đề xuất ở trang cuối.
 - **Viết cho người duyệt**: Mỗi trang nói đã làm gì, thấy gì và điều đó có nghĩa gì với người duyệt. Mã hồ sơ, tên phương pháp và chuyện ai đã nói gì trong buổi phỏng vấn không nằm trên các trang chính.
 
-Các trang xếp nối nhau, bạn cuộn để đọc; khi cần trình bày, bấm nút "Trình chiếu" ở đầu trang hoặc phím `P` để xem từng trang một. Chân mỗi trang ghi nguồn của các con số trên trang đó và số trang. Mở đầu là trang bìa với ý tưởng, quyết định cần duyệt và phiên bản; trang bìa của bản tổng kết ghi tên, kỳ tổng kết và phiên bản. Nếu lúc đóng gói, hồ sơ đã có quyết định của ban lãnh đạo về phiên bản đó, bản trình bày có thêm trang kết ghi quyết định và các việc tiếp theo; việc nào chưa có người làm hoặc hạn thì ghi "chưa làm rõ". Bản đã làm trước đó không tự thay đổi khi bạn báo quyết định.
+Các trang xếp nối nhau, bạn cuộn để đọc; khi cần trình bày, bấm nút "Trình chiếu" ở đầu trang hoặc phím `P` để xem từng trang một. Trong vài ứng dụng, như ChatGPT trên web, bản trình bày không có nút này và bạn chỉ cuộn để xem. Chân mỗi trang ghi nguồn của các con số trên trang đó và số trang. Mở đầu là trang bìa với ý tưởng, quyết định cần duyệt và phiên bản; trang bìa của bản tổng kết ghi tên, kỳ tổng kết và phiên bản. Nếu lúc đóng gói, hồ sơ đã có quyết định của ban lãnh đạo về phiên bản đó, bản trình bày có thêm trang kết ghi quyết định và các việc tiếp theo; việc nào chưa có người làm hoặc hạn thì ghi "chưa làm rõ". Bản đã làm trước đó không tự thay đổi khi bạn báo quyết định.
 
 Cấu trúc các trang trong bản trình bày cho một ý tưởng mới:
 
@@ -57,7 +57,7 @@ Bạn có thể đổi thứ tự hoặc bỏ bớt trang, kèm lý do; trang đ
 
 Khi một phương pháp quản trị (như SWOT, 5 Whys hay cây chỉ số) được dùng để làm rõ ý tưởng, kết quả của nó hiện trên trang tương ứng bằng lời thường; tên phương pháp và nguồn gốc của nó được ghi ở phụ lục. Tài liệu chỉ nêu tên phương pháp nếu bạn đã trả lời ít nhất một câu hỏi của phương pháp đó. Phần kế hoạch vibebiz suy ra từ hồ sơ mà chưa hỏi bạn được ghi "giả định, chưa hỏi anh/chị".
 
-vibebiz thiết kế riêng từng trang theo nội dung của nó: chọn hình chứng minh được ý chính của trang, vẽ hình từ số liệu của bạn, rồi xem lại từng trang và sửa trước khi đưa cho bạn. Màu lấy từ màu công ty bạn đã ghi; chưa có thì chọn theo chủ đề của ý tưởng.
+Vibebiz thiết kế riêng từng trang theo nội dung của nó: chọn hình chứng minh được ý chính của trang, vẽ hình từ số liệu của bạn, rồi xem lại từng trang và sửa trước khi đưa cho bạn. Màu lấy từ màu công ty bạn đã ghi; chưa có thì chọn theo chủ đề của ý tưởng.
 
 ---
 
@@ -78,6 +78,8 @@ Tài liệu này chỉ có khi bạn chọn lúc đóng gói. Giống bản trì
 
 Tên các mục theo ngôn ngữ của ý tưởng, nên ý tưởng tiếng Việt có tên mục tiếng Việt; tên tiếng Anh theo chuẩn Spec Kit nằm trong tệp `spec.md`. Danh sách mục lục giúp bạn nhảy thẳng tới phần cần đọc, và mỗi yêu cầu, tiêu chí, câu hỏi giữ mã riêng để tra cứu. Chỗ nào chưa có thông tin thì ghi "chưa làm rõ". Tài liệu đọc được trên máy tính, trên điện thoại và khi in ra khổ A4.
 
+Hai tài liệu mẫu, dựng từ ý tưởng hư cấu: [Đồng bộ tồn kho](https://github.com/finolabs/vibebiz/blob/main/assets/demos/stock-sync-tech.pdf) (có [bản tiếng Anh](https://github.com/finolabs/vibebiz/blob/main/assets/demos/stock-sync-tech-en.pdf)) và [Giữ chân khách cũ](https://github.com/finolabs/vibebiz/blob/main/assets/demos/win-back-tech.pdf).
+
 ### Bản sao yêu cầu tương thích với Spec Kit
 
 Lần đóng gói nào cũng có một **bản sao đặc tả (snapshot)**, dù bạn có chọn làm tài liệu cho đội kỹ thuật hay không. Đội ngũ kỹ thuật có thể đưa trực tiếp tệp này vào công cụ lập kế hoạch Spec Kit mà không cần chỉnh sửa hay định dạng lại. Các tiêu đề mục bắt buộc trong bản sao này được giữ nguyên theo chuẩn tiếng Anh để công cụ tự động nhận diện, trong khi toàn bộ nội dung nghiệp vụ vẫn hiển thị bằng ngôn ngữ bạn đã trao đổi.
@@ -86,7 +88,7 @@ Lần đóng gói nào cũng có một **bản sao đặc tả (snapshot)**, dù
 
 ## Các nhãn bạn sẽ gặp trong tài liệu
 
-vibebiz sử dụng các nhãn chuẩn mực để người đọc nhận biết ngay mức độ tin cậy của từng thông tin:
+Vibebiz sử dụng các nhãn chuẩn mực để người đọc nhận biết ngay mức độ tin cậy của từng thông tin:
 
 | Nhãn | Ý nghĩa | Bạn nên làm gì |
 |---|---|---|
@@ -105,7 +107,7 @@ Nguyên tắc bất di bất dịch của vibebiz là **một nguồn dữ liệ
 - Mọi con số trong bản trình bày ban lãnh đạo và tài liệu cho đội kỹ thuật (nếu có) đều lấy chung từ một tệp dữ liệu `data.json`. Bản sao Spec Kit chép nguyên văn bản yêu cầu của ý tưởng.
 - Các bản dùng chung một số liệu gốc. Bản trình bày có thể viết gọn cho dễ đọc, ví dụ 1 triệu, còn tài liệu cho đội kỹ thuật ghi đủ 1.000.040.
 - Bên cạnh mỗi con số luôn có đủ 3 yếu tố: **nguồn số liệu** (lấy từ đâu), **thời kỳ đo lường** (tháng/quý/năm nào), và **nhãn xác thực** (số đo được, số bạn xác nhận, số giả định hay số dự phóng).
-- vibebiz không đưa các con số thiếu nguồn vào tài liệu; vị trí đó sẽ được ghi rõ là "chưa làm rõ".
+- Vibebiz không đưa các con số thiếu nguồn vào tài liệu; vị trí đó sẽ được ghi rõ là "chưa làm rõ".
 
 ---
 
@@ -125,14 +127,14 @@ Mọi trang (bản trình bày, tài liệu cho đội kỹ thuật và trang ý
 
 - **Claude Artifact (Khuyên dùng)**: Bản trình bày (và tài liệu cho đội kỹ thuật, nếu bạn chọn) được tạo dưới dạng trang web tương tác riêng tư ngay trong Claude. Khi bạn cập nhật hoặc đóng gói lại, Artifact được cập nhật tại đúng liên kết cũ. Nếu ứng dụng không cập nhật được trang cũ, vibebiz gửi liên kết mới và nói rõ liên kết cũ vẫn hiện phiên bản trước.
 - **Google Slides và Google Docs**: Được tạo trực tiếp trong Google Drive cá nhân của bạn nếu bạn chọn liên kết tài khoản. Mỗi lần đóng gói lại sẽ tạo một tệp phiên bản mới trong Drive của bạn.
-- **PDF**: Là chính trang web được in ra, giữ nguyên bố cục: bản trình bày mỗi trang một slide, tài liệu cho đội kỹ thuật khổ A4. vibebiz xem lại từng trang trước khi đưa cho bạn. Nếu ứng dụng không in được mà ý tưởng nằm trong thư mục trên máy, vibebiz gửi trang web kèm cách tự in trong hai, ba bước. Nếu ý tưởng chỉ nằm trong Google Drive, vibebiz đưa trang web để bạn tự in khi ứng dụng gửi được tệp, hoặc bạn tải bản Google Slides, Google Docs xuống dạng PDF khi có bản đó.
-- **PowerPoint và Word**: Chỉ có trong Claude Code của ứng dụng Claude trên máy tính, do công cụ làm PowerPoint và Word có sẵn của Claude dàn trang. vibebiz kiểm tra đủ trang, đủ số liệu và nhãn, còn phần trình bày bạn nên lướt qua trước khi trình.
+- **PDF**: Là chính trang web được in ra, giữ nguyên bố cục: bản trình bày mỗi trang một slide, tài liệu cho đội kỹ thuật khổ A4. Vibebiz xem lại từng trang trước khi đưa cho bạn. Nếu ứng dụng không in được mà ý tưởng nằm trong thư mục trên máy, vibebiz gửi trang web kèm cách tự in trong hai, ba bước. Nếu ý tưởng chỉ nằm trong Google Drive, vibebiz đưa trang web để bạn tự in khi ứng dụng gửi được tệp, hoặc bạn tải bản Google Slides, Google Docs xuống dạng PDF khi có bản đó.
+- **PowerPoint và Word**: Chỉ có trong Claude Code của ứng dụng Claude trên máy tính, do công cụ làm PowerPoint và Word có sẵn của Claude dàn trang. Vibebiz kiểm tra đủ trang, đủ số liệu và nhãn, còn phần trình bày bạn nên lướt qua trước khi trình.
 - **Tệp liên kết `links.md`**: Lưu toàn bộ đường dẫn trực tuyến của phiên bản mới nhất ngay trong thư mục của ý tưởng để bạn tiện mở lại.
 
 ### Bảo mật và quyền riêng tư
 
 - Dữ liệu kinh doanh của bạn nằm trong thư mục làm việc trên máy tính và Google Drive của bạn. Ở ứng dụng có Artifact, trang ý tưởng (từ sau những câu trả lời đầu tiên) và các bản hoàn chỉnh còn là trang riêng tư trong tài khoản Claude của bạn.
-- vibebiz **không bao giờ tự chia sẻ tài liệu**, không gửi email, không công khai đường dẫn cho bất kỳ ai.
+- Vibebiz **không bao giờ tự chia sẻ tài liệu**, không gửi email, không công khai đường dẫn cho bất kỳ ai.
 - Artifact chỉ mình bạn mở được. Tệp lưu trong thư mục hay trong Google Drive thì theo quyền sẵn có của thư mục đó: ai mở được thư mục thì mở được tệp. Khi bạn muốn chia sẻ cho người cần xem, bạn tự chủ động bấm nút chia sẻ trong Claude hoặc Google Drive.
 
 ---
