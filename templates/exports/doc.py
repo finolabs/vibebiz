@@ -11,7 +11,7 @@ import re
 import deck
 
 # A figure ({{N-08}}, {{N-08|tr}}) or a recorded text ({{FR-001}}, {{US-1.2.given}}, {{Q-001.owner}}).
-TOKEN = re.compile(r"\{\{\s*([A-Z]+-\d+(?:\.\d+)?(?:\.[a-z]+)?)\s*(?:\|\s*(v|tr|tỷ)\s*)?\}\}")
+TOKEN = re.compile(r"\{\{\s*([A-Za-z0-9._-]+)\s*(?:\|\s*(v|tr|tỷ)\s*)?\}\}")
 # The ids of records the document's sections carry or mention; each must be on the page as visible text.
 RECORD = re.compile(r"\b(?:FR|SC|A|Q|D)-\d+\b")
 # Ids and token names typed on the page, which are not loose figures.

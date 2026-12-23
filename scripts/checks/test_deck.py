@@ -33,6 +33,17 @@ def source(body, values="", style=".slide h2{font-size:46px}"):
             f'<footer class="foot"><span>Nguồn. {SLOT}</span><span class="page"></span></footer></section>\n')
 
 
+def build_page(text, figure, language):
+    """(page, stops, notes) from deck.build, for one figure of the board data in `language`."""
+    sys.path.insert(0, str(EXPORTS))
+    try:
+        import deck
+    finally:
+        sys.path.pop(0)
+    raw = json.dumps({"idea": {"title": "x", "language": language}, "numbers": [figure]})
+    return deck.build(text, raw, "", [figure["id"]])
+
+
 class Designed(unittest.TestCase):
     def pack(self, idea, text, *extra):
         (idea.path / "exports" / "deck.src.html").write_text(text, encoding="utf-8")
@@ -260,6 +271,24 @@ console.log(JSON.stringify([
         self.assertIn("10,13%", page)
         self.assertEqual(notes, ["note: rounded, slide 1 N-1 prints as 10,13",
                                  "note: left out, figures of the board data neither printed nor in a data-drawn: N-2"])
+
+    def test_a_figure_id_with_a_name_renders(self):  # spec 013 C2: the checker's id rule
+        page, stops, _ = build_page(source("{{N-budget}}", "N-budget=40000"),
+                                    {"id": "N-budget", "value": 40000, "unit": ""}, "vi")
+        self.assertEqual(stops, [])
+        self.assertIn("40.000", page)
+
+    def test_a_figure_prints_with_the_separators_of_its_language(self):  # spec 013 C2: en-US is English
+        page, stops, _ = build_page(source("{{N-1}}", "N-1=40000"), {"id": "N-1", "value": 40000, "unit": ""}, "en-US")
+        self.assertEqual(stops, [])
+        self.assertIn("40,000", page)
+
+    def test_a_text_value_keeps_its_unit_unless_the_token_asks_for_the_value(self):  # spec 013 C2
+        values = "N-1='xem' tuần"
+        page, stops, _ = build_page(source("{{N-1}}|{{N-1|v}}", values), {"id": "N-1", "value": "xem", "unit": "tuần"},
+                                    "vi")
+        self.assertEqual(stops, [])
+        self.assertIn("xem tuần|xem", page)
 
     def test_an_internal_name_on_a_slide_is_listed(self):  # spec 013 FR-026
         sys.path.insert(0, str(EXPORTS))

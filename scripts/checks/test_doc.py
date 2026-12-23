@@ -173,6 +173,7 @@ class Designed(unittest.TestCase):
         with Idea() as idea:
             data = idea.data()
             self.stops(idea, doc(data, body="{{N-999}}"), "doc-figure: ")
+            self.stops(idea, doc(data, body="{{N-budget}}"), "doc-figure: ")  # spec 013 C2: any id of the checker's rule
             self.stops(idea, doc(data, figures=INSIDE[1:]), "doc-drawn: ")
             self.stops(idea, doc(data, style='h2::after{content:"14%"}'), "doc-token: the style")
             self.stops(idea, doc(data, body="<b class={{N-01}}>x</b>"), "doc-token: ")
