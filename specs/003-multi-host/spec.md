@@ -35,9 +35,9 @@ A user of Claude Code adds the FINOLABS catalog, installs vibebiz by name, opens
 
 **Acceptance Scenarios**:
 
-1. **Given** the catalog is added, **When** the user installs `vibebiz@finolabs`, **Then** the install succeeds from the pinned tag with no build step, and the six entry skills are available.
+1. **Given** the catalog is added, **When** the user installs `vibebiz@finolabs`, **Then** the install succeeds from the pinned tag with no build step, and the six commands and the entry router are available.
 2. **Given** vibebiz is installed this way, **When** any entry skill runs, **Then** every instruction, template and pack it refers to is present in the installed copy.
-3. **Given** an installed copy, **When** the host lists the plugin's skills, **Then** it shows exactly the six entry skills, never an unbuilt copy or a Spec Kit development skill.
+3. **Given** an installed copy, **When** the host lists the plugin's skills, **Then** it shows exactly six commands and the entry router, never an unbuilt copy or a Spec Kit development skill.
 
 ---
 
@@ -51,7 +51,7 @@ A user who works in Codex installs vibebiz from the same catalog, opens a folder
 
 **Acceptance Scenarios**:
 
-1. **Given** the catalog is added in Codex, **When** the user installs vibebiz, **Then** the install succeeds from the pinned tag and the six entry skills are available.
+1. **Given** the catalog is added in Codex, **When** the user installs vibebiz, **Then** the install succeeds from the pinned tag and the six commands and the entry router are available.
 2. **Given** an interview round, **When** vibebiz asks its questions, **Then** it respects the host tool's limits (Codex: at most three questions and three options per call) by splitting the round, never by dropping a question, and keeps the protocol's rules.
 3. **Given** an idea ready to package, **When** `package` runs, **Then** it writes `data.json`, `spec.md`, `links.md`, `board-deck.html` and `tech-prd.html` in `exports/`, offers to show the views in the host's preview, and the workspace passes the package check.
 
@@ -67,7 +67,7 @@ A user of Antigravity installs vibebiz from its repository and does the same as 
 
 **Acceptance Scenarios**:
 
-1. **Given** Antigravity, **When** the user installs vibebiz from its repository at a release tag, **Then** the install succeeds with no build step and the six entry skills are available (as `/idea` and so on, without a plugin prefix; `help` and the docs say so).
+1. **Given** Antigravity, **When** the user installs vibebiz from its repository at a release tag, **Then** the install succeeds with no build step and the six commands and the entry router are available (as `/idea` and so on, without a plugin prefix; `help` and the docs say so).
 2. **Given** an interview or a package run, **When** it completes, **Then** the workspace is the same as one made in Cowork desktop from the same answers, apart from the date and time stamps.
 
 ---
@@ -149,10 +149,10 @@ The maintainer changes a module in `core/` and opens a pull request. A check fai
 ### Functional Requirements
 
 - **FR-001**: A release tag of the repository MUST install as a working plugin on Claude Code, Codex and Antigravity with no build step on the user's side.
-- **FR-002**: An installed copy MUST contain every file the six entry skills refer to, and the host MUST load exactly those six skills; development folders that land in the install folder MUST be inert (no skills, hooks or servers loaded from them).
+- **FR-002**: An installed copy MUST contain every file the seven entry skills refer to, and the host MUST load exactly the six commands and the entry router; development folders that land in the install folder MUST be inert (no skills, hooks or servers loaded from them).
 - **FR-003**: The repository MUST ship a plugin manifest for each of the three hosts, with the same name, version, description and keywords; the description MUST be 120 to 160 characters.
 - **FR-004**: The repository's checks MUST fail when the installable copy differs from its sources, and when the three manifests disagree.
-- **FR-005**: On every supported host, all six entry skills MUST work in local folder mode with the same workspace layout and file names as Cowork desktop.
+- **FR-005**: On every supported host, all six commands and the entry router MUST work in local folder mode with the same workspace layout and file names as Cowork desktop.
 - **FR-006**: Questions MUST go through the host's question tool when the session has one, within that tool's limits and the interview protocol's rules (vibebiz adds no "None" or "Other", a skip leaves the category unchanged); a round larger than the tool allows is split; without a tool, questions go as plain text with numbered choices.
 - **FR-007**: Drive mode MUST work on every host whose session has Google Drive tools, with the rules of `specs/002-drive-workspace/contracts/drive-workspace.md`, and a Drive workspace made on one host MUST open on the others.
 - **FR-008**: `package` MUST create Google Slides and Docs on every host whose session can, private and from `exports/data.json`, under the same rules as in Cowork.

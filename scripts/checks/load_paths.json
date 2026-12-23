@@ -1,6 +1,7 @@
 {
   "_about": "Spec 010 load paths and budgets (contracts/load-paths.md). Dev only, never shipped. Paths are relative to .plugin-skills/<skill>/. 'SKILL.md' counts the body only; its description counts under 'descriptions'. A path ending in '#sections=1,2' counts the preamble and the numbered '## N.' sections listed; '#heading=<text>' counts that one section. 'per_round' is one two-category round on the fictional example's first round (categories A and B): the framework index and the cards the round opens; lenses load once per session and count under SC-002, not per round. 'package' leaves out what spec 009 owns and its SC-009 counts (export-guidelines.md, package.md §6–§9b and §11, part guides), as contracts/load-paths.md says; a path may list one file twice with different '#heading=' parts.",
   "budgets": {
+    "vibebiz": 125,
     "idea": 19500,
     "continue": 18000,
     "status": 4000,
@@ -12,6 +13,11 @@
     "idea_round": 4000
   },
   "paths": {
+    "vibebiz": {
+      "typical": {
+        "always": ["SKILL.md"]
+      }
+    },
     "idea": {
       "typical": {
         "always": [
@@ -33,6 +39,14 @@
           "references/packs/frameworks/five-whys.md",
           "references/packs/frameworks/jobs-to-be-done.md"
         ]
+      },
+      "first_use": {
+        "adds": [
+          "references/core/workspace/first-use.md"
+        ]
+      },
+      "named_source": {
+        "adds": ["references/core/workspace/pick-an-idea.md#heading=Named deck or document"]
       },
       "review": {
         "adds": [
@@ -66,6 +80,19 @@
       "board_outcome": {
         "adds": [
           "references/core/outcomes.md"
+        ]
+      },
+      "open_intake": {
+        "adds": [
+          "references/core/specify.md"
+        ]
+      },
+      "empty_workspace_without_skill_handoff": {
+        "adds": [
+          "references/core/specify.md",
+          "references/core/workspace/first-use.md",
+          "references/core/workspace/new-idea-folder.md",
+          "references/core/workspace/scaffold.md"
         ]
       },
       "review": {

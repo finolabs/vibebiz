@@ -5,17 +5,13 @@ description: "Resume an idea already started, or record what happened to it afte
 
 # vibebiz: continue an idea
 
-Bring the user back into an idea started earlier without making them remember anything. The user is a non-technical retail leader; everything they read follows `references/core/writing-rules.md`.
-
-Load each module a step names, from this skill's own folder, when that step starts, and follow it exactly.
+Follow `references/core/writing-rules.md` for the retail leader. Load each step’s modules from this skill’s folder as needed.
 
 ## 1. Check where the workspace lives
 
-Run the storage check (`references/core/workspace.md` §1) first; when it stops, stop.
+If the command is bare and earlier chat supplies no subject, use “Find the description” in `references/core/specify.md` §0 before workspace setup. Otherwise run the storage check (`references/core/workspace.md` §1). In local mode resolve the root and folder state (§§2–3) before picking an idea.
 
-If the folder holds no idea folder under `specs/` (the fictional examples in `examples/` never count), say in one sentence that there is no idea to continue yet and that `/vibebiz:idea` starts one, and stop. If the table of contents is missing, restore it by the workspace module's rules before going on.
-
-Done when the run has a workspace holding at least one idea, or the user was told in one sentence why it stops.
+Done when storage is selected or the skill is waiting for an idea or stopped.
 
 ## 2. Pick the idea and what the user wants
 
@@ -31,15 +27,25 @@ First decide which of these the user's message asks for, from its meaning, in an
 | the idea's page (trang ý tưởng): stop it, bring it back, they shared it, go on updating it | **idea page** | "đừng cập nhật trang ý tưởng nữa", "tôi gửi trang đó cho chị Lan rồi", "cứ cập nhật tiếp trang đó" |
 | anything else about an existing idea | **resume** | "làm tiếp ý tưởng hôm trước" |
 
-When one message reports two events (for example a board outcome and a tech review), handle them one after the other, board outcome first.
+Handle multiple reported events in order, board outcome first.
 
-Then pick the idea by `references/core/workspace/pick-an-idea.md`, with the intent's filter: for a board outcome or presented, an idea whose `status` is `packaged` or `presented`; for a tech review, any idea; for change the outputs, an open idea that has an export (`latest_export` set); for the idea page, an idea with a `view` map; for resume, an open idea. For a board outcome with no packaged idea, add that vibebiz records the board's decision only for a version it packaged, and that `/vibebiz:package` makes one.
+For resume or output changes naming a deck or document, use the match handed over by `idea` or follow “Named deck or document” in `references/core/workspace/pick-an-idea.md`.
 
-From here on, speak in the idea's `language` from `coverage.md`. A resume of an `approved` or `rejected` idea is a reopen. For a board outcome, presented, tech review, reopen, change the outputs or idea page, run §3 and go on where it says. For resume, go to §4.
+If `specs/` holds no idea, say in one sentence that no saved idea was found, naming the folder searched. In local mode with Drive tools available, add that a Drive idea opens from a session without a local folder. Start intake for resume or output changes; otherwise stop.
+
+When starting intake, hand over to `idea` with the request, relevant chat, and selected storage and workspace. If the host cannot start it, follow idea intake here: find the description (specify §0), set up the workspace (workspace §§3–5), then save, complete intake and run the router (specify §§0–7).
+
+If the table of contents is missing, restore it by the workspace module's rules before picking an idea.
+
+If an idea was not picked above or handed over by `idea`, use `references/core/workspace/pick-an-idea.md`: for board outcome or presented, `packaged` or `presented`; for tech review, any idea; for change the outputs, an open idea with an export; for idea page, an idea with a `view` map; for resume, an open idea. For a board outcome with no packaged idea, say vibebiz can record the decision for a version it packaged and `/vibebiz:package` makes one.
+
+From here on, speak in the idea's `language` from `coverage.md`. A resume of an `approved` or `rejected` idea is a reopen.
+
+When resuming or changing outputs, check “Intake still open” in `references/core/specify.md` §0. If it holds, read the files by §4, save any new change or output request in Input (specify §4), and follow the resume point in specify §0 before handing over to §6. Otherwise go to §4 for resume and §3 for other intents.
 
 Slides, a document or a PRD asked for in any other intent: router "Requests for outputs", after §3.
 
-Done when every event in the message has an intent and one idea is picked, or the user was told in one sentence why there is nothing to pick.
+Done when each event is routed, intake starts, or the user knows why no idea qualifies.
 
 ## 3. Record what happened outside vibebiz
 
@@ -79,7 +85,9 @@ If the idea's `status` is `needs-changes`, set it to `clarifying` first, as `ref
 
 Hand the idea to the router and run its loop from the start of a session, without reordering, merging or skipping its steps.
 
-Stop when the router stops (its "Budget" and "Readiness" sections); it closes the run with the idea's page and the table of contents. Read its "Close the run" section before the last message; the run is done when that section's "Done when" holds.
+Stop when the router stops (its "Budget" and "Readiness" sections); it closes the run with the idea's page and the table of contents. Read its "Close the run" section before the last message; follow its last-message instructions.
+
+Done when the router’s “Close the run” check holds.
 
 ## Refusals
 

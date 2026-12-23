@@ -33,18 +33,21 @@ Trong cuộc trò chuyện ở Claude Cowork, bạn gõ:
 
 Claude Code cũng dùng đúng lệnh này. Trong Codex bạn gõ `$idea`, trong Antigravity gõ `/idea`; các lệnh khác trong hướng dẫn này cũng đổi theo cách đó (ví dụ `$continue` trong Codex, `/continue` trong Antigravity).
 
-hoặc chỉ cần nói bằng lời thường: *"Tôi có ý tưởng dùng AI nhắc khách cũ quay lại mua hàng"* hay *"Tôi muốn làm ứng dụng quản lý hàng tồn cho các cửa hàng"*.
+Nếu không nhớ tên lệnh, bạn gõ `/vibebiz` rồi kể ý tưởng, vibebiz sẽ chọn lệnh phù hợp.
+
+Bạn cũng có thể nói bằng lời thường: *"Tôi có ý tưởng dùng AI nhắc khách cũ quay lại mua hàng"* hay *"Tôi muốn làm ứng dụng quản lý hàng tồn cho các cửa hàng"*.
 
 Muốn tổng kết một việc đang chạy, bạn cũng gõ lệnh này, ví dụ *"Tổng kết một năm trình diễn sản phẩm cuối tuần để xin ngân sách năm sau"*. Nếu chưa rõ bạn muốn làm mới hay tổng kết, vibebiz hỏi lại đúng một câu.
 
 **Lần đầu sử dụng**:
 - vibebiz tạo sẵn cấu trúc thư mục làm việc gồm mục lục (`index.html` trên máy tính, `index.json` trên Google Drive) và tệp luật chung `constitution.md`.
+- Ngay khi bạn mô tả ý tưởng, vibebiz lưu lời bạn nói vào một bản nháp riêng và đánh dấu những chỗ chưa rõ.
 - vibebiz mời bạn ghi vài luật chung (ngành hàng, mức chi bạn tự duyệt, việc luôn cần người duyệt). Bạn có thể chọn "Để sau" để đi thẳng vào ý tưởng; luật chung có thể bổ sung bất cứ lúc nào bằng lệnh `/vibebiz:constitution`.
-- vibebiz hỏi bạn một câu mở: tình huống thực tế gần nhất khiến bạn nảy ra ý tưởng này là gì.
+- vibebiz hỏi bạn một câu mở về tình huống thật gần nhất khiến bạn nảy ra ý tưởng. Nếu bạn đã kể sẵn một tình huống như vậy, vibebiz dùng ngay làm câu trả lời mở đầu.
 
-Nếu ngay câu đầu bạn đã xin bộ slide hay nói "làm luôn", vibebiz vẫn hỏi câu này và vòng đầu tiên trước khi làm tài liệu, vì câu trả lời của bạn tốt đến đâu thì tài liệu tốt đến đó (xem [câu hỏi 18](faq.md#18-tôi-muốn-có-bộ-slide-ngay-sao-vibebiz-vẫn-hỏi-trước)).
+Xin bộ slide ngay hay nói "làm luôn" không thay cho câu trả lời mở đầu. vibebiz vẫn hỏi vòng đầu tiên trước khi làm tài liệu (xem [câu hỏi 18](faq.md#18-tôi-muốn-có-bộ-slide-ngay-sao-vibebiz-vẫn-hỏi-trước)).
 
-Sau khi bạn trả lời, vibebiz tạo thư mục riêng cho ý tưởng (ví dụ `specs/001-nhac-khach-cu/`), lập bản nháp yêu cầu đầu tiên và bắt đầu các vòng phỏng vấn ngắn.
+Khi đã có câu trả lời mở đầu, vibebiz bổ sung bản nháp đã lưu và bắt đầu các vòng phỏng vấn ngắn.
 
 ---
 
@@ -79,7 +82,7 @@ Khi quay lại sau vài giờ hoặc vài ngày, bạn không cần nhớ lần 
 
 hoặc nói: *"Làm tiếp ý tưởng nhắc khách quay lại"*.
 
-vibebiz đọc lại toàn bộ tệp, giữ nguyên các phần bạn đã tự sửa tay (nếu có), rồi gửi bạn **bản tóm tắt đúng 3 dòng**:
+Vibebiz đọc lại toàn bộ tệp và giữ nguyên các phần bạn đã tự sửa. Nếu phần mở đầu còn dang dở, vibebiz tiếp tục từ chỗ đã lưu. Nếu thư mục chưa có ý tưởng nào, vibebiz báo tên thư mục rồi bắt đầu từ yêu cầu của bạn. Khi phần mở đầu đã hoàn tất, vibebiz gửi **bản tóm tắt đúng 3 dòng**:
 1. **Đã rõ**: các điểm quan trọng đã thống nhất.
 2. **Dừng ở**: ngày làm việc gần nhất và việc còn dang dở.
 3. **Câu hỏi tiếp theo**: chủ đề vibebiz sẽ hỏi tiếp.

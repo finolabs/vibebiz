@@ -4,6 +4,7 @@ Help uses this map to route a situation the user describes to one entry skill, t
 
 | Situation | Entry point |
 |---|---|
+| Muốn nói việc mình cần và để vibebiz chọn lệnh | `/vibebiz` |
 | Có một ý tưởng mới về hệ thống, cách dùng AI hoặc việc muốn tự động hóa ("tôi có ý tưởng", "lên ý tưởng", "tôi muốn làm một ứng dụng…") | /vibebiz:idea |
 | Mở một thư mục mới và muốn bắt đầu dùng vibebiz | /vibebiz:idea |
 | Muốn tổng kết một việc đang chạy để trình ban lãnh đạo và xin duyệt kỳ tới ("tổng kết chương trình năm nay", "báo cáo đợt thử nghiệm", "xin ngân sách năm sau cho việc đang làm") | /vibebiz:idea |

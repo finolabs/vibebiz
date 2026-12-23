@@ -12,7 +12,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import build_plugin  # noqa: E402
 
-SKILLS = {"idea", "continue", "status", "package", "constitution", "help"}
+COMMANDS = {"idea", "continue", "status", "package", "constitution", "help"}
+SKILLS = COMMANDS | {"vibebiz"}
 DEV_DIRS = {".specify", ".claude", "specs", "evals", "scripts"}
 JUNK = {".DS_Store", ".gitkeep", "__pycache__"}
 MD_LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
@@ -71,9 +72,23 @@ class BuildTest(unittest.TestCase):
                       if json.loads(p.read_text(encoding="utf-8")).get("layer") == "block"}
             self.assertLessEqual(blocks, guides, f"{where}: a block part lacks its guide")
 
-    def test_exactly_six_skills(self):
+    def test_exactly_seven_skills(self):
         names = {p.name for p in (self.plugin / "skills").iterdir() if p.is_dir()}
         self.assertEqual(names, SKILLS)
+
+    def test_router_fallbacks_share_one_reference_tree(self):
+        skills = self.plugin / "skills"
+        router = skills / "vibebiz"
+        refs = router / "references"
+        self.assertEqual({p.name for p in refs.iterdir()}, {"core", "templates", "packs", "docs", "examples", "entry"})
+        self.assertEqual({p.name for p in (refs / "entry").iterdir()}, COMMANDS)
+        for name in COMMANDS:
+            command = skills / name
+            fallback = refs / "entry" / name
+            files = {p.name: p.read_bytes() for p in command.iterdir() if p.is_file()}
+            files["entry.md"] = files.pop("SKILL.md")
+            self.assertEqual({p.name: p.read_bytes() for p in fallback.iterdir()}, files, name)
+        self.assertEqual(list(router.rglob("SKILL.md")), [router / "SKILL.md"])
 
     def test_manifest_present(self):
         self.assertTrue((self.plugin / ".claude-plugin" / "plugin.json").is_file())

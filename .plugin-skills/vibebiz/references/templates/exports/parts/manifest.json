@@ -1,0 +1,343 @@
+{
+  "order": [
+    "core",
+    "lib-w3",
+    "callout",
+    "chart-bar",
+    "chart-line",
+    "compare",
+    "controls",
+    "figures",
+    "gap",
+    "journey",
+    "list",
+    "meter",
+    "options",
+    "questions",
+    "ratio",
+    "stories",
+    "text",
+    "timeline",
+    "tree",
+    "view-working"
+  ],
+  "core": [
+    "core"
+  ],
+  "views": {
+    "working-page": {
+      "parts": [
+        "view-working"
+      ],
+      "shell": "shell/working-page.html"
+    },
+    "working-page-files": {
+      "parts": [
+        "view-working"
+      ],
+      "shell": "shell/working-page-files.html"
+    }
+  },
+  "variants": {
+    "chart": "kind",
+    "matrix": "form",
+    "flow": "form",
+    "cause": "form",
+    "canvas": "form"
+  },
+  "blocks": {
+    "callout": [
+      "callout"
+    ],
+    "chart/bar": [
+      "chart-bar"
+    ],
+    "chart/line": [
+      "chart-line"
+    ],
+    "compare": [
+      "compare"
+    ],
+    "controls": [
+      "controls"
+    ],
+    "figures": [
+      "figures"
+    ],
+    "gap": [
+      "gap"
+    ],
+    "journey": [
+      "journey"
+    ],
+    "list": [
+      "list"
+    ],
+    "meter": [
+      "meter"
+    ],
+    "options": [
+      "options"
+    ],
+    "questions": [
+      "questions"
+    ],
+    "ratio": [
+      "ratio"
+    ],
+    "stories": [
+      "stories"
+    ],
+    "text": [
+      "text"
+    ],
+    "timeline": [
+      "timeline"
+    ],
+    "tree": [
+      "lib-w3",
+      "tree"
+    ]
+  },
+  "defaults": {
+    "chart": "chart/bar"
+  },
+  "parts": {
+    "core": {
+      "js": {
+        "file": "core.js",
+        "bytes": 56364,
+        "sha256": "6a4d6beb772a95dd2193fbcfd9c9c0a288a8979501e11188d0766967f4cc6949"
+      },
+      "shared": {
+        "file": "core.shared.css",
+        "bytes": 131227,
+        "sha256": "32190596e978c75830c43138cb80c1918373462277d5c1975e6e56113289e3ae"
+      }
+    },
+    "lib-w3": {
+      "js": {
+        "file": "lib-w3.js",
+        "bytes": 222,
+        "sha256": "901e2e8521acc0c6c17cf975baf423007a1e70e13b7cefc99ec6045c5f2563ed"
+      },
+      "shared": {
+        "file": "lib-w3.shared.css",
+        "bytes": 90,
+        "sha256": "22db824cf0dcfdbaaf8fa8e84c9ac62a84604d0b5776ed66f3213365b104200c"
+      },
+      "tech": {
+        "file": "lib-w3.tech.css",
+        "bytes": 154,
+        "sha256": "fb9234f912d4774b22809095121a23e2523d102f5e7ed17fe7640fd9da820b4d"
+      }
+    },
+    "callout": {
+      "js": {
+        "file": "callout.js",
+        "bytes": 277,
+        "sha256": "93733804704cb1c2d65a62a78cc4a6be2ca7d0bbc489944922e0aba78371caeb"
+      }
+    },
+    "chart-bar": {
+      "js": {
+        "file": "chart-bar.js",
+        "bytes": 5227,
+        "sha256": "6127b5458cdb5bb16ab949e4d7791b76b3a56b4f8d297858907e2c6397c174dc"
+      },
+      "shared": {
+        "file": "chart-bar.shared.css",
+        "bytes": 2284,
+        "sha256": "bf8378476b38b11cc11e50f3c63dfbe0cb6de1dcfe7b6d9f3a0bba484041c4e0"
+      }
+    },
+    "chart-line": {
+      "js": {
+        "file": "chart-line.js",
+        "bytes": 3999,
+        "sha256": "2c71ef31c029faabd4a7ac5e3995e1be41b9d9c768ca2b90cd016b6e29dc8fb7"
+      },
+      "shared": {
+        "file": "chart-line.shared.css",
+        "bytes": 709,
+        "sha256": "f72de9b7a41c80b189a14d2f613dd9df89a70b9729b924e30afdfe2966ae6287"
+      }
+    },
+    "compare": {
+      "js": {
+        "file": "compare.js",
+        "bytes": 2355,
+        "sha256": "73a67775757d996575cb52dac6a1de5ef7311fb8200380650b04d3fcd0712615"
+      },
+      "shared": {
+        "file": "compare.shared.css",
+        "bytes": 820,
+        "sha256": "dfadbeb966cd4f4ea9e77b1ba166c6e0f7f680f1a53b3798603447197ca3c0c5"
+      },
+      "tech": {
+        "file": "compare.tech.css",
+        "bytes": 140,
+        "sha256": "9e226dda165b098bf3f319ef5051ab3badd099a8d2896580c9857f7642898c8d"
+      }
+    },
+    "controls": {
+      "js": {
+        "file": "controls.js",
+        "bytes": 1288,
+        "sha256": "3b7a418d7d86547fd85ca116645b0b41d4b43f4d79b99004f53947df3b68bf82"
+      }
+    },
+    "figures": {
+      "js": {
+        "file": "figures.js",
+        "bytes": 1458,
+        "sha256": "15afa8bdecef92e8c0b6fbb342724a3ce0c8ca46df1aeb6341f0cad586b8834d"
+      },
+      "shared": {
+        "file": "figures.shared.css",
+        "bytes": 1076,
+        "sha256": "e2e9371689e0a814243571edadf4119ce41dc5c19adb1ebf6b01328f60e8221a"
+      },
+      "tech": {
+        "file": "figures.tech.css",
+        "bytes": 63,
+        "sha256": "6768dadc097d616837f00ee59befc9f5986d874c8cee28ce4c02414691ad65e8"
+      }
+    },
+    "gap": {
+      "js": {
+        "file": "gap.js",
+        "bytes": 237,
+        "sha256": "9ca9f6bbbed59c3c6f38de34387a1117cbd6c17fb16e09d8265be7dd209adbda"
+      }
+    },
+    "journey": {
+      "js": {
+        "file": "journey.js",
+        "bytes": 1041,
+        "sha256": "3cd1891d77ad7b4a5530fb85a73a79272afad3fbb15788f0193ff50ebe40873a"
+      }
+    },
+    "list": {
+      "js": {
+        "file": "list.js",
+        "bytes": 1196,
+        "sha256": "a00cdb4fb4fe72ade59169c7ae2301ba4a92cdb1f877b2753dc2adebca33628f"
+      },
+      "shared": {
+        "file": "list.shared.css",
+        "bytes": 276,
+        "sha256": "e6d227f4c51f218b4543c13918189c53e58cd50ec75a9f3175ec117d7827e2b5"
+      }
+    },
+    "meter": {
+      "js": {
+        "file": "meter.js",
+        "bytes": 2313,
+        "sha256": "00d8410fb5da659709e842a0848a5e19046a42bedf7dff7a30057442eb207457"
+      },
+      "shared": {
+        "file": "meter.shared.css",
+        "bytes": 452,
+        "sha256": "7d2a2bf24a87893d7f2dbcd3935fff87e856f4ee137136e79a8ec751b96c29f8"
+      }
+    },
+    "options": {
+      "js": {
+        "file": "options.js",
+        "bytes": 1591,
+        "sha256": "73b09b93bbff69a862a4c9186ca300fd86f9a09c76f9629fa986965001527093"
+      },
+      "shared": {
+        "file": "options.shared.css",
+        "bytes": 686,
+        "sha256": "3d54b7a81f48f198474bab10a3ab6dc7e2c36ce7b8857de732c895c820686d78"
+      },
+      "tech": {
+        "file": "options.tech.css",
+        "bytes": 170,
+        "sha256": "00f0ee31277f7b05e4a24cb84cfc19db7ee1198899f678793ce90135c649926e"
+      }
+    },
+    "questions": {
+      "js": {
+        "file": "questions.js",
+        "bytes": 1138,
+        "sha256": "22a395d136454589cf07cf7768fe4b36224fac08bd6692a606be87f50ffa6144"
+      },
+      "shared": {
+        "file": "questions.shared.css",
+        "bytes": 207,
+        "sha256": "25e840ba2b7053c6b6dd88ac38a7460ce43da98c3d3365974757e81dfe7654dc"
+      }
+    },
+    "ratio": {
+      "js": {
+        "file": "ratio.js",
+        "bytes": 853,
+        "sha256": "1718d89d0a680af25a1ee04a0d9dfeaad1871f721a117fe8298cd6da1f473a95"
+      }
+    },
+    "stories": {
+      "js": {
+        "file": "stories.js",
+        "bytes": 1265,
+        "sha256": "4ee54e98df65ee3f4dd1460edeebec49e0bc880e51057e1e03f0472609296695"
+      },
+      "shared": {
+        "file": "stories.shared.css",
+        "bytes": 484,
+        "sha256": "1fbc55efba93c49880c858b480db46788fc980fe84d59d2b0af22cdf42d61d16"
+      }
+    },
+    "text": {
+      "js": {
+        "file": "text.js",
+        "bytes": 155,
+        "sha256": "9a6225d73837b99438e58da3f60da428abef33ea591f25b28c37c055e51cd122"
+      }
+    },
+    "timeline": {
+      "js": {
+        "file": "timeline.js",
+        "bytes": 3803,
+        "sha256": "d8915314c19c8e27c9cc8a97caf27ea9fd96cf328de035a32317eb072c94c819"
+      },
+      "shared": {
+        "file": "timeline.shared.css",
+        "bytes": 975,
+        "sha256": "0c91bb147d07b1060f5c96e5fbf58f4e7ad673025909694787375931859fb50a"
+      },
+      "tech": {
+        "file": "timeline.tech.css",
+        "bytes": 412,
+        "sha256": "3f492a27cbc7abb9b45dbb8ddffaf0f70b558026b78ce87dcf4397a50841a48f"
+      }
+    },
+    "tree": {
+      "js": {
+        "file": "tree.js",
+        "bytes": 4125,
+        "sha256": "1a7d57ad73ac02968120c0e04b87954e69290569bda2c9997e7b4631d1512997"
+      },
+      "shared": {
+        "file": "tree.shared.css",
+        "bytes": 3762,
+        "sha256": "c7cec2825c4a30c90b06498280c9184dcd9ea79aec77301912d78f73d8164506"
+      }
+    },
+    "view-working": {
+      "js": {
+        "file": "view-working.js",
+        "bytes": 14581,
+        "sha256": "17fccdd726901152be828e8affc5b8d934ad147b4e2b976df45530b485e46794"
+      },
+      "tech": {
+        "file": "view-working.tech.css",
+        "bytes": 7616,
+        "sha256": "81a5db531f3e6ecb62127d3b9eed1609513502427ad51b7668801acae3ecfeda"
+      }
+    }
+  },
+  "build": "0e68c8ef39ff4d8057e75a8954e2a0134e651ce6cd248e7fc31769cbfc8bc11a"
+}

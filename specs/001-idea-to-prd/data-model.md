@@ -1,6 +1,6 @@
 # Data Model: Idea to PRD
 
-All data lives in the user's workspace as Markdown with YAML frontmatter, plus `exports/data.json` and the JSON block inside `index.html` (research R3, R4). Ids are stable and never reused. Dates are ISO `YYYY-MM-DD`.
+All data lives in the user's workspace as Markdown with YAML frontmatter, plus `exports/data.json` and the JSON block inside `index.html` (research R3, R4). An existing idea keeps its ID. Dates are ISO `YYYY-MM-DD`.
 
 ## Workspace
 
@@ -32,7 +32,7 @@ Path: the folder open in Cowork (or its `vibebiz/` subfolder).
 | Field | Type | Rule |
 |---|---|---|
 | id | `NNN` | matches the folder number |
-| slug, title | text | slug from title without diacritics |
+| slug, title | text | slug from the initial title without diacritics; title may change |
 | language | `vi` \| `en` \| other code | set at intake (R10) |
 | vertical | text | defaults to the ground rules' vertical |
 | cynefin | `clear` \| `complicated` \| `complex` \| `chaotic` | set by the router, revisable (R9) |
@@ -41,7 +41,7 @@ Path: the folder open in Cowork (or its `vibebiz/` subfolder).
 | budget_rounds_used | integer | per session counter, reset at session start |
 | latest_export | date or null | folder name under `exports/` history |
 | view | optional map `{artifact, state, updated}` | `state` `on`, `stopped`, `paused` or `shared`; written only by the working-page module (spec 008) |
-| next_step | text | short next action in the user's language, written by the router after every round; the table of contents copies it |
+| next_step | text | short next action in the user's language; reserved during intake by `core/specify.md` §0, then updated by the router after every round; the table of contents copies it |
 | created, updated | date | |
 | categories | map A–O → category | see below |
 
@@ -101,4 +101,4 @@ Fashion: drivers, metrics with definitions, diagnostic traps, promotion patterns
 
 ## Table of contents data (`index.html` JSON block)
 
-`workspace` (`updated`, `ground_rules_status`), `ideas[]` (`id`, `title`, `status`, `estimate_status`, `coverage` `{clear, total}`, `next_step`, `outputs[]`, `updated`), `examples[]`. Rebuilt from the frontmatter after every write; integrity means it lists exactly the folders present.
+`workspace` (`updated`, `ground_rules_status`), `ideas[]` (`id`, `title`, `status`, `estimate_status`, `coverage` `{clear, total}`, `next_step`, `outputs[]`, `updated`), `examples[]`. Rebuilt from frontmatter, listing the folders present.

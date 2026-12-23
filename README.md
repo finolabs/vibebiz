@@ -1,15 +1,15 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/icon-dark.png">
-    <img src="assets/icon.png" alt="vibebiz icon" width="88">
+    <img src="assets/icon.png" alt="Vibebiz icon" width="88">
   </picture>
 </p>
 
 <h1 align="center">vibebiz</h1>
 
-<p align="center"><strong>You think business. vibebiz writes it like a strategist.</strong></p>
+<p align="center"><strong>You think business. Vibebiz writes it like a strategist.</strong></p>
 
-<p align="center">A plugin for Claude Cowork, Claude Code, Codex and Antigravity. It interviews you until a business idea, a proposal or a yearly report is clear, challenged and measurable, then designs a board deck for it.</p>
+<p align="center">For business owners, founders and directors. Vibebiz interviews you until a business idea, a proposal or a yearly report is clear, challenged and measurable, then designs a board deck for it. It runs as a plugin in Claude Cowork, Claude Code, Codex and Antigravity.</p>
 
 <p align="center">
   <a href="https://github.com/finolabs/vibebiz/releases/latest"><img src="https://img.shields.io/github/v/release/finolabs/vibebiz" alt="Latest release"></a>
@@ -20,7 +20,7 @@
   <a href="#antigravity"><img src="https://img.shields.io/badge/Antigravity-plugin-7FE2CE" alt="Antigravity plugin"></a>
 </p>
 
-<p align="center"><a href="https://finolabs.io/vibebiz/">vibebiz on finolabs.io</a> · <a href="README.vi.md">Tiếng Việt</a></p>
+<p align="center"><a href="https://finolabs.io/vibebiz/">Vibebiz on finolabs.io</a> · <a href="README.vi.md">Tiếng Việt</a></p>
 
 ## Sample decks
 
@@ -57,26 +57,19 @@ Each deck is designed for its own content, not poured into a template. Click one
 
 </details>
 
-Two of these ideas also have a requirements document, for the people who will build it. It is designed for its idea too, and shares the look of that idea's deck.
-
-<table>
-<tr>
-<td width="50%" valign="top"><a href="https://github.com/finolabs/vibebiz/blob/main/assets/demos/stock-sync-tech-en.pdf"><img src="https://raw.githubusercontent.com/finolabs/vibebiz/main/assets/demos/stock-sync-tech-en.png" alt="Stock sync requirements document: its first two pages" width="100%"></a><br><strong>Stock sync</strong>: the barcode of its deck, drawn from its own orders.</td>
-<td width="50%" valign="top"><a href="https://github.com/finolabs/vibebiz/blob/main/assets/demos/win-back-tech.pdf"><img src="https://raw.githubusercontent.com/finolabs/vibebiz/main/assets/demos/win-back-tech.png" alt="Win-back requirements document: its first two pages" width="100%"></a><br><strong>Winning customers back</strong>: the shipped example, in Vietnamese.</td>
-</tr>
-</table>
-
-Every company and figure is made up. The decks were made as samples with vibebiz's own [design guide](core/deck-design.md), not recorded from a run; four of them (One priority for 2027, Stock sync in the barcode design, After-sales care, Size restocking) also used the design skills `frontend-design` and `dataviz`.
+Every company and figure is made up. The decks were made as samples with vibebiz's own [design guide](core/deck-design.md), not recorded from a run; four of them (One priority for 2027, Stock sync in the barcode design, After-sales care, Size restocking) also used two extra design skills.
 
 ## What ships
 
-Six commands. You can also just say what you want in plain words.
+Six commands.
+
+Type `/vibebiz` and say what you want, and vibebiz picks the command.
 
 | Command | What it does |
 |---|---|
 | `/vibebiz:idea` | Start a new idea, or a review of something already running |
 | `/vibebiz:continue` | Pick an idea back up, correct a deck, or record what the board decided |
-| `/vibebiz:package` | Make the board deck, and a requirements document if you want one |
+| `/vibebiz:package` | Make the board deck, and a detailed document if you want one |
 | `/vibebiz:status` | List your ideas and the next step for each |
 | `/vibebiz:constitution` | Record your company's ground rules, such as priorities and budget limits |
 | `/vibebiz:help` | Find the right command and get answers from the docs |
@@ -111,13 +104,13 @@ If something does not work, see [Install](#install).
 
 ## How it works
 
-1. **You answer, in short rounds.** At most four plain questions at a time. vibebiz has 41 frameworks to draw on when one fits.
-2. **It challenges the idea.** Each interview round raises a concrete risk, and vibebiz weighs cheaper options, including doing nothing, before recommending a build. Each goal needs a target, a way to measure it, and a baseline or a plan to establish one.
-3. **It packages the result.** A deck for the board and, only if you choose it, a requirements document for the people who will build it. Figures carry their source, and gaps are marked instead of filled in.
+1. **You answer, in short rounds.** At most four plain questions at a time. Vibebiz has 41 frameworks to draw on when one fits.
+2. **It challenges the idea.** Each interview round raises a concrete risk, and vibebiz weighs cheaper options, including doing nothing, before recommending that you go ahead. Each goal needs a target, a way to measure it, and a baseline or a plan to establish one.
+3. **It packages the result.** You get a deck for the board and, only if you choose it, a detailed document to go with it. Figures carry their source, and gaps are marked instead of filled in.
 
-![vibebiz workflow, from an idea or a review to the package for the board](assets/diagrams/workflow.en.png)
+![Vibebiz workflow, from an idea or a review to the package for the board](assets/diagrams/workflow.en.png)
 
-vibebiz is for founders and business leaders who are not technical. Its examples and knowledge packs cover retail first. It speaks the language you use, Vietnamese by default.
+Vibebiz is for business owners, founders and directors. You need no technical background and no management theory. Its examples and knowledge packs cover retail first. It speaks the language you use, Vietnamese by default.
 
 ## Start here
 
@@ -132,13 +125,13 @@ vibebiz is for founders and business leaders who are not technical. Its examples
 2. Confirm with the user that they want vibebiz installed there.
 3. Check for an existing copy with `claude plugin list`, `codex plugin list` or `agy plugin list`, and keep only one ([FAQ 13 and 16](docs/faq.md)).
 4. Install with that host's command in [Install at a glance](#install-at-a-glance). In Cowork, the user uploads `vibebiz.plugin` themselves.
-5. Run the list command again: `vibebiz` is enabled, with the skills `idea`, `continue`, `status`, `package`, `constitution` and `help`.
+5. Run the list command again: `vibebiz` is enabled, with the skills `idea`, `continue`, `status`, `package`, `constitution` and `help`, plus the `vibebiz` entry router.
 
 Done when the list shows one enabled `vibebiz` and the user knows the first command to type.
 
 ## Supported platforms
 
-vibebiz runs wherever its app runs: Cowork on macOS, Windows, the web and phones; Claude Code, Codex and Antigravity on the systems they support.
+Vibebiz runs wherever its app runs: Cowork on macOS, Windows, the web and phones; Claude Code, Codex and Antigravity on the systems they support.
 
 | | Cowork | Claude Code | Codex | Antigravity |
 |---|---|---|---|---|
@@ -176,7 +169,7 @@ During packaging, vibebiz may offer to set up `diagram-design` for free-form dia
 
 ## Privacy
 
-vibebiz saves workspace files in your folder or Google Drive and publishes Artifacts privately. Drive workspace files inherit folder access, and packaging may use temporary copies. Your app, enabled integrations and companion tools process the content they receive (see [PRIVACY.md](PRIVACY.md)).
+Vibebiz saves workspace files in your folder or Google Drive and publishes Artifacts privately. Drive workspace files inherit folder access, and packaging may use temporary copies. Your app, enabled integrations and companion tools process the content they receive (see [PRIVACY.md](PRIVACY.md)).
 
 ## Contributing and security
 
@@ -184,7 +177,7 @@ vibebiz saves workspace files in your folder or Google Drive and publishes Artif
 
 ## License
 
-vibebiz is **source-available** under the [PolyForm Noncommercial License 1.0.0](LICENSE), with a separate [commercial license](COMMERCIAL-LICENSE.md).
+Vibebiz is **source-available** under the [PolyForm Noncommercial License 1.0.0](LICENSE), with a separate [commercial license](COMMERCIAL-LICENSE.md).
 
 - **Free** for personal and other noncommercial use, plus strictly internal use by businesses with fewer than 100 employees, contractors and owners combined and under US$1M in gross revenue, funding and other inflows over the preceding 12 months, including affiliates.
 - Larger businesses, paid client services and packaging or redistributing vibebiz as part of a commercial product or service require a written grant, and using vibebiz to build or offer a competing product or service is prohibited.
@@ -193,4 +186,4 @@ Contributors agree to the [CLA](CLA.md). See also [TERMS.md](TERMS.md).
 
 ## Acknowledgements
 
-vibebiz is compatible with Spec Kit 1.4.0 ([what it ports](UPSTREAM.md)). Third-party notices: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+Vibebiz is compatible with Spec Kit 1.4.0 ([what it ports](UPSTREAM.md)). Third-party notices: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).

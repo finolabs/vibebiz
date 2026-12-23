@@ -229,7 +229,7 @@ They change in the same pull request as the behaviour.
 6. "Workspace and outputs", "The fixed layout of the deck, the tech view and the working page render from `exports/data.json` through shared parts" → only the working page uses shared parts. The rules on facts, gaps, figures and labels in that bullet stay.
 7. "Template design work": "work on the export templates" and "fixed layouts filled only from `exports/data.json`" → the section covers the working page's template and the sample decks and documents.
 
-**Constitution** (1.9.0 → 1.10.0, MINOR: materially expanded guidance)
+**Constitution** (1.10.0 → 1.11.0, MINOR: materially expanded guidance)
 
 8. Principle V: when diagram-design is absent, "exports MUST show a table with a 'no diagram' note instead of a substitute drawing" → a designed deck or document draws its own. The deck has done so since spec 012, so the constitution and the product already disagree here.
 9. Principle VII: "the export templates MAY carry the Finolabs palette as their default colours" → the working page's template, and sample outputs made in that palette.

@@ -2,7 +2,7 @@
 
 Fio approved the changes on 16/12/2026 ("Đồng ý" to the list, then "Duyệt" to the spec). The wording below is proposed from that list. It is written in the same pull request as the behaviour, where Fio can read it before the merge.
 
-## Constitution 1.9.0 → 1.10.0 (MINOR)
+## Constitution 1.10.0 → 1.11.0 (MINOR)
 
 **Principle V**, the `diagram-design` bullet.
 

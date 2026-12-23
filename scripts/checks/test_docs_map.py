@@ -3,7 +3,7 @@
 - The skills present in `src/skills/` (folders holding a `SKILL.md`) are exactly
   the skills listed in `src/skills/help/situation-map.md`, `docs/commands.md` and
   the "What ships" sections of `README.md` and `README.vi.md`. A document
-  lists a skill by naming its command, `/vibebiz:<name>`.
+  lists a skill by naming its command, `/vibebiz:<name>`, or the bare `/vibebiz` entry.
 - `README.md` and `README.vi.md` have the same section structure (heading
   levels in order); the Vietnamese "What ships" section is the one at the same
   position as the English one.
@@ -77,7 +77,11 @@ def section(text, index):
 
 def listed(text):
     """Commands named outside fenced code blocks."""
-    return set(COMMAND_RE.findall("\n".join(_lines_outside_fences(text))))
+    prose = "\n".join(_lines_outside_fences(text))
+    names = set(COMMAND_RE.findall(prose))
+    if "`/vibebiz`" in prose:
+        names.add("vibebiz")
+    return names
 
 
 def shipped_skills(root):
@@ -89,10 +93,11 @@ def shipped_skills(root):
 
 def _compare(where, names, skills):
     problems = []
+    commands = {name: "/vibebiz" if name == "vibebiz" else f"/vibebiz:{name}" for name in names | skills}
     for name in sorted(names - skills):
-        problems.append(f"{where} lists /vibebiz:{name}, which is not a shipped skill")
+        problems.append(f"{where} lists {commands[name]}, which is not a shipped skill")
     for name in sorted(skills - names):
-        problems.append(f"{where} does not list /vibebiz:{name}")
+        problems.append(f"{where} does not list {commands[name]}")
     return problems
 
 

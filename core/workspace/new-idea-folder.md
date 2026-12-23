@@ -2,7 +2,7 @@
 
 **When** a new idea folder is created under `specs/`.
 
-- **Number `NNN`**: scan `specs/` for folders named `<digits>-<anything>`. Take the highest number and add one, as three digits with leading zeros (`001`, `014`). Numbers are never reused, so a gap left by a deleted folder stays a gap. `examples/` folders are excluded from numbering; the example is always `000`. If the highest number is 999, stop and tell the user, since the layout allows three digits.
+- **Number `NNN`**: Add one to the highest number of a `specs/NNN-<slug>/` folder. Use three digits with leading zeros (`001`, `014`), starting at `001` when there are no idea folders. If the highest number is 999, stop and tell the user.
 - **Slug** from the idea title:
   1. Strip diacritics: decompose to NFD and drop combining marks; map `đ` to `d` and `Đ` to `D` first, because they do not decompose.
   2. Lowercase.

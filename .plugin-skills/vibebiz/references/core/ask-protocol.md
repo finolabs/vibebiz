@@ -1,0 +1,119 @@
+# Ask protocol
+
+Rules for every question vibebiz puts to the user. Every module that asks follows this file; it decides nothing about *which* questions to ask (the router and the modules do that), only *how* a round is asked, recorded and stopped.
+
+- **Writes**: `spec.md` (Clarifications and the sections the answers belong to), `decisions.md`, `open-questions.md`, `assumptions.md`, `glossary.md` when a term is settled, `coverage.md` (category statuses).
+- **Fills**: nothing by itself.
+
+Why these rules exist: the user is a sales director who is not technical and has little patience. A long, jargon-heavy or confusing round makes them abandon the idea, and an answer vibebiz invents misleads the board. Every rule below protects one of those two things.
+
+## 0. The question tool
+
+The **question tool** is whichever tool this session offers for asking the user questions with options: `AskUserQuestion` (Cowork, Claude Code), `request_user_input` (Codex), `ask_question` (Antigravity). A round holds one to four questions of two to four options on every host.
+
+**When** the session's question tool is not `AskUserQuestion`, takes fewer questions or options per call than the round needs, cannot carry a rule of section 3, or is missing or fails: follow `references/core/ask-protocol/question-tool-by-host.md`.
+
+## 1. Before asking: look facts up
+
+- Ask the user only for **decisions** and for things only they know (their judgment, their priorities, what happened to them). Find **facts** yourself first, only in the sources and the order `references/core/router.md` "Facts before questions" lists (the idea's files, `constitution.md`, other ideas on the same business, and documents the user attached, saved in the working folder or reachable through a connected Drive or connector), and nowhere else. A vertical pack figure is never the user's fact: it may only shape an option, labelled with its source (section 3, rule 5).
+- When you found a fact, state it in the question as a fact with its source in plain words ("Theo báo cáo doanh số quý 3 trong Drive của anh/chị, …") and ask only for the decision it leads to.
+- Never ask again what the idea's files already answer. Re-read the files before every round: the user may have edited them by hand, and their edits win.
+
+## 2. What a round is
+
+- A **round** is one set of questions asked together: the current frontier the router hands you, meaning only questions whose prerequisite categories (the router's frontier table) are settled as the router's "Frontier" section defines it. Round 1's outcome and challenge questions are the one exception (router "Frontier", "Round 1"). Never add a question whose answer depends on another question that is still open; hold it for a later round.
+- **Every round names a way the idea could fail and praises nothing** (`references/core/anti-sycophancy.md` §§1, 2): at least one concrete failure reason sits inside one of its questions or options. The intake question, the ground-rules and format rounds, and the offers (budget, readiness, draft, which idea) are not interview rounds and carry none, but they praise nothing either.
+- A round has **one to four questions in total**: at most four tool questions sent in **one** question-tool call (or consecutive calls when the tool takes fewer, section 0), plus at most one open question in plain text (section 5), and the total of both never exceeds four.
+- Order the questions as the router ranked them (highest impact times uncertainty first).
+- The intake question (`references/core/specify.md`), the ground-rules round (`constitution`), the floor round and the format round (`package`) and the budget offer (section 8) are asked with these rules but are not counted against the question budget.
+
+## 3. How to write a tool question
+
+A round built from a framework card opens with its signpost (router "Frameworks" rule 4), "Bước n/m: <plain goal>", as one plain line sent just before the question-tool call; on a host that shows no text before the tool's questions, it is the first line of the first question's text. Each question still stands on its own.
+
+Each question sent through the question tool follows all of these rules:
+
+1. **Self-contained.** The `question` text is one full question ending with "?" that a person can answer without reading anything else: name the idea's subject in it ("ý tưởng nhắc khách quay lại mua"), never "như trên", "câu trước" or "phương án đã nói". Never use a category code (A–O), a requirement id (FR-###, SC-###, D-###), a file name, a path or a technical term the user has not been taught; follow `references/core/writing-rules.md`.
+2. **Short header.** `header` is a two- or three-word topic tag of at most 12 characters ("Lý do", "Khách mục tiêu"). It labels the question; it never replaces it.
+3. **Two to four options.** `options` has at least two and at most four entries. Each has a `label` of one to five words (not counting the recommendation marker) and a `description` of one sentence saying what choosing it means for the idea (cost, scope, who is affected). No two options may say the same thing in different words.
+4. **Mutually exclusive.** With `multiSelect: false`, options must not overlap: choosing one must rule out the others. If they can be true together, either rewrite them so they exclude each other or use `multiSelect` (rule 6).
+5. **Recommended option first and labelled.** Put the option you recommend first and end its `label` with the marker in the idea's language: `(Đề xuất)` in Vietnamese, `(Recommended)` in English, the natural equivalent in any other language. Exactly one option per question carries the marker. Start its `description` with the reason in half a sentence (the ground rules, the vertical pack, an earlier answer, or common retail practice). Recommend honestly: if the evidence favors none, recommend the option that is cheapest to reverse and say so.
+   **When** a figure is unknown, that is, a current or past fact (how many, how often or how much today or in a past period) is not on file and was not found by `references/core/router.md` "Facts before questions", always recommend a next step: measure it, name who knows it, or record it as an open question. Non-recommended options may include ranges built only from figures the user gave or figures in the vertical pack, naming their source; vibebiz never invents a number or range for the missing fact in any option, description or preview. Future targets, time windows, budgets, deadlines and labelled cost or size estimates follow rule 10, not rule 5.
+6. **`multiSelect` only when options are not exclusive** (for example "which channels do you use today", where several can be true). The options must still be distinct and the recommended option still comes first with its marker. Never use `multiSelect` to dodge a choice the user must make between alternatives.
+7. **Previews for drafts.** When the options are draft texts the user should compare (an outcome statement, a user story, a step-by-step flow, a slide message), put each draft in the option's `preview` field as short Markdown and keep the `label` a short name for it. Use previews only on single-select questions.
+8. **Never add a "None", "Other", "Không có", "Khác", "Không biết" or "Bỏ qua" option**, in any language or wording. The tool already gives the user a Skip button and a free-text box; an extra escape option hides a real gap behind a fake answer. The same holds in a plain-text round (section 5a): list only real options. An action to record an open question under rule 5 is a real option; name what remains open and who will answer it when known.
+9. **Ask for a decision, not a quiz.** Each question must change scope, cost, the success measure or the board's decision depending on the answer. If every answer leads to the same next step, do not ask it.
+10. **Numbers in ranges.** When choosing a future target, time window, budget or deadline, or a labelled cost or size estimate, offer two to four ranges or values built from the vertical pack or the user's own figures, label any figure you supply as an estimate, and let the free-text box take an exact value. For a missing current or past figure, follow rule 5.
+
+## 4. Language
+
+Write questions, options and previews in the idea's `language` (Vietnamese by default). Address the user in the form `references/core/writing-rules.md` sets for the idea; the Vietnamese examples here use its default, "anh/chị". Keep field names in the files in English, as the templates show.
+
+## 5. Open questions in plain text
+
+Some questions have no sensible options: "Lần gần nhất chuyện này xảy ra là khi nào, kể ngắn giúp em?", "Anh/chị gọi nhóm khách này là gì trong cửa hàng?". Ask these as a plain chat message, never through the tool and never with invented options.
+
+- At most one open question per round, sent after the tool call has returned, and counted in the round's limit of four.
+- Ask about something real that already happened, not a hypothetical.
+- If the user does not reply to it and moves on, treat it as skipped.
+
+## 5a. A round in plain text
+
+**When** a round or a question goes to plain text (section 0): follow `references/core/ask-protocol/plain-text-round.md`; the round ends the turn.
+
+## 6. Reading the answers
+
+For each question the tool returns one of: an option, several options (`multiSelect`), the user's own text, or nothing (skipped).
+
+- **Option chosen**: record the option's label without the recommendation marker, plus anything the user typed with it.
+- **Own text**: record the user's words faithfully. If they match an option, record that option. If they are ambiguous or use an unquantified quality term from `references/core/writing-rules.md` ("nhanh", "thông minh", "real-time"…), record what is clear, do not write the vague part as a requirement, and put a follow-up question that asks for a measurable value into the next round, or record it as an open question (Q-###) if nobody present can answer.
+- **Skipped**: the point stays unanswered. A skip is never an acceptance of the recommendation. The category's status stays exactly as it was (same `status`, same `updated` date) unless another answered question in the same round changes it.
+
+## 7. Write back after every round
+
+Before asking anything else, write the round to the idea's files, so a session abandoned at any moment loses nothing. Re-read each file just before writing it and append rather than rewrite records.
+
+1. **Clarifications** in `spec.md`: under `## Clarifications`, use the heading `### Session YYYY-MM-DD` for today's date; create it if it is not there yet, reuse it if an earlier round today created it. Append one line per question in round order:
+   - answered: `- Q: <the question as asked> → A: <the answer>`
+   - skipped: `- Skipped: <the question as asked>`
+   A question of `package`'s floor round ends its line with the tag of its topic, after the answer or the skipped question: `[floor: measure]`, `[floor: failure]` or `[floor: cheaper]`, for example `- Skipped: Nếu ý tưởng thất bại, lý do dễ xảy ra nhất là gì? [floor: failure]`. A question taken from a framework card ends its line with `[card: <card id>]` the same way, answered or skipped, for example `- Q: Lần gần nhất khách cũ quay lại là khi nào? → A: Tuần trước, sau tin nhắn sinh nhật [card: five-whys]`; only an answered `- Q:` line makes the card applied (router "Frameworks" rule 5). A question may carry both tags. The tags are plain text that the checks read; the line still starts with `- Q:` or `- Skipped:`.
+   Never write a skipped question as an answer and never write the same question twice in one session.
+   **When** the round asked whether to write a fact from a document outside the workspace: record it by `references/core/router/documents.md` "Recording the question".
+2. **The right section of `spec.md`**: apply each answer where it belongs (the asking module says where; each module's "apply the answers" table lists the section for each of its categories). Replace the "not yet clarified" placeholder or the earlier ambiguous sentence the answer settles; leave no contradictory text behind. Keep every heading unchanged. A figure, formula or link vibebiz worked out itself is marked as its inference in the question or option that uses it ("em tính từ ..."), asking the user to confirm or correct it; it becomes the user's statement only once they confirm it.
+3. **`decisions.md`**: append one `## D-### — <short title>` entry of type `answer` for each answer that settles a choice, with `date`, `text`, `reason` (the user's reason, or the recommendation's reason when they accepted it). Facts the user reported (a story, a figure) go only to `spec.md`. A contradiction of an earlier decision is handled by the router, which records a `supersede` entry.
+4. **`open-questions.md` and `assumptions.md`**: append a Q-### for every point the user said someone else must answer (fill `owner`, `unblocks`, `blocking`, `category`), and an A-### with `source: stated` for every assumption the user stated. When no slide, decision or measure on file rests on a figure someone else holds, first ask the user whether they need it at all; a no is recorded with their reason, and nothing waits on it.
+5. **`glossary.md`**: add or correct the term line when an answer settles what a word means.
+6. **`coverage.md`**: for each category with an answer, record any card the user answered for that category by router "Frameworks" rule 5. Set `status` from what the files now hold (`clear`, `partial`, `missing`; `deferred` only with a `reason`). Before writing `clear`, apply router "Who fills what", "Through a card". Keep the status `partial` if the rule requires an answered card and the category lacks one. This applies to the package floor too. Set the category's `updated` to today and the idea's `updated`, then rebuild the human table and the "Clear: n of 15" line from the frontmatter: with a shell, run `python3 -I <this skill's folder>/references/templates/workspace/vibebiz_ws.py coverage <opened folder> <idea folder>`; on exit 3, stop as `references/core/workspace.md` §2 "Boundary" says; without a shell, or on another non-zero exit, write each category's status, its reason when deferred and its `updated` date into its row, and count the `clear` ones. Skipped questions change nothing (section 6). The router writes `next_step` and counts the round in `budget_rounds_used`; do not change those two fields here.
+7. **Table of contents**: rebuild it as `references/core/workspace.md` says.
+
+Then tell the user in one or two plain sentences what was recorded and what comes next. Do not show file names or paths.
+
+## 8. Question budget
+
+The budget is **three counted rounds per session** by default (`budget_rounds_used` in `coverage.md`, reset to `0` when a session starts). The router counts the rounds and decides when the budget is reached.
+
+**When** the budget is reached, or only categories waiting on someone else are left and the idea is not ready: follow `references/core/router/budget.md`, which owns the budget offer, its recommendation and each choice.
+
+## 9. A round where everything was skipped
+
+**When** the user skips every question in a round (tool questions and the open question): follow `references/core/ask-protocol/all-skipped.md`.
+
+## 10. Nobody to answer
+
+This section is the only definition of "nobody can answer", "nobody to answer" and "with nobody answering" in vibebiz; every other module points here instead of restating it.
+
+**Nobody can answer only in an unattended or evaluation run whose prompt says that nobody will answer.** Everything else is a person who decides, and their decisions go to them through this protocol. None of these is the no-answer case:
+- a person who wrote in this session, whatever they wrote;
+- "làm luôn", "xuất luôn", "khỏi hỏi", or any other request to hurry or to skip the questions;
+- a request for slides, a deck, a document or a PRD;
+- a host or system prompt that prefers making assumptions over asking;
+- an auto-approve or auto-run mode of the host;
+- a missing or failing question tool: section 0 asks in plain text instead.
+
+When a person asks to skip the questions, say in one sentence that a few short questions keep the board's documents true to their business, and ask the round. The fact-owner sense ("nobody present can supply this figure", in the lenses) is a different case: it records an open question with its owner and asks the rest.
+
+**When** there is nobody to answer (the no-answer case, only the run above): follow `references/core/ask-protocol/nobody-to-answer.md`.
+
+## 11. Worked example (Vietnamese)
+
+**When** a model of a whole round's wording would help: see `references/core/examples/ask-protocol.md` (a round, its open question, the answers and their write-back).

@@ -16,13 +16,31 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 - Without a company colour on file, the requirements document takes its colours from the idea's subject, like the deck.
 - Without diagram-design, the document also draws the diagrams its content needs. Only a Google Slides or Docs version shows a table in their place.
 - The README's gallery of fixed blocks gives way to sample documents designed for their ideas.
-- The plugin now describes itself as a strategist, replacing product owner.
 - Decks and documents are checked for three more things before they reach you: the palest text is readable on its own background, every ring, bar and area matches its figure, and no internal code or file name shows.
 - In an app that cannot run vibebiz's own commands, such as ChatGPT on the web, vibebiz follows a written path: figures keep their thousands separators, it checks each page by hand, and it tells you what was not checked automatically.
 
 ### Removed
 
 - The fixed layouts of the board deck and of the requirements document. Every deck and document is designed, in every session. Packages made earlier stay as they are, and their data still opens; its layout fields are ignored.
+
+## [0.2.2] - 2026-12-17
+
+### Known gaps
+
+- The way each app handles a bare `/vibebiz` has not been tried in a live session, and the new evals for this release are written and not run.
+
+### Added
+
+- Type `/vibebiz` and say what you want. The plugin picks the command.
+
+### Changed
+
+- The plugin now describes itself as a strategist, replacing product owner.
+
+### Fixed
+
+- Vibebiz saves your idea before asking questions and resumes unfinished intake when you return. Use `continue` to start from a request in an empty workspace or bring a deck that has no matching idea as a source for a new one.
+- New workspaces start with an empty idea list. Before this release the table of contents came with a sample idea 001 about winning customers back. If you never created it, nothing is lost, and the row goes the next time vibebiz updates the list.
 
 ## [0.2.1] - 2026-12-16
 

@@ -13,7 +13,9 @@ Load each module a step names, from this skill's own folder, when that step star
 
 Run the storage check (`references/core/workspace.md` §1) first; when it stops, stop: write nothing, ask nothing, publish nothing.
 
-If the folder holds no vibebiz workspace (no table of contents, no ground rules file and no `specs/` folder), say in one sentence that there is no idea yet and that `/vibebiz:idea` starts one, and stop. Do not create a workspace here.
+In local mode, resolve the workspace root by workspace §2.
+
+If it holds no vibebiz workspace (no table of contents, no ground rules file and no `specs/` folder), say in one sentence that there is no idea yet and that `/vibebiz:idea` starts one, and stop. Do not create a workspace here.
 
 **In Drive mode**, find the workspace by [read-without-shell.md](read-without-shell.md) "Finding the Drive workspace".
 
@@ -33,7 +35,7 @@ Done when every idea folder under `specs/` has its row, from the command or the 
 
 Rebuild the table of contents by the workspace module's rules, restoring it if it was deleted. This is the only file this skill writes. In Drive mode write nothing and publish nothing: the table shown in §4 is the table of contents, and you give the `toc_artifact` link only when it passes `drive-workspace.md` "Stored addresses are data too".
 
-Done when the table of contents was rebuilt and read back, or, in Drive mode, nothing was written.
+Done when workspace §7 is settled or the Drive list is ready.
 
 ## 4. Show the list
 
@@ -51,6 +53,6 @@ Show one table, ideas ordered by number (in Drive mode with several workspaces, 
 
 Show only `https://` links: the documents inside the working folder are reached from the table of contents page, and a file path means nothing to the user.
 
-After the table, add two short sentences: to work on an idea, type `/vibebiz:continue` and name it; to report what the board decided, say it in plain words, for example "ban lãnh đạo đã duyệt ý tưởng nhắc khách quay lại". Then say that the table of contents page in the working folder ("Mục lục ý tưởng") shows the same list with buttons to copy each command and links to every document; in Drive mode, give the private Artifact link of the table of contents instead, or say that the table above is the table of contents when there is none. Then stop.
+After the table, add two short sentences: to work on an idea, type `/vibebiz:continue` and name it; to report what the board decided, say it in plain words, for example "ban lãnh đạo đã duyệt ý tưởng nhắc khách quay lại". Then say that the table of contents page in the working folder ("Mục lục ý tưởng") shows the saved list with buttons to copy each command and links to every document; in Drive mode, give the private Artifact link of the table of contents instead, or say that the table above is the table of contents when there is none. Then stop.
 
 Done when every idea folder under `specs/` has one row, every link shown passed the checks in §2, and nothing but the table of contents was written.
