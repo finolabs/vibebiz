@@ -178,6 +178,20 @@ class Designed(unittest.TestCase):
             self.stops(idea, doc(data, style='h2::after{content:"14%"}'), "doc-token: the style")
             self.stops(idea, doc(data, body="<b class={{N-01}}>x</b>"), "doc-token: ")
 
+    def test_a_dotted_figure_id_fills_and_an_unknown_one_stops(self):  # spec 013 C2: the checker's grammar has dots
+        def edit(data):
+            base = next(n for n in data["numbers"] if n["id"] == "N-02")
+            figure = {k: v for k, v in base.items() if k != "estimate"}
+            figure.update(id="N-budget.2026", value=1200, unit="triệu")
+            data["numbers"].append(figure)
+        with Idea(edit) as idea:
+            data = idea.data()
+            text = doc(data, body="<p>{{N-budget.2026}}</p>", figures=INSIDE + ("N-budget.2026",))
+            result, page = self.pack(idea, text)
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertIn("1.200 triệu", page)
+            self.stops(idea, doc(data, body="<p>{{N-budget.2027}}</p>"), "doc-token: ")
+
     def test_an_estimate_carries_its_label(self):
         with Idea() as idea:
             data = idea.data()

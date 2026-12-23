@@ -180,7 +180,7 @@ class Document(deck.Slides):
     def fill(self, match, hidden):
         key = match[1]
         if key not in self.texts:
-            if "." in key:
+            if "." in key and key not in self.figures:
                 self.stop("doc-token", "has {{%s}}, which names no recorded item" % key)
                 return ""
             return super().fill(match, hidden)
