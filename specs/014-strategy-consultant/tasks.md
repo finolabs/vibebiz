@@ -50,9 +50,9 @@
 
 ## Phase 7: Proof and docs (stage 4)
 
-- [ ] T019 worker: retire the 70 cases of `evals/frameworks/` and the 5 on category order in `evals/routing/`, keeping the two by-name cases and the name grader; reduce the four depth cases in `evals/lenses/`; write the 8 cases of quickstart.md in `evals/advice/`; replace the card rules in `evals/persona/score.py`. Written, not run
-- [ ] T020 worker: the two examples in `examples/` show `advice.md` and the new way; rebuild their pages only where the data changed
-- [ ] T021 worker: README pair, `docs/`, `src/skills/help/`, `CHANGELOG.md`; the workflow diagram redrawn, the unused card and route diagrams removed (FR-026)
+- [x] T019 worker: retire the 70 cases of `evals/frameworks/` and the 5 on category order in `evals/routing/`, keeping the two by-name cases and the name grader; reduce the four depth cases in `evals/lenses/`; write the 8 cases of quickstart.md in `evals/advice/`; replace the card rules in `evals/persona/score.py`. Written, not run
+- [x] T020 worker: the two examples in `examples/` show `advice.md` and the new way; rebuild their pages only where the data changed
+- [x] T021 worker: README pair, `docs/`, `src/skills/help/`, `CHANGELOG.md`; the workflow diagram redrawn, the unused card and route diagrams removed (FR-026)
 - [ ] T022 coordinator: read the whole core once as an owner would meet it, against contracts/conversation.md
 - [ ] T023 worker: draft pull request; one code review and one security review by another agent family; one re-review at most
 - [ ] T024 coordinator: **stop for Fio**: run one paid case after his yes, report its price, then the other seven after his yes
