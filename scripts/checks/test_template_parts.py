@@ -1085,6 +1085,15 @@ class WorkingPage(unittest.TestCase):
         self.assertEqual(tt.DATA_SCRIPT_RE.findall(assemble("working-page-files", data)), ["\nnull\n"])
         self.assertEqual(json.loads(tt.DATA_SCRIPT_RE.findall(assemble("working-page", data))[0]), json.loads(data))
 
+    def test_assembly_by_hand_leaves_the_data_out_of_a_several_files_page(self):
+        guide = (ROOT / "core" / "package-branches.md").read_text(encoding="utf-8")
+        steps = guide.split("\n## 7a. ", 1)[1].split("\n## ", 1)[0].splitlines()
+        fill = next(l for l in steps if l.startswith("3. **Fill the shell**"))
+        back = next(l for l in steps if l.startswith("**Read back.**"))
+        self.assertRegex(fill, r"`SAMPLE_DATA` with the text `null` for `working-page-files`[^.]+"
+                               r"for `working-page` with the text of the page's data")
+        self.assertRegex(back, r"it holds `null` for `working-page-files`, and for `working-page` it parses as JSON and equals the page's data")
+
     def test_gap_estimate_label_and_missing_figure(self):
         def add_risk(folder):
             edit_json(folder / "page.json", lambda p: p["topics"].append(

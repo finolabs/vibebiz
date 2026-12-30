@@ -4,6 +4,10 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Fixed
+
+- When you ask to share an idea's page without vibebiz's view, the people you share it with can no longer find that view, on the page or in its source. vibebiz sends the whole page again, so nothing from an earlier version stays behind, also in an app that cannot run vibebiz's own commands. A page that already shows no view is now held as it is before you get the sharing steps, so a later session cannot add the view; it changes again only when you ask for updates.
+
 ## [0.2.3] - 2026-12-30
 
 Vibebiz now works the way a senior strategist does. It looks for the question that matters, tells you what it thinks and why, asks only what could change its advice, and ends with one recommendation. You decide.
