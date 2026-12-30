@@ -426,6 +426,11 @@ class AdviceReader(unittest.TestCase):
             with self.subTest(path.name):
                 self.assertEqual(advice_problems(path.read_text(encoding="utf-8")), [])
 
+    def test_examples_pass(self):
+        for path in [e / "advice.md" for e in sorted((ROOT / "examples").iterdir()) if e.is_dir()]:
+            with self.subTest(path.parent.name):
+                self.assertEqual(advice_problems(path.read_text(encoding="utf-8")), [])
+
     def test_bad_versions_report_the_problem(self):
         for name, (source, old, new, fragment) in self.BAD.items():
             with self.subTest(name):
