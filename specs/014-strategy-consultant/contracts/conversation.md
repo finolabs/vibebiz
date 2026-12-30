@@ -38,7 +38,7 @@ Fictional: a chain of 12 shoe shops. Every figure is the owner's or comes from t
 > Em đang nghĩ thế này, và mới là nhận định ban đầu: việc cần quyết có thể không phải là làm app, mà là làm sao để khách tìm được đúng size khi quay lại. Trong file bán hàng tháng 11, 6 trên 12 cửa hàng hết size 38 và 39 từ tuần thứ hai. Nếu khách bỏ đi vì hết size, tích điểm không giữ được họ. Nếu khách vẫn mua đủ mà chỉ ghé thưa, app lại đáng cân nhắc.
 >
 > 1. *Khi khách cũ quay lại mà không mua, nhân viên hay nghe lý do gì nhất?* Hết size (Đề xuất) / Giá / Không có mẫu mới
-> 2. *Anh/chị muốn thấy kết quả gì, sau bao lâu?* Tỷ lệ khách mua lần hai / Doanh thu từ khách cũ / Lượt ghé
+> 2. *Anh/chị muốn thấy kết quả gì, sau bao lâu?* Tỷ lệ khách mua lần hai (Đề xuất) / Doanh thu từ khách cũ / Lượt ghé
 
 The owner answers "hết size" and "tỷ lệ khách mua lần hai, sau 6 tháng":
 
