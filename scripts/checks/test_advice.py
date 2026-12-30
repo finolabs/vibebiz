@@ -700,6 +700,9 @@ class OnThePage(unittest.TestCase):
             self.reach(page, stop, "hold")
         if then == "step 4":
             done.append("send")
+            if re.search(r"(?i)\bwrite\b", self.share_step(4).split("by §5", 1)[0]):  # a write of its own, before §5
+                page["text"] = "free"
+            self.reach(page, stop, "step 4")
             if not self.send(page, "free", send, record, stop, whole=True, state="paused")[1]:
                 return "wait"
         if page["local"]:
@@ -709,7 +712,8 @@ class OnThePage(unittest.TestCase):
     @staticmethod
     def page(view=False, build="old", state="on", shared=False, local=False):
         text = "view" if view else "free"
-        return {"text": text, "shown": text, "build": build, "state": state, "shared": shared, "local": local, "address": "old"}
+        return {"text": text, "shown": text, "build": build, "state": state, "shared": shared, "local": local,
+                "address": None if local else "old"}
 
     def test_each_starting_state_has_one_path_to_one_ending(self):
         page, sent = self.page, ["ask", "pause", "send"]
@@ -745,7 +749,7 @@ class OnThePage(unittest.TestCase):
             with self.subTest(name):
                 did, after, end = self.prepare(start, **options)
                 self.assertEqual((did, after["state"], after["build"], end), (done, state, build, ending))
-                self.assertEqual(after["address"], "new" if options == {"send": "moved"} else "old")
+                self.assertEqual(after["address"], "new" if options == {"send": "moved"} else start["address"])
 
     def test_a_retry_interrupted_during_the_hold_stays_in_doubt(self):  # B1 of both reviews of pull request 115
         for stop in ("send", None):  # the send reached a new address; the session ended, or the record failed
@@ -760,7 +764,7 @@ class OnThePage(unittest.TestCase):
     def test_the_session_after_any_interruption_ends_with_a_page_without_the_view(self):
         starts = [self.page(view=view, build=build, state=state, local=local) for view in (True, False)
                   for build in ("old", None) for state in ("on", "paused", "stopped") for local in (True, False)]
-        for stop in ("hold", "null", "text", "send", "map", "build"):
+        for stop in ("hold", "step 4", "null", "text", "send", "map", "build"):
             for start in starts:
                 for send in ("ok",) if start["local"] else ("ok", "moved"):
                     with self.subTest(stop=stop, send=send, **start):
@@ -839,7 +843,8 @@ class OnThePage(unittest.TestCase):
     def test_a_failed_pause_record_ends_share_preparation_before_any_send(self):
         self.assertRegex(self.share_step(3), r"If recording or verification fails, say the page still shows your view, or, where it "
                                              r"does not, that a later session could add it: \*\*wait\*\*")
-        self.assertRegex(self.share_step(4), r"Write `idea\.sentence` and `next` as in §3 for a shared page and send by §5")
+        self.assertRegex(self.share_step(4), r"^4\. \*\*Send\.\*\* Send by §5 with the wording of §3 for a shared page in "
+                                             r"`idea\.sentence` and `next`, which §5 step 2 writes after `build: null`\.")
 
     def test_a_failed_send_keeps_the_pause_and_ends_before_sharing_instructions(self):
         self.assertRegex(self.share_step(4), r"If the send fails, use §5 step 5, keep the pause and say the page still shows, or may "
@@ -854,6 +859,7 @@ class OnThePage(unittest.TestCase):
     def test_every_update_clears_the_build_before_any_other_write(self):
         write = self.update_step(2)
         self.assertRegex(write, r"first `build: null` in `page\.json`, keeping the old value for step 4, then `figures\.json`")
+        self.assertIn("Until that `null` is saved, write nothing else in `view/`, a rebuild or a new `idea.sentence` included", write)
         self.assertNotIn("share preparation", write)
         self.assertRegex(self.update_step(4), r"manifest's `build` differs from the one before step 2")
         self.assertRegex(self.update_step(5), r"failed[^;]+; `build` stays `null`, so the next permitted update sends everything")
