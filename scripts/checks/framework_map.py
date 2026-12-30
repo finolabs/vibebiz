@@ -6,7 +6,7 @@ Each card declares four link keys in its frontmatter:
   instead_of:   [card ids]            declared on both sides
   revisit_when: [codes A-O, board-changes, tech-review]
 
-`check` validates the links across a folder; `render` writes docs/framework-map.md and packs/framework-index.md (the router's lookup),
+`check` validates the links across a folder; `render` writes docs/framework-map.md and packs/framework-index.md (the lookup for cards),
 the plain-Vietnamese table `help` reads. Python 3.10+ standard library only.
 
 Run: python3 scripts/checks/framework_map.py check
@@ -116,7 +116,7 @@ def render(directory: Path = CARDS_DIR) -> str:
 
 
 def render_index(directory: Path = CARDS_DIR) -> str:
-    """The router's lookup from a category to the cards that fill it, built from card frontmatter."""
+    """The lookup from a category to the cards about it, built from card frontmatter."""
     cards = _cards(directory)
     by_slot: dict[tuple[str, str], list[str]] = {}
     for cid, d in cards.items():
@@ -126,8 +126,10 @@ def render_index(directory: Path = CARDS_DIR) -> str:
         "# Framework card index",
         "",
         "Generated from the cards in `frameworks/` by `scripts/build_indexes.py`; do not edit. "
-        "Choose a card from the \"Selection\" rows, then open only that card: its file stays the authority "
-        "for \"When to use\", \"When not to use\", `revisit_when` and `plain_goal`.",
+        "The cards are background knowledge: open the one that would sharpen the current question, combine or adapt "
+        "several, or reason without any (`references/core/advise.md` §6). The links between cards say what goes well "
+        "together, not an order to follow. A card's own file is the authority for \"When to use\", \"When not to use\" "
+        "and \"Common misuse\".",
         "",
         "## By category",
         "",

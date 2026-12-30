@@ -27,7 +27,7 @@ A way to look at an idea from one viewpoint at a time instead of in an argument:
 
 ## When not to use
 
-- The board expects a view of the company's strengths and weaknesses beside outside opportunities and threats: use `swot`. Choose one of the two for a category.
+- The board expects a view of the company's strengths and weaknesses beside outside opportunities and threats: use `swot`.
 - The risk is a specific way the rollout could fail: use `pre-mortem`, which this card's caution view can feed.
 - The decision-makers already agree and only facts are missing; ask for the facts directly.
 

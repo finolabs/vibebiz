@@ -19,7 +19,7 @@ A way to judge whether money spent now is worth a return that arrives over sever
 
 ## When to use
 
-- The cost of the chosen route is on file year by year (from `tco` or `build-buy-partner-roi`), and M is `missing` or `partial` because nobody has weighed it against the return over the years.
+- The cost of the chosen route is on file year by year (from `tco` or `build-buy-partner-roi`), and nobody has weighed it against the return over the years.
 - The return starts late or grows over time (a store network ramping up, a contract over several years), so a simple yearly comparison misleads.
 - Finance or the board asks "is it worth it" and "when do we get the money back".
 
@@ -55,7 +55,7 @@ Never invent a return, a rate or a cost: a figure nobody present can give become
 
 - Mixing yearly costs from one route with returns from another.
 - Picking a low rate so the total looks good; the rate comes from finance and is stated with its source.
-- Counting a return that the outcome lens never set as a target.
+- Counting a return that nobody set as a target.
 - Presenting the present value as exact; a small change in a late year's return can flip it, which the low scenario must show.
 
 ## Fashion example (fictional)

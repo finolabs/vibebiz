@@ -21,7 +21,7 @@ A way to count what a chosen route really costs over the years it is used, not o
 
 ## When to use
 
-- The route is chosen (D is clear: buy, build or partner) and M is `missing` or `partial` because only the purchase or build price is on file.
+- The route is chosen (buy, build or partner) and only the purchase or build price is on file.
 - The route has costs that recur: a subscription, devices, support, or store staff time that changes.
 - The board will ask "what does this cost us every year from now", not "which route is best".
 
