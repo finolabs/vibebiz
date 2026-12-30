@@ -1,0 +1,208 @@
+{
+  "idea": {
+    "id": "002",
+    "title": "Phiếu bàn giao ca trên điện thoại",
+    "language": "vi",
+    "version": "2026-12-22",
+    "draft": false,
+    "estimate_status": "not-applicable"
+  },
+  "board": {
+    "slides": [
+      {
+        "n": 1,
+        "title": "Duyệt {{N-03}} để thử phiếu bàn giao ca trong ba tháng",
+        "message": "Bốn cửa hàng bắt đầu từ đầu tháng 1.",
+        "source_fields": [
+          "Plan"
+        ],
+        "blocks": [],
+        "diagram": null,
+        "frameworks": []
+      },
+      {
+        "n": 2,
+        "title": "Mỗi tháng quỹ lệch {{N-01}} vì hai ca đếm hai cách",
+        "message": "Không ai ghi lại số tiền lúc giao ca.",
+        "source_fields": [
+          "Problem & Why"
+        ],
+        "blocks": [],
+        "diagram": null,
+        "frameworks": [
+          {
+            "id": "five-whys",
+            "name": "5 Whys",
+            "result": "Hai ca đếm tiền bằng hai cách"
+          }
+        ]
+      },
+      {
+        "n": 3,
+        "title": "Lệch quỹ còn dưới {{N-02}} mỗi tháng là đạt",
+        "message": "Đo bằng sổ quỹ hằng tháng.",
+        "source_fields": [
+          "Outcome",
+          "SC-001"
+        ],
+        "blocks": [],
+        "diagram": null,
+        "frameworks": [
+          {
+            "id": "smart",
+            "name": "SMART goals",
+            "result": "Mục tiêu có số và có hạn"
+          }
+        ]
+      },
+      {
+        "n": 4,
+        "title": "Biểu mẫu có sẵn đủ dùng và rẻ nhất",
+        "message": "Đã so với không làm gì, chỉ sửa quy trình và mua phần mềm.",
+        "source_fields": [
+          "Alternatives"
+        ],
+        "blocks": [],
+        "diagram": null,
+        "frameworks": [
+          {
+            "id": "build-buy-partner-roi",
+            "name": "Build, buy or partner with return and payback",
+            "result": "Biểu mẫu có sẵn rẻ nhất"
+          }
+        ]
+      },
+      {
+        "n": 5,
+        "title": "Hai trưởng ca cùng xác nhận một con số",
+        "message": "Mất chưa tới một phút mỗi ca.",
+        "source_fields": [
+          "User Story 1"
+        ],
+        "blocks": [],
+        "diagram": null,
+        "frameworks": []
+      },
+      {
+        "n": 6,
+        "title": "Đợt đầu chỉ có tiền mặt",
+        "message": "Hàng hóa bàn giao để sau.",
+        "source_fields": [
+          "Scope"
+        ],
+        "blocks": [],
+        "diagram": null,
+        "frameworks": []
+      },
+      {
+        "n": 7,
+        "title": "Tổng chi phí thử là {{N-03}}",
+        "message": "Con số này là giả định.",
+        "source_fields": [
+          "Cost & Risk"
+        ],
+        "blocks": [],
+        "diagram": null,
+        "frameworks": []
+      },
+      {
+        "n": 8,
+        "title": "Rủi ro lớn nhất là điền cho có",
+        "message": "Dừng nếu sau hai tháng không giảm.",
+        "source_fields": [
+          "Cost & Risk"
+        ],
+        "blocks": [],
+        "diagram": null,
+        "frameworks": [
+          {
+            "id": "pre-mortem",
+            "name": "Pre-mortem",
+            "result": "Nhân viên điền cho có"
+          }
+        ]
+      },
+      {
+        "n": 9,
+        "title": "Thử ba tháng, xem lại mỗi tháng",
+        "message": "Chủ chuỗi quyết định mở rộng vào tháng 4.",
+        "source_fields": [
+          "Plan"
+        ],
+        "blocks": [],
+        "diagram": null,
+        "frameworks": []
+      },
+      {
+        "n": "appendix",
+        "title": "Còn một giả định chưa kiểm chứng",
+        "message": "Mọi trưởng ca có điện thoại dùng được biểu mẫu.",
+        "source_fields": [
+          "Assumptions"
+        ],
+        "blocks": [
+          {
+            "type": "text",
+            "text": "Chi phí {{N-03}} là giả định theo kế hoạch."
+          }
+        ],
+        "diagram": null,
+        "frameworks": []
+      }
+    ],
+    "frameworks": [
+      {
+        "id": "five-whys",
+        "name": "5 Whys",
+        "result": "Hai ca đếm tiền bằng hai cách"
+      },
+      {
+        "id": "smart",
+        "name": "SMART goals",
+        "result": "Mục tiêu có số và có hạn"
+      },
+      {
+        "id": "build-buy-partner-roi",
+        "name": "Build, buy or partner with return and payback",
+        "result": "Biểu mẫu có sẵn rẻ nhất"
+      },
+      {
+        "id": "pre-mortem",
+        "name": "Pre-mortem",
+        "result": "Nhân viên điền cho có"
+      }
+    ]
+  },
+  "framework_trace": true,
+  "numbers": [
+    {
+      "id": "N-01",
+      "value": 6,
+      "unit": "triệu đồng",
+      "source": "Sổ quỹ bốn cửa hàng",
+      "period": "tháng 11/2026",
+      "label": "measured"
+    },
+    {
+      "id": "N-02",
+      "value": 2,
+      "unit": "triệu đồng",
+      "source": "Mục tiêu của chủ chuỗi",
+      "period": "sau ba tháng",
+      "label": "assumed"
+    },
+    {
+      "id": "N-03",
+      "value": 8,
+      "unit": "triệu đồng",
+      "source": "Kế hoạch, cỡ S",
+      "period": "ba tháng thí điểm",
+      "label": "assumed"
+    }
+  ],
+  "gaps": [],
+  "links": {
+    "board_artifact": null,
+    "slides": null
+  }
+}

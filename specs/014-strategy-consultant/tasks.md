@@ -39,14 +39,14 @@
 
 **Test on its own**: both examples package; a deck with another order passes; one that leaves out the decision, the options or the risks fails.
 
-- [ ] T014 [US5] worker: `core/package.md`, `core/plan.md`, `core/checklist.md` and `core/analyze.md` read `core/self-check.md`; the builders' details are asked after the format round only when the document is chosen (FR-018 to FR-020)
-- [ ] T015 [US5] worker: failing test first, then `scripts/checks/package_check.py` accepts a `framework_reasons` line naming existing records or the old `[card: ]` tag; `board.order` and `board.left_out` for every kind with the always-shown parts of data-model.md; rebuild `src/templates/exports/pack.py`
-- [ ] T016 [US5] worker: `core/export-guidelines.md`, `core/deck-design.md` and `core/document-design.md` build the argument from the owner's decision, and show no disagreement (FR-013, FR-021)
-- [ ] T017 [US2] worker: `core/working-page.md` and `src/skills/status/SKILL.md` start with the current view and the next step; no count of categories as progress
+- [x] T014 [US5] worker: `core/package.md`, `core/plan.md`, `core/checklist.md` and `core/analyze.md` read `core/self-check.md`; the builders' details are asked after the format round only when the document is chosen (FR-018 to FR-020)
+- [x] T015 [US5] worker: failing test first, then `scripts/checks/package_check.py` accepts a `framework_reasons` line naming existing records or the old `[card: ]` tag; `board.order` and `board.left_out` for every kind with the always-shown parts of data-model.md; rebuild `src/templates/exports/pack.py`
+- [x] T016 [US5] worker: `core/export-guidelines.md`, `core/deck-design.md` and `core/document-design.md` build the argument from the owner's decision, and show no disagreement (FR-013, FR-021)
+- [x] T017 [US2] worker: `core/working-page.md` and `src/skills/status/SKILL.md` start with the current view and the next step; no count of categories as progress
 
 ## Phase 6: US6 Ideas already started keep working (stage 3)
 
-- [ ] T018 [US6] worker: fixtures of an idea from v0.2.2, half way and packaged, in `scripts/checks/fixtures/`; tests that both validate, that the packaged one still passes the package check, and that the loads for `continue` say how `advice.md` is written from the files
+- [x] T018 [US6] worker: fixtures of an idea from v0.2.2, half way and packaged, in `scripts/checks/fixtures/`; tests that both validate, that the packaged one still passes the package check, and that the loads for `continue` say how `advice.md` is written from the files
 
 ## Phase 7: Proof and docs (stage 4)
 
