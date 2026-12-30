@@ -42,7 +42,7 @@ Reasons and rejected options are in [research.md](research.md), the new file in 
 5. **Cards**: open one when it helps, combine or adapt, or use none. The index loses the "one card per category" columns that nothing reads any more. When a method shapes the content, one line says which records it rests on; the package check reads that line.
 6. **Several initiatives, or something already running**, are kinds of question, not flows. The initiatives become the options being weighed. Two unrelated problems are still split.
 7. **Crisis and uncertainty** stay as judgement: a crisis is handled first, and a result nobody can know in advance leads to a small test. The four depth levels no longer decide how many questions are asked.
-8. **The deck follows the argument.** Its nine parts already hold facts, not a look. A review can already reorder them or leave one out with a reason; every deck now can. The decision asked for comes first, and the options and risks are never left out.
+8. **The deck follows the argument.** Its nine parts hold facts, not a look. A review can already reorder them or leave one out with a reason; every deck now can. The decision asked for comes first, and the options and risks are always shown ([data-model.md](data-model.md)).
 9. **Details for the builders** (data, connected systems, operating needs, exceptions, terms) are asked after the owner chooses the requirements document. The deck does not wait.
 10. **What the owner sees** on the working page and in `status` starts with the current view and the next step. The count "9/15" no longer appears as progress.
 

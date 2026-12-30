@@ -54,4 +54,9 @@ No field is added, renamed or removed, and no status value is new.
 
 ## `data.json`
 
-`board.order` and `board.left_out` are allowed for every kind. Never left out: the decision asked for, the options weighed, the risks, the appendix.
+`board.order` and `board.left_out` are allowed for every kind. The parts keep their numbers, which name what a part holds, not its place. An idea with no `order` keeps today's order.
+
+| Kind | Comes first when `order` is written | Never left out |
+|---|---|---|
+| new initiative | 1, the decision asked for | 1, 4 (options), 8 (risks), appendix |
+| something already running | 9, the proposal | 9 and the appendix, as today; the proposal names the options weighed and the risks of going on |

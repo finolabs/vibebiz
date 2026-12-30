@@ -7,6 +7,8 @@
 3. **One concrete way the idea or the view could be wrong**, inside a question or an option.
 4. No method name, step counter, category name or count of what is filled in.
 
+vibebiz stops asking, and recommends, when nothing still unknown would change the recommendation, even with budget left.
+
 Round 1 also asks for the result and its measure, unless the owner already gave them.
 
 ## What a recommendation has

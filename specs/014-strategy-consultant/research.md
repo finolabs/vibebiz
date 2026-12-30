@@ -36,7 +36,7 @@ Facts come from reading the repository at `d402b30f`. No model run was made.
 
 - **Decision**: cards are opened when useful. When a method shapes the content, its id goes in `frameworks` as today, and `framework_reasons` names the records it rests on (for example `D-004, A-002`). The package check accepts either that line or the old `[card: …]` answer.
 - **Why**: FR-017 needs a named method to rest on something on file, and the field already exists. Old ideas keep passing.
-- **Known limit**: an idea worked on with the new version and then packaged with v0.2.2 can be refused there, because v0.2.2 looks for the old tag. Upgrading fixes it.
+- **Known limit**: an idea worked on with the new version and then packaged with v0.2.2 can be refused there, because v0.2.2 looks for the old tag. It also reopens categories settled without a card, and refuses a deck whose parts were reordered or left out. Nothing is lost or changed in the idea's files, and upgrading fixes it. An untouched old idea is not affected.
 - **Never from memory** stays: a method named in an output needs its card, so its origin is credited correctly.
 
 ## R7. Deciding what to ask
@@ -61,4 +61,4 @@ Facts come from reading the repository at `d402b30f`. No model run was made.
 - **Retired**: the 70 framework-choice cases and the 5 on category order. Two by-name cases and the "no framework name in a question" grader move to the new suite. The four depth cases are reduced to crisis and small test.
 - **New suite `evals/advice/`**, 8 cases: wrong problem; sound idea; competing initiatives; contradicting facts; pushback without a fact; pushback with a fact; "làm luôn"; an idea from v0.2.2 continued.
 - **Persona suite**: the card rule and the card trace leave the scorer; the current view, the reason for each question and the single recommendation come in.
-- **Cost**: the repository holds no reliable price for a run. The number of runs and a price measured on one case go to Fio before the full run.
+- **Cost**: on 13/11/2026, 32 one-message cases cost 10.93 USD (`evals/RESULTS.md`). The new cases take several rounds and will cost more each. The number of runs and a price measured on one case go to Fio before the full run.

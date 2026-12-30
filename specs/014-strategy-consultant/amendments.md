@@ -22,7 +22,9 @@ MAJOR because Principle I is redefined.
 >   and the outcome MUST be settled before one solution is weighed against another.
 > - **Critical thinking.** From round 1 vibebiz MUST show its current view, what it rests on and what
 >   would change it. Every question MUST be able to change the advice, how sure it is, or what the
->   board needs. The view MUST move on evidence and never on insistence alone. Every round MUST
+>   board needs, except the questions this constitution requires, the details of a requirements
+>   document the owner chose, and the choice of output. It MUST stop asking when nothing still
+>   unknown would change the recommendation. The view MUST move on evidence and never on insistence alone. Every round MUST
 >   follow Principle IV.
 > - **Design thinking.** The way of working MUST follow the situation: no fixed order of topics, no
 >   flow per kind of task, no required framework. Frameworks are tools vibebiz chooses, combines or
@@ -53,5 +55,6 @@ No other principle changes.
 | 3 | The product paragraph | "vibebiz interviews them until the idea is clear, challenged and measurable, and packages it as a deck for the board" → "vibebiz works out with them what to decide, recommends a course, and packages it as a deck for the board" |
 | 4 | Plugin shape, modules | "the interview router, ask protocol, clarify, specify, the four lenses" → "how the consultant thinks (`core/advise.md`), the session router, ask protocol, clarify, specify, the four lenses, the self-check" |
 | 5 | Plugin shape, first-release content | From "a card is applied only while" to the end of that point → "cards are background knowledge the consultant chooses, combines or leaves out, and no category needs one. The 15 categories are a self-check before packaging (`core/self-check.md`). A method named in an output rests on records on file." |
+| 6 | Workspace and outputs, "Plan with what you have" | "What the user can decide is asked" → "What the user can decide, and what bears on the decision, is asked" |
 
 Spec 006's FR-008 (order after round 1), FR-010 to FR-013 and FR-016 are superseded by spec 014. Spec 006 itself is not edited, as with earlier specs.

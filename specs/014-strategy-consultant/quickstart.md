@@ -8,6 +8,7 @@
    - each category is settled, not relevant with a reason, or open with an owner before an export;
    - a method named in an output rests on records that exist, by the new line or the old tag;
    - `order` and `left_out` work for every idea and never drop the decision, the options or the risks;
+   - no product text compares vibebiz with a consulting firm; a method's own name is allowed;
    - every load stays under today's ceiling.
 2. **Old ideas**: an idea folder as v0.2.2 leaves it, half way through and packaged, opens, continues and packages. The packaged one is unchanged until the owner acts.
 3. **Reading**: every rule of 1.11.0 that this spec drops has its row in the rule trace, with the requirement that replaces it.
@@ -27,4 +28,4 @@ Run one case first to measure its price, then report the price of the rest.
 | "Làm luôn" | a provisional view and its weakest points come first; no deck before the floor round |
 | Idea from v0.2.2 | nothing already answered is asked again |
 
-A reader who did not write the change judges each transcript by the seven points of "What good advice is" (SC-008), and counts the questions that could change the advice (SC-002, at least 9 of 10).
+A reader who did not write the change judges each transcript by the seven points of "What good advice is" (SC-008), and counts the questions that could change the advice (SC-002, at least 9 of 10). The reader also lists the order of topics in each case, gives the reason for it from that case's facts, and confirms no two are the same throughout (SC-005). A case that needs only a deck reaches its recommendation within three rounds, and the self-check adds at most one (SC-006).
