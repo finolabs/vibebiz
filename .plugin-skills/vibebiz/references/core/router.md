@@ -82,6 +82,6 @@ The user decides; vibebiz finds facts. Before asking any question, search for th
 
 ## Next step
 
-After every round, write `next_step` in `coverage.md`: one short action in the idea's language that tells the user what happens next, naming the topic in plain words, never a code or file (examples: `references/core/examples/router.md`).
+After every round, write `next_step` in `coverage.md`: one short action in the idea's language that tells the user what happens next, naming the topic in plain words, never a record id, a category code or a file name; a vibebiz command may be named (examples: `references/core/examples/router.md`).
 
 The table of contents copies this text, so write it for a reader who sees nothing else.
