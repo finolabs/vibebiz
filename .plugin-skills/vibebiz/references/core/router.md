@@ -8,9 +8,13 @@ Run one idea's session: re-read, resolve contradictions, look facts up, ask, sav
 
 Follow `references/core/writing-rules.md` for everything the user reads, and `references/core/anti-sycophancy.md` in every round and summary. Speak to the user in the idea's `language`.
 
+## Session start
+
+Once a session, before its first question round or hand-over to `package`, whichever comes first, reset `budget_rounds_used` to `0`. This holds on every path: this loop, an output request or feedback that `continue` hands over without it, and the plan's round when `package` opened the session.
+
 ## The loop
 
-At session start, reset `budget_rounds_used` to `0` before anything else. Recover any request for an output from the saved Input as one pending request in `decisions.md`, even if the conversation changed, and coalesce repeats. When Round 1 is already closed (`references/core/ask-protocol.md` §7 item 1), process it by "Requests for outputs", and record when the handoff consumes it, so a later resume cannot replay it. Feedback follows "Feedback on the outputs". Then repeat:
+Do "Session start" before anything else. Then recover any request for an output from the saved Input as one pending request in `decisions.md`, even if the conversation changed, and coalesce repeats. When Round 1 is already closed (`references/core/ask-protocol.md` §7 item 1), process it by "Requests for outputs", and record when the handoff consumes it, so a later resume cannot replay it. Feedback follows "Feedback on the outputs". Then repeat:
 
 1. **Re-read** every idea file listed above. The user may have edited them by hand; their edits are authoritative, so work from the current files and never restore an older version.
 2. **In a crisis** (advise §1): help with what stops the damage, save the idea as it stands, set `cynefin: chaotic`, and end the turn. Round 1, the recommendation and packaging wait until the user wants to go on. Wording: `references/core/examples/router.md`.

@@ -27,7 +27,7 @@ First decide which of these the user's message asks for, from its meaning, in an
 | the idea's page (trang ý tưởng): stop it, bring it back, share it, they shared it, go on updating it | **idea page** | "đừng cập nhật trang ý tưởng nữa", "tôi gửi trang đó cho chị Lan rồi", "cứ cập nhật tiếp trang đó" |
 | anything else about an existing idea | **resume** | "làm tiếp ý tưởng hôm trước" |
 
-Handle multiple reported events in order, board outcome first.
+Handle several events in order, board outcome first.
 
 For resume or output changes naming a deck or document, use the match handed over by `idea` or follow “Named deck or document” in `references/core/workspace/pick-an-idea.md`.
 
@@ -43,7 +43,7 @@ From here on, speak in the idea's `language` from `coverage.md`. A resume of an 
 
 When resuming or changing outputs, check “Intake still open” in `references/core/specify.md` §0. If it holds, read the files by §4, save any new change or output request in Input (specify §4), and follow the resume point in specify §0 before handing over to §6. Otherwise go to §4 for resume and §3 for other intents.
 
-Slides, a document or a PRD asked for in any other intent: router "Requests for outputs", after §3.
+Slides, a document or a PRD asked for in any other intent: router "Session start", then "Requests for outputs", after §3.
 
 Done when each event is routed, intake starts, or the user knows why no idea qualifies.
 
@@ -51,7 +51,7 @@ Done when each event is routed, intake starts, or the user knows why no idea qua
 
 - **Board outcome, presented, reopen, tech review**: run `references/core/outcomes.md` from §1, then its section for the intent (§3 board outcome, §4 presented, §5 reopen, §6 tech review). It says when to stop and when to go on to §4 here.
 - **Idea page**: do its row of `references/core/working-page.md` §7. With nothing else asked, say what was done and stop; otherwise go to §4.
-- **Change the outputs**: record each point by router "Feedback on the outputs", which also says when the status changes and when to hand over to `package`. Go to §4.
+- **Change the outputs**: do router "Session start", then record each point by router "Feedback on the outputs", which also says when the status changes and when to hand over to `package`. Go to §4.
 
 Done when every event the message reports is recorded, or the outcomes module stopped and said why.
 
@@ -85,9 +85,9 @@ Done when the three lines went out, and the page's link or place followed on its
 
 If the idea's `status` is `needs-changes`, set it to `clarifying` first, as `references/core/outcomes.md` §2 allows, and hand the notes of the latest `board-outcome` entry to the router as the changes to work on first.
 
-Work as the owner’s strategist by `references/core/advise.md`. Around it, run the router loop (`references/core/router.md`) from the start of a session, without reordering, merging or skipping its steps.
+Work as the owner’s strategist by `references/core/advise.md`. Around it, run the router loop (`references/core/router.md`) from "Session start", without reordering, merging or skipping its steps.
 
-Stop when the router stops (its "Budget" and "Readiness" sections); it closes the run with the idea's page and the table of contents. Read its "Close the run" section before the last message; follow its last-message instructions.
+Stop when the router stops (its "Budget" and "Readiness" sections); it closes the run with the idea's page and the table of contents. Before the last message, follow its "Close the run" section.
 
 Done when the router’s “Close the run” check holds.
 

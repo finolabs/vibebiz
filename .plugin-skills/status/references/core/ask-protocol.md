@@ -90,7 +90,7 @@ The next message begins with what the answers changed in the view (`references/c
 
 ## 8. Question budget
 
-The budget is **three counted rounds per session** by default (`budget_rounds_used` in `coverage.md`, reset to `0` when a session starts). The router counts the rounds and decides when the budget is reached.
+The budget is **three counted rounds per session** by default (`budget_rounds_used` in `coverage.md`, reset by router "Session start"). The router counts the rounds and decides when the budget is reached.
 
 **When** the budget is reached, or only answers waiting on someone else are left, and the idea is not ready: follow `references/core/router/budget.md`, which owns the budget offer, its recommendation and each choice.
 

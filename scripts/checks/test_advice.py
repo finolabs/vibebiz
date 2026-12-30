@@ -486,10 +486,24 @@ class QuestionBudget(unittest.TestCase):
         self.assertIn('Skip this step whenever the owner\'s decision stands (advise §4 "Already decided")', step)
         self.assertNotIn("a gap of theirs", step)
 
-    def test_a_session_resets_the_budget_before_a_kept_request(self):
+    def test_a_session_resets_the_budget_before_any_hand_over(self):  # code review round 3
+        self.assertEqual(lines_with("reset `budget_rounds_used` to `0`"), ["core/router.md"])
+        home = section("core/router.md", "Session start")
+        for part in ("Once a session, before its first question round or hand-over to `package`", "that `continue` hands over without it"):
+            self.assertIn(part, home)
         start = section("core/router.md", "The loop").strip().splitlines()[0]
-        self.assertTrue(start.startswith("At session start, reset `budget_rounds_used` to `0` before anything else."), start)
-        self.assertLess(start.index("reset `budget_rounds_used`"), start.index('process it by "Requests for outputs"'))
+        self.assertTrue(start.startswith('Do "Session start" before anything else.'), start)
+        self.assertLess(start.index("Session start"), start.index('process it by "Requests for outputs"'))
+        # Each path that reaches `package` without the loop does it before it hands over.
+        for rel, hand_over in (("core/router/requests-for-outputs.md", "2. **Hand over to the `package` entry skill**"),
+                               ("core/router/feedback-on-outputs.md", "hand over to `package`")):
+            with self.subTest(rel):
+                text = (ROOT / rel).read_text(encoding="utf-8")
+                self.assertLess(text.index('Do router "Session start"'), text.index(hand_over))
+        for heading, then in (("2. ", '"Requests for outputs", after §3'), ("3. ", 'router "Feedback on the outputs"')):
+            line = next(l for l in section("src/skills/continue/SKILL.md", heading).splitlines() if then in l)
+            self.assertLess(line.index('router "Session start", then'), line.index(then))
+        self.assertIn('when `package` opened the session (router "Session start")', section("core/plan.md", "8. "))
 
     def test_the_plan_round_counts(self):  # constitution Principle II; spec 014 FR-008
         self.assertIn("This round counts toward the session's question budget", section("core/plan.md", "8. "))

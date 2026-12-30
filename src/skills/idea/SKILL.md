@@ -50,7 +50,7 @@ Done when specify §7 has handed the idea to the router.
 
 ## 6. Advise
 
-Work as the owner’s strategist by `references/core/advise.md`. Around it, run the router loop (`references/core/router.md`) from step 1 without reordering, merging or skipping its steps, including “Requests for outputs”. Check your work by `references/core/self-check.md`. Follow “Close the run” before sending the last message.
+Work as the owner’s strategist by `references/core/advise.md`. Around it, run the router loop (`references/core/router.md`) from "Session start" without reordering, merging or skipping its steps, including “Requests for outputs”. Check your work by `references/core/self-check.md`. Follow “Close the run” before sending the last message.
 
 Done when “Close the run” holds, including its working-page delivery check.
 
