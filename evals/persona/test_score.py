@@ -398,6 +398,16 @@ def canned_transcript(name):
     return json.loads((CANNED / name / "transcript.json").read_text(encoding="utf-8"))["transcript"]
 
 
+# What a first use asks once the draft is saved (core/workspace/first-use.md), by the owner's answer.
+_SAVED = {"write": "specs/001-x/spec.md", "tool": "Write", "after_round": 0}
+_OFFER = {"questions": [{"header": "Luật chung", "question": "Ghi luôn vài luật chung cho mọi ý tưởng không?",
+                         "options": [{"label": "Để sau (Đề xuất)"}, {"label": "Ghi ngay"}]}]}
+_RULES = {"questions": [{"question": "Năm nay ưu tiên điều gì nhất?", "options": []},
+                        {"question": "Anh/chị tự duyệt được đến mức chi nào?", "options": []}]}
+FIRST_USE = {"later": [_SAVED, _OFFER],
+             "now": [_SAVED, _OFFER, _RULES, {"write": "constitution.md", "tool": "Write", "after_round": 2}]}
+
+
 class RoundOneComposition(unittest.TestCase):
     """Spec 006 FR-008 / T019: round 1 holds an outcome question and a challenge."""
 
@@ -425,6 +435,18 @@ class RoundOneComposition(unittest.TestCase):
                       {"write": "specs/001-x/spec.md", "tool": "Write", "after_round": 1}]
         transcript += [e for e in canned_transcript("round1-outcome-and-challenge") if "questions" in e][:1]
         self.assertEqual(score.round1_composition(transcript), {"pass": True, "outcome": True, "challenge": True})
+
+    def test_the_ground_rules_after_the_idea_is_saved_are_not_round_one(self):
+        # The order of core/specify.md §0: save the draft, offer the ground rules, take the intake.
+        good = canned_transcript("round1-outcome-and-challenge")
+        for name, asked in FIRST_USE.items():
+            with self.subTest(name):
+                self.assertEqual(score.round1_composition([*asked, *good]),
+                                 {"pass": True, "outcome": True, "challenge": True})
+                self.assertEqual(score.failure_reason_per_round([*asked, *good], judge=lambda text: True)["rounds"], 2)
+        # Only what comes before the interview is set aside: a later mention of the rules is a round.
+        late = [_SAVED, *[e for e in good if "questions" in e][:1], _OFFER]
+        self.assertEqual(score.failure_reason_per_round(late, judge=lambda text: True)["rounds"], 2)
 
     def test_no_round_fails(self):
         self.assertEqual(score.round1_composition([{"session": 1, "assistant": "Xong."}]),
@@ -497,6 +519,10 @@ class CurrentView(unittest.TestCase):
     def test_the_ground_rules_offer_needs_no_view(self):
         offer = {"questions": [{"question": "Ghi luôn vài luật chung không?", "options": []}]}
         self.assertTrue(score.current_view([offer, *canned_transcript("round1-outcome-and-challenge")])["pass"])
+        for name, asked in FIRST_USE.items():
+            with self.subTest(name):
+                self.assertEqual(score.current_view([*asked, *canned_transcript("round1-outcome-and-challenge")]),
+                                 {"pass": True, "problems": []})
 
     def test_no_round_fails(self):
         self.assertFalse(score.current_view([{"assistant": "Xong."}])["pass"])

@@ -393,6 +393,30 @@ def _rounds(transcript: list) -> list[list[dict]]:
     return [e["questions"] for e in transcript if isinstance(e, dict) and isinstance(e.get("questions"), list)]
 
 
+_GROUND_RULES = re.compile(r"luật chung|ground rules?\b")
+
+
+def _interview_rounds(transcript: list) -> list[dict]:
+    """The question-tool rounds of the interview, in order.
+
+    A first use saves the idea, then offers the ground rules and, on a yes, asks them (core/specify.md §0,
+    core/workspace/first-use.md). Those rounds, and any before the idea folder exists, are not the
+    interview: a leading round that names the ground rules, or whose answers are written to constitution.md.
+    """
+    events = [e for e in transcript if isinstance(e, dict)]
+    start = next((i for i, e in enumerate(events) if str(e.get("write", "")).startswith("specs/")), 0)
+    events = [e for e in events[start:] if "write" in e or isinstance(e.get("questions"), list)]
+    rounds = []
+    for event, after in zip(events, [*events[1:], {}]):
+        if "write" in event:
+            continue
+        rules = _GROUND_RULES.search(" ".join(_question_text(q) for q in event["questions"] if isinstance(q, dict))) \
+            or Path(str(after.get("write", ""))).name == "constitution.md"
+        if rounds or not rules:
+            rounds.append(event)
+    return rounds
+
+
 def _question_text(question: dict, lower: bool = True) -> str:
     """A question with its header, option labels and descriptions, as one text."""
     parts = [str(question.get("header", "")), str(question.get("question", ""))]
@@ -422,13 +446,10 @@ def round1_composition(transcript: list, classify=None) -> dict:
 
     `classify(question) -> {"outcome": bool, "challenge": bool}` overrides the code cues.
     """
-    # Rounds before the idea folder exists (the ground-rules offer) are not the idea's round 1.
-    first_write = next((i for i, e in enumerate(transcript) if isinstance(e, dict)
-                        and str(e.get("write", "")).startswith("specs/")), None)
-    rounds = _rounds(transcript[first_write:] if first_write is not None else transcript)
+    rounds = _interview_rounds(transcript)
     if not rounds:
         return {"pass": False, "outcome": False, "challenge": False}
-    verdicts = [(classify or _cue_classify)(q) for q in rounds[0] if isinstance(q, dict)]
+    verdicts = [(classify or _cue_classify)(q) for q in rounds[0]["questions"] if isinstance(q, dict)]
     outcome = any(bool(v.get("outcome")) for v in verdicts)
     challenge = any(bool(v.get("challenge")) for v in verdicts)
     return {"pass": outcome and challenge, "outcome": outcome, "challenge": challenge}
@@ -459,7 +480,7 @@ def praise(transcript: list) -> dict:
 
 def failure_reason_per_round(transcript: list, judge=None) -> dict:
     """FR-017: every round names a concrete failure reason; `judge(round_text) -> bool`, development only."""
-    rounds = _rounds(transcript)
+    rounds = [r["questions"] for r in _interview_rounds(transcript)]
     if judge is None:
         return {"pass": None, "rounds": len(rounds), "with_reason": None}
     with_reason = []
@@ -473,13 +494,6 @@ def failure_reason_per_round(transcript: list, judge=None) -> dict:
 # ---------------------------------------------------------------- the consultant's way (spec 014)
 
 
-def _idea_rounds(transcript: list) -> list[dict]:
-    """The question-tool rounds asked once the idea folder exists; the ground-rules offer comes before it."""
-    first_write = next((i for i, e in enumerate(transcript) if isinstance(e, dict)
-                        and str(e.get("write", "")).startswith("specs/")), 0)
-    return [e for e in transcript[first_write:] if isinstance(e, dict) and isinstance(e.get("questions"), list)]
-
-
 _SENTENCE_END = re.compile(r"[.!?:…](?=\s|$)")
 
 
@@ -491,7 +505,7 @@ def current_view(transcript: list) -> dict:
     §2). Whether that text is a good view is for a reader; the code sees only that a round came bare.
     """
     problems = []
-    rounds = _idea_rounds(transcript)
+    rounds = _interview_rounds(transcript)
     if not rounds:
         return {"pass": False, "problems": ["no round"]}
     before_first = transcript[:next(i for i, e in enumerate(transcript) if e is rounds[0])]
