@@ -15,25 +15,25 @@
 
 - [x] T003 worker: write `scripts/checks/test_advice.py`, failing first: shipped `core/`, `src/skills/`, `packs/` and `templates/` hold no signpost rule, no "Through a card" rule, no category prerequisites or ranking, and no pointer to a removed file; `core/advise.md` and `core/self-check.md` exist and are loaded by `idea` and `continue`; no shipped text compares vibebiz with a consulting firm (FR-014 to FR-016, FR-025, FR-026)
 - [x] T004 worker: extend `scripts/checks/test_advice.py` with a reader for `advice.md` by data-model.md: the five sections, `state`, `how sure`, every `rests on` line ending in a record or "general knowledge", `History` append-only between two versions of a fixture; and accept `advice.md` as an optional file in `scripts/checks/test_workspace.py`
-- [ ] T005 coordinator: draft `core/advise.md` (framing, current view, choosing questions, recommendation, pushback, disagreement, crisis and small test, the seven points as the test for a message)
-- [ ] T006 coordinator: draft `core/self-check.md` (the 15 categories for a new initiative and for something already running, the three results, which gaps go back to the owner, which details wait for the requirements document)
+- [x] T005 coordinator: draft `core/advise.md` (framing, current view, choosing questions, recommendation, pushback, disagreement, crisis and small test, the seven points as the test for a message)
+- [x] T006 coordinator: draft `core/self-check.md` (the 15 categories for a new initiative and for something already running, the three results, which gaps go back to the owner, which details wait for the requirements document)
 
 ## Phase 3: US1 The right question first, US2 A conversation led by a hypothesis (stage 2)
 
 **Test on its own**: `test_advice.py` passes for the core, and an idea folder made by hand from the shoe-chain example validates.
 
-- [ ] T007 [US2] worker: cut `core/router.md` to the session's mechanics; remove Depth, Frontier, Ranking, Who fills what and Frameworks; remove `core/router/card-revisit.md` and `core/router/missing-lens.md`; adapt the other `core/router/*.md`; keep budget, contradictions, requests for outputs, facts before questions and close
-- [ ] T008 [US1] worker: adapt `core/specify.md`, `core/router/two-ideas-in-one.md` and `core/review.md`: competing initiatives, or whether to go on with something running, are the question itself (FR-003); two unrelated problems still split
-- [ ] T009 [US2] worker: turn `core/lenses/*.md` and `core/clarify.md` into know-how opened when a question needs it: keep the techniques, remove category ownership, status rules and card hand-offs
-- [ ] T010 [US2] worker: add `templates/idea/advice.md`, update the comments of `templates/idea/coverage.md` and `templates/idea/spec.md`, and add the file to `core/workspace/*.md` and `core/drive-workspace.md`; the Drive layout contract gets the same optional file
-- [ ] T011 [US2] worker: load the new modules in `src/skills/idea/SKILL.md` and `src/skills/continue/SKILL.md`; `core/ask-protocol.md` opens a round with the view and drops the card tag; remove the `frontier` command, `templates/workspace/prerequisites.json` and their builder and tests; keep every load under today's ceiling in `scripts/checks/load_paths.json`
+- [x] T007 [US2] worker: cut `core/router.md` to the session's mechanics; remove Depth, Frontier, Ranking, Who fills what and Frameworks; remove `core/router/card-revisit.md` and `core/router/missing-lens.md`; adapt the other `core/router/*.md`; keep budget, contradictions, requests for outputs, facts before questions and close
+- [x] T008 [US1] worker: adapt `core/specify.md`, `core/router/two-ideas-in-one.md` and `core/review.md`: competing initiatives, or whether to go on with something running, are the question itself (FR-003); two unrelated problems still split
+- [x] T009 [US2] worker: turn `core/lenses/*.md` and `core/clarify.md` into know-how opened when a question needs it: keep the techniques, remove category ownership, status rules and card hand-offs
+- [x] T010 [US2] worker: add `templates/idea/advice.md`, update the comments of `templates/idea/coverage.md` and `templates/idea/spec.md`, and add the file to `core/workspace/*.md` and `core/drive-workspace.md`; the Drive layout contract gets the same optional file
+- [x] T011 [US2] worker: load the new modules in `src/skills/idea/SKILL.md` and `src/skills/continue/SKILL.md`; `core/ask-protocol.md` opens a round with the view and drops the card tag; remove the `frontier` command, `templates/workspace/prerequisites.json` and their builder and tests; keep every load under today's ceiling in `scripts/checks/load_paths.json`
 
 ## Phase 4: US3 A recommendation it can defend, US4 The method fits the situation (stage 2)
 
 **Test on its own**: no instruction makes a method compulsory, and `status: ready` needs the owner's decision on a recommendation.
 
-- [ ] T012 [US3] worker: readiness and the budget offer in `core/router/*.md` and `core/anti-sycophancy.md` follow the recommendation: ready when the owner decided and the self-check left no gap for them; insistence alone never moves the advice; a decision against it is an `answer` entry (research R3)
-- [ ] T013 [US4] worker: `packs/framework-index.md`, its generator and `packs/frameworks/*.md` lose the rules on compulsory use; the knowledge, the links between cards and the origins stay
+- [x] T012 [US3] worker: readiness and the budget offer in `core/router/*.md` and `core/anti-sycophancy.md` follow the recommendation: ready when the owner decided and the self-check left no gap for them; insistence alone never moves the advice; a decision against it is an `answer` entry (research R3)
+- [x] T013 [US4] worker: `packs/framework-index.md`, its generator and `packs/frameworks/*.md` lose the rules on compulsory use; the knowledge, the links between cards and the origins stay
 
 ## Phase 5: US5 A self-check before the board sees it (stage 3)
 
