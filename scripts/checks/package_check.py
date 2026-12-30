@@ -75,8 +75,8 @@ conventions" lists them.
   `name`; a block with `type: "framework"` names its framework in `name`.
   In an idea folder with `framework_trace: true`, each named framework rests
   on the record (spec 014 FR-017): a category's `framework_reasons[<id>]` in
-  coverage.md names at least one D-, A-, Q-, SC-, FR- or AQ- id that the files
-  define outside comments, or, from an earlier version, an answered
+  coverage.md names at least one D-, A-, SC- or FR- record that says something,
+  or a resolved Q-, outside comments, or, from an earlier version, an answered
   Clarifications line is tagged `[card: <id>]`. Otherwise `untraced-framework`.
 * `record-id-on-slide` (spec 011): the text of slides 1 to 9 and of
   `board.closing` shows no `D-`, `A-`, `Q-`, `AQ-`, `N-`, `FR-` or `SC-` id
@@ -173,8 +173,10 @@ _APPROVER_QUESTION = re.compile(r"^[ \t]*(?:[-*][ \t]+)?(AQ-\d+):", re.MULTILINE
 _OPEN_QUESTION = re.compile(r"Q-\d{3}")
 # A record a method may rest on (spec 014 FR-017): as named in a reason, and as its file defines it.
 _NAMED_RECORD = re.compile(r"\b(?:(?:D|A|Q|SC|FR)-\d{3,}|AQ-\d+)\b")
-_RECORD_HEADING = re.compile(r"^##[ \t]+([DAQ]-\d{3,})(?=[ \t]|$)", re.MULTILINE)
-_SPEC_RECORD = re.compile(r"^[ \t]*[-*][ \t]+\*\*((?:FR|SC)-\d{3,})\*\*", re.MULTILINE)
+_RECORD_HEADING = re.compile(r"^##[ \t]+", re.MULTILINE)
+_RECORD_ID = re.compile(r"[DAQ]-\d{3,}(?=\s|$)")
+_RECORD_FIELD = re.compile(r"-[ \t]+([a-z_]+):(.*)")
+_SPEC_RECORD = re.compile(r"^[ \t]*[-*][ \t]+\*\*((?:FR|SC)-\d{3,})\*\*(.*)$", re.MULTILINE)
 _COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 
 _FIG_TOKEN = re.compile(r"\{\{([A-Za-z0-9._-]+)\}\}")
@@ -1724,13 +1726,34 @@ def _card_ids_by_name():
     return {_slug(name): card for card, name in _framework_names().items()}
 
 
+def _says(text):
+    """Whether `text` states something: not blank, and not "not yet clarified"."""
+    text = text.strip(" \t:*_").lower()
+    return bool(text) and not text.startswith(("chưa làm rõ", "not yet clarified"))
+
+
+def _record_says(entry):
+    """Whether the lines under a record's heading hold its content, not only its date, type or other marks."""
+    for line in entry.splitlines()[1:]:
+        field = _RECORD_FIELD.match(line)
+        if field and field.group(1) not in ("text", "reason", "notes"):
+            continue
+        if _says(field.group(2) if field else line):
+            return True
+    return False
+
+
 def method_records(coverage, spec_text, *record_files):
-    """{method id: (records named, those on file)} from every category's `framework_reasons` in coverage.md. A record is
-    on file when spec.md or one of `record_files` (their texts) defines it; an example in a comment defines nothing."""
-    spec = _COMMENT.sub("", spec_text or "")
-    known = set(_SPEC_RECORD.findall(spec)) | set(_APPROVER_QUESTION.findall(spec))
+    """{method id: (records named, those that are evidence)} from every category's `framework_reasons` in coverage.md. A
+    record is evidence when spec.md or one of `record_files` (their texts) holds its content; an example in a comment,
+    an open question not yet resolved and an approver's question are not (spec 014 FR-017)."""
+    known = {id_ for id_, text in _SPEC_RECORD.findall(_COMMENT.sub("", spec_text or "")) if _says(text)}
     for text in record_files:
-        known.update(_RECORD_HEADING.findall(_COMMENT.sub("", text or "")))
+        for entry in _RECORD_HEADING.split(_COMMENT.sub("", text or ""))[1:]:
+            id_ = _RECORD_ID.match(entry)
+            if id_ and _record_says(entry) and (
+                    entry[0] != "Q" or re.search(r"^-[ \t]+status:[ \t]*resolved\b", entry, re.MULTILINE)):
+                known.add(id_.group())
     categories = coverage.get("categories") if isinstance(coverage, dict) else None
     out = {}
     for category in categories.values() if isinstance(categories, dict) else ():
@@ -1775,7 +1798,7 @@ def check_framework_trace(data, clarification_lines, *, require_trace=True, new_
             return
         named, on_file = (traced or {}).get(card, ((), ())) if isinstance(card, str) else ((), ())
         if not on_file:
-            why = f"framework_reasons names {', '.join(sorted(named))}, which no file defines" if named else (
+            why = f"framework_reasons names {', '.join(sorted(named))}, not a record that states a fact, an answer or an assumption" if named else (
                 "no record stands behind it")
             problems.append(f"untraced-framework: {where} names {card!r}, but {why}; under framework_reasons in "
                             f"coverage.md write the records its result rests on, for example {card}: \"D-004, A-002\", "

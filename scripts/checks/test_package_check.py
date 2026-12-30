@@ -1682,9 +1682,13 @@ class MethodTrace(unittest.TestCase):  # spec 014 FR-017, research R6
         self.assertEqual(self._untraced(tag=True, reason='"fits the open risk category"'), [])
 
     def test_a_reason_naming_a_record_on_file_passes(self):
-        heading = "---\nidea: x\n---\n\n## %s — Giao chậm\n"
+        heading = "---\nidea: x\n---\n\n## %s — Giao chậm\n\n- text: Khách bỏ vì giao chậm.\n"
+        resolved = heading % "Q-001" + "- status: resolved (D-004)\n"
         for record, files in (("D-004", {"decisions.md": heading % "D-004"}), ("A-002", {"assumptions.md": heading % "A-002"}),
-                              ("Q-001", {"open-questions.md": heading % "Q-001"}), ("SC-001", {}), ("FR-001", {})):
+                              ("Q-001", {"open-questions.md": resolved}), ("SC-001", {}), ("FR-001", {}),
+                              # What an owner typed by hand, and a reason without a text, say something too.
+                              ("D-005", {"decisions.md": "## D-005 — Giao chậm\nKhách bỏ vì giao chậm.\n"}),
+                              ("D-006", {"decisions.md": "## D-006 — Giao chậm\n- type: dismissed-risk\n- reason: Chấp nhận.\n"})):
             with self.subTest(record=record):
                 self.assertEqual(self._untraced(reason=f'"{record}"', files=files), [])
         # One record on file is enough, in a sentence or a list too.
@@ -1692,12 +1696,31 @@ class MethodTrace(unittest.TestCase):  # spec 014 FR-017, research R6
         self.assertEqual(self._untraced(reason='"rests on D-004 and A-099"', files=files), [])
         self.assertEqual(self._untraced(reason="[A-099, D-004]", files=files), [])
 
-    def test_an_approver_question_is_a_record(self):
+    def test_an_empty_record_or_a_question_is_no_evidence(self):
+        entry = "## %s — Giao chậm\n\n"
+        for record, files in (
+                ("D-004", {"decisions.md": entry % "D-004"}),
+                ("D-004", {"decisions.md": entry % "D-004" + "- date: 2026-12-01\n- type: answer\n- text:\n"
+                                           + "\n## D-005 — Khác\n- text: Khác.\n"}),
+                ("A-002", {"assumptions.md": entry % "A-002" + "- text: chưa làm rõ, chờ Q-003\n- tested: no\n"}),
+                ("Q-001", {"open-questions.md": entry % "Q-001" + "- text: Ai giao?\n- status: open\n"}),
+                ("Q-001", {"open-questions.md": entry % "Q-001" + "- text: Ai giao?\n"}),
+                ("FR-002", {}), ("SC-002", {})):
+            with self.subTest(record=record, files=files):
+                with tempfile.TemporaryDirectory() as tmp:
+                    idea = self._idea(tmp, reason=f'"{record}"', files=files)
+                    with open(idea / "spec.md", "a", encoding="utf-8") as f:
+                        f.write("- **FR-002**:\n- **SC-002**: chưa làm rõ\n")
+                    problems = [p for p in package_check.check_path(idea) if p.startswith("untraced-framework:")]
+                self.assertTrue(problems)
+                self.assertIn(record, problems[0])
+
+    def test_an_approver_question_alone_is_no_evidence(self):
         with tempfile.TemporaryDirectory() as tmp:
             idea = self._idea(tmp, reason='"AQ-1"')
             with open(idea / "spec.md", "a", encoding="utf-8") as f:
                 f.write('## Problem & Why\nAQ-1: "Bao giờ thu hồi vốn?" (giám đốc, undated)\n')
-            self.assertFalse([p for p in package_check.check_path(idea) if p.startswith("untraced-framework:")])
+            self.assertTrue([p for p in package_check.check_path(idea) if p.startswith("untraced-framework:")])
 
     def test_a_reason_with_no_record_on_file_says_what_to_write(self):
         commented = {"decisions.md": "<!--\n## D-004 — mẫu\n-->\n"}
@@ -1712,7 +1735,7 @@ class MethodTrace(unittest.TestCase):  # spec 014 FR-017, research R6
 
     def test_the_trace_is_read_before_links_md_exists(self):
         # The first pack run comes before links.md is written (core/package.md §7 step 4, §10).
-        files = {"decisions.md": "## D-004 — Giao chậm\n"}
+        files = {"decisions.md": "## D-004 — Giao chậm\n- text: Giao chậm.\n"}
         self.assertEqual(self._untraced(reason='"D-004"', files=files, links=False), [])
 
 

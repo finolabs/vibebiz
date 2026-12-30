@@ -89,7 +89,7 @@ Choose how to analyse from the problem in front of you: one method, several comb
 
 - The owner sees the thinking, in everyday words. Method names stay out of questions, and no one is asked to choose or learn one.
 - When the owner asks for a method by name, use it, and say when another view of the problem would tell them more.
-- When a method shaped content that will be shown, add its id to the `frameworks` of the category it fed and write under `framework_reasons` the records its result rests on (for example `D-004, A-002`). Name a method in an output only from its card, never from memory, and never one you did not use.
+- When a method shaped content that will be shown, add its id to the `frameworks` of the category it fed and write under `framework_reasons` the records its result rests on (for example `D-004, A-002`): each states a fact, an answer or a marked assumption. An open question or an approver's question is not evidence. Name a method in an output only from its card, never from memory, and never one you did not use.
 
 ## 7. Keep `advice.md`
 
