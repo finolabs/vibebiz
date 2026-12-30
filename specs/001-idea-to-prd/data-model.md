@@ -45,9 +45,9 @@ Path: the folder open in Cowork (or its `vibebiz/` subfolder).
 | created, updated | date | |
 | categories | map A–O → category | see below |
 
-**Category**: `status` (`clear` \| `partial` \| `missing` \| `deferred`), `reason` (required when deferred), `prerequisites` (fixed, spec Appendix A), `filled_by` (module), `frameworks` (applied card ids; a card is added only while the category is open and not already listed, spec 004, and only when a Clarifications answer carries its `[card: <id>]` tag, spec 006), `framework_reasons` (optional map from card id to one English line on why it was chosen, spec 004), `updated`.
+**Category**: `status` (`clear` \| `partial` \| `missing` \| `deferred`), `reason` (required when deferred), `prerequisites` (fixed, spec Appendix A), `filled_by` (module), `frameworks` (ids of the methods that shaped this content, spec 014), `framework_reasons` (map from a method's id to the records its result rests on, for example `D-004, A-002`; ideas from earlier versions may hold a sentence here and an answered `[card: <id>]` tag in Clarifications instead), `updated`.
 
-**Validation**: a category is asked only when every prerequisite is `clear` or `deferred`; a lens category is `clear` only with a card in `frameworks` the user answered, at `complicated` and `complex` depth and for C at every depth (spec 006 FR-010, FR-011; clarify's categories, deferred and waiting ones, and those no card serves are exempt); readiness is A, C, D, E settled, F settled when the idea involves AI, M at least sized, every other category settled; settled is `clear`, `deferred` with a reason, or `partial` waiting only on open questions someone else owns (for D, also on figures behind the chosen direction) (spec Appendix A, router "Readiness").
+**Validation** (spec 014, `core/self-check.md`): the categories are judged before packaging and drive no question order; readiness needs the owner's decision on a recommendation, the result and its measure settled, and no gap left that self-check §3 sends to the owner. What someone else must answer, and what only the builders need, never holds an idea back.
 
 ### Idea status state machine
 

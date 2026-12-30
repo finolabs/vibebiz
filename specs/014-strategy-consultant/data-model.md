@@ -47,16 +47,16 @@ Rules:
 | `frameworks` | cards with an answered question | methods that shaped this content |
 | `framework_reasons` | why the card was chosen | the records the method's result rests on |
 | `prerequisites`, `filled_by`, `cynefin` | drive the interview | kept for older versions; `cynefin` is still written |
-| `deck` | reviews only | every idea |
+| `deck` | reviews only | every idea: the order and the parts left out that the owner asked for. An order vibebiz chose itself stands in `data.json` only |
 | `status: ready` | categories settled | the owner decided on a recommendation and the self-check left no gap for them |
 
 No field is added, renamed or removed, and no status value is new.
 
 ## `data.json`
 
-`board.order` and `board.left_out` are allowed for every kind. The parts keep their numbers, which name what a part holds, not its place. An idea with no `order` keeps today's order.
+`board.order` and `board.left_out` are allowed for every kind. The parts keep their numbers, which name what a part holds, not its place. An idea with no `order` keeps today's order. A deck that leaves a part out writes both fields; together they hold all nine parts.
 
 | Kind | Comes first when `order` is written | Never left out |
 |---|---|---|
 | new initiative | 1, the decision asked for | 1, 4 (options), 8 (risks), appendix |
-| something already running | 9, the proposal | 9 and the appendix, as today; the proposal names the options weighed and the risks of going on |
+| something already running | as today: the order the owner chose, else 1 to 9; the check asks for no first part, since ideas packaged by v0.2.2 open with another | 9 and the appendix, as today; the proposal names the options weighed and the risks of going on |
