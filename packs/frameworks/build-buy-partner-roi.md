@@ -37,7 +37,7 @@ Three ways to get a capability: make it, purchase a ready product, or work with 
 
 ## Inputs
 
-- The outcome and its baseline and target, from the outcome lens.
+- The outcome and its baseline and target, from the Outcome section.
 - For each route: one-time cost, yearly running cost, time to first use, the team needed.
 - The return driver: extra revenue, saved hours, fewer returns, with its source and period.
 - The approval ceiling from the ground rules, when recorded.

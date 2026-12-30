@@ -26,23 +26,19 @@ Quy định khung cho toàn bộ tổ chức được thiết lập bằng lện
 
 ---
 
-## Thuật ngữ trong quy trình phỏng vấn của vibebiz
+## Thuật ngữ trong cách vibebiz làm việc
 
-### 15 điểm cần làm rõ (Coverage categories A–O)
-Bộ khung 15 khía cạnh cốt lõi của một ý tưởng kinh doanh hoàn chỉnh, từ vấn đề gốc rễ, người dùng, kết quả đo lường, các phương án thay thế, phạm vi, tính phù hợp với AI cho đến rủi ro, chi phí và tiêu chí nghiệm thu.
+### Nhận định hiện tại
+Điều vibebiz đang nghĩ bạn nên làm, kèm căn cứ và điều có thể làm nó đổi ý. Nhận định có từ vòng đầu và thay đổi khi có dữ kiện mới.
 
-### Biên câu hỏi (Frontier)
-Tập hợp các điểm đang còn thiếu nhưng đã tới lượt hỏi, vì các điểm nền tảng của chúng đã rõ, được tạm hoãn hoặc chỉ còn chờ người khác trả lời. Trừ vòng đầu tiên, vibebiz chỉ đặt câu hỏi nằm trên biên câu hỏi, đảm bảo câu hỏi trước làm nền tảng vững chắc cho câu hỏi sau.
+### Lời khuyên
+Một hướng vibebiz đề nghị khi đã đủ căn cứ hoặc đã hết số vòng hỏi: vì sao chọn hướng đó, phải đánh đổi gì, rủi ro chính, chắc chắn tới đâu. Bạn là người quyết định có theo hay không.
 
-### Bốn góc nhìn tư duy (Lenses)
-Phương pháp phân tích ý tưởng của vibebiz gồm bốn lăng kính:
-- **Vấn đề (Problem-framing)**: đào sâu nguyên nhân gốc rễ và cái giá của vấn đề.
-- **Kết quả (Outcome)**: biến mong muốn thành chỉ số đo đếm được.
-- **Phản biện (Challenge)**: tìm kiếm điểm yếu, rủi ro và so sánh với phương án không làm gì hoặc sửa quy trình.
-- **Phác thảo giải pháp (Solution-sketch)**: định hình hành trình trải nghiệm và phạm vi bản đầu tiên.
+### Tự soát lại (Self-check)
+Bước vibebiz tự rà hồ sơ sau khi bạn quyết định, để tìm những chỗ còn thiếu mà ban lãnh đạo có thể hỏi. Bạn chỉ được hỏi về điều chính bạn trả lời được và ảnh hưởng tới quyết định.
 
 ### Phương pháp phân tích (Framework)
-Một cách làm quản trị có sẵn, như cây chỉ số hay giả định thất bại, mà vibebiz dùng để lấp một điểm còn thiếu của ý tưởng. Vibebiz có 41 phương pháp và tự chọn theo điểm còn trống, bạn không phải chọn. Danh sách nằm ở trang "Vibebiz hỏi ý tưởng của bạn như thế nào"; cách các phương pháp nối với nhau nằm ở trang "Các phương pháp nối với nhau thế nào".
+Một cách phân tích quản trị có sẵn, như cây chỉ số hay giả định thất bại. Đây là công cụ của vibebiz: có 41 phương pháp, vibebiz chọn ở phía sau khi cần, bạn không phải chọn hay học. Danh sách nằm ở trang "Vibebiz hỏi ý tưởng của bạn như thế nào"; cách các phương pháp nối với nhau nằm ở trang "Các phương pháp nối với nhau thế nào".
 
 ### Đánh giá mức độ phù hợp với AI (AI fit)
 Quy trình rà soát xem một bài toán có thực sự cần tới trí tuệ nhân tạo (AI) hay chỉ cần các quy tắc nghiệp vụ thông thường (Rules) hoặc tự động hóa quy trình (Automation).
@@ -50,7 +46,7 @@ Quy trình rà soát xem một bài toán có thực sự cần tới trí tuệ
 Cây quyết định phân biệt khi nào một bài toán chỉ cần quy tắc nghiệp vụ, khi nào cần tự động hóa quy trình, và khi nào thực sự cần áp dụng trí tuệ nhân tạo.
 
 ### Khung tình huống Cynefin
-Mô hình phân loại mức độ phức tạp của bài toán thành 4 nhóm để vibebiz quyết định độ sâu khi hỏi: Rõ ràng (hỏi nhanh), Cần phân tích (hỏi bài bản), Khó đoán trước (tập trung thử nghiệm nhỏ), và Khủng hoảng (ưu tiên xử lý dập lửa sự cố trước).
+Mô hình chia tình huống thành bốn nhóm: Rõ ràng, Cần phân tích, Khó đoán trước và Khủng hoảng. Vibebiz ghi nhóm của ý tưởng vào hồ sơ, nhưng không dựa vào đó để chọn câu hỏi. Khi kết quả khó đoán trước, vibebiz khuyên thử nhỏ; khi đang có khủng hoảng, vibebiz giúp xử lý sự cố trước.
 
 ---
 

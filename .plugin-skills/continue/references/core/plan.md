@@ -2,15 +2,15 @@
 
 Turn a ready idea into the business plan the board decides on: what is asked for, the chosen approach and why the other routes lost, how big it is in low, base and high scenarios, how the pilot leads to rollout, what changes for the people in the stores, and whether it fits the organization's ground rules. The plan adds no facts of its own: it gathers what the interview settled, fills the last gaps in cost (M) and, when needed, organizational change (L), and shows every remaining gap openly.
 
-- **Writes**: the idea's `plan.md`; `spec.md` (`## Cost & Risk` for new cost, return, rollout and organizational-change facts, and Clarifications through the ask protocol); `decisions.md` (`answer` entries through the ask protocol, `ground-rule-conflict` and `supersede` entries from section 5); `open-questions.md`; `coverage.md` (status, `frameworks` and `updated` of every category section 6 fills; the body table).
-- **Fills**: M (cost, resources and return) to completion; L when the ADKAR card applies; the ground-rule conflicts.
+- **Writes**: the idea's `plan.md`; `spec.md` (`## Cost & Risk` for new cost, return, rollout and organizational-change facts, and Clarifications through the ask protocol); `decisions.md` (`answer` entries through the ask protocol, `ground-rule-conflict` and `supersede` entries from section 5); `open-questions.md`; `coverage.md` (status, `frameworks`, `framework_reasons` and `updated` of every category the plan fills; the body table).
+- **Fills**: M (cost, resources and return); L when the work of the people in the stores changes; the ground-rule conflicts.
 
 Follow `references/core/ask-protocol.md` for every question, `references/core/writing-rules.md` for every word the user reads (including how to address the user), and `references/core/anti-sycophancy.md` in everything the plan says about the idea.
 
 ## 1. Rules the plan never breaks
 
 1. **No new facts.** Every line of `plan.md` traces to `spec.md`, `decisions.md`, `assumptions.md` or `constitution.md`. When the user gives a new figure or decision during this module, write it to its home in `spec.md` (or `decisions.md`) first, then copy it into the plan. The board and tech views render from those files; a fact that lives only in the plan would make the views disagree.
-2. **Same number everywhere.** A figure in the plan is the figure in `spec.md`, with the same value, unit, source, period and label. Never round, convert currency or re-total it into a different claim. The derived numbers allowed are payback (section 4.2) and the figures a planning card applied in this pass computes by its own steps (net present value, total cost over the period); each names the figures it comes from and carries the estimate label.
+2. **Same number everywhere.** A figure in the plan is the figure in `spec.md`, with the same value, unit, source, period and label. Never round, convert currency or re-total it into a different claim. The derived numbers allowed are payback (section 4.2) and the figures a method used in this pass computes by its own steps (net present value, total cost over the period); each names the figures it comes from and carries the estimate label.
 3. **Numbers** follow `references/core/anti-sycophancy.md` rule 5, labelled measured for a named report or count, confirmed when the user vouches for it, assumed for someone's estimate, or projected when worked out from other figures, with its basis.
 4. **Estimates are called estimates.** Every cost, effort, resource or return estimate in the plan carries the label "estimate" in the idea's language (in Vietnamese: "ước tính"). The "not tech-reviewed" label belongs only to a package that holds the detailed requirements document. See section 7.
 5. **Gaps are shown, never filled by guessing.** Write the phrase for "not yet clarified" in the idea's language (`chưa làm rõ` in Vietnamese) for anything without an answer. Never invent a figure, a deadline, an owner or a phase to make the plan look complete.
@@ -49,7 +49,7 @@ This section is the three-scenarios method (low, base, high), built into the pla
 1. The size first: small, medium or large, as `## Cost & Risk` records it, in the user's terms of money and time.
 2. The table, one row per scenario (low, base, high): **Cost** (one-time and per year when both exist), **Resources** (staff time, the tech team, outside help, number of stores or systems touched), **Return** (the driver from `## Outcome`, such as extra revenue, saved hours or fewer returns), **Time frame**. Every cell holds a figure with source, period, label and the estimate label, or `chưa làm rõ`.
 3. **Payback**, when the one-time cost and the yearly net return are both on file for a scenario: one-time cost divided by yearly net return, in months, one line under the table per scenario, naming the two figures it comes from and labelled as an estimate. Leave it as `chưa làm rõ` when the return is unknown or not positive.
-4. When the build-buy-partner card applies (section 6), the cost and return of each route the board could still choose go under the table as a short comparison in the same three scenarios; the chosen route's row is the table itself.
+4. When the board could still choose another route, its cost and return go under the table as a short comparison in the same three scenarios; the chosen route's row is the table itself.
 5. Add the riskiest assumption from `## Cost & Risk` (its A-###) in one line: the return depends on it.
 6. When a budget-ceiling conflict is current (section 5), add one line under the table naming the scenario figure that exceeds the approval ceiling, the ceiling, and the conflict's D-###. The board view's cost slide is built from this section.
 
@@ -65,13 +65,13 @@ Build the roadmap from the pilot design the challenge lens wrote in `## Cost & R
 
 Rules:
 
-- Take the pilot design as written; do not redesign it. When no pilot design is on file, write the phases the files support, mark the pilot `chưa làm rõ`, and report the gap to the package module. When `cynefin` is `complex`, this gap is blocking: such an idea cannot be judged without a small test first. A review has no pilot: its next period's plan and its signals for looking again take that place, and no pilot gap is reported.
+- Take the pilot design as written; do not redesign it. When no pilot design is on file, write the phases the files support, mark the pilot `chưa làm rõ`, and report the gap to the package module. When nobody can know the result in advance, the missing test is the owner's gap (self-check §3): such an idea cannot be judged without a small test first. A review has no pilot: its next period's plan and its signals for looking again take that place, and no pilot gap is reported.
 - A pilot that only runs in a sale week or a holiday peak cannot prove the outcome; when the design says so, point it out in the review phase line and report it.
 - Rollout choices only the user can make (how many stores per wave, which region first, who decides at each checkpoint) are candidate questions (section 8).
 
 ### 4.4 Organizational change
 
-From the organizational-change lines in `## Cost & Risk`: training (who, how long, by whom), staff KPIs or targets that change, who gains or loses work, authority or commission, who is likely to resist, support in the first weeks, and how the change is kept up after launch. When L is `deferred`, write that it was deferred and its reason. When L is `missing` or `partial` and the ADKAR card applies (section 6), fill the missing lines with it; write the answers to `## Cost & Risk` first, then here.
+From the organizational-change lines in `## Cost & Risk`: training (who, how long, by whom), staff KPIs or targets that change, who gains or loses work, authority or commission, who is likely to resist, support in the first weeks, and how the change is kept up after launch. When L is `deferred`, write its reason. When L is `missing` or `partial` and people's work changes, fill the missing lines for the group whose work changes most, starting from the step where that group is stuck (knowing why, wanting it, knowing how, being able, keeping it up); write the answers to `## Cost & Risk` first, then here. How staff feel is never guessed: an answer nobody present can give becomes an assumption to test in the pilot or an open question.
 
 ### 4.5 Ground rules check
 
@@ -108,26 +108,14 @@ For each conflict:
 3. When an earlier conflict no longer holds (the cost fell under the ceiling, a manager approval step was added), append a `supersede` entry naming it, with the reason, and drop it from the section. The old entry stays.
 4. Cite every current conflict's D-### in the section, in "Decision requested" (section 4.1) and, for a budget-ceiling conflict, under the scenario table (section 4.2), and tell the user in one plain sentence per conflict. The board view shows each conflict on the decision and cost slides from those sections; never soften one, and never drop one because the user dislikes it: a conflict ends only when the plan changes or the ground rules change. Example: "Phương án cao cần 350 triệu đồng, vượt mức 200 triệu anh/chị tự duyệt (theo luật chung), nên cần cấp trên duyệt; em đã ghi điều này vào kế hoạch và bản trình bày."
 
-## 6. Planning cards
+## 6. Methods for the plan
 
-The planning cards (`lens: plan`) are applied here at packaging, never by the router. The package module chooses them before this module runs (`package.md` section 3, step 1) by the conditions below and writes each to `coverage.md`; apply exactly the cards it chose. A card is chosen only when all of these hold:
+A method here is a choice like any other: plain reasoning is enough when it answers the question. The cards with lens `plan` in `references/packs/framework-index.md` are the ones made for this work; open one when it would sharpen the amount, the comparison, the roadmap or the change for people, and read its "Common misuse" first. Two that often help:
 
-- one of the categories in its `fills` is `missing` or `partial`;
-- its "When not to use" does not match the idea's files;
-- it is not already listed in that category's `frameworks`, and no other planning card is chosen for the same category in this pass; there is no limit on how many planning cards an idea uses;
-- it follows the map as `references/core/router.md` rule 8 says: a card it `needs` is already applied, or every category that card fills is `clear`; and no card in its `instead_of` is listed in any category's `frameworks`;
-- or the user asked for it by name (noted in `## Clarifications`) and the conditions above still hold. If one fails, say why in one plain sentence.
+- **`build-buy-partner-roi`**, when only one route or only the purchase cost was counted: one-time and yearly cost per route, running cost, training and store staff time included, the main return driver with today's value, and the team needed.
+- **`adkar`**, when store staff, supervisors or back-office teams work differently afterwards: where the group whose work changes most is stuck, as the place the plan starts.
 
-A chosen card's `framework_reasons` line is one English sentence keyed by the card id: which open gap it fills and, when several fit, why this one by "When to use". The cards below are two of the candidates, not the whole list: the index holds every shipped planning card.
-
-Two cards with a fixed place in sections 4.2 and 4.4:
-
-- **`build-buy-partner-roi`** (fills D, M): when M is `partial` because the scenarios, resources or payback are missing, or because only the build cost was counted. Use its questions in plain words to collect the figures for section 4.2: one-time and yearly cost per route, the main return driver and today's value, the team needed. Count running cost, training and store staff time, not only the purchase or build. Every cost and return scenario in low, base and high, labelled as an estimate; today's value of the return driver, when nobody knows it, follows the ask protocol's rule 5 instead.
-- **`adkar`** (fills L): when L is `missing` or `partial` and the work of store staff, supervisors or back-office teams changes. Ask its questions for the group whose work changes most, record the step where that group is stuck as the place the plan starts, and write training, support, KPI changes and owners. Guessing how staff feel is not allowed: an answer nobody present can give becomes an assumption to test in the pilot or an open question.
-
-Before asking a card's questions, read the results its feeding cards passed on (an applied card whose `feeds` frontmatter lists it; the result is where that card's "Writes to" put it) and drop the questions they already answer (spec 004 FR-015). Start its `framework_reasons` line with `fed by <card> (<passes>);` as the router's rule 3 does.
-
-A chosen card gets its facts through the plan's round (section 8): its questions go there, in plain words without naming the framework, opened by its signpost line and tagged `[card: <id>]` in Clarifications (router rules 4 and 5). Only when the user answered at least one of them, add its id to the `frameworks` list of the category it filled, so the outputs can name it. What the plan fills in from the files alone, by the card's method, is labelled an assumption in the plan (in Vietnamese "giả định, chưa hỏi anh/chị"), and the card does not count as applied. A card whose questions were all skipped, or never asked, stays out of `frameworks`, so a later packaging run can choose it again. Without the card file, do the section in its plain form; never apply a framework from memory.
+What a method still lacks becomes a candidate for the plan's round (section 8) only when it passes that section's test; the question goes out in plain words, without the method's name. When a method shaped what the plan says, record it: its id in the category's `frameworks`, and under `framework_reasons` the records its result rests on (for example `D-004, A-002`). What the plan works out from the files alone is labelled an assumption (in Vietnamese "giả định, chưa hỏi anh/chị"). Without the card file, do the section in its plain form and name no method.
 
 ## 7. The estimate label
 
@@ -138,9 +126,9 @@ A chosen card gets its facts through the plan's round (section 8): its questions
 
 ## 8. Ask only for what is missing
 
-1. Collect the candidates from sections 3 to 6: only decisions or figures that only the user knows, whose answer changes the decision requested, a scenario, the roadmap or the people plan. Drop a candidate that the files answer, or whose every answer leads to the same plan. Every chosen planning card (section 6) puts at least one of its questions in the round, so its method rests on the user's answer.
-2. Rank them: the amount and deadline of the decision requested first, then missing scenario figures, then rollout choices, then organizational change; keep one slot for each chosen card's question.
-3. Ask at most one round of up to four questions, by the ask protocol's rules: self-contained, plain words, two to four exclusive options with the recommended one first, number ranges built from the user's own figures or the approval ceiling and labelled as estimates. This round counts toward the session's question budget like any interview round; when the budget is already used up, the ask protocol's budget offer comes first. Example:
+1. Collect the candidates from sections 3 to 6: only decisions or figures that only the user knows, whose answer changes the decision requested, a scenario, the roadmap or the people plan. Drop a candidate that the files answer, that was asked before (`references/core/self-check.md` §3), or whose every answer leads to the same plan.
+2. Rank them: the amount and deadline of the decision requested first, then missing scenario figures, then rollout choices, then organizational change.
+3. Ask at most one round of up to four questions, by the ask protocol's rules: self-contained, plain words, two to four exclusive options with the recommended one first, number ranges built from the user's own figures or the approval ceiling and labelled as estimates. This round counts toward the session's question budget like any interview round: add one to `budget_rounds_used`, starting from `0` when `package` opened the session (router "Session start"). When the budget is already used up, the budget offer (`references/core/router/budget.md`) comes first: "Hỏi tiếp" asks this round, "Xuất bản nháp" goes on without it. After the user already chose a draft, skip the round instead and leave the gaps. Example:
 
    "Để trình ban lãnh đạo ý tưởng nhắc khách cũ quay lại mua, anh/chị cần quyết khoản chi trước ngày nào?"
    - "Trước 15/01/2027 (Đề xuất)": "Kịp chạy thử 8 tuần trước mùa hè, khi khách quay lại mua nhiều nhất trong năm."
@@ -152,10 +140,10 @@ A chosen card gets its facts through the plan's round (section 8): its questions
 
 ## 9. Update coverage and hand back
 
-Before setting M or L to `clear`, apply the router’s "Through a card" rule ("Who fills what") at the current depth. Keep the category `partial` when it has all its elements and still needs an answered card. An earlier `clear` status stands only while it meets that rule.
+Judge M and L by `references/core/self-check.md` §2 before setting either to `clear`.
 
-1. **M** is `clear` when the plan holds the size, the low, base and high cost and return each with source, period and label, the resources, the time frame, and the decision requested with its amount and deadline. Otherwise `partial` (a recorded size is enough for readiness). Otherwise preserve any higher status that still meets the router’s rule.
-2. **L**, when section 6 filled it: `clear` when training, KPI changes, affected roles and an owner for keeping the change up are written for each group whose work changes; otherwise it keeps its status. A category whose only question was skipped keeps its status and `updated` date.
+1. **M** is `clear` when the plan holds the size, the low, base and high cost and return each with source, period and label, the resources, the time frame, and the decision requested with its amount and deadline. Otherwise `partial` (a recorded size is enough for readiness). Judge `partial` by self-check §3: a missing scenario is shown and holds nothing back; a missing amount or deadline is the owner's gap.
+2. **L**, when the plan filled it: `clear` when training, KPI changes, affected roles and an owner for keeping the change up are written for each group whose work changes; otherwise it keeps its status. A category whose only question was skipped keeps its status and `updated` date.
 3. Set `updated` on each category you changed and on the idea, rebuild the `coverage.md` body table and the "Clear: n of 15" line, and rebuild the table of contents by `references/core/workspace.md`.
-4. Report to the package module: the plan sections or elements still `chưa làm rõ`, each with the category it belongs to; whether a missing pilot design is blocking (complex ideas); the current ground-rule conflicts by D-###; whether the ground rules are deferred; `estimate_status` and any mismatch from section 7; contradictions found in section 2.
+4. Report to the package module: the plan sections or elements still `chưa làm rõ`, each with the category it belongs to and its row in self-check §3; the current ground-rule conflicts by D-###; whether the ground rules are deferred; `estimate_status` and any mismatch from section 7; contradictions found in section 2.
 5. Tell the user in one or two plain sentences what the plan now holds and what is still open, naming no framework, for example: "Kế hoạch đã có khoản đề nghị duyệt, ba phương án chi phí và lộ trình thử ở 3 cửa hàng; còn thiếu người chịu trách nhiệm đào tạo nhân viên. Khoản chi phương án cao vượt mức anh/chị tự duyệt, nên cần cấp trên duyệt." No file names, codes or paths, and no praise.

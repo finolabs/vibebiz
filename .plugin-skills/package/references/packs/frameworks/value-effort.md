@@ -34,7 +34,7 @@ A quick way to sort a short list of candidate items on two rough axes: how much 
 ## Inputs
 
 - The candidate items, in the user's own words, and who asked for each.
-- The outcome and its baseline from the outcome lens; value is judged against it.
+- The outcome and its baseline, from the Outcome section; value is judged against it.
 - The team that does the work and its rough sense of effort per item.
 
 ## Questions

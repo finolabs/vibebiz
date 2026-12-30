@@ -7,8 +7,10 @@ Trang này giải đáp các thắc mắc phổ biến nhất khi sử dụng vi
 ### 1. Vibebiz là gì và khác gì so với việc trò chuyện thông thường với Claude?
 
 Khi bạn trò chuyện thông thường với Claude, Claude thường có xu hướng đồng thuận và trả lời chung chung theo những gì bạn gợi ý. Ngược lại, **vibebiz đóng vai trò như một nhà chiến lược nội bộ**:
-- Có quy trình phỏng vấn chặt chẽ qua 15 điểm cốt lõi, không hỏi lan man.
-- Phản biện thẳng thắn, luôn tìm kiếm điểm yếu và rủi ro tiềm ẩn của ý tưởng.
+- Tìm xem câu hỏi bạn thật sự cần trả lời là gì, trước khi bàn giải pháp.
+- Nói mình đang nghĩ gì và vì sao, rồi chỉ hỏi những điều có thể làm thay đổi lời khuyên.
+- Khuyên một hướng, nêu rõ phải đánh đổi gì và rủi ro chính. Bạn là người quyết định.
+- Tự soát lại trước khi đóng gói, để tìm những chỗ còn thiếu mà ban lãnh đạo có thể hỏi.
 - Tự động lưu trữ câu trả lời vào các tệp có cấu trúc trên máy bạn sau mỗi vòng hỏi.
 - Tự động xuất ra bản trình bày hoàn chỉnh cho ban lãnh đạo, viết cho người duyệt; nếu bạn chọn, làm thêm tài liệu yêu cầu chi tiết cho đội kỹ thuật. Lần nào cũng giữ kèm một tệp yêu cầu tương thích với chuẩn Spec Kit.
 - Làm được cả ý tưởng mới lẫn bản tổng kết một việc đang chạy: đã làm được gì, tốn bao nhiêu, thu về bao nhiêu và đề xuất gì cho kỳ tới.
@@ -36,7 +38,7 @@ Khi bạn trò chuyện thông thường với Claude, Claude thường có xu h
 
 ### 4. Tôi có thể dùng vibebiz cho các ngành bán lẻ khác ngoài thời trang không?
 
-**Có**. Mặc dù phiên bản hiện tại tích hợp bộ câu hỏi chuyên sâu và chỉ số đặc thù cho ngành thời trang may mặc, quy trình 15 điểm cốt lõi và bốn góc nhìn tư duy của vibebiz hoàn toàn áp dụng hiệu quả cho mọi ngành bán lẻ khác (như điện máy, điện tử, đồ gia dụng, mỹ phẩm, mẹ và bé). Đối với các ngành này, vibebiz sẽ sử dụng bộ câu hỏi bán lẻ tổng quát.
+**Có**. Cách làm việc của vibebiz không gắn với ngành nào: tìm đúng câu hỏi, dựa vào dữ kiện của bạn rồi khuyên một hướng. Riêng thời trang có thêm gói kiến thức với các chỉ số và tình huống đặc thù. Với các ngành bán lẻ khác (như điện máy, điện tử, đồ gia dụng, mỹ phẩm, mẹ và bé), vibebiz dựa nhiều hơn vào điều bạn kể và tài liệu bạn đưa.
 
 ---
 
@@ -48,7 +50,7 @@ Dữ liệu của bạn **không bao giờ bị mất**. Sau mỗi vòng câu h�
 /vibebiz:continue
 ```
 
-Nếu phần mở đầu còn dang dở, vibebiz làm tiếp từ chỗ đã lưu. Sau phần này, bạn nhận ba dòng về điều đã thống nhất, chỗ dừng và câu hỏi tiếp theo.
+Nếu phần mở đầu còn dang dở, vibebiz làm tiếp từ chỗ đã lưu. Sau phần này, bạn nhận ba dòng về nhận định hiện tại, chỗ dừng và việc tiếp theo.
 
 ---
 
@@ -65,7 +67,7 @@ Vibebiz tuân thủ nguyên tắc **Phản biện trung thực (Anti-sycophancy)
 
 Bốn phương án cân nhắc trước khi quyết định tự làm: không làm gì, sửa quy trình thủ công, mua phần mềm có sẵn, hoặc tự xây dựng hệ thống mới.
 
-Vibebiz luôn yêu cầu cân nhắc 4 phương án:
+Vibebiz luôn đặt hai phương án "không làm gì" và "sửa quy trình" bên cạnh các phương án khác, và sẵn sàng khuyên chọn một trong hai nếu đó là cách tốt nhất:
 - **Không làm gì (Do nothing)**: Phù hợp khi chi phí giải quyết vấn đề lớn hơn thiệt hại mà vấn đề gây ra, hoặc khi vấn đề chỉ mang tính mùa vụ nhất thời.
 - **Sửa quy trình thủ công (Fix the process)**: Phù hợp khi nguyên nhân gốc là do thiếu quy định, phân công ca kíp chưa hợp lý hoặc nhân viên chưa được hướng dẫn rõ ràng. Sửa quy trình thường không tốn chi phí và thấy kết quả ngay.
 - **Mua phần mềm có sẵn (Buy)**: Phù hợp khi trên thị trường đã có các giải pháp phần mềm chuyên dụng giải quyết tốt bài toán đó, giúp tiết kiệm thời gian và chi phí bảo trì.
@@ -101,7 +103,7 @@ Nếu chỉ cần sửa bản trình bày (đổi thứ tự trang, sửa câu c
 
 ### 10. Làm sao để có các sơ đồ trực quan trong bản trình bày?
 
-Hình trong bản trình bày và trong tài liệu yêu cầu chi tiết do chính vibebiz vẽ từ số liệu của bạn, như ma trận 2×2, bảng phân công, biểu đồ cầu chi phí, dải kịch bản, biểu đồ radar, lộ trình cần duyệt sau từng đợt, sơ đồ xương cá và cây chỉ số nhiều tầng. Vibebiz tự chọn hình theo phương pháp đã dùng cho ý tưởng của bạn. Bạn không cần chọn hình hay cài thêm gì.
+Hình trong bản trình bày và trong tài liệu yêu cầu chi tiết do chính vibebiz vẽ từ số liệu của bạn, như ma trận 2×2, bảng phân công, biểu đồ cầu chi phí, dải kịch bản, biểu đồ radar, lộ trình cần duyệt sau từng đợt, sơ đồ xương cá và cây chỉ số nhiều tầng. Vibebiz chọn hình theo điều mỗi trang cần chứng minh. Bạn không cần chọn hình hay cài thêm gì.
 
 Nếu bạn cài plugin đi kèm miễn phí **`diagram-design`**, vibebiz giao các sơ đồ cho plugin này vẽ theo màu trong hồ sơ thương hiệu của nó (không kèm logo). Chưa cài thì vibebiz tự vẽ. Riêng bản Google Slides và Google Docs hiện bảng thay cho sơ đồ. Lần đầu đóng gói, vibebiz hỏi bạn có muốn cài không. Cách cài ở từng ứng dụng nằm ở câu hỏi 17.
 
@@ -257,7 +259,7 @@ Muốn biết phiên này đã có những phần nào, bạn hỏi vibebiz *"đ
 
 ### 18. Tôi muốn có bộ slide ngay, sao vibebiz vẫn hỏi trước?
 
-Vibebiz chỉ làm tài liệu từ câu trả lời của chính bạn. Nếu dựng slide ngay từ một câu mô tả, slide sẽ toàn những điều vibebiz tự đoán, và ban lãnh đạo sẽ hỏi đúng những điều chưa ai trả lời. Vì vậy, dù bạn nói "làm luôn" hay xin slide ngay trong tin nhắn đầu tiên, vibebiz vẫn:
+Vibebiz chỉ làm tài liệu từ câu trả lời của chính bạn. Nếu dựng slide ngay từ một câu mô tả, slide sẽ toàn những điều vibebiz tự đoán, và ban lãnh đạo sẽ hỏi đúng những điều chưa ai trả lời. Vì vậy, dù bạn nói "làm luôn", xin slide ngay trong tin nhắn đầu tiên hay gõ `/vibebiz:package` khi chưa qua vòng hỏi đầu tiên, vibebiz vẫn giữ yêu cầu đó lại và:
 
 - hỏi một câu về tình huống thật gần nhất khiến bạn nghĩ tới ý tưởng, hoặc dùng ngay tình huống thật gần đây bạn đã kể làm câu trả lời mở đầu;
 - hỏi vòng đầu tiên, trong đó luôn có một câu về kết quả bạn muốn và cách đo kết quả đó, cùng một lý do cụ thể khiến mục tiêu hay giải pháp bạn chọn có thể không đạt;
@@ -267,11 +269,15 @@ Câu nào cũng có phương án đề xuất đứng đầu, nên bạn chỉ c
 
 ---
 
-### 19. Dòng "Bước 2/3: …" ở đầu một vòng hỏi nghĩa là gì?
+### 19. Nếu tôi không đồng ý với lời khuyên thì sao?
 
-Phía sau nhiều vòng hỏi là một phương pháp phân tích (framework) quen thuộc với giới quản lý, ví dụ hỏi "vì sao" nhiều lần để tìm ra gốc của vấn đề. Bạn không cần biết các phương pháp này. Vibebiz tự chọn phương pháp hợp với chỗ còn trống của ý tưởng và biến nó thành những câu hỏi đời thường về trường hợp, con số và lựa chọn của chính bạn.
+Bạn cứ nói. Quyết định là của bạn.
 
-Dòng "Bước n/m" cho bạn biết mình đang ở đâu trong phương pháp đó: m là số câu vibebiz định hỏi theo phương pháp này, n là câu đang hỏi, còn phần sau dấu hai chấm nói bước này nhằm tìm ra điều gì. Ví dụ, "Bước 2/3: tìm gốc vấn đề" là câu thứ hai trong ba câu, để tìm nguyên nhân gốc. Tên phương pháp có thể nằm trong ngoặc ở cuối dòng, chỉ để bạn tham khảo; vibebiz không bao giờ bắt bạn chọn hay học một phương pháp nào. Một phương pháp chỉ được tính là đã dùng khi bạn đã trả lời ít nhất một câu hỏi của nó. Trên bản trình bày, các trang nói kết quả bằng lời thường; tên các phương pháp đã dùng được ghi ở phụ lục.
+- **Bạn có thêm dữ kiện, giới hạn hay ưu tiên mới**: vibebiz xem lại và nói lời khuyên có đổi không, vì điều gì.
+- **Bạn vẫn muốn hướng của mình, không có gì mới**: vibebiz giữ lời khuyên, giải thích lại một lần theo cách khác, rồi để bạn quyết. Nó không đổi ý chỉ để chiều bạn.
+- **Bạn quyết định khác**: vibebiz nói trong một câu rằng nó vẫn chọn khác và vì sao, ghi lại quyết định của bạn, rồi làm tốt nhất cho quyết định đó. Vibebiz không hỏi lại điều bạn đã quyết. Nó chỉ hỏi lại khi có dữ kiện mới làm lời khuyên thay đổi, và nói rõ đó là dữ kiện nào.
+
+Bản trình bày bảo vệ phương án bạn chọn, kèm rủi ro thật của phương án ấy. Bản trình bày không nói rằng vibebiz từng khuyên khác.
 
 ---
 
@@ -285,7 +291,7 @@ Muốn dùng màu công ty, bạn gõ `/vibebiz:constitution` (hoặc nói "đ�
 
 ### 21. Trang ý tưởng vibebiz gửi trong lúc hỏi là gì?
 
-Đó là một trang tóm tắt ý tưởng của bạn, lớn dần theo câu trả lời. Trang có ngay sau câu hỏi mở đầu (ý tưởng cũ chưa có trang thì có khi bạn làm tiếp hoặc đóng gói) và được cập nhật sau mỗi vòng, gồm: ý tưởng trong một câu, những điều đã chốt theo từng chủ đề, những chỗ còn "chưa làm rõ", các con số tới lúc này và bước tiếp theo. Dòng đầu trang có liên kết tới bước tiếp theo; trang có từ sáu mục trở lên thì liệt kê các mục ngay dưới câu ý tưởng.
+Đó là một trang tóm tắt ý tưởng của bạn, lớn dần theo câu trả lời. Trang mở đầu bằng nhận định hiện tại và căn cứ; khi bạn đã quyết thì mở đầu bằng quyết định của bạn. Trang có ngay sau câu hỏi mở đầu (ý tưởng cũ chưa có trang thì có khi bạn làm tiếp hoặc đóng gói) và được cập nhật sau mỗi vòng, gồm: những điều đã chốt theo từng chủ đề, những chỗ còn "chưa làm rõ", các con số tới lúc này và bước tiếp theo. Dòng đầu trang có liên kết tới bước tiếp theo; trang có từ sáu mục trở lên thì liệt kê các mục ngay dưới phần mở đầu.
 
 - **Trang nằm ở đâu, ai xem được**: trong Cowork và ứng dụng Claude, trang là một Artifact riêng tư, chỉ bạn mở được. Ở ứng dụng không có Artifact, trang là một tệp trong thư mục của ý tưởng, bạn mở bằng trình duyệt và tải lại để thấy phần mới; ai mở được thư mục đó thì mở được trang. Phiên nào không làm được cả hai, chẳng hạn chỉ có Google Drive mà không có Artifact, thì không có trang: vibebiz tóm tắt trong khung chat.
 - **Có phải bản để trình không**: không. Đó là trang đang làm. Bản trình bày (và tài liệu yêu cầu chi tiết, nếu bạn chọn) được làm khi bạn đóng gói.
@@ -315,3 +321,37 @@ Tệp nào không qua được bước kiểm tra thì vibebiz không đưa cho 
 ### 23. Tôi vừa cập nhật vibebiz mà cuộc trò chuyện cũ vẫn chạy như trước. Vì sao?
 
 Trên Claude, cuộc trò chuyện đang mở có thể vẫn dùng bản vibebiz từ lúc bạn bắt đầu. Hãy mở cuộc trò chuyện mới, chọn lại thư mục đang làm việc rồi gõ `/vibebiz:continue`. Vibebiz sẽ đọc lại những gì đã lưu và làm tiếp từ đó.
+
+---
+
+### 24. Vibebiz có thể sai không?
+
+Có. Vibebiz chỉ biết những gì bạn kể, tài liệu bạn đưa và kiến thức kinh doanh chung. Dữ kiện thiếu hoặc sai thì lời khuyên cũng có thể sai. Vì vậy, vibebiz luôn nói:
+
+- nhận định dựa vào đâu, phần nào là số đo được, phần nào mới là giả định;
+- chắc chắn tới đâu, và vì sao;
+- điều gì sẽ làm nó đổi ý.
+
+Khi có dữ kiện cho thấy trước đó nó sai, vibebiz nói thẳng và sửa lại hồ sơ. Nếu không ai biết trước được kết quả, vibebiz khuyên thử nhỏ và đặt mức phải dừng trước khi làm rộng. Với việc liên quan tới pháp luật, thuế hay khoản chi lớn, bạn nên hỏi thêm người có chuyên môn.
+
+---
+
+### 25. Ý tưởng tôi làm từ phiên bản trước thì sao?
+
+Ý tưởng cũ vẫn mở được và làm tiếp được. Bạn gõ `/vibebiz:continue` như thường lệ. Lần đầu mở lại, vibebiz đọc hồ sơ, viết ra nhận định hiện tại của nó và không hỏi lại những điều bạn đã trả lời hay phương án bạn đã chọn. Câu trả lời, quyết định, trạng thái và các bản trình bày đã đóng gói vẫn giữ nguyên.
+
+Khi đã làm tiếp một ý tưởng bằng phiên bản mới, bạn đừng quay về phiên bản cũ (v0.2.2 trở về trước) giữa chừng. Bản cũ không đọc nhận định và lời khuyên đã lưu, nên có thể hỏi lại theo cách cũ. Nếu nhiều người dùng chung một thư mục, mọi người nên cập nhật cùng lúc.
+
+---
+
+### 26. Lý lẽ của vibebiz được lưu ở đâu?
+
+Trong tệp `advice.md`, nằm trong thư mục của từng ý tưởng. Tệp này ghi câu hỏi cần quyết, nhận định hiện tại, căn cứ, mức chắc chắn, điều có thể làm vibebiz đổi ý, lời khuyên và những lần lời khuyên thay đổi. Nếu bạn quyết định khác lời khuyên, lý do của vibebiz cũng chỉ nằm ở đây, không vào bản trình bày. Quyết định của bạn nằm trong `decisions.md`.
+
+Ai mở được thư mục của ý tưởng thì đọc được các tệp này. Hãy nhớ điều đó trước khi bạn chia sẻ cả thư mục.
+
+Trên Google Drive, vibebiz kiểm tra quyền truy cập ngay trước mỗi lần lưu và chỉ lưu tệp này khi thấy chắc rằng ngoài bạn ra không ai mở được thư mục. Nếu có người khác mở được, hoặc vibebiz không xem được hết quyền truy cập, nó nói với bạn một câu, giữ lý lẽ trong cuộc trò chuyện và mỗi lần mở lại thì dựng lại nhận định từ các tệp khác. Nếu bạn chia sẻ thư mục sau khi tệp đã có ở đó, vibebiz ngừng cập nhật tệp và báo cho bạn biết người xem được thư mục cũng đọc được nó; xóa hay giữ là tùy bạn.
+
+Trang ý tưởng cũng theo cách đó: khi lý lẽ chỉ nằm trong cuộc trò chuyện, hoặc khi bạn đã chia sẻ trang, trang chỉ tóm tắt ý tưởng chứ không nêu nhận định của vibebiz. Khi bạn hỏi cách chia sẻ một trang đang nêu nhận định đó, vibebiz báo trước rằng người xem sẽ đọc được và đề nghị gửi bản không có nhận định lên trang trước.
+
+Vibebiz ghi vào hồ sơ của ý tưởng (`coverage.md`) khi chính nó tạo tệp `advice.md`, và chỉ sửa tệp có ghi như vậy. Nếu trong thư mục đã có sẵn một tệp cùng tên mà hồ sơ không ghi, dù trông giống đến đâu, vibebiz để nguyên tệp đó và giữ lý lẽ của mình trong cuộc trò chuyện. Vibebiz cũng làm như vậy, và báo cho bạn một câu, khi bạn đã thay tệp của nó bằng một tệp có bố cục khác.

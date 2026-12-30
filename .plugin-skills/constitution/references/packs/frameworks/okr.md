@@ -29,7 +29,7 @@ Sets one ambitious objective for a fixed period, usually a quarter, and three or
 
 - The ground rules record a strategy map, and the question is which perspective and objective the idea serves: use `balanced-scorecard`.
 - There is one goal for one team, and it only needs a number, a date and an owner: use `smart`.
-- The ground rules already record the organization's objectives and key results: the outcome lens maps the idea to them without a card.
+- The ground rules already record the organization's objectives and key results: the idea is mapped to them without a card.
 
 ## Inputs
 

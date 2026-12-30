@@ -1,0 +1,755 @@
+"""The strategist's way of working (spec 014, FR-014 to FR-016, FR-025, FR-026, data-model.md).
+
+`ShippedText` scans what ships (`core/`, `src/skills/`, `packs/`, `templates/`) and fails when:
+
+1. a rule spec 014 took out is still there: the step signpost, a card a category
+   needs before it is settled, category prerequisites or ranking;
+2. a file or router section spec 014 removes is still there, or text points at it;
+3. `core/advise.md` or `core/self-check.md` is missing, or `idea` or `continue`
+   does not load it;
+4. a product text compares vibebiz with a consulting firm.
+
+Each rule is a short named list of patterns for the rule itself, not for a word:
+"framework", "category", "card", "prerequisite" and "order" stay legal words, and
+the `prerequisites` field stays in `coverage.md` for older versions (research R5).
+`Patterns` holds a sentence that must be caught and one that must pass for each.
+
+`in_use` is the ownership rule of core/advise.md §7: vibebiz updates an `advice.md` only when coverage.md says it made it.
+`advice_problems` reads an idea's `advice.md` by data-model.md, and
+`history_problems` compares two versions of one.
+"""
+
+import json
+import re
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(HERE))
+
+from frontmatter import load  # noqa: E402
+from test_budgets import manifest  # noqa: E402
+
+FIXTURES = HERE / "fixtures" / "advice"
+SHIPPED = ("core", "src/skills", "packs", "templates")
+PRODUCT_TEXT = SHIPPED + ("docs", "README.md", "README.vi.md", ".claude-plugin", ".codex-plugin",
+                          ".antigravity-plugin")
+SUFFIXES = {".md", ".json", ".html", ".py"}
+
+SIGNPOST = {
+    "a step count with its goal": r"\b(?:Bước|Step)\s+(?:n/m|\d+/\d+)\s*:",
+    "the signpost line": r"\bsignpost line\b|\b(?:its|with a) signpost\b",
+}
+CARD_REQUIRED = {
+    "the rule by its name": r"(?:\*\*|[\"“])Through a card\b|\brouter's card condition\b",
+    "clear only through a card": r"\bclear`? (?:here )?only (?:when|with|through|if)\b[^.;|]{0,120}\bcards?\b",
+    "a card before a category is settled": r"\bneeds a card applied through\b|\bclear`? without an answered card\b"
+                                           r"|\brequires an answered card and\b",
+    "a card for every category": r"\bone new card per category\b|\bhand one card over unless\b",
+    "the same rule in Vietnamese": r"\bchỉ\b[^.;|]{0,60}\b(?:clear|rõ|xong)\b[^.;|]{0,40}\bkhi\b[^.;|]{0,80}\bthẻ\b",
+}
+CATEGORY_ORDER = {
+    "prerequisites of a category": r"\((?:no prerequisite|prerequisites? [A-O]\b)|\bprerequisite categories\b"
+                                   r"|\bprerequisites are (?:fixed|all settled)\b|\| Prerequisites \|",
+    "the frontier": r"^#+ Frontier\b|\"Frontier\"|\b(?:the|askable|current|router's) frontier\b"
+                    r"|\bfrontier (?:table|items?|categor)",
+    "the ranking": r"^#+ Ranking\b|\"Ranking\"|\b(?:impact|tác động) [×x*] (?:uncertainty|độ (?:bất định|không chắc))",
+    "a fixed order in Vietnamese": r"\bmục tiên quyết\b|(?<!không\s)\bhỏi lần lượt (?:từng|các|15) mục\b",
+}
+REMOVED_POINTERS = {
+    "a removed file": r"\b(?:card-revisit|missing-lens)\.md\b|\bworkspace/prerequisites\.json\b",
+    "a removed router section": r"\"(?:Frontier|Ranking|Who fills what)\"|\brouter(?:'s)? \"(?:Depth|Frameworks)\""
+                                r"|\"Frameworks\" rules?\b",
+}
+REMOVED_FILES = ("core/router/card-revisit.md", "core/router/missing-lens.md", "templates/workspace/prerequisites.json")
+REMOVED_SECTIONS = {"Depth", "Frontier", "Ranking", "Who fills what", "Frameworks"}
+
+FIRM = (r"\b(?:McKinsey|Boston Consulting(?: Group)?|BCG|Bain|Deloitte|Accenture|KPMG|PwC|Roland Berger|MBB"
+        r"|Big (?:Three|Four)|consult(?:ing|ancy) (?:firm|company|companies|house)s?"
+        r"|(?:công ty|hãng|tập đoàn) tư vấn)")
+CONSULTING_FIRM = {
+    "like a firm": r"\b(?:like|such as|as good as|better than|similar to|compared (?:to|with)|replaces?|rivals?"
+                   r"|as an?)\b[^.;|]{0,40}?" + FIRM,
+    "a firm's level": FIRM + r"(?:[- ](?:style|level|grade|quality|class|calib(?:er|re))|-like)\b",
+    "someone from a firm": r"\b(?:consultant|strategist|expert|advis[eo]r|partner)s? (?:from|at) (?:an? |the )?" + FIRM,
+    "như một hãng tư vấn": r"\b(?:như|giống|kiểu|chuẩn|tầm|ngang|hơn|thay(?: thế)?|không kém|đẳng cấp)\b[^.;|]{0,40}?"
+                           + FIRM,
+    "chuyên gia của một hãng": r"\bchuyên gia\b[^.;|]{0,30}\b(?:từ|của) " + FIRM,
+}
+# The established name of a method stays (FR-026).
+METHOD_NAME = re.compile(r"McKinsey 7S|mckinsey-7s|BCG (?:growth-share )?matrix|bcg-matrix|ma trận BCG", re.I)
+
+
+def joined(text):
+    """The text with wrapped lines joined and every offset kept, so a rule split over two lines is still found."""
+    lines = text.split("\n")
+    out = lines[0]
+    for before, line in zip(lines, lines[1:]):
+        comment = before.lstrip().startswith("# ") and line.startswith("# ")
+        wrapped = before.strip() and line.strip() and not before.startswith("#") \
+            and not re.match(r"\s*(?:[-*|#>]|\d+\.\s)", line)
+        out += "  " + line[1:] if comment else (" " if wrapped else "\n") + line
+    return out
+
+
+def hits(rules, text):
+    """(line number, pattern name, matched text) of each rule found."""
+    flat = joined(text)
+    # A space in a pattern stands for any run of spaces, which joined comment lines leave.
+    found = {(text.count("\n", 0, m.start()) + 1, name, " ".join(m.group(0).split()))
+             for name, pattern in rules.items() for m in re.finditer(pattern.replace(" ", " +"), flat, re.I | re.M)}
+    return sorted(found)
+
+
+def shipped_files(tops=SHIPPED):
+    for top in tops:
+        base = ROOT / top
+        for path in [base] if base.is_file() else sorted(base.rglob("*")):
+            if path.is_file() and path.suffix in SUFFIXES:
+                yield path.relative_to(ROOT).as_posix(), path.read_text(encoding="utf-8")
+
+
+def scan(rules, tops=SHIPPED):
+    return [f"{rel}:{line}: {name}: {found}" for rel, text in shipped_files(tops) for line, name, found in hits(rules, text)]
+
+
+def load_problems(skill, module, paths, read):
+    """Why `skill` does not load `module`: absent from its load paths, or named by no file it reads."""
+    ref = f"references/core/{module}.md"
+    typical = {e.partition("#")[0] for e in paths[skill]["typical"]["always"]}
+    listed = typical | {e.partition("#")[0] for branch in paths[skill].values() for e in branch.get("adds", [])}
+    problems = []
+    # The view leads every round; the self-check may wait on its own branch.
+    if ref not in (typical if module == "advise" else listed):
+        problems.append(f"{skill}: load_paths.json omits {ref}")
+    if not any(ref in read(skill, entry) for entry in sorted(typical - {ref})):
+        problems.append(f"{skill}: no file on its typical path names {ref}")
+    return problems
+
+
+def read_source(skill, entry):
+    path = ROOT / "src" / "skills" / skill / "SKILL.md" if entry == "SKILL.md" else ROOT / entry.removeprefix("references/")
+    text = path.read_text(encoding="utf-8") if path.is_file() else ""
+    if entry == "references/core/router.md":  # its branches open from it
+        text += "".join(p.read_text(encoding="utf-8") for p in sorted((ROOT / "core" / "router").glob("*.md")))
+    return text
+
+
+# advice.md (data-model.md "New: advice.md")
+
+SECTIONS = ["Question", "View", "Find out next", "Recommendation", "History"]
+DATE = r"\d{4}-\d{2}-\d{2}"
+EVIDENCE = r"\bD-\d{3}\b|[\w/-]+\.[A-Za-z][A-Za-z0-9]{1,4}\b"  # a decision or a file
+ENDS_IN_RECORD = re.compile(rf"(?:{EVIDENCE}|\bA-\d{{3}}\b)[`\"”)\]]*\.?$")
+ENDS_IN_GENERAL = re.compile(r"\bgeneral knowledge[`\"”)\]]*\.?$")
+
+
+def advice_sections(text):
+    """(title line, [(section, body lines)]) with HTML comments left out."""
+    lines = [l.rstrip() for l in re.sub(r"<!--.*?-->", "", text, flags=re.S).splitlines()]
+    sections = []
+    title = next((l for l in lines if l), "")
+    for line in lines:
+        if line.startswith("## "):
+            sections.append((line[3:], []))
+        elif sections and line:
+            sections[-1][1].append(line)
+    return title, sections
+
+
+def in_use(folder):
+    """Whether the folder's advice.md is vibebiz's: the idea's record says so and the file keeps its layout (core/advise.md §7)."""
+    path = folder / "advice.md"
+    if not path.is_file() or load(folder / "coverage.md")[0].get("advice_file") != "vibebiz":
+        return False
+    text = path.read_text(encoding="utf-8")
+    return text.startswith("# Advice:") and set(SECTIONS) <= {name for name, _ in advice_sections(text)[1]}
+
+
+def fields(body):
+    """(prose, {field: values}); a value stands on the field's line or in bullets under it."""
+    prose, values, name = [], {}, None
+    for line in body:
+        m = re.match(r"- ([a-z][a-z' ]*):\s*(.*)$", line)
+        if m:
+            name = m.group(1)
+            values.setdefault(name, []).extend([m.group(2)] if m.group(2) else [])
+        elif name and re.match(r"\s+- \S", line):
+            values[name].append(line.strip()[2:])
+        elif name and line.startswith(" ") and values[name]:
+            values[name][-1] += " " + line.strip()
+        else:
+            prose.append(line)
+    return " ".join(prose), values
+
+
+def advice_problems(text):
+    """The problems of one advice.md (empty list = valid)."""
+    title, sections = advice_sections(text)
+    problems = [] if re.match(r"# Advice: \S", title) else ["title must be '# Advice: <idea title>'"]
+    if [name for name, _ in sections] != SECTIONS:
+        return problems + [f"sections must be {', '.join(SECTIONS)}, in this order"]
+    body = dict(sections)
+
+    question, about = fields(body["Question"])
+    if not question:
+        problems.append("Question: no decision stated")
+    if not re.fullmatch(rf"owner|vibebiz, agreed by the owner {DATE}", " ".join(about.get("framed by", []))):
+        problems.append("Question: 'framed by' must be owner, or vibebiz, agreed by the owner <date>")
+
+    answer, view = fields(body["View"])
+    if not answer:
+        problems.append("View: no answer stated")
+    state = " ".join(view.get("state", []))
+    if state not in ("provisional", "recommended"):
+        problems.append(f"View: state {state!r} must be provisional or recommended")
+    sure = re.match(r"(low|medium|high), \S", " ".join(view.get("how sure", [])))
+    if not sure:
+        problems.append("View: 'how sure' must be low, medium or high, with a reason")
+    rests = view.get("rests on", [])
+    if not rests:
+        problems.append("View: 'rests on' is empty")
+    problems += [f"View: 'rests on' line ends in no record: {line}" for line in rests
+                 if not ENDS_IN_RECORD.search(line) and not ENDS_IN_GENERAL.search(line)]
+    if sure and sure.group(1) != "low" and rests and not any(re.search(EVIDENCE, line) for line in rests):
+        problems.append("View: 'how sure' must be low while only beliefs and general knowledge support it")
+    if not view.get("would change it"):
+        problems.append("View: 'would change it' is empty")
+
+    for line in body["Find out next"]:
+        parts = [p.strip() for p in line.removeprefix("- ").split("|")]
+        if not line.startswith("- ") or len(parts) != 3 or not all(parts):
+            problems.append(f"Find out next: needs point | what it would change | who knows: {line}")
+
+    choice, after = fields(body["Recommendation"])
+    if state == "recommended" and not choice:
+        problems.append("Recommendation: empty while the state is recommended")
+    if state == "provisional" and body["Recommendation"]:
+        problems.append("Recommendation: written while the state is provisional")
+    decision = after.get("owner's decision")
+    if decision and not re.fullmatch(r"D-\d{3} (?:follows|differs, \S.*)", " ".join(decision)):
+        problems.append("Recommendation: 'owner's decision' must be D-### follows, or differs with a reason")
+
+    for line in body["History"]:
+        if not re.match(rf"- {DATE}: \S.* → \S.*, \S", line) or not ENDS_IN_RECORD.search(line):
+            problems.append(f"History: needs date: old view → new view, the fact with its record: {line}")
+    return problems
+
+
+def history_problems(before, after):
+    """What a later version of one advice.md did to its history (empty list = appended only)."""
+    old, new = (dict(advice_sections(t)[1]) for t in (before, after))
+    if new["History"][:len(old["History"])] != old["History"]:
+        return ["History: an earlier line was changed or removed"]
+    same = all(fields(old[s])[0] == fields(new[s])[0] for s in ("Question", "View", "Recommendation"))
+    if len(new["History"]) > len(old["History"]) and same:
+        return ["History: a line was added while the question, the view and the recommendation stayed"]
+    return []
+
+
+class ShippedText(unittest.TestCase):
+    """What ships after spec 014. Red until the core is changed (tasks T005 to T014)."""
+
+    def none(self, found, what):
+        self.assertEqual(found, [], f"{len(found)} x {what}")
+
+    def test_no_signpost_rule(self):  # FR-016
+        self.none(scan(SIGNPOST), "step signpost")
+
+    def test_no_card_is_required(self):  # FR-015, FR-025
+        self.none(scan(CARD_REQUIRED), "card required for a category")
+
+    def test_no_category_order(self):  # FR-014, FR-025
+        self.none(scan(CATEGORY_ORDER), "category prerequisites or ranking")
+
+    def test_no_frontier_command(self):  # research R5
+        text = (ROOT / "templates" / "workspace" / "vibebiz_ws.py").read_text(encoding="utf-8")
+        self.none(re.findall(r"def frontier\b|\"frontier\"", text), "frontier command")
+
+    def test_removed_files_are_gone(self):
+        self.none([f for f in REMOVED_FILES if (ROOT / f).exists()], "removed file still there")
+
+    def test_removed_router_sections_are_gone(self):
+        text = (ROOT / "core" / "router.md").read_text(encoding="utf-8")
+        self.none(sorted(REMOVED_SECTIONS & set(re.findall(r"^## (.+?)\s*$", text, re.M))), "removed router section")
+
+    def test_nothing_points_at_what_was_removed(self):
+        self.none(scan(REMOVED_POINTERS), "pointer to a removed file or section")
+
+    def test_new_modules_exist(self):
+        self.none([f for f in ("core/advise.md", "core/self-check.md") if not (ROOT / f).is_file()], "missing module")
+
+    def test_idea_and_continue_load_the_new_modules(self):
+        self.none([p for skill in ("idea", "continue") for module in ("advise", "self-check")
+                   for p in load_problems(skill, module, manifest()["paths"], read_source)], "module not loaded")
+
+    def test_every_reference_resolves(self):
+        missing = [f"{rel}: {ref}" for rel, text in shipped_files()
+                   for ref in re.findall(r"\breferences/((?:core|packs|templates)/[\w./-]+\.(?:md|json|html|py))\b", text)
+                   if not (ROOT / ref).is_file()]
+        self.none(missing, "reference to a file that does not ship")
+
+    def test_no_comparison_with_a_consulting_firm(self):  # FR-026
+        self.none([f"{rel}:{line}: {found}" for rel, text in shipped_files(PRODUCT_TEXT)
+                   for line, _, found in hits(CONSULTING_FIRM, blank_method_names(text))], "comparison with a firm")
+
+
+def section(rel, heading):
+    """The text under one `## ` heading of a source file."""
+    text = (ROOT / rel).read_text(encoding="utf-8")
+    return re.split(r"^## ", text.split(f"\n## {heading}", 1)[1], maxsplit=1, flags=re.M)[0]
+
+
+def interview_lines(spec):
+    """The Clarifications lines that can close Round 1: past the opening intake, without a floor tag."""
+    body = spec.split("\n## Clarifications", 1)[1].split("\n## ", 1)[0]
+    asked = [l for l in re.sub(r"<!--.*?-->", "", body, flags=re.S).splitlines() if re.match(r"- (?:Q|Skipped): ", l)]
+    return [l for l in asked[1:] if "[floor: " not in l]
+
+
+class RoundOne(unittest.TestCase):
+    """One definition of a closed Round 1, read from the idea's files (review of pull request 109, B1)."""
+
+    HOME, POINTER = "core/ask-protocol.md", "`references/core/ask-protocol.md` §7 item 1"
+    USERS = ("core/router.md", "core/router/requests-for-outputs.md", "core/package.md")
+
+    def test_the_definition_has_one_home(self):
+        self.assertEqual([rel for rel, text in shipped_files()
+                          for _ in re.findall(r"Round 1 (?:is|counts as) closed\*{0,2} (?:when|once|if)\b", text)], [self.HOME])
+        item = section(self.HOME, "7. ").split("\n1. ", 1)[1].split("\n2. ", 1)[0]
+        self.assertIn("**Round 1 is closed** when Clarifications holds", item)
+        for left_out in ("opening intake", "ground rules", "floor question", "housekeeping"):
+            self.assertIn(left_out, item)
+
+    def test_its_users_point_to_it(self):
+        for rel in self.USERS:
+            with self.subTest(rel):
+                self.assertIn(self.POINTER, (ROOT / rel).read_text(encoding="utf-8"))
+
+    def test_package_checks_it_before_readiness_and_the_floor(self):
+        text = section("core/package.md", "2. ")
+        guard = next(l for l in text.splitlines() if self.POINTER in l)
+        self.assertRegex(guard, r"^\s+\*\*When\*\* a person is present")
+        self.assertIn('`references/core/specify.md` §0 "Intake still open"', guard)
+        self.assertIn("package nothing yet, a draft included", guard)
+        self.assertLess(text.index(guard), text.index("Check readiness"))
+        self.assertLess(text.index(guard), text.index("**The floor round**"))
+
+    def test_an_idea_from_v022_counts_as_closed_and_a_fresh_intake_does_not(self):
+        for path in sorted((HERE / "fixtures" / "ideas" / "v0.2.2").glob("*/spec.md")):
+            with self.subTest(path.parent.name):
+                self.assertTrue(interview_lines(path.read_text(encoding="utf-8")))
+        fresh = "\n## Clarifications\n\n### Session 2026-12-21\n\n- Q: Lần gần nhất? → A: Hôm qua.\n"
+        self.assertEqual(interview_lines(fresh), [])
+        self.assertEqual(interview_lines(fresh + "- Q: Đo thế nào? → A: Đếm. [floor: measure]\n"), [])
+        self.assertTrue(interview_lines(fresh + "- Skipped: Muốn đạt kết quả gì?\n"))
+
+
+class OwnersDecision(unittest.TestCase):
+    """A decided idea is not asked again, and one writer sets its status (review of pull request 109, B2)."""
+
+    def read(self, rel):
+        return (ROOT / rel).read_text(encoding="utf-8")
+
+    def test_the_router_looks_for_the_decision_before_it_recommends(self):
+        step = next(l for l in self.read("core/router.md").splitlines() if l.startswith("6. **Recommend, or go on.**"))
+        self.assertLess(step.index('advise §4 "Already decided"'), step.index("recommend by advise §4"))
+        self.assertIn("do not ask for it again", step)
+
+    def test_one_rule_says_where_a_decision_stands_and_when_it_reopens(self):
+        rule = next(l for l in section("core/advise.md", "4. ").splitlines() if l.startswith("**Already decided.**"))
+        for place in ("`decisions.md`", "`## Alternatives`", "`owner's decision`"):
+            self.assertIn(place, rule)
+        self.assertIn("only when a fact recorded after that decision", rule)
+        self.assertEqual([rel for rel, text in shipped_files(("core", "src/skills")) if "**Already decided.**" in text],
+                         ["core/advise.md"])
+
+    def test_the_self_check_returns_and_the_router_writes(self):
+        text = self.read("core/self-check.md")
+        self.assertNotRegex(text, r"(?i)\bset `?status\b|\boffer to package\b")
+        self.assertIn("never writes the idea's `status` and offers nothing", text)
+        ready = self.read("core/router/readiness.md")
+        self.assertIn("set `ready`", ready)
+        self.assertIn("**The readiness offer**", ready)
+        self.assertRegex(ready, r"`packaged`, `presented`, `approved` and `rejected` included, stays as it is")
+
+    def test_a_changed_recommendation_needs_a_new_decision(self):
+        self.assertIn("only a new decision counts", section("core/self-check.md", "4. "))
+        ready = self.read("core/router/readiness.md")
+        self.assertLess(ready.index("that decision no longer counts"), ready.index("1. Judge all 15 categories"))
+
+
+def lines_with(phrase, tops=("core", "src/skills", "templates")):
+    """The files that hold a phrase, once per occurrence."""
+    return [rel for rel, text in shipped_files(tops) for _ in range(text.count(phrase))]
+
+
+class SharedFolder(unittest.TestCase):
+    """vibebiz's reasoning goes to Drive only where nobody but the owner can read it (reviews of pull request 109)."""
+
+    HOME = "core/drive-workspace.md"
+
+    def rule(self):
+        return section(self.HOME, "2. ").split("\n5. ", 1)[1].split("\n\nBefore creating a file", 1)[0]
+
+    def test_only_a_complete_check_of_a_private_folder_allows_the_file(self):
+        rule = self.rule()
+        for part in ("only where nobody but the user can open it", "or any part could not be read: write no `advice.md`",
+                     "ask nothing about it", "Say so in one plain sentence"):
+            self.assertIn(part, rule)
+        self.assertNotIn("question tool", rule)
+        self.assertNotIn("shared_ack", rule)
+
+    def test_every_write_checks_again(self):  # security review round 3, B1
+        self.assertIn("check that again immediately before every write; an earlier check in the run never counts", self.rule())
+        self.assertNotIn("read in this run", self.rule())
+        self.assertIn("decides before every write", section("core/advise.md", "7. "))
+
+    def test_creating_needs_no_permissions_of_the_file_itself(self):  # code review round 3
+        create, replace = self.rule().split("**To create the file**", 1)[1].split("**To replace it**", 1)
+        self.assertIn("its folder and of every folder above it, up to My Drive", create)
+        self.assertIn("a new file has none of its own yet", create)
+        self.assertIn("read the file's own too", replace)
+
+    def test_a_file_from_before_the_sharing_is_left_to_the_owner(self):
+        for part in ("saved there while the folder was private: neither read nor change it", "people with access can read it",
+                     "deleting it is up to them"):
+            self.assertIn(part, self.rule())
+
+    def test_the_rule_has_one_home_and_its_users_point_to_it(self):
+        self.assertEqual(lines_with("an earlier check in the run never counts"), [self.HOME])
+        for rel in ("core/advise.md", "src/skills/status/SKILL.md"):
+            with self.subTest(rel):
+                self.assertRegex((ROOT / rel).read_text(encoding="utf-8"), r"`(?:references/core/)?drive-workspace\.md` §2 step 5")
+
+    def test_an_unread_permission_never_reuses_a_consent(self):
+        self.assertIn('"unknown" never counts as the same id', section(self.HOME, "2. "))
+
+    def test_no_trace_of_the_removed_choice(self):
+        gone = re.compile(r"shared_ack[`'\"]?\.advice|[\"']advice[\"']\s*:\s*[\"'](?:chat|file|yes)[\"']|ADVICE_PLACES"
+                          r"|Lưu trong thư mục\"|Chỉ trong cuộc trò chuyện \(Đề xuất\)")
+        tops = ("core", "src", "templates", "packs", "docs", "specs", "evals", "examples", "scripts", ".plugin-skills",
+                "PRIVACY.md", "CHANGELOG.md", "README.md", "README.vi.md")
+        found = [f"{rel}: {m.group()}" for rel, text in shipped_files(tops) if rel != "scripts/checks/test_advice.py"
+                 for m in gone.finditer(text)]
+        self.assertEqual(found, [])
+
+
+class OnThePage(unittest.TestCase):
+    """The page shows the view only while advice.md is in use and only the owner can open the page."""
+
+    HOME = "core/working-page.md"
+
+    def rule(self):
+        return next(l for l in section(self.HOME, "3. ").splitlines() if l.startswith("- `idea.sentence`:"))
+
+    def test_the_view_needs_the_file_and_a_private_page(self):
+        rule = self.rule()
+        self.assertIn("only while `advice.md` is in use (advise §7) and only the user can open the page", rule)
+        self.assertIn("In every other case, a shared page the user said to go on updating included, it is the idea in one sentence",
+                      rule)
+        self.assertIn("never that you advised otherwise", rule)
+
+    def test_the_rule_has_one_home_and_its_users_point_to_it(self):
+        self.assertEqual(lines_with("only the user can open the page"), [self.HOME])
+        self.assertIn("`references/core/working-page.md` §3", section("core/advise.md", "7. "))
+        shared = next(l for l in (ROOT / "core" / "working-page" / "address-check.md").read_text(encoding="utf-8").splitlines()
+                      if "`state` is `shared`" in l)
+        self.assertIn("`idea.sentence` follows §3 for a shared page", shared)
+        self.assertIn("`idea.sentence` against §3", section(self.HOME, "5. "))
+
+    def test_the_owner_hears_before_sharing_that_the_page_shows_the_view(self):  # security review round 3
+        rel = "core/working-page/page-questions.md"
+        row = next(l for l in (ROOT / rel).read_text(encoding="utf-8").splitlines() if l.startswith("| to share it, or to know how |"))
+        for part in ("while `idea.sentence` holds your view (§3)", "say before they share, in one plain sentence",
+                     "the people they share it with will read it", "offer to send the version without it first",
+                     "write `idea.sentence` and `next` as §3 does for a shared page, send by §5"):
+            self.assertIn(part, row)
+        self.assertLess(row.index("offer to send"), row.index("they share it themselves"))
+        for text in (section(self.HOME, "7. "), (ROOT / rel).read_text(encoding="utf-8").split("|", 1)[0]):
+            self.assertIn("share it or say how to", text)
+        self.assertIn("bring it back, share it, they shared it", section("src/skills/continue/SKILL.md", "2. "))
+
+    def test_the_next_step_names_no_advice_there(self):
+        line = next(l for l in section(self.HOME, "3. ").splitlines() if l.startswith("- `next`:"))
+        self.assertIn("without your advice where `idea.sentence` leaves the view out", line)
+
+
+class QuestionBudget(unittest.TestCase):
+    def test_a_standing_decision_is_not_asked_again_at_the_offer(self):
+        step = next(l for l in (ROOT / "core" / "router" / "budget.md").read_text(encoding="utf-8").splitlines()
+                    if l.startswith("1. **Recommend on what is known**"))
+        self.assertIn('Skip this step whenever the owner\'s decision stands (advise §4 "Already decided")', step)
+        self.assertNotIn("a gap of theirs", step)
+
+    def test_a_session_resets_the_budget_before_any_hand_over(self):  # code review round 3
+        self.assertEqual(lines_with("reset `budget_rounds_used` to `0`"), ["core/router.md"])
+        home = section("core/router.md", "Session start")
+        for part in ("Once a session, before its first question round or hand-over to `package`", "that `continue` hands over without it"):
+            self.assertIn(part, home)
+        start = section("core/router.md", "The loop").strip().splitlines()[0]
+        self.assertTrue(start.startswith('Do "Session start" before anything else.'), start)
+        self.assertLess(start.index("Session start"), start.index('process it by "Requests for outputs"'))
+        # Each path that reaches `package` without the loop does it before it hands over.
+        for rel, hand_over in (("core/router/requests-for-outputs.md", "2. **Hand over to the `package` entry skill**"),
+                               ("core/router/feedback-on-outputs.md", "hand over to `package`")):
+            with self.subTest(rel):
+                text = (ROOT / rel).read_text(encoding="utf-8")
+                self.assertLess(text.index('Do router "Session start"'), text.index(hand_over))
+        for heading, then in (("2. ", '"Requests for outputs", after §3'), ("3. ", 'router "Feedback on the outputs"')):
+            line = next(l for l in section("src/skills/continue/SKILL.md", heading).splitlines() if then in l)
+            self.assertLess(line.index('router "Session start", then'), line.index(then))
+        self.assertIn('when `package` opened the session (router "Session start")', section("core/plan.md", "8. "))
+
+    def test_the_plan_round_counts(self):  # constitution Principle II; spec 014 FR-008
+        self.assertIn("This round counts toward the session's question budget", section("core/plan.md", "8. "))
+        package = (ROOT / "core" / "package.md").read_text(encoding="utf-8")
+        self.assertIn("No round of this module counts against the question budget; the plan's one round does (plan §8).", package)
+
+
+def blank_method_names(text):
+    return METHOD_NAME.sub(lambda m: "_" * len(m.group(0)), text)
+
+
+class Patterns(unittest.TestCase):
+    """Each pattern finds its rule and leaves ordinary sentences alone, in English and Vietnamese."""
+
+    CASES = {
+        "signpost": (SIGNPOST, (
+            'A round opens with one plain line, "Bước n/m: <the goal>".',
+            'For example "Bước 2/3: tìm gốc vấn đề".',
+            'Say "Step 1/2: agree the goal" first.',
+            "Open the round with its signpost line.",
+        ), (
+            "Never show a step count such as \"Bước 2/3\".",
+            "Bước 2: mở tệp. Bước 3: lưu lại.",
+            "Step 5 writes the page.",
+        )),
+        "card": (CARD_REQUIRED, (
+            '**Through a card.** A lens category needs one.',
+            "A category becomes `clear` only when its `frameworks` lists at least one card.",
+            "# depth, a lens category is clear only\n# with such a card",
+            "A category set `clear` without an answered card goes back to `partial`.",
+            "Hand one card over unless every row is excluded.",
+            "Một mục chỉ được coi là rõ khi người dùng đã trả lời câu hỏi của một thẻ.",
+        ), (
+            "No category needs a card to be settled; the framework cards are background knowledge.",
+            "Open a card when it helps, combine two, or work through a problem without one.",
+            "The deck names a method without an answered card tag in Clarifications",
+            "A category is `clear` when the files answer it. A card may help.",
+            "Không mục nào cần thẻ. Thẻ chỉ là kiến thức nền, mở khi có ích.",
+        )),
+        "order": (CATEGORY_ORDER, (
+            "**H. Integrations** (prerequisites E, G).",
+            "**A. Problem** (no prerequisite):",
+            "| Code | Category | Elements | Prerequisites |",
+            "The frontier is every open category whose prerequisites are all settled.",
+            'Rank the askable frontier (see "Ranking").',
+            "Score each by impact × uncertainty.",
+            "Chấm điểm theo tác động × độ bất định.",
+            "Trước mỗi mục, làm xong mục tiên quyết của nó. Hỏi lần lượt từng mục.",
+        ), (
+            "There is no fixed order of categories: ask first what could change the advice.",
+            "    prerequisites: [A, C]",
+            "`prerequisites` and `filled_by` stay in the file for older versions.",
+            "A signed lease is a prerequisite for the pilot.",
+            "Rank the three options by cost.",
+            "Không hỏi lần lượt từng mục. Hỏi trước điều có thể làm đổi lời khuyên.",
+        )),
+        "pointer": (REMOVED_POINTERS, (
+            "follow `references/core/router/card-revisit.md`",
+            'apply router "Who fills what"',
+            'by router "Frameworks" rule 5',
+        ), (
+            'router "Requests for outputs"',
+            "The framework cards stay as knowledge.",
+        )),
+        "firm": (CONSULTING_FIRM, (
+            "vibebiz works like a partner at McKinsey.",
+            "McKinsey-level advice for a shop owner.",
+            "It thinks as a top consulting firm does.",
+            "vibebiz tư vấn chuẩn McKinsey.",
+            "Như có một công ty tư vấn bên cạnh.",
+            "một chuyên gia cao cấp từ McKinsey",
+        ), (
+            "Use a map like the BCG matrix or McKinsey 7S.",
+            "Dùng cách nhìn như ma trận BCG.",
+            "origin: Bruce Henderson and the Boston Consulting Group (1970)",
+            "origin: Tom Peters, Robert Waterman and colleagues at McKinsey (around 1980)",
+            "vibebiz works as a senior strategist beside the owner.",
+            "vibebiz làm việc như một người cố vấn chiến lược.",
+        )),
+    }
+
+    def test_rules_are_found(self):
+        for name, (rules, bad, _) in self.CASES.items():
+            for text in bad:
+                with self.subTest(name, text=text):
+                    self.assertTrue(hits(rules, blank_method_names(text)))
+
+    def test_ordinary_sentences_pass(self):
+        for name, (rules, _, good) in self.CASES.items():
+            for text in good:
+                with self.subTest(name, text=text):
+                    self.assertEqual(hits(rules, blank_method_names(text)), [])
+
+    def test_line_numbers_survive_joining(self):
+        text = "# T\n\none\nclear only\nwith a card\n"
+        self.assertEqual([line for line, _, _ in hits(CARD_REQUIRED, text)], [4])
+
+    def test_loading_needs_a_path_and_a_pointer(self):
+        ref = "references/core/advise.md"
+        paths = {"idea": {"typical": {"always": ["SKILL.md", ref]}, "late": {"adds": ["references/core/self-check.md"]}}}
+        named = "Follow `references/core/advise.md`, then `references/core/self-check.md`."
+        for module in ("advise", "self-check"):
+            self.assertEqual(load_problems("idea", module, paths, lambda s, e: named), [])
+            self.assertEqual(len(load_problems("idea", module, paths, lambda s, e: "")), 1)
+        paths["idea"] = {"typical": {"always": ["SKILL.md"]}, "late": {"adds": [ref]}}
+        self.assertEqual(load_problems("idea", "advise", paths, lambda s, e: named),
+                         [f"idea: load_paths.json omits {ref}"])
+
+
+def fixture(name):
+    return (FIXTURES / f"{name}.md").read_text(encoding="utf-8")
+
+
+class AdviceReader(unittest.TestCase):
+    # One change to a valid fixture, and the problem it must raise.
+    BAD = {
+        "no title": ("provisional", "# Advice: ", "# ", "title must be"),
+        "a missing section": ("provisional", "## Recommendation\n", "", "sections must be"),
+        "sections out of order": ("provisional", "## Question", "## View", "sections must be"),
+        "no decision": ("english", "Should the shop open a weekend repair corner this year?\n", "", "no decision"),
+        "unknown framing": ("english", "framed by: owner", "framed by: the board", "'framed by'"),
+        "reframed without a date": ("provisional", " 2026-12-28\n- was", "\n- was", "'framed by'"),
+        "unknown state": ("provisional", "state: provisional", "state: final", "state 'final'"),
+        "unknown confidence": ("provisional", "how sure: low", "how sure: 80%", "'how sure'"),
+        "confidence without a reason": ("english", "medium, because one trial day is on file", "medium", "'how sure'"),
+        "a view resting on nothing": ("english", "- rests on: Twelve repairs were asked for on the trial day "
+                                      "(measured, 2026-12-12): D-004\n", "", "'rests on' is empty"),
+        "a rest without its record": ("provisional", "38 và 39: A-001", "38 và 39", "ends in no record"),
+        "a rest ending in a figure": ("english", "2026-12-12): D-004", "2026-12-12): 12.5", "ends in no record"),
+        "a nested rest without its record": ("recommended", "khách cũ: D-002", "khách cũ", "ends in no record"),
+        "sure on beliefs alone": ("provisional", "how sure: low", "how sure: high", "must be low"),
+        "nothing would change it": ("english", "- would change it: Two Saturdays in a row with fewer than five "
+                                    "repairs\n", "", "'would change it'"),
+        "an open point without its effect": ("english", " | Whether a full corner pays for itself", "", "Find out next"),
+        "recommended without a choice": ("english", "Run one Saturday a month for three months. It costs less than a "
+                                         "full corner and can be undone.\n", "", "empty while"),
+        "a choice while provisional": ("recommended", "state: recommended", "state: provisional", "written while"),
+        "a disagreement without its reason": ("english", "differs, because the owner values being open every weekend "
+                                              "more than the rent", "differs", "'owner's decision'"),
+        "history without a record": ("provisional", " (A-001)", "", "History: needs"),
+        "history without a date": ("provisional", "- 2026-12-28: Làm", "- Làm", "History: needs"),
+    }
+
+    def test_valid_fixtures_pass(self):
+        for path in sorted(FIXTURES.glob("*.md")):
+            with self.subTest(path.name):
+                self.assertEqual(advice_problems(path.read_text(encoding="utf-8")), [])
+
+    def test_examples_pass(self):
+        for path in [e / "advice.md" for e in sorted((ROOT / "examples").iterdir()) if e.is_dir()]:
+            with self.subTest(path.parent.name):
+                self.assertEqual(advice_problems(path.read_text(encoding="utf-8")), [])
+
+    def test_bad_versions_report_the_problem(self):
+        for name, (source, old, new, fragment) in self.BAD.items():
+            with self.subTest(name):
+                text = fixture(source)
+                self.assertIn(old, text)
+                problems = advice_problems(text.replace(old, new, 1))
+                self.assertTrue(any(fragment in p for p in problems), problems)
+
+    def test_history_only_grows(self):
+        first, later = fixture("provisional"), fixture("recommended")
+        self.assertEqual(history_problems(first, later), [])
+        self.assertEqual(history_problems(first, first), [])
+        line = next(l for l in later.splitlines() if l.startswith("- 2026-12-28: "))
+        for name, text in {"edited": later.replace("khách kể họ", "nhân viên kể khách", 1),
+                           "removed": later.replace(line + "\n", ""),
+                           "a line put before it": later.replace(line, line.replace("12-28", "12-27") + "\n" + line)}.items():
+            with self.subTest(name):
+                self.assertEqual(history_problems(first, text), ["History: an earlier line was changed or removed"])
+        self.assertEqual(history_problems(first, first + line.replace("12-28", "12-29") + "\n"),
+                         ["History: a line was added while the question, the view and the recommendation stayed"])
+
+
+CONSULTANT = HERE / "fixtures" / "ideas" / "consultant" / "001-giu-khach-mua-giay"
+KEY = "advice_file: vibebiz\n"
+
+
+class OwnFile(unittest.TestCase):
+    """vibebiz changes only the advice.md its own record says it created, while it keeps its layout (security reviews of
+    pull request 109, B2)."""
+
+    def copy(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        return Path(shutil.copytree(CONSULTANT, Path(tmp.name) / CONSULTANT.name))
+
+    def drop_key(self, idea):
+        state = idea / "coverage.md"
+        text = state.read_text(encoding="utf-8")
+        self.assertEqual(text.count(KEY), 1)
+        state.write_text(text.replace(KEY, ""), encoding="utf-8")
+
+    def test_no_layout_stands_in_for_the_record(self):
+        idea = self.copy()
+        self.assertTrue(in_use(idea))
+        self.drop_key(idea)
+        for text in (fixture("provisional"), (ROOT / "templates" / "idea" / "advice.md").read_text(encoding="utf-8"),
+                     fixture("foreign/advice")):
+            (idea / "advice.md").write_text(text, encoding="utf-8")
+            self.assertFalse(in_use(idea))
+
+    def test_a_file_put_in_place_of_ours_is_not_in_use(self):
+        idea = self.copy()
+        own = (idea / "advice.md").read_text(encoding="utf-8")
+        for name, text in {"an owner's note": fixture("foreign/advice"), "another title": own.replace("# Advice:", "# Notes:", 1),
+                           "a section gone": own.replace("## History", "## Lịch sử", 1), "an empty file": ""}.items():
+            with self.subTest(name):
+                self.assertNotEqual(text, own)
+                (idea / "advice.md").write_text(text, encoding="utf-8")
+                self.assertFalse(in_use(idea))
+        # What the owner adds by hand to our layout leaves it ours.
+        (idea / "advice.md").write_text(own + "\n## Ghi chú\n\nGọi lại chị Lan.\n", encoding="utf-8")
+        self.assertTrue(in_use(idea))
+
+    def test_a_record_without_its_file_is_no_file_in_use(self):
+        idea = self.copy()
+        (idea / "advice.md").unlink()
+        self.assertFalse(in_use(idea))
+
+    def test_every_committed_idea_with_the_file_has_the_record(self):
+        ideas = [p.parent for top in ("examples", "scripts/checks/fixtures/ideas", "evals/persona/canned")
+                 for p in (ROOT / top).rglob("advice.md")]
+        self.assertGreaterEqual(len(ideas), 4)
+        for idea in ideas:
+            with self.subTest(idea.name):
+                self.assertTrue(in_use(idea))
+
+    def test_the_rule_stands_in_advise_and_its_users_point_to_it(self):
+        rule = section("core/advise.md", "7. ")
+        for part in ("`advice_file: vibebiz`", "create the file and write the key in the same step", "whatever it looks like",
+                     "in a local folder and in Drive alike", "still in its own layout", "first line `# Advice:`",
+                     "the five `##` headings of the template", "look before every update",
+                     "**The key, but no file or another layout**", "Leave any file there unchanged, take the key out"):
+            self.assertIn(part, rule)
+        template = (ROOT / "templates" / "idea" / "advice.md").read_text(encoding="utf-8")
+        self.assertTrue(template.startswith("# Advice:"))
+        self.assertEqual([name for name, _ in advice_sections(template)[1]], SECTIONS)
+        self.assertEqual([rel for rel in lines_with("write the key in the same step")], ["core/advise.md"])
+        for rel, heading, pointer in (("core/specify.md", "6. ", "by its §7"), ("core/router.md", "The loop", "(advise §7)"),
+                                      ("src/skills/continue/SKILL.md", "4. ", "`references/core/advise.md` §7")):
+            with self.subTest(rel):
+                self.assertIn(pointer, section(rel, heading))
+        self.assertIn("core/advise.md §7", (ROOT / "templates" / "idea" / "coverage.md").read_text(encoding="utf-8"))
+
+
+if __name__ == "__main__":
+    unittest.main()

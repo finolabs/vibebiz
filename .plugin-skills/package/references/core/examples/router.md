@@ -2,11 +2,9 @@
 
 Opened when a model of the wording helps. The rules are in `references/core/router.md`.
 
-## Telling the user the depth ("Depth")
+## A crisis comes first (loop step 2)
 
-- `clear`: "Việc này đã rõ cách làm và dễ quay lại nếu không hiệu quả, nên em chỉ hỏi những điểm còn thiếu để anh/chị mang đi trình duyệt."
-- `complex`: "Chưa ai biết chắc khách sẽ phản ứng thế nào với ý tưởng này, nên em sẽ đề xuất thử nhỏ ở vài cửa hàng và đặt trước ngưỡng dừng."
-- `chaotic`: "Sự cố hiện tại cần được xử lý trước; em đã ghi lại ý tưởng để anh/chị quay lại sau."
+"Cửa hàng đang không thu tiền được thì mình lo việc đó trước: chuyển sang thu tiền mặt và mã chuyển khoản, ghi lại các đơn hôm nay. Em đã lưu ý tưởng, khi nào ổn anh/chị quay lại, mình làm tiếp."
 
 ## `next_step` ("Next step")
 

@@ -31,7 +31,7 @@ A two-by-two of growth routes. One axis asks whether the customers are the ones 
 
 ## Inputs
 
-- The growth target from the outcome lens, with its baseline and period.
+- The growth target, from the Outcome section, with its baseline and period.
 - The routes people have named, in their own words.
 - What the business sells today and to whom (ranges, channels, regions), from the spec.
 - Any result on file from a past move into a new region, channel or range.

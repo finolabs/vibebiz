@@ -9,7 +9,7 @@
 
 <p align="center"><strong>Bạn nghĩ chuyện kinh doanh, vibebiz viết lại như một nhà chiến lược.</strong></p>
 
-<p align="center">Dành cho chủ doanh nghiệp, nhà sáng lập và giám đốc. Vibebiz phỏng vấn bạn cho tới khi một ý tưởng kinh doanh, một đề xuất hay một báo cáo năm đủ rõ, đã được phản biện và đo lường được, rồi thiết kế bản trình bày riêng cho nội dung đó để bạn trình ban lãnh đạo. Vibebiz là plugin chạy trong Claude Cowork, Claude Code, Codex và Antigravity.</p>
+<p align="center">Dành cho chủ doanh nghiệp, nhà sáng lập và giám đốc. Bạn mang đến một ý tưởng, một đề xuất hay một báo cáo năm. Vibebiz tìm ra câu hỏi thật sự cần trả lời, nói rõ mình nghĩ gì và vì sao, rồi khuyên một hướng. Bạn là người quyết định; vibebiz thiết kế bản trình bày cho quyết định đó. Vibebiz là plugin chạy trong Claude Cowork, Claude Code, Codex và Antigravity.</p>
 
 <p align="center">
   <a href="https://github.com/finolabs/vibebiz/releases/latest"><img src="https://img.shields.io/github/v/release/finolabs/vibebiz" alt="Bản phát hành mới nhất"></a>
@@ -104,11 +104,14 @@ Nếu gặp trục trặc, xem phần [Cài đặt](#cài-đặt).
 
 ## Vibebiz làm việc thế nào
 
-1. **Bạn trả lời từng vòng ngắn.** Mỗi vòng có tối đa bốn câu hỏi dễ hiểu. Khi cần, vibebiz chọn phương pháp phù hợp trong bộ 41 phương pháp phân tích.
-2. **Vibebiz phản biện ý tưởng.** Mỗi vòng phỏng vấn nêu một rủi ro cụ thể, và trước khi khuyên bạn triển khai, vibebiz cân nhắc các phương án ít tốn kém hơn, kể cả không làm gì. Mỗi mục tiêu cần có mức cần đạt, cách đo và số liệu ban đầu hoặc kế hoạch đo để có số liệu đó.
-3. **Vibebiz đóng gói kết quả.** Bạn nhận bản trình bày cho ban lãnh đạo và, chỉ khi bạn chọn, một tài liệu chi tiết đi kèm. Số liệu có ghi nguồn; chỗ còn thiếu được đánh dấu chứ không tự điền.
+1. **Tìm đúng câu hỏi.** Bạn cứ kể chuyện của mình. Nếu dữ kiện cho thấy điều cần quyết là một việc khác, vibebiz nói thẳng, đưa căn cứ và để bạn chọn làm theo hướng nào.
+2. **Nói mình nghĩ gì rồi mới hỏi.** Đầu mỗi vòng, vibebiz cho bạn biết nhận định lúc này, căn cứ và điều có thể làm nó đổi ý. Sau đó là tối đa bốn câu dễ hiểu, chỉ gồm những câu có thể làm thay đổi lời khuyên hoặc ban lãnh đạo cần có câu trả lời.
+3. **Khuyên một hướng, bạn quyết định.** Bạn thấy vì sao hướng đó hơn các phương án khác, kể cả không làm gì, phải đánh đổi gì và rủi ro chính nằm ở đâu. Nếu bạn chọn khác, vibebiz làm theo lựa chọn của bạn.
+4. **Tự soát lại rồi đóng gói.** Vibebiz rà những chỗ còn thiếu, hỏi bạn một lần về những điều chỉ bạn trả lời được và đánh dấu phần còn lại. Bạn nhận bản trình bày cho ban lãnh đạo, kèm tài liệu yêu cầu chi tiết nếu cần.
 
-![Quy trình vibebiz, từ ý tưởng hay bài tổng kết đến bộ trình ban lãnh đạo](assets/diagrams/workflow.vi.png)
+Các phương pháp phân tích là công cụ của vibebiz: có sẵn 41 phương pháp, vibebiz tự chọn ở phía sau và không bao giờ bắt bạn chọn hay học.
+
+![Quy trình vibebiz: từ câu chuyện của bạn đến một lời khuyên, quyết định của bạn và bản trình bày cho ban lãnh đạo](assets/diagrams/workflow.vi.png)
 
 Vibebiz dành cho chủ doanh nghiệp, nhà sáng lập và giám đốc. Bạn không cần rành kỹ thuật hay lý thuyết quản trị. Ví dụ và gói kiến thức đi kèm hiện tập trung vào ngành bán lẻ. Vibebiz dùng ngôn ngữ bạn trao đổi, mặc định là tiếng Việt.
 

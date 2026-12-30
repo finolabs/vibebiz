@@ -112,7 +112,6 @@ ALLOWED_DOCS = (
     ("docs/reading-outputs.md", "Các định dạng hỗ trợ", "formats of the document, when chosen"),
     ("docs/reading-outputs.md", "Cập nhật kết quả sau buổi trình", "reporting a tech review, only with the document"),
     ("docs/reading-outputs.md", "Trang mục lục ý tưởng", "the review state and link, only with the document"),
-    ("docs/workflow.md", "Vibebiz hỏi ý tưởng của bạn như thế nào", "the journey, naming the tech review as conditional"),
     ("docs/workflow.md", "Các phương pháp quản trị có sẵn", "where framework names show, the document when chosen"),
 )
 

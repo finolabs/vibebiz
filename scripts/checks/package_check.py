@@ -5,8 +5,8 @@ used by the development tests and the packaging evals. Standard library only.
 
     python3 scripts/checks/package_check.py [--new-export] <idea-folder | data.json>
 
-Use --new-export to require framework_trace: true and verify answered cards.
-Pass the idea folder so the check can read Clarifications.
+Use --new-export to require framework_trace: true and verify what each named
+method rests on. Pass the idea folder so the check can read its records.
 
 Exit 0 when no problem is found, 1 when there are problems (printed one per
 line as `code: detail`), 2 when the input cannot be read.
@@ -26,18 +26,21 @@ conventions" lists them.
   missing) or `review`; anything else is `bad-kind`. A review carries
   `idea.period` `{from, to, real_until}` (`YYYY-MM`, `YYYY-MM`, `YYYY-MM-DD`,
   from <= to); a build idea carries none (`bad-period`). In a review `n` names
-  the slide's role; `board.order` lists the roles shown, each once, then
-  `appendix` (default: 1 to 9, then appendix), and `board.left_out`
-  (`[{n, reason}]`) the rest: together all nine roles, each once, never 9 or
-  the appendix, and no slide for a role left out. A build deck with `order`
-  or `left_out`, or anything else, is `bad-order`.
+  the slide's role.
+* Order (spec 014, data-model.md "data.json"), for every kind: `board.order`
+  lists the parts shown, each once, then `appendix` (default: 1 to 9, then
+  appendix), and `board.left_out` (`[{n, reason}]`) the rest: together all nine
+  parts, each once, and no slide for a part left out. Never left out: 1, 4, 8
+  and the appendix; in a review 9 and the appendix. An `order` written for a
+  new initiative starts with 1, the decision; a review keeps the order its
+  owner chose. Anything else is `bad-order`.
 * `board.questions`, `[{id, text, slide}]` or `[{id, text, open_question}]`:
   `slide` names a role the deck shows; `open_question` names a `Q-nnn` that
   open-questions.md holds, in an idea folder. In a review checked as an idea
   folder, every `AQ-n:` line of spec.md is listed. Otherwise
   `unanswered-question`. A data.json checked by itself cannot compare with
   spec.md; that part is skipped with a note.
-* Required board slides: `n` = 1..9 and "appendix", or a review's shown roles. Required tech sections,
+* Required board slides: `n` = 1..9 and "appendix", or the parts `order` shows. Required tech sections,
   when `tech` is present: the ids in TECH_SECTIONS. A required slide or
   section that is not present
   must be listed in `gaps` as `{field, slide}` or `{field, section}`. A gap
@@ -70,8 +73,11 @@ conventions" lists them.
   and a non-empty `period`.
 * `frameworks[]` entries are non-empty names or objects with a non-empty
   `name`; a block with `type: "framework"` names its framework in `name`.
-  In an idea folder with `framework_trace: true`, each named framework needs
-  an answered Clarifications line tagged `[card: <id>]`.
+  In an idea folder with `framework_trace: true`, each named framework rests
+  on the record (spec 014 FR-017): a category's `framework_reasons[<id>]` in
+  coverage.md names at least one D-, A-, SC- or FR- record that says something,
+  or a Q- resolved by such a D- entry of decisions.md, outside comments, or, from an earlier version, an answered
+  Clarifications line is tagged `[card: <id>]`. Otherwise `untraced-framework`.
 * `record-id-on-slide` (spec 011): the text of slides 1 to 9 and of
   `board.closing` shows no `D-`, `A-`, `Q-`, `AQ-`, `N-`, `FR-` or `SC-` id
   followed by digits outside a `{{figure}}` token. Fields never drawn
@@ -97,7 +103,7 @@ conventions" lists them.
 * Applied cards (spec 004 SC-004): when the idea folder holds `coverage.md`,
   every card id in a category's `frameworks` is named in `frameworks[]` of a
   slide that category feeds (CATEGORY_SLIDES, from the export guidelines'
-  slide map; REVIEW_CATEGORY_SLIDES for a review), or of the appendix; a review category whose every role is
+  slide map; REVIEW_CATEGORY_SLIDES for a review), or of the appendix; a category whose every part is
   left out names it in the appendix; a category that feeds no slide names it in
   a tech section, or without `tech` in the appendix. An entry names a card by its `id`, its shipped name, or
   a legacy name whose lower-case words start with the id's words
@@ -160,10 +166,18 @@ REVIEW_CATEGORY_SLIDES = {
     "A": {"5"}, "K": {"5", "8"}, "L": {"6"}, "O": {"8"},
 }
 KINDS = ("build", "review")
-REVIEW_KEPT = ("9", "appendix")  # the proposal and the appendix are never left out
+# The parts no deck leaves out (spec 014 data-model.md): the decision, options, risks and appendix; in a review the proposal and appendix.
+KEPT = {"build": ("1", "4", "8", "appendix"), "review": ("9", "appendix")}
 _MONTH = re.compile(r"\d{4}-(?:0[1-9]|1[0-2])")
 _APPROVER_QUESTION = re.compile(r"^[ \t]*(?:[-*][ \t]+)?(AQ-\d+):", re.MULTILINE)
 _OPEN_QUESTION = re.compile(r"Q-\d{3}")
+# A record a method may rest on (spec 014 FR-017): as named in a reason, and as its file defines it.
+_NAMED_RECORD = re.compile(r"\b(?:(?:D|A|Q|SC|FR)-\d{3,}|AQ-\d+)\b")
+_RECORD_HEADING = re.compile(r"^##[ \t]+", re.MULTILINE)
+_RECORD_ID = re.compile(r"[DAQ]-\d{3,}(?=\s|$)")
+_RECORD_FIELD = re.compile(r"-[ \t]+([a-z_]+):(.*)")
+_SPEC_RECORD = re.compile(r"^[ \t]*[-*][ \t]+\*\*((?:FR|SC)-\d{3,})\*\*(.*)$", re.MULTILINE)
+_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 
 _FIG_TOKEN = re.compile(r"\{\{([A-Za-z0-9._-]+)\}\}")
 _SPEC_ID = re.compile(r"\b(?:FR|SC)-[A-Za-z0-9]+\b")
@@ -1195,8 +1209,8 @@ def left_out_roles(board):
 
 
 def deck_problems(data, slides):
-    """bad-kind, bad-period and bad-order (spec 011, contracts/review-deck.md). Returns (problems, required), where
-    `required` lists the slides the deck shows, in order: SLIDES for a build deck."""
+    """bad-kind, bad-period and bad-order (spec 011, contracts/review-deck.md; spec 014, data-model.md). Returns
+    (problems, required), where `required` lists the slides the deck shows, in order."""
     idea = data.get("idea") if isinstance(data.get("idea"), dict) else {}
     board = data.get("board") if isinstance(data.get("board"), dict) else {}
     out = []
@@ -1206,15 +1220,10 @@ def deck_problems(data, slides):
     if kind != "review":
         if "period" in idea:
             out.append("bad-period: idea.period belongs to a review; a build idea has none")
-        for key in ("order", "left_out"):
-            if key in board:
-                out.append(f"bad-order: board.{key} belongs to a review; a build deck keeps its order")
-        return out, list(SLIDES)
-    period = idea.get("period")
-    if not isinstance(period, dict):
+    elif not isinstance(idea.get("period"), dict):
         out.append("bad-period: a review needs idea.period {from, to, real_until}")
     else:
-        months = {}
+        period, months = idea["period"], {}
         for key in ("from", "to"):
             if isinstance(period.get(key), str) and _MONTH.fullmatch(period[key]):
                 months[key] = period[key]
@@ -1224,6 +1233,7 @@ def deck_problems(data, slides):
             out.append("bad-period: idea.period.real_until must be a date, YYYY-MM-DD")
         if len(months) == 2 and months["from"] > months["to"]:
             out.append("bad-period: idea.period.from comes after idea.period.to")
+    kept = KEPT["review" if kind == "review" else "build"]
     order = board.get("order", SLIDES)
     if not isinstance(order, list):
         out.append("bad-order: board.order must be a list of roles ending with appendix")
@@ -1239,6 +1249,8 @@ def deck_problems(data, slides):
             shown.append(role)
     if not order or _role(order[-1]) != "appendix":
         out.append("bad-order: board.order must end with appendix")
+    if kind != "review" and order and _role(order[0]) != "1":
+        out.append("bad-order: board.order must start with 1, the decision asked for")
     left = board.get("left_out", [])
     if not isinstance(left, list):
         out.append("bad-order: board.left_out must be a list of {n, reason}")
@@ -1247,10 +1259,11 @@ def deck_problems(data, slides):
     for i, entry in enumerate(left):
         role = _role(entry.get("n")) if isinstance(entry, dict) else None
         if role is None:
-            out.append(f"bad-order: board.left_out[{i}] must be {{n, reason}} with n from 1 to 8")
+            out.append(f"bad-order: board.left_out[{i}] must be {{n, reason}} with n from 1 to 9")
             continue
-        if role in REVIEW_KEPT:
-            out.append(f"bad-order: board.left_out[{i}] leaves out {role}, which every review shows")
+        if role in kept:
+            out.append(f"bad-order: board.left_out[{i}] leaves out {role}, which "
+                       f"every {'review' if kind == 'review' else 'deck'} shows")
         elif role in gone:
             out.append(f"bad-order: board.left_out repeats role {role}")
         elif role in shown:
@@ -1310,12 +1323,13 @@ def question_problems(board, shown, approver_ids=None, open_ids=None):
 
 
 def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_export=False, decisions_md=None,
-               open_question_ids=None):
+               open_question_ids=None, traced=None):
     """Return the list of problems in a parsed data.json (empty when valid).
 
     `spec_text` (the idea's spec.md) enables the spec id lookup; `links_md`
     (the text of exports/links.md) enables the links comparison. Pass
-    `record_ids` (possibly empty) when checking an idea folder.
+    `record_ids` (possibly empty) when checking an idea folder, and
+    `traced`, what `method_records` returns, to trace methods by record.
     """
     problems = []
     add = problems.append
@@ -1332,7 +1346,7 @@ def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_expo
     else:
         weighed_refs = None
     problems.extend(check_framework_trace(
-        data, clarification_dates,
+        data, clarification_dates, traced=traced,
         new_export=new_export, require_trace=weighed_refs is not None and data.get("framework_trace") is True))
     problems.extend(_check_weighed(data, weighed_refs, clarification_dates))
     idea = data.get("idea") if isinstance(data.get("idea"), dict) else {}
@@ -1422,10 +1436,10 @@ def check_data(data, spec_text=None, links_md=None, *, record_ids=None, new_expo
                 if fid not in figures:
                     add(f"unknown-figure: board.closing references {fid}, which is not in numbers")
 
-    # Kind, period and order (spec 011); a review requires only the slides it shows.
+    # Kind, period and order (specs 011, 014); a deck requires only the slides it shows.
     deck, required = deck_problems(data, slides)
     problems.extend(deck)
-    approver_ids = (set(_APPROVER_QUESTION.findall(re.sub(r"<!--.*?-->", "", spec_text, flags=re.S)))
+    approver_ids = (set(_APPROVER_QUESTION.findall(_COMMENT.sub("", spec_text)))
                     if spec_text is not None else None)
     problems.extend(question_problems(board, required, approver_ids, open_question_ids))
     for n in sorted(left_out_roles(board) - set(required)):
@@ -1610,12 +1624,12 @@ def check_applied_cards(data, coverage):
     slides = {str(s.get("n")).lower(): s for s in board.get("slides") or [] if isinstance(s, dict)}
     sections = [s for s in tech.get("sections") or [] if isinstance(s, dict)]
     feeds = REVIEW_CATEGORY_SLIDES if idea_kind(data) == "review" else CATEGORY_SLIDES
-    gone = left_out_roles(board) if feeds is REVIEW_CATEGORY_SLIDES else set()
+    gone = left_out_roles(board)
     for code, category in categories.items():
         cards = category.get("frameworks") if isinstance(category, dict) else None
         for card in cards if isinstance(cards, list) else []:
             if code in feeds and feeds[code] <= gone:
-                # Every role the category feeds is left out: its cards are named in the appendix.
+                # Every part the category feeds is left out: its cards are named in the appendix.
                 places = [slides.get("appendix")]
                 where = "the appendix"
             elif code in feeds:
@@ -1712,8 +1726,55 @@ def _card_ids_by_name():
     return {_slug(name): card for card, name in _framework_names().items()}
 
 
-def check_framework_trace(data, clarification_lines, *, require_trace=True, new_export=False):
-    """Check the fresh-export marker, displayed card identity and required answered tags."""
+def _says(text):
+    """Whether `text` states something: not blank, and not "not yet clarified"."""
+    text = text.strip(" \t:*_").lower()
+    return bool(text) and not text.startswith(("chưa làm rõ", "not yet clarified"))
+
+
+def _record_says(entry):
+    """Whether the lines under a record's heading hold its content, not only its date, type or other marks."""
+    for line in entry.splitlines()[1:]:
+        field = _RECORD_FIELD.match(line)
+        if field and field.group(1) not in ("text", "reason", "notes"):
+            continue
+        if _says(field.group(2) if field else line):
+            return True
+    return False
+
+
+def method_records(coverage, spec_text, decisions_md, *other_files):
+    """{method id: (records named, those that are evidence)} from every category's `framework_reasons` in coverage.md. A
+    record is evidence when spec.md, decisions.md or one of `other_files` (their texts) holds its content; an example in
+    a comment and an approver's question are not, and an open question only once it is resolved by a decision that says
+    something in decisions.md itself (spec 014 FR-017)."""
+    known = {id_ for id_, text in _SPEC_RECORD.findall(_COMMENT.sub("", spec_text or "")) if _says(text)}
+    decided, settled_by = set(), {}
+    for n, text in enumerate((decisions_md, *other_files)):
+        for entry in _RECORD_HEADING.split(_COMMENT.sub("", text or ""))[1:]:
+            id_ = _RECORD_ID.match(entry)
+            if id_ and entry[0] == "Q":
+                resolved = re.search(r"^-[ \t]+status:[ \t]*resolved\b(.*)", entry, re.MULTILINE)
+                settled_by[id_.group()] = set(re.findall(r"\bD-\d{3,}\b", resolved[1])) if resolved else set()
+            elif id_ and _record_says(entry):
+                known.add(id_.group())
+                if n == 0:
+                    decided.add(id_.group())
+    known |= {question for question, decisions in settled_by.items() if decisions & decided}
+    categories = coverage.get("categories") if isinstance(coverage, dict) else None
+    out = {}
+    for category in categories.values() if isinstance(categories, dict) else ():
+        reasons = category.get("framework_reasons") if isinstance(category, dict) else None
+        for method, reason in reasons.items() if isinstance(reasons, dict) else ():
+            named, on_file = out.setdefault(method, (set(), set()))
+            named.update(_NAMED_RECORD.findall(str(reason)))
+            on_file.update(named & known)
+    return out
+
+
+def check_framework_trace(data, clarification_lines, *, require_trace=True, new_export=False, traced=None):
+    """Check the fresh-export marker, displayed card identity and what each named method rests on: a record on file
+    in `traced` (from `method_records`), or an answered card tag of an earlier version."""
     if not isinstance(data, dict):
         return ["bad-structure: data.json must be a JSON object"]
     answered = answered_cards(clarification_lines)
@@ -1740,9 +1801,15 @@ def check_framework_trace(data, clarification_lines, *, require_trace=True, new_
                 supplied and named_card and supplied != named_card):
             problems.append(f"framework-name-mismatch: {where} displays {name!r} for {card!r}"
                             f" (shipped name: {expected!r})")
-        if require_trace and (not isinstance(card, str) or card not in answered):
-            problems.append(f"untraced-framework: {where} names {card!r} "
-                            "without an answered card tag in Clarifications")
+        if not require_trace or isinstance(card, str) and card in answered:
+            return
+        named, on_file = (traced or {}).get(card, ((), ())) if isinstance(card, str) else ((), ())
+        if not on_file:
+            why = f"framework_reasons names {', '.join(sorted(named))}, not a record that states a fact, an answer or an assumption" if named else (
+                "no record stands behind it")
+            problems.append(f"untraced-framework: {where} names {card!r}, but {why}; under framework_reasons in "
+                            f"coverage.md write the records its result rests on, for example {card}: \"D-004, A-002\", "
+                            "or leave the method out")
 
     for view, collection, kind, key in (("board", "slides", "slide", "n"),
                                        ("tech", "sections", "section", "id")):
@@ -2056,26 +2123,31 @@ def _check_data_path(path, handles, *, new_export=False, data_text=None, notes=N
                 current = path / "open-questions.md"
                 records = text(fd, "open-questions.md", current) or ""
                 open_ids = set(re.findall(r"^##[ \t]+(Q-[0-9]{3})(?=[ \t]|$)", records, re.MULTILINE))
-            if links_md is None:
-                return (check_data(data, spec_text, record_ids=record_ids, new_export=new_export,
-                                   decisions_md=decisions_md, open_question_ids=open_ids)
-                        + ["links-mismatch: exports/links.md is missing"])
             current = path / "coverage.md"
             coverage_text = text(fd, "coverage.md", current)
+            if coverage_text is not None:
+                current = path / "assumptions.md"
+                assumptions = text(fd, "assumptions.md", current)
+                current = path / "open-questions.md"
+                questions = text(fd, "open-questions.md", current)
         except _Unreadable as err:
             return [str(err)]
         except UnicodeDecodeError as err:
             return [f"unreadable: {current} is not UTF-8 text ({err})"]
         except OSError as err:
             return [f"unreadable: {current} could not be read ({err})"]
+        coverage = traced = None
         if coverage_text is not None:
             try:
                 coverage, _ = frontmatter.parse_frontmatter(coverage_text)
             except frontmatter.FrontmatterError as err:
                 return [f"unreadable: {path / 'coverage.md'} has bad frontmatter ({err})"]
-            return (check_data(data, spec_text, links_md, record_ids=record_ids, new_export=new_export,
-                               decisions_md=decisions_md, open_question_ids=open_ids)
-                    + check_applied_cards(data, coverage))
+            traced = method_records(coverage, spec_text, decisions_md, assumptions, questions)
+        problems = check_data(data, spec_text, links_md, record_ids=record_ids, new_export=new_export,
+                              decisions_md=decisions_md, open_question_ids=open_ids, traced=traced)
+        if links_md is None:
+            return problems + ["links-mismatch: exports/links.md is missing"]
+        return problems + (check_applied_cards(data, coverage) if coverage is not None else [])
     board = data.get("board") if isinstance(data, dict) else None
     closing = board.get("closing") if isinstance(board, dict) else None
     idea = data.get("idea") if isinstance(data, dict) else None
@@ -2097,7 +2169,7 @@ def _check_data_path(path, handles, *, new_export=False, data_text=None, notes=N
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], allow_abbrev=False)
     parser.add_argument("path", metavar="<idea-folder | data.json>")
-    parser.add_argument("--new-export", action="store_true", help="require the trace marker and answered cards")
+    parser.add_argument("--new-export", action="store_true", help="require the trace marker and a record behind each method")
     args = parser.parse_args(argv)
     notes = []
     problems = check_path(args.path, new_export=args.new_export, notes=notes)

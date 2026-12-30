@@ -10,12 +10,12 @@ Make the scaffold's writes one call after another, never several in parallel, so
 
 `examples/` is never created here; the example returns only when the user asks for it (`help`).
 
-An idea folder (`specs/NNN-<slug>/`, `references/core/workspace/new-idea-folder.md`) is created from `templates/idea/`: `spec.md`, `coverage.md`, `plan.md`, `decisions.md`, `assumptions.md`, `open-questions.md`, `glossary.md`, `checklists/board.md`, `checklists/tech.md`, plus the empty folders `diagrams/` and `exports/`. The files `board-deck.html`, `tech-prd.html`, `spec.md`, `data.json` and `links.md` inside `exports/` are made by `package`, not here. The optional `view/` folder is made by `references/core/working-page.md`; an idea without it is complete, and section 5 never restores it.
+An idea folder (`specs/NNN-<slug>/`, `references/core/workspace/new-idea-folder.md`) is created from `templates/idea/`: `spec.md`, `coverage.md`, `plan.md`, `decisions.md`, `assumptions.md`, `open-questions.md`, `glossary.md`, `checklists/board.md`, `checklists/tech.md`, plus the empty folders `diagrams/` and `exports/`. The files `board-deck.html`, `tech-prd.html`, `spec.md`, `data.json` and `links.md` inside `exports/` are made by `package`, not here. The optional `view/` folder is made by `references/core/working-page.md`; an idea without it is complete, and section 5 never restores it. So is the optional `advice.md`, which intake (`references/core/specify.md` §6) or `continue` writes from its template.
 
 **Placeholders.** A template marks values to fill as `{{...}}` on its live lines (lines inside comments are guidance and stay as they are). Replace every one on a live line:
 
 - Structural values you know: `{{NNN}}`, `{{slug}}`, `{{YYYY-MM-DD}}` (today's date from the session), the idea title, the language and vertical the caller (the specify module) passes in.
-- When the braces hold an example default (`{{vi}}`, `{{fashion}}`, `{{VND}}`, `{{complicated}}`) and no value is known, keep that default as the value. The router revises `cynefin` after intake.
+- When the braces hold an example default (`{{vi}}`, `{{fashion}}`, `{{VND}}`, `{{complicated}}`) and no value is known, keep that default as the value. The router updates `cynefin` after each round.
 - When the braces hold a description (`{{next step}}`, `{{Idea title}}`) and nothing is known, write "not yet clarified" in the user's language.
 
 Leave no `{{` on a live line of a file you wrote. Never mark a category `clear` while scaffolding; every category starts `missing` as the template says.

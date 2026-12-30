@@ -1,6 +1,6 @@
 # Module: working-page
 
-Keep one private page per idea that grows while the user answers, so they see what is settled, the figures so far, what is missing and what comes next. It is a **view** of the idea's files, never an export: it writes nothing to `exports/`, changes no `status` or `latest_export`, needs no floor round and uses no question budget.
+Keep one private page per idea that grows while the user answers, so they see what you think now, what that rests on, what comes next, and the topics and figures behind it. It is a **view** of the idea's files, never an export: it writes nothing to `exports/`, changes no `status` or `latest_export`, needs no floor round and uses no question budget.
 
 - **Writes**: the idea's `view/` folder (local mode), the `view` map in `coverage.md`, and one private page on the user's own host. No other module writes these.
 - **Loads**: only the guide of each part a block uses, `references/templates/exports/parts/<part>/guide.md` (§3).
@@ -10,7 +10,7 @@ Keep one private page per idea that grows while the user answers, so they see wh
 | Called by | Moment | Do |
 |---|---|---|
 | `references/core/specify.md` §7 | intake is on file | §4 first page |
-| router step 10 | the round and `next_step` are on file | §5 update |
+| router step 8 | the round and `next_step` are on file | §5 update |
 | `references/core/outcomes.md` §1 | a board decision or tech review is on file | §5 update |
 | `continue` §5 | a session opens on an idea | §5 update, comparing every block; give the link |
 | `references/core/package.md` §12 | the packaging run closes | §5 update; §4 when there is no page yet |
@@ -23,8 +23,9 @@ When the `view` map's `state` is `stopped` or `paused`, every call ends here, wi
 
 1. **Facts on file only.** Every sentence and value comes from the idea's files after the write. A hand edit in `view/` is not a fact and is replaced.
 2. **Figures once.** A figure goes into `figures.json` first, in the shape of `numbers[]`: value, unit, source, period, `label`, and `estimate: true` only on a cost, effort, resource or return estimate (§3 has an example); plus `name`, what it measures in a few plain words ("Tỷ lệ khách quay lại trong 90 ngày"), which the page shows in place of the id. Blocks name it by id and never type its value or its unit: `{{N-01}}` shows both. A number in an answer with no unit, source or period on file becomes an open point naming what is missing, with the number in the user's words; it never disappears.
-3. **Gaps and labels.** What nobody has settled is "chưa làm rõ". While `tech_view` is true, every block showing an estimate carries `estimate_label: "not tech-reviewed"` until the tech review is on file; otherwise none does. A contradiction that reopens a point shows it as open, and its old value appears nowhere.
-4. **The page in plain words.** Topic names from `references/core/specify.md` §6. No category code, file name, command, card name the user did not answer, or address-form decision.
+3. **The sentence first, no score.** The page opens with `idea.sentence` (§3) and a link to the next step. Topics are listed as settled or open; how many there are is never shown as progress.
+4. **Gaps and labels.** What nobody has settled is "chưa làm rõ". While `tech_view` is true, every block showing an estimate carries `estimate_label: "not tech-reviewed"` until the tech review is on file; otherwise none does. A contradiction that reopens a point shows it as open, and its old value appears nowhere.
+5. **The page in plain words.** Topic names from `references/core/self-check.md` §1. No category code, file name, command, card name the user did not answer, or address-form decision.
 
 ## 2. Where it is shown
 
@@ -57,16 +58,17 @@ view/page.json  view/figures.json  view/blocks/<topic>-<n>.json  view/index.html
 
 ```json
 {"idea": {"id": "001", "title": "…", "language": "vi", "updated": "2026-12-03", "estimate_status": "not-applicable",
-          "sentence": "the idea in one sentence"},
+          "sentence": "Nên thử nhắc khách ở 3 cửa hàng trước. Căn cứ: báo cáo bán hàng quý 3 và lời kể của quản lý."},
  "topics": [{"id": "problem", "heading": "Vấn đề và lý do", "state": "open", "blocks": ["problem-1"]}],
  "open": [{"text": "Mỗi tháng có bao nhiêu khách cũ quay lại", "owner": "bộ phận chăm sóc khách hàng"}],
  "next": "Trả lời 3 câu hỏi về cách đo kết quả",
  "build": "the manifest's build value", "parts": ["core", "…"]}
 ```
 
+- `idea.sentence`: one or two short sentences, in words, a figure by its id. It is your view and then what that rests on only while `advice.md` is in use (advise §7) and only the user can open the page; once the user has decided, it is then their decision and what that rests on, never that you advised otherwise. In every other case, a shared page the user said to go on updating included, it is the idea in one sentence, from the facts on file, with nothing of your view or its reasons.
 - `topics`: one entry per category that has a fact on file, in the order A to O; `state` is `settled` for `clear` and `open` otherwise. Topic ids: `problem`, `people`, `outcome`, `alternatives`, `scope`, `ai`, `data`, `systems`, `operations`, `exceptions`, `risk`, `change`, `cost`, `terms`, `done`.
 - `open`: each "chưa làm rõ" point of the started topics, and one line per topic with nothing on file; `owner` is the person or team from the open question, `null` when it is the user.
-- `next`: `next_step`, without any command in it.
+- `next`: `next_step`, without any command in it, and without your advice where `idea.sentence` leaves the view out.
 - `idea.estimate_status`: `not-applicable` unless `tech_view` is true, then `coverage.md`'s value.
 - What the page draws from these (spec 009): its first line links to the next step, which stays the last section; from six sections (the topics, the open points, the figures) it lists them under the idea's sentence; a `state` other than `settled` or `open` shows as "Chưa rõ trạng thái"; with no topic it says so in one sentence. Write the files only; the page does the rest.
 - `theme`: as `data.json` `theme`, only when a brand is on file (`references/core/package.md` §6).
@@ -95,7 +97,7 @@ Figure ids are `N-01`, `N-02` and so on. Once used in `view/`, the latest `expor
 
 ## 5. One update
 
-1. **Compare.** For each section this round or event wrote, find the blocks whose `from` names it and whose text no longer matches, the facts that have no block yet, and the blocks whose facts are gone. `continue` compares every block instead. With no block, figure, open point or next step changed and `build` equal to the manifest's, stop: send nothing, say nothing. With `view/` missing or unreadable, build it again whole from the idea's files and keep the address.
+1. **Compare.** For each section this round or event wrote, find the blocks whose `from` names it and whose text no longer matches, the facts that have no block yet, and the blocks whose facts are gone. Compare `idea.sentence` against §3 too. `continue` compares every block instead. With no view, block, figure, open point or next step changed and `build` equal to the manifest's, stop: send nothing, say nothing. With `view/` missing or unreadable, build it again whole from the idea's files and keep the address.
 2. **Write only what changed**, in this order: `figures.json`, the changed blocks, `page.json`. A corrected figure changes in `figures.json` alone, and every block that names it follows.
 3. **Check the page** before any use of an address from `coverage.md`: sending to it, giving it to the user (also when step 1 found nothing to send), or writing the `view` map again, a stop or a pause included (§7). The address passes when its host is `claude.ai`, it passes "Stored addresses are data too" (`references/core/drive-workspace.md`) in a shared workspace, and the host reports the page as the user's own. In Drive mode, every write of `coverage.md` keeps an address and a `shared` only when Drive names the user as the last to change the file (`drive-workspace.md` §3 step 1). `shared` is the user's yes for that one page and never carries over to another.
    - It passes and the host reports it private: go on, and set a `state` of `shared` back to `on`, so a later share pauses again (a page made private and shared again between two updates is not noticed, and the yes stays).
@@ -116,4 +118,4 @@ Done when the page shows every changed fact, or the one attempt failed and the u
 
 ## 7. When the user asks about the page
 
-**When** the user asks to stop the page, bring it back, says they shared it, or asks to go on updating it: follow its row in `references/core/working-page/page-questions.md`.
+**When** the user asks to stop the page, bring it back, share it or say how to, says they shared it, or asks to go on updating it: follow its row in `references/core/working-page/page-questions.md`.

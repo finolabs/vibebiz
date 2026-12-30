@@ -10,7 +10,7 @@
 - [x] CHK002 The comparison is recorded, on the same months (spec.md Outcome)
 - [x] CHK003 Every approver question has a slide or an open question with its owner (AQ-1 slide 4, AQ-2 Q-001)
 - [x] CHK004 Every other category is clear, or deferred with a recorded reason
-  - F, G, H, I, J: không thuộc phần tổng kết
+  - F, G, H, I, J: không ảnh hưởng quyết định này: bản tổng kết không bàn tới phần này
 
 ## Slide content (review roles)
 

@@ -1,4 +1,4 @@
-# Example questions per lens (Vietnamese)
+# Example questions by topic (Vietnamese)
 
 Starting points only. Adapt to the user's words, ask one thing at a time, make each question stand on its own, and send it through the ask protocol. Never put a file name or technical term in a question. Offer 2–4 concrete options when the user is likely to answer by choosing; otherwise ask openly.
 

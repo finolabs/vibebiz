@@ -9,7 +9,7 @@
 
 <p align="center"><strong>You think business. Vibebiz writes it like a strategist.</strong></p>
 
-<p align="center">For business owners, founders and directors. Vibebiz interviews you until a business idea, a proposal or a yearly report is clear, challenged and measurable, then designs a board deck for it. It runs as a plugin in Claude Cowork, Claude Code, Codex and Antigravity.</p>
+<p align="center">For business owners, founders and directors. Bring an idea, a proposal or a yearly report. Vibebiz finds the question that matters, tells you what it thinks and why, and recommends one course. You decide, and it designs a board deck for that decision. It runs as a plugin in Claude Cowork, Claude Code, Codex and Antigravity.</p>
 
 <p align="center">
   <a href="https://github.com/finolabs/vibebiz/releases/latest"><img src="https://img.shields.io/github/v/release/finolabs/vibebiz" alt="Latest release"></a>
@@ -104,11 +104,14 @@ If something does not work, see [Install](#install).
 
 ## How it works
 
-1. **You answer, in short rounds.** At most four plain questions at a time. Vibebiz has 41 frameworks to draw on when one fits.
-2. **It challenges the idea.** Each interview round raises a concrete risk, and vibebiz weighs cheaper options, including doing nothing, before recommending that you go ahead. Each goal needs a target, a way to measure it, and a baseline or a plan to establish one.
-3. **It packages the result.** You get a deck for the board and, only if you choose it, a detailed document to go with it. Figures carry their source, and gaps are marked instead of filled in.
+1. **It finds the real question.** You tell the story in your own words. When the facts point to a different decision from the one you came with, vibebiz says so, shows why, and lets you choose which to work on.
+2. **It says what it thinks, then asks.** Every round opens with its current view, what that rests on and what could change it. Then come at most four plain questions, only ones that could change the advice or that the board needs answered.
+3. **It recommends one course, and you decide.** You see why it beats the other options, doing nothing included, what you give up and the main risk. If you choose differently, vibebiz works for your choice.
+4. **It checks itself, then packages.** It looks for gaps, asks you once about those only you can close, and marks the rest. You get a deck for the board and, if you want one, a detailed requirements document.
 
-![Vibebiz workflow, from an idea or a review to the package for the board](assets/diagrams/workflow.en.png)
+Frameworks are its tools: it has 41 to draw on, picks them in the background, and never asks you to choose or learn one.
+
+![Vibebiz workflow, from your story to one recommendation, your decision and the deck for the board](assets/diagrams/workflow.en.png)
 
 Vibebiz is for business owners, founders and directors. You need no technical background and no management theory. Its examples and knowledge packs cover retail first. It speaks the language you use, Vietnamese by default.
 

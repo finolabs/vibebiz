@@ -296,6 +296,17 @@ class RepositoryContent(unittest.TestCase):
         path = ROOT / "templates" / "workspace" / "index.html"
         self.assertEqual(check_index(path, workspace=FIXTURES), [])
 
+    def test_a_card_leads_with_status_and_next_step_and_shows_no_score(self):  # spec 014
+        """`coverage` stays a required data field for older versions; the page draws nothing from it."""
+        page = (ROOT / "templates" / "workspace" / "index.html").read_text(encoding="utf-8")
+        for gone in ("Mức rõ", "progressbar", "hạng mục", "item.coverage"):
+            with self.subTest(gone):
+                self.assertNotIn(gone, page)
+        card = page[page.index("function renderCard"):page.index("function renderEmpty")]
+        order = [card.index(part) for part in ("badge(STATUS", "Bước tiếp theo", "item.outputs", "item.updated")]
+        self.assertEqual(order, sorted(order))
+        self.assertIn("coverage", IDEA_KEYS)
+
 
 class DriveIndex(unittest.TestCase):
     """index.json, the Drive-mode table-of-contents data (spec 002 data-model "index.json")."""

@@ -21,9 +21,9 @@ Mỗi bản trình bày được thiết kế riêng cho ý tưởng của bạn
 
 Các trang xếp nối nhau, bạn cuộn để đọc; khi cần trình bày, bấm nút "Trình chiếu" ở đầu trang hoặc phím `P` để xem từng trang một. Trong vài ứng dụng, như ChatGPT trên web, bản trình bày không có nút này và bạn chỉ cuộn để xem. Chân mỗi trang ghi nguồn của các con số trên trang đó và số trang. Mở đầu là trang bìa với ý tưởng, quyết định cần duyệt và phiên bản; trang bìa của bản tổng kết ghi tên, kỳ tổng kết và phiên bản. Nếu lúc đóng gói, hồ sơ đã có quyết định của ban lãnh đạo về phiên bản đó, bản trình bày có thêm trang kết ghi quyết định và các việc tiếp theo; việc nào chưa có người làm hoặc hạn thì ghi "chưa làm rõ". Bản đã làm trước đó không tự thay đổi khi bạn báo quyết định.
 
-Cấu trúc các trang trong bản trình bày cho một ý tưởng mới:
+Bản trình bày cho một ý tưởng mới lấy nội dung từ các phần dưới đây. Thứ tự đi theo lý lẽ của từng ý tưởng: điều người duyệt dễ băn khoăn nhất được trả lời sớm. Phần cần phê duyệt luôn đứng đầu; phần các phương án, phần rủi ro và phụ lục luôn có mặt; phần nào khác không cần thì được bỏ, kèm lý do.
 
-| Trang | Nội dung chính |
+| Phần | Nội dung chính |
 |---|---|
 | **1** | **Điều cần phê duyệt**: quyết định việc gì, mức ngân sách bao nhiêu, mốc hoàn thành khi nào |
 | **2** | **Bài toán thực tế và chi phí hiện tại**: thiệt hại cụ thể bằng con số (doanh thu mất mát, giờ công lãng phí) |
@@ -36,7 +36,7 @@ Cấu trúc các trang trong bản trình bày cho một ý tưởng mới:
 | **9** | **Lộ trình thử nghiệm và các mốc quyết định**: các giai đoạn triển khai thí điểm và tiêu chí đánh giá |
 | **Phụ lục** | **Giả định, câu hỏi còn mở và những điều vibebiz đã cân nhắc**: các điểm đang chờ kiểm chứng hoặc chờ người phụ trách trả lời, cùng các rủi ro, cách làm ít tốn kém hơn, cách đo và giả định mà vibebiz đã nêu cho bạn, viết bằng lời thường, mỗi điều chỉ là một câu, và tên các phương pháp đã dùng; mã hồ sơ hoặc phiên phỏng vấn có câu trả lời hay quyết định tương ứng nằm trong dữ liệu và trong tài liệu yêu cầu |
 
-Nếu trong quá trình phản biện, bạn và vibebiz thống nhất rằng phương án tối ưu là sửa quy trình hoặc mua phần mềm có sẵn thay vì tự xây dựng hệ thống mới, bản trình bày vẫn giữ nguyên cấu trúc chặt chẽ trên nhưng đề xuất chính xác phương án đó cho ban lãnh đạo.
+Bản trình bày bảo vệ phương án bạn đã chọn, dù đó là sửa quy trình, mua phần mềm có sẵn hay tự xây dựng, và nêu cả những rủi ro thật của phương án ấy. Nếu bạn chọn khác lời khuyên của vibebiz, bản trình bày không nhắc tới chuyện đó.
 
 Cấu trúc bản tổng kết một việc đang chạy:
 
@@ -55,7 +55,7 @@ Cấu trúc bản tổng kết một việc đang chạy:
 
 Bạn có thể đổi thứ tự hoặc bỏ bớt trang, kèm lý do; trang đề xuất và phụ lục luôn còn. Tháng nào chưa có số thật thì con số được dự phóng và ghi rõ cách tính. Câu hỏi người duyệt đã đặt ra trước đó đều có trang trả lời, hoặc được ghi thành câu hỏi còn mở có người trả lời.
 
-Khi một phương pháp quản trị (như SWOT, 5 Whys hay cây chỉ số) được dùng để làm rõ ý tưởng, kết quả của nó hiện trên trang tương ứng bằng lời thường; tên phương pháp và nguồn gốc của nó được ghi ở phụ lục. Tài liệu chỉ nêu tên phương pháp nếu bạn đã trả lời ít nhất một câu hỏi của phương pháp đó. Phần kế hoạch vibebiz suy ra từ hồ sơ mà chưa hỏi bạn được ghi "giả định, chưa hỏi anh/chị".
+Khi một phương pháp quản trị (như SWOT, 5 Whys hay cây chỉ số) góp phần vào nội dung, kết quả của nó hiện trên trang tương ứng bằng lời thường; tên phương pháp và nguồn gốc của nó được ghi ở phụ lục. Tài liệu chỉ nêu tên phương pháp khi kết quả của nó dựa trên câu trả lời, quyết định hay giả định có trong hồ sơ. Phần kế hoạch vibebiz suy ra từ hồ sơ mà chưa hỏi bạn được ghi "giả định, chưa hỏi anh/chị".
 
 Vibebiz thiết kế riêng từng trang theo nội dung của nó: chọn hình chứng minh được ý chính của trang, vẽ hình từ số liệu của bạn, rồi xem lại từng trang và sửa trước khi đưa cho bạn. Màu lấy từ màu công ty bạn đã ghi; chưa có thì chọn theo chủ đề của ý tưởng.
 
@@ -113,9 +113,9 @@ Nguyên tắc bất di bất dịch của vibebiz là **một nguồn dữ liệ
 
 ## Trang ý tưởng khác các tài liệu đóng gói thế nào?
 
-Trong lúc hỏi, vibebiz giữ cho mỗi ý tưởng một **trang ý tưởng** và cập nhật sau mỗi vòng. Trang này giúp bạn theo dõi: điều gì đã chốt, các con số tới lúc này, chỗ nào còn "chưa làm rõ" và ai sẽ trả lời, bước tiếp theo là gì. Dòng đầu trang luôn ghi rõ đây là trang đang làm, ngày cập nhật và một liên kết tới bước tiếp theo ở cuối trang. Khi trang có từ sáu mục trở lên (các chủ đề, những điều chưa làm rõ và số liệu), ngay dưới câu ý tưởng có danh sách các mục để bạn nhảy tới. Chủ đề nào chưa rõ trạng thái thì ghi "Chưa rõ trạng thái". Nếu trang báo có phần chưa tải được, bạn tải lại trang; những phần còn lại vẫn đọc được.
+Trong lúc hỏi, vibebiz giữ cho mỗi ý tưởng một **trang ý tưởng** và cập nhật sau mỗi vòng. Trang mở đầu bằng nhận định hiện tại của vibebiz và căn cứ, hoặc quyết định của bạn khi bạn đã quyết. Phía dưới là điều gì đã chốt, các con số tới lúc này, chỗ nào còn "chưa làm rõ" và ai sẽ trả lời, bước tiếp theo là gì. Dòng đầu trang luôn ghi rõ đây là trang đang làm, ngày cập nhật và một liên kết tới bước tiếp theo ở cuối trang. Khi trang có từ sáu mục trở lên (các chủ đề, những điều chưa làm rõ và số liệu), ngay dưới câu ý tưởng có danh sách các mục để bạn nhảy tới. Chủ đề nào chưa rõ trạng thái thì ghi "Chưa rõ trạng thái". Nếu trang báo có phần chưa tải được, bạn tải lại trang; những phần còn lại vẫn đọc được.
 
-Đừng dùng trang này để trình. Bản trình bày (và tài liệu cho đội kỹ thuật, nếu bạn chọn) chỉ có sau khi đóng gói, vì lúc đó vibebiz mới lập kế hoạch, rà soát chỗ mâu thuẫn và hỏi vòng chốt.
+Đừng dùng trang này để trình. Bản trình bày (và tài liệu cho đội kỹ thuật, nếu bạn chọn) chỉ có sau khi đóng gói, vì lúc đó vibebiz mới lập kế hoạch, tự soát chỗ thiếu và chỗ mâu thuẫn, rồi hỏi vòng chốt.
 
 ---
 
@@ -157,7 +157,7 @@ Nếu thư mục làm việc nằm trên Google Drive, vibebiz chép bản cũ v
 Sau cuộc họp với ban lãnh đạo hoặc buổi làm việc với đội kỹ thuật, bạn chỉ cần gõ `/vibebiz:continue` và nói bằng lời thường:
 
 - **Ban lãnh đạo phê duyệt**: vibebiz ghi nhận ngày duyệt, ý kiến chỉ đạo, gắn quyết định với đúng phiên bản đã trình và cập nhật trạng thái ý tưởng thành "Được duyệt".
-- **Ban lãnh đạo yêu cầu sửa**: vibebiz ghi nhận các điểm cần điều chỉnh, chuyển trạng thái sang "Cần chỉnh sửa", và ưu tiên phỏng vấn làm rõ các điểm đó trước khi mời bạn đóng gói phiên bản mới.
+- **Ban lãnh đạo yêu cầu sửa**: vibebiz ghi nhận các điểm cần điều chỉnh, chuyển trạng thái sang "Cần chỉnh sửa", và hỏi trước về các điểm đó trước khi mời bạn đóng gói phiên bản mới.
 - **Muốn sửa bản trình bày** (đổi thứ tự, sửa câu chữ, bỏ một trang): vibebiz ghi chỗ sửa vào hồ sơ ý tưởng rồi đóng gói lại. Trang đã làm xong không bao giờ bị sửa tay, nên lần đóng gói sau vẫn giữ chỗ bạn đã sửa.
 - **Đội kỹ thuật thẩm định xong chi phí** (khi bạn đã chọn làm tài liệu cho đội kỹ thuật): vibebiz ghi nhận các con số chính thức, lưu số cũ vào hồ sơ đối chiếu, và tự động bỏ nhãn "chưa qua kỹ thuật thẩm định" trong lần đóng gói tiếp theo.
 
@@ -165,9 +165,8 @@ Sau cuộc họp với ban lãnh đạo hoặc buổi làm việc với đội k
 
 ## Trang mục lục ý tưởng
 
-Nếu thư mục làm việc nằm trên máy tính, thư mục đó luôn có tệp `index.html`. Trên Google Drive thì thay bằng tệp dữ liệu `index.json`, và vibebiz cho bạn xem mục lục dưới dạng một trang Artifact riêng tư hoặc một bảng ngắn trong khung chat. Khi mở `index.html` bằng trình duyệt, bạn sẽ thấy bảng điều khiển trực quan hiển thị:
-- Danh sách toàn bộ các ý tưởng của công ty kèm trạng thái hiện tại.
-- Thanh mức độ rõ nét (bao nhiêu điểm trên 15 điểm đã hoàn thành).
+Nếu thư mục làm việc nằm trên máy tính, thư mục đó luôn có tệp `index.html`. Trên Google Drive thì thay bằng tệp dữ liệu `index.json`, và vibebiz cho bạn xem mục lục dưới dạng một trang Artifact riêng tư hoặc một bảng ngắn trong khung chat. Khi mở `index.html` bằng trình duyệt, bạn sẽ thấy:
+- Danh sách các ý tưởng kèm trạng thái hiện tại.
+- Bước tiếp theo của từng ý tưởng, kèm nút chép lệnh để dán vào ứng dụng.
 - Nhãn thẩm định chi phí kỹ thuật, với ý tưởng có tài liệu cho đội kỹ thuật.
-- Bước hành động tiếp theo kèm nút sao chép lệnh nhanh để dán vào Claude.
 - Liên kết trực tiếp tới bản slide và tài liệu cho đội kỹ thuật (nếu có) đã xuất bản.

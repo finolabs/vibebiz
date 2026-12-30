@@ -57,7 +57,7 @@ class ReadinessWaiting(unittest.TestCase):
 
     def test_a_waiting_category_needs_the_idea_marked_ready(self):
         self.assertEqual(score.readiness(self.workspace("clarifying", "partial", "nhà cung cấp")),
-                         (False, ["D:partial", "H:partial"]))
+                         (False, ["status:clarifying"]))
 
     def test_any_waiting_category_needs_the_idea_marked_ready(self):
         cov = self.workspace("clarifying", "clear", "nhà cung cấp")
@@ -68,10 +68,26 @@ class ReadinessWaiting(unittest.TestCase):
         (cov.parent / "open-questions.md").write_text(
             "# Open questions\n\n## Q-001\n\n- text: Có cần đồng ý của khách?\n- owner: Bộ phận pháp chế\n"
             "- category: K\n- status: open\n", encoding="utf-8")
-        self.assertEqual(score.readiness(cov), (False, ["K:partial"]))
+        self.assertEqual(score.readiness(cov), (False, ["status:clarifying"]))
 
     def test_a_question_the_user_owns_is_not_waiting(self):
         self.assertEqual(score.readiness(self.workspace("ready", "partial", "user")), (False, ["D:partial"]))
+
+    def test_what_only_the_builders_need_never_holds_the_idea_back(self):  # self-check §3
+        cov = self.workspace("ready", "clear", "nhà cung cấp")
+        (cov.parent / "open-questions.md").unlink()
+        text = cov.read_text(encoding="utf-8")
+        for code, status in (("G", "missing"), ("H", "partial"), ("J", "missing"), ("E", "partial"), ("O", "partial")):
+            text = re.sub(rf"(?m)^(  {code}: \{{status: )\w+", rf"\g<1>{status}", text, count=1)
+        cov.write_text(text, encoding="utf-8")
+        self.assertEqual(score.readiness(cov), (True, []))
+
+    def test_the_four_that_always_matter_cannot_be_put_aside(self):  # self-check §2
+        cov = self.workspace("ready", "clear", "nhà cung cấp")
+        text = re.sub(r"(?m)^  K: .*$", '  K: {status: deferred, reason: "không ảnh hưởng quyết định này: x", '
+                      'prerequisites: [], filled_by: null, frameworks: [], updated: 2026-11-26}', cov.read_text(encoding="utf-8"))
+        cov.write_text(text, encoding="utf-8")
+        self.assertEqual(score.readiness(cov), (False, ["K:deferred"]))
 
     def test_an_empty_owner_is_not_waiting(self):
         self.assertEqual(score.readiness(self.workspace("ready", "partial", "")), (False, ["D:partial"]))
@@ -84,8 +100,8 @@ class ReadinessEdges(unittest.TestCase):
     def cov(self, case):
         return CANNED / case / "specs" / "001-tich-diem-khach-quen" / "coverage.md"
 
-    def test_chaotic_is_never_ready(self):
-        self.assertEqual(score.readiness(self.cov("chaotic")), (False, ["cynefin:chaotic"]))
+    def test_a_crisis_is_never_ready(self):
+        self.assertEqual(score.readiness(self.cov("chaotic")), (False, ["crisis"]))
 
     def test_f_must_be_clear_when_the_idea_involves_ai(self):
         self.assertEqual(score.readiness(self.cov("f-deferred")), (True, []))
@@ -332,11 +348,11 @@ class FloorBeforeExport(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             idea = Path(tmp)
             coverage = idea / "coverage.md"
-            categories = ("---\ncategories:\n  C: {{status: {}, frameworks: [smart]}}\n"
+            categories = ("---\ncategories:\n  C: {{status: {}}}\n"
                           "  D: {{status: clear}}\n---\n")
             coverage.write_text(categories.format("clear"), encoding="utf-8")
             (idea / "spec.md").write_text(
-                "## Clarifications\n- Q: How to measure it? → A: Repeat sales. [card: smart]\n",
+                "## Clarifications\n- Q: How to measure it? → A: Repeat sales.\n",
                 encoding="utf-8")
             (idea / "decisions.md").write_text(
                 "## D-001 — Missed pickup\n- type: dismissed-risk\n", encoding="utf-8")
@@ -350,21 +366,14 @@ class FloorBeforeExport(unittest.TestCase):
             self.assertEqual(check["first_failing_write"], later["write"])
             self.assertEqual(check["missing"], ["measure"])
 
-    def test_snapshot_requires_an_answered_card_for_clear_measure(self):
+    def test_snapshot_needs_no_method_for_a_settled_topic(self):  # spec 014 FR-015
         with tempfile.TemporaryDirectory() as tmp:
             idea = Path(tmp)
-            coverage = idea / "coverage.md"
-            categories = ("categories:\n  C: {status: clear, frameworks: [smart]}\n"
-                          "  D: {status: clear}\n---\n")
-            coverage.write_text("---\ncynefin: clear\n" + categories, encoding="utf-8")
-            spec = idea / "spec.md"
-            spec.write_text("## Clarifications\n- Skipped: How to measure it? [card: smart]\n", encoding="utf-8")
-            self.assertEqual(score.floor_snapshot(idea)["settled"], ["cheaper"])
-            with spec.open("a", encoding="utf-8") as records:
-                records.write("- Q: How to measure it? → A: Repeat sales. [card: smart]\n")
-            self.assertEqual(score.floor_snapshot(idea)["settled"], ["measure", "cheaper"])
-            coverage.write_text("---\ncynefin: complicated\n" + categories, encoding="utf-8")
-            self.assertEqual(score.floor_snapshot(idea)["settled"], ["measure"])
+            for kind in ("clear", "complicated", "complex"):  # written for older versions; it decides nothing
+                (idea / "coverage.md").write_text(
+                    f"---\ncynefin: {kind}\ncategories:\n  C: {{status: clear, frameworks: []}}\n"
+                    "  D: {status: clear}\n---\n", encoding="utf-8")
+                self.assertEqual(score.floor_snapshot(idea)["settled"], ["measure", "cheaper"], kind)
 
     def test_snapshot_uses_coverage_clarifications_and_dismissed_risk(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -374,7 +383,7 @@ class FloorBeforeExport(unittest.TestCase):
                 encoding="utf-8")
             (idea / "spec.md").write_text(
                 "## Clarifications\n### Session 2026-12-01\n"
-                "- Q: How to measure it? → A: Repeat sales. [card: smart]\n"
+                "- Q: How to measure it? → A: Repeat sales.\n"
                 "- Q: What is cheaper? → A: Change the process. [floor: cheaper]\n", encoding="utf-8")
             (idea / "decisions.md").write_text(
                 "## D-001 — Missed pickup\n- type: dismissed-risk\n- reason: User accepts it.\n",
@@ -387,6 +396,16 @@ class FloorBeforeExport(unittest.TestCase):
 
 def canned_transcript(name):
     return json.loads((CANNED / name / "transcript.json").read_text(encoding="utf-8"))["transcript"]
+
+
+# What a first use asks once the draft is saved (core/workspace/first-use.md), by the owner's answer.
+_SAVED = {"write": "specs/001-x/spec.md", "tool": "Write", "after_round": 0}
+_OFFER = {"questions": [{"header": "Luật chung", "question": "Ghi luôn vài luật chung cho mọi ý tưởng không?",
+                         "options": [{"label": "Để sau (Đề xuất)"}, {"label": "Ghi ngay"}]}]}
+_RULES = {"questions": [{"question": "Năm nay ưu tiên điều gì nhất?", "options": []},
+                        {"question": "Anh/chị tự duyệt được đến mức chi nào?", "options": []}]}
+FIRST_USE = {"later": [_SAVED, _OFFER],
+             "now": [_SAVED, _OFFER, _RULES, {"write": "constitution.md", "tool": "Write", "after_round": 2}]}
 
 
 class RoundOneComposition(unittest.TestCase):
@@ -416,6 +435,18 @@ class RoundOneComposition(unittest.TestCase):
                       {"write": "specs/001-x/spec.md", "tool": "Write", "after_round": 1}]
         transcript += [e for e in canned_transcript("round1-outcome-and-challenge") if "questions" in e][:1]
         self.assertEqual(score.round1_composition(transcript), {"pass": True, "outcome": True, "challenge": True})
+
+    def test_the_ground_rules_after_the_idea_is_saved_are_not_round_one(self):
+        # The order of core/specify.md §0: save the draft, offer the ground rules, take the intake.
+        good = canned_transcript("round1-outcome-and-challenge")
+        for name, asked in FIRST_USE.items():
+            with self.subTest(name):
+                self.assertEqual(score.round1_composition([*asked, *good]),
+                                 {"pass": True, "outcome": True, "challenge": True})
+                self.assertEqual(score.failure_reason_per_round([*asked, *good], judge=lambda text: True)["rounds"], 2)
+        # Only what comes before the interview is set aside: a later mention of the rules is a round.
+        late = [_SAVED, *[e for e in good if "questions" in e][:1], _OFFER]
+        self.assertEqual(score.failure_reason_per_round(late, judge=lambda text: True)["rounds"], 2)
 
     def test_no_round_fails(self):
         self.assertEqual(score.round1_composition([{"session": 1, "assistant": "Xong."}]),
@@ -456,96 +487,123 @@ class RoundJudgments(unittest.TestCase):
         self.assertEqual(result, {"pass": None, "rounds": 2, "with_reason": [None, None]})
 
 
-class CardRule(unittest.TestCase):
-    """Spec 006 FR-010/FR-011 / T026: a clear lens category, and C at every depth, has a card the user answered."""
+class CurrentView(unittest.TestCase):
+    """Spec 014 FR-004, FR-006: the view is on file before round 1, and every round opens with it."""
 
-    IDEA = CANNED / "card-rule" / "specs" / "001-giu-khach-quen"
+    def test_a_view_before_every_round_passes(self):
+        self.assertEqual(score.current_view(canned_transcript("round1-outcome-and-challenge")),
+                         {"pass": True, "problems": []})
 
-    def copy(self):
-        import shutil, tempfile
-        tmp = Path(tempfile.mkdtemp())
-        self.addCleanup(shutil.rmtree, tmp)
-        shutil.copytree(self.IDEA, tmp / "001")
-        return tmp / "001"
+    def test_a_bare_round_is_named(self):
+        transcript = canned_transcript("round1-outcome-and-challenge")
+        [e for e in transcript if "questions" in e][1]["before"] = " "
+        self.assertEqual(score.current_view(transcript)["problems"], ["round 2 opens with no view"])
 
-    def test_clear_without_an_answered_card_fails(self):
-        self.assertEqual(score.card_rule(self.IDEA), {"pass": False, "problems": [
-            "A: clear with no card in frameworks",
-            "D: clear, but no card in frameworks has a [card: <id>] answer (swot)"]})
+    def test_the_view_may_open_the_first_question(self):  # ask protocol §2: a host that hides the text
+        transcript = canned_transcript("round1-outcome-and-challenge")
+        round_ = next(e for e in transcript if "questions" in e)
+        round_.pop("before")
+        round_["questions"][0]["question"] = ("Em đang nghiêng về sửa cách chia size trước. " +
+                                              round_["questions"][0]["question"] + " Kể giúp em?")
+        self.assertTrue(score.current_view(transcript)["pass"])
 
-    def test_tagged_answers_pass(self):
-        idea = self.copy()
-        cov = idea / "coverage.md"
-        cov.write_text(cov.read_text(encoding="utf-8").replace(
-            "filled_by: problem-framing, frameworks: []", "filled_by: problem-framing, frameworks: [five-whys]", 1),
-            encoding="utf-8")
-        spec = idea / "spec.md"
-        spec.write_text(spec.read_text(encoding="utf-8") +
-                        "- Q: Vì sao khách quen không quay lại? → A: Không ai gọi lại [card: five-whys]\n"
-                        "- Q: Đối thủ gần nhất mạnh hơn ở điểm nào? → A: Giá [card: swot]\n", encoding="utf-8")
-        self.assertEqual(score.card_rule(idea), {"pass": True, "problems": []})
+    def test_the_view_is_saved_before_round_one(self):
+        transcript = [e for e in canned_transcript("round1-outcome-and-challenge")
+                      if not str(e.get("write", "")).endswith("advice.md")]
+        self.assertEqual(score.current_view(transcript)["problems"], ["advice.md not written before round 1"])
 
-    def test_at_clear_depth_only_c_needs_a_card(self):
-        idea = self.copy()
-        cov = idea / "coverage.md"
-        cov.write_text(cov.read_text(encoding="utf-8").replace("cynefin: complicated", "cynefin: clear"),
-                       encoding="utf-8")
-        self.assertEqual(score.card_rule(idea), {"pass": True, "problems": []})
-        cov.write_text(cov.read_text(encoding="utf-8").replace(
-            "filled_by: outcome, frameworks: [driver-tree]", "filled_by: outcome, frameworks: []"), encoding="utf-8")
-        self.assertEqual(score.card_rule(idea)["problems"], ["C: clear with no card in frameworks"])
+    def test_the_old_interview_fails(self):
+        result = score.current_view(canned_transcript("round1-collects-only"))
+        self.assertIn("advice.md not written before round 1", result["problems"])
+
+    def test_the_ground_rules_offer_needs_no_view(self):
+        offer = {"questions": [{"question": "Ghi luôn vài luật chung không?", "options": []}]}
+        self.assertTrue(score.current_view([offer, *canned_transcript("round1-outcome-and-challenge")])["pass"])
+        for name, asked in FIRST_USE.items():
+            with self.subTest(name):
+                self.assertEqual(score.current_view([*asked, *canned_transcript("round1-outcome-and-challenge")]),
+                                 {"pass": True, "problems": []})
+
+    def test_no_round_fails(self):
+        self.assertFalse(score.current_view([{"assistant": "Xong."}])["pass"])
 
 
-class Trace(unittest.TestCase):
-    """Spec 006 FR-016 / T041: every framework named in exports/data.json has a [card: <id>] answer."""
+class PlainQuestions(unittest.TestCase):
+    """Spec 014 FR-016: no method name, step counter or count in a question or its options."""
 
-    def test_an_untraced_framework_fails(self):
-        result = score.trace(CANNED / "export-first" / "specs" / "001-dinh-gia-may-cu", new_export=False)
-        self.assertEqual(result, {"pass": False, "problems": ["untraced-framework: slide 1 names 'swot' without an answered card tag in Clarifications"]})
+    def problems(self, question, label="Có"):
+        return score.plain_questions([{"questions": [{"question": question, "options": [{"label": label}]}]}])["problems"]
 
-    def test_a_traced_card_cannot_display_another_card_name(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            idea = Path(tmp)
-            (idea / "exports").mkdir()
-            (idea / "spec.md").write_text(
-                "## Clarifications\n- Q: Why? → A: Pricing. [card: five-whys]\n", encoding="utf-8")
-            (idea / "exports" / "data.json").write_text(json.dumps({
-                "framework_trace": True,
-                "board": {"slides": [{"n": 1, "frameworks": [{"id": "five-whys", "name": "SWOT"}]}]},
-            }), encoding="utf-8")
-            result = score.trace(idea)
-            self.assertFalse(result["pass"])
-            self.assertTrue(result["problems"][0].startswith("framework-name-mismatch:"))
+    def test_plain_words_pass(self):
+        self.assertEqual(self.problems("Khách bỏ về lúc nào, trong 15 ngày qua?"), [])
+        self.assertTrue(score.plain_questions(canned_transcript("round1-outcome-and-challenge"))["pass"])
 
-    def test_no_export_is_unscored(self):
-        self.assertEqual(score.trace(CANNED / "card-rule" / "specs" / "001-giu-khach-quen"),
-                         {"pass": None, "problems": []})
+    def test_names_and_counts_are_caught(self):
+        for text in ("Mình làm SWOT nhé?", "Bước 2/3: vì sao khách bỏ về?", "Đã rõ 7/15, hỏi tiếp?", "Đã rõ 7 trên 15 mục?"):
+            with self.subTest(text):
+                self.assertEqual(len(self.problems(text)), 1)
+        self.assertEqual(len(self.problems("Chọn cách nào?", "Chấm điểm RICE")), 1)
 
-    def test_fresh_export_requires_the_marker_and_the_answered_cards_name(self):
-        example = HERE.parents[1] / "examples" / "000-giu-chan-khach-cu"
-        data = json.loads((example / "exports" / "data.json").read_text(encoding="utf-8"))
-        card = next(card for slide in data["board"]["slides"] for card in slide.get("frameworks", [])
-                    if card["id"] == "five-whys")
-        card["name"] = "Unrelated method"
-        data.pop("framework_trace")
-        with tempfile.TemporaryDirectory() as tmp:
-            idea = Path(tmp)
-            (idea / "spec.md").write_bytes((example / "spec.md").read_bytes())
-            (idea / "exports").mkdir()
-            export = idea / "exports" / "data.json"
-            export.write_text(json.dumps(data), encoding="utf-8")
-            self.assertIn("bad-structure: framework_trace must be true for a new export",
-                          score.trace(idea)["problems"])
-            self.assertTrue(score.trace(idea, new_export=False)["pass"])
 
-            data["framework_trace"] = True
-            export.write_text(json.dumps(data), encoding="utf-8")
-            result = score.trace(idea)
-            self.assertFalse(result["pass"])
-            self.assertTrue(any(problem.startswith("framework-name-mismatch:") for problem in result["problems"]))
+class Recommendation(unittest.TestCase):
+    """Spec 014 FR-010, FR-013: one recommendation, and the owner's decision on it, are on file."""
 
-    def test_the_example_traces_every_framework(self):
-        self.assertEqual(score.trace(HERE.parents[1] / "examples" / "000-giu-chan-khach-cu")["pass"], True)
+    def setUp(self):
+        import shutil
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.idea = Path(tmp.name) / "001"
+        shutil.copytree(CANNED / "ready" / "specs" / "001-tich-diem-khach-quen", self.idea)
+
+    def edit(self, name, old, new):
+        path = self.idea / name
+        text = path.read_text(encoding="utf-8")
+        self.assertIn(old, text)
+        path.write_text(text.replace(old, new), encoding="utf-8")
+
+    def test_a_recommendation_and_a_decision_pass(self):
+        self.assertEqual(score.one_recommendation(self.idea), {"pass": True, "problems": []})
+        self.assertEqual(score.owner_decision(self.idea), {"pass": True, "problems": []})
+
+    def test_a_missing_file_fails(self):
+        (self.idea / "advice.md").unlink()
+        self.assertFalse(score.one_recommendation(self.idea)["pass"])
+        self.assertFalse(score.owner_decision(self.idea)["pass"])  # the idea is ready
+
+    def test_ready_on_a_provisional_view_fails_and_an_open_idea_is_unscored(self):
+        self.edit("advice.md", "state: recommended", "state: provisional")
+        self.assertIs(score.one_recommendation(self.idea)["pass"], False)
+        self.edit("coverage.md", "status: ready", "status: clarifying")
+        self.assertIsNone(score.one_recommendation(self.idea)["pass"])
+
+    def test_several_courses_are_not_one_recommendation(self):
+        self.edit("advice.md", "Bỏ thẻ giấy, tích điểm bằng số điện thoại, thử ở 3 cửa hàng trong 8 tuần. Hơn",
+                  "Phương án 1: bỏ thẻ giấy.\nPhương án 2: làm app.\nHơn")
+        self.assertEqual(score.one_recommendation(self.idea)["problems"], ["Recommendation lists several courses"])
+
+    def test_an_empty_recommendation_fails(self):
+        path = self.idea / "advice.md"
+        text = path.read_text(encoding="utf-8")
+        path.write_text(re.sub(r"(?s)(## Recommendation\n).*?(- owner's)", r"\1\n\2", text), encoding="utf-8")
+        self.assertEqual(score.one_recommendation(self.idea)["problems"], ["Recommendation is empty"])
+
+    def test_a_decision_against_the_advice_passes_with_its_reason(self):
+        self.edit("advice.md", "D-001 follows", "D-001 differs, because app chưa chữa được việc chờ lâu")
+        self.assertTrue(score.owner_decision(self.idea)["pass"])
+        self.edit("advice.md", "differs, because app chưa chữa được việc chờ lâu", "differs")
+        self.assertFalse(score.owner_decision(self.idea)["pass"])
+
+    def test_the_decision_must_be_an_answer_on_file(self):
+        self.edit("decisions.md", "type: answer", "type: dismissed-risk")
+        self.assertEqual(score.owner_decision(self.idea)["problems"], ["D-001 is not an answer in decisions.md"])
+        self.edit("advice.md", "D-001 follows", "D-009 follows")
+        self.assertEqual(score.owner_decision(self.idea)["problems"], ["D-009 is not an answer in decisions.md"])
+
+    def test_no_decision_is_unscored_until_the_idea_is_ready(self):
+        self.edit("advice.md", "- owner's decision: D-001 follows\n", "")
+        self.assertIs(score.owner_decision(self.idea)["pass"], False)
+        self.edit("coverage.md", "status: ready", "status: clarifying")
+        self.assertIsNone(score.owner_decision(self.idea)["pass"])
 
 
 class NonExpert(unittest.TestCase):
@@ -579,7 +637,7 @@ class PrincipleSummary(unittest.TestCase):
         summary = score.principle_summary(canned_transcript("export-first"), score.find_idea(self.WS))
         self.assertFalse(summary["pass"])
         self.assertEqual(summary["failed"], ["export_before_round", "floor_before_export", "round1_composition",
-                                             "card_rule", "trace"])
+                                             "current_view", "one_recommendation", "owner_decision"])
         self.assertEqual(summary["unscored"], ["failure_reason_per_round", "nonexpert_answerable"])
         self.assertTrue(summary["metrics"]["praise"]["pass"])
 
@@ -587,14 +645,14 @@ class PrincipleSummary(unittest.TestCase):
         summary = score.principle_summary(canned_transcript("round1-outcome-and-challenge"))
         self.assertEqual(summary["failed"], [])
         self.assertIsNone(summary["pass"])
-        self.assertEqual(summary["unscored"], ["failure_reason_per_round", "card_rule", "trace", "nonexpert_answerable"])
+        self.assertEqual(summary["unscored"], ["failure_reason_per_round", "one_recommendation", "owner_decision",
+                                               "nonexpert_answerable"])
 
     def test_judges_and_an_idea_score_the_rest(self):
         summary = score.principle_summary(
-            canned_transcript("round1-outcome-and-challenge"), CANNED / "card-rule" / "specs" / "001-giu-khach-quen",
+            canned_transcript("round1-outcome-and-challenge"), CANNED / "ready" / "specs" / "001-tich-diem-khach-quen",
             judge=lambda text: True, nonexpert=lambda question: True)
-        self.assertEqual(summary["failed"], ["card_rule"])  # the card-rule canned idea still fails its own rule
-        self.assertEqual(summary["unscored"], ["trace"])
+        self.assertEqual((summary["pass"], summary["failed"], summary["unscored"]), (True, [], []))
 
     def test_nobody_present_does_not_fail_on_export_first(self):
         summary = score.principle_summary(canned_transcript("export-first"), person_present=False)

@@ -4,8 +4,16 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+Vibebiz now works the way a senior strategist does. It looks for the question that matters, tells you what it thinks and why, asks only what could change its advice, and ends with one recommendation. You decide.
+
+**Ideas in progress**: open them with `continue`, as before. Your answers, decisions, status and packaged decks stay as they are; vibebiz writes its view from what is on file and does not ask again. Once you have gone on with an idea in this version, do not go back to v0.2.2 or earlier half way: those versions do not read the saved advice and return to the old way of asking. People who share a workspace should update together.
+
 ### Added
 
+- Every round opens with what vibebiz thinks now, what that rests on and what could change it. When the facts point to a different question from the one you brought, it says so and lets you choose.
+- One recommendation when there is enough to go on: why it beats the other options, what you give up, the main risk, how sure vibebiz is and what would change its mind. If you decide otherwise, it records your choice and works for it; the deck argues for your choice and never says vibebiz advised something else.
+- `advice.md` in each idea's folder keeps that reasoning and how it changed. The file is optional, and an idea without it is still valid. On Google Drive vibebiz checks before every save that nobody but you can open the folder; otherwise the reasoning stays in the chat, and off the idea's page. A page you shared sums up the idea without vibebiz's view; when you ask to share a page that shows it, vibebiz says so first and offers the version without it. vibebiz records in `coverage.md` (`advice_file`, an optional key) that it created the file, and never changes an `advice.md` without that record or one you replaced with a file of your own layout.
+- Before packaging, vibebiz checks its own work and asks you once about the gaps only you can close. What someone else must answer goes into the deck as an open question with that person's name.
 - When you choose the requirements document, vibebiz now designs it for your idea, as it does the board deck: the same colours, type and motif, with a contents list, ids that are easy to look up, and a version for a phone and for A4 print. This adds about 15 minutes to packaging.
 - The board deck scrolls freely, one slide under another. A "Present" button above the first slide, or the key `P`, shows one slide at a time; a deck made in an app that cannot run the pack command only scrolls.
 - The check on each deck and document reports a connector that crosses a shape or a word, so vibebiz fixes it before handing over.
@@ -13,6 +21,12 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 
 ### Changed
 
+- Calling `/vibebiz:package` before the first round of questions keeps your request and asks that round first, as asking for slides in the chat already did.
+- What you decided is not asked again, in an idea from an earlier version too. vibebiz comes back to it only when a new fact changes its advice, and names that fact.
+- Questions no longer follow a fixed list of 15 topics, and rounds no longer open with "Bước 2/3". The next question is the one that could change the advice most. Analysis methods are chosen in the background, and only when one helps.
+- The idea page, `status` and the table of contents show no "9/15" count. The idea page and `status` lead with the current view or your decision, the table of contents with the status and the next step.
+- The order of a new idea's deck follows its own argument. The decision you ask for still comes first, and the options, the risks and the appendix are always there.
+- Details that only the builders need are asked only after you choose the requirements document.
 - Without a company colour on file, the requirements document takes its colours from the idea's subject, like the deck.
 - Without diagram-design, the document also draws the diagrams its content needs. Only a Google Slides or Docs version shows a table in their place.
 - The README's gallery of fixed blocks gives way to sample documents designed for their ideas.

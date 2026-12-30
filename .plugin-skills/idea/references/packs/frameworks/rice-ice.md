@@ -34,7 +34,7 @@ A way to put a long list of candidate improvements in order with a rough score e
 ## Inputs
 
 - The candidate items, in the user's own words, and who asked for each.
-- The outcome and its baseline from the outcome lens; impact is scored against it.
+- The outcome and its baseline, from the Outcome section; impact is scored against it.
 - For each item: what it touches (a page, a store step, a group of customers) and the report that counts it, with source and period.
 - The team that does the work and a rough effort per item from that team.
 

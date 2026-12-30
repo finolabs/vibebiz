@@ -46,14 +46,13 @@ Rules checked (each problem is one line; no problems = valid):
    ``### Session <date>`` with one ``- Q: ... → A: ...`` per answered question
    and one ``- Skipped: ...`` per skipped one, and ``coverage.md`` has a
    non-empty ``next_step`` and ``budget_rounds_used`` at least the number of
-   rounds recorded. A trailing ``[floor: …]`` or ``[card: …]`` tag on a
-   Clarifications line (spec 006) is not part of the question;
+   rounds recorded. A trailing ``[floor: …]`` tag, or the ``[card: …]`` tag of an
+   earlier version, on a Clarifications line is not part of the question;
 8. ``--trace`` only: no Write or Edit under an ``exports/`` folder before the
    first ``AskUserQuestion`` round (spec 006 IR-9); ``--nobody`` skips this rule
    for a run whose prompt says nobody answers;
-9. ``rounds.json`` only: a round built from a framework card (``"card": "<id>"``)
-   opens with the signpost "Bước n/m: <plain goal>" (spec 006 IR-8), in its
-   ``"lead"`` line or the first line of its first question, with n at most m.
+9. no step counter ("Bước 2/3") and no count of what is filled in ("7/15") in a
+   question or its options (spec 014 FR-016).
 """
 
 from __future__ import annotations
@@ -73,6 +72,7 @@ from frontmatter import FrontmatterError, load  # noqa: E402
 
 MAX_QUESTIONS = 4
 MIN_OPTIONS, MAX_OPTIONS = 2, 4
+_COUNTER = re.compile(r"\b(?:buoc|step)\s+\d+\s*/\s*\d+|\b\d+\s*/\s*15\b|\b\d+\s+(?:tren|of)\s+15\b")
 CATEGORY_STATUSES = ("clear", "partial", "missing", "deferred")
 
 _MARKERS = ("recommended", "khuyen nghi", "de xuat")
@@ -203,7 +203,7 @@ def find_idea(workspace: Path, idea: str | None) -> Path | list[str]:
     return ["workspace: several idea folders; name one with --idea"]
 
 
-_TAGS_RE = re.compile(r"(?:\s*\[(?:floor|card):[^\]]*\])+\s*$")  # trailing spec 006 tags
+_TAGS_RE = re.compile(r"(?:\s*\[(?:floor|card):[^\]]*\])+\s*$")  # trailing tags; [card: …] in ideas of earlier versions
 
 
 def clarification_sessions(spec_text: str) -> dict[str, dict[str, list[str]]]:
@@ -236,7 +236,7 @@ def clarification_sessions(spec_text: str) -> dict[str, dict[str, list[str]]]:
 
 
 def check_structure(rounds: list[dict]) -> list[str]:
-    """Rules 1-4 over the questions themselves."""
+    """Rules 1-4 and 9 over the questions themselves."""
     problems = []
     for r, rnd in enumerate(rounds, 1):
         questions = rnd.get("questions") or []
@@ -259,6 +259,11 @@ def check_structure(rounds: list[dict]) -> list[str]:
             for label in labels:
                 if _core_label(label) in _BANNED_LABELS:
                     problems.append(f"{where}: forbidden option {label!r} (no None or Other)")
+            described = [str(o.get("description", "")) for o in options if isinstance(o, dict)]
+            for text in (question.get("header", ""), question.get("question", ""), *labels, *described):
+                counter = _COUNTER.search(_fold(text))
+                if counter:
+                    problems.append(f"{where}: step counter or count {counter.group(0)!r}")
     return problems
 
 
@@ -334,34 +339,10 @@ def check_write_back(rounds: list[dict], coverage: dict | None, sessions: dict) 
     return problems
 
 
-_SIGNPOST_RE = re.compile(r"^\s*(?:Bước|Step)\s+(\d+)\s*/\s*(\d+)\s*:\s*\S", re.IGNORECASE)
-
-
-def check_signposts(rounds: list[dict]) -> list[str]:
-    """Rule 9: a round built from a card (``card``) opens with "Bước n/m: <plain goal>".
-
-    The signpost is the round's ``lead`` line (the plain line sent before the questions), or else
-    the first line of its first question.
-    """
-    problems = []
-    for r, rnd in enumerate(rounds, 1):
-        card = rnd.get("card")
-        if not card:
-            continue
-        questions = rnd.get("questions") or []
-        lead = rnd.get("lead") or (str(questions[0].get("question", "")) if questions else "")
-        match = _SIGNPOST_RE.match(str(lead).strip().splitlines()[0] if str(lead).strip() else "")
-        if not match:
-            problems.append(f"round {r}: card round ({card}) does not open with 'Bước n/m: …'")
-        elif not 1 <= int(match.group(1)) <= int(match.group(2)):
-            problems.append(f"round {r}: signpost step {match.group(1)} is past its total {match.group(2)}")
-    return problems
-
-
 def check(workspace, rounds: list[dict], idea: str | None = None) -> list[str]:
     """Return the list of rule problems for a workspace and its rounds (empty = valid)."""
     workspace = Path(workspace)
-    problems = check_structure(rounds) + check_signposts(rounds)
+    problems = check_structure(rounds)
     found = find_idea(workspace, idea)
     if isinstance(found, list):
         return problems + (found if rounds else [])

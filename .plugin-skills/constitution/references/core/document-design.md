@@ -15,6 +15,7 @@ Read every section of `tech` in the data and any wish for the looks in `decision
 - **Use.** Understand, build from, check against, look up, or answer. A section to build from is set so that one item can be pointed at; a section to look up is set to be scanned.
 - **Form.** The form this content asks for, out of §3 or your own. Two sections share a form only when the builder uses them the same way.
 - **Loud or quiet.** A document is read for an hour, so most of it is quiet: type, space and alignment. Three or four places are loud: the opening, the picture that explains why, the measures, and what still blocks the work. Space them so that no three printed sheets in a row are text alone, as far as the data holds something to draw.
+- **Case.** The document builds the option the owner decided on. It shows that option's real risks and the options weighed, and says nothing of any other advice.
 - **Order.** Keep the data's order unless this idea reads better otherwise; say why in the plan. A question that blocks the work is also named in the opening, with a link to it.
 
 Then read the plan as a critic: cover the titles and ask whether the list of forms could serve any other idea. Change what could. Done when every section of the data has its line and the loud places are named.

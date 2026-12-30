@@ -4,11 +4,11 @@ Domain knowledge for fashion retail ideas (apparel, footwear, accessories; store
 
 ## Who reads it
 
-- The problem-framing lens reads `drivers.md` and `traps.md` to ask sharper questions about where the pain comes from, and to catch a wrongly read cause.
-- The outcome lens reads `metrics.md` to propose a metric with a plain definition and a formula, and to check that baseline and target use the same definition.
-- The challenge lens reads `traps.md` and `promotions.md` to test whether a claimed result survives seasonality, weather, channel shift or discount effects.
-- The solution-sketch lens reads `drivers.md` and `promotions.md` for journeys and edge cases.
-- `questions.md` holds example questions per lens in Vietnamese. Treat them as starting points: adapt to the user's own words and shops, and send them through the ask protocol. Never read them out as a script.
+- For the cause of a problem: `drivers.md` and `traps.md`, to ask sharper questions about where the pain comes from and to catch a wrongly read cause.
+- For the result and its measure: `metrics.md`, to propose a metric with a plain definition and a formula, and to check that baseline and target use the same definition.
+- For options and risks: `traps.md` and `promotions.md`, to test whether a claimed result survives seasonality, weather, channel shift or discount effects.
+- For how it would work: `drivers.md` and `promotions.md`, for journeys and edge cases.
+- `questions.md` holds example questions by topic in Vietnamese. Treat them as starting points: adapt to the user's own words and shops, and send them through the ask protocol. Never read them out as a script.
 
 ## Files
 
@@ -18,7 +18,7 @@ Domain knowledge for fashion retail ideas (apparel, footwear, accessories; store
 | `metrics.md` | Twelve metrics: plain definition, formula, how to read it |
 | `traps.md` | Diagnostic traps: readings that look right and are not |
 | `promotions.md` | Promotion patterns and what each costs |
-| `questions.md` | Example questions per lens, in Vietnamese |
+| `questions.md` | Example questions by topic, in Vietnamese |
 
 ## Rules for using the pack
 
