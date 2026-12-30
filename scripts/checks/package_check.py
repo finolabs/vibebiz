@@ -76,7 +76,7 @@ conventions" lists them.
   In an idea folder with `framework_trace: true`, each named framework rests
   on the record (spec 014 FR-017): a category's `framework_reasons[<id>]` in
   coverage.md names at least one D-, A-, SC- or FR- record that says something,
-  or a resolved Q-, outside comments, or, from an earlier version, an answered
+  or a Q- resolved by such a D-, outside comments, or, from an earlier version, an answered
   Clarifications line is tagged `[card: <id>]`. Otherwise `untraced-framework`.
 * `record-id-on-slide` (spec 011): the text of slides 1 to 9 and of
   `board.closing` shows no `D-`, `A-`, `Q-`, `AQ-`, `N-`, `FR-` or `SC-` id
@@ -1745,15 +1745,20 @@ def _record_says(entry):
 
 def method_records(coverage, spec_text, *record_files):
     """{method id: (records named, those that are evidence)} from every category's `framework_reasons` in coverage.md. A
-    record is evidence when spec.md or one of `record_files` (their texts) holds its content; an example in a comment,
-    an open question not yet resolved and an approver's question are not (spec 014 FR-017)."""
+    record is evidence when spec.md or one of `record_files` (their texts) holds its content; an example in a comment
+    and an approver's question are not, and an open question only once it is resolved by a decision that is evidence
+    itself (spec 014 FR-017)."""
     known = {id_ for id_, text in _SPEC_RECORD.findall(_COMMENT.sub("", spec_text or "")) if _says(text)}
+    settled_by = {}
     for text in record_files:
         for entry in _RECORD_HEADING.split(_COMMENT.sub("", text or ""))[1:]:
             id_ = _RECORD_ID.match(entry)
-            if id_ and _record_says(entry) and (
-                    entry[0] != "Q" or re.search(r"^-[ \t]+status:[ \t]*resolved\b", entry, re.MULTILINE)):
+            if id_ and entry[0] == "Q":
+                resolved = re.search(r"^-[ \t]+status:[ \t]*resolved\b(.*)", entry, re.MULTILINE)
+                settled_by[id_.group()] = set(re.findall(r"\bD-\d{3,}\b", resolved[1])) if resolved else set()
+            elif id_ and _record_says(entry):
                 known.add(id_.group())
+    known |= {question for question, decisions in settled_by.items() if decisions & known}
     categories = coverage.get("categories") if isinstance(coverage, dict) else None
     out = {}
     for category in categories.values() if isinstance(categories, dict) else ():

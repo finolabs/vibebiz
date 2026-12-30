@@ -1685,7 +1685,7 @@ class MethodTrace(unittest.TestCase):  # spec 014 FR-017, research R6
         heading = "---\nidea: x\n---\n\n## %s — Giao chậm\n\n- text: Khách bỏ vì giao chậm.\n"
         resolved = heading % "Q-001" + "- status: resolved (D-004)\n"
         for record, files in (("D-004", {"decisions.md": heading % "D-004"}), ("A-002", {"assumptions.md": heading % "A-002"}),
-                              ("Q-001", {"open-questions.md": resolved}), ("SC-001", {}), ("FR-001", {}),
+                              ("Q-001", {"open-questions.md": resolved, "decisions.md": heading % "D-004"}), ("SC-001", {}), ("FR-001", {}),
                               # What an owner typed by hand, and a reason without a text, say something too.
                               ("D-005", {"decisions.md": "## D-005 — Giao chậm\nKhách bỏ vì giao chậm.\n"}),
                               ("D-006", {"decisions.md": "## D-006 — Giao chậm\n- type: dismissed-risk\n- reason: Chấp nhận.\n"})):
@@ -1705,6 +1705,11 @@ class MethodTrace(unittest.TestCase):  # spec 014 FR-017, research R6
                 ("A-002", {"assumptions.md": entry % "A-002" + "- text: chưa làm rõ, chờ Q-003\n- tested: no\n"}),
                 ("Q-001", {"open-questions.md": entry % "Q-001" + "- text: Ai giao?\n- status: open\n"}),
                 ("Q-001", {"open-questions.md": entry % "Q-001" + "- text: Ai giao?\n"}),
+                # A resolved question holds only the question: its answer is the decision it names.
+                ("Q-001", {"open-questions.md": entry % "Q-001" + "- text: Ai giao?\n- status: resolved\n"}),
+                ("Q-001", {"open-questions.md": entry % "Q-001" + "- text: Ai giao?\n- status: resolved (D-004)\n"}),
+                ("Q-001", {"open-questions.md": entry % "Q-001" + "- text: Ai giao?\n- status: resolved (D-004)\n",
+                           "decisions.md": entry % "D-004" + "- type: answer\n- text: chưa làm rõ\n\n## D-005 — Khác\n- text: Khác.\n"}),
                 ("FR-002", {}), ("SC-002", {})):
             with self.subTest(record=record, files=files):
                 with tempfile.TemporaryDirectory() as tmp:
