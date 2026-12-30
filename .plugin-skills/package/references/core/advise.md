@@ -56,6 +56,8 @@ For each candidate question, finish this sentence to yourself: "if they answer X
 
 ## 4. Recommend one course
 
+**Already decided.** Look for the owner's decision first: an `answer` or a later decision on the option in `decisions.md`, the option marked chosen in `## Alternatives` of an idea from an earlier version, or the `owner's decision` line of `advice.md`. When there is one, with your advice or against it, do not ask again. Ask again only when a fact recorded after that decision materially changes the recommendation: another option, or a price or main risk they did not weigh. Name that fact. A different choice then is a `supersede` entry, with no question about the contradiction.
+
 When the view is settled enough to act on, or the budget is spent, give one recommendation:
 
 - the choice, first, in one sentence;
@@ -69,7 +71,7 @@ Two options the evidence cannot separate: say so, choose the one that is cheaper
 
 Then ask one question: follow it, choose another option, or say what is missing. Their choice is an `answer` entry in `decisions.md` with their reason.
 
-Done when that entry exists. Only then does the self-check (`references/core/self-check.md` §§2 to 4) decide whether the idea is ready to package.
+Done when that entry exists or an earlier decision stands. Only then does the self-check (`references/core/self-check.md` §§2 to 4) decide whether the idea is ready to package.
 
 ## 5. When the owner disagrees
 

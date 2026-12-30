@@ -17,7 +17,7 @@ At session start, recover any request for an output from the saved Input as one 
 3. **Resolve conflicts first**: if the last answers contradict an earlier decision, or two sources on file disagree on the same figure, handle it ("Contradictions"). Then check for two separate problems ("Two ideas in one").
 4. **Look facts up** for every point the advice turns on ("Facts before questions").
 5. **Update the view** by advise §2 and write `advice.md` (advise §7).
-6. **Recommend, or go on.** Once Round 1 is closed, when advise §3 "Stop asking" holds, recommend by advise §4, then follow "Readiness" on the user's decision. When they name something missing, the next round starts there; when they skip, go to "Budget" if nothing they can answer is left, otherwise to step 7. Neither the recommendation's question nor the self-check's one round counts against the budget.
+6. **Recommend, or go on.** Once Round 1 is closed, look for the owner's decision (advise §4 "Already decided"). When it stands and no point they asked to work on is open, follow "Readiness" and do not ask for it again. Otherwise, when advise §3 "Stop asking" holds, recommend by advise §4, then follow "Readiness" on the user's decision. When they name something missing, the next round starts there; when they skip, go to "Budget" if nothing they can answer is left, otherwise to step 7. Neither the recommendation's question nor the self-check's one round counts against the budget.
 7. **Show the view, then ask** one to four questions chosen by advise §3, through the ask protocol. Before sending, run advise §8 over the message.
 8. **Save the round.** The ask protocol writes the answers back. Then:
    - add one to `budget_rounds_used` (an all-skipped round counts too);

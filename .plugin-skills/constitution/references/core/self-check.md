@@ -62,8 +62,15 @@ When an answer moves the view, go back to `references/core/advise.md` §2 before
 
 ## 4. Ready
 
-The idea is ready when the owner has decided on a recommendation (in an idea from an earlier version, the option chosen in `## Alternatives` counts), the result and its measure are settled, and no gap is left in the first two rows of §3. Set `status: ready`, rebuild the coverage table, and offer to package (router "Readiness").
+The idea is ready when all of these hold:
 
-Tell the owner in one or two plain sentences what the deck can now show and what stays open, by what it means for the decision. Give no count of categories, no code and no status word.
+- the owner has decided on a recommendation (in an idea from an earlier version, the option chosen in `## Alternatives` counts);
+- the recommendation has not materially changed since that decision: no fact recorded after it, and no later line in the History of `advice.md`, changed the option, its price or its main risk. When one did, only a new decision counts;
+- the result and its measure are settled;
+- no gap is left in the first two rows of §3.
+
+Return the result to the module that asked: ready, or what is missing. This module never writes the idea's `status` and offers nothing; only the router does ("Readiness").
+
+What the owner hears of the result, in one or two plain sentences: what the deck can now show and what stays open, by what it means for the decision. Give no count of categories, no code and no status word.
 
 Done when every category has one of the first three results, or its gap stands in a row of §3 that asks the owner nothing more.

@@ -336,6 +336,40 @@ class RoundOne(unittest.TestCase):
         self.assertTrue(interview_lines(fresh + "- Skipped: Muốn đạt kết quả gì?\n"))
 
 
+class OwnersDecision(unittest.TestCase):
+    """A decided idea is not asked again, and one writer sets its status (review of pull request 109, B2)."""
+
+    def read(self, rel):
+        return (ROOT / rel).read_text(encoding="utf-8")
+
+    def test_the_router_looks_for_the_decision_before_it_recommends(self):
+        step = next(l for l in self.read("core/router.md").splitlines() if l.startswith("6. **Recommend, or go on.**"))
+        self.assertLess(step.index('advise §4 "Already decided"'), step.index("recommend by advise §4"))
+        self.assertIn("do not ask for it again", step)
+
+    def test_one_rule_says_where_a_decision_stands_and_when_it_reopens(self):
+        rule = next(l for l in section("core/advise.md", "4. ").splitlines() if l.startswith("**Already decided.**"))
+        for place in ("`decisions.md`", "`## Alternatives`", "`owner's decision`"):
+            self.assertIn(place, rule)
+        self.assertIn("only when a fact recorded after that decision", rule)
+        self.assertEqual([rel for rel, text in shipped_files(("core", "src/skills")) if "**Already decided.**" in text],
+                         ["core/advise.md"])
+
+    def test_the_self_check_returns_and_the_router_writes(self):
+        text = self.read("core/self-check.md")
+        self.assertNotRegex(text, r"(?i)\bset `?status\b|\boffer to package\b")
+        self.assertIn("never writes the idea's `status` and offers nothing", text)
+        ready = self.read("core/router/readiness.md")
+        self.assertIn("set `ready`", ready)
+        self.assertIn("**The readiness offer**", ready)
+        self.assertRegex(ready, r"`packaged`, `presented`, `approved` and `rejected` included, stays as it is")
+
+    def test_a_changed_recommendation_needs_a_new_decision(self):
+        self.assertIn("only a new decision counts", section("core/self-check.md", "4. "))
+        ready = self.read("core/router/readiness.md")
+        self.assertLess(ready.index("that decision no longer counts"), ready.index("1. Judge all 15 categories"))
+
+
 def blank_method_names(text):
     return METHOD_NAME.sub(lambda m: "_" * len(m.group(0)), text)
 
