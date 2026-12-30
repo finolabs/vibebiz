@@ -14,6 +14,7 @@ Each rule is a short named list of patterns for the rule itself, not for a word:
 the `prerequisites` field stays in `coverage.md` for older versions (research R5).
 `Patterns` holds a sentence that must be caught and one that must pass for each.
 
+`is_own` is the ownership rule of core/advise.md §7: vibebiz writes `advice.md` only over its own file.
 `advice_problems` reads an idea's `advice.md` by data-model.md, and
 `history_problems` compares two versions of one.
 """
@@ -155,6 +156,11 @@ def advice_sections(text):
         elif sections and line:
             sections[-1][1].append(line)
     return title, sections
+
+
+def is_own(text):
+    """Whether an advice.md is vibebiz's own: its first line and the template's sections (core/advise.md §7)."""
+    return text.startswith("# Advice:") and [name for name, _ in advice_sections(text)[1]] == SECTIONS
 
 
 def fields(body):
@@ -523,6 +529,28 @@ class AdviceReader(unittest.TestCase):
                 self.assertIn(old, text)
                 problems = advice_problems(text.replace(old, new, 1))
                 self.assertTrue(any(fragment in p for p in problems), problems)
+
+    def test_only_vibebiz_own_file_is_its_own(self):
+        own = [*FIXTURES.glob("*.md"), *(ROOT / "examples").glob("*/advice.md"), ROOT / "templates" / "idea" / "advice.md"]
+        for path in own:
+            with self.subTest(str(path.relative_to(ROOT))):
+                self.assertTrue(is_own(path.read_text(encoding="utf-8")))
+        foreign = fixture("foreign/advice")
+        for name, text in {"the owner's note": foreign, "with vibebiz's title": foreign.replace("# Lời khuyên", "# Advice: Lời khuyên"),
+                           "a line put above": "Ghi chú của tôi\n" + fixture("provisional"),
+                           "a section taken out": fixture("provisional").replace("## History", "## Nhật ký"), "empty": ""}.items():
+            with self.subTest(name):
+                self.assertFalse(is_own(text))
+
+    def test_the_rule_stands_in_advise_and_every_writer_points_to_it(self):
+        rule = next(l for l in section("core/advise.md", "7. ").splitlines() if l.startswith("**Only vibebiz's own file.**"))
+        for part in ("only when there is none", "`# Advice:`", "five sections", "untouched", "in a local folder and in Drive alike"):
+            self.assertIn(part, rule)
+        self.assertEqual(len(SECTIONS), 5)
+        for rel, heading, pointer in (("core/specify.md", "6. ", "by its §7"), ("core/router.md", "The loop", "(advise §7)"),
+                                      ("src/skills/continue/SKILL.md", "4. ", "`references/core/advise.md` §7")):
+            with self.subTest(rel):
+                self.assertIn(pointer, section(rel, heading))
 
     def test_history_only_grows(self):
         first, later = fixture("provisional"), fixture("recommended")

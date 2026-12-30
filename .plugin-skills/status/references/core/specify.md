@@ -117,9 +117,9 @@ Done when the frontmatter and coverage table agree.
 
 ## 6. Frame the question and form a first view
 
-Decide what question the user faces and what you would advise now, by `references/core/advise.md` §§1 and 2. Write both to `advice.md`, created from `references/templates/idea/advice.md`. The user first sees them at the top of Round 1.
+Decide what question the user faces and what you would advise now, by `references/core/advise.md` §§1 and 2. Write both to `advice.md` by its §7, from `references/templates/idea/advice.md`. The user first sees them at the top of Round 1.
 
-Done when `advice.md` states the question and a provisional view.
+Done when `advice.md` states the question and a provisional view, or advise §7 keeps them in the chat.
 
 ## 7. Set the next step and hand over
 

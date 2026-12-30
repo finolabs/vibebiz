@@ -328,7 +328,8 @@ class Fixtures(unittest.TestCase):
                 folder = Path(tmp) / IDEA1.split("/")[1]
                 shutil.copytree(VALID / IDEA1, folder, ignore=shutil.ignore_patterns("exports") if drive else None)
                 self.assertEqual(check_idea_folder(folder, drive=drive), [])
-                (folder / "advice.md").write_text("x\n", encoding="utf-8")
+                # The owner's own file of that name is no layout problem either: vibebiz leaves it alone.
+                shutil.copy(HERE / "fixtures" / "advice" / "foreign" / "advice.md", folder)
                 self.assertEqual(check_idea_folder(folder, drive=drive), [])
                 (folder / "advice-2.md").write_text("x\n", encoding="utf-8")
                 self.assertEqual(check_idea_folder(folder, drive=drive), [f"{folder.name}/advice-2.md: unexpected file"])

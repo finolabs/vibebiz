@@ -60,11 +60,11 @@ Done when every event the message reports is recorded, or the outcomes module st
 
 Read the idea's current files: `coverage.md`, `spec.md`, `decisions.md`, `assumptions.md`, `open-questions.md`, `glossary.md`, `advice.md`, and the workspace's `constitution.md`. Hand edits since the last session are authoritative (router loop step 1): one that answers a point the coverage record shows as open counts as the user's answer; judge its category by `references/core/self-check.md` §2.
 
-**No `advice.md`** (an idea from an earlier version): write it by `references/core/advise.md` §7 from what the files hold, asking nothing they already answer. Change no export, decision or idea `status` for it, and no category status unless its section contradicts it.
+**`advice.md` missing**, or not vibebiz's own: follow `references/core/advise.md` §7. Change no export, decision or idea `status` for it, and no category status unless its section contradicts it.
 
 If `coverage.md` frontmatter cannot be read, ask through the question tool whether to rebuild the idea's progress record from what the requirement already says (recommended, because nothing the user wrote is lost) or to stop so they can fix it themselves.
 
-Done when every file above is read as it is now and `advice.md` exists, or the user chose how to handle an unreadable progress record.
+Done when every file above is read as it is now and the view is saved or kept in the chat (advise §7), or the user chose how to handle an unreadable progress record.
 
 ## 5. Summarize in three lines
 
