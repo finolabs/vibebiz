@@ -453,6 +453,13 @@ class ResumeRouting(unittest.TestCase):
         self.assertRegex(fallback, r"(?i)no match[^.]+ask[^.]+saved idea[^.]+new one")
         self.assertRegex(fallback, r"(?i)(?:wait|stop)[^.]+(?:before|without) (?:writing|writes|a write)")
 
+    def test_a_named_miss_from_package_offers_only_saved_ideas(self):
+        picker = section("core/workspace/pick-an-idea.md", "Other requests")
+        fallback = next(line for line in picker.splitlines() if line.startswith("3. "))
+        self.assertRegex(fallback, r"When `package` is asking, offer only saved ideas and say in one sentence that `/vibebiz:idea` "
+                                   r"starts a new one\.")
+        self.assertLess(fallback.index("When `package` is asking"), fallback.index("Wait for their answer before writing"))
+
     def test_both_resume_entries_resolve_the_name_before_writing(self):
         setup = section("src/skills/idea/SKILL.md", "2. ")
         self.assertRegex(setup, r"(?i)resume[^.]+§3[^.]+before[^.]+writ")
@@ -472,6 +479,11 @@ class ResumeRouting(unittest.TestCase):
         refusals = section("src/skills/idea/SKILL.md", "Refusals")
         self.assertRegex(refusals, r"(?i)resum\w+[^.]+update[^.]+selected idea[^.]+records[^.]+rules[^.]+`continue`")
         self.assertRegex(refusals, r"(?i)never[^.]+overwrite[^.]+other file[^.]+did not create")
+
+    def test_idea_may_rebuild_the_table_of_contents_after_updating_a_saved_idea(self):
+        refusals = section("src/skills/idea/SKILL.md", "Refusals")
+        self.assertRegex(refusals, r"When resuming, update only [^.]+`continue`, and rebuild `index\.html` \(workspace §7\)\.")
+        self.assertIn("\n## 7. Rebuild the table of contents", (ROOT / "core/workspace.md").read_text(encoding="utf-8"))
 
 
 def lines_with(phrase, tops=("core", "src/skills", "templates")):
@@ -590,27 +602,89 @@ class OnThePage(unittest.TestCase):
         self.assertEqual([row[0] for row in rows], list(fits), "every row of the table needs a known condition, in this order")
         return next((row[1], row[2]) for row in rows if fits[row[0]])
 
-    def test_each_starting_state_has_one_action_and_one_ending(self):
-        record, leave = "record `state: paused` and verify it", "leave the state"
-        send, instructions = "step 4", "step 5"
-        for name, sends, state, shared, view, expected in (
-                ("view shown, sent without it", True, "on", False, True, (record, send)),
-                ("view shown, shared with it", False, "on", False, True, (leave, instructions)),
-                ("view-free", False, "on", False, False, (record, instructions)),
-                ("view-free, made private again", False, "shared", False, False, (record, instructions)),
-                ("null build or doubt", True, "on", False, False, (record, send)),
-                ("already paused", False, "paused", False, False, (leave, instructions)),
-                ("paused, in doubt", True, "paused", False, False, (record, send)),
-                ("stopped", False, "stopped", False, False, (leave, instructions)),
-                ("stopped, view shown, sent without it", True, "stopped", False, True, (record, send)),
-                ("already shared, on", False, "on", True, False, (record, instructions)),
-                ("already shared, stopped", False, "stopped", True, False, (leave, instructions)),
-                ("already shared, paused", False, "paused", True, False, (leave, instructions)),
-                ("already shared, updates on", False, "shared", True, False, (leave, instructions)),
-                ("local file, view-free", False, "on", False, False, (record, instructions)),
-                ("local file, view shown", True, "on", False, True, (record, send))):
+    def update_step(self, number):
+        return next(line for line in section(self.HOME, "5. ").splitlines() if line.startswith(f"{number}. "))
+
+    def prepare(self, page, answer="without", send="ok", record="ok"):
+        """Walk share preparation from a starting page; return what was done, the page after it, and how it ended.
+
+        `view` and `build` describe the page at the recorded `address`. `answer` is the owner's choice when asked. `send`:
+        ok, failed, or one that lands at a new address: moved, unrecorded (its record fails), interrupted (the session ends
+        before the record). The state's action and the order in which `build` is written are read from the shipped text.
+        """
+        page, done, sends = dict(page), [], False
+        doubt = page["build"] is None
+        if page["view"] or doubt:  # step 1
+            done.append("ask")
+            if answer == "neither":
+                return done, page, "ends"
+            sends = answer == "without"
+        if page["shared"] and sends:  # step 2: a page already shared passes only when it needs no send
+            return done, page, "wait"
+        action, then = self.hold(sends, page["state"], page["shared"], page["view"] or doubt)
+        if action.startswith("record"):
+            done.append("pause")
+            if record == "failed":
+                return done, page, "wait"
+            page["state"] = "paused"
+        if then == "step 4":
+            page["build"] = None  # §5 step 2, before the send
+            done.append("send")
+            if send == "failed":
+                return done, page, "wait"
+            if "for share preparation only in step 6" not in self.update_step(4):
+                page["build"] = "new"
+            if send in ("interrupted", "unrecorded"):
+                return done, page, "wait" if send == "unrecorded" else "interrupted"
+            if send == "moved":
+                page["address"] = "new"
+                done.append("record address")
+            page.update(build="new", view=False)
+        if page["local"]:
+            return done, page, "copy"
+        return done, page, {"paused": "stays", "stopped": "stays", "shared": "updates", "on": "pauses later"}[page["state"]]
+
+    @staticmethod
+    def page(view=False, build="old", state="on", shared=False, local=False):
+        return {"view": view, "build": build, "state": state, "shared": shared, "local": local, "address": "old"}
+
+    def test_each_starting_state_has_one_path_to_one_ending(self):
+        page, sent = self.page, ["ask", "pause", "send"]
+        for name, start, options, done, state, build, ending in (
+                ("view shown, sent without it", page(view=True), {}, sent, "paused", "new", "stays"),
+                ("view shown, kept", page(view=True), {"answer": "with"}, ["ask"], "on", "old", "pauses later"),
+                ("view shown, no choice", page(view=True), {"answer": "neither"}, ["ask"], "on", "old", "ends"),
+                ("view shown, already shared", page(view=True, shared=True), {}, ["ask"], "on", "old", "wait"),
+                ("view-free", page(), {}, ["pause"], "paused", "old", "stays"),
+                ("view-free, made private again", page(state="shared"), {}, ["pause"], "paused", "old", "stays"),
+                ("view-free, pause not recorded", page(), {"record": "failed"}, ["pause"], "on", "old", "wait"),
+                ("build null", page(build=None), {}, sent, "paused", "new", "stays"),
+                ("build null, kept", page(build=None), {"answer": "with"}, ["ask"], "on", None, "pauses later"),
+                ("build null, already shared", page(build=None, shared=True, state="paused"), {}, ["ask"], "paused", None, "wait"),
+                ("already shared, on", page(shared=True), {}, ["pause"], "paused", "old", "stays"),
+                ("already shared, updates on", page(shared=True, state="shared"), {}, [], "shared", "old", "updates"),
+                ("already shared, paused", page(shared=True, state="paused"), {}, [], "paused", "old", "stays"),
+                ("already shared, stopped", page(shared=True, state="stopped"), {}, [], "stopped", "old", "stays"),
+                ("paused", page(state="paused"), {}, [], "paused", "old", "stays"),
+                ("paused, build null", page(state="paused", build=None), {}, sent, "paused", "new", "stays"),
+                ("stopped", page(state="stopped"), {}, [], "stopped", "old", "stays"),
+                ("stopped, view shown", page(state="stopped", view=True), {}, sent, "paused", "new", "stays"),
+                ("local file", page(local=True), {}, ["pause"], "paused", "old", "copy"),
+                ("local file, view shown", page(local=True, view=True), {}, sent, "paused", "new", "copy"),
+                ("local file, view kept", page(local=True, view=True), {"answer": "with"}, ["ask"], "on", "old", "copy"),
+                ("send failed", page(view=True), {"send": "failed"}, sent, "paused", None, "wait"),
+                ("sent to a new address", page(view=True), {"send": "moved"}, sent + ["record address"], "paused", "new", "stays"),
+                ("new address not recorded", page(view=True), {"send": "unrecorded"}, sent, "paused", None, "wait"),
+                ("interrupted after the send", page(view=True), {"send": "interrupted"}, sent, "paused", None, "interrupted")):
             with self.subTest(name):
-                self.assertEqual(self.hold(sends, state, shared, view), expected)
+                did, after, end = self.prepare(start, **options)
+                self.assertEqual((did, after["state"], after["build"], end), (done, state, build, ending))
+
+    def test_a_session_after_an_interrupted_send_asks_and_sends_again(self):
+        _, left, _ = self.prepare(self.page(view=True), send="interrupted")
+        # A later session knows only the files: the old address, the pause, the view-free text and `build`.
+        done, after, ending = self.prepare(dict(left, view=False))
+        self.assertEqual((left["address"], done, after["build"], ending), ("old", ["ask", "pause", "send"], "new", "stays"))
 
     def test_step_1_decides_whether_the_page_needs_a_send(self):
         look = self.share_step(1)
@@ -647,10 +721,10 @@ class OnThePage(unittest.TestCase):
     def test_a_send_to_another_address_is_recorded_before_the_instructions(self):  # security review of pull request 113
         send = self.share_step(4)
         moved = send[send.index("landed at another address"):]
-        self.assertRegex(moved, r"record that address with the pause by §5 step 6 and verify both")
         self.assertRegex(moved, r"earlier address may still show your view and must not be shared")
-        self.assertRegex(moved, r"If that record fails, set `build: null` in `page\.json`[^\n]+\*\*wait\*\*")
-        self.assertLess(moved.index("verify both"), moved.index("go to step 5"))
+        self.assertRegex(send, r"After the send, record by §5 step 6\. If the address or the pause cannot be recorded or verified, "
+                               r"leave `build` as `null`[^\n]+\*\*wait\*\*")
+        self.assertLess(send.index("record by §5 step 6"), send.index("Go to step 5"))
 
     def test_share_preparation_sends_the_page_itself_with_every_data_file(self):
         send = next(l for l in section(self.HOME, "5. ").splitlines() if l.startswith("4. **Send.**"))
@@ -668,9 +742,16 @@ class OnThePage(unittest.TestCase):
                                              r"show, your view: \*\*wait\*\*")
 
     def test_an_unsent_local_version_stays_in_doubt(self):
-        step = section(self.HOME, "5. ")
-        self.assertRegex(step, r"(?im)^2\. .*share preparation[^.]+`build: null`[^.]+until[^.]+succeeds")
-        self.assertRegex(step, r"(?im)^5\. .*failed.*`build` to `null`")
+        self.assertRegex(self.update_step(2), r"For share preparation, write `build: null` with the new text; it stays `null` until step 6")
+        self.assertRegex(self.update_step(5), r"failed.*`build` to `null`")
+
+    def test_share_preparation_records_the_page_before_its_build(self):
+        self.assertRegex(self.update_step(4), r"After a successful send, record its `build` and `parts`, for share preparation only in "
+                                              r"step 6\.")
+        record = self.update_step(6)
+        order = [record.index(part) for part in ("For share preparation, write the address and the pause", "verify both in `coverage.md`",
+                                                 "only then write the new `build` and `parts`")]
+        self.assertEqual(order, sorted(order))
 
     def test_a_page_correction_is_recorded_while_a_paused_or_stopped_page_stays_put(self):
         row = self.page_request("something on it changed")

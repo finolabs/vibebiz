@@ -59,4 +59,4 @@ Done when “Close the run” holds, including its working-page delivery check.
 
 ## Refusals
 
-Keep outputs private and writes inside the working folder, plus the idea's private page. Record only answers the user gave. When resuming, update only the selected idea's own records by the same rules as `continue`. Never share an output, make a file public, or overwrite any other file this action did not create.
+Keep outputs private and writes inside the working folder, plus the idea's private page. Record only answers the user gave. When resuming, update only the selected idea's own records by the same rules as `continue`, and rebuild `index.html` (workspace §7). Never share an output, make a file public, or overwrite any other file this action did not create.
