@@ -13,7 +13,7 @@
 
 ## Phase 2: Foundation (stages 1 and 2)
 
-- [ ] T003 worker: write `scripts/checks/test_advice.py`, failing first: shipped `core/`, `src/skills/`, `packs/` and `templates/` hold no signpost rule, no "Through a card" rule, no category prerequisites or ranking, and no pointer to a removed file; `core/advise.md` and `core/self-check.md` exist and are loaded by `idea` and `continue`; no shipped text compares vibebiz with a consulting firm (FR-014 to FR-016, FR-025, FR-026)
+- [x] T003 worker: write `scripts/checks/test_advice.py`, failing first: shipped `core/`, `src/skills/`, `packs/` and `templates/` hold no signpost rule, no "Through a card" rule, no category prerequisites or ranking, and no pointer to a removed file; `core/advise.md` and `core/self-check.md` exist and are loaded by `idea` and `continue`; no shipped text compares vibebiz with a consulting firm (FR-014 to FR-016, FR-025, FR-026)
 - [ ] T004 worker: extend `scripts/checks/test_advice.py` with a reader for `advice.md` by data-model.md: the five sections, `state`, `how sure`, every `rests on` line ending in a record or "general knowledge", `History` append-only between two versions of a fixture; and accept `advice.md` as an optional file in `scripts/checks/test_workspace.py`
 - [ ] T005 coordinator: draft `core/advise.md` (framing, current view, choosing questions, recommendation, pushback, disagreement, crisis and small test, the seven points as the test for a message)
 - [ ] T006 coordinator: draft `core/self-check.md` (the 15 categories for a new initiative and for something already running, the three results, which gaps go back to the owner, which details wait for the requirements document)
