@@ -567,7 +567,7 @@ class OnThePage(unittest.TestCase):
         self.assertRegex(share, r"(?i)`idea.sentence` holds[^.]+one plain sentence[^.]+anyone[^.]+share[^.]+read[^.]+view and why")
         self.assertRegex(share, r"(?i)offer to send[^.]+without it")
         self.assertRegex(share, r"(?i)write `idea.sentence` and `next`[^.]+§3[^.]+send by §5")
-        self.assertLess(share.lower().index("offer to send"), share.index("they share it themselves"))
+        self.assertLess(share.lower().index("offer to send"), share.index("4. Give the sharing instructions"))
         for text in (section(self.HOME, "7. "), (ROOT / self.QUESTIONS).read_text(encoding="utf-8").split("|", 1)[0]):
             self.assertIn("share it or say how to", text)
         self.assertIn("bring it back, share it, they shared it", section("src/skills/continue/SKILL.md", "2. "))
@@ -576,29 +576,43 @@ class OnThePage(unittest.TestCase):
         line = next(l for l in section(self.HOME, "3. ").splitlines() if l.startswith("- `next`:"))
         self.assertIn("without your advice where `idea.sentence` leaves the view out", line)
 
+    def test_the_owner_can_share_with_the_view_after_the_warning(self):
+        share = self.share_preparation()
+        self.assertRegex(share, r"(?im)^1\. .*read your view and why.*choose to share with your view"
+                               r"[^.]+leave the page as it is[^.]+go straight to step 4")
+        self.assertRegex(share, r"(?im)^4\. Give the sharing instructions.*updates pause once it is shared")
+
+    def test_a_confirmed_page_without_the_view_gets_instructions_at_once(self):
+        share = self.share_preparation()
+        self.assertRegex(share, r"(?im)^1\. With a non-null `build`, a successful last send and no doubt about the page, "
+                               r"go straight to step 4 when `idea\.sentence` leaves out your view[^\n]+Otherwise,")
+        self.assertRegex(share, r"(?im)^4\. Give the sharing instructions.*they share it themselves")
+
     def test_a_failed_pause_record_ends_share_preparation_before_any_send(self):
         share = self.share_preparation()
         self.assertRegex(share, r"(?i)(?:record|write) `state: paused`[^.]+(?:verify|read it back)")
         self.assertRegex(share, r"(?i)(?:recording|verification)[^.]+fails[^.]+(?:send|publish) nothing[^.]+(?:still shows|still has)[^.]+view[^.]+stop")
-        self.assertLess(share.index("`state: paused`"), share.index("write `idea.sentence`"))
-        self.assertLess(share.index("write `idea.sentence`"), share.index("send by §5"))
+        self.assertLess(share.index("Record `state: paused`"), share.index("Write `idea.sentence`"))
+        self.assertLess(share.index("Write `idea.sentence`"), share.index("send by §5"))
 
     def test_a_failed_send_keeps_the_pause_and_ends_before_sharing_instructions(self):
         share = self.share_preparation()
-        failed = re.search(r"(?im)^\d+\. .*send fails.*", share)
+        failed = re.search(r"(?i)if the send fails.*?(?=after a successful send)", share)
         self.assertIsNotNone(failed, "a send failure needs its own branch")
         self.assertRegex(failed[0], r"(?i)§5 step 5.*(?:keep|leave).*pause")
         self.assertRegex(failed[0], r"(?i)online page.*still shows.*view.*wait before sharing.*(?:end|stop)")
-        success = re.search(r"(?im)^\d+\. .*successful send.*", share)
+        success = re.search(r"(?i)after a successful send[^\n]+", share)
         self.assertIsNotNone(success, "confirmation must wait for a successful send")
         self.assertLess(failed.start(), success.start())
-        self.assertRegex(success[0], r"(?i)stays as it is.*when they ask")
-        self.assertLess(success.start(), share.index("they share it themselves"))
+        self.assertRegex(success[0], r"(?i)stays as it is.*they ask for updates.*go to step 4")
+        self.assertLess(success.start(), share.index("4. Give the sharing instructions"))
 
     def test_an_unsent_local_version_still_gets_a_share_preparation_offer(self):
         share = self.share_preparation()
-        self.assertRegex(share, r"(?i)`build` is `null`[^.]+(?:offer|step 1)")
-        self.assertRegex(share, r"(?i)`state: paused`[^.]+non-null `build`[^.]+last send[^.]+sharing instructions")
+        self.assertRegex(share, r"(?i)offer to send[^.]+\. A `null` `build` or uncertainty about what was sent"
+                                r"[^.]+page in doubt regardless of local text")
+        self.assertRegex(share, r"(?i)non-null `build`[^\n]+go straight to step 4[^\n]+`state: paused`"
+                                r"[^.]+last send is confirmed to have left it out")
         step = section(self.HOME, "5. ")
         self.assertRegex(step, r"(?im)^2\. .*share preparation[^.]+`build: null`[^.]+until[^.]+succeeds")
         self.assertRegex(step, r"(?im)^5\. .*failed.*`build` to `null`")
