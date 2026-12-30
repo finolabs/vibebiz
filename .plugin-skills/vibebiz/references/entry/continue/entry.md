@@ -50,7 +50,7 @@ Done when each event is routed, intake starts, or the user knows why no idea qua
 ## 3. Record what happened outside vibebiz
 
 - **Board outcome, presented, reopen, tech review**: run `references/core/outcomes.md` from §1, then its section for the intent (§3 board outcome, §4 presented, §5 reopen, §6 tech review). It says when to stop and when to go on to §4 here.
-- **Idea page**: do its row of `references/core/working-page.md` §7. With nothing else asked, say what was done and stop; otherwise go to §4.
+- **Idea page**: do its row of `references/core/working-page.md` §7. Stop unless they asked for other work too; then go to §4.
 - **Change the outputs**: do router "Session start", then record each point by router "Feedback on the outputs", which also says when the status changes and when to hand over to `package`. Go to §4.
 
 Done when every event the message reports is recorded, or the outcomes module stopped and said why.
@@ -79,9 +79,9 @@ A model of the three lines: `references/core/examples/continue.md`.
 
 Use only what the files say. When the view rests on little, say so on the first line.
 
-Then refresh the working page (`references/core/working-page.md` §5, comparing every block; an idea that has none yet gets its first page by §4) and give its link, or where it is, on a line of its own after the three; say nothing about a page the user stopped.
+Then follow `references/core/working-page.md` for the page. Give any link or place it returns on a line after the three.
 
-Done when the three lines went out, and the page's link or place followed on its own line unless the user stopped the page.
+Done when the three lines and any link or place returned went out.
 
 ## 6. Go on advising
 

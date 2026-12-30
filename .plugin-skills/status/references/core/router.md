@@ -28,7 +28,7 @@ Do "Session start" before anything else. Then recover any request for an output 
    - update the view from the answers and write `advice.md`;
    - set `cynefin` for the modules and older versions that read it: `complex` when the result depends on how customers or staff react and nobody can know it in advance, `clear` when the fix is known, cheap and easy to undo, otherwise `complicated`. It decides nothing about what you ask;
    - write `next_step` ("Next step") and set `updated` to today;
-   - rebuild the table of contents (`references/core/workspace.md` §7), then update the idea's working page (`references/core/working-page.md` §5); where this host runs calls side by side, its sending goes out with the next question.
+   - rebuild the table of contents (`references/core/workspace.md` §7), then follow `references/core/working-page.md` for the page update.
 
    An abandoned session then loses nothing. Once Round 1 is closed, process any held request by "Requests for outputs".
 9. **Check the budget** ("Budget"). While budget remains, go back to step 1 in the same turn: a round is not a stopping point, so go on without telling the user to type `/vibebiz:continue`. Only a round asked in plain text ends the turn (`references/core/ask-protocol.md` §0); the loop goes on from step 1 when the user replies.

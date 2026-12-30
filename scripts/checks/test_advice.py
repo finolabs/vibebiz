@@ -542,6 +542,27 @@ class OnThePage(unittest.TestCase):
         line = next(l for l in section(self.HOME, "3. ").splitlines() if l.startswith("- `next`:"))
         self.assertIn("without your advice where `idea.sentence` leaves the view out", line)
 
+    def test_the_share_preparation_pauses_only_after_a_successful_send(self):
+        rows = (ROOT / "core/working-page/page-questions.md").read_text(encoding="utf-8")
+        share = next(line for line in rows.splitlines() if line.startswith("| to share it"))
+        self.assertRegex(share, r"(?i)send by §5[^|]+(?:after|only on) (?:a )?success[^|]+`state: paused`")
+        self.assertRegex(share, r"(?i)(?:fail|fails|failure)[^|]+§5 step 5")
+        self.assertIn("when they ask", share)
+        self.assertNotIn("the next update", share)
+
+    def test_automatic_callers_respect_pause_and_resume_checks_visibility(self):
+        entry = (ROOT / self.HOME).read_text(encoding="utf-8").split("## 1.", 1)[0]
+        self.assertRegex(entry, r"`paused`[^\n]+automatic[^\n]+(?:end|stop)")
+        update = section(self.HOME, "5. ")
+        self.assertRegex(update, r"(?i)private[^\n]+explicit[^\n]+`paused`[^\n]+`on`")
+        rows = (ROOT / "core/working-page/page-questions.md").read_text(encoding="utf-8")
+        resume = next(line for line in rows.splitlines() if line.startswith("| updates to go on"))
+        self.assertIn("§5", resume)
+        self.assertRegex(resume, r"(?i)(?:view|nhận định)[^|]+(?:again|trở lại|hiện lại)")
+        address = (ROOT / "core/working-page/address-check.md").read_text(encoding="utf-8")
+        self.assertRegex(address, r"(?i)explicit request to update[^\n]+`state: shared`")
+        self.assertIn("no `view` map", section(self.HOME, "4. "))
+
 
 class QuestionBudget(unittest.TestCase):
     def test_a_standing_decision_is_not_asked_again_at_the_offer(self):

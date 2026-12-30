@@ -24,7 +24,7 @@ When `idea` has picked a saved idea to resume and the host cannot start `continu
 
 When "Intake still open" in `references/core/specify.md` §0 applies, save the new details in Input by specify §4 and follow the saved intake point. Otherwise re-read by router step 1 and bring the view up to date by "New details on resume" and advise §7.
 
-When intake is complete, follow the three-line summary in `references/core/examples/continue.md`, applying advise §1 on its first line. Refresh the page by working-page §5, or §4 when there is no page. Run the router from "Session start" and close by its rules.
+When intake is complete, follow the three-line summary in `references/core/examples/continue.md`, applying advise §1 on its first line. Follow working-page for the page. Run the router from "Session start" and close by its rules.
 
 ## New details on resume
 

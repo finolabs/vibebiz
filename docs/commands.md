@@ -42,7 +42,7 @@ Lệnh này cũng dùng để **tổng kết một việc đang chạy**: bạn 
 1. Chọn ý tưởng bạn nhắc tới. Nếu có nhiều ý tưởng đang làm dở, vibebiz hỏi bạn chọn ý tưởng nào. Nếu thư mục chưa có ý tưởng nào và bạn muốn làm tiếp hoặc sửa tài liệu, vibebiz bắt đầu từ yêu cầu của bạn ngay trong cuộc trò chuyện.
 2. Đọc lại các tệp của ý tưởng như hiện tại. Nếu bạn đã tự sửa tệp bằng tay, vibebiz tôn trọng và giữ nguyên phần bạn sửa.
 3. Nếu phần mở đầu còn dang dở, vibebiz tiếp tục từ chỗ đã lưu, kể cả khi bạn đã trả lời câu mở đầu. Sau khi phần này hoàn tất, các lần quay lại bắt đầu bằng ba dòng tóm tắt: nhận định hiện tại cùng các quyết định chính, chỗ dừng lần trước và việc tiếp theo. Với ý tưởng làm từ phiên bản trước, vibebiz viết nhận định từ hồ sơ đã có và không hỏi lại điều bạn đã trả lời.
-4. Cập nhật trang ý tưởng nếu từ lần trước có gì thay đổi, rồi gửi lại liên kết.
+4. Với trang ý tưởng đang cập nhật, làm mới trang nếu có gì thay đổi rồi gửi lại liên kết.
 5. Tiếp tục hỏi từng vòng ngắn như lúc bắt đầu.
 
 **Khi bạn muốn sửa bản trình bày đã làm** (đổi thứ tự trang, sửa câu chữ, bỏ một trang):
