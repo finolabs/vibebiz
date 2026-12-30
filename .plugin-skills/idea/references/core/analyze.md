@@ -97,7 +97,7 @@ Give each finding these fields:
   - `ask`: only the user can decide (which of two values stands, a missing target, a missing kill criterion);
   - `look-up`: the answer may already be in the workspace or the user's documents; the router looks it up before asking;
   - `owner`: the answer belongs to someone else (the tech team for an estimate, the warehouse for a volume); the router records or updates an open question;
-  - `restate`: the files already hold the answer and only another file is out of step (for example the plan still uses a superseded store count); the router confirms with the user before the owning module rewrites it, because analyze never edits. The one exception is a waiting gap whose section does not name its open question: the owning module adds the "chưa làm rõ, chờ Q-###" line without asking (router "Readiness", "Name the wait before judging"), so give it no `ask` line.
+  - `restate`: the files already hold the answer and only another file is out of step (for example the plan still uses a superseded store count); the router confirms with the user before the owning module rewrites it, because analyze never edits. The one exception is a waiting gap whose section does not name its open question: the owning module adds the "chưa làm rõ, chờ Q-###" line without asking (`references/core/self-check.md` §2), so give it no `ask` line.
 - `ask`: for `ask` and `restate`, the decision in one plain sentence in the idea's language, with no file name, code or jargon. A model sentence: `references/core/examples/analyze.md`.
 
 ## 6. Return to the router
@@ -111,6 +111,6 @@ Return one block in this order:
 
 What happens next is decided outside this module:
 
-- On `return-to-interview`, the router treats the findings as frontier items: it sets the categories they touch to `partial` where they were `clear`, resolves contradictions first by its own rules (show the earlier decision with its date and ask which stands), looks facts up before asking, and asks the rest within the usual round and budget limits. Nothing is packaged until a new analyze run returns `clear`, unless the user chooses a labelled draft.
+- On `return-to-interview`, the router treats the findings as open points: it sets the categories they touch to `partial` where they were `clear`, resolves contradictions first by its own rules (show the earlier decision with its date and ask which stands), looks facts up before asking, and asks the rest within the usual round and budget limits. Nothing is packaged until a new analyze run returns `clear`, unless the user chooses a labelled draft.
 - On a labelled draft, the findings do not block: the package module shows every gap as "not yet clarified" and marks the outputs as a draft. Its floor round (`references/core/package.md` §2) has already run before this module.
 - With nobody to answer (`references/core/ask-protocol.md` §10), the router records each `ask` finding as an open question and changes no decision.

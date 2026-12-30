@@ -10,4 +10,6 @@ When an answer conflicts with an earlier decision in `decisions.md`, or corrects
 4. If the new answer stands, append a `supersede` entry naming the old id in `supersedes` (or, when no entry holds it, the replaced spec line in `notes`), with the date and the user's reason, and apply it to the spec. If the earlier one stands, record the answer in Clarifications and change nothing else. Either way, the earlier entry stays in the record with its date.
 5. Restore the category's status from what is now answered.
 
+**Two facts on file that disagree** (two reports, a report and a story) with no decision between them: show both with their sources and say which one the advice rests on and why. Ask which one stands only when the difference would change the advice; otherwise record the difference in `## Assumptions` and go on.
+
 Done when each conflict in the latest answers has gone through the steps above and the category's status is restored.

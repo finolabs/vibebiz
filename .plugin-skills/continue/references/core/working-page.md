@@ -10,7 +10,7 @@ Keep one private page per idea that grows while the user answers, so they see wh
 | Called by | Moment | Do |
 |---|---|---|
 | `references/core/specify.md` §7 | intake is on file | §4 first page |
-| router step 10 | the round and `next_step` are on file | §5 update |
+| router step 8 | the round and `next_step` are on file | §5 update |
 | `references/core/outcomes.md` §1 | a board decision or tech review is on file | §5 update |
 | `continue` §5 | a session opens on an idea | §5 update, comparing every block; give the link |
 | `references/core/package.md` §12 | the packaging run closes | §5 update; §4 when there is no page yet |
@@ -24,7 +24,7 @@ When the `view` map's `state` is `stopped` or `paused`, every call ends here, wi
 1. **Facts on file only.** Every sentence and value comes from the idea's files after the write. A hand edit in `view/` is not a fact and is replaced.
 2. **Figures once.** A figure goes into `figures.json` first, in the shape of `numbers[]`: value, unit, source, period, `label`, and `estimate: true` only on a cost, effort, resource or return estimate (§3 has an example); plus `name`, what it measures in a few plain words ("Tỷ lệ khách quay lại trong 90 ngày"), which the page shows in place of the id. Blocks name it by id and never type its value or its unit: `{{N-01}}` shows both. A number in an answer with no unit, source or period on file becomes an open point naming what is missing, with the number in the user's words; it never disappears.
 3. **Gaps and labels.** What nobody has settled is "chưa làm rõ". While `tech_view` is true, every block showing an estimate carries `estimate_label: "not tech-reviewed"` until the tech review is on file; otherwise none does. A contradiction that reopens a point shows it as open, and its old value appears nowhere.
-4. **The page in plain words.** Topic names from `references/core/specify.md` §6. No category code, file name, command, card name the user did not answer, or address-form decision.
+4. **The page in plain words.** Topic names from `references/core/self-check.md` §1. No category code, file name, command, card name the user did not answer, or address-form decision.
 
 ## 2. Where it is shown
 

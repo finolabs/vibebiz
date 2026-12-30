@@ -23,8 +23,7 @@
 ## Problem & Why
 
 <!--
-  Coverage A (problem and why) and B (users and stakeholders); filled by the
-  problem-framing lens (spec Appendix C).
+  Coverage A (problem and why) and B (users and stakeholders).
   - Problem statement: one sentence the user recognizes.
   - Most recent real occurrence: what happened, where, when (no hypotheticals).
   - Who suffers and how often; root cause separated from symptoms (5 Whys).
@@ -33,7 +32,7 @@
   - Why now.
   - Users and stakeholders: who uses it, who is affected, who approves,
     who may resist.
-  - Approver questions (router "Round 1"), one line each:
+  - Approver questions (core/advise.md §3 "Round 1"), one line each:
     AQ-1: "<their words>" (<who>, <date or "undated">)
 -->
 
@@ -42,7 +41,7 @@
 ## Outcome
 
 <!--
-  Coverage C (outcome and measurement); filled by the outcome lens.
+  Coverage C (outcome and measurement).
   - The outcome, not the output ("cut messages waiting over 15 minutes by 30%",
     not "have a chatbot").
   - Driver tree: leading and lagging indicators.
@@ -61,7 +60,7 @@
 ## Alternatives
 
 <!--
-  Coverage D (alternatives); filled by the challenge lens.
+  Coverage D (alternatives).
   Weigh every option before build is allowed (constitution Principle IV):
   - Do nothing: what waiting costs (cost of inaction).
   - Fix the process: what changes without new software.
@@ -76,8 +75,7 @@
 ## AI-fit
 
 <!--
-  Coverage F (AI fit), required when the idea involves AI; filled by the
-  solution-sketch lens. Otherwise write "AI not involved" and the reason.
+  Coverage F (AI fit), required when the idea involves AI. Otherwise write "AI not involved" and the reason.
   - Decision: is a rule enough, is automation enough, or is AI required.
   - Data available: source, quality, owner.
   - Cost of an AI error and who carries it.
@@ -90,8 +88,7 @@
 
 <!--
   Coverage K (risk and compliance), L (organizational change) and M (cost,
-  resources and return); filled by the challenge and solution-sketch lenses
-  and the plan module.
+  resources and return).
   - Size: S, M or L, then cost, resources and return in low, base and high
     scenarios. Every estimate is labelled "estimate" ("ước tính").
   - Pre-mortem: the most likely reason this failed six months from now.

@@ -15,7 +15,7 @@ A risk is dismissed when the user chooses to accept it, says it does not apply, 
    - reason: <the user's reason in their words>
    ```
 
-   If the user gave no reason, write that they gave none, in the idea's language ("không nêu lý do", as the challenge lens writes it); never write a reason for them. Use the next free D-### id.
+   If the user gave no reason, write that they gave none, in the idea's language ("không nêu lý do"); never write a reason for them. Use the next free D-### id.
 2. Keep the risk in `## Cost & Risk`, marked as accepted by the user with the date and the D-### id. Never delete it from the spec or from the board view.
 3. If the user brings new evidence (a figure, a document, a test result), record the evidence with its source, re-weigh the risk, and write the new judgment; the dismissed-risk entry still stays.
 4. If the user pushes back without new evidence, do not change your assessment to please them. Record the dismissal as above and move on; do not argue the same point again in this session.

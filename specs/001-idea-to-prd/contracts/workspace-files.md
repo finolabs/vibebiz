@@ -13,6 +13,7 @@ specs/NNN-<slug>/
   assumptions.md                 append-only A-### entries (only tested and evidence filled in later)
   open-questions.md              Q-### entries
   glossary.md                    term: plain-language meaning
+  advice.md                      optional: vibebiz's current view of the owner's decision, with its history (specs/014-strategy-consultant/data-model.md)
   checklists/board.md            Definition of Ready for the board view
   checklists/tech.md             Definition of Ready for the tech view
   diagrams/NN-<name>.brief.md    plus rendered .html/.svg

@@ -28,7 +28,7 @@ Done when the draft is saved and the scope and first-use steps are settled or wa
 
 ### Scope a whole plan
 
-For a whole plan, follow router “Two ideas in one”, “A whole plan at intake”. Save the chosen initiative in Clarifications, or in the scope question when nobody answers. On split, use the saved folder for the first initiative. Once recorded, reuse that scope: only that initiative supplies facts, the opening case and the router's two-problem check. Revise the provisional draft and coverage (§§4–5) before asking further, keeping the full Input.
+For a whole plan, follow router “Two ideas in one”, “A whole plan at intake”. Initiatives that compete stay together in this folder as the options of one question. On a split, use the saved folder for the first problem and record the scope in Clarifications; from then on only that problem supplies facts and the opening case. Revise the provisional draft and coverage (§§4–5) before asking further, keeping the full Input.
 
 ## 1. Complete the opening intake
 
@@ -61,9 +61,9 @@ For a supplied deck or document, save the change request and source reference in
 
 ## 2. Set the language and the kind
 
-Set `language` from the first description: `vi` for Vietnamese, `en` for English, otherwise its language code. Default to `vi` if unclear or mixed. Correct it if the intake answer or chosen initiative clarifies it. Use this language in all questions and outputs.
+Set `language` from the first description: `vi` for Vietnamese, `en` for English, otherwise its language code. Default to `vi` if unclear or mixed. Correct it if the intake answer clarifies it. Use this language in all questions and outputs.
 
-Set `kind` from the user's own words: `review` when they want to judge what something already running delivered, cost or returned, otherwise `build`. Reassess it from the intake and the chosen initiative. When saving provisionally, skip the rest of §2. Otherwise say it in one plain sentence they can correct ("Em hiểu đây là tổng kết một việc đang chạy, không phải làm việc mới."). Only when both readings are plausible, ask one question in plain words through the question tool, whose options describe the two cases ("Đánh giá việc đang chạy", "Làm một việc mới") and never show the words build or review; it is not a question round. With nobody to answer, record the likelier kind as an assumption.
+Set `kind` from the user's own words: `review` when they want to judge what something already running delivered, cost or returned, otherwise `build`. Reassess it from the intake. When saving provisionally, skip the rest of §2. Otherwise say it in one plain sentence they can correct ("Em hiểu đây là tổng kết một việc đang chạy, không phải làm việc mới."). Only when both readings are plausible, ask one question in plain words through the question tool, whose options describe the two cases ("Đánh giá việc đang chạy", "Làm một việc mới") and never show the words build or review; it is not a question round. With nobody to answer, record the likelier kind as an assumption.
 
 Done when the language and kind are set for this draft or update.
 
@@ -81,14 +81,14 @@ For a new folder, fill `coverage.md` frontmatter as follows:
 | `language` | from step 2 |
 | `vertical` | `vertical` from `constitution.md` when its status is `set`; otherwise the vertical the user named; otherwise `not yet clarified` in the idea's language |
 | `kind` | from step 2 |
-| `cynefin` | `complicated` as a provisional value; the router owns this field and revises it |
+| `cynefin` | `complicated`; the router updates it (step 8) |
 | `status` | `clarifying` |
 | `estimate_status` | `not-tech-reviewed` |
 | `budget_rounds_used` | `0` |
 | `latest_export` | `null` |
 | `next_step` | §0 for the early save; otherwise §7 |
 | `created`, `updated`, every category's `updated` | today's date, `YYYY-MM-DD` |
-| `categories` | statuses from step 5; keep `prerequisites` and `filled_by` exactly as in the template |
+| `categories` | statuses from step 5; keep `prerequisites` and `filled_by` exactly as in the template: only older versions read them |
 
 Done when the draft has its folder and current identity.
 
@@ -109,49 +109,23 @@ Done when the draft holds the input and sourced facts available so far, with the
 
 ## 5. Set the initial category statuses
 
-For each category A–O (the elements are listed in the router's frontier table, `references/core/router.md`), judge it against the intake facts on file:
+Judge the categories the facts on file touch by `references/core/self-check.md` §2, and leave the rest `missing`: a topic nobody has raised is not deferred at intake. Never mark a category `clear` because its answer seems obvious; obvious answers are where ideas go wrong. Set `reason: null` for categories that are not deferred.
 
-- `clear`: the facts on file cover every element and the category meets the router’s "Through a card" rule ("Who fills what"). Use `partial` while the rule requires an answered card and intake has none.
-- `partial`: the facts on file cover some elements, or cover them all and an answered card is still required.
-- `missing`: nothing yet.
-
-For a review, read `references/core/review.md` and close the categories its §1 closes; no other category is `deferred` at intake, since that needs the user's own reason. Never mark a category `clear` because its answer seems obvious; obvious answers are where ideas go wrong. Typical intake results: A and B `partial`, sometimes C or E `partial`, the rest `missing`. Set `reason: null` for categories that are not deferred.
-
-Then rebuild the body table of `coverage.md` from the frontmatter and update the "Clear: N of 15" line. The body is in the idea's language; frontmatter keys and values stay in English.
+Then rebuild the body table of `coverage.md` from the frontmatter, with the names of self-check §1, and update the "Clear: N of 15" line. The body is in the idea's language; frontmatter keys and values stay in English. This record is for you and the package; the user is shown the view, never a list of statuses.
 
 Done when the frontmatter and coverage table agree.
 
-## 6. Show what is clear and what is missing
+## 6. Frame the question and form a first view
 
-Show the user a short table, in the idea's language, with one row per category, its plain name and its status word, followed by one sentence on what comes next. Do not show codes, field names or file paths. Vietnamese names and status words:
+Decide what question the user faces and what you would advise now, by `references/core/advise.md` §§1 and 2. Write both to `advice.md`, created from `references/templates/idea/advice.md`. The user first sees them at the top of Round 1.
 
-| Category | Vietnamese name |
-|---|---|
-| A | Vấn đề và lý do |
-| B | Người dùng và các bên liên quan |
-| C | Kết quả mong muốn và cách đo |
-| D | Các phương án khác |
-| E | Phạm vi và cách hoạt động |
-| F | Có cần AI hay không |
-| G | Dữ liệu |
-| H | Kết nối với hệ thống khác |
-| I | Yêu cầu vận hành (số người dùng, giờ cao điểm, thiết bị) |
-| J | Tình huống ngoại lệ và lỗi |
-| K | Rủi ro và tuân thủ |
-| L | Thay đổi trong tổ chức |
-| M | Chi phí, nguồn lực và lợi ích |
-| N | Thuật ngữ |
-| O | Dấu hiệu hoàn thành |
-
-Status words: `clear` → "Đã rõ", `partial` → "Rõ một phần", `missing` → "Chưa có". Keep the table to the fifteen rows; no commentary per row.
-
-Done when the user sees the fifteen statuses and the next action.
+Done when `advice.md` states the question and a provisional view.
 
 ## 7. Set the next step and hand over
 
-1. Preserve any request for an output by the router's intake handoff rule. Write `next_step` in the idea's language as one short action naming the first interview topic.
+1. Preserve any request for an output by the router's intake handoff rule. Write `next_step` in the idea's language as one short action naming the point the first round is about.
 2. Set `updated` to today and rebuild the table of contents by the workspace module's rules.
 3. Read `references/core/working-page.md` and make the idea's working page by its §4. Its link goes out with the first question. With nobody to answer, the page is made once instead, when the run closes (router "Close the run").
-4. Hand over to the router to start the first round. If the intake already shows two independent problems, the router proposes the split before its first round.
+4. Hand over to the router to start the first round. If the intake already shows two unrelated problems, the router proposes the split before its first round.
 
 Done when the next step and table of contents are current and the router has the idea.

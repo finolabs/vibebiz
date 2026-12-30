@@ -57,33 +57,35 @@ Done when every event the message reports is recorded, or the outcomes module st
 
 ## 4. Re-read the idea as it is now
 
-Read the idea's current files: `coverage.md`, `spec.md`, `decisions.md`, `assumptions.md`, `open-questions.md`, `glossary.md`, and the workspace's `constitution.md`. Hand edits since the last session are authoritative (router loop step 1): one that answers a point the coverage record shows as open counts as the user's answer, and the router sets the status when it closes the next round.
+Read the idea's current files: `coverage.md`, `spec.md`, `decisions.md`, `assumptions.md`, `open-questions.md`, `glossary.md`, `advice.md`, and the workspace's `constitution.md`. Hand edits since the last session are authoritative (router loop step 1): one that answers a point the coverage record shows as open counts as the user's answer; judge its category by `references/core/self-check.md` §2.
+
+**No `advice.md`** (an idea from an earlier version): write it by `references/core/advise.md` §7 from what the files hold, asking nothing they already answer. Change no export, decision or idea `status` for it, and no category status unless its section contradicts it.
 
 If `coverage.md` frontmatter cannot be read, ask through the question tool whether to rebuild the idea's progress record from what the requirement already says (recommended, because nothing the user wrote is lost) or to stop so they can fix it themselves.
 
-Done when every file above is read as it is now, or the user chose how to handle an unreadable progress record.
+Done when every file above is read as it is now and `advice.md` exists, or the user chose how to handle an unreadable progress record.
 
 ## 5. Summarize in three lines
 
 Before asking anything, tell the user, in exactly three lines in the idea's language:
 
-1. **What is settled**: the categories now clear, by their plain names, and the most important decisions in a few words each.
+1. **What you think now**: the current view from `advice.md` in one sentence, and the most important decisions in a few words each.
 2. **Where it stopped**: the date of the last session in the requirement's Clarifications, and what that session was working on; mention points still waiting on someone else (open questions owned by another person). After a board outcome, name it with its date and the changes the board asked for.
-3. **The next question**: the topic the router will ask about first, taken from `next_step`; when the files changed since `next_step` was written, from the router's frontier on the current files instead.
+3. **What comes next**: the open point that could change the advice most, from `advice.md` "Find out next", or the decision waiting for the user.
 
 A model of the three lines: `references/core/examples/continue.md`.
 
-Use only what the files say. When nothing is settled yet, say so on the first line.
+Use only what the files say. When the view rests on little, say so on the first line.
 
 Then refresh the working page (`references/core/working-page.md` §5, comparing every block; an idea that has none yet gets its first page by §4) and give its link, or where it is, on a line of its own after the three; say nothing about a page the user stopped.
 
 Done when the three lines went out, and the page's link or place followed on its own line unless the user stopped the page.
 
-## 6. Resume the router loop
+## 6. Go on advising
 
 If the idea's `status` is `needs-changes`, set it to `clarifying` first, as `references/core/outcomes.md` §2 allows, and hand the notes of the latest `board-outcome` entry to the router as the changes to work on first.
 
-Hand the idea to the router and run its loop from the start of a session, without reordering, merging or skipping its steps.
+Work as the owner’s strategist by `references/core/advise.md`. Around it, run the router loop (`references/core/router.md`) from the start of a session, without reordering, merging or skipping its steps.
 
 Stop when the router stops (its "Budget" and "Readiness" sections); it closes the run with the idea's page and the table of contents. Read its "Close the run" section before the last message; follow its last-message instructions.
 

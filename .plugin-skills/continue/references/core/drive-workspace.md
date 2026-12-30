@@ -113,6 +113,7 @@ Apply `workspace.md` §3–§6 with these Drive readings:
 - **State:** list the workspace folder's children through the connector. The marker table uses `index.json` (with `"vibebiz": "workspace"`) in place of `index.html`. A required name taken by a file without its marker, or stored as a Google type, is the user's own: keep it and report it.
 - **Scaffold:** create the folders `specs/` (and, per idea, `checklists/`, `diagrams/`, `exports/`) with the folder type, and the files from the templates: `index.json` from `references/templates/workspace/index.json`, `constitution.md` and the idea files as in local mode. Set `plugin_version` to this plugin's version (§1 step 5).
 - **Repair:** create only what is missing; never replace an existing file while repairing.
+- **`advice.md`** (optional, written by intake or `continue`): created, read and updated like the idea's other `.md` files; repair never restores it.
 
 ## 5. Table of contents
 

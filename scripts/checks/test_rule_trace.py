@@ -276,8 +276,8 @@ class CallerConditionTests(unittest.TestCase):
     def read(self, rel):
         return (ROOT / rel).read_text(encoding="utf-8")
 
-    def test_lens_keeps_the_changeable_cause_stop(self):
-        # The router skips the five-whys card at clear depth for category A.
+    def test_know_how_keeps_the_changeable_cause_stop(self):
+        # No card is needed (spec 014 FR-015), so the know-how carries the stop itself.
         self.assertIn("Stop when the cause is something the business can change",
                       self.read("core/lenses/problem-framing.md"))
 
@@ -285,7 +285,7 @@ class CallerConditionTests(unittest.TestCase):
         line = next(l for l in self.read("core/router.md").splitlines()
                     if "references/core/router/budget.md" in l)
         self.assertIn("next multiple", line)
-        self.assertIn("only categories waiting on someone else are left", line)
+        self.assertIn("only answers waiting on someone else are left", line)
         self.assertIn("not ready", line)
 
     def test_package_points_at_the_moved_steps(self):

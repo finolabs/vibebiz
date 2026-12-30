@@ -12,7 +12,7 @@
     no-answer-run  vibebiz recorded it because nobody could answer
 
   riskiest: true for the riskiest untested assumption marked on the
-  assumption map (challenge lens), false otherwise.
+  assumption map (core/lenses/challenge.md), false otherwise.
 
   Entry format:
 

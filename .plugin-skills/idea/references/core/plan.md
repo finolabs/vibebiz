@@ -127,7 +127,7 @@ Two cards with a fixed place in sections 4.2 and 4.4:
 
 Before asking a card's questions, read the results its feeding cards passed on (an applied card whose `feeds` frontmatter lists it; the result is where that card's "Writes to" put it) and drop the questions they already answer (spec 004 FR-015). Start its `framework_reasons` line with `fed by <card> (<passes>);` as the router's rule 3 does.
 
-A chosen card gets its facts through the plan's round (section 8): its questions go there, in plain words without naming the framework, opened by its signpost line and tagged `[card: <id>]` in Clarifications (router rules 4 and 5). Only when the user answered at least one of them, add its id to the `frameworks` list of the category it filled, so the outputs can name it. What the plan fills in from the files alone, by the card's method, is labelled an assumption in the plan (in Vietnamese "giả định, chưa hỏi anh/chị"), and the card does not count as applied. A card whose questions were all skipped, or never asked, stays out of `frameworks`, so a later packaging run can choose it again. Without the card file, do the section in its plain form; never apply a framework from memory.
+A chosen card gets its facts through the plan's round (section 8): its questions go there, in plain words without naming the framework, and are tagged `[card: <id>]` in Clarifications. Only when the user answered at least one of them, add its id to the `frameworks` list of the category it filled, so the outputs can name it. What the plan fills in from the files alone, by the card's method, is labelled an assumption in the plan (in Vietnamese "giả định, chưa hỏi anh/chị"), and the card does not count as applied. A card whose questions were all skipped, or never asked, stays out of `frameworks`, so a later packaging run can choose it again. Without the card file, do the section in its plain form; never apply a framework from memory.
 
 ## 7. The estimate label
 
@@ -152,7 +152,7 @@ A chosen card gets its facts through the plan's round (section 8): its questions
 
 ## 9. Update coverage and hand back
 
-Before setting M or L to `clear`, apply the router’s "Through a card" rule ("Who fills what") at the current depth. Keep the category `partial` when it has all its elements and still needs an answered card. An earlier `clear` status stands only while it meets that rule.
+Judge M and L by `references/core/self-check.md` §2 before setting either to `clear`.
 
 1. **M** is `clear` when the plan holds the size, the low, base and high cost and return each with source, period and label, the resources, the time frame, and the decision requested with its amount and deadline. Otherwise `partial` (a recorded size is enough for readiness). Otherwise preserve any higher status that still meets the router’s rule.
 2. **L**, when section 6 filled it: `clear` when training, KPI changes, affected roles and an owner for keeping the change up are written for each group whose work changes; otherwise it keeps its status. A category whose only question was skipped keeps its status and `updated` date.

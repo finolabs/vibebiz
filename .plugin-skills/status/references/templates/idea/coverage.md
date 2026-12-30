@@ -8,7 +8,7 @@ language: "{{vi}}"                # vi | en | other language code, set at intake
 vertical: "{{vertical}}"          # defaults to the ground rules' vertical
 kind: build                       # build | review; set at intake (specify §2), missing reads build
 # deck (optional, review only, core/review.md §4): {order: [n, ...], left_out: [{n, reason}]}
-cynefin: "{{complicated}}"        # clear | complicated | complex | chaotic; set by the router
+cynefin: "{{complicated}}"        # clear | complicated | complex | chaotic; set by the router (step 8), read by packaging and older versions
 status: clarifying                # clarifying | ready | packaged | presented | approved | rejected | needs-changes
 estimate_status: not-tech-reviewed  # not-tech-reviewed | tech-reviewed; flips only on a recorded tech review
 # tech_view (optional, written by the package format round): true | false, whether the detailed
@@ -21,13 +21,14 @@ next_step: "{{next step}}"        # short next action in the user's language; wr
 created: "{{YYYY-MM-DD}}"
 updated: "{{YYYY-MM-DD}}"
 # Each category: status clear | partial | missing | deferred; reason is
-# required when status is deferred, null otherwise; prerequisites are fixed
-# (spec Appendix A); frameworks lists applied card ids (a card is added only
-# while the category is open and the card is not already listed, and only
-# when a Clarifications answer carries [card: <id>]); at complicated and
-# complex depth, and for C at every depth, a lens category is clear only
-# with such a card (router "Who fills what");
-# framework_reasons, optional, maps a card id to one line on why it was chosen.
+# required when status is deferred, null otherwise. A topic that does not matter
+# to this decision is deferred with a reason that starts "không ảnh hưởng quyết
+# định này: " ("does not bear on this decision: "); a deferral the user chose
+# keeps their own reason (core/self-check.md §2).
+# frameworks lists the methods that shaped this content; framework_reasons,
+# optional, maps a method's id to the records its result rests on, for example
+# "D-004, A-002" (core/advise.md §6).
+# prerequisites and filled_by are kept for older versions; nothing here reads them.
 categories:
   A:  # Problem and why
     status: missing
@@ -142,11 +143,8 @@ categories:
   Human view of the frontmatter above. Rebuild this table from the frontmatter
   after every round; the frontmatter is the source of truth. Write the body in
   the idea's language; keep the frontmatter keys and values in English.
-  Ready to package (spec Appendix A, FR-020; router "Readiness"): A, C, D and E
-  settled with each frontier element recorded; F settled when AI is involved; M
-  at least an S, M or L size; every other category settled. Settled is clear,
-  deferred with a reason, or partial waiting only on open questions someone
-  other than the user owns (for D, also figures behind the chosen direction).
+  Statuses are judged by core/self-check.md §2; its §4 says when the idea is
+  ready to package.
 -->
 
 | Code | Category | Status | Reason (when deferred) | Updated |
