@@ -39,7 +39,7 @@ A review deck has its own roles; `n` names the role, not the position:
 | 6 | Plan for the next period | E, L |
 | 7 | Cost of the next period against this one | M |
 | 8 | Signals for looking at it again | O, K |
-| 9 | Proposal: what to approve, how much, by when, against the alternatives | D, M |
+| 9 | Proposal: what to approve, how much, by when, against the alternatives, with the risks of going on | D, M |
 | appendix | Assumptions, open questions, frameworks used, what vibebiz weighed | all |
 
 The default order is 1 to 9, then the appendix. The cover shows the title, the period and the version, never the decision.

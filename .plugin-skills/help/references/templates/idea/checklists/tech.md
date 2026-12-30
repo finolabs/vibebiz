@@ -7,8 +7,9 @@
 <!--
   Written by the checklist module at readiness. Mark an item [x] only when the
   idea's files satisfy it; leave it unchecked and add a short inline note
-  (which file, what is missing) otherwise. An unchecked item returns the idea
-  to the interview, or packaging continues only as a labelled draft.
+  (which file, what is missing) otherwise. An unchecked section item is asked
+  in the builders' rounds, after the owner chose the document; what stays open
+  then shows as "not yet clarified" (core/package.md §4).
   Item ids are CHK001, CHK002, ... in order. Headings and items stay in
   English; inline notes are in the idea's language. Unless the user chose
   the document, only the Spec Kit compatibility items are judged.
@@ -19,7 +20,7 @@
 - [ ] CHK001 Problem and why (A), outcome (C), alternatives (D) and scope (E) are settled: clear, or waiting only on named open questions
 - [ ] CHK002 AI fit (F) is settled, or the idea does not involve AI
 - [ ] CHK003 Cost (M) has at least an S, M or L size
-- [ ] CHK004 Every other category is clear, deferred with a recorded reason, or waiting only on named open questions
+- [ ] CHK004 Every other category is clear, deferred with a recorded reason, waiting only on named open questions, or open only in details the builders need
 
 ## Sections (spec Appendix D)
 

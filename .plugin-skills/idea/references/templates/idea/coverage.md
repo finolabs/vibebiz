@@ -7,7 +7,8 @@ title: "{{Idea title}}"
 language: "{{vi}}"                # vi | en | other language code, set at intake
 vertical: "{{vertical}}"          # defaults to the ground rules' vertical
 kind: build                       # build | review; set at intake (specify §2), missing reads build
-# deck (optional, review only, core/review.md §4): {order: [n, ...], left_out: [{n, reason}]}
+# deck (optional, only what the user asked for; core/export-guidelines.md §2 "Order", in a
+#   review core/review.md §4): {order: [n, ...], left_out: [{n, reason}]}
 cynefin: "{{complicated}}"        # clear | complicated | complex | chaotic; set by the router (step 8), read by packaging and older versions
 status: clarifying                # clarifying | ready | packaged | presented | approved | rejected | needs-changes
 estimate_status: not-tech-reviewed  # not-tech-reviewed | tech-reviewed; flips only on a recorded tech review

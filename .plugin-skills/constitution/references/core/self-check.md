@@ -3,7 +3,7 @@
 Check your own work before the board sees it. The 15 categories below catch what a free conversation can miss. They never drive the conversation. Run §§2 to 4 on all 15 when the owner has decided on a recommendation (`references/core/advise.md` §4). At intake and after a round, use §§1 and 2 only to write each answer in its section and to judge the categories it touched.
 
 - **Writes**: each category's `status`, `reason` and `updated` in `coverage.md`, and its body table.
-- **Asks**: only what §3 sends back, through the ask protocol, in one round outside the question budget.
+- **Asks**: only the owner's gaps of §3, through the ask protocol, in one round outside the question budget.
 
 ## 1. What each category covers
 
@@ -40,25 +40,30 @@ From the files as they are now, give each category one result:
 
 - A deferral the owner chose keeps their own reason. One you wrote is reopened as soon as a fact makes the category matter.
 - For something already running, a blank cell in §1 is not relevant until the owner raises it.
-- A, C, D and K are always relevant. F is when the idea uses AI. M needs at least a size.
+- A, C, D and K are always relevant. F is when the idea uses AI. M needs at least a size; scenarios still open never hold the deck back.
 - A status is a claim: read the section, not the old status. An idea from an earlier version keeps its statuses until its section contradicts them.
 - A contradiction on file is a gap.
 
-## 3. Decide what goes back to the owner
+## 3. Decide where each gap goes
 
-For each gap, ask: could the answer change the recommendation, or does the board need it to decide?
+For each gap, ask: could the answer change the recommendation, or does the board need it to decide? This table alone says what holds an output back; the checklist, analyze and package modules sort what they find by it.
 
-- **Yes, and the owner can answer**: it goes into one round, highest effect first, at most four questions.
-- **Yes, and someone else must answer**: record the open question with that person as owner. It never holds the idea back.
-- **Only the builders need it** (usually G, H, I, J, N and the detail of E and O): leave it as "chưa làm rõ" and ask nothing now. It is asked after the owner chooses the requirements document, in the rounds `references/core/package.md` gives it.
-- **Neither**: mark it not relevant.
+| Gap | Ask the owner | The deck | The requirements document |
+|---|---|---|---|
+| **The owner's**: yes, and they can answer | in one round, highest effect first, at most four questions | waits for that round | waits for that round |
+| **Asked already**: the owner's, and its question was skipped or did not fit that round | no | goes out only as a labelled draft that shows it | the same |
+| **Someone else's**: yes, and another person must answer | no; the open question names that person as owner | goes ahead and shows it | goes ahead and shows it |
+| **The builders'**: only they need it (usually G, H, I, J, N and the detail of E and O) | nothing now; leave "chưa làm rõ" | goes ahead, no draft | asked once the owner chooses it (the package module §4 "The builders' rounds"); what stays open is shown, no draft |
+| **Neither** | no | mark the category not relevant | the same |
+
+**A gap goes to the owner once**, whichever module finds it: its question stands in Clarifications, answered or skipped, or, when it did not fit the round, in `open-questions.md` with the owner's name on it. Ask it again only when a new fact changes it or the owner takes it up. The floor round (the package module §2) keeps its own rule for its three topics.
 
 When an answer moves the view, go back to `references/core/advise.md` §2 before anything is packaged.
 
 ## 4. Ready
 
-The idea is ready when the owner has decided on a recommendation, the result and its measure are settled, and no gap is left for the owner under §3. Set `status: ready`, rebuild the coverage table, and offer to package (router "Readiness").
+The idea is ready when the owner has decided on a recommendation (in an idea from an earlier version, the option chosen in `## Alternatives` counts), the result and its measure are settled, and no gap is left in the first two rows of §3. Set `status: ready`, rebuild the coverage table, and offer to package (router "Readiness").
 
 Tell the owner in one or two plain sentences what the deck can now show and what stays open, by what it means for the decision. Give no count of categories, no code and no status word.
 
-Done when every category has one of the first three results, or its gap is one only the builders need.
+Done when every category has one of the first three results, or its gap stands in a row of §3 that asks the owner nothing more.

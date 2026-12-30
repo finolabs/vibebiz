@@ -1,6 +1,6 @@
 ---
 name: status
-description: "Where every vibebiz idea stands: status, points clear, next step and links. Where the ideas stand ('các ý tưởng của tôi đến đâu rồi'); which were approved ('ý tưởng nào được duyệt rồi'). Not for: continue, idea, help."
+description: "Where every vibebiz idea stands: status, current view, next step and links. Where the ideas stand ('các ý tưởng của tôi đến đâu rồi'); which were approved ('ý tưởng nào được duyệt rồi'). Not for: continue, idea, help."
 ---
 
 # vibebiz: status
@@ -27,6 +27,8 @@ With a shell and a local folder, run `python3 -I <this skill's folder>/reference
 
 **When** there is no shell, in Drive mode, or when the command exits non-zero: read the files by [read-without-shell.md](read-without-shell.md).
 
+Then read each idea's `advice.md`, if any, and the decision it names in `decisions.md`.
+
 Read only; change nothing in an idea's files. If a `coverage.md` is missing or its frontmatter cannot be read, still list the idea by its folder's title words and say its progress could not be read; do not repair it here.
 
 Done when every idea folder under `specs/` has its row, from the command or the files.
@@ -44,10 +46,10 @@ Show one table, ideas ordered by number (in Drive mode with several workspaces, 
 | Vietnamese column | Content |
 |---|---|
 | Ý tưởng | `title` |
+| Nhận định hiện tại | "View" in one short sentence and what it rests on; once the user decided, their decision alone; "Chưa ghi" without `advice.md`. No score |
+| Bước tiếp theo | `next_step`, as written, then the command to type for it (§2) in code style |
 | Trạng thái | the status word (§2) |
 | Ước tính | the estimate word (§2), empty without one |
-| Mức rõ | clear categories, as "9/15" |
-| Bước tiếp theo | `next_step`, as written, then the command to type for it (§2) in code style |
 | Tài liệu | each kept link as a Markdown link named by its label; "Chưa có" when there is none |
 | Cập nhật | `updated`, as DD/MM/YYYY |
 

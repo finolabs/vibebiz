@@ -36,14 +36,16 @@ Every item is a test of the idea's files:
 
 Read the file or section each item names. Judge from what is written, the same way on every run.
 
+`references/core/self-check.md` owns what counts: §2 gives each category its result and §3 says whose a gap is. An element that is still open therefore **passes with a note** when its gap is someone else's and the section names the open question, when it is the builders', or when the topic is not relevant to this decision; it **fails** when it is the owner's, asked already or not. The builders' own exception is `tech.md`: with the document chosen, its section items stay unchecked while a builders' gap has not been asked, because those items are the questions of the builders' rounds (`references/core/package.md` §4); after the rounds they pass, noted "chưa làm rõ, đã hỏi".
+
 **Readiness items** (both files). Check each category against `coverage.md` and against its section:
 
 - Problem (A), outcome (C), alternatives (D) and scope (E) pass when `clear` with no gap for a required element, or when every gap left is an open question owned by someone other than the user (for D, also a figure behind the chosen direction) and the section names it; note the open questions. A gap that waits on someone else but whose section does not name its open question is reported as that repair ("name Q-### in the section"), with its category, never as a gap the user must answer: packaging makes the repair and reruns this checklist.
 - AI fit (F) passes when `clear`, or when the AI-fit section and the user stories show the idea uses no AI (rules or plain automation only); note which.
-- Cost (M) passes when a small, medium or large size is written in `## Cost & Risk`, even if the scenarios are still open.
-- "Every other category" passes when each is `clear`, `deferred` with a reason in `coverage.md`, or waiting only on open questions someone other than the user owns. List the ones that fail in the note by plain name ("nhóm người dùng", "kết nối hệ thống"), not by code.
+- Cost (M) passes when a small, medium or large size is written in `## Cost & Risk`, even if the scenarios are still open; CHK014 then passes too, with a note naming what is open.
+- "Every other category" passes when each is `clear`, `deferred` with a reason in `coverage.md`, waiting only on open questions someone other than the user owns, or holds only a gap of the builders. List the ones that fail in the note by plain name ("nhóm người dùng", "kết nối hệ thống"), not by code.
 
-**Content items** (slides, tech sections). Check the named section for each element the item lists. In a review, board items CHK008 to CHK016 test roles 1 to 9 of the review deck (review module §4) in place of the slides they name, each against its role's categories; a role left out with its reason passes with a note. An element whose category is `deferred` with a reason passes, with a note, because the output shows the gap openly; so does an element whose gap is a named open question owned by someone other than the user (for D, also a figure behind the chosen direction), with a note naming the Q-### and its owner. Some items need judgment:
+**Content items** (slides, tech sections). Check the named section for each element the item lists. In a review, board items CHK008 to CHK016 test roles 1 to 9 of the review deck (review module §4) in place of the slides they name, each against its role's categories. A slide left out with its reason, in any deck, passes with a note. An element whose category is `deferred` with a reason passes, with a note, because the output shows the gap openly; so does an element whose gap is a named open question owned by someone other than the user (for D, also a figure behind the chosen direction), with a note naming the Q-### and its owner. Some items need judgment:
 
 - **One takeaway per slide** (board): for each slide's source section, can one sentence state its point as a title? It fails when a section mixes two decisions or two messages, or has no point at all; name the slide in the note.
 - **Testable stories and requirements** (tech): each story has its priority and at least one Given/When/Then scenario; each requirement has an `FR-###` id and says what must happen in a way someone could check; a requirement with a vague quality word and no number fails.
@@ -70,8 +72,9 @@ Return to the package module, for each file:
 
 Which failures mean what, so packaging can decide:
 
-- A failed **readiness** item means the idea is below the readiness threshold: packaging offers to continue the interview or to export a labelled draft, and asks its floor round before any export (`references/core/package.md` §2).
-- A failed **content** or **evidence** item is a gap: it goes back to the interview through the router, or, in a labelled draft, shows as "not yet clarified".
+- A failed **readiness** item is the owner's gap and means the idea is below the readiness threshold: packaging offers to continue the interview or to export a labelled draft, and asks its floor round before any export (`references/core/package.md` §2).
+- A failed **content** or **evidence** item is the owner's gap: it goes back once through the router; asked already, or in a labelled draft, it shows as "not yet clarified".
+- An unchecked **section item of `tech.md`** that names a builders' gap goes to the builders' rounds and sends nothing back.
 - A failed **Spec Kit headings** item is a repair of the requirement file, not a question for the user.
 
 In a review, CHK008 to CHK016 reopen the categories of their role's row (review module §4) instead.

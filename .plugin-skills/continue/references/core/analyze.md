@@ -1,6 +1,6 @@
 # Module: analyze
 
-Read every file of one idea and find where they disagree with each other or leave a gap, before anything is packaged. Return the findings, each with a severity, to the router, which turns the ones that need a decision into questions. This module changes no file and asks the user nothing.
+Read every file of one idea and find where they disagree with each other or leave a gap, before anything is packaged. Return the findings, each with a severity, to the package module, which sends the ones only the owner can settle to the router. This module changes no file and asks the user nothing.
 
 - **Writes**: nothing. The findings are returned in the conversation (section 6).
 - **Fills**: the consistency result.
@@ -15,6 +15,8 @@ The approach comes from Spec Kit's `analyze` command (GitHub, MIT license): a re
 4. **Same files, same result.** Run the passes in the order of section 3 and number findings in that order, so a second run on unchanged files gives the same ids and counts.
 5. **Talk to the router, not the user.** The findings are written in English for the router. Only the `ask` line of each finding (section 5) is written in the idea's language, in plain words, because the router may reuse it when it writes the question.
 6. **At most 50 findings.** Keep the highest severities; summarize the rest by pass and count in one line.
+7. **Whose gap it is** comes from the table in `references/core/self-check.md` §3. Only the owner's gap, not asked before, can hold a deck back.
+8. **`advice.md` is not compared.** It is vibebiz's working file, and a view there that differs from the owner's decision is on record on purpose. Check one thing against it: when it says the owner decided otherwise, the main risk it names for their choice stands in `## Cost & Risk`.
 
 ## 2. Build the inventory first
 
@@ -31,6 +33,8 @@ Before the passes, note for yourself (do not output it) what each file claims:
 ## 3. The passes
 
 Run every pass. Each pass has a letter used in finding ids.
+
+A finding about what only the builders need (a story's scenarios, a requirement's coverage, data, connected systems, operating needs, exceptions, terms) is `low` with `resolve: builders`, whatever the pass: the document's rounds use it when the document is chosen.
 
 **D: duplicates.** Two stories, requirements, success criteria, risks or glossary entries that say the same thing in different words, or one figure stated twice under different names. Note which wording is clearer; the router asks which one stays only when they differ in substance, otherwise the finding is low.
 
@@ -62,26 +66,27 @@ Run every pass. Each pass has a letter used in finding ids.
 - an outcome or success criterion that no story contributes to, or a priority-one story that no success criterion measures;
 - an AI decision with no human approval point or no stated cost of a wrong answer, when the idea involves AI.
 
-**G: gaps.** Every gap from the inventory, judged against readiness:
-- a gap in a category readiness requires (problem, outcome, alternatives and scope; AI fit when AI is involved; at least a small, medium or large size for cost) is never acceptable, unless it is an open question owned by someone other than the user (for D, also a figure behind the chosen direction) that the section names: that is expected, report it as low only when the section does not name the question;
-- a gap in a category marked `deferred` with a reason is expected: report it as low only when the section does not say it is deferred;
-- an open question marked `blocking` with `status: open`, unless someone other than the user owns it: then it is expected, so it is no gap here, and the tech view still lists it as blocking; when its section does not name it, report it as low, as the first bullet does, whether it is blocking or not;
+**G: gaps.** Every gap from the inventory, sorted by self-check §3:
+- the owner's gap is a finding: `critical` in a category that is always relevant (self-check §2), `high` elsewhere, an open question they own and marked `blocking` included. Asked already, it is listed under "Gaps for the outputs" and is no finding;
+- someone else's gap (for D, also a figure behind the chosen direction that a trial will give) is expected, blocking or not: report it as low only when its section does not name the open question;
+- the builders' gap is low with `resolve: builders`;
+- a topic marked not relevant to this decision is no gap; one the user deferred is low only when its section does not say it is deferred;
 - the riskiest assumption untested with no test in the plan's pilot; in a review, with no signal for looking again that would show it wrong.
 
 **T: terminology drift.** Two words used for one thing across files ("khách quay lại" in Outcome, "khách trung thành" in the plan), or a glossary term used with another meaning.
 
-**P: principle checks.** The rules vibebiz keeps for every idea: doing nothing and fixing the process were weighed before build; a risk the user dismissed appears in `decisions.md` with their reason (a risk listed in an earlier export or in Clarifications that is now in neither Cost & Risk nor `decisions.md`); no number lacks a source.
+**P: principle checks.** The rules vibebiz keeps for every idea: doing nothing and fixing the process were weighed before build; a risk the user dismissed appears in `decisions.md` with their reason (a risk listed in an earlier export or in Clarifications that is now in neither Cost & Risk nor `decisions.md`); no number lacks a source; the risk of rule 8 is on file.
 
 ## 4. Severity
 
 | Severity | Meaning | Examples |
 |---|---|---|
 | critical | The board or the tech team would decide on something false, or a readiness condition is not met | a figure with two values; the plan contradicting the current decision; a readiness category with a gap the user can answer; a ground-rule conflict with no decision on file; build chosen without weighing doing nothing and fixing the process |
-| high | A claim the board or the tech team cannot check | an unmeasurable outcome; a vague word in a requirement; a story without acceptance; a figure missing source, period or label; a missing or stale estimate label; an open blocking question the user owns; a dismissed risk missing from the record |
-| medium | The reader could be misled, but no decision changes | terminology drift; a duplicate that differs in substance; a requirement no story covers; a diagram brief out of step with its source on wording only |
-| low | Wording and tidiness | a duplicate with the same meaning; a deferred gap whose section does not say it is deferred; a gap waiting on someone else whose section does not name its open question, blocking or not |
+| high | A claim the board or the tech team cannot check | an unmeasurable outcome; an AI decision with no person approving; a figure missing source, period or label; a missing or stale estimate label; an open blocking question the user owns; a dismissed risk missing from the record |
+| medium | The reader could be misled, but no decision changes | terminology drift; a duplicate that differs in substance; a diagram brief out of step with its source on wording only |
+| low | Wording and tidiness | a duplicate with the same meaning; a deferred gap whose section does not say it is deferred; a gap waiting on someone else whose section does not name its open question; what only the builders need |
 
-Every contradiction and every gap in a readiness category is critical or high and goes back to the interview before packaging, except a gap that is an open question owned by someone other than the user (for D, also a figure behind the chosen direction), which pass G expects: named in its section it is no finding, and unnamed it is low. Medium and low findings go to the router too, which may ask them in the same round or leave them for the user to see in the draft.
+A critical or high finding goes back to the owner once, before packaging. A contradiction is always one, unless it touches only what the builders need. A finding the owner was asked about and left open is not reported again: it is listed under "Gaps for the outputs". Medium and low findings hold nothing back; the router may ask one in the same round when a slot is free.
 
 ## 5. Each finding
 
@@ -97,6 +102,7 @@ Give each finding these fields:
   - `ask`: only the user can decide (which of two values stands, a missing target, a missing kill criterion);
   - `look-up`: the answer may already be in the workspace or the user's documents; the router looks it up before asking;
   - `owner`: the answer belongs to someone else (the tech team for an estimate, the warehouse for a volume); the router records or updates an open question;
+  - `builders`: only the builders need it; the package module asks it when the document is chosen (its §4), otherwise the output shows it;
   - `restate`: the files already hold the answer and only another file is out of step (for example the plan still uses a superseded store count); the router confirms with the user before the owning module rewrites it, because analyze never edits. The one exception is a waiting gap whose section does not name its open question: the owning module adds the "chưa làm rõ, chờ Q-###" line without asking (`references/core/self-check.md` §2), so give it no `ask` line.
 - `ask`: for `ask` and `restate`, the decision in one plain sentence in the idea's language, with no file name, code or jargon. A model sentence: `references/core/examples/analyze.md`.
 
@@ -104,13 +110,13 @@ Give each finding these fields:
 
 Return one block in this order:
 
-1. **Verdict**: `clear` when there is no critical or high finding, `return-to-interview` otherwise. An open question owned by someone other than the user is not a finding when its section names it and is low when it does not (pass G), so it never holds the verdict back, blocking or not.
+1. **Verdict**: `clear` when there is no critical or high finding, `return-to-interview` otherwise. Someone else's gap and the builders' never hold the verdict back (pass G).
 2. **Findings**: a table with the fields of section 5, critical first, then high, medium, low; within a severity, in pass order.
 3. **Counts**: findings by severity and by pass, and the overflow line when more than 50.
-4. **Gaps for the outputs**: the sections and fields that will show "not yet clarified", so the package module lists them in `gaps` and a labelled draft shows them.
+4. **Gaps for the outputs**: the sections and fields that will show "not yet clarified", each with its row in self-check §3, so the package module lists them in `gaps` and knows which make the set a draft.
 
 What happens next is decided outside this module:
 
-- On `return-to-interview`, the router treats the findings as open points: it sets the categories they touch to `partial` where they were `clear`, resolves contradictions first by its own rules (show the earlier decision with its date and ask which stands), looks facts up before asking, and asks the rest within the usual round and budget limits. Nothing is packaged until a new analyze run returns `clear`, unless the user chooses a labelled draft.
+- On `return-to-interview`, the package module hands the owner's gaps to the router, which asks them in one round (its section "Findings from analyze"). Then packaging starts over and a new analyze run follows; what the owner left open no longer counts as a finding, so the same gap never returns twice, and the set goes out only as a labelled draft.
 - On a labelled draft, the findings do not block: the package module shows every gap as "not yet clarified" and marks the outputs as a draft. Its floor round (`references/core/package.md` §2) has already run before this module.
 - With nobody to answer (`references/core/ask-protocol.md` §10), the router records each `ask` finding as an open question and changes no decision.
