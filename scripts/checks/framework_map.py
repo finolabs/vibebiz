@@ -32,6 +32,11 @@ INDEX = REPO / "packs" / "framework-index.md"
 LINK_KEYS = ("needs", "feeds", "instead_of", "revisit_when")
 EVENTS = {"board-changes", "tech-review"}
 CODES = set("ABCDEFGHIJKLMNO")
+TOPICS = {  # core/self-check.md §1, in words a reader knows
+    "A": "vấn đề", "B": "người liên quan", "C": "kết quả và cách đo", "D": "các phương án", "E": "phạm vi",
+    "F": "việc dùng AI", "G": "dữ liệu", "H": "hệ thống kết nối", "I": "yêu cầu vận hành", "J": "tình huống ngoại lệ",
+    "K": "rủi ro", "L": "thay đổi với nhân sự", "M": "chi phí và lợi ích", "N": "thuật ngữ", "O": "dấu hiệu hoàn thành",
+}
 
 
 def _cards(directory: Path) -> dict[str, dict]:
@@ -96,11 +101,11 @@ def render(directory: Path = CARDS_DIR) -> str:
     lines = [
         "# Các phương pháp nối với nhau thế nào",
         "",
-        "Vibebiz tự chọn phương pháp phân tích (framework) theo phần còn trống của ý tưởng; bạn không phải chọn. "
-        "Bảng này cho biết phương pháp nào cần có trước, kết quả của nó được dùng tiếp ở đâu, và khi nào nó được làm lại. "
+        "Phương pháp phân tích (framework) là công cụ vibebiz chọn ở phía sau; bạn không phải chọn, và không có trình tự bắt buộc. "
+        "Bảng này cho biết phương pháp nào hay đi cùng nhau, kết quả của nó giúp được gì tiếp theo, và điều gì đổi thì nên xem lại. "
         "Bảng được tạo tự động từ các thẻ phương pháp; đừng sửa tay.",
         "",
-        "| Phương pháp | Cần có trước | Kết quả dùng tiếp cho | Chọn một trong | Làm lại khi |",
+        "| Phương pháp | Nên có trước | Kết quả giúp ích cho | Thường chỉ cần một trong hai | Nên xem lại khi |",
         "|---|---|---|---|---|",
     ]
     names = {cid: str(d.get("name") or cid) for cid, d in cards.items()}
@@ -109,7 +114,7 @@ def render(directory: Path = CARDS_DIR) -> str:
         needs = ", ".join(names.get(n, n) for n in _list(d.get("needs"))) or "—"
         feeds = ", ".join(names.get(f["to"], f["to"]) for f in _list(d.get("feeds")) if isinstance(f, dict)) or "—"
         inst = ", ".join(names.get(n, n) for n in _list(d.get("instead_of"))) or "—"
-        rev = ", ".join({"board-changes": "ban lãnh đạo yêu cầu sửa", "tech-review": "đội kỹ thuật thẩm định"}.get(v, f"mục {v} đổi")
+        rev = ", ".join({"board-changes": "ban lãnh đạo yêu cầu sửa", "tech-review": "đội kỹ thuật thẩm định"}.get(v, f"{TOPICS.get(v, v)} đổi")
                         for v in _list(d.get("revisit_when"))) or "—"
         lines.append(f"| {names[cid]} | {needs} | {feeds} | {inst} | {rev} |")
     return "\n".join(lines) + "\n"
