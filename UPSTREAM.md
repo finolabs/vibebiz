@@ -1,10 +1,10 @@
 # Upstream: Spec Kit
 
-vibebiz is pinned to **Spec Kit 1.4.0** (<https://github.com/github/spec-kit>, MIT; see `THIRD_PARTY_LICENSES.md`). Upgrade only with Fio's decision.
+vibebiz's port is pinned to **Spec Kit 1.4.0** (<https://github.com/github/spec-kit>, MIT; see `THIRD_PARTY_LICENSES.md`). Upgrade only with Fio's decision.
 
 ## Two roles
 
-- **Development tool.** This repository is developed with Spec Kit 1.4.0 (`.specify/`, `.claude/skills/speckit-*`). Those files are development tooling and never ship in the plugin.
+- **Development tool.** This repository is developed with Spec Kit 1.5.1 (`.specify/`, `.claude/skills/speckit-*`). Those files are development tooling and never ship in the plugin.
 - **Upstream for the port.** The plugin ports Spec Kit *content* to Cowork. It does **not** port the mechanics: bash scripts, git branches, hooks, `feature.json`, extensions.
 
 vibebiz says "compatible with Spec Kit" and never uses Spec Kit as branding.
