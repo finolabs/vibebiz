@@ -383,6 +383,29 @@ class OwnersDecision(unittest.TestCase):
         self.assertLess(ready.index("that decision no longer counts"), ready.index("1. Judge all 15 categories"))
 
 
+class FigureCorrection(unittest.TestCase):
+    def test_an_explicit_owner_correction_skips_only_the_choice(self):
+        rule = (ROOT / "core/router/contradictions.md").read_text(encoding="utf-8")
+        choice = rule.index("\n1. ")
+        correction = rule[:choice]
+        self.assertRegex(correction, r"owner's own message[^\n]+new figure[^\n]+earlier (?:one|figure)[^\n]+wrong")
+        self.assertRegex(correction, r"(?i)(?:go|skip) (?:straight|directly) to step 4")
+        for part in ("one sentence", "advice", "without an explicit correction", "only in a source"):
+            self.assertIn(part, correction)
+        record = rule[rule.index("\n4. "):rule.index("\n5. ")]
+        for part in ("append", "`supersede`", "`supersedes`", "`notes`", "date", "reason", "apply", "stays"):
+            self.assertIn(part, record)
+        sources = rule.split("**Two sources on file", 1)[1]
+        self.assertIn("Keep both", sources)
+        self.assertIn('"Find out next"', sources)
+
+    def test_write_back_and_resume_reach_the_rule_before_using_the_figure(self):
+        step = section("core/ask-protocol.md", "7. ").split("\n2. ", 1)[1].split("\n3. ", 1)[0]
+        self.assertRegex(step, r'(?i)before applying[^.]+"Contradictions"')
+        resume = section("src/skills/continue/SKILL.md", "4. ")
+        self.assertIn('router "Contradictions"', resume)
+
+
 def lines_with(phrase, tops=("core", "src/skills", "templates")):
     """The files that hold a phrase, once per occurrence."""
     return [rel for rel, text in shipped_files(tops) for _ in range(text.count(phrase))]

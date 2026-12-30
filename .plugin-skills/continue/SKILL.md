@@ -57,13 +57,15 @@ Done when every event the message reports is recorded, or the outcomes module st
 
 ## 4. Re-read the idea as it is now
 
-Read the idea's current files: `coverage.md`, `spec.md`, `decisions.md`, `assumptions.md`, `open-questions.md`, `glossary.md`, `advice.md`, and the workspace's `constitution.md`. Hand edits since the last session are authoritative (router loop step 1): one that answers a point the coverage record shows as open counts as the user's answer; judge its category by `references/core/self-check.md` §2.
+Re-read by router loop step 1. A hand edit that answers an open point in coverage counts as the user's answer; judge its category by `references/core/self-check.md` §2.
 
 **`advice.md` missing**, or not in use: follow `references/core/advise.md` §7. Change no export, decision or idea `status` for it, and no category status unless its section contradicts it.
 
 If `coverage.md` frontmatter cannot be read, ask through the question tool whether to rebuild the idea's progress record from what the requirement already says (recommended, because nothing the user wrote is lost) or to stop so they can fix it themselves.
 
-Done when every file above is read as it is now and the view is saved or kept in the chat (advise §7), or the user chose how to handle an unreadable progress record.
+When the resume message conflicts with a recorded decision or figure, use router "Contradictions" before summarizing.
+
+Done when the current files are read and the view is saved or in chat, or the user chose how to handle an unreadable progress record.
 
 ## 5. Summarize in three lines
 

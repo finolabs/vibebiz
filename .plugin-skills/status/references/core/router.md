@@ -18,7 +18,7 @@ Do "Session start" before anything else. Then recover any request for an output 
 
 1. **Re-read** every idea file listed above. The user may have edited them by hand; their edits are authoritative, so work from the current files and never restore an older version.
 2. **In a crisis** (advise §1): help with what stops the damage, save the idea as it stands, set `cynefin: chaotic`, and end the turn. Round 1, the recommendation and packaging wait until the user wants to go on. Wording: `references/core/examples/router.md`.
-3. **Resolve conflicts first**: if the last answers contradict an earlier decision, or two sources on file disagree on the same figure, handle it ("Contradictions"). Then check for two separate problems ("Two ideas in one").
+3. **Resolve conflicts first** ("Contradictions"). Then check for two separate problems ("Two ideas in one").
 4. **Look facts up** for every point the advice turns on ("Facts before questions").
 5. **Update the view** by advise §2 and write `advice.md` (advise §7).
 6. **Recommend, or go on.** Once Round 1 is closed, look for the owner's decision (advise §4 "Already decided"). When it stands and no point they asked to work on is open, follow "Readiness" and do not ask for it again. Otherwise, when advise §3 "Stop asking" holds, recommend by advise §4, then follow "Readiness" on the user's decision. When they name something missing, the next round starts there; when they skip, go to "Budget" if nothing they can answer is left, otherwise to step 7. Neither the recommendation's question nor the self-check's one round counts against the budget.
@@ -46,7 +46,7 @@ The user decides; vibebiz finds facts. Before asking any question, search for th
 
 ## Contradictions
 
-**When** an answer conflicts with an earlier decision in `decisions.md` or corrects how a recorded figure is defined, or two sources on file disagree on the same figure: follow `references/core/router/contradictions.md`.
+**When** an answer conflicts with a recorded decision or figure, or sources disagree on the same figure: follow `references/core/router/contradictions.md`.
 
 ## An open question is resolved
 
