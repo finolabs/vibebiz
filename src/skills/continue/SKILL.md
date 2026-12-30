@@ -1,16 +1,16 @@
 ---
 name: continue
-description: "Resume an idea already started, or record what happened to it after packaging. Resume ('làm tiếp ý tưởng nhắc khách'); feedback on its board or tech view ('slide khó theo dõi'); the board's decision ('sếp duyệt rồi'); presented, awaiting an answer ('đã trình, đang chờ trả lời'); a tech review ('kỹ thuật đã thẩm định chi phí'); reopening it ('mở lại ý tưởng này'). Not for: idea, package, status, help."
+description: "Resume a saved idea even with new facts ('Tiếp tục ý tưởng chọn một việc'). Record feedback ('slide khó theo dõi'), a board decision ('sếp duyệt rồi'), presentation awaiting a decision ('đã trình, đang chờ trả lời'), tech review ('kỹ thuật đã thẩm định chi phí'), or reopening ('mở lại ý tưởng này')."
 ---
 **Source copy, not for use.** Follow this plugin's `.plugin-skills/continue/SKILL.md` instead: this file under `src/` lacks the `references/` folder it names.
 
 # vibebiz: continue an idea
 
-Follow `references/core/writing-rules.md` for the retail leader. Load each step’s modules from this skill’s folder as needed.
+Follow `references/core/writing-rules.md` for the retail leader.
 
 ## 1. Check where the workspace lives
 
-If the command is bare and earlier chat supplies no subject, use “Find the description” in `references/core/specify.md` §0 before workspace setup. Otherwise run the storage check (`references/core/workspace.md` §1). In local mode resolve the root and folder state (§§2–3) before picking an idea.
+Reuse storage from `idea`. Otherwise, for a bare command without a subject in chat, use “Find the description” in `references/core/specify.md` §0 before workspace setup. Run the storage check (`references/core/workspace.md` §1), resolving the local root and folder state (§§2–3) before picking an idea.
 
 Done when storage is selected or the skill is waiting for an idea or stopped.
 
@@ -64,7 +64,7 @@ Re-read by router loop step 1. A hand edit that answers an open point in coverag
 
 If `coverage.md` frontmatter cannot be read, ask through the question tool whether to rebuild the idea's progress record from what the requirement already says (recommended, because nothing the user wrote is lost) or to stop so they can fix it themselves.
 
-When the resume message conflicts with a recorded decision or figure, use router "Contradictions" before summarizing.
+When the resume message adds facts or decisions, follow "New details on resume" in `references/core/workspace/pick-an-idea.md`, which points to router "Contradictions" for conflicts.
 
 Done when the current files are read and the view is saved or in chat, or the user chose how to handle an unreadable progress record.
 
@@ -90,9 +90,7 @@ If the idea's `status` is `needs-changes`, set it to `clarifying` first, as `ref
 
 Work as the owner’s strategist by `references/core/advise.md`. Around it, run the router loop (`references/core/router.md`) from "Session start", without reordering, merging or skipping its steps.
 
-Stop when the router stops (its "Budget" and "Readiness" sections); it closes the run with the idea's page and the table of contents. Before the last message, follow its "Close the run" section.
-
-Done when the router’s “Close the run” check holds.
+Done when the router stops and “Close the run” holds.
 
 ## Refusals
 

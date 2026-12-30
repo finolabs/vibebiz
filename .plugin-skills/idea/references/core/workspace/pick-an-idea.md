@@ -17,3 +17,15 @@ Otherwise resume an unfinished intake (specify §0) whose `spec.md` Input names 
 5. If no idea qualifies, say so in one sentence with any guidance from the skill, then stop.
 
 Done when an idea is picked or the stop message was given.
+
+## Resume here
+
+When `idea` has picked a saved idea to resume and the host cannot start `continue`, work in the same folder and use its language. For `approved` or `rejected`, follow `references/core/outcomes.md` §5 first and honor its stop. For `needs-changes`, follow outcomes §2 and router "Changes from the board".
+
+When "Intake still open" in `references/core/specify.md` §0 applies, save the new details in Input by specify §4 and follow the saved intake point. Otherwise re-read by router step 1 and bring the view up to date by "New details on resume" and advise §7.
+
+When intake is complete, follow the three-line summary in `references/core/examples/continue.md`, applying advise §1 on its first line. Refresh the page by working-page §5, or §4 when there is no page. Run the router from "Session start" and close by its rules.
+
+## New details on resume
+
+When the user adds facts or decisions to a resume request after intake, record them by ask protocol §7 items 2–7, with the user as source and today's date. Use router "Contradictions" for conflicts. Update the view by advise §§2 and 7 before summarizing.

@@ -32,7 +32,7 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 
 from frontmatter import load  # noqa: E402
-from test_budgets import manifest  # noqa: E402
+from test_budgets import manifest, split_skill  # noqa: E402
 
 FIXTURES = HERE / "fixtures" / "advice"
 SHIPPED = ("core", "src/skills", "packs", "templates")
@@ -424,6 +424,27 @@ class QuestionConfirmation(unittest.TestCase):
         lines = [line for line in example.splitlines() if line.startswith("> ")]
         self.assertEqual(len(lines), 3)
         self.assertEqual(len(re.findall(r"[.?!](?= |$)", lines[0])), 2)
+
+
+class ResumeRouting(unittest.TestCase):
+    def test_saved_idea_intent_takes_precedence_over_added_facts(self):
+        idea, _ = split_skill(read_source("idea", "SKILL.md"))
+        resume, _ = split_skill(read_source("continue", "SKILL.md"))
+        self.assertRegex(idea, r"(?i)\b(?:resume|continuing)\b[^.]+\bcontinue\b")
+        self.assertRegex(resume, r"(?i)\b(?:resume|continue)\b[^.]+(?:even with|regardless of)[^.]+new (?:facts|details)")
+        self.assertIn("Tiếp tục ý tưởng", resume)
+        entry = read_source("vibebiz", "SKILL.md")
+        self.assertRegex(entry, r"(?mi)^2\. .*resume.* goes to `continue`")
+
+    def test_an_explicit_resume_found_by_idea_stays_in_the_existing_folder(self):
+        match = section("src/skills/idea/SKILL.md", "3. ")
+        branch = next((line for line in match.splitlines() if line.startswith("When the user wants to resume")), "")
+        self.assertRegex(branch, r"(?i)match[^.]+hand[^.]+`continue`")
+        self.assertIn('"Resume here"', branch)
+        fallback = section("core/workspace/pick-an-idea.md", "Resume here")
+        for part in ("same folder", "Intake still open", "advise", "router"):
+            self.assertIn(part, fallback)
+        self.assertNotIn("Write the draft", fallback)
 
 
 def lines_with(phrase, tops=("core", "src/skills", "templates")):

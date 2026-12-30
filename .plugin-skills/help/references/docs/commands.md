@@ -35,7 +35,7 @@ Lệnh này cũng dùng để **tổng kết một việc đang chạy**: bạn 
 
 ## /vibebiz:continue
 
-**Dùng khi**: bạn muốn làm tiếp một ý tưởng đã bắt đầu trước đó, hoặc báo cho vibebiz biết chuyện gì đã xảy ra sau khi trình: ban lãnh đạo duyệt, không duyệt hay yêu cầu sửa, hoặc đội kỹ thuật đã thẩm định chi phí của tài liệu yêu cầu bạn đã chọn làm; hoặc bạn góp ý về bản trình bày hay tài liệu đã làm. Ví dụ: "Làm tiếp ý tưởng nhắc khách quay lại", "Ban lãnh đạo duyệt ý tưởng nhắc khách rồi", "Đội kỹ thuật đã xem lại chi phí".
+**Dùng khi**: bạn muốn làm tiếp một ý tưởng đã lưu, kể cả khi tin nhắn có thêm dữ kiện mới, hoặc báo cho vibebiz biết chuyện gì đã xảy ra sau khi trình: ban lãnh đạo duyệt, không duyệt hay yêu cầu sửa, hoặc đội kỹ thuật đã thẩm định chi phí của tài liệu yêu cầu bạn đã chọn làm; hoặc bạn góp ý về bản trình bày hay tài liệu đã làm. Ví dụ: "Tiếp tục ý tưởng chọn một việc cho năm 2027. Tôi có 600 triệu", "Ban lãnh đạo duyệt ý tưởng nhắc khách rồi", "Đội kỹ thuật đã xem lại chi phí".
 
 **Vibebiz sẽ làm gì khi bạn làm tiếp**:
 

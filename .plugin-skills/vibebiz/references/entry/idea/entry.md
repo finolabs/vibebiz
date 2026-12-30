@@ -1,6 +1,6 @@
 ---
 name: idea
-description: "New business idea or review: interview the user until a vague idea for a system, an AI use or an automation, or a look back at something already running, is clear and measurable. A new idea ('tôi muốn dùng AI để nhắc khách quay lại'); a review of results, cost or return ('tổng kết dịch vụ thuê ngoài năm nay'); a wish to brainstorm ('lên ý tưởng'); a yearly plan to narrow to one initiative ('chọn một việc trong kế hoạch năm'). Not for: continue, constitution, help."
+description: "Start a new business idea, brainstorm, or review something running. Systems, AI and automation ('tôi muốn dùng AI để nhắc khách'); a review of results, cost or return ('tổng kết dịch vụ thuê ngoài'); a new yearly plan ('chọn một việc trong kế hoạch năm'). To resume a saved idea, use continue."
 ---
 
 # vibebiz: new idea
@@ -31,9 +31,11 @@ Skip this section when `continue` is handing over to start intake.
 
 When a deck or document is named, follow “Named deck or document” in `references/core/workspace/pick-an-idea.md`. For a match, hand off to `continue` with the chosen idea and intent. If the host cannot start it, use its fallback guide when available. Otherwise save the request in Input and resume open intake by specify §0, or record packaged feedback by router “Feedback on the outputs”. With no match, go to §4.
 
-For other requests, if the described problem matches a saved idea’s title and Input, use the question tool to offer continuing it (recommended, name it) or starting separately. On continue, hand off to `continue` or name its command and the title if the host cannot start it.
+When the user wants to resume and there are saved ideas, pick by “Other requests” in `references/core/workspace/pick-an-idea.md`, filtering for open ideas after named matches. For a match, hand the idea and the whole request to `continue`. If unavailable, follow "Resume here" in that guide. This branch ends the new intake path.
 
-Done when the choice is settled, matching was skipped, or there is no match.
+For a new request matching a saved title and Input, offer through the question tool to continue it (recommended, name it) or start separately. A choice to continue uses the same handoff.
+
+Done when the saved idea goes on, the user chooses a separate idea, no idea matches, or matching was skipped. Save a new idea only on the last three paths.
 
 ## 4. Save the idea
 

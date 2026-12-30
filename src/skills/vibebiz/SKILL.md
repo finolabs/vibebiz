@@ -9,8 +9,8 @@ description: "Bare /vibebiz or plugin selected without a command."
 Use the first match:
 
 1. A clear request for `status`, `package`, `constitution` or `help` goes there.
-2. Earlier vibebiz work in this chat (an idea, its questions or a deck made here) goes to `continue`.
-3. Otherwise use `idea`, even for “tiếp tục” with a supplied deck and changes.
+2. A request to resume a saved idea or earlier vibebiz work in this chat goes to `continue`.
+3. Otherwise use `idea`, including a supplied deck and changes with no reference to saved work.
 
 Hand off the user's words, attachments and chat unchanged.
 
