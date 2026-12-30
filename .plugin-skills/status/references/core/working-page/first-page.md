@@ -1,6 +1,6 @@
 # Working page: the first page
 
-**When** the idea has no page yet (after intake, or at a packaging close with no page):
+**When** §4 calls this guide for the idea's first page:
 
 1. Say one line, then work: "Em dựng trang ý tưởng của anh/chị, mất chừng nửa phút."
 2. Read §1, then write from the intake's facts (local mode: in `view/`), in this order: `figures.json`, with every number the user gave that §1 rule 2 accepts, an assumed one included; the blocks, which name those figures by id; `page.json`, with the other numbers among its open points.

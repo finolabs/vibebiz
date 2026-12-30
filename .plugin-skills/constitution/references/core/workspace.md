@@ -14,6 +14,8 @@ Messages to the user follow `references/core/writing-rules.md`, including how to
 
 Pick storage once before workspace setup, in this order. A session never uses both modes.
 
+When the request names a saved idea to resume or work on, find storage read-only until the picker selects the idea or the user chooses to start a new one. In Drive mode, defer folder creation and recording any sharing consent until then.
+
 1. **Local mode.** Look for the folder the user opened: the folder chosen for a Cowork session, or the project or workspace folder a Claude Code, Codex or Antigravity session runs in; a user-chosen folder you can read and write with your file tools. A scratch or temporary location the platform gave you is not a working folder. When there is one, use it and continue at §2. Write nothing to Google Drive for the rest of the run: on the desktop the local folder wins and the two workspaces are never synced.
    **Where** the run looks facts up in documents (`references/core/router.md` "Facts before questions"), reading them is allowed, read only; only `package` writes to Drive in local mode, and only the Slides or Docs the user asked for.
 2. **When** there is no local folder: follow `references/core/workspace/storage-drive-or-none.md` (Drive mode when the session has Google Drive tools or skills, otherwise the stop message for this host, with nothing written).

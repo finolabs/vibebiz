@@ -360,6 +360,7 @@ Every rule-bearing line removed, moved, merged or replaced by spec 010, against 
 | docs/reading-outputs.md:36; docs/reading-outputs.md:134; docs/reading-outputs.md:141-142; docs/reading-outputs.md:145 | spec 014: advice not to build, changes asked by the board, contents of the index | kept | docs/reading-outputs.md, reworded | judgement | test_rule_trace |
 | docs/reading-outputs.md:143 | spec 014: clarity bar over 15 points in the index | superseded | spec 014 FR-004: docs/reading-outputs.md "Trang mục lục ý tưởng": status and next step lead | judgement | test_rule_trace |
 | docs/commands.md:61; docs/commands.md:86 | spec 014: readiness before packaging and the ready status | superseded | spec 014 FR-018, FR-019: docs/commands.md: the self-check, one return to the owner | judgement | test_rule_trace |
+| docs/commands.md:38 | refresh a changed working page on resume and return its link | kept | docs/commands.md "Vibebiz sẽ làm gì khi bạn làm tiếp" and core/working-page.md: refresh and return the link while updates are active | judgement | test_advice |
 | docs/commands.md:120 | spec 014: help sends an idea to its command | kept | docs/commands.md "/vibebiz:help" | judgement | test_rule_trace |
 | src/skills/help/SKILL.md:45; src/skills/help/SKILL.md:52 | spec 014: help routes an idea instead of interviewing | kept | src/skills/help/SKILL.md §2, reworded | judgement | test_rule_trace |
 | src/skills/help/situation-map.md:14 | spec 014: where to see the methods | kept | src/skills/help/situation-map.md, reworded | judgement | test_rule_trace |

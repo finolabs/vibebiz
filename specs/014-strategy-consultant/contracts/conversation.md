@@ -11,6 +11,8 @@ vibebiz stops asking, and recommends, when nothing still unknown would change th
 
 Round 1 also asks for the result and its measure, unless the owner already gave them.
 
+For a question that stands as the owner asked it, give the confirmation by `core/advise.md` §1 alongside the view. On resume it fits on the first line of the summary.
+
 ## What a recommendation has
 
 One choice; why it beats the others, doing nothing included; what is given up; the main risk; how sure and why; what would change it. Then one question: follow it, choose another option, or say what is missing.

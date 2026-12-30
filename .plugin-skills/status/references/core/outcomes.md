@@ -12,7 +12,7 @@ The board's decision and the tech team's review happen in meetings vibebiz does 
 
 With nobody to answer (`references/core/ask-protocol.md` §10), record what the message holds and leave the rest open: without a version or a date, change no `status` or `estimate_status`, record nothing in `decisions.md`, and add an open question owned by the user saying what is needed to record the event.
 
-Every write re-reads the file just before writing and appends rather than rewrites. Record the reported event in the requirement's Clarifications under today's session as one `- Q: … → A: …` line, as the ask protocol's write-back does. After the writes, set `updated` to today in `coverage.md`, write `next_step`, rebuild the table of contents by the workspace module's rules, and update the working page once per event (`references/core/working-page.md` §5).
+Every write re-reads the file just before writing and appends rather than rewrites. Record the reported event in the requirement's Clarifications under today's session as one `- Q: … → A: …` line, as the ask protocol's write-back does. After the writes, set `updated` to today in `coverage.md`, write `next_step`, rebuild the table of contents by the workspace module's rules, and follow `references/core/working-page.md` for the page once per event.
 
 ## 2. Status changes allowed here
 

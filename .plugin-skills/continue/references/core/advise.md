@@ -14,12 +14,12 @@ State the decision the owner faces, in one sentence and in their words where pos
 
 - **They bring a solution** ("làm app tích điểm"): name the problem it is meant to solve, and at least one other explanation of that problem. Each rests on a fact on file or is marked as a belief to check.
 - **The facts point elsewhere**: say that the question may be a different one, give the evidence, and ask which one to work on. When they keep theirs, record their reason, work on it fully, and raise yours again only when new evidence bears on it.
-- **The question is already right**: confirm it in one sentence and go on. Reframing a sound question wastes the owner's trust.
+- **The question is already right**: when the owner's question stands as asked, confirm it in one sentence beside the view in the first message that presents it as settled after intake or resume. Say it once in that run.
 - **Several initiatives compete for the same money or people**: the choice between them is the question. The initiatives, and doing none, are the options.
 - **Something already runs**: the question is whether to continue, change or stop it.
 - **A crisis is hurting the business now** (stores cannot take payments, a data leak): help with what stops the damage first, and leave the strategy question for after (router step 2). An idea that only feels urgent is not a crisis.
 
-Done when `advice.md` "Question" holds the sentence and who framed it.
+Done when `advice.md` "Question" (or its chat equivalent by §7) holds the sentence and who framed it, and the owner has heard the confirmation when their question stands as asked.
 
 ## 2. Hold a view from the first round
 
