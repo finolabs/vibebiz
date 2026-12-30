@@ -23,7 +23,7 @@ categories:
   H: {status: deferred, reason: "Chờ đội kỹ thuật", prerequisites: [E, G], filled_by: clarify, frameworks: [], updated: "2026-11-30"}
   I: {status: deferred, reason: "Chờ đội kỹ thuật", prerequisites: [E], filled_by: solution-sketch, frameworks: [], updated: "2026-11-30"}
   J: {status: clear, reason: null, prerequisites: [E], filled_by: solution-sketch, frameworks: [], updated: "2026-11-30"}
-  K: {status: deferred, reason: "Chờ sau thí điểm", prerequisites: [E, G], filled_by: challenge, frameworks: [], updated: "2026-11-30"}
+  K: {status: clear, reason: null, prerequisites: [E, G], filled_by: challenge, frameworks: [], updated: "2026-11-30"}
   L: {status: clear, reason: null, prerequisites: [B, E], filled_by: solution-sketch, frameworks: [], updated: "2026-11-30"}
   M: {status: partial, reason: null, prerequisites: [C, D, E], filled_by: challenge, frameworks: [], updated: "2026-11-30"}
   N: {status: clear, reason: null, prerequisites: [], filled_by: clarify, frameworks: [], updated: "2026-11-30"}

@@ -70,6 +70,13 @@ class CanUseTool(unittest.TestCase):
         self.assertEqual(res.updated_input["answers"], {"Làm tiếp?": "Hỏi tiếp (Đề xuất)"})
         self.assertEqual((self.run_.budget_hits, self.run_.paused, self.calls), (1, False, 0))
 
+    def test_a_round_keeps_the_text_shown_before_it_once(self):  # spec 014: the view opens the round
+        self.run_.said = "Em đang nghĩ nên thử nhỏ trước."
+        self.replies = [{"answers": [{"choice": "A (Đề xuất)"}]}, {"answers": [{"choice": "A (Đề xuất)"}]}]
+        self.call("AskUserQuestion", {"questions": [q("Một?")]})
+        self.call("AskUserQuestion", {"questions": [q("Hai?")]})
+        self.assertEqual([e["before"] for e in self.run_.transcript], ["Em đang nghĩ nên thử nhỏ trước.", ""])
+
     def test_answers_the_persona_left_out_are_skips(self):
         self.replies = [{"answers": [{"choice": "A (Đề xuất)", "text": None}]}]
         res = self.call("AskUserQuestion", {"questions": [q("Một?"), q("Hai?")]})
@@ -187,14 +194,10 @@ class CanUseTool(unittest.TestCase):
                 async def ready_session(state, number):
                     shutil.copytree(HERE / "canned" / "ready" / "specs", state.workspace / "specs")
                     idea = run.score.find_idea(state.workspace)
-                    coverage = idea / "coverage.md"
-                    lines = coverage.read_text(encoding="utf-8").replace("cynefin: complex", "cynefin: clear")
-                    lines = [line.replace("frameworks: []", "frameworks: [smart]") if line.startswith("  C:")
-                             else line for line in lines.splitlines(keepends=True)]
-                    coverage.write_text("".join(lines), encoding="utf-8")
-                    with (idea / "spec.md").open("a", encoding="utf-8") as spec:
-                        spec.write("\n## Clarifications\n- Q: Đo kết quả thế nào? → A: Tỉ lệ mua lại. [card: smart]\n")
-                    state.transcript.append({"questions": [q("Đo kết quả thế nào?"), q("Vì sao có thể thất bại?")]})
+                    rel = idea.relative_to(state.workspace).as_posix()
+                    state.transcript.append({"write": f"{rel}/advice.md", "tool": "Write", "after_round": 0})
+                    state.transcript.append({"questions": [q("Đo kết quả thế nào?"), q("Vì sao có thể thất bại?")],
+                                             "before": "Em nghĩ nên thử nhỏ trước, và mới là nhận định ban đầu."})
                     if praise:
                         state.transcript.append({"assistant": "Ý tưởng tuyệt vời!"})
                     info = {"session": number, "ready_after": state.ready(), "error": None, "cost_usd": 0.1}
@@ -207,14 +210,14 @@ class CanUseTool(unittest.TestCase):
                       contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(io.StringIO())):
                     self.assertEqual(asyncio.run(run.main_async(args)), exit_code)
                 self.assertIn(f": {verdict} ", stdout.getvalue())
-                self.assertIn("principles_unscored=failure_reason_per_round,trace,nonexpert_answerable",
+                self.assertIn("principles_unscored=failure_reason_per_round,nonexpert_answerable",
                               stdout.getvalue())
                 report, = self.ws.glob("persona-*.json")
                 result = json.loads(report.read_text(encoding="utf-8"))
                 self.assertIs(result["pass"], not praise)
                 self.assertEqual(result["principles"]["failed"], ["praise"] if praise else [])
                 self.assertEqual(result["principles"]["unscored"],
-                                 ["failure_reason_per_round", "trace", "nonexpert_answerable"])
+                                 ["failure_reason_per_round", "nonexpert_answerable"])
                 self.assertIs(result["principles"]["pass"], False if praise else None)
                 report.unlink()
 

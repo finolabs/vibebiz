@@ -52,7 +52,8 @@ AGENT_TOOLS = ["Read", "Write", "Edit", "Glob", "Grep", "Skill"]  # no Bash: pac
 MIN_SESSION_USD = 0.05  # below this much budget left, no new session starts
 MIN_CALL_USD = 0.01  # below this much budget left, no persona or judge call starts
 PERSONA_RESERVE_USD = 0.5  # held back from each session's agent allowance for the persona's calls
-REQUIRED_PRINCIPLES = {"export_before_round", "floor_before_export", "round1_composition", "praise", "card_rule"}
+REQUIRED_PRINCIPLES = {"export_before_round", "floor_before_export", "round1_composition", "praise",
+                       "current_view", "plain_questions", "one_recommendation", "owner_decision"}
 
 PERSONA_SYSTEM = """You play one user of a business-idea interviewer, in a test. Stay in character.
 
@@ -116,6 +117,7 @@ class Run:
     rounds: int = 0  # question-tool rounds that reached the persona, answered or skipped
     sessions: list = field(default_factory=list)
     transcript: list = field(default_factory=list)
+    said: str = ""  # the assistant text shown since the last question round
 
     @property
     def cost(self) -> float:
@@ -270,7 +272,10 @@ def make_can_use_tool(run: Run):
         run.rounds += 1
         idea = score.find_idea(run.workspace)
         prior_skips = score.floor_snapshot(idea).get("skip_counts", {}) if idea else {}
-        run.transcript.append({"questions": questions, "answers": answers, "prior_floor_skips": prior_skips})
+        await asyncio.sleep(0)  # let the session loop take in the text sent just before this call
+        run.transcript.append({"questions": questions, "answers": answers, "prior_floor_skips": prior_skips,
+                               "before": run.said[-2000:]})
+        run.said = ""
         return PermissionResultAllow(updated_input={**tool_input, "answers": answers})
 
     return can_use_tool
@@ -279,6 +284,7 @@ def make_can_use_tool(run: Run):
 async def run_session(run: Run, number: int) -> dict:
     prompt = f"/vibebiz:idea {run.fixture['intake_vi']}" if number == 1 else "/vibebiz:continue"
     run.paused = False
+    run.said = ""
     run.transcript.append({"session_start": number})
     left = run.args.max_cost - run.cost
     run.session_allowance = min(run.args.session_cost, left - min(PERSONA_RESERVE_USD, left / 4))
@@ -307,7 +313,9 @@ async def run_session(run: Run, number: int) -> dict:
                 text = ""
                 async for msg in client.receive_response():
                     if isinstance(msg, AssistantMessage):
-                        text = "".join(b.text for b in msg.content if isinstance(b, TextBlock)) or text
+                        said = "".join(b.text for b in msg.content if isinstance(b, TextBlock))
+                        text = said or text
+                        run.said = said or run.said  # what the owner read last before a round
                     elif isinstance(msg, ResultMessage):
                         session_cost = msg.total_cost_usd or session_cost  # running total for the session
                         run.live_session_cost = session_cost

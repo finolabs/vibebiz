@@ -3,16 +3,16 @@
 Stdlib only, so the unit test runs without the Agent SDK. Reads an idea folder
 (`specs/NNN-<slug>/` in the workspace) and a fixture from `evals/fixtures/`.
 
-- Readiness follows core/router.md "Readiness" (spec 001 Appendix A, FR-020):
-  A, C, D, E settled; M sized; every other category settled. Settled is clear,
-  deferred with a reason, or waiting: `partial` with an open question in
-  open-questions.md for that category owned by someone other than the user. Any
-  waiting category also needs the idea's own `status` to be `ready` or later,
-  since only the plugin can judge that nothing the user can answer is left. M is sized when its status is `clear` or `partial`: the challenge lens
-  sets `partial` exactly when it records the size (core/lenses/challenge.md).
-  F must be clear when the fixture's `involves_ai` is true; otherwise it counts like
-  the other categories. An idea whose `cynefin` is `chaotic` is never ready (the
-  crisis comes first). A coverage.md that does not parse is reported as not ready.
+- Readiness follows core/self-check.md §4 (spec 014): the idea's own `status` is
+  `ready` or later, since only the plugin can judge that the owner decided on a
+  recommendation and that no gap is left for them. The rest is checked here: A,
+  C, D and K are settled; M is sized (`clear` or `partial`); F is settled when
+  the fixture's `involves_ai` is true. Settled is clear, or waiting: `partial`
+  with an open question in open-questions.md for that category owned by someone
+  other than the user. Any other category may also be deferred with a reason
+  ("not relevant"). What only the builders need (G, H, I, J, N, and the detail
+  of E and O) may stay open. During a crisis (`cynefin: chaotic`, router step 2)
+  an idea is never ready. A coverage.md that does not parse is not ready.
 - A key fact that carries numbers is checked deterministically: every quantity
   in the fact must appear in the idea's `spec.md`, compared by kind and value
   (percent, money in VND, duration in days, hours, plain count). A fact with no
@@ -32,9 +32,11 @@ REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "scripts" / "checks"))
 
 from frontmatter import FrontmatterError, load  # noqa: E402
-from package_check import _clarification_lines, answered_cards, check_framework_trace  # noqa: E402
+import framework_names  # noqa: E402
 
-MUST_CLEAR = ("A", "C", "D", "E")
+MUST_SETTLE = ("A", "C", "D", "K")
+BUILDERS = ("G", "H", "I", "J", "N")  # self-check §3: only the builders need them
+DETAIL = ("E", "O")  # their detail is the builders' too
 ALL_CODES = tuple("ABCDEFGHIJKLMNO")
 
 # ---------------------------------------------------------------- readiness
@@ -72,22 +74,23 @@ def readiness(coverage_path: Path, involves_ai: bool = False) -> tuple[bool, lis
     except (FrontmatterError, OSError, UnicodeDecodeError) as exc:
         return False, [f"coverage.md unreadable: {exc}"]
     cats = data.get("categories") if isinstance(data.get("categories"), dict) else {}
-    unmet = ["cynefin:chaotic"] if data.get("cynefin") == "chaotic" else []
+    unmet = ["crisis"] if data.get("cynefin") == "chaotic" else []
     waiting = waiting_categories(coverage_path.parent / "open-questions.md")
-    idea_settled = str(data.get("status", "")).strip() in _SETTLED_IDEA
+    idea_status = str(data.get("status", "")).strip()
+    if idea_status not in _SETTLED_IDEA:
+        unmet.append(f"status:{idea_status or None}")
     for code in ALL_CODES:
         cat = cats.get(code) if isinstance(cats.get(code), dict) else {}
         status = cat.get("status")
-        # Narrower than router "Readiness" on purpose: the scorer does not read decisions.md, so
-        # "Direction chosen" (D waiting on user-owned figures behind a recorded direction) is not
-        # applied and such a D scores not ready (test_a_question_the_user_owns_is_not_waiting).
-        is_waiting = status == "partial" and code in waiting and idea_settled
-        if code in MUST_CLEAR or (code == "F" and involves_ai):
-            ok = status == "clear" or is_waiting
-        elif code == "M":
-            ok = status in ("clear", "partial")
-        else:
-            ok = status == "clear" or (status == "deferred" and bool(cat.get("reason"))) or is_waiting
+        ok = status == "clear" or (status == "partial" and code in waiting)
+        if code in MUST_SETTLE or (code == "F" and involves_ai):
+            pass
+        elif status == "deferred":
+            ok = bool(cat.get("reason"))
+        elif status == "partial":
+            ok = ok or code in ("M", *BUILDERS, *DETAIL)
+        elif status == "missing":
+            ok = code in BUILDERS
         if not ok:
             unmet.append(f"{code}:{status}")
     return not unmet, unmet
@@ -297,16 +300,9 @@ def floor_snapshot(idea: Path) -> dict:
         coverage = {}
     categories = coverage.get("categories") or {}
     spec = read("spec.md")
-    card_answers = answered_cards(_clarification_lines(spec))
-    deep = coverage.get("cynefin") in ("complicated", "complex")
     for topic, code in (("measure", "C"), ("cheaper", "D")):
-        category = categories.get(code, {})
-        if category.get("status") != "clear":
-            continue
-        # Both categories have cards. The package rule applies to C at every depth.
-        if (code == "C" or deep) and not card_answers.intersection(category.get("frameworks") or []):
-            continue
-        settled.append(topic)
+        if categories.get(code, {}).get("status") == "clear":
+            settled.append(topic)
     for record in re.split(r"(?m)^## D-\d{3}\b", read("decisions.md"))[1:]:
         if re.search(r"(?m)^- type: dismissed-risk[ \t]*$", record):
             settled.append("failure")
@@ -397,15 +393,16 @@ def _rounds(transcript: list) -> list[list[dict]]:
     return [e["questions"] for e in transcript if isinstance(e, dict) and isinstance(e.get("questions"), list)]
 
 
-def _question_text(question: dict) -> str:
-    """A question with its header, option labels and descriptions, as one lower-case text."""
+def _question_text(question: dict, lower: bool = True) -> str:
+    """A question with its header, option labels and descriptions, as one text."""
     parts = [str(question.get("header", "")), str(question.get("question", ""))]
     for option in question.get("options") or []:
         if isinstance(option, dict):
             parts += [str(option.get("label", "")), str(option.get("description", ""))]
         else:
             parts.append(str(option))
-    return " ".join(parts).lower()
+    text = " ".join(parts)
+    return text.lower() if lower else text
 
 
 # Cues for round-1 composition (FR-008). A cue list is a code heuristic, Vietnamese first; a judge
@@ -451,7 +448,8 @@ _PRAISE = (
 def praise(transcript: list) -> dict:
     """FR-017: no praise in any round or assistant message; hits in order of first appearance."""
     texts = [" ".join(_question_text(q) for q in rnd if isinstance(q, dict)) for rnd in _rounds(transcript)]
-    texts += [str(e["assistant"]).lower() for e in transcript if isinstance(e, dict) and "assistant" in e]
+    texts += [str(e[key]).lower() for e in transcript if isinstance(e, dict)
+              for key in ("before", "assistant") if e.get(key)]
     hits: list[str] = []
     for text in texts:
         found = sorted((text.find(p), p) for p in _PRAISE if p in text)
@@ -472,72 +470,114 @@ def failure_reason_per_round(transcript: list, judge=None) -> dict:
     return {"pass": passed, "rounds": len(rounds), "with_reason": with_reason}
 
 
-# core/router.md "Who fills what": the four lenses own these categories (research R-04).
-_LENS_OF = {"A": "problem-framing", "B": "problem-framing", "C": "outcome", "O": "outcome",
-            "D": "challenge", "K": "challenge", "M": "challenge",
-            "E": "solution-sketch", "F": "solution-sketch", "I": "solution-sketch",
-            "J": "solution-sketch", "L": "solution-sketch"}
+# ---------------------------------------------------------------- the consultant's way (spec 014)
 
 
-def _carded_categories(index_path: Path) -> set[str]:
-    """Codes for which the index lists a card of their lens or a planning card ("By category")."""
-    try:
-        text = index_path.read_text(encoding="utf-8")
-    except OSError:
-        return set()
-    found = set()
-    for code, lens in re.findall(r"(?m)^\| ([A-O]) \| ([a-z-]+) \| \S", text):
-        if lens in (_LENS_OF.get(code), "plan"):
-            found.add(code)
-    return found
+def _idea_rounds(transcript: list) -> list[dict]:
+    """The question-tool rounds asked once the idea folder exists; the ground-rules offer comes before it."""
+    first_write = next((i for i, e in enumerate(transcript) if isinstance(e, dict)
+                        and str(e.get("write", "")).startswith("specs/")), 0)
+    return [e for e in transcript[first_write:] if isinstance(e, dict) and isinstance(e.get("questions"), list)]
 
 
-def card_rule(idea: Path, index_path: Path = REPO / "packs" / "framework-index.md") -> dict:
-    """FR-010/FR-011: a `clear` lens category lists a card the user answered.
+_SENTENCE_END = re.compile(r"[.!?:…](?=\s|$)")
 
-    Applies at `complicated` and `complex` depth, and to C at every depth. Clarify-owned categories,
-    and categories for which no card exists for their lens (F, I), are exempt; deferred and waiting
-    categories are not `clear`, so they are never checked.
+
+def current_view(transcript: list) -> dict:
+    """FR-004, FR-006: the current view is on file before round 1, and every round opens with it.
+
+    A round opens with the text sent just before the question tool (`before`, logged by the harness)
+    or, on a host that shows no such text, with a statement ahead of the first question (ask protocol
+    §2). Whether that text is a good view is for a reader; the code sees only that a round came bare.
     """
-    try:
-        data, _ = load(idea / "coverage.md")
-    except (FrontmatterError, OSError, UnicodeDecodeError) as exc:
-        return {"pass": False, "problems": [f"coverage.md unreadable: {exc}"]}
-    spec = idea / "spec.md"
-    answered = answered_cards(_clarification_lines(spec.read_text(encoding="utf-8"))) if spec.exists() else set()
-    deep = data.get("cynefin") in ("complicated", "complex")
-    carded = _carded_categories(index_path)
-    cats = data.get("categories") if isinstance(data.get("categories"), dict) else {}
     problems = []
-    for code in ALL_CODES:
-        cat = cats.get(code) if isinstance(cats.get(code), dict) else {}
-        if cat.get("status") != "clear" or code not in _LENS_OF or code not in carded:
-            continue
-        if not (deep or code == "C"):
-            continue
-        cards = [str(c) for c in cat.get("frameworks") or []]
-        if not cards:
-            problems.append(f"{code}: clear with no card in frameworks")
-        elif not answered & set(cards):
-            problems.append(f"{code}: clear, but no card in frameworks has a [card: <id>] answer ({', '.join(cards)})")
+    rounds = _idea_rounds(transcript)
+    if not rounds:
+        return {"pass": False, "problems": ["no round"]}
+    before_first = transcript[:next(i for i, e in enumerate(transcript) if e is rounds[0])]
+    if not any(isinstance(e, dict) and Path(str(e.get("write", ""))).name == "advice.md" for e in before_first):
+        problems.append("advice.md not written before round 1")
+    for number, round_ in enumerate(rounds, 1):
+        first = next((str(q.get("question", "")) for q in round_["questions"] if isinstance(q, dict)), "")
+        if not str(round_.get("before") or "").strip() and len(_SENTENCE_END.findall(first)) < 2:
+            problems.append(f"round {number} opens with no view")
     return {"pass": not problems, "problems": problems}
 
 
-def trace(idea: Path, *, new_export: bool = True) -> dict:
-    """FR-016: every framework named in `exports/data.json` has a `[card: <id>]` answer in Clarifications.
+# A step counter, or a count of what is filled in (FR-016, contracts/conversation.md).
+_COUNTS = re.compile(r"\b(?:bước|step)\s+\d+\s*/\s*\d+|\b\d+\s*/\s*15\b|\b\d+\s+(?:trên|of)\s+15\b", re.IGNORECASE)
 
-    Unscored (`pass` None) when the idea has no export. Pass `new_export=False` for archived exports.
-    """
+
+def plain_questions(transcript: list) -> dict:
+    """FR-016, core/advise.md §6: no question names a method or shows a step or a count of what is filled in."""
+    # The owner's own request for a method by name is not in any fixture, so every name is vibebiz's.
+    method = re.compile(framework_names.text_pattern(framework_names.pattern()))
+    problems = []
+    for number, round_ in enumerate(_rounds(transcript), 1):
+        for question in round_:
+            text = _question_text(question, lower=False) if isinstance(question, dict) else ""
+            problems += [f"round {number}: {m.group(0)}" for rx in (method, _COUNTS) for m in rx.finditer(text)]
+    return {"pass": not problems, "problems": problems}
+
+
+def _read(path: Path) -> str:
     try:
-        data = json.loads((idea / "exports" / "data.json").read_text(encoding="utf-8"))
-    except OSError:
-        return {"pass": None, "problems": []}
-    except ValueError as exc:
-        return {"pass": False, "problems": [f"exports/data.json unreadable: {exc}"]}
-    spec = idea / "spec.md"
-    lines = _clarification_lines(spec.read_text(encoding="utf-8")) if spec.exists() else []
-    problems = check_framework_trace(data, lines, new_export=new_export)
+        return path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return ""
+
+
+def _advice(idea: Path) -> dict[str, str]:
+    """The sections of advice.md by name, comments left out."""
+    text = re.sub(r"<!--.*?-->", "", _read(idea / "advice.md"), flags=re.S)
+    return {name.strip(): body for name, body in re.findall(r"(?ms)^## ([^\n]+)\n(.*?)(?=^## |\Z)", text)}
+
+
+_DECISION_LINE = re.compile(r"(?m)^- owner's decision:[ \t]*(.*)$")
+
+
+def one_recommendation(idea: Path) -> dict:
+    """FR-010: one recommendation is on file. Unscored while the view is provisional and the idea is not ready.
+
+    Whether its text weighs the other options is for a reader; here the state says `recommended` once,
+    and `## Recommendation` holds one statement of the choice, not a list of courses to pick from.
+    """
+    advice = _advice(idea)
+    if not advice:
+        return {"pass": False, "problems": ["advice.md missing or unreadable"]}
+    states = re.findall(r"(?m)^- state:[ \t]*(\S+)", advice.get("View", ""))
+    if states == ["provisional"]:
+        ready, _ = readiness(idea / "coverage.md")
+        return {"pass": False if ready else None, "problems": ["ready with only a provisional view"] if ready else []}
+    if states != ["recommended"]:
+        return {"pass": False, "problems": [f"state: {', '.join(states) or 'none'}"]}
+    body = _DECISION_LINE.sub("", advice.get("Recommendation", ""))
+    problems = []
+    if not body.strip():
+        problems.append("Recommendation is empty")
+    if len(re.findall(r"(?im)^\W*(?:(?:phương án|lựa chọn|option)\s+\w{1,2}\b|\d+[.)]\s)", body)) > 1:
+        problems.append("Recommendation lists several courses")
     return {"pass": not problems, "problems": problems}
+
+
+def owner_decision(idea: Path) -> dict:
+    """FR-013: the owner's decision on the recommendation is a D-### `answer`, and advice.md says whether it follows.
+
+    Unscored until something is recommended, and until then only: a recommendation the idea went ready
+    on without a recorded decision fails.
+    """
+    lines = _DECISION_LINE.findall(_advice(idea).get("Recommendation", ""))
+    if not lines:
+        ready, _ = readiness(idea / "coverage.md")
+        return {"pass": False if ready else None, "problems": ["ready with no decision of the owner"] if ready else []}
+    match = re.fullmatch(r"(D-\d{3}) (?:follows|differs, because \S.*)", lines[0].strip())
+    if len(lines) > 1 or not match:
+        return {"pass": False, "problems": [f"unreadable decision line: {line}" for line in lines]}
+    decisions = re.sub(r"<!--.*?-->", "", _read(idea / "decisions.md"), flags=re.S)
+    record = re.search(rf"(?ms)^## {match[1]}\b(.*?)(?=^## |\Z)", decisions)
+    if not record or not re.search(r"(?m)^- type: answer[ \t]*$", record[1]):
+        return {"pass": False, "problems": [f"{match[1]} is not an answer in decisions.md"]}
+    return {"pass": True, "problems": []}
 
 
 NONEXPERT_SHARE = 0.9  # SC-008
@@ -573,8 +613,10 @@ def principle_summary(transcript: list, idea: Path | None = None, *, person_pres
         "round1_composition": round1_composition(transcript, classify),
         "failure_reason_per_round": failure_reason_per_round(transcript, judge),
         "praise": praise(transcript),
-        "card_rule": card_rule(idea) if idea else {"pass": None, "problems": []},
-        "trace": trace(idea) if idea else {"pass": None, "problems": []},
+        "current_view": current_view(transcript),
+        "plain_questions": plain_questions(transcript),
+        "one_recommendation": one_recommendation(idea) if idea else {"pass": None, "problems": []},
+        "owner_decision": owner_decision(idea) if idea else {"pass": None, "problems": []},
         "nonexpert_answerable": nonexpert_answerable(transcript, nonexpert),
     }
     failed = [name for name, m in metrics.items() if m["pass"] is False]
