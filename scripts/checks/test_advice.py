@@ -394,12 +394,22 @@ class SharedFolder(unittest.TestCase):
 
     def test_only_a_complete_check_of_a_private_folder_allows_the_file(self):
         rule = self.rule()
-        for part in ("only when the permissions read in this run are complete", "nobody but the user can open",
-                     "any folder above it", "or any part could not be read: write no `advice.md`", "ask nothing about it",
-                     "Say so in one plain sentence"):
+        for part in ("only where nobody but the user can open it", "or any part could not be read: write no `advice.md`",
+                     "ask nothing about it", "Say so in one plain sentence"):
             self.assertIn(part, rule)
         self.assertNotIn("question tool", rule)
         self.assertNotIn("shared_ack", rule)
+
+    def test_every_write_checks_again(self):  # security review round 3, B1
+        self.assertIn("check that again immediately before every write; an earlier check in the run never counts", self.rule())
+        self.assertNotIn("read in this run", self.rule())
+        self.assertIn("decides before every write", section("core/advise.md", "7. "))
+
+    def test_creating_needs_no_permissions_of_the_file_itself(self):  # code review round 3
+        create, replace = self.rule().split("**To create the file**", 1)[1].split("**To replace it**", 1)
+        self.assertIn("its folder and of every folder above it, up to My Drive", create)
+        self.assertIn("a new file has none of its own yet", create)
+        self.assertIn("read the file's own too", replace)
 
     def test_a_file_from_before_the_sharing_is_left_to_the_owner(self):
         for part in ("saved there while the folder was private: neither read nor change it", "people with access can read it",
@@ -407,7 +417,7 @@ class SharedFolder(unittest.TestCase):
             self.assertIn(part, self.rule())
 
     def test_the_rule_has_one_home_and_its_users_point_to_it(self):
-        self.assertEqual(lines_with("the permissions read in this run are complete"), [self.HOME])
+        self.assertEqual(lines_with("an earlier check in the run never counts"), [self.HOME])
         for rel in ("core/advise.md", "src/skills/status/SKILL.md"):
             with self.subTest(rel):
                 self.assertRegex((ROOT / rel).read_text(encoding="utf-8"), r"`(?:references/core/)?drive-workspace\.md` §2 step 5")

@@ -106,7 +106,7 @@ Write it after every round, before you ask again, in the form of `references/tem
 
 In the last two cases say once what you found, and the view stays in the chat.
 
-**In Drive mode**, `references/core/drive-workspace.md` §2 step 5 decides first whether the file may be there at all.
+**In Drive mode**, `references/core/drive-workspace.md` §2 step 5 decides before every write whether the file may be there at all.
 
 **When the view stays in the chat**, for any of these reasons, `advice.md` is not in use: write none, rebuild the view from the idea's other files each session, show it as usual and go on. A step that reads or writes `advice.md` then uses that view; the idea's page leaves it out (`references/core/working-page.md` §3). Write neither the view nor a disagreement into another file in its place.
 

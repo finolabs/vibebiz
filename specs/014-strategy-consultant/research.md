@@ -70,6 +70,6 @@ Facts come from reading the repository at `d402b30f`. No model run was made.
 
 ## R12. After the second review of pull request 109
 
-- **A shared Drive folder**: `advice.md` is written there only after a complete permission check in the same run shows a private folder. **Rejected**: asking the owner and storing the choice, the first answer to this finding. A stored yes was reused when part of the audience could not be read.
+- **A shared Drive folder**: `advice.md` is written there only after a complete permission check, repeated immediately before each write, shows a private folder. **Rejected**: one check per run, since the folder can be shared between two rounds; and asking the owner and storing the choice, the first answer to this finding. A stored yes was reused when part of the audience could not be read.
 - **Who made `advice.md`** is a record, `advice_file: vibebiz` in `coverage.md`. v0.2.2 reads a file with the extra key: its layout check, package check, table of contents, status and `coverage` command were run on one, and the command kept the key. **Rejected**: the title line and sections, which an owner's note made from the template also has.
 - **The working page** leaves the view out when `advice.md` is not in use or the page is shared, since either way someone else could read what vibebiz keeps in the chat.

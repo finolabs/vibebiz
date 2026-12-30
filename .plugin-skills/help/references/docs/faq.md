@@ -350,7 +350,7 @@ Trong tệp `advice.md`, nằm trong thư mục của từng ý tưởng. Tệp 
 
 Ai mở được thư mục của ý tưởng thì đọc được các tệp này. Hãy nhớ điều đó trước khi bạn chia sẻ cả thư mục.
 
-Trên Google Drive, vibebiz chỉ lưu tệp này khi kiểm tra được rằng ngoài bạn ra không ai mở được thư mục. Nếu có người khác mở được, hoặc vibebiz không xem được hết quyền truy cập, nó nói với bạn một câu, giữ lý lẽ trong cuộc trò chuyện và mỗi lần mở lại thì dựng lại nhận định từ các tệp khác. Nếu bạn chia sẻ thư mục sau khi tệp đã có ở đó, vibebiz ngừng cập nhật tệp và báo cho bạn biết người xem được thư mục cũng đọc được nó; xóa hay giữ là tùy bạn.
+Trên Google Drive, vibebiz kiểm tra quyền truy cập ngay trước mỗi lần lưu và chỉ lưu tệp này khi thấy chắc rằng ngoài bạn ra không ai mở được thư mục. Nếu có người khác mở được, hoặc vibebiz không xem được hết quyền truy cập, nó nói với bạn một câu, giữ lý lẽ trong cuộc trò chuyện và mỗi lần mở lại thì dựng lại nhận định từ các tệp khác. Nếu bạn chia sẻ thư mục sau khi tệp đã có ở đó, vibebiz ngừng cập nhật tệp và báo cho bạn biết người xem được thư mục cũng đọc được nó; xóa hay giữ là tùy bạn.
 
 Trang ý tưởng cũng theo cách đó: khi lý lẽ chỉ nằm trong cuộc trò chuyện, hoặc khi bạn đã chia sẻ trang, trang chỉ tóm tắt ý tưởng chứ không nêu nhận định của vibebiz.
 
