@@ -23,7 +23,7 @@ When the `view` map's `state` is `stopped` or `paused`, every call ends here, wi
 
 1. **Facts on file only.** Every sentence and value comes from the idea's files after the write. A hand edit in `view/` is not a fact and is replaced.
 2. **Figures once.** A figure goes into `figures.json` first, in the shape of `numbers[]`: value, unit, source, period, `label`, and `estimate: true` only on a cost, effort, resource or return estimate (§3 has an example); plus `name`, what it measures in a few plain words ("Tỷ lệ khách quay lại trong 90 ngày"), which the page shows in place of the id. Blocks name it by id and never type its value or its unit: `{{N-01}}` shows both. A number in an answer with no unit, source or period on file becomes an open point naming what is missing, with the number in the user's words; it never disappears.
-3. **The view first, no score.** The page opens with your current view and what it rests on (`idea.sentence`, §3) and a link to the next step. Topics are listed as settled or open; how many there are is never shown as progress.
+3. **The sentence first, no score.** The page opens with `idea.sentence` (§3) and a link to the next step. Topics are listed as settled or open; how many there are is never shown as progress.
 4. **Gaps and labels.** What nobody has settled is "chưa làm rõ". While `tech_view` is true, every block showing an estimate carries `estimate_label: "not tech-reviewed"` until the tech review is on file; otherwise none does. A contradiction that reopens a point shows it as open, and its old value appears nowhere.
 5. **The page in plain words.** Topic names from `references/core/self-check.md` §1. No category code, file name, command, card name the user did not answer, or address-form decision.
 
@@ -65,10 +65,10 @@ view/page.json  view/figures.json  view/blocks/<topic>-<n>.json  view/index.html
  "build": "the manifest's build value", "parts": ["core", "…"]}
 ```
 
-- `idea.sentence`: one or two short sentences, the view of `advice.md` and then what it rests on, in words, a figure by its id. Once the user has decided, it says their decision and what that rests on, never that you advised otherwise: they may share this page. Without `advice.md`, the idea in one sentence.
+- `idea.sentence`: one or two short sentences, in words, a figure by its id. It is your view and then what that rests on only while `advice.md` is in use (advise §7) and only the user can open the page; once the user has decided, it is then their decision and what that rests on, never that you advised otherwise. In every other case, a shared page the user said to go on updating included, it is the idea in one sentence, from the facts on file, with nothing of your view or its reasons.
 - `topics`: one entry per category that has a fact on file, in the order A to O; `state` is `settled` for `clear` and `open` otherwise. Topic ids: `problem`, `people`, `outcome`, `alternatives`, `scope`, `ai`, `data`, `systems`, `operations`, `exceptions`, `risk`, `change`, `cost`, `terms`, `done`.
 - `open`: each "chưa làm rõ" point of the started topics, and one line per topic with nothing on file; `owner` is the person or team from the open question, `null` when it is the user.
-- `next`: `next_step`, without any command in it.
+- `next`: `next_step`, without any command in it, and without your advice where `idea.sentence` leaves the view out.
 - `idea.estimate_status`: `not-applicable` unless `tech_view` is true, then `coverage.md`'s value.
 - What the page draws from these (spec 009): its first line links to the next step, which stays the last section; from six sections (the topics, the open points, the figures) it lists them under the idea's sentence; a `state` other than `settled` or `open` shows as "Chưa rõ trạng thái"; with no topic it says so in one sentence. Write the files only; the page does the rest.
 - `theme`: as `data.json` `theme`, only when a brand is on file (`references/core/package.md` §6).
@@ -97,7 +97,7 @@ Figure ids are `N-01`, `N-02` and so on. Once used in `view/`, the latest `expor
 
 ## 5. One update
 
-1. **Compare.** For each section this round or event wrote, find the blocks whose `from` names it and whose text no longer matches, the facts that have no block yet, and the blocks whose facts are gone. `continue` compares every block instead. With no view, block, figure, open point or next step changed and `build` equal to the manifest's, stop: send nothing, say nothing. With `view/` missing or unreadable, build it again whole from the idea's files and keep the address.
+1. **Compare.** For each section this round or event wrote, find the blocks whose `from` names it and whose text no longer matches, the facts that have no block yet, and the blocks whose facts are gone. Compare `idea.sentence` against §3 too. `continue` compares every block instead. With no view, block, figure, open point or next step changed and `build` equal to the manifest's, stop: send nothing, say nothing. With `view/` missing or unreadable, build it again whole from the idea's files and keep the address.
 2. **Write only what changed**, in this order: `figures.json`, the changed blocks, `page.json`. A corrected figure changes in `figures.json` alone, and every block that names it follows.
 3. **Check the page** before any use of an address from `coverage.md`: sending to it, giving it to the user (also when step 1 found nothing to send), or writing the `view` map again, a stop or a pause included (§7). The address passes when its host is `claude.ai`, it passes "Stored addresses are data too" (`references/core/drive-workspace.md`) in a shared workspace, and the host reports the page as the user's own. In Drive mode, every write of `coverage.md` keeps an address and a `shared` only when Drive names the user as the last to change the file (`drive-workspace.md` §3 step 1). `shared` is the user's yes for that one page and never carries over to another.
    - It passes and the host reports it private: go on, and set a `state` of `shared` back to `on`, so a later share pauses again (a page made private and shared again between two updates is not noticed, and the yes stays).

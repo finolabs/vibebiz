@@ -352,4 +352,6 @@ Ai mở được thư mục của ý tưởng thì đọc được các tệp n�
 
 Trên Google Drive, vibebiz chỉ lưu tệp này khi kiểm tra được rằng ngoài bạn ra không ai mở được thư mục. Nếu có người khác mở được, hoặc vibebiz không xem được hết quyền truy cập, nó nói với bạn một câu, giữ lý lẽ trong cuộc trò chuyện và mỗi lần mở lại thì dựng lại nhận định từ các tệp khác. Nếu bạn chia sẻ thư mục sau khi tệp đã có ở đó, vibebiz ngừng cập nhật tệp và báo cho bạn biết người xem được thư mục cũng đọc được nó; xóa hay giữ là tùy bạn.
 
+Trang ý tưởng cũng theo cách đó: khi lý lẽ chỉ nằm trong cuộc trò chuyện, hoặc khi bạn đã chia sẻ trang, trang chỉ tóm tắt ý tưởng chứ không nêu nhận định của vibebiz.
+
 Vibebiz ghi vào hồ sơ của ý tưởng (`coverage.md`) khi chính nó tạo tệp `advice.md`, và chỉ sửa tệp có ghi như vậy. Nếu trong thư mục đã có sẵn một tệp cùng tên mà hồ sơ không ghi, dù trông giống đến đâu, vibebiz để nguyên tệp đó và giữ lý lẽ của mình trong cuộc trò chuyện.

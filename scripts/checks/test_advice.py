@@ -425,6 +425,34 @@ class SharedFolder(unittest.TestCase):
         self.assertEqual(found, [])
 
 
+class OnThePage(unittest.TestCase):
+    """The page shows the view only while advice.md is in use and only the owner can open the page."""
+
+    HOME = "core/working-page.md"
+
+    def rule(self):
+        return next(l for l in section(self.HOME, "3. ").splitlines() if l.startswith("- `idea.sentence`:"))
+
+    def test_the_view_needs_the_file_and_a_private_page(self):
+        rule = self.rule()
+        self.assertIn("only while `advice.md` is in use (advise §7) and only the user can open the page", rule)
+        self.assertIn("In every other case, a shared page the user said to go on updating included, it is the idea in one sentence",
+                      rule)
+        self.assertIn("never that you advised otherwise", rule)
+
+    def test_the_rule_has_one_home_and_its_users_point_to_it(self):
+        self.assertEqual(lines_with("only the user can open the page"), [self.HOME])
+        self.assertIn("`references/core/working-page.md` §3", section("core/advise.md", "7. "))
+        shared = next(l for l in (ROOT / "core" / "working-page" / "address-check.md").read_text(encoding="utf-8").splitlines()
+                      if "`state` is `shared`" in l)
+        self.assertIn("`idea.sentence` follows §3 for a shared page", shared)
+        self.assertIn("`idea.sentence` against §3", section(self.HOME, "5. "))
+
+    def test_the_next_step_names_no_advice_there(self):
+        line = next(l for l in section(self.HOME, "3. ").splitlines() if l.startswith("- `next`:"))
+        self.assertIn("without your advice where `idea.sentence` leaves the view out", line)
+
+
 class QuestionBudget(unittest.TestCase):
     def test_a_standing_decision_is_not_asked_again_at_the_offer(self):
         step = next(l for l in (ROOT / "core" / "router" / "budget.md").read_text(encoding="utf-8").splitlines()
