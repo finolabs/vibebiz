@@ -582,11 +582,39 @@ class OnThePage(unittest.TestCase):
                                r"[^.]+leave the page as it is[^.]+go straight to step 4")
         self.assertRegex(share, r"(?im)^4\. Give the sharing instructions.*updates pause once it is shared")
 
-    def test_a_confirmed_page_without_the_view_gets_instructions_at_once(self):
-        share = self.share_preparation()
-        self.assertRegex(share, r"(?im)^1\. With a non-null `build`, a successful last send and no doubt about the page, "
-                               r"go straight to step 4 when `idea\.sentence` leaves out your view[^\n]+Otherwise,")
-        self.assertRegex(share, r"(?im)^4\. Give the sharing instructions.*they share it themselves")
+    def share_step(self, number):
+        return next(l for l in self.share_preparation().splitlines() if l.startswith(f"{number}. "))
+
+    def test_a_paused_page_without_the_view_gets_instructions_at_once(self):
+        self.assertRegex(self.share_step(1), r"^1\. With a non-null `build`, a successful last send and no doubt about the page, "
+                                             r"go straight to step 4 when `state: paused` and the last send is confirmed to have "
+                                             r"left your view out[^\n]+Otherwise,")
+        self.assertRegex(self.share_step(4), r"(?i)^4\. Give the sharing instructions.*they share it themselves")
+
+    def test_a_page_without_the_view_is_held_before_the_instructions(self):
+        first, second = self.share_step(1), self.share_step(2)
+        self.assertNotRegex(first, r"go straight to step 4 when `idea\.sentence` leaves out")
+        self.assertRegex(first, r"to step 2, without asking, when `idea\.sentence` leaves it out")
+        held = re.search(r"When step 1 confirmed the page without your view, send nothing[^.]+stays as it is until they ask "
+                         r"for updates[^.]+go to step 4", second)
+        self.assertIsNotNone(held, "a page without the view needs its own ending")
+        self.assertLess(second.index("Check the page by §5 step 3"), second.index("Record `state: paused`"))
+        self.assertLess(second.index("If recording or verification fails"), held.start())
+        self.assertRegex(second, r"If recording or verification fails[^.]+a later session could add it[^.]+wait before sharing[^.]+stop")
+
+    def test_a_page_already_shared_without_the_view_keeps_its_state(self):
+        self.assertRegex(self.share_step(2), r"only because the owner already shared the page[^.]+`state: shared`[^.]+"
+                                             r"step 1 confirmed it without your view[^.]+leave the state[^.]+go to step 4")
+
+    def test_a_several_files_page_that_may_hold_data_is_in_doubt(self):
+        self.assertRegex(self.share_step(1), r"page in doubt regardless of local text\. A page of several files is in doubt too, unless the "
+                                             r"`vibebiz-data` block of the page file you published last reads `null`")
+
+    def test_share_preparation_sends_the_page_itself_with_every_data_file(self):
+        send = next(l for l in section(self.HOME, "5. ").splitlines() if l.startswith("4. **Send.**"))
+        self.assertRegex(send, r"`build` of `null` before step 2, or share preparation, gets the page, assembled again, and every "
+                               r"data file\.")
+        self.assertRegex(send, r"share-preparation send succeeds only when all of them went out")
 
     def test_a_failed_pause_record_ends_share_preparation_before_any_send(self):
         share = self.share_preparation()
@@ -611,8 +639,6 @@ class OnThePage(unittest.TestCase):
         share = self.share_preparation()
         self.assertRegex(share, r"(?i)offer to send[^.]+\. A `null` `build` or uncertainty about what was sent"
                                 r"[^.]+page in doubt regardless of local text")
-        self.assertRegex(share, r"(?i)non-null `build`[^\n]+go straight to step 4[^\n]+`state: paused`"
-                                r"[^.]+last send is confirmed to have left it out")
         step = section(self.HOME, "5. ")
         self.assertRegex(step, r"(?im)^2\. .*share preparation[^.]+`build: null`[^.]+until[^.]+succeeds")
         self.assertRegex(step, r"(?im)^5\. .*failed.*`build` to `null`")
