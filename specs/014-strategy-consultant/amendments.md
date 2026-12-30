@@ -1,6 +1,6 @@
 # Amendments proposed with spec 014
 
-**Status**: proposed on 30/12/2026, waiting for Fio. Nothing below is written into the constitution or `CLAUDE.md` yet.
+**Status**: approved by Fio on 30/12/2026 ("Duyệt, làm tiếp"). Written into the constitution (2.0.0) and `CLAUDE.md`.
 
 ## Constitution 1.11.0 → 2.0.0 (MAJOR)
 

@@ -8,7 +8,7 @@
 
 ## Phase 1: Rules (stage 1)
 
-- [ ] T001 worker: write the approved wording of amendments.md into `.specify/memory/constitution.md` (version 2.0.0, Last Amended 2026-12-30, Sync Impact Report) and `CLAUDE.md`, word for word
+- [x] T001 worker: write the approved wording of amendments.md into `.specify/memory/constitution.md` (version 2.0.0, Last Amended 2026-12-30, Sync Impact Report) and `CLAUDE.md`, word for word
 - [ ] T002 worker: add the outcome `superseded` to `scripts/checks/test_rule_trace.py` and the header of `specs/010-token-budget/rule-trace.md`: allowed for a judgement row only when `new` names `spec 014 FR-###` and that requirement exists; failing test first (research R9)
 
 ## Phase 2: Foundation (stages 1 and 2)
