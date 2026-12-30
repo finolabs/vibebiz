@@ -395,6 +395,13 @@ class SharedFolder(unittest.TestCase):
         self.assertIn("never that you advised otherwise", (ROOT / "core" / "working-page.md").read_text(encoding="utf-8"))
 
 
+class QuestionBudget(unittest.TestCase):
+    def test_the_plan_round_counts(self):  # constitution Principle II; spec 014 FR-008
+        self.assertIn("This round counts toward the session's question budget", section("core/plan.md", "8. "))
+        package = (ROOT / "core" / "package.md").read_text(encoding="utf-8")
+        self.assertIn("No round of this module counts against the question budget; the plan's one round does (plan §8).", package)
+
+
 def blank_method_names(text):
     return METHOD_NAME.sub(lambda m: "_" * len(m.group(0)), text)
 

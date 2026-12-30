@@ -2,7 +2,7 @@
 
 This file owns the budget offer: when it is made, its wording, its recommendation and what each choice does (`references/core/ask-protocol.md` §8 fixes the budget itself).
 
-**When** the idea is not ready and either `budget_rounds_used` reaches the session budget (three rounds by default) or its next multiple, or the user left the recommendation undecided and only answers waiting on someone else are left: stop asking, and do these in order.
+**When** the idea is not ready and either `budget_rounds_used` reaches the session budget (three rounds by default) or its next multiple, or the user left the recommendation undecided and only answers waiting on someone else are left, or the plan's round finds the budget used up (`references/core/plan.md` §8): stop asking, and do these in order.
 
 1. **Recommend on what is known** by `references/core/advise.md` §4, thin evidence included: say how sure you are and which open point could still change the advice. Ask its one question. A choice goes to "Readiness" and replaces the offer below. Skip this step when they already decided and a gap of theirs is left, or when the same recommendation was just given.
 2. **Make the offer** when they skip that question, say something is missing, or step 1 was skipped. Open it with your current advice in one sentence, then ask one question through the question tool with exactly these three choices in the idea's language:
