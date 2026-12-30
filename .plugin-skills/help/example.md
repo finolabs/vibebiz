@@ -8,6 +8,7 @@ Two fictional ideas in `references/examples/`, each taken through the whole proc
 - `000-trinh-dien-cuoi-tuan`: a review, a home-appliance chain's year of weekend product demos, packaged as a board view alone that ends on the proposal for next year (`exports/board-deck.html`).
 
 1. When the user asks to see an example or what finished outputs look like, explain in two sentences what the two examples contain: a new idea from problem statement to its views, and a review from what was delivered to its proposal.
+   When they ask how vibebiz reached its advice, point to the example's `advice.md`: the question, the view, what it rests on and what would change it.
 2. Offer to show one or both, as they are, privately, never as a public link. For a walk-through of what each part means, answer from `references/docs/reading-outputs.md`.
 3. Remind the user that the examples are purely fictional and serve as a reference.
 
