@@ -99,7 +99,9 @@ Write it after every round, before you ask again, in the form of `references/tem
 
 **Only vibebiz's own file.** Write `advice.md` only when there is none, or when it is vibebiz's own: its first line starts with `# Advice:` and it holds the five sections of the template. Leave any other file of that name untouched, in a local folder and in Drive alike, say once that you left it as it is, and keep the view in the chat.
 
-**When the view stays in the chat**: write no `advice.md`, rebuild the view from the idea's other files each session, show it as usual and go on. A step that reads or writes `advice.md` then uses that view. Write no disagreement into another file in its place.
+**In Drive mode**, `references/core/drive-workspace.md` §2 step 5 says first whether your reasoning may be saved there.
+
+**When the view stays in the chat**, for either reason: write no `advice.md`, rebuild the view from the idea's other files each session, show it as usual and go on. A step that reads or writes `advice.md` then uses that view. Write no disagreement into another file in its place.
 
 - **Question**: the decision; who framed it; the owner's first question when it changed.
 - **View**: the favoured answer; `state: provisional` or `recommended`; `how sure` with its reason; `rests on`, one line each ending with its record or "general knowledge"; `would change it`.

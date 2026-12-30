@@ -376,6 +376,25 @@ class OwnersDecision(unittest.TestCase):
         self.assertLess(ready.index("that decision no longer counts"), ready.index("1. Judge all 15 categories"))
 
 
+class SharedFolder(unittest.TestCase):
+    """Who can open the folder decides whether vibebiz's reasoning goes there (security review of pull request 109, B1)."""
+
+    def test_the_owner_is_asked_before_the_file_is_written(self):
+        text = section("core/drive-workspace.md", "2. ")
+        rule = text.split("\n5. ", 1)[1].split("\nBefore creating a file", 1)[0]
+        for part in ("`advice.md`", "with no choice on record", "advises differently from the user", '`"advice": "chat"`',
+                     '`"advice": "file"`', "`shared_ack`", "With nobody to answer and no recorded choice, keep the view in the chat"):
+            self.assertIn(part, rule)
+        self.assertIn("When part of the sharing cannot be read, treat the folder as shared", text)
+        self.assertIn("`advice.md` never goes into a subfolder with its own extra sharing", text)
+
+    def test_advise_points_to_it(self):
+        self.assertIn("**In Drive mode**, `references/core/drive-workspace.md` §2 step 5", section("core/advise.md", "7. "))
+
+    def test_no_page_shows_a_disagreement(self):
+        self.assertIn("never that you advised otherwise", (ROOT / "core" / "working-page.md").read_text(encoding="utf-8"))
+
+
 def blank_method_names(text):
     return METHOD_NAME.sub(lambda m: "_" * len(m.group(0)), text)
 

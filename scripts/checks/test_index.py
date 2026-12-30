@@ -200,6 +200,8 @@ def check_index(path, workspace=None):
 
 DRIVE_KEYS = ("vibebiz", "storage", "toc_artifact", "plugin_version", "shared_ack")
 SHARED_ACK_KEYS = ("date", "who", "ids")
+# Spec 014, optional: where the user keeps vibebiz's own reasoning while others can open the folder.
+ADVICE_PLACES = ("file", "chat")
 HTML_VIEWS = ("board-deck.html", "tech-prd.html")
 VERSION_RE = re.compile(r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$")
 
@@ -235,7 +237,9 @@ def check_index_json(path, workspace=None):
         if not isinstance(ack, dict):
             problems.append("shared_ack: must be an object or null")
         else:
-            problems += _check_keys(ack, SHARED_ACK_KEYS, "shared_ack")
+            problems += _check_keys({k: v for k, v in ack.items() if k != "advice"}, SHARED_ACK_KEYS, "shared_ack")
+            if "advice" in ack and ack["advice"] not in ADVICE_PLACES:
+                problems.append(f"shared_ack.advice: {ack['advice']!r} must be one of {', '.join(ADVICE_PLACES)}")
             if "date" in ack and not _is_date(ack["date"]):
                 problems.append(f"shared_ack: date {ack['date']!r} must be a YYYY-MM-DD date")
             for key in ("who", "ids"):
@@ -319,6 +323,7 @@ class DriveIndex(unittest.TestCase):
         "invalid_index_version.json": "plugin_version 'latest' must be a version",
         "invalid_index_toc.json": "toc_artifact: must be a link or null",
         "invalid_index_shared_ack_email.json": "shared_ack.who: must not hold an email address",
+        "invalid_index_shared_ack_advice.json": "shared_ack.advice: 'yes' must be one of file, chat",
         "invalid_index_shared_ack_shape.json": "shared_ack: missing field 'ids'",
         "invalid_index_shared_ack_id_email.json": "shared_ack.ids: must not hold an email address",
         "invalid_index_html_output.json": "ideas[0].outputs: Drive mode never stores board-deck.html",
@@ -327,7 +332,7 @@ class DriveIndex(unittest.TestCase):
     }
 
     def test_valid_index_json_passes(self):
-        for name in ("valid_index.json", "valid_index_shared.json"):
+        for name in ("valid_index.json", "valid_index_shared.json", "valid_index_shared_advice.json"):
             with self.subTest(name):
                 self.assertEqual(check_index_json(FIXTURES / name, workspace=WORKSPACE), [])
 
