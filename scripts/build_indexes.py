@@ -6,9 +6,6 @@ build copies into every skill:
 - the "Selection" table of `packs/framework-index.md`, one row per card with its
   selection facts (contracts/card-index.md); `scripts/checks/framework_map.py`
   writes it into the index between the selection markers.
-- `templates/workspace/prerequisites.json`, the category prerequisites from the
-  router's "Frontier" table, read by `templates/workspace/vibebiz_ws.py frontier`
-  (contracts/workspace-command.md).
 - `docs/questions.md`, one line per section of the shipped docs under its page
   and title, which `help` reads instead of a description of every page.
 
@@ -16,7 +13,6 @@ build copies into every skill:
     python3 scripts/build_indexes.py --check    # exit 1 when an output is stale
 """
 
-import json
 import re
 import sys
 from pathlib import Path
@@ -77,22 +73,6 @@ def selection_table(directory: Path = fm.CARDS_DIR) -> list[str]:
     ]
 
 
-ROUTER = ROOT / "core" / "router.md"
-PREREQUISITES = ROOT / "templates" / "workspace" / "prerequisites.json"
-_FRONTIER_ROW = re.compile(r"^\| ([A-O]) \| [^|]+ \| [^|]+ \| ([^|]+) \|$", re.M)
-
-
-def prerequisites() -> str:
-    """The router "Frontier" prerequisite column as JSON, code -> list of codes."""
-    section = ROUTER.read_text(encoding="utf-8").split("\n## Frontier", 1)[1].split("\n## ", 1)[0]
-    table = {code: [] if cell.strip() == "none" else [c.strip() for c in cell.split(",")]
-             for code, cell in _FRONTIER_ROW.findall(section)}
-    if sorted(table) != list("ABCDEFGHIJKLMNO"):
-        raise SystemExit("router.md \"Frontier\": expected one prerequisite row per category A-O")
-    rows = ",\n".join(f"  {json.dumps(code)}: {json.dumps(table[code])}" for code in sorted(table))
-    return "{\n" + rows + "\n}\n"
-
-
 DOCS = ROOT / "docs"
 QUESTIONS = DOCS / "questions.md"
 _HEADING = re.compile(r"^(#{1,3})\s+(.*?)\s*#*\s*$")
@@ -132,7 +112,7 @@ def questions() -> str:
 
 def outputs() -> dict[Path, str]:
     """Every generated file and its expected content."""
-    return {fm.INDEX: fm.render_index(), PREREQUISITES: prerequisites(), QUESTIONS: questions()}
+    return {fm.INDEX: fm.render_index(), QUESTIONS: questions()}
 
 
 def main(argv=None) -> int:
