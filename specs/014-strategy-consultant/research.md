@@ -62,3 +62,10 @@ Facts come from reading the repository at `d402b30f`. No model run was made.
 - **New suite `evals/advice/`**, 9 cases: wrong problem; sound idea; competing initiatives; contradicting facts; pushback without a fact; pushback with a fact; "làm luôn"; `/vibebiz:package` right after the intake; an idea from v0.2.2 continued.
 - **Persona suite**: the card rule and the card trace leave the scorer; the current view, the reason for each question and the single recommendation come in.
 - **Cost**: on 13/11/2026, 32 one-message cases cost 10.93 USD (`evals/RESULTS.md`). The new cases take several rounds and will cost more each. The number of runs and a price measured on one case go to Fio before the full run.
+
+## R11. After the first review of pull request 109
+
+- **Round 1** is read from Clarifications, not from `budget_rounds_used`, which every session resets. `package` checks it too, since an owner can start it directly.
+- **A shared Drive folder**: the choice about `advice.md` stands in `shared_ack`, beside the ids of the people it was made for. v0.2.2 carries a trusted `shared_ack` along whole and drops an outdated one, so the choice lives exactly as long as the consent. **Rejected**: a new top-level field in `index.json`, which would outlive a change of audience.
+- **A foreign `advice.md`** is told apart by its title line and sections. **Rejected**: a marker comment, which files already written lack.
+- **The plan's round** counts in the question budget, as in v0.2.2. An earlier draft of this change had moved it outside, and no approved rule says so.

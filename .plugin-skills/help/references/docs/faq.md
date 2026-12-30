@@ -259,7 +259,7 @@ Muốn biết phiên này đã có những phần nào, bạn hỏi vibebiz *"đ
 
 ### 18. Tôi muốn có bộ slide ngay, sao vibebiz vẫn hỏi trước?
 
-Vibebiz chỉ làm tài liệu từ câu trả lời của chính bạn. Nếu dựng slide ngay từ một câu mô tả, slide sẽ toàn những điều vibebiz tự đoán, và ban lãnh đạo sẽ hỏi đúng những điều chưa ai trả lời. Vì vậy, dù bạn nói "làm luôn" hay xin slide ngay trong tin nhắn đầu tiên, vibebiz vẫn:
+Vibebiz chỉ làm tài liệu từ câu trả lời của chính bạn. Nếu dựng slide ngay từ một câu mô tả, slide sẽ toàn những điều vibebiz tự đoán, và ban lãnh đạo sẽ hỏi đúng những điều chưa ai trả lời. Vì vậy, dù bạn nói "làm luôn", xin slide ngay trong tin nhắn đầu tiên hay gõ `/vibebiz:package` khi chưa qua vòng hỏi đầu tiên, vibebiz vẫn giữ yêu cầu đó lại và:
 
 - hỏi một câu về tình huống thật gần nhất khiến bạn nghĩ tới ý tưởng, hoặc dùng ngay tình huống thật gần đây bạn đã kể làm câu trả lời mở đầu;
 - hỏi vòng đầu tiên, trong đó luôn có một câu về kết quả bạn muốn và cách đo kết quả đó, cùng một lý do cụ thể khiến mục tiêu hay giải pháp bạn chọn có thể không đạt;
@@ -275,7 +275,7 @@ Bạn cứ nói. Quyết định là của bạn.
 
 - **Bạn có thêm dữ kiện, giới hạn hay ưu tiên mới**: vibebiz xem lại và nói lời khuyên có đổi không, vì điều gì.
 - **Bạn vẫn muốn hướng của mình, không có gì mới**: vibebiz giữ lời khuyên, giải thích lại một lần theo cách khác, rồi để bạn quyết. Nó không đổi ý chỉ để chiều bạn.
-- **Bạn quyết định khác**: vibebiz nói trong một câu rằng nó vẫn chọn khác và vì sao, ghi lại quyết định của bạn, rồi làm tốt nhất cho quyết định đó.
+- **Bạn quyết định khác**: vibebiz nói trong một câu rằng nó vẫn chọn khác và vì sao, ghi lại quyết định của bạn, rồi làm tốt nhất cho quyết định đó. Vibebiz không hỏi lại điều bạn đã quyết. Nó chỉ hỏi lại khi có dữ kiện mới làm lời khuyên thay đổi, và nói rõ đó là dữ kiện nào.
 
 Bản trình bày bảo vệ phương án bạn chọn, kèm rủi ro thật của phương án ấy. Bản trình bày không nói rằng vibebiz từng khuyên khác.
 
@@ -338,7 +338,7 @@ Khi có dữ kiện cho thấy trước đó nó sai, vibebiz nói thẳng và s
 
 ### 25. Ý tưởng tôi làm từ phiên bản trước thì sao?
 
-Ý tưởng cũ vẫn mở được và làm tiếp được. Bạn gõ `/vibebiz:continue` như thường lệ. Lần đầu mở lại, vibebiz đọc hồ sơ, viết ra nhận định hiện tại của nó và không hỏi lại những điều bạn đã trả lời. Câu trả lời, quyết định, trạng thái và các bản trình bày đã đóng gói vẫn giữ nguyên.
+Ý tưởng cũ vẫn mở được và làm tiếp được. Bạn gõ `/vibebiz:continue` như thường lệ. Lần đầu mở lại, vibebiz đọc hồ sơ, viết ra nhận định hiện tại của nó và không hỏi lại những điều bạn đã trả lời hay phương án bạn đã chọn. Câu trả lời, quyết định, trạng thái và các bản trình bày đã đóng gói vẫn giữ nguyên.
 
 Khi đã làm tiếp một ý tưởng bằng phiên bản mới, bạn đừng quay về phiên bản cũ (v0.2.2 trở về trước) giữa chừng. Bản cũ không đọc nhận định và lời khuyên đã lưu, nên có thể hỏi lại theo cách cũ. Nếu nhiều người dùng chung một thư mục, mọi người nên cập nhật cùng lúc.
 
@@ -349,3 +349,7 @@ Khi đã làm tiếp một ý tưởng bằng phiên bản mới, bạn đừng 
 Trong tệp `advice.md`, nằm trong thư mục của từng ý tưởng. Tệp này ghi câu hỏi cần quyết, nhận định hiện tại, căn cứ, mức chắc chắn, điều có thể làm vibebiz đổi ý, lời khuyên và những lần lời khuyên thay đổi. Nếu bạn quyết định khác lời khuyên, lý do của vibebiz cũng chỉ nằm ở đây, không vào bản trình bày. Quyết định của bạn nằm trong `decisions.md`.
 
 Ai mở được thư mục của ý tưởng thì đọc được các tệp này. Hãy nhớ điều đó trước khi bạn chia sẻ cả thư mục.
+
+Nếu ý tưởng nằm trong một thư mục Google Drive mà người khác cũng xem được, vibebiz hỏi bạn một lần trước khi lưu tệp này ở đó. Bạn có thể chọn chỉ giữ lý lẽ trong cuộc trò chuyện; khi ấy mỗi lần mở lại, vibebiz dựng lại nhận định từ các tệp khác. Vibebiz chỉ hỏi lại khi danh sách người xem được thư mục thay đổi.
+
+Nếu trong thư mục đã có sẵn một tệp tên `advice.md` do bạn tự viết, vibebiz để nguyên tệp đó và giữ lý lẽ của mình trong cuộc trò chuyện.

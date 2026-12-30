@@ -113,7 +113,7 @@ Bạn cần tài liệu gấp khi vẫn còn chỗ thiếu thì có thể lấy 
 
 ## Lý lẽ của vibebiz được giữ ở đâu
 
-Trong thư mục của mỗi ý tưởng có tệp `advice.md`. Tệp này ghi câu hỏi cần quyết, nhận định hiện tại, căn cứ, mức chắc chắn, điều có thể làm vibebiz đổi ý, lời khuyên và những lần lời khuyên thay đổi. Quyết định của bạn nằm trong `decisions.md`. Bạn mở hai tệp này lúc nào cũng được.
+Trong thư mục của mỗi ý tưởng có tệp `advice.md`. Tệp này ghi câu hỏi cần quyết, nhận định hiện tại, căn cứ, mức chắc chắn, điều có thể làm vibebiz đổi ý, lời khuyên và những lần lời khuyên thay đổi. Quyết định của bạn nằm trong `decisions.md`. Bạn mở hai tệp này lúc nào cũng được. Nếu ý tưởng nằm trong một thư mục Google Drive có người khác xem được, vibebiz hỏi bạn trước khi lưu `advice.md` ở đó.
 
 ---
 

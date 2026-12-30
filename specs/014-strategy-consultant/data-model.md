@@ -37,6 +37,16 @@ Rules:
 3. `how sure` is `low` while nothing but beliefs and general knowledge supports the view.
 4. `History` gains a line only when the question, the favoured answer or the recommendation changes. Lines are never edited.
 5. Nothing in this file is copied into an output as vibebiz's disagreement. The deck argues from the owner's decision in `decisions.md`.
+6. The file is vibebiz's own only when its first line starts with `# Advice:` and it holds the five sections. Any other file of this name is the owner's and stays untouched; the view then stays in the chat.
+7. In a Drive folder others can open, the file is written only on the owner's yes, kept as `shared_ack.advice` in `index.json` (`file` or `chat`, `specs/002-drive-workspace/data-model.md`). With nobody to answer it is not written there.
+
+## Read from the files: is Round 1 closed, has the owner decided
+
+| Question | Answer |
+|---|---|
+| Round 1 closed | Clarifications holds an interview question, answered or skipped, that is not the opening intake, the ground rules, a floor question or housekeeping (home: `core/ask-protocol.md` §7 item 1) |
+| Owner decided | an `answer` or later decision on the option in `decisions.md`, the option marked chosen in `## Alternatives` of an earlier version, or `owner's decision` in `advice.md` (home: `core/advise.md` §4) |
+| Decision still counts | no fact recorded after it materially changed the recommendation |
 
 ## Changed use of existing fields (`coverage.md`)
 
@@ -45,12 +55,12 @@ Rules:
 | category `status` | set by the module that owns the category | set from what is on file; judged at the self-check |
 | category `reason` | the user's reason for deferring | also "không ảnh hưởng quyết định này: …" ("does not bear on this decision: …"), written by vibebiz |
 | `frameworks` | cards with an answered question | methods that shaped this content |
-| `framework_reasons` | why the card was chosen | the records the method's result rests on |
+| `framework_reasons` | why the card was chosen | the records the method's result rests on: each states a fact, an answer or a marked assumption; an empty record, an open question or an approver's question alone is not evidence |
 | `prerequisites`, `filled_by`, `cynefin` | drive the interview | kept for older versions; `cynefin` is still written |
 | `deck` | reviews only | every idea: the order and the parts left out that the owner asked for. An order vibebiz chose itself stands in `data.json` only |
-| `status: ready` | categories settled | the owner decided on a recommendation and the self-check left no gap for them |
+| `status: ready` | categories settled | the owner decided on a recommendation that has not materially changed since, and the self-check left no gap for them; the router alone writes it |
 
-No field is added, renamed or removed, and no status value is new.
+No field of `coverage.md` is added, renamed or removed, and no status value is new.
 
 ## `data.json`
 

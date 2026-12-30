@@ -12,7 +12,7 @@ Vibebiz now works the way a senior strategist does. It looks for the question th
 
 - Every round opens with what vibebiz thinks now, what that rests on and what could change it. When the facts point to a different question from the one you brought, it says so and lets you choose.
 - One recommendation when there is enough to go on: why it beats the other options, what you give up, the main risk, how sure vibebiz is and what would change its mind. If you decide otherwise, it records your choice and works for it; the deck argues for your choice and never says vibebiz advised something else.
-- `advice.md` in each idea's folder keeps that reasoning and how it changed. The file is optional, and an idea without it is still valid.
+- `advice.md` in each idea's folder keeps that reasoning and how it changed. The file is optional, and an idea without it is still valid. In a Drive folder other people can open, vibebiz asks once before it saves the file there, or keeps the reasoning in the chat. A file of that name you wrote yourself stays untouched.
 - Before packaging, vibebiz checks its own work and asks you once about the gaps only you can close. What someone else must answer goes into the deck as an open question with that person's name.
 - When you choose the requirements document, vibebiz now designs it for your idea, as it does the board deck: the same colours, type and motif, with a contents list, ids that are easy to look up, and a version for a phone and for A4 print. This adds about 15 minutes to packaging.
 - The board deck scrolls freely, one slide under another. A "Present" button above the first slide, or the key `P`, shows one slide at a time; a deck made in an app that cannot run the pack command only scrolls.
@@ -21,6 +21,8 @@ Vibebiz now works the way a senior strategist does. It looks for the question th
 
 ### Changed
 
+- Calling `/vibebiz:package` before the first round of questions keeps your request and asks that round first, as asking for slides in the chat already did.
+- What you decided is not asked again, in an idea from an earlier version too. vibebiz comes back to it only when a new fact changes its advice, and names that fact.
 - Questions no longer follow a fixed list of 15 topics, and rounds no longer open with "Bước 2/3". The next question is the one that could change the advice most. Analysis methods are chosen in the background, and only when one helps.
 - The idea page, `status` and the table of contents show no "9/15" count. The idea page and `status` lead with the current view or your decision, the table of contents with the status and the next step.
 - The order of a new idea's deck follows its own argument. The decision you ask for still comes first, and the options, the risks and the appendix are always there.
