@@ -19,6 +19,8 @@ Done when storage is selected or the check stopped without writes.
 
 ## 2. Set up or repair the workspace
 
+For a resume awaiting selection, do §3 before any workspace write.
+
 Apply `references/core/workspace.md` §3.
 
 Scaffold or repair as needed (workspace §§4–5).
@@ -27,15 +29,15 @@ Done when the workspace is complete, with every restored piece named to the user
 
 ## 3. Check for a matching idea
 
-Skip this section when `continue` is handing over to start intake.
+Skip matching when `continue` hands over for intake or the user already chose a new idea here.
 
 When a deck or document is named, follow “Named deck or document” in `references/core/workspace/pick-an-idea.md`. For a match, hand off to `continue` with the chosen idea and intent. If the host cannot start it, use its fallback guide when available. Otherwise save the request in Input and resume open intake by specify §0, or record packaged feedback by router “Feedback on the outputs”. With no match, go to §4.
 
-When the user wants to resume and there are saved ideas, pick by “Other requests” in `references/core/workspace/pick-an-idea.md`, filtering for open ideas after named matches. For a match, hand the idea and the whole request to `continue`. If unavailable, follow "Resume here" in that guide. This branch ends the new intake path.
+When the user wants to resume, pick by “Other requests” in `references/core/workspace/pick-an-idea.md`, filtering for open ideas after named matches. For a match, hand the idea and the whole request to `continue`. If unavailable, follow "Resume here" in that guide. End this path unless the user chooses a new idea. Then do §2 before §4.
 
 For a new request matching a saved title and Input, offer through the question tool to continue it (recommended, name it) or start separately. A choice to continue uses the same handoff.
 
-Done when the saved idea goes on, the user chooses a separate idea, no idea matches, or matching was skipped. Save a new idea only on the last three paths.
+Done when a saved idea goes on, the picker waits or stops, or intake is authorized. Save a new idea when the user chooses one, a new request has no match, or matching was skipped for intake.
 
 ## 4. Save the idea
 
@@ -57,4 +59,4 @@ Done when “Close the run” holds, including its working-page delivery check.
 
 ## Refusals
 
-Keep every output private and every write inside the working folder, in files this action created, plus the idea's private page; record only answers the user gave. Never share an output, make a file public, or overwrite a file this action did not create.
+Keep outputs private and writes inside the working folder, plus the idea's private page. Record only answers the user gave. When resuming, update only the selected idea's own records by the same rules as `continue`. Never share an output, make a file public, or overwrite any other file this action did not create.

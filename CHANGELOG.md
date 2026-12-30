@@ -24,6 +24,8 @@ Vibebiz now works the way a senior strategist does. It looks for the question th
 - Calling `/vibebiz:package` before the first round of questions keeps your request and asks that round first, as asking for slides in the chat already did.
 - What you decided is not asked again, in an idea from an earlier version too. vibebiz comes back to it only when a new fact changes its advice, and names that fact.
 - When you give a corrected figure and say the earlier one was wrong, vibebiz records your correction and reconsiders its advice.
+- When your question already frames the decision well, vibebiz confirms it in one sentence.
+- You can go on with a saved idea even when your message adds new facts or comes through `idea`.
 - Questions no longer follow a fixed list of 15 topics, and rounds no longer open with "Bước 2/3". The next question is the one that could change the advice most. Analysis methods are chosen in the background, and only when one helps.
 - The idea page, `status` and the table of contents show no "9/15" count. The idea page and `status` lead with the current view or your decision, the table of contents with the status and the next step.
 - The order of a new idea's deck follows its own argument. The decision you ask for still comes first, and the options, the risks and the appendix are always there.

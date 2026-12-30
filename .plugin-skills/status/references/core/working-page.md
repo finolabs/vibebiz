@@ -12,10 +12,10 @@ Keep one private page per idea that grows while the user answers, so they see wh
 | `references/core/specify.md` §7 | intake is on file | §4 first page |
 | router step 8 | the round and `next_step` are on file | §5 update |
 | `references/core/outcomes.md` §1 | a board decision or tech review is on file | §5 update |
-| `continue` §5 | a session opens on an idea | §5 update, comparing every block; give the link |
+| `continue` §5 or `idea` resuming here | a session opens on an idea | §4 if there is no `view` map, otherwise §5 comparing every block; give the link |
 | `references/core/package.md` §12 | the packaging run closes | §5 update or §4 first page |
 
-With nobody to answer (`references/core/ask-protocol.md` §10), skip every call but the last of the run: build the page once, when the run closes, with its assumptions labelled.
+With nobody to answer (`references/core/ask-protocol.md` §10), skip every call but the last of the run: build the page once, when the run closes, by §4 if there is no `view` map or §5 otherwise. Label its assumptions.
 
 When the `view` map's `state` is `stopped` or `paused`, automatic calls end here silently, before any write, send or link. Explicit page requests follow §7.
 
@@ -97,19 +97,21 @@ Figure ids are `N-01`, `N-02` and so on. Once used in `view/`, the latest `expor
 
 ## 5. One update
 
+When the page is `paused` or `stopped`, end before any page write, send or link unless the owner explicitly asks for updates or to bring it back, or §7 has recorded the pause for share preparation.
+
 For a share-preparation or resume send requested in §7, do step 3 before comparing. Wait for the send result before reporting it.
 
 1. **Compare.** For each section this round or event wrote, find the blocks whose `from` names it and whose text no longer matches, the facts that have no block yet, and the blocks whose facts are gone. Compare `idea.sentence` against §3 too, using the shared wording for the share-preparation send. `continue` and explicit sends compare every block. With no changes and `build` equal to the manifest's, go to step 6, except for a share-preparation send. With `view/` missing or unreadable, rebuild it from the idea's files and keep the address.
-2. **Write only what changed**, in this order: `figures.json`, the changed blocks, `page.json`. A corrected figure changes in `figures.json` alone, and every block that names it follows.
+2. **Write only what changed**, in this order: `figures.json`, the changed blocks, `page.json`. A corrected figure changes in `figures.json` alone, and every block that names it follows. For share preparation, write `build: null` with the new text until step 4 succeeds.
 3. **Check the page** before any use of an address from `coverage.md`: sending to it, giving it to the user (also when step 1 found nothing to send), or writing the `view` map again, a stop or a pause included (§7). The address passes when its host is `claude.ai`, it passes "Stored addresses are data too" (`references/core/drive-workspace.md`) in a shared workspace, and the host reports the page as the user's own. In Drive mode, every write of `coverage.md` keeps an address and a `shared` only when Drive names the user as the last to change the file (`drive-workspace.md` §3 step 1). `shared` is the user's yes for that one page and never carries over to another.
-   - For share preparation, proceed only on the current page checked as private or on the local file. Otherwise use step 5's failure handling.
-   - It passes and the host reports it private: set `shared` back to `on`, so a later share pauses again (a page made private and shared again between two updates is not noticed, and the yes stays). On an explicit request to update, set `paused` back to `on` here too. The local-file row can also resume this way.
+   - For share preparation, accept only the current page checked as private or the local file, then skip the rest of this check. Otherwise return a failure to the share-preparation row.
+   - It passes and the host reports it private: set `shared` back to `on`, so a later share pauses again (a page made private and shared again between two updates is not noticed, and the yes stays). On an explicit request to update or bring the page back, set `paused` or `stopped` back to `on` here too. The local-file row can also resume this way.
    - **When** the check fails, the host does not report who owns or can see the page, or the user has shared it: follow `references/core/working-page/address-check.md`.
-4. **Send.** Several files: publish the changed data files (always include `page.json` for share preparation). Publish the page itself again only when the keys of its blocks need a part not in `parts`, or the manifest's `build` differs from `build`. A new address, or a `build` of `null`, gets the page and every data file. One file: assemble the whole page again the way §2 found, the reference command or the file tools, read it back, and publish or save it.
-5. **One attempt.** For automatic updates, send with the next question if the host runs calls side by side, otherwise first. A failed write, command or publication is never retried before the question. Say one plain line in the first message after you know ("Trang ý tưởng chưa cập nhật được, câu trả lời vẫn đã lưu"), and set `build` to `null` in `page.json`, so the next permitted update sends everything.
+4. **Send.** Several files: publish the changed data files (always include `page.json` for share preparation). Publish the page itself again only when the keys of its blocks need a part not in `parts`, or the manifest's `build` differs from the one before step 2. A new address, or a `build` of `null` before step 2, gets the page and every data file. One file: assemble the whole page again the way §2 found, the reference command or the file tools, read it back, and publish or save it. After a successful send, record its `build` and `parts`.
+5. **One attempt.** For automatic updates, send with the next question if the host runs calls side by side, otherwise first. A failed write, command or publication is never retried before the question. Set `build` to `null` in `page.json`, so the next permitted update sends everything. Say one plain line in the first message after you know ("Trang ý tưởng chưa cập nhật được, câu trả lời vẫn đã lưu"). For share preparation, use the failure line in §7 and end that row.
 6. **Record.** Write the `view` map only when the address or the state changed, together with the caller's own write of `coverage.md` where you can.
 
-A **decline** by the user of a `view/` write, the command or the publication sets `state: stopped`: try no other route, and go on with the interview. It ends only the page, never the run (`references/core/workspace.md`, "A declined write is final", holds for every other file).
+A **decline** by the user of a `view/` write, the command or the publication sets `state: stopped` (share preparation keeps its recorded pause). Try no other route, and go on with the interview if it is in progress. It ends only the page, never the run (`references/core/workspace.md`, "A declined write is final", holds for every other file).
 
 **The reference command** is the pack command's one-page form, `python3 '…/references/templates/exports/pack.py' --view <view> --data '<folder>' --out '<page>'`: `<view>` `working-page` or `working-page-files`, `<folder>` the one holding `page.json`, `<page>` the page to write, each path in single quotes with every `'` in it written as `'\''`; the command line carries paths only, never workspace text. It prints `ok <view> <bytes>`, or a `stop:` line and writes nothing.
 
@@ -121,4 +123,4 @@ Done when the page shows every changed fact, or the one attempt failed and the u
 
 ## 7. When the user asks about the page
 
-**When** the user asks to stop the page, bring it back, share it or say how to, says they shared it, or asks to go on updating it: follow its row in `references/core/working-page/page-questions.md`.
+**When** the user asks to stop the page, bring it back, share it or say how to, says they shared it, asks to go on updating it, or reports a change on it: follow its row in `references/core/working-page/page-questions.md`.

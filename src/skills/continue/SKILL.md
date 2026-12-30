@@ -10,7 +10,9 @@ Follow `references/core/writing-rules.md` for the retail leader.
 
 ## 1. Check where the workspace lives
 
-Reuse storage from `idea`. Otherwise, for a bare command without a subject in chat, use “Find the description” in `references/core/specify.md` §0 before workspace setup. Run the storage check (`references/core/workspace.md` §1), resolving the local root and folder state (§§2–3) before picking an idea.
+For a bare command without a subject in chat, follow “Find the description” in `references/core/specify.md` §0 before workspace setup.
+
+Reuse storage from `idea` or run the storage check (`references/core/workspace.md` §1). Check the local root and folder state (§§2–3) read-only before picking an idea.
 
 Done when storage is selected or the skill is waiting for an idea or stopped.
 
@@ -25,20 +27,20 @@ First decide which of these the user's message asks for, from its meaning, in an
 | the tech team checked the estimates | **tech review** | "đội kỹ thuật đã thẩm định chi phí", "bên IT xem lại ước tính rồi" |
 | work on an idea that was approved or rejected | **reopen** | "mở lại ý tưởng đã bị từ chối", "làm lại ý tưởng này" |
 | feedback on the board view or tech view, the user's own or comments on a draft from anyone (only the user's own words are answers; router "Feedback on the outputs"); the board's decision on a version is a board outcome | **change the outputs** | "slide khó theo dõi", "mục tiêu tính cả đơn đổi trả", "the deck misses the pilot plan" |
-| the idea's page (trang ý tưởng): stop it, bring it back, share it, they shared it, go on updating it | **idea page** | "đừng cập nhật trang ý tưởng nữa", "tôi gửi trang đó cho chị Lan rồi", "cứ cập nhật tiếp trang đó" |
+| the idea's page (trang ý tưởng): stop it, bring it back, share it, they shared it, go on updating it, report a change on it | **idea page** | "đừng cập nhật trang ý tưởng nữa", "tôi gửi trang đó cho chị Lan rồi", "cứ cập nhật tiếp trang đó" |
 | anything else about an existing idea | **resume** | "làm tiếp ý tưởng hôm trước" |
 
 Handle several events in order, board outcome first.
 
 For resume or output changes naming a deck or document, use the match handed over by `idea` or follow “Named deck or document” in `references/core/workspace/pick-an-idea.md`.
 
-If `specs/` holds no idea, say in one sentence that no saved idea was found, naming the folder searched. In local mode with Drive tools available, add that a Drive idea opens from a session without a local folder. Start intake for resume or output changes; otherwise stop.
+If `specs/` holds no idea and the request names no idea, say in one sentence that no saved idea was found, naming the folder searched. In local mode with Drive tools available, add that a Drive idea opens from a session without a local folder. Start intake for resume or output changes; otherwise stop.
 
 When starting intake, hand over to `idea` with the request, relevant chat, and selected storage and workspace. If the host cannot start it, follow idea intake here: find the description (specify §0), set up the workspace (workspace §§3–5), then save, complete intake and run the router (specify §§0–7).
 
-If the table of contents is missing, restore it by the workspace module's rules before picking an idea.
-
 If an idea was not picked above or handed over by `idea`, use `references/core/workspace/pick-an-idea.md`: for board outcome or presented, `packaged` or `presented`; for tech review, any idea; for change the outputs, an open idea with an export; for idea page, an idea with a `view` map; for resume, an open idea. For a board outcome with no packaged idea, say vibebiz can record the decision for a version it packaged and `/vibebiz:package` makes one.
+
+Honor the picker's stop or wait. Start intake if the user chooses a new idea. Once an idea is picked, if the table of contents is missing, restore it by the workspace module's rules.
 
 From here on, speak in the idea's `language` from `coverage.md`. A resume of an `approved` or `rejected` idea is a reopen.
 
@@ -51,7 +53,7 @@ Done when each event is routed, intake starts, or the user knows why no idea qua
 ## 3. Record what happened outside vibebiz
 
 - **Board outcome, presented, reopen, tech review**: run `references/core/outcomes.md` from §1, then its section for the intent (§3 board outcome, §4 presented, §5 reopen, §6 tech review). It says when to stop and when to go on to §4 here.
-- **Idea page**: do its row of `references/core/working-page.md` §7. Stop unless they asked for other work too; then go to §4.
+- **Idea page**: do its row of `references/core/working-page.md` §7. For a page-only request, say what was done in one sentence, using the row's confirmation if given, and stop. Otherwise go to §4.
 - **Change the outputs**: do router "Session start", then record each point by router "Feedback on the outputs", which also says when the status changes and when to hand over to `package`. Go to §4.
 
 Done when every event the message reports is recorded, or the outcomes module stopped and said why.

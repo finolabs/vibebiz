@@ -446,6 +446,33 @@ class ResumeRouting(unittest.TestCase):
             self.assertIn(part, fallback)
         self.assertNotIn("Write the draft", fallback)
 
+    def test_a_named_miss_cannot_fall_through_to_the_only_saved_idea(self):
+        picker = section("core/workspace/pick-an-idea.md", "Other requests")
+        fallback = next(line for line in picker.splitlines() if line.startswith("3. "))
+        self.assertRegex(fallback, r"(?i)when (?:the request|it) names no idea[^.]+exactly one")
+        self.assertRegex(fallback, r"(?i)no match[^.]+ask[^.]+saved idea[^.]+new one")
+        self.assertRegex(fallback, r"(?i)(?:wait|stop)[^.]+(?:before|without) (?:writing|writes|a write)")
+
+    def test_both_resume_entries_resolve_the_name_before_writing(self):
+        setup = section("src/skills/idea/SKILL.md", "2. ")
+        self.assertRegex(setup, r"(?i)resume[^.]+§3[^.]+before[^.]+writ")
+        match = section("src/skills/idea/SKILL.md", "3. ")
+        self.assertRegex(match, r"(?i)wants to resume[^.]+Other requests")
+        self.assertRegex(section("src/skills/continue/SKILL.md", "1. "), r"(?i)folder state[^.]+read-only before picking")
+        resume = section("src/skills/continue/SKILL.md", "2. ")
+        self.assertRegex(resume, r"(?i)no idea[^.]+names no idea[^.]*\. ")
+        self.assertLess(resume.index('pick-an-idea.md`: for board outcome'), resume.index("restore it"))
+        storage = section("core/workspace.md", "1. ")
+        self.assertRegex(storage, r"(?i)names (?:a saved|an) idea[^.]+resume[^.]+read-only[^.]+(?:pick|select)")
+
+    def test_idea_without_a_handoff_can_write_back_to_the_selected_idea(self):
+        fallback = section("core/workspace/pick-an-idea.md", "Resume here")
+        self.assertIn("save the new details in Input", fallback)
+        self.assertRegex(section("core/workspace/pick-an-idea.md", "New details on resume"), r"record them by ask protocol §7")
+        refusals = section("src/skills/idea/SKILL.md", "Refusals")
+        self.assertRegex(refusals, r"(?i)resum\w+[^.]+update[^.]+selected idea[^.]+records[^.]+rules[^.]+`continue`")
+        self.assertRegex(refusals, r"(?i)never[^.]+overwrite[^.]+other file[^.]+did not create")
+
 
 def lines_with(phrase, tops=("core", "src/skills", "templates")):
     """The files that hold a phrase, once per occurrence."""
@@ -507,9 +534,18 @@ class OnThePage(unittest.TestCase):
     """The page shows the view only while advice.md is in use and only the owner can open the page."""
 
     HOME = "core/working-page.md"
+    QUESTIONS = "core/working-page/page-questions.md"
 
     def rule(self):
         return next(l for l in section(self.HOME, "3. ").splitlines() if l.startswith("- `idea.sentence`:"))
+
+    def page_request(self, request):
+        text = (ROOT / self.QUESTIONS).read_text(encoding="utf-8")
+        return next(line for line in text.splitlines() if line.startswith(f"| {request} |"))
+
+    def share_preparation(self):
+        text = (ROOT / self.QUESTIONS).read_text(encoding="utf-8")
+        return text.partition("\n## Share preparation\n")[2] or self.page_request("to share it, or to know how")
 
     def test_the_view_needs_the_file_and_a_private_page(self):
         rule = self.rule()
@@ -527,14 +563,12 @@ class OnThePage(unittest.TestCase):
         self.assertIn("`idea.sentence` against §3", section(self.HOME, "5. "))
 
     def test_the_owner_hears_before_sharing_that_the_page_shows_the_view(self):  # security review round 3
-        rel = "core/working-page/page-questions.md"
-        row = next(l for l in (ROOT / rel).read_text(encoding="utf-8").splitlines() if l.startswith("| to share it, or to know how |"))
-        for part in ("while `idea.sentence` holds your view (§3)", "say before they share, in one plain sentence",
-                     "the people they share it with will read it", "offer to send the version without it first",
-                     "write `idea.sentence` and `next` as §3 does for a shared page, send by §5"):
-            self.assertIn(part, row)
-        self.assertLess(row.index("offer to send"), row.index("they share it themselves"))
-        for text in (section(self.HOME, "7. "), (ROOT / rel).read_text(encoding="utf-8").split("|", 1)[0]):
+        share = self.share_preparation()
+        self.assertRegex(share, r"(?i)`idea.sentence` holds[^.]+one plain sentence[^.]+anyone[^.]+share[^.]+read[^.]+view and why")
+        self.assertRegex(share, r"(?i)offer to send[^.]+without it")
+        self.assertRegex(share, r"(?i)write `idea.sentence` and `next`[^.]+§3[^.]+send by §5")
+        self.assertLess(share.lower().index("offer to send"), share.index("they share it themselves"))
+        for text in (section(self.HOME, "7. "), (ROOT / self.QUESTIONS).read_text(encoding="utf-8").split("|", 1)[0]):
             self.assertIn("share it or say how to", text)
         self.assertIn("bring it back, share it, they shared it", section("src/skills/continue/SKILL.md", "2. "))
 
@@ -542,13 +576,43 @@ class OnThePage(unittest.TestCase):
         line = next(l for l in section(self.HOME, "3. ").splitlines() if l.startswith("- `next`:"))
         self.assertIn("without your advice where `idea.sentence` leaves the view out", line)
 
-    def test_the_share_preparation_pauses_only_after_a_successful_send(self):
-        rows = (ROOT / "core/working-page/page-questions.md").read_text(encoding="utf-8")
-        share = next(line for line in rows.splitlines() if line.startswith("| to share it"))
-        self.assertRegex(share, r"(?i)send by §5[^|]+(?:after|only on) (?:a )?success[^|]+`state: paused`")
-        self.assertRegex(share, r"(?i)(?:fail|fails|failure)[^|]+§5 step 5")
-        self.assertIn("when they ask", share)
-        self.assertNotIn("the next update", share)
+    def test_a_failed_pause_record_ends_share_preparation_before_any_send(self):
+        share = self.share_preparation()
+        self.assertRegex(share, r"(?i)(?:record|write) `state: paused`[^.]+(?:verify|read it back)")
+        self.assertRegex(share, r"(?i)(?:recording|verification)[^.]+fails[^.]+(?:send|publish) nothing[^.]+(?:still shows|still has)[^.]+view[^.]+stop")
+        self.assertLess(share.index("`state: paused`"), share.index("write `idea.sentence`"))
+        self.assertLess(share.index("write `idea.sentence`"), share.index("send by §5"))
+
+    def test_a_failed_send_keeps_the_pause_and_ends_before_sharing_instructions(self):
+        share = self.share_preparation()
+        failed = re.search(r"(?im)^\d+\. .*send fails.*", share)
+        self.assertIsNotNone(failed, "a send failure needs its own branch")
+        self.assertRegex(failed[0], r"(?i)§5 step 5.*(?:keep|leave).*pause")
+        self.assertRegex(failed[0], r"(?i)online page.*still shows.*view.*wait before sharing.*(?:end|stop)")
+        success = re.search(r"(?im)^\d+\. .*successful send.*", share)
+        self.assertIsNotNone(success, "confirmation must wait for a successful send")
+        self.assertLess(failed.start(), success.start())
+        self.assertRegex(success[0], r"(?i)stays as it is.*when they ask")
+        self.assertLess(success.start(), share.index("they share it themselves"))
+
+    def test_an_unsent_local_version_still_gets_a_share_preparation_offer(self):
+        share = self.share_preparation()
+        self.assertRegex(share, r"(?i)`build` is `null`[^.]+(?:offer|step 1)")
+        self.assertRegex(share, r"(?i)`state: paused`[^.]+non-null `build`[^.]+last send[^.]+sharing instructions")
+        step = section(self.HOME, "5. ")
+        self.assertRegex(step, r"(?im)^2\. .*share preparation[^.]+`build: null`[^.]+until[^.]+succeeds")
+        self.assertRegex(step, r"(?im)^5\. .*failed.*`build` to `null`")
+
+    def test_a_page_correction_is_recorded_while_a_paused_or_stopped_page_stays_put(self):
+        row = self.page_request("something on it changed")
+        self.assertRegex(row, r"(?i)record[^|]+ask protocol[^|]+§5 only when [^|]+(?:neither|not)[^|]+`paused`[^|]+`stopped`")
+        self.assertRegex(row, r"(?i)otherwise[^|]+one sentence[^|]+stays as it is[^|]+until they ask for updates")
+
+    def test_only_explicit_page_resume_can_lift_the_pause(self):
+        update = section(self.HOME, "5. ")
+        guard = update.split("\n1. ", 1)[0]
+        self.assertRegex(guard, r"(?i)`paused` or `stopped`[^.]+(?:end|stop)[^.]+explicit[^.]+(?:updates|bring)")
+        self.assertIn("share preparation", guard)
 
     def test_automatic_callers_respect_pause_and_resume_checks_visibility(self):
         entry = (ROOT / self.HOME).read_text(encoding="utf-8").split("## 1.", 1)[0]
@@ -562,6 +626,22 @@ class OnThePage(unittest.TestCase):
         address = (ROOT / "core/working-page/address-check.md").read_text(encoding="utf-8")
         self.assertRegex(address, r"(?i)explicit request to update[^\n]+`state: shared`")
         self.assertIn("no `view` map", section(self.HOME, "4. "))
+        for rel, heading in (("core/router.md", "The loop"), ("core/router/close-the-run.md", None),
+                             ("core/outcomes.md", "1. "), ("core/package.md", "12. "),
+                             ("src/skills/continue/SKILL.md", "5. ")):
+            with self.subTest(rel):
+                caller = section(rel, heading) if heading else (ROOT / rel).read_text(encoding="utf-8")
+                self.assertIn("follow `references/core/working-page.md` for the page", caller)
+
+    def test_resume_of_an_idea_without_a_map_gets_a_first_page(self):
+        entry = (ROOT / self.HOME).read_text(encoding="utf-8").split("## 1.", 1)[0]
+        row = next(line for line in entry.splitlines() if line.startswith("| `continue` §5"))
+        self.assertRegex(row, r"`idea`[^|]+\|[^|]+\|[^|]+§4[^|]+no `view` map[^|]+otherwise §5")
+
+    def test_a_page_only_request_reports_the_result_before_stopping(self):
+        actions = section("src/skills/continue/SKILL.md", "3. ")
+        row = next(line for line in actions.splitlines() if line.startswith("- **Idea page**"))
+        self.assertRegex(row, r"(?i)page-only[^.]+say what was done[^.]+one sentence[^.]+stop")
 
 
 class QuestionBudget(unittest.TestCase):
