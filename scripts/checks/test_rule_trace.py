@@ -8,7 +8,11 @@ Diffs the guidance tree (`src/skills/`, `core/`, `packs/framework-index.md`,
    own rewrite is not this spec's cut), and no row of
    `specs/010-token-budget/rule-trace.md` covers it;
 2. a row of kind `judgement` has the disposition `removed` or `replaced`;
-3. a `moved` row's first `new` reference names no current file or heading.
+3. a `moved` row's first `new` reference names no current file or heading;
+4. a `superseded` row's `new` names no requirement of an approved spec that
+   replaced the rule (`spec 014 FR-###`), or one that spec does not define
+   (spec 014 research R9);
+5. a row's disposition is not one of the known outcomes.
 
 `CallerConditionTests` pins callers whose trigger or pointer a review found
 narrowed or stale (PR 81).
@@ -30,11 +34,15 @@ ROOT = HERE.parents[1]
 BASELINE = "9b6c009"
 SPEC_009 = "d4fdbeee"  # spec 009's head; 010 is rebased onto it
 TRACE = ROOT / "specs" / "010-token-budget" / "rule-trace.md"
+SUPERSEDING_SPECS = {"014": ROOT / "specs" / "014-strategy-consultant" / "spec.md"}
+DISPOSITIONS = {"kept", "moved", "merged", "replaced", "removed", "superseded"}
 TREE = ("src/skills", "core", "packs/framework-index.md", "docs")
 
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*$")
 REF_RE = re.compile(
     r"`?(?P<file>[\w./-]+\.md)`?\s*(?::(?P<a>\d+)(?:-(?P<b>\d+))?|\s+§\s*(?P<sec>[\w.]+)|\s+\"(?P<head>[^\"]+)\")?")
+
+SUPERSEDED_BY_RE = re.compile(r"\bspec (?P<spec>\d{3}) (?P<ids>FR-\d+(?:(?:, | and )FR-\d+)*)")
 
 
 def norm(line):
@@ -180,6 +188,29 @@ def judgement_cut(rows):
             if r["kind"].lower() == "judgement" and r["disposition"].lower() in ("removed", "replaced")]
 
 
+def approved_requirements(spec_text):
+    """Ids of the requirements a spec defines; empty while Fio has not approved it."""
+    if not re.search(r"^\*\*Status\*\*: Approved by Fio\b", spec_text, re.M):
+        return set()
+    return set(re.findall(r"^- \*\*(FR-\d+)\*\*:", spec_text, re.M))
+
+
+def superseded_without_requirement(rows):
+    """`superseded` rows that name no requirement of a superseding spec, or an unknown one."""
+    bad = []
+    for row in rows:
+        if row["disposition"].lower() != "superseded":
+            continue
+        named = [(m.group("spec"), fr) for m in SUPERSEDED_BY_RE.finditer(row["new"])
+                 if m.group("spec") in SUPERSEDING_SPECS for fr in re.findall(r"FR-\d+", m.group("ids"))]
+        if not named:
+            bad.append(f"{row['old']}: names no requirement")
+        for spec, fr in named:
+            if fr not in approved_requirements(SUPERSEDING_SPECS[spec].read_text(encoding="utf-8")):
+                bad.append(f"{row['old']}: {fr} is not in spec {spec}")
+    return bad
+
+
 class RuleTraceTests(unittest.TestCase):
     def setUp(self):
         self.rows = trace_rows(TRACE.read_text(encoding="utf-8"))
@@ -193,6 +224,45 @@ class RuleTraceTests(unittest.TestCase):
 
     def test_moved_rows_name_an_existing_destination(self):
         self.assertEqual(moved_without_destination(self.rows), [])
+
+    def test_superseded_rows_name_an_approved_requirement(self):
+        self.assertEqual(superseded_without_requirement(self.rows), [])
+
+    def test_superseded_needs_an_existing_requirement(self):
+        def row(new, kind="judgement", disposition="superseded"):
+            return trace_rows(f"| core/a.md:1 | a rule | {disposition} | {new} | {kind} | uncovered |")
+
+        for good in ("spec 014 FR-015", "spec 014 FR-014, FR-025: no fixed order", "by spec 014 FR-016 and FR-025"):
+            with self.subTest(good):
+                self.assertEqual(superseded_without_requirement(row(good)), [])
+                self.assertEqual(judgement_cut(row(good)), [])
+        for bad, reason in {
+            "no longer needed": "names no requirement",
+            "spec 014": "names no requirement",
+            "FR-015": "names no requirement",
+            "spec 013 FR-015": "names no requirement",
+            "spec 014 FR-0155": "FR-0155 is not in spec 014",
+            "spec 014 SC-001": "names no requirement",
+            "spec 014 FR-999": "FR-999 is not in spec 014",
+            "spec 014 FR-015, FR-999": "FR-999 is not in spec 014",
+        }.items():
+            with self.subTest(bad):
+                self.assertEqual(superseded_without_requirement(row(bad)), [f"core/a.md:1: {reason}"])
+        # A mechanical row needs its requirement too.
+        self.assertEqual(superseded_without_requirement(row("no-op", kind="mechanical")),
+                         ["core/a.md:1: names no requirement"])
+        # The new outcome opens no other door: a judgement row is still never removed or replaced.
+        for cut in ("removed", "replaced"):
+            self.assertEqual(judgement_cut(row("spec 014 FR-015", disposition=cut)), ["core/a.md:1"])
+
+    def test_a_requirement_counts_only_in_an_approved_spec(self):
+        line = "- **FR-001**: vibebiz MUST ask. See FR-002.\n"
+        self.assertEqual(approved_requirements("**Status**: Approved by Fio on 2026-12-30\n" + line), {"FR-001"})
+        self.assertEqual(approved_requirements("**Status**: Draft\n" + line), set())
+
+    def test_every_outcome_is_known(self):
+        # A misspelt outcome would pass every rule above.
+        self.assertEqual({r["disposition"].lower() for r in self.rows} - DISPOSITIONS, set())
 
     def test_section_reference_resolves(self):
         text = ["# T", "## 1. One", "a", "```", "## not a heading", "```", "## 2. Two", "b"]
