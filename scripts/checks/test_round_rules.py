@@ -71,6 +71,16 @@ class StructureTests(unittest.TestCase):
     def test_none_option(self):
         self.expect("invalid_none_option", "forbidden option 'None'")
 
+    def test_step_counter_and_count(self):  # spec 014 FR-016
+        def problems(question, description=""):
+            return round_rules.check_structure([{"questions": [{"question": question, "options": [
+                {"label": "Có (Đề xuất)", "description": description}, {"label": "Chưa"}]}]}])
+        for text in ("Bước 2/3: vì sao khách bỏ về?", "Step 1/4: why now?", "Đã rõ 7/15, hỏi tiếp?", "Đã rõ 7 trên 15 mục?"):
+            with self.subTest(text):
+                self.assertEqual(len(problems(text)), 1)
+        self.assertEqual(len(problems("Vì sao?", "Đang ở bước 2/3")), 1)
+        self.assertEqual(problems("Khách chờ hơn 15 phút trong ngày 20/11 phải không?"), [])
+
     def test_legit_yes_no_labels_are_not_flagged(self):
         rounds = [{"date": "2026-11-12", "questions": [
             {"question": "Q?", "options": ["Có (Khuyến nghị)", "Không"]}]}]
