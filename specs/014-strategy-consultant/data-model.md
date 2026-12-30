@@ -56,7 +56,7 @@ Rules:
 | category `status` | set by the module that owns the category | set from what is on file; judged at the self-check |
 | category `reason` | the user's reason for deferring | also "không ảnh hưởng quyết định này: …" ("does not bear on this decision: …"), written by vibebiz |
 | `frameworks` | cards with an answered question | methods that shaped this content |
-| `framework_reasons` | why the card was chosen | the records the method's result rests on: each states a fact, an answer or a marked assumption; an empty record, an open question or an approver's question alone is not evidence, and a resolved question counts only through the decision it names, which must hold an answer |
+| `framework_reasons` | why the card was chosen | the records the method's result rests on: each states a fact, an answer or a marked assumption; an empty record, an open question or an approver's question alone is not evidence, and a resolved question counts only through the decision it names, which must be an entry of `decisions.md` that holds an answer |
 | `prerequisites`, `filled_by`, `cynefin` | drive the interview | kept for older versions; `cynefin` is still written |
 | `deck` | reviews only | every idea: the order and the parts left out that the owner asked for. An order vibebiz chose itself stands in `data.json` only |
 | `status: ready` | categories settled | the owner decided on a recommendation that has not materially changed since, and the self-check left no gap for them; the router alone writes it |

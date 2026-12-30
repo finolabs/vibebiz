@@ -1710,6 +1710,11 @@ class MethodTrace(unittest.TestCase):  # spec 014 FR-017, research R6
                 ("Q-001", {"open-questions.md": entry % "Q-001" + "- text: Ai giao?\n- status: resolved (D-004)\n"}),
                 ("Q-001", {"open-questions.md": entry % "Q-001" + "- text: Ai giao?\n- status: resolved (D-004)\n",
                            "decisions.md": entry % "D-004" + "- type: answer\n- text: chưa làm rõ\n\n## D-005 — Khác\n- text: Khác.\n"}),
+                # The decision stands in decisions.md; its id heading an entry of another file answers nothing.
+                ("Q-001", {"open-questions.md": entry % "Q-001" + "- text: Ai giao?\n- status: resolved (D-004)\n",
+                           "assumptions.md": entry % "D-004" + "- text: Kho giao.\n"}),
+                ("Q-001", {"open-questions.md": entry % "Q-001" + "- text: Ai giao?\n- status: resolved (D-004)\n\n"
+                                                + entry % "D-004" + "- text: Kho giao.\n"}),
                 ("FR-002", {}), ("SC-002", {})):
             with self.subTest(record=record, files=files):
                 with tempfile.TemporaryDirectory() as tmp:
