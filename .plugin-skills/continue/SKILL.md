@@ -71,7 +71,7 @@ Done when the current files are read and the view is saved or in chat, or the us
 
 Before asking anything, tell the user, in exactly three lines in the idea's language:
 
-1. **What you think now**: the current view from `advice.md` in one sentence, and the most important decisions in a few words each.
+1. **What you think now**: the view in one sentence, key decisions in a few words, and the confirmation by advise §1 when due.
 2. **Where it stopped**: the date of the last session in the requirement's Clarifications, and what that session was working on; mention points still waiting on someone else (open questions owned by another person). After a board outcome, name it with its date and the changes the board asked for.
 3. **What comes next**: the open point that could change the advice most, from `advice.md` "Find out next", or the decision waiting for the user.
 

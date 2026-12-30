@@ -14,7 +14,7 @@ Trước khi bàn giải pháp, vibebiz nói lại điều bạn cần quyết �
 
 - **Bạn mang tới một giải pháp**, ví dụ "làm app tích điểm": vibebiz hỏi giải pháp đó nhằm chữa vấn đề gì, và nêu ít nhất một cách giải thích khác cho vấn đề đó. Có thể khách không quay lại vì hết size, và app không chữa được việc hết size.
 - **Dữ kiện chỉ sang hướng khác**: vibebiz nói rằng câu hỏi có thể là một câu khác, đưa căn cứ, rồi để bạn chọn. Bạn giữ câu hỏi ban đầu thì vibebiz làm hết sức với câu hỏi đó, và chỉ nhắc lại khi có dữ kiện mới.
-- **Câu hỏi đã đúng**: vibebiz xác nhận trong một câu rồi đi tiếp.
+- **Câu hỏi bạn đặt đã đúng**: vibebiz xác nhận một lần, ngay trong tin nhắn nêu nhận định khi chốt câu hỏi sau phần mở đầu hoặc khi làm tiếp.
 - **Nhiều việc tranh nhau cùng một khoản tiền hay cùng một nhóm người**: chọn việc nào chính là câu hỏi, kể cả phương án không làm việc nào.
 - **Đang có sự cố gây thiệt hại**, ví dụ các cửa hàng không thu được tiền: vibebiz giúp chặn thiệt hại trước, lưu ý tưởng lại và để phần chiến lược sau.
 

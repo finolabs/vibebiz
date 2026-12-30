@@ -406,6 +406,26 @@ class FigureCorrection(unittest.TestCase):
         self.assertIn('router "Contradictions"', resume)
 
 
+class QuestionConfirmation(unittest.TestCase):
+    def test_owner_hears_the_confirmation_once_beside_the_view(self):
+        framing = section("core/advise.md", "1. ")
+        rule = next(line for line in framing.splitlines() if line.startswith("- **The question is already right**"))
+        for part in ("one sentence", "first message", "once", "intake", "resume", "beside the view", "stands as asked"):
+            self.assertIn(part, rule)
+        done = next(line for line in framing.splitlines() if line.startswith("Done when"))
+        self.assertRegex(done, r"(?i)owner (?:has )?heard the confirmation")
+        self.assertIn("advise §1", section("core/router.md", "The loop"))
+
+    def test_confirmation_fits_in_the_first_of_the_three_resume_lines(self):
+        summary = section("src/skills/continue/SKILL.md", "5. ")
+        first = next(line for line in summary.splitlines() if line.startswith("1. "))
+        self.assertIn("advise §1", first)
+        example = (ROOT / "core/examples/continue.md").read_text(encoding="utf-8")
+        lines = [line for line in example.splitlines() if line.startswith("> ")]
+        self.assertEqual(len(lines), 3)
+        self.assertEqual(len(re.findall(r"[.?!](?= |$)", lines[0])), 2)
+
+
 def lines_with(phrase, tops=("core", "src/skills", "templates")):
     """The files that hold a phrase, once per occurrence."""
     return [rel for rel, text in shipped_files(tops) for _ in range(text.count(phrase))]
