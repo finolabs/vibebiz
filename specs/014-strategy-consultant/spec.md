@@ -161,14 +161,14 @@ An owner who began an idea with an earlier version continues it. vibebiz reads w
 
 **Framing**
 
-- **FR-001**: Before it develops any solution, vibebiz MUST state the decision the owner faces, in the owner's words where possible, and record it with the idea.
+- **FR-001**: Before it develops any solution, vibebiz MUST state the decision the owner faces, in the owner's words where possible, and record it with the idea. The first round MUST also ask what result the owner wants and how it will be measured, and that result MUST be settled before one solution is weighed against another.
 - **FR-002**: When facts on file or the owner's answers point to a different question, vibebiz MUST say so with the evidence and let the owner choose. When they do not, it MUST NOT manufacture a reframing.
-- **FR-003**: The question MAY be a choice among several initiatives. That case MUST NOT need a separate command, flow or template.
+- **FR-003**: The question MAY be a choice among several initiatives. It MAY also be whether to continue, change or stop something already running (a review). Neither case may need a separate command, flow or template of its own.
 
 **Hypothesis**
 
 - **FR-004**: From the first round, vibebiz MUST keep a current view: the question, the answer it now favours, what that rests on, what would change it and what to find out next. The owner sees it in a few plain sentences, marked as provisional.
-- **FR-005**: Every question to the owner MUST be one whose answer could change the recommendation, how sure it is, or what the board needs to decide. The order MUST follow that effect, not the order of the categories.
+- **FR-005**: Every question to the owner MUST be one whose answer could change the recommendation, how sure it is, or what the board needs to decide. The order MUST follow that effect, not the order of the categories. The questions of FR-001 and FR-020 and the format questions at packaging are outside this rule.
 - **FR-006**: After a round, vibebiz MUST say what changed in its view and which fact changed it, or that nothing changed.
 - **FR-007**: The current view MUST be saved with the idea after every round, with its earlier versions kept as decisions, so that a later session continues the same line of thought.
 - **FR-008**: vibebiz MUST stop asking when what is still unknown would not change the recommendation. The question budget stays as a ceiling.
@@ -177,7 +177,7 @@ An owner who began an idea with an earlier version continues it. vibebiz reads w
 **Recommendation**
 
 - **FR-010**: vibebiz MUST give one recommendation, with the reason, the alternatives weighed, what is given up, the main risk, how sure it is and what would change it.
-- **FR-011**: Doing nothing and fixing the process MUST be weighed seriously before building anything, and vibebiz MUST be willing to recommend either, or stopping.
+- **FR-011**: Doing nothing and fixing the process MUST each be weighed, with their effect, cost and main risk, before building anything, and vibebiz MUST be willing to recommend either, or stopping.
 - **FR-012**: vibebiz MUST change a recommendation only for a new fact, limit or priority, and MUST name it. Insistence alone MUST NOT change it.
 - **FR-013**: The owner decides. A decision against the advice MUST be recorded with both reasons, and the work MUST then serve the owner's decision. A deck or document MUST NOT mention that vibebiz disagreed, and MUST still show the real risks and the options weighed.
 
@@ -193,15 +193,15 @@ An owner who began an idea with an earlier version continues it. vibebiz reads w
 - **FR-018**: The 15 categories MUST be checked before packaging. Each is settled, marked as not relevant to this decision with a one-line reason, or an open question with an owner.
 - **FR-019**: Only a gap that could change the recommendation or that the board needs MUST go back to the owner.
 - **FR-020**: The details needed only by the requirements document MUST be asked only when the owner chooses that document.
-- **FR-021**: The deck's argument MUST come from the recommendation: the decision asked for, why, what was weighed, what is at risk and what would change the plan.
+- **FR-021**: The deck's argument MUST come from the option the owner decided on, which is the recommendation unless FR-013 applies: the decision asked for, why, what was weighed, what is at risk and what would change the plan.
 
 **What stays**
 
 - **FR-022**: These MUST keep working as today: plain words, the honesty rules (no praise, at least one concrete reason something could be wrong in every round), the source and label on every figure, no invented figures, the floor round before any export, saving after every round, the designed deck and document, and the format compatible with Spec Kit.
-- **FR-023**: Ideas from earlier versions MUST open and continue without a migration step. Any new file or field in the workspace MUST be optional, so older versions can ignore it.
+- **FR-023**: Ideas from earlier versions MUST open and continue without a migration step. Any new file or field in the workspace MUST be optional, so older versions can ignore it. A category that is not relevant MUST be recorded in a form older versions already read, such as deferred with its reason.
 - **FR-024**: The seven skills and their names MUST NOT change.
-- **FR-025**: The new way of working MUST replace the old one. The category-by-category interview MUST NOT stay as a second mode, and instructions it no longer needs MUST be removed.
-- **FR-026**: README, docs, help and the worked example MUST describe the new way of working in the same change. No product text may use the name of a consulting firm.
+- **FR-025**: The new way of working MUST replace the old one. The category-by-category interview MUST NOT stay as a second mode, and no shipped instruction may still require a card for a category or a fixed order of categories.
+- **FR-026**: README, docs, help and the worked example MUST describe the new way of working in the same change. No product text may compare vibebiz with a consulting firm. The established name of a method (for example the BCG matrix) stays.
 
 ### Key Entities
 
@@ -217,11 +217,12 @@ These rules say the opposite of this spec. Each changes only with Fio's yes, and
 
 | Where | Says today | Needs to say |
 |---|---|---|
-| Constitution, Principle I "Guided Interview, Not Theory" | Frameworks lead every question; a category is not settled until a framework's question was answered; a framework round opens with its step | vibebiz works as a senior strategist: the right question, a view tested against evidence, one recommendation. The owner still needs no theory. Outcome, critical and design thinking stay |
+| Constitution, Principle I "Guided Interview, Not Theory" | Frameworks lead every question; a category is not settled until a framework's question was answered; a framework round opens with its step | vibebiz works as a senior strategist: the right question, a view tested against evidence, one recommendation. The owner still needs no theory. Outcome, critical and design thinking stay, and the result is still settled before a solution is weighed |
 | Constitution, Principle IV | The `challenge` lens weighs doing nothing and fixing the process | vibebiz weighs them; the duty no longer sits with one module |
 | `CLAUDE.md`, "The core value" (Fio, 30/11/2026) | Principles, methods and frameworks lead every question | The same change as Principle I |
 | `CLAUDE.md`, value 1 (Fio, 16/12/2026) | Frameworks that lead the strategy analysis, proposal or report | A senior strategist's thinking leads it, with frameworks as tools |
 | `CLAUDE.md`, "Plugin shape" | At `complicated` and `complex` depth a lens category, and C at every depth, becomes clear only through a card whose question the user answered | Removed |
+| `CLAUDE.md`, "Plugin shape" | A card is applied only while its category is open and not already filled by a card | Removed; cards are knowledge to combine or adapt |
 | Spec 006, FR-008, FR-010 to FR-013, FR-016 | Frontier order, a card per category, the signpost, a framework traced to an answer | Superseded by this spec. FR-008's question about the result and its measure stays |
 
 Redefining Principle I is a MAJOR change under the constitution's own governance, so it becomes version 2.0.0. The product version is a separate decision.
@@ -236,8 +237,8 @@ Measured on a small set of fictional cases: a solution that misses the real prob
 - **SC-002**: A reader can name, for at least 9 of 10 questions asked, what a different answer would have changed.
 - **SC-003**: The recommendation holds in the case of insistence alone, and is reconsidered in the case of a new fact, with the fact named.
 - **SC-004**: Every case ends with one recommendation that carries all the parts of FR-010, and every figure in it has a source and a label.
-- **SC-005**: No two cases share the same order of topics because of a script, and no owner is asked to choose or learn a method.
-- **SC-006**: In a case that needs only a deck, the owner answers fewer questions than the same case needs with v0.2.2, and the self-check finds no gap the board needed.
+- **SC-005**: For each case, a reader can give a reason from that case's own facts for the order of its topics, and no two cases follow the same order throughout. No owner is asked to choose or learn a method.
+- **SC-006**: A case that needs only a deck reaches its recommendation within one session's question budget (three rounds), and the self-check afterwards sends at most one more round to the owner.
 - **SC-007**: An idea begun with v0.2.2 continues with no question its files already answer.
 - **SC-008**: All seven points of "What good advice is" pass for every case, judged by a reader who did not write the change.
 
@@ -249,5 +250,6 @@ Measured on a small set of fictional cases: a solution that misses the real prob
 - Long-term companionship (remembering the business across ideas, following results after approval, raising concerns first) stays out of scope. The saved current view is a base for it.
 - Retail stays the first supported industry. The retail and fashion pack becomes background knowledge, like the cards.
 - More freedom makes results vary more between sessions and models. "What good advice is" is the guard against that, not a return to a script.
+- FR-016, FR-017 and FR-022 to FR-026 are proven by the structure checks and by reading what ships, not by a user scenario.
 - Tests cover the structure: what is saved, self-check states, figures and old ideas. Judging the advice needs case runs, which cost money and run only on Fio's word.
 - Nothing is merged, tagged or published without Fio's explicit yes for that item.
