@@ -4,9 +4,16 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-30
+
 Vibebiz now works the way a senior strategist does. It looks for the question that matters, tells you what it thinks and why, asks only what could change its advice, and ends with one recommendation. You decide.
 
 **Ideas in progress**: open them with `continue`, as before. Your answers, decisions, status and packaged decks stay as they are; vibebiz writes its view from what is on file and does not ask again. Once you have gone on with an idea in this version, do not go back to v0.2.2 or earlier half way: those versions do not read the saved advice and return to the old way of asking. People who share a workspace should update together.
+
+### Known gaps
+
+- If you ask how to share an idea's page, vibebiz's view can still reach the people you share it with in two rare cases. In an app that cannot run vibebiz's own commands, an earlier view may stay in the page's source after vibebiz sends the version without it. A page that already shows no view is not held in place, so a later session can add the view before you share. Look at the page again just before you share it.
+- The idea page was not tried on a live hosted page for this release. The fixes to figure corrections, to confirming a sound question and to resuming an idea were checked against the written rules, not in new trial conversations.
 
 ### Added
 
