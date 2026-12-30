@@ -396,6 +396,17 @@ class SharedFolder(unittest.TestCase):
 
 
 class QuestionBudget(unittest.TestCase):
+    def test_a_standing_decision_is_not_asked_again_at_the_offer(self):
+        step = next(l for l in (ROOT / "core" / "router" / "budget.md").read_text(encoding="utf-8").splitlines()
+                    if l.startswith("1. **Recommend on what is known**"))
+        self.assertIn('Skip this step whenever the owner\'s decision stands (advise §4 "Already decided")', step)
+        self.assertNotIn("a gap of theirs", step)
+
+    def test_a_session_resets_the_budget_before_a_kept_request(self):
+        start = section("core/router.md", "The loop").strip().splitlines()[0]
+        self.assertTrue(start.startswith("At session start, reset `budget_rounds_used` to `0` before anything else."), start)
+        self.assertLess(start.index("reset `budget_rounds_used`"), start.index('process it by "Requests for outputs"'))
+
     def test_the_plan_round_counts(self):  # constitution Principle II; spec 014 FR-008
         self.assertIn("This round counts toward the session's question budget", section("core/plan.md", "8. "))
         package = (ROOT / "core" / "package.md").read_text(encoding="utf-8")
