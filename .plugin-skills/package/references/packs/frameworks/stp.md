@@ -35,7 +35,7 @@ Three moves in order. Split the buyers into a few groups that buy for different 
 
 - The groups of buyers the user or the teams name, in their own words.
 - Any sales or customer report on file that splits buyers by age, channel, region, occasion or spend, with its source and period.
-- The outcome and its guardrail, from the outcome lens.
+- The outcome and its guardrail, from the Outcome section.
 - What buyers use today instead: the chain's own range, a competitor's, nothing.
 
 ## Questions

@@ -1,6 +1,6 @@
 # Module: companions
 
-Offer, once per workspace, to set up a companion that makes the outputs better, and set it up on the user's yes where this host lets the agent do it. A companion is a plugin, skill or connector vibebiz uses but does not ship: diagram-design for diagrams and brand, frontend-design for the look of the board deck, the Google tools for Slides and Docs, the app's own PowerPoint and Word skills for those files. Used by `package` (its sections 4, 5, 7 and 9b) and, read only, by `help`.
+Offer, once per workspace, to set up a companion that makes the outputs better, and set it up on the user's yes where this host lets the agent do it. A companion is a plugin, skill or connector vibebiz uses but does not ship: diagram-design for diagrams and brand, frontend-design for the look of the board deck and the document, the Google tools for Slides and Docs, the app's own PowerPoint and Word skills for those files. Used by `package` (its sections 4, 5, 7 and 9b) and, read only, by `help`.
 
 - **Writes** (package only): `companions` in `constitution.md`, nothing else in that file; on a yes, the host's own plugin install for the named companion.
 - **Asks through**: `references/core/ask-protocol.md`; the companion question is not counted against the question budget.
@@ -11,8 +11,8 @@ Everything the user reads follows `references/core/writing-rules.md`, in the ide
 
 | Id | What it adds, in one plain sentence | Present in this session when |
 |---|---|---|
-| `diagram-design` | the diagrams are drawn as pictures instead of tables, in the brand colors of its brand profile | the session lists a skill named `diagram-design` (with or without a `plugin:` prefix) |
-| `frontend-design` | the board deck is designed with Anthropic's own design guidance beside vibebiz's, for a more distinctive look | the session lists a skill named `frontend-design` (with or without a `plugin:` prefix) |
+| `diagram-design` | the diagrams come from a tool made for them, in the brand colors of its brand profile | the session lists a skill named `diagram-design` (with or without a `plugin:` prefix) |
+| `frontend-design` | the deck and the document are designed with Anthropic's own design guidance beside vibebiz's, for a more distinctive look | the session lists a skill named `frontend-design` (with or without a `plugin:` prefix) |
 | `google` | the board view goes to Google Slides and the tech view to Google Docs, in the user's own Drive | the session has a tool or skill that creates the Google file the user asked for (`references/core/package.md` section 4) |
 | `pptx` | the board view also comes as a PowerPoint file | this is Claude Code in the Claude desktop app, not Cowork and not a terminal, and the session lists Anthropic's own `pptx` skill (`anthropic-skills:pptx`) |
 | `docx` | the tech view also comes as a Word file | the same, with Anthropic's own `docx` skill (`anthropic-skills:docx`) |
@@ -47,7 +47,7 @@ Re-read `constitution.md` just before writing and change only this key; the rest
 
 ## 3. When to ask
 
-Check each companion the run needs: diagram-design when at least one brief is to be rendered; frontend-design when package §7 step 5 will design the board deck and §5 has a row for this host; google, `pptx` and `docx` when the user asked for that file (in the format round, or in their own words) and this session has no tool for it.
+Check each companion the run needs: diagram-design when at least one brief is to be rendered; frontend-design when §5 has a row for this host, since package §7 step 5 always designs; google, `pptx` and `docx` when the user asked for that file (in the format round, or in their own words) and this session has no tool for it.
 
 **PowerPoint and Word by app.** Package offers them only in Claude Code in the Claude desktop app, with a local folder: as a choice of the format round when the companion is present, or when it is missing and neither `answer: never` nor a `reminded` date is on file. No other app, Cowork included, has a companion whose file was made and checked, so there they are not a choice even when the session lists the skills, §4's question is not asked, nothing is recorded, and `references/core/package.md` section 4 says what to tell a user who asks.
 
@@ -67,19 +67,19 @@ Follow the first matching row:
 
 **diagram-design and frontend-design are checked together**, at the point package section 5 names (frontend-design also when the idea has no brief). When both need §4's question, ask it once for the two, naming each by what it adds; the answer is recorded under both ids, and a user who wants only one says so in free text.
 
-Without the companion the run goes on as before: the deck designed with vibebiz's own guidance, tables with "chưa có sơ đồ" and the templates' neutral look, or the web page for that view. The run never waits on a setup. The plain statement that a format is not available in this session is the package module's and is always made; this module decides only whether the setup is offered or mentioned.
+Without the companion the run goes on as before: the pages and their diagrams designed with vibebiz's own guidance, or the web page for that view. The run never waits on a setup. The plain statement that a format is not available in this session is the package module's and is always made; this module decides only whether the setup is offered or mentioned.
 
 ## 4. The question
 
 Ask one question through the question tool, in its own round, at the moment the package module names. **The offer of diagram-design, frontend-design or both never becomes a plain-text question**: when the tool is missing or the call fails, ask nothing and go on packaging; one line of the closing message says what was not offered and that "cài giúp tôi" sets it up, recorded as `later` with `reminded` today. For diagram-design and frontend-design it also says why they are safe to add, with these facts and no wider promise: frontend-design is published by Anthropic, the maker of Claude, and holds only written guidance, no program; diagram-design is open source under the MIT license, so anyone can read all of it; both come only from their official source, and the user can remove them at any time. When the google question falls in the same run as package section 4's question about the other format, ask both in one round, that question first.
 
-The question says what the companion adds (§1) in one plain sentence, and that this run goes on with tables or the other format either way. Options, in this order:
+The question says what the companion adds (§1) in one plain sentence, and that this run goes on without it, or with the other format, either way. Options, in this order:
 
 1. **"Cài giúp tôi (Đề xuất)"** where §5 gives this host a command the agent runs: "Em cài ngay trong phiên này; ứng dụng có thể hỏi anh/chị cho phép." Where §5 gives only steps for the user, the label is **"Hướng dẫn tôi cài (Đề xuất)"**: "Em chỉ từng bước ngắn, anh/chị tự bấm." For google, add: "Anh/chị tự đăng nhập tài khoản Google."
 2. **"Để sau"**: "Lần đóng gói sau em nhắc một dòng, không hỏi lại."
-3. **"Không cần"**: "Em không hỏi lại; tài liệu vẫn dùng bảng." (for frontend-design alone: "Em không hỏi lại; em vẫn thiết kế bản trình bày theo hướng dẫn sẵn có."; for google, PowerPoint and Word: "vẫn dùng bản trên Claude hoặc trang web").
+3. **"Không cần"**: "Em không hỏi lại; em vẫn tự thiết kế và tự vẽ sơ đồ." (for frontend-design alone: "Em không hỏi lại; em vẫn thiết kế bản trình bày theo hướng dẫn sẵn có."; for google, PowerPoint and Word: "vẫn dùng bản trên Claude hoặc trang web").
 
-Example, diagram-design on Claude Code: "Bản trình bày đang dùng bảng ở chỗ sơ đồ. Nếu cài thêm phần vẽ sơ đồ (diagram-design), các sơ đồ sẽ hiện thành hình theo màu của công ty. Lần này em vẫn đóng gói bằng bảng. Anh/chị muốn thế nào?"
+Example, diagram-design on Claude Code: "Em vẫn tự vẽ được các sơ đồ trong bản trình bày. Nếu cài thêm phần chuyên vẽ sơ đồ (diagram-design), những lần sau sơ đồ sẽ chi tiết hơn và theo đúng màu của công ty. Lần này em vẫn đóng gói ngay. Anh/chị muốn thế nào?"
 
 Example, both missing: "Bản trình bày có thể đẹp hơn nếu cài thêm hai phần miễn phí: hướng dẫn thiết kế của Anthropic, hãng làm ra Claude (frontend-design), và phần vẽ sơ đồ (diagram-design). Cả hai an toàn để cài: phần đầu chỉ gồm hướng dẫn bằng chữ, phần sau là mã nguồn mở, và em chỉ lấy từ nguồn chính thức. Anh/chị gỡ ra lúc nào cũng được. Không cài thì em vẫn thiết kế bản trình bày như thường. Anh/chị muốn thế nào?"
 

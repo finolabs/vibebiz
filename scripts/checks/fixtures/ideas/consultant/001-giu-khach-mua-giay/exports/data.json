@@ -1,0 +1,223 @@
+{
+  "weighed": [
+    {
+      "kind": "measure",
+      "text": "Tỷ lệ khách quay lại trong 90 ngày, lấy từ sổ bán hàng.",
+      "ref": "D-001"
+    },
+    {
+      "kind": "cheaper-option",
+      "text": "Giữ đủ cỡ rẻ hơn nhưng chỉ giúp khách đã tới cửa hàng.",
+      "ref": "D-002"
+    },
+    {
+      "kind": "risk",
+      "text": "Khách không muốn cài thêm ứng dụng, nên có ngưỡng dừng sau ba tháng.",
+      "ref": "D-003"
+    },
+    {
+      "kind": "assumption",
+      "text": "Có đủ khách chịu dùng ứng dụng trong ba tháng đầu.",
+      "ref": "A-002"
+    }
+  ],
+  "idea": {
+    "id": "001",
+    "title": "Giữ khách mua giày quay lại",
+    "language": "vi",
+    "version": "2026-12-29",
+    "draft": false,
+    "estimate_status": "not-applicable"
+  },
+  "board": {
+    "order": [
+      1,
+      3,
+      2,
+      4,
+      8,
+      7,
+      9,
+      "appendix"
+    ],
+    "left_out": [
+      {
+        "n": 5,
+        "reason": "Cách khách dùng ứng dụng không đổi quyết định chi"
+      },
+      {
+        "n": 6,
+        "reason": "Phạm vi đợt đầu đã nằm trong phần kế hoạch"
+      }
+    ],
+    "slides": [
+      {
+        "n": 1,
+        "title": "Duyệt {{N-03}} để làm ứng dụng tích điểm trong sáu tháng",
+        "message": "Ba cửa hàng cùng chạy từ tháng 2.",
+        "source_fields": [
+          "Plan"
+        ],
+        "blocks": [],
+        "diagram": null,
+        "frameworks": []
+      },
+      {
+        "n": 3,
+        "title": "Đích đến là {{N-02}} khách quay lại trong 90 ngày",
+        "message": "Đo bằng sổ bán hàng của ba cửa hàng.",
+        "source_fields": [
+          "Outcome",
+          "SC-001"
+        ],
+        "blocks": [
+          {
+            "type": "text",
+            "text": "Hiện nay là {{N-01}}."
+          }
+        ],
+        "diagram": null,
+        "frameworks": []
+      },
+      {
+        "n": 2,
+        "title": "Trong 100 khách mua lần đầu, chỉ {{N-01}} quay lại",
+        "message": "Chưa có gì nhắc khách trở lại sau lần mua đầu.",
+        "source_fields": [
+          "Problem & Why"
+        ],
+        "blocks": [],
+        "diagram": null,
+        "frameworks": []
+      },
+      {
+        "n": 4,
+        "title": "Ứng dụng tích điểm giữ liên lạc được với khách đã rời cửa hàng",
+        "message": "Đã cân nhắc giữ đủ cỡ, gọi điện chăm sóc và không làm gì.",
+        "source_fields": [
+          "Alternatives"
+        ],
+        "blocks": [
+          {
+            "type": "text",
+            "text": "Giữ đủ cỡ rẻ hơn nhưng chỉ giúp khách đã tới cửa hàng."
+          }
+        ],
+        "diagram": null,
+        "frameworks": []
+      },
+      {
+        "n": 8,
+        "title": "Rủi ro lớn nhất là khách không cài ứng dụng",
+        "message": "Dừng nếu sau ba tháng dưới {{N-04}} dùng ứng dụng.",
+        "source_fields": [
+          "Cost & Risk"
+        ],
+        "blocks": [
+          {
+            "type": "text",
+            "text": "Hết cỡ vẫn có thể làm khách bỏ về."
+          }
+        ],
+        "diagram": null,
+        "frameworks": [
+          {
+            "id": "pre-mortem",
+            "name": "Pre-mortem",
+            "result": "Khách không cài ứng dụng"
+          }
+        ]
+      },
+      {
+        "n": 7,
+        "title": "Sáu tháng cần {{N-03}}",
+        "message": "Con số này là giả định theo quy mô vừa.",
+        "source_fields": [
+          "Cost & Risk"
+        ],
+        "blocks": [],
+        "diagram": null,
+        "frameworks": []
+      },
+      {
+        "n": 9,
+        "title": "Xem lại sau ba tháng rồi mới đi tiếp",
+        "message": "Chủ chuỗi quyết định tiếp tục hay dừng.",
+        "source_fields": [
+          "Plan"
+        ],
+        "blocks": [],
+        "diagram": null,
+        "frameworks": []
+      },
+      {
+        "n": "appendix",
+        "title": "Các con số giả định và điều còn chờ",
+        "message": "Chi phí và mục tiêu là giả định; phí nền tảng chờ nhà cung cấp trả lời.",
+        "source_fields": [
+          "Assumptions",
+          "Open questions"
+        ],
+        "blocks": [
+          {
+            "type": "text",
+            "text": "Giả định: {{N-02}}, {{N-03}}, {{N-04}}."
+          },
+          {
+            "type": "list",
+            "id": "weighed-for-you",
+            "title": "Những điều đã cân nhắc",
+            "items": [
+              "Tỷ lệ khách quay lại trong 90 ngày, lấy từ sổ bán hàng. (D-001)",
+              "Giữ đủ cỡ rẻ hơn nhưng chỉ giúp khách đã tới cửa hàng. (D-002)",
+              "Khách không muốn cài thêm ứng dụng, nên có ngưỡng dừng sau ba tháng. (D-003)",
+              "Có đủ khách chịu dùng ứng dụng trong ba tháng đầu. (A-002)"
+            ]
+          }
+        ],
+        "diagram": null,
+        "frameworks": []
+      }
+    ]
+  },
+  "framework_trace": true,
+  "numbers": [
+    {
+      "id": "N-01",
+      "value": 20,
+      "unit": "%",
+      "source": "Sổ bán hàng ba cửa hàng",
+      "period": "quý 4/2026",
+      "label": "measured"
+    },
+    {
+      "id": "N-02",
+      "value": 26,
+      "unit": "%",
+      "source": "Mục tiêu của chủ chuỗi",
+      "period": "sau sáu tháng",
+      "label": "assumed"
+    },
+    {
+      "id": "N-03",
+      "value": 150,
+      "unit": "triệu đồng",
+      "source": "Kế hoạch, cỡ M",
+      "period": "sáu tháng",
+      "label": "assumed"
+    },
+    {
+      "id": "N-04",
+      "value": 500,
+      "unit": "khách",
+      "source": "Ngưỡng dừng của chủ chuỗi",
+      "period": "sau ba tháng",
+      "label": "assumed"
+    }
+  ],
+  "gaps": [],
+  "links": {
+    "board_artifact": null,
+    "slides": null
+  }
+}

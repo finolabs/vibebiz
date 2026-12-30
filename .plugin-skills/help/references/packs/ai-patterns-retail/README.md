@@ -1,6 +1,6 @@
 # Retail AI and automation patterns
 
-A catalog of nine common patterns in retail. The solution-sketch lens uses it when it checks whether a rule, automation or AI fits an idea; the challenge lens uses it to test cost and risk.
+A catalog of nine common patterns in retail. Use it to check whether a rule, an automation or AI fits an idea, and to test cost and risk.
 
 ## How to use
 

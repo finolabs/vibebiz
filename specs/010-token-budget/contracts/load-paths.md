@@ -7,7 +7,7 @@ Owner: `scripts/checks/load_paths.json` (dev only, never shipped) and `scripts/c
 ```json
 {
   "budgets": {"idea": 19500, "continue": 18000, "status": 4000, "package": 25000,
-              "constitution": 6500, "help": 4500, "descriptions": 420, "skill_files": 6300,
+              "constitution": 6500, "help": 4500, "vibebiz": 125, "descriptions": 420, "skill_files": 6300,
               "idea_round": 4000},
   "paths": {
     "idea": {"typical": {"always": ["SKILL.md", "references/core/workspace.md", "…"],

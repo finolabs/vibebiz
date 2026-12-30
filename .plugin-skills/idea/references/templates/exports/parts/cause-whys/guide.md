@@ -15,7 +15,7 @@ none
 
 Five whys from a symptom to its root cause (slide 2); a leading indicator's chain on slide 3.
 
-Framework map: `five-whys` (title-rail).
+Framework map: `five-whys`.
 
 ## Fallback
 

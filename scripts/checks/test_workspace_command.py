@@ -25,7 +25,6 @@ sys.path.insert(0, str(REPO / "scripts"))
 from test_index import check_index, read_block  # noqa: E402
 
 COMMAND = REPO / "templates" / "workspace" / "vibebiz_ws.py"
-PREREQUISITES = REPO / "templates" / "workspace" / "prerequisites.json"
 WORKSPACE = HERE / "fixtures" / "workspace" / "valid"
 INDEX_CASES = REPO / "evals" / "index"
 IDEA_001 = "specs/001-nhac-khach-cu-quay-lai"
@@ -206,6 +205,23 @@ class Toc(_Workspace):
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual((self.root / "index.html").read_text(encoding="utf-8"), own)
 
+    def test_malformed_index_block_is_left_alone(self):
+        index = self.root / "index.html"
+        html = index.read_text(encoding="utf-8").replace('"ideas": [', '"ideas": [,', 1)
+        index.write_text(html, encoding="utf-8")
+        result = run("toc", self.root)
+        self.assertIn("malformed vibebiz-data JSON", result.stderr)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(index.read_text(encoding="utf-8"), html)
+
+    def test_rebuild_drops_index_rows_with_empty_specs(self):
+        self.assertTrue(self.block()["ideas"])
+        shutil.rmtree(self.root / IDEA_001)
+        shutil.rmtree(self.root / IDEA_002)
+        result = run("toc", self.root)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.block()["ideas"], [])
+
     def test_not_a_workspace_writes_nothing(self):
         empty = self.tmp / "empty"
         empty.mkdir()
@@ -310,29 +326,6 @@ class Coverage(_Workspace):
         self.assertEqual(coverage.read_bytes(), before)
 
 
-class Frontier(_Workspace):
-    def test_prerequisites(self):
-        coverage = self.root / IDEA_001 / "coverage.md"
-        for code in "ABCDEFGHIJKLMNO":
-            set_category(coverage, code, "missing")
-        result = summary(run("frontier", self.root, IDEA_001))
-        self.assertEqual([c["code"] for c in result["frontier"]], ["A", "N"])
-        set_category(coverage, "A", "clear")
-        set_category(coverage, "C", "partial")
-        result = summary(run("frontier", self.root, IDEA_001))
-        self.assertEqual([c["code"] for c in result["frontier"]], ["B", "C", "N"])
-        self.assertEqual([c["code"] for c in result["pending"]], ["D"])
-
-    def test_prerequisite_table_matches_router(self):
-        rows = re.findall(
-            r"^\| ([A-O]) \| [^|]+ \| [^|]+ \| ([^|]+) \|$",
-            (REPO / "core" / "router.md").read_text(encoding="utf-8"), re.M,
-        )
-        expected = {code: [] if p.strip() == "none" else [x.strip() for x in p.split(",")] for code, p in rows}
-        self.assertEqual(len(expected), 15)
-        self.assertEqual(json.loads(PREREQUISITES.read_text(encoding="utf-8")), expected)
-
-
 class Containment(_Workspace):
     """Reads and writes stay inside the workspace: no link, escape or special file is followed."""
 
@@ -349,24 +342,18 @@ class Containment(_Workspace):
         self.assertEqual(snapshot(self.outside), self.outside_before)
 
     def test_absolute_path_outside_root_refused(self):
-        for command in ("coverage", "frontier"):
-            with self.subTest(command=command):
-                self.assert_refused(run(command, self.root, self.outside))
+        self.assert_refused(run("coverage", self.root, self.outside))
 
     def test_escaping_relative_path_refused(self):
-        for command in ("coverage", "frontier"):
-            with self.subTest(command=command):
-                self.assert_refused(run(command, self.root, "specs/../../outside"))
+        self.assert_refused(run("coverage", self.root, "specs/../../outside"))
 
     def test_absolute_path_inside_root_accepted(self):
-        result = run("frontier", self.root, self.root / IDEA_001)
+        result = run("coverage", self.root, self.root / IDEA_001)
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_linked_idea_folder_refused(self):
         (self.root / "specs" / "003-lien-ket").symlink_to(self.outside, target_is_directory=True)
-        for command in ("coverage", "frontier"):
-            with self.subTest(command=command):
-                self.assert_refused(run(command, self.root, "specs/003-lien-ket"))
+        self.assert_refused(run("coverage", self.root, "specs/003-lien-ket"))
         result = run("toc", self.root)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(summary(result)["unreadable"], ["003"])
@@ -427,9 +414,9 @@ class RootAndEntries(_Workspace):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(check_index(root / "index.html"), [])
         self.assertFalse((self.tmp / "project" / "index.html").exists())
-        result = run("frontier", self.tmp / "project", IDEA_001)
+        result = run("coverage", self.tmp / "project", IDEA_001)
         self.assertEqual(result.returncode, 0, result.stderr)
-        result = run("frontier", self.tmp / "project", root / IDEA_001)
+        result = run("coverage", self.tmp / "project", root / IDEA_001)
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_unrelated_files_do_not_hide_the_vibebiz_subfolder(self):

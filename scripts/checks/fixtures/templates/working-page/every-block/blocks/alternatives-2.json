@@ -1,0 +1,33 @@
+{
+  "id": "alternatives-2",
+  "topic": "alternatives",
+  "block": {
+    "type": "compare",
+    "form": "cards",
+    "emphasis": 0,
+    "relation": "sequence",
+    "sides": [
+      {
+        "label": "Thí điểm",
+        "ref": "N-07",
+        "items": [
+          "Nhắc khách sau 30 ngày",
+          "Danh sách khách cho nhân viên"
+        ]
+      },
+      {
+        "label": "Sau thí điểm",
+        "items": [
+          "Mở rộng ra mọi cửa hàng",
+          "Gợi ý món theo lần mua trước"
+        ]
+      }
+    ]
+  },
+  "from": [
+    {
+      "field": "spec.md: Phạm vi",
+      "text": "Thí điểm ở 5 cửa hàng trước, mở rộng sau khi đạt mục tiêu."
+    }
+  ]
+}

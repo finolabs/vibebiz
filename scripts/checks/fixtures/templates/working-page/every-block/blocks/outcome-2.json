@@ -1,0 +1,32 @@
+{
+  "id": "outcome-2",
+  "topic": "outcome",
+  "block": {
+    "type": "tree",
+    "title": "Chỉ số chính kéo doanh thu từ khách cũ",
+    "root": "Doanh thu từ khách cũ",
+    "children": [
+      {
+        "label": "Số khách quay lại",
+        "text": "Tỷ lệ quay lại",
+        "ref": "N-01",
+        "to_ref": "N-02",
+        "highlight": true
+      },
+      {
+        "label": "Số lần mua mỗi khách",
+        "text": "giữ nguyên"
+      },
+      {
+        "label": "Giá trị mỗi lần mua",
+        "text": "giữ nguyên"
+      }
+    ]
+  },
+  "from": [
+    {
+      "field": "spec.md: Kết quả mong muốn",
+      "text": "Doanh thu từ khách cũ tăng nhờ số khách quay lại; số lần mua và giá trị mỗi lần giữ nguyên."
+    }
+  ]
+}

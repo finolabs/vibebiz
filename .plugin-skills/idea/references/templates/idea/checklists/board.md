@@ -7,8 +7,9 @@
 <!--
   Written by the checklist module at readiness. Mark an item [x] only when the
   idea's files satisfy it; leave it unchecked and add a short inline note
-  (which file, what is missing) otherwise. An unchecked item returns the idea
-  to the interview, or packaging continues only as a labelled draft.
+  (which file, what is missing) otherwise. An unchecked item is a gap only the
+  owner can fill: it is asked once, or packaging continues as a labelled draft
+  (core/self-check.md §3).
   Item ids are CHK001, CHK002, ... in order. Headings and items stay in
   English; inline notes are in the idea's language. In a review, CHK008 to
   CHK016 test the review deck's roles 1 to 9 instead (core/checklist.md).
@@ -19,10 +20,10 @@
 - [ ] CHK001 Problem and why (A) is settled: clear, or waiting only on named open questions
 - [ ] CHK002 Outcome and measurement (C) is settled: clear, or waiting only on named open questions
 - [ ] CHK003 Alternatives (D) is settled: clear, or waiting only on named open questions
-- [ ] CHK004 Scope and behavior (E) is settled: clear, or waiting only on named open questions
+- [ ] CHK004 Scope and behavior (E) is settled: clear, waiting only on named open questions, or open only in details the builders need
 - [ ] CHK005 AI fit (F) is settled, or the idea does not involve AI
 - [ ] CHK006 Cost (M) has at least an S, M or L size
-- [ ] CHK007 Every other category is clear, deferred with a recorded reason, or waiting only on named open questions
+- [ ] CHK007 Every other category is clear, deferred with a recorded reason, waiting only on named open questions, or open only in details the builders need
 
 ## Slide content (spec Appendix D)
 

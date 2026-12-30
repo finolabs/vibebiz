@@ -3,7 +3,6 @@
     python3 -I vibebiz_ws.py toc      <opened-folder>
     python3 -I vibebiz_ws.py status   <opened-folder>
     python3 -I vibebiz_ws.py coverage <opened-folder> <idea-folder>
-    python3 -I vibebiz_ws.py frontier <opened-folder> <idea-folder>
 
 <opened-folder> is the folder the user chose, trusted as given; the workspace
 root is that folder or its `vibebiz/` subfolder. <idea-folder> is relative to
@@ -375,8 +374,13 @@ def toc(path):
 def toc_in(root):
     if root.mode("index.html") is not None:
         html = root.read("index.html")
-        if not BLOCK.search(html):
+        match = BLOCK.search(html)
+        if not match:
             raise Failure("index.html has no vibebiz-data block; it is the user's own file and was left as is")
+        try:
+            json.loads(match[2])
+        except ValueError as exc:
+            raise Failure("index.html has malformed vibebiz-data JSON and was left as is") from exc
     else:
         html = (HERE / "index.html").read_text(encoding="utf-8")
     try:
@@ -532,28 +536,10 @@ def coverage_in(folder):
     return {"ok": True, "clear": clear, "of": 15}
 
 
-def frontier(path, idea):
-    with workspace(path) as root, idea_folder(root, path, idea) as folder:
-        cats = categories(folder.frontmatter("coverage.md"))
-    prereq = json.loads((HERE / "prerequisites.json").read_text(encoding="utf-8"))
-    state = {code: cats[code].get("status") or "missing" for code in CODES}
-    settled = {code for code, s in state.items() if s in ("clear", "deferred")}
-    ready, pending = [], []
-    for code in CODES:
-        if state[code] not in ("missing", "partial"):
-            continue
-        open_prereqs = [p for p in prereq[code] if p not in settled]
-        if not open_prereqs:
-            ready.append({"code": code, "status": state[code]})
-        elif all(state[p] == "partial" for p in open_prereqs):
-            pending.append({"code": code, "status": state[code], "waits_on": open_prereqs})
-    return {"ok": True, "frontier": ready, "pending": pending}
-
-
 def main(argv):
-    commands = {"toc": (toc, 1), "status": (status, 1), "coverage": (coverage, 2), "frontier": (frontier, 2)}
+    commands = {"toc": (toc, 1), "status": (status, 1), "coverage": (coverage, 2)}
     if not argv or argv[0] not in commands or len(argv) - 1 != commands[argv[0]][1]:
-        print("usage: vibebiz_ws.py toc|status <opened-folder> | coverage|frontier <opened-folder> <idea-folder>",
+        print("usage: vibebiz_ws.py toc|status <opened-folder> | coverage <opened-folder> <idea-folder>",
               file=sys.stderr)
         return 2
     func = commands[argv[0]][0]

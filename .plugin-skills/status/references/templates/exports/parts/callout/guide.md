@@ -14,7 +14,7 @@ none
 
 ## Use when
 
-A root cause, a guardrail or a warning that supports the slide's title, beside the hero (slide 2 root cause with `tone: "risk"` and `place: "hero"`; slide 3 guardrail). Writing rule Pyramid/SCQA can open a `focus-banner` slide with one.
+A root cause, a guardrail or a warning that supports the slide's title (slide 2 root cause with `tone: "risk"`; slide 3 guardrail).
 
 ## Fallback
 

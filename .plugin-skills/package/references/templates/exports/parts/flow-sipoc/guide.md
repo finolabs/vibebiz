@@ -14,7 +14,7 @@ none
 
 Suppliers, inputs, process, outputs and customers of one process (SIPOC, slide 5).
 
-Framework map: `sipoc` (hero-full).
+Framework map: `sipoc`.
 
 ## Fallback
 

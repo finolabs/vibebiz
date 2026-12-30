@@ -2,6 +2,8 @@
 
 **Feature**: `009-template-redesign` | **Binds**: `core/package.md` §6–§7 and §11, `core/export-guidelines.md`, `src/templates/exports/parts/*/guide.md`, `parts/framework-map.json`, the reference command, the coverage check.
 
+> **Since spec 013 (16/12/2026)**: the pack command no longer fills a `composition`, assembles a view or measures its fit: it fills the designed source of each page from `data.json` and checks it. `framework-map.json` and the part guides still say which block carries a framework's content, without a layout. The rest of this contract holds where `core/package.md` still says the same.
+
 ## Who does what (FR-031, FR-032)
 
 | Step | Owner | Why |

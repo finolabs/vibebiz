@@ -1,0 +1,31 @@
+{
+  "id": "risk-2",
+  "topic": "risk",
+  "block": {
+    "type": "controls",
+    "title": "Ba lớp kiểm soát",
+    "items": [
+      {
+        "text": "Tối đa một tin mỗi tháng",
+        "note": "Giới hạn tần suất"
+      },
+      {
+        "text": "Kiểm tra số điện thoại",
+        "note": "Trước khi thí điểm",
+        "icon": "phone"
+      },
+      {
+        "text": "Dừng nếu vượt {{N-09}}",
+        "stop": true,
+        "threshold_ref": "N-09",
+        "months": 2
+      }
+    ]
+  },
+  "from": [
+    {
+      "field": "spec.md: Rủi ro",
+      "text": "Một tin mỗi tháng; kiểm tra số điện thoại; dừng nếu vượt ngưỡng."
+    }
+  ]
+}

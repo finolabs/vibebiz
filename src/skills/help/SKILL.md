@@ -26,19 +26,19 @@ Help needs no working folder for any step. When a workspace is open, you may rea
 
 Done when each request in the message has its kind and its step.
 
-## 2. An idea: send it to the interview
+## 2. An idea: send it to its command
 
-Name the command and stop; the interview judges the idea with its own rules, and anything help says about the idea would bypass them.
+Name the command and stop; it advises on the idea by its own rules, and anything help says about the idea would bypass them.
 
 - If a working folder is open and an idea folder under `specs/` clearly matches what the user describes (its title in `coverage.md`), name `/vibebiz:continue` and that idea's title.
 - Otherwise name `/vibebiz:idea`.
 
-Say it in one or two sentences, for example: "Đây là một ý tưởng mới, anh/chị gõ `/vibebiz:idea` rồi kể lại ý tưởng; em sẽ hỏi từng vòng ngắn để làm rõ." Then stop. Done when the reply names exactly one command and asks nothing about the idea.
+Say it in one or two sentences, for example: "Đây là ý tưởng mới, anh/chị gõ `/vibebiz:idea` rồi kể lại ý tưởng; em sẽ nói nhận định và hỏi từng vòng ngắn." Then stop. Done when the reply names exactly one command and asks nothing about the idea.
 
 ## 3. A situation: route and stop
 
 1. Find the row of `situation-map.md` that matches the user's situation by meaning, not by keyword.
-2. Read that command's section in `references/docs/commands.md`.
+2. Read the matching section or bare-entry line in `references/docs/commands.md`.
 3. Reply in two or three sentences: the command in code style, why it fits in the user's words, and the first thing it will do. Describe only behavior that section states.
 4. Stop there: the user runs the command, by typing it or saying it in plain words, when ready; its steps and questions belong to it.
 

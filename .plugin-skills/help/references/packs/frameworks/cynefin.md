@@ -14,7 +14,7 @@ revisit_when: []
 
 # Cynefin
 
-Sort a situation by how well cause and effect can be known in advance, then match the way of working to it. vibebiz uses it as the router's depth rule: it decides how deep the interview goes, not which gap a question fills, so it fills no category (`fills` is empty) and never counts toward a lens's two cards.
+Sort a situation by how well cause and effect can be known in advance, then match the way of working to it. It is background for vibebiz's own judgement: when to act first, when to analyse and when only a small test can tell. It fills no category (`fills` is empty).
 
 The four kinds, in vibebiz's words:
 
@@ -27,13 +27,13 @@ When it is unclear which kind applies, the situation is not yet understood; trea
 
 ## When to use
 
-- Right after intake, before the first question round, for every idea.
+- It is unclear whether the answer can be worked out, or only tried.
 - Again whenever an answer or a hand edit changes what the classification rests on: who will react, whether the fix is known, whether a crisis is under way.
 
 ## When not to use
 
 - Not as a question to the user: a sales director should never be asked to pick a Cynefin domain or learn its names.
-- Not to judge whether the idea is good. A clear idea can still be the wrong priority, and a complex one can be worth testing; the challenge lens judges merit.
+- Not to judge whether the idea is good. A clear idea can still be the wrong priority, and a complex one can be worth testing; merit is judged from the options and risks.
 - Not to label a whole business or department. Classify this one idea in its current situation; parts of a large idea can sit in different kinds, so classify by the part with the most uncertainty.
 - Not to call an idea chaotic because the user is impatient or the deadline is close. Chaotic means harm happening now.
 
@@ -46,23 +46,21 @@ When it is unclear which kind applies, the situation is not yet understood; trea
 
 ## Questions
 
-The router answers these for itself from the inputs above; none of them is put to the user.
+vibebiz answers these for itself from the inputs above; none of them is put to the user.
 
 1. Is something hurting the business right now that the user is busy containing? If yes: chaotic.
 2. Does the business, or a common product, already have a fix that works for this exact situation, and is it cheap and easy to undo? If yes: clear.
 3. Could someone with the right data or expertise work out the answer before building anything? If yes: complicated.
 4. Does the result depend mainly on how customers or staff will behave, with no reliable way to know before trying? If yes: complex.
-5. Did the latest answers change any of the above? If yes: reclassify and say so.
+5. Did the latest answers change any of the above? If yes: the way of working changes with it.
 
 ## Writes to
 
 - `cynefin` in the idea's `coverage.md`: `clear`, `complicated`, `complex` or `chaotic`.
-- The depth the router applies from then on: the shortest path for clear, full lenses for complicated, a pilot with kill criteria for complex, stabilize first and no packaging for chaotic.
-- One plain sentence to the user, in their language, when the depth is first set or changes; never the framework's name.
+- The view in `advice.md`: apply the known fix, analyse first, recommend a small test with a stop rule, or handle the crisis before anything else. The owner sees that advice, never the framework's name.
 
 ## Common misuse
 
-- Defaulting every idea to complicated so nothing changes. The point of the rule is that depth changes.
 - Treating a complex idea as complicated because a vendor promises a result. A promise is not evidence of how the business's own customers will react.
 - Treating a clear idea as complex to look thorough, which spends the user's patience on questions that change nothing.
 - Classifying once and never revisiting after answers change.
@@ -72,7 +70,7 @@ The router answers these for itself from the inputs above; none of them is put t
 
 A fictional chain, Mây Fashion, has 30 stores and an online shop.
 
-- **Clear**: the sales director wants the daily sales report to show sell-through by size. The data already exists and other teams already read reports like it; it is cheap and easy to undo. The router asks only what is missing and moves quickly toward packaging.
-- **Complicated**: the director wants to choose a tool to reconcile cash-on-delivery payments from three delivery partners. Comparing tools and checking the data is analysis work; the router runs the full lenses.
-- **Complex**: the director wants an AI size advisor on product pages to cut returns. Nobody knows whether shoppers will trust it; the router steers toward testing it on one product line online against a comparable line without it for six weeks, outside the year-end sale, with a stop rule written in advance.
-- **Chaotic**: in the middle of the conversation the director says that, since this morning, stores cannot take card payments. The router says the payment problem needs handling first, records the idea as it stands and does not offer packaging until the situation is stable.
+- **Clear**: the sales director wants the daily sales report to show sell-through by size. The data already exists and other teams already read reports like it; it is cheap and easy to undo. The advice is to add it, and few questions are needed.
+- **Complicated**: the director wants to choose a tool to reconcile cash-on-delivery payments from three delivery partners. Comparing tools and checking the data is analysis work; the advice waits for that comparison.
+- **Complex**: the director wants an AI size advisor on product pages to cut returns. Nobody knows whether shoppers will trust it; the advice is to test it on one product line online against a comparable line without it for six weeks, outside the year-end sale, with a stop rule written in advance.
+- **Chaotic**: in the middle of the conversation the director says that, since this morning, stores cannot take card payments. vibebiz helps with the payment problem first, saves the idea as it stands and leaves packaging until the situation is stable.

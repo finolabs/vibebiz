@@ -16,7 +16,7 @@ none
 
 Where the idea acts in the chain of activities that make the margin (value chain, slide 2).
 
-Framework map: `value-chain` (hero-full).
+Framework map: `value-chain`.
 
 ## Fallback
 

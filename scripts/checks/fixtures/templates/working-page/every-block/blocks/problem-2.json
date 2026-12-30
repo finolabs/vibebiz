@@ -1,0 +1,16 @@
+{
+  "id": "problem-2",
+  "topic": "problem",
+  "block": {
+    "type": "ratio",
+    "ref": "N-01",
+    "total": 5,
+    "label": "khách quay lại trong 90 ngày"
+  },
+  "from": [
+    {
+      "field": "spec.md: Vấn đề và lý do",
+      "text": "Chưa tới 1 trong 5 khách quay lại trong 90 ngày."
+    }
+  ]
+}

@@ -4,8 +4,8 @@ The user workspace does not change: same layout, file names and `index.json`/`in
 
 ## Generated skill copy (`.plugin-skills/<skill>/`)
 
-- One folder per entry skill: `idea`, `continue`, `status`, `package`, `constitution`, `help`.
-- Holds `SKILL.md` (copied from `src/skills/<skill>/`) and `references/core/`, `references/templates/`, `references/packs/`; `help` also holds `references/docs/` and `references/examples/`.
+- One folder per entry skill: the six commands `idea`, `continue`, `status`, `package`, `constitution`, `help`, and the `vibebiz` entry router.
+- Holds `SKILL.md` (copied from `src/skills/<skill>/`) and `references/core/`, `references/templates/`, `references/packs/`; `help` and the entry router also hold `references/docs/` and `references/examples/`. The entry router has a single shared reference tree for all of its fallback command guides.
 - Never edited by hand; written only by the generator. State: **current** (byte-identical to what the generator would write) or **stale** (any difference, missing or extra file). A stale copy fails the checks.
 
 ## Host manifest

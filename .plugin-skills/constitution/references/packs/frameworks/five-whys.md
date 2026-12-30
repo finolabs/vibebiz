@@ -20,7 +20,7 @@ revisit_when: [A]
 # 5 Whys
 
 ## When to use
-- The user states a symptom ("doanh số giảm", "khách phàn nàn nhiều") and the cause is still open in the problem category.
+- The user states a symptom ("doanh số giảm", "khách phàn nàn nhiều") and the cause is still open.
 - One chain of events explains the problem, and the user can point to a recent real case.
 - The user jumps to a solution ("cần một chatbot") and you need to know what it would fix.
 
@@ -42,7 +42,7 @@ Start from the real case, then ask "why" about each answer in turn. Stop when th
 Ask for evidence at each step: a number, a report or a person who saw it.
 
 ## Writes to
-- The problem section of the spec (root cause) and the problem category in the coverage file.
+- The problem section of the spec (root cause).
 - The decisions file when the user picks between two plausible causes.
 - Assumptions, for any step the user believes but has not seen evidence for.
 - The one-sentence problem statement, rewritten from the root cause.

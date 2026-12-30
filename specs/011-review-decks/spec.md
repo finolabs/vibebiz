@@ -178,7 +178,7 @@ After seeing the deck, the user corrects it several times. Each correction reach
 - **FR-001**: Each idea MUST have a kind, `build` or `review`, recorded at intake. A missing kind MUST read as `build`.
 - **FR-002**: vibebiz MUST settle the kind from the user's first message when it is clear, say it in one plain sentence, and ask one question only when it is not.
 - **FR-003**: The kind MUST be changeable later without losing answers.
-- **FR-004**: The six entry skills MUST stay six. A review starts through `idea`, and the skill's description MUST let a request for a review reach it.
+- **FR-004**: This feature MUST NOT add an entry skill. A review starts through `idea`, and the skill's description MUST let a request for a review reach it.
 
 **Interview for a review**
 
@@ -254,7 +254,7 @@ After seeing the deck, the user corrects it several times. Each correction reach
 - **SC-005**: With the tech view off, packaging makes no tech page, and no page, message or idea list mentions a tech team, for both kinds.
 - **SC-006**: Every projected figure in the review fixture appears on the sources page with its basis, and none is counted as measured.
 - **SC-007**: The existing build example, with its tech document chosen, packages as before, apart from what stories 3 and 4 change on board decks.
-- **SC-008**: All six skills stay within their current word budgets.
+- **SC-008**: All seven skills stay within their current word budgets.
 - **SC-009**: Fio reviews one real deck made with this version and needs no correction about its order, cover, reader or labels.
 
 ## Assumptions

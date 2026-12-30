@@ -22,7 +22,7 @@ Must pass: snapshot headings match Spec Kit 1.4.0 (`contracts/exports.md` "Snaps
 python3 scripts/build_plugin.py
 ```
 
-Produces `dist/vibebiz/` with six skills, each holding a copy of `core/` in `references/`, and `dist/vibebiz.plugin`. Check: no file under `dist/` references a path outside its own skill folder.
+Produces `dist/vibebiz/` with seven skills (six commands and one entry router), each holding a copy of `core/` in `references/`, and `dist/vibebiz.plugin`. Check: no file under `dist/` references a path outside its own skill folder.
 
 ## 3. Plugin evals (Claude Code, headless)
 

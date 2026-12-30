@@ -15,7 +15,7 @@ none
 
 Ordered change or improvement steps: ADKAR, Kotter, Lean DMAIC.
 
-Framework map: `adkar` (hero-full), `kotter` (hero-full), `lean-dmaic` (hero-full).
+Framework map: `adkar`, `kotter`, `lean-dmaic`.
 
 ## Fallback
 

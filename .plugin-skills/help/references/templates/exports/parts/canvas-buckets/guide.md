@@ -16,7 +16,7 @@ none
 
 Prioritised scope in fixed buckets: MoSCoW on slide 6, Kano categories.
 
-Framework map: `moscow` (hero-full).
+Framework map: `moscow`.
 
 ## Fallback
 

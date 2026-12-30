@@ -20,7 +20,7 @@ A way to roll out a change in waves, with a checkpoint between waves where someo
 ## When to use
 
 - The approach is chosen and already tested on a small scale (a pilot result is on file), and the rollout to the rest of the network is still one undivided step.
-- M is `missing` or `partial` because the money is not split by wave, or L because nobody owns the decision at each checkpoint.
+- The money is not split by wave, or nobody owns the decision at each checkpoint.
 - The rollout is large enough that stopping halfway must stay possible: many stores, a season at stake, or staff to hire or train per wave.
 
 ## When not to use

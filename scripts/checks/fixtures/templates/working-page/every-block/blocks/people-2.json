@@ -1,0 +1,24 @@
+{
+  "id": "people-2",
+  "topic": "people",
+  "block": {
+    "type": "list",
+    "form": "chips",
+    "items": [
+      {
+        "text": "Nhân viên không có danh sách khách",
+        "icon": "people"
+      },
+      {
+        "text": "Khuyến mãi gửi đồng loạt",
+        "icon": "chat"
+      }
+    ]
+  },
+  "from": [
+    {
+      "field": "spec.md: Người dùng",
+      "text": "Nhân viên không có danh sách khách; khuyến mãi gửi đồng loạt."
+    }
+  ]
+}

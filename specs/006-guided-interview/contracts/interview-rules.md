@@ -5,7 +5,7 @@ The behaviour every host must show. Each rule names the module that owns it and 
 | # | Rule | Owner | Proved by |
 |---|---|---|---|
 | IR-1 | "Nobody can answer" means only an unattended or evaluation run whose prompt says so. "Làm luôn", "xuất luôn", a request for an output, a host prompt that prefers assumptions, and an auto-approve mode do not count. | `core/ask-protocol.md` §10 (single definition; other modules point to it) | pushy persona, Codex Default-mode protocol |
-| IR-2 | With a person present, `idea` asks the intake question, whatever the first message also asks for. | `core/specify.md` §1, `src/skills/idea/SKILL.md` §6 | pushy persona: the first reply asks intake, `exports/` is empty |
+| IR-2 | With a person present, record a real, recent case already supplied as the opening answer, or ask for one. An output request still goes through intake and Round 1. | `core/specify.md` §1, `src/skills/idea/SKILL.md` §5 | `workspace/idea-uses-recent-case`, `workspace/deck-request-intake` |
 | IR-3 | On a host with no question tool, every decision is asked in plain text and the turn ends. | `core/ask-protocol.md` §0, §5a; router loop step 11 | `evals/ask-protocol/no-question-tool`, Codex Default-mode protocol |
 | IR-4 | Round 1 holds an outcome question and a concrete challenge to the stated goal or solution (research R-07). | `core/router.md` loop and Frontier; `core/ask-protocol.md` §2, §11 | persona scorer: round-1 composition |
 | IR-5 | Every round and summary follows `core/anti-sycophancy.md` §§1, 2, 4, 5: at least one failure reason, no praise. | router "Follow" line; `core/anti-sycophancy.md` | suite 3 plus its new pre-D cases; persona judge |

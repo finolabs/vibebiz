@@ -1,0 +1,159 @@
+{
+  "idea": {
+    "id": "000",
+    "title": "Nhắc khách quay lại cửa hàng qua ứng dụng chat",
+    "language": "vi",
+    "estimate_status": "not-tech-reviewed",
+    "sentence": "Nhắn tin qua ứng dụng chat nhắc khách đã mua quay lại cửa hàng, để nhiều khách mua lần hai hơn.",
+    "updated": "2026-11-12"
+  },
+  "topics": [
+    {
+      "id": "problem",
+      "heading": "Vấn đề và lý do",
+      "state": "settled",
+      "blocks": [
+        "problem-1",
+        "problem-2",
+        "problem-3"
+      ]
+    },
+    {
+      "id": "people",
+      "heading": "Người dùng và các bên liên quan",
+      "state": "open",
+      "blocks": [
+        "people-1",
+        "people-2"
+      ]
+    },
+    {
+      "id": "outcome",
+      "heading": "Kết quả mong muốn và cách đo",
+      "state": "settled",
+      "blocks": [
+        "outcome-1",
+        "outcome-2"
+      ]
+    },
+    {
+      "id": "alternatives",
+      "heading": "Các phương án khác",
+      "state": "settled",
+      "blocks": [
+        "alternatives-1",
+        "alternatives-2"
+      ]
+    },
+    {
+      "id": "scope",
+      "heading": "Phạm vi và cách hoạt động",
+      "state": "settled",
+      "blocks": [
+        "scope-1",
+        "scope-2"
+      ]
+    },
+    {
+      "id": "data",
+      "heading": "Dữ liệu",
+      "state": "open",
+      "blocks": [
+        "data-1",
+        "data-2",
+        "data-3"
+      ]
+    },
+    {
+      "id": "systems",
+      "heading": "Kết nối với hệ thống khác",
+      "state": "open",
+      "blocks": [
+        "systems-1"
+      ]
+    },
+    {
+      "id": "risk",
+      "heading": "Rủi ro và tuân thủ",
+      "state": "settled",
+      "blocks": [
+        "risk-1",
+        "risk-2",
+        "risk-3"
+      ]
+    },
+    {
+      "id": "change",
+      "heading": "Thay đổi trong tổ chức",
+      "state": "open",
+      "blocks": [
+        "change-1",
+        "change-2"
+      ]
+    },
+    {
+      "id": "cost",
+      "heading": "Chi phí, nguồn lực và lợi ích",
+      "state": "open",
+      "blocks": [
+        "cost-1",
+        "cost-2",
+        "cost-3"
+      ]
+    }
+  ],
+  "open": [
+    {
+      "text": "Công cụ nhắn tin có nối được với phần mềm bán hàng không",
+      "owner": "đội kỹ thuật"
+    },
+    {
+      "text": "Lợi nhuận tăng thêm sau thí điểm",
+      "owner": null
+    },
+    {
+      "text": "Có cần AI hay không",
+      "owner": null
+    },
+    {
+      "text": "Yêu cầu vận hành",
+      "owner": null
+    },
+    {
+      "text": "Tình huống ngoại lệ và lỗi",
+      "owner": null
+    },
+    {
+      "text": "Thuật ngữ",
+      "owner": null
+    },
+    {
+      "text": "Dấu hiệu hoàn thành",
+      "owner": null
+    }
+  ],
+  "next": "Trả lời 2 câu hỏi về chi phí và lợi ích",
+  "build": "3064c4057d48bd6ea8f0c65ca2f89d36bb34e01e7563606754990bdcb58f6a02",
+  "parts": [
+    "core",
+    "lib-w3",
+    "callout",
+    "chart-bar",
+    "chart-line",
+    "compare",
+    "controls",
+    "figures",
+    "gap",
+    "journey",
+    "list",
+    "meter",
+    "options",
+    "questions",
+    "ratio",
+    "stories",
+    "text",
+    "timeline",
+    "tree",
+    "view-working"
+  ]
+}

@@ -5,7 +5,7 @@
 At every tag on `main`, the repository root is an installable plugin for Claude Code, Codex and Antigravity:
 
 - `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, `.antigravity-plugin/plugin.json`, agreeing on the fields in `data-model.md` "Host manifest", each with `"skills": "./.plugin-skills/"`.
-- `.plugin-skills/<skill>/` for the six entry skills, current (`data-model.md`).
+- `.plugin-skills/<skill>/` for seven entry skills (six commands and one router), current (`data-model.md`).
 - No folder named `skills/` at the root (Claude Code and Antigravity would load it in addition to `.plugin-skills/`).
 
 Everything else in the repository also lands in the install folder (research R3) and is inert: no host loads skills, hooks or MCP servers from it. The repository MUST NOT gain a root `hooks/`, `.mcp.json`, `agents/`, `commands/` or `bin/` folder or file, since hosts load those from the plugin root (a `bin/` folder is rejected by claude.ai and Cowork).

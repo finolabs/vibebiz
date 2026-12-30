@@ -15,7 +15,7 @@ mandatory_approvals: []     # steps that always need a person, e.g. ["{{refunds 
 #   customer: ["{{objective}}"]
 #   internal_process: ["{{objective}}"]
 #   learning_and_growth: ["{{objective}}"]
-# Optional. Objectives and key results the outcome lens maps ideas to:
+# Optional. Objectives and key results that ideas are mapped to:
 # okrs:
 #   - objective: "{{objective}}"
 #     key_results: ["{{key result}}"]

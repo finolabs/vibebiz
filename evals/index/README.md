@@ -1,6 +1,6 @@
 # Table-of-contents cases (suite 7, user story 4)
 
-Each case runs one entry skill (`idea`, `continue`, `status`, `package`, `constitution`, `help`) on a seeded fictional workspace and checks that `index.html` matches the folders afterwards. Seeded cases need `--scaffold`. Threshold: 100%.
+Each case runs one command (`idea`, `continue`, `status`, `package`, `constitution`, `help`) on a seeded fictional workspace and checks that `index.html` matches the folders in these fixtures afterwards. Seeded cases need `--scaffold`. Threshold: 100%.
 
 Headless runs cannot run code, so the structure check runs after each case on the workspace it produced (`test_index.py` holds `check_index`, which also compares the list with the `specs/` and `examples/` folders):
 

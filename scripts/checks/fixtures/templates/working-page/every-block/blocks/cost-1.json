@@ -1,0 +1,37 @@
+{
+  "id": "cost-1",
+  "topic": "cost",
+  "block": {
+    "type": "chart",
+    "kind": "bar",
+    "title": "Lợi nhuận gộp tăng thêm trong năm đầu, so với chi phí thí điểm",
+    "source": "Ước tính trong kế hoạch (hư cấu)",
+    "period": "năm đầu sau thí điểm",
+    "items": [
+      {
+        "ref": "N-04",
+        "caption": "Thấp"
+      },
+      {
+        "ref": "N-05",
+        "caption": "Cơ sở",
+        "highlight": true
+      },
+      {
+        "ref": "N-06",
+        "caption": "Cao"
+      }
+    ],
+    "target": {
+      "ref": "N-03",
+      "label": "Chi phí thí điểm"
+    },
+    "estimate_label": "not tech-reviewed"
+  },
+  "from": [
+    {
+      "field": "plan.md: Lợi ích",
+      "text": "Lợi nhuận gộp tăng thêm 120, 240 hoặc 360 triệu đồng."
+    }
+  ]
+}

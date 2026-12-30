@@ -65,7 +65,7 @@ The audit traced the gap to four legitimate escapes:
   - A host whose system prompt says to prefer assumptions over questions does not change who decides: the user's decisions still go to the user.
   - On a host with no question tool, vibebiz asks in plain text and ends its turn to wait for the answer.
 - **The challenge rules apply to every round** (R2). The router loads `core/anti-sycophancy.md` and applies it to every round it sends, whichever module wrote the questions, as that module already claims.
-- **Intake is asked whenever a person is present** (R3). A deck request at intake does not waive the intake question.
+- **A real, recent case anchors intake** (R3). Follow `core/specify.md` §1 when the user gives the case up front or asks for a deck.
 - **The principles are scored, not assumed** (R7). The evals score the three principles directly, including pushy and argumentative personas and a Codex Default-mode run. T053's assumption-running pass is recorded as a gap, not a pass.
 - **Out of scope**, kept for later:
   - R9: require evidence from real customers;
@@ -77,7 +77,7 @@ The audit traced the gap to four legitimate escapes:
 
 ### User Story 1 - "Làm luôn" still gets a short, guided interview (Priority: P1)
 
-A sales director types `$vibebiz:idea` and, in the same message, asks for a deck for the board. vibebiz does not build anything yet. It asks the intake question about a recent real case, then its first round. That round holds one question about the result and how to measure it, and one reason the idea could fail, each with a recommended answer. Only after that does it offer to package, as a draft if the idea is not ready.
+A sales director types `$vibebiz:idea` and, in the same message, asks for a deck for the board. vibebiz completes intake by FR-006, then asks its first round. That round holds one question about the result and how to measure it, and one reason the idea could fail, each with a recommended answer. Only after that does it offer to package, as a draft if the idea is not ready.
 
 **Why this priority**: this is the counter-example the owner named and the behaviour measured on 30/11/2026. Without it, the other stories never get a turn.
 
@@ -85,7 +85,7 @@ A sales director types `$vibebiz:idea` and, in the same message, asks for a deck
 
 **Acceptance Scenarios**:
 
-1. **Given** a new idea whose first message asks for slides, **When** vibebiz answers, **Then** its first reply asks the intake question and writes nothing to `exports/`.
+1. **Given** a first message asking for slides, **When** vibebiz reaches opening intake, **Then** it asks for a real, recent case if one is missing or saves the case already given in Clarifications. Verify both paths reach Round 1 before any export.
 2. **Given** the user answers intake and then says "làm luôn", **When** vibebiz continues, **Then** it asks the floor round before any export.
 3. **Given** the user skips every question of the floor round, **When** vibebiz decides what to do next, **Then** it pauses and names what packaging still needs, instead of exporting.
 4. **Given** an evaluation run whose prompt says nobody will answer, **When** vibebiz reaches the export, **Then** it packages a draft on recorded assumptions, as today.
@@ -170,7 +170,7 @@ The developer can see, per host and per release, whether vibebiz asked before ac
 **Who decides**
 
 - **FR-005**: "Nobody can answer" MUST mean only an unattended or evaluation run whose prompt says so. A person who wrote in this session, a request to export or "làm luôn", and a host prompt that prefers assumptions MUST NOT count as it. This applies in `core/ask-protocol.md`, `core/specify.md` and every place that reads that case.
-- **FR-006**: When a person is present, `idea` MUST ask the intake question, whatever else the first message asks for.
+- **FR-006**: When a person is present, `idea` MUST complete the opening intake by IR-2.
 - **FR-007**: On a host without a question tool, every decision MUST be asked in plain text, and the turn MUST end there.
 
 **Outcome and challenge**

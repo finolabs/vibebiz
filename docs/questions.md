@@ -22,7 +22,7 @@
 
 ## faq.md: Câu hỏi thường gặp (FAQ)
 
-- 1. vibebiz là gì và khác gì so với việc trò chuyện thông thường với Claude?
+- 1. Vibebiz là gì và khác gì so với việc trò chuyện thông thường với Claude?
 - 2. Tôi không có kiến thức kỹ thuật thì có dùng được vibebiz không?
 - 3. Dữ liệu kinh doanh của tôi có được bảo mật không?
 - 4. Tôi có thể dùng vibebiz cho các ngành bán lẻ khác ngoài thời trang không?
@@ -38,13 +38,16 @@
 - 14. Tôi dùng vibebiz trong Claude Code, Codex hoặc Antigravity được không?
 - 15. Nối Google trong Codex hoặc Antigravity, dữ liệu của tôi đi đâu?
 - 16. Antigravity đã có sẵn một bản vibebiz cũ dù tôi chưa cài. Phải làm sao?
-- 17. vibebiz hỏi tôi có muốn cài thêm phần đi kèm. Đó là gì, và cài thế nào?
+- 17. Vibebiz hỏi tôi có muốn cài thêm phần đi kèm. Đó là gì, và cài thế nào?
 - 18. Tôi muốn có bộ slide ngay, sao vibebiz vẫn hỏi trước?
-- 19. Dòng "Bước 2/3: …" ở đầu một vòng hỏi nghĩa là gì?
+- 19. Nếu tôi không đồng ý với lời khuyên thì sao?
 - 20. Vì sao mỗi bản trình bày một màu? Tôi muốn dùng màu công ty.
 - 21. Trang ý tưởng vibebiz gửi trong lúc hỏi là gì?
 - 22. Tôi muốn nhận PDF, PowerPoint hoặc Word được không?
 - 23. Tôi vừa cập nhật vibebiz mà cuộc trò chuyện cũ vẫn chạy như trước. Vì sao?
+- 24. Vibebiz có thể sai không?
+- 25. Ý tưởng tôi làm từ phiên bản trước thì sao?
+- 26. Lý lẽ của vibebiz được lưu ở đâu?
 
 ## framework-map.md: Các phương pháp nối với nhau thế nào
 
@@ -58,10 +61,10 @@
 - Tài liệu cho đội kỹ thuật (Tech view)
 - Bản sao yêu cầu tương thích Spec Kit (Snapshot)
 - Luật chung (Constitution / Ground rules)
-- Thuật ngữ trong quy trình phỏng vấn của vibebiz
-- 15 điểm cần làm rõ (Coverage categories A–O)
-- Biên câu hỏi (Frontier)
-- Bốn góc nhìn tư duy (Lenses)
+- Thuật ngữ trong cách vibebiz làm việc
+- Nhận định hiện tại
+- Lời khuyên
+- Tự soát lại (Self-check)
 - Phương pháp phân tích (Framework)
 - Đánh giá mức độ phù hợp với AI (AI fit)
 - Khung tình huống Cynefin
@@ -106,15 +109,16 @@
 - Cập nhật kết quả sau buổi trình ban lãnh đạo
 - Trang mục lục ý tưởng
 
-## workflow.md: vibebiz hỏi ý tưởng của bạn như thế nào
+## workflow.md: Vibebiz hỏi ý tưởng của bạn như thế nào
 
-- 15 điểm cần làm rõ của một ý tưởng
+- Tìm đúng câu hỏi
+- Nói mình nghĩ gì rồi mới hỏi
+- Chỉ hỏi điều có thể làm thay đổi lời khuyên
+- Khuyên một hướng, bạn quyết định
+- Khi bạn không đồng ý
 - Khi bạn tổng kết một việc đang chạy
-- Vòng lặp định tuyến câu hỏi
-- Bốn góc nhìn tư duy
-- Phản biện thẳng thắn, không nịnh bợ
-- Đánh giá mức độ phù hợp với AI
+- Khi ý tưởng có AI
+- Tự soát lại trước khi đóng gói
+- Lý lẽ của vibebiz được giữ ở đâu
 - Các phương pháp quản trị có sẵn
 - Yêu cầu một phương pháp cụ thể
-- Hỏi nhanh hay hỏi sâu (Khung Cynefin)
-- Tiêu chuẩn sẵn sàng đóng gói (Definition of Ready)

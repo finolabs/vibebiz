@@ -1,16 +1,16 @@
 {
   "name": "vibebiz",
-  "tagline": "Got a business idea\nbut no proper document?\nvibebiz is for you.",
+  "tagline": "You think business.\nvibebiz writes it\nlike a strategist.",
   "mark": "../assets/icon-dark.svg",
   "input": "/vibebiz:idea we should use AI\nto bring lapsed customers back",
-  "output": "title: \"Win back lapsed customers\n        through chat reminders\"\nstatus: packaged\nestimate_status: not-tech-reviewed\nnext_step: \"/vibebiz:continue\"",
+  "output": "title: \"Win back lapsed customers\n        through chat reminders\"\nframeworks: five-whys, driver-tree,\n  pre-mortem, test-and-control-pilot\ndeck: 12 slides, designed for it",
   "footer": [
     "For **Cowork**, **Claude Code**, **Codex**, **Antigravity**",
     "Source-available, github.com/finolabs/vibebiz"
   ],
   "layout": {
     "outputX": 800,
-    "outputY": 66,
+    "outputY": 56,
     "inputX": 740,
     "inputY": 440,
     "markX": 720

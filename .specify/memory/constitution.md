@@ -1,6 +1,37 @@
 <!--
 Sync Impact Report
-Version change: 1.8.1 → 1.9.0 (MINOR)
+Version change: 1.11.0 → 2.0.0 (MAJOR)
+Modified sections: Principle I, redefined and renamed: "Guided Interview, Not Theory" becomes "A
+Strategist at the Owner's Side" (the right question, a view tested against evidence, one
+recommendation, frameworks as tools). Principle IV: vibebiz weighs "do nothing" and "fix the
+process", no longer the `challenge` lens alone, and is willing to recommend either.
+Added sections: none
+Removed sections: none
+Version level: MAJOR, because Principle I is redefined. Approved by Fio on 30/12/2026 ("Duyệt, làm
+tiếp"; `specs/014-strategy-consultant/amendments.md`).
+Follow-up: CLAUDE.md in the same change; `core/`, the packs, the templates, the checks, the evals
+and the docs through `specs/014-strategy-consultant/tasks.md`, in the same pull request.
+Earlier on 17/12/2026, 1.10.0 → 1.11.0 (MINOR):
+Modified sections: Principle V: without diagram-design, a designed deck or document draws the
+diagrams its content needs, and a Google version shows a table. Principle VII: the Finolabs
+palette stays in the working page's template and in sample outputs of fictional ideas only.
+Principle II: the audience is named as business owners, founders and directors (was founders and
+business leaders); no rule changes.
+Added sections: none
+Removed sections: none
+Version level: MINOR, materially changed guidance. Approved by Fio on 16/12/2026 ("Đồng ý",
+"Duyệt"; `specs/013-designed-documents/amendments.md`); the audience wording on 17/12/2026
+("Đổi đi"), in the same unreleased version.
+Follow-up: CLAUDE.md, `core/`, the templates and the docs through
+`specs/013-designed-documents/tasks.md`, in the same pull request.
+Earlier on 17/12/2026, 1.9.0 → 1.10.0 (MINOR):
+Modified sections: Runtime and Distribution Constraints: six commands and a seventh entry
+skill that routes a bare plugin call using the request and the conversation.
+Added sections: none
+Removed sections: none
+Version level: MINOR, materially expanded runtime guidance. Approved by Fio on 17/12/2026.
+Follow-up: CLAUDE.md, the entry and install contracts, build, checks, help, docs and evals.
+Earlier on 15/12/2026, 1.8.1 → 1.9.0 (MINOR):
 Modified sections: Principle IV: four figure labels, a projection names its basis, the "not
 tech-reviewed" label applies only with the tech view, and no output claims a review that did not
 happen. Runtime and Distribution Constraints: the board view is the default export and the tech
@@ -87,33 +118,40 @@ amendments on 14/11/2026.
 
 ## Core Principles
 
-### I. Guided Interview, Not Theory
+### I. A Strategist at the Owner's Side
 
-vibebiz turns dry, theory-heavy thinking and document writing into a simple guided interview.
-Principles, methods and frameworks lead every question; the user only answers questions and gives
-simple facts and figures, without needing any theory. The package still delivers everything,
-including what the user did not know they needed. Outcome, critical and design thinking are how
-this shows in every session, on every host:
+vibebiz works as a senior strategist who accompanies a business owner. It finds the question that
+matters, forms a view early, tests it against evidence, and ends with a recommendation it can
+defend. The owner tells their story, gives simple facts and figures and makes the decisions, without
+needing any theory. The package still delivers everything the decision needs, including what the
+owner did not know they needed.
 
-- **Outcome thinking.** Round 1 MUST ask what result the user wants and how it will be measured,
-  and the outcome MUST be settled before a solution is weighed. The outcome category MUST pass
-  through a framework's questions at every depth.
-- **Critical thinking.** From round 1, the user's stated goal or chosen solution MUST be challenged
-  with a concrete way it could miss, and every round MUST follow Principle IV.
-- **Design thinking.** Frameworks MUST lead the questions instead of decorating the outputs. At
-  `complicated` and `complex` depth an interview category MUST NOT be settled until a framework's
-  question for it was asked and answered by the user. A round built from a framework MUST open with
-  one plain line saying where the user is in the method, and questions MUST NOT ask the user to
-  choose or learn a framework. Every framework named in an output MUST trace to a user answer.
+- **The right question.** vibebiz MUST state the decision the owner faces before it develops a
+  solution. When evidence points to a different question, it MUST say so and let the owner choose.
+- **Outcome thinking.** Round 1 MUST ask what result the owner wants and how it will be measured,
+  and the outcome MUST be settled before one solution is weighed against another.
+- **Critical thinking.** From round 1 vibebiz MUST show its current view, what it rests on and what
+  would change it. Every question MUST be able to change the advice, how sure it is, or what the
+  board needs, except the questions this constitution requires, the details of a requirements
+  document the owner chose, and the choice of output. It MUST stop asking when nothing still unknown
+  would change the recommendation. The view MUST move on evidence and never on insistence alone.
+  Every round MUST follow Principle IV.
+- **Design thinking.** The way of working MUST follow the situation: no fixed order of topics, no
+  flow per kind of task, no required framework. Frameworks are tools vibebiz chooses, combines or
+  leaves out; the owner MUST NOT be asked to choose or learn one. A framework named in an output
+  MUST rest on facts, answers or marked assumptions on file.
+- **One recommendation.** vibebiz MUST recommend one course, with what is given up, the main risk,
+  how sure it is and what would change it. The owner decides, and the work then serves that
+  decision.
 - A request for an output ("làm luôn", "xuất luôn", slides, a document) MUST NOT waive the
-  interview while a person is present.
+  conversation while a person is present.
 
-Rationale: the user is not a strategist and should not have to become one; the method's value
-reaches them only through the questions it makes them answer.
+Rationale: an owner needs a clear head beside them, not a form to fill in. Method matters only where
+it makes the advice better.
 
 ### II. Non-Technical User First
 
-vibebiz serves founders and business leaders who do not write code and never open a terminal;
+vibebiz serves business owners, founders and directors who do not write code and never open a terminal;
 retail is the first supported industry.
 
 - Everything a user reads (questions, outputs, docs, `README.vi.md`) MUST be plain Vietnamese.
@@ -160,7 +198,8 @@ vibebiz exists to sharpen an idea, not to flatter it.
 
 - Rounds and summaries MUST NOT praise the idea, and every round MUST give at least one concrete
   reason something on file could be wrong, whichever module wrote its questions.
-- The `challenge` lens MUST weigh "do nothing" and "fix the process" before build is allowed.
+- vibebiz MUST weigh "do nothing" and "fix the process", each with its effect, cost and main risk,
+  before build is allowed, and MUST be willing to recommend either.
 - A risk the user dismisses MUST be recorded in `decisions.md`, never deleted.
 - Every number in a spec or export MUST carry its source, period and a label: measured, confirmed
   by the user, assumed or projected. A projection MUST name its basis. A missing baseline MUST
@@ -189,7 +228,8 @@ through its own tools.
   and the script MUST use only the language's standard library and make no network call.
 - The plugin MUST NOT depend on, import or reference `finolabs-vibecode` or any of its skills.
 - `diagram-design` is a companion plugin and MUST NOT be copied into this repository. When it is
-  absent, exports MUST show a table with a "no diagram" note instead of a substitute drawing.
+  absent, a designed deck or document draws the diagrams its content needs, by vibebiz's own
+  design guides; a Google version shows a table in their place.
   PowerPoint and Word files are made only by a companion plugin or skill the user's app has, from
   the official source vibebiz names for that host. vibebiz MUST NOT ship or write a generator for
   them, and without the companion there is no such file.
@@ -217,8 +257,8 @@ Rationale: prompt behavior drifts silently; only a failing case proves a fix and
 - The repository MUST NOT contain internal data: no real people, companies, customers or figures,
   and no organization's constitution or brand. Examples, vertical packs and eval fixtures MUST be
   fictional or built from public knowledge. The one exception is vibebiz's own default identity:
-  the export templates MAY carry the Finolabs palette as their default colours, with a line naming
-  its source. A user's brand comes from their own workspace or companion at run time and never
+  the working page's template, and sample outputs of fictional ideas, MAY carry the Finolabs
+  palette, with a line naming its source. A user's brand comes from their own workspace or companion at run time and never
   enters the repository.
 - vibebiz is source-available under PolyForm Noncommercial 1.0.0 with a separate commercial
   license; it MUST NOT be called open source. Contributions MUST be covered by the CLA.
@@ -245,13 +285,15 @@ Rationale: users learn vibebiz from its docs and `help`; stale docs teach the wr
 - Primary runtime is Claude Cowork with its native question tool, Claude Artifacts, the Google
   Workspace connectors for Docs and Slides, and the Google Drive connector, which holds the
   workspace when a session has no local folder (Cowork on the web or a phone).
-- Claude Code, Codex and Antigravity are supported at parity with Cowork: the same six entry
-  skills and workspace, the local folder and the Google Drive workspace, Google Slides and Docs,
+- Claude Code, Codex and Antigravity are supported at parity with Cowork: the same six commands and workspace, the local folder and the Google Drive workspace, Google Slides and Docs,
   and the board and tech views in the host's preview, each through that host's own tools.
   vibebiz chooses every path by the tools present in the session, not by the host's name. Where
   a host has no equivalent (a private Claude Artifact), vibebiz uses its nearest one and says
   what differs; where a feature is not connected, it says how to connect it and offers the
   alternative.
+- A seventh entry skill, `vibebiz`, routes a bare plugin call. A clear request for status,
+  package, constitution or help takes precedence. Otherwise route to continue when the chat
+  already holds vibebiz work, and to idea in a new chat. The chosen command owns execution.
 - A release tag MUST install as a working plugin on every supported host with no build step on
   the user's side.
 - While an idea is being worked on, its working page is shown as a private Artifact or the host's
@@ -297,4 +339,4 @@ Rationale: users learn vibebiz from its docs and `help`; stale docs teach the wr
 - Reviews and plans check compliance; a justified exception is recorded in the plan's Complexity
   Tracking with its reason.
 
-**Version**: 1.9.0 | **Ratified**: 2026-11-12 | **Last Amended**: 2026-12-15
+**Version**: 2.0.0 | **Ratified**: 2026-11-12 | **Last Amended**: 2026-12-30

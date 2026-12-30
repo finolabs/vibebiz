@@ -17,7 +17,7 @@
 
   Security: strict CSP; data inserted only with textContent, createTextNode and
   setAttribute; links pass safeHref (relative workspace paths or https only).
-  Visual tokens follow templates/exports/board-deck.html (brand group, status
+  Visual tokens follow src/templates/exports/shared.css (brand group, status
   colors, spacing, radius) so the workspace and the exports look like one
   product. Keep the two in step when either changes.
 -->
@@ -170,13 +170,6 @@
   .badge.est.ok { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
   .badge.example { border-style: dashed; }
 
-  /* Coverage bar */
-  .coverage { margin-top: var(--sp-3); }
-  .coverage-label { display: flex; justify-content: space-between; gap: var(--sp-2); font-size: var(--fs-small); color: var(--quiet); }
-  .coverage-label strong { color: var(--ink); font-variant-numeric: tabular-nums; }
-  .bar { height: 8px; margin-top: var(--sp-1); border-radius: 999px; background: var(--rule); overflow: hidden; }
-  .bar > span { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
-
   /* Next step and its command */
   .next { margin: var(--sp-3) 0 0; }
   .next-label { color: var(--quiet); font-size: var(--fs-small); font-weight: 600; }
@@ -253,18 +246,7 @@
     "updated": "2026-11-12",
     "ground_rules_status": "deferred"
   },
-  "ideas": [
-    {
-      "id": "001",
-      "title": "Nhắc khách quay lại cửa hàng qua ứng dụng chat",
-      "status": "clarifying",
-      "estimate_status": "not-tech-reviewed",
-      "coverage": { "clear": 5, "total": 15 },
-      "next_step": "/vibebiz:continue",
-      "outputs": [],
-      "updated": "2026-11-12"
-    }
-  ],
+  "ideas": [],
   "examples": []
 }
 </script>
@@ -390,28 +372,7 @@
     if (item.estimate_status) badges.appendChild(badge(ESTIMATE, item.estimate_status, "est"));
     if (badges.childNodes.length) card.appendChild(badges);
 
-    var cov = item.coverage;
-    if (cov && typeof cov.total === "number" && cov.total > 0) {
-      var clear = Math.max(0, Math.min(Number(cov.clear) || 0, cov.total));
-      var pct = Math.round((clear / cov.total) * 100);
-      var wrap = el("div", "coverage");
-      var label = el("div", "coverage-label");
-      label.appendChild(el("span", null, "Mức rõ"));
-      label.appendChild(el("strong", null, clear + "/" + cov.total + " hạng mục"));
-      wrap.appendChild(label);
-      var bar = el("div", "bar");
-      bar.setAttribute("role", "progressbar");
-      bar.setAttribute("aria-label", "Mức rõ");
-      bar.setAttribute("aria-valuemin", "0");
-      bar.setAttribute("aria-valuemax", String(cov.total));
-      bar.setAttribute("aria-valuenow", String(clear));
-      var fill = el("span");
-      fill.style.width = pct + "%";
-      bar.appendChild(fill);
-      wrap.appendChild(bar);
-      card.appendChild(wrap);
-    }
-
+    // `coverage` stays in the data for older versions; the page shows no score.
     if (!isExample) {
       var next = el("div", "next");
       next.appendChild(el("div", "next-label", "Bước tiếp theo"));
@@ -479,7 +440,7 @@
     data = JSON.parse(document.getElementById("vibebiz-data").textContent) || {};
   } catch (e) {
     data = {};
-    document.getElementById("updated").textContent = "Không đọc được dữ liệu mục lục. Gõ /vibebiz:status để vibebiz dựng lại.";
+    document.getElementById("updated").textContent = "Không đọc được dữ liệu mục lục.";
   }
 
   var ws = data.workspace || {};

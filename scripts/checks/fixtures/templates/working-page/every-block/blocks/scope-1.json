@@ -1,0 +1,57 @@
+{
+  "id": "scope-1",
+  "topic": "scope",
+  "block": {
+    "type": "journey",
+    "steps": [
+      "Ngày 0",
+      "Ngày 30",
+      "Lần mua sau"
+    ],
+    "highlight": 1,
+    "lanes": [
+      {
+        "label": "Trước",
+        "cells": [
+          {
+            "text": "Khách mua và về",
+            "icon": "bag"
+          },
+          {
+            "text": "Không có gì xảy ra",
+            "icon": "close",
+            "empty": true
+          },
+          {
+            "text": "Quay lại hay không: tùy khách",
+            "icon": "question"
+          }
+        ]
+      },
+      {
+        "label": "Sau",
+        "emphasis": true,
+        "cells": [
+          {
+            "text": "Khách mua, đồng ý nhận tin",
+            "icon": "bagcheck"
+          },
+          {
+            "text": "Tin gợi ý món hợp với món đã mua",
+            "icon": "chat"
+          },
+          {
+            "text": "Nhân viên biết khách đến vì lời nhắc",
+            "icon": "peoplecheck"
+          }
+        ]
+      }
+    ]
+  },
+  "from": [
+    {
+      "field": "spec.md: Cách hoạt động",
+      "text": "Sau 30 ngày khách nhận một tin gợi ý món hợp với món đã mua."
+    }
+  ]
+}

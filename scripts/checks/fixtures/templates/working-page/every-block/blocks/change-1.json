@@ -1,0 +1,30 @@
+{
+  "id": "change-1",
+  "topic": "change",
+  "block": {
+    "type": "timeline",
+    "form": "steps",
+    "source": "Kế hoạch thí điểm",
+    "items": [
+      {
+        "when": "30/11/2026",
+        "what": "Duyệt ngân sách"
+      },
+      {
+        "when": "12/2026",
+        "what": "Đội kỹ thuật bắt đầu"
+      },
+      {
+        "when": "Tuần 12",
+        "what": "Quyết định mở rộng",
+        "decision": "Mở rộng hoặc dừng"
+      }
+    ]
+  },
+  "from": [
+    {
+      "field": "plan.md: Lộ trình",
+      "text": "Duyệt ngân sách 30/11/2026, bắt đầu 12/2026, quyết định ở tuần 12."
+    }
+  ]
+}

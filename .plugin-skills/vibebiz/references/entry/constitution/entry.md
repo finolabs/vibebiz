@@ -1,0 +1,119 @@
+---
+name: constitution
+description: "Ground rules every idea is checked against: priorities, the budget the user approves alone, the business, steps that always need a person. Record them ('ghi luật chung cho công ty'); change one ('đổi mức chi tôi tự duyệt'); add OKRs ('thêm OKR năm nay của công ty'); the company colour ('đổi màu công ty'). Not for: idea, continue, help."
+---
+
+# vibebiz: ground rules
+
+Record the organization's ground rules in one short round, or update them. vibebiz checks every idea against them when it challenges the idea and drafts its plan. Everything the user reads follows `references/core/writing-rules.md`; the rules belong to no idea, so use the default address form unless the user's own messages in this session use another pair.
+
+Load each module a step names, from this skill's own folder, when that step starts, and follow it exactly. Of `references/core/ask-protocol.md`, this skill uses §§0, 3, 5, 5a, 6 and 10 only.
+
+The template is `references/templates/workspace/constitution.md`: its frontmatter is the source of truth, the body a human view rebuilt from it.
+
+## 1. Check where the workspace lives
+
+Run the storage check (`references/core/workspace.md` §1) first; when it stops, stop.
+
+Done when the run has a local folder or a Drive workspace, or the check's stop message was given and nothing was written.
+
+## 2. Set up or repair the workspace
+
+This skill may meet any folder state: apply `references/core/workspace.md` §3–§5 (folder state, scaffold, repair). Create no idea folder.
+
+A `constitution.md` without the workspace's marker is the user's own file: leave it as it is, tell the user in one sentence that a file of theirs already uses the name vibebiz needs, and stop.
+
+Done when the workspace exists and no idea folder was created, or the user was told their own file was left alone and the run stopped.
+
+## 3. Read what is recorded
+
+Re-read `constitution.md` now; hand edits win. Note for each field whether it holds a value the user gave:
+
+- `priorities`, `mandatory_approvals`: given when the list is not empty.
+- `approval_ceiling`: given when `amount` is a number.
+- `vertical`: given only when `status` is `set` (while deferred it holds the template's default, `fashion`, which nobody chose).
+- `strategy_map`, `okrs`: given when present with at least one objective.
+- `brand`: given when `brand.color` is present.
+
+Then look facts up before asking: the user's message, documents they pointed to or attached, and the ideas in `specs/` (their `vertical` and business). Priorities, an approval limit or objectives the user already gave are facts to propose, with their source, not questions to ask from scratch. Read only; send nothing anywhere.
+
+Decide the mode:
+
+- **Colour only**: the user asked only about the company colour ("đổi màu công ty"), whatever `status` is: §5a, then §6 and §7, nothing else asked; a deferred file stays deferred.
+- **First recording**: `status` is `deferred`. Ask the round in §4.
+- **Update**: `status` is `set`. When the user named what to change ("đổi mức tự duyệt thành 300 triệu"), ask only about that field, or nothing when their words give the new value; otherwise ask the §4 round, each question showing the current value as the recommended option.
+
+Done when every field is marked given or not and one mode is chosen.
+
+## 4. The round: at most four questions
+
+With nobody to answer (ask protocol §10): record exactly the answers the prompt carries; with none, leave `constitution.md` unchanged (§7 step 2) and go to §8, ending with one sentence that the ground rules still need a person to set them. Ground rules are the user's own decisions; a guessed approval limit would mislead every plan checked against it.
+
+One round of at most four questions, each written by ask protocol §3 and naming what the rule is for; it counts against no idea's budget. Send the tool questions in one call (split as §0 says when the tool takes fewer), the open question after it. Ask only what the files and the user's message leave open.
+
+1. **Business** (`vertical`), single select: two to four kinds of retail from the user's words and the ideas on file (thời trang, điện máy và điện tử, đồ gia dụng, mỹ phẩm). Recommend the one their words point to, or fashion when nothing does, saying why: this version's question pack is written for fashion; other businesses get general retail questions.
+2. **Budget the user approves alone** (`approval_ceiling`), single select: two to four example amounts in the user's currency (đồng by default), each said to be an example, not a figure about their business; the free-text box takes their exact amount. Amounts, not ranges, because a check needs one figure. With nothing to go on, recommend the lowest: a low limit flags more ideas for someone above the user, the safer mistake.
+3. **Steps that always need a person** (`mandatory_approvals`), `multiSelect`: steps an automation or an AI could otherwise do alone (đổi giá bán, gửi tin cho khách, hoàn tiền cho khách, dùng dữ liệu cá nhân của khách). Put the use of customers' personal data first, with the marker: the personal-data protection law makes a person accountable for it. On update, the options are the current steps plus the likeliest additions.
+4. **This year's priorities** (`priorities`): the round's one open question, in plain text, because only the user knows them: two or three, in their own words. On update, quote the current ones and ask what changes.
+
+A worked example of the round in Vietnamese: `references/core/examples/constitution.md`.
+
+**Reading the answers** (ask protocol §6): fashion is written `fashion`, any other business in the user's words. An amount typed as text ("300 triệu") is written as the number with its currency code (`amount: 300000000`, `currency: VND`); when the amount or currency is uncertain, write nothing and say in one sentence what was unclear. A skip leaves its field as it was.
+
+Done when every field the round asked holds its answer read by these rules, or stays as it was after a skip or an unclear amount.
+
+## 5. Strategy map and OKRs (optional)
+
+Optional, and never questions of their own.
+
+- After the round, add one sentence offering them (example: `references/core/examples/constitution.md`), unless they are recorded and the user did not ask to change them.
+- **When** the user gives them, in a message or a document they point to: record them by [okrs.md](okrs.md).
+
+Done when the offer sentence was added or rightly skipped, and anything the user gave was recorded by `okrs.md`.
+
+## 5a. Company colour (optional)
+
+One optional question for the company's main colour, which the board deck and the requirements document then use instead of vibebiz's own. Nothing is checked against it, and it is outside the round's four.
+
+**When to ask.** On a first recording, after the round and the §5 sentence; on an update only when the user asked about the colour. With nobody to answer, ask and record nothing. A diagram-design brand profile still wins over this colour; say so in the description only when the session lists diagram-design.
+
+**The question** (single select, written by ask protocol §3):
+
+> "Anh/chị có muốn slide và tài liệu dùng màu chủ đạo của công ty không? Nếu không, vibebiz dùng màu mặc định."
+> - "Dùng màu mặc định (Đề xuất)": "Đổi lúc nào cũng được, chỉ cần nói 'đổi màu công ty'."
+> - "Tôi nói tên hoặc mã màu": "Gõ vào ô bên dưới, ví dụ 'xanh navy' hoặc '#1F3A93'."
+> - "Tôi gửi logo": "Đính kèm ảnh logo; vibebiz đọc màu chính rồi hỏi lại để anh/chị xác nhận."
+
+On update, the current colour (in words and code) is the recommended option instead of the default.
+
+**Reading the answer.** *Default* or Skip records nothing, and a recorded colour stays as it was. **When** the answer is anything else (a code, a colour name, a logo, a font, or text naming none): read it by [colour-answer.md](colour-answer.md).
+
+Done when a colour the user confirmed is ready for §7, or nothing is recorded.
+
+## 6. Show the change and confirm before writing
+
+A value the user gave earlier changes only with their yes. A first recording, or adding to an empty field, needs no confirmation. When a given value would change or go, show "before → after" lines in plain words (example: `references/core/examples/constitution.md`), then ask one question with two neutral options, "Lưu thay đổi" and "Giữ như cũ", neither recommended: the user is choosing between their own two values. Write on "Lưu thay đổi"; on "Giữ như cũ" or Skip, write nothing and say in one sentence that the rules are unchanged.
+
+Done when every change to a given value has the user's yes, or nothing will be written.
+
+## 7. Write `constitution.md`
+
+Re-read the file just before writing; a hand edit since §3 wins over your copy.
+
+1. **Frontmatter**: keep the template's keys, order and comment lines; change only the answered or confirmed fields. Add `strategy_map`, `okrs` and `brand` only when recorded, where the comments place them. `companions` stays exactly as it is: `package` owns it and the body shows no line for it.
+2. **Status**: `set` when at least one ground rule (any field but `brand` and `companions`) holds a value the user gave; a colour alone leaves `status` as it was. When every question was skipped, or nobody answered, nothing in the file changes.
+3. **Updated**: set `updated` to today's date only when something changed.
+4. **Body**: rebuild the human view from the frontmatter, in the user's language, keeping the heading `# Ground rules` and the HTML comment: one line per field, "chưa đặt" for an empty one, the amount with its currency in the user's style ("50.000.000 đồng"); only when recorded, a line for the strategy map (a sub-line per perspective), for OKRs (a sub-line per objective with its key results) and for the company colour (words, code, and the font when recorded). Vietnamese labels: "Trạng thái" (đã đặt, để sau), "Ưu tiên năm nay", "Mức chi tôi tự duyệt", "Ngành hàng", "Việc luôn cần người duyệt", "Mục tiêu chiến lược", "OKR", "Màu chủ đạo".
+5. **Table of contents**: rebuild it by the workspace module's rules; its ground-rules status follows the file's `status`.
+
+Done when the file reads back with only the answered or confirmed fields changed, and the table of contents is rebuilt.
+
+## 8. Tell the user
+
+In two or three plain sentences: what was recorded or changed, what stays unset, and what the rules do now (example: `references/core/examples/constitution.md`); no file or field names, no praise. When the workspace holds packaged ideas, say they are re-checked only when packaged again. When a colour was recorded or changed, say the next slides and documents use it and earlier outputs keep theirs.
+
+Done when the user has that summary and nothing else was asked.
+
+## Refusals
+
+This skill writes only `constitution.md` and the table of contents, inside the working folder; every rule it records is one the user gave.

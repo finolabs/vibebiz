@@ -292,13 +292,20 @@ class Fixtures(unittest.TestCase):
 
 
 class RepositoryContent(unittest.TestCase):
-    def test_workspace_template_block_parses(self):
+    def test_workspace_template_passes_on_an_empty_workspace(self):
         path = ROOT / "templates" / "workspace" / "index.html"
-        if not path.exists():
-            self.skipTest("templates/workspace/index.html does not exist yet")
-        data, problems = read_block(path)
-        self.assertEqual(problems, [])
-        self.assertIsNotNone(data)
+        self.assertEqual(check_index(path, workspace=FIXTURES), [])
+
+    def test_a_card_leads_with_status_and_next_step_and_shows_no_score(self):  # spec 014
+        """`coverage` stays a required data field for older versions; the page draws nothing from it."""
+        page = (ROOT / "templates" / "workspace" / "index.html").read_text(encoding="utf-8")
+        for gone in ("Mức rõ", "progressbar", "hạng mục", "item.coverage"):
+            with self.subTest(gone):
+                self.assertNotIn(gone, page)
+        card = page[page.index("function renderCard"):page.index("function renderEmpty")]
+        order = [card.index(part) for part in ("badge(STATUS", "Bước tiếp theo", "item.outputs", "item.updated")]
+        self.assertEqual(order, sorted(order))
+        self.assertIn("coverage", IDEA_KEYS)
 
 
 class DriveIndex(unittest.TestCase):

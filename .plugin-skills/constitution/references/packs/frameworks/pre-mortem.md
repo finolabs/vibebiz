@@ -46,7 +46,6 @@ Ask at least one failure reason every round. Record a dismissed risk with the us
 
 ## Writes to
 - The cost and risk section: each failure reason with likelihood, impact, early sign and prevention.
-- The risk and compliance category in the coverage file.
 - Decisions, for dismissed risks. Kill criteria go to the outcome section.
 - A diagram brief (quadrant, impact against likelihood) for the board risk slide.
 

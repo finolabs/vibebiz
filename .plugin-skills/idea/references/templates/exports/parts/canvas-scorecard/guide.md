@@ -15,7 +15,7 @@ none
 
 OKRs or a balanced scorecard with key results and targets (slide 3).
 
-Framework map: `okr` (bento).
+Framework map: `okr`.
 
 ## Fallback
 

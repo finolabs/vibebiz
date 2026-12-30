@@ -22,16 +22,18 @@ IDEA_FILES = (
     "spec.md", "coverage.md", "plan.md", "decisions.md", "assumptions.md",
     "open-questions.md", "glossary.md", "checklists/board.md", "checklists/tech.md",
 )
+# Spec 014: the current view of the owner's decision; test_advice.py reads its content.
+OPTIONAL_IDEA_FILES = ("advice.md",)
 IDEA_DIRS = ("checklists", "diagrams", "exports")
 CHECKLISTS = ("board.md", "tech.md")
 EXPORT_FILES = ("board-deck.html", "tech-prd.html", "spec.md", "data.json", "links.md")
 # Spec 008: files packaging adds only for a format the user chose (core/package.md §9a, §9b);
 # package_check.py checks their type.
-OPTIONAL_EXPORT_FILES = ("deck.src.html", "board-deck.pdf", "tech-prd.pdf", "board-deck.pptx", "tech-prd.docx")
+OPTIONAL_EXPORT_FILES = ("deck.src.html", "doc.src.html", "board-deck.pdf", "tech-prd.pdf", "board-deck.pptx", "tech-prd.docx")
 # Drive mode (specs/002-drive-workspace/data-model.md "Drive workspace"): index.json replaces index.html,
 # and the two HTML views are never written to Drive.
 DRIVE_WORKSPACE_FILES = ("index.json", "constitution.md")
-DRIVE_EXPORT_FILES = ("spec.md", "data.json", "links.md", "deck.src.html")
+DRIVE_EXPORT_FILES = ("spec.md", "data.json", "links.md", "deck.src.html", "doc.src.html")
 GDOC_SUFFIX = ".gdoc"
 DUP_RE = re.compile(r"\.dup-[A-Za-z0-9_-]+$")
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -142,7 +144,7 @@ def check_idea_folder(path, example=False, rel=None, drive=False):
                 problems += _check_diagrams(entry, where)
             else:
                 problems += _check_exports(entry, where, drive)
-        elif entry.name not in IDEA_FILES:
+        elif entry.name not in IDEA_FILES + OPTIONAL_IDEA_FILES:
             problems.append(f"{where}: unexpected file")
 
     cov = path / "coverage.md"
@@ -156,6 +158,8 @@ def check_idea_folder(path, example=False, rel=None, drive=False):
                 problems.append(f"{rel}/coverage.md: id {data.get('id')!r} does not match the folder number {number}")
             if data.get("slug") != slug:
                 problems.append(f"{rel}/coverage.md: slug {data.get('slug')!r} does not match the folder slug {slug!r}")
+            if data.get("advice_file", "vibebiz") != "vibebiz":  # spec 014: vibebiz created the folder's advice.md
+                problems.append(f"{rel}/coverage.md: advice_file {data['advice_file']!r} must be vibebiz")
     return problems
 
 
@@ -319,6 +323,25 @@ class Fixtures(unittest.TestCase):
             _add(f"{IDEA1}/view/page.json", "{}")(ws)
             _add(f"{IDEA1}/view/blocks/problem-1.json", "{}")(ws)
             self.assertEqual(check_workspace(ws), [])
+
+    def test_optional_advice_passes(self):  # spec 014: a file older versions can ignore
+        for drive in (False, True):
+            with self.subTest(drive=drive), tempfile.TemporaryDirectory() as tmp:
+                folder = Path(tmp) / IDEA1.split("/")[1]
+                shutil.copytree(VALID / IDEA1, folder, ignore=shutil.ignore_patterns("exports") if drive else None)
+                self.assertEqual(check_idea_folder(folder, drive=drive), [])
+                # A file vibebiz has no record of is no problem to repair, whatever its layout: vibebiz leaves it alone.
+                for file in ("foreign/advice.md", "provisional.md"):
+                    shutil.copy(HERE / "fixtures" / "advice" / file, folder / "advice.md")
+                    self.assertEqual(check_idea_folder(folder, drive=drive), [])
+                coverage = folder / "coverage.md"
+                text = coverage.read_text(encoding="utf-8")
+                for value, problems in (("vibebiz", []), ("có", [f"{folder.name}/coverage.md: advice_file 'có' must be vibebiz"])):
+                    coverage.write_text(text.replace("\n---\n", f"\nadvice_file: {value}\n---\n", 1), encoding="utf-8")
+                    self.assertEqual(check_idea_folder(folder, drive=drive), problems)
+                coverage.write_text(text, encoding="utf-8")
+                (folder / "advice-2.md").write_text("x\n", encoding="utf-8")
+                self.assertEqual(check_idea_folder(folder, drive=drive), [f"{folder.name}/advice-2.md: unexpected file"])
 
 
 class DriveLayout(unittest.TestCase):

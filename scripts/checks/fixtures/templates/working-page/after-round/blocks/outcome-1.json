@@ -3,18 +3,20 @@
   "topic": "outcome",
   "block": {
     "type": "chart",
-    "kind": "bullet",
+    "kind": "bar",
     "title": "Mục tiêu khách quay lại",
     "source": "Báo cáo khách thân thiết và mục tiêu bán hàng",
     "period": "01–06/2026 so với kỳ thí điểm",
     "items": [
       {
-        "label": "Tỷ lệ mua lại trong 90 ngày",
-        "actual_ref": "N-01",
-        "target_ref": "N-02",
+        "caption": "Tỷ lệ mua lại trong 90 ngày",
+        "ref": "N-01",
         "highlight": true
       }
-    ]
+    ],
+    "target": {
+      "ref": "N-02"
+    }
   },
   "from": [
     {

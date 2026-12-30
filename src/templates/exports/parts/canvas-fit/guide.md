@@ -16,7 +16,7 @@ none
 
 Value Proposition Canvas on slide 5: what the offer gives against what the customer needs. Draw it in vibebiz's own geometry; credit the card.
 
-Framework map: `value-proposition-canvas` (split-50).
+Framework map: `value-proposition-canvas`.
 
 ## Fallback
 

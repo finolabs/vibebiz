@@ -1,0 +1,16 @@
+{
+  "id": "data-2",
+  "topic": "data",
+  "block": {
+    "type": "callout",
+    "tone": "note",
+    "label": "Cần kiểm tra",
+    "text": "Số điện thoại của khách cần được kiểm tra trước khi thí điểm."
+  },
+  "from": [
+    {
+      "field": "spec.md: Dữ liệu",
+      "text": "Kiểm tra số điện thoại trước khi thí điểm."
+    }
+  ]
+}

@@ -15,7 +15,7 @@ none
 
 Actual against target over qualitative bands: SMART goals, leading and lagging KPIs, OKR key results.
 
-Framework map: `leading-lagging` (split-50), `smart` (hero-side).
+Framework map: `leading-lagging`, `smart`.
 
 ## Fallback
 

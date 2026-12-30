@@ -4,6 +4,72 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Fixed
+
+- When you ask to share an idea's page without vibebiz's view, the people you share it with can no longer find that view, on the page or in its source. vibebiz sends the whole page again, so nothing from an earlier version stays behind, also in an app that cannot run vibebiz's own commands. A page that already shows no view is now held as it is before you get the sharing steps, so a later session cannot add the view; it changes again only when you ask for updates.
+
+## [0.2.3] - 2026-12-30
+
+Vibebiz now works the way a senior strategist does. It looks for the question that matters, tells you what it thinks and why, asks only what could change its advice, and ends with one recommendation. You decide.
+
+**Ideas in progress**: open them with `continue`, as before. Your answers, decisions, status and packaged decks stay as they are; vibebiz writes its view from what is on file and does not ask again. Once you have gone on with an idea in this version, do not go back to v0.2.2 or earlier half way: those versions do not read the saved advice and return to the old way of asking. People who share a workspace should update together.
+
+### Known gaps
+
+- If you ask how to share an idea's page, vibebiz's view can still reach the people you share it with in two rare cases. In an app that cannot run vibebiz's own commands, an earlier view may stay in the page's source after vibebiz sends the version without it. A page that already shows no view is not held in place, so a later session can add the view before you share. Look at the page again just before you share it.
+- The idea page was not tried on a live hosted page for this release. The fixes to figure corrections, to confirming a sound question and to resuming an idea were checked against the written rules, not in new trial conversations.
+
+### Added
+
+- Every round opens with what vibebiz thinks now, what that rests on and what could change it. When the facts point to a different question from the one you brought, it says so and lets you choose.
+- One recommendation when there is enough to go on: why it beats the other options, what you give up, the main risk, how sure vibebiz is and what would change its mind. If you decide otherwise, it records your choice and works for it; the deck argues for your choice and never says vibebiz advised something else.
+- `advice.md` in each idea's folder keeps that reasoning and how it changed. The file is optional, and an idea without it is still valid. On Google Drive vibebiz checks before every save that nobody but you can open the folder; otherwise the reasoning stays in the chat, and off the idea's page. When you ask to share a page that shows the view, vibebiz offers a version that just sums up the idea and keeps that version in place until you ask for updates. vibebiz records in `coverage.md` (`advice_file`, an optional key) that it created the file, and never changes an `advice.md` without that record or one you replaced with a file of your own layout.
+- Before packaging, vibebiz checks its own work and asks you once about the gaps only you can close. What someone else must answer goes into the deck as an open question with that person's name.
+- When you choose the requirements document, vibebiz now designs it for your idea, as it does the board deck: the same colours, type and motif, with a contents list, ids that are easy to look up, and a version for a phone and for A4 print. This adds about 15 minutes to packaging.
+- The board deck scrolls freely, one slide under another. A "Present" button above the first slide, or the key `P`, shows one slide at a time; a deck made in an app that cannot run the pack command only scrolls.
+- The check on each deck and document reports a connector that crosses a shape or a word, so vibebiz fixes it before handing over.
+- `exports/` holds one more optional file, `doc.src.html`, the document's design; a later version starts from it.
+
+### Changed
+
+- Calling `/vibebiz:package` before the first round of questions keeps your request and asks that round first, as asking for slides in the chat already did.
+- What you decided is not asked again, in an idea from an earlier version too. vibebiz comes back to it only when a new fact changes its advice, and names that fact.
+- When you give a corrected figure and say the earlier one was wrong, vibebiz records your correction and reconsiders its advice.
+- When your question already frames the decision well, vibebiz confirms it in one sentence.
+- You can go on with a saved idea even when your message adds new facts or comes through `idea`.
+- Questions no longer follow a fixed list of 15 topics, and rounds no longer open with "Bước 2/3". The next question is the one that could change the advice most. Analysis methods are chosen in the background, and only when one helps.
+- The idea page, `status` and the table of contents show no "9/15" count. The idea page and `status` lead with the current view or your decision, the table of contents with the status and the next step.
+- The order of a new idea's deck follows its own argument. The decision you ask for still comes first, and the options, the risks and the appendix are always there.
+- Details that only the builders need are asked only after you choose the requirements document.
+- Without a company colour on file, the requirements document takes its colours from the idea's subject, like the deck.
+- Without diagram-design, the document also draws the diagrams its content needs. Only a Google Slides or Docs version shows a table in their place.
+- The README's gallery of fixed blocks gives way to sample documents designed for their ideas.
+- Decks and documents are checked for three more things before they reach you: the palest text is readable on its own background, every ring, bar and area matches its figure, and no internal code or file name shows.
+- In an app that cannot run vibebiz's own commands, such as ChatGPT on the web, vibebiz follows a written path: figures keep their thousands separators, it checks each page by hand, and it tells you what was not checked automatically.
+
+### Removed
+
+- The fixed layouts of the board deck and of the requirements document. Every deck and document is designed, in every session. Packages made earlier stay as they are, and their data still opens; its layout fields are ignored.
+
+## [0.2.2] - 2026-12-17
+
+### Known gaps
+
+- The way each app handles a bare `/vibebiz` has not been tried in a live session, and the new evals for this release are written and not run.
+
+### Added
+
+- Type `/vibebiz` and say what you want. The plugin picks the command.
+
+### Changed
+
+- The plugin now describes itself as a strategist, replacing product owner.
+
+### Fixed
+
+- Vibebiz saves your idea before asking questions and resumes unfinished intake when you return. Use `continue` to start from a request in an empty workspace or bring a deck that has no matching idea as a source for a new one.
+- New workspaces start with an empty idea list. Before this release the table of contents came with a sample idea 001 about winning customers back. If you never created it, nothing is lost, and the row goes the next time vibebiz updates the list.
+
 ## [0.2.1] - 2026-12-16
 
 ### Changed

@@ -1,0 +1,20 @@
+{
+  "id": "risk-1",
+  "topic": "risk",
+  "block": {
+    "type": "meter",
+    "form": "gauge",
+    "threshold_ref": "N-09",
+    "label": "Tỷ lệ khách hủy nhận tin mỗi tháng",
+    "below": "Tiếp tục",
+    "above": "Dừng",
+    "note": "hủy nhận tin, hai tháng liền",
+    "source": "Giám đốc bán hàng"
+  },
+  "from": [
+    {
+      "field": "spec.md: Rủi ro",
+      "text": "Dừng nếu tỷ lệ hủy nhận tin vượt 3% hai tháng liền."
+    }
+  ]
+}

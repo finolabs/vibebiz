@@ -1,0 +1,28 @@
+{
+  "id": "systems-1",
+  "topic": "systems",
+  "block": {
+    "type": "questions",
+    "items": [
+      {
+        "id": "Q-001",
+        "text": "Công cụ nhắn tin có nối được với phần mềm bán hàng hiện tại không?",
+        "owner": "Trưởng nhóm kỹ thuật",
+        "blocking": true,
+        "due": "2026-11-27"
+      },
+      {
+        "id": "Q-002",
+        "text": "Nội dung tin nhắn do ai duyệt?",
+        "owner": "Trưởng phòng marketing",
+        "blocking": false
+      }
+    ]
+  },
+  "from": [
+    {
+      "field": "spec.md: Câu hỏi mở",
+      "text": "Kết nối với phần mềm bán hàng; người duyệt nội dung tin nhắn."
+    }
+  ]
+}

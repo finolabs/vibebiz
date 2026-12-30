@@ -1,0 +1,37 @@
+{
+  "id": "cost-2",
+  "topic": "cost",
+  "block": {
+    "type": "figures",
+    "items": [
+      {
+        "ref": "N-03",
+        "caption": "Ngân sách thí điểm"
+      },
+      {
+        "ref": "N-07",
+        "caption": "Thí điểm",
+        "icon": "store"
+      },
+      {
+        "ref": "N-08",
+        "caption": "Thời gian chạy",
+        "icon": "clock"
+      },
+      {
+        "ref": "N-01",
+        "to_ref": "N-02",
+        "caption": "Khách quay lại",
+        "icon": "trend",
+        "highlight": true
+      }
+    ],
+    "estimate_label": "not tech-reviewed"
+  },
+  "from": [
+    {
+      "field": "plan.md: Chi phí",
+      "text": "Chi phí thí điểm khoảng 180 triệu đồng, 5 cửa hàng, 12 tuần."
+    }
+  ]
+}

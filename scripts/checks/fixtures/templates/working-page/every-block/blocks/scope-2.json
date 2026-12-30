@@ -1,0 +1,43 @@
+{
+  "id": "scope-2",
+  "topic": "scope",
+  "block": {
+    "type": "stories",
+    "items": [
+      {
+        "priority": "P1",
+        "title": "Khách mua lần đầu nhận lời nhắc sau 30 ngày",
+        "why": "Đây là nhóm khách dễ mất nhất.",
+        "scenarios": [
+          {
+            "given": "khách mua lần đầu và đồng ý nhận tin",
+            "when": "đủ 30 ngày chưa quay lại",
+            "then": "khách nhận một tin gợi ý sản phẩm hợp với món đã mua"
+          },
+          {
+            "given": "khách đã hủy nhận tin",
+            "when": "đủ 30 ngày",
+            "then": "không gửi tin nào"
+          }
+        ]
+      },
+      {
+        "priority": "P2",
+        "title": "Nhân viên xem danh sách khách cần chăm sóc",
+        "scenarios": [
+          {
+            "given": "nhân viên mở danh sách đầu ca",
+            "when": "có khách sắp đủ 30 ngày",
+            "then": null
+          }
+        ]
+      }
+    ]
+  },
+  "from": [
+    {
+      "field": "spec.md: Câu chuyện người dùng",
+      "text": "Khách mua lần đầu nhận lời nhắc sau 30 ngày; nhân viên xem danh sách khách cần chăm sóc."
+    }
+  ]
+}

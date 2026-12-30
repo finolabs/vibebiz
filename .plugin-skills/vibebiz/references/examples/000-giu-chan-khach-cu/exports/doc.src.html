@@ -1,0 +1,599 @@
+<!--
+Motif, shared with the deck: a stitch is one day, a button is one customer (or one question group); lotus-leaf green is today, lotus pink is what the pilot proposes and adds.
+Grid at 1280: contents 220 | gap 48 | id 88 + reading column 620 + gap 40 + side 168. Print: id 80 + text 590. Phone: id 64 + text.
+Order: the data's order. The blocking question Q-001 is also named in the opening, with a link.
+
+section id       | what the builder does with it        | its form                                                                                     | loud or quiet
+(opening)        | understand the aim in one look        | dark ground; title, the aim, four figures, 90 day-stitches in rows of 30 with the reminder button sewn at day 30 | loud
+business-context | understand why, and why this option   | the argument beside the six-month line under its dashed pink target; whys as a two-step chain; chosen option on a pale panel, the three others in a quiet row with the reason each lost; the scenarios as the table behind the slide, one bar per row against the cost line | loud (the picture of why)
+user-stories     | build from                            | P1 set larger than P2; each scenario one line of condition, trigger, result, the result in weight; the forces as two short columns; the journey as a two-lane table, day 30 the shaded column | quiet
+requirements     | build from, point at one item         | hanging FR ids and plain text; scope as two fields of unequal size: must-have on the pale field, suggestion rule and undecided beside it | quiet
+key-entities     | look up                               | ruled list, term then meaning (the data names no relation between them)                      | quiet
+success-criteria | check against                         | 100 buttons (18 sewn green, 6 pink, the rest hollow) beside the measures table: what, today, target, how it is read; the indicator tree as an indented ruled list; the 12-week plan as lanes on a week axis with two decision lines | loud (the measures)
+assumptions      | check against                         | the riskiest belief first, beside each what happens if wrong and what limits the damage; the biggest risk with its stop threshold; the accepted risk set apart | quiet
+ai-fit           | understand                            | the rule in its recorded sentence; the person's part on a pale panel, the loudest line       | quiet
+non-functional   | look up                               | one need a ruled line; the open one set as open                                              | quiet
+glossary         | look up                               | two columns on a wide page, one in print                                                     | quiet
+open-questions   | answer                                | Q-001 that blocks the start on the dark ground, large, with its owner; then Q-002; 13 of 15 buttons sewn; what vibebiz weighed as a ruled list with hanging ids | loud (what blocks)
+Critic: the stitches, the buttons and the decision lanes come from this pilot's own days, customers and weeks; no other idea's document gets them.
+-->
+<style>
+:root{--ink:#0A1F1A;--dark:#06332B;--pink:#FA6394;--pale:#DCEBE2;--g1:#4A5E57;--g2:#9DB8AD;--g3:#B9CBC2;--id:88px;--col:620px}
+html{background:#fff}
+body{color:var(--ink);font-size:17px;line-height:1.6;display:grid;grid-template-columns:220px minmax(0,1fr);column-gap:48px;padding:0 48px 120px;max-width:1280px;margin:0 auto}
+*{font-variant-numeric:lining-nums tabular-nums}
+h1,h2,h3,.fig,.disp{font-family:"Be Vietnam Pro",sans-serif;font-weight:600}
+h1{font-size:72px;line-height:1.06;letter-spacing:-.035em;text-wrap:balance}
+h2{font-size:36px;line-height:1.2;letter-spacing:-.028em;grid-column:2/-1;text-wrap:balance}
+h3{font-size:21px;line-height:1.35;letter-spacing:-.012em;text-wrap:balance}
+h4{font-size:17px;font-weight:600}
+b,strong{font-weight:600}
+a{color:inherit}
+p{max-width:var(--col);text-wrap:pretty}
+.note{font-size:14px;line-height:1.5;color:var(--g1)}
+.open{color:var(--g1)}
+.open::before{content:"";display:inline-block;width:.62em;height:.62em;margin-right:.4em;border:2px solid currentColor;border-radius:50%;vertical-align:.02em}
+.tall{display:none}
+
+/* opening */
+.doc-head{grid-column:1/-1;margin:0 -48px;padding:36px 48px 36px;background:var(--dark);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) 560px;column-gap:56px;row-gap:0;border-radius:0 0 24px 24px}
+.doc-head .kind{font-size:15px;color:var(--g3);grid-column:1/-1;margin-bottom:18px}
+.doc-head h1{grid-column:1/-1;max-width:1100px}
+.symbols{position:absolute;width:0;height:0}
+.doc-head .aim{font-size:22px;line-height:1.45;margin-top:26px;max-width:560px;grid-column:1;grid-row:3;margin-top:20px}
+.doc-head .days{grid-column:2;grid-row:3;margin-top:22px;width:560px;height:auto}
+.figs{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,max-content);column-gap:56px;margin-top:24px;padding-top:18px;border-top:1.5px solid #2F5A50}
+.figs .fig{font-size:52px;line-height:1;letter-spacing:-.04em}
+.figs .fig small{font-size:20px;letter-spacing:0;margin-left:6px;font-weight:600}
+.figs .fig.pk{color:var(--pink)}
+.figs div div{font-size:15px;color:var(--g3);margin-top:8px;line-height:1.4}
+.state{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 40px;margin-top:18px;font-size:15px;color:var(--g3)}
+.state a{color:#fff}
+.state b{color:var(--pink)}
+
+/* contents */
+.doc-nav{grid-column:1;grid-row:2/span 10;align-self:start;position:sticky;top:0;padding:36px 0 24px}
+.doc-nav h4{font-size:14px;color:var(--g1);font-weight:400;margin-bottom:10px}
+.doc-nav ol{list-style:none;border-left:1.5px solid var(--g3)}
+.doc-nav li{font-size:15px;line-height:1.35}
+.doc-nav a{display:block;padding:6px 0 6px 16px;text-decoration:none}
+.doc-nav a:hover{text-decoration:underline}
+
+/* sections */
+.doc-section{grid-column:2;display:grid;grid-template-columns:var(--id) minmax(0,var(--col)) minmax(0,1fr);align-content:start;padding-top:80px}
+.doc-section>*{grid-column:2}
+.doc-section>.w{grid-column:1/-1}
+.doc-section>.side{grid-column:3;padding-left:40px}
+.use{grid-column:2/-1;font-size:15px;color:var(--g1);margin:10px 0 28px}
+.lead{margin-bottom:16px}
+.cap{display:flex;justify-content:space-between;align-items:baseline;gap:24px;flex-wrap:wrap}
+.cap h3{font-size:19px}
+.src{font-size:13px;line-height:1.5;color:var(--g1)}
+.row{grid-column:1/-1;display:grid;grid-template-columns:var(--id) minmax(0,var(--col)) minmax(0,1fr);border-top:1.5px solid var(--g3);padding:14px 0 16px;break-inside:avoid}
+.row>.id{grid-column:1;font-weight:600;font-size:15px;padding-top:2px;white-space:nowrap}
+.row>.tx{grid-column:2}
+.row>.sd{grid-column:3;padding-left:40px;font-size:15px;color:var(--g1)}
+.rows{grid-column:1/-1;display:grid;border-bottom:1.5px solid var(--g3)}
+.us{grid-column:1/-1;break-inside:avoid}
+.mt .open,.sc1 .note .open{display:block}
+.person a,.state a b{white-space:nowrap}
+
+/* why */
+.why{grid-column:1/-1;display:grid;grid-template-columns:var(--id) minmax(0,var(--col)) minmax(0,1fr);margin:8px 0 0}
+.why>.chart{grid-column:2;width:620px;height:auto;margin-top:22px}
+.why>.cap{grid-column:2;margin-top:28px}
+.chain{grid-column:2;display:grid;grid-template-columns:auto 1fr;column-gap:20px;row-gap:0;margin-top:36px}
+.chain dt{font-size:14px;color:var(--g1);padding:12px 0;border-top:1.5px solid var(--g3)}
+.chain dd{padding:10px 0;border-top:1.5px solid var(--g3)}
+.chain dd.root{font-weight:600}
+.opts{grid-column:1/-1;display:grid;grid-template-columns:var(--id) minmax(0,1fr);margin-top:56px}
+.opts>*{grid-column:2}
+.chosen{background:var(--pale);border-radius:24px;padding:28px 32px 30px;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:40px;align-items:end;break-inside:avoid}
+.chosen .disp{font-size:30px;line-height:1.2;letter-spacing:-.02em}
+.chosen .fig{font-size:64px;line-height:1;letter-spacing:-.045em;text-align:right}
+.chosen .fig small{font-size:20px;letter-spacing:0;margin-left:6px}
+.chosen p{margin-top:8px}
+.others{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:32px;margin-top:20px;break-inside:avoid}
+.others>div{border-top:1.5px solid var(--g3);padding-top:12px;font-size:15px;line-height:1.5}
+.others h4{font-size:17px;margin-bottom:4px}
+.others .lost{color:var(--ink);margin-top:6px}
+.others .lost b{font-weight:600}
+.others .gain{color:var(--g1)}
+table{border-collapse:collapse;width:100%}
+th{font-size:14px;font-weight:400;color:var(--g1);text-align:left;padding:0 16px 8px 0;vertical-align:bottom}
+td{padding:12px 16px 12px 0;border-top:1.5px solid var(--g3);vertical-align:middle}
+.num{text-align:right;white-space:nowrap}
+.lab{display:none}
+.scen{margin-top:16px}
+figure{break-inside:avoid}
+.keep{break-inside:avoid}
+.scen td.n{font-family:"Be Vietnam Pro",sans-serif;font-weight:600;font-size:20px;width:92px;text-align:right}
+.scen td.b{width:332px;padding-left:16px}
+.scen .bar{display:block;width:300px;height:auto}
+.scen tr.base td{font-weight:600}
+.scen tr.cost td{border-top:2px solid var(--ink)}
+.est{font-size:14px;color:var(--g1);margin-top:10px}
+
+/* stories */
+.story{grid-column:1/-1;display:grid;grid-template-columns:var(--id) minmax(0,1fr);margin-top:8px;break-inside:avoid}
+.story>*{grid-column:2}
+.story>.id{grid-column:1;grid-row:1/span 2;font-weight:600;padding-top:6px}
+.story .pr{font-size:14px;color:var(--g1)}
+.story.p1 h3{font-size:26px;letter-spacing:-.02em}
+.story.p2{margin-top:40px}
+.story .whyline{margin-top:6px;max-width:var(--col)}
+.sc{display:grid;grid-template-columns:calc(var(--id) - 24px) repeat(2,minmax(0,1fr)) minmax(0,1.25fr);column-gap:24px;border-top:1.5px solid var(--g3);padding:12px 0 14px;grid-column:1/-1}
+.sc.hd{border-top:0;padding:16px 0 6px;font-size:14px;color:var(--g1)}
+.sc>.id{font-size:14px;color:var(--g1);padding-top:2px}
+.sc>.then{font-weight:600}
+.p1 .sc>.then{font-size:18px}
+.forces{grid-column:1/-1;display:grid;grid-template-columns:calc(var(--id) - 24px) minmax(0,1fr) minmax(0,1fr);column-gap:24px;margin-top:56px;break-inside:avoid}
+.forces>.cap{grid-column:2/-1}
+.forces .f{border-top:1.5px solid var(--g3);padding-top:10px;margin-top:12px}
+.forces .f .note{margin-bottom:4px}
+.forces .f.pull{grid-column:2}
+.forces .f.habit{grid-column:3}
+.journey{grid-column:2/-1;margin-top:48px;break-inside:avoid}
+.journey table{margin-top:14px;table-layout:fixed}
+.journey th{padding-left:14px}
+.journey th:first-child{padding-left:0;width:150px}
+.journey td{padding:12px 14px;font-size:16px;line-height:1.45}
+.journey td:first-child{padding-left:0;font-size:14px;color:var(--g1)}
+.journey .hi{background:var(--pale)}
+.journey tr.em td:not(:first-child){font-weight:600}
+.journey .none{color:var(--g1)}
+.fw{grid-column:2/-1;margin-top:16px}
+
+/* scope */
+.scope{grid-column:1/-1;display:grid;grid-template-columns:calc(var(--id) - 24px) minmax(0,1.7fr) minmax(0,1fr);column-gap:24px;margin-top:48px;break-inside:avoid}
+.scope>.cap{grid-column:2/-1;margin-bottom:14px}
+.field{border-radius:24px;padding:24px 28px}
+.field.must{grid-column:2;background:var(--pale)}
+.field.rest{grid-column:3;border:1.5px solid var(--g3)}
+.field h4{font-size:15px;font-weight:400;color:var(--g1);margin-bottom:8px}
+.field ul{list-style:none}
+.field.must li{font-family:"Be Vietnam Pro",sans-serif;font-weight:600;font-size:21px;line-height:1.35;padding:10px 0;border-top:1.5px solid #fff}
+.field.rest li{padding:4px 0 16px}
+
+/* entities, glossary */
+.defs{grid-column:1/-1;display:grid;grid-template-columns:var(--id) minmax(0,190px) minmax(0,1fr)}
+.defs>:nth-last-child(-n+2){border-bottom:1.5px solid var(--g3)}
+.defs dt,.defs dd{border-top:1.5px solid var(--g3);padding:14px 0 16px}
+.defs dt{grid-column:2;font-weight:600;padding-right:24px}
+.defs dd{grid-column:3;max-width:var(--col)}
+.gloss{grid-column:2/-1;display:grid;grid-template-columns:1fr 1fr;column-gap:40px}
+.gloss div{border-top:1.5px solid var(--g3);padding:14px 0 16px}
+.gloss dt{font-weight:600}
+
+/* measures */
+.measure{grid-column:1/-1;display:grid;grid-template-columns:var(--id) minmax(0,1fr);align-items:start;margin-top:4px}
+.measure>.vis{grid-column:2;display:flex;gap:48px;align-items:center}
+.measure>.vis .hundred{width:300px;height:auto;display:block;flex:none}
+.measure>.vis .cap2{max-width:420px}
+.measure>.vis .big{display:flex;align-items:baseline;gap:14px;margin-bottom:18px}
+.measure .fig{font-size:64px;line-height:1;letter-spacing:-.045em}
+.measure .fig.to{background:var(--pink);border-radius:18px;padding:6px 14px 10px}
+.measure .arrow{font-size:28px;color:var(--g1)}
+.measure>.tab{grid-column:2;margin-top:40px}
+.mt td{vertical-align:top;font-size:16px;line-height:1.5}
+.mt td.id{font-weight:600;font-size:15px;width:72px;padding-top:14px}
+.mt td.f{font-family:"Be Vietnam Pro",sans-serif;font-weight:600;font-size:20px;line-height:1.2;padding-top:13px}
+.mt td.sg{width:40px;color:var(--g1);padding-right:6px;padding-top:14px}
+.mt td.f.pk{color:var(--ink)}
+.mt td.sc1{width:auto;padding-right:32px}
+.mt td.f{width:84px}
+.tree{grid-column:2/-1;margin-top:56px;break-inside:avoid}
+.tree ul{list-style:none}
+.tree>ul{margin-top:12px}
+.tree li{padding:10px 0 0}
+.tree ul ul{margin-left:12px;padding-left:24px;border-left:1.5px solid var(--g3)}
+.tree .k{font-weight:600}
+.tree .v{color:var(--g1)}
+.plan{grid-column:2/-1;margin-top:56px;break-inside:avoid}
+.gantt{display:grid;grid-template-columns:170px repeat(12,minmax(0,1fr));row-gap:10px;margin-top:16px;position:relative}
+.gantt .wk{font-size:13px;color:var(--g1);text-align:center;border-bottom:1.5px solid var(--g3);padding-bottom:4px}
+.gantt .lane{grid-column:1;font-size:15px;line-height:1.35;align-self:center;padding-right:12px}
+.gantt .lane b{display:block}
+.gantt .bar{position:relative;z-index:1;border-radius:12px;padding:10px 14px;font-size:15px;line-height:1.35;align-self:stretch;margin:0 2px}
+.gantt .b1{background:var(--g3)}
+.gantt .b2{background:var(--pink);font-weight:600}
+.gantt .b3{background:#fff;border:1.5px dashed var(--g1)}
+.gantt .when{display:none}
+.gantt .dec{border-right:3px solid var(--ink);margin-right:-1.5px;pointer-events:none}
+.gantt .dt{font-size:14px;line-height:1.4;padding-top:4px;text-align:right;padding-right:10px}
+.gantt .dt b{display:block;font-size:15px;text-wrap:balance}
+.gaps{margin-top:16px;font-size:14px;color:var(--g1)}
+.gaps li{list-style:none}
+
+/* assumptions */
+.bel{grid-column:1/-1;break-inside:avoid;display:grid;grid-template-columns:calc(var(--id) - 24px) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);column-gap:24px;border-bottom:1.5px solid var(--g3)}
+.bel>div{border-top:1.5px solid var(--g3);padding:14px 0 16px}
+.bel>.id{font-weight:600;font-size:15px}
+.bel>.hd{border-top:0;font-size:14px;color:var(--g1);padding:0 0 8px}
+.bel .first{font-family:"Be Vietnam Pro",sans-serif;font-weight:600;font-size:20px;line-height:1.35}
+.risk{grid-column:2/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:40px;margin-top:48px;border-top:2px solid var(--ink);padding-top:16px;break-inside:avoid}
+.risk .fig{font-size:72px;line-height:1;letter-spacing:-.05em;text-align:right}
+.risk .fig+div{text-align:right;font-size:15px;color:var(--g1);margin-top:6px}
+.risk ul{list-style:none;margin-top:10px}
+.risk li{padding:6px 0}
+.apart{grid-column:2/-1;margin-top:40px;background:var(--pale);border-radius:24px;padding:22px 28px;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:24px;break-inside:avoid}
+.apart .id{font-weight:600}
+
+/* ai fit */
+.person{grid-column:2/-1;margin-top:28px;background:var(--pale);border-radius:24px;padding:26px 30px;break-inside:avoid}
+.person .disp{font-size:24px;line-height:1.35;letter-spacing:-.015em;margin-top:6px}
+.person .disp+.disp{margin-top:14px}
+.rule{font-size:20px;line-height:1.5}
+
+/* open questions */
+.block{grid-column:1/-1;background:var(--dark);color:#fff;border-radius:24px;padding:36px 40px 40px;display:grid;grid-template-columns:var(--id) minmax(0,1fr);margin-top:4px;break-inside:avoid}
+.block>*{grid-column:2}
+.block .what{font-size:15px;color:var(--pink);font-weight:600}
+.block .id{grid-column:1;grid-row:2;font-family:"Be Vietnam Pro",sans-serif;font-weight:600;font-size:20px;padding-top:8px}
+.block .q{font-size:34px;line-height:1.25;letter-spacing:-.022em;margin-top:6px;max-width:740px}
+.block .who{margin-top:18px;color:var(--g3);font-size:16px}
+.block .who b{color:#fff}
+.meter{grid-column:2/-1;display:flex;align-items:center;gap:32px;margin-top:40px;flex-wrap:wrap}
+.meter .groups{width:390px;height:auto}
+.meter .fig{font-size:30px;letter-spacing:-.03em}
+.weighed{grid-column:1/-1;margin-top:48px;display:grid;grid-template-columns:var(--id) minmax(0,1fr)}
+.weighed>h3{grid-column:2}
+.weighed>.rows{grid-column:1/-1}
+
+.doc-nav a{text-wrap:balance}.doc-nav li{text-wrap:balance}
+@media screen and (max-width:900px){
+  body{display:block;padding:0 20px 80px}
+  .doc-head{margin:0 -20px;padding:28px 20px 32px;display:block;border-radius:0 0 18px 18px}
+  .doc-head h1{font-size:56px}
+  .doc-head .aim{font-size:19px}
+  .doc-head .days{width:100%;margin-top:24px}
+  .figs{grid-template-columns:1fr 1fr;row-gap:22px;column-gap:20px}
+  .figs .fig{font-size:42px}
+  .state{display:block}.state>*{display:block;margin-top:6px}
+  .doc-nav{position:static;padding:32px 0 0}
+  .doc-section{display:block;padding-top:64px}
+  h2{font-size:30px}
+  .use{margin-bottom:20px}
+  .row{grid-template-columns:64px minmax(0,1fr)}
+  .row>.sd{grid-column:2;padding-left:0;margin-top:6px}
+  .wide{display:none}.tall{display:block}
+  .why{display:block}.why>.chart{width:100%;margin-top:16px}
+  .chain{grid-template-columns:1fr}.chain dt{padding-bottom:0}.chain dd{border-top:0;padding-top:2px}
+  .opts{display:block}
+  .chosen{grid-template-columns:1fr;padding:22px 20px}.chosen .fig{text-align:left;margin-top:16px;font-size:52px}
+  .others{grid-template-columns:1fr;row-gap:16px}
+  .scen td.b{width:44%;padding-left:8px}.scen .bar{width:100%}.scen th.b{font-size:13px}
+  .story,.forces,.scope,.measure{display:block}
+  .story>.id{display:block;margin-bottom:2px}
+  .sc{display:block}.sc.hd{display:none}
+  .sc>div{display:block}.sc>div+div{margin-top:4px}
+  .lab{display:inline;color:var(--g1);font-size:14px;font-weight:400;margin-right:6px}
+  .forces .f{margin-top:16px}
+  .journey table,.journey tbody,.journey tr,.journey td{display:block;width:auto}
+  .journey thead{display:none}
+  .journey tr{margin-top:20px}
+  .journey td{border-top:0;padding:8px 12px;border-left:1.5px solid var(--g3)}
+  .journey .lab{display:block;margin:0}
+  .journey td:first-child{border-left:0;padding:0 0 6px;font-size:15px;color:var(--ink);font-weight:600;border-top:1.5px solid var(--g3);padding-top:10px}
+  .field{margin-top:16px;padding:20px}
+  .defs{grid-template-columns:minmax(0,1fr)}
+  .defs dt,.defs dd{grid-column:1}.defs dd{border-top:0;padding-top:0}
+  .gloss{display:block}
+  .measure>.vis{display:block}.measure>.vis .hundred{margin-top:20px}.measure>.tab{margin-top:28px}
+  .measure .cap2{margin-top:24px}.mt td.num .open{display:inline}
+  .mt thead{display:none}
+  .mt,.mt tbody,.mt tr,.mt td{display:block;width:auto!important}
+  .mt tr{border-top:1.5px solid var(--g3);padding:12px 0}
+  .mt td{border-top:0;padding:2px 0}
+  .mt td.sg{display:none}
+  .gantt{display:block}
+  .gantt .wk,.gantt .dec,.gantt .lane.note{display:none}
+  .gantt .lane{margin-top:18px;padding-bottom:6px}
+  .gantt .bar{margin:8px 0 0}
+  .gantt .when{display:block;font-size:14px;font-weight:400}
+  .gantt .dt{text-align:left;border-top:1.5px solid var(--ink);margin-top:14px;padding-top:8px}
+  .bel{display:block;border-bottom:0}
+  .bel>.hd{display:none}
+  .bel>div{border-top:0;padding:4px 0}
+  .bel>.id{border-top:1.5px solid var(--g3);padding-top:14px;margin-top:6px}
+  .risk{grid-template-columns:1fr}.risk .fig,.risk .fig+div{text-align:left;margin-top:14px}
+  .apart{grid-template-columns:1fr;padding:20px}
+  .person{padding:22px 20px}
+  .block{display:block;padding:26px 20px 28px}
+  .block .q{font-size:26px}
+  .meter .groups{width:100%}
+  .weighed{display:block}
+  .doc-head h1{max-width:none}
+  .defs>dt:nth-last-child(2){border-bottom:0}
+  .sc.hd+.sc{margin-top:12px}
+  .measure>.vis .fig{font-size:60px}
+}
+@media print{
+  html{background:none}
+  body{display:block;padding:0;max-width:none;font-size:16px}
+  .doc-head{margin:0;padding:28px 30px 30px;display:block;border-radius:18px;break-inside:avoid}
+  .doc-head h1{font-size:56px}
+  .doc-head .aim{font-size:18px}
+  .figs{column-gap:20px;grid-template-columns:repeat(4,minmax(0,1fr))}.figs .fig{font-size:36px}.figs div div{font-size:13px}.figs .fig small{font-size:16px}
+  .doc-head .days.wide{display:block;width:430px;margin-top:20px}.doc-head .aim{max-width:none}
+  .doc-nav{position:static;padding:22px 0 0}
+  .doc-nav ol{columns:2;column-gap:32px}
+  .doc-nav li{break-inside:avoid}
+  .doc-section{grid-template-columns:80px minmax(0,1fr);padding-top:44px}
+  .doc-section>.side{grid-column:2;padding-left:0}
+  h2{font-size:30px;break-after:avoid}
+  .use{break-after:avoid}
+  .row,.why,.opts,.story,.forces,.scope,.measure,.defs{grid-template-columns:80px minmax(0,1fr) 0}
+  .row>.sd{grid-column:2;padding-left:0;margin-top:4px}
+  .why>.chart{width:560px}
+  .sc{grid-template-columns:64px repeat(2,minmax(0,1fr)) minmax(0,1.25fr);column-gap:16px}
+  .forces{grid-template-columns:56px minmax(0,1fr) minmax(0,1fr)}
+  .scope{grid-template-columns:56px minmax(0,1.5fr) minmax(0,1fr)}
+  .chosen .fig,.measure .fig{font-size:48px}
+  .measure{grid-template-columns:80px minmax(0,1fr);row-gap:24px}
+  .measure>.vis .hundred{width:220px}
+  .measure>.vis{gap:32px}
+  .measure>.tab{margin-top:28px}
+  .defs{grid-template-columns:80px minmax(0,170px) minmax(0,1fr)}
+  .gloss{display:block}
+  .bel{grid-template-columns:64px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);column-gap:16px}
+  .risk .fig{font-size:56px}
+  .block{grid-template-columns:80px minmax(0,1fr);padding:28px 30px}
+  .block .q{font-size:28px}
+  .scen .bar{width:240px}.scen td.b{width:260px}
+  .doc-section{padding-top:36px}
+  .us{break-inside:auto}.story,.sc.hd{break-after:avoid}.sc{break-inside:avoid}
+  .scope{margin-top:32px}.field{padding:18px 22px}.field.must li{font-size:18px;padding:7px 0}
+  .opts{margin-top:40px}.forces,.journey,.tree,.plan{margin-top:40px}
+  .weighed{grid-template-columns:80px minmax(0,1fr)}
+  .defs>:nth-last-child(-n+2){border-bottom:1.5px solid var(--g3)}
+  .opts,.journey,#ai-fit,#non-functional,#glossary{break-inside:avoid}
+  #user-stories{break-before:page}.mt td:first-child{white-space:nowrap}
+  .measure>.vis .hundred{width:180px}.measure>.tab{margin-top:14px}.measure{row-gap:12px}
+  .mt tr{break-inside:avoid}.mt .open{white-space:nowrap}
+}
+</style>
+<header class="doc-head" data-drawn="N-01=18% N-02=24% N-03=180000000 đ N-07=6 cửa hàng N-08=12 tuần N-24=30 ngày N-26=90 ngày">
+<div class="kind">Tài liệu yêu cầu cho đội xây dựng, bản 12/11/2026</div>
+<h1>Nhắc khách quay lại cửa hàng qua ứng dụng chat</h1>
+<p class="aim">Đưa tỷ lệ khách quay lại trong {{N-26}} từ {{N-01}} lên {{N-02}}, sau {{N-08}} thí điểm tại {{N-07}}.</p>
+<svg class="symbols" aria-hidden="true"><defs><symbol id="b" viewBox="-50 -50 100 100"><path fill-rule="evenodd" d="M-50 0a50 50 0 1 0 100 0a50 50 0 1 0 -100 0zM-38 0a38 38 0 1 0 76 0a38 38 0 1 0 -76 0zM-35.5 0a35.5 35.5 0 1 0 71 0a35.5 35.5 0 1 0 -71 0zM-17.6 -12a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0zM-17.6 12a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0zM6.4 -12a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0zM6.4 12a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0z"/></symbol><symbol id="h" viewBox="-50 -50 100 100"><circle r="46" fill="none" stroke="currentColor" stroke-width="6"/><circle cx="-12" cy="-12" r="6" fill="currentColor"/><circle cx="-12" cy="12" r="6" fill="currentColor"/><circle cx="12" cy="-12" r="6" fill="currentColor"/><circle cx="12" cy="12" r="6" fill="currentColor"/></symbol></defs></svg><svg class="days wide" viewBox="0 0 560 228" role="img" aria-label="Chín mươi ngày sau lần mua đầu, lời nhắc ở ngày thứ ba mươi"><rect x="4.0" y="54.7" width="11.1" height="4.3" rx="2.2" fill="#FFFFFF"/><rect x="21.9" y="54.7" width="11.1" height="4.3" rx="2.2" fill="#FFFFFF"/><rect x="39.9" y="54.7" width="11.1" height="4.3" rx="2.2" fill="#FFFFFF"/><rect x="57.8" y="54.7" width="11.1" height="4.3" rx="2.2" fill="#FFFFFF"/><rect x="75.8" y="54.7" width="11.1" height="4.3" rx="2.2" fill="#FFFFFF"/><rect x="93.7" y="54.7" width="11.1" height="4.3" rx="2.2" fill="#FFFFFF"/><rect x="111.6" y="54.7" width="11.1" height="4.3" rx="2.2" fill="#FFFFFF"/><rect x="129.6" y="54.7" width="11.1" height="4.3" rx="2.2" fill="#FFFFFF"/><rect x="147.5" y="54.7" width="11.1" height="4.3" rx="2.2" fill="#FFFFFF"/><rect x="165.4" y="54.7" width="11.1" height="4.3" rx="2.2" fill="#FFFFFF"/><rect x="183.4" y="54.7" width="11.1" height="4.3" rx="2.2" fill="#FFFFFF"/><rect x="201.3" y="54.7" width="11.1" height="4.3" rx="2.2" fill="#FFFFFF"/><rect x="219.3" y="54.7" width="11.1" height="4.3" rx="2.2" fill="#FFFFFF"/><rect x="237.2" y="54.7" width="11.1" height="4.3" rx="2.2" fill="#FFFFFF"/><rect x="255.1" y="54.7" width="11.1" height="4.3" rx="2.2" fill="#FFFFFF"/><rect x="273.1" y="54.7" width="11.1" height="4.3" rx="2.2" fill="#FFFFFF"/><rect x="291.0" y="54.7" width="11.1" height="4.3" rx="2.2" fill="#FFFFFF"/><rect x="308.9" y="54.7" width="11.1" height="4.3" rx="2.2" fill="#FFFFFF"/><rect x="326.9" y="54.7" width="11.1" height="4.3" rx="2.2" fill="#FFFFFF"/><rect x="344.8" y="54.7" width="11.1" height="4.3" rx="2.2" fill="#FFFFFF"/><rect x="362.8" y="54.7" width="11.1" height="4.3" rx="2.2" fill="#FFFFFF"/><rect x="380.7" y="54.7" width="11.1" height="4.3" rx="2.2" fill="#FFFFFF"/><rect x="398.6" y="54.7" width="11.1" height="4.3" rx="2.2" fill="#FFFFFF"/><rect x="416.6" y="54.7" width="11.1" height="4.3" rx="2.2" fill="#FFFFFF"/><rect x="434.5" y="54.7" width="11.1" height="4.3" rx="2.2" fill="#FFFFFF"/><rect x="452.4" y="54.7" width="11.1" height="4.3" rx="2.2" fill="#FFFFFF"/><rect x="470.4" y="54.7" width="11.1" height="4.3" rx="2.2" fill="#FFFFFF"/><rect x="488.3" y="54.7" width="11.1" height="4.3" rx="2.2" fill="#FFFFFF"/><rect x="506.3" y="54.7" width="11.1" height="4.3" rx="2.2" fill="#FFFFFF"/><rect x="4.0" y="104.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="21.9" y="104.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="39.9" y="104.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="57.8" y="104.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="75.8" y="104.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="93.7" y="104.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="111.6" y="104.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="129.6" y="104.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="147.5" y="104.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="165.4" y="104.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="183.4" y="104.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="201.3" y="104.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="219.3" y="104.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="237.2" y="104.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="255.1" y="104.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="273.1" y="104.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="291.0" y="104.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="308.9" y="104.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="326.9" y="104.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="344.8" y="104.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="362.8" y="104.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="380.7" y="104.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="398.6" y="104.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="416.6" y="104.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="434.5" y="104.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="452.4" y="104.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="470.4" y="104.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="488.3" y="104.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="506.3" y="104.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="524.2" y="104.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="4.0" y="154.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="21.9" y="154.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="39.9" y="154.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="57.8" y="154.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="75.8" y="154.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="93.7" y="154.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="111.6" y="154.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="129.6" y="154.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="147.5" y="154.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="165.4" y="154.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="183.4" y="154.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="201.3" y="154.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="219.3" y="154.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="237.2" y="154.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="255.1" y="154.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="273.1" y="154.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="291.0" y="154.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="308.9" y="154.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="326.9" y="154.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="344.8" y="154.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="362.8" y="154.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="380.7" y="154.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="398.6" y="154.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="416.6" y="154.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="434.5" y="154.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="452.4" y="154.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="470.4" y="154.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="488.3" y="154.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="506.3" y="154.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><rect x="524.2" y="154.7" width="11.1" height="4.3" rx="2.2" fill="#4F7A6F"/><use href="#b" x="503.5" y="30.6" width="52.5" height="52.5" fill="#FA6394"/><text x="4" y="35.2" font-size="18" fill="#B9CBC2">Lần mua đầu</text><text x="558.0" y="21.6" font-size="18" text-anchor="end" fill="#FFFFFF">Sau {{N-24}}: một lời nhắc</text><text x="4" y="192.8" font-size="18" fill="#B9CBC2">Mỗi mũi chỉ là một ngày.</text><text x="4" y="218.9" font-size="18" fill="#B9CBC2">Mua thêm trước khi hết {{N-26}} là khách quay lại.</text></svg>
+<svg class="days tall" viewBox="0 0 350 180" role="img" aria-label="Chín mươi ngày sau lần mua đầu, lời nhắc ở ngày thứ ba mươi"><rect x="4.0" y="42.8" width="6.8" height="4.0" rx="2.0" fill="#FFFFFF"/><rect x="15.0" y="42.8" width="6.8" height="4.0" rx="2.0" fill="#FFFFFF"/><rect x="25.9" y="42.8" width="6.8" height="4.0" rx="2.0" fill="#FFFFFF"/><rect x="36.9" y="42.8" width="6.8" height="4.0" rx="2.0" fill="#FFFFFF"/><rect x="47.8" y="42.8" width="6.8" height="4.0" rx="2.0" fill="#FFFFFF"/><rect x="58.8" y="42.8" width="6.8" height="4.0" rx="2.0" fill="#FFFFFF"/><rect x="69.7" y="42.8" width="6.8" height="4.0" rx="2.0" fill="#FFFFFF"/><rect x="80.7" y="42.8" width="6.8" height="4.0" rx="2.0" fill="#FFFFFF"/><rect x="91.6" y="42.8" width="6.8" height="4.0" rx="2.0" fill="#FFFFFF"/><rect x="102.6" y="42.8" width="6.8" height="4.0" rx="2.0" fill="#FFFFFF"/><rect x="113.5" y="42.8" width="6.8" height="4.0" rx="2.0" fill="#FFFFFF"/><rect x="124.5" y="42.8" width="6.8" height="4.0" rx="2.0" fill="#FFFFFF"/><rect x="135.4" y="42.8" width="6.8" height="4.0" rx="2.0" fill="#FFFFFF"/><rect x="146.4" y="42.8" width="6.8" height="4.0" rx="2.0" fill="#FFFFFF"/><rect x="157.3" y="42.8" width="6.8" height="4.0" rx="2.0" fill="#FFFFFF"/><rect x="168.3" y="42.8" width="6.8" height="4.0" rx="2.0" fill="#FFFFFF"/><rect x="179.2" y="42.8" width="6.8" height="4.0" rx="2.0" fill="#FFFFFF"/><rect x="190.2" y="42.8" width="6.8" height="4.0" rx="2.0" fill="#FFFFFF"/><rect x="201.1" y="42.8" width="6.8" height="4.0" rx="2.0" fill="#FFFFFF"/><rect x="212.1" y="42.8" width="6.8" height="4.0" rx="2.0" fill="#FFFFFF"/><rect x="223.0" y="42.8" width="6.8" height="4.0" rx="2.0" fill="#FFFFFF"/><rect x="234.0" y="42.8" width="6.8" height="4.0" rx="2.0" fill="#FFFFFF"/><rect x="244.9" y="42.8" width="6.8" height="4.0" rx="2.0" fill="#FFFFFF"/><rect x="255.9" y="42.8" width="6.8" height="4.0" rx="2.0" fill="#FFFFFF"/><rect x="266.8" y="42.8" width="6.8" height="4.0" rx="2.0" fill="#FFFFFF"/><rect x="277.8" y="42.8" width="6.8" height="4.0" rx="2.0" fill="#FFFFFF"/><rect x="288.7" y="42.8" width="6.8" height="4.0" rx="2.0" fill="#FFFFFF"/><rect x="299.7" y="42.8" width="6.8" height="4.0" rx="2.0" fill="#FFFFFF"/><rect x="310.7" y="42.8" width="6.8" height="4.0" rx="2.0" fill="#FFFFFF"/><rect x="4.0" y="82.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="15.0" y="82.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="25.9" y="82.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="36.9" y="82.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="47.8" y="82.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="58.8" y="82.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="69.7" y="82.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="80.7" y="82.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="91.6" y="82.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="102.6" y="82.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="113.5" y="82.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="124.5" y="82.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="135.4" y="82.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="146.4" y="82.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="157.3" y="82.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="168.3" y="82.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="179.2" y="82.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="190.2" y="82.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="201.1" y="82.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="212.1" y="82.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="223.0" y="82.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="234.0" y="82.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="244.9" y="82.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="255.9" y="82.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="266.8" y="82.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="277.8" y="82.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="288.7" y="82.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="299.7" y="82.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="310.7" y="82.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="321.6" y="82.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="4.0" y="122.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="15.0" y="122.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="25.9" y="122.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="36.9" y="122.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="47.8" y="122.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="58.8" y="122.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="69.7" y="122.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="80.7" y="122.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="91.6" y="122.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="102.6" y="122.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="113.5" y="122.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="124.5" y="122.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="135.4" y="122.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="146.4" y="122.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="157.3" y="122.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="168.3" y="122.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="179.2" y="122.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="190.2" y="122.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="201.1" y="122.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="212.1" y="122.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="223.0" y="122.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="234.0" y="122.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="244.9" y="122.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="255.9" y="122.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="266.8" y="122.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="277.8" y="122.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="288.7" y="122.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="299.7" y="122.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="310.7" y="122.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><rect x="321.6" y="122.8" width="6.8" height="4.0" rx="2.0" fill="#4F7A6F"/><use href="#b" x="304.0" y="23.8" width="42.0" height="42.0" fill="#FA6394"/><text x="4" y="28.0" font-size="14" fill="#B9CBC2">Lần mua đầu</text><text x="348.0" y="16.8" font-size="14" text-anchor="end" fill="#FFFFFF">Sau {{N-24}}: một lời nhắc</text><text x="4" y="152.8" font-size="14" fill="#B9CBC2">Mỗi mũi chỉ là một ngày.</text><text x="4" y="173.1" font-size="14" fill="#B9CBC2">Mua thêm trong {{N-26}} là khách quay lại.</text></svg>
+<div class="figs">
+<div><div class="fig">{{N-01}}</div><div>khách quay lại trong {{N-26}}, hiện nay</div></div>
+<div><div class="fig pk">{{N-02}}</div><div>mục tiêu sau thí điểm</div></div>
+<div><div class="fig">{{N-08|v}}<small>tuần</small></div><div>thí điểm tại {{N-07}}</div></div>
+<div><div class="fig">{{N-03|tr}}<small>triệu đ</small></div><div>ngân sách thí điểm, ước tính</div></div>
+</div>
+<div class="state"><span>Chặn việc bắt đầu: <a href="#q-001"><b>Q-001</b> {{Q-001}}</a></span><span><span class="estimate"></span></span></div>
+</header>
+<nav class="doc-nav">
+<h4>Mục lục</h4>
+<ol>
+<li><a href="#business-context">Vì sao làm, và vì sao mua công cụ</a></li>
+<li><a href="#user-stories">Câu chuyện người dùng</a></li>
+<li><a href="#requirements">Yêu cầu và phạm vi</a></li>
+<li><a href="#key-entities">Dữ liệu chính</a></li>
+<li><a href="#success-criteria">Tiêu chí thành công và kế hoạch</a></li>
+<li><a href="#assumptions">Giả định và rủi ro</a></li>
+<li><a href="#ai-fit">Mức phù hợp của AI</a></li>
+<li><a href="#non-functional">Yêu cầu vận hành</a></li>
+<li><a href="#glossary">Thuật ngữ</a></li>
+<li><a href="#open-questions">Câu hỏi mở</a></li>
+</ol>
+</nav>
+<section class="doc-section" id="business-context" data-drawn="N-01=18% N-02=24% N-03=180000000 đ N-04=120000000 đ N-05=350000000 đ N-06=600000000 đ N-07=6 cửa hàng N-08=12 tuần N-11=17% N-12=19% N-13=18% N-14=17% N-15=18% N-16=19% N-19=4 tuần N-20=16 tuần N-21=26 tuần N-26=90 ngày">
+<h2>Vì sao làm, và vì sao mua công cụ</h2>
+<p class="use">Đọc trước khi xây: vấn đề, mục tiêu và phương án đã chọn.</p>
+<p class="lead">Tỷ lệ khách quay lại trong {{N-26}} là {{N-01}}. Mục tiêu là {{N-02}} sau {{N-08}} thí điểm tại {{N-07}}.</p>
+<div class="why">
+<figure class="keep" style="grid-column:2"><div class="cap"><h3>Tỷ lệ quay lại trong {{N-26}}, theo tháng</h3><span class="src">Báo cáo khách thân thiết (hư cấu), 01/2026 đến 06/2026</span></div>
+<svg class="chart wide" viewBox="0 0 620 300" role="img" aria-label="Tỷ lệ quay lại trong 90 ngày, từ tháng 1 đến tháng 6 năm 2026"><line x1="39.0" x2="497.0" y1="264.0" y2="264.0" stroke="#4A5E57" stroke-width="1"/><text x="29.0" y="269.2" font-size="15" text-anchor="end" fill="#4A5E57">0</text><line x1="39.0" x2="497.0" y1="188.0" y2="188.0" stroke="#B9CBC2" stroke-width="1"/><text x="29.0" y="193.3" font-size="15" text-anchor="end" fill="#4A5E57">10</text><line x1="39.0" x2="497.0" y1="112.0" y2="112.0" stroke="#B9CBC2" stroke-width="1"/><text x="29.0" y="117.3" font-size="15" text-anchor="end" fill="#4A5E57">20</text><line x1="39.0" x2="497.0" y1="36.0" y2="36.0" stroke="#B9CBC2" stroke-width="1"/><text x="29.0" y="41.2" font-size="15" text-anchor="end" fill="#4A5E57">30</text><path d="M39.0,264.0 L39.0,134.8 L130.6,119.6 L222.2,127.2 L313.8,134.8 L405.4,127.2 L497.0,119.6 L497.0,264.0 Z" fill="#DCEBE2"/><polyline points="39.0,134.8 130.6,119.6 222.2,127.2 313.8,134.8 405.4,127.2 497.0,119.6" fill="none" stroke="#06332B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="39.0" cy="134.8" r="5" fill="#06332B" stroke="#fff" stroke-width="2"/><text x="39.0" y="286.5" font-size="15" text-anchor="middle" fill="#4A5E57">T1</text><circle cx="130.6" cy="119.6" r="5" fill="#06332B" stroke="#fff" stroke-width="2"/><text x="130.6" y="286.5" font-size="15" text-anchor="middle" fill="#4A5E57">T2</text><circle cx="222.2" cy="127.2" r="5" fill="#06332B" stroke="#fff" stroke-width="2"/><text x="222.2" y="286.5" font-size="15" text-anchor="middle" fill="#4A5E57">T3</text><circle cx="313.8" cy="134.8" r="5" fill="#06332B" stroke="#fff" stroke-width="2"/><text x="313.8" y="286.5" font-size="15" text-anchor="middle" fill="#4A5E57">T4</text><circle cx="405.4" cy="127.2" r="5" fill="#06332B" stroke="#fff" stroke-width="2"/><text x="405.4" y="286.5" font-size="15" text-anchor="middle" fill="#4A5E57">T5</text><circle cx="497.0" cy="119.6" r="5" fill="#06332B" stroke="#fff" stroke-width="2"/><text x="497.0" y="286.5" font-size="15" text-anchor="middle" fill="#4A5E57">T6</text><line x1="39.0" x2="497.0" y1="81.6" y2="81.6" stroke="#FA6394" stroke-width="4" stroke-dasharray="10 8" stroke-linecap="round"/><text x="509.0" y="86.8" font-size="15" font-weight="600" fill="#0A1F1A">Mục tiêu {{N-02}}</text><text x="509.0" y="124.9" font-size="15" fill="#0A1F1A">T6: {{N-16}}</text><text x="39.0" y="158.8" font-size="15" fill="#0A1F1A">T1: {{N-11}}</text><text x="29.0" y="19.5" font-size="15" text-anchor="end" fill="#4A5E57">%</text></svg>
+<svg class="chart tall" viewBox="0 0 350 250" role="img" aria-label="Tỷ lệ quay lại trong 90 ngày, từ tháng 1 đến tháng 6 năm 2026"><line x1="36.4" x2="235.2" y1="216.4" y2="216.4" stroke="#4A5E57" stroke-width="1"/><text x="26.4" y="221.3" font-size="14" text-anchor="end" fill="#4A5E57">0</text><line x1="36.4" x2="235.2" y1="155.5" y2="155.5" stroke="#B9CBC2" stroke-width="1"/><text x="26.4" y="160.4" font-size="14" text-anchor="end" fill="#4A5E57">10</text><line x1="36.4" x2="235.2" y1="94.5" y2="94.5" stroke="#B9CBC2" stroke-width="1"/><text x="26.4" y="99.4" font-size="14" text-anchor="end" fill="#4A5E57">20</text><line x1="36.4" x2="235.2" y1="33.6" y2="33.6" stroke="#B9CBC2" stroke-width="1"/><text x="26.4" y="38.5" font-size="14" text-anchor="end" fill="#4A5E57">30</text><path d="M36.4,216.4 L36.4,112.8 L76.2,100.6 L115.9,106.7 L155.7,112.8 L195.4,106.7 L235.2,100.6 L235.2,216.4 Z" fill="#DCEBE2"/><polyline points="36.4,112.8 76.2,100.6 115.9,106.7 155.7,112.8 195.4,106.7 235.2,100.6" fill="none" stroke="#06332B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="36.4" cy="112.8" r="5" fill="#06332B" stroke="#fff" stroke-width="2"/><text x="36.4" y="237.4" font-size="14" text-anchor="middle" fill="#4A5E57">T1</text><circle cx="76.2" cy="100.6" r="5" fill="#06332B" stroke="#fff" stroke-width="2"/><text x="76.2" y="237.4" font-size="14" text-anchor="middle" fill="#4A5E57">T2</text><circle cx="115.9" cy="106.7" r="5" fill="#06332B" stroke="#fff" stroke-width="2"/><text x="115.9" y="237.4" font-size="14" text-anchor="middle" fill="#4A5E57">T3</text><circle cx="155.7" cy="112.8" r="5" fill="#06332B" stroke="#fff" stroke-width="2"/><text x="155.7" y="237.4" font-size="14" text-anchor="middle" fill="#4A5E57">T4</text><circle cx="195.4" cy="106.7" r="5" fill="#06332B" stroke="#fff" stroke-width="2"/><text x="195.4" y="237.4" font-size="14" text-anchor="middle" fill="#4A5E57">T5</text><circle cx="235.2" cy="100.6" r="5" fill="#06332B" stroke="#fff" stroke-width="2"/><text x="235.2" y="237.4" font-size="14" text-anchor="middle" fill="#4A5E57">T6</text><line x1="36.4" x2="235.2" y1="70.2" y2="70.2" stroke="#FA6394" stroke-width="4" stroke-dasharray="10 8" stroke-linecap="round"/><text x="247.2" y="75.1" font-size="14" font-weight="600" fill="#0A1F1A">Mục tiêu {{N-02}}</text><text x="247.2" y="105.5" font-size="14" fill="#0A1F1A">T6: {{N-16}}</text><text x="36.4" y="135.2" font-size="14" fill="#0A1F1A">T1: {{N-11}}</text><text x="26.4" y="18.2" font-size="14" text-anchor="end" fill="#4A5E57">%</text></svg></figure>
+<dl class="chain">
+<dt>Hiện tượng</dt><dd>Khách ít mua lại</dd>
+<dt>Vì sao</dt><dd>Tin khuyến mãi không đúng nhu cầu</dd>
+<dt>Gốc rễ</dt><dd class="root">Chưa có lịch nhắc sau lần mua đầu</dd>
+</dl>
+</div>
+<div class="opts">
+<div class="cap"><h3>Phương án đã chọn, đo bằng thời gian đến khi chạy được</h3></div>
+<div class="chosen" style="margin-top:14px">
+<div><div class="disp">Mua công cụ có sẵn</div><p>Được: chạy được sau {{N-19}}. Mất: phí thí điểm {{N-03|tr}} triệu đ.</p></div>
+<div class="fig">{{N-19|v}}<small>tuần</small></div>
+</div>
+<div class="others">
+<div><h4>Giữ nguyên</h4><div class="gain">Không áp dụng: không có gì để triển khai. Được: không tốn chi phí.</div><div class="lost"><b>Không chọn vì</b> tỷ lệ quay lại đứng yên.</div></div>
+<div><h4>Sửa quy trình</h4><div class="gain">Bắt đầu được ngay, chưa ước tính ngày xong. Được: làm được ngay.</div><div class="lost"><b>Không chọn vì</b> tốn giờ công, khó đo.</div></div>
+<div><h4>Tự xây</h4><div class="gain">Được: tùy biến hoàn toàn.</div><div class="lost"><b>Không chọn vì</b> mất {{N-20}} đến {{N-21}}.</div></div>
+</div>
+<figure class="keep" style="margin-top:56px"><div class="cap"><h3>Lợi nhuận gộp tăng thêm năm đầu sau thí điểm, so với phí thí điểm</h3><span class="src">Ước tính trong kế hoạch, {{N-08}} thí điểm và năm đầu sau thí điểm</span></div>
+<table class="scen">
+<thead><tr><th>Kịch bản</th><th class="num">Triệu đ</th><th class="b">Thanh tô đầy là kịch bản cơ sở; vạch đứng là phí thí điểm</th></tr></thead>
+<tbody>
+<tr><td>Thấp</td><td class="n num">{{N-04|tr}}</td><td class="b"><svg class="bar" viewBox="0 -6 300 34" aria-hidden="true"><path d="M1 1 H52.0 A7 7 0 0 1 59.0 8 V14 A7 7 0 0 1 52.0 21 H1" fill="none" stroke="#06332B" stroke-width="2" stroke-dasharray="6 4"/><line x1="90.0" x2="90.0" y1="-6" y2="28" stroke="#0A1F1A" stroke-width="2" stroke-linecap="round"/></svg></td></tr>
+<tr class="base"><td>Cơ sở</td><td class="n num">{{N-05|tr}}</td><td class="b"><svg class="bar" viewBox="0 -6 300 34" aria-hidden="true"><path d="M0 0 H167.0 A8 8 0 0 1 175.0 8 V14 A8 8 0 0 1 167.0 22 H0 Z" fill="#FA6394"/><line x1="90.0" x2="90.0" y1="-6" y2="28" stroke="#0A1F1A" stroke-width="2" stroke-linecap="round"/></svg></td></tr>
+<tr><td>Cao</td><td class="n num">{{N-06|tr}}</td><td class="b"><svg class="bar" viewBox="0 -6 300 34" aria-hidden="true"><path d="M1 1 H292.0 A7 7 0 0 1 299.0 8 V14 A7 7 0 0 1 292.0 21 H1" fill="none" stroke="#06332B" stroke-width="2" stroke-dasharray="6 4"/><line x1="90.0" x2="90.0" y1="-6" y2="28" stroke="#0A1F1A" stroke-width="2" stroke-linecap="round"/></svg></td></tr>
+<tr class="cost"><td>Phí thí điểm</td><td class="n num">{{N-03|tr}}</td><td class="b"><svg class="bar" viewBox="0 -6 300 34" aria-hidden="true"><path d="M0 0 H82.0 A8 8 0 0 1 90.0 8 V14 A8 8 0 0 1 82.0 22 H0 Z" fill="#06332B"/></svg></td></tr>
+</tbody>
+</table>
+<p class="est"><span class="estimate"></span></p>
+</figure>
+</div>
+</section>
+<section class="doc-section" id="user-stories" data-drawn="N-24=30 ngày">
+<h2>Câu chuyện người dùng</h2>
+<p class="use">Xây từ đây: mỗi dòng kịch bản là một phép thử, đọc từ điều kiện đến kết quả.</p>
+<div class="us">
+<div class="story p1">
+<b class="id">US-1</b>
+<div class="pr">Ưu tiên 1</div>
+<h3>{{US-1.title}}</h3>
+<p class="whyline">{{US-1.why}}</p>
+</div>
+<div class="sc hd"><div></div><div>Điều kiện</div><div>Khi</div><div>Kết quả</div></div>
+<div class="sc p1"><div class="id">US-1.1</div><div><span class="lab">Điều kiện</span>{{US-1.1.given}}</div><div><span class="lab">Khi</span>{{US-1.1.when}}</div><div class="then"><span class="lab">Kết quả</span>{{US-1.1.then}}</div></div>
+<div class="sc p1"><div class="id">US-1.2</div><div><span class="lab">Điều kiện</span>{{US-1.2.given}}</div><div><span class="lab">Khi</span>{{US-1.2.when}}</div><div class="then"><span class="lab">Kết quả</span>{{US-1.2.then}}</div></div>
+</div>
+<div class="us">
+<div class="story p2">
+<b class="id">US-2</b>
+<div class="pr">Ưu tiên 2</div>
+<h3>{{US-2.title}}</h3>
+</div>
+<div class="sc hd"><div></div><div>Điều kiện</div><div>Khi</div><div>Kết quả</div></div>
+<div class="sc"><div class="id">US-2.1</div><div><span class="lab">Điều kiện</span>{{US-2.1.given}}</div><div><span class="lab">Khi</span>{{US-2.1.when}}</div><div class="then"><span class="lab">Kết quả</span>{{US-2.1.then}}</div></div>
+</div>
+<div class="forces">
+<div class="cap"><h3>Điều kéo khách quay lại mua sau lần đầu</h3><span class="src">Vấn đề và làm rõ</span></div>
+<div class="f pull"><div class="note">Sức kéo</div>Gợi ý món hợp đúng lúc</div>
+<div class="f habit"><div class="note">Thói quen hiện nay</div>Gửi khuyến mãi đồng loạt</div>
+</div>
+<div class="journey">
+<h3>Hành trình của khách, trước và khi có lời nhắc</h3>
+<table>
+<thead><tr><th></th><th>Lần mua đầu</th><th class="hi">Sau {{N-24}}</th><th>Lần mua sau</th></tr></thead>
+<tbody>
+<tr><td>Trước khi nhắc</td><td><span class="lab">Lần mua đầu</span>Khách mua và về</td><td class="hi none"><span class="lab">Sau {{N-24}}</span>Không có gì xảy ra</td><td><span class="lab">Lần mua sau</span>Quay lại hay không: tùy khách</td></tr>
+<tr class="em"><td>Khi có lời nhắc</td><td><span class="lab">Lần mua đầu</span>Xác nhận khách lúc thanh toán</td><td class="hi"><span class="lab">Sau {{N-24}}</span>Gợi ý món hợp món đã mua</td><td><span class="lab">Lần mua sau</span>Ghi nhận khách mua lại</td></tr>
+</tbody>
+</table>
+</div>
+<p class="fw note">Phương pháp: Customer journey map and service blueprint (G. Lynn Shostack và thực hành thiết kế dịch vụ). Kết quả: xác nhận khách tại quầy và nhắc sau {{N-24}}.</p>
+</section>
+<section class="doc-section" id="requirements" data-drawn="N-24=30 ngày">
+<h2>Yêu cầu và phạm vi</h2>
+<p class="use">Xây và kiểm từng mục theo mã của nó.</p>
+<div class="rows">
+<div class="row"><b class="id">FR-001</b><div class="tx">{{FR-001}}</div></div>
+<div class="row"><b class="id">FR-002</b><div class="tx">{{FR-002}}</div></div>
+<div class="row"><b class="id">FR-003</b><div class="tx">{{FR-003}}</div></div>
+</div>
+<div class="scope">
+<div class="cap"><h3>Phạm vi bản đầu</h3><span class="src">Phần làm rõ và mức phù hợp của AI</span></div>
+<div class="field must"><h4>Bắt buộc có</h4><ul><li>Nhắc {{N-24}} sau lần mua đầu</li><li>Danh sách khách cần chăm sóc</li><li>Báo cáo so với đối chứng</li></ul></div>
+<div class="field rest"><h4>Cách gợi ý</h4><ul><li>Dùng quy tắc theo nhóm hàng</li></ul><h4>Chưa quyết định</h4><ul><li class="open">Phạm vi sau thí điểm chưa làm rõ</li></ul></div>
+</div>
+</section>
+<section class="doc-section" id="key-entities">
+<h2>Dữ liệu chính</h2>
+<p class="use">Tra cứu: những thứ hệ thống giữ và các thông tin của chúng.</p>
+<dl class="defs">
+<dt>{{E-1.term}}</dt><dd>{{E-1.meaning}}</dd>
+<dt>{{E-2.term}}</dt><dd>{{E-2.meaning}}</dd>
+</dl>
+</section>
+<section class="doc-section" id="success-criteria" data-drawn="N-01=18% N-02=24% N-07=6 cửa hàng N-08=12 tuần N-09=650000 đ N-10=2% N-23=6 cửa hàng N-24=30 ngày N-26=90 ngày">
+<h2>Tiêu chí thành công và kế hoạch</h2>
+<p class="use">Kiểm kết quả thí điểm theo từng tiêu chí.</p>
+<div class="measure">
+<div class="vis">
+<svg class="hundred" viewBox="0 0 300 300" role="img" aria-label="Một trăm khuy: phần sẫm là khách đã quay lại, phần hồng là phần cần thêm để đạt mục tiêu"><use href="#b" x="3.0" y="3.0" width="24" height="24" fill="#06332B"/><use href="#b" x="33.0" y="3.0" width="24" height="24" fill="#06332B"/><use href="#b" x="63.0" y="3.0" width="24" height="24" fill="#06332B"/><use href="#b" x="93.0" y="3.0" width="24" height="24" fill="#06332B"/><use href="#b" x="123.0" y="3.0" width="24" height="24" fill="#06332B"/><use href="#b" x="153.0" y="3.0" width="24" height="24" fill="#06332B"/><use href="#b" x="183.0" y="3.0" width="24" height="24" fill="#06332B"/><use href="#b" x="213.0" y="3.0" width="24" height="24" fill="#06332B"/><use href="#b" x="243.0" y="3.0" width="24" height="24" fill="#06332B"/><use href="#b" x="273.0" y="3.0" width="24" height="24" fill="#06332B"/><use href="#b" x="3.0" y="33.0" width="24" height="24" fill="#06332B"/><use href="#b" x="33.0" y="33.0" width="24" height="24" fill="#06332B"/><use href="#b" x="63.0" y="33.0" width="24" height="24" fill="#06332B"/><use href="#b" x="93.0" y="33.0" width="24" height="24" fill="#06332B"/><use href="#b" x="123.0" y="33.0" width="24" height="24" fill="#06332B"/><use href="#b" x="153.0" y="33.0" width="24" height="24" fill="#06332B"/><use href="#b" x="183.0" y="33.0" width="24" height="24" fill="#06332B"/><use href="#b" x="213.0" y="33.0" width="24" height="24" fill="#06332B"/><use href="#b" x="243.0" y="33.0" width="24" height="24" fill="#FA6394"/><use href="#b" x="273.0" y="33.0" width="24" height="24" fill="#FA6394"/><use href="#b" x="3.0" y="63.0" width="24" height="24" fill="#FA6394"/><use href="#b" x="33.0" y="63.0" width="24" height="24" fill="#FA6394"/><use href="#b" x="63.0" y="63.0" width="24" height="24" fill="#FA6394"/><use href="#b" x="93.0" y="63.0" width="24" height="24" fill="#FA6394"/><use href="#h" x="124.7" y="64.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="154.7" y="64.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="184.7" y="64.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="214.7" y="64.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="244.7" y="64.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="274.7" y="64.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="4.7" y="94.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="34.7" y="94.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="64.7" y="94.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="94.7" y="94.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="124.7" y="94.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="154.7" y="94.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="184.7" y="94.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="214.7" y="94.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="244.7" y="94.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="274.7" y="94.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="4.7" y="124.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="34.7" y="124.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="64.7" y="124.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="94.7" y="124.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="124.7" y="124.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="154.7" y="124.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="184.7" y="124.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="214.7" y="124.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="244.7" y="124.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="274.7" y="124.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="4.7" y="154.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="34.7" y="154.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="64.7" y="154.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="94.7" y="154.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="124.7" y="154.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="154.7" y="154.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="184.7" y="154.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="214.7" y="154.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="244.7" y="154.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="274.7" y="154.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="4.7" y="184.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="34.7" y="184.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="64.7" y="184.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="94.7" y="184.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="124.7" y="184.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="154.7" y="184.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="184.7" y="184.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="214.7" y="184.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="244.7" y="184.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="274.7" y="184.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="4.7" y="214.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="34.7" y="214.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="64.7" y="214.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="94.7" y="214.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="124.7" y="214.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="154.7" y="214.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="184.7" y="214.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="214.7" y="214.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="244.7" y="214.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="274.7" y="214.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="4.7" y="244.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="34.7" y="244.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="64.7" y="244.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="94.7" y="244.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="124.7" y="244.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="154.7" y="244.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="184.7" y="244.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="214.7" y="244.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="244.7" y="244.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="274.7" y="244.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="4.7" y="274.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="34.7" y="274.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="64.7" y="274.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="94.7" y="274.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="124.7" y="274.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="154.7" y="274.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="184.7" y="274.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="214.7" y="274.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="244.7" y="274.7" width="20.64" height="20.64" style="color:#9DB8AD"/><use href="#h" x="274.7" y="274.7" width="20.64" height="20.64" style="color:#9DB8AD"/></svg>
+<div class="cap2"><div class="big"><span class="fig">{{N-01}}</span><span class="arrow">đến</span><span class="fig to">{{N-02}}</span></div>
+<p class="note">Mỗi khuy là 1 trong 100 khách. Khuy xanh: khách quay lại hiện nay. Khuy hồng: phần cần thêm để đạt mục tiêu.</p></div>
+</div>
+<div class="tab">
+<p class="src" style="margin-bottom:10px">Nguồn: báo cáo khách thân thiết (hư cấu), 01–06/2026; mục tiêu và ngưỡng do giám đốc bán hàng đặt, là giả định.</p>
+<table class="mt">
+<thead><tr><th>Mã</th><th>Đo gì</th><th class="num">Hiện nay</th><th></th><th class="num">Mục tiêu</th></tr></thead>
+<tbody>
+<tr><td class="id">SC-001</td><td class="sc1">{{SC-001}}<div class="note" style="margin-top:6px">Đọc: so với cửa hàng đối chứng. <span class="open">Cách chọn cửa hàng đối chứng chưa làm rõ.</span></div></td><td class="f num"><span class="lab">Hiện nay</span>{{N-01}}</td><td class="sg">đạt</td><td class="f num"><span class="lab">Mục tiêu</span>{{N-02}}</td></tr>
+<tr><td class="id">SC-002</td><td class="sc1">{{SC-002}}<div class="note" style="margin-top:6px">Đọc: mỗi tháng. Vượt ngưỡng hai tháng liền thì dừng.</div></td><td class="num"><span class="lab">Hiện nay</span><span class="open">chưa làm rõ</span></td><td class="sg">dưới</td><td class="f num"><span class="lab">Mục tiêu</span>{{N-10}}</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="tree">
+<h3>Các chỉ số cần theo dõi</h3>
+<ul><li><span class="k">Doanh thu từ khách cũ</span>
+<ul>
+<li><span class="k">Tỷ lệ khách quay lại</span> <span class="v">{{N-01}} đến {{N-02}}</span>
+<ul><li>Thời điểm gửi lời nhắc <span class="v">sau {{N-24}}</span></li><li>Tỷ lệ mở tin và quay lại <span class="open">chưa làm rõ</span></li></ul></li>
+<li><span class="k">Giá trị trung bình mỗi đơn</span> <span class="v">{{N-09}}, giữ nguyên</span></li>
+</ul></li></ul>
+</div>
+<div class="plan">
+<div class="cap"><h3>Kế hoạch thí điểm {{N-08}}</h3><span class="src">Kế hoạch thí điểm, 12/2026–02/2027</span></div>
+<div class="gantt">
+<div class="lane note" style="grid-row:1">Tuần</div>
+<div class="wk" style="grid-column:2;grid-row:1">1</div><div class="wk" style="grid-column:3;grid-row:1">2</div><div class="wk" style="grid-column:4;grid-row:1">3</div><div class="wk" style="grid-column:5;grid-row:1">4</div><div class="wk" style="grid-column:6;grid-row:1">5</div><div class="wk" style="grid-column:7;grid-row:1">6</div><div class="wk" style="grid-column:8;grid-row:1">7</div><div class="wk" style="grid-column:9;grid-row:1">8</div><div class="wk" style="grid-column:10;grid-row:1">9</div><div class="wk" style="grid-column:11;grid-row:1">10</div><div class="wk" style="grid-column:12;grid-row:1">11</div><div class="wk" style="grid-column:13;grid-row:1">12</div>
+<div class="lane" style="grid-row:2/span 2"><b>{{N-07}}</b>thí điểm</div>
+<div class="bar b1" style="grid-column:2/6;grid-row:2"><span class="when">Tuần 1–4</span>Cài công cụ, hướng dẫn nhân viên</div>
+<div class="bar b2" style="grid-column:6/14;grid-row:3"><span class="when">Tuần 5–12</span>Nhắc sau {{N-24}} và đo mua lại</div>
+<div class="lane" style="grid-row:4"><b>{{N-23}}</b>đối chứng</div>
+<div class="bar b3" style="grid-column:2/14;grid-row:4"><span class="when">Tuần 1–12</span>Giữ nguyên cách làm hiện nay</div>
+<div class="dec" style="grid-column:7;grid-row:1/6"></div>
+<div class="dec" style="grid-column:13;grid-row:1/6"></div>
+<div class="dt" style="grid-column:2/8;grid-row:5"><b>Tuần 6: xem tỷ lệ hủy nhận tin</b>Tiếp tục hoặc chỉnh nội dung</div>
+<div class="dt" style="grid-column:8/14;grid-row:5"><b>Tuần 12: so với cửa hàng đối chứng</b>Mở rộng hoặc dừng</div>
+</div>
+<ul class="gaps"><li class="open">Tỷ lệ mua lại trước và sau theo từng nhóm: chưa làm rõ</li><li class="open">Cách chọn cửa hàng đối chứng: chưa làm rõ</li></ul>
+</div>
+</section>
+<section class="doc-section" id="assumptions" data-drawn="N-10=2% N-25=70%">
+<h2>Giả định và rủi ro</h2>
+<p class="use">Kiểm trước và trong thí điểm, bắt đầu từ giả định rủi ro nhất.</p>
+<div class="bel">
+<div class="hd"></div><div class="hd">Giả định chưa kiểm chứng</div><div class="hd">Nếu sai</div><div class="hd">Cách hạn chế thiệt hại</div>
+<div class="id">A-002</div><div class="first">Ít nhất {{N-25}} khách có số điện thoại đúng <span class="note" style="display:block;font-family:'VB Sans',sans-serif;font-weight:400;margin-top:4px">Rủi ro nhất</span></div><div><span class="lab">Nếu sai</span><span class="open">chưa làm rõ</span></div><div><span class="lab">Cách hạn chế</span>Kiểm tra số điện thoại khách lưu trong phần mềm bán hàng, trước khi thí điểm</div>
+<div class="id">A-001</div><div>Khách đồng ý nhận tin qua ứng dụng chat</div><div><span class="lab">Nếu sai</span><span class="open">chưa làm rõ</span></div><div><span class="lab">Cách hạn chế</span><span class="open">chưa làm rõ</span></div>
+</div>
+<p class="note" style="grid-column:2/-1;margin-top:10px"><span class="open">Điểm tác động và mức chắc chắn của giả định chưa làm rõ.</span></p>
+<div class="risk">
+<div><h3>Khách hủy nhận tin, rủi ro lớn nhất khi thí điểm</h3>
+<ul><li>Giới hạn số tin gửi: tối đa một tin mỗi tháng</li><li>Dừng nếu tỷ lệ hủy nhận tin vượt ngưỡng hai tháng liền</li></ul></div>
+<div><div class="fig">{{N-10}}</div><div>ngưỡng dừng, mỗi tháng</div></div>
+</div>
+<div class="apart"><b class="id">D-004</b><div><b>Rủi ro đã chấp nhận: thu ngân ngại quét mã.</b> Cách xử lý: bổ sung người hỗ trợ.</div></div>
+</section>
+<section class="doc-section" id="ai-fit">
+<h2>Mức phù hợp của AI</h2>
+<p class="use">Hiểu phần nào máy làm, phần nào người làm.</p>
+<p class="rule">Lời nhắc theo lịch là tự động hóa, không cần AI. Gợi ý sản phẩm dùng quy tắc theo nhóm hàng trong bản đầu tiên.</p>
+<div class="person">
+<div class="note">Phần của con người</div>
+<div class="disp">Nhân viên xem danh sách khách cần chăm sóc của cửa hàng mình (FR-003).</div>
+<div class="disp">Ai duyệt nội dung tin nhắn: còn mở, xem <a href="#q-002" style="white-space:nowrap">Q-002</a>.</div>
+</div>
+</section>
+<section class="doc-section" id="non-functional">
+<h2>Yêu cầu vận hành</h2>
+<p class="use">Tra cứu khi chọn và cài công cụ.</p>
+<dl class="defs">
+<dt>Người dùng</dt><dd>{{NF-1}}</dd>
+<dt>Giờ cao điểm</dt><dd class="open">Giờ cao điểm dùng hệ thống chưa làm rõ</dd>
+</dl>
+</section>
+<section class="doc-section" id="glossary" data-drawn="N-26=90 ngày">
+<h2>Thuật ngữ</h2>
+<p class="use">Tra cứu nghĩa của từ dùng trong tài liệu.</p>
+<dl class="gloss">
+<div><dt>{{T-1.term}}</dt><dd>{{T-1.meaning}}</dd></div>
+<div><dt>{{T-2.term}}</dt><dd>{{T-2.meaning}}</dd></div>
+</dl>
+</section>
+<section class="doc-section" id="open-questions" data-drawn="N-17=13 nhóm N-18=15 nhóm">
+<h2>Câu hỏi mở</h2>
+<p class="use">Trả lời: mỗi câu có người trả lời; câu đầu chặn việc bắt đầu.</p>
+<div class="block" id="q-001">
+<div class="what">Chặn việc bắt đầu</div>
+<b class="id">Q-001</b>
+<div class="q disp">{{Q-001}}</div>
+<div class="who">Người trả lời: <b>{{Q-001.owner}}</b></div>
+</div>
+<div class="rows" style="margin-top:28px">
+<div class="row" id="q-002"><b class="id">Q-002</b><div class="tx">{{Q-002}}</div><div class="sd">Người trả lời: {{Q-002.owner}}</div></div>
+</div>
+<div class="meter">
+<svg class="groups" viewBox="0 0 390 26" role="img" aria-label="Mười lăm khuy, mười ba khuy đã đơm"><use href="#b" x="2.5" y="2.5" width="21" height="21" fill="#06332B"/><use href="#b" x="28.5" y="2.5" width="21" height="21" fill="#06332B"/><use href="#b" x="54.5" y="2.5" width="21" height="21" fill="#06332B"/><use href="#b" x="80.5" y="2.5" width="21" height="21" fill="#06332B"/><use href="#b" x="106.5" y="2.5" width="21" height="21" fill="#06332B"/><use href="#b" x="132.5" y="2.5" width="21" height="21" fill="#06332B"/><use href="#b" x="158.5" y="2.5" width="21" height="21" fill="#06332B"/><use href="#b" x="184.5" y="2.5" width="21" height="21" fill="#06332B"/><use href="#b" x="210.5" y="2.5" width="21" height="21" fill="#06332B"/><use href="#b" x="236.5" y="2.5" width="21" height="21" fill="#06332B"/><use href="#b" x="262.5" y="2.5" width="21" height="21" fill="#06332B"/><use href="#b" x="288.5" y="2.5" width="21" height="21" fill="#06332B"/><use href="#b" x="314.5" y="2.5" width="21" height="21" fill="#06332B"/><use href="#h" x="342.0" y="4.0" width="18.06" height="18.06" style="color:#4A5E57"/><use href="#h" x="368.0" y="4.0" width="18.06" height="18.06" style="color:#4A5E57"/></svg>
+<div><span class="fig disp">{{N-17|v}} trên {{N-18|v}}</span><div>nhóm câu hỏi đã làm rõ</div><div class="src">Hồ sơ làm rõ ý tưởng, tại ngày đóng gói 12/11/2026</div></div>
+</div>
+<div class="weighed">
+<h3>Những điều vibebiz đã cân nhắc</h3>
+<div class="rows" style="margin-top:12px">
+<div class="row"><b class="id">D-004</b><div class="tx">Đã chấp nhận rủi ro thu ngân ngại quét mã cuối tuần vì tăng người hỗ trợ quầy giờ cao điểm đầu thí điểm.</div></div>
+<div class="row"><b class="id">D-001</b><div class="tx">Đã xét sửa quy trình thủ công trước khi mua công cụ.</div></div>
+<div class="row"><b class="id">A-002</b><div class="tx">Cần kiểm tra số điện thoại khách lưu trong phần mềm bán hàng.</div></div>
+</div>
+</div>
+</section>

@@ -16,7 +16,7 @@ none
 
 Items placed on two measures: value-effort, assumption map, BCG matrix (with `size_ref`).
 
-Framework map: `assumption-map` (hero-side), `bcg-matrix` (hero-side), `value-effort` (hero-side).
+Framework map: `assumption-map`, `bcg-matrix`, `value-effort`.
 
 ## Fallback
 

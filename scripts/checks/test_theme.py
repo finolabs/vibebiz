@@ -1,9 +1,10 @@
 """Palette and brand-theme checks for the export templates (spec 007).
 
 Checks that the default Finolabs palette in shared.css meets WCAG AA for text in
-both views and in light, dark and print, and that the renderer derives and
-nudges a brand colour from data.json "theme" until it meets AA, ignoring any
-value that is not a #hex colour or a plain font name.
+both palettes and in light, dark and print, and that the renderer derives and
+nudges a brand colour from a theme until it meets AA, ignoring any value that is
+not a #hex colour or a plain font name. Since spec 013 the working page is the only
+template page, so the renderer checks run on it (its page.json "theme").
 
 Run:
     python3 -m unittest discover -s scripts/checks -p 'test_theme.py' -v
@@ -29,7 +30,7 @@ import build_templates  # noqa: E402
 NODE = shutil.which("node")
 HARNESS = HERE / "render_harness.js"
 SHARED_CSS = ROOT / "src" / "templates" / "exports" / "shared.css"
-SAMPLE = ROOT / "src" / "templates" / "exports" / "sample-data.json"
+WORKING = HERE / "fixtures" / "templates" / "working-page" / "after-round"
 AA = 4.5
 
 
@@ -159,35 +160,10 @@ class DefaultPalette(unittest.TestCase):
                             self.assertGreaterEqual(contrast(pal[fg], pal[bg]), AA)
 
     def test_chart_labels_and_fills_meet_aa(self):
-        css = _template_styles()
-        # Spec 009 2c: the funnel is bars (--mark-2, the bottleneck --accent) with values on the surface.
-        for decl in ("stroke: var(--accent);\n    stroke-width: 1.5;",
-                     ".vc .vb-funnel-bar { fill: var(--mark-2); }", ".vc .vb-funnel-bar.is-bn { fill: var(--accent); }"):
-            self.assertIn(decl, css)
-        # Stacked series whose author gave a status: label on fill.
-        status = [("gap-ink", "surface"), ("risk-ink", "surface")]
+        # The funnel, stacked, bullet and scatter checks went with those drawings (spec 013); the bar stays.
         for view in ("board", "tech"):
             for mode in ("light", "dark", "print"):
                 pal = palette(view, mode)
-                for fill, label in status:
-                    with self.subTest(view=view, mode=mode, stacked=fill):
-                        self.assertGreaterEqual(contrast(pal[label], pal[fill]), AA)
-                        self.assertGreaterEqual(contrast(pal[fill], pal["surface"]), 3)
-                for fill in ("mark-2", "accent"):
-                    with self.subTest(view=view, mode=mode, funnel=fill):
-                        self.assertGreaterEqual(contrast(pal[fill], pal["surface"]), 3)
-                # The bullet names its bands in ink on the band and crosses them with the dashed target.
-                for band in ("band-1", "band-2", "band-3"):
-                    with self.subTest(view=view, mode=mode, bullet=band):
-                        name = "surface" if band == "band-1" and mode == "dark" else "ink"
-                        self.assertGreaterEqual(contrast(pal[name], pal[band]), AA)
-                        self.assertGreaterEqual(contrast(pal["target-ink"], pal[band]), 3)
-                self.assertIn(".vc .vb-bullet-bname.is-b1 { fill: var(--surface); }", css)
-                with self.subTest(view=view, mode=mode, scatter="quadrant label on frame"):
-                    self.assertGreaterEqual(contrast(pal["quiet"], _mix(pal["surface"], pal["tint"], 0.45)), AA)
-                fair = _mix(pal["tint"], pal["quiet"], 0.45 if mode == "dark" else 0.25)
-                with self.subTest(view=view, mode=mode, bullet="target on fair band"):
-                    self.assertGreaterEqual(contrast(pal["target-ink"], fair), 3)
                 for name, fill in (("mark-2", pal["mark-2"]), ("above", _mix(pal["surface"], pal["accent"], 0.7))):
                     with self.subTest(view=view, mode=mode, bar=name):
                         self.assertGreaterEqual(contrast(fill, pal["surface"]), 3)
@@ -198,10 +174,6 @@ class DefaultPalette(unittest.TestCase):
         css = _template_styles()
         for i in range(1, 6):
             self.assertIn(".vb-t%d { --tone: var(--tone-%d); --on-tone: var(--on-tone-%d); }" % (i, i, i), css)
-        # Spec 009 FR-013a (part 1 v4 radar mock): the radar marks one series in the accent and draws the others
-        # in --mark-2, so only the stacked segments stay tones of the accent.
-        for rule in re.findall(r"\.vb-stacked-seg[^{}]*\{([^}]*)\}", _strip_comments(css)):
-            self.assertNotRegex(rule, r"--(?:ink-2|mark-2|ink|accent-2)\)")
         for mode in ("light", "dark", "print"):
             pal = palette("board", mode)
             tones = [pal["tone-%d" % i] for i in range(1, 6)]
@@ -215,11 +187,6 @@ class DefaultPalette(unittest.TestCase):
                 with self.subTest(mode=mode, pair=(a, b)):
                     self.assertGreater(_lum(a), _lum(b))
                     self.assertGreaterEqual(contrast(a, b), 1.25)
-            # A radar line, marked (accent) or not (--mark-2), crosses the one highlighted fill at 3:1 or more.
-            self.assertRegex(css, r"\.vb-radar-poly\.is-hl \{[^}]*fill-opacity: 0\.06;")
-            for line in (pal["accent"], pal["mark-2"]):
-                with self.subTest(mode=mode, radar=line):
-                    self.assertGreaterEqual(contrast(line, _mix(pal["surface"], pal["accent"], 0.06)), 3)
 
     def test_bar_target_line_stays_visible_on_every_fill_it_crosses(self):
         # A single colour cannot reach 3:1 against the dark surface and both above-target fills, so the
@@ -240,17 +207,6 @@ class DefaultPalette(unittest.TestCase):
                     with self.subTest(view=view, mode=mode, pair="edge on " + name):
                         self.assertGreaterEqual(contrast(pal["surface"], fill), 3)
 
-    def test_ratio_waffle_cells_part_at_text_contrast(self):
-        # 2c: the measured ink cells sit next to the rest; ink-2 on the full accent was 1.5:1 (1.1:1 dark).
-        css = _strip_comments(_template_styles())
-        self.assertIn(".ratio-cell { fill: var(--accent-soft); }", css)
-        self.assertIn(".ratio-cell.is-on { fill: var(--ink-2); }", css)
-        for view in ("board", "tech"):
-            for mode in ("light", "dark", "print"):
-                pal = palette(view, mode)
-                with self.subTest(view=view, mode=mode):
-                    self.assertGreaterEqual(contrast(pal["ink-2"], pal["accent-soft"]), 4.5)
-
     def test_board_is_violet_and_tech_is_mint(self):
         self.assertEqual(palette("board", "light")["accent"].upper(), "#793CA5")
         self.assertEqual(palette("tech", "light")["accent"].upper(), "#156B58")
@@ -262,25 +218,24 @@ class DefaultPalette(unittest.TestCase):
         self.assertIn("Finolabs design system", css)
         self.assertNotIn("#0b6e66", css.lower())
 
-    def test_templates_declare_their_view(self):
-        for name, view in (("board-deck.tpl.html", "board"), ("tech-prd.tpl.html", "tech")):
-            tpl = (ROOT / "src" / "templates" / "exports" / name).read_text(encoding="utf-8")
-            self.assertIn('<html lang="vi" data-view="%s">' % view, tpl)
+    def test_template_declares_its_view(self):
+        tpl = (ROOT / "src" / "templates" / "exports" / "working-page.tpl.html").read_text(encoding="utf-8")
+        self.assertIn('<html lang="vi" data-view="tech">', tpl)
 
 
 # ---- Renderer: brand theme from data.json ----
 
-def render_props(theme, view="tech"):
-    data = json.loads(SAMPLE.read_text(encoding="utf-8"))
-    data["theme"] = theme
-    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as handle:
-        json.dump(data, handle, ensure_ascii=False)
-        path = handle.name
-    try:
-        out = subprocess.run([NODE, str(HARNESS), str(build_templates.OUT_DIR / ("tech-prd.html" if view == "tech" else "board-deck.html")), path, "--styles"],
+def render_props(theme):
+    """The root style the working page (data-view "tech") sets for `theme` in its page.json."""
+    data = json.loads(build_templates.working_data(WORKING))
+    data["page"]["theme"] = theme
+    text = json.dumps(data, ensure_ascii=False)
+    with tempfile.TemporaryDirectory() as tmp:
+        page, path = Path(tmp) / "page.html", Path(tmp) / "data.json"
+        page.write_text(build_templates.assemble("working-page", text), encoding="utf-8")
+        path.write_text(text, encoding="utf-8")
+        out = subprocess.run([NODE, str(HARNESS), str(page), str(path), "--styles"],
                              capture_output=True, text=True, timeout=120)
-    finally:
-        os.unlink(path)
     result = json.loads(out.stdout)
     if not result["ok"]:
         raise AssertionError("renderer threw: %s" % result["error"])
@@ -326,7 +281,7 @@ class BrandTheme(unittest.TestCase):
     def test_a_brand_colour_gives_its_own_series_tones(self):
         surface = {"light": "#FFFFFF", "dark": "#15141A"}
         for seed in ("#FFF59D", "#FAFAFA", "#050505", "#1F3A93", "#7FE2CE", "#FF0000"):
-            props = render_props({"light": {"accent": seed}, "dark": {"accent": seed}}, view="board")
+            props = render_props({"light": {"accent": seed}, "dark": {"accent": seed}})
             for mode in ("light", "dark"):
                 tones = [props["--brand-tone-%d-%s" % (i, mode)] for i in range(1, 6)]
                 with self.subTest(seed=seed, mode=mode, tones=tones):
@@ -339,7 +294,7 @@ class BrandTheme(unittest.TestCase):
 
     def test_tone_labels_reach_aa_on_a_dark_profile_surface(self):
         # Round 7: on this surface one tone read 4.43:1 in white and 4.48:1 in the dark canvas colour.
-        props = render_props({"dark": {"accent": "#9DB4FF", "surface": "#201E24"}}, view="board")
+        props = render_props({"dark": {"accent": "#9DB4FF", "surface": "#201E24"}})
         self.assertEqual(props["--brand-surface-dark"].upper(), "#201E24")
         for i in range(1, 6):
             with self.subTest(tone=i):
@@ -383,9 +338,9 @@ class BrandTheme(unittest.TestCase):
                  {"accent": "#1F3A93", "accent_soft": "#15141A"},
                  {"canvas": "#202020", "quiet": "#999999"}]
         for light in cases:
-            for view in ("board", "tech"):
+            for view in ("tech",):  # the working page; the board view went with spec 013
                 with self.subTest(light=light, view=view):
-                    props = render_props({"source": "diagram-design", "light": light}, view)
+                    props = render_props({"source": "diagram-design", "light": light})
                     for key in ("surface", "accent-soft", "canvas"):
                         given = light.get(key.replace("-", "_"))
                         if given:
@@ -393,9 +348,9 @@ class BrandTheme(unittest.TestCase):
                     self.assert_readable(props, "light", view=view)
 
     def test_a_partial_profile_is_checked_on_the_view_default_soft(self):
-        for view in ("board", "tech"):
+        for view in ("tech",):  # the working page; the board view went with spec 013
             with self.subTest(view=view):
-                props = render_props({"light": {"ink": "#6C6C6C"}, "dark": {"quiet": "#8A8A8A"}}, view)
+                props = render_props({"light": {"ink": "#6C6C6C"}, "dark": {"quiet": "#8A8A8A"}})
                 self.assert_readable(props, "light", view=view)
                 self.assert_readable(props, "dark", view=view)
 

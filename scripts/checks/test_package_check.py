@@ -66,7 +66,6 @@ EXPECTED = {
         "missing-estimate-label: slide 5 block 1 shows estimate N-est-size",
         "missing-estimate-label: slide 7 block 1 shows estimate N-est-high",
     ],
-    "invalid_bad_composition": ["bad-composition: slide 1 unknown composition 'mystery-grid'"],
     "invalid_wave2_radar_hub": [
         "bad-block: slide 4 block 1 radar needs 4 to 7 labelled axes",
         "bad-block: slide 5 block 1 hub needs 4 to 8 labelled nodes",
@@ -379,12 +378,12 @@ class TemplateForms(unittest.TestCase):
         self.assertTrue(any(p.startswith("unnamed-framework: slide 3") for p in package_check.check_data(data)))
 
 
-TEMPLATES = HERE.parent.parent / "templates" / "exports"
-_DATA_BLOCK = re.compile(r'<script type="application/json" id="vibebiz-data">\n(.*?)\n</script>', re.S)
 
 
 def _template_data(name):
-    return json.loads(_DATA_BLOCK.search((TEMPLATES / name).read_text(encoding="utf-8")).group(1))
+    """The fictional sample the fixed `name` page carried; both pages carried the same one, kept as a fixture when
+    spec 013 removed the pages."""
+    return json.loads((HERE / "fixtures" / "templates" / "sample-data.json").read_text(encoding="utf-8"))
 
 
 def _block(data, slide, btype):
@@ -394,7 +393,7 @@ def _block(data, slide, btype):
 
 
 class TemplateSamples(unittest.TestCase):
-    """The fictional sample inside each export template passes the check."""
+    """The fictional sample the export templates carried passes the check."""
 
     def test_board_deck_sample_is_valid(self):
         self.assertEqual(package_check.check_data(_template_data("board-deck.html")), [])
@@ -684,12 +683,21 @@ class ReviewRound1(unittest.TestCase):
         _figure(d, block["categories"][0]["refs"][0])["value"] = -40
         self.assertProblem(d, "percent stacked chart cannot show a negative figure")
 
-    def test_nine_layouts_pass(self):  # spec 009 FR-011
-        for name in ("hero-side", "hero-full", "split-50", "top-kpi-strip", "bento", "focus-banner",
-                     "annotated", "title-rail", "statement"):
+    def test_layout_and_composition_are_ignored(self):  # spec 013 FR-013
+        plain = package_check.check_data(_wave(1))
+        for value in ("hero-side", "mystery-grid", "", 7, None, ["bento"], {"x": 1}):
             d = _wave(1)
-            next(s for s in d["board"]["slides"] if s["n"] == 2)["composition"] = name
-            self.assertFalse([p for p in package_check.check_data(d) if "bad-composition" in p], name)
+            for slide in d["board"]["slides"]:
+                slide["layout"] = slide["composition"] = value
+            for section in d["tech"]["sections"]:
+                section["layout"] = section["composition"] = value
+            self.assertEqual(package_check.check_data(d), plain, repr(value))
+        self.assertEqual(package_check.check_path(FIX / "valid_old_layout_fields.json"), [])
+        # Wrong input next to it: the same data with a fact broken is still caught.
+        d = _wave(1)
+        d["board"]["slides"][1]["composition"] = "mystery-grid"
+        d["board"]["slides"][1]["title"] = ""
+        self.assertProblem(d, "empty-title: slide")
 
     def test_closing_needs_a_decision_and_actions_with_what(self):  # spec 009 FR-010
         d = _wave(1)
@@ -824,11 +832,6 @@ class ReviewRound1(unittest.TestCase):
                 found = problems_after(load(), change)
                 self.assertTrue(any(needle in p for p in found), f"no problem containing {needle!r}; got {found}")
 
-    def test_appendix_keeps_its_fixed_layout(self):  # A07
-        d = _wave(1)
-        next(s for s in d["board"]["slides"] if s["n"] == "appendix")["composition"] = "bento"
-        self.assertProblem(d, "bad-composition: slide appendix keeps its fixed three-column layout")
-
     def test_lists_in_a_block_are_capped(self):  # SEC-03
         d = _wave(1)
         block = _board_block(d, 5)
@@ -941,11 +944,10 @@ class ReviewRound1(unittest.TestCase):
     def test_legacy_package_stays_valid(self):  # G1, FR-014
         self.assertEqual(package_check.check_path(FIX / "valid_legacy_compat.json"), [])
 
-    def test_unknown_type_passes_and_unknown_form_kind_composition_are_named(self):  # G1, SEC-07
+    def test_unknown_type_passes_and_unknown_form_kind_are_named(self):  # G1, SEC-07; spec 013 FR-013
         problems = package_check.check_path(FIX / "valid_unknown_fallbacks.json")
         self.assertEqual(sorted(problems), sorted([
             "bad-block: slide 4 block 3 flow needs form: chevron, stage-gate, funnel, sipoc, or value-chain",
-            "bad-composition: slide 5 unknown composition 'mystery-grid'",
             "bad-block: slide 7 block 3 chart has unknown kind 'pie3d'",
         ]))
 
@@ -1476,14 +1478,25 @@ class ReviewDeck(unittest.TestCase):  # spec 011 T018, T019, contracts/review-de
         data["idea"]["kind"] = "build"
         self.assertEqual(package_check.check_data(data), [])
 
-    def test_build_refuses_order_left_out_and_period(self):
+    def test_build_refuses_a_period(self):
         data = json.loads((FIX / "valid_deck_alone.json").read_text(encoding="utf-8"))
-        data["board"]["order"] = [1, 2, 3, 4, 5, 6, 7, 8, 9, "appendix"]
-        data["board"]["left_out"] = []
         data["idea"]["period"] = {"from": "2026-01", "to": "2026-12", "real_until": "2026-12-31"}
         problems = package_check.check_data(data)
-        self.assertTrue(any(p.startswith("bad-order:") and "build" in p for p in problems), problems)
         self.assertTrue(any(p.startswith("bad-period:") and "build" in p for p in problems), problems)
+
+    def test_a_review_keeps_the_order_its_owner_chose(self):  # spec 014: a review behaves as before
+        data = self._review()
+        self.assertNotEqual(data["board"]["order"][0], 9)
+        self.assertEqual(self._codes(data, "bad-order"), [])
+        # Parts 1 and 4 are plain roles in a review: each may be left out with its reason.
+        for role in (1, 4):
+            data = self._review()
+            data["board"]["order"].remove(role)
+            data["board"]["left_out"].append({"n": role, "reason": "Chủ ý tưởng bỏ trang này"})
+            data["board"]["slides"] = [s for s in data["board"]["slides"] if s["n"] != role]
+            data["board"].pop("questions")
+            with self.subTest(role=role):
+                self.assertEqual(self._codes(data, "bad-order"), [])
 
     def test_review_needs_a_period(self):
         data = self._review()
@@ -1581,6 +1594,159 @@ class ReviewDeck(unittest.TestCase):  # spec 011 T018, T019, contracts/review-de
         self.assertEqual(package_check.REVIEW_CATEGORY_SLIDES, {
             "E": {"1", "6"}, "C": {"2", "4"}, "M": {"3", "4", "7", "9"}, "D": {"3", "9"},
             "A": {"5"}, "K": {"5", "8"}, "L": {"6"}, "O": {"8"}})
+
+
+class DeckOrder(unittest.TestCase):  # spec 014 T015, data-model.md "data.json"
+    """A new initiative's deck follows its argument: the decision first; the options, risks and appendix always shown."""
+
+    def _data(self, order=None, left_out=()):
+        data = json.loads((FIX / "valid_deck_alone.json").read_text(encoding="utf-8"))
+        if order is not None:
+            data["board"]["order"] = order
+        if left_out:
+            data["board"]["left_out"] = [{"n": n, "reason": "Không ảnh hưởng quyết định này"} for n in left_out]
+        gone = {str(n) for n in left_out}
+        data["board"]["slides"] = [s for s in data["board"]["slides"] if str(s["n"]) not in gone]
+        return data
+
+    def _order_problems(self, data):
+        return [p for p in package_check.check_data(data) if p.startswith("bad-order:")]
+
+    def test_no_order_keeps_the_nine_parts(self):
+        self.assertEqual(package_check.check_data(self._data()), [])
+        missing = self._data()
+        missing["board"]["slides"] = [s for s in missing["board"]["slides"] if s["n"] != 6]
+        self.assertTrue(any(p.startswith("missing-slide: slide 6") for p in package_check.check_data(missing)))
+
+    def test_an_order_and_parts_left_out_pass(self):
+        self.assertEqual(package_check.check_data(self._data([1, 8, 4, 2, 3, 5, 6, 7, 9, "appendix"])), [])
+        self.assertEqual(package_check.check_data(self._data([1, 4, 2, 3, 5, 7, 8, "appendix"], [6, 9])), [])
+        data = self._data([1, 4, 2, 3, 5, 7, 8, "appendix"], [6, 9])
+        data["idea"]["kind"] = "build"
+        self.assertEqual(package_check.check_data(data), [])
+
+    def test_each_part_the_board_always_sees(self):
+        parts = [1, 2, 3, 4, 5, 6, 7, 8, 9, "appendix"]
+        for part in (1, 4, 8, "appendix"):
+            with self.subTest(part=part):
+                problems = self._order_problems(self._data([p for p in parts if p != part], [part]))
+                self.assertTrue(any(f"leaves out {part}" in p for p in problems), problems)
+
+    def test_the_decision_opens_a_written_order(self):
+        problems = self._order_problems(self._data([2, 1, 3, 4, 5, 6, 7, 8, 9, "appendix"]))
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("must start with 1", problems[0])
+
+    def test_every_part_is_shown_or_left_out_with_a_reason(self):
+        problems = self._order_problems(self._data([1, 2, 3, 4, 5, 6, 7, 8, "appendix"]))
+        self.assertTrue(any("role 9 is neither shown nor left out" in p for p in problems), problems)
+        data = self._data([1, 2, 3, 4, 5, 6, 7, 8, "appendix"], [9])
+        data["board"]["left_out"][0]["reason"] = " "
+        self.assertTrue(any("has no reason" in p for p in self._order_problems(data)))
+
+    def test_a_method_on_a_part_left_out_is_named_in_the_appendix(self):
+        coverage = {"categories": {"L": {"frameworks": ["adkar"]}}}
+        data = self._data([1, 2, 3, 4, 5, 6, 7, 8, "appendix"], [9])
+        self.assertTrue(any(p.startswith("unnamed-applied-card: adkar") and p.endswith("the appendix")
+                            for p in package_check.check_applied_cards(data, coverage)))
+        next(s for s in data["board"]["slides"] if s["n"] == "appendix")["frameworks"] = [{"id": "adkar", "name": "ADKAR"}]
+        self.assertEqual(package_check.check_applied_cards(data, coverage), [])
+
+
+class MethodTrace(unittest.TestCase):  # spec 014 FR-017, research R6
+    """A method named in an output rests on a record on file, or on the answered card tag of an earlier version."""
+
+    def _idea(self, tmp, reason=None, tag=False, files=None, links=True):
+        idea = Path(tmp) / "idea"
+        shutil.copytree(FIX / "invalid_framework_untraced", idea)
+        spec = "## Clarifications\n### Session 2026-12-01\n- Q: Vì sao có thể hỏng? → A: Giao chậm.%s\n" % (
+            " [card: pre-mortem]" if tag else "")
+        spec += "## Requirements\n- **FR-001**: Nhắc nhân viên\n## Success Criteria\n- **SC-001**: Giảm đơn trễ\n"
+        (idea / "spec.md").write_text(spec, encoding="utf-8")
+        for name, text in (files or {}).items():
+            (idea / name).write_text(text, encoding="utf-8")
+        if reason is not None:
+            (idea / "coverage.md").write_text(
+                "---\ncategories:\n  K:\n    status: clear\n    frameworks: [pre-mortem]\n"
+                "    framework_reasons:\n      pre-mortem: %s\n---\n" % reason, encoding="utf-8")
+        if not links:
+            (idea / "exports" / "links.md").unlink()
+        return idea
+
+    def _untraced(self, **kwargs):
+        with tempfile.TemporaryDirectory() as tmp:
+            return [p for p in package_check.check_path(self._idea(tmp, **kwargs)) if p.startswith("untraced-framework:")]
+
+    def test_the_answered_tag_of_an_earlier_version_passes(self):
+        self.assertEqual(self._untraced(tag=True), [])
+        self.assertEqual(self._untraced(tag=True, reason='"fits the open risk category"'), [])
+
+    def test_a_reason_naming_a_record_on_file_passes(self):
+        heading = "---\nidea: x\n---\n\n## %s — Giao chậm\n\n- text: Khách bỏ vì giao chậm.\n"
+        resolved = heading % "Q-001" + "- status: resolved (D-004)\n"
+        for record, files in (("D-004", {"decisions.md": heading % "D-004"}), ("A-002", {"assumptions.md": heading % "A-002"}),
+                              ("Q-001", {"open-questions.md": resolved, "decisions.md": heading % "D-004"}), ("SC-001", {}), ("FR-001", {}),
+                              # What an owner typed by hand, and a reason without a text, say something too.
+                              ("D-005", {"decisions.md": "## D-005 — Giao chậm\nKhách bỏ vì giao chậm.\n"}),
+                              ("D-006", {"decisions.md": "## D-006 — Giao chậm\n- type: dismissed-risk\n- reason: Chấp nhận.\n"})):
+            with self.subTest(record=record):
+                self.assertEqual(self._untraced(reason=f'"{record}"', files=files), [])
+        # One record on file is enough, in a sentence or a list too.
+        files = {"decisions.md": heading % "D-004"}
+        self.assertEqual(self._untraced(reason='"rests on D-004 and A-099"', files=files), [])
+        self.assertEqual(self._untraced(reason="[A-099, D-004]", files=files), [])
+
+    def test_an_empty_record_or_a_question_is_no_evidence(self):
+        entry = "## %s — Giao chậm\n\n"
+        for record, files in (
+                ("D-004", {"decisions.md": entry % "D-004"}),
+                ("D-004", {"decisions.md": entry % "D-004" + "- date: 2026-12-01\n- type: answer\n- text:\n"
+                                           + "\n## D-005 — Khác\n- text: Khác.\n"}),
+                ("A-002", {"assumptions.md": entry % "A-002" + "- text: chưa làm rõ, chờ Q-003\n- tested: no\n"}),
+                ("Q-001", {"open-questions.md": entry % "Q-001" + "- text: Ai giao?\n- status: open\n"}),
+                ("Q-001", {"open-questions.md": entry % "Q-001" + "- text: Ai giao?\n"}),
+                # A resolved question holds only the question: its answer is the decision it names.
+                ("Q-001", {"open-questions.md": entry % "Q-001" + "- text: Ai giao?\n- status: resolved\n"}),
+                ("Q-001", {"open-questions.md": entry % "Q-001" + "- text: Ai giao?\n- status: resolved (D-004)\n"}),
+                ("Q-001", {"open-questions.md": entry % "Q-001" + "- text: Ai giao?\n- status: resolved (D-004)\n",
+                           "decisions.md": entry % "D-004" + "- type: answer\n- text: chưa làm rõ\n\n## D-005 — Khác\n- text: Khác.\n"}),
+                # The decision stands in decisions.md; its id heading an entry of another file answers nothing.
+                ("Q-001", {"open-questions.md": entry % "Q-001" + "- text: Ai giao?\n- status: resolved (D-004)\n",
+                           "assumptions.md": entry % "D-004" + "- text: Kho giao.\n"}),
+                ("Q-001", {"open-questions.md": entry % "Q-001" + "- text: Ai giao?\n- status: resolved (D-004)\n\n"
+                                                + entry % "D-004" + "- text: Kho giao.\n"}),
+                ("FR-002", {}), ("SC-002", {})):
+            with self.subTest(record=record, files=files):
+                with tempfile.TemporaryDirectory() as tmp:
+                    idea = self._idea(tmp, reason=f'"{record}"', files=files)
+                    with open(idea / "spec.md", "a", encoding="utf-8") as f:
+                        f.write("- **FR-002**:\n- **SC-002**: chưa làm rõ\n")
+                    problems = [p for p in package_check.check_path(idea) if p.startswith("untraced-framework:")]
+                self.assertTrue(problems)
+                self.assertIn(record, problems[0])
+
+    def test_an_approver_question_alone_is_no_evidence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            idea = self._idea(tmp, reason='"AQ-1"')
+            with open(idea / "spec.md", "a", encoding="utf-8") as f:
+                f.write('## Problem & Why\nAQ-1: "Bao giờ thu hồi vốn?" (giám đốc, undated)\n')
+            self.assertTrue([p for p in package_check.check_path(idea) if p.startswith("untraced-framework:")])
+
+    def test_a_reason_with_no_record_on_file_says_what_to_write(self):
+        commented = {"decisions.md": "<!--\n## D-004 — mẫu\n-->\n"}
+        for reason, files in (('"fits the open risk category"', None), ('"D-099"', None), ('"D-004"', commented),
+                              ("null", None), (None, None)):
+            with self.subTest(reason=reason, files=files):
+                problems = self._untraced(reason=reason, files=files)
+                self.assertTrue(problems)
+                self.assertIn("framework_reasons", problems[0])
+                self.assertIn("pre-mortem", problems[0])
+        self.assertIn("D-099", self._untraced(reason='"D-099"')[0])
+
+    def test_the_trace_is_read_before_links_md_exists(self):
+        # The first pack run comes before links.md is written (core/package.md §7 step 4, §10).
+        files = {"decisions.md": "## D-004 — Giao chậm\n- text: Giao chậm.\n"}
+        self.assertEqual(self._untraced(reason='"D-004"', files=files, links=False), [])
 
 
 class StoredAddresses(unittest.TestCase):

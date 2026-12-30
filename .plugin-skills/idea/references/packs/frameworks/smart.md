@@ -19,14 +19,14 @@ Turns a goal that is already written but vague ("giảm tồn kho nhiều hơn",
 
 ## When to use
 
-- C or O holds a goal or key results with no number, no date or no owner.
+- A goal or key result on file has no number, no date or no owner.
 - The measure is known or easy to name, and only the wording of the goal is loose.
 - The board will ask "đạt bao nhiêu, đến khi nào, ai chịu trách nhiệm".
 
 ## When not to use
 
 - Several teams share one idea for a period and need one objective with a few key results: use `okr`.
-- No goal is written yet and the question is which result the idea moves: build the outcome first with the lens's own steps or `driver-tree`.
+- No goal is written yet and the question is which result the idea moves: settle the outcome first, in plain words or with `driver-tree`.
 - The idea is a compliance fix with a pass or fail result; sharpening adds nothing.
 
 ## Inputs

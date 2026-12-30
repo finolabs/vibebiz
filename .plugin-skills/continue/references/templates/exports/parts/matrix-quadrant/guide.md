@@ -15,7 +15,7 @@ none
 
 Two-by-two views: SWOT, Ansoff, Kano, Cynefin, pre-mortem.
 
-Framework map: `ansoff` (hero-side), `cynefin` (focus-banner), `kano` (hero-side), `pre-mortem` (hero-side), `swot` (split-50).
+Framework map: `ansoff`, `cynefin`, `kano`, `pre-mortem`, `swot`.
 
 ## Fallback
 

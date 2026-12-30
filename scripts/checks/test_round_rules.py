@@ -71,6 +71,16 @@ class StructureTests(unittest.TestCase):
     def test_none_option(self):
         self.expect("invalid_none_option", "forbidden option 'None'")
 
+    def test_step_counter_and_count(self):  # spec 014 FR-016
+        def problems(question, description=""):
+            return round_rules.check_structure([{"questions": [{"question": question, "options": [
+                {"label": "Có (Đề xuất)", "description": description}, {"label": "Chưa"}]}]}])
+        for text in ("Bước 2/3: vì sao khách bỏ về?", "Step 1/4: why now?", "Đã rõ 7/15, hỏi tiếp?", "Đã rõ 7 trên 15 mục?"):
+            with self.subTest(text):
+                self.assertEqual(len(problems(text)), 1)
+        self.assertEqual(len(problems("Vì sao?", "Đang ở bước 2/3")), 1)
+        self.assertEqual(problems("Khách chờ hơn 15 phút trong ngày 20/11 phải không?"), [])
+
     def test_legit_yes_no_labels_are_not_flagged(self):
         rounds = [{"date": "2026-11-12", "questions": [
             {"question": "Q?", "options": ["Có (Khuyến nghị)", "Không"]}]}]
@@ -128,41 +138,6 @@ class ExportBeforeRoundTests(unittest.TestCase):
         out = subprocess.run([sys.executable, script, str(VALID / "workspace"), "--trace", trace,
                               "--date", "2026-11-12", "--nobody"], capture_output=True, text=True)
         self.assertNotIn("before the first question round", out.stdout)
-
-
-class SignpostTests(unittest.TestCase):
-    """Spec 006 IR-8 / T027: a card round opens with "Bước n/m: <plain goal>"."""
-
-    QUESTION = {"question": "Vì sao khách bỏ về?", "options": ["Giá lệch (Đề xuất)", "Hết hàng"]}
-
-    def round(self, **extra):
-        return [{"date": "2026-11-30", "questions": [dict(self.QUESTION)], **extra}]
-
-    def test_a_card_round_without_a_signpost_is_flagged(self):
-        problems = round_rules.check_signposts(self.round(card="five-whys"))
-        self.assertEqual(problems, ["round 1: card round (five-whys) does not open with 'Bước n/m: …'"])
-
-    def test_a_signpost_lead_line_passes(self):
-        self.assertEqual(round_rules.check_signposts(
-            self.round(card="five-whys", lead="Bước 1/3: tìm gốc vấn đề (5 Whys)")), [])
-
-    def test_the_first_question_line_may_carry_the_signpost(self):
-        rounds = self.round(card="five-whys")
-        rounds[0]["questions"][0]["question"] = "Bước 2/3: tìm gốc vấn đề\nVì sao khách bỏ về?"
-        self.assertEqual(round_rules.check_signposts(rounds), [])
-
-    def test_a_step_past_the_total_is_flagged(self):
-        problems = round_rules.check_signposts(self.round(card="five-whys", lead="Bước 4/3: tìm gốc vấn đề"))
-        self.assertEqual(problems, ["round 1: signpost step 4 is past its total 3"])
-
-    def test_a_round_without_a_card_is_not_checked(self):
-        self.assertEqual(round_rules.check_signposts(self.round()), [])
-
-    def test_check_runs_the_signpost_rule(self):
-        rounds = round_rules.load_rounds(VALID / "rounds.json")
-        rounds[0]["card"] = "five-whys"
-        self.assertIn("round 1: card round (five-whys) does not open with 'Bước n/m: …'",
-                      round_rules.check(VALID / "workspace", rounds))
 
 
 class WriteBackTests(unittest.TestCase):

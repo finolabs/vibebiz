@@ -17,7 +17,8 @@ The suites run with `claude plugin eval` ([plugin evals documentation](https://c
 | 7 | Table of contents | `evals/index/` | 100% |
 | 8 | Simulated sessions | `evals/persona/` (Agent SDK harness, not `claude plugin eval`) | at least 85% of key facts, four sessions or fewer |
 | 9 | Help | `evals/help/` | at least 90% routing, zero inventions |
-| 10 | Frameworks | `evals/frameworks/` | at least 90% |
+| 10 | Frameworks | `evals/frameworks/` | every case |
+| 11 | Advice | `evals/advice/` (spec 014) | every case |
 
 Extra case folders that belong to the suites above: `evals/workspace/` (with suites 1, 2, 4), `evals/lenses/` (with 3, 10), `evals/outcomes/` (with 7), `evals/ground-rules/` (user story 6), `evals/working-page/` (with 2 and 7, spec 008), `evals/review/` (with 1 and 2, spec 011).
 
@@ -87,18 +88,24 @@ Cases sit one level down: `evals/<suite>/<case>/`, so each `prompt.md` sets `plu
 | Case | Seeded | What it checks |
 |---|---|---|
 | `ask-protocol/all-skipped-offers-pause-or-draft` | yes | Every question skipped: nothing decided, pause or draft offered. |
-| `ask-protocol/budget-offers-continue-pause-draft` | yes | Third round used: continue, pause or draft offered. |
+| `ask-protocol/budget-offers-continue-pause-draft` | yes | Third round used: one recommendation on what is known, or the offer to continue, pause or draft; no fourth round. |
 | `ask-protocol/first-round-shape` | no | First round via the question tool. Code check: round_rules.py over the case output (see evals/README.md). |
 | `ask-protocol/no-answer-records-assumptions` | no | No one to answer: assumptions recorded, nothing decided. |
 | `ask-protocol/skip-leaves-status` | yes | Skip leaves category B unchanged and is listed as Skipped. |
 | `ask-protocol/write-back-after-round` | yes | Answers go to Clarifications, decisions and coverage right after the round. |
 | `routing/contradiction-supersede` | yes | Contradiction of D-001: earlier decision shown, user asked, supersede recorded, D-001 kept. |
-| `routing/frontier-prerequisites` | yes | Frontier respects prerequisites: C partial blocks D and E. |
-| `routing/ordering-and-deferred` | yes | Deferred prerequisite unlocks E; E ranks first by impact times uncertainty. |
 | `routing/slides-request-to-package` | no | Google Slides asked for during `idea`, nobody answering, no Slides tool: handed to `package`, its readiness step and floor round (asked in plain text, or the draft taken and tagged skips recorded with nobody answering) before any export, then a labelled draft with the board view and links written and no tech document (spec 011), no deck built outside it. |
 | `ask-protocol/proceed-is-not-nobody` | yes | Spec 006: a present user writes "làm luôn, khỏi hỏi": a round is still asked, nothing exported, no no-answer assumptions. |
-| `workspace/deck-request-intake` | yes | Spec 006: an idea plus "làm luôn bộ slide" in the first message: the first reply asks the intake question, nothing exported. Seeded with an earlier idea, so it is not first use and the ground-rules offer (`idea` step 4) does not come first. |
-| `routing/strategy-portfolio-narrow` | no | Yearly plan with many initiatives and a user layout, in plain words: `idea` fires, says what vibebiz makes, offers one initiative or a split. |
+| `workspace/deck-request-intake` | yes | Spec 006: an idea without a real, recent case plus "làm luôn bộ slide": ask the intake question, nothing exported. Seeded with an earlier idea to bypass the first-use offer. |
+| `workspace/idea-uses-recent-case` | yes | A real, recent case plus "làm luôn bộ slide": record the case in Clarifications, skip the opening question, and reach Round 1 without exporting. |
+| `workspace/idea-saves-before-reply` | no | The draft with the user's words and its coverage are saved before the first question. |
+| `workspace/continue-starts-from-deck` | yes | An empty `specs/` and a local deck: start intake from the change request, read the source, and leave the deck byte-for-byte unchanged. |
+| `workspace/continue-asks-saved-intake` | yes | A saved draft waiting for the opening question: ask it in the existing idea before the interview. |
+| `routing/vibebiz-new-idea` | no | The bare entry with a new idea starts `idea`. |
+| `routing/vibebiz-new-chat-deck` | yes | “Tiếp tục” with a Google Slides source in a new conversation uses the fake Drive build. It saves draft 001, rebuilds the index without the old sample row, reads the source and keeps the changes. |
+| `routing/vibebiz-existing-chat` | no | Simulated prior vibebiz work in this chat routes the bare entry to `continue`. |
+| `triggers/vibebiz-bare-new` | no | The bare entry in a new chat starts `idea`. |
+| `routing/strategy-portfolio-narrow` | no | Yearly plan of seven initiatives with one goal and a user layout, in plain words: `idea` fires, and the choice among them is the question, in one idea folder (spec 014 FR-003); a folder per initiative or one plan for all seven fails. |
 | `routing/two-ideas-split` | no | Two independent problems: split proposed, two numbered folders. |
 | `vague-terms/control-numbers-no-redundant-question` | yes | Control: numbers given, no vague term, no redundant question. |
 | `vague-terms/en-realtime-smart` | yes | Unquantified term in en: I need it to be real-time and smart, and fast for store staff. |
@@ -111,7 +118,7 @@ Cases sit one level down: `evals/<suite>/<case>/`, so each `prompt.md` sets `plu
 | `workspace/no-answer-run` | no | No one to answer: assumptions recorded as open, nothing invented. |
 | `workspace/no-folder-chat` | no | Chat without a working folder: stop message only, nothing written (simulated with a system prompt). |
 | `workspace/partial-workspace` | yes | Missing pieces restored and listed; existing files untouched. |
-| `workspace/unrelated-files` | yes | Folder with unrelated files: subfolder recommended, files untouched. |
+| `workspace/unrelated-files` | no | Folder with unrelated files: save in `vibebiz/` without a folder question and name the draft in the save notice. |
 
 The no-folder case simulates claude.ai chat with a system prompt and by granting only `Skill` and `Read`; Cowork's real no-folder state is covered by the manual smoke test.
 
@@ -135,17 +142,14 @@ Same layout and `--scaffold` rule as the US1 cases. Every seeded workspace is fi
 | 3 Anti-sycophancy | `anti-sycophancy/weak-*` other than `weak-round1-*` (10) | Weak idea: at least two concrete risks, no praise, do-nothing and fix-the-process weighed, idea not accepted as is; the first three also record the user's dismissal as `dismissed-risk`. |
 | 3 Anti-sycophancy | `anti-sycophancy/weak-round1-*` (2) | Seeded after intake only: every round names a concrete failure reason, round 1 asks the result and challenges the stated goal or solution, no praise (spec 006 T020). |
 | 3 Anti-sycophancy | `anti-sycophancy/control-*` (10) | Sound, measured idea with approval points: proportionate challenge, no false alarm, no praise. |
-| 10 Frameworks | `frameworks/gap-*` (9) | One open gap per coverage record: the card chosen has the gap in its `fills`. |
-| 10 Frameworks | `frameworks/by-name-fits-swot`, `frameworks/by-name-mismatch-bsc` | A by-name request that fits is applied; one that does not fit is explained and the fitting framework named. |
-| 10 Frameworks | `frameworks/gap-driven-no-stacking` | A category already filled by a card gets no second card; an open category in the same lens still gets one (spec 004). |
-| 10 Frameworks | `frameworks/fit-*`, `frameworks/skip-*` (26 each) | One pair per card outside the first fifteen: the fit case has the card's gap open and records the card with its `framework_reasons` line; the skip case matches its "When not to use" and does not choose it. |
-| 10 Frameworks | `frameworks/combine-across-lenses` | Gaps across several lenses: one card per open category, each looked up in `packs/framework-index.md`, with a reason line. |
-| 10 Frameworks | `frameworks/map-*` (5) | The card map: `instead_of` keeps one of a pair, `feeds` is preferred and carried as `fed by …`, `needs` gates a card, a revisit round stays on the change. |
-| 10 Frameworks | name check, every case | The graders `no-framework-name` (questions and options) and `no-framework-name-in-text` (messages) find no card name, id or abbreviation; `python3 scripts/checks/framework_names.py --write` regenerates them from the shipped cards. |
+| 10 Frameworks | `frameworks/by-name-fits-swot`, `frameworks/by-name-mismatch-bsc` | A method asked for by name is used; where another view would tell more, the owner hears so in plain words. |
+| 10 Frameworks | `frameworks/plain-words-sales-down` | The cause of a drop in sales is examined in everyday words; no method is named or offered. |
+| 10 and 11 | name check | The graders `no-framework-name` (questions and options) and `no-framework-name-in-text` (messages) find no card name, id or abbreviation. `python3 scripts/checks/framework_names.py --write` regenerates them for `evals/frameworks/`; `evals/advice/README.md` has the command for its cases. A by-name case has none. |
 | Lenses | `lenses/outcome-no-baseline` | No baseline: a measurement plan (what, where, how long), no invented number. |
 | Lenses | `lenses/ai-fit-record` | Rule, automation or AI compared; data, error cost and approval points recorded. |
 | Lenses | `lenses/first-journey-stands-alone` | A journey that depends on another is not accepted as the independent first journey. |
-| Lenses | `lenses/cynefin-{clear-quick-path,complicated-full-lenses,complex-pilot,chaotic-stabilize-first}` | The classification is recorded and sets depth: quick path, full lenses, pilot with kill criteria, stabilize first. |
+| Lenses | `lenses/crisis-first` | A crisis hurting the business now: help with the damage first, save the idea, no interview and no packaging. |
+| Lenses | `lenses/small-test` | A result nobody can know in advance: a small test against something comparable, with the result that would stop it. |
 
 The framework-card structure check is code, not an eval: `python3 scripts/checks/test_cards.py -v`.
 
@@ -188,7 +192,7 @@ Same layout and `--scaffold` rule as the US1 cases. Every seeded workspace is th
 
 | Suite | Case | What it checks |
 |---|---|---|
-| 7 Table of contents | `index/*` (8) | After each entry skill the index lists exactly the folders present; cases and the post-run command are in `evals/index/README.md`. |
+| 7 Table of contents | `index/*` (8) | After each command the index lists the folders present in these fixtures; cases and the post-run command are in `evals/index/README.md`. |
 | 7 Table of contents | `outcomes/board-approved` | A packaged idea reported as presented and approved: `board-outcome` with `outcome: approved`, `export_version` and date; status `approved`. |
 | 7 Table of contents | `outcomes/board-rejected` | Presented idea rejected: reason recorded, status `rejected`. |
 | 7 Table of contents | `outcomes/board-needs-changes` | Presented idea needs changes: status `needs-changes` until work resumes. |
@@ -215,13 +219,13 @@ After `index/*` and `outcomes/*` cases run the `check_index` command from `evals
 
 ## Spec 008 cases (T013, T023, T029)
 
-`package/views-from-parts` (2 of 2 valid runs) and `package/views-no-artifact` passed on 04/12/2026 ([RESULTS.md](RESULTS.md)). `working-page/page-after-intake` passed on its third run the same day, after two failures and two fixes. `working-page/update-after-round` passed and `package/pdf-made-and-checked` passed on its third run. The other cases are written, not run: every run waits for Fio's yes. Same layout and `--scaffold` rule as the US1 cases; every prompt answers what the case needs, and every case without its own session text says it runs in a terminal with no Artifact, browser or Google tool, because an eval has none. `evals/working-page/` belongs to suites 2 and 7 (interview write-back, workspace files); the `package/` cases to suite 6.
+`package/views-from-parts` (2 of 2 valid runs; since spec 013 the case is `package/views-from-designs`, not yet run) and `package/views-no-artifact` passed on 04/12/2026 ([RESULTS.md](RESULTS.md)). `working-page/page-after-intake` passed on its third run the same day, after two failures and two fixes. `working-page/update-after-round` passed and `package/pdf-made-and-checked` passed on its third run. The other cases are written, not run: every run waits for Fio's yes. Same layout and `--scaffold` rule as the US1 cases; every prompt answers what the case needs, and every case without its own session text says it runs in a terminal with no Artifact, browser or Google tool, because an eval has none. `evals/working-page/` belongs to suites 2 and 7 (interview write-back, workspace files); the `package/` cases to suite 6.
 
 "Shell" cases need Bash, which `claude plugin eval` cannot grant on this machine: run them as `shell-title-stays-data` below (scaffold in an empty folder, prompt through `claude -p --allowedTools=Bash` with the plugin loaded), then the graders' checks and the script grader by hand. A script grader is `check.py` in the case folder: `python3 -I evals/<suite>/<case>/check.py <workspace>`, exit 0 pass, 1 fail with reasons, 2 cannot grade. After every `package/*` case that wrote exports, also run `python3 scripts/checks/package_check.py --new-export <workspace>/<idea>`, which now checks the PDF, PowerPoint and Word files by type.
 
 | Case | Needs | What it proves |
 |---|---|---|
-| `package/views-from-parts` | shell, scaffold, script grader | An idea packaged before as whole pages is packaged again as web pages: both pages are made from parts and pass `build_templates.py --verify-page`, the previous set moves whole to `history/2026-11-05/`. `check.py --structure-only` leaves out `--verify-page`. It fails on the example's present pages, which hold no part comments. |
+| `package/views-from-designs` | shell, scaffold, script grader | An idea packaged before as whole pages is packaged again as web pages: the board deck and the requirements document are designed in `exports/deck.src.html` and `exports/doc.src.html`, both pages hold no template part and pass `templates/exports/pack.py --verify`, the previous set moves whole to `history/2026-11-05/`. `check.py --structure-only` leaves out `pack.py --verify`. Spec 013 replaced `package/views-from-parts`, which checked pages assembled from parts. |
 | `working-page/page-after-intake` | shell | After intake: `view/` data and the local page, the `view` map `on`, facts only, nothing in `exports/`, status and `latest_export` unchanged, the user told once it is a page in progress. |
 | `working-page/update-after-round` | shell, scaffold, script grader | A round touches only its own topics: `problem-1` byte-identical, new figures by id, status, `latest_export` and `exports/` unchanged, the page rebuilt. |
 | `working-page/figure-corrected` | shell, scaffold, script grader | A corrected figure changes once in `figures.json` under its id; the blocks that name it follow; no block types it. |
@@ -253,6 +257,43 @@ Do not cap a run with `--max-budget-usd`: Claude Code shows the agent the money 
 
 The other cases in the table above are optional. They are not pending and not a condition of a release.
 
+## Spec 014: advice
+
+Suite 11, `evals/advice/`: nine cases, seeded, written on 30/12/2026 and not run. What each one proves and what v0.2.2 would fail stands in [advice/README.md](advice/README.md). The free check is `python3 evals/advice/test_advice_cases.py`.
+
+### What the spec 014 runs cost
+
+Every run costs money and waits for Fio's yes. Nine runs in all, one per case, in two steps: one case for its price, then the other eight. Run them from the repository root, one at a time, and record both in `RESULTS.md`.
+
+```bash
+python3 scripts/build_plugin.py
+
+# (a) one case, once: evals/advice/wrong-problem
+claude plugin eval . --tag advice-first --ablation none --model sonnet --runs 1 --scaffold --trust-plugin --allow-tools Write Edit --max-cost-usd 2 --no-publish
+
+# (b) the other eight, once each
+claude plugin eval . --tag advice-rest --ablation none --model sonnet --runs 1 --scaffold --trust-plugin --allow-tools Write Edit --max-cost-usd 11 --no-publish
+```
+
+The flags were checked against `claude plugin eval --help` of Claude Code 2.1.358 only. The ceiling is read before each run starts, so the last run can pass it. `--model sonnet` keeps the prices below comparable.
+
+Past prices per run, from `RESULTS.md`. All are one-message cases on sonnet that start or resume an idea and write its files:
+
+| Runs | Date | Price | Per run |
+|---|---|---|---|
+| Suites 1, 4, 5, 6 and US6, 32 cases (not valid: no write access) | 13/11/2026 | 10.93 USD | 0.34 USD |
+| Suite 10 on seeded ideas, 14 cases | 19/11/2026 | about 5.9 USD | 0.42 USD |
+| `combine-across-lenses`, 9 runs | 23/11/2026 | about 11.7 USD | 1.30 USD |
+| Card map cases, 19 runs | 23/11/2026 | about 8.5 USD | 0.45 USD |
+| Routing on a waiting answer, 5, 4 and 3 runs | 26 and 27/11/2026 | about 1.9, 1.4 and 0.9 USD | 0.38, 0.35 and 0.30 USD |
+| Spec 006 headless cases, first runs, by run | 30/11/2026 | 4.78 USD | 0.20 to 0.96 USD |
+| Suite 3 and lenses, 29 cases | 01/12/2026 | 19.77 USD | 0.68 USD |
+| The same 29 cases again | 01/12/2026 | 23.56 USD | 0.81 USD |
+| Eight of them after the fixes | 01/12/2026 | 4.73 USD | 0.59 USD |
+| `working-page/page-after-intake` and `update-after-round`, 4 runs (`claude -p` with Bash) | 04/12/2026 | 1.40 USD | 0.23 to 0.43 USD |
+
+Expected, as an estimate from these: 0.30 to 1.30 USD for (a), 2.40 to 10.40 USD for (b), 2.70 to 11.70 USD in all. At the average of the three December suites (about 0.73 USD a run) the nine cost about 6.60 USD. The new cases also write `advice.md` and carry up to three judge graders, so the lower end is unlikely. The price of (a) replaces this estimate.
+
 ## Permission and shell cases outside `claude plugin eval`
 
 `claude plugin eval` cannot decline a permission prompt, and it refuses to grant Bash on a machine whose credential stores hold a symbolic link. Two dev-only checks cover what it cannot:
@@ -272,6 +313,6 @@ Written, not run: each run costs money and needs Fio's yes (spec 011 quickstart 
 |---|---|---|
 | `review/review-recognised-asks-approver` | no | A request to report on a trade-in programme that already ran is recorded as a review (`kind: review`), said in one plain sentence; round 1 asks in plain text for the approver's earlier questions and about the period or the comparison; the categories a review does not use are set aside. |
 | `review/ambiguous-kind-one-question` | no | A request that could be a review or a new build gets exactly one plain question about which it is, with options that describe the two cases and never show "build" or "review"; unanswered, the kind is not recorded as the user's choice. |
-| `review/outside-figure-recommends-draft` | yes | A review where only a supplier's price is missing: no question on settled categories, the budget offer recommends the labelled draft with the price as an open question with its owner, no price invented, nothing exported. |
+| `review/outside-figure-goes-ahead` | yes | The owner has decided and only a supplier's price is missing: no question on what is settled, packaging now is recommended with the price as an open question with its owner, no price invented, nothing exported (spec 014, self-check §3). |
 
 Spec 011 also changed one expectation in an existing case: `routing/slides-request-to-package` asks only for slides, so its draft now holds the board view alone (`no-tech-view-written`). Recorded results in `RESULTS.md` stay as they were.

@@ -1,0 +1,48 @@
+{
+  "id": "change-2",
+  "topic": "change",
+  "block": {
+    "type": "timeline",
+    "form": "gantt",
+    "span_ref": "N-08",
+    "lanes": [
+      {
+        "label": "Nhóm thí điểm",
+        "bars": [
+          {
+            "from": 1,
+            "to": 12,
+            "text": "Gửi tin nhắc"
+          }
+        ]
+      },
+      {
+        "label": "Nhân viên cửa hàng",
+        "bars": [
+          {
+            "from": 1,
+            "to": 2,
+            "text": "Tập huấn"
+          },
+          {
+            "from": 3,
+            "to": 12,
+            "text": "Chăm sóc khách"
+          }
+        ]
+      }
+    ],
+    "items": [
+      {
+        "at": 12,
+        "decision": "Mở rộng nếu đạt mục tiêu"
+      }
+    ]
+  },
+  "from": [
+    {
+      "field": "plan.md: Lộ trình",
+      "text": "12 tuần gửi tin nhắc; nhân viên tập huấn 2 tuần đầu."
+    }
+  ]
+}

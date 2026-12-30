@@ -6,7 +6,7 @@ Each card declares four link keys in its frontmatter:
   instead_of:   [card ids]            declared on both sides
   revisit_when: [codes A-O, board-changes, tech-review]
 
-`check` validates the links across a folder; `render` writes docs/framework-map.md and packs/framework-index.md (the router's lookup),
+`check` validates the links across a folder; `render` writes docs/framework-map.md and packs/framework-index.md (the lookup for cards),
 the plain-Vietnamese table `help` reads. Python 3.10+ standard library only.
 
 Run: python3 scripts/checks/framework_map.py check
@@ -32,6 +32,11 @@ INDEX = REPO / "packs" / "framework-index.md"
 LINK_KEYS = ("needs", "feeds", "instead_of", "revisit_when")
 EVENTS = {"board-changes", "tech-review"}
 CODES = set("ABCDEFGHIJKLMNO")
+TOPICS = {  # core/self-check.md §1, in words a reader knows
+    "A": "vấn đề", "B": "người liên quan", "C": "kết quả và cách đo", "D": "các phương án", "E": "phạm vi",
+    "F": "việc dùng AI", "G": "dữ liệu", "H": "hệ thống kết nối", "I": "yêu cầu vận hành", "J": "tình huống ngoại lệ",
+    "K": "rủi ro", "L": "thay đổi với nhân sự", "M": "chi phí và lợi ích", "N": "thuật ngữ", "O": "dấu hiệu hoàn thành",
+}
 
 
 def _cards(directory: Path) -> dict[str, dict]:
@@ -96,11 +101,11 @@ def render(directory: Path = CARDS_DIR) -> str:
     lines = [
         "# Các phương pháp nối với nhau thế nào",
         "",
-        "vibebiz tự chọn phương pháp phân tích (framework) theo phần còn trống của ý tưởng; bạn không phải chọn. "
-        "Bảng này cho biết phương pháp nào cần có trước, kết quả của nó được dùng tiếp ở đâu, và khi nào nó được làm lại. "
+        "Phương pháp phân tích (framework) là công cụ vibebiz chọn ở phía sau; bạn không phải chọn, và không có trình tự bắt buộc. "
+        "Bảng này cho biết phương pháp nào hay đi cùng nhau, kết quả của nó giúp được gì tiếp theo, và điều gì đổi thì nên xem lại. "
         "Bảng được tạo tự động từ các thẻ phương pháp; đừng sửa tay.",
         "",
-        "| Phương pháp | Cần có trước | Kết quả dùng tiếp cho | Chọn một trong | Làm lại khi |",
+        "| Phương pháp | Nên có trước | Kết quả giúp ích cho | Thường chỉ cần một trong hai | Nên xem lại khi |",
         "|---|---|---|---|---|",
     ]
     names = {cid: str(d.get("name") or cid) for cid, d in cards.items()}
@@ -109,14 +114,14 @@ def render(directory: Path = CARDS_DIR) -> str:
         needs = ", ".join(names.get(n, n) for n in _list(d.get("needs"))) or "—"
         feeds = ", ".join(names.get(f["to"], f["to"]) for f in _list(d.get("feeds")) if isinstance(f, dict)) or "—"
         inst = ", ".join(names.get(n, n) for n in _list(d.get("instead_of"))) or "—"
-        rev = ", ".join({"board-changes": "ban lãnh đạo yêu cầu sửa", "tech-review": "đội kỹ thuật thẩm định"}.get(v, f"mục {v} đổi")
+        rev = ", ".join({"board-changes": "ban lãnh đạo yêu cầu sửa", "tech-review": "đội kỹ thuật thẩm định"}.get(v, f"{TOPICS.get(v, v)} đổi")
                         for v in _list(d.get("revisit_when"))) or "—"
         lines.append(f"| {names[cid]} | {needs} | {feeds} | {inst} | {rev} |")
     return "\n".join(lines) + "\n"
 
 
 def render_index(directory: Path = CARDS_DIR) -> str:
-    """The router's lookup from a category to the cards that fill it, built from card frontmatter."""
+    """The lookup from a category to the cards about it, built from card frontmatter."""
     cards = _cards(directory)
     by_slot: dict[tuple[str, str], list[str]] = {}
     for cid, d in cards.items():
@@ -126,8 +131,10 @@ def render_index(directory: Path = CARDS_DIR) -> str:
         "# Framework card index",
         "",
         "Generated from the cards in `frameworks/` by `scripts/build_indexes.py`; do not edit. "
-        "Choose a card from the \"Selection\" rows, then open only that card: its file stays the authority "
-        "for \"When to use\", \"When not to use\", `revisit_when` and `plain_goal`.",
+        "The cards are background knowledge: open the one that would sharpen the current question, combine or adapt "
+        "several, or reason without any (`references/core/advise.md` §6). The links between cards say what goes well "
+        "together, not an order to follow. A card's own file is the authority for \"When to use\", \"When not to use\" "
+        "and \"Common misuse\".",
         "",
         "## By category",
         "",

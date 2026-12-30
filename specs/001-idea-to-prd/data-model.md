@@ -1,6 +1,6 @@
 # Data Model: Idea to PRD
 
-All data lives in the user's workspace as Markdown with YAML frontmatter, plus `exports/data.json` and the JSON block inside `index.html` (research R3, R4). Ids are stable and never reused. Dates are ISO `YYYY-MM-DD`.
+All data lives in the user's workspace as Markdown with YAML frontmatter, plus `exports/data.json` and the JSON block inside `index.html` (research R3, R4). An existing idea keeps its ID. Dates are ISO `YYYY-MM-DD`.
 
 ## Workspace
 
@@ -32,7 +32,7 @@ Path: the folder open in Cowork (or its `vibebiz/` subfolder).
 | Field | Type | Rule |
 |---|---|---|
 | id | `NNN` | matches the folder number |
-| slug, title | text | slug from title without diacritics |
+| slug, title | text | slug from the initial title without diacritics; title may change |
 | language | `vi` \| `en` \| other code | set at intake (R10) |
 | vertical | text | defaults to the ground rules' vertical |
 | cynefin | `clear` \| `complicated` \| `complex` \| `chaotic` | set by the router, revisable (R9) |
@@ -41,13 +41,14 @@ Path: the folder open in Cowork (or its `vibebiz/` subfolder).
 | budget_rounds_used | integer | per session counter, reset at session start |
 | latest_export | date or null | folder name under `exports/` history |
 | view | optional map `{artifact, state, updated}` | `state` `on`, `stopped`, `paused` or `shared`; written only by the working-page module (spec 008) |
-| next_step | text | short next action in the user's language, written by the router after every round; the table of contents copies it |
+| advice_file | optional, `vibebiz` | vibebiz created the folder's `advice.md` (spec 014); written in the step that creates the file |
+| next_step | text | short next action in the user's language; reserved during intake by `core/specify.md` §0, then updated by the router after every round; the table of contents copies it |
 | created, updated | date | |
 | categories | map A–O → category | see below |
 
-**Category**: `status` (`clear` \| `partial` \| `missing` \| `deferred`), `reason` (required when deferred), `prerequisites` (fixed, spec Appendix A), `filled_by` (module), `frameworks` (applied card ids; a card is added only while the category is open and not already listed, spec 004, and only when a Clarifications answer carries its `[card: <id>]` tag, spec 006), `framework_reasons` (optional map from card id to one English line on why it was chosen, spec 004), `updated`.
+**Category**: `status` (`clear` \| `partial` \| `missing` \| `deferred`), `reason` (required when deferred), `prerequisites` (fixed, spec Appendix A), `filled_by` (module), `frameworks` (ids of the methods that shaped this content, spec 014), `framework_reasons` (map from a method's id to the records its result rests on, for example `D-004, A-002`; ideas from earlier versions may hold a sentence here and an answered `[card: <id>]` tag in Clarifications instead), `updated`.
 
-**Validation**: a category is asked only when every prerequisite is `clear` or `deferred`; a lens category is `clear` only with a card in `frameworks` the user answered, at `complicated` and `complex` depth and for C at every depth (spec 006 FR-010, FR-011; clarify's categories, deferred and waiting ones, and those no card serves are exempt); readiness is A, C, D, E settled, F settled when the idea involves AI, M at least sized, every other category settled; settled is `clear`, `deferred` with a reason, or `partial` waiting only on open questions someone else owns (for D, also on figures behind the chosen direction) (spec Appendix A, router "Readiness").
+**Validation** (spec 014, `core/self-check.md`): the categories are judged before packaging and drive no question order; readiness needs the owner's decision on a recommendation, the result and its measure settled, and no gap left that self-check §3 sends to the owner. What someone else must answer, and what only the builders need, never holds an idea back.
 
 ### Idea status state machine
 
@@ -101,4 +102,4 @@ Fashion: drivers, metrics with definitions, diagnostic traps, promotion patterns
 
 ## Table of contents data (`index.html` JSON block)
 
-`workspace` (`updated`, `ground_rules_status`), `ideas[]` (`id`, `title`, `status`, `estimate_status`, `coverage` `{clear, total}`, `next_step`, `outputs[]`, `updated`), `examples[]`. Rebuilt from the frontmatter after every write; integrity means it lists exactly the folders present.
+`workspace` (`updated`, `ground_rules_status`), `ideas[]` (`id`, `title`, `status`, `estimate_status`, `coverage` `{clear, total}`, `next_step`, `outputs[]`, `updated`), `examples[]`. Rebuilt from frontmatter, listing the folders present.

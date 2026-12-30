@@ -16,7 +16,7 @@ none
 
 Equal perspectives side by side: PESTEL, 4P/7P, six thinking hats, balanced scorecard.
 
-Framework map: `balanced-scorecard` (bento), `marketing-mix-4p-7p` (bento), `pestel` (bento), `six-thinking-hats` (bento).
+Framework map: `balanced-scorecard`, `marketing-mix-4p-7p`, `pestel`, `six-thinking-hats`.
 
 ## Fallback
 

@@ -15,7 +15,7 @@ none
 
 Jobs to be done: what pushes and pulls the customer to the new way and what holds them back (slide 2).
 
-Framework map: `jobs-to-be-done` (split-50).
+Framework map: `jobs-to-be-done`.
 
 ## Fallback
 

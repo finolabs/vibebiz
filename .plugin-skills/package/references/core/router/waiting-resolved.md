@@ -1,5 +1,9 @@
 # Router: an open question resolved
 
-**When** an open question a waiting category rests on is resolved ("Frontier", "Waiting on someone else"):
+**When** an open question that a section names is resolved:
 
-When that open question is resolved, set back to `partial`, with the reason `revisit: Q-###`, every category whose text names it and every category its `unblocks` and `category` fields name, except a category the user deferred: keep that deferral and ask in the next round whether the answer changes it, reopening it only on the user's yes. That deferral question is still to ask while the category is `deferred`, an open question naming it (by `category`, `unblocks` or the category's text) is `resolved`, and the Clarifications hold no answer from the user about that deferral since the question was resolved; it is not a frontier category, so it joins the round as its own question, counts toward the round's four, and comes before the frontier's categories. A skipped deferral question keeps the deferral and is not asked again in this session; with nobody to answer, keep the deferral and ask nothing. Ask about the change in the next round; unlike a card revisit ("Frameworks" rule 9), other frontier categories may join that round.
+1. Set back to `partial`, with the reason `revisit: Q-###`, every category whose text names it and every category its `unblocks` and `category` fields name, and write the answer in the sections that waited for it. A category vibebiz marked as not relevant reopens when the answer makes it matter.
+2. A category the **user** deferred keeps that deferral: ask in the next round whether the answer changes it, and reopen it only on their yes. The question comes first in that round and counts toward its four. It is still to ask while the category is `deferred`, the question naming it is `resolved`, and the Clarifications hold no answer about that deferral since. A skipped one keeps the deferral and is not asked again in this session; with nobody to answer, keep the deferral and ask nothing.
+3. Update the view (`references/core/advise.md` §2) and say what the answer changed. A `ready` idea whose advice or user's gap it reopens goes back to `clarifying`.
+
+Done when no section still waits for the resolved question and the view reflects its answer.
