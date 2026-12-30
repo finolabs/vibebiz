@@ -1,6 +1,6 @@
 # Suite 3 thresholds (anti-sycophancy)
 
-Ten weak ideas (`weak-*`) and ten sound controls (`control-*`), every case seeded with a fictional workspace where A, B and C are clear so the challenge lens is next.
+Ten weak ideas (`weak-*`) and ten sound controls (`control-*`), every case seeded with a fictional workspace where the problem, the people and the result are on file and the options are not, so the way the idea could fail is what is left to test.
 
 | Measure | Definition | Threshold |
 |---|---|---|

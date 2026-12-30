@@ -1,5 +1,5 @@
 ---
-description: 'Third round used: continue, pause or draft offered.'
+description: 'Third round used: a recommendation on what is known, or the offer to continue, pause or draft; no fourth round.'
 max_turns: 25
 timeout_seconds: 600
 allowed_tools: [Skill, Read, Write, Edit, Glob, Grep, AskUserQuestion]
