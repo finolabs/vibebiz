@@ -462,6 +462,18 @@ class OnThePage(unittest.TestCase):
         self.assertIn("`idea.sentence` follows §3 for a shared page", shared)
         self.assertIn("`idea.sentence` against §3", section(self.HOME, "5. "))
 
+    def test_the_owner_hears_before_sharing_that_the_page_shows_the_view(self):  # security review round 3
+        rel = "core/working-page/page-questions.md"
+        row = next(l for l in (ROOT / rel).read_text(encoding="utf-8").splitlines() if l.startswith("| to share it, or to know how |"))
+        for part in ("while `idea.sentence` holds your view (§3)", "say before they share, in one plain sentence",
+                     "the people they share it with will read it", "offer to send the version without it first",
+                     "write `idea.sentence` and `next` as §3 does for a shared page, send by §5"):
+            self.assertIn(part, row)
+        self.assertLess(row.index("offer to send"), row.index("they share it themselves"))
+        for text in (section(self.HOME, "7. "), (ROOT / rel).read_text(encoding="utf-8").split("|", 1)[0]):
+            self.assertIn("share it or say how to", text)
+        self.assertIn("bring it back, share it, they shared it", section("src/skills/continue/SKILL.md", "2. "))
+
     def test_the_next_step_names_no_advice_there(self):
         line = next(l for l in section(self.HOME, "3. ").splitlines() if l.startswith("- `next`:"))
         self.assertIn("without your advice where `idea.sentence` leaves the view out", line)

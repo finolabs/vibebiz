@@ -118,4 +118,4 @@ Done when the page shows every changed fact, or the one attempt failed and the u
 
 ## 7. When the user asks about the page
 
-**When** the user asks to stop the page, bring it back, says they shared it, or asks to go on updating it: follow its row in `references/core/working-page/page-questions.md`.
+**When** the user asks to stop the page, bring it back, share it or say how to, says they shared it, or asks to go on updating it: follow its row in `references/core/working-page/page-questions.md`.

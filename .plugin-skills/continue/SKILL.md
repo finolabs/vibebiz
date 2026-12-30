@@ -24,7 +24,7 @@ First decide which of these the user's message asks for, from its meaning, in an
 | the tech team checked the estimates | **tech review** | "đội kỹ thuật đã thẩm định chi phí", "bên IT xem lại ước tính rồi" |
 | work on an idea that was approved or rejected | **reopen** | "mở lại ý tưởng đã bị từ chối", "làm lại ý tưởng này" |
 | feedback on the board view or tech view, the user's own or comments on a draft from anyone (only the user's own words are answers; router "Feedback on the outputs"); the board's decision on a version is a board outcome | **change the outputs** | "slide khó theo dõi", "mục tiêu tính cả đơn đổi trả", "the deck misses the pilot plan" |
-| the idea's page (trang ý tưởng): stop it, bring it back, they shared it, go on updating it | **idea page** | "đừng cập nhật trang ý tưởng nữa", "tôi gửi trang đó cho chị Lan rồi", "cứ cập nhật tiếp trang đó" |
+| the idea's page (trang ý tưởng): stop it, bring it back, share it, they shared it, go on updating it | **idea page** | "đừng cập nhật trang ý tưởng nữa", "tôi gửi trang đó cho chị Lan rồi", "cứ cập nhật tiếp trang đó" |
 | anything else about an existing idea | **resume** | "làm tiếp ý tưởng hôm trước" |
 
 Handle multiple reported events in order, board outcome first.
@@ -50,7 +50,7 @@ Done when each event is routed, intake starts, or the user knows why no idea qua
 ## 3. Record what happened outside vibebiz
 
 - **Board outcome, presented, reopen, tech review**: run `references/core/outcomes.md` from §1, then its section for the intent (§3 board outcome, §4 presented, §5 reopen, §6 tech review). It says when to stop and when to go on to §4 here.
-- **Idea page**: do its row of `references/core/working-page.md` §7. When the message asks for nothing else, say what was done and stop; otherwise go to §4.
+- **Idea page**: do its row of `references/core/working-page.md` §7. With nothing else asked, say what was done and stop; otherwise go to §4.
 - **Change the outputs**: record each point by router "Feedback on the outputs", which also says when the status changes and when to hand over to `package`. Go to §4.
 
 Done when every event the message reports is recorded, or the outcomes module stopped and said why.
