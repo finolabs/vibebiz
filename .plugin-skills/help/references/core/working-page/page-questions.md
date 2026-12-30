@@ -15,7 +15,27 @@ Done when the row for the user's request was carried out and recorded.
 
 ## Share preparation
 
-1. With a non-null `build`, a successful last send and no doubt about the page, go straight to step 4 when `state: paused` and the last send is confirmed to have left your view out, or to step 2, without asking, when `idea.sentence` leaves it out. Otherwise, when `idea.sentence` holds your view, say in one plain sentence that anyone they share the page with will read your view and why. Offer to send the version without it. A `null` `build` or uncertainty about what was sent puts the page in doubt regardless of local text. A page of several files is in doubt too, unless the `vibebiz-data` block of the page file you published last reads `null`: one assembled by hand earlier may hold your view there. If they choose to share with your view, leave the page as it is and go straight to step 4. Otherwise go to step 2 only on their yes to the send.
-2. Check the page by §5 step 3. If it fails only because the owner already shared the page, with `state: shared`, and step 1 confirmed it without your view, leave the state and go to step 4. If it fails otherwise, say preparation failed and to wait before sharing, then stop. Record `state: paused` by §5 step 6 and verify it in `coverage.md`'s `view` map. If recording or verification fails, send nothing, say the page still shows your view (or, where it does not, that a later session could add it) and to wait before sharing, then stop. When step 1 confirmed the page without your view, send nothing, say the page stays as it is until they ask for updates, and go to step 4.
-3. Write `idea.sentence` and `next` as in §3 for a shared page and send by §5. If the send fails, use §5 step 5 and keep the pause. Say the online page still shows, or may show, your view and to wait before sharing, then stop. After a successful send, say the page stays as it is until they ask for updates, then go to step 4.
-4. Give the sharing instructions. They share it themselves from the page in progress. Packaging makes the version for the board. From step 1, say updates pause once it is shared.
+It ends with the instructions of step 5 or with a **wait**: send nothing more, give no address, tell them to wait before sharing, and stop.
+
+1. **What the page shows.** It is in doubt when `build` is `null` or it is uncertain what was sent, whatever the local text says. A page of several files is in doubt too, unless the `vibebiz-data` block of the page file you published last reads `null`: one assembled by hand earlier may hold your view there.
+   - **Without your view**: `build` is non-null, the last send succeeded, `idea.sentence` leaves your view out and the page is not in doubt. Go to step 2 without asking.
+   - **With your view, or in doubt**: say in one plain sentence that anyone they share the page with will read, or may read, your view and why, and offer to send the version without it. On their yes, the page needs the send. If they choose to share with your view, it is kept as it is. Go to step 2 in both cases; any other answer ends here.
+2. **Check.** Check every page by §5 step 3. A page that fails only because the owner already shared it, its host and ownership confirmed, and that needs no send, goes on to step 3 too. On any other failure, say preparation failed: **wait**.
+3. **Hold.** Take the first row that fits the page:
+
+   | The page | Do | Then |
+   |---|---|---|
+   | it needs the send | record `state: paused` and verify it | step 4 |
+   | `paused` or `stopped` | leave the state | step 5 |
+   | already shared, with `state: shared` | leave the state | step 5 |
+   | private or a local file, kept with your view | leave the state | step 5 |
+   | any other | record `state: paused` and verify it | step 5 |
+
+   Record by §5 step 6 and verify in `coverage.md`'s `view` map. If recording or verification fails, say the page still shows your view, or, where it does not, that a later session could add it: **wait**.
+4. **Send.** Write `idea.sentence` and `next` as in §3 for a shared page and send by §5. If the send fails, use §5 step 5, keep the pause and say the page still shows, or may show, your view: **wait**. If it landed at another address than before, record that address with the pause by §5 step 6 and verify both, then say that the earlier address may still show your view and must not be shared. If that record fails, set `build: null` in `page.json` and say the new address could not be saved and the earlier one may still show your view: **wait**. Otherwise go to step 5.
+5. **Instructions.** Packaging makes the version for the board; this is the page in progress.
+   - Hosted page: give the address now in `coverage.md`, the one just checked or sent, as the one to share. They share it themselves from that page. Then say, by its `state`:
+     - `paused` or `stopped`: the page stays as it is until they ask for updates.
+     - `shared`: the people they shared it with see each new answer.
+     - `on`: updates pause once it is shared.
+   - Local file: give them `view/index.html` to send as a copy, which later updates do not change.
