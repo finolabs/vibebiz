@@ -100,9 +100,9 @@ Write it after every round, before you ask again, in the form of `references/tem
 **Only a file vibebiz created.** The `coverage.md` frontmatter says so with `advice_file: vibebiz`:
 
 - **No key, no file**: create the file and write the key in the same step.
-- **The key and the file**: `advice.md` is in use; update it.
+- **The key and the file, still in its own layout** (first line `# Advice:`, and the five `##` headings of the template; look before every update): `advice.md` is in use; update it.
 - **A file without the key**: it is not yours, whatever it looks like. Never change it, in a local folder and in Drive alike.
-- **The key without its file**: someone removed it. Take the key out, so a file that appears later is never taken for yours, and create none in this session.
+- **The key, but no file or another layout**: someone removed or replaced yours. Leave any file there unchanged, take the key out, so no other file is taken for yours, and create none in this session.
 
 In the last two cases say once what you found, and the view stays in the chat.
 

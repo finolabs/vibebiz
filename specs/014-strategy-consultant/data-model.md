@@ -37,7 +37,7 @@ Rules:
 3. `how sure` is `low` while nothing but beliefs and general knowledge supports the view.
 4. `History` gains a line only when the question, the favoured answer or the recommendation changes. Lines are never edited.
 5. Nothing in this file is copied into an output as vibebiz's disagreement. The deck argues from the owner's decision in `decisions.md`.
-6. The file is vibebiz's own only when the idea's `coverage.md` holds `advice_file: vibebiz`, written in the step that creates the file. Its layout proves nothing. A file without the key is never changed; a key without its file is taken out. The view then stays in the chat (home: `core/advise.md` §7).
+6. The file is vibebiz's own only when the idea's `coverage.md` holds `advice_file: vibebiz`, written in the step that creates the file, and the file still has its own layout: first line `# Advice:` and the five sections above. The layout alone proves nothing: a file without the key is never changed. A key whose file is missing or has another layout is taken out, and a file found there stays unchanged. The view then stays in the chat (home: `core/advise.md` §7).
 7. In Drive a complete permission check immediately before every write must show that nobody but the owner can open its folder, any folder above it or, when it is replaced, the file itself; an earlier check in the run never counts. Otherwise the view stays in the chat, with no question and nothing stored (home: `core/drive-workspace.md` §2 step 5).
 8. The working page shows the view only while the file is in use and only the owner can open the page (home: `core/working-page.md` §3).
 

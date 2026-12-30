@@ -354,4 +354,4 @@ Trên Google Drive, vibebiz kiểm tra quyền truy cập ngay trước mỗi l�
 
 Trang ý tưởng cũng theo cách đó: khi lý lẽ chỉ nằm trong cuộc trò chuyện, hoặc khi bạn đã chia sẻ trang, trang chỉ tóm tắt ý tưởng chứ không nêu nhận định của vibebiz.
 
-Vibebiz ghi vào hồ sơ của ý tưởng (`coverage.md`) khi chính nó tạo tệp `advice.md`, và chỉ sửa tệp có ghi như vậy. Nếu trong thư mục đã có sẵn một tệp cùng tên mà hồ sơ không ghi, dù trông giống đến đâu, vibebiz để nguyên tệp đó và giữ lý lẽ của mình trong cuộc trò chuyện.
+Vibebiz ghi vào hồ sơ của ý tưởng (`coverage.md`) khi chính nó tạo tệp `advice.md`, và chỉ sửa tệp có ghi như vậy. Nếu trong thư mục đã có sẵn một tệp cùng tên mà hồ sơ không ghi, dù trông giống đến đâu, vibebiz để nguyên tệp đó và giữ lý lẽ của mình trong cuộc trò chuyện. Vibebiz cũng làm như vậy, và báo cho bạn một câu, khi bạn đã thay tệp của nó bằng một tệp có bố cục khác.

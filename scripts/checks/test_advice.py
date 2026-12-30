@@ -162,8 +162,12 @@ def advice_sections(text):
 
 
 def in_use(folder):
-    """Whether vibebiz created the folder's advice.md, by the idea's own record, never by its layout (core/advise.md §7)."""
-    return (folder / "advice.md").is_file() and load(folder / "coverage.md")[0].get("advice_file") == "vibebiz"
+    """Whether the folder's advice.md is vibebiz's: the idea's record says so and the file keeps its layout (core/advise.md §7)."""
+    path = folder / "advice.md"
+    if not path.is_file() or load(folder / "coverage.md")[0].get("advice_file") != "vibebiz":
+        return False
+    text = path.read_text(encoding="utf-8")
+    return text.startswith("# Advice:") and set(SECTIONS) <= {name for name, _ in advice_sections(text)[1]}
 
 
 def fields(body):
@@ -654,7 +658,8 @@ KEY = "advice_file: vibebiz\n"
 
 
 class OwnFile(unittest.TestCase):
-    """vibebiz changes only the advice.md its own record says it created (security review of pull request 109, B2)."""
+    """vibebiz changes only the advice.md its own record says it created, while it keeps its layout (security reviews of
+    pull request 109, B2)."""
 
     def copy(self):
         tmp = tempfile.TemporaryDirectory()
@@ -667,7 +672,7 @@ class OwnFile(unittest.TestCase):
         self.assertEqual(text.count(KEY), 1)
         state.write_text(text.replace(KEY, ""), encoding="utf-8")
 
-    def test_the_record_decides_and_the_layout_does_not(self):
+    def test_no_layout_stands_in_for_the_record(self):
         idea = self.copy()
         self.assertTrue(in_use(idea))
         self.drop_key(idea)
@@ -675,6 +680,19 @@ class OwnFile(unittest.TestCase):
                      fixture("foreign/advice")):
             (idea / "advice.md").write_text(text, encoding="utf-8")
             self.assertFalse(in_use(idea))
+
+    def test_a_file_put_in_place_of_ours_is_not_in_use(self):
+        idea = self.copy()
+        own = (idea / "advice.md").read_text(encoding="utf-8")
+        for name, text in {"an owner's note": fixture("foreign/advice"), "another title": own.replace("# Advice:", "# Notes:", 1),
+                           "a section gone": own.replace("## History", "## Lịch sử", 1), "an empty file": ""}.items():
+            with self.subTest(name):
+                self.assertNotEqual(text, own)
+                (idea / "advice.md").write_text(text, encoding="utf-8")
+                self.assertFalse(in_use(idea))
+        # What the owner adds by hand to our layout leaves it ours.
+        (idea / "advice.md").write_text(own + "\n## Ghi chú\n\nGọi lại chị Lan.\n", encoding="utf-8")
+        self.assertTrue(in_use(idea))
 
     def test_a_record_without_its_file_is_no_file_in_use(self):
         idea = self.copy()
@@ -692,9 +710,13 @@ class OwnFile(unittest.TestCase):
     def test_the_rule_stands_in_advise_and_its_users_point_to_it(self):
         rule = section("core/advise.md", "7. ")
         for part in ("`advice_file: vibebiz`", "create the file and write the key in the same step", "whatever it looks like",
-                     "in a local folder and in Drive alike", "Take the key out"):
+                     "in a local folder and in Drive alike", "still in its own layout", "first line `# Advice:`",
+                     "the five `##` headings of the template", "look before every update",
+                     "**The key, but no file or another layout**", "Leave any file there unchanged, take the key out"):
             self.assertIn(part, rule)
-        self.assertNotIn("five sections", rule)
+        template = (ROOT / "templates" / "idea" / "advice.md").read_text(encoding="utf-8")
+        self.assertTrue(template.startswith("# Advice:"))
+        self.assertEqual([name for name, _ in advice_sections(template)[1]], SECTIONS)
         self.assertEqual([rel for rel in lines_with("write the key in the same step")], ["core/advise.md"])
         for rel, heading, pointer in (("core/specify.md", "6. ", "by its §7"), ("core/router.md", "The loop", "(advise §7)"),
                                       ("src/skills/continue/SKILL.md", "4. ", "`references/core/advise.md` §7")):
