@@ -54,9 +54,9 @@
 - [x] T020 worker: the two examples in `examples/` show `advice.md` and the new way; rebuild their pages only where the data changed
 - [x] T021 worker: README pair, `docs/`, `src/skills/help/`, `CHANGELOG.md`; the workflow diagram redrawn, the unused card and route diagrams removed (FR-026)
 - [ ] T022 coordinator: read the whole core once as an owner would meet it, against contracts/conversation.md
-- [ ] T023 worker: draft pull request; one code review and one security review by another agent family; one re-review at most
-- [ ] T024 coordinator: **stop for Fio**: run one paid case after his yes, report its price, then the other seven after his yes
-- [ ] T025 coordinator: **stop for Fio**: the merge. A release is his separate decision
+- [x] T023 worker: draft pull request; one code review and one security review by another agent family; one re-review at most (pull request 109, reviewed)
+- [x] T024 coordinator: **stop for Fio**: run one paid case after his yes, report its price, then the other seven after his yes (done after Fio's yes: one case, then the other eight)
+- [x] T025 coordinator: **stop for Fio**: the merge. A release is his separate decision (pull request 109 merged 30/12/2026; v0.2.3 released on that separate decision)
 
 ## Order
 

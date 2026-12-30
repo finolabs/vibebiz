@@ -12,7 +12,7 @@ Otherwise resume an unfinished intake (specify §0) whose `spec.md` Input names 
 
 1. Read every `specs/NNN-<slug>/coverage.md` frontmatter. Open means any status except `approved` or `rejected`.
 2. Pick an idea matching the user's description by `title` or `spec.md` Input, regardless of status.
-3. When the request names no idea, take the first filter that yields exactly one idea. With a named idea and no match, ask which saved idea they mean or whether this is a new one. Wait for their answer before writing.
+3. When the request names no idea, take the first filter that yields exactly one idea. With a named idea and no match, ask which saved idea they mean or whether this is a new one. When `package` is asking, offer only saved ideas and say in one sentence that `/vibebiz:idea` starts a new one. Wait for their answer before writing.
 4. With multiple matches, ask one unbudgeted question through the question tool (ask protocol). Offer up to four ideas from the last filter, newest `updated` first unless the skill specifies another order. Use their titles and `next_step` descriptions. Recommend the first and accept other titles by free text.
 5. If no idea qualifies, say so in one sentence with any guidance from the skill, then stop.
 
