@@ -1,0 +1,64 @@
+# Research and decisions: spec 014
+
+Facts come from reading the repository at `d402b30f`. No model run was made.
+
+## R1. Where the consultant's thinking lives
+
+- **Decision**: a new module `core/advise.md` for judgement; `core/router.md` keeps only the session's mechanics.
+- **Why**: the two change for different reasons. Saving, budget and resume already work and are tested.
+- **Rejected**: rewriting everything inside the router (it stays the longest module and mixes thinking with bookkeeping); an eighth skill (FR-024).
+
+## R2. Where the current view is saved
+
+- **Decision**: one optional file `advice.md` in the idea folder, with its own history.
+- **Why**: a later session must continue the same line of thought (FR-007). Shipped versions do not reject an extra file in the idea folder. Only this repository's own workspace check does, and it is updated.
+- **Changed from the spec**: FR-007 first said earlier versions are kept "as decisions". `decisions.md` records what the owner decided, and packaging reads it as such. vibebiz's own changes of mind there could reach the board as business decisions. They stay in `advice.md` instead, and FR-007 now says so.
+- **Rejected**: a field in `coverage.md` (its reader takes no multi-line text, and an unreadable file breaks the idea's status); the name `view` (already the working page).
+
+## R3. How a disagreement is saved
+
+- **Decision**: the owner's choice is a normal `answer` entry in `decisions.md` with their reason. vibebiz's advice and its reason stay in `advice.md`.
+- **Why**: older versions understand the entry, and packaging never shows `advice.md` text as a disagreement (FR-013).
+- **Rejected**: a new decision type, which older versions would not know.
+
+## R4. The 15 categories
+
+- **Decision**: they keep their codes, sections and four statuses. "Not relevant" is `deferred` with a reason that starts with a fixed phrase. Statuses are updated from what is on file, and asked about only at the self-check.
+- **Why**: the table of contents, the package check and existing ideas read these values. A fifth status would not count as settled in an older version.
+- **Consequence**: vibebiz may now set `deferred` itself, but only with that phrase. A deferral the owner chose keeps their own reason.
+
+## R5. The category order
+
+- **Decision**: remove the order, the ranking and the `frontier` command with its generated table. The `prerequisites`, `filled_by` and `cynefin` fields stay in the file for older versions.
+- **Why**: FR-014 and FR-025. Taking a field out of the workspace would be a breaking change for no gain.
+
+## R6. Frameworks
+
+- **Decision**: cards are opened when useful. When a method shapes the content, its id goes in `frameworks` as today, and `framework_reasons` names the records it rests on (for example `D-004, A-002`). The package check accepts either that line or the old `[card: …]` answer.
+- **Why**: FR-017 needs a named method to rest on something on file, and the field already exists. Old ideas keep passing.
+- **Known limit**: an idea worked on with the new version and then packaged with v0.2.2 can be refused there, because v0.2.2 looks for the old tag. Upgrading fixes it.
+- **Never from memory** stays: a method named in an output needs its card, so its origin is credited correctly.
+
+## R7. Deciding what to ask
+
+- **Decision**: before a question is asked, vibebiz states to itself what each answer would do to the view; a question with no effect is dropped. `advice.md` keeps the open points with that effect, so it can be checked.
+- **Fixed parts of round 1**: the result and its measure, and one concrete way the idea could fail, unless already answered. The question on what the approver wants answered is asked only when someone other than the owner approves.
+- **Rejected**: a numeric score (impact × uncertainty). The spec's own test, "what would a different answer change", is simpler and a reader can check it.
+
+## R8. The deck
+
+- **Decision**: keep the nine parts of `data.json` and give every idea the `order` and `left_out` that reviews already have.
+- **Why**: FR-021 needs the argument to come from the decision. The mechanism and the designed deck already handle another order; the package check accepts one only for a review, so that rule changes.
+- **Rejected**: a free list of slides in the data. It would rewrite the package check and the framework map with no visible gain, since the design is already free.
+
+## R9. The record of removed rules
+
+- **Decision**: `specs/010-token-budget/rule-trace.md` gets one new outcome, `superseded`, valid only with a requirement of an approved spec beside it.
+- **Why**: its test forbids removing a judgement rule, which is right for shortening text and wrong for an approved change. Without the new outcome the record would have to lie.
+
+## R10. Evals
+
+- **Retired**: the 70 framework-choice cases and the 5 on category order. Two by-name cases and the "no framework name in a question" grader move to the new suite. The four depth cases are reduced to crisis and small test.
+- **New suite `evals/advice/`**, 8 cases: wrong problem; sound idea; competing initiatives; contradicting facts; pushback without a fact; pushback with a fact; "làm luôn"; an idea from v0.2.2 continued.
+- **Persona suite**: the card rule and the card trace leave the scorer; the current view, the reason for each question and the single recommendation come in.
+- **Cost**: the repository holds no reliable price for a run. The number of runs and a price measured on one case go to Fio before the full run.

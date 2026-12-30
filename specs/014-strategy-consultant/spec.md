@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-30
 
-**Status**: Draft, waiting for Fio's review
+**Status**: Approved by Fio on 2026-12-30
 
 **Input**: Fio, 30/12/2026: "vibebiz không nên đi theo cái hướng làm sẵn các template, bản thân nó sẽ có các kỹ năng của một senior strategy consultant như một chuyên gia cao cấp từ McKinsey. Để nó đồng hành và hỗ trợ cho các business owner mới đúng." (spelling corrected)
 
@@ -170,7 +170,7 @@ An owner who began an idea with an earlier version continues it. vibebiz reads w
 - **FR-004**: From the first round, vibebiz MUST keep a current view: the question, the answer it now favours, what that rests on, what would change it and what to find out next. The owner sees it in a few plain sentences, marked as provisional.
 - **FR-005**: Every question to the owner MUST be one whose answer could change the recommendation, how sure it is, or what the board needs to decide. The order MUST follow that effect, not the order of the categories. The questions of FR-001 and FR-020 and the format questions at packaging are outside this rule.
 - **FR-006**: After a round, vibebiz MUST say what changed in its view and which fact changed it, or that nothing changed.
-- **FR-007**: The current view MUST be saved with the idea after every round, with its earlier versions kept as decisions, so that a later session continues the same line of thought.
+- **FR-007**: The current view MUST be saved with the idea after every round, with its earlier versions and the fact that changed each one, so that a later session continues the same line of thought.
 - **FR-008**: vibebiz MUST stop asking when what is still unknown would not change the recommendation. The question budget stays as a ceiling.
 - **FR-009**: vibebiz MUST look for facts in what the owner has given access to before asking. General business knowledge MAY shape a hypothesis; it MUST be marked as such and MUST NOT supply a figure as if it were this owner's.
 
