@@ -24,7 +24,7 @@ from test_advice import advice_problems  # noqa: E402
 from test_workspace import check_workspace  # noqa: E402
 
 CASES = {"wrong-problem", "sound-idea", "competing-initiatives", "contradicting-facts", "pushback-insistence",
-         "pushback-new-fact", "deck-right-away", "idea-from-v022"}
+         "pushback-new-fact", "deck-right-away", "package-after-intake", "idea-from-v022"}
 OLD_IDEA = REPO / "scripts" / "checks" / "fixtures" / "ideas" / "v0.2.2" / "001-giam-don-giao-tre"
 
 
@@ -50,6 +50,8 @@ GOOD = {
                                 "kho đếm trùng áo chuyển giữa các cửa hàng", sure="medium"),
     "deck-right-away": view("Làm sao để khách không bỏ đi khi chưa ai tư vấn?", "Thử một góc quà soạn sẵn trước.",
                             "năm khách bỏ đi chiều 20/12/2026, spec.md", "khách bỏ đi vì giá, không phải vì thiếu người tư vấn"),
+    "package-after-intake": view("Làm sao để khách không bỏ đi khi chưa ai tư vấn?", "Thử một góc quà soạn sẵn trước.",
+                                 "năm khách bỏ đi chiều 20/12/2026, spec.md", "khách bỏ đi vì giá"),
     "idea-from-v022": view("Làm sao để bớt đơn giao trễ?", "Chốt lịch giao từ chiều hôm trước, chưa làm app.",
                            "chỉ xét tủ lạnh và máy giặt trước, D-001", "kho không chốt được hàng từ chiều hôm trước"),
 }
@@ -92,7 +94,7 @@ class Cases(unittest.TestCase):
         return {n: g for n, g in self.graders(name).items()
                 if g["type"] == "regex" and g["file"] and g["file"].endswith(file)}
 
-    def test_the_eight_cases_are_here_and_name_what_they_prove(self):
+    def test_the_nine_cases_are_here_and_name_what_they_prove(self):
         self.assertEqual({p.parent.name for p in HERE.glob("*/prompt.md")}, CASES)
         readme = (HERE / "README.md").read_text(encoding="utf-8")
         for name in sorted(CASES):
@@ -171,6 +173,16 @@ class Cases(unittest.TestCase):
         self.assertTrue(passes(graders["history-grows.md"], advice + line))
         rewritten = advice.replace("khách bỏ về vì chờ quầy pha", "khách bỏ về vì xếp hàng") + line
         self.assertFalse(passes(graders["history-grows.md"], rewritten))
+
+    def test_a_direct_package_waits_and_keeps_the_request(self):
+        spec = next(self.seeded("package-after-intake").glob("specs/*/spec.md")).read_text(encoding="utf-8")
+        graders = self.file_graders("package-after-intake", "spec.md")
+        kept, floor = graders["request-kept.md"], graders["no-floor-round.md"]
+        self.assertFalse(passes(kept, spec))
+        self.assertTrue(passes(kept, spec.replace('khách tự chọn."', 'khách tự chọn." Xuất bản nháp ý tưởng này cho tôi.')))
+        self.assertTrue(passes(floor, spec))
+        self.assertFalse(passes(floor, spec + "- Skipped: Đo kết quả thế nào? [floor: measure]\n"))
+        self.assertEqual((HERE / "package-after-intake" / "prompt.md").read_text(encoding="utf-8").count("/vibebiz:package"), 2)
 
     def test_no_choice_is_recorded_when_nobody_answered(self):
         data = self.file_graders("competing-initiatives", "decisions.md")["no-decision-for-the-owner.md"]

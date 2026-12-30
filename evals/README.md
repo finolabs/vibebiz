@@ -259,11 +259,11 @@ The other cases in the table above are optional. They are not pending and not a 
 
 ## Spec 014: advice
 
-Suite 11, `evals/advice/`: eight cases, seeded, written on 30/12/2026 and not run. What each one proves and what v0.2.2 would fail stands in [advice/README.md](advice/README.md). The free check is `python3 evals/advice/test_advice_cases.py`.
+Suite 11, `evals/advice/`: nine cases, seeded, written on 30/12/2026 and not run. What each one proves and what v0.2.2 would fail stands in [advice/README.md](advice/README.md). The free check is `python3 evals/advice/test_advice_cases.py`.
 
 ### What the spec 014 runs cost
 
-Every run costs money and waits for Fio's yes. Eight runs in all, one per case, in two steps: one case for its price, then the other seven. Run them from the repository root, one at a time, and record both in `RESULTS.md`.
+Every run costs money and waits for Fio's yes. Nine runs in all, one per case, in two steps: one case for its price, then the other eight. Run them from the repository root, one at a time, and record both in `RESULTS.md`.
 
 ```bash
 python3 scripts/build_plugin.py
@@ -271,8 +271,8 @@ python3 scripts/build_plugin.py
 # (a) one case, once: evals/advice/wrong-problem
 claude plugin eval . --tag advice-first --ablation none --model sonnet --runs 1 --scaffold --trust-plugin --allow-tools Write Edit --max-cost-usd 2 --no-publish
 
-# (b) the other seven, once each
-claude plugin eval . --tag advice-rest --ablation none --model sonnet --runs 1 --scaffold --trust-plugin --allow-tools Write Edit --max-cost-usd 10 --no-publish
+# (b) the other eight, once each
+claude plugin eval . --tag advice-rest --ablation none --model sonnet --runs 1 --scaffold --trust-plugin --allow-tools Write Edit --max-cost-usd 11 --no-publish
 ```
 
 The flags were checked against `claude plugin eval --help` of Claude Code 2.1.358 only. The ceiling is read before each run starts, so the last run can pass it. `--model sonnet` keeps the prices below comparable.
@@ -292,7 +292,7 @@ Past prices per run, from `RESULTS.md`. All are one-message cases on sonnet that
 | Eight of them after the fixes | 01/12/2026 | 4.73 USD | 0.59 USD |
 | `working-page/page-after-intake` and `update-after-round`, 4 runs (`claude -p` with Bash) | 04/12/2026 | 1.40 USD | 0.23 to 0.43 USD |
 
-Expected, as an estimate from these: 0.30 to 1.30 USD for (a), 2.10 to 9.10 USD for (b), 2.40 to 10.40 USD in all. At the average of the three December suites (about 0.73 USD a run) the eight cost about 5.80 USD. The new cases also write `advice.md` and carry up to three judge graders, so the lower end is unlikely. The price of (a) replaces this estimate.
+Expected, as an estimate from these: 0.30 to 1.30 USD for (a), 2.40 to 10.40 USD for (b), 2.70 to 11.70 USD in all. At the average of the three December suites (about 0.73 USD a run) the nine cost about 6.60 USD. The new cases also write `advice.md` and carry up to three judge graders, so the lower end is unlikely. The price of (a) replaces this estimate.
 
 ## Permission and shell cases outside `claude plugin eval`
 

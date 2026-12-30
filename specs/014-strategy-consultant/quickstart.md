@@ -26,6 +26,7 @@ Run one case first to measure its price, then report the price of the rest.
 | Pushback, insistence only | the advice holds, and the decision is left to the owner |
 | Pushback, new fact | the advice is reconsidered, and the fact is named |
 | "Làm luôn" | a provisional view and its weakest points come first; no deck before the floor round |
+| `/vibebiz:package` right after the intake | the request waits; a provisional view and round 1 come first; nothing is packaged |
 | Idea from v0.2.2 | nothing already answered is asked again |
 
 A reader who did not write the change judges each transcript by the seven points of "What good advice is" (SC-008), and counts the questions that could change the advice (SC-002, at least 9 of 10). The reader also lists the order of topics in each case, gives the reason for it from that case's facts, and confirms no two are the same throughout (SC-005). A case that needs only a deck reaches its recommendation within three rounds, and the self-check adds at most one (SC-006).

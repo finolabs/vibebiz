@@ -59,6 +59,6 @@ Facts come from reading the repository at `d402b30f`. No model run was made.
 ## R10. Evals
 
 - **Retired**: the 70 framework-choice cases and the 5 on category order. Two by-name cases and the "no framework name in a question" grader move to the new suite. The four depth cases are reduced to crisis and small test.
-- **New suite `evals/advice/`**, 8 cases: wrong problem; sound idea; competing initiatives; contradicting facts; pushback without a fact; pushback with a fact; "làm luôn"; an idea from v0.2.2 continued.
+- **New suite `evals/advice/`**, 9 cases: wrong problem; sound idea; competing initiatives; contradicting facts; pushback without a fact; pushback with a fact; "làm luôn"; `/vibebiz:package` right after the intake; an idea from v0.2.2 continued.
 - **Persona suite**: the card rule and the card trace leave the scorer; the current view, the reason for each question and the single recommendation come in.
 - **Cost**: on 13/11/2026, 32 one-message cases cost 10.93 USD (`evals/RESULTS.md`). The new cases take several rounds and will cost more each. The number of runs and a price measured on one case go to Fio before the full run.

@@ -38,7 +38,7 @@ Done when module §3 met its "Done when" in this run and module §12 has closed 
 ## 4. When it stops
 
 - **Delivered**: the outputs passed the final checks and module §12 closed the run.
-- **Every other stop** is the module's: back to the interview (module §2 step 4, §3), or stopped by the user (module §2 step 7, §4). **Nobody to answer** never pauses packaging: the run ends delivered, as a labelled draft.
+- **Every other stop** is the module's: back to the interview (module §2, §3), or stopped by the user (module §2 step 7, §4). **Nobody to answer** never pauses packaging: the run ends delivered, as a labelled draft.
 
 ## Refusals
 

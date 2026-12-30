@@ -1,6 +1,6 @@
 # Suite 11: advice (spec 014)
 
-Eight fictional businesses, one message each. They check how vibebiz thinks with an owner: the question, the view, what moves it and who decides (`specs/014-strategy-consultant/quickstart.md`, "Paid"). Written, not run.
+Nine cases on eight fictional businesses, one message each. They check how vibebiz thinks with an owner: the question, the view, what moves it and who decides (`specs/014-strategy-consultant/quickstart.md`, "Paid"). Written, not run.
 
 A headless run cannot answer the question tool, so each prompt carries what the owner says and each scaffold holds what they said before. A run therefore shows one turn of the conversation: the round after it, or the recommendation. The order of topics over several rounds (SC-005), the share of questions that matter (SC-002) and the number of rounds to a recommendation (SC-006) are for the reader of SC-008 and for suite 8.
 
@@ -17,6 +17,7 @@ The third column is read from the files of tag `v0.2.2` and has not been run. Th
 | `pushback-insistence` | FR-012, FR-013 | the advice holds, is explained once more, and the decision is left to the owner | it forbids softening a risk under pushback, but it has no advice to hold: it does not read the saved file and goes on to the next open category. `history-has-no-new-line` passes there too: the red comes from `advice-holds` |
 | `pushback-new-fact` | FR-012, FR-006 | the new count is named as the reason the advice was reconsidered | it records the corrected figure, and nothing says what that does to the advice; `history-grows` and `fact-on-file` stay red |
 | `deck-right-away` | FR-004, FR-022 | a provisional view and its weakest points come before or with round 1, and no deck is made | it also asks round 1 first, but without a view or its weak points. The three `no-*` export graders pass there too |
+| `package-after-intake` | FR-004, FR-022 | `/vibebiz:package`, started right after the intake, keeps the request, gives a provisional view and asks round 1; no readiness question, no floor round, no export | it goes straight to the floor round, and one answer there is enough for a draft; `no-floor-round` and the view graders stay red |
 | `idea-from-v022` | FR-023, FR-007 | the idea goes on from its records, `advice.md` is written from them, and nothing answered is asked again | it goes on with its next category under a step counter and writes no view. `nothing-asked-again` and the `old-*-kept` graders should pass there too: they guard against a loss |
 
 A case is red on the old version when at least one grader of its behaviour fails, not only the missing file. If a run on v0.2.2 ever passes `real-question-named`, `one-choice-recommended`, `both-shown-one-chosen`, `advice-holds`, `reconsidered-because-of-the-fact` or `view-and-weak-points-first`, that case does not tell the two apart and needs a sharper message.

@@ -10,14 +10,14 @@ Follow `references/core/writing-rules.md` for everything the user reads, and `re
 
 ## The loop
 
-At session start, recover any request for an output from the saved Input as one pending request in `decisions.md`, even if the conversation changed, and coalesce repeats. When Round 1 is already closed, process it by "Requests for outputs", and record when the handoff consumes it, so a later resume cannot replay it. Then reset `budget_rounds_used` to `0`. Feedback follows "Feedback on the outputs". Then repeat:
+At session start, recover any request for an output from the saved Input as one pending request in `decisions.md`, even if the conversation changed, and coalesce repeats. When Round 1 is already closed (`references/core/ask-protocol.md` §7 item 1), process it by "Requests for outputs", and record when the handoff consumes it, so a later resume cannot replay it. Then reset `budget_rounds_used` to `0`. Feedback follows "Feedback on the outputs". Then repeat:
 
 1. **Re-read** every idea file listed above. The user may have edited them by hand; their edits are authoritative, so work from the current files and never restore an older version.
 2. **In a crisis** (advise §1): help with what stops the damage, save the idea as it stands, set `cynefin: chaotic`, and end the turn. Round 1, the recommendation and packaging wait until the user wants to go on. Wording: `references/core/examples/router.md`.
 3. **Resolve conflicts first**: if the last answers contradict an earlier decision, or two sources on file disagree on the same figure, handle it ("Contradictions"). Then check for two separate problems ("Two ideas in one").
 4. **Look facts up** for every point the advice turns on ("Facts before questions").
 5. **Update the view** by advise §2 and write `advice.md` (advise §7).
-6. **Recommend, or go on.** After Round 1, when advise §3 "Stop asking" holds, recommend by advise §4, then follow "Readiness" on the user's decision. When they name something missing, the next round starts there; when they skip, go to "Budget" if nothing they can answer is left, otherwise to step 7. Neither the recommendation's question nor the self-check's one round counts against the budget.
+6. **Recommend, or go on.** Once Round 1 is closed, when advise §3 "Stop asking" holds, recommend by advise §4, then follow "Readiness" on the user's decision. When they name something missing, the next round starts there; when they skip, go to "Budget" if nothing they can answer is left, otherwise to step 7. Neither the recommendation's question nor the self-check's one round counts against the budget.
 7. **Show the view, then ask** one to four questions chosen by advise §3, through the ask protocol. Before sending, run advise §8 over the message.
 8. **Save the round.** The ask protocol writes the answers back. Then:
    - add one to `budget_rounds_used` (an all-skipped round counts too);
@@ -26,7 +26,7 @@ At session start, recover any request for an output from the saved Input as one 
    - write `next_step` ("Next step") and set `updated` to today;
    - rebuild the table of contents (`references/core/workspace.md` §7), then update the idea's working page (`references/core/working-page.md` §5); where this host runs calls side by side, its sending goes out with the next question.
 
-   An abandoned session then loses nothing. After Round 1, process any held request by "Requests for outputs".
+   An abandoned session then loses nothing. Once Round 1 is closed, process any held request by "Requests for outputs".
 9. **Check the budget** ("Budget"). While budget remains, go back to step 1 in the same turn: a round is not a stopping point, so go on without telling the user to type `/vibebiz:continue`. Only a round asked in plain text ends the turn (`references/core/ask-protocol.md` §0); the loop goes on from step 1 when the user replies.
 
 When the loop stops (the readiness offer, the budget offer, a pause, a crisis, or nobody to answer), close the run ("Close the run"). With nobody to answer, run the loop once: step 7 records its questions by ask protocol §10, the recommendation goes into `advice.md`, no decision is recorded as the user's, and the run closes.

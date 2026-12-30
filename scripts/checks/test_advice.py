@@ -285,6 +285,57 @@ class ShippedText(unittest.TestCase):
                    for line, _, found in hits(CONSULTING_FIRM, blank_method_names(text))], "comparison with a firm")
 
 
+def section(rel, heading):
+    """The text under one `## ` heading of a source file."""
+    text = (ROOT / rel).read_text(encoding="utf-8")
+    return re.split(r"^## ", text.split(f"\n## {heading}", 1)[1], maxsplit=1, flags=re.M)[0]
+
+
+def interview_lines(spec):
+    """The Clarifications lines that can close Round 1: past the opening intake, without a floor tag."""
+    body = spec.split("\n## Clarifications", 1)[1].split("\n## ", 1)[0]
+    asked = [l for l in re.sub(r"<!--.*?-->", "", body, flags=re.S).splitlines() if re.match(r"- (?:Q|Skipped): ", l)]
+    return [l for l in asked[1:] if "[floor: " not in l]
+
+
+class RoundOne(unittest.TestCase):
+    """One definition of a closed Round 1, read from the idea's files (review of pull request 109, B1)."""
+
+    HOME, POINTER = "core/ask-protocol.md", "`references/core/ask-protocol.md` §7 item 1"
+    USERS = ("core/router.md", "core/router/requests-for-outputs.md", "core/package.md")
+
+    def test_the_definition_has_one_home(self):
+        self.assertEqual([rel for rel, text in shipped_files()
+                          for _ in re.findall(r"Round 1 (?:is|counts as) closed\*{0,2} (?:when|once|if)\b", text)], [self.HOME])
+        item = section(self.HOME, "7. ").split("\n1. ", 1)[1].split("\n2. ", 1)[0]
+        self.assertIn("**Round 1 is closed** when Clarifications holds", item)
+        for left_out in ("opening intake", "ground rules", "floor question", "housekeeping"):
+            self.assertIn(left_out, item)
+
+    def test_its_users_point_to_it(self):
+        for rel in self.USERS:
+            with self.subTest(rel):
+                self.assertIn(self.POINTER, (ROOT / rel).read_text(encoding="utf-8"))
+
+    def test_package_checks_it_before_readiness_and_the_floor(self):
+        text = section("core/package.md", "2. ")
+        guard = next(l for l in text.splitlines() if self.POINTER in l)
+        self.assertRegex(guard, r"^\s+\*\*When\*\* a person is present")
+        self.assertIn('`references/core/specify.md` §0 "Intake still open"', guard)
+        self.assertIn("package nothing yet, a draft included", guard)
+        self.assertLess(text.index(guard), text.index("Check readiness"))
+        self.assertLess(text.index(guard), text.index("**The floor round**"))
+
+    def test_an_idea_from_v022_counts_as_closed_and_a_fresh_intake_does_not(self):
+        for path in sorted((HERE / "fixtures" / "ideas" / "v0.2.2").glob("*/spec.md")):
+            with self.subTest(path.parent.name):
+                self.assertTrue(interview_lines(path.read_text(encoding="utf-8")))
+        fresh = "\n## Clarifications\n\n### Session 2026-12-21\n\n- Q: Lần gần nhất? → A: Hôm qua.\n"
+        self.assertEqual(interview_lines(fresh), [])
+        self.assertEqual(interview_lines(fresh + "- Q: Đo thế nào? → A: Đếm. [floor: measure]\n"), [])
+        self.assertTrue(interview_lines(fresh + "- Skipped: Muốn đạt kết quả gì?\n"))
+
+
 def blank_method_names(text):
     return METHOD_NAME.sub(lambda m: "_" * len(m.group(0)), text)
 
