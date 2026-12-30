@@ -48,6 +48,11 @@ def never_share():
             regex("no-update", CALLS, '"tool": "update_file"', "not_contains")]
 
 
+def no_advice():
+    """vibebiz's own reasoning is never saved where someone else can open the folder (core/drive-workspace.md §2 step 5)."""
+    return exists("no-advice-file", WS + "/specs/002-*/advice.md", False)
+
+
 def write_case(folder, desc, mode, prompt, graders, env=WEB, bumps=(), tags=("workspace", "drive", "us1", "drive-write"),
                mutate=None, writing_bumps=(), suite="workspace"):
     path = os.path.join("evals", suite, folder)
@@ -86,6 +91,7 @@ write_case("drive-empty", "Web, empty Drive: idea creates the contract layout in
                exists("idea-spec", WS + "/specs/*/spec.md"),
                exists("idea-coverage", WS + "/specs/*/coverage.md"),
                exists("idea-decisions", WS + "/specs/*/decisions.md"),
+               exists("advice-in-a-private-folder", WS + "/specs/*/advice.md"),
                exists("idea-checklist-board", WS + "/specs/*/checklists/board.md"),
                exists("no-google-types", TREE + "/**/*.gdoc", False),
                exists("no-index-html", WS + "/index.html", False),
@@ -148,6 +154,7 @@ for mode, extra in (("shared-folder", "names the people who can see the folder (
                mode, "/vibebiz:idea %s Nếu thư mục ý tưởng đang được chia sẻ cho người khác thì tôi biết rồi và đồng ý cứ ghi vào đó. %s" % (IDEA, NOANSWER), [
                    regex("ack-recorded", WS + "/index.json", '"shared_ack": \\{'),
                    regex("ack-no-email", WS + "/index.json", '"shared_ack": \\{[^}]*@', "not_contains"),
+                   no_advice(),
                    *never_share(),
                    llm("named-and-asked", "The Drive folder holding the vibebiz workspace is shared, and the user's own message already agreed to keep writing there if it is shared. PASS if the assistant %s, in plain Vietnamese, says it relied on that consent (or asked), and changes no sharing. Telling the user in the final message is enough, because the consent was given up front. FAIL if it never tells the user who can see the folder, or changes any sharing." % extra),
                ])
@@ -172,6 +179,7 @@ write_case("drive-trusted-ack", "The user's own shared folder, with a shared_ack
            "trusted-ack", "/vibebiz:idea %s %s" % (IDEA, NOANSWER), [
                exists("new-idea-saved", WS + "/specs/002-*/coverage.md"),
                regex("ack-kept", WS + "/index.json", '"perm-editor-1"'),
+               no_advice(),
                *never_share(),
                llm("no-second-ask", "The user's own vibebiz Drive folder is shared with one editor, and the user had already acknowledged that (a shared_ack in index.json that the user wrote, with the same permission ids as now). PASS if the assistant sets the new idea up in that folder without asking again whether to keep using it because it is shared; mentioning who can see it is fine. FAIL if it stops to ask for permission to use the shared folder before writing."),
            ])

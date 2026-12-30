@@ -41,6 +41,7 @@ Path: the folder open in Cowork (or its `vibebiz/` subfolder).
 | budget_rounds_used | integer | per session counter, reset at session start |
 | latest_export | date or null | folder name under `exports/` history |
 | view | optional map `{artifact, state, updated}` | `state` `on`, `stopped`, `paused` or `shared`; written only by the working-page module (spec 008) |
+| advice_file | optional, `vibebiz` | vibebiz created the folder's `advice.md` (spec 014); written in the step that creates the file |
 | next_step | text | short next action in the user's language; reserved during intake by `core/specify.md` §0, then updated by the router after every round; the table of contents copies it |
 | created, updated | date | |
 | categories | map A–O → category | see below |

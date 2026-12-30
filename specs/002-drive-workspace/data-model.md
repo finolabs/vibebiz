@@ -32,7 +32,7 @@ The same object as the `vibebiz-data` JSON block in the local `index.html` (spec
 | `storage` | string | always `"drive"` |
 | `toc_artifact` | string or null | the link to the private table-of-contents Artifact, once published |
 | `plugin_version` | string | the vibebiz version that last wrote the file; a reader with an older version reads the workspace and never downgrades a file (spec edge case) |
-| `shared_ack` | object or null | `{ "date": "YYYY-MM-DD", "who": ["<display names, or 'link' / 'domain'>"], "ids": ["<permission ids>"] }` when the user confirmed using a shared folder (research R5); null otherwise. `who` is shown to the user; `ids` is compared to detect a change. Never an email address. Since spec 014 it may also hold `"advice"`: `"file"` when the user lets vibebiz save `advice.md` in this shared folder, `"chat"` when that view stays in the chat; missing means not asked yet, and older versions carry it along unread. |
+| `shared_ack` | object or null | `{ "date": "YYYY-MM-DD", "who": ["<display names, or 'link' / 'domain'>"], "ids": ["<permission ids>"] }` when the user confirmed using a shared folder (research R5); null otherwise. `who` is shown to the user; `ids` is compared to detect a change. Never an email address. |
 
 Validation:
 - `ideas[]` lists exactly the idea folders present, the same rule as local mode.

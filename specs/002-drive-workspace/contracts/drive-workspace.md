@@ -8,7 +8,7 @@ Extends spec 001's [workspace-files.md](../../001-idea-to-prd/contracts/workspac
   constitution.md
   specs/NNN-<slug>/
     spec.md  coverage.md  plan.md  decisions.md  assumptions.md
-    open-questions.md  glossary.md  advice.md (optional, spec 014; in a shared folder only on the user's yes)
+    open-questions.md  glossary.md  advice.md (optional, spec 014; only while nobody but the user can open the folder)
     checklists/board.md  checklists/tech.md
     diagrams/NN-<name>.brief.md  (+ rendered .svg when diagram-design ran)
     exports/

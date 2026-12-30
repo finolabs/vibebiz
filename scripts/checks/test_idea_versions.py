@@ -75,7 +75,7 @@ class EarlierVersion(Copy):
 
     def test_the_instructions_leave_it_as_it_is_until_the_owner_acts(self):
         resume = words("src", "skills", "continue", "SKILL.md")
-        self.assertIn("**`advice.md` missing**, or not vibebiz's own: follow `references/core/advise.md` §7.", resume)
+        self.assertIn("**`advice.md` missing**, or not in use: follow `references/core/advise.md` §7.", resume)
         self.assertIn("written from what its files hold, asking nothing they already answer", words("core", "advise.md"))
         self.assertIn("Change no export, decision or idea `status` for it, and no category status unless its section "
                       "contradicts it.", resume)

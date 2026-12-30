@@ -11,6 +11,7 @@ estimate_status: not-tech-reviewed
 tech_view: false
 budget_rounds_used: 2
 latest_export: null
+advice_file: vibebiz
 next_step: "Đóng gói bản trình bày"
 created: "2026-12-28"
 updated: "2026-12-29"

@@ -158,6 +158,8 @@ def check_idea_folder(path, example=False, rel=None, drive=False):
                 problems.append(f"{rel}/coverage.md: id {data.get('id')!r} does not match the folder number {number}")
             if data.get("slug") != slug:
                 problems.append(f"{rel}/coverage.md: slug {data.get('slug')!r} does not match the folder slug {slug!r}")
+            if data.get("advice_file", "vibebiz") != "vibebiz":  # spec 014: vibebiz created the folder's advice.md
+                problems.append(f"{rel}/coverage.md: advice_file {data['advice_file']!r} must be vibebiz")
     return problems
 
 
@@ -328,9 +330,16 @@ class Fixtures(unittest.TestCase):
                 folder = Path(tmp) / IDEA1.split("/")[1]
                 shutil.copytree(VALID / IDEA1, folder, ignore=shutil.ignore_patterns("exports") if drive else None)
                 self.assertEqual(check_idea_folder(folder, drive=drive), [])
-                # The owner's own file of that name is no layout problem either: vibebiz leaves it alone.
-                shutil.copy(HERE / "fixtures" / "advice" / "foreign" / "advice.md", folder)
-                self.assertEqual(check_idea_folder(folder, drive=drive), [])
+                # A file vibebiz has no record of is no problem to repair, whatever its layout: vibebiz leaves it alone.
+                for file in ("foreign/advice.md", "provisional.md"):
+                    shutil.copy(HERE / "fixtures" / "advice" / file, folder / "advice.md")
+                    self.assertEqual(check_idea_folder(folder, drive=drive), [])
+                coverage = folder / "coverage.md"
+                text = coverage.read_text(encoding="utf-8")
+                for value, problems in (("vibebiz", []), ("có", [f"{folder.name}/coverage.md: advice_file 'có' must be vibebiz"])):
+                    coverage.write_text(text.replace("\n---\n", f"\nadvice_file: {value}\n---\n", 1), encoding="utf-8")
+                    self.assertEqual(check_idea_folder(folder, drive=drive), problems)
+                coverage.write_text(text, encoding="utf-8")
                 (folder / "advice-2.md").write_text("x\n", encoding="utf-8")
                 self.assertEqual(check_idea_folder(folder, drive=drive), [f"{folder.name}/advice-2.md: unexpected file"])
 

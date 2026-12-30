@@ -28,7 +28,7 @@ With a shell and a local folder, run `python3 -I <this skill's folder>/reference
 
 **When** there is no shell, in Drive mode, or when the command exits non-zero: read the files by [read-without-shell.md](read-without-shell.md).
 
-Then read each idea's `advice.md`, if any, and the decision it names in `decisions.md`.
+Then read each `advice.md` whose `coverage.md` holds `advice_file: vibebiz` (Drive: `drive-workspace.md` §2 step 5 first), and the decision it names in `decisions.md`.
 
 Read only; change nothing in an idea's files. If a `coverage.md` is missing or its frontmatter cannot be read, still list the idea by its folder's title words and say its progress could not be read; do not repair it here.
 
@@ -47,7 +47,7 @@ Show one table, ideas ordered by number (in Drive mode with several workspaces, 
 | Vietnamese column | Content |
 |---|---|
 | Ý tưởng | `title` |
-| Nhận định hiện tại | "View" in one short sentence and what it rests on; once the user decided, their decision alone; "Chưa ghi" without `advice.md`. No score |
+| Nhận định hiện tại | "View" in one short sentence, what it rests on; once the user decided, their decision alone; "Chưa ghi" without one. No score |
 | Bước tiếp theo | `next_step`, as written, then the command to type for it (§2) in code style |
 | Trạng thái | the status word (§2) |
 | Ước tính | the estimate word (§2), empty without one |

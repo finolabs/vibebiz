@@ -56,7 +56,7 @@ For each candidate question, finish this sentence to yourself: "if they answer X
 
 ## 4. Recommend one course
 
-**Already decided.** Look for the owner's decision first: an `answer` or a later decision on the option in `decisions.md`, the option marked chosen in `## Alternatives` of an idea from an earlier version, or the `owner's decision` line of `advice.md`. When there is one, with your advice or against it, do not ask again. Ask again only when a fact recorded after that decision materially changes the recommendation: another option, or a price or main risk they did not weigh. Name that fact. A different choice then is a `supersede` entry, with no question about the contradiction.
+**Already decided.** Look for the owner's decision first: an `answer` or a later decision on the option in `decisions.md`, the option marked chosen in `## Alternatives` of an idea from an earlier version, or the `owner's decision` line of an `advice.md` in use (§7). When there is one, with your advice or against it, do not ask again. Ask again only when a fact recorded after that decision materially changes the recommendation: another option, or a price or main risk they did not weigh. Name that fact. A different choice then is a `supersede` entry, with no question about the contradiction.
 
 When the view is settled enough to act on, or the budget is spent, give one recommendation:
 
@@ -97,11 +97,18 @@ Choose how to analyse from the problem in front of you: one method, several comb
 
 Write it after every round, before you ask again, in the form of `references/templates/idea/advice.md`. An idea without the file gets it on the first run, written from what its files hold, asking nothing they already answer.
 
-**Only vibebiz's own file.** Write `advice.md` only when there is none, or when it is vibebiz's own: its first line starts with `# Advice:` and it holds the five sections of the template. Leave any other file of that name untouched, in a local folder and in Drive alike, say once that you left it as it is, and keep the view in the chat.
+**Only a file vibebiz created.** The `coverage.md` frontmatter says so with `advice_file: vibebiz`:
 
-**In Drive mode**, `references/core/drive-workspace.md` §2 step 5 says first whether your reasoning may be saved there.
+- **No key, no file**: create the file and write the key in the same step.
+- **The key and the file**: `advice.md` is in use; update it.
+- **A file without the key**: it is not yours, whatever it looks like. Never change it, in a local folder and in Drive alike.
+- **The key without its file**: someone removed it. Take the key out, so a file that appears later is never taken for yours, and create none in this session.
 
-**When the view stays in the chat**, for either reason: write no `advice.md`, rebuild the view from the idea's other files each session, show it as usual and go on. A step that reads or writes `advice.md` then uses that view. Write no disagreement into another file in its place.
+In the last two cases say once what you found, and the view stays in the chat.
+
+**In Drive mode**, `references/core/drive-workspace.md` §2 step 5 decides first whether the file may be there at all.
+
+**When the view stays in the chat**, for any of these reasons, `advice.md` is not in use: write none, rebuild the view from the idea's other files each session, show it as usual and go on. A step that reads or writes `advice.md` then uses that view. Write neither the view nor a disagreement into another file in its place.
 
 - **Question**: the decision; who framed it; the owner's first question when it changed.
 - **View**: the favoured answer; `state: provisional` or `recommended`; `how sure` with its reason; `rests on`, one line each ending with its record or "general knowledge"; `would change it`.

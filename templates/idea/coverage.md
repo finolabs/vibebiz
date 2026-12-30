@@ -18,6 +18,8 @@ budget_rounds_used: 0             # question rounds used this session; reset at 
 latest_export: null               # date folder name under exports/ history, or null
 # view (optional, written only by the working-page module):
 #   view: {artifact: <address or null>, state: on | stopped | paused | shared, updated: "YYYY-MM-DD"}
+# advice_file (optional, written only by core/advise.md §7, in the step that creates advice.md):
+#   advice_file: vibebiz. Without this key vibebiz never changes an advice.md it finds here.
 next_step: "{{next step}}"        # short next action in the user's language; written by the router after every round
 created: "{{YYYY-MM-DD}}"
 updated: "{{YYYY-MM-DD}}"

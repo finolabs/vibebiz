@@ -29,6 +29,7 @@ status: clarifying
 estimate_status: not-tech-reviewed
 budget_rounds_used: 2
 latest_export: null
+advice_file: vibebiz
 next_step: "Chọn làm theo lời khuyên tách quầy lấy hàng, hay chọn cách khác"
 created: "2026-12-20"
 updated: "2026-12-20"

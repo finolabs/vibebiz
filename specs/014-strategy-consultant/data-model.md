@@ -37,8 +37,8 @@ Rules:
 3. `how sure` is `low` while nothing but beliefs and general knowledge supports the view.
 4. `History` gains a line only when the question, the favoured answer or the recommendation changes. Lines are never edited.
 5. Nothing in this file is copied into an output as vibebiz's disagreement. The deck argues from the owner's decision in `decisions.md`.
-6. The file is vibebiz's own only when its first line starts with `# Advice:` and it holds the five sections. Any other file of this name is the owner's and stays untouched; the view then stays in the chat.
-7. In a Drive folder others can open, the file is written only on the owner's yes, kept as `shared_ack.advice` in `index.json` (`file` or `chat`, `specs/002-drive-workspace/data-model.md`). With nobody to answer it is not written there.
+6. The file is vibebiz's own only when the idea's `coverage.md` holds `advice_file: vibebiz`, written in the step that creates the file. Its layout proves nothing. A file without the key is never changed; a key without its file is taken out. The view then stays in the chat (home: `core/advise.md` §7).
+7. In Drive the file is written only when a complete permission check in the run shows that nobody but the owner can open it, its folder or a folder above it. Otherwise the view stays in the chat, with no question and nothing stored (home: `core/drive-workspace.md` §2 step 5).
 
 ## Read from the files: is Round 1 closed, has the owner decided
 
@@ -60,7 +60,7 @@ Rules:
 | `deck` | reviews only | every idea: the order and the parts left out that the owner asked for. An order vibebiz chose itself stands in `data.json` only |
 | `status: ready` | categories settled | the owner decided on a recommendation that has not materially changed since, and the self-check left no gap for them; the router alone writes it |
 
-No field of `coverage.md` is added, renamed or removed, and no status value is new.
+One optional field is added, `advice_file: vibebiz` (rule 6 above). v0.2.2 reads a `coverage.md` that holds it and keeps it. No field is renamed or removed, and no status value is new.
 
 ## `data.json`
 

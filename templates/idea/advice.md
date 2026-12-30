@@ -4,7 +4,9 @@
   vibebiz's current view of the owner's decision (core/advise.md §7, spec 014
   data-model.md). Rewrite Question, View, Find out next and Recommendation after
   every round, in the idea's language; the headings and field names stay in
-  English. History only grows. An idea without this file is valid.
+  English. History only grows. An idea without this file is valid. The step that creates it
+  writes `advice_file: vibebiz` in coverage.md; without that key this file is never
+  changed.
   A figure stands here only with its source, period and label, or as the id of a
   record that has them. Nothing here is copied into an output as vibebiz's
   disagreement: the deck argues from the owner's decision in decisions.md.

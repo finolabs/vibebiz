@@ -59,7 +59,7 @@ Done when every event the message reports is recorded, or the outcomes module st
 
 Read the idea's current files: `coverage.md`, `spec.md`, `decisions.md`, `assumptions.md`, `open-questions.md`, `glossary.md`, `advice.md`, and the workspace's `constitution.md`. Hand edits since the last session are authoritative (router loop step 1): one that answers a point the coverage record shows as open counts as the user's answer; judge its category by `references/core/self-check.md` §2.
 
-**`advice.md` missing**, or not vibebiz's own: follow `references/core/advise.md` §7. Change no export, decision or idea `status` for it, and no category status unless its section contradicts it.
+**`advice.md` missing**, or not in use: follow `references/core/advise.md` §7. Change no export, decision or idea `status` for it, and no category status unless its section contradicts it.
 
 If `coverage.md` frontmatter cannot be read, ask through the question tool whether to rebuild the idea's progress record from what the requirement already says (recommended, because nothing the user wrote is lost) or to stop so they can fix it themselves.
 

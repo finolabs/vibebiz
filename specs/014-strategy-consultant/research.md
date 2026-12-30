@@ -66,6 +66,9 @@ Facts come from reading the repository at `d402b30f`. No model run was made.
 ## R11. After the first review of pull request 109
 
 - **Round 1** is read from Clarifications, not from `budget_rounds_used`, which every session resets. `package` checks it too, since an owner can start it directly.
-- **A shared Drive folder**: the choice about `advice.md` stands in `shared_ack`, beside the ids of the people it was made for. v0.2.2 carries a trusted `shared_ack` along whole and drops an outdated one, so the choice lives exactly as long as the consent. **Rejected**: a new top-level field in `index.json`, which would outlive a change of audience.
-- **A foreign `advice.md`** is told apart by its title line and sections. **Rejected**: a marker comment, which files already written lack.
 - **The plan's round** counts in the question budget, as in v0.2.2. An earlier draft of this change had moved it outside, and no approved rule says so.
+
+## R12. After the second review of pull request 109
+
+- **A shared Drive folder**: `advice.md` is written there only after a complete permission check in the same run shows a private folder. **Rejected**: asking the owner and storing the choice, the first answer to this finding. A stored yes was reused when part of the audience could not be read.
+- **Who made `advice.md`** is a record, `advice_file: vibebiz` in `coverage.md`. v0.2.2 reads a file with the extra key: its layout check, package check, table of contents, status and `coverage` command were run on one, and the command kept the key. **Rejected**: the title line and sections, which an owner's note made from the template also has.

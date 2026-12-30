@@ -9,6 +9,7 @@ status: ready
 estimate_status: not-tech-reviewed
 budget_rounds_used: 2
 latest_export: null
+advice_file: vibebiz
 next_step: "/vibebiz:package"
 created: 2026-11-26
 updated: 2026-11-26

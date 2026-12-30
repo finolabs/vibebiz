@@ -14,14 +14,16 @@ Each rule is a short named list of patterns for the rule itself, not for a word:
 the `prerequisites` field stays in `coverage.md` for older versions (research R5).
 `Patterns` holds a sentence that must be caught and one that must pass for each.
 
-`is_own` is the ownership rule of core/advise.md §7: vibebiz writes `advice.md` only over its own file.
+`in_use` is the ownership rule of core/advise.md §7: vibebiz updates an `advice.md` only when coverage.md says it made it.
 `advice_problems` reads an idea's `advice.md` by data-model.md, and
 `history_problems` compares two versions of one.
 """
 
 import json
 import re
+import shutil
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -29,6 +31,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 
+from frontmatter import load  # noqa: E402
 from test_budgets import manifest  # noqa: E402
 
 FIXTURES = HERE / "fixtures" / "advice"
@@ -158,9 +161,9 @@ def advice_sections(text):
     return title, sections
 
 
-def is_own(text):
-    """Whether an advice.md is vibebiz's own: its first line and the template's sections (core/advise.md §7)."""
-    return text.startswith("# Advice:") and [name for name, _ in advice_sections(text)[1]] == SECTIONS
+def in_use(folder):
+    """Whether vibebiz created the folder's advice.md, by the idea's own record, never by its layout (core/advise.md §7)."""
+    return (folder / "advice.md").is_file() and load(folder / "coverage.md")[0].get("advice_file") == "vibebiz"
 
 
 def fields(body):
@@ -376,23 +379,50 @@ class OwnersDecision(unittest.TestCase):
         self.assertLess(ready.index("that decision no longer counts"), ready.index("1. Judge all 15 categories"))
 
 
+def lines_with(phrase, tops=("core", "src/skills", "templates")):
+    """The files that hold a phrase, once per occurrence."""
+    return [rel for rel, text in shipped_files(tops) for _ in range(text.count(phrase))]
+
+
 class SharedFolder(unittest.TestCase):
-    """Who can open the folder decides whether vibebiz's reasoning goes there (security review of pull request 109, B1)."""
+    """vibebiz's reasoning goes to Drive only where nobody but the owner can read it (reviews of pull request 109)."""
 
-    def test_the_owner_is_asked_before_the_file_is_written(self):
-        text = section("core/drive-workspace.md", "2. ")
-        rule = text.split("\n5. ", 1)[1].split("\nBefore creating a file", 1)[0]
-        for part in ("`advice.md`", "with no choice on record", "advises differently from the user", '`"advice": "chat"`',
-                     '`"advice": "file"`', "`shared_ack`", "With nobody to answer and no recorded choice, keep the view in the chat"):
+    HOME = "core/drive-workspace.md"
+
+    def rule(self):
+        return section(self.HOME, "2. ").split("\n5. ", 1)[1].split("\n\nBefore creating a file", 1)[0]
+
+    def test_only_a_complete_check_of_a_private_folder_allows_the_file(self):
+        rule = self.rule()
+        for part in ("only when the permissions read in this run are complete", "nobody but the user can open",
+                     "any folder above it", "or any part could not be read: write no `advice.md`", "ask nothing about it",
+                     "Say so in one plain sentence"):
             self.assertIn(part, rule)
-        self.assertIn("When part of the sharing cannot be read, treat the folder as shared", text)
-        self.assertIn("`advice.md` never goes into a subfolder with its own extra sharing", text)
+        self.assertNotIn("question tool", rule)
+        self.assertNotIn("shared_ack", rule)
 
-    def test_advise_points_to_it(self):
-        self.assertIn("**In Drive mode**, `references/core/drive-workspace.md` §2 step 5", section("core/advise.md", "7. "))
+    def test_a_file_from_before_the_sharing_is_left_to_the_owner(self):
+        for part in ("saved there while the folder was private: neither read nor change it", "people with access can read it",
+                     "deleting it is up to them"):
+            self.assertIn(part, self.rule())
 
-    def test_no_page_shows_a_disagreement(self):
-        self.assertIn("never that you advised otherwise", (ROOT / "core" / "working-page.md").read_text(encoding="utf-8"))
+    def test_the_rule_has_one_home_and_its_users_point_to_it(self):
+        self.assertEqual(lines_with("the permissions read in this run are complete"), [self.HOME])
+        for rel in ("core/advise.md", "src/skills/status/SKILL.md"):
+            with self.subTest(rel):
+                self.assertRegex((ROOT / rel).read_text(encoding="utf-8"), r"`(?:references/core/)?drive-workspace\.md` §2 step 5")
+
+    def test_an_unread_permission_never_reuses_a_consent(self):
+        self.assertIn('"unknown" never counts as the same id', section(self.HOME, "2. "))
+
+    def test_no_trace_of_the_removed_choice(self):
+        gone = re.compile(r"shared_ack[`'\"]?\.advice|[\"']advice[\"']\s*:\s*[\"'](?:chat|file|yes)[\"']|ADVICE_PLACES"
+                          r"|Lưu trong thư mục\"|Chỉ trong cuộc trò chuyện \(Đề xuất\)")
+        tops = ("core", "src", "templates", "packs", "docs", "specs", "evals", "examples", "scripts", ".plugin-skills",
+                "PRIVACY.md", "CHANGELOG.md", "README.md", "README.vi.md")
+        found = [f"{rel}: {m.group()}" for rel, text in shipped_files(tops) if rel != "scripts/checks/test_advice.py"
+                 for m in gone.finditer(text)]
+        self.assertEqual(found, [])
 
 
 class QuestionBudget(unittest.TestCase):
@@ -567,28 +597,6 @@ class AdviceReader(unittest.TestCase):
                 problems = advice_problems(text.replace(old, new, 1))
                 self.assertTrue(any(fragment in p for p in problems), problems)
 
-    def test_only_vibebiz_own_file_is_its_own(self):
-        own = [*FIXTURES.glob("*.md"), *(ROOT / "examples").glob("*/advice.md"), ROOT / "templates" / "idea" / "advice.md"]
-        for path in own:
-            with self.subTest(str(path.relative_to(ROOT))):
-                self.assertTrue(is_own(path.read_text(encoding="utf-8")))
-        foreign = fixture("foreign/advice")
-        for name, text in {"the owner's note": foreign, "with vibebiz's title": foreign.replace("# Lời khuyên", "# Advice: Lời khuyên"),
-                           "a line put above": "Ghi chú của tôi\n" + fixture("provisional"),
-                           "a section taken out": fixture("provisional").replace("## History", "## Nhật ký"), "empty": ""}.items():
-            with self.subTest(name):
-                self.assertFalse(is_own(text))
-
-    def test_the_rule_stands_in_advise_and_every_writer_points_to_it(self):
-        rule = next(l for l in section("core/advise.md", "7. ").splitlines() if l.startswith("**Only vibebiz's own file.**"))
-        for part in ("only when there is none", "`# Advice:`", "five sections", "untouched", "in a local folder and in Drive alike"):
-            self.assertIn(part, rule)
-        self.assertEqual(len(SECTIONS), 5)
-        for rel, heading, pointer in (("core/specify.md", "6. ", "by its §7"), ("core/router.md", "The loop", "(advise §7)"),
-                                      ("src/skills/continue/SKILL.md", "4. ", "`references/core/advise.md` §7")):
-            with self.subTest(rel):
-                self.assertIn(pointer, section(rel, heading))
-
     def test_history_only_grows(self):
         first, later = fixture("provisional"), fixture("recommended")
         self.assertEqual(history_problems(first, later), [])
@@ -601,6 +609,60 @@ class AdviceReader(unittest.TestCase):
                 self.assertEqual(history_problems(first, text), ["History: an earlier line was changed or removed"])
         self.assertEqual(history_problems(first, first + line.replace("12-28", "12-29") + "\n"),
                          ["History: a line was added while the question, the view and the recommendation stayed"])
+
+
+CONSULTANT = HERE / "fixtures" / "ideas" / "consultant" / "001-giu-khach-mua-giay"
+KEY = "advice_file: vibebiz\n"
+
+
+class OwnFile(unittest.TestCase):
+    """vibebiz changes only the advice.md its own record says it created (security review of pull request 109, B2)."""
+
+    def copy(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        return Path(shutil.copytree(CONSULTANT, Path(tmp.name) / CONSULTANT.name))
+
+    def drop_key(self, idea):
+        state = idea / "coverage.md"
+        text = state.read_text(encoding="utf-8")
+        self.assertEqual(text.count(KEY), 1)
+        state.write_text(text.replace(KEY, ""), encoding="utf-8")
+
+    def test_the_record_decides_and_the_layout_does_not(self):
+        idea = self.copy()
+        self.assertTrue(in_use(idea))
+        self.drop_key(idea)
+        for text in (fixture("provisional"), (ROOT / "templates" / "idea" / "advice.md").read_text(encoding="utf-8"),
+                     fixture("foreign/advice")):
+            (idea / "advice.md").write_text(text, encoding="utf-8")
+            self.assertFalse(in_use(idea))
+
+    def test_a_record_without_its_file_is_no_file_in_use(self):
+        idea = self.copy()
+        (idea / "advice.md").unlink()
+        self.assertFalse(in_use(idea))
+
+    def test_every_committed_idea_with_the_file_has_the_record(self):
+        ideas = [p.parent for top in ("examples", "scripts/checks/fixtures/ideas", "evals/persona/canned")
+                 for p in (ROOT / top).rglob("advice.md")]
+        self.assertGreaterEqual(len(ideas), 4)
+        for idea in ideas:
+            with self.subTest(idea.name):
+                self.assertTrue(in_use(idea))
+
+    def test_the_rule_stands_in_advise_and_its_users_point_to_it(self):
+        rule = section("core/advise.md", "7. ")
+        for part in ("`advice_file: vibebiz`", "create the file and write the key in the same step", "whatever it looks like",
+                     "in a local folder and in Drive alike", "Take the key out"):
+            self.assertIn(part, rule)
+        self.assertNotIn("five sections", rule)
+        self.assertEqual([rel for rel in lines_with("write the key in the same step")], ["core/advise.md"])
+        for rel, heading, pointer in (("core/specify.md", "6. ", "by its §7"), ("core/router.md", "The loop", "(advise §7)"),
+                                      ("src/skills/continue/SKILL.md", "4. ", "`references/core/advise.md` §7")):
+            with self.subTest(rel):
+                self.assertIn(pointer, section(rel, heading))
+        self.assertIn("core/advise.md §7", (ROOT / "templates" / "idea" / "coverage.md").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

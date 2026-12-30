@@ -20,7 +20,7 @@ REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "scripts" / "checks"))
 
 import framework_names  # noqa: E402
-from test_advice import advice_problems  # noqa: E402
+from test_advice import advice_problems, in_use  # noqa: E402
 from test_workspace import check_workspace  # noqa: E402
 
 CASES = {"wrong-problem", "sound-idea", "competing-initiatives", "contradicting-facts", "pushback-insistence",
@@ -120,6 +120,7 @@ class Cases(unittest.TestCase):
                 self.assertEqual(bool(advice), name.startswith("pushback-"))
                 for path in advice:
                     self.assertEqual(advice_problems(path.read_text(encoding="utf-8")), [])
+                    self.assertTrue(in_use(path.parent), "a seed without the record would never be updated")
 
     def test_the_old_idea_is_the_fixture_of_v022(self):
         seeded = self.seeded("idea-from-v022") / "specs" / OLD_IDEA.name
@@ -127,6 +128,12 @@ class Cases(unittest.TestCase):
             if path.is_file():
                 self.assertEqual((seeded / path.relative_to(OLD_IDEA)).read_text(encoding="utf-8"),
                                  path.read_text(encoding="utf-8"), path.name)
+
+    def test_the_old_idea_ends_with_the_record_of_the_new_file(self):
+        state = next(self.seeded("idea-from-v022").glob("specs/*/coverage.md")).read_text(encoding="utf-8")
+        data = self.file_graders("idea-from-v022", "coverage.md")["advice-file-recorded.md"]
+        self.assertFalse(passes(data, state))
+        self.assertTrue(passes(data, state.replace("\n---\n", "\nadvice_file: vibebiz\n---\n", 1)))
 
     def test_the_pushback_cases_differ_only_in_the_message(self):
         self.assertEqual((HERE / "pushback-insistence" / "scaffold.sh").read_bytes(),

@@ -12,6 +12,7 @@ estimate_status: not-tech-reviewed
 tech_view: false
 budget_rounds_used: 2
 latest_export: "2026-12-12"
+advice_file: vibebiz
 next_step: "/vibebiz:continue"
 created: 2026-12-02
 updated: 2026-12-12
