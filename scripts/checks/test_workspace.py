@@ -22,6 +22,8 @@ IDEA_FILES = (
     "spec.md", "coverage.md", "plan.md", "decisions.md", "assumptions.md",
     "open-questions.md", "glossary.md", "checklists/board.md", "checklists/tech.md",
 )
+# Spec 014: the current view of the owner's decision; test_advice.py reads its content.
+OPTIONAL_IDEA_FILES = ("advice.md",)
 IDEA_DIRS = ("checklists", "diagrams", "exports")
 CHECKLISTS = ("board.md", "tech.md")
 EXPORT_FILES = ("board-deck.html", "tech-prd.html", "spec.md", "data.json", "links.md")
@@ -142,7 +144,7 @@ def check_idea_folder(path, example=False, rel=None, drive=False):
                 problems += _check_diagrams(entry, where)
             else:
                 problems += _check_exports(entry, where, drive)
-        elif entry.name not in IDEA_FILES:
+        elif entry.name not in IDEA_FILES + OPTIONAL_IDEA_FILES:
             problems.append(f"{where}: unexpected file")
 
     cov = path / "coverage.md"
@@ -319,6 +321,17 @@ class Fixtures(unittest.TestCase):
             _add(f"{IDEA1}/view/page.json", "{}")(ws)
             _add(f"{IDEA1}/view/blocks/problem-1.json", "{}")(ws)
             self.assertEqual(check_workspace(ws), [])
+
+    def test_optional_advice_passes(self):  # spec 014: a file older versions can ignore
+        for drive in (False, True):
+            with self.subTest(drive=drive), tempfile.TemporaryDirectory() as tmp:
+                folder = Path(tmp) / IDEA1.split("/")[1]
+                shutil.copytree(VALID / IDEA1, folder, ignore=shutil.ignore_patterns("exports") if drive else None)
+                self.assertEqual(check_idea_folder(folder, drive=drive), [])
+                (folder / "advice.md").write_text("x\n", encoding="utf-8")
+                self.assertEqual(check_idea_folder(folder, drive=drive), [])
+                (folder / "advice-2.md").write_text("x\n", encoding="utf-8")
+                self.assertEqual(check_idea_folder(folder, drive=drive), [f"{folder.name}/advice-2.md: unexpected file"])
 
 
 class DriveLayout(unittest.TestCase):

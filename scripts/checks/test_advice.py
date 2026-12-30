@@ -1,4 +1,4 @@
-"""The strategist's way of working (spec 014, FR-014 to FR-016, FR-025, FR-026).
+"""The strategist's way of working (spec 014, FR-014 to FR-016, FR-025, FR-026, data-model.md).
 
 `ShippedText` scans what ships (`core/`, `src/skills/`, `packs/`, `templates/`) and fails when:
 
@@ -13,6 +13,9 @@ Each rule is a short named list of patterns for the rule itself, not for a word:
 "framework", "category", "card", "prerequisite" and "order" stay legal words, and
 the `prerequisites` field stays in `coverage.md` for older versions (research R5).
 `Patterns` holds a sentence that must be caught and one that must pass for each.
+
+`advice_problems` reads an idea's `advice.md` by data-model.md, and
+`history_problems` compares two versions of one.
 """
 
 import json
@@ -27,6 +30,7 @@ sys.path.insert(0, str(HERE))
 
 from test_budgets import manifest  # noqa: E402
 
+FIXTURES = HERE / "fixtures" / "advice"
 SHIPPED = ("core", "src/skills", "packs", "templates")
 PRODUCT_TEXT = SHIPPED + ("docs", "README.md", "README.vi.md", ".claude-plugin", ".codex-plugin",
                           ".antigravity-plugin")
@@ -129,6 +133,109 @@ def read_source(skill, entry):
     if entry == "references/core/router.md":  # its branches open from it
         text += "".join(p.read_text(encoding="utf-8") for p in sorted((ROOT / "core" / "router").glob("*.md")))
     return text
+
+
+# advice.md (data-model.md "New: advice.md")
+
+SECTIONS = ["Question", "View", "Find out next", "Recommendation", "History"]
+DATE = r"\d{4}-\d{2}-\d{2}"
+EVIDENCE = r"\bD-\d{3}\b|[\w/-]+\.[A-Za-z][A-Za-z0-9]{1,4}\b"  # a decision or a file
+ENDS_IN_RECORD = re.compile(rf"(?:{EVIDENCE}|\bA-\d{{3}}\b)[`\"”)\]]*\.?$")
+ENDS_IN_GENERAL = re.compile(r"\bgeneral knowledge[`\"”)\]]*\.?$")
+
+
+def advice_sections(text):
+    """(title line, [(section, body lines)]) with HTML comments left out."""
+    lines = [l.rstrip() for l in re.sub(r"<!--.*?-->", "", text, flags=re.S).splitlines()]
+    sections = []
+    title = next((l for l in lines if l), "")
+    for line in lines:
+        if line.startswith("## "):
+            sections.append((line[3:], []))
+        elif sections and line:
+            sections[-1][1].append(line)
+    return title, sections
+
+
+def fields(body):
+    """(prose, {field: values}); a value stands on the field's line or in bullets under it."""
+    prose, values, name = [], {}, None
+    for line in body:
+        m = re.match(r"- ([a-z][a-z' ]*):\s*(.*)$", line)
+        if m:
+            name = m.group(1)
+            values.setdefault(name, []).extend([m.group(2)] if m.group(2) else [])
+        elif name and re.match(r"\s+- \S", line):
+            values[name].append(line.strip()[2:])
+        elif name and line.startswith(" ") and values[name]:
+            values[name][-1] += " " + line.strip()
+        else:
+            prose.append(line)
+    return " ".join(prose), values
+
+
+def advice_problems(text):
+    """The problems of one advice.md (empty list = valid)."""
+    title, sections = advice_sections(text)
+    problems = [] if re.match(r"# Advice: \S", title) else ["title must be '# Advice: <idea title>'"]
+    if [name for name, _ in sections] != SECTIONS:
+        return problems + [f"sections must be {', '.join(SECTIONS)}, in this order"]
+    body = dict(sections)
+
+    question, about = fields(body["Question"])
+    if not question:
+        problems.append("Question: no decision stated")
+    if not re.fullmatch(rf"owner|vibebiz, agreed by the owner {DATE}", " ".join(about.get("framed by", []))):
+        problems.append("Question: 'framed by' must be owner, or vibebiz, agreed by the owner <date>")
+
+    answer, view = fields(body["View"])
+    if not answer:
+        problems.append("View: no answer stated")
+    state = " ".join(view.get("state", []))
+    if state not in ("provisional", "recommended"):
+        problems.append(f"View: state {state!r} must be provisional or recommended")
+    sure = re.match(r"(low|medium|high), \S", " ".join(view.get("how sure", [])))
+    if not sure:
+        problems.append("View: 'how sure' must be low, medium or high, with a reason")
+    rests = view.get("rests on", [])
+    if not rests:
+        problems.append("View: 'rests on' is empty")
+    problems += [f"View: 'rests on' line ends in no record: {line}" for line in rests
+                 if not ENDS_IN_RECORD.search(line) and not ENDS_IN_GENERAL.search(line)]
+    if sure and sure.group(1) != "low" and rests and not any(re.search(EVIDENCE, line) for line in rests):
+        problems.append("View: 'how sure' must be low while only beliefs and general knowledge support it")
+    if not view.get("would change it"):
+        problems.append("View: 'would change it' is empty")
+
+    for line in body["Find out next"]:
+        parts = [p.strip() for p in line.removeprefix("- ").split("|")]
+        if not line.startswith("- ") or len(parts) != 3 or not all(parts):
+            problems.append(f"Find out next: needs point | what it would change | who knows: {line}")
+
+    choice, after = fields(body["Recommendation"])
+    if state == "recommended" and not choice:
+        problems.append("Recommendation: empty while the state is recommended")
+    if state == "provisional" and body["Recommendation"]:
+        problems.append("Recommendation: written while the state is provisional")
+    decision = after.get("owner's decision")
+    if decision and not re.fullmatch(r"D-\d{3} (?:follows|differs, \S.*)", " ".join(decision)):
+        problems.append("Recommendation: 'owner's decision' must be D-### follows, or differs with a reason")
+
+    for line in body["History"]:
+        if not re.match(rf"- {DATE}: \S.* → \S.*, \S", line) or not ENDS_IN_RECORD.search(line):
+            problems.append(f"History: needs date: old view → new view, the fact with its record: {line}")
+    return problems
+
+
+def history_problems(before, after):
+    """What a later version of one advice.md did to its history (empty list = appended only)."""
+    old, new = (dict(advice_sections(t)[1]) for t in (before, after))
+    if new["History"][:len(old["History"])] != old["History"]:
+        return ["History: an earlier line was changed or removed"]
+    same = all(fields(old[s])[0] == fields(new[s])[0] for s in ("Question", "View", "Recommendation"))
+    if len(new["History"]) > len(old["History"]) and same:
+        return ["History: a line was added while the question, the view and the recommendation stayed"]
+    return []
 
 
 class ShippedText(unittest.TestCase):
@@ -278,6 +385,67 @@ class Patterns(unittest.TestCase):
         paths["idea"] = {"typical": {"always": ["SKILL.md"]}, "late": {"adds": [ref]}}
         self.assertEqual(load_problems("idea", "advise", paths, lambda s, e: named),
                          [f"idea: load_paths.json omits {ref}"])
+
+
+def fixture(name):
+    return (FIXTURES / f"{name}.md").read_text(encoding="utf-8")
+
+
+class AdviceReader(unittest.TestCase):
+    # One change to a valid fixture, and the problem it must raise.
+    BAD = {
+        "no title": ("provisional", "# Advice: ", "# ", "title must be"),
+        "a missing section": ("provisional", "## Recommendation\n", "", "sections must be"),
+        "sections out of order": ("provisional", "## Question", "## View", "sections must be"),
+        "no decision": ("english", "Should the shop open a weekend repair corner this year?\n", "", "no decision"),
+        "unknown framing": ("english", "framed by: owner", "framed by: the board", "'framed by'"),
+        "reframed without a date": ("provisional", " 2026-12-28\n- was", "\n- was", "'framed by'"),
+        "unknown state": ("provisional", "state: provisional", "state: final", "state 'final'"),
+        "unknown confidence": ("provisional", "how sure: low", "how sure: 80%", "'how sure'"),
+        "confidence without a reason": ("english", "medium, because one trial day is on file", "medium", "'how sure'"),
+        "a view resting on nothing": ("english", "- rests on: Twelve repairs were asked for on the trial day "
+                                      "(measured, 2026-12-12): D-004\n", "", "'rests on' is empty"),
+        "a rest without its record": ("provisional", "38 và 39: A-001", "38 và 39", "ends in no record"),
+        "a rest ending in a figure": ("english", "2026-12-12): D-004", "2026-12-12): 12.5", "ends in no record"),
+        "a nested rest without its record": ("recommended", "khách cũ: D-002", "khách cũ", "ends in no record"),
+        "sure on beliefs alone": ("provisional", "how sure: low", "how sure: high", "must be low"),
+        "nothing would change it": ("english", "- would change it: Two Saturdays in a row with fewer than five "
+                                    "repairs\n", "", "'would change it'"),
+        "an open point without its effect": ("english", " | Whether a full corner pays for itself", "", "Find out next"),
+        "recommended without a choice": ("english", "Run one Saturday a month for three months. It costs less than a "
+                                         "full corner and can be undone.\n", "", "empty while"),
+        "a choice while provisional": ("recommended", "state: recommended", "state: provisional", "written while"),
+        "a disagreement without its reason": ("english", "differs, because the owner values being open every weekend "
+                                              "more than the rent", "differs", "'owner's decision'"),
+        "history without a record": ("provisional", " (A-001)", "", "History: needs"),
+        "history without a date": ("provisional", "- 2026-12-28: Làm", "- Làm", "History: needs"),
+    }
+
+    def test_valid_fixtures_pass(self):
+        for path in sorted(FIXTURES.glob("*.md")):
+            with self.subTest(path.name):
+                self.assertEqual(advice_problems(path.read_text(encoding="utf-8")), [])
+
+    def test_bad_versions_report_the_problem(self):
+        for name, (source, old, new, fragment) in self.BAD.items():
+            with self.subTest(name):
+                text = fixture(source)
+                self.assertIn(old, text)
+                problems = advice_problems(text.replace(old, new, 1))
+                self.assertTrue(any(fragment in p for p in problems), problems)
+
+    def test_history_only_grows(self):
+        first, later = fixture("provisional"), fixture("recommended")
+        self.assertEqual(history_problems(first, later), [])
+        self.assertEqual(history_problems(first, first), [])
+        line = next(l for l in later.splitlines() if l.startswith("- 2026-12-28: "))
+        for name, text in {"edited": later.replace("khách kể họ", "nhân viên kể khách", 1),
+                           "removed": later.replace(line + "\n", ""),
+                           "a line put before it": later.replace(line, line.replace("12-28", "12-27") + "\n" + line)}.items():
+            with self.subTest(name):
+                self.assertEqual(history_problems(first, text), ["History: an earlier line was changed or removed"])
+        self.assertEqual(history_problems(first, first + line.replace("12-28", "12-29") + "\n"),
+                         ["History: a line was added while the question, the view and the recommendation stayed"])
 
 
 if __name__ == "__main__":
