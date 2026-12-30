@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Spec Kit integration setup (T063, quickstart.md section 5).
 
-Copies a packaged snapshot (`exports/spec.md`) into a scratch Spec Kit 1.4.0
+Copies a packaged snapshot (`exports/spec.md`) into a scratch Spec Kit 1.5.1
 project under a temporary folder and prints the command that runs
 `/speckit-plan` there. It never starts a model itself and never writes inside
 this repository: the scratch project is built from read-only copies of this
@@ -30,7 +30,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 
-PINNED_VERSION = "1.4.0"
+PINNED_VERSION = "1.5.1"
 CONSTITUTION = """# Scratch project constitution
 
 This folder is a throwaway project that only checks whether a packaged snapshot

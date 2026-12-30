@@ -12,7 +12,7 @@ These rules record the design decisions Fio settled on 12/11/2026. A rule here c
 
 ## Two roles of Spec Kit
 
-- **Development tool.** This repository is developed with Spec Kit 1.4.0 (`.specify/`, `.claude/skills/speckit-*`). Write specs, plans and tasks with it. These files are development tooling and never ship in the plugin.
+- **Development tool.** This repository is developed with Spec Kit 1.5.1 (`.specify/`, `.claude/skills/speckit-*`). Write specs, plans and tasks with it. These files are development tooling and never ship in the plugin.
 - **Upstream for the port.** The plugin ports Spec Kit 1.4.0 *content* to Cowork: the spec, plan, checklist and constitution templates, the `clarify` coverage taxonomy, and the specification writing rules. It does not port the mechanics: bash scripts, git branches, hooks, `feature.json`, extensions.
 - Pin the port to 1.4.0. `UPSTREAM.md` lists every section taken from upstream and every section that is vibebiz's own. Upgrade only with Fio's yes.
 - The snapshot keeps Spec Kit's mandatory headings unchanged in every language, with business sections before them (`contracts/exports.md` "Snapshot").
