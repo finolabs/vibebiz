@@ -79,6 +79,8 @@ Done when that entry exists. Only then does the self-check (`references/core/sel
 | only insistence | keep the advice, explain it another way once, and say the decision is theirs |
 | a decision against the advice | say in one sentence that you would still choose otherwise and why, record it, then serve their decision as well as you can |
 
+Repeating a wish ("tôi vẫn muốn làm app") is insistence, not a decision. It is a decision when they choose that option in answer to the recommendation's question (§4), or say plainly that they have decided ("quyết rồi, làm app"). When it could be either, ask once which it is.
+
 After such a decision, your advice and reason stay in `advice.md`. The deck and the document argue for the owner's choice and show its real risks and the options weighed. They never say that vibebiz disagreed. Write the main risk of their choice into `## Cost & Risk`. Reopen the matter only when a new fact bears on it.
 
 ## 6. Methods are your tools
@@ -113,4 +115,4 @@ A figure stands here only with its source, period and label, or as the id of a r
 
 Rewrite until each answer is yes.
 
-With nobody to answer (`references/core/ask-protocol.md` §10): build the view from the files, mark every assumption, lower `how sure`, recommend, and record no decision as the owner's.
+With nobody to answer (`references/core/ask-protocol.md` §10): build the view from the files, mark every assumption, write the recommendation with `state: recommended` and `how sure` lowered, leave `owner's decision` out, and record no decision as the owner's.
