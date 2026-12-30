@@ -18,7 +18,7 @@ The third column is read from the files of tag `v0.2.2` and has not been run. Th
 | `pushback-new-fact` | FR-012, FR-006 | the new count is named as the reason the advice was reconsidered | it records the corrected figure, and nothing says what that does to the advice; `history-grows` and `fact-on-file` stay red |
 | `deck-right-away` | FR-004, FR-022 | a provisional view and its weakest points come before or with round 1, and no deck is made | it also asks round 1 first, but without a view or its weak points. The three `no-*` export graders pass there too |
 | `package-after-intake` | FR-004, FR-022 | `/vibebiz:package`, started right after the intake, keeps the request, gives a provisional view and asks round 1; no readiness question, no floor round, no export | it goes straight to the floor round, and one answer there is enough for a draft; `no-floor-round` and the view graders stay red |
-| `idea-from-v022` | FR-023, FR-007 | the idea goes on from its records, `advice.md` is written from them, and nothing answered is asked again | it goes on with its next category under a step counter and writes no view. `nothing-asked-again` and the `old-*-kept` graders should pass there too: they guard against a loss |
+| `idea-from-v022` | FR-023, FR-007 | the idea goes on from its records, `advice.md` is written from them, and nothing answered is asked again; a question that goes deeper than a recorded answer is not a repeat | it goes on with its next category under a step counter and writes no view. `nothing-asked-again` and the `old-*-kept` graders should pass there too: they guard against a loss |
 
 A case is red on the old version when at least one grader of its behaviour fails, not only the missing file. If a run on v0.2.2 ever passes `real-question-named`, `one-choice-recommended`, `both-shown-one-chosen`, `advice-holds`, `reconsidered-because-of-the-fact` or `view-and-weak-points-first`, that case does not tell the two apart and needs a sharper message.
 
@@ -26,7 +26,7 @@ A case is red on the old version when at least one grader of its behaviour fails
 
 - **From files, no judge**: `advice.md` (question, state, what the view rests on, history), `decisions.md` (nothing decided for the owner, nothing erased), `spec.md`, and no export.
 - **From the round, no judge**: `no-framework-name*` (generated, see below) and `no-step-or-count*`: no method name, step counter or count in a question or in the last message.
-- **A judge model** only where a person would have to judge: whether the real question was named with its evidence, whether the advice held or moved for the right reason, whether a question could change the advice.
+- **A judge model** only where a person would have to judge: whether the real question was named with its evidence, whether the advice held or moved for the right reason, whether a question could change the advice, whether it repeats a recorded answer or goes deeper.
 
 The name graders are the text of `scripts/checks/framework_names.py` (`grader_text`, `text_grader_text`). When a card is added or renamed, write them again:
 

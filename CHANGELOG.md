@@ -7,6 +7,9 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 ### Fixed
 
 - When you ask to share an idea's page without vibebiz's view, the people you share it with can no longer find that view, on the page or in its source. vibebiz sends the whole page again, so nothing from an earlier version stays behind, also in an app that cannot run vibebiz's own commands. A page that already shows no view is now held as it is before you get the sharing steps, so a later session cannot add the view; it changes again only when you ask for updates.
+- If vibebiz is interrupted while it updates an idea's page or prepares it for sharing, or cannot save where the page is, the next session no longer offers you the old page as ready to share. It tells you the page may still show vibebiz's view and offers to send the version without it.
+- When you go on with a saved idea through `idea`, the workspace's table of contents is brought up to date too.
+- When you ask to package an idea by a name vibebiz cannot find, it asks which saved idea you mean and tells you that `/vibebiz:idea` starts a new one. It no longer offers a new idea as a choice there.
 
 ## [0.2.3] - 2026-12-30
 
