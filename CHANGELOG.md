@@ -9,6 +9,8 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 ### Known gaps
 
 - The changes to sharing an idea's page were checked with automated tests and independent reviews, not on a live hosted page. Look at the page once before you share it.
+- Share only the address vibebiz gives you last. If the page had to move to a new address, the earlier one may still show vibebiz's view; vibebiz tells you when that happens.
+- A page you already share with updates on keeps showing each new answer to the people you shared it with.
 
 ### Fixed
 
