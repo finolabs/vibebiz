@@ -178,7 +178,7 @@ python3 scripts/checks/package_check.py --new-export <workspace>/<idea>
 # every `speckit-compat/*` case, and any package case: structure of the snapshot (reads the pinned template at run time)
 python3 -c "import sys; sys.path.insert(0, 'scripts/checks'); from test_snapshot import check_snapshot; p = check_snapshot('<workspace>/<idea>/exports/spec.md'); print('\n'.join(p) or 'ok'); sys.exit(1 if p else 0)"
 
-# suite 5 integration: builds a scratch Spec Kit 1.4.0 project in a temporary folder and prints the plan command (starts no model)
+# suite 5 integration: builds a scratch Spec Kit 1.5.1 project in a temporary folder and prints the plan command (starts no model)
 python3 scripts/checks/speckit_integration.py <workspace>/<idea>/exports/spec.md
 ```
 

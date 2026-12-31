@@ -42,7 +42,7 @@ Run the persona harness in `evals/persona/` against three fashion ideas and two 
 
 ## 5. Spec Kit integration
 
-Copy a snapshot into a scratch Spec Kit 1.4.0 project as a feature spec and run `/speckit-plan`. Expected: the plan generates without editing the snapshot.
+Copy a snapshot into a scratch Spec Kit 1.5.1 project as a feature spec and run `/speckit-plan`. Expected: the plan generates without editing the snapshot.
 
 ```bash
 python3 scripts/checks/speckit_integration.py examples/000-*/exports/spec.md

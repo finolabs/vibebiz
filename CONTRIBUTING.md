@@ -5,7 +5,7 @@ Thank you for helping. vibebiz is source-available (PolyForm Noncommercial 1.0.0
 ## Before you start
 
 1. **Sign the CLA.** Every contribution is covered by `CLA.md`. Opening a pull request means you agree to it.
-2. **Open an issue first** for anything larger than a typo, so the change can be matched to a spec in `specs/`. Features start from a spec (Spec Kit 1.4.0 is the development tool); the repository-wide rules are in `CLAUDE.md`.
+2. **Open an issue first** for anything larger than a typo, so the change can be matched to a spec in `specs/`. Features start from a spec (Spec Kit 1.5.1 is the development tool); the repository-wide rules are in `CLAUDE.md`.
 
 ## Rules for a change
 

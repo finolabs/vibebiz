@@ -1,6 +1,14 @@
 <!--
 Sync Impact Report
-Version change: 1.11.0 → 2.0.0 (MAJOR)
+Version change: 2.0.0 → 2.0.1 (PATCH)
+Modified sections: Development Workflow and Quality Gates: the development tool is Spec Kit 1.5.1
+(was 1.4.0). The port in Principle III stays pinned to 1.4.0.
+Added sections: none
+Removed sections: none
+Version level: PATCH, a version statement; no rule changes. Fio's approval of this amendment is
+recorded in pull request 99 before it merges.
+Follow-up: CLAUDE.md, UPSTREAM.md and CONTRIBUTING.md in the same pull request.
+Earlier on 30/12/2026, 1.11.0 → 2.0.0 (MAJOR):
 Modified sections: Principle I, redefined and renamed: "Guided Interview, Not Theory" becomes "A
 Strategist at the Owner's Side" (the right question, a view tested against evidence, one
 recommendation, frameworks as tools). Principle IV: vibebiz weighs "do nothing" and "fix the
@@ -318,7 +326,7 @@ Rationale: users learn vibebiz from its docs and `help`; stale docs teach the wr
 
 ## Development Workflow and Quality Gates
 
-- Features are specified, planned and tasked with Spec Kit 1.4.0 in this repository. That tooling
+- Features are specified, planned and tasked with Spec Kit 1.5.1 in this repository. That tooling
   (`.specify/`, `.claude/skills/speckit-*`) is development-only and MUST NOT ship in the plugin.
 - Every plan MUST pass the Constitution Check against this file before tasks are generated.
 - Commits are atomic and verb-led; versions follow SemVer with a changelog entry per release.
@@ -339,4 +347,4 @@ Rationale: users learn vibebiz from its docs and `help`; stale docs teach the wr
 - Reviews and plans check compliance; a justified exception is recorded in the plan's Complexity
   Tracking with its reason.
 
-**Version**: 2.0.0 | **Ratified**: 2026-11-12 | **Last Amended**: 2026-12-30
+**Version**: 2.0.1 | **Ratified**: 2026-11-12 | **Last Amended**: 2026-12-31
