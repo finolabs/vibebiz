@@ -4,7 +4,7 @@
   "displayName": "vibebiz",
   "description": "A strategist for founders and business leaders: finds the question that matters, recommends one course and packages your decision as a board deck.",
   "logo": "assets/icon.svg",
-  "version": "0.2.4-dev",
+  "version": "0.2.4",
   "skills": "./.plugin-skills/",
   "author": {
     "name": "Fioenix"

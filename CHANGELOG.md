@@ -4,6 +4,14 @@ All notable changes to vibebiz are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-31
+
+### Known gaps
+
+- The changes to sharing an idea's page were checked with automated tests and independent reviews, not on a live hosted page. Look at the page once before you share it.
+- Share only the address vibebiz gives you last. If the page had to move to a new address, the earlier one may still show vibebiz's view; vibebiz tells you when that happens.
+- A page you already share with updates on keeps showing each new answer to the people you shared it with.
+
 ### Fixed
 
 - When you ask to share an idea's page without vibebiz's view, the people you share it with can no longer find that view, on the page or in its source. vibebiz sends the whole page again, so nothing from an earlier version stays behind, also in an app that cannot run vibebiz's own commands. A page that already shows no view is now held as it is before you get the sharing steps, so a later session cannot add the view; it changes again only when you ask for updates.
